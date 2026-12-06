@@ -441,10 +441,10 @@ object PrintOptimizerManager {
     }
 
     private fun buildPyqHtml(ch: ChapterModel, isUrdu: Boolean, state: PrintOptimizerState): String {
-      val hasMcqs = state.includeObjectivePyqs && ch.mcqs.isNotEmpty()
-      val hasShorts = state.includeShortPyqs && ch.shortQuestions.isNotEmpty()
-      val hasLongs = state.includeLongPyqs && ch.longQuestions.isNotEmpty()
-      if (!hasMcqs && !hasShorts && !hasLongs) return ""
+        val hasMcqs = state.includeObjectivePyqs && ch.mcqs.isNotEmpty()
+        val hasShorts = state.includeShortPyqs && ch.shortQuestions.isNotEmpty()
+        val hasLongs = state.includeLongPyqs && ch.longQuestions.isNotEmpty()
+        if (!hasMcqs && !hasShorts && !hasLongs) return ""
         val sb = StringBuilder()
         val pyqBanner = if (isUrdu) "بہار بورڈ گزشتہ برسوں کے سوالات (2011–2026 PYQ)" else "बिहार बोर्ड विगत वर्षों के प्रश्न (2011–2026 PYQ Bank)"
         val orPrefix = if (isUrdu) "یا:" else "↳ या:"
@@ -454,7 +454,7 @@ object PrintOptimizerManager {
 
         if (hasMcqs) {
             val mcqTitle = if (isUrdu) "۱-نمبر معروضی سوالات (Objective MCQs)" else "1-अंक वस्तुनिष्ठ प्रश्न (Objective MCQs)"
-          sb.append("<h3 class=\"sub-heading pyq-mcq\" data-pdf-block data-pdf-keep-with-next=\"true\">$mcqTitle</h3>")
+            sb.append("<h3 class=\"sub-heading pyq-mcq\" data-pdf-block data-pdf-keep-with-next=\"true\">$mcqTitle</h3>")
             val labels = if (isUrdu) listOf("(الف)", "(ب)", "(ج)", "(د)") else listOf("(A)", "(B)", "(C)", "(D)")
             val qTag = if (isUrdu) "سوال" else "Q"
             for ((idx, m) in ch.mcqs.withIndex()) {
@@ -469,7 +469,7 @@ object PrintOptimizerManager {
                     sb.append("<span><strong>$lbl</strong> ${escapeHtml(opt)}</span>")
                 }
                 sb.append("</div>")
-                val ansLbl = labels.getOrElse(m.correctIndex) { labels.first() }
+                val ansLbl = labels.getOrElse(m.correctIndex) { labels.firstOrNull() ?: "" }
                 val ansTxt = m.options.getOrElse(m.correctIndex) { "" }
                 sb.append("<div class=\"pyq-direct-ans\"><strong>$ansPrefix $ansLbl ${escapeHtml(ansTxt)}</strong>")
                 if (m.explanation.isNotBlank()) sb.append(" — ${escapeHtml(m.explanation)}")

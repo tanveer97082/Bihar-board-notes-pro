@@ -19,6 +19,7 @@ class NotesRepository(private val context: Context) {
     private var rawModelPapersJson: String? = null
     private var rawPracticeBankJson: String? = null
 
+    @Synchronized
     fun getSubjectsIndexRawJson(): String {
         rawSubjectsIndexJson?.let { return it }
         val text = readAsset("notes_data/subjects_index.json")
@@ -26,6 +27,7 @@ class NotesRepository(private val context: Context) {
         return text
     }
 
+    @Synchronized
     fun getModelPapersRawJson(): String {
         rawModelPapersJson?.let { return it }
         val text = readAsset("notes_data/model_papers.json")
@@ -33,6 +35,7 @@ class NotesRepository(private val context: Context) {
         return text
     }
 
+    @Synchronized
     fun getPracticeBankRawJson(): String {
         rawPracticeBankJson?.let { return it }
         val text = readAsset("notes_data/practice_extra_bank.json")
@@ -40,17 +43,20 @@ class NotesRepository(private val context: Context) {
         return text
     }
 
+    @Synchronized
     fun getSubjectRawJson(subjectId: String): String {
+        require(subjectId.matches(Regex("[a-z0-9_-]+"))) { "Invalid subject ID" }
         return readAsset("notes_data/subject_${subjectId}.json")
     }
 
+    @Synchronized
     fun getSubjectSummaries(): List<SubjectSummaryModel> {
         indexCache?.let { return it }
         val jsonText = getSubjectsIndexRawJson()
         val arr = JSONArray(jsonText)
         val result = mutableListOf<SubjectSummaryModel>()
         for (i in 0 until arr.length()) {
-            val obj = arr.getJSONObject(i)
+            val obj = arr.optJSONObject(i) ?: continue
             result.add(
                 SubjectSummaryModel(
                     id = obj.optString("id"),
@@ -68,6 +74,7 @@ class NotesRepository(private val context: Context) {
         return result
     }
 
+    @Synchronized
     fun getSubjectFull(subjectId: String): SubjectFullModel {
         subjectCache[subjectId]?.let { return it }
         val jsonText = getSubjectRawJson(subjectId)
@@ -98,7 +105,7 @@ class NotesRepository(private val context: Context) {
         if (arr == null) return emptyList()
         val list = mutableListOf<UnitModel>()
         for (i in 0 until arr.length()) {
-            val u = arr.getJSONObject(i)
+            val u = arr.optJSONObject(i) ?: continue
             val idsArr = u.optJSONArray("chapterIds")
             val chIds = mutableListOf<Int>()
             if (idsArr != null) {
@@ -124,7 +131,7 @@ class NotesRepository(private val context: Context) {
         if (arr == null) return emptyList()
         val list = mutableListOf<ChapterSummaryModel>()
         for (i in 0 until arr.length()) {
-            val c = arr.getJSONObject(i)
+            val c = arr.optJSONObject(i) ?: continue
             list.add(
                 ChapterSummaryModel(
                     id = c.optInt("id"),
@@ -143,7 +150,7 @@ class NotesRepository(private val context: Context) {
         if (arr == null) return emptyList()
         val list = mutableListOf<ChapterModel>()
         for (i in 0 until arr.length()) {
-            val c = arr.getJSONObject(i)
+            val c = arr.optJSONObject(i) ?: continue
             list.add(
                 ChapterModel(
                     id = c.optInt("id"),
@@ -171,7 +178,7 @@ class NotesRepository(private val context: Context) {
         if (arr == null) return emptyList()
         val list = mutableListOf<KeyPointGroupModel>()
         for (i in 0 until arr.length()) {
-            val g = arr.getJSONObject(i)
+            val g = arr.optJSONObject(i) ?: continue
             list.add(
                 KeyPointGroupModel(
                     heading = g.optString("heading"),
@@ -186,7 +193,7 @@ class NotesRepository(private val context: Context) {
         if (arr == null) return emptyList()
         val list = mutableListOf<DefinitionModel>()
         for (i in 0 until arr.length()) {
-            val d = arr.getJSONObject(i)
+            val d = arr.optJSONObject(i) ?: continue
             list.add(
                 DefinitionModel(
                     term = d.optString("term"),
@@ -218,7 +225,7 @@ class NotesRepository(private val context: Context) {
         if (arr == null) return emptyList()
         val list = mutableListOf<QuestionVariantModel>()
         for (i in 0 until arr.length()) {
-            val v = arr.getJSONObject(i)
+            val v = arr.optJSONObject(i) ?: continue
             list.add(
                 QuestionVariantModel(
                     question = v.optString("question"),
@@ -233,7 +240,7 @@ class NotesRepository(private val context: Context) {
         if (arr == null) return emptyList()
         val list = mutableListOf<McqModel>()
         for (i in 0 until arr.length()) {
-            val m = arr.getJSONObject(i)
+            val m = arr.optJSONObject(i) ?: continue
             list.add(
                 McqModel(
                     id = m.optString("id"),
@@ -253,7 +260,7 @@ class NotesRepository(private val context: Context) {
         if (arr == null) return emptyList()
         val list = mutableListOf<SubjectiveModel>()
         for (i in 0 until arr.length()) {
-            val s = arr.getJSONObject(i)
+            val s = arr.optJSONObject(i) ?: continue
             list.add(
                 SubjectiveModel(
                     id = s.optString("id"),

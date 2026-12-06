@@ -15,7 +15,9 @@ import android.print.PrintAttributes;
 import android.print.PrintDocumentAdapter;
 import android.print.PrintManager;
 import android.provider.MediaStore;
+import android.util.Log;
 import android.webkit.WebView;
+import android.widget.Toast;
 import androidx.core.content.FileProvider;
 import java.io.File;
 import java.io.FileOutputStream;
@@ -52,8 +54,17 @@ public final class PdfExportHelper {
             String jobName,
             boolean isLandscape
     ) {
+        if (activity == null || webView == null || activity.isFinishing() || activity.isDestroyed()) {
+            Log.e("PdfExportHelper", "Print request ignored because the Activity or WebView is unavailable");
+            if (activity != null && !activity.isFinishing()) {
+                Toast.makeText(activity, "The print preview is unavailable. Reopen Notes and try again.", Toast.LENGTH_LONG).show();
+            }
+            return;
+        }
         PrintManager printManager = (PrintManager) activity.getSystemService(Context.PRINT_SERVICE);
         if (printManager == null) {
+            Log.e("PdfExportHelper", "Print service is unavailable");
+            Toast.makeText(activity, "Android's print service is unavailable.", Toast.LENGTH_LONG).show();
             return;
         }
         String safeJob = (jobName == null || jobName.trim().isEmpty()) ? "BSEB_Notes_A4" : jobName;
@@ -82,13 +93,25 @@ public final class PdfExportHelper {
             int marginMm,
             PdfExportCallback callback
     ) {
-        final String safeName = fileName.endsWith(".pdf") ? fileName : (fileName + ".pdf");
+        if (activity == null || webView == null || activity.isFinishing() || activity.isDestroyed()) {
+            reportError(callback, "PDF export is unavailable because the screen is no longer active.");
+            return;
+        }
+        final String requestedName = fileName == null || fileName.trim().isEmpty() ? "BSEB_Notes_A4" : fileName.trim();
+        final String safeName = requestedName.toLowerCase(java.util.Locale.ROOT).endsWith(".pdf")
+                ? requestedName
+                : (requestedName + ".pdf");
         final int pageWidthPt = isLandscape ? A4_PORTRAIT_HEIGHT_PT : A4_PORTRAIT_WIDTH_PT;
         final int pageHeightPt = isLandscape ? A4_PORTRAIT_WIDTH_PT : A4_PORTRAIT_HEIGHT_PT;
 
-        webView.post(() -> {
-            webView.evaluateJavascript("if (window.setPdfCaptureMode) window.setPdfCaptureMode(true);", null);
-            webView.postDelayed(() -> captureAndSavePdf(
+        boolean posted = webView.post(() -> {
+            try {
+                if (activity.isFinishing() || activity.isDestroyed()) {
+                    reportError(callback, "PDF export was cancelled because the screen was closed.");
+                    return;
+                }
+                webView.evaluateJavascript("if (window.setPdfCaptureMode) window.setPdfCaptureMode(true);", null);
+                boolean capturePosted = webView.postDelayed(() -> captureAndSavePdf(
                     activity,
                     webView,
                     safeName,
@@ -96,8 +119,14 @@ public final class PdfExportHelper {
                     pageHeightPt,
                     marginMm,
                     callback
-            ), 110L);
+                ), 110L);
+                if (!capturePosted) reportError(callback, "PDF capture could not be scheduled.");
+            } catch (Exception ex) {
+                Log.e("PdfExportHelper", "Could not schedule PDF capture", ex);
+                reportError(callback, "PDF export could not be started.");
+            }
         });
+        if (!posted) reportError(callback, "PDF export could not be scheduled.");
     }
 
     private static void captureAndSavePdf(
@@ -110,12 +139,19 @@ public final class PdfExportHelper {
             PdfExportCallback callback
     ) {
         PdfDocument pdfDocument = new PdfDocument();
-        int originalScrollX = webView.getScrollX();
-        int originalScrollY = webView.getScrollY();
+        int originalScrollX = 0;
+        int originalScrollY = 0;
         try {
+            if (activity.isFinishing() || activity.isDestroyed()) {
+                reportError(callback, "PDF export was cancelled because the screen is no longer active.");
+                return;
+            }
+            originalScrollX = webView.getScrollX();
+            originalScrollY = webView.getScrollY();
             webView.scrollTo(0, 0);
             int viewWidth = Math.max(1, webView.getWidth());
             float density = activity.getResources().getDisplayMetrics().density;
+            if (!Float.isFinite(density) || density <= 0f) density = 1f;
             int contentHeightPx = Math.max(
                     webView.getHeight(),
                     (int) Math.ceil(webView.getContentHeight() * density)
@@ -173,17 +209,28 @@ public final class PdfExportHelper {
             // 3. Launch native share / open in PDF Viewer via FileProvider
             sharePdfViaFileProvider(activity, shareFile, safeName);
         } catch (Exception ex) {
+            Log.e("PdfExportHelper", "PDF generation failed", ex);
             try {
                 pdfDocument.close();
-            } catch (Exception ignored) {
+            } catch (Exception closeError) {
+                Log.w("PdfExportHelper", "Could not close the failed PDF document", closeError);
             }
             if (callback != null) {
                 callback.onError(ex.getLocalizedMessage() != null ? ex.getLocalizedMessage() : "PDF generation failed");
             }
         } finally {
-            webView.evaluateJavascript("if (window.setPdfCaptureMode) window.setPdfCaptureMode(false);", null);
-            webView.scrollTo(originalScrollX, originalScrollY);
+            try {
+                webView.evaluateJavascript("if (window.setPdfCaptureMode) window.setPdfCaptureMode(false);", null);
+                webView.scrollTo(originalScrollX, originalScrollY);
+            } catch (Exception restoreError) {
+                Log.w("PdfExportHelper", "Could not restore WebView after PDF capture", restoreError);
+            }
         }
+    }
+
+    private static void reportError(PdfExportCallback callback, String message) {
+        if (callback != null) callback.onError(message);
+        else Log.e("PdfExportHelper", message);
     }
 
     private static String saveToPublicDownloads(
@@ -219,7 +266,8 @@ public final class PdfExportHelper {
                     "BSEB_Notes"
             );
             if (!downloadsDir.exists() && !downloadsDir.mkdirs()) {
-                downloadsDir = activity.getExternalFilesDir(Environment.DIRECTORY_DOCUMENTS);
+                File externalDocuments = activity.getExternalFilesDir(Environment.DIRECTORY_DOCUMENTS);
+                downloadsDir = externalDocuments != null ? externalDocuments : activity.getCacheDir();
             }
             File outFile = new File(downloadsDir, fileName);
             try (FileOutputStream fos = new FileOutputStream(outFile)) {
@@ -242,8 +290,9 @@ public final class PdfExportHelper {
             shareIntent.putExtra(Intent.EXTRA_SUBJECT, fileName);
             shareIntent.addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION);
             activity.startActivity(Intent.createChooser(shareIntent, "A4 PDF ओपन या शेयर करें"));
-        } catch (Exception ignored) {
+        } catch (Exception shareError) {
             // Permanent file is already saved in Downloads/BSEB_Notes/
+            Log.w("PdfExportHelper", "PDF was saved but could not be opened for sharing", shareError);
         }
     }
 }

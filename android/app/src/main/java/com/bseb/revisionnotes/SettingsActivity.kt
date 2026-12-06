@@ -3,6 +3,7 @@ package com.bseb.revisionnotes
 import android.content.res.ColorStateList
 import android.content.res.Configuration
 import android.graphics.Color
+import android.util.Log
 import android.os.Bundle
 import android.os.Environment
 import android.view.View
@@ -10,9 +11,12 @@ import android.webkit.WebView
 import android.widget.AdapterView
 import android.widget.ArrayAdapter
 import android.widget.Toast
+import android.widget.ScrollView
+import android.widget.TextView
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.appcompat.app.AppCompatActivity
 import androidx.core.content.ContextCompat
+import androidx.core.view.WindowInsetsControllerCompat
 import androidx.lifecycle.lifecycleScope
 import com.bseb.revisionnotes.databinding.ActivitySettingsBinding
 import com.google.android.material.dialog.MaterialAlertDialogBuilder
@@ -44,21 +48,23 @@ class SettingsActivity : AppCompatActivity() {
     private val unknownSourcesLauncher = registerForActivityResult(
         ActivityResultContracts.StartActivityForResult()
     ) {
-        val apkFile = pendingInstallApkFile
-        if (apkFile != null && apkFile.exists()) {
-            when (val res = GitHubUpdater.installApk(this, apkFile)) {
-                ApkInstallResult.InstallerLaunched -> {
-                    pendingInstallApkFile = null
-                }
-                is ApkInstallResult.NeedsUnknownSourcesPermission -> {
-                    Toast.makeText(
-                        this,
-                        "Please allow 'Install unknown apps' for BSEB Notes Studio to complete the update.",
-                        Toast.LENGTH_LONG
-                    ).show()
-                }
-                is ApkInstallResult.Error -> {
-                    Toast.makeText(this, res.message, Toast.LENGTH_LONG).show()
+        runUiSafely("Complete APK installation") {
+            val apkFile = pendingInstallApkFile
+            if (apkFile != null && apkFile.exists()) {
+                when (val res = GitHubUpdater.installApk(this, apkFile)) {
+                    ApkInstallResult.InstallerLaunched -> {
+                        pendingInstallApkFile = null
+                    }
+                    is ApkInstallResult.NeedsUnknownSourcesPermission -> {
+                        Toast.makeText(
+                            this,
+                            "Please allow 'Install unknown apps' for BSEB Notes Studio to complete the update.",
+                            Toast.LENGTH_LONG
+                        ).show()
+                    }
+                    is ApkInstallResult.Error -> {
+                        Toast.makeText(this, res.message, Toast.LENGTH_LONG).show()
+                    }
                 }
             }
         }
@@ -67,20 +73,23 @@ class SettingsActivity : AppCompatActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         AppPreferences.applyNightMode(AppPreferences.getThemeMode(this))
         super.onCreate(savedInstanceState)
+        CrashLog.install(this)
         binding = ActivitySettingsBinding.inflate(layoutInflater)
         setContentView(binding.root)
+        SystemBarInsets.apply(window, binding.settingsRoot, binding.settingsTopBar, binding.settingsContent)
 
-        binding.btnSettingsBack.setOnClickListener { finish() }
+        binding.btnSettingsBack.setOnClickListener { runUiSafely("Return to dashboard") { finish() } }
+        binding.btnViewCrashLog.setOnClickListener { runUiSafely("Open crash log") { showCrashLog() } }
 
         setupAppearanceCard()
         setupStudyPreferencesCard()
         setupGitHubUpdaterCard()
-        applyCurrentThemePalette()
+        runUiSafely("Apply settings theme") { applyCurrentThemePalette() }
     }
 
     override fun onConfigurationChanged(newConfig: Configuration) {
         super.onConfigurationChanged(newConfig)
-        applyCurrentThemePalette()
+        runUiSafely("Refresh settings theme") { applyCurrentThemePalette() }
     }
 
     private fun setupAppearanceCard() {
@@ -94,13 +103,15 @@ class SettingsActivity : AppCompatActivity() {
 
         binding.radioGroupTheme.setOnCheckedChangeListener { _, checkedId ->
             if (isUpdatingThemeUi) return@setOnCheckedChangeListener
-            val chosen = when (checkedId) {
-                R.id.rbThemeAmoled -> AppThemeMode.AMOLED_DARK
-                R.id.rbThemeSystem -> AppThemeMode.SYSTEM
-                else -> AppThemeMode.LIGHT
+            runUiSafely("Change app theme") {
+                val chosen = when (checkedId) {
+                    R.id.rbThemeAmoled -> AppThemeMode.AMOLED_DARK
+                    R.id.rbThemeSystem -> AppThemeMode.SYSTEM
+                    else -> AppThemeMode.LIGHT
+                }
+                AppPreferences.setThemeMode(this, chosen)
+                applyCurrentThemePalette()
             }
-            AppPreferences.setThemeMode(this, chosen)
-            applyCurrentThemePalette()
         }
     }
 
@@ -109,6 +120,7 @@ class SettingsActivity : AppCompatActivity() {
         val adapter = ArrayAdapter(this, android.R.layout.simple_spinner_item, labels).apply {
             setDropDownViewResource(android.R.layout.simple_spinner_dropdown_item)
         }
+
         binding.spinnerDefaultSubject.adapter = adapter
 
         val savedSubject = AppPreferences.getDefaultSubjectId(this)
@@ -135,37 +147,67 @@ class SettingsActivity : AppCompatActivity() {
 
         binding.defaultPresetToggleGroup.addOnButtonCheckedListener { _, checkedId, isChecked ->
             if (!isChecked) return@addOnButtonCheckedListener
-            val preset = when (checkedId) {
-                R.id.btnDefaultPresetPocket -> DefaultPrintPreset.POCKET
-                R.id.btnDefaultPresetLarge -> DefaultPrintPreset.LARGE
-                else -> DefaultPrintPreset.EXAM
+            runUiSafely("Change default print preset") {
+                val preset = when (checkedId) {
+                    R.id.btnDefaultPresetPocket -> DefaultPrintPreset.POCKET
+                    R.id.btnDefaultPresetLarge -> DefaultPrintPreset.LARGE
+                    else -> DefaultPrintPreset.EXAM
+                }
+                AppPreferences.setDefaultPrintPreset(this, preset)
             }
-            AppPreferences.setDefaultPrintPreset(this, preset)
         }
 
         binding.btnResetAnalytics.setOnClickListener {
-            MaterialAlertDialogBuilder(this)
-                .setTitle("Reset Analytics & Cache?")
-                .setMessage("This will clear your test history, streak, chapter mastery stats, and downloaded temporary cache. Your offline notes & model papers stay intact.")
-                .setNegativeButton("Cancel", null)
-                .setPositiveButton("Reset") { _, _ ->
-                    AppPreferences.resetTestAnalytics(this)
-                    clearOfflineCaches()
-                    Toast.makeText(this, "Test analytics & cache cleared.", Toast.LENGTH_SHORT).show()
-                }
-                .show()
+            runUiSafely("Reset analytics") {
+                MaterialAlertDialogBuilder(this)
+                    .setTitle("Reset Analytics & Cache?")
+                    .setMessage("This will clear your test history, streak, chapter mastery stats, and downloaded temporary cache. Your offline notes & model papers stay intact.")
+                    .setNegativeButton("Cancel", null)
+                    .setPositiveButton("Reset") { _, _ ->
+                        runUiSafely("Reset analytics") {
+                            AppPreferences.resetTestAnalytics(this)
+                            clearOfflineCaches()
+                            Toast.makeText(this, "Test analytics & cache cleared.", Toast.LENGTH_SHORT).show()
+                        }
+                    }
+                    .show()
+            }
         }
+    }
+
+    private fun showCrashLog() {
+        val crashText = CrashLog.read(this)
+        if (crashText.isNullOrBlank()) {
+            Toast.makeText(this, "No crash log has been recorded.", Toast.LENGTH_SHORT).show()
+            return
+        }
+        val content = TextView(this).apply {
+            text = crashText
+            textSize = 12f
+            setTextIsSelectable(true)
+            setPadding(20, 12, 20, 12)
+        }
+        val scrollView = ScrollView(this).apply { addView(content) }
+        MaterialAlertDialogBuilder(this)
+            .setTitle("Recent Crash Log")
+            .setView(scrollView)
+            .setPositiveButton("Close", null)
+            .show()
     }
 
     private fun clearOfflineCaches() {
         try {
             WebView(this).clearCache(true)
-        } catch (_: Exception) {
+        } catch (ex: Exception) {
+            Log.w("SettingsActivity", "Could not clear WebView cache", ex)
         }
         try {
-            val updatesDir = File(getExternalFilesDir(Environment.DIRECTORY_DOWNLOADS), "updates")
-            updatesDir.listFiles()?.forEach { it.delete() }
-        } catch (_: Exception) {
+            val downloadsDir = getExternalFilesDir(Environment.DIRECTORY_DOWNLOADS) ?: return
+            File(downloadsDir, "updates").listFiles()?.forEach { file ->
+                if (!file.delete()) Log.w("SettingsActivity", "Could not delete cached update ${file.name}")
+            }
+        } catch (ex: Exception) {
+            Log.w("SettingsActivity", "Could not clear downloaded update cache", ex)
         }
     }
 
@@ -174,12 +216,23 @@ class SettingsActivity : AppCompatActivity() {
             "Installed Version: v${BuildConfig.VERSION_NAME} (Build ${BuildConfig.VERSION_CODE})"
 
         binding.btnCheckUpdates.setOnClickListener {
-            runManualUpdateCheck()
+            runUiSafely("Check for updates") { runManualUpdateCheck() }
         }
 
         binding.btnDownloadInstallApk.setOnClickListener {
-            val rel = latestRelease ?: return@setOnClickListener
-            downloadAndInstallRelease(rel)
+            runUiSafely("Download update") {
+                val rel = latestRelease ?: return@runUiSafely
+                downloadAndInstallRelease(rel)
+            }
+        }
+    }
+
+    private fun runUiSafely(action: String, block: () -> Unit) {
+        try {
+            block()
+        } catch (ex: Exception) {
+            Log.e("SettingsActivity", "$action failed", ex)
+            Toast.makeText(this, "$action could not be completed. Please try again.", Toast.LENGTH_LONG).show()
         }
     }
 
@@ -191,46 +244,52 @@ class SettingsActivity : AppCompatActivity() {
         binding.layoutReleaseDetails.visibility = View.GONE
 
         lifecycleScope.launch {
-            when (val result = GitHubUpdater.checkLatestRelease()) {
-                is UpdateCheckResult.UpdateAvailable -> {
-                    val rel = result.release
-                    latestRelease = rel
-                    AppPreferences.setLastKnownRemoteTag(this@SettingsActivity, rel.tagName)
+            try {
+                when (val result = GitHubUpdater.checkLatestRelease()) {
+                    is UpdateCheckResult.UpdateAvailable -> {
+                        val rel = result.release
+                        latestRelease = rel
+                        AppPreferences.setLastKnownRemoteTag(this@SettingsActivity, rel.tagName)
 
-                    binding.tvUpdateStatus.text = "New version available on GitHub Releases!"
-                    binding.tvReleaseTitle.text =
-                        "${rel.releaseName} (${rel.tagName})${if (rel.publishedAt.isNotEmpty()) " · ${rel.publishedAt}" else ""}"
-                    binding.tvReleaseSize.text =
-                        "APK Asset: ${rel.apkName} (${GitHubUpdater.formatBytes(rel.apkSizeBytes)})"
-                    binding.tvReleaseNotes.text = rel.releaseNotes
-                    binding.progressDownload.visibility = View.GONE
-                    binding.tvDownloadProgress.visibility = View.GONE
-                    binding.btnDownloadInstallApk.isEnabled = true
-                    binding.btnDownloadInstallApk.text = getString(R.string.btn_download_install_apk)
-                    binding.layoutReleaseDetails.visibility = View.VISIBLE
-                }
+                        binding.tvUpdateStatus.text = "New version available on GitHub Releases!"
+                        binding.tvReleaseTitle.text =
+                            "${rel.releaseName} (${rel.tagName})${if (rel.publishedAt.isNotEmpty()) " · ${rel.publishedAt}" else ""}"
+                        binding.tvReleaseSize.text =
+                            "APK Asset: ${rel.apkName} (${GitHubUpdater.formatBytes(rel.apkSizeBytes)})"
+                        binding.tvReleaseNotes.text = rel.releaseNotes
+                        binding.progressDownload.visibility = View.GONE
+                        binding.tvDownloadProgress.visibility = View.GONE
+                        binding.btnDownloadInstallApk.isEnabled = true
+                        binding.btnDownloadInstallApk.text = getString(R.string.btn_download_install_apk)
+                        binding.layoutReleaseDetails.visibility = View.VISIBLE
+                    }
 
-                is UpdateCheckResult.UpToDate -> {
-                    latestRelease = null
-                    AppPreferences.setLastKnownRemoteTag(this@SettingsActivity, result.latestTag)
-                    binding.tvUpdateStatus.text =
-                        "You are up to date! Installed v${result.currentVersion} matches latest GitHub release (${result.latestTag})."
-                }
+                    is UpdateCheckResult.UpToDate -> {
+                        latestRelease = null
+                        AppPreferences.setLastKnownRemoteTag(this@SettingsActivity, result.latestTag)
+                        binding.tvUpdateStatus.text =
+                            "You are up to date! Installed v${result.currentVersion} matches latest GitHub release (${result.latestTag})."
+                    }
 
-                is UpdateCheckResult.NoApkInRelease -> {
-                    latestRelease = null
-                    binding.tvUpdateStatus.text =
-                        "Latest release (${result.latestTag}) does not contain an .apk asset yet."
-                }
+                    is UpdateCheckResult.NoApkInRelease -> {
+                        latestRelease = null
+                        binding.tvUpdateStatus.text =
+                            "Latest release (${result.latestTag}) does not contain an .apk asset yet."
+                    }
 
-                is UpdateCheckResult.Error -> {
-                    latestRelease = null
-                    binding.tvUpdateStatus.text = "Update check failed: ${result.message}"
+                    is UpdateCheckResult.Error -> {
+                        latestRelease = null
+                        binding.tvUpdateStatus.text = "Update check failed: ${result.message}"
+                    }
                 }
+            } catch (ex: Exception) {
+                Log.e("SettingsActivity", "Update check failed unexpectedly", ex)
+                latestRelease = null
+                binding.tvUpdateStatus.text = "Update check failed. Please try again."
+            } finally {
+                binding.btnCheckUpdates.isEnabled = true
+                binding.btnCheckUpdates.text = getString(R.string.btn_check_github_updates)
             }
-
-            binding.btnCheckUpdates.isEnabled = true
-            binding.btnCheckUpdates.text = getString(R.string.btn_check_github_updates)
         }
     }
 
@@ -244,50 +303,60 @@ class SettingsActivity : AppCompatActivity() {
         binding.tvDownloadProgress.text = "Starting download..."
 
         lifecycleScope.launch {
-            val downloadResult = GitHubUpdater.downloadApk(
-                context = this@SettingsActivity,
-                release = release
-            ) { pct, downloaded, total ->
-                binding.progressDownload.progress = pct
-                val totalLabel = if (total > 0L) GitHubUpdater.formatBytes(total) else "..."
-                binding.tvDownloadProgress.text =
-                    "Downloading ${GitHubUpdater.formatBytes(downloaded)} / $totalLabel ($pct%)"
-            }
-
-            downloadResult.onSuccess { apkFile ->
-                binding.progressDownload.progress = 100
-                binding.tvDownloadProgress.text = "Download complete. Opening Android installer..."
-                pendingInstallApkFile = apkFile
-
-                when (val installRes = GitHubUpdater.installApk(this@SettingsActivity, apkFile)) {
-                    ApkInstallResult.InstallerLaunched -> {
-                        binding.btnDownloadInstallApk.text = "Install Triggered"
-                    }
-                    is ApkInstallResult.NeedsUnknownSourcesPermission -> {
-                        Toast.makeText(
-                            this@SettingsActivity,
-                            "Grant 'Install unknown apps' permission to install the update.",
-                            Toast.LENGTH_LONG
-                        ).show()
-                        unknownSourcesLauncher.launch(installRes.settingsIntent)
-                    }
-                    is ApkInstallResult.Error -> {
-                        binding.tvDownloadProgress.text = "Install error: ${installRes.message}"
-                        Toast.makeText(this@SettingsActivity, installRes.message, Toast.LENGTH_LONG).show()
+            try {
+                val downloadResult = GitHubUpdater.downloadApk(
+                    context = this@SettingsActivity,
+                    release = release
+                ) { pct, downloaded, total ->
+                    runOnUiThread {
+                        if (!isFinishing && !isDestroyed) {
+                            binding.progressDownload.progress = pct
+                            val totalLabel = if (total > 0L) GitHubUpdater.formatBytes(total) else "..."
+                            binding.tvDownloadProgress.text =
+                                "Downloading ${GitHubUpdater.formatBytes(downloaded)} / $totalLabel ($pct%)"
+                        }
                     }
                 }
-            }.onFailure { err ->
-                binding.tvDownloadProgress.text = "Download failed: ${err.localizedMessage}"
-                Toast.makeText(
-                    this@SettingsActivity,
-                    "APK download failed: ${err.localizedMessage}",
-                    Toast.LENGTH_LONG
-                ).show()
-            }
 
-            binding.btnDownloadInstallApk.isEnabled = true
-            binding.btnCheckUpdates.isEnabled = true
-            binding.btnDownloadInstallApk.text = getString(R.string.btn_download_install_apk)
+                downloadResult.onSuccess { apkFile ->
+                    binding.progressDownload.progress = 100
+                    binding.tvDownloadProgress.text = "Download complete. Opening Android installer..."
+                    pendingInstallApkFile = apkFile
+
+                    when (val installRes = GitHubUpdater.installApk(this@SettingsActivity, apkFile)) {
+                        ApkInstallResult.InstallerLaunched -> {
+                            binding.btnDownloadInstallApk.text = "Install Triggered"
+                        }
+                        is ApkInstallResult.NeedsUnknownSourcesPermission -> {
+                            Toast.makeText(
+                                this@SettingsActivity,
+                                "Grant 'Install unknown apps' permission to install the update.",
+                                Toast.LENGTH_LONG
+                            ).show()
+                            unknownSourcesLauncher.launch(installRes.settingsIntent)
+                        }
+                        is ApkInstallResult.Error -> {
+                            binding.tvDownloadProgress.text = "Install error: ${installRes.message}"
+                            Toast.makeText(this@SettingsActivity, installRes.message, Toast.LENGTH_LONG).show()
+                        }
+                    }
+                }.onFailure { err ->
+                    binding.tvDownloadProgress.text = "Download failed: ${err.localizedMessage}"
+                    Toast.makeText(
+                        this@SettingsActivity,
+                        "APK download failed: ${err.localizedMessage}",
+                        Toast.LENGTH_LONG
+                    ).show()
+                }
+            } catch (ex: Exception) {
+                Log.e("SettingsActivity", "APK download or install failed unexpectedly", ex)
+                binding.tvDownloadProgress.text = "Update failed. Please try again."
+                Toast.makeText(this@SettingsActivity, "Update failed. Please try again.", Toast.LENGTH_LONG).show()
+            } finally {
+                binding.btnDownloadInstallApk.isEnabled = true
+                binding.btnCheckUpdates.isEnabled = true
+                binding.btnDownloadInstallApk.text = getString(R.string.btn_download_install_apk)
+            }
         }
     }
 
@@ -305,6 +374,10 @@ class SettingsActivity : AppCompatActivity() {
 
         window.statusBarColor = topBarBg
         window.navigationBarColor = bg
+        WindowInsetsControllerCompat(window, binding.settingsRoot).apply {
+            isAppearanceLightStatusBars = false
+            isAppearanceLightNavigationBars = !dark
+        }
 
         binding.settingsRoot.setBackgroundColor(bg)
         binding.settingsTopBar.setBackgroundColor(topBarBg)
@@ -348,5 +421,7 @@ class SettingsActivity : AppCompatActivity() {
             btn.setTextColor(textPrimary)
             btn.strokeColor = ColorStateList.valueOf(cardStroke)
         }
+        binding.btnViewCrashLog.setTextColor(accentText)
+        binding.btnViewCrashLog.strokeColor = ColorStateList.valueOf(cardStroke)
     }
 }

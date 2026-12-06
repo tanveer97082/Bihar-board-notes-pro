@@ -4,6 +4,8 @@
     android:id="@+id/rootContainer"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
+    android:clipToPadding="false"
+    android:fitsSystemWindows="false"
     android:orientation="vertical">
 
     <!-- Ultra-Clean 46dp Top App Bar: Active Screen Title left, Settings right ONLY -->

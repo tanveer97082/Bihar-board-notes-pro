@@ -5,6 +5,8 @@
     android:layout_width="match_parent"
     android:layout_height="match_parent"
     android:background="@color/surface_light_alt"
+    android:clipToPadding="false"
+    android:fitsSystemWindows="false"
     android:orientation="vertical">
 
     <!-- 48dp Top App Bar -->
@@ -44,9 +46,11 @@
     </LinearLayout>
 
     <ScrollView
+        android:id="@+id/settingsContent"
         android:layout_width="match_parent"
         android:layout_height="0dp"
         android:layout_weight="1"
+        android:clipToPadding="false"
         android:fillViewport="true">
 
         <LinearLayout
@@ -242,6 +246,16 @@
                         android:textSize="12.2sp"
                         app:cornerRadius="8dp"
                         app:strokeColor="@color/accent_danger" />
+
+                    <com.google.android.material.button.MaterialButton
+                        android:id="@+id/btnViewCrashLog"
+                        style="@style/Widget.Material3.Button.OutlinedButton"
+                        android:layout_width="match_parent"
+                        android:layout_height="40dp"
+                        android:layout_marginTop="8dp"
+                        android:text="View Crash Log"
+                        android:textSize="12.2sp"
+                        app:cornerRadius="8dp" />
                 </LinearLayout>
             </com.google.android.material.card.MaterialCardView>
 

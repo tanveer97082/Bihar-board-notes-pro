@@ -918,6 +918,7 @@
       let activeTest = null;
       let activeSection = 'A';
       let timerInterval = null;
+      let analyticsWarningShown = false;
 
       function defaultAnalytics() {
         return {
@@ -930,6 +931,64 @@
         };
       }
 
+      function showActionError(error) {
+        const detail = error && error.message ? error.message : String(error || 'Unknown error');
+        const notice = document.createElement('div');
+        notice.setAttribute('role', 'alert');
+        notice.textContent = 'This action could not be completed. ' + detail;
+        Object.assign(notice.style, {
+          position: 'fixed',
+          zIndex: '99999',
+          left: '12px',
+          right: '12px',
+          bottom: '16px',
+          padding: '12px 14px',
+          borderRadius: '8px',
+          background: '#7f1d1d',
+          color: '#fff',
+          font: '14px system-ui, sans-serif',
+          boxShadow: '0 4px 18px rgba(0,0,0,.25)'
+        });
+        document.body.appendChild(notice);
+        window.setTimeout(() => notice.remove(), 6000);
+        try {
+          if (window.AndroidBridge && window.AndroidBridge.reportWebError) {
+            window.AndroidBridge.reportWebError(detail, error && error.stack ? error.stack : '');
+          }
+        } catch (reportError) {
+          console.error('Could not report portal error', reportError);
+        }
+      }
+
+      function sanitizeMcq(question) {
+        const safeQuestion = Object.assign({}, question);
+        safeQuestion.question = typeof safeQuestion.question === 'string' ? safeQuestion.question : '';
+        safeQuestion.variants = Array.isArray(safeQuestion.variants)
+          ? safeQuestion.variants.filter(item => item && typeof item === 'object')
+          : [];
+        safeQuestion.options = Array.isArray(safeQuestion.options) ? safeQuestion.options : [];
+        safeQuestion.correctIndex = Number.isInteger(safeQuestion.correctIndex) ? safeQuestion.correctIndex : 0;
+        safeQuestion.explanation = typeof safeQuestion.explanation === 'string' ? safeQuestion.explanation : '';
+        return safeQuestion;
+      }
+
+      function sanitizeSubjective(question) {
+        const safeQuestion = Object.assign({}, question);
+        safeQuestion.question = typeof safeQuestion.question === 'string' ? safeQuestion.question : '';
+        safeQuestion.variants = Array.isArray(safeQuestion.variants)
+          ? safeQuestion.variants.filter(item => item && typeof item === 'object')
+          : [];
+        safeQuestion.answerPoints = Array.isArray(safeQuestion.answerPoints) ? safeQuestion.answerPoints : [];
+        return safeQuestion;
+      }
+
+      window.addEventListener('error', event => {
+        showActionError(event.error || event.message);
+      });
+      window.addEventListener('unhandledrejection', event => {
+        showActionError(event.reason);
+      });
+
       function loadAnalytics() {
         try {
           let raw = '';
@@ -939,17 +998,38 @@
             raw = localStorage.getItem(STORAGE_KEY) || '';
           }
           if (!raw) return defaultAnalytics();
-          const loaded = Object.assign(defaultAnalytics(), JSON.parse(raw));
+          const parsed = JSON.parse(raw);
+          if (!parsed || typeof parsed !== 'object' || Array.isArray(parsed)) return defaultAnalytics();
+          const loaded = Object.assign(defaultAnalytics(), parsed);
+          loaded.history = Array.isArray(loaded.history) ? loaded.history.filter(entry => entry && typeof entry === 'object') : [];
+          loaded.subjectStats = loaded.subjectStats && typeof loaded.subjectStats === 'object' && !Array.isArray(loaded.subjectStats) ? loaded.subjectStats : {};
+          loaded.chapterStats = loaded.chapterStats && typeof loaded.chapterStats === 'object' && !Array.isArray(loaded.chapterStats) ? loaded.chapterStats : {};
           const validSubjectIds = new Set(loadSubjectsIndex().map(subject => subject.id));
-          loaded.history = (loaded.history || []).filter(entry => validSubjectIds.has(entry.subjectId));
-          Object.keys(loaded.subjectStats || {}).forEach(subjectId => {
+          loaded.history = loaded.history.filter(entry => validSubjectIds.has(entry.subjectId));
+          Object.keys(loaded.subjectStats).forEach(subjectId => {
             if (!validSubjectIds.has(subjectId)) delete loaded.subjectStats[subjectId];
           });
-          Object.keys(loaded.chapterStats || {}).forEach(key => {
-            if (!validSubjectIds.has(loaded.chapterStats[key].subjectId)) delete loaded.chapterStats[key];
+          Object.keys(loaded.chapterStats).forEach(key => {
+            const stat = loaded.chapterStats[key];
+            if (!stat || !validSubjectIds.has(stat.subjectId)) delete loaded.chapterStats[key];
           });
+          const savedTest = loaded.resumableTest;
+          if (!savedTest || typeof savedTest !== 'object' || !validSubjectIds.has(savedTest.subjectId)) {
+            loaded.resumableTest = null;
+          } else {
+            savedTest.mcqs = Array.isArray(savedTest.mcqs) ? savedTest.mcqs.filter(item => item && typeof item === 'object').map(sanitizeMcq) : [];
+            savedTest.shortQuestions = Array.isArray(savedTest.shortQuestions) ? savedTest.shortQuestions.filter(item => item && typeof item === 'object').map(sanitizeSubjective) : [];
+            savedTest.longQuestions = Array.isArray(savedTest.longQuestions) ? savedTest.longQuestions.filter(item => item && typeof item === 'object').map(sanitizeSubjective) : [];
+            ['mcqAnswers', 'shortDrafts', 'shortScores', 'shortRevealed', 'longDrafts', 'longScores', 'longRevealed'].forEach(key => {
+              if (!savedTest[key] || typeof savedTest[key] !== 'object' || Array.isArray(savedTest[key])) savedTest[key] = {};
+            });
+            if (!savedTest.mcqs.length && !savedTest.shortQuestions.length && !savedTest.longQuestions.length) {
+              loaded.resumableTest = null;
+            }
+          }
           return loaded;
         } catch (e) {
+          console.error('Could not read saved analytics', e);
           return defaultAnalytics();
         }
       }
@@ -962,15 +1042,32 @@
           } else {
             localStorage.setItem(STORAGE_KEY, json);
           }
-        } catch (e) {}
+        } catch (e) {
+          console.error('Could not save practice progress', e);
+          if (!analyticsWarningShown) {
+            analyticsWarningShown = true;
+            showActionError('Practice progress could not be saved.');
+          }
+        }
       }
 
       function loadSubjectsIndex() {
         if (subjectsIndex.length > 0) return subjectsIndex;
         try {
           const raw = window.AndroidBridge ? window.AndroidBridge.getSubjectsIndexJson() : '[]';
-          subjectsIndex = JSON.parse(raw || '[]');
+          const parsed = JSON.parse(raw || '[]');
+          subjectsIndex = Array.isArray(parsed)
+            ? parsed.filter(subject => subject && typeof subject.id === 'string').map(subject => {
+              subject.nameHindi = typeof subject.nameHindi === 'string' ? subject.nameHindi : subject.id;
+              subject.nameEnglish = typeof subject.nameEnglish === 'string' ? subject.nameEnglish : subject.id;
+              subject.chapterSummaries = Array.isArray(subject.chapterSummaries)
+                ? subject.chapterSummaries.filter(chapter => chapter && typeof chapter === 'object')
+                : [];
+              return subject;
+            })
+            : [];
         } catch (e) {
+          console.error('Could not load subjects index', e);
           subjectsIndex = [];
         }
         return subjectsIndex;
@@ -980,8 +1077,19 @@
         if (modelPapers.length > 0) return modelPapers;
         try {
           const raw = window.AndroidBridge ? window.AndroidBridge.getModelPapersJson() : '[]';
-          modelPapers = JSON.parse(raw || '[]');
+          const validSubjectIds = new Set(loadSubjectsIndex().map(subject => subject.id));
+          const parsed = JSON.parse(raw || '[]');
+          modelPapers = Array.isArray(parsed)
+            ? parsed.filter(paper => paper && typeof paper.id === 'string' && validSubjectIds.has(paper.subjectId)).map(paper => {
+              paper.mcqs = Array.isArray(paper.mcqs) ? paper.mcqs.filter(item => item && typeof item === 'object').map(sanitizeMcq) : [];
+              paper.shortQuestions = Array.isArray(paper.shortQuestions) ? paper.shortQuestions.filter(item => item && typeof item === 'object').map(sanitizeSubjective) : [];
+              paper.longQuestions = Array.isArray(paper.longQuestions) ? paper.longQuestions.filter(item => item && typeof item === 'object').map(sanitizeSubjective) : [];
+              paper.predictedTopics = Array.isArray(paper.predictedTopics) ? paper.predictedTopics.filter(item => typeof item === 'string') : [];
+              return paper;
+            })
+            : [];
         } catch (e) {
+          console.error('Could not load model papers', e);
           modelPapers = [];
         }
         return modelPapers;
@@ -993,8 +1101,10 @@
           const raw = window.AndroidBridge && window.AndroidBridge.getPracticeBankJson
             ? window.AndroidBridge.getPracticeBankJson()
             : '{}';
-          practiceExtraBank = JSON.parse(raw || '{}');
+          const parsed = JSON.parse(raw || '{}');
+          practiceExtraBank = parsed && typeof parsed === 'object' && !Array.isArray(parsed) ? parsed : {};
         } catch (e) {
+          console.error('Could not load supplementary practice questions', e);
           practiceExtraBank = {};
         }
         return practiceExtraBank;
@@ -1003,11 +1113,28 @@
       function getSubjectFull(subjectId) {
         if (subjectCache[subjectId]) return subjectCache[subjectId];
         try {
+          if (!loadSubjectsIndex().some(subject => subject.id === subjectId)) {
+            throw new Error('Unsupported subject selection');
+          }
           const raw = window.AndroidBridge ? window.AndroidBridge.getSubjectJson(subjectId) : '{}';
           const data = JSON.parse(raw || '{}');
-          subjectCache[subjectId] = data;
-          return data;
+          if (!data || typeof data !== 'object' || Array.isArray(data)) throw new Error('Subject data is invalid');
+          const safeData = Object.assign({ id: subjectId, chapters: [] }, data);
+          safeData.chapters = Array.isArray(safeData.chapters)
+            ? safeData.chapters.filter(chapter => chapter && typeof chapter === 'object').map(chapter => {
+              ['mcqs', 'shortQuestions', 'longQuestions', 'importantFacts', 'keyPointGroups', 'definitions'].forEach(key => {
+                if (!Array.isArray(chapter[key])) chapter[key] = [];
+              });
+              chapter.mcqs = chapter.mcqs.filter(item => item && typeof item === 'object').map(sanitizeMcq);
+              chapter.shortQuestions = chapter.shortQuestions.filter(item => item && typeof item === 'object').map(sanitizeSubjective);
+              chapter.longQuestions = chapter.longQuestions.filter(item => item && typeof item === 'object').map(sanitizeSubjective);
+              return chapter;
+            })
+            : [];
+          subjectCache[subjectId] = safeData;
+          return safeData;
         } catch (e) {
+          console.error('Could not load subject data for ' + subjectId, e);
           return { id: subjectId, chapters: [] };
         }
       }
@@ -1052,7 +1179,13 @@
 
       function gatherSubjectPools(subjectId, chapterIds, difficultyFilter) {
         const sub = getSubjectFull(subjectId);
-        const extra = (loadPracticeExtraBank() || {})[subjectId] || { mcqs: [], shortQuestions: [], longQuestions: [] };
+        const rawExtra = (loadPracticeExtraBank() || {})[subjectId];
+        const extra = rawExtra && typeof rawExtra === 'object' && !Array.isArray(rawExtra)
+          ? rawExtra
+          : { mcqs: [], shortQuestions: [], longQuestions: [] };
+        extra.mcqs = Array.isArray(extra.mcqs) ? extra.mcqs.filter(item => item && typeof item === 'object').map(sanitizeMcq) : [];
+        extra.shortQuestions = Array.isArray(extra.shortQuestions) ? extra.shortQuestions.filter(item => item && typeof item === 'object').map(sanitizeSubjective) : [];
+        extra.longQuestions = Array.isArray(extra.longQuestions) ? extra.longQuestions.filter(item => item && typeof item === 'object').map(sanitizeSubjective) : [];
         const chapters = (sub.chapters || []).filter(ch => !chapterIds || chapterIds.length === 0 || chapterIds.includes(ch.id));
         const chMap = {};
         (sub.chapters || []).forEach(c => { chMap[c.id] = c.titleHindi; });
@@ -1147,7 +1280,7 @@
         return {
           id: 'test-' + Date.now(),
           subjectId: subjectId,
-          subjectHindi: pools.sub.nameHindi || subjectId,
+          subjectHindi: (pools.sub && pools.sub.nameHindi) || subjectId,
           title: title,
           durationMinutes: durationMin,
           remainingSec: durationMin * 60,
@@ -1172,6 +1305,13 @@
 
       // ==================== PURE-WHITE A4 QUESTION PAPER PDF GENERATOR ====================
       function buildPrintableTestPaperHtml(session) {
+        if (!session || typeof session !== 'object') throw new Error('The selected practice paper is unavailable');
+        session.mcqs = Array.isArray(session.mcqs) ? session.mcqs.map(sanitizeMcq) : [];
+        session.shortQuestions = Array.isArray(session.shortQuestions) ? session.shortQuestions.map(sanitizeSubjective) : [];
+        session.longQuestions = Array.isArray(session.longQuestions) ? session.longQuestions.map(sanitizeSubjective) : [];
+        session.mcqChoiceCap = Number.isFinite(session.mcqChoiceCap) ? session.mcqChoiceCap : session.mcqs.length;
+        session.shortChoiceCap = Number.isFinite(session.shortChoiceCap) ? session.shortChoiceCap : session.shortQuestions.length;
+        session.longChoiceCap = Number.isFinite(session.longChoiceCap) ? session.longChoiceCap : session.longQuestions.length;
         const isUrdu = session.subjectId === 'urdu';
         const labels = isUrdu ? ['الف', 'ب', 'ج', 'د'] : ['A', 'B', 'C', 'D'];
         const totalMarks = session.mcqChoiceCap + (session.shortChoiceCap * 2) + (session.longChoiceCap * 5);
@@ -1295,17 +1435,25 @@
       }
 
       function printSessionAsA4Pdf(session) {
-        const html = buildPrintableTestPaperHtml(session);
-        const safeName = (session.title || 'BSEB_Question_Paper').replace(/[^a-zA-Z0-9_\u0900-\u097F]+/g, '_').slice(0, 48);
-        if (window.AndroidBridge && window.AndroidBridge.printCustomHtmlDocument) {
-          window.AndroidBridge.printCustomHtmlDocument(html, safeName);
-        } else {
-          const w = window.open('', '_blank');
-          if (w) {
-            w.document.write(html);
-            w.document.close();
-            setTimeout(() => w.print(), 250);
+        try {
+          const html = buildPrintableTestPaperHtml(session);
+          if (!session.mcqs.length && !session.shortQuestions.length && !session.longQuestions.length) {
+            showActionError('This practice paper has no questions to print.');
+            return;
           }
+          const safeName = (session.title || 'BSEB_Question_Paper').replace(/[^a-zA-Z0-9_\u0900-\u097F]+/g, '_').slice(0, 48);
+          if (window.AndroidBridge && window.AndroidBridge.printCustomHtmlDocument) {
+            window.AndroidBridge.printCustomHtmlDocument(html, safeName);
+          } else {
+            const w = window.open('', '_blank');
+            if (w) {
+              w.document.write(html);
+              w.document.close();
+              setTimeout(() => w.print(), 250);
+            }
+          }
+        } catch (error) {
+          showActionError(error);
         }
       }
 
@@ -1451,9 +1599,13 @@
       }
 
       function buildSessionFromCatalogItem(item, modeOverride) {
+        if (!item || typeof item !== 'object') return null;
         const mode = modeOverride || launchPracticeMode || 'timed';
         if (item.sourceType === 'model' && item.paperRef) {
           const p = item.paperRef;
+          const mcqs = Array.isArray(p.mcqs) ? p.mcqs.filter(question => question && typeof question === 'object').map(sanitizeMcq) : [];
+          const shortQuestions = Array.isArray(p.shortQuestions) ? p.shortQuestions.filter(question => question && typeof question === 'object').map(sanitizeSubjective) : [];
+          const longQuestions = Array.isArray(p.longQuestions) ? p.longQuestions.filter(question => question && typeof question === 'object').map(sanitizeSubjective) : [];
           return {
             id: p.id + '-' + Date.now(),
             subjectId: p.subjectId,
@@ -1463,12 +1615,12 @@
             durationMinutes: p.durationMinutes || 195,
             remainingSec: (p.durationMinutes || 195) * 60,
             practiceMode: mode,
-            mcqChoiceCap: p.mcqChoiceCap || Math.max(1, Math.floor((p.mcqs || []).length / 2)),
-            shortChoiceCap: p.shortChoiceCap || Math.max(1, Math.floor((p.shortQuestions || []).length / 2)),
-            longChoiceCap: p.longChoiceCap || Math.max(1, Math.floor((p.longQuestions || []).length / 2)),
-            mcqs: p.mcqs || [],
-            shortQuestions: p.shortQuestions || [],
-            longQuestions: p.longQuestions || [],
+            mcqChoiceCap: p.mcqChoiceCap || Math.max(1, Math.floor(mcqs.length / 2)),
+            shortChoiceCap: p.shortChoiceCap || Math.max(1, Math.floor(shortQuestions.length / 2)),
+            longChoiceCap: p.longChoiceCap || Math.max(1, Math.floor(longQuestions.length / 2)),
+            mcqs: mcqs,
+            shortQuestions: shortQuestions,
+            longQuestions: longQuestions,
             mcqAnswers: {},
             shortDrafts: {},
             shortScores: {},
@@ -1787,9 +1939,13 @@
         let savedBookmarks = [];
         try {
           if (window.AndroidBridge && window.AndroidBridge.getBookmarksJson) {
-            savedBookmarks = JSON.parse(window.AndroidBridge.getBookmarksJson() || '[]') || [];
+            const parsedBookmarks = JSON.parse(window.AndroidBridge.getBookmarksJson() || '[]');
+            savedBookmarks = Array.isArray(parsedBookmarks) ? parsedBookmarks.filter(bookmark => bookmark && typeof bookmark === 'object') : [];
           }
-        } catch (e) {}
+        } catch (e) {
+          console.error('Could not load saved bookmarks', e);
+          showActionError('Saved bookmarks could not be loaded.');
+        }
         const validSubjectIds = new Set(subs.map(subject => subject.id));
         savedBookmarks = savedBookmarks.filter(bookmark => validSubjectIds.has(bookmark.subjectId));
         if (savedBookmarks.length > 0) {
@@ -1965,7 +2121,7 @@
             } else if (act === 'ch-weak-only') {
               const stats = analytics.chapterStats || {};
               const weakIds = Object.values(stats)
-                .filter(st => st.subjectId === builderSubjectId && st.total > 0 && (st.correct / st.total) < 0.75)
+                .filter(st => st && st.subjectId === builderSubjectId && st.total > 0 && (st.correct / st.total) < 0.75)
                 .map(st => st.chapterId);
               if (weakIds.length > 0) {
                 builderSelectedChapters = new Set(weakIds);
@@ -2057,6 +2213,10 @@
       }
 
       function launchInTestsTab(payload) {
+        if (!payload || typeof payload !== 'object') {
+          showActionError('Test configuration is unavailable.');
+          return;
+        }
         if (window.AndroidBridge && window.AndroidBridge.launchTestFromDashboard) {
           window.AndroidBridge.launchTestFromDashboard(JSON.stringify(payload));
         } else {
@@ -2107,9 +2267,17 @@
 
       function startCatalogSetById(setId) {
         const catalog = getPracticeSetsCatalog();
-        const item = catalog.find(x => x.id === setId) || catalog[0];
-        if (!item) return;
+        const item = catalog.find(x => x.id === setId);
+        if (!item) {
+          showActionError(catalog.length ? 'The selected practice set is unavailable.' : 'No practice sets are available.');
+          return;
+        }
         activeTest = buildSessionFromCatalogItem(item, launchPracticeMode);
+        if (!activeTest || !(activeTest.mcqs.length + activeTest.shortQuestions.length + activeTest.longQuestions.length)) {
+          activeTest = null;
+          showActionError('This set has no questions available yet.');
+          return;
+        }
         activeSection = activeTest.mcqs.length > 0 ? 'A' : (activeTest.shortQuestions.length > 0 ? 'B' : 'C');
         analytics.resumableTest = activeTest;
         persistAnalytics();
@@ -2251,6 +2419,11 @@
         const subs = loadSubjectsIndex();
         const catalog = getPracticeSetsCatalog();
         const years = [2026, 2025, 2024, 2023, 2022, 2021, 2020, 2019, 2018];
+
+        if (!subs.length || !catalog.length) {
+          document.getElementById('app').innerHTML = '<div class="card">Practice sets are temporarily unavailable. Please try again later.</div>';
+          return;
+        }
 
         let html = `
           <div class="cat-strip" role="tablist">
@@ -2688,10 +2861,23 @@
       window.startConfiguredTest = function (jsonStr) {
         try {
           const cfg = JSON.parse(jsonStr);
+          if (!cfg || typeof cfg !== 'object' || Array.isArray(cfg)) throw new Error('Test configuration is invalid');
           analytics = loadAnalytics();
           if (cfg.type === 'resume' && analytics.resumableTest) {
-            activeTest = analytics.resumableTest;
-            activeSection = 'A';
+            activeTest = Object.assign({
+              mcqs: [],
+              shortQuestions: [],
+              longQuestions: [],
+              mcqAnswers: {},
+              shortDrafts: {},
+              shortScores: {},
+              shortRevealed: {},
+              longDrafts: {},
+              longScores: {},
+              longRevealed: {},
+              submitted: false
+            }, analytics.resumableTest);
+            activeSection = activeTest.mcqs.length ? 'A' : (activeTest.shortQuestions.length ? 'B' : 'C');
             startTimer();
             renderTestsView();
           } else if (cfg.type === 'model') {
@@ -2712,13 +2898,20 @@
               cfg.difficulty || 'board',
               cfg.practiceMode || 'timed'
             );
+            if (!(activeTest.mcqs.length + activeTest.shortQuestions.length + activeTest.longQuestions.length)) {
+              activeTest = null;
+              showActionError('No questions are available for this selection.');
+              return;
+            }
             activeSection = activeTest.mcqs.length > 0 ? 'A' : (activeTest.shortQuestions.length > 0 ? 'B' : 'C');
             analytics.resumableTest = activeTest;
             persistAnalytics();
             startTimer();
             renderTestsView();
           }
-        } catch (e) {}
+        } catch (e) {
+          showActionError(e);
+        }
       };
 
       window.setAppTheme = function (isDark) {
@@ -2733,7 +2926,9 @@
         if (window.AndroidBridge && window.AndroidBridge.isDarkThemeActive) {
           window.setAppTheme(!!window.AndroidBridge.isDarkThemeActive());
         }
-      } catch (e) {}
+      } catch (e) {
+        console.error('Could not apply saved app theme', e);
+      }
       loadSubjectsIndex();
       loadPracticeExtraBank();
       if (MODE === 'tests') {

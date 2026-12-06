@@ -9,14 +9,17 @@ import android.graphics.Color
 import android.graphics.Typeface
 import android.net.Uri
 import android.os.Bundle
+import android.util.Log
 import android.text.Editable
 import android.text.TextWatcher
 import android.util.Base64
 import android.util.TypedValue
 import android.view.View
 import android.view.ViewGroup
+import android.widget.CompoundButton
 import android.webkit.JavascriptInterface
 import android.webkit.WebSettings
+import android.webkit.WebResourceRequest
 import android.webkit.WebView
 import android.webkit.WebViewClient
 import android.widget.AdapterView
@@ -28,8 +31,10 @@ import androidx.activity.OnBackPressedCallback
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.appcompat.app.AppCompatActivity
 import androidx.core.content.ContextCompat
+import androidx.core.view.WindowInsetsControllerCompat
 import androidx.webkit.WebSettingsCompat
 import androidx.webkit.WebViewFeature
+import com.google.android.material.button.MaterialButtonToggleGroup
 import com.bseb.revisionnotes.databinding.ActivityMainBinding
 import com.bseb.revisionnotes.databinding.DialogPrintStudioBinding
 import com.bseb.revisionnotes.databinding.DialogSearchablePickerBinding
@@ -86,14 +91,23 @@ class MainActivity : AppCompatActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         AppPreferences.applyNightMode(AppPreferences.getThemeMode(this))
         super.onCreate(savedInstanceState)
+        CrashLog.install(this)
         binding = ActivityMainBinding.inflate(layoutInflater)
         setContentView(binding.root)
+        SystemBarInsets.apply(window, binding.rootContainer, binding.topAppBar, binding.bottomNav)
+        CrashLog.showPreviousCrashNotice(this)
 
         repository = NotesRepository(this)
-        subjectSummaries = repository.getSubjectSummaries()
+        subjectSummaries = try {
+            repository.getSubjectSummaries()
+        } catch (ex: Exception) {
+            Log.e("MainActivity", "Unable to load subjects index", ex)
+            Toast.makeText(this, "Subject data is unavailable. Please reinstall the app.", Toast.LENGTH_LONG).show()
+            emptyList()
+        }
         printState = AppPreferences.buildInitialPrintState(this)
 
-        configureWebViews()
+        runUiSafely("Initialize WebView") { configureWebViews() }
         setupTopBar()
         setupNotesDropdownBarAndUtilities()
         setupBottomNavigation()
@@ -102,32 +116,78 @@ class MainActivity : AppCompatActivity() {
         if (subjectSummaries.isNotEmpty()) {
             val savedDefault = AppPreferences.getDefaultSubjectId(this)
             val initialSubjectId = subjectSummaries.firstOrNull { it.id == savedDefault }?.id
-                ?: subjectSummaries.first().id
-            loadSubject(initialSubjectId, initialChapterId = 1, switchToNotes = false)
+                ?: subjectSummaries.firstOrNull()?.id
+            if (initialSubjectId != null) {
+                loadSubject(initialSubjectId, initialChapterId = 1, switchToNotes = false)
+            }
         }
 
         // Load Dashboard (default front tab) and Tests Portal offline assets (NO auto-update popups on launch)
-        binding.dashboardWebView.loadUrl("file:///android_asset/exam_portal.html?mode=dashboard")
-        binding.testsWebView.loadUrl("file:///android_asset/exam_portal.html?mode=tests")
+        try {
+            binding.dashboardWebView.loadUrl("file:///android_asset/exam_portal.html?mode=dashboard")
+            binding.testsWebView.loadUrl("file:///android_asset/exam_portal.html?mode=tests")
+        } catch (ex: Exception) {
+            Log.e("MainActivity", "Unable to load the offline study portal", ex)
+            showActionError("Study portal could not be loaded.")
+        }
         switchTab(R.id.nav_dashboard)
-        applyLiveThemeToUi()
+        runUiSafely("Apply app theme") { applyLiveThemeToUi() }
     }
 
     override fun onResume() {
         super.onResume()
-        applyLiveThemeToUi()
-        if (dashboardWebViewReady) {
-            binding.dashboardWebView.evaluateJavascript("if (window.refreshDashboard) window.refreshDashboard();", null)
+        runUiSafely("Refresh app UI") {
+            applyLiveThemeToUi()
+            if (dashboardWebViewReady) {
+                binding.dashboardWebView.evaluateJavascript("if (window.refreshDashboard) window.refreshDashboard();", null)
+            }
         }
     }
 
     override fun onConfigurationChanged(newConfig: Configuration) {
         super.onConfigurationChanged(newConfig)
-        applyLiveThemeToUi()
+        runUiSafely("Refresh app theme") { applyLiveThemeToUi() }
     }
 
     private fun openSettingsScreen() {
         startActivity(Intent(this, SettingsActivity::class.java))
+    }
+
+    private fun runUiSafely(action: String, block: () -> Unit) {
+        try {
+            block()
+        } catch (ex: Exception) {
+            Log.e("MainActivity", "$action failed", ex)
+            showActionError("$action could not be completed. Please try again.")
+        }
+    }
+
+    private fun showActionError(message: String) {
+        Toast.makeText(this, message, Toast.LENGTH_LONG).show()
+    }
+
+    private fun setSafeClickListener(view: View, action: String, block: () -> Unit) {
+        view.setOnClickListener { runUiSafely(action, block) }
+    }
+
+    private fun setSafeToggleListener(
+        group: MaterialButtonToggleGroup,
+        action: String,
+        onChange: (checkedId: Int, isChecked: Boolean) -> Unit
+    ) {
+        group.addOnButtonCheckedListener { _, checkedId, isChecked ->
+            runUiSafely(action) { onChange(checkedId, isChecked) }
+        }
+    }
+
+    private fun setSafeSwitchListener(
+        button: CompoundButton,
+        action: String,
+        onChange: (isChecked: Boolean) -> Unit
+    ) {
+        button.setOnCheckedChangeListener { _, isChecked ->
+            runUiSafely(action) { onChange(isChecked) }
+        }
     }
 
     private fun buildThemedSpinnerAdapter(items: List<String>, dark: Boolean): ArrayAdapter<String> {
@@ -200,6 +260,10 @@ class MainActivity : AppCompatActivity() {
 
         window.statusBarColor = topBarBg
         window.navigationBarColor = panelBg
+        WindowInsetsControllerCompat(window, binding.rootContainer).apply {
+            isAppearanceLightStatusBars = false
+            isAppearanceLightNavigationBars = !dark
+        }
 
         binding.topAppBar.setBackgroundColor(topBarBg)
         binding.rootContainer.setBackgroundColor(surfaceBg)
@@ -270,7 +334,10 @@ class MainActivity : AppCompatActivity() {
 
         fun setupCommon(webView: WebView, allowZoom: Boolean, forceLightOnly: Boolean) {
             webView.setBackgroundColor(if (forceLightOnly) Color.WHITE else Color.parseColor("#F4F7F9"))
-            val ws = webView.settings
+            val ws = runCatching { webView.settings }.getOrNull() ?: run {
+                showActionError("Web content is unavailable on this device.")
+                return
+            }
             ws.javaScriptEnabled = true
             ws.domStorageEnabled = true
             ws.allowFileAccess = true
@@ -305,8 +372,26 @@ class MainActivity : AppCompatActivity() {
                 val jsDark = if (AppPreferences.isDarkThemeActive(this@MainActivity)) "true" else "false"
                 view?.evaluateJavascript("if (window.setAppTheme) window.setAppTheme($jsDark);", null)
             }
+
+            override fun onReceivedError(
+                view: WebView?,
+                request: WebResourceRequest?,
+                error: android.webkit.WebResourceError?
+            ) {
+                super.onReceivedError(view, request, error)
+                if (request?.isForMainFrame == true) showWebViewError(view, "Dashboard")
+            }
         }
-        binding.notesWebView.webViewClient = WebViewClient()
+        binding.notesWebView.webViewClient = object : WebViewClient() {
+            override fun onReceivedError(
+                view: WebView?,
+                request: WebResourceRequest?,
+                error: android.webkit.WebResourceError?
+            ) {
+                super.onReceivedError(view, request, error)
+                if (request?.isForMainFrame == true) showWebViewError(view, "Notes")
+            }
+        }
         binding.testsWebView.webViewClient = object : WebViewClient() {
             override fun onPageFinished(view: WebView?, url: String?) {
                 super.onPageFinished(view, url)
@@ -319,13 +404,31 @@ class MainActivity : AppCompatActivity() {
                     dispatchTestLaunchJs(pending)
                 }
             }
+
+            override fun onReceivedError(
+                view: WebView?,
+                request: WebResourceRequest?,
+                error: android.webkit.WebResourceError?
+            ) {
+                super.onReceivedError(view, request, error)
+                if (request?.isForMainFrame == true) showWebViewError(view, "Practice sets")
+            }
         }
+    }
+
+    private fun showWebViewError(view: WebView?, section: String) {
+        Log.e("MainActivity", "$section page failed to load")
+        val safeView = view ?: return
+        val html = "<!doctype html><meta charset=\"utf-8\"><body style=\"font:16px sans-serif;padding:24px;color:#334155\">$section could not be loaded. Please close and reopen this section.</body>"
+        runCatching {
+            safeView.loadDataWithBaseURL("file:///android_asset/", html, "text/html", "UTF-8", null)
+        }.onFailure { Log.e("MainActivity", "Unable to display WebView fallback", it) }
     }
 
     private fun setupTopBar() {
         updateTopBarTitleForTab(activeTabId)
 
-        binding.btnOpenSettings.setOnClickListener {
+        setSafeClickListener(binding.btnOpenSettings, "Open Settings") {
             openSettingsScreen()
         }
     }
@@ -369,29 +472,29 @@ class MainActivity : AppCompatActivity() {
             override fun onNothingSelected(parent: AdapterView<*>?) = Unit
         }
 
-        binding.btnChapterUnitPicker.setOnClickListener {
+        setSafeClickListener(binding.btnChapterUnitPicker, "Open chapter selector") {
             showSearchableChapterUnitPicker()
         }
 
-        binding.btnNotesPrintStudio.setOnClickListener {
+        setSafeClickListener(binding.btnNotesPrintStudio, "Open Print Studio") {
             showPrintStudioModal()
         }
 
-        binding.btnNotesExportPdf.setOnClickListener {
+        setSafeClickListener(binding.btnNotesExportPdf, "Export A4 PDF") {
             triggerPrintManagerExport()
         }
 
-        binding.btnJumpTheory.setOnClickListener {
+        setSafeClickListener(binding.btnJumpTheory, "Open theory") {
             binding.notesWebView.evaluateJavascript("if (window.jumpToNotesSection) window.jumpToNotesSection('theory');", null)
         }
-        binding.btnJumpTables.setOnClickListener {
+        setSafeClickListener(binding.btnJumpTables, "Open tables and diagrams") {
             binding.notesWebView.evaluateJavascript("if (window.jumpToNotesSection) window.jumpToNotesSection('tables');", null)
         }
-        binding.btnJumpPyqs.setOnClickListener {
+        setSafeClickListener(binding.btnJumpPyqs, "Open previous questions") {
             binding.notesWebView.evaluateJavascript("if (window.jumpToNotesSection) window.jumpToNotesSection('pyqs');", null)
         }
 
-        binding.btnToggleChapterSearch.setOnClickListener {
+        setSafeClickListener(binding.btnToggleChapterSearch, "Search chapter") {
             val showing = binding.chapterSearchBar.visibility == View.VISIBLE
             if (showing) {
                 closeChapterSearchBar()
@@ -409,53 +512,61 @@ class MainActivity : AppCompatActivity() {
             override fun afterTextChanged(s: Editable?) = Unit
         })
 
-        binding.btnSearchPrev.setOnClickListener {
+        setSafeClickListener(binding.btnSearchPrev, "Find previous match") {
             runInChapterSearch(binding.etChapterSearchInput.text?.toString().orEmpty(), -1)
         }
-        binding.btnSearchNext.setOnClickListener {
+        setSafeClickListener(binding.btnSearchNext, "Find next match") {
             runInChapterSearch(binding.etChapterSearchInput.text?.toString().orEmpty(), 1)
         }
-        binding.btnSearchClose.setOnClickListener {
+        setSafeClickListener(binding.btnSearchClose, "Close chapter search") {
             closeChapterSearchBar()
         }
 
         binding.btnBookmarkChapter.setOnClickListener {
-            val sub = activeSubject ?: return@setOnClickListener
-            val ch = sub.chapters.firstOrNull { it.id == activeChapterId } ?: sub.chapters.firstOrNull() ?: return@setOnClickListener
-            val saved = AppPreferences.toggleChapterBookmark(
-                context = this,
-                subjectId = sub.id,
-                subjectHindi = sub.nameHindi,
-                chapterId = ch.id,
-                chapterTitle = ch.titleHindi
-            )
-            updateBookmarkButtonUi()
-            if (dashboardWebViewReady) {
-                binding.dashboardWebView.evaluateJavascript("if (window.refreshDashboard) window.refreshDashboard();", null)
+            runUiSafely("Bookmark chapter") {
+                val sub = activeSubject ?: return@runUiSafely
+                val ch = sub.chapters.firstOrNull { it.id == activeChapterId }
+                    ?: sub.chapters.firstOrNull()
+                    ?: return@runUiSafely
+                val saved = AppPreferences.toggleChapterBookmark(
+                    context = this,
+                    subjectId = sub.id,
+                    subjectHindi = sub.nameHindi,
+                    chapterId = ch.id,
+                    chapterTitle = ch.titleHindi
+                )
+                updateBookmarkButtonUi()
+                if (dashboardWebViewReady) {
+                    binding.dashboardWebView.evaluateJavascript("if (window.refreshDashboard) window.refreshDashboard();", null)
+                }
+                Toast.makeText(
+                    this,
+                    if (saved) "Bookmarked: ${ch.titleHindi}" else "Bookmark removed",
+                    Toast.LENGTH_SHORT
+                ).show()
             }
-            Toast.makeText(
-                this,
-                if (saved) "Bookmarked: ${ch.titleHindi}" else "Bookmark removed",
-                Toast.LENGTH_SHORT
-            ).show()
         }
 
     }
 
     private fun closeChapterSearchBar() {
-        binding.chapterSearchBar.visibility = View.GONE
-        binding.etChapterSearchInput.setText("")
-        binding.tvSearchMatchCount.text = ""
-        binding.notesWebView.evaluateJavascript("if (window.clearNotesSearch) window.clearNotesSearch();", null)
+        runUiSafely("Close chapter search") {
+            binding.chapterSearchBar.visibility = View.GONE
+            binding.etChapterSearchInput.setText("")
+            binding.tvSearchMatchCount.text = ""
+            binding.notesWebView.evaluateJavascript("if (window.clearNotesSearch) window.clearNotesSearch();", null)
+        }
     }
 
     private fun runInChapterSearch(query: String, stepDir: Int) {
-        val qJson = JSONObject.quote(query)
-        binding.notesWebView.evaluateJavascript(
-            "window.searchInNotes ? window.searchInNotes($qJson, $stepDir) : '0/0';"
-        ) { raw ->
-            val cleaned = raw?.trim('"').orEmpty()
-            binding.tvSearchMatchCount.text = if (query.isBlank()) "" else cleaned
+        runUiSafely("Search chapter") {
+            val qJson = JSONObject.quote(query)
+            binding.notesWebView.evaluateJavascript(
+                "window.searchInNotes ? window.searchInNotes($qJson, $stepDir) : '0/0';"
+            ) { raw ->
+                val cleaned = raw?.trim('"').orEmpty()
+                binding.tvSearchMatchCount.text = if (query.isBlank()) "" else cleaned
+            }
         }
     }
 
@@ -532,7 +643,7 @@ class MainActivity : AppCompatActivity() {
         pBind.etPickerSearch.setTextColor(primaryInk)
         pBind.etPickerSearch.setHintTextColor(secondaryInk)
         pBind.etPickerSearch.hint = if (isUrdu) "🔍 سبق یا باب تلاش کریں..." else "🔍 Filter units or chapters..."
-        pBind.btnClosePicker.setOnClickListener { dialog.dismiss() }
+        setSafeClickListener(pBind.btnClosePicker, "Close chapter selector") { dialog.dismiss() }
 
         val dp = resources.displayMetrics.density
         val padH = (10 * dp).roundToInt()
@@ -570,12 +681,14 @@ class MainActivity : AppCompatActivity() {
                         setPadding(padH, (10 * dp).roundToInt(), padH, (5 * dp).roundToInt())
                         setBackgroundColor(if (isUnitSelected) highlightBg else Color.TRANSPARENT)
                         setOnClickListener {
-                            activeUnitId = unit.id
-                            activeScope = ExportScope.UNIT
-                            populateDropdownAdapters()
-                            updateChapterUnitPickerLabel()
-                            renderNotesDocument()
-                            dialog.dismiss()
+                            runUiSafely("Select unit") {
+                                activeUnitId = unit.id
+                                activeScope = ExportScope.UNIT
+                                populateDropdownAdapters()
+                                updateChapterUnitPickerLabel()
+                                renderNotesDocument()
+                                dialog.dismiss()
+                            }
                         }
                     }
                     pBind.pickerItemsContainer.addView(unitRow)
@@ -591,14 +704,16 @@ class MainActivity : AppCompatActivity() {
                             setPadding((16 * dp).roundToInt(), padV, padH, padV)
                             setBackgroundColor(if (isSelected) highlightBg else Color.TRANSPARENT)
                             setOnClickListener {
-                                activeChapterId = ch.id
-                                activeUnitId = ch.unitId
-                                activeScope = ExportScope.SINGLE
-                                populateDropdownAdapters()
-                                updateChapterUnitPickerLabel()
-                                updateBookmarkButtonUi()
-                                renderNotesDocument()
-                                dialog.dismiss()
+                                runUiSafely("Select chapter") {
+                                    activeChapterId = ch.id
+                                    activeUnitId = ch.unitId
+                                    activeScope = ExportScope.SINGLE
+                                    populateDropdownAdapters()
+                                    updateChapterUnitPickerLabel()
+                                    updateBookmarkButtonUi()
+                                    renderNotesDocument()
+                                    dialog.dismiss()
+                                }
                             }
                         }
                         pBind.pickerItemsContainer.addView(chRow)
@@ -617,13 +732,15 @@ class MainActivity : AppCompatActivity() {
                         setPadding(padH, padV, padH, padV)
                         setBackgroundColor(if (isSelected) highlightBg else Color.TRANSPARENT)
                         setOnClickListener {
-                            activeChapterId = ch.id
-                            activeScope = ExportScope.SINGLE
-                            populateDropdownAdapters()
-                            updateChapterUnitPickerLabel()
-                            updateBookmarkButtonUi()
-                            renderNotesDocument()
-                            dialog.dismiss()
+                            runUiSafely("Select chapter") {
+                                activeChapterId = ch.id
+                                activeScope = ExportScope.SINGLE
+                                populateDropdownAdapters()
+                                updateChapterUnitPickerLabel()
+                                updateBookmarkButtonUi()
+                                renderNotesDocument()
+                                dialog.dismiss()
+                            }
                         }
                     }
                     pBind.pickerItemsContainer.addView(chRow)
@@ -657,8 +774,14 @@ class MainActivity : AppCompatActivity() {
         binding.bottomNav.isItemActiveIndicatorEnabled = false
         binding.bottomNav.selectedItemId = R.id.nav_dashboard
         binding.bottomNav.setOnItemSelectedListener { item ->
-            switchTab(item.itemId)
-            true
+            try {
+                switchTab(item.itemId)
+                true
+            } catch (ex: Exception) {
+                Log.e("MainActivity", "Unable to switch tabs", ex)
+                showActionError("This section could not be opened.")
+                false
+            }
         }
     }
 
@@ -677,6 +800,7 @@ class MainActivity : AppCompatActivity() {
     }
 
     private fun switchTab(tabId: Int) {
+        if (tabId !in setOf(R.id.nav_dashboard, R.id.nav_notes, R.id.nav_tests)) return
         activeTabId = tabId
         updateTopBarTitleForTab(tabId)
         binding.dashboardWebView.visibility = if (tabId == R.id.nav_dashboard) View.VISIBLE else View.GONE
@@ -690,7 +814,11 @@ class MainActivity : AppCompatActivity() {
         if (tabId == R.id.nav_dashboard && dashboardWebViewReady) {
             binding.dashboardWebView.evaluateJavascript("if (window.refreshDashboard) window.refreshDashboard();", null)
         } else if (tabId == R.id.nav_notes && !notesRenderedOnce) {
-            renderNotesDocument()
+            if (activeSubject != null) {
+                renderNotesDocument()
+            } else {
+                showNotesUnavailableMessage()
+            }
         }
     }
 
@@ -711,7 +839,12 @@ class MainActivity : AppCompatActivity() {
                 switchTab(R.id.nav_notes)
             }
         } catch (ex: Exception) {
-            Toast.makeText(this, "डेटा लोड करने में त्रुटि: ${ex.localizedMessage}", Toast.LENGTH_SHORT).show()
+            Log.e("MainActivity", "Unable to load subject $subjectId", ex)
+            Toast.makeText(
+                this,
+                ex.localizedMessage ?: "विषय डेटा लोड नहीं हो सका।",
+                Toast.LENGTH_LONG
+            ).show()
         }
     }
 
@@ -730,41 +863,68 @@ class MainActivity : AppCompatActivity() {
     }
 
     private fun renderNotesDocument() {
-        val sub = activeSubject ?: return
+        val sub = activeSubject ?: run {
+            showNotesUnavailableMessage()
+            return
+        }
         val chapters = getSelectedChapters()
-        if (chapters.isEmpty()) return
+        if (chapters.isEmpty()) {
+            showNotesUnavailableMessage()
+            return
+        }
 
         notesRenderedOnce = true
         updateStudioEstimateBanner()
         binding.tvSearchMatchCount.text = ""
 
         val dm = resources.displayMetrics
-        val density = dm.density.coerceAtLeast(1.0f)
-        val xdpi = if (dm.xdpi > 72f) dm.xdpi else (160f * density)
-        val ydpi = if (dm.ydpi > 72f) dm.ydpi else (160f * density)
+        val density = dm.density.takeIf { it.isFinite() && it > 0f } ?: 1.0f
+        val xdpi = dm.xdpi.takeIf { it.isFinite() && it > 72f } ?: (160f * density)
+        val ydpi = dm.ydpi.takeIf { it.isFinite() && it > 72f } ?: (160f * density)
         val cssPxPerMmX = (xdpi / 25.4f) / density
         val cssPxPerMmY = (ydpi / 25.4f) / density
 
-        val html = PrintOptimizerManager.buildOfflineA4Document(
-            subject = sub,
-            chapters = chapters,
-            scope = activeScope,
-            state = printState,
-            cssPxPerMmX = cssPxPerMmX,
-            cssPxPerMmY = cssPxPerMmY,
-            screenXdpi = xdpi
-        )
+        try {
+            val html = PrintOptimizerManager.buildOfflineA4Document(
+                subject = sub,
+                chapters = chapters,
+                scope = activeScope,
+                state = printState,
+                cssPxPerMmX = cssPxPerMmX,
+                cssPxPerMmY = cssPxPerMmY,
+                screenXdpi = xdpi
+            )
+            binding.notesWebView.loadDataWithBaseURL(
+                "file:///android_asset/",
+                html,
+                "text/html",
+                "UTF-8",
+                null
+            )
+        } catch (ex: Exception) {
+            Log.e("MainActivity", "Unable to render A4 notes", ex)
+            showNotesUnavailableMessage()
+            showActionError("Notes could not be rendered for this selection.")
+        }
+    }
 
-        binding.notesWebView.loadDataWithBaseURL(
-            "file:///android_asset/",
-            html,
-            "text/html",
-            "UTF-8",
-            null
-        )
+    private fun showNotesUnavailableMessage() {
+        val message = if (subjectSummaries.isEmpty()) {
+            "Subject data is unavailable. Please reinstall the app."
+        } else {
+            "No chapters are available for this subject yet."
+        }
+        val html = "<!doctype html><meta charset=\"utf-8\"><body style=\"font:16px sans-serif;padding:24px;color:#334155\">${message}</body>"
+        runCatching {
+            binding.notesWebView.loadDataWithBaseURL("file:///android_asset/", html, "text/html", "UTF-8", null)
+        }.onFailure { Log.e("MainActivity", "Unable to show notes fallback", it) }
     }
 
     private fun showPrintStudioModal() {
+        if (activeSubject == null) {
+            showActionError("Notes are unavailable because subject data could not be loaded.")
+            return
+        }
         val dialog = BottomSheetDialog(this)
         val modalBinding = DialogPrintStudioBinding.inflate(layoutInflater)
         dialog.setContentView(modalBinding.root)
@@ -773,26 +933,26 @@ class MainActivity : AppCompatActivity() {
 
         syncStudioModalViews(modalBinding)
 
-        modalBinding.btnCloseStudioModal.setOnClickListener { dialog.dismiss() }
+        setSafeClickListener(modalBinding.btnCloseStudioModal, "Close Print Studio") { dialog.dismiss() }
 
-        modalBinding.btnPresetPocket.setOnClickListener {
+        setSafeClickListener(modalBinding.btnPresetPocket, "Apply Pocket preset") {
             printState = PrintOptimizerManager.pocketPreset(printState.orientation)
             syncStudioModalViews(modalBinding)
             renderNotesDocument()
         }
-        modalBinding.btnPresetExam.setOnClickListener {
+        setSafeClickListener(modalBinding.btnPresetExam, "Apply Exam Print preset") {
             printState = PrintOptimizerManager.examPreset(printState.orientation)
             syncStudioModalViews(modalBinding)
             renderNotesDocument()
         }
-        modalBinding.btnPresetLarge.setOnClickListener {
+        setSafeClickListener(modalBinding.btnPresetLarge, "Apply Large Print preset") {
             printState = PrintOptimizerManager.largePrintPreset(printState.orientation)
             syncStudioModalViews(modalBinding)
             renderNotesDocument()
         }
 
-        modalBinding.orientationToggleGroup.addOnButtonCheckedListener { _, checkedId, isChecked ->
-            if (!isChecked) return@addOnButtonCheckedListener
+        setSafeToggleListener(modalBinding.orientationToggleGroup, "Change page orientation") { checkedId, isChecked ->
+            if (!isChecked) return@setSafeToggleListener
             val newOrient = if (checkedId == R.id.btnOrientLandscape) PageOrientation.LANDSCAPE else PageOrientation.PORTRAIT
             if (newOrient != printState.orientation) {
                 val adjustedCols = if (newOrient == PageOrientation.PORTRAIT && printState.columnCount == 3) 2 else printState.columnCount
@@ -802,8 +962,8 @@ class MainActivity : AppCompatActivity() {
             }
         }
 
-        modalBinding.colToggleGroup.addOnButtonCheckedListener { _, checkedId, isChecked ->
-            if (!isChecked) return@addOnButtonCheckedListener
+        setSafeToggleListener(modalBinding.colToggleGroup, "Change page columns") { checkedId, isChecked ->
+            if (!isChecked) return@setSafeToggleListener
             val cols = when (checkedId) {
                 R.id.btnCol1 -> 1
                 R.id.btnCol3 -> 3
@@ -817,8 +977,8 @@ class MainActivity : AppCompatActivity() {
             }
         }
 
-        modalBinding.marginToggleGroup.addOnButtonCheckedListener { _, checkedId, isChecked ->
-            if (!isChecked) return@addOnButtonCheckedListener
+        setSafeToggleListener(modalBinding.marginToggleGroup, "Change page margins") { checkedId, isChecked ->
+            if (!isChecked) return@setSafeToggleListener
             val margin = when (checkedId) {
                 R.id.btnMargin4 -> 4
                 R.id.btnMargin14 -> 14
@@ -831,8 +991,8 @@ class MainActivity : AppCompatActivity() {
             }
         }
 
-        modalBinding.lineSpacingToggleGroup.addOnButtonCheckedListener { _, checkedId, isChecked ->
-            if (!isChecked) return@addOnButtonCheckedListener
+        setSafeToggleListener(modalBinding.lineSpacingToggleGroup, "Change line spacing") { checkedId, isChecked ->
+            if (!isChecked) return@setSafeToggleListener
             val lineHeight = when (checkedId) {
                 R.id.btnLineSpacing125 -> 1.25f
                 R.id.btnLineSpacing16 -> 1.6f
@@ -844,8 +1004,8 @@ class MainActivity : AppCompatActivity() {
             }
         }
 
-        modalBinding.inkToggleGroup.addOnButtonCheckedListener { _, checkedId, isChecked ->
-            if (!isChecked) return@addOnButtonCheckedListener
+        setSafeToggleListener(modalBinding.inkToggleGroup, "Change PDF color mode") { checkedId, isChecked ->
+            if (!isChecked) return@setSafeToggleListener
             val mode = when (checkedId) {
                 R.id.btnInkEco -> InkMode.ECO_COLOR
                 R.id.btnInkBw -> InkMode.PURE_BW
@@ -857,8 +1017,8 @@ class MainActivity : AppCompatActivity() {
             }
         }
 
-        modalBinding.scaleToggleGroup.addOnButtonCheckedListener { _, checkedId, isChecked ->
-            if (!isChecked) return@addOnButtonCheckedListener
+        setSafeToggleListener(modalBinding.scaleToggleGroup, "Change ruler scale") { checkedId, isChecked ->
+            if (!isChecked) return@setSafeToggleListener
             val real = checkedId == R.id.btnScaleReal
             if (real != printState.realPhysicalScale) {
                 printState = printState.copy(realPhysicalScale = real)
@@ -869,13 +1029,13 @@ class MainActivity : AppCompatActivity() {
             }
         }
 
-        modalBinding.btnFontMinus.setOnClickListener {
+        setSafeClickListener(modalBinding.btnFontMinus, "Decrease font size") {
             val next = (printState.fontSizePx - 0.5f).coerceIn(8.5f, 14.5f)
             printState = printState.copy(fontSizePx = next)
             syncStudioModalViews(modalBinding)
             renderNotesDocument()
         }
-        modalBinding.btnFontPlus.setOnClickListener {
+        setSafeClickListener(modalBinding.btnFontPlus, "Increase font size") {
             val next = (printState.fontSizePx + 0.5f).coerceIn(8.5f, 14.5f)
             printState = printState.copy(fontSizePx = next)
             syncStudioModalViews(modalBinding)
@@ -884,55 +1044,57 @@ class MainActivity : AppCompatActivity() {
         modalBinding.seekFontSize.setOnSeekBarChangeListener(object : SeekBar.OnSeekBarChangeListener {
             override fun onProgressChanged(seekBar: SeekBar?, progress: Int, fromUser: Boolean) {
                 if (!fromUser) return
-                val nextSize = (8.5f + progress * 0.5f).coerceIn(8.5f, 14.5f)
-                printState = printState.copy(fontSizePx = nextSize)
-                modalBinding.tvFontSizeValue.text = PrintOptimizerManager.getReadabilityLabel(nextSize)
-                updateStudioEstimateBanner()
+                runUiSafely("Change PDF font size") {
+                    val nextSize = (8.5f + progress * 0.5f).coerceIn(8.5f, 14.5f)
+                    printState = printState.copy(fontSizePx = nextSize)
+                    modalBinding.tvFontSizeValue.text = PrintOptimizerManager.getReadabilityLabel(nextSize)
+                    updateStudioEstimateBanner()
+                }
             }
             override fun onStartTrackingTouch(seekBar: SeekBar?) = Unit
             override fun onStopTrackingTouch(seekBar: SeekBar?) {
-                renderNotesDocument()
+                runUiSafely("Render PDF preview") { renderNotesDocument() }
             }
         })
 
-        modalBinding.switchHideAnswers.setOnCheckedChangeListener { _, isChecked ->
+        setSafeSwitchListener(modalBinding.switchHideAnswers, "Toggle answer visibility") { isChecked ->
             printState = printState.copy(hideAnswers = isChecked)
             renderNotesDocument()
         }
-        modalBinding.switchShowDiagrams.setOnCheckedChangeListener { _, isChecked ->
+        setSafeSwitchListener(modalBinding.switchShowDiagrams, "Toggle diagrams") { isChecked ->
             printState = printState.copy(includeDiagrams = isChecked)
             renderNotesDocument()
         }
-        modalBinding.switchShowTables.setOnCheckedChangeListener { _, isChecked ->
+        setSafeSwitchListener(modalBinding.switchShowTables, "Toggle comparison tables") { isChecked ->
             printState = printState.copy(includeTables = isChecked)
             renderNotesDocument()
         }
-        modalBinding.switchShowTheory.setOnCheckedChangeListener { _, isChecked ->
+        setSafeSwitchListener(modalBinding.switchShowTheory, "Toggle theory") { isChecked ->
             printState = printState.copy(includeTheory = isChecked)
             renderNotesDocument()
         }
-        modalBinding.switchShowVvi.setOnCheckedChangeListener { _, isChecked ->
+        setSafeSwitchListener(modalBinding.switchShowVvi, "Toggle VVI callouts") { isChecked ->
             printState = printState.copy(includeVvi = isChecked)
             renderNotesDocument()
         }
-        modalBinding.switchShowObjectivePyqs.setOnCheckedChangeListener { _, isChecked ->
+        setSafeSwitchListener(modalBinding.switchShowObjectivePyqs, "Toggle objective PYQs") { isChecked ->
             printState = printState.copy(includeObjectivePyqs = isChecked)
             renderNotesDocument()
         }
-        modalBinding.switchShowShortPyqs.setOnCheckedChangeListener { _, isChecked ->
+        setSafeSwitchListener(modalBinding.switchShowShortPyqs, "Toggle short PYQs") { isChecked ->
             printState = printState.copy(includeShortPyqs = isChecked)
             renderNotesDocument()
         }
-        modalBinding.switchShowLongPyqs.setOnCheckedChangeListener { _, isChecked ->
+        setSafeSwitchListener(modalBinding.switchShowLongPyqs, "Toggle long PYQs") { isChecked ->
             printState = printState.copy(includeLongPyqs = isChecked)
             renderNotesDocument()
         }
-        modalBinding.switchShowPageHeader.setOnCheckedChangeListener { _, isChecked ->
+        setSafeSwitchListener(modalBinding.switchShowPageHeader, "Toggle page header and numbers") { isChecked ->
             printState = printState.copy(includePageHeader = isChecked)
             renderNotesDocument()
         }
 
-        modalBinding.btnPrintManagerPdf.setOnClickListener {
+        setSafeClickListener(modalBinding.btnPrintManagerPdf, "Open A4 print dialog") {
             dialog.dismiss()
             if (activeTabId != R.id.nav_notes) {
                 switchTab(R.id.nav_notes)
@@ -942,7 +1104,7 @@ class MainActivity : AppCompatActivity() {
             }
         }
 
-        modalBinding.btnSilentA4Pdf.setOnClickListener {
+        setSafeClickListener(modalBinding.btnSilentA4Pdf, "Export A4 PDF") {
             dialog.dismiss()
             if (activeTabId != R.id.nav_notes) {
                 switchTab(R.id.nav_notes)
@@ -1034,38 +1196,50 @@ class MainActivity : AppCompatActivity() {
     }
 
     private fun triggerPrintManagerExport() {
-        val jobName = buildExportFileName().removeSuffix(".pdf")
-        PdfExportHelper.printWebView(this, binding.notesWebView, jobName, printState.isLandscape)
+        if (activeSubject == null) {
+            showActionError("Select an available subject before printing.")
+            return
+        }
+        runUiSafely("Open A4 print dialog") {
+            val jobName = buildExportFileName().removeSuffix(".pdf")
+            PdfExportHelper.printWebView(this, binding.notesWebView, jobName, printState.isLandscape)
+        }
     }
 
     private fun triggerSilentPdfExport() {
-        if (!StoragePermissionHelper.hasLegacyStoragePermission(this)) {
-            pendingSilentPdfAfterPermission = true
-            StoragePermissionHelper.requestLegacyStoragePermission(this)
+        if (activeSubject == null) {
+            showActionError("Select an available subject before exporting.")
             return
         }
-        val fileName = buildExportFileName()
-        Toast.makeText(this, "A4 PDF बन रहा है: $fileName...", Toast.LENGTH_SHORT).show()
-        PdfExportHelper.exportSilentA4Pdf(
-            this,
-            binding.notesWebView,
-            fileName,
-            printState.isLandscape,
-            printState.marginMm,
-            object : PdfExportHelper.PdfExportCallback {
-                override fun onSuccess(savedLocation: String) {
-                    runOnUiThread {
-                        Toast.makeText(this@MainActivity, "PDF सेव हुआ: $savedLocation", Toast.LENGTH_LONG).show()
-                    }
-                }
-
-                override fun onError(errorMessage: String) {
-                    runOnUiThread {
-                        Toast.makeText(this@MainActivity, "PDF त्रुटि: $errorMessage", Toast.LENGTH_LONG).show()
-                    }
-                }
+        runUiSafely("Export A4 PDF") {
+            if (!StoragePermissionHelper.hasLegacyStoragePermission(this)) {
+                pendingSilentPdfAfterPermission = true
+                StoragePermissionHelper.requestLegacyStoragePermission(this)
+                return@runUiSafely
             }
-        )
+            val fileName = buildExportFileName()
+            Toast.makeText(this, "A4 PDF बन रहा है: $fileName...", Toast.LENGTH_SHORT).show()
+            PdfExportHelper.exportSilentA4Pdf(
+                this,
+                binding.notesWebView,
+                fileName,
+                printState.isLandscape,
+                printState.marginMm,
+                object : PdfExportHelper.PdfExportCallback {
+                    override fun onSuccess(savedLocation: String) {
+                        runOnUiThread {
+                            Toast.makeText(this@MainActivity, "PDF सेव हुआ: $savedLocation", Toast.LENGTH_LONG).show()
+                        }
+                    }
+
+                    override fun onError(errorMessage: String) {
+                        runOnUiThread {
+                            Toast.makeText(this@MainActivity, "PDF त्रुटि: $errorMessage", Toast.LENGTH_LONG).show()
+                        }
+                    }
+                }
+            )
+        }
     }
 
     override fun onRequestPermissionsResult(
@@ -1108,24 +1282,33 @@ class MainActivity : AppCompatActivity() {
             )
             Toast.makeText(this, "NCERT चित्र सफलतापूर्वक जोड़ा गया।", Toast.LENGTH_SHORT).show()
         } catch (ex: Exception) {
+            Log.e("MainActivity", "Could not load selected diagram image", ex)
             Toast.makeText(this, "चित्र लोड नहीं हो सका: ${ex.localizedMessage}", Toast.LENGTH_SHORT).show()
         }
     }
 
     private fun dispatchTestLaunchJs(payloadJson: String) {
-        val quoted = JSONObject.quote(payloadJson)
-        binding.testsWebView.evaluateJavascript(
-            "if (window.startConfiguredTest) window.startConfiguredTest($quoted);",
-            null
-        )
+        runUiSafely("Launch practice test") {
+            val quoted = JSONObject.quote(payloadJson)
+            binding.testsWebView.evaluateJavascript(
+                "if (window.startConfiguredTest) window.startConfiguredTest($quoted);",
+                null
+            )
+        }
     }
 
     inner class WebAppBridge {
         @JavascriptInterface
         fun pickDiagramImage(slotId: String) {
             runOnUiThread {
-                pendingDiagramSlotId = slotId
-                imagePickerLauncher.launch("image/*")
+                runUiSafely("Choose diagram image") {
+                    if (slotId.isBlank()) {
+                        showActionError("This diagram slot is unavailable.")
+                        return@runUiSafely
+                    }
+                    pendingDiagramSlotId = slotId
+                    imagePickerLauncher.launch("image/*")
+                }
             }
         }
 
@@ -1143,7 +1326,8 @@ class MainActivity : AppCompatActivity() {
         fun getSubjectsIndexJson(): String {
             return try {
                 repository.getSubjectsIndexRawJson()
-            } catch (_: Exception) {
+            } catch (ex: Exception) {
+                Log.e("WebAppBridge", "Unable to provide subjects index", ex)
                 "[]"
             }
         }
@@ -1152,7 +1336,8 @@ class MainActivity : AppCompatActivity() {
         fun getSubjectJson(subjectId: String): String {
             return try {
                 repository.getSubjectRawJson(subjectId)
-            } catch (_: Exception) {
+            } catch (ex: Exception) {
+                Log.e("WebAppBridge", "Unable to provide subject data for $subjectId", ex)
                 "{}"
             }
         }
@@ -1161,7 +1346,8 @@ class MainActivity : AppCompatActivity() {
         fun getModelPapersJson(): String {
             return try {
                 repository.getModelPapersRawJson()
-            } catch (_: Exception) {
+            } catch (ex: Exception) {
+                Log.e("WebAppBridge", "Unable to provide model papers", ex)
                 "[]"
             }
         }
@@ -1170,7 +1356,8 @@ class MainActivity : AppCompatActivity() {
         fun getPracticeBankJson(): String {
             return try {
                 repository.getPracticeBankRawJson()
-            } catch (_: Exception) {
+            } catch (ex: Exception) {
+                Log.e("WebAppBridge", "Unable to provide practice question bank", ex)
                 "{}"
             }
         }
@@ -1178,29 +1365,43 @@ class MainActivity : AppCompatActivity() {
         @JavascriptInterface
         fun printCustomHtmlDocument(html: String, jobName: String) {
             runOnUiThread {
-                val safeName = jobName.ifBlank { "BSEB_Practice_Paper_A4" }
-                val printWv = WebView(this@MainActivity).apply {
-                    setBackgroundColor(Color.WHITE)
-                    settings.javaScriptEnabled = false
-                    settings.allowFileAccess = true
-                    if (WebViewFeature.isFeatureSupported(WebViewFeature.ALGORITHMIC_DARKENING)) {
-                        WebSettingsCompat.setAlgorithmicDarkeningAllowed(settings, false)
+                runUiSafely("Print practice paper") {
+                    if (html.isBlank()) {
+                        showActionError("The practice paper is empty.")
+                        return@runUiSafely
                     }
-                    if (WebViewFeature.isFeatureSupported(WebViewFeature.FORCE_DARK)) {
-                        @Suppress("DEPRECATION")
-                        WebSettingsCompat.setForceDark(settings, WebSettingsCompat.FORCE_DARK_OFF)
-                    }
-                    webViewClient = object : WebViewClient() {
-                        override fun onPageFinished(view: WebView?, url: String?) {
-                            if (view != null) {
-                                PdfExportHelper.printWebView(this@MainActivity, view, safeName, false)
+                    val safeName = jobName.takeIf { it.isNotBlank() } ?: "BSEB_Practice_Paper_A4"
+                    val printWv = WebView(this@MainActivity).apply {
+                        setBackgroundColor(Color.WHITE)
+                        val settings = this.settings
+                        settings.javaScriptEnabled = false
+                        settings.allowFileAccess = true
+                        if (WebViewFeature.isFeatureSupported(WebViewFeature.ALGORITHMIC_DARKENING)) {
+                            WebSettingsCompat.setAlgorithmicDarkeningAllowed(settings, false)
+                        }
+                        if (WebViewFeature.isFeatureSupported(WebViewFeature.FORCE_DARK)) {
+                            @Suppress("DEPRECATION")
+                            WebSettingsCompat.setForceDark(settings, WebSettingsCompat.FORCE_DARK_OFF)
+                        }
+                        webViewClient = object : WebViewClient() {
+                            override fun onPageFinished(view: WebView?, url: String?) {
+                                if (view != null) {
+                                    runUiSafely("Print practice paper") {
+                                        PdfExportHelper.printWebView(this@MainActivity, view, safeName, false)
+                                    }
+                                }
                             }
                         }
                     }
+                    tempPrintWebView = printWv
+                    printWv.loadDataWithBaseURL("file:///android_asset/", html, "text/html", "UTF-8", null)
                 }
-                tempPrintWebView = printWv
-                printWv.loadDataWithBaseURL("file:///android_asset/", html, "text/html", "UTF-8", null)
             }
+        }
+
+        @JavascriptInterface
+        fun reportWebError(message: String, stackTrace: String) {
+            Log.e("ExamPortal", "$message\n$stackTrace")
         }
 
         @JavascriptInterface
@@ -1251,33 +1452,37 @@ class MainActivity : AppCompatActivity() {
         @JavascriptInterface
         fun launchTestFromDashboard(configJson: String) {
             runOnUiThread {
-                switchTab(R.id.nav_tests)
-                if (testsWebViewReady) {
-                    dispatchTestLaunchJs(configJson)
-                } else {
-                    pendingTestLaunchPayload = configJson
+                runUiSafely("Launch practice test") {
+                    switchTab(R.id.nav_tests)
+                    if (testsWebViewReady) {
+                        dispatchTestLaunchJs(configJson)
+                    } else {
+                        pendingTestLaunchPayload = configJson
+                    }
                 }
             }
         }
 
         @JavascriptInterface
         fun openPrintStudioFromWeb() {
-            runOnUiThread { showPrintStudioModal() }
+            runOnUiThread { runUiSafely("Open Print Studio") { showPrintStudioModal() } }
         }
 
         @JavascriptInterface
         fun openSettingsFromWeb() {
-            runOnUiThread { openSettingsScreen() }
+            runOnUiThread { runUiSafely("Open Settings") { openSettingsScreen() } }
         }
 
         @JavascriptInterface
         fun exportA4PdfFromWeb() {
             runOnUiThread {
-                if (activeTabId != R.id.nav_notes) {
-                    switchTab(R.id.nav_notes)
-                    binding.notesWebView.postDelayed({ triggerPrintManagerExport() }, 250L)
-                } else {
-                    triggerPrintManagerExport()
+                runUiSafely("Export A4 PDF") {
+                    if (activeTabId != R.id.nav_notes) {
+                        switchTab(R.id.nav_notes)
+                        binding.notesWebView.postDelayed({ triggerPrintManagerExport() }, 250L)
+                    } else {
+                        triggerPrintManagerExport()
+                    }
                 }
             }
         }
