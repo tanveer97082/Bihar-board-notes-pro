@@ -1205,6 +1205,30 @@ object PrintOptimizerManager {
                 column-fill: auto !important;
                 overflow: hidden !important;
               }
+              .preview-page-columns svg,
+              .preview-page-columns .svg-box,
+              .preview-page-columns img,
+              .preview-page-columns table,
+              .preview-page-columns .vvi-box,
+              .preview-page-columns .box-vvi,
+              .preview-page-columns .diagram-slot,
+              .preview-page-columns .table-container,
+              .preview-page-columns .table-wrapper-block {
+                display: block !important;
+                max-width: 100% !important;
+                width: 100% !important;
+                height: auto !important;
+                box-sizing: border-box !important;
+                break-inside: avoid !important;
+                page-break-inside: avoid !important;
+                -webkit-column-break-inside: avoid !important;
+                overflow: hidden !important;
+              }
+              .preview-page-columns > * {
+                break-inside: avoid !important;
+                page-break-inside: avoid !important;
+                -webkit-column-break-inside: avoid !important;
+              }
               .preview-page[data-last-page="true"] { break-after: auto; page-break-after: auto; }
             }
         """.trimIndent()
@@ -1220,6 +1244,7 @@ object PrintOptimizerManager {
 
         return """
             window.notesPaginationReady = false;
+            window.notesPaginationPageCount = 0;
             function openNativePhotoPicker(btn) {
               var slot = btn.closest('.diagram-slot');
               if (!slot) return;
@@ -1370,7 +1395,7 @@ object PrintOptimizerManager {
               });
             }
             function selectedAtomicBlocks(source) {
-              var selector = '[data-pdf-block], .diagram-slot, .table-wrapper-block';
+              var selector = '[data-pdf-block], [data-pdf-table], .diagram-slot, .table-wrapper-block, .overflow-x-auto, .svg-box, .box-vvi, .vvi-box, svg';
               var candidates = Array.from(source.querySelectorAll(selector));
               var blocks = candidates.filter(function(node) {
                 return !node.parentElement.closest(selector);
@@ -1479,6 +1504,7 @@ object PrintOptimizerManager {
             }
             function decoratePage(page, index, total) {
               page.setAttribute('data-page-number', index + 1);
+              page.setAttribute('data-page-total', total);
               if (index === total - 1) page.setAttribute('data-last-page', 'true');
               var footerNumber = page.querySelector('.sheet-page-number');
               if (footerNumber) footerNumber.textContent = 'Page ' + (index + 1) + ' of ' + total;
@@ -1571,6 +1597,7 @@ object PrintOptimizerManager {
                 else makeFitCard(page, index, pages.length, displayHost);
               });
               updateFitPageScale();
+              window.notesPaginationPageCount = pages.length;
               window.notesPaginationReady = true;
             }
             window.addEventListener('resize', updateFitPageScale);

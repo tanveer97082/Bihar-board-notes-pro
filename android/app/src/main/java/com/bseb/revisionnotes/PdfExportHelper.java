@@ -9,6 +9,8 @@ import android.util.Log;
 import android.webkit.WebView;
 import android.widget.Toast;
 
+import java.util.function.IntConsumer;
+
 /**
  * Sends the paginated Notes WebView to Android's native A4 print pipeline.
  */
@@ -34,7 +36,7 @@ public final class PdfExportHelper {
         }
 
         String safeJob = jobName == null || jobName.trim().isEmpty() ? "BSEB_Notes_A4" : jobName;
-        waitForPaginationReady(webView, 50, () -> {
+        waitForPaginationReady(webView, 50, expectedPageCount -> {
             if (activity.isFinishing() || activity.isDestroyed()) return;
 
             PrintManager printManager = (PrintManager) activity.getSystemService(Context.PRINT_SERVICE);
@@ -44,6 +46,7 @@ public final class PdfExportHelper {
                 return;
             }
 
+            Log.i(TAG, "Printing paginated A4 document with " + expectedPageCount + " pages");
             PrintDocumentAdapter adapter = webView.createPrintDocumentAdapter(safeJob);
             printManager.print(safeJob, adapter, createA4PrintAttributes(isLandscape));
         }, () -> {
@@ -71,15 +74,26 @@ public final class PdfExportHelper {
     private static void waitForPaginationReady(
             WebView webView,
             int attemptsRemaining,
-            Runnable onReady,
+            IntConsumer onReady,
             Runnable onTimeout
     ) {
         try {
             webView.evaluateJavascript(
-                    "window.notesPaginationReady === true",
+                    "(function(){var pages=Array.from(document.querySelectorAll('.preview-page'));"
+                            + "var count=window.notesPaginationPageCount;"
+                            + "return window.notesPaginationReady===true&&Number.isInteger(count)"
+                            + "&&count>0&&pages.length===count?count:0;})()",
                     result -> {
-                        if ("true".equals(result)) {
-                            onReady.run();
+                        int pageCount = 0;
+                        if (result != null) {
+                            try {
+                                pageCount = Integer.parseInt(result);
+                            } catch (NumberFormatException ex) {
+                                Log.w(TAG, "Pagination returned an invalid page count: " + result, ex);
+                            }
+                        }
+                        if (pageCount > 0) {
+                            onReady.accept(pageCount);
                         } else if (attemptsRemaining <= 0 || !webView.postDelayed(
                                 () -> waitForPaginationReady(
                                         webView,
