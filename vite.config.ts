@@ -6,6 +6,7 @@ import {defineConfig} from 'vite';
 
 export default defineConfig(() => {
   return {
+    base: './',
     plugins: [
       react(),
       tailwindcss(),
@@ -25,6 +26,33 @@ export default defineConfig(() => {
           if (fs.existsSync(distDir) && fs.existsSync(srcAssets)) {
             fs.cpSync(srcAssets, distAssets, {recursive: true, force: true});
           }
+        },
+      },
+      // Exclude raw reference PDFs from dist/ so they are never bundled into the Android APK
+      {
+        name: 'exclude-raw-reference-pdfs',
+        apply: 'build',
+        closeBundle(error?: Error): void {
+          if (error) {
+            return;
+          }
+          const distDir = path.resolve(__dirname, 'dist');
+          const aistudioDir = path.join(distDir, 'assets', 'aistudio');
+          if (fs.existsSync(aistudioDir)) {
+            fs.rmSync(aistudioDir, {recursive: true, force: true});
+          }
+          const stripPdfs = (dir: string): void => {
+            if (!fs.existsSync(dir)) return;
+            for (const entry of fs.readdirSync(dir, {withFileTypes: true})) {
+              const fullPath = path.join(dir, entry.name);
+              if (entry.isDirectory()) {
+                stripPdfs(fullPath);
+              } else if (entry.isFile() && entry.name.toLowerCase().endsWith('.pdf')) {
+                fs.rmSync(fullPath, {force: true});
+              }
+            }
+          };
+          stripPdfs(distDir);
         },
       },
     ],

@@ -1,649 +1,927 @@
-import React, { useState } from 'react';
-import { CheckCircle2, RotateCcw, XCircle } from 'lucide-react';
-import { ChapterData, PrintOptions } from '../types/biology';
+import React, { useEffect, useLayoutEffect, useRef } from 'react';
+import {
+  ChapterData,
+  ComparisonTable,
+  PrintOptions,
+  SubjectConfig,
+} from '../types/biology';
 import { CHAPTER_EXTRAS } from '../data/chapterExtras';
 import { ChapterDiagramBlock } from './diagrams/ChapterDiagramBlock';
+import { OfflineDiagramSlot } from './diagrams/OfflineDiagramSlot';
+import { Chapter1FullNotes } from './chapters/Chapter1FullNotes';
+import { Chapter2FullNotes } from './chapters/Chapter2FullNotes';
+import { Chapter3FullNotes } from './chapters/Chapter3FullNotes';
+import { Chapter4FullNotes } from './chapters/Chapter4FullNotes';
+import { Chapter5FullNotes } from './chapters/Chapter5FullNotes';
+import { Chapter6FullNotes } from './chapters/Chapter6FullNotes';
+import { Chapter7FullNotes } from './chapters/Chapter7FullNotes';
+import { Chapter8FullNotes } from './chapters/Chapter8FullNotes';
+import { Chapter9FullNotes } from './chapters/Chapter9FullNotes';
+import { Chapter10FullNotes } from './chapters/Chapter10FullNotes';
+import { Chapter11FullNotes } from './chapters/Chapter11FullNotes';
+import { Chapter12FullNotes } from './chapters/Chapter12FullNotes';
+import { Chapter13FullNotes } from './chapters/Chapter13FullNotes';
+import { Chapter14FullNotes } from './chapters/Chapter14FullNotes';
+import { Chapter15FullNotes } from './chapters/Chapter15FullNotes';
+import { Chapter16FullNotes } from './chapters/Chapter16FullNotes';
+import { renderSequentialTwoColIntoHost } from '../utils/twoColPacker';
 
 interface A4RevisionSheetProps {
+  subject: SubjectConfig;
   chapter: ChapterData;
   options: PrintOptions;
+  onLayoutMeasured?: () => void;
 }
 
 const OPTION_LABELS = ['(A)', '(B)', '(C)', '(D)'] as const;
 
+function chunkArray<T>(items: T[], size: number): T[][] {
+  const result: T[][] = [];
+  for (let i = 0; i < items.length; i += size) {
+    result.push(items.slice(i, i + size));
+  }
+  return result;
+}
+
 export const A4RevisionSheet: React.FC<A4RevisionSheetProps> = ({
+  subject,
   chapter,
   options,
+  onLayoutMeasured,
 }) => {
-  const [selectedAnswers, setSelectedAnswers] = useState<Record<string, number>>({});
-  const extras = CHAPTER_EXTRAS[chapter.id];
-  const isBoard = options.themeStyle === 'board-notes';
+  const sheetRef = useRef<HTMLElement | null>(null);
+  const sourceNotesRef = useRef<HTMLDivElement | null>(null);
+  const packedHostRef = useRef<HTMLDivElement | null>(null);
 
-  const answeredCount = Object.keys(selectedAnswers).length;
-  const correctCount = chapter.mcqs.filter(
-    (q) => selectedAnswers[q.id] === q.correctIndex
-  ).length;
+  const isTwoCol = options.layoutColumns === '2-col';
+  const extras =
+    chapter.extras ??
+    (subject.id === 'biology' ? CHAPTER_EXTRAS[chapter.id] : undefined);
+
+  // Pack notes strictly page-by-page (Page 1 Left -> Page 1 Right -> Page 2 Left -> ...) in 2-col mode
+  useLayoutEffect(() => {
+    const sheetEl = sheetRef.current;
+    const sourceEl = sourceNotesRef.current;
+    const hostEl = packedHostRef.current;
+    if (!sheetEl || !sourceEl || !hostEl) return;
+
+    if (!isTwoCol) {
+      hostEl.innerHTML = '';
+      onLayoutMeasured?.();
+      return;
+    }
+
+    const runPack = () => {
+      if (!sheetRef.current || !sourceNotesRef.current || !packedHostRef.current) return;
+      renderSequentialTwoColIntoHost(
+        sheetRef.current,
+        sourceNotesRef.current,
+        packedHostRef.current,
+        {
+          marginMm: options.marginMm,
+          lineHeight: options.lineHeight,
+          showStudentHeader: options.showStudentHeader,
+          showPageNumbers: options.showPageNumbers,
+          hideTables: !options.includeTables,
+          hideDiagrams: !options.includeDiagram,
+        }
+     );
+      onLayoutMeasured?.();
+    };
+
+    runPack();
+
+    // Re-pack automatically if user loads/restores a custom NCERT image inside a diagram slot
+    const observer = new MutationObserver(() => {
+      runPack();
+    });
+    observer.observe(sourceEl, {
+      attributes: true,
+      subtree: true,
+      attributeFilter: ['src', 'style'],
+    });
+
+    // Re-pack cleanly once web fonts finish loading
+    let cancelled = false;
+    if (document.fonts && document.fonts.ready) {
+      document.fonts.ready.then(() => {
+        if (!cancelled) runPack();
+      });
+    }
+
+    return () => {
+      cancelled = true;
+      observer.disconnect();
+    };
+  }, [
+    subject.id,
+    chapter.id,
+    isTwoCol,
+    options.fontSizePx,
+    options.lineHeight,
+    options.marginMm,
+    options.fontFamily,
+    options.tightMargins,
+    options.inkMode,
+    options.bwInkSaver,
+    options.includeOverview,
+    options.includeKeyPoints,
+    options.includeDefinitionsAndTable,
+    options.includeTables,
+    options.includeFacts,
+    options.includeDiagram,
+    options.showStudentHeader,
+    options.showPageNumbers,
+    onLayoutMeasured,
+  ]);
+
+  // Forward clicks on cloned 2-column NCERT Photo Loader buttons to the real React buttons in sourceNotesRef
+  useEffect(() => {
+    const hostEl = packedHostRef.current;
+    const sourceEl = sourceNotesRef.current;
+    if (!hostEl || !sourceEl || !isTwoCol) return;
+
+    const handlePackedClick = (event: MouseEvent) => {
+      const target = event.target as HTMLElement | null;
+      if (!target) return;
+      const loadBtn = target.closest<HTMLElement>('[data-ncert-load-btn="true"]');
+      const resetBtn = target.closest<HTMLElement>('[data-ncert-reset-btn="true"]');
+      const activeBtn = loadBtn || resetBtn;
+      if (!activeBtn) return;
+
+      const idxStr = activeBtn.dataset.packedDiagramIdx;
+      if (idxStr === undefined) return;
+      const dIdx = Number(idxStr);
+      const sourceSlots = sourceEl.querySelectorAll<HTMLElement>('.diagram-slot');
+      const targetSlot = sourceSlots[dIdx];
+      if (!targetSlot) return;
+
+      const selector = loadBtn
+        ? '[data-ncert-load-btn="true"]'
+        : '[data-ncert-reset-btn="true"]';
+      const realBtn = targetSlot.querySelector<HTMLButtonElement>(selector);
+      realBtn?.click();
+    };
+
+    hostEl.addEventListener('click', handlePackedClick);
+    return () => hostEl.removeEventListener('click', handlePackedClick);
+  }, [isTwoCol, subject.id, chapter.id]);
 
   const hasPyqSection =
     options.includeMcqs ||
     options.includeShortQuestions ||
     options.includeLongQuestions;
 
-  const renderSectionBanner = (title: string) =>
-    isBoard ? (
-      <h2 className="print-heading bg-[#1b5e20] text-white px-3 py-1 rounded-[5px] text-[16.5px] font-bold mt-4 mb-2">
-        {title}
-      </h2>
-    ) : (
-      <div className="print-heading border-b border-slate-200 pb-1 mt-5 mb-2.5">
-        <h2 className="text-[16px] font-bold text-teal-900">{title}</h2>
-      </div>
-    );
+  const flowNodes = extras
+    ? extras.flowchartSteps
+        .split(/➔|→/)
+        .map((s) => s.trim())
+        .filter(Boolean)
+    : [];
 
-  const renderTable = (table: ChapterData['table']) => (
-    <div className="print-avoid-break my-3">
+  const definitionRows = chunkArray(chapter.definitions, 2);
+
+  const renderSectionBanner = (title: string) => (
+    <h2
+      data-pdf-block
+      data-pdf-keep-with-next="true"
+      data-pdf-gap="1.5"
+      className="sec-banner print-heading"
+    >
+      {title}
+    </h2>
+ );
+
+  const renderTable = (table: ComparisonTable, keyPrefix: string) => (
+    <div key={keyPrefix} className="my-2 table-wrapper-block">
       <div
-        className={`text-[13.5px] font-bold mb-1.5 ${
-          isBoard ? 'text-[#0d47a1]' : 'text-slate-900'
-        }`}
+        data-pdf-block
+        data-pdf-keep-with-next="true"
+        data-pdf-gap="1"
+        className="text-[0.95em] font-bold font-noto text-[#1e3a8a] mb-1"
       >
         {table.title}
       </div>
       <div className="overflow-x-auto">
-        <table
-          className={`w-full border-collapse text-[13px] ${
-            isBoard ? 'border-[1.5px] border-[#222]' : 'border border-slate-200'
-          }`}
-        >
+        <table className="bio-table" data-pdf-table="true">
           <thead>
-            <tr
-              className={
-                isBoard
-                  ? 'bg-[#e3f2fd] text-[#0d47a1]'
-                  : 'bg-slate-100 text-slate-900'
-              }
-            >
+            <tr>
               {table.headers.map((header, hIdx) => (
-                <th
-                  key={hIdx}
-                  className={`px-2.5 py-1.5 font-bold text-center ${
-                    isBoard
-                      ? 'border-[1.5px] border-[#222]'
-                      : 'border border-slate-200 text-left'
-                  }`}
-                >
-                  {header}
-                </th>
-              ))}
+                <th key={hIdx}>{header}</th>
+             ))}
             </tr>
           </thead>
           <tbody>
             {table.rows.map((row, rIdx) => (
-              <tr
-                key={rIdx}
-                className={
-                  rIdx % 2 === 1
-                    ? isBoard
-                      ? 'bg-[#fafafa]'
-                      : 'bg-slate-50/60'
-                    : 'bg-white'
-                }
-              >
+              <tr key={rIdx}>
                 {row.map((cell, cIdx) => (
                   <td
                     key={cIdx}
-                    className={`px-2.5 py-1.5 align-top tabular-nums ${
-                      isBoard
-                        ? 'border-[1.5px] border-[#222] text-center'
-                        : 'border border-slate-200 text-left'
-                    } ${cIdx === 0 ? 'font-bold text-slate-950' : 'text-slate-800'}`}
+                    className={cIdx === 0 ? 'font-bold text-slate-950' : ''}
                   >
                     {cell}
                   </td>
-                ))}
+               ))}
               </tr>
-            ))}
+           ))}
           </tbody>
         </table>
       </div>
     </div>
-  );
+ );
+
+  const inkClass =
+    options.inkMode === 'bw'
+      ? 'bw-mode'
+      : options.inkMode === 'eco-color'
+        ? 'eco-color-mode'
+        : '';
 
   return (
     <article
+      ref={sheetRef}
+      id={`chapter-sheet-${chapter.id}`}
+      data-chapter-id={chapter.id}
+      data-layout-columns={options.layoutColumns}
+      style={
+        {
+          '--base-font': `${options.fontSizePx}px`,
+          '--line-h': String(options.lineHeight),
+          '--sheet-pad': `${options.marginMm}mm`,
+        } as React.CSSProperties
+      }
       className={`a4-sheet mx-auto mb-8 ${
         options.fontFamily === 'kalam' ? 'font-kalam' : 'font-noto'
-      } ${
-        options.density === 'compact' ? 'density-compact' : 'density-standard'
+      } ${inkClass} ${options.marginMm <= 6 ? 'tight-mode' : ''} ${
+        !options.includeTables ? 'hide-tables' : ''
+      } ${!options.includeDiagram ? 'hide-diagrams' : ''} ${
+        !options.showAnswers ? 'hide-answers' : ''
       }`}
     >
-      {/* Header Box */}
-      {isBoard ? (
-        <header className="border-[2.5px] border-black rounded-lg px-4 py-2.5 text-center bg-[#f4f7ff] mb-3.5">
-          <h1 className="text-[22px] sm:text-[24px] font-bold text-[#0d47a1] leading-snug m-0">
-            अध्याय - {chapter.id}: {chapter.titleHindi} ({chapter.titleEnglish})
-          </h1>
-          <p className="mt-1 text-[12.5px] font-bold text-[#333]">
-            Class 12 Biology · Bihar Board (BSEB) Special Revision Notes · NCERT Verified · {chapter.unitLabel} · भार: {chapter.bsebMarksRange}
-          </p>
-        </header>
-      ) : (
-        <header className="pb-3.5 border-b-2 border-slate-900 mb-4">
-          <div className="flex flex-wrap items-center justify-between gap-2 text-[11.5px] text-slate-600 mb-1.5">
-            <span>
-              बिहार विद्यालय परीक्षा समिति (BSEB) · कक्षा 12 जीव विज्ञान · NCERT आधारित रिवीजन नोट्स
-            </span>
-            <span className="font-mono-sci tabular-nums font-medium text-teal-800">
-              {chapter.unitLabel} · परीक्षा भार: {chapter.bsebMarksRange}
-            </span>
-          </div>
-          <div className="flex flex-wrap items-baseline justify-between gap-3">
-            <h1 className="text-[22px] sm:text-[25px] font-bold text-slate-950 tracking-tight leading-snug">
-              अध्याय {chapter.id}: {chapter.titleHindi}
-            </h1>
-            <span className="text-[13px] font-medium text-slate-500">
-              {chapter.titleEnglish}
-            </span>
-          </div>
-        </header>
-      )}
-
-      {/* Overview */}
-      {options.includeOverview && (
-        <section id={`chapter-${chapter.id}-notes`} className="mt-2">
-          <p
-            className={`px-3.5 py-2.5 rounded-md ${
-              isBoard
-                ? 'bg-[#fafafa] border border-slate-300 text-[#111]'
-                : 'bg-slate-50 border border-slate-200 text-slate-800'
-            }`}
-          >
-            <span className="font-bold text-slate-950">अध्याय सारांश: </span>
-            {chapter.overview}
-          </p>
-        </section>
-      )}
-
-      {/* Flowchart Strip */}
-      {options.includeKeyPoints && extras && (
+      {/* Optional Custom Student Name / Roll No. Header */}
+      {options.showStudentHeader && (
         <div
-          className={`print-avoid-break my-3 px-3 py-2 rounded-md text-center font-bold text-[13.5px] ${
-            isBoard
-              ? 'border-[1.5px] border-dashed border-[#1565c0] bg-[#f0f8ff] text-[#0d47a1]'
-              : 'border border-teal-200 bg-teal-50/40 text-teal-950'
-          }`}
+          data-pdf-block
+          data-pdf-gap="1.5"
+          className="student-running-header"
         >
-          <span>{extras.flowchartTitle}: </span>
-          <span className="text-slate-900">{extras.flowchartSteps}</span>
+          <span>
+            नाम (Student Name):{' '}
+            <span className="student-field">
+              {options.studentName.trim() || '________________________'}
+            </span>
+          </span>
+          <span>
+            रोल नं. (Roll No.):{' '}
+            <span className="student-field tabular-nums">
+              {options.studentRollNo.trim() || '____________'}
+            </span>
+          </span>
+          <span className="text-slate-600">
+            BSEB कक्षा 12 {subject.nameHindi} · अध्याय {chapter.id}
+          </span>
         </div>
-      )}
+     )}
 
-      {/* 1. Key Revision Points */}
-      {options.includeKeyPoints && (
-        <section className="mt-2">
-          {renderSectionBanner('1. प्रमुख अवधारणाएँ एवं NCERT रिवीजन बिंदु')}
-          <div className="space-y-3">
+      {/* Unified Header Banner */}
+      <header data-pdf-block data-pdf-gap="2.5" className="header-banner">
+        <div className="sub-top">
+          बिहार बोर्ड (BSEB) कक्षा 12 {subject.nameHindi} — 100% NCERT सत्यापित रिवीजन नोट्स
+        </div>
+        <h1>
+          अध्याय {chapter.id} : {chapter.titleHindi} ({chapter.titleEnglish})
+        </h1>
+        <div className="meta-line">
+          {chapter.unitLabel} · परीक्षा भार: {chapter.bsebMarksRange} · 2011–2026 विगत वर्ष प्रश्न बैंक सहित
+        </div>
+      </header>
+
+      {/* Main Revision Notes Container:
+          - 1-Col Standard: renders notes-body-source directly
+          - 2-Col Ultra-Compact: hides notes-body-source & renders strict page-by-page sequential 2-col A4 pages in two-col-pages-host */}
+      <div
+        id={`chapter-${chapter.id}-notes`}
+        className={`notes-body ${isTwoCol ? 'two-col-active' : ''}`}
+      >
+        <div
+          ref={packedHostRef}
+          className="two-col-pages-host"
+          style={{ display: isTwoCol ? 'block' : 'none' }}
+        />
+        <div
+          ref={sourceNotesRef}
+          className={`notes-body-source ${isTwoCol ? 'is-packed-hidden' : ''}`}
+        >
+        {subject.id === 'biology' && chapter.id === 1 ? (
+          <Chapter1FullNotes options={options} />
+       ) : subject.id === 'biology' && chapter.id === 2 ? (
+          <Chapter2FullNotes options={options} />
+       ) : subject.id === 'biology' && chapter.id === 3 ? (
+          <Chapter3FullNotes options={options} />
+       ) : subject.id === 'biology' && chapter.id === 4 ? (
+          <Chapter4FullNotes options={options} />
+       ) : subject.id === 'biology' && chapter.id === 5 ? (
+          <Chapter5FullNotes options={options} />
+       ) : subject.id === 'biology' && chapter.id === 6 ? (
+          <Chapter6FullNotes options={options} />
+       ) : subject.id === 'biology' && chapter.id === 7 ? (
+          <Chapter7FullNotes options={options} />
+       ) : subject.id === 'biology' && chapter.id === 8 ? (
+          <Chapter8FullNotes options={options} />
+       ) : subject.id === 'biology' && chapter.id === 9 ? (
+          <Chapter9FullNotes options={options} />
+       ) : subject.id === 'biology' && chapter.id === 10 ? (
+          <Chapter10FullNotes options={options} />
+       ) : subject.id === 'biology' && chapter.id === 11 ? (
+          <Chapter11FullNotes options={options} />
+       ) : subject.id === 'biology' && chapter.id === 12 ? (
+          <Chapter12FullNotes options={options} />
+       ) : subject.id === 'biology' && chapter.id === 13 ? (
+          <Chapter13FullNotes options={options} />
+       ) : subject.id === 'biology' && chapter.id === 14 ? (
+          <Chapter14FullNotes options={options} />
+       ) : subject.id === 'biology' && chapter.id === 15 ? (
+          <Chapter15FullNotes options={options} />
+       ) : subject.id === 'biology' && chapter.id === 16 ? (
+          <Chapter16FullNotes options={options} />
+       ) : (
+          <>
+            {/* Overview */}
+            {options.includeOverview && (
+          <div data-pdf-block data-pdf-gap="2" className="box-overview">
+            <span className="font-bold font-noto text-teal-900">अध्याय सारांश: </span>
+            {chapter.overview}
+          </div>
+       )}
+
+        {/* Blue Flowchart / Mechanism Box */}
+        {options.includeKeyPoints && extras && (
+          <div
+            data-pdf-block
+            data-pdf-gap="2.2"
+            className="box-flow print-avoid-break"
+          >
+            <span className="box-title">🔹 {extras.flowchartTitle}</span>
+            <div className="flow-chain">
+              {flowNodes.map((node, idx) => (
+                <React.Fragment key={idx}>
+                  <span className="flow-node">{node}</span>
+                  {idx < flowNodes.length - 1 && (
+                    <span className="flow-arrow">→</span>
+                 )}
+                </React.Fragment>
+             ))}
+            </div>
+          </div>
+       )}
+
+        {/* 1. Key Revision Points (Atomic PDF blocks per subheading + point to eliminate bottom gaps) */}
+        {options.includeKeyPoints && (
+          <section>
+            {renderSectionBanner('1. प्रमुख अवधारणाएँ एवं NCERT रिवीजन बिंदु')}
+
             {chapter.keyPointGroups.map((group, idx) => (
-              <div key={idx} className="print-avoid-break">
+              <div key={idx} className="mb-2">
                 <h3
-                  className={
-                    isBoard
-                      ? 'text-[#b71c1c] border-b-[1.5px] border-dashed border-[#b71c1c] inline-block text-[15px] font-bold mb-1.5'
-                      : 'text-[14px] font-bold text-slate-900 mb-1.5'
-                  }
+                  data-pdf-block
+                  data-pdf-keep-with-next="true"
+                  data-pdf-gap="1"
+                  className="sub-heading print-heading"
                 >
                   {group.heading}
                 </h3>
-                <ul className="space-y-1 pl-5 list-disc marker:text-[#1b5e20] text-[#111]">
+                <ul className="pl-5 list-disc marker:text-[#14532d] space-y-1">
                   {group.points.map((point, pIdx) => (
-                    <li key={pIdx} className="pl-0.5">
+                    <li
+                      key={pIdx}
+                      data-pdf-block
+                      data-pdf-gap="1.2"
+                      className="pl-0.5"
+                    >
                       {point}
                     </li>
-                  ))}
+                 ))}
                 </ul>
               </div>
-            ))}
-          </div>
+           ))}
 
-          {/* 2-Column Comparison Grid */}
-          {extras?.comparisonPair && (
-            <div className="print-avoid-break mt-3">
-              <div className="text-[13.5px] font-bold text-[#0d47a1] mb-1.5">
-                तुलनात्मक सार: {extras.comparisonPair.sectionTitle}
-              </div>
-              <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
+            {/* Red-Bordered VVI Comparison Pair */}
+            {extras?.comparisonPair && (
+              <div className="box-vvi mt-2">
                 <div
-                  className={`rounded-md p-2.5 ${
-                    isBoard
-                      ? 'border-[1.5px] border-[#444] bg-[#fafafa]'
-                      : 'border border-slate-200 bg-slate-50/50'
-                  }`}
+                  data-pdf-block
+                  data-pdf-keep-with-next="true"
+                  data-pdf-gap="1.2"
+                  className="box-title"
                 >
-                  <h3
-                    className={
-                      isBoard
-                        ? 'text-[#b71c1c] border-b-[1.5px] border-dashed border-[#b71c1c] inline-block text-[14.5px] font-bold mb-1'
-                        : 'text-[14px] font-bold text-slate-900 mb-1'
-                    }
-                  >
-                    {extras.comparisonPair.leftTitle}
-                  </h3>
-                  <ul className="space-y-1 pl-4 list-disc text-[13.25px] text-[#111]">
-                    {extras.comparisonPair.leftPoints.map((pt, i) => (
-                      <li key={i}>{pt}</li>
-                    ))}
-                  </ul>
+                  🔥 VVI बोर्ड अंतर (2/5 अंक): {extras.comparisonPair.sectionTitle}
                 </div>
-
                 <div
-                  className={`rounded-md p-2.5 ${
-                    isBoard
-                      ? 'border-[1.5px] border-[#444] bg-[#fafafa]'
-                      : 'border border-slate-200 bg-slate-50/50'
-                  }`}
+                  data-pdf-block
+                  data-pdf-gap="2"
+                  className="comparison-grid"
                 >
-                  <h3
-                    className={
-                      isBoard
-                        ? 'text-[#b71c1c] border-b-[1.5px] border-dashed border-[#b71c1c] inline-block text-[14.5px] font-bold mb-1'
-                        : 'text-[14px] font-bold text-slate-900 mb-1'
-                    }
-                  >
-                    {extras.comparisonPair.rightTitle}
-                  </h3>
-                  <ul className="space-y-1 pl-4 list-disc text-[13.25px] text-[#111]">
-                    {extras.comparisonPair.rightPoints.map((pt, i) => (
-                      <li key={i}>{pt}</li>
-                    ))}
-                  </ul>
+                  <div className="comparison-card">
+                    <div className="font-bold font-noto text-[#991b1b] border-b border-dashed border-red-400 pb-0.5 mb-1 text-[0.95em]">
+                      {extras.comparisonPair.leftTitle}
+                    </div>
+                    <ul className="pl-4 list-disc space-y-0.5 text-[0.95em]">
+                      {extras.comparisonPair.leftPoints.map((pt, i) => (
+                        <li key={i}>{pt}</li>
+                     ))}
+                    </ul>
+                  </div>
+
+                  <div className="comparison-card">
+                    <div className="font-bold font-noto text-[#991b1b] border-b border-dashed border-red-400 pb-0.5 mb-1 text-[0.95em]">
+                      {extras.comparisonPair.rightTitle}
+                    </div>
+                    <ul className="pl-4 list-disc space-y-0.5 text-[0.95em]">
+                      {extras.comparisonPair.rightPoints.map((pt, i) => (
+                        <li key={i}>{pt}</li>
+                     ))}
+                    </ul>
+                  </div>
                 </div>
               </div>
-            </div>
-          )}
-        </section>
-      )}
+           )}
+          </section>
+       )}
 
-      {/* 2. Definitions & NCERT Tables */}
-      {options.includeDefinitionsAndTable && (
-        <section className="mt-4">
-          {renderSectionBanner('2. प्रमुख तालिकाएँ एवं महत्वपूर्ण परिभाषाएँ')}
+        {/* 2. Definitions & Dense NCERT Tables (Row-level pagination — no whole-table break-inside avoid!) */}
+        {options.includeDefinitionsAndTable && (
+          <section className="mt-2">
+            {renderSectionBanner('2. प्रमुख तालिकाएँ एवं महत्वपूर्ण परिभाषाएँ')}
 
-          {renderTable(chapter.table)}
-          {chapter.secondaryTable && renderTable(chapter.secondaryTable)}
+            {renderTable(chapter.table, 'primary-table')}
+            {chapter.secondaryTable &&
+              renderTable(chapter.secondaryTable, 'secondary-table')}
 
-          {/* Yellow NCERT Correction / Highlight Strip */}
-          {extras?.ncertHighlight && (
-            <div
-              className={`print-avoid-break my-2.5 px-3 py-2 rounded font-bold text-[13.25px] ${
-                isBoard
-                  ? 'bg-[#fff9c4] border border-[#fbc02d] text-[#111]'
-                  : 'bg-amber-50 border border-amber-200 text-amber-950'
-              }`}
-            >
-              {extras.ncertHighlight}
-            </div>
-          )}
+            {/* Yellow NCERT Verified Highlight Box */}
+            {extras?.ncertHighlight && (
+              <div
+                data-pdf-block
+                data-pdf-gap="2"
+                className="box-ncert print-avoid-break"
+              >
+                <span className="box-title">
+                  ⭐ NCERT मुख्य तथ्य एवं सत्यापन
+                </span>
+                <div>{extras.ncertHighlight}</div>
+              </div>
+           )}
 
-          {/* Key Definitions */}
-          <div className="print-avoid-break mt-3">
+            {/* Key Definitions — row pairs as atomic blocks */}
             <h3
-              className={
-                isBoard
-                  ? 'text-[#b71c1c] border-b-[1.5px] border-dashed border-[#b71c1c] inline-block text-[14.5px] font-bold mb-2'
-                  : 'text-[14.5px] font-bold text-slate-900 mb-2'
-              }
+              data-pdf-block
+              data-pdf-keep-with-next="true"
+              data-pdf-gap="1.2"
+              className="sub-heading print-heading mt-2"
             >
               महत्वपूर्ण NCERT परिभाषाएँ (Key Definitions)
             </h3>
-            <dl className="grid grid-cols-1 md:grid-cols-2 gap-2.5">
-              {chapter.definitions.map((def, idx) => (
+            <div className="space-y-1.5">
+              {definitionRows.map((pair, pairIdx) => (
                 <div
-                  key={idx}
-                  className={`rounded-md p-2.5 bg-white ${
-                    isBoard
-                      ? 'border border-[#444]'
-                      : 'border border-slate-200'
-                  }`}
+                  key={pairIdx}
+                  data-pdf-block
+                  data-pdf-gap="1.5"
+                  className="def-grid"
                 >
-                  <dt className="font-bold text-slate-950 text-[13.5px]">
-                    {def.term}{' '}
-                    <span className="font-normal text-slate-600 text-[12px]">
-                      ({def.englishTerm})
-                    </span>
-                  </dt>
-                  <dd className="mt-0.5 text-slate-800 text-[13px] leading-snug">
-                    {def.definition}
-                  </dd>
+                  {pair.map((def, idx) => (
+                    <div key={idx} className="def-card">
+                      <div className="font-bold font-noto text-slate-950 text-[0.94em]">
+                        {def.term}{' '}
+                        <span className="font-normal text-slate-600 text-[0.88em]">
+                          ({def.englishTerm})
+                        </span>
+                      </div>
+                      <div className="mt-0.5 text-slate-800 text-[0.93em] leading-snug">
+                        {def.definition}
+                      </div>
+                    </div>
+                 ))}
                 </div>
-              ))}
-            </dl>
-          </div>
-
-          {/* Secondary Comparison (e.g., Menstrual vs Oestrus in Ch 1) */}
-          {extras?.secondaryComparison && (
-            <div className="print-avoid-break mt-3 grid grid-cols-1 md:grid-cols-2 gap-3">
-              <div className="rounded-md p-2.5 border-[1.5px] border-[#444] bg-[#fafafa]">
-                <div className="font-bold text-[#0d47a1] text-[13.5px] mb-1">
-                  {extras.secondaryComparison.leftTitle}
-                </div>
-                <ul className="space-y-0.5 pl-4 list-disc text-[13px] text-[#111]">
-                  {extras.secondaryComparison.leftPoints.map((pt, i) => (
-                    <li key={i}>{pt}</li>
-                  ))}
-                </ul>
-              </div>
-              <div className="rounded-md p-2.5 border-[1.5px] border-[#444] bg-[#fafafa]">
-                <div className="font-bold text-[#0d47a1] text-[13.5px] mb-1">
-                  {extras.secondaryComparison.rightTitle}
-                </div>
-                <ul className="space-y-0.5 pl-4 list-disc text-[13px] text-[#111]">
-                  {extras.secondaryComparison.rightPoints.map((pt, i) => (
-                    <li key={i}>{pt}</li>
-                  ))}
-                </ul>
-              </div>
+             ))}
             </div>
-          )}
-        </section>
-      )}
 
-      {/* 3. VVI Board Points */}
-      {options.includeFacts && (
-        <section
-          className={`print-avoid-break mt-4 rounded-md p-3 ${
-            isBoard
-              ? 'bg-[#ffebee] border-[1.5px] border-[#e53935] text-[#111]'
-              : 'bg-teal-50/40 border border-teal-200 text-slate-800'
-          }`}
-        >
-          <h2
-            className={`text-[15px] font-bold mb-1.5 ${
-              isBoard ? 'text-[#b71c1c]' : 'text-teal-950'
-            }`}
-          >
-            ★ VVI Board Points (बिहार बोर्ड परीक्षा हेतु अति महत्त्वपूर्ण तथ्य)
-          </h2>
-          <ul className="space-y-1 pl-4 list-disc text-[13.5px]">
-            {chapter.importantFacts.map((fact, idx) => (
-              <li key={idx}>{fact}</li>
-            ))}
-          </ul>
-        </section>
-      )}
+            {/* Secondary Comparison */}
+            {extras?.secondaryComparison && (
+              <div className="box-vvi mt-2">
+                <div
+                  data-pdf-block
+                  data-pdf-keep-with-next="true"
+                  data-pdf-gap="1"
+                  className="box-title"
+                >
+                  🔥 VVI तुलना: {extras.secondaryComparison.sectionTitle}
+                </div>
+                <div
+                  data-pdf-block
+                  data-pdf-gap="2"
+                  className="comparison-grid"
+                >
+                  <div className="comparison-card">
+                    <div className="font-bold font-noto text-[#1e3a8a] text-[0.94em] mb-1">
+                      {extras.secondaryComparison.leftTitle}
+                    </div>
+                    <ul className="pl-4 list-disc space-y-0.5 text-[0.93em]">
+                      {extras.secondaryComparison.leftPoints.map((pt, i) => (
+                        <li key={i}>{pt}</li>
+                     ))}
+                    </ul>
+                  </div>
+                  <div className="comparison-card">
+                    <div className="font-bold font-noto text-[#1e3a8a] text-[0.94em] mb-1">
+                      {extras.secondaryComparison.rightTitle}
+                    </div>
+                    <ul className="pl-4 list-disc space-y-0.5 text-[0.93em]">
+                      {extras.secondaryComparison.rightPoints.map((pt, i) => (
+                        <li key={i}>{pt}</li>
+                     ))}
+                    </ul>
+                  </div>
+                </div>
+              </div>
+           )}
+          </section>
+       )}
 
-      {/* 4. Labeled Scientific SVG Diagram */}
-      {options.includeDiagram && (
-        <ChapterDiagramBlock
-          chapterId={chapter.id}
-          diagram={chapter.diagram}
-          isBoardStyle={isBoard}
-        />
-      )}
+        {/* 3. VVI Board Points (Atomic per fact so it never leaves big bottom gaps) */}
+        {options.includeFacts && (
+          <section className="box-vvi mt-2">
+            <div
+              data-pdf-block
+              data-pdf-keep-with-next="true"
+              data-pdf-gap="1.2"
+              className="box-title"
+            >
+              ★ VVI Board Points (बिहार बोर्ड परीक्षा हेतु अति महत्त्वपूर्ण तथ्य)
+            </div>
+            <ul className="pl-5 list-disc space-y-1 marker:text-red-700">
+              {chapter.importantFacts.map((fact, idx) => (
+                <li key={idx} data-pdf-block data-pdf-gap="1.2">
+                  {fact}
+                </li>
+             ))}
+            </ul>
+          </section>
+       )}
 
-      {/* 5. BSEB Previous Year Questions (PYQs) */}
+            {/* 4. Labeled Scientific SVG Diagram with Offline NCERT Photo Loader */}
+            {options.includeDiagram &&
+              (subject.id === 'biology' ? (
+                <div data-pdf-block data-pdf-gap="2.5">
+                  <ChapterDiagramBlock
+                    chapterId={chapter.id}
+                    diagram={chapter.diagram}
+                  />
+                </div>
+             ) : (
+                <OfflineDiagramSlot
+                  id={`chapter-${chapter.id}-diagram`}
+                  caption={chapter.diagram.caption}
+                >
+                  <svg
+                    viewBox="0 0 680 180"
+                    xmlns="http://www.w3.org/2000/svg"
+                    role="img"
+                    aria-label={chapter.diagram.title}
+                  >
+                    <rect x="0" y="0" width="680" height="180" fill="#ffffff" />
+                    <rect
+                      x="14"
+                      y="10"
+                      width="652"
+                      height="36"
+                      rx="6"
+                      fill="#eff6ff"
+                      stroke="#1d4ed8"
+                      strokeWidth="1.5"
+                    />
+                    <text
+                      x="340"
+                      y="26"
+                      textAnchor="middle"
+                      fontSize="12"
+                      fontWeight="700"
+                      fill="#1e3a8a"
+                    >
+                      {chapter.diagram.title}
+                    </text>
+                    <text
+                      x="340"
+                      y="40"
+                      textAnchor="middle"
+                      fontSize="9.5"
+                      fill="#334155"
+                    >
+                      {chapter.diagram.subtitle}
+                    </text>
+                    {chapter.diagram.labels.slice(0, 2).map((lbl, lIdx) => {
+                      const bx = lIdx === 0 ? 28 : 356;
+                      return (
+                        <g key={lbl.id} transform={`translate(${bx}, 62)`}>
+                          <rect
+                            x="0"
+                            y="0"
+                            width="296"
+                            height="96"
+                            rx="7"
+                            fill={lIdx === 0 ? '#ecfdf5' : '#fefce8'}
+                            stroke={lIdx === 0 ? '#0f766e' : '#ca8a04'}
+                            strokeWidth="1.6"
+                          />
+                          <circle
+                            cx="24"
+                            cy="26"
+                            r="12"
+                            fill={lIdx === 0 ? '#0f766e' : '#b45309'}
+                          />
+                          <text
+                            x="24"
+                            y="30"
+                            textAnchor="middle"
+                            fontSize="11"
+                            fontWeight="700"
+                            fill="#ffffff"
+                          >
+                            {lbl.id}
+                          </text>
+                          <text
+                            x="46"
+                            y="30"
+                            fontSize="11.5"
+                            fontWeight="700"
+                            fill="#0f172a"
+                          >
+                            {lbl.label}
+                          </text>
+                          <text x="16" y="62" fontSize="10.5" fill="#334155">
+                            {lbl.detail}
+                          </text>
+                          <text x="16" y="82" fontSize="9" fill="#64748b">
+                            {subject.nameHindi} · अध्याय {chapter.id} (NCERT आरेख स्लॉट)
+                          </text>
+                        </g>
+                     );
+                    })}
+                    <line
+                      x1="324"
+                      y1="110"
+                      x2="356"
+                      y2="110"
+                      stroke="#dc2626"
+                      strokeWidth="2"
+                      strokeDasharray="4 2"
+                    />
+                  </svg>
+                </OfflineDiagramSlot>
+             ))}
+          </>
+       )}
+        </div>
+      </div>
+
+      {/* 5. Static Print-Ready Merged BSEB PYQ Bank (2011–2026) — NO interactive quiz widget */}
       {hasPyqSection && (
         <section
           id={`chapter-${chapter.id}-pyqs`}
-          className={`mt-5 rounded-lg p-3.5 ${
+          className={`pyq-section ${
             options.pageBreakBeforePyqs ? 'print-break-before' : ''
-          } ${
-            isBoard
-              ? 'border-2 border-[#0d47a1] bg-[#f8faff]'
-              : 'border-t-2 border-slate-900 bg-white px-0'
           }`}
         >
-          <div className="flex flex-wrap items-baseline justify-between gap-2 mb-3 pb-1.5 border-b border-blue-200">
-            <h2
-              className={`text-[16.5px] font-bold ${
-                isBoard ? 'text-[#0d47a1]' : 'text-slate-950'
-              }`}
-            >
-              बिहार बोर्ड (BSEB) Chapter-wise PYQs (2015–2025)
+          <div
+            data-pdf-block
+            data-pdf-keep-with-next="true"
+            data-pdf-break-before={options.pageBreakBeforePyqs ? 'true' : 'false'}
+            data-pdf-gap="1.8"
+            className="pyq-header-box"
+          >
+            <h2 className="text-[1.12em] font-extrabold font-noto text-[#1e3a8a] m-0">
+              बिहार बोर्ड (BSEB) Chapter-wise Merged PYQ Bank (2011–2026)
             </h2>
-            <span className="text-[12px] text-slate-600">
+            <span className="text-[0.82em] font-noto font-semibold text-slate-700">
               अध्याय {chapter.id} · वस्तुनिष्ठ (1 अंक) · लघु उत्तरीय (2 अंक) · दीर्घ उत्तरीय (5 अंक)
             </span>
           </div>
 
-          {/* Section A: Objective MCQs */}
+          {/* Section A: Static Print Objective MCQs */}
           {options.includeMcqs && (
-            <div className="mb-5">
-              <div className="print-heading flex flex-wrap items-center justify-between gap-2 mb-2">
-                <h3
-                  className={`text-[14.5px] font-bold ${
-                    isBoard ? 'text-[#1b5e20]' : 'text-teal-900'
-                  }`}
-                >
-                  A. वस्तुनिष्ठ प्रश्न (Objective PYQs · प्रत्येक 1 अंक)
-                </h3>
-                {answeredCount > 0 && (
-                  <div className="no-print flex items-center gap-3 text-[12px]">
-                    <span className="font-bold text-[#1b5e20] tabular-nums">
-                      अभ्यास स्कोर: {correctCount} / {answeredCount}
-                    </span>
-                    <button
-                      type="button"
-                      onClick={() => setSelectedAnswers({})}
-                      className="inline-flex items-center gap-1 text-slate-600 hover:text-slate-950 cursor-pointer"
-                    >
-                      <RotateCcw className="w-3 h-3" />
-                      रीसेट
-                    </button>
-                  </div>
-                )}
-              </div>
+            <div className="mb-3 pyq-group-mcq">
+              <h3
+                data-pdf-block
+                data-pdf-keep-with-next="true"
+                data-pdf-gap="1.2"
+                className="pyq-sub-banner print-heading"
+              >
+                A. वस्तुनिष्ठ प्रश्न (Objective PYQs · 2011–2026 · प्रत्येक 1 अंक)
+              </h3>
 
-              <div className="space-y-2.5">
-                {chapter.mcqs.map((mcq, qIdx) => {
-                  const picked = selectedAnswers[mcq.id];
-                  const isAnswered = picked !== undefined;
-
-                  return (
-                    <div
-                      key={mcq.id}
-                      className="print-avoid-break border border-slate-300 rounded-md p-2.5 bg-white"
-                    >
-                      <div className="flex flex-wrap items-baseline justify-between gap-2 mb-1.5">
-                        <p className="font-bold text-slate-950">
-                          <span className="tabular-nums mr-1.5 text-[#0d47a1]">
+              <div>
+                {chapter.mcqs.map((mcq, qIdx) => (
+                  <div
+                    key={mcq.id}
+                    data-pdf-block
+                    data-pdf-gap="1.6"
+                    className="pyq-mcq-card print-avoid-break"
+                  >
+                    <div className="pyq-variant-stack">
+                      <div className="pyq-variant-line">
+                        <span className="font-bold text-slate-950">
+                          <span className="font-noto text-[#1e3a8a] mr-1 tabular-nums">
                             {qIdx + 1}.
                           </span>
                           {mcq.question}
-                        </p>
-                        <span className="text-[11.5px] font-bold text-[#b71c1c] tabular-nums shrink-0">
-                          [{mcq.year}]
                         </span>
+                        <span className="yr-tag">[{mcq.year}]</span>
                       </div>
-
-                      <div className="grid grid-cols-1 sm:grid-cols-2 gap-1.5 text-[13px]">
-                        {mcq.options.map((opt, optIdx) => {
-                          const isCorrectOption = optIdx === mcq.correctIndex;
-                          const isPicked = picked === optIdx;
-
-                          let btnStyle =
-                            'border-slate-200 bg-slate-50/60 text-slate-900 hover:border-[#0d47a1] hover:bg-blue-50/40';
-                          if (isAnswered) {
-                            if (isCorrectOption) {
-                              btnStyle =
-                                'border-[#1b5e20] bg-emerald-50 text-[#1b5e20] font-bold';
-                            } else if (isPicked && !isCorrectOption) {
-                              btnStyle =
-                                'border-rose-500 bg-rose-50 text-rose-900';
-                            } else {
-                              btnStyle =
-                                'border-slate-200 bg-white text-slate-500';
-                            }
-                          }
-
-                          return (
-                            <button
-                              key={optIdx}
-                              type="button"
-                              onClick={() =>
-                                setSelectedAnswers((prev) => ({
-                                  ...prev,
-                                  [mcq.id]: optIdx,
-                                }))
-                              }
-                              className={`text-left px-2.5 py-1 rounded border transition-colors flex items-center justify-between gap-2 cursor-pointer ${btnStyle}`}
-                            >
-                              <span>
-                                <span className="font-bold mr-1">
-                                  {OPTION_LABELS[optIdx]}
-                                </span>
-                                {opt}
-                              </span>
-                              {isAnswered && isCorrectOption && (
-                                <CheckCircle2 className="w-4 h-4 text-[#1b5e20] shrink-0 no-print" />
-                              )}
-                              {isAnswered && isPicked && !isCorrectOption && (
-                                <XCircle className="w-4 h-4 text-rose-600 shrink-0 no-print" />
-                              )}
-                            </button>
-                          );
-                        })}
-                      </div>
-
-                      {(options.showAnswers || isAnswered) && (
-                        <div className="mt-1.5 pt-1.5 border-t border-slate-100 text-[12.5px] text-slate-800">
-                          <span className="font-bold text-[#1b5e20]">
-                            उत्तर: {OPTION_LABELS[mcq.correctIndex]}{' '}
-                            {mcq.options[mcq.correctIndex]}
+                      {mcq.variants?.map((variant, vIdx) => (
+                        <div
+                          key={vIdx}
+                          className="pyq-variant-line pyq-variant-alt"
+                        >
+                          <span>
+                            <b className="font-noto text-slate-700">अथवा:</b>{' '}
+                            {variant.question}
                           </span>
-                          <span className="mx-1.5 text-slate-400">—</span>
-                          <span>{mcq.explanation}</span>
+                          <span className="yr-tag">[{variant.year}]</span>
                         </div>
-                      )}
+                     ))}
                     </div>
-                  );
-                })}
+
+                    {/* Clean static inline (A) (B) (C) (D) options */}
+                    <div className="pyq-inline-options">
+                      {mcq.options.map((opt, optIdx) => (
+                        <span key={optIdx}>
+                          <b className="font-noto">{OPTION_LABELS[optIdx]}</b> {opt}
+                        </span>
+                     ))}
+                    </div>
+
+                    <div className="pyq-direct-ans">
+                      <span className="pyq-ans-label">
+                        उत्तर: {OPTION_LABELS[mcq.correctIndex]}{' '}
+                        {mcq.options[mcq.correctIndex]}
+                      </span>
+                      <span className="mx-1.5 text-slate-400">—</span>
+                      <span>{mcq.explanation}</span>
+                    </div>
+                  </div>
+               ))}
               </div>
-
-              {options.showAnswers && (
-                <div className="mt-2.5 px-3 py-1.5 bg-[#e3f2fd] border border-[#0d47a1]/30 rounded text-[12px] text-[#0d47a1] print-avoid-break">
-                  <span className="font-bold mr-2">वस्तुनिष्ठ उत्तर कुंजी:</span>
-                  {chapter.mcqs.map((mcq, idx) => (
-                    <span
-                      key={mcq.id}
-                      className="inline-block mr-3 tabular-nums font-semibold"
-                    >
-                      {idx + 1}-{OPTION_LABELS[mcq.correctIndex]}
-                    </span>
-                  ))}
-                </div>
-              )}
             </div>
-          )}
+         )}
 
-          {/* Section B: 2-Mark Short Questions */}
+          {/* Section B: Merged 2-Mark Short Questions */}
           {options.includeShortQuestions && (
-            <div className="mb-5">
+            <div className="mb-3 pyq-group-short">
               <h3
-                className={`print-heading text-[14.5px] font-bold mb-2 ${
-                  isBoard ? 'text-[#1b5e20]' : 'text-teal-900'
-                }`}
+                data-pdf-block
+                data-pdf-keep-with-next="true"
+                data-pdf-gap="1.2"
+                className="pyq-sub-banner print-heading"
               >
-                B. लघु उत्तरीय प्रश्न (Short Answer PYQs · प्रत्येक 2 अंक)
+                B. लघु उत्तरीय प्रश्न (Short Answer PYQs · 2011–2026 · प्रत्येक 2 अंक)
               </h3>
-              <div className="space-y-2.5">
+
+              <div>
                 {chapter.shortQuestions.map((sq, idx) => (
                   <div
                     key={sq.id}
-                    className="print-avoid-break border border-slate-300 rounded-md p-2.5 bg-white"
+                    data-pdf-block
+                    data-pdf-gap="1.8"
+                    className="pyq-qa-card print-avoid-break"
                   >
-                    <div className="flex flex-wrap items-baseline justify-between gap-2">
-                      <p className="font-bold text-slate-950">
-                        <span className="text-[#0d47a1] mr-1.5 tabular-nums">
-                          Q{idx + 1}.
+                    <div className="pyq-variant-stack">
+                      <div className="pyq-variant-line">
+                        <span className="font-bold text-slate-950">
+                          <span className="font-noto text-[#991b1b] mr-1 tabular-nums">
+                            Q{idx + 1}.
+                          </span>
+                          {sq.question}
                         </span>
-                        {sq.question}
-                      </p>
-                      <span className="text-[11.5px] font-bold text-[#b71c1c] tabular-nums shrink-0">
-                        [{sq.year} · {sq.marks} अंक]
-                      </span>
+                        <span className="yr-tag">
+                          [{sq.year} · {sq.marks} अंक]
+                        </span>
+                      </div>
+                      {sq.variants?.map((variant, vIdx) => (
+                        <div
+                          key={vIdx}
+                          className="pyq-variant-line pyq-variant-alt"
+                        >
+                          <span>
+                            <b className="font-noto text-slate-700">अथवा:</b>{' '}
+                            {variant.question}
+                          </span>
+                          <span className="yr-tag">[{variant.year}]</span>
+                        </div>
+                     ))}
                     </div>
 
-                    {options.showAnswers ? (
-                      <div className="mt-1.5 pt-1.5 border-t border-slate-100 text-[#111]">
-                        <span className="font-bold text-[#1b5e20] text-[12.5px] block mb-0.5">
-                          आदर्श उत्तर:
-                        </span>
-                        <ul className="space-y-0.5 pl-4 list-disc marker:text-slate-500">
-                          {sq.answerPoints.map((pt, pIdx) => (
-                            <li key={pIdx}>{pt}</li>
-                          ))}
-                        </ul>
-                      </div>
-                    ) : (
-                      <div className="mt-3 pt-6 border-t border-dashed border-slate-300 text-[11px] text-slate-400">
-                        उत्तर लिखने हेतु स्थान (2 अंक)
-                      </div>
-                    )}
+                    <div className="pyq-direct-ans">
+                      <span className="pyq-ans-label block mb-0.5">
+                        एकीकृत आदर्श उत्तर:
+                      </span>
+                      <ul className="pl-4 list-disc space-y-0.5 marker:text-slate-600">
+                        {sq.answerPoints.map((pt, pIdx) => (
+                          <li key={pIdx}>{pt}</li>
+                       ))}
+                      </ul>
+                    </div>
+
+                    <div className="pyq-blank-ans mt-2 pt-5 border-t border-dashed border-slate-300 text-[11px] font-noto text-slate-400">
+                      उत्तर लिखने हेतु स्थान (2 अंक)
+                    </div>
                   </div>
-                ))}
+               ))}
               </div>
             </div>
-          )}
+         )}
 
-          {/* Section C: 5-Mark Long Questions */}
+          {/* Section C: Merged 5-Mark Long Questions */}
           {options.includeLongQuestions && (
-            <div>
+            <div className="pyq-group-long">
               <h3
-                className={`print-heading text-[14.5px] font-bold mb-2 ${
-                  isBoard ? 'text-[#1b5e20]' : 'text-teal-900'
-                }`}
+                data-pdf-block
+                data-pdf-keep-with-next="true"
+                data-pdf-gap="1.2"
+                className="pyq-sub-banner print-heading"
               >
-                C. दीर्घ उत्तरीय प्रश्न (Long Answer PYQs · प्रत्येक 5 अंक)
+                C. दीर्घ उत्तरीय प्रश्न (Long Answer PYQs · 2011–2026 · प्रत्येक 5 अंक)
               </h3>
-              <div className="space-y-3">
+
+              <div>
                 {chapter.longQuestions.map((lq, idx) => (
                   <div
                     key={lq.id}
-                    className="print-avoid-break border border-slate-300 rounded-md p-3 bg-white"
+                    data-pdf-block
+                    data-pdf-gap="2"
+                    className="pyq-qa-card print-avoid-break"
                   >
-                    <div className="flex flex-wrap items-baseline justify-between gap-2">
-                      <p className="font-bold text-slate-950">
-                        <span className="text-[#0d47a1] mr-1.5 tabular-nums">
-                          Q{idx + 1}.
+                    <div className="pyq-variant-stack">
+                      <div className="pyq-variant-line">
+                        <span className="font-bold text-slate-950">
+                          <span className="font-noto text-[#991b1b] mr-1 tabular-nums">
+                            Q{idx + 1}.
+                          </span>
+                          {lq.question}
                         </span>
-                        {lq.question}
-                      </p>
-                      <span className="text-[11.5px] font-bold text-[#b71c1c] tabular-nums shrink-0">
-                        [{lq.year} · {lq.marks} अंक]
-                      </span>
+                        <span className="yr-tag">
+                          [{lq.year} · {lq.marks} अंक]
+                        </span>
+                      </div>
+                      {lq.variants?.map((variant, vIdx) => (
+                        <div
+                          key={vIdx}
+                          className="pyq-variant-line pyq-variant-alt"
+                        >
+                          <span>
+                            <b className="font-noto text-slate-700">अथवा:</b>{' '}
+                            {variant.question}
+                          </span>
+                          <span className="yr-tag">[{variant.year}]</span>
+                        </div>
+                     ))}
                     </div>
 
-                    {options.showAnswers ? (
-                      <div className="mt-1.5 pt-1.5 border-t border-slate-100 text-[#111]">
-                        <span className="font-bold text-[#1b5e20] text-[12.5px] block mb-1">
-                          आदर्श बिंदुवार उत्तर:
-                        </span>
-                        <ul className="space-y-1 pl-4 list-disc marker:text-[#1b5e20]">
-                          {lq.answerPoints.map((pt, pIdx) => (
-                            <li key={pIdx}>{pt}</li>
-                          ))}
-                        </ul>
-                      </div>
-                    ) : (
-                      <div className="mt-4 pt-12 border-t border-dashed border-slate-300 text-[11px] text-slate-400">
-                        विस्तृत उत्तर एवं नामांकित चित्र हेतु स्थान (5 अंक)
-                      </div>
-                    )}
+                    <div className="pyq-direct-ans">
+                      <span className="pyq-ans-label block mb-0.5">
+                        एकीकृत बिंदुवार आदर्श उत्तर:
+                      </span>
+                      <ul className="pl-4 list-disc space-y-0.5 marker:text-[#14532d]">
+                        {lq.answerPoints.map((pt, pIdx) => (
+                          <li key={pIdx}>{pt}</li>
+                       ))}
+                      </ul>
+                    </div>
+
+                    <div className="pyq-blank-ans mt-3 pt-10 border-t border-dashed border-slate-300 text-[11px] font-noto text-slate-400">
+                      विस्तृत उत्तर एवं नामांकित चित्र हेतु स्थान (5 अंक)
+                    </div>
                   </div>
-                ))}
+               ))}
               </div>
             </div>
-          )}
+         )}
         </section>
-      )}
+     )}
 
-      {/* Quiet Sheet Footer */}
-      <footer className="mt-5 pt-2 border-t border-slate-300 flex flex-wrap items-center justify-between gap-2 text-[11px] text-slate-600">
+      {/* Sheet Footer */}
+      <footer
+        data-pdf-block
+        data-pdf-gap="0"
+        className="mt-4 pt-1.5 border-t border-slate-300 flex flex-wrap items-center justify-between gap-2 text-[0.78em] font-noto text-slate-600"
+      >
         <span>
-          बिहार बोर्ड कक्षा 12 जीव विज्ञान · अध्याय {chapter.id}: {chapter.titleHindi}
+          बिहार बोर्ड कक्षा 12 {subject.nameHindi} · अध्याय {chapter.id}: {chapter.titleHindi}
         </span>
-        <span>NCERT Verified · A4 Print-Ready Revision Notes</span>
+        <span>
+          {options.showPageNumbers
+            ? '2011–2026 PYQs · Page X of Y (Print/PDF)'
+            : '2011–2026 Merged PYQs · A4 Print-Ready'}
+        </span>
       </footer>
     </article>
-  );
+ );
 };

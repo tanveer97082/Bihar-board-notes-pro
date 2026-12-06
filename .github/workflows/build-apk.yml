@@ -1,0 +1,110 @@
+name: Build Android APK (BSEB Notes Studio)
+
+on:
+  push:
+    branches:
+      - main
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  build-android-apk:
+    name: Build Capacitor Android APK
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+
+      - name: Set up Java (Temurin 21 for Capacitor Android / Gradle)
+        uses: actions/setup-java@v4
+        with:
+          distribution: 'temurin'
+          java-version: '21'
+
+      - name: Set up Android SDK
+        uses: android-actions/setup-android@v3
+
+      - name: Install dependencies
+        run: npm install --legacy-peer-deps
+
+      - name: Build lightweight offline web bundle (Vite dist, no raw PDFs)
+        run: |
+          npm run build
+          rm -rf dist/assets/aistudio
+          find dist -type f -name '*.pdf' -delete || true
+
+      - name: Initialize or Sync Capacitor Android project (non-interactive)
+        env:
+          CI: 'true'
+        run: |
+          if [ ! -d "android" ]; then
+            CI=true npx cap add android
+          else
+            CI=true npx cap sync android
+          fi
+
+      - name: Patch AndroidManifest.xml, WebView & optional Release Signing
+        env:
+          ANDROID_KEYSTORE_PATH: ${{ github.workspace }}/android/app/release-keystore.jks
+          ANDROID_KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
+          ANDROID_KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
+          ANDROID_KEY_PASSWORD: ${{ secrets.ANDROID_KEY_PASSWORD }}
+        run: |
+          if [ -n "${{ secrets.ANDROID_KEYSTORE_BASE64 }}" ]; then
+            echo "${{ secrets.ANDROID_KEYSTORE_BASE64 }}" | base64 --decode > "$ANDROID_KEYSTORE_PATH"
+          fi
+          node scripts/patch-android-config.mjs
+
+      - name: Build Debug APK
+        working-directory: android
+        run: |
+          chmod +x gradlew
+          ./gradlew assembleDebug --no-daemon
+
+      - name: Build Signed Release APK (when keystore secrets are configured)
+        if: ${{ secrets.ANDROID_KEYSTORE_BASE64 != '' && secrets.ANDROID_KEYSTORE_PASSWORD != '' && secrets.ANDROID_KEY_ALIAS != '' && secrets.ANDROID_KEY_PASSWORD != '' }}
+        working-directory: android
+        env:
+          ANDROID_KEYSTORE_PATH: ${{ github.workspace }}/android/app/release-keystore.jks
+          ANDROID_KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
+          ANDROID_KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
+          ANDROID_KEY_PASSWORD: ${{ secrets.ANDROID_KEY_PASSWORD }}
+        run: |
+          ./gradlew assembleRelease --no-daemon
+
+      - name: Collect APK artifacts
+        run: |
+          mkdir -p release-apks
+          if [ -f android/app/build/outputs/apk/debug/app-debug.apk ]; then
+            cp android/app/build/outputs/apk/debug/app-debug.apk release-apks/BSEB-Notes-Studio-debug.apk
+          fi
+          if [ -f android/app/build/outputs/apk/release/app-release.apk ]; then
+            cp android/app/build/outputs/apk/release/app-release.apk release-apks/BSEB-Notes-Studio-release.apk
+          fi
+          ls -lh release-apks/
+
+      - name: Upload APK to GitHub Artifacts
+        uses: actions/upload-artifact@v4
+        with:
+          name: bseb-notes-studio-apk
+          path: release-apks/*.apk
+          retention-days: 30
+
+      - name: Publish GitHub Release with Downloadable APK
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: apk-v1.0.${{ github.run_number }}
+          name: BSEB Notes Studio APK (Build #${{ github.run_number }})
+          body: |
+            Automated offline Android APK build for **BSEB Notes Studio** (Class 12 Multi-Subject Revision Notes + A4 Print & Low-Cost Studio + 1:1 Physical A4 Font Previewer).
+            - Install `BSEB-Notes-Studio-release.apk` (if signed) or `BSEB-Notes-Studio-debug.apk` directly on Android.
+          files: release-apks/*.apk
+          make_latest: true

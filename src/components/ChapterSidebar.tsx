@@ -1,8 +1,11 @@
-import React, { useMemo, useState } from 'react';
+import React, { useEffect, useMemo, useState } from 'react';
 import { Check, Search, X } from 'lucide-react';
-import { ALL_CHAPTERS, UNITS } from '../data';
+import { SubjectConfig, SubjectId } from '../types/biology';
 
 interface ChapterSidebarProps {
+  subjects: SubjectConfig[];
+  activeSubject: SubjectConfig;
+  onSelectSubject: (id: SubjectId) => void;
   activeChapterId: number;
   onSelectChapter: (id: number) => void;
   bookletMode: boolean;
@@ -15,6 +18,9 @@ interface ChapterSidebarProps {
 }
 
 export const ChapterSidebar: React.FC<ChapterSidebarProps> = ({
+  subjects,
+  activeSubject,
+  onSelectSubject,
   activeChapterId,
   onSelectChapter,
   bookletMode,
@@ -27,34 +33,42 @@ export const ChapterSidebar: React.FC<ChapterSidebarProps> = ({
 }) => {
   const [query, setQuery] = useState('');
 
+  useEffect(() => {
+    setQuery('');
+  }, [activeSubject.id]);
+
   const filteredByUnit = useMemo(() => {
     const q = query.trim().toLowerCase();
-    return UNITS.map((unit) => {
-      const chapters = ALL_CHAPTERS.filter((ch) => {
-        if (ch.unitId !== unit.id) return false;
-        if (!q) return true;
-        return (
-          ch.titleHindi.toLowerCase().includes(q) ||
-          ch.titleEnglish.toLowerCase().includes(q) ||
-          String(ch.id) === q ||
-          `अध्याय ${ch.id}`.includes(q)
-        );
-      });
-      return { unit, chapters };
-    }).filter((group) => group.chapters.length > 0);
-  }, [query]);
+    return activeSubject.units
+      .map((unit) => {
+        const chapters = activeSubject.chapters.filter((ch) => {
+          if (ch.unitId !== unit.id) return false;
+          if (!q) return true;
+          return (
+            ch.titleHindi.toLowerCase().includes(q) ||
+            ch.titleEnglish.toLowerCase().includes(q) ||
+            String(ch.id) === q ||
+            `अध्याय ${ch.id}`.includes(q)
+          );
+        });
+        return { unit, chapters };
+      })
+      .filter((group) => group.chapters.length > 0);
+  }, [query, activeSubject]);
+
+  const totalChapters = activeSubject.chapters.length;
 
   const sidebarContent = (
     <div className="flex flex-col h-full bg-white border-r border-slate-200">
-      {/* Search & Booklet Summary */}
+      {/* Subject Quick Switch + Search & Booklet Summary */}
       <div className="p-4 border-b border-slate-200 space-y-3">
-        <div className="flex items-center justify-between">
+        <div className="flex items-center justify-between gap-2">
           <div>
             <h2 className="text-[14px] font-bold text-slate-900">
-              सभी 16 NCERT अध्याय
+              {activeSubject.nameHindi} · {activeSubject.subtitleHindi}
             </h2>
-            <p className="text-[12px] text-slate-500">
-              इकाई VI से X · कुल 70 अंक सिद्धांत
+            <p className="text-[11.5px] text-slate-500">
+              {activeSubject.totalMarksLabel}
             </p>
           </div>
           <button
@@ -65,6 +79,27 @@ export const ChapterSidebar: React.FC<ChapterSidebarProps> = ({
           >
             <X className="w-4 h-4" />
           </button>
+        </div>
+
+        {/* Compact Mobile/Sidebar Subject Selector */}
+        <div className="grid grid-cols-3 gap-1 bg-slate-100 p-1 rounded-md">
+          {subjects.map((sub) => {
+            const active = sub.id === activeSubject.id;
+            return (
+              <button
+                key={sub.id}
+                type="button"
+                onClick={() => onSelectSubject(sub.id)}
+                className={`px-2 py-1 text-[11.5px] font-semibold rounded transition-colors cursor-pointer whitespace-nowrap truncate ${
+                  active
+                    ? 'bg-teal-700 text-white'
+                    : 'text-slate-700 hover:bg-white hover:text-slate-950'
+                }`}
+              >
+                {sub.nameHindi}
+              </button>
+            );
+          })}
         </div>
 
         <div className="relative">
@@ -81,7 +116,7 @@ export const ChapterSidebar: React.FC<ChapterSidebarProps> = ({
         {bookletMode && (
           <div className="pt-1 flex items-center justify-between text-[12px] border-t border-slate-100">
             <span className="text-slate-700 font-medium tabular-nums">
-              चयनित: {selectedForBooklet.length} / 16 अध्याय
+              चयनित: {selectedForBooklet.length} / {totalChapters} अध्याय
             </span>
             <div className="flex items-center gap-2">
               <button
