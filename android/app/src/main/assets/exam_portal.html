@@ -1859,7 +1859,7 @@
             <div class="kpi-card">
               <div class="kpi-label">Questions Mastered</div>
               <div class="kpi-val">${kpi.masteredQ}</div>
-              <div class="kpi-note">2011–2026 + NCERT</div>
+              <div class="kpi-note">Available PYQs + NCERT</div>
             </div>
           </div>
         `;
@@ -2545,7 +2545,7 @@
             <button type="button" class="cat-chip ${activeCategory === 'sentup' ? 'active' : ''}" data-cat="sentup">Sent-Up Papers</button>
             <button type="button" class="cat-chip ${activeCategory === 'ncert' ? 'active' : ''}" data-cat="ncert">NCERT Master</button>
             <button type="button" class="cat-chip ${activeCategory === 'vvi' ? 'active' : ''}" data-cat="vvi">VVI Guess &amp; Rapid Drills</button>
-            <button type="button" class="cat-chip ${activeCategory === 'pyq_builder' ? 'active' : ''}" data-cat="pyq_builder">2011–2026 PYQ Builder</button>
+            <button type="button" class="cat-chip ${activeCategory === 'pyq_builder' ? 'active' : ''}" data-cat="pyq_builder">Available PYQ Builder</button>
           </div>
         `;
 
@@ -2606,7 +2606,7 @@
           html += `
             <div class="card">
               <div class="section-heading" style="margin-top:0;">
-                <h2>2011–2026 PYQ Test Builder</h2>
+                <h2>Available PYQ Test Builder</h2>
                 <span class="section-sub">Chapter-Wise or Full Syllabus</span>
               </div>
               <div class="builder-stack">
@@ -2620,7 +2620,7 @@
                   <div class="field">
                     <label><span>Scope</span></label>
                     <select id="pyqModeSel">
-                      <option value="full" ${pyqChapterMode === 'full' ? 'selected' : ''}>Full Syllabus 2011–2026 PYQs</option>
+                      <option value="full" ${pyqChapterMode === 'full' ? 'selected' : ''}>Full Syllabus · Available PYQs</option>
                       <option value="specific" ${pyqChapterMode === 'specific' ? 'selected' : ''}>Selected Chapters Only</option>
                     </select>
                   </div>
@@ -2648,7 +2648,7 @@
                     </select>
                   </div>
                   <div class="field" style="display:flex;align-items:flex-end;">
-                    <button type="button" class="btn btn-primary" style="width:100%;" id="btnStartPyqTest">Start 2011–2026 PYQ Test</button>
+                    <button type="button" class="btn btn-primary" style="width:100%;" id="btnStartPyqTest">Start Available PYQ Test</button>
                   </div>
                 </div>
               </div>
@@ -2710,7 +2710,7 @@
           startBtn.onclick = function () {
             const chIds = pyqChapterMode === 'specific' ? Array.from(pyqSelectedChapters) : [];
             const subObj = subjectSummaryById(pyqSubjectId);
-            const title = `2011–2026 PYQ Test — ${subObj ? subObj.nameHindi : pyqSubjectId}` + (chIds.length ? ` (Ch ${chIds.join(', ')})` : ' (Full Syllabus)');
+            const title = `Available PYQ Test — ${subObj ? subObj.nameHindi : pyqSubjectId}` + (chIds.length ? ` (Ch ${chIds.join(', ')})` : ' (Full Syllabus)');
             const is100 = isHundredMarkSubject(pyqSubjectId);
             activeTest = buildQuestionPool(
               pyqSubjectId,

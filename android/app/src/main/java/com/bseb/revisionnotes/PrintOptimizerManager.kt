@@ -411,7 +411,7 @@ object PrintOptimizerManager {
         val footerLeft = if (isUrdu) "بہار بورڈ جماعت ۱۲ ${escapeHtml(subject.nameHindi)} · سبق ${chapter.id}" else "BSEB कक्षा 12 ${escapeHtml(subject.nameHindi)} · अध्याय ${chapter.id}"
         val footerRight = listOfNotNull(
             state.studentFooterLabel.takeIf { it.isNotBlank() }?.let(::escapeHtml),
-            if (isUrdu) "۲۰۱۱ تا ۲۰۲۶ سابقہ سوالات · آف لائن A4 پرنٹ" else "2011–2026 PYQs · Offline A4 Print Ready"
+            if (isUrdu) "دستیاب سابقہ سوالات · آف لائن A4 پرنٹ" else "Available PYQs · Offline A4 Print Ready"
         ).joinToString(" · ")
 
         return """
@@ -788,23 +788,39 @@ object PrintOptimizerManager {
         val mcqs = ch.mcqs.filter { state.pyqFilterMode == PyqFilterMode.ALL || isRepeatedQuestion(it.year, it.variants.map { variant -> variant.year }) }
         val shorts = ch.shortQuestions.filter { state.pyqFilterMode == PyqFilterMode.ALL || isRepeatedQuestion(it.year, it.variants.map { variant -> variant.year }) }
         val longs = ch.longQuestions.filter { state.pyqFilterMode == PyqFilterMode.ALL || isRepeatedQuestion(it.year, it.variants.map { variant -> variant.year }) }
-        val hasMcqs = state.includeObjectivePyqs && mcqs.isNotEmpty()
-        val hasShorts = state.includeShortPyqs && shorts.isNotEmpty()
-        val hasLongs = state.includeLongPyqs && longs.isNotEmpty()
-        if (!hasMcqs && !hasShorts && !hasLongs) return ""
+        val includedMcqs = if (state.includeObjectivePyqs) mcqs else emptyList()
+        val includedShorts = if (state.includeShortPyqs) shorts else emptyList()
+        val includedLongs = if (state.includeLongPyqs) longs else emptyList()
+        val hasMcqs = includedMcqs.isNotEmpty()
+        val hasShorts = includedShorts.isNotEmpty()
+        val hasLongs = includedLongs.isNotEmpty()
+        val totalCount = includedMcqs.size + includedShorts.size + includedLongs.size
+        if (totalCount == 0) {
+            return if (state.pyqFilterMode == PyqFilterMode.REPEATED_ONLY) {
+                "<div class=\"pyq-count-summary\">No entries with two or more distinct recorded exam years are available for this chapter.</div>"
+            } else {
+                ""
+            }
+        }
         val sb = StringBuilder()
-        val pyqBanner = if (isUrdu) "بہار بورڈ گزشتہ برسوں کے سوالات (2011–2026 PYQ)" else "बिहार बोर्ड विगत वर्षों के प्रश्न (2011–2026 PYQ Bank)"
+        val pyqBanner = if (isUrdu) "دستیاب سابقہ سوالات (درج شدہ سالوں کے مطابق)" else "उपलब्ध PYQ प्रश्न (वर्ष टैग जैसा दर्ज है)"
         val orPrefix = if (isUrdu) "یا:" else "↳ या:"
         val ansPrefix = if (isUrdu) "جواب:" else "उत्तर:"
 
         sb.append("<h2 class=\"sec-banner pyq-banner\" data-pdf-block data-pdf-keep-with-next=\"true\">$pyqBanner</h2>")
+        val countSummary = if (isUrdu) {
+            "دستیاب اندراجات: ${includedMcqs.size} معروضی · ${includedShorts.size} مختصر · ${includedLongs.size} طویل · $totalCount کل؛ متبادل سوالات الگ شمار نہیں ہوئے۔"
+        } else {
+            "उपलब्ध प्रश्न: ${includedMcqs.size} वस्तुनिष्ठ · ${includedShorts.size} लघु · ${includedLongs.size} दीर्घ · कुल $totalCount; वैकल्पिक रूप अलग प्रश्न नहीं गिने गए हैं।"
+        }
+        sb.append("<div class=\"pyq-count-summary\">$countSummary</div>")
 
         if (hasMcqs) {
             val mcqTitle = if (isUrdu) "۱-نمبر معروضی سوالات (Objective MCQs)" else "1-अंक वस्तुनिष्ठ प्रश्न (Objective MCQs)"
             sb.append("<h3 class=\"sub-heading pyq-mcq\" data-pdf-block data-pdf-keep-with-next=\"true\">$mcqTitle</h3>")
             val labels = if (isUrdu) listOf("(الف)", "(ب)", "(ج)", "(د)") else listOf("(A)", "(B)", "(C)", "(D)")
             val qTag = if (isUrdu) "سوال" else "Q"
-            for ((idx, m) in mcqs.withIndex()) {
+            for ((idx, m) in includedMcqs.withIndex()) {
                 sb.append("<div class=\"pyq-item pyq-mcq\" data-pdf-block>")
                 sb.append("<div class=\"pyq-q\"><strong>$qTag ${idx + 1}.</strong> ${escapeHtml(m.question)} <span class=\"yr-tag\" dir=\"ltr\">${formatYearBadge(m.year)}</span></div>")
                 for (v in m.variants) {
@@ -830,7 +846,7 @@ object PrintOptimizerManager {
             val shortTitle = if (isUrdu) "۲-نمبر مختصر سوالات (Short Answer PYQs)" else "2-अंक लघु उत्तरीय प्रश्न (Short Answer PYQs)"
             val sTag = if (isUrdu) "مختصر" else "S"
             sb.append("<h3 class=\"sub-heading pyq-short\" data-pdf-block data-pdf-keep-with-next=\"true\">$shortTitle</h3>")
-            for ((idx, s) in shorts.withIndex()) {
+            for ((idx, s) in includedShorts.withIndex()) {
                 sb.append("<div class=\"pyq-subj-item pyq-short\" data-pdf-block>")
                 sb.append("<div class=\"pyq-q\"><strong>$sTag ${idx + 1}.</strong> ${escapeHtml(s.question)} <span class=\"yr-tag\" dir=\"ltr\">${formatYearBadge(s.year)}</span></div>")
                 for (v in s.variants) {
@@ -848,7 +864,7 @@ object PrintOptimizerManager {
             val longTitle = if (isUrdu) "۵-نمبر طویل سوالات (Long Answer PYQs)" else "5-अंक दीर्घ उत्तरीय प्रश्न (Long Answer PYQs)"
             val lTag = if (isUrdu) "طویل" else "L"
             sb.append("<h3 class=\"sub-heading pyq-long\" data-pdf-block data-pdf-keep-with-next=\"true\">$longTitle</h3>")
-            for ((idx, l) in longs.withIndex()) {
+            for ((idx, l) in includedLongs.withIndex()) {
                 sb.append("<div class=\"pyq-subj-item pyq-long\" data-pdf-block>")
                 sb.append("<div class=\"pyq-q\"><strong>$lTag ${idx + 1}.</strong> ${escapeHtml(l.question)} <span class=\"yr-tag\" dir=\"ltr\">${formatYearBadge(l.year)}</span></div>")
                 for (v in l.variants) {
@@ -1524,6 +1540,16 @@ object PrintOptimizerManager {
               line-height: 1.35;
               break-after: avoid;
               page-break-after: avoid;
+            }
+            .pyq-count-summary {
+              margin: 3px 0 5px;
+              padding: 4px 7px;
+              border: 1px solid #cbd5e1;
+              border-radius: 3px;
+              background: #f8fafc;
+              color: #334155;
+              font-size: 0.84em;
+              line-height: 1.4;
             }
             .sub-heading {
               color: #1e3a8a;

@@ -58,6 +58,7 @@ interface PracticeExtraSubjectBank {
 type PracticeCategory = 'all' | 'models' | 'sentup' | 'ncert' | 'vvi' | 'pyq_builder';
 type DifficultyMode = 'board' | 'ncert' | 'vvi' | 'repeated';
 type PracticeMode = 'timed' | 'instant';
+type PyqFilterMode = 'all' | 'repeated';
 
 interface PracticeCatalogItem {
   id: string;
@@ -224,6 +225,8 @@ interface PrintState {
   includeDiagrams: boolean;
   includeTables: boolean;
   realPhysicalScale: boolean;
+  pyqFilterMode: PyqFilterMode;
+  hindiFontStyle: 'handwritten' | 'textbook';
 }
 
 type ActiveTab = 'dashboard' | 'notes' | 'tests';
@@ -345,6 +348,8 @@ const state = {
     includeDiagrams: true,
     includeTables: true,
     realPhysicalScale: false,
+    pyqFilterMode: 'all',
+    hindiFontStyle: 'handwritten',
   } as PrintState,
 
   // Upgraded Mobile-First Custom Model Test Builder
@@ -622,16 +627,36 @@ function buildRulerSvg(lengthMm: number, vertical: boolean): string {
 function buildChapterPyqFlowHtml(chapter: ChapterModel, isUrdu = false): string {
   const parts: string[] = [];
   const labels = isUrdu ? ['الف', 'ب', 'ج', 'د'] : ['A', 'B', 'C', 'D'];
+  const filterQuestions = <T extends { year: string; variants?: QuestionVariant[] }>(
+    questions: T[],
+  ): T[] =>
+    state.print.pyqFilterMode === 'repeated'
+      ? questions.filter(hasRepeatedYearEvidence)
+      : questions;
+  const mcqs = filterQuestions(chapter.mcqs || []);
+  const shorts = filterQuestions(chapter.shortQuestions || []);
+  const longs = filterQuestions(chapter.longQuestions || []);
+  const questionCount = mcqs.length + shorts.length + longs.length;
 
-  if (chapter.mcqs && chapter.mcqs.length > 0) {
+  if (!questionCount) {
+    return state.print.pyqFilterMode === 'repeated'
+      ? `<div class="pyq-count-summary">No PYQ entries with two or more distinct recorded years are available for this chapter.</div>`
+      : '';
+  }
+
+  parts.push(
+    `<div class="pyq-count-summary">Available entries in this chapter: ${mcqs.length} MCQs · ${shorts.length} short · ${longs.length} long · ${questionCount} total. Alternatives are not counted as separate entries.</div>`,
+  );
+
+  if (mcqs.length > 0) {
     parts.push(
       `<div class="pyq-section-title">${
         isUrdu
-          ? 'معروضی سوالات (Objective MCQs · BSEB 2011–2026)'
-          : 'वस्तुनिष्ठ प्रश्न (Objective MCQs · BSEB 2011–2026)'
+          ? 'دستیاب معروضی سوالات (Objective MCQs)'
+          : 'उपलब्ध वस्तुनिष्ठ प्रश्न (Objective MCQs)'
       }</div>`,
     );
-    chapter.mcqs.forEach((m, idx) => {
+    mcqs.forEach((m, idx) => {
       const altHtml = (m.variants || [])
         .map(
           (v) =>
@@ -660,15 +685,15 @@ function buildChapterPyqFlowHtml(chapter: ChapterModel, isUrdu = false): string 
     });
   }
 
-  if (chapter.shortQuestions && chapter.shortQuestions.length > 0) {
+  if (shorts.length > 0) {
     parts.push(
       `<div class="pyq-section-title">${
         isUrdu
-          ? 'مختصر سوالات — ۲ نمبر (2-Mark Short PYQs · BSEB 2011–2026)'
-          : 'लघु उत्तरीय प्रश्न (2-Mark Short PYQs · BSEB 2011–2026)'
+          ? 'دستیاب مختصر سوالات — ۲ نمبر (2-Mark Short PYQs)'
+          : 'उपलब्ध लघु उत्तरीय प्रश्न (2-Mark Short PYQs)'
       }</div>`,
     );
-    chapter.shortQuestions.forEach((s, idx) => {
+    shorts.forEach((s, idx) => {
       const altHtml = (s.variants || [])
         .map(
           (v) =>
@@ -689,15 +714,15 @@ function buildChapterPyqFlowHtml(chapter: ChapterModel, isUrdu = false): string 
     });
   }
 
-  if (chapter.longQuestions && chapter.longQuestions.length > 0) {
+  if (longs.length > 0) {
     parts.push(
       `<div class="pyq-section-title">${
         isUrdu
-          ? 'طویل سوالات — ۵ نمبر (5-Mark Long PYQs · BSEB 2011–2026)'
-          : 'दीर्घ उत्तरीय प्रश्न (5-Mark Long PYQs · BSEB 2011–2026)'
+          ? 'دستیاب طویل سوالات — ۵ نمبر (5-Mark Long PYQs)'
+          : 'उपलब्ध दीर्घ उत्तरीय प्रश्न (5-Mark Long PYQs)'
       }</div>`,
     );
-    chapter.longQuestions.forEach((l, idx) => {
+    longs.forEach((l, idx) => {
       const altHtml = (l.variants || [])
         .map(
           (v) =>
@@ -854,7 +879,7 @@ function buildNotesDropdownBarHtml(sub: SubjectFull): string {
         <button type="button" class="utility-btn emerald" id="btnNotesExportPdf">📄 A4 PDF</button>
         <button type="button" class="utility-btn" data-notes-jump="theory">📝 Summary &amp; Theory</button>
         <button type="button" class="utility-btn" data-notes-jump="tables">📊 Tables &amp; SVGs</button>
-        <button type="button" class="utility-btn" data-notes-jump="pyqs">🎯 2011–2026 PYQs</button>
+        <button type="button" class="utility-btn" data-notes-jump="pyqs">🎯 Available PYQs</button>
         <button type="button" class="utility-btn ${state.chapterSearchOpen ? 'accent' : ''}" id="btnToggleChapterSearch">🔍 Search</button>
         <button type="button" class="utility-btn ${isBookmarked ? 'bookmarked' : ''}" id="btnBookmarkChapter">${isBookmarked ? '★ Bookmarked' : '☆ Bookmark'}</button>
       </div>
@@ -885,6 +910,7 @@ function renderNotesTabHtml(): string {
   const sheetClasses = [
     'a4-sheet',
     isUrdu ? 'rtl-urdu' : '',
+    p.hindiFontStyle === 'handwritten' ? 'hindi-font-handwritten' : 'hindi-font-textbook',
     p.orientation === 'landscape' ? 'orient-landscape' : 'orient-portrait',
     effCols === 3 ? 'cols-3' : effCols === 2 ? 'cols-2' : '',
     p.inkMode === 'eco' ? 'eco-color-mode' : p.inkMode === 'bw' ? 'bw-mode' : '',
@@ -1043,7 +1069,7 @@ function renderDashboardTabHtml(): string {
       <div class="kpi-card">
         <div class="kpi-label">Tests Attempted</div>
         <div class="kpi-val">${kpi.totalTests}</div>
-        <div class="kpi-sub">Practice Sets · 2011–2026</div>
+        <div class="kpi-sub">Practice Sets · years as recorded</div>
       </div>
       <div class="kpi-card">
         <div class="kpi-label">Study Streak</div>
@@ -1053,7 +1079,7 @@ function renderDashboardTabHtml(): string {
       <div class="kpi-card">
         <div class="kpi-label">Questions Mastered</div>
         <div class="kpi-val">${kpi.masteredQ}</div>
-        <div class="kpi-sub">2011–2026 + NCERT</div>
+        <div class="kpi-sub">Available PYQs + NCERT</div>
       </div>
     </div>
   `;
@@ -1988,7 +2014,7 @@ function renderTestsTabHtml(): string {
     { id: 'sentup', label: 'Sent-Up Papers' },
     { id: 'ncert', label: 'NCERT Master' },
     { id: 'vvi', label: 'VVI Guess & Rapid Drills' },
-    { id: 'pyq_builder', label: '2011–2026 PYQ Builder' },
+    { id: 'pyq_builder', label: 'Available PYQ Builder' },
   ];
 
   let html = `
@@ -2070,7 +2096,7 @@ function renderTestsTabHtml(): string {
     const isUrPyq = state.pyqSubjectId === 'urdu';
     html += `
       <div class="panel-card">
-        <h2 style="margin:0 0 10px;font-size:15px;color:var(--brand-dark);">2011–2026 PYQ Test Mode (Chapter-Wise &amp; Full Syllabus)</h2>
+        <h2 style="margin:0 0 10px;font-size:15px;color:var(--brand-dark);">Available PYQ Test Mode (Chapter-Wise &amp; Full Syllabus)</h2>
         <div class="form-grid">
           <div class="field">
             <label>Subject</label>
@@ -2081,7 +2107,7 @@ function renderTestsTabHtml(): string {
           <div class="field">
             <label>Scope</label>
             <select id="pyqModeSelect">
-              <option value="full" ${state.pyqChapterMode === 'full' ? 'selected' : ''}>Full Syllabus 2011–2026 PYQ Test</option>
+              <option value="full" ${state.pyqChapterMode === 'full' ? 'selected' : ''}>Full Syllabus · Available PYQs</option>
               <option value="specific" ${state.pyqChapterMode === 'specific' ? 'selected' : ''}>Chapter-Wise Selected PYQ Test</option>
             </select>
           </div>
@@ -2118,7 +2144,7 @@ function renderTestsTabHtml(): string {
             </select>
           </div>
           <div class="field" style="display:flex;align-items:flex-end;">
-            <button type="button" class="btn btn-primary" style="width:100%;" id="btnLaunchPyqTest">🚀 Start 2011–2026 PYQ Test</button>
+            <button type="button" class="btn btn-primary" style="width:100%;" id="btnLaunchPyqTest">🚀 Start Available PYQ Test</button>
           </div>
         </div>
       </div>
@@ -2449,6 +2475,22 @@ function renderPrintStudioModalHtml(): string {
             <button type="button" class="opt-chip-btn ${p.inkMode === 'full' ? 'active' : ''}" data-ink="full">Full Color</button>
             <button type="button" class="opt-chip-btn ${p.inkMode === 'eco' ? 'active' : ''}" data-ink="eco">Eco-Color</button>
             <button type="button" class="opt-chip-btn ${p.inkMode === 'bw' ? 'active' : ''}" data-ink="bw">Pure B&amp;W</button>
+          </div>
+        </div>
+
+        <div class="studio-group">
+          <div class="studio-lbl"><span>PYQ Coverage (recorded entries only)</span></div>
+          <div class="btn-row btn-row-2">
+            <button type="button" class="opt-chip-btn ${p.pyqFilterMode === 'all' ? 'active' : ''}" data-pyq-filter="all">All Available PYQs</button>
+            <button type="button" class="opt-chip-btn ${p.pyqFilterMode === 'repeated' ? 'active' : ''}" data-pyq-filter="repeated">Repeated VVI Only</button>
+          </div>
+        </div>
+
+        <div class="studio-group">
+          <div class="studio-lbl"><span>Hindi Font Style</span></div>
+          <div class="btn-row btn-row-2">
+            <button type="button" class="opt-chip-btn ${p.hindiFontStyle === 'handwritten' ? 'active' : ''}" data-hindi-font="handwritten">Handwritten Notes (Kalam)</button>
+            <button type="button" class="opt-chip-btn ${p.hindiFontStyle === 'textbook' ? 'active' : ''}" data-hindi-font="textbook">Textbook Print (Noto)</button>
           </div>
         </div>
 
@@ -2977,6 +3019,20 @@ function bindEvents(): void {
     });
   });
 
+  document.querySelectorAll<HTMLButtonElement>('[data-pyq-filter]').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      state.print.pyqFilterMode = btn.dataset.pyqFilter === 'repeated' ? 'repeated' : 'all';
+      renderApp();
+    });
+  });
+
+  document.querySelectorAll<HTMLButtonElement>('[data-hindi-font]').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      state.print.hindiFontStyle = btn.dataset.hindiFont === 'textbook' ? 'textbook' : 'handwritten';
+      renderApp();
+    });
+  });
+
   document.querySelectorAll<HTMLButtonElement>('[data-scale]').forEach((btn) => {
     btn.addEventListener('click', () => {
       state.print.realPhysicalScale = btn.dataset.scale === 'real';
@@ -3273,7 +3329,7 @@ function bindEvents(): void {
   document.getElementById('btnLaunchPyqTest')?.addEventListener('click', async () => {
     const chIds = state.pyqChapterMode === 'specific' ? Array.from(state.pyqSelectedChapters) : [];
     const subSummary = state.subjectsIndex.find((s) => s.id === state.pyqSubjectId);
-    const title = `2011–2026 PYQ Test — ${subSummary?.nameHindi || state.pyqSubjectId}${chIds.length ? ` (Ch ${chIds.join(', ')})` : ' (Full Syllabus)'}`;
+    const title = `Available PYQ Test — ${subSummary?.nameHindi || state.pyqSubjectId}${chIds.length ? ` (Ch ${chIds.join(', ')})` : ' (Full Syllabus)'}`;
     const is100 = isHundredMarkSubject(state.pyqSubjectId);
     await startCustomTest(
       state.pyqSubjectId,

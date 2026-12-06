@@ -1,3 +1,19 @@
+@font-face {
+  font-family: 'HindiHandwritten';
+  src: url('/fonts/Kalam-Regular.ttf') format('truetype');
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: 'HindiHandwritten';
+  src: url('/fonts/Kalam-Bold.ttf') format('truetype');
+  font-style: normal;
+  font-weight: 700;
+  font-display: swap;
+}
+
 :root {
   --brand: #0F4C5C;
   --brand-dark: #0A3440;
@@ -1382,6 +1398,14 @@ mark.notes-search-mark.current {
   overflow: hidden;
 }
 
+.a4-sheet.hindi-font-handwritten:not(.rtl-urdu) {
+  font-family: 'HindiHandwritten', 'Noto Sans Devanagari', 'Kohinoor Devanagari', sans-serif;
+}
+
+.a4-sheet.hindi-font-textbook:not(.rtl-urdu) {
+  font-family: 'Noto Sans Devanagari', 'Kohinoor Devanagari', 'Nirmala UI', 'Mangal', sans-serif;
+}
+
 .a4-sheet.orient-portrait {
   width: 210mm;
   max-width: 100%;
@@ -1533,6 +1557,18 @@ mark.notes-search-mark.current {
   font-size: 0.96em;
   font-weight: 800;
   break-after: avoid;
+}
+
+.pyq-count-summary {
+  margin: 3px 0 5px;
+  padding: 4px 7px;
+  border: 1px solid #CBD5E1;
+  border-radius: 4px;
+  background: #F8FAFC;
+  color: #334155;
+  font-size: 0.84em;
+  line-height: 1.4;
+  break-inside: avoid;
 }
 
 .mcq-compact {
