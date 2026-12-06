@@ -317,34 +317,45 @@ object PrintOptimizerManager {
         val rows = StringBuilder()
         for (ch in chapters) {
             rows.append(
-                "<tr><td style=\"text-align:center;font-weight:700;\">${ch.id}</td>" +
-                    "<td><strong>${escapeHtml(ch.titleHindi)}</strong><br/><span style=\"font-size:0.84em;color:#475569;\" dir=\"ltr\">${escapeHtml(ch.titleEnglish)}</span></td>" +
-                    "<td style=\"text-align:center;\">${escapeHtml(ch.bsebMarksRange)}</td></tr>"
+                "<tr><td><span class=\"toc-chapter-number\">${ch.id}</span></td>" +
+                    "<td><strong class=\"toc-title-hi\">${escapeHtml(ch.titleHindi)}</strong>" +
+                    "<span class=\"toc-title-en\" dir=\"ltr\">${escapeHtml(ch.titleEnglish)}</span></td>" +
+                    "<td class=\"toc-unit\">${escapeHtml(ch.unitLabel)}</td>" +
+                    "<td><span class=\"toc-marks-badge\">${escapeHtml(ch.bsebMarksRange)}</span></td></tr>"
             )
         }
         val dirAttr = if (isUrdu) "dir=\"rtl\" lang=\"ur\"" else ""
-        val headerTitle = if (isUrdu) {
-            "بہار بورڈ جماعت ۱۲ — ${escapeHtml(subject.nameHindi)} (${escapeHtml(subject.nameEnglish)})"
-        } else {
-            "बिहार बोर्ड कक्षा 12 — ${escapeHtml(subject.nameHindi)} (${escapeHtml(subject.nameEnglish)})"
+        val uniqueUnits = chapters.map { it.unitLabel }.filter(String::isNotBlank).distinct()
+        val unitPills = uniqueUnits.joinToString("") {
+            "<span class=\"toc-unit-pill\">${escapeHtml(it)}</span>"
         }
-        val label = if (isUrdu) {
-            if (scope == ExportScope.BOOK) "مکمل کتاب (${chapters.size} ابواب)" else "مکمل حصہ (${chapters.size} ابواب)"
+        val coverTitle = if (isUrdu) "بہار بورڈ جماعت ۱۲ • مکمل نصاب اور نمبرات کی تقسیم"
+        else "बिहार बोर्ड कक्षा 12 • संपूर्ण पाठ्यक्रम एवं अंक विभाजन"
+        val scopeLabel = if (isUrdu) {
+            if (scope == ExportScope.BOOK) "مکمل کتاب · ${chapters.size} اسباق" else "اکائی بُک لیٹ · ${chapters.size} اسباق"
         } else {
-            if (scope == ExportScope.BOOK) "संपूर्ण पुस्तक (${chapters.size} अध्याय)" else "इकाई बुकलेट (${chapters.size} अध्याय)"
+            if (scope == ExportScope.BOOK) "संपूर्ण पुस्तक · ${chapters.size} अध्याय" else "इकाई बुकलेट · ${chapters.size} अध्याय"
         }
-        val th1 = if (isUrdu) "سبق" else "अध्याय"
-        val th2 = if (isUrdu) "عنوانِ سبق" else "अध्याय का नाम"
-        val th3 = if (isUrdu) "نمبرات" else "बोर्ड अंक"
+        val subjectTitle = "${escapeHtml(subject.nameHindi)} (${escapeHtml(subject.nameEnglish)})"
+        val theoryMarksLabel = if (isUrdu) "کل نظری نمبر" else "कुल थ्योरी अंक"
+        val th1 = if (isUrdu) "نمبر" else "क्र."
+        val th2 = if (isUrdu) "سبق کا نام (اردو/انگریزی)" else "अध्याय का नाम (Hindi & English)"
+        val th3 = if (isUrdu) "اکائی" else "इकाई (Unit)"
+        val th4 = if (isUrdu) "بورڈ نمبر" else "बोर्ड अंक"
 
         return """
-            <article class="$sheetClasses" $dirAttr data-toc-sheet="true">
-              <header class="header-banner">
-                <h1>$headerTitle</h1>
-                <div class="header-sub">$label · ${escapeHtml(subject.totalMarksLabel)}</div>
+            <article class="$sheetClasses toc-sheet" $dirAttr data-toc-sheet="true">
+              <header class="toc-cover-header">
+                <div class="toc-cover-kicker">${escapeHtml(coverTitle)}</div>
+                <div class="toc-cover-heading">
+                  <div><h1>$subjectTitle</h1><div class="toc-cover-scope">${escapeHtml(scopeLabel)}</div></div>
+                  <div class="toc-total-marks"><span>$theoryMarksLabel</span><strong>${escapeHtml(subject.totalMarksLabel)}</strong></div>
+                </div>
+                <div class="toc-unit-pills">$unitPills</div>
               </header>
-              <table class="bio-table">
-                <thead><tr><th style="width:12%">$th1</th><th style="width:68%">$th2</th><th style="width:20%">$th3</th></tr></thead>
+              <table class="bio-table toc-table">
+                <colgroup><col style="width:8%"/><col style="width:56%"/><col style="width:18%"/><col style="width:18%"/></colgroup>
+                <thead><tr><th>$th1</th><th>$th2</th><th>$th3</th><th>$th4</th></tr></thead>
                 <tbody>$rows</tbody>
               </table>
             </article>
@@ -360,10 +371,12 @@ object PrintOptimizerManager {
     ): String {
         val isPhysics = subject.id == "physics"
         val isMath = subject.id == "mathematics"
-        val theory = if (isPhysics || chapter.fullNotesHtml.isBlank()) {
-            buildStructuredChapterHtml(chapter, isUrdu, isPhysics)
-        } else {
+        val theory = if (isPhysics && chapter.fullNotesHtml.isNotBlank()) {
+            chapter.fullNotesHtml + buildPhysicsSupplementHtml(chapter)
+        } else if (chapter.fullNotesHtml.isNotBlank()) {
             chapter.fullNotesHtml
+        } else {
+            buildStructuredChapterHtml(chapter, isUrdu, isPhysics)
         }
         val smartReferenceHtml = buildString {
             if (state.includeFormulas && (isPhysics || isMath)) {
@@ -377,7 +390,6 @@ object PrintOptimizerManager {
 
         val pyqHtml = buildPyqHtml(chapter, isUrdu, state)
         val dirAttr = if (isUrdu) "dir=\"rtl\" lang=\"ur\"" else ""
-        val chTitle = if (isUrdu) "سبق ${chapter.id}: ${escapeHtml(chapter.titleHindi)}" else "अध्याय ${chapter.id}: ${escapeHtml(chapter.titleHindi)}"
         val studentHeader = if (state.showStudentHeader) {
             listOf(state.studentName, state.schoolName, state.targetExamYear)
                 .filter { it.isNotBlank() }
@@ -394,9 +406,14 @@ object PrintOptimizerManager {
 
         return """
             <article class="$sheetClasses" $dirAttr data-subject-id="${escapeHtml(subject.id)}" data-chapter-id="${chapter.id}">
-              <header class="header-banner">
-                <h1>$chTitle</h1>
-                <div class="header-sub">${escapeHtml(subject.nameHindi)} · ${escapeHtml(chapter.unitLabel)} · ${escapeHtml(chapter.bsebMarksRange)}</div>
+              <header class="header-banner chapter-banner">
+                <div class="chapter-meta-row">
+                  <span class="chapter-number-pill">${if (isUrdu) "سبق" else "अध्याय"} ${chapter.id.toString().padStart(2, '0')}</span>
+                  <span>${escapeHtml(chapter.unitLabel)}</span>
+                  <span>${if (isUrdu) "بورڈ وزن" else "बोर्ड वेटेज"}: ${escapeHtml(chapter.bsebMarksRange)}</span>
+                </div>
+                <h1>${escapeHtml(chapter.titleHindi)}</h1>
+                <div class="chapter-title-en" dir="ltr">${escapeHtml(chapter.titleEnglish)}</div>
                 $studentHeader
               </header>
               <div class="notes-body-source is-packed-hidden">
@@ -543,13 +560,23 @@ object PrintOptimizerManager {
                 .append(text(ch.overview)).append("</div>")
         }
         for ((idx, grp) in ch.keyPointGroups.withIndex()) {
-            sb.append("<h2 class=\"sec-banner theory-block\" data-pdf-block data-pdf-keep-with-next=\"true\">")
-                .append("${idx + 1}. ${text(grp.heading)}</h2>")
-            sb.append("<ul class=\"note-list theory-block\">")
+            val heading = grp.heading.trim().replace(Regex("^(?:${idx + 1}\\s*[.)-]\\s*)+"), "")
+            val isDerivation = Regex("व्युत्पत्ति|व्युत्पादन|स्थापित|derive|derivation", RegexOption.IGNORE_CASE)
+                .containsMatchIn(heading)
+            if (isDerivation) {
+                sb.append("<section class=\"derivation-box theory-block\" data-pdf-block>")
+                sb.append("<h2 class=\"sec-banner\" data-pdf-keep-with-next=\"true\">")
+                    .append("${idx + 1}. ${text(heading)}</h2>")
+                sb.append("<ol class=\"note-list derivation-steps\">")
+            } else {
+                sb.append("<h2 class=\"sec-banner theory-block\" data-pdf-block data-pdf-keep-with-next=\"true\">")
+                    .append("${idx + 1}. ${text(heading)}</h2>")
+                sb.append("<ul class=\"note-list theory-block\">")
+            }
             for (pt in grp.points) {
                 sb.append("<li data-pdf-block>").append(text(pt)).append("</li>")
             }
-            sb.append("</ul>")
+            sb.append(if (isDerivation) "</ol></section>" else "</ul>")
         }
         if (ch.definitions.isNotEmpty()) {
             val defTitle = if (isUrdu) "اہم تعریفات اور ادبی اصطلاحات" else "प्रमुख परिभाषाएँ एवं सूत्र"
@@ -617,6 +644,26 @@ object PrintOptimizerManager {
             sb.append("</ul></div>")
         }
         return sb.toString()
+    }
+
+    private fun buildPhysicsSupplementHtml(chapter: ChapterModel): String {
+        val supplements = chapter.keyPointGroups.filter { it.heading.startsWith("पूरक:") }
+        if (supplements.isEmpty()) return ""
+        val supplementChapter = chapter.copy(
+            overview = "",
+            keyPointGroups = supplements,
+            definitions = emptyList(),
+            table = null,
+            diagram = null,
+            importantFacts = emptyList(),
+            mcqs = emptyList(),
+            shortQuestions = emptyList(),
+            longQuestions = emptyList(),
+            fullNotesHtml = ""
+        )
+        return "<section class=\"physics-supplements\">" +
+            buildStructuredChapterHtml(supplementChapter, isUrdu = false, isPhysics = true) +
+            "</section>"
     }
 
     private fun physicsDiagramFallbackSvg(chapterId: Int): String = when (chapterId) {
@@ -1253,6 +1300,180 @@ object PrintOptimizerManager {
             }
             .header-banner h1 { margin: 0; font-size: 1.24em; line-height: 1.32; color: #ffffff; padding-top: 1px; }
             .header-sub { font-size: 0.84em; opacity: 0.94; margin-top: 2px; color: #ccfbf1; }
+            .chapter-banner {
+              box-sizing: border-box;
+              width: 100%;
+              max-width: 100%;
+              column-span: all;
+              margin: 0 0 10px;
+              padding: 10px 14px;
+              border: 1.5px solid #0f172a;
+              border-left: 6px solid #0f172a;
+              border-radius: 6px;
+              background: #f1f5f9 !important;
+              color: #0f172a !important;
+              overflow-wrap: anywhere;
+            }
+            .chapter-meta-row {
+              display: flex;
+              flex-wrap: wrap;
+              align-items: center;
+              gap: 4px 10px;
+              margin-bottom: 5px;
+              color: #334155;
+              font-size: 0.78em;
+              font-weight: 700;
+              line-height: 1.45;
+            }
+            .chapter-number-pill {
+              display: inline-block;
+              padding: 2px 7px;
+              border-radius: 999px;
+              background: #0f172a;
+              color: #ffffff;
+              white-space: nowrap;
+            }
+            .chapter-banner h1 {
+              margin: 0;
+              padding: 0;
+              color: #0f172a !important;
+              font-size: 19px;
+              font-weight: 800;
+              line-height: 1.45;
+              overflow-wrap: anywhere;
+            }
+            .chapter-title-en {
+              margin-top: 1px;
+              color: #475569;
+              font-size: 0.88em;
+              font-weight: 600;
+              line-height: 1.45;
+              overflow-wrap: anywhere;
+            }
+            .chapter-banner .student-print-header {
+              color: #334155;
+            }
+            .toc-cover-header {
+              box-sizing: border-box;
+              width: 100%;
+              max-width: 100%;
+              margin-bottom: 10px;
+              padding: 10px 12px;
+              border: 1.5px solid #0f172a;
+              border-left: 6px solid #0f172a;
+              border-radius: 6px;
+              background: #f1f5f9;
+              color: #0f172a;
+              overflow: hidden;
+            }
+            .toc-cover-kicker {
+              font-size: 0.93em;
+              font-weight: 800;
+              line-height: 1.45;
+              overflow-wrap: anywhere;
+            }
+            .toc-cover-heading {
+              display: flex;
+              align-items: center;
+              justify-content: space-between;
+              gap: 8px;
+              margin-top: 5px;
+            }
+            .toc-cover-heading h1 {
+              margin: 0;
+              color: #0f172a;
+              font-size: 19px;
+              font-weight: 800;
+              line-height: 1.4;
+              overflow-wrap: anywhere;
+            }
+            .toc-cover-scope {
+              margin-top: 1px;
+              color: #475569;
+              font-size: 0.82em;
+              line-height: 1.4;
+            }
+            .toc-total-marks {
+              flex: 0 0 auto;
+              display: flex;
+              flex-direction: column;
+              align-items: center;
+              padding: 4px 8px;
+              border: 1px solid #94a3b8;
+              border-radius: 5px;
+              background: #ffffff;
+              text-align: center;
+              line-height: 1.4;
+            }
+            .toc-total-marks span { color: #475569; font-size: 0.72em; font-weight: 700; }
+            .toc-total-marks strong { color: #0f172a; font-size: 0.95em; white-space: nowrap; }
+            .toc-unit-pills {
+              display: flex;
+              flex-wrap: wrap;
+              gap: 4px;
+              margin-top: 7px;
+            }
+            .toc-unit-pill {
+              max-width: 100%;
+              padding: 2px 7px;
+              border: 1px solid #cbd5e1;
+              border-radius: 999px;
+              background: #ffffff;
+              color: #334155;
+              font-size: 0.74em;
+              font-weight: 700;
+              line-height: 1.4;
+              overflow-wrap: anywhere;
+            }
+            .toc-table {
+              box-sizing: border-box;
+              width: 100% !important;
+              max-width: 100% !important;
+              table-layout: fixed !important;
+              border-collapse: collapse;
+              border: 1px solid #cbd5e1;
+              font-size: 0.82em !important;
+            }
+            .toc-table th,
+            .toc-table td {
+              box-sizing: border-box;
+              max-width: 100%;
+              padding: 6px 8px !important;
+              border: 1px solid #cbd5e1 !important;
+              vertical-align: middle;
+              overflow-wrap: anywhere;
+              word-wrap: break-word;
+              white-space: normal;
+            }
+            .toc-table th { background: #e2e8f0 !important; color: #0f172a !important; }
+            .toc-table tbody tr:nth-child(even) td { background: #f8fafc; }
+            .toc-table td:first-child,
+            .toc-table td:last-child { text-align: center; }
+            .toc-chapter-number {
+              display: inline-block;
+              min-width: 1.6em;
+              padding: 2px 4px;
+              border-radius: 999px;
+              background: #e2e8f0;
+              color: #0f172a;
+              font-weight: 800;
+              text-align: center;
+            }
+            .toc-title-hi { display: block; color: #0f172a; font-weight: 800; line-height: 1.45; }
+            .toc-title-en { display: block; margin-top: 1px; color: #64748b; font-size: 0.88em; line-height: 1.4; }
+            .toc-unit { color: #334155; font-size: 0.9em; line-height: 1.4; }
+            .toc-marks-badge {
+              display: inline-block;
+              max-width: 100%;
+              padding: 2px 5px;
+              border: 1px solid #cbd5e1;
+              border-radius: 999px;
+              background: #ffffff;
+              color: #0f172a;
+              font-weight: 800;
+              line-height: 1.4;
+              overflow-wrap: anywhere;
+            }
 
             .sec-banner {
               background: #f0fdfa;
@@ -1285,6 +1506,49 @@ object PrintOptimizerManager {
               border: 1px solid #cbd5e1;
               break-inside: avoid;
               page-break-inside: avoid;
+            }
+            .derivation-box {
+              box-sizing: border-box;
+              max-width: 100%;
+              margin: 6px 0;
+              padding: 7px 9px;
+              border: 1px solid #94a3b8;
+              border-left: 3px solid #0f4c5c;
+              border-radius: 4px;
+              background: #f8fafc !important;
+              color: #0f172a;
+              line-height: 1.55;
+              overflow-wrap: anywhere;
+              break-inside: avoid;
+              page-break-inside: avoid;
+            }
+            .derivation-box h3,
+            .derivation-box strong.derivation-title {
+              display: block;
+              margin: 0 0 4px;
+              color: #0f172a;
+              font-size: 1em;
+              line-height: 1.45;
+            }
+            .derivation-box p {
+              margin: 3px 0;
+              line-height: 1.55;
+              overflow-wrap: anywhere;
+            }
+            .derivation-step {
+              display: block;
+              margin: 2px 0;
+              line-height: 1.55;
+            }
+            .derivation-equation {
+              display: block;
+              margin: 3px 0;
+              padding: 2px 6px;
+              border-radius: 3px;
+              background: #ffffff;
+              font-family: "DejaVu Sans Mono", "Noto Sans Devanagari", monospace;
+              line-height: 1.6;
+              overflow-wrap: anywhere;
             }
             .box-ncert { background: #fefce8; border-color: #fde047; }
             .box-vvi { background: #fff1f2; border-color: #fecdd3; }
@@ -1327,13 +1591,21 @@ object PrintOptimizerManager {
             /* Inline SVG Diagrams — Zero Clipping in 1/2/3-Col */
             .diagram-slot {
               margin: 5px 0;
-              padding: 5px;
+              padding: 8px 8px 10px;
               border: 0.75px solid #cbd5e1;
               border-radius: 3px;
               background: #ffffff !important;
-              overflow: hidden;
+              overflow: visible;
+              height: auto;
               break-inside: avoid;
               page-break-inside: avoid;
+            }
+            .svg-box, .diagram-card {
+              box-sizing: border-box;
+              max-width: 100%;
+              padding: 8px 8px 10px;
+              height: auto;
+              overflow: visible;
             }
             .svg-box,
             .diagram-svg-wrap,
@@ -1344,7 +1616,13 @@ object PrintOptimizerManager {
               break-inside: avoid;
               page-break-inside: avoid;
             }
-            .diagram-svg-wrap { width: 100%; overflow: hidden; }
+            .diagram-svg-wrap { width: 100%; max-width: 100%; overflow: visible; }
+            .diagram-slot svg text,
+            .svg-box svg text,
+            .diagram-card svg text {
+              line-height: 1.45;
+              overflow: visible;
+            }
             .diagram-slot svg {
               width: 100% !important;
               max-width: 100% !important;
@@ -1361,14 +1639,36 @@ object PrintOptimizerManager {
             }
             .diagram-caption {
               margin-top: 3px;
+              padding-top: 4px;
+              padding-bottom: 4px;
               font-size: 0.84em;
               font-weight: 700;
               color: #334155;
-              display: flex;
-              flex-wrap: wrap;
-              align-items: center;
-              justify-content: space-between;
-              gap: 6px;
+              display: block;
+              line-height: 1.45 !important;
+              white-space: normal;
+              word-wrap: break-word;
+              overflow-wrap: anywhere;
+            }
+            .diagram-slot figcaption,
+            .svg-box figcaption,
+            .diagram-card figcaption {
+              box-sizing: border-box;
+              max-width: 100%;
+              height: auto;
+              padding-top: 4px;
+              padding-bottom: 4px;
+              line-height: 1.45 !important;
+              white-space: normal;
+              word-wrap: break-word;
+              overflow-wrap: anywhere;
+            }
+            .preview-page-columns .diagram-slot,
+            .preview-page-columns .svg-box,
+            .preview-page-columns .diagram-card {
+              height: auto;
+              padding: 8px 8px 10px;
+              overflow: visible !important;
             }
             .diagram-controls,
             .btn-img-load,
@@ -1733,6 +2033,27 @@ object PrintOptimizerManager {
                 -webkit-column-break-inside: avoid !important;
                 overflow: hidden !important;
               }
+              .preview-page-columns .diagram-slot,
+              .preview-page-columns .svg-box,
+              .preview-page-columns .diagram-card {
+                height: auto !important;
+                padding: 8px 8px 10px !important;
+                overflow: visible !important;
+              }
+              .preview-page-columns .diagram-slot figcaption,
+              .preview-page-columns .svg-box figcaption,
+              .preview-page-columns .diagram-card figcaption,
+              .preview-page-columns .diagram-caption {
+                box-sizing: border-box !important;
+                max-width: 100% !important;
+                height: auto !important;
+                padding-top: 4px !important;
+                padding-bottom: 4px !important;
+                line-height: 1.45 !important;
+                white-space: normal !important;
+                word-wrap: break-word !important;
+                overflow-wrap: anywhere !important;
+              }
               .preview-page-columns > * {
                 break-inside: avoid !important;
                 page-break-inside: avoid !important;
@@ -1765,6 +2086,10 @@ object PrintOptimizerManager {
               }
             }
             function applyDiagramPhoto(slotId, dataUrl) {
+              var imageValue = String(dataUrl || '').trim();
+              var isValidImage = /^data:image\/[a-z0-9.+-]+(?:;[^,]*)?,[\s\S]+$/i.test(imageValue) ||
+                /^file:\/\/\/[^?#]+/i.test(imageValue);
+              if (!isValidImage) return false;
               document.querySelectorAll('.diagram-slot').forEach(function(slot) {
                 if (slot.id === slotId || slot.getAttribute('data-origin-id') === slotId) {
                   var svgWrap = slot.querySelector('.diagram-svg-wrap');
@@ -1777,11 +2102,12 @@ object PrintOptimizerManager {
                     else slot.insertBefore(img, slot.firstChild);
                   }
                   var resetBtn = slot.querySelector('.btn-img-reset');
-                  if (img) { img.src = dataUrl; img.style.display = 'block'; }
+                  if (img) { img.src = imageValue; img.style.display = 'block'; }
                   if (svgWrap) svgWrap.style.display = 'none';
                   if (resetBtn) resetBtn.style.display = 'inline-block';
                 }
               });
+              return true;
             }
             window.replaceDiagramImage = applyDiagramPhoto;
             function restoreDiagramSvg(btn) {
@@ -1924,6 +2250,59 @@ object PrintOptimizerManager {
               });
             }
             function normalizeDiagramPresentation(root) {
+              function normalizeText(value) {
+                return value
+                  .replace(/E\|\|/g, '𝐄⃗')
+                  .replace(/p\|\|/g, '𝐩⃗')
+                  .replace(/B\[\|/g, '𝐁⃗')
+                  .replace(/E\[/g, '𝐄⃗');
+              }
+              var textWalker = document.createTreeWalker(root, NodeFilter.SHOW_TEXT);
+              var textNode;
+              while ((textNode = textWalker.nextNode())) {
+                if (!textNode.parentElement || /^(SCRIPT|STYLE)$/i.test(textNode.parentElement.tagName)) continue;
+                var normalized = normalizeText(textNode.nodeValue || '');
+                if (textNode.parentElement.closest('svg')) {
+                  if (normalized !== textNode.nodeValue) textNode.nodeValue = normalized;
+                  continue;
+                }
+                var notationPattern = /([A-Za-zΑ-Ωα-ω0-9])_(?:\{([^}]+)\}|([A-Za-z0-9]+))|([A-Za-zΑ-Ωα-ω0-9])\^(?:\{([^}]+)\}|([+-]?\d+))/g;
+                var fragment = document.createDocumentFragment();
+                var cursor = 0;
+                var match;
+                while ((match = notationPattern.exec(normalized)) !== null) {
+                  if (match.index > cursor) fragment.appendChild(document.createTextNode(normalized.slice(cursor, match.index)));
+                  var base = match[1] || match[4];
+                  var subscript = match[2] || match[3];
+                  var superscript = match[5] || match[6];
+                  fragment.appendChild(document.createTextNode(base));
+                  var scriptTag = document.createElement(match[1] ? 'sub' : 'sup');
+                  scriptTag.textContent = match[1] ? subscript : superscript;
+                  fragment.appendChild(scriptTag);
+                  cursor = notationPattern.lastIndex;
+                }
+                if (cursor < normalized.length) fragment.appendChild(document.createTextNode(normalized.slice(cursor)));
+                if (cursor > 0) textNode.parentNode.replaceChild(fragment, textNode);
+                else if (normalized !== textNode.nodeValue) textNode.nodeValue = normalized;
+              }
+              root.querySelectorAll('h2, h3, .sec-banner, .section-heading').forEach(function(heading) {
+                var text = (heading.textContent || '').trim();
+                text = text.replace(/^(\d+)\.\s+\1\.\s+/, '$1. ');
+                if (heading.textContent !== text) heading.textContent = text;
+              });
+              root.querySelectorAll('p, .theory-block, .box-flow').forEach(function(block) {
+                if (/व्युत्पत्ति|व्युत्पन्न|स्थापित करें|derive|derivation/i.test(block.textContent || '')) {
+                  block.classList.add('derivation-box');
+                }
+              });
+              function isAllowedDiagramImage(src) {
+                return /^data:image\/[a-z0-9.+-]+(?:;[^,]*)?,[\s\S]+$/i.test(src) ||
+                  /^file:\/\/\/[^?#]+/i.test(src);
+              }
+              root.querySelectorAll('img').forEach(function(img) {
+                var src = (img.getAttribute('src') || '').trim();
+                if (!isAllowedDiagramImage(src)) img.remove();
+              });
               root.querySelectorAll('.a4-sheet[data-chapter-id]').forEach(function(sheet) {
                 var subjectId = sheet.getAttribute('data-subject-id') || 'subject';
                 var chapterId = sheet.getAttribute('data-chapter-id') || '0';
@@ -1941,9 +2320,10 @@ object PrintOptimizerManager {
                   control.remove();
                 });
                 var seenCaptions = new Set();
-                slot.querySelectorAll('.diagram-caption').forEach(function(caption) {
+                slot.querySelectorAll('figcaption, .diagram-caption').forEach(function(caption) {
+                  caption.classList.add('diagram-caption');
                   caption.textContent = caption.textContent
-                    .replace(/^[\s🖼️📷]+/, '')
+                    .replace(/🖼️|📷/g, '')
                     .replace(/\s+/g, ' ')
                     .trim();
                   var text = caption.textContent;
