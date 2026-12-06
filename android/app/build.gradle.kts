@@ -1,4 +1,7 @@
 import java.util.Properties
+import java.time.ZoneId
+import java.time.ZonedDateTime
+import java.time.format.DateTimeFormatter
 
 plugins {
     id("com.android.application")
@@ -54,7 +57,10 @@ android {
         minSdk = 24
         targetSdk = 35
         versionCode = 100_000 + githubRunNumber
-        versionName = "2026.12.06"
+        versionName = environment["ANDROID_VERSION_NAME"]
+            ?.takeIf { it.matches(Regex("\\d{4}\\.\\d{2}\\.\\d{2}\\.\\d{6}")) }
+            ?: ZonedDateTime.now(ZoneId.of("Asia/Kolkata"))
+                .format(DateTimeFormatter.ofPattern("yyyy.MM.dd.HHmmss"))
 
         vectorDrawables {
             useSupportLibrary = true
