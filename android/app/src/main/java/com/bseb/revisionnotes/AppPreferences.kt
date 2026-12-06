@@ -265,7 +265,7 @@ object AppPreferences {
     }
 
     fun getDefaultPdfColumns(context: Context): Int =
-        prefs(context).getInt(KEY_DEFAULT_COLUMNS, 2).coerceIn(1, 3)
+        prefs(context).getInt(KEY_DEFAULT_COLUMNS, 1).coerceIn(1, 3)
 
     fun setDefaultPdfColumns(context: Context, columns: Int) {
         prefs(context).edit().putInt(KEY_DEFAULT_COLUMNS, columns.coerceIn(1, 3)).apply()
@@ -381,7 +381,7 @@ object AppPreferences {
             .putString(KEY_TARGET_EXAM_YEAR, saved.optString("targetExamYear", "BSEB 2026–27").take(40))
             .putBoolean(KEY_DEFAULT_RULER, saved.optBoolean("defaultRuler", false))
             .putString(KEY_DEFAULT_ORIENTATION, if (saved.optString("defaultOrientation") == "landscape") "landscape" else "portrait")
-            .putInt(KEY_DEFAULT_COLUMNS, saved.optInt("defaultColumns", 2).coerceIn(1, 3))
+            .putInt(KEY_DEFAULT_COLUMNS, saved.optInt("defaultColumns", 1).coerceIn(1, 3))
             .putBoolean(KEY_KEEP_SCREEN_AWAKE, saved.optBoolean("keepScreenAwake", false))
             .putString(KEY_DEFAULT_PRACTICE_MODE, if (saved.optString("defaultPracticeMode") == "instant") "instant" else "timed")
             .putBoolean(KEY_HAPTIC_FEEDBACK, saved.optBoolean("hapticFeedback", true))

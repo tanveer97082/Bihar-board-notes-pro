@@ -21,7 +21,7 @@ data class PrintOptimizerState(
     val fontSizePx: Float = 11.5f,
     val lineHeight: Float = 1.4f,
     val marginMm: Int = 8,
-    val columnCount: Int = 2,
+    val columnCount: Int = 1,
     val orientation: PageOrientation = PageOrientation.PORTRAIT,
     val inkMode: InkMode = InkMode.FULL_COLOR,
     val hideAnswers: Boolean = false,
@@ -39,8 +39,8 @@ data class PrintOptimizerState(
     val studentName: String = "",
     val schoolName: String = "",
     val targetExamYear: String = "BSEB 2026–27",
-    val includeFormulas: Boolean = true,
-    val includeUnitsDimensions: Boolean = true
+    val includeFormulas: Boolean = false,
+    val includeUnitsDimensions: Boolean = false
 ) {
     val isLandscape: Boolean
         get() = orientation == PageOrientation.LANDSCAPE

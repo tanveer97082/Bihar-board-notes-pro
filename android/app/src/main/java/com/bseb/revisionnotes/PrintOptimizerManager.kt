@@ -17,17 +17,23 @@ object PrintOptimizerManager {
     private val FORMULA_SIGNAL = Regex(
         "[=≠≤≥≈≡∝→⇒⇌±×÷√∫∑∏∆Δλμθπ²³⁴₀₁₂₃₄₅₆₇₈₉]|\\b[A-Za-z][A-Za-z0-9₀-₉]*\\s*/\\s*[A-Za-z][A-Za-z0-9₀-₉]*\\b"
     )
-    private val THEOREM_SIGNAL = Regex(
-        "\\b(?:theorem|law|principle|formula|equation|identity|relation)\\b|प्रमेय|नियम|सिद्धांत|सूत्र|समीकरण",
-        RegexOption.IGNORE_CASE
-    )
     private val DIMENSION_EXPRESSION = Regex("\\[[^\\]\\r\\n]{1,48}]")
     private val UNIT_SIGNAL = Regex(
         "\\b(?:m\\s*/\\s*s(?:\\^?2)?|kg|g|N|J|W|C|V|A|Ω|ohm|F|H|T|Pa|mol|Hz|eV|dyne|erg|cm|mm|km|s|min)\\b",
         RegexOption.IGNORE_CASE
     )
-    private val CONSTANT_SIGNAL = Regex(
-        "(?:\\b(?:c|G|h|k_B|R|N_A|e|ε₀|μ₀|g)\\b\\s*=|\\d+(?:\\.\\d+)?\\s*[×x]\\s*10\\s*[-−]?\\s*\\d+)",
+    private val EQUATION_EXPRESSION = Regex(
+        """(?<![A-Za-z0-9])([A-Za-zΑ-Ωα-ω][A-Za-zΑ-Ωα-ω0-9₀-₉⁰¹²³⁴⁵⁶⁷⁸⁹⁻⁺⃗→]*\s*=\s*(?:\([^()]{1,48}\)|[A-Za-zΑ-Ωα-ω0-9₀-₉⁰¹²³⁴⁵⁶⁷⁸⁹⁻⁺±∞.]+)(?:\s*(?:·|×|/|\*|\+|−|-|÷|√|\^)\s*(?:\([^()]{1,48}\)|[A-Za-zΑ-Ωα-ω0-9₀-₉⁰¹²³⁴⁵⁶⁷⁸⁹⁻⁺±∞.]+)){0,8})"""
+    )
+    private val UNIT_LABEL_EXPRESSION = Regex(
+        """(?:SI\s+)?मात्रक\s*[:=]\s*([^|;।,]{1,55})""",
+        RegexOption.IGNORE_CASE
+    )
+    private val CONSTANT_UNIT_EXPRESSION = Regex(
+        """([A-Za-zΑ-Ωα-ωεμ][A-Za-zΑ-Ωα-ω0-9₀-₉⁰¹²³⁴⁵⁶⁷⁸⁹_]*\s*=\s*[-+]?\d+(?:\.\d+)?\s*(?:[×x]\s*10\s*[⁻−-]?\s*\d+)?\s*[A-Za-zΑ-Ωα-ω]+[A-Za-zΑ-Ωα-ω0-9₀-₉⁰¹²³⁴⁵⁶⁷⁸⁹]*(?:\s*/\s*\([^)]{1,32}\))?)"""
+    )
+    private val DIMENSION_LABEL_EXPRESSION = Regex(
+        """(?:विमा|विमीय(?:\s+सूत्र)?|dimension(?:al)?(?:\s+formula)?)\s*[:=]\s*(\[[^\]]{1,48}])""",
         RegexOption.IGNORE_CASE
     )
 
@@ -352,13 +358,13 @@ object PrintOptimizerManager {
         state: PrintOptimizerState,
         isUrdu: Boolean
     ): String {
-        val theory = if (chapter.fullNotesHtml.isNotBlank()) {
-            chapter.fullNotesHtml
-        } else {
-            buildStructuredChapterHtml(chapter, isUrdu)
-        }
         val isPhysics = subject.id == "physics"
         val isMath = subject.id == "mathematics"
+        val theory = if (isPhysics || chapter.fullNotesHtml.isBlank()) {
+            buildStructuredChapterHtml(chapter, isUrdu, isPhysics)
+        } else {
+            chapter.fullNotesHtml
+        }
         val smartReferenceHtml = buildString {
             if (state.includeFormulas && (isPhysics || isMath)) {
                 append(buildFormulaReferenceHtml(chapter, isUrdu))
@@ -407,48 +413,60 @@ object PrintOptimizerManager {
     }
 
     private fun buildFormulaReferenceHtml(chapter: ChapterModel, isUrdu: Boolean): String {
-        val formulas = collectChapterText(chapter)
-            .flatMap { it.split(Regex("(?:\\r?\\n|<br\\s*/?>|</p>|[;।])", RegexOption.IGNORE_CASE)) }
-            .map(::plainText)
-            .map { it.trim().trim('.', '।', ';', ':') }
-            .filter { it.length in 3..260 }
-            .filter { FORMULA_SIGNAL.containsMatchIn(it) || THEOREM_SIGNAL.containsMatchIn(it) }
+        val formulas = collectStructuredChapterText(chapter)
+            .flatMap { text -> EQUATION_EXPRESSION.findAll(plainText(text)).map { it.groupValues[1].trim() }.toList() }
+            .filter { isStandaloneEquation(it) && FORMULA_SIGNAL.containsMatchIn(it) }
             .distinctBy { it.lowercase(Locale.ROOT) }
-            .take(40)
+            .take(12)
         if (formulas.isEmpty()) return ""
         val title = if (isUrdu) "فارمولے اور مساوات (Formula & Equation Sheet)" else "सूत्र एवं समीकरण (Formula & Equation Sheet)"
         return buildString {
             append("<section class=\"smart-reference-box formula-reference\" data-pdf-block>")
-            append("<h2>").append(escapeHtml(title)).append("</h2><ul>")
-            formulas.forEach { append("<li>").append(escapeHtml(it)).append("</li>") }
-            append("</ul></section>")
+            append("<h2>").append(escapeHtml(title)).append("</h2><div class=\"formula-strip\">")
+            formulas.forEach { append("<code>").append(escapeHtml(it)).append("</code>") }
+            append("</div></section>")
         }
     }
 
     private fun buildUnitsDimensionsHtml(chapter: ChapterModel, isUrdu: Boolean): String {
-        val source = collectChapterText(chapter)
         val entries = buildList {
-            source.forEach { raw ->
+            collectStructuredChapterText(chapter).forEach { raw ->
                 val text = plainText(raw)
-                DIMENSION_EXPRESSION.findAll(text).forEach { match -> add(match.value.trim()) }
-                text.split(Regex("(?:\\r?\\n|[;।])"))
-                    .map(String::trim)
-                    .filter { it.length in 3..220 && (UNIT_SIGNAL.containsMatchIn(it) || CONSTANT_SIGNAL.containsMatchIn(it)) }
-                    .forEach(::add)
+                val dimensions = DIMENSION_LABEL_EXPRESSION.findAll(text).map { it.groupValues[1].trim() }.toList()
+                    .ifEmpty { DIMENSION_EXPRESSION.findAll(text).map { it.value.trim() }.toList() }
+                UNIT_LABEL_EXPRESSION.findAll(text).forEach { match ->
+                    val unit = match.groupValues[1].trim().takeIf { it.length <= 55 } ?: return@forEach
+                    add((listOf(unit) + dimensions).distinct().joinToString(" · "))
+                }
+                CONSTANT_UNIT_EXPRESSION.findAll(text)
+                    .map { it.groupValues[1].trim() }
+                    .filter { it.length <= 100 && UNIT_SIGNAL.containsMatchIn(it) }
+                    .forEach { constant -> add((listOf(constant) + dimensions).distinct().joinToString(" · ")) }
+                EQUATION_EXPRESSION.findAll(text)
+                    .map { it.groupValues[1].trim() }
+                    .filter { isStandaloneEquation(it) && it.length <= 100 && UNIT_SIGNAL.containsMatchIn(it) }
+                    .forEach { equation ->
+                        add((listOf(equation) + dimensions).distinct().joinToString(" · "))
+                    }
+                if (UNIT_SIGNAL.containsMatchIn(text)) {
+                    dimensions.forEach { dimension -> add(dimension) }
+                }
             }
-        }.distinctBy { it.lowercase(Locale.ROOT) }.take(30)
+        }.filter { it.length in 2..115 }
+            .distinctBy { it.lowercase(Locale.ROOT) }
+            .take(10)
         if (entries.isEmpty()) return ""
         val title = if (isUrdu) "اکائیاں، ابعاد اور مستقلات (Units, Dimensions & Constants)" else
             "SI मात्रक, विमा एवं नियतांक (Units, Dimensions & Constants)"
         return buildString {
             append("<section class=\"smart-reference-box units-reference\" data-pdf-block>")
-            append("<h2>").append(escapeHtml(title)).append("</h2><ul>")
-            entries.forEach { append("<li>").append(escapeHtml(it)).append("</li>") }
-            append("</ul></section>")
+            append("<h2>").append(escapeHtml(title)).append("</h2><div class=\"formula-strip\">")
+            entries.forEach { append("<code>").append(escapeHtml(it)).append("</code>") }
+            append("</div></section>")
         }
     }
 
-    private fun collectChapterText(chapter: ChapterModel): List<String> = buildList {
+    private fun collectStructuredChapterText(chapter: ChapterModel): List<String> = buildList {
         add(chapter.overview)
         chapter.keyPointGroups.forEach { group ->
             add(group.heading)
@@ -477,7 +495,6 @@ object PrintOptimizerManager {
         addAll(chapter.mcqs.map { it.question })
         addAll(chapter.shortQuestions.map { it.question })
         addAll(chapter.longQuestions.map { it.question })
-        if (chapter.fullNotesHtml.isNotBlank()) add(chapter.fullNotesHtml)
     }.filter(String::isNotBlank)
 
     private fun plainText(raw: String): String = raw
@@ -489,19 +506,48 @@ object PrintOptimizerManager {
         .replace(Regex("\\s+"), " ")
         .trim()
 
-    private fun buildStructuredChapterHtml(ch: ChapterModel, isUrdu: Boolean): String {
+    private fun formatInlineEquations(raw: String): String {
+        val matches = EQUATION_EXPRESSION.findAll(raw).filter { isStandaloneEquation(it.groupValues[1]) }.toList()
+        if (matches.isEmpty()) return escapeHtml(raw)
+        return buildString {
+            var cursor = 0
+            matches.forEach { match ->
+                append(escapeHtml(raw.substring(cursor, match.range.first)))
+                val equation = match.groupValues[1]
+                val compactClass = if (equation.length <= 56) " formula-inline-short" else ""
+                append("<span class=\"formula-inline$compactClass\">")
+                append(escapeHtml(equation))
+                append("</span>")
+                cursor = match.range.last + 1
+            }
+            append(escapeHtml(raw.substring(cursor)))
+        }
+    }
+
+    private fun isStandaloneEquation(expression: String): Boolean {
+        if (expression.length !in 5..120) return false
+        val rhs = expression.substringAfter('=').trim()
+        val hasOperator = rhs.any { it in "·×/*+−-÷√^±∫∑" }
+        val hasIndexedTerm = rhs.any { it in "₀₁₂₃₄₅₆₇₈₉⁰¹²³⁴⁵⁶⁷⁸⁹⁻⁺" }
+        val hasGreekSymbol = rhs.any { it in "αβγδεζηθικλμνξοπρστυφχψωΑΒΓΔΕΖΗΘΙΚΛΜΝΞΟΠΡΣΤΥΦΧΨΩ" }
+        val compactProduct = rhs.count(Char::isLetter) >= 2 && rhs.none(Char::isWhitespace)
+        return hasOperator || hasIndexedTerm || hasGreekSymbol || compactProduct
+    }
+
+    private fun buildStructuredChapterHtml(ch: ChapterModel, isUrdu: Boolean, isPhysics: Boolean): String {
+        fun text(value: String) = if (isPhysics) formatInlineEquations(value) else escapeHtml(value)
         val sb = StringBuilder()
         if (ch.overview.isNotBlank()) {
             val overviewLbl = if (isUrdu) "سبق کا خلاصہ: " else "अध्याय सारांश: "
             sb.append("<div class=\"box-ncert theory-block\" data-pdf-block><strong>").append(overviewLbl).append("</strong>")
-                .append(escapeHtml(ch.overview)).append("</div>")
+                .append(text(ch.overview)).append("</div>")
         }
         for ((idx, grp) in ch.keyPointGroups.withIndex()) {
             sb.append("<h2 class=\"sec-banner theory-block\" data-pdf-block data-pdf-keep-with-next=\"true\">")
-                .append("${idx + 1}. ${escapeHtml(grp.heading)}</h2>")
+                .append("${idx + 1}. ${text(grp.heading)}</h2>")
             sb.append("<ul class=\"note-list theory-block\">")
             for (pt in grp.points) {
-                sb.append("<li data-pdf-block>").append(escapeHtml(pt)).append("</li>")
+                sb.append("<li data-pdf-block>").append(text(pt)).append("</li>")
             }
             sb.append("</ul>")
         }
@@ -510,44 +556,45 @@ object PrintOptimizerManager {
             sb.append("<h2 class=\"sec-banner theory-block\" data-pdf-block data-pdf-keep-with-next=\"true\">$defTitle</h2>")
             for (d in ch.definitions) {
                 sb.append("<div class=\"box-flow theory-block\" data-pdf-block><strong>")
-                    .append(escapeHtml(d.term))
-                if (!isUrdu && d.englishTerm.isNotBlank()) sb.append(" (${escapeHtml(d.englishTerm)})")
-                sb.append(":</strong> ").append(escapeHtml(d.definition)).append("</div>")
+                    .append(text(d.term))
+                    if (!isUrdu && d.englishTerm.isNotBlank()) sb.append(" (${text(d.englishTerm)})")
+                    sb.append(":</strong> ").append(text(d.definition)).append("</div>")
             }
         }
         ch.table?.let { tbl ->
             if (tbl.headers.isNotEmpty() && tbl.rows.isNotEmpty()) {
                 sb.append("<div class=\"table-wrapper-block table-container\" data-pdf-block data-pdf-table=\"true\">")
-                sb.append("<div class=\"table-cap\">").append(escapeHtml(tbl.title)).append("</div>")
+                sb.append("<div class=\"table-cap\">").append(text(tbl.title)).append("</div>")
                 sb.append("<table class=\"bio-table\"><thead><tr>")
-                for (h in tbl.headers) sb.append("<th>").append(escapeHtml(h)).append("</th>")
+                for (h in tbl.headers) sb.append("<th>").append(text(h)).append("</th>")
                 sb.append("</tr></thead><tbody>")
                 for (r in tbl.rows) {
                     sb.append("<tr>")
-                    for (cell in r) sb.append("<td>").append(escapeHtml(cell)).append("</td>")
+                    for (cell in r) sb.append("<td>").append(text(cell)).append("</td>")
                     sb.append("</tr>")
                 }
                 sb.append("</tbody></table></div>")
             }
         }
         ch.diagram?.let { diagram ->
-            if (diagram.svg.isNotBlank() || diagram.title.isNotBlank() || diagram.labels.isNotEmpty()) {
+            val diagramSvg = diagram.svg.ifBlank { if (isPhysics) physicsDiagramFallbackSvg(ch.id) else "" }
+            if (diagramSvg.isNotBlank() || diagram.title.isNotBlank() || diagram.labels.isNotEmpty()) {
                 sb.append("<figure class=\"diagram-slot\" data-pdf-block>")
-                if (diagram.svg.isNotBlank()) {
-                    sb.append("<div class=\"diagram-svg-wrap\">").append(diagram.svg).append("</div>")
+                if (diagramSvg.isNotBlank()) {
+                    sb.append("<div class=\"diagram-svg-wrap\">").append(diagramSvg).append("</div>")
                 }
                 if (diagram.title.isNotBlank()) {
-                    sb.append("<div class=\"diagram-title\">").append(escapeHtml(diagram.title)).append("</div>")
+                    sb.append("<div class=\"diagram-title\">").append(text(diagram.title)).append("</div>")
                 }
                 if (diagram.subtitle.isNotBlank()) {
-                    sb.append("<div class=\"diagram-subtitle\">").append(escapeHtml(diagram.subtitle)).append("</div>")
+                    sb.append("<div class=\"diagram-subtitle\">").append(text(diagram.subtitle)).append("</div>")
                 }
                 if (diagram.labels.isNotEmpty()) {
                     sb.append("<ul class=\"note-list\">")
                     diagram.labels.forEach { label ->
-                        sb.append("<li><strong>").append(escapeHtml(label.label)).append("</strong>")
+                        sb.append("<li><strong>").append(text(label.label)).append("</strong>")
                         if (label.detail.isNotBlank()) {
-                            sb.append(": ").append(escapeHtml(label.detail))
+                            sb.append(": ").append(text(label.detail))
                         }
                         sb.append("</li>")
                     }
@@ -555,7 +602,7 @@ object PrintOptimizerManager {
                 }
                 if (diagram.caption.isNotBlank()) {
                     sb.append("<figcaption class=\"diagram-caption\">")
-                        .append(escapeHtml(diagram.caption))
+                        .append(text(diagram.caption))
                         .append("</figcaption>")
                 }
                 sb.append("</figure>")
@@ -565,11 +612,109 @@ object PrintOptimizerManager {
             val factTitle = if (isUrdu) "بورڈ امتحان کے انتہائی اہم نکات" else "बोर्ड परीक्षा VVI तथ्य"
             sb.append("<div class=\"box-vvi vvi-box\" data-pdf-block><span class=\"box-title\">$factTitle</span><ul class=\"note-list\">")
             for (f in ch.importantFacts) {
-                sb.append("<li>").append(escapeHtml(f)).append("</li>")
+                sb.append("<li>").append(text(f)).append("</li>")
             }
             sb.append("</ul></div>")
         }
         return sb.toString()
+    }
+
+    private fun physicsDiagramFallbackSvg(chapterId: Int): String = when (chapterId) {
+        12 -> """
+            <svg viewBox="0 0 520 230" width="100%" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Hydrogen atom energy levels">
+              <rect width="520" height="230" fill="#ffffff"/>
+              <text x="22" y="24" font-size="15" font-weight="700" fill="#0f172a">Hydrogen energy levels</text>
+              <line x1="75" y1="48" x2="490" y2="48" stroke="#64748b" stroke-dasharray="5 4"/>
+              <text x="20" y="52" font-size="12" fill="#334155">0 eV</text>
+              <line x1="75" y1="91" x2="490" y2="91" stroke="#0f766e" stroke-width="2"/>
+              <line x1="75" y1="128" x2="490" y2="128" stroke="#0f766e" stroke-width="2"/>
+              <line x1="75" y1="166" x2="490" y2="166" stroke="#0f766e" stroke-width="2"/>
+              <line x1="75" y1="202" x2="490" y2="202" stroke="#0f766e" stroke-width="2"/>
+              <text x="28" y="95" font-size="12" fill="#334155">n = 4</text>
+              <text x="28" y="132" font-size="12" fill="#334155">n = 3</text>
+              <text x="28" y="170" font-size="12" fill="#334155">n = 2</text>
+              <text x="28" y="206" font-size="12" fill="#334155">n = 1</text>
+              <path d="M170 94 L170 122 M164 116 L170 123 L176 116" fill="none" stroke="#dc2626" stroke-width="2"/>
+              <path d="M290 131 L290 159 M284 153 L290 160 L296 153" fill="none" stroke="#dc2626" stroke-width="2"/>
+              <path d="M410 169 L410 195 M404 189 L410 196 L416 189" fill="none" stroke="#dc2626" stroke-width="2"/>
+              <text x="185" y="113" font-size="11" fill="#991b1b">ΔE = hν</text>
+              <text x="305" y="151" font-size="11" fill="#991b1b">emission</text>
+            </svg>
+        """.trimIndent()
+        13 -> """
+            <svg viewBox="0 0 520 230" width="100%" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Nuclear binding energy per nucleon curve">
+              <rect width="520" height="230" fill="#ffffff"/>
+              <text x="22" y="24" font-size="15" font-weight="700" fill="#0f172a">Binding energy per nucleon</text>
+              <line x1="65" y1="190" x2="490" y2="190" stroke="#334155" stroke-width="1.5"/>
+              <line x1="65" y1="190" x2="65" y2="45" stroke="#334155" stroke-width="1.5"/>
+              <text x="250" y="218" font-size="12" fill="#334155">Mass number A</text>
+              <text x="16" y="115" font-size="12" fill="#334155" transform="rotate(-90 16 115)">BE / A (MeV)</text>
+              <text x="42" y="58" font-size="10" fill="#475569">9</text>
+              <text x="42" y="192" font-size="10" fill="#475569">0</text>
+              <polyline points="68,183 91,145 117,115 151,92 190,75 229,64 269,58 304,56 339,59 375,65 414,73 450,81 482,88"
+                fill="none" stroke="#0f766e" stroke-width="3" stroke-linejoin="round"/>
+              <line x1="304" y1="56" x2="304" y2="190" stroke="#94a3b8" stroke-dasharray="4 4"/>
+              <circle cx="304" cy="56" r="4" fill="#dc2626"/>
+              <text x="278" y="45" font-size="11" font-weight="700" fill="#991b1b">Fe-56</text>
+              <text x="75" y="205" font-size="10" fill="#475569">1</text>
+              <text x="294" y="205" font-size="10" fill="#475569">56</text>
+              <text x="462" y="205" font-size="10" fill="#475569">A</text>
+            </svg>
+        """.trimIndent()
+        14 -> """
+            <svg viewBox="0 0 600 245" width="100%" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Rectifier and logic gate overview">
+              <rect width="600" height="245" fill="#ffffff"/>
+              <text x="20" y="23" font-size="15" font-weight="700" fill="#0f172a">Full-wave rectifier and logic gates</text>
+              <rect x="22" y="47" width="116" height="52" rx="4" fill="#f0fdfa" stroke="#0f766e"/>
+              <text x="40" y="69" font-size="12" font-weight="700" fill="#0f172a">AC input</text>
+              <text x="42" y="87" font-size="10" fill="#334155">~ sinusoidal</text>
+              <path d="M142 73 H184 M176 67 L184 73 L176 79" fill="none" stroke="#334155" stroke-width="2"/>
+              <rect x="190" y="47" width="162" height="52" rx="4" fill="#eff6ff" stroke="#2563eb"/>
+              <text x="211" y="69" font-size="12" font-weight="700" fill="#0f172a">Diode bridge</text>
+              <text x="218" y="87" font-size="10" fill="#334155">four diodes</text>
+              <path d="M356 73 H398 M390 67 L398 73 L390 79" fill="none" stroke="#334155" stroke-width="2"/>
+              <rect x="404" y="47" width="160" height="52" rx="4" fill="#fff7ed" stroke="#ea580c"/>
+              <text x="434" y="69" font-size="12" font-weight="700" fill="#0f172a">Pulsating DC</text>
+              <text x="432" y="87" font-size="10" fill="#334155">load / output</text>
+              <line x1="20" y1="124" x2="580" y2="124" stroke="#cbd5e1"/>
+              <text x="20" y="146" font-size="12" font-weight="700" fill="#334155">Basic logic gate symbols (inputs → output)</text>
+              <g font-size="11" font-weight="700" fill="#0f172a" text-anchor="middle" stroke="#0f766e" stroke-width="1.5">
+                <rect x="20" y="160" width="96" height="54" rx="3" fill="#f8fafc"/><text x="68" y="191" stroke="none">AND</text>
+                <rect x="134" y="160" width="96" height="54" rx="3" fill="#f8fafc"/><text x="182" y="191" stroke="none">OR</text>
+                <rect x="248" y="160" width="96" height="54" rx="3" fill="#f8fafc"/><text x="296" y="191" stroke="none">NOT</text>
+                <rect x="362" y="160" width="96" height="54" rx="3" fill="#f8fafc"/><text x="410" y="191" stroke="none">NAND</text>
+                <rect x="476" y="160" width="96" height="54" rx="3" fill="#f8fafc"/><text x="524" y="191" stroke="none">NOR</text>
+              </g>
+            </svg>
+        """.trimIndent()
+        15 -> """
+            <svg viewBox="0 0 620 180" width="100%" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Communication system block diagram">
+              <rect width="620" height="180" fill="#ffffff"/>
+              <text x="20" y="25" font-size="15" font-weight="700" fill="#0f172a">Communication system</text>
+              <g fill="#f8fafc" stroke="#0f766e" stroke-width="1.5">
+                <rect x="18" y="62" width="92" height="58" rx="4"/>
+                <rect x="135" y="62" width="92" height="58" rx="4"/>
+                <rect x="252" y="62" width="92" height="58" rx="4"/>
+                <rect x="369" y="62" width="92" height="58" rx="4"/>
+                <rect x="486" y="62" width="112" height="58" rx="4"/>
+              </g>
+              <g fill="#0f172a" font-size="11" font-weight="700" text-anchor="middle">
+                <text x="64" y="86">Information</text><text x="64" y="103">source</text>
+                <text x="181" y="86">Transmitter</text><text x="181" y="103">modulator</text>
+                <text x="298" y="86">Communication</text><text x="298" y="103">channel</text>
+                <text x="415" y="86">Receiver</text><text x="415" y="103">demodulator</text>
+                <text x="542" y="86">Destination</text><text x="542" y="103">output</text>
+              </g>
+              <g fill="none" stroke="#334155" stroke-width="2">
+                <path d="M112 91 H130 M124 85 L130 91 L124 97"/>
+                <path d="M229 91 H247 M241 85 L247 91 L241 97"/>
+                <path d="M346 91 H364 M358 85 L364 91 L358 97"/>
+                <path d="M463 91 H481 M475 85 L481 91 L475 97"/>
+              </g>
+              <text x="300" y="148" font-size="11" text-anchor="middle" fill="#475569">Noise may enter the channel; amplification and filtering support reliable reception.</text>
+            </svg>
+        """.trimIndent()
+        else -> ""
     }
 
     private fun formatYearBadge(rawYear: String): String {
@@ -1044,6 +1189,8 @@ object PrintOptimizerManager {
             /* Pure White A4 Sheet */
             .a4-sheet {
               width: 100%;
+              max-width: 100%;
+              box-sizing: border-box;
               background: #ffffff !important;
               color: #111111 !important;
               font-size: ${px}px;
@@ -1053,6 +1200,40 @@ object PrintOptimizerManager {
               border: 1px solid #cbd5e1;
               border-radius: 2px;
               overflow-wrap: break-word;
+              word-wrap: break-word;
+            }
+            .a4-sheet .theory-content,
+            .a4-sheet .theory-content > *,
+            .a4-sheet .theory-content .box-ncert,
+            .a4-sheet .theory-content .box-flow,
+            .a4-sheet .theory-content .box-vvi,
+            .a4-sheet .theory-content .table-wrapper-block,
+            .a4-sheet .theory-content .diagram-slot,
+            .a4-sheet .theory-content .svg-box,
+            .a4-sheet .theory-content table,
+            .a4-sheet .theory-content th,
+            .a4-sheet .theory-content td {
+              box-sizing: border-box;
+              max-width: 100%;
+              overflow-wrap: break-word;
+              word-wrap: break-word;
+            }
+            .a4-sheet .theory-content { width: 100%; min-width: 0; }
+            .a4-sheet .theory-content table {
+              width: 100%;
+              table-layout: fixed;
+            }
+            .a4-sheet .theory-content svg,
+            .a4-sheet .theory-content .svg-box,
+            .a4-sheet .theory-content .diagram-svg-wrap {
+              box-sizing: border-box;
+              width: 100%;
+              max-width: 100%;
+              overflow: hidden;
+            }
+            .a4-sheet .theory-content svg {
+              height: auto;
+              display: block;
             }
 
             /* Clean Academic Typography */
@@ -1335,6 +1516,37 @@ object PrintOptimizerManager {
               font-variant-numeric: tabular-nums;
               overflow-wrap: anywhere;
               word-break: break-word;
+            }
+            .formula-strip {
+              display: flex;
+              flex-wrap: wrap;
+              align-items: flex-start;
+              gap: 4px 6px;
+              max-width: 100%;
+            }
+            .formula-strip code,
+            .formula-inline {
+              box-sizing: border-box;
+              max-width: 100%;
+              color: #0f172a;
+              font-family: "DejaVu Sans Mono", "Noto Sans Devanagari", monospace;
+              font-size: 0.94em;
+              font-variant-numeric: tabular-nums;
+            }
+            .formula-strip code {
+              display: inline-block;
+              padding: 2px 4px;
+              white-space: nowrap;
+              overflow-x: auto;
+              background: #ffffff;
+              border: 1px solid #e2e8f0;
+              border-radius: 3px;
+            }
+            .formula-inline-short {
+              white-space: nowrap;
+              overflow-wrap: normal;
+              background: #f8fafc;
+              padding: 0 1px;
             }
             .formula-reference li,
             .units-reference li {
