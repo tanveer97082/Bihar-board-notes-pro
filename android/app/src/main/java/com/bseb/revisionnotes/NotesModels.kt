@@ -17,6 +17,16 @@ enum class PageOrientation(val widthMm: Int, val heightMm: Int, val cssSize: Str
     LANDSCAPE(297, 210, "A4 landscape")
 }
 
+enum class PyqFilterMode {
+    ALL,
+    REPEATED_ONLY
+}
+
+enum class NotesFontStyle {
+    HANDWRITTEN,
+    TEXTBOOK
+}
+
 data class PrintOptimizerState(
     val fontSizePx: Float = 11.5f,
     val lineHeight: Float = 1.4f,
@@ -40,7 +50,9 @@ data class PrintOptimizerState(
     val schoolName: String = "",
     val targetExamYear: String = "BSEB 2026–27",
     val includeFormulas: Boolean = false,
-    val includeUnitsDimensions: Boolean = false
+    val includeUnitsDimensions: Boolean = false,
+    val pyqFilterMode: PyqFilterMode = PyqFilterMode.ALL,
+    val notesFontStyle: NotesFontStyle = NotesFontStyle.HANDWRITTEN
 ) {
     val isLandscape: Boolean
         get() = orientation == PageOrientation.LANDSCAPE

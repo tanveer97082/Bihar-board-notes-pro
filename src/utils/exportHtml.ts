@@ -147,13 +147,24 @@ export async function exportCurrentSheetsToHtml(
 <meta name="viewport" content="width=device-width, initial-scale=1.0" />
 <meta name="color-scheme" content="light only" />
 <title>${escapeHtml(title)}</title>
-<link rel="preconnect" href="https://fonts.googleapis.com" />
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-<link href="https://fonts.googleapis.com/css2?family=Kalam:wght@400;700&family=Noto+Sans+Devanagari:wght@400;600;700;800&display=swap" rel="stylesheet" />
 <style id="dynamic-page-style">
   @page { ${initialPageRules} }
 </style>
 <style>
+  @font-face {
+    font-family: 'Kalam';
+    src: url('/fonts/Kalam-Regular.ttf') format('truetype');
+    font-style: normal;
+    font-weight: 400;
+    font-display: block;
+  }
+  @font-face {
+    font-family: 'Kalam';
+    src: url('/fonts/Kalam-Bold.ttf') format('truetype');
+    font-style: normal;
+    font-weight: 700;
+    font-display: block;
+  }
   :root {
     --base-font: ${options.fontSizePx}px;
     --line-h: ${initialLineHeight};

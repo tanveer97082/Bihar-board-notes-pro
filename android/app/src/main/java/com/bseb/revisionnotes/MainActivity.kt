@@ -1334,6 +1334,24 @@ class MainActivity : AppCompatActivity() {
             }
         }
 
+        setSafeToggleListener(modalBinding.pyqCoverageToggleGroup, "Change PYQ coverage") { checkedId, isChecked ->
+            if (!isChecked) return@setSafeToggleListener
+            val filter = if (checkedId == R.id.btnPyqRepeated) PyqFilterMode.REPEATED_ONLY else PyqFilterMode.ALL
+            if (filter != printState.pyqFilterMode) {
+                printState = printState.copy(pyqFilterMode = filter)
+                renderNotesDocument()
+            }
+        }
+
+        setSafeToggleListener(modalBinding.notesFontToggleGroup, "Change Hindi notes font") { checkedId, isChecked ->
+            if (!isChecked) return@setSafeToggleListener
+            val fontStyle = if (checkedId == R.id.btnFontTextbook) NotesFontStyle.TEXTBOOK else NotesFontStyle.HANDWRITTEN
+            if (fontStyle != printState.notesFontStyle) {
+                printState = printState.copy(notesFontStyle = fontStyle)
+                renderNotesDocument()
+            }
+        }
+
         setSafeToggleListener(modalBinding.inkToggleGroup, "Change PDF color mode") { checkedId, isChecked ->
             if (!isChecked) return@setSafeToggleListener
             val mode = when (checkedId) {
@@ -1492,6 +1510,12 @@ class MainActivity : AppCompatActivity() {
                     1.6f -> R.id.btnLineSpacing16
                     else -> R.id.btnLineSpacing14
                 }
+            )
+            b.pyqCoverageToggleGroup.check(
+                if (printState.pyqFilterMode == PyqFilterMode.REPEATED_ONLY) R.id.btnPyqRepeated else R.id.btnPyqAll
+            )
+            b.notesFontToggleGroup.check(
+                if (printState.notesFontStyle == NotesFontStyle.TEXTBOOK) R.id.btnFontTextbook else R.id.btnFontHandwritten
             )
 
             b.switchHideAnswers.isChecked = printState.hideAnswers

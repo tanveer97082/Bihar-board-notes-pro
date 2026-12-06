@@ -147,6 +147,7 @@ object PrintOptimizerManager {
             if (!state.includeLongPyqs) add("hide-long-pyqs")
             if (!state.includePageHeader) add("hide-page-header")
             if (state.hideAnswers) add("hide-answers")
+            add(if (state.notesFontStyle == NotesFontStyle.HANDWRITTEN) "hindi-font-handwritten" else "hindi-font-textbook")
         }.joinToString(" ")
 
         val viewportContent = "width=device-width, initial-scale=1.0, maximum-scale=3.0, user-scalable=yes"
@@ -185,6 +186,15 @@ object PrintOptimizerManager {
         sb.append("</body></html>")
         return sb.toString()
     }
+
+    private fun isRepeatedQuestion(year: String, variantYears: List<String>): Boolean {
+        val years = (listOf(year) + variantYears)
+            .flatMap { YEAR_TAG_EXPRESSION.findAll(it).map(MatchResult::value).toList() }
+            .toSet()
+        return years.size >= 2
+    }
+
+    private val YEAR_TAG_EXPRESSION = Regex("""(?<!\d)(?:201[1-9]|202[0-6])(?!\d)""")
 
     private fun buildRulerMetaBar(
         state: PrintOptimizerState,
@@ -775,9 +785,12 @@ object PrintOptimizerManager {
     }
 
     private fun buildPyqHtml(ch: ChapterModel, isUrdu: Boolean, state: PrintOptimizerState): String {
-        val hasMcqs = state.includeObjectivePyqs && ch.mcqs.isNotEmpty()
-        val hasShorts = state.includeShortPyqs && ch.shortQuestions.isNotEmpty()
-        val hasLongs = state.includeLongPyqs && ch.longQuestions.isNotEmpty()
+        val mcqs = ch.mcqs.filter { state.pyqFilterMode == PyqFilterMode.ALL || isRepeatedQuestion(it.year, it.variants.map { variant -> variant.year }) }
+        val shorts = ch.shortQuestions.filter { state.pyqFilterMode == PyqFilterMode.ALL || isRepeatedQuestion(it.year, it.variants.map { variant -> variant.year }) }
+        val longs = ch.longQuestions.filter { state.pyqFilterMode == PyqFilterMode.ALL || isRepeatedQuestion(it.year, it.variants.map { variant -> variant.year }) }
+        val hasMcqs = state.includeObjectivePyqs && mcqs.isNotEmpty()
+        val hasShorts = state.includeShortPyqs && shorts.isNotEmpty()
+        val hasLongs = state.includeLongPyqs && longs.isNotEmpty()
         if (!hasMcqs && !hasShorts && !hasLongs) return ""
         val sb = StringBuilder()
         val pyqBanner = if (isUrdu) "بہار بورڈ گزشتہ برسوں کے سوالات (2011–2026 PYQ)" else "बिहार बोर्ड विगत वर्षों के प्रश्न (2011–2026 PYQ Bank)"
@@ -791,7 +804,7 @@ object PrintOptimizerManager {
             sb.append("<h3 class=\"sub-heading pyq-mcq\" data-pdf-block data-pdf-keep-with-next=\"true\">$mcqTitle</h3>")
             val labels = if (isUrdu) listOf("(الف)", "(ب)", "(ج)", "(د)") else listOf("(A)", "(B)", "(C)", "(D)")
             val qTag = if (isUrdu) "سوال" else "Q"
-            for ((idx, m) in ch.mcqs.withIndex()) {
+            for ((idx, m) in mcqs.withIndex()) {
                 sb.append("<div class=\"pyq-item pyq-mcq\" data-pdf-block>")
                 sb.append("<div class=\"pyq-q\"><strong>$qTag ${idx + 1}.</strong> ${escapeHtml(m.question)} <span class=\"yr-tag\" dir=\"ltr\">${formatYearBadge(m.year)}</span></div>")
                 for (v in m.variants) {
@@ -817,7 +830,7 @@ object PrintOptimizerManager {
             val shortTitle = if (isUrdu) "۲-نمبر مختصر سوالات (Short Answer PYQs)" else "2-अंक लघु उत्तरीय प्रश्न (Short Answer PYQs)"
             val sTag = if (isUrdu) "مختصر" else "S"
             sb.append("<h3 class=\"sub-heading pyq-short\" data-pdf-block data-pdf-keep-with-next=\"true\">$shortTitle</h3>")
-            for ((idx, s) in ch.shortQuestions.withIndex()) {
+            for ((idx, s) in shorts.withIndex()) {
                 sb.append("<div class=\"pyq-subj-item pyq-short\" data-pdf-block>")
                 sb.append("<div class=\"pyq-q\"><strong>$sTag ${idx + 1}.</strong> ${escapeHtml(s.question)} <span class=\"yr-tag\" dir=\"ltr\">${formatYearBadge(s.year)}</span></div>")
                 for (v in s.variants) {
@@ -835,7 +848,7 @@ object PrintOptimizerManager {
             val longTitle = if (isUrdu) "۵-نمبر طویل سوالات (Long Answer PYQs)" else "5-अंक दीर्घ उत्तरीय प्रश्न (Long Answer PYQs)"
             val lTag = if (isUrdu) "طویل" else "L"
             sb.append("<h3 class=\"sub-heading pyq-long\" data-pdf-block data-pdf-keep-with-next=\"true\">$longTitle</h3>")
-            for ((idx, l) in ch.longQuestions.withIndex()) {
+            for ((idx, l) in longs.withIndex()) {
                 sb.append("<div class=\"pyq-subj-item pyq-long\" data-pdf-block>")
                 sb.append("<div class=\"pyq-q\"><strong>$lTag ${idx + 1}.</strong> ${escapeHtml(l.question)} <span class=\"yr-tag\" dir=\"ltr\">${formatYearBadge(l.year)}</span></div>")
                 for (v in l.variants) {
@@ -882,14 +895,38 @@ object PrintOptimizerManager {
               font-style: normal;
               font-display: swap;
             }
+            @font-face {
+              font-family: 'HindiHandwritten';
+              src: url('file:///android_asset/fonts/Kalam-Regular.ttf') format('truetype');
+              font-weight: 400;
+              font-style: normal;
+              font-display: block;
+            }
+            @font-face {
+              font-family: 'HindiHandwritten';
+              src: url('file:///android_asset/fonts/Kalam-Bold.ttf') format('truetype');
+              font-weight: 700;
+              font-style: normal;
+              font-display: block;
+            }
             @page { size: $pageSizeCss; margin: 0mm; }
             * { box-sizing: border-box; }
+            .hindi-font-handwritten:not(.rtl-urdu) {
+              font-family: 'HindiHandwritten', 'Noto Sans Devanagari', 'Kohinoor Devanagari', sans-serif;
+            }
+            .hindi-font-handwritten:not(.rtl-urdu) .chapter-title-en,
+            .hindi-font-handwritten:not(.rtl-urdu) [dir="ltr"]:not(.formula-inline):not(code) {
+              font-family: 'Noto Sans Devanagari', 'Kohinoor Devanagari', Arial, sans-serif;
+            }
+            .hindi-font-textbook:not(.rtl-urdu) {
+              font-family: 'Noto Sans Devanagari', 'Kohinoor Devanagari', Arial, sans-serif;
+            }
             html, body {
               margin: 0; padding: 0;
               background: #eef2f6 !important;
               color: #111111 !important;
               color-scheme: light only !important;
-              font-family: ${if (isUrdu) "'Jameel Noori Nastaleeq', 'Noto Nastaliq Urdu', 'Noto Naskh Arabic', serif" else "'Noto Sans Devanagari', 'Kohinoor Devanagari', sans-serif"};
+              font-family: ${if (isUrdu) "'Jameel Noori Nastaleeq', 'Noto Nastaliq Urdu', 'Noto Naskh Arabic', serif" else if (state.notesFontStyle == NotesFontStyle.HANDWRITTEN) "'HindiHandwritten', 'Noto Sans Devanagari', 'Kohinoor Devanagari', sans-serif" else "'Noto Sans Devanagari', 'Kohinoor Devanagari', sans-serif"};
               -webkit-print-color-adjust: exact;
               print-color-adjust: exact;
             }
@@ -2341,6 +2378,8 @@ object PrintOptimizerManager {
               });
             }
             window.prepareNotesForPrint = function() {
+              if (document.fonts && !document.fonts.check('12px HindiHandwritten') &&
+                  document.querySelector('.hindi-font-handwritten')) return false;
               normalizeInlineSvg(document);
               normalizeDiagramPresentation(document);
               return true;

@@ -1,5 +1,21 @@
 @import "tailwindcss";
 
+@font-face {
+  font-family: 'Kalam';
+  src: url('/fonts/Kalam-Regular.ttf') format('truetype');
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: 'Kalam';
+  src: url('/fonts/Kalam-Bold.ttf') format('truetype');
+  font-style: normal;
+  font-weight: 700;
+  font-display: swap;
+}
+
 @layer base {
   :root {
     --font-hindi: 'Noto Sans Devanagari', 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif;
@@ -49,6 +65,7 @@
    A4 REVISION SHEET — UNIFIED NEW BOARD NOTES DESIGN SYSTEM
    ============================================================ */
 .a4-sheet {
+  font-family: 'Kalam', 'Kohinoor Devanagari', 'Nirmala UI', 'Mangal', 'Noto Sans Devanagari', cursive, sans-serif;
   width: 100%;
   max-width: 210mm;
   background: #ffffff !important;

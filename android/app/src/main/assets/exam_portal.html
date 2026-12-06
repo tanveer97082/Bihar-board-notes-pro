@@ -903,7 +903,7 @@
       let builderSubjectId = 'biology';
       let builderSelectedChapters = new Set();
       let builderChapterSearch = '';
-      let builderDifficulty = 'board'; // board | ncert | vvi
+      let builderDifficulty = 'board'; // board | ncert | vvi | repeated
       let builderPracticeMode = configuredPracticeMode === 'instant' ? 'instant' : 'timed';
       let builderMcqCount = 35;
       let builderShortCount = 10;
@@ -1246,6 +1246,13 @@
         return h >>> 0;
       }
 
+      function hasRepeatedYearEvidence(question) {
+        const years = [question && question.year]
+          .concat((question && Array.isArray(question.variants) ? question.variants : []).map(variant => variant && variant.year))
+          .join(' ');
+        return new Set(years.match(/(?<!\d)(?:201[1-9]|202[0-6])(?!\d)/g) || []).size >= 2;
+      }
+
       function gatherSubjectPools(subjectId, chapterIds, difficultyFilter) {
         const sub = getSubjectFull(subjectId, chapterIds);
         const rawExtra = loadPracticeExtraBank(subjectId);
@@ -1306,6 +1313,15 @@
             allLongs.push(Object.assign({}, l, { chapterId: ch.id, chapterTitle: ch.titleHindi, marks: 5 }));
           });
         });
+
+        if (difficultyFilter === 'repeated') {
+          return {
+            sub,
+            mcqs: allMcqs.filter(hasRepeatedYearEvidence),
+            shorts: allShorts.filter(hasRepeatedYearEvidence),
+            longs: allLongs.filter(hasRepeatedYearEvidence)
+          };
+        }
 
         let rankedMcqs = allMcqs;
         if (difficultyFilter === 'ncert') {
@@ -1902,7 +1918,8 @@
                 <div class="field">
                   <label><span>Difficulty Filter</span></label>
                   <div class="seg-group">
-                    <button type="button" class="seg-btn ${builderDifficulty === 'board' ? 'active' : ''}" data-bdiff="board">Board Standard</button>
+                    <button type="button" class="seg-btn ${builderDifficulty === 'board' ? 'active' : ''}" data-bdiff="board">All Available PYQs</button>
+                    <button type="button" class="seg-btn ${builderDifficulty === 'repeated' ? 'active' : ''}" data-bdiff="repeated">Repeated VVI Only</button>
                     <button type="button" class="seg-btn ${builderDifficulty === 'ncert' ? 'active' : ''}" data-bdiff="ncert">NCERT Deep-Dive</button>
                     <button type="button" class="seg-btn ${builderDifficulty === 'vvi' ? 'active' : ''}" data-bdiff="vvi">High-Yield VVI</button>
                   </div>

@@ -56,7 +56,7 @@ interface PracticeExtraSubjectBank {
 }
 
 type PracticeCategory = 'all' | 'models' | 'sentup' | 'ncert' | 'vvi' | 'pyq_builder';
-type DifficultyMode = 'board' | 'ncert' | 'vvi';
+type DifficultyMode = 'board' | 'ncert' | 'vvi' | 'repeated';
 type PracticeMode = 'timed' | 'instant';
 
 interface PracticeCatalogItem {
@@ -1116,9 +1116,10 @@ function renderDashboardTabHtml(): string {
 
         <div class="builder-stack-2col">
           <div class="field">
-            <label>Difficulty Filter</label>
+            <label>PYQ / Difficulty Filter</label>
             <div class="seg-group">
-              <button type="button" class="seg-btn ${state.builderDifficulty === 'board' ? 'active' : ''}" data-diff="board">Board Standard</button>
+              <button type="button" class="seg-btn ${state.builderDifficulty === 'board' ? 'active' : ''}" data-diff="board">All Available PYQs</button>
+              <button type="button" class="seg-btn ${state.builderDifficulty === 'repeated' ? 'active' : ''}" data-diff="repeated">Repeated VVI Only</button>
               <button type="button" class="seg-btn ${state.builderDifficulty === 'ncert' ? 'active' : ''}" data-diff="ncert">NCERT Deep-Dive</button>
               <button type="button" class="seg-btn ${state.builderDifficulty === 'vvi' ? 'active' : ''}" data-diff="vvi">High-Yield VVI</button>
             </div>
@@ -1366,6 +1367,12 @@ function startCbtTimer(): void {
   }, 1000);
 }
 
+function hasRepeatedYearEvidence(question: { year?: string; variants?: QuestionVariant[] }): boolean {
+  const yearText = [question.year, ...(question.variants || []).map((variant) => variant.year)].join(' ');
+  const years = yearText.match(/(?<!\d)(?:201[1-9]|202[0-6])(?!\d)/g) || [];
+  return new Set(years).size >= 2;
+}
+
 async function buildQuestionPoolSession(
   subjectId: string,
   chapterIds: number[],
@@ -1456,19 +1463,26 @@ async function buildQuestionPoolSession(
     return list.slice(0, Math.min(limit, list.length));
   };
 
+  const availableMcqs =
+    difficultyFilter === 'repeated' ? allMcqs.filter(hasRepeatedYearEvidence) : allMcqs;
+  const availableShorts =
+    difficultyFilter === 'repeated' ? allShorts.filter(hasRepeatedYearEvidence) : allShorts;
+  const availableLongs =
+    difficultyFilter === 'repeated' ? allLongs.filter(hasRepeatedYearEvidence) : allLongs;
+
   let mcqs: McqItem[];
   if (difficultyFilter === 'ncert' || difficultyFilter === 'vvi') {
-    const primary = allMcqs.filter((m) => m._difficulty === difficultyFilter || m._source === difficultyFilter);
-    const secondary = allMcqs.filter((m) => !(m._difficulty === difficultyFilter || m._source === difficultyFilter));
+    const primary = availableMcqs.filter((m) => m._difficulty === difficultyFilter || m._source === difficultyFilter);
+    const secondary = availableMcqs.filter((m) => !(m._difficulty === difficultyFilter || m._source === difficultyFilter));
     mcqs = [
       ...pick(primary, mcqLimit, 11),
       ...pick(secondary, Math.max(0, mcqLimit - primary.length), 23),
-    ].slice(0, Math.min(mcqLimit, allMcqs.length));
+    ].slice(0, Math.min(mcqLimit, availableMcqs.length));
   } else {
-    mcqs = pick(allMcqs, mcqLimit, 17);
+    mcqs = pick(availableMcqs, mcqLimit, 17);
   }
-  const shorts = pick(allShorts, shortLimit, 31);
-  const longs = pick(allLongs, longLimit, 47);
+  const shorts = pick(availableShorts, shortLimit, 31);
+  const longs = pick(availableLongs, longLimit, 47);
   const is100 = isHundredMarkSubject(subjectId);
 
   return {
