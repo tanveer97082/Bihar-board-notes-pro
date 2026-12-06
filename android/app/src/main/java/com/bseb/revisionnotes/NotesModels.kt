@@ -92,6 +92,20 @@ data class ComparisonTableModel(
     val rows: List<List<String>>
 )
 
+data class DiagramLabelModel(
+    val id: String,
+    val label: String,
+    val detail: String
+)
+
+data class DiagramModel(
+    val title: String,
+    val subtitle: String,
+    val caption: String,
+    val svg: String,
+    val labels: List<DiagramLabelModel>
+)
+
 data class QuestionVariantModel(
     val question: String,
     val year: String
@@ -127,6 +141,7 @@ data class ChapterModel(
     val keyPointGroups: List<KeyPointGroupModel>,
     val definitions: List<DefinitionModel>,
     val table: ComparisonTableModel?,
+    val diagram: DiagramModel?,
     val importantFacts: List<String>,
     val mcqs: List<McqModel>,
     val shortQuestions: List<SubjectiveModel>,

@@ -455,6 +455,15 @@ object PrintOptimizerManager {
             addAll(table.headers)
             table.rows.forEach { addAll(it) }
         }
+        chapter.diagram?.let { diagram ->
+            add(diagram.title)
+            add(diagram.subtitle)
+            add(diagram.caption)
+            diagram.labels.forEach { label ->
+                add(label.label)
+                add(label.detail)
+            }
+        }
         addAll(chapter.importantFacts)
         addAll(chapter.mcqs.map { it.question })
         addAll(chapter.shortQuestions.map { it.question })
@@ -510,6 +519,37 @@ object PrintOptimizerManager {
                     sb.append("</tr>")
                 }
                 sb.append("</tbody></table></div>")
+            }
+        }
+        ch.diagram?.let { diagram ->
+            if (diagram.svg.isNotBlank() || diagram.title.isNotBlank() || diagram.labels.isNotEmpty()) {
+                sb.append("<figure class=\"diagram-slot\" data-pdf-block>")
+                if (diagram.svg.isNotBlank()) {
+                    sb.append("<div class=\"diagram-svg-wrap\">").append(diagram.svg).append("</div>")
+                }
+                if (diagram.title.isNotBlank()) {
+                    sb.append("<div class=\"diagram-title\">").append(escapeHtml(diagram.title)).append("</div>")
+                }
+                if (diagram.subtitle.isNotBlank()) {
+                    sb.append("<div class=\"diagram-subtitle\">").append(escapeHtml(diagram.subtitle)).append("</div>")
+                }
+                if (diagram.labels.isNotEmpty()) {
+                    sb.append("<ul class=\"note-list\">")
+                    diagram.labels.forEach { label ->
+                        sb.append("<li><strong>").append(escapeHtml(label.label)).append("</strong>")
+                        if (label.detail.isNotBlank()) {
+                            sb.append(": ").append(escapeHtml(label.detail))
+                        }
+                        sb.append("</li>")
+                    }
+                    sb.append("</ul>")
+                }
+                if (diagram.caption.isNotBlank()) {
+                    sb.append("<figcaption class=\"diagram-caption\">")
+                        .append(escapeHtml(diagram.caption))
+                        .append("</figcaption>")
+                }
+                sb.append("</figure>")
             }
         }
         if (ch.importantFacts.isNotEmpty()) {
