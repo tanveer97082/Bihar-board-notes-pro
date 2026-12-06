@@ -1,0 +1,6 @@
+{
+  "name": "BSEB Class 12 Biology Hindi Revision Notes",
+  "description": "Bihar Board Class 12 Biology (BSEB) A4 print-ready Hindi revision notes generator covering all 16 NCERT chapters with labeled SVG diagrams and chapter-wise Previous Year Questions.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
