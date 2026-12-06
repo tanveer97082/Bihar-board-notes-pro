@@ -14,6 +14,22 @@ import kotlin.math.roundToInt
 object PrintOptimizerManager {
 
     private const val STD_PX_PER_MM = 96.0f / 25.4f // 3.7795276 CSS px per mm at 96 DPI
+    private val FORMULA_SIGNAL = Regex(
+        "[=≠≤≥≈≡∝→⇒⇌±×÷√∫∑∏∆Δλμθπ²³⁴₀₁₂₃₄₅₆₇₈₉]|\\b[A-Za-z][A-Za-z0-9₀-₉]*\\s*/\\s*[A-Za-z][A-Za-z0-9₀-₉]*\\b"
+    )
+    private val THEOREM_SIGNAL = Regex(
+        "\\b(?:theorem|law|principle|formula|equation|identity|relation)\\b|प्रमेय|नियम|सिद्धांत|सूत्र|समीकरण",
+        RegexOption.IGNORE_CASE
+    )
+    private val DIMENSION_EXPRESSION = Regex("\\[[^\\]\\r\\n]{1,48}]")
+    private val UNIT_SIGNAL = Regex(
+        "\\b(?:m\\s*/\\s*s(?:\\^?2)?|kg|g|N|J|W|C|V|A|Ω|ohm|F|H|T|Pa|mol|Hz|eV|dyne|erg|cm|mm|km|s|min)\\b",
+        RegexOption.IGNORE_CASE
+    )
+    private val CONSTANT_SIGNAL = Regex(
+        "(?:\\b(?:c|G|h|k_B|R|N_A|e|ε₀|μ₀|g)\\b\\s*=|\\d+(?:\\.\\d+)?\\s*[×x]\\s*10\\s*[-−]?\\s*\\d+)",
+        RegexOption.IGNORE_CASE
+    )
 
     fun pocketPreset(currentOrientation: PageOrientation = PageOrientation.PORTRAIT): PrintOptimizerState =
         PrintOptimizerState(
@@ -341,7 +357,17 @@ object PrintOptimizerManager {
         } else {
             buildStructuredChapterHtml(chapter, isUrdu)
         }
-        val notesHtml = "<div class=\"theory-content\">$theory</div>"
+        val isPhysics = subject.id == "physics"
+        val isMath = subject.id == "mathematics"
+        val smartReferenceHtml = buildString {
+            if (state.includeFormulas && (isPhysics || isMath)) {
+                append(buildFormulaReferenceHtml(chapter, isUrdu))
+            }
+            if (state.includeUnitsDimensions && isPhysics) {
+                append(buildUnitsDimensionsHtml(chapter, isUrdu))
+            }
+        }
+        val notesHtml = "$smartReferenceHtml<div class=\"theory-content\">$theory</div>"
 
         val pyqHtml = buildPyqHtml(chapter, isUrdu, state)
         val dirAttr = if (isUrdu) "dir=\"rtl\" lang=\"ur\"" else ""
@@ -370,6 +396,80 @@ object PrintOptimizerManager {
             </article>
         """.trimIndent()
     }
+
+    private fun buildFormulaReferenceHtml(chapter: ChapterModel, isUrdu: Boolean): String {
+        val formulas = collectChapterText(chapter)
+            .flatMap { it.split(Regex("(?:\\r?\\n|<br\\s*/?>|</p>|[;।])", RegexOption.IGNORE_CASE)) }
+            .map(::plainText)
+            .map { it.trim().trim('.', '।', ';', ':') }
+            .filter { it.length in 3..260 }
+            .filter { FORMULA_SIGNAL.containsMatchIn(it) || THEOREM_SIGNAL.containsMatchIn(it) }
+            .distinctBy { it.lowercase(Locale.ROOT) }
+            .take(40)
+        if (formulas.isEmpty()) return ""
+        val title = if (isUrdu) "فارمولے اور مساوات (Formula & Equation Sheet)" else "सूत्र एवं समीकरण (Formula & Equation Sheet)"
+        return buildString {
+            append("<section class=\"smart-reference-box formula-reference\" data-pdf-block>")
+            append("<h2>").append(escapeHtml(title)).append("</h2><ul>")
+            formulas.forEach { append("<li>").append(escapeHtml(it)).append("</li>") }
+            append("</ul></section>")
+        }
+    }
+
+    private fun buildUnitsDimensionsHtml(chapter: ChapterModel, isUrdu: Boolean): String {
+        val source = collectChapterText(chapter)
+        val entries = buildList {
+            source.forEach { raw ->
+                val text = plainText(raw)
+                DIMENSION_EXPRESSION.findAll(text).forEach { match -> add(match.value.trim()) }
+                text.split(Regex("(?:\\r?\\n|[;।])"))
+                    .map(String::trim)
+                    .filter { it.length in 3..220 && (UNIT_SIGNAL.containsMatchIn(it) || CONSTANT_SIGNAL.containsMatchIn(it)) }
+                    .forEach(::add)
+            }
+        }.distinctBy { it.lowercase(Locale.ROOT) }.take(30)
+        if (entries.isEmpty()) return ""
+        val title = if (isUrdu) "اکائیاں، ابعاد اور مستقلات (Units, Dimensions & Constants)" else
+            "SI मात्रक, विमा एवं नियतांक (Units, Dimensions & Constants)"
+        return buildString {
+            append("<section class=\"smart-reference-box units-reference\" data-pdf-block>")
+            append("<h2>").append(escapeHtml(title)).append("</h2><ul>")
+            entries.forEach { append("<li>").append(escapeHtml(it)).append("</li>") }
+            append("</ul></section>")
+        }
+    }
+
+    private fun collectChapterText(chapter: ChapterModel): List<String> = buildList {
+        add(chapter.overview)
+        chapter.keyPointGroups.forEach { group ->
+            add(group.heading)
+            addAll(group.points)
+        }
+        chapter.definitions.forEach { definition ->
+            add(definition.term)
+            add(definition.englishTerm)
+            add(definition.definition)
+        }
+        chapter.table?.let { table ->
+            add(table.title)
+            addAll(table.headers)
+            table.rows.forEach { addAll(it) }
+        }
+        addAll(chapter.importantFacts)
+        addAll(chapter.mcqs.map { it.question })
+        addAll(chapter.shortQuestions.map { it.question })
+        addAll(chapter.longQuestions.map { it.question })
+        if (chapter.fullNotesHtml.isNotBlank()) add(chapter.fullNotesHtml)
+    }.filter(String::isNotBlank)
+
+    private fun plainText(raw: String): String = raw
+        .replace(Regex("<[^>]*>"), " ")
+        .replace("&nbsp;", " ", ignoreCase = true)
+        .replace("&amp;", "&", ignoreCase = true)
+        .replace("&lt;", "<", ignoreCase = true)
+        .replace("&gt;", ">", ignoreCase = true)
+        .replace(Regex("\\s+"), " ")
+        .trim()
 
     private fun buildStructuredChapterHtml(ch: ChapterModel, isUrdu: Boolean): String {
         val sb = StringBuilder()
@@ -1148,6 +1248,42 @@ object PrintOptimizerManager {
             .hide-vvi .theory-content .vvi-callout,
             .hide-vvi .theory-content .vvi-alert { display: none !important; }
             .content-filter-empty { display: none !important; }
+            .smart-reference-box {
+              box-sizing: border-box;
+              width: 100%;
+              max-width: 100%;
+              margin: 0 0 8px;
+              padding: 6px 8px;
+              border: 1px solid #94a3b8;
+              border-left: 3px solid #0f4c5c;
+              border-radius: 4px;
+              background: #f8fafc;
+              color: #0f172a;
+              break-inside: avoid;
+              page-break-inside: avoid;
+              overflow: hidden;
+              overflow-wrap: anywhere;
+            }
+            .smart-reference-box h2 {
+              margin: 0 0 4px;
+              font-size: 1.05em;
+              line-height: 1.35;
+            }
+            .smart-reference-box ul {
+              margin: 0;
+              padding-inline-start: 16px;
+            }
+            .smart-reference-box li {
+              margin: 1px 0;
+              font-family: "Noto Sans Devanagari", "Noto Naskh Arabic", sans-serif;
+              font-variant-numeric: tabular-nums;
+              overflow-wrap: anywhere;
+              word-break: break-word;
+            }
+            .formula-reference li,
+            .units-reference li {
+              font-family: "Noto Sans Devanagari", "Noto Naskh Arabic", "DejaVu Sans Mono", monospace;
+            }
             .hide-page-header .header-banner, .hide-page-header .sheet-footer { display: none !important; }
             .hide-objective-pyqs .pyq-mcq,
             .hide-short-pyqs .pyq-short,

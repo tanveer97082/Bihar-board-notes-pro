@@ -1032,6 +1032,7 @@ class MainActivity : AppCompatActivity() {
         renderRequestId++
         activeSubjectSummary = summary
         activeSubject = summary.toFullModel(emptyList())
+        refreshSubjectSmartToolsVisibility()
         activeScope = ExportScope.SINGLE
         val targetChapter = summary.chapterSummaries.firstOrNull { it.id == initialChapterId }
             ?: summary.chapterSummaries.firstOrNull()
@@ -1233,6 +1234,7 @@ class MainActivity : AppCompatActivity() {
         activeStudioDialog = dialog
 
         syncStudioModalViews(modalBinding)
+        refreshSubjectSmartToolsVisibility()
 
         setSafeClickListener(modalBinding.btnCloseStudioModal, "Close Print Studio") { dialog.dismiss() }
 
@@ -1394,6 +1396,14 @@ class MainActivity : AppCompatActivity() {
             printState = printState.copy(includePageHeader = isChecked)
             renderNotesDocument()
         }
+        setSafeSwitchListener(modalBinding.cbIncludeFormulas, "Toggle formula cheat-sheet") { isChecked ->
+            printState = printState.copy(includeFormulas = isChecked)
+            renderNotesDocument()
+        }
+        setSafeSwitchListener(modalBinding.cbIncludeUnitsDimensions, "Toggle Physics units and constants") { isChecked ->
+            printState = printState.copy(includeUnitsDimensions = isChecked)
+            renderNotesDocument()
+        }
 
         setSafeClickListener(modalBinding.btnPrintManagerPdf, "Open A4 print dialog") {
             dialog.dismiss()
@@ -1466,11 +1476,22 @@ class MainActivity : AppCompatActivity() {
             b.switchShowShortPyqs.isChecked = printState.includeShortPyqs
             b.switchShowLongPyqs.isChecked = printState.includeLongPyqs
             b.switchShowPageHeader.isChecked = printState.includePageHeader
+            b.cbIncludeFormulas.isChecked = printState.includeFormulas
+            b.cbIncludeUnitsDimensions.isChecked = printState.includeUnitsDimensions
         } finally {
             isSyncingStudioModal = false
         }
 
         updateStudioEstimateBanner()
+    }
+
+    private fun refreshSubjectSmartToolsVisibility() {
+        val tools = activeStudioBinding ?: return
+        val subjectId = activeSubjectSummary?.id
+        val showPhysicsOrMath = subjectId == "physics" || subjectId == "mathematics"
+        tools.layoutPhysicsMathTools.visibility = if (showPhysicsOrMath) View.VISIBLE else View.GONE
+        tools.cbIncludeFormulas.visibility = if (showPhysicsOrMath) View.VISIBLE else View.GONE
+        tools.cbIncludeUnitsDimensions.visibility = if (subjectId == "physics") View.VISIBLE else View.GONE
     }
 
     private fun updateStudioEstimateBanner() {

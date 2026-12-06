@@ -508,6 +508,43 @@
             android:layout_marginTop="8dp"
             android:orientation="vertical">
 
+            <LinearLayout
+                android:id="@+id/layoutPhysicsMathTools"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:orientation="vertical"
+                android:visibility="gone">
+
+                <TextView
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:paddingStart="4dp"
+                    android:paddingTop="5dp"
+                    android:paddingBottom="2dp"
+                    android:text="Subject Smart Tools (Physics / Math)"
+                    android:textColor="@color/brand_topbar"
+                    android:textSize="12sp"
+                    android:textStyle="bold" />
+
+                <CheckBox
+                    android:id="@+id/cbIncludeFormulas"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:checked="true"
+                    android:text="Formula &amp; Equation Cheat-Sheet"
+                    android:textColor="@color/text_primary_light"
+                    android:textSize="11.5sp" />
+
+                <CheckBox
+                    android:id="@+id/cbIncludeUnitsDimensions"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:checked="true"
+                    android:text="SI Units, Dimensions &amp; Constants"
+                    android:textColor="@color/text_primary_light"
+                    android:textSize="11.5sp" />
+            </LinearLayout>
+
             <CheckBox
                 android:id="@+id/switchShowTheory"
                 android:layout_width="match_parent"
