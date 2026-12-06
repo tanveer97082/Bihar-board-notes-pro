@@ -80,8 +80,8 @@ jobs:
       - name: Publish GitHub Release with Downloadable APK
         uses: softprops/action-gh-release@v2
         with:
-          tag_name: 'v1.0.${{ github.run_number }}'
-          name: 'BSEB Notes Studio Native APK (Build #${{ github.run_number }})'
+          tag_name: 'v2026.12.06-${{ github.run_number }}'
+          name: 'BSEB Notes Studio Native APK 2026.12.06 (Build #${{ github.run_number }})'
           body: |
             100% Native Android (Kotlin + Java + XML + Gradle) offline APK build for **BSEB Notes Studio**.
             - All 6 Class 12 Bihar Board subjects (Biology, Physics, Chemistry, Mathematics, English, and authentic Nastaliq RTL Urdu) bundled offline with 2011–2026 grouped PYQs and 2018–2026 Official BSEB Model Sets.
