@@ -124,7 +124,7 @@ class MainActivity : AppCompatActivity() {
 
     private fun setupSubjectChips() {
         binding.subjectChipGroup.removeAllViews()
-        for ((index, subjectSummary) in subjectsIndex.withIndex()) {
+        for (subjectSummary in subjectsIndex) {
             val chip = Chip(this).apply {
                 id = View.generateViewId()
                 text = subjectSummary.nameHindi

@@ -9,7 +9,7 @@ import java.io.InputStreamReader
 /**
  * 100% Offline native Kotlin repository loading all 5 Bihar Board Class 12 subjects
  * (including all 16 full-notes Biology chapters with SVG diagrams, tables, and 2011–2026 PYQs)
- * from bundled Android assets/notes_data/*.json using zero third-party JSON dependencies.
+ * from bundled Android assets (notes_data JSON files) using zero third-party JSON dependencies.
  */
 class NotesRepository(private val context: Context) {
 

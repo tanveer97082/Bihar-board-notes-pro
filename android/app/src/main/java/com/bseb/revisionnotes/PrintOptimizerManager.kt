@@ -48,7 +48,7 @@ object PrintOptimizerManager {
     )
 
     fun getReadabilityLabel(fontSizePx: Float): String {
-        val px = String.format("%.1f", fontSizePx)
+        val px = String.format(java.util.Locale.US, "%.1f", fontSizePx)
         return when {
             fontSizePx <= 9.5f -> "फ़ॉन्ट: ${px}px — Pocket Cheat-Sheet (Small Print)"
             fontSizePx <= 11.5f -> "फ़ॉन्ट: ${px}px — Ideal Exam Print"
