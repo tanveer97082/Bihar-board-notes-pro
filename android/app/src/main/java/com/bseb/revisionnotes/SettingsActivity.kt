@@ -2,17 +2,15 @@ package com.bseb.revisionnotes
 
 import android.content.res.ColorStateList
 import android.content.res.Configuration
+import android.content.Intent
 import android.graphics.Color
 import android.util.Log
 import android.os.Bundle
 import android.os.Environment
 import android.view.View
-import android.webkit.WebView
 import android.widget.AdapterView
 import android.widget.ArrayAdapter
 import android.widget.Toast
-import android.widget.ScrollView
-import android.widget.TextView
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.appcompat.app.AppCompatActivity
 import androidx.core.content.ContextCompat
@@ -20,6 +18,8 @@ import androidx.core.view.WindowInsetsControllerCompat
 import androidx.lifecycle.lifecycleScope
 import com.bseb.revisionnotes.databinding.ActivitySettingsBinding
 import com.google.android.material.dialog.MaterialAlertDialogBuilder
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.withContext
 import kotlinx.coroutines.launch
 import java.io.File
 
@@ -79,7 +79,11 @@ class SettingsActivity : AppCompatActivity() {
         SystemBarInsets.apply(window, binding.settingsRoot, binding.settingsTopBar, binding.settingsContent)
 
         binding.btnSettingsBack.setOnClickListener { runUiSafely("Return to dashboard") { finish() } }
-        binding.btnViewCrashLog.setOnClickListener { runUiSafely("Open crash log") { showCrashLog() } }
+        binding.btnViewCrashLog.setOnClickListener {
+            runUiSafely("Open crash report") {
+                startActivity(Intent(this, CrashReportActivity::class.java))
+            }
+        }
 
         setupAppearanceCard()
         setupStudyPreferencesCard()
@@ -164,10 +168,21 @@ class SettingsActivity : AppCompatActivity() {
                     .setMessage("This will clear your test history, streak, chapter mastery stats, and downloaded temporary cache. Your offline notes & model papers stay intact.")
                     .setNegativeButton("Cancel", null)
                     .setPositiveButton("Reset") { _, _ ->
-                        runUiSafely("Reset analytics") {
-                            AppPreferences.resetTestAnalytics(this)
-                            clearOfflineCaches()
-                            Toast.makeText(this, "Test analytics & cache cleared.", Toast.LENGTH_SHORT).show()
+                        lifecycleScope.launch {
+                            try {
+                                AppPreferences.resetTestAnalytics(this@SettingsActivity)
+                                withContext(Dispatchers.IO) { clearOfflineCaches() }
+                                if (!isFinishing && !isDestroyed) {
+                                    Toast.makeText(this@SettingsActivity, "Test analytics & cache cleared.", Toast.LENGTH_SHORT).show()
+                                }
+                            } catch (ex: kotlinx.coroutines.CancellationException) {
+                                throw ex
+                            } catch (ex: Exception) {
+                                Log.e("SettingsActivity", "Could not reset analytics and cache", ex)
+                                runUiSafely("Reset analytics") {
+                                    Toast.makeText(this@SettingsActivity, "Reset could not be completed.", Toast.LENGTH_LONG).show()
+                                }
+                            }
                         }
                     }
                     .show()
@@ -175,31 +190,11 @@ class SettingsActivity : AppCompatActivity() {
         }
     }
 
-    private fun showCrashLog() {
-        val crashText = CrashLog.read(this)
-        if (crashText.isNullOrBlank()) {
-            Toast.makeText(this, "No crash log has been recorded.", Toast.LENGTH_SHORT).show()
-            return
-        }
-        val content = TextView(this).apply {
-            text = crashText
-            textSize = 12f
-            setTextIsSelectable(true)
-            setPadding(20, 12, 20, 12)
-        }
-        val scrollView = ScrollView(this).apply { addView(content) }
-        MaterialAlertDialogBuilder(this)
-            .setTitle("Recent Crash Log")
-            .setView(scrollView)
-            .setPositiveButton("Close", null)
-            .show()
-    }
-
     private fun clearOfflineCaches() {
-        try {
-            WebView(this).clearCache(true)
-        } catch (ex: Exception) {
-            Log.w("SettingsActivity", "Could not clear WebView cache", ex)
+        cacheDir.listFiles()?.forEach { file ->
+            if (!file.deleteRecursively()) {
+                Log.w("SettingsActivity", "Could not delete temporary cache ${file.name}")
+            }
         }
         try {
             val downloadsDir = getExternalFilesDir(Environment.DIRECTORY_DOWNLOADS) ?: return
@@ -282,13 +277,19 @@ class SettingsActivity : AppCompatActivity() {
                         binding.tvUpdateStatus.text = "Update check failed: ${result.message}"
                     }
                 }
+            } catch (ex: kotlinx.coroutines.CancellationException) {
+                throw ex
             } catch (ex: Exception) {
                 Log.e("SettingsActivity", "Update check failed unexpectedly", ex)
                 latestRelease = null
-                binding.tvUpdateStatus.text = "Update check failed. Please try again."
+                if (!isFinishing && !isDestroyed) {
+                    binding.tvUpdateStatus.text = "Update check failed. Please try again."
+                }
             } finally {
-                binding.btnCheckUpdates.isEnabled = true
-                binding.btnCheckUpdates.text = getString(R.string.btn_check_github_updates)
+                if (!isFinishing && !isDestroyed) {
+                    binding.btnCheckUpdates.isEnabled = true
+                    binding.btnCheckUpdates.text = getString(R.string.btn_check_github_updates)
+                }
             }
         }
     }
@@ -348,14 +349,20 @@ class SettingsActivity : AppCompatActivity() {
                         Toast.LENGTH_LONG
                     ).show()
                 }
+            } catch (ex: kotlinx.coroutines.CancellationException) {
+                throw ex
             } catch (ex: Exception) {
                 Log.e("SettingsActivity", "APK download or install failed unexpectedly", ex)
-                binding.tvDownloadProgress.text = "Update failed. Please try again."
-                Toast.makeText(this@SettingsActivity, "Update failed. Please try again.", Toast.LENGTH_LONG).show()
+                if (!isFinishing && !isDestroyed) {
+                    binding.tvDownloadProgress.text = "Update failed. Please try again."
+                    Toast.makeText(this@SettingsActivity, "Update failed. Please try again.", Toast.LENGTH_LONG).show()
+                }
             } finally {
-                binding.btnDownloadInstallApk.isEnabled = true
-                binding.btnCheckUpdates.isEnabled = true
-                binding.btnDownloadInstallApk.text = getString(R.string.btn_download_install_apk)
+                if (!isFinishing && !isDestroyed) {
+                    binding.btnDownloadInstallApk.isEnabled = true
+                    binding.btnCheckUpdates.isEnabled = true
+                    binding.btnDownloadInstallApk.text = getString(R.string.btn_download_install_apk)
+                }
             }
         }
     }
@@ -372,8 +379,6 @@ class SettingsActivity : AppCompatActivity() {
         val accentText = if (dark) Color.parseColor("#5EEAD4") else ContextCompat.getColor(this, R.color.brand_topbar)
         val releaseBoxBg = if (dark) Color.parseColor("#111315") else Color.parseColor("#F4F9FA")
 
-        window.statusBarColor = topBarBg
-        window.navigationBarColor = bg
         WindowInsetsControllerCompat(window, binding.settingsRoot).apply {
             isAppearanceLightStatusBars = false
             isAppearanceLightNavigationBars = !dark

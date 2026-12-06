@@ -376,21 +376,46 @@
                 android:background="@color/border_light" />
 
             <!-- Pure-White A4 Notes & 1:1 Physical Ruler Preview (always pure white) -->
-            <WebView
-                android:id="@+id/notesWebView"
+            <FrameLayout
                 android:layout_width="match_parent"
                 android:layout_height="0dp"
-                android:layout_weight="1"
-                android:background="@color/pure_white" />
+                android:layout_weight="1">
+
+                <WebView
+                    android:id="@+id/notesWebView"
+                    android:layout_width="match_parent"
+                    android:layout_height="match_parent"
+                    android:background="@color/pure_white" />
+
+                <ProgressBar
+                    android:id="@+id/notesLoadingIndicator"
+                    android:layout_width="40dp"
+                    android:layout_height="40dp"
+                    android:layout_gravity="center"
+                    android:visibility="gone" />
+            </FrameLayout>
         </LinearLayout>
 
         <!-- Tab 3: Live CBT Test Engine & Official BSEB 2018-2026 Model Sets -->
-        <WebView
-            android:id="@+id/testsWebView"
+        <FrameLayout
+            android:id="@+id/testsTabContainer"
             android:layout_width="match_parent"
             android:layout_height="match_parent"
-            android:background="@color/surface_light_alt"
-            android:visibility="gone" />
+            android:visibility="gone">
+
+            <WebView
+                android:id="@+id/testsWebView"
+                android:layout_width="match_parent"
+                android:layout_height="match_parent"
+                android:background="@color/surface_light_alt" />
+
+            <ProgressBar
+                android:id="@+id/testsLoadingIndicator"
+                android:layout_width="40dp"
+                android:layout_height="40dp"
+                android:layout_gravity="center"
+                android:visibility="gone" />
+        </FrameLayout>
     </FrameLayout>
 
     <!-- Clean 3-Tab Bottom Navigation Bar -->

@@ -20,9 +20,13 @@ import android.webkit.WebView;
 import android.widget.Toast;
 import androidx.core.content.FileProvider;
 import java.io.File;
+import java.io.FileInputStream;
 import java.io.FileOutputStream;
 import java.io.IOException;
+import java.io.InputStream;
 import java.io.OutputStream;
+import java.util.concurrent.ExecutorService;
+import java.util.concurrent.Executors;
 
 /**
  * Native Java PDF & Print engine supporting:
@@ -36,6 +40,8 @@ public final class PdfExportHelper {
     // Exact ISO A4 dimensions in PostScript points (72 DPI): 210mm x 297mm
     private static final int A4_PORTRAIT_WIDTH_PT = 595;
     private static final int A4_PORTRAIT_HEIGHT_PT = 842;
+    private static final int MAX_SILENT_PDF_PAGES = 120;
+    private static final ExecutorService PDF_IO_EXECUTOR = Executors.newSingleThreadExecutor();
 
     public interface PdfExportCallback {
         void onSuccess(String savedLocation);
@@ -111,7 +117,7 @@ public final class PdfExportHelper {
                     return;
                 }
                 webView.evaluateJavascript("if (window.setPdfCaptureMode) window.setPdfCaptureMode(true);", null);
-                boolean capturePosted = webView.postDelayed(() -> captureAndSavePdf(
+                boolean capturePosted = webView.postDelayed(() -> new PdfCaptureSession(
                     activity,
                     webView,
                     safeName,
@@ -119,7 +125,7 @@ public final class PdfExportHelper {
                     pageHeightPt,
                     marginMm,
                     callback
-                ), 110L);
+                ).start(), 110L);
                 if (!capturePosted) reportError(callback, "PDF capture could not be scheduled.");
             } catch (Exception ex) {
                 Log.e("PdfExportHelper", "Could not schedule PDF capture", ex);
@@ -129,44 +135,91 @@ public final class PdfExportHelper {
         if (!posted) reportError(callback, "PDF export could not be scheduled.");
     }
 
-    private static void captureAndSavePdf(
-            Activity activity,
-            WebView webView,
-            String safeName,
-            int pageWidthPt,
-            int pageHeightPt,
-            int marginMm,
-            PdfExportCallback callback
-    ) {
-        PdfDocument pdfDocument = new PdfDocument();
-        int originalScrollX = 0;
-        int originalScrollY = 0;
-        try {
-            if (activity.isFinishing() || activity.isDestroyed()) {
-                reportError(callback, "PDF export was cancelled because the screen is no longer active.");
-                return;
+    private static final class PdfCaptureSession {
+        private final Activity activity;
+        private final WebView webView;
+        private final String safeName;
+        private final int pageWidthPt;
+        private final int pageHeightPt;
+        private final int marginMm;
+        private final PdfExportCallback callback;
+        private final PdfDocument pdfDocument = new PdfDocument();
+        private int originalScrollX;
+        private int originalScrollY;
+        private int pageSlicePx;
+        private int totalPages;
+        private int pageIndex;
+        private boolean restored;
+
+        PdfCaptureSession(
+                Activity activity,
+                WebView webView,
+                String safeName,
+                int pageWidthPt,
+                int pageHeightPt,
+                int marginMm,
+                PdfExportCallback callback
+        ) {
+            this.activity = activity;
+            this.webView = webView;
+            this.safeName = safeName;
+            this.pageWidthPt = pageWidthPt;
+            this.pageHeightPt = pageHeightPt;
+            this.marginMm = marginMm;
+            this.callback = callback;
+        }
+
+        void start() {
+            try {
+                if (activity.isFinishing() || activity.isDestroyed()) {
+                    fail("PDF export was cancelled because the screen is no longer active.");
+                    return;
+                }
+                originalScrollX = webView.getScrollX();
+                originalScrollY = webView.getScrollY();
+                webView.scrollTo(0, 0);
+                int viewWidth = Math.max(1, webView.getWidth());
+                float density = activity.getResources().getDisplayMetrics().density;
+                if (!Float.isFinite(density) || density <= 0f) density = 1f;
+                double scaledHeight = Math.ceil((double) webView.getContentHeight() * density);
+                int contentHeightPx = Math.max(
+                        webView.getHeight(),
+                        (int) Math.min(Integer.MAX_VALUE, Math.max(1d, scaledHeight))
+                );
+
+                float pageMarginPt = Math.max(0, Math.min(30, marginMm)) * 72f / 25.4f;
+                float printableWidthPt = pageWidthPt - (pageMarginPt * 2f);
+                float printableHeightPt = pageHeightPt - (pageMarginPt * 2f);
+                float scale = printableWidthPt / (float) viewWidth;
+                pageSlicePx = Math.max(100, (int) Math.floor(printableHeightPt / scale));
+                totalPages = Math.max(1, (int) Math.ceil((double) contentHeightPx / pageSlicePx));
+                if (totalPages > MAX_SILENT_PDF_PAGES) {
+                    fail("This document is too long for silent export. Use the Android print dialog instead.");
+                    return;
+                }
+                captureNextPage(pageMarginPt, printableWidthPt, printableHeightPt, scale);
+            } catch (Exception ex) {
+                fail(ex.getLocalizedMessage() != null ? ex.getLocalizedMessage() : "PDF capture failed.");
             }
-            originalScrollX = webView.getScrollX();
-            originalScrollY = webView.getScrollY();
-            webView.scrollTo(0, 0);
-            int viewWidth = Math.max(1, webView.getWidth());
-            float density = activity.getResources().getDisplayMetrics().density;
-            if (!Float.isFinite(density) || density <= 0f) density = 1f;
-            int contentHeightPx = Math.max(
-                    webView.getHeight(),
-                    (int) Math.ceil(webView.getContentHeight() * density)
-            );
+        }
 
-            final float horizontalMarginPt = Math.max(0, Math.min(30, marginMm)) * 72f / 25.4f;
-            final float verticalMarginPt = horizontalMarginPt;
-            final float printableWidthPt = pageWidthPt - (horizontalMarginPt * 2f);
-            final float printableHeightPt = pageHeightPt - (verticalMarginPt * 2f);
-            final float scale = printableWidthPt / (float) viewWidth;
+        private void captureNextPage(
+                float pageMarginPt,
+                float printableWidthPt,
+                float printableHeightPt,
+                float scale
+        ) {
+            try {
+                if (activity.isFinishing() || activity.isDestroyed()) {
+                    fail("PDF export was cancelled because the screen was closed.");
+                    return;
+                }
+                if (pageIndex >= totalPages) {
+                    restoreWebView();
+                    writeAndSave();
+                    return;
+                }
 
-            int pageSlicePx = Math.max(100, (int) Math.floor(printableHeightPt / scale));
-            int totalPages = Math.max(1, (int) Math.ceil((double) contentHeightPx / (double) pageSlicePx));
-
-            for (int pageIndex = 0; pageIndex < totalPages; pageIndex++) {
                 PdfDocument.PageInfo pageInfo = new PdfDocument.PageInfo.Builder(
                         pageWidthPt,
                         pageHeightPt,
@@ -174,70 +227,116 @@ public final class PdfExportHelper {
                 ).create();
                 PdfDocument.Page page = pdfDocument.startPage(pageInfo);
                 Canvas canvas = page.getCanvas();
-
-                // Force 100% solid pure-white A4 paper background (never black in Dark Mode)
                 canvas.drawColor(Color.WHITE);
-
                 canvas.save();
-                canvas.translate(horizontalMarginPt, verticalMarginPt);
+                canvas.translate(pageMarginPt, pageMarginPt);
                 canvas.clipRect(0f, 0f, printableWidthPt, printableHeightPt);
                 canvas.scale(scale, scale);
-
-                int sliceTopPx = pageIndex * pageSlicePx;
-                canvas.translate(0f, -sliceTopPx);
+                canvas.translate(0f, -(float) pageIndex * pageSlicePx);
                 webView.draw(canvas);
                 canvas.restore();
-
                 pdfDocument.finishPage(page);
+                pageIndex++;
+
+                if (!webView.post(() -> captureNextPage(
+                        pageMarginPt,
+                        printableWidthPt,
+                        printableHeightPt,
+                        scale
+                ))) {
+                    fail("PDF capture could not be scheduled.");
+                }
+            } catch (Exception ex) {
+                fail(ex.getLocalizedMessage() != null ? ex.getLocalizedMessage() : "PDF capture failed.");
             }
+        }
 
-            // 1. Write shareable cache copy for FileProvider
-            File shareFile = new File(activity.getCacheDir(), safeName);
-            try (FileOutputStream cacheFos = new FileOutputStream(shareFile)) {
-                pdfDocument.writeTo(cacheFos);
-            }
-
-            // 2. Save permanent copy into Downloads/BSEB_Notes/
-            String savedLocation = saveToPublicDownloads(activity, pdfDocument, safeName);
-
-            pdfDocument.close();
-
-            if (callback != null) {
-                callback.onSuccess(savedLocation);
-            }
-
-            // 3. Launch native share / open in PDF Viewer via FileProvider
-            sharePdfViaFileProvider(activity, shareFile, safeName);
-        } catch (Exception ex) {
-            Log.e("PdfExportHelper", "PDF generation failed", ex);
+        private void writeAndSave() {
             try {
-                pdfDocument.close();
-            } catch (Exception closeError) {
-                Log.w("PdfExportHelper", "Could not close the failed PDF document", closeError);
+                PDF_IO_EXECUTOR.execute(() -> {
+                    File shareFile = new File(activity.getCacheDir(), safeName);
+                    try {
+                        try (FileOutputStream output = new FileOutputStream(shareFile)) {
+                            pdfDocument.writeTo(output);
+                        }
+                        pdfDocument.close();
+                        String savedLocation = saveToPublicDownloads(activity, shareFile, safeName);
+                        activity.runOnUiThread(() -> {
+                            if (callback != null) {
+                                try {
+                                    callback.onSuccess(savedLocation);
+                                } catch (RuntimeException callbackError) {
+                                    Log.e("PdfExportHelper", "PDF success callback failed", callbackError);
+                                }
+                            }
+                            if (!activity.isFinishing() && !activity.isDestroyed()) {
+                                sharePdfViaFileProvider(activity, shareFile, safeName);
+                            }
+                        });
+                    } catch (Exception ex) {
+                        closeDocument();
+                        Log.e("PdfExportHelper", "PDF generation failed", ex);
+                        reportErrorOnMain(ex.getLocalizedMessage() != null ? ex.getLocalizedMessage() : "PDF generation failed.");
+                    }
+                });
+            } catch (Exception ex) {
+                fail("PDF saving could not be scheduled.");
             }
-            if (callback != null) {
-                callback.onError(ex.getLocalizedMessage() != null ? ex.getLocalizedMessage() : "PDF generation failed");
-            }
-        } finally {
+        }
+
+        private void fail(String message) {
+            restoreWebView();
+            closeDocument();
+            reportErrorOnMain(message);
+        }
+
+        private void restoreWebView() {
+            if (restored) return;
+            restored = true;
             try {
                 webView.evaluateJavascript("if (window.setPdfCaptureMode) window.setPdfCaptureMode(false);", null);
                 webView.scrollTo(originalScrollX, originalScrollY);
-            } catch (Exception restoreError) {
-                Log.w("PdfExportHelper", "Could not restore WebView after PDF capture", restoreError);
+            } catch (Exception ex) {
+                Log.w("PdfExportHelper", "Could not restore WebView after PDF capture", ex);
             }
+        }
+
+        private void closeDocument() {
+            try {
+                pdfDocument.close();
+            } catch (Exception ex) {
+                Log.w("PdfExportHelper", "Could not close PDF document", ex);
+            }
+        }
+
+        private void reportErrorOnMain(String message) {
+            if (callback == null) {
+                Log.e("PdfExportHelper", message);
+                return;
+            }
+            activity.runOnUiThread(() -> {
+                try {
+                    callback.onError(message);
+                } catch (RuntimeException callbackError) {
+                    Log.e("PdfExportHelper", "PDF error callback failed", callbackError);
+                }
+            });
         }
     }
 
     private static void reportError(PdfExportCallback callback, String message) {
-        if (callback != null) callback.onError(message);
-        else Log.e("PdfExportHelper", message);
+        if (callback == null) {
+            Log.e("PdfExportHelper", message);
+            return;
+        }
+        try {
+            callback.onError(message);
+        } catch (RuntimeException callbackError) {
+            Log.e("PdfExportHelper", "PDF error callback failed", callbackError);
+        }
     }
 
-    private static String saveToPublicDownloads(
-            Activity activity,
-            PdfDocument pdfDocument,
-            String fileName
-    ) throws IOException {
+    private static String saveToPublicDownloads(Activity activity, File sourceFile, String fileName) throws IOException {
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
             ContentResolver resolver = activity.getContentResolver();
             ContentValues values = new ContentValues();
@@ -250,16 +349,30 @@ public final class PdfExportHelper {
             if (uri == null) {
                 throw new IOException("MediaStore Downloads URI creation failed");
             }
-            try (OutputStream os = resolver.openOutputStream(uri)) {
-                if (os == null) {
-                    throw new IOException("Unable to open MediaStore output stream");
+            try {
+                try (InputStream input = new FileInputStream(sourceFile);
+                     OutputStream os = resolver.openOutputStream(uri)) {
+                    if (os == null) {
+                        throw new IOException("Unable to open MediaStore output stream");
+                    }
+                    byte[] buffer = new byte[16384];
+                    int read;
+                    while ((read = input.read(buffer)) != -1) os.write(buffer, 0, read);
                 }
-                pdfDocument.writeTo(os);
+                values.clear();
+                values.put(MediaStore.Downloads.IS_PENDING, 0);
+                if (resolver.update(uri, values, null, null) <= 0) {
+                    throw new IOException("MediaStore could not publish the exported PDF");
+                }
+                return "Downloads/BSEB_Notes/" + fileName;
+            } catch (IOException | RuntimeException ex) {
+                try {
+                    resolver.delete(uri, null, null);
+                } catch (RuntimeException cleanupError) {
+                    ex.addSuppressed(cleanupError);
+                }
+                throw ex;
             }
-            values.clear();
-            values.put(MediaStore.Downloads.IS_PENDING, 0);
-            resolver.update(uri, values, null, null);
-            return "Downloads/BSEB_Notes/" + fileName;
         } else {
             File downloadsDir = new File(
                     Environment.getExternalStoragePublicDirectory(Environment.DIRECTORY_DOWNLOADS),
@@ -270,8 +383,11 @@ public final class PdfExportHelper {
                 downloadsDir = externalDocuments != null ? externalDocuments : activity.getCacheDir();
             }
             File outFile = new File(downloadsDir, fileName);
-            try (FileOutputStream fos = new FileOutputStream(outFile)) {
-                pdfDocument.writeTo(fos);
+            try (InputStream input = new FileInputStream(sourceFile);
+                 FileOutputStream output = new FileOutputStream(outFile)) {
+                byte[] buffer = new byte[16384];
+                int read;
+                while ((read = input.read(buffer)) != -1) output.write(buffer, 0, read);
             }
             return outFile.getAbsolutePath();
         }

@@ -2,14 +2,18 @@ package com.bseb.revisionnotes
 
 import android.content.Context
 import android.util.Log
+import java.io.ByteArrayOutputStream
+import java.io.OutputStream
+import java.io.OutputStreamWriter
 import java.io.PrintWriter
-import java.io.StringWriter
 import java.text.SimpleDateFormat
 import java.util.Date
 import java.util.Locale
 
 internal object CrashLog {
-    private const val FILE_NAME = "crash.log"
+    private const val FILE_NAME = "last_crash.txt"
+    private const val LEGACY_FILE_NAME = "crash.log"
+    private const val MAX_LOG_BYTES = 15 * 1024
     @Volatile private var installed = false
     @Volatile private var noticeShown = false
 
@@ -21,12 +25,13 @@ internal object CrashLog {
         val previous = Thread.getDefaultUncaughtExceptionHandler()
         Thread.setDefaultUncaughtExceptionHandler { thread, error ->
             try {
-                val trace = StringWriter().also { error.printStackTrace(PrintWriter(it)) }.toString()
                 val timestamp = SimpleDateFormat("yyyy-MM-dd HH:mm:ss.SSS Z", Locale.US).format(Date())
-                appContext.openFileOutput(FILE_NAME, Context.MODE_APPEND).bufferedWriter().use {
-                    it.appendLine("[$timestamp] Uncaught exception on thread ${thread.name}")
-                    it.appendLine(trace)
-                    it.appendLine()
+                appContext.openFileOutput(FILE_NAME, Context.MODE_PRIVATE).use { file ->
+                    val bounded = BoundedOutputStream(file, MAX_LOG_BYTES)
+                    val writer = PrintWriter(OutputStreamWriter(bounded, Charsets.UTF_8))
+                    writer.appendLine("[$timestamp] Uncaught exception on thread ${thread.name}")
+                    error.printStackTrace(writer)
+                    writer.flush()
                 }
             } catch (loggingError: Exception) {
                 Log.e("BSEBCrashLog", "Could not persist uncaught exception", loggingError)
@@ -43,7 +48,9 @@ internal object CrashLog {
 
     fun showPreviousCrashNotice(context: Context) {
         if (noticeShown) return
-        val hasLog = runCatching { context.openFileInput(FILE_NAME).use { it.read() != -1 } }.getOrDefault(false)
+        val hasLog = listOf(FILE_NAME, LEGACY_FILE_NAME).any { name ->
+            runCatching { context.openFileInput(name).use { it.read() != -1 } }.getOrDefault(false)
+        }
         if (hasLog) {
             noticeShown = true
             android.widget.Toast.makeText(
@@ -55,5 +62,54 @@ internal object CrashLog {
     }
 
     fun read(context: Context): String? =
-        runCatching { context.openFileInput(FILE_NAME).bufferedReader().use { it.readText() } }.getOrNull()
+        readFile(context, FILE_NAME) ?: readFile(context, LEGACY_FILE_NAME)
+
+    fun clear(context: Context) {
+        runCatching {
+            context.deleteFile(FILE_NAME)
+            context.deleteFile(LEGACY_FILE_NAME)
+        }
+            .onFailure { Log.w("BSEBCrashLog", "Could not clear previous crash report", it) }
+    }
+
+    private fun readFile(context: Context, name: String): String? =
+        runCatching {
+            context.openFileInput(name).use { input ->
+                val buffer = ByteArray(2048)
+                val output = ByteArrayOutputStream(MAX_LOG_BYTES)
+                var remaining = MAX_LOG_BYTES
+                while (remaining > 0) {
+                    val read = input.read(buffer, 0, minOf(buffer.size, remaining))
+                    if (read == -1) break
+                    output.write(buffer, 0, read)
+                    remaining -= read
+                }
+                String(output.toByteArray(), Charsets.UTF_8)
+            }
+        }.getOrNull()
+
+    private class BoundedOutputStream(
+        private val destination: OutputStream,
+        private val limit: Int
+    ) : OutputStream() {
+        private var written = 0
+
+        override fun write(value: Int) {
+            if (written < limit) {
+                destination.write(value)
+                written++
+            }
+        }
+
+        override fun write(buffer: ByteArray, offset: Int, length: Int) {
+            val remaining = (limit - written).coerceAtLeast(0)
+            val accepted = length.coerceAtMost(remaining)
+            if (accepted > 0) {
+                destination.write(buffer, offset, accepted)
+                written += accepted
+            }
+        }
+
+        override fun flush() = destination.flush()
+    }
 }

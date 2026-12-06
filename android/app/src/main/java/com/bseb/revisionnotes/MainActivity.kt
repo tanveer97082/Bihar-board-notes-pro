@@ -32,6 +32,7 @@ import androidx.activity.result.contract.ActivityResultContracts
 import androidx.appcompat.app.AppCompatActivity
 import androidx.core.content.ContextCompat
 import androidx.core.view.WindowInsetsControllerCompat
+import androidx.lifecycle.lifecycleScope
 import androidx.webkit.WebSettingsCompat
 import androidx.webkit.WebViewFeature
 import com.google.android.material.button.MaterialButtonToggleGroup
@@ -39,7 +40,10 @@ import com.bseb.revisionnotes.databinding.ActivityMainBinding
 import com.bseb.revisionnotes.databinding.DialogPrintStudioBinding
 import com.bseb.revisionnotes.databinding.DialogSearchablePickerBinding
 import com.google.android.material.bottomsheet.BottomSheetDialog
-import org.json.JSONArray
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.Job
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
 import org.json.JSONObject
 import java.io.ByteArrayOutputStream
 import kotlin.math.roundToInt
@@ -66,13 +70,24 @@ class MainActivity : AppCompatActivity() {
 
     private var activeTabId: Int = R.id.nav_dashboard
     private var printState: PrintOptimizerState = PrintOptimizerState()
+    private var activeSubjectSummary: SubjectSummaryModel? = null
     private var pendingDiagramSlotId: String? = null
     private var pendingSilentPdfAfterPermission: Boolean = false
     private var pendingTestLaunchPayload: String? = null
     private var testsWebViewReady: Boolean = false
     private var dashboardWebViewReady: Boolean = false
     private var notesRenderedOnce: Boolean = false
+    private var notesDocumentReady: Boolean = false
+    private var dashboardPortalLoaded: Boolean = false
+    private var testsPortalLoaded: Boolean = false
     private var suppressSpinnerCallbacks: Boolean = false
+    private var subjectLoadJob: Job? = null
+    private var notesRenderJob: Job? = null
+    private var testsPortalLoadJob: Job? = null
+    private var pendingNotesAction: (() -> Unit)? = null
+    private var renderRequestId: Int = 0
+    private var expectedNotesUrl: String? = null
+    private var rendererRecoveryAttempts: Int = 0
 
     private var activeStudioBinding: DialogPrintStudioBinding? = null
     private var activeStudioDialog: BottomSheetDialog? = null
@@ -89,6 +104,7 @@ class MainActivity : AppCompatActivity() {
     }
 
     override fun onCreate(savedInstanceState: Bundle?) {
+        rendererRecoveryAttempts = savedInstanceState?.getInt(KEY_RENDERER_RECOVERY_ATTEMPTS) ?: 0
         AppPreferences.applyNightMode(AppPreferences.getThemeMode(this))
         super.onCreate(savedInstanceState)
         CrashLog.install(this)
@@ -98,13 +114,6 @@ class MainActivity : AppCompatActivity() {
         CrashLog.showPreviousCrashNotice(this)
 
         repository = NotesRepository(this)
-        subjectSummaries = try {
-            repository.getSubjectSummaries()
-        } catch (ex: Exception) {
-            Log.e("MainActivity", "Unable to load subjects index", ex)
-            Toast.makeText(this, "Subject data is unavailable. Please reinstall the app.", Toast.LENGTH_LONG).show()
-            emptyList()
-        }
         printState = AppPreferences.buildInitialPrintState(this)
 
         runUiSafely("Initialize WebView") { configureWebViews() }
@@ -113,25 +122,53 @@ class MainActivity : AppCompatActivity() {
         setupBottomNavigation()
         setupBackHandler()
 
-        if (subjectSummaries.isNotEmpty()) {
-            val savedDefault = AppPreferences.getDefaultSubjectId(this)
-            val initialSubjectId = subjectSummaries.firstOrNull { it.id == savedDefault }?.id
-                ?: subjectSummaries.firstOrNull()?.id
-            if (initialSubjectId != null) {
-                loadSubject(initialSubjectId, initialChapterId = 1, switchToNotes = false)
-            }
-        }
-
-        // Load Dashboard (default front tab) and Tests Portal offline assets (NO auto-update popups on launch)
-        try {
-            binding.dashboardWebView.loadUrl("file:///android_asset/exam_portal.html?mode=dashboard")
-            binding.testsWebView.loadUrl("file:///android_asset/exam_portal.html?mode=tests")
-        } catch (ex: Exception) {
-            Log.e("MainActivity", "Unable to load the offline study portal", ex)
-            showActionError("Study portal could not be loaded.")
-        }
         switchTab(R.id.nav_dashboard)
         runUiSafely("Apply app theme") { applyLiveThemeToUi() }
+
+        lifecycleScope.launch {
+            try {
+                val summaries = withContext(Dispatchers.IO) {
+                    repository.getSubjectSummaries().also {
+                        repository.getPracticeBankRawJson()
+                    }
+                }
+                subjectSummaries = summaries
+                populateDropdownAdapters()
+                val savedDefault = AppPreferences.getDefaultSubjectId(this@MainActivity)
+                val initialSubjectId = summaries.firstOrNull { it.id == savedDefault }?.id
+                    ?: summaries.firstOrNull()?.id
+                if (initialSubjectId != null) {
+                    loadSubject(initialSubjectId, initialChapterId = 1, switchToNotes = false)
+                }
+                loadDashboardPortal()
+            } catch (ex: kotlinx.coroutines.CancellationException) {
+                throw ex
+            } catch (ex: Exception) {
+                Log.e("MainActivity", "Unable to initialize offline study data", ex)
+                showActionError("Study data is unavailable. Please reopen the app.")
+                showNotesUnavailableMessage()
+            }
+        }
+    }
+
+    override fun onSaveInstanceState(outState: Bundle) {
+        outState.putInt(KEY_RENDERER_RECOVERY_ATTEMPTS, rendererRecoveryAttempts)
+        super.onSaveInstanceState(outState)
+    }
+
+    override fun onDestroy() {
+        subjectLoadJob?.cancel()
+        notesRenderJob?.cancel()
+        testsPortalLoadJob?.cancel()
+        tempPrintWebView?.let { webView ->
+            runCatching {
+                (webView.parent as? ViewGroup)?.removeView(webView)
+                webView.stopLoading()
+                webView.destroy()
+            }.onFailure { Log.w("MainActivity", "Could not release temporary print WebView", it) }
+        }
+        tempPrintWebView = null
+        super.onDestroy()
     }
 
     override fun onResume() {
@@ -258,8 +295,6 @@ class MainActivity : AppCompatActivity() {
         val secondaryInk = if (dark) Color.parseColor("#9CA3AF") else ContextCompat.getColor(this, R.color.text_secondary_light)
         val accentColor = if (dark) Color.parseColor("#5EEAD4") else ContextCompat.getColor(this, R.color.brand_topbar)
 
-        window.statusBarColor = topBarBg
-        window.navigationBarColor = panelBg
         WindowInsetsControllerCompat(window, binding.rootContainer).apply {
             isAppearanceLightStatusBars = false
             isAppearanceLightNavigationBars = !dark
@@ -366,8 +401,12 @@ class MainActivity : AppCompatActivity() {
         setupCommon(binding.testsWebView, allowZoom = false, forceLightOnly = true)
 
         binding.dashboardWebView.webViewClient = object : WebViewClient() {
+            override fun onRenderProcessGone(view: WebView?, detail: android.webkit.RenderProcessGoneDetail): Boolean =
+                handleWebViewRendererGone(view, "Dashboard")
+
             override fun onPageFinished(view: WebView?, url: String?) {
                 super.onPageFinished(view, url)
+                if (isFinishing || isDestroyed) return
                 dashboardWebViewReady = true
                 val jsDark = if (AppPreferences.isDarkThemeActive(this@MainActivity)) "true" else "false"
                 view?.evaluateJavascript("if (window.setAppTheme) window.setAppTheme($jsDark);", null)
@@ -383,19 +422,44 @@ class MainActivity : AppCompatActivity() {
             }
         }
         binding.notesWebView.webViewClient = object : WebViewClient() {
+            override fun onRenderProcessGone(view: WebView?, detail: android.webkit.RenderProcessGoneDetail): Boolean =
+                handleWebViewRendererGone(view, "Notes")
+
+            override fun onPageFinished(view: WebView?, url: String?) {
+                super.onPageFinished(view, url)
+                if (isFinishing || isDestroyed) return
+                if (url != expectedNotesUrl) return
+                notesDocumentReady = true
+                notesRenderedOnce = true
+                binding.notesLoadingIndicator.visibility = View.GONE
+                pendingNotesAction?.also { action ->
+                    pendingNotesAction = null
+                    runUiSafely("Continue PDF action") { action() }
+                }
+            }
+
             override fun onReceivedError(
                 view: WebView?,
                 request: WebResourceRequest?,
                 error: android.webkit.WebResourceError?
             ) {
                 super.onReceivedError(view, request, error)
-                if (request?.isForMainFrame == true) showWebViewError(view, "Notes")
+                if (request?.isForMainFrame == true) {
+                    binding.notesLoadingIndicator.visibility = View.GONE
+                    notesDocumentReady = false
+                    showWebViewError(view, "Notes")
+                }
             }
         }
         binding.testsWebView.webViewClient = object : WebViewClient() {
+            override fun onRenderProcessGone(view: WebView?, detail: android.webkit.RenderProcessGoneDetail): Boolean =
+                handleWebViewRendererGone(view, "Practice sets")
+
             override fun onPageFinished(view: WebView?, url: String?) {
                 super.onPageFinished(view, url)
+                if (isFinishing || isDestroyed) return
                 testsWebViewReady = true
+                binding.testsLoadingIndicator.visibility = View.GONE
                 val jsDark = if (AppPreferences.isDarkThemeActive(this@MainActivity)) "true" else "false"
                 view?.evaluateJavascript("if (window.setAppTheme) window.setAppTheme($jsDark);", null)
                 val pending = pendingTestLaunchPayload
@@ -411,9 +475,91 @@ class MainActivity : AppCompatActivity() {
                 error: android.webkit.WebResourceError?
             ) {
                 super.onReceivedError(view, request, error)
-                if (request?.isForMainFrame == true) showWebViewError(view, "Practice sets")
+                if (request?.isForMainFrame == true) {
+                    testsWebViewReady = false
+                    binding.testsLoadingIndicator.visibility = View.GONE
+                    showWebViewError(view, "Practice sets")
+                }
             }
         }
+    }
+
+    private fun loadDashboardPortal() {
+        if (dashboardPortalLoaded || isFinishing || isDestroyed) return
+        try {
+            dashboardPortalLoaded = true
+            binding.dashboardWebView.loadUrl("file:///android_asset/exam_portal.html?mode=dashboard")
+        } catch (ex: Exception) {
+            dashboardPortalLoaded = false
+            Log.e("MainActivity", "Unable to load the dashboard portal", ex)
+            showActionError("Dashboard could not be loaded.")
+        }
+    }
+
+    private fun loadTestsPortal() {
+        if (testsPortalLoaded || testsPortalLoadJob?.isActive == true || isFinishing || isDestroyed) return
+        binding.testsLoadingIndicator.visibility = View.VISIBLE
+        testsPortalLoadJob = lifecycleScope.launch {
+            try {
+                withContext(Dispatchers.IO) {
+                    repository.getSubjectsIndexRawJson()
+                    repository.getModelPapersRawJson()
+                    repository.getPracticeBankRawJson()
+                    subjectSummaries.forEach { summary ->
+                        repository.getSubjectRawJson(summary.id)
+                    }
+                }
+                if (isFinishing || isDestroyed) return@launch
+                testsPortalLoaded = true
+                binding.testsWebView.loadUrl("file:///android_asset/exam_portal.html?mode=tests")
+            } catch (ex: kotlinx.coroutines.CancellationException) {
+                throw ex
+            } catch (ex: Exception) {
+                testsPortalLoaded = false
+                binding.testsLoadingIndicator.visibility = View.GONE
+                Log.e("MainActivity", "Unable to prepare practice data", ex)
+                showActionError("Practice sets could not be loaded.")
+            }
+        }
+    }
+
+    private fun handleWebViewRendererGone(view: WebView?, section: String): Boolean {
+        Log.e("MainActivity", "$section WebView renderer exited")
+        when (section) {
+            "Dashboard" -> dashboardWebViewReady = false
+            "Notes" -> {
+                notesDocumentReady = false
+                notesRenderedOnce = false
+                binding.notesLoadingIndicator.visibility = View.GONE
+            }
+            else -> {
+                testsWebViewReady = false
+                testsPortalLoaded = false
+                binding.testsLoadingIndicator.visibility = View.GONE
+            }
+        }
+        if (view == null) return true
+
+        val parent = view.parent as? ViewGroup
+        parent?.removeView(view)
+        runCatching { view.destroy() }
+            .onFailure { Log.w("MainActivity", "Could not destroy failed $section WebView", it) }
+
+        if (!isFinishing && !isDestroyed && rendererRecoveryAttempts == 0) {
+            rendererRecoveryAttempts = 1
+            recreate()
+        } else if (parent != null) {
+            val fallback = TextView(this).apply {
+                text = "$section content stopped unexpectedly. Reopen this section to try again."
+                setPadding(24, 24, 24, 24)
+            }
+            parent.addView(
+                fallback,
+                ViewGroup.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT)
+            )
+            showActionError("$section content stopped. The app is still running.")
+        }
+        return true
     }
 
     private fun showWebViewError(view: WebView?, section: String) {
@@ -465,7 +611,7 @@ class MainActivity : AppCompatActivity() {
                 if (nextScope != activeScope) {
                     activeScope = nextScope
                     updateChapterUnitPickerLabel()
-                    renderNotesDocument()
+                    loadSelectedSubjectChapters()
                 }
             }
 
@@ -481,7 +627,7 @@ class MainActivity : AppCompatActivity() {
         }
 
         setSafeClickListener(binding.btnNotesExportPdf, "Export A4 PDF") {
-            triggerPrintManagerExport()
+            runWhenNotesReady { triggerPrintManagerExport() }
         }
 
         setSafeClickListener(binding.btnJumpTheory, "Open theory") {
@@ -576,12 +722,13 @@ class MainActivity : AppCompatActivity() {
             binding.tvActiveChapterUnitLabel.text = "Select Chapter"
             return
         }
+        val chapterSummaries = activeSubjectSummary?.chapterSummaries.orEmpty()
         val isUrdu = sub.id == "urdu"
         val label = when (activeScope) {
             ExportScope.BOOK -> if (isUrdu) {
-                "${sub.nameHindi} · مکمل کتاب (${sub.chapters.size} اسباق)"
+                "${sub.nameHindi} · مکمل کتاب (${chapterSummaries.size} اسباق)"
             } else {
-                "${sub.nameHindi} · पूरी पुस्तक (${sub.chapters.size} Chapters)"
+                "${sub.nameHindi} · पूरी पुस्तक (${chapterSummaries.size} Chapters)"
             }
             ExportScope.UNIT -> {
                 val u = sub.units.firstOrNull { it.id == activeUnitId } ?: sub.units.firstOrNull()
@@ -593,7 +740,8 @@ class MainActivity : AppCompatActivity() {
                 }
             }
             ExportScope.SINGLE -> {
-                val ch = sub.chapters.firstOrNull { it.id == activeChapterId } ?: sub.chapters.firstOrNull()
+                val ch = chapterSummaries.firstOrNull { it.id == activeChapterId }
+                    ?: chapterSummaries.firstOrNull()
                 if (ch != null) {
                     if (isUrdu) "سبق ${ch.id}. ${ch.titleHindi}"
                     else "Ch ${ch.id}. ${ch.titleHindi}"
@@ -622,6 +770,8 @@ class MainActivity : AppCompatActivity() {
 
     private fun showSearchableChapterUnitPicker() {
         val sub = activeSubject ?: return
+        val summary = activeSubjectSummary ?: return
+        val chapters = summary.chapterSummaries
         val dialog = BottomSheetDialog(this)
         val pBind = DialogSearchablePickerBinding.inflate(layoutInflater)
         dialog.setContentView(pBind.root)
@@ -634,9 +784,9 @@ class MainActivity : AppCompatActivity() {
         val brandInk = if (dark) Color.parseColor("#5EEAD4") else ContextCompat.getColor(this, R.color.brand_topbar)
         val highlightBg = if (dark) Color.parseColor("#0B262B") else Color.parseColor("#E6F2F5")
 
-        val isUrdu = sub.id == "urdu"
+        val isUrdu = summary.id == "urdu"
         pBind.pickerRoot.setBackgroundColor(panelBg)
-        pBind.tvPickerTitle.text = if (isUrdu) "${sub.nameHindi} — ابواب اور اسباق" else "${sub.nameHindi} — Unit & Chapter Picker"
+        pBind.tvPickerTitle.text = if (isUrdu) "${summary.nameHindi} — ابواب اور اسباق" else "${summary.nameHindi} — Unit & Chapter Picker"
         pBind.tvPickerTitle.setTextColor(primaryInk)
         pBind.btnClosePicker.setTextColor(secondaryInk)
         pBind.etPickerSearch.setBackgroundColor(inputBg)
@@ -653,9 +803,9 @@ class MainActivity : AppCompatActivity() {
             val query = rawQuery.trim().lowercase()
             pBind.pickerItemsContainer.removeAllViews()
 
-            if (sub.units.isNotEmpty()) {
-                for (unit in sub.units) {
-                    val unitChapters = sub.chapters.filter { ch ->
+            if (summary.units.isNotEmpty()) {
+                for (unit in summary.units) {
+                    val unitChapters = chapters.filter { ch ->
                         unit.chapterIds.contains(ch.id) && (
                             query.isEmpty() ||
                                 ch.titleHindi.lowercase().contains(query) ||
@@ -686,7 +836,7 @@ class MainActivity : AppCompatActivity() {
                                 activeScope = ExportScope.UNIT
                                 populateDropdownAdapters()
                                 updateChapterUnitPickerLabel()
-                                renderNotesDocument()
+                                loadSelectedSubjectChapters()
                                 dialog.dismiss()
                             }
                         }
@@ -711,7 +861,7 @@ class MainActivity : AppCompatActivity() {
                                     populateDropdownAdapters()
                                     updateChapterUnitPickerLabel()
                                     updateBookmarkButtonUi()
-                                    renderNotesDocument()
+                                    loadSelectedSubjectChapters()
                                     dialog.dismiss()
                                 }
                             }
@@ -720,7 +870,7 @@ class MainActivity : AppCompatActivity() {
                     }
                 }
             } else {
-                for (ch in sub.chapters) {
+                for (ch in chapters) {
                     if (query.isNotEmpty() && !ch.titleHindi.lowercase().contains(query) && !ch.titleEnglish.lowercase().contains(query)) {
                         continue
                     }
@@ -734,11 +884,12 @@ class MainActivity : AppCompatActivity() {
                         setOnClickListener {
                             runUiSafely("Select chapter") {
                                 activeChapterId = ch.id
+                                activeUnitId = ch.unitId
                                 activeScope = ExportScope.SINGLE
                                 populateDropdownAdapters()
                                 updateChapterUnitPickerLabel()
                                 updateBookmarkButtonUi()
-                                renderNotesDocument()
+                                loadSelectedSubjectChapters()
                                 dialog.dismiss()
                             }
                         }
@@ -805,46 +956,119 @@ class MainActivity : AppCompatActivity() {
         updateTopBarTitleForTab(tabId)
         binding.dashboardWebView.visibility = if (tabId == R.id.nav_dashboard) View.VISIBLE else View.GONE
         binding.notesTabContainer.visibility = if (tabId == R.id.nav_notes) View.VISIBLE else View.GONE
-        binding.testsWebView.visibility = if (tabId == R.id.nav_tests) View.VISIBLE else View.GONE
+        binding.testsTabContainer.visibility = if (tabId == R.id.nav_tests) View.VISIBLE else View.GONE
 
         if (binding.bottomNav.selectedItemId != tabId) {
             binding.bottomNav.selectedItemId = tabId
         }
 
-        if (tabId == R.id.nav_dashboard && dashboardWebViewReady) {
-            binding.dashboardWebView.evaluateJavascript("if (window.refreshDashboard) window.refreshDashboard();", null)
-        } else if (tabId == R.id.nav_notes && !notesRenderedOnce) {
-            if (activeSubject != null) {
-                renderNotesDocument()
-            } else {
-                showNotesUnavailableMessage()
+        when (tabId) {
+            R.id.nav_dashboard -> {
+                if (dashboardWebViewReady) {
+                    binding.dashboardWebView.evaluateJavascript("if (window.refreshDashboard) window.refreshDashboard();", null)
+                }
             }
+            R.id.nav_notes -> {
+                if (activeSubjectSummary == null) {
+                    if (subjectSummaries.isEmpty()) showNotesUnavailableMessage()
+                } else if (activeSubject?.chapters.isNullOrEmpty()) {
+                    if (subjectLoadJob?.isActive != true) loadSelectedSubjectChapters()
+                } else if (!notesRenderedOnce) {
+                    renderNotesDocument()
+                }
+            }
+            R.id.nav_tests -> loadTestsPortal()
         }
     }
 
     private fun loadSubject(subjectId: String, initialChapterId: Int, switchToNotes: Boolean) {
-        try {
-            val loaded = repository.getSubjectFull(subjectId)
-            activeSubject = loaded
-            val targetCh = loaded.chapters.firstOrNull { it.id == initialChapterId } ?: loaded.chapters.firstOrNull()
-            activeChapterId = targetCh?.id ?: 1
-            activeUnitId = targetCh?.unitId ?: loaded.units.firstOrNull()?.id.orEmpty()
+        val summary = subjectSummaries.firstOrNull { it.id == subjectId }
+        if (summary == null) {
+            showActionError("The selected subject is unavailable.")
+            return
+        }
+        subjectLoadJob?.cancel()
+        notesRenderJob?.cancel()
+        renderRequestId++
+        activeSubjectSummary = summary
+        activeSubject = summary.toFullModel(emptyList())
+        activeScope = ExportScope.SINGLE
+        val targetChapter = summary.chapterSummaries.firstOrNull { it.id == initialChapterId }
+            ?: summary.chapterSummaries.firstOrNull()
+        activeChapterId = targetChapter?.id ?: 1
+        activeUnitId = targetChapter?.unitId ?: summary.units.firstOrNull()?.id.orEmpty()
+        notesRenderedOnce = false
+        notesDocumentReady = false
 
-            populateDropdownAdapters()
-            updateChapterUnitPickerLabel()
-            updateBookmarkButtonUi()
-            renderNotesDocument()
+        populateDropdownAdapters()
+        updateChapterUnitPickerLabel()
+        updateBookmarkButtonUi()
 
-            if (switchToNotes) {
-                switchTab(R.id.nav_notes)
+        if (switchToNotes) {
+            switchTab(R.id.nav_notes)
+        } else if (activeTabId == R.id.nav_notes) {
+            loadSelectedSubjectChapters()
+        }
+    }
+
+    private fun SubjectSummaryModel.toFullModel(chapters: List<ChapterModel>) = SubjectFullModel(
+        id = id,
+        nameHindi = nameHindi,
+        nameEnglish = nameEnglish,
+        shortCode = shortCode,
+        totalMarksLabel = totalMarksLabel,
+        subtitleHindi = subtitleHindi,
+        units = units,
+        chapters = chapters
+    )
+
+    private fun selectedChapterIds(summary: SubjectSummaryModel): List<Int> = when (activeScope) {
+        ExportScope.SINGLE -> listOfNotNull(
+            summary.chapterSummaries.firstOrNull { it.id == activeChapterId }?.id
+                ?: summary.chapterSummaries.firstOrNull()?.id
+        )
+        ExportScope.UNIT -> {
+            val unitIds = summary.units.firstOrNull { it.id == activeUnitId }?.chapterIds.orEmpty().toSet()
+            summary.chapterSummaries.filter { it.id in unitIds }.map { it.id }
+                .ifEmpty { listOfNotNull(summary.chapterSummaries.firstOrNull()?.id) }
+        }
+        ExportScope.BOOK -> summary.chapterSummaries.map { it.id }
+    }
+
+    private fun loadSelectedSubjectChapters() {
+        val summary = activeSubjectSummary ?: return
+        val requestedChapterIds = selectedChapterIds(summary)
+        if (requestedChapterIds.isEmpty()) {
+            subjectLoadJob?.cancel()
+            notesRenderJob?.cancel()
+            activeSubject = summary.toFullModel(emptyList())
+            showNotesUnavailableMessage()
+            return
+        }
+        subjectLoadJob?.cancel()
+        notesRenderJob?.cancel()
+        notesDocumentReady = false
+        notesRenderedOnce = false
+        binding.notesLoadingIndicator.visibility = View.VISIBLE
+
+        subjectLoadJob = lifecycleScope.launch {
+            try {
+                val loaded = withContext(Dispatchers.IO) {
+                    repository.getSubjectFull(summary.id, requestedChapterIds.toSet())
+                }
+                if (activeSubjectSummary?.id != summary.id || isFinishing || isDestroyed) return@launch
+                activeSubject = loaded
+                updateChapterUnitPickerLabel()
+                updateBookmarkButtonUi()
+                renderNotesDocument()
+            } catch (ex: kotlinx.coroutines.CancellationException) {
+                throw ex
+            } catch (ex: Exception) {
+                Log.e("MainActivity", "Unable to load selected chapters for ${summary.id}", ex)
+                binding.notesLoadingIndicator.visibility = View.GONE
+                showNotesUnavailableMessage()
+                showActionError("Chapter data could not be loaded.")
             }
-        } catch (ex: Exception) {
-            Log.e("MainActivity", "Unable to load subject $subjectId", ex)
-            Toast.makeText(
-                this,
-                ex.localizedMessage ?: "विषय डेटा लोड नहीं हो सका।",
-                Toast.LENGTH_LONG
-            ).show()
         }
     }
 
@@ -873,7 +1097,6 @@ class MainActivity : AppCompatActivity() {
             return
         }
 
-        notesRenderedOnce = true
         updateStudioEstimateBanner()
         binding.tvSearchMatchCount.text = ""
 
@@ -883,28 +1106,46 @@ class MainActivity : AppCompatActivity() {
         val ydpi = dm.ydpi.takeIf { it.isFinite() && it > 72f } ?: (160f * density)
         val cssPxPerMmX = (xdpi / 25.4f) / density
         val cssPxPerMmY = (ydpi / 25.4f) / density
+        val requestedState = printState
+        val requestedScope = activeScope
+        val requestId = ++renderRequestId
+        notesRenderJob?.cancel()
+        notesDocumentReady = false
+        notesRenderedOnce = false
+        expectedNotesUrl = "file:///android_asset/?render=$requestId"
+        binding.notesLoadingIndicator.visibility = View.VISIBLE
 
-        try {
-            val html = PrintOptimizerManager.buildOfflineA4Document(
-                subject = sub,
-                chapters = chapters,
-                scope = activeScope,
-                state = printState,
-                cssPxPerMmX = cssPxPerMmX,
-                cssPxPerMmY = cssPxPerMmY,
-                screenXdpi = xdpi
-            )
-            binding.notesWebView.loadDataWithBaseURL(
-                "file:///android_asset/",
-                html,
-                "text/html",
-                "UTF-8",
-                null
-            )
-        } catch (ex: Exception) {
-            Log.e("MainActivity", "Unable to render A4 notes", ex)
-            showNotesUnavailableMessage()
-            showActionError("Notes could not be rendered for this selection.")
+        notesRenderJob = lifecycleScope.launch {
+            try {
+                val html = withContext(Dispatchers.IO) {
+                    PrintOptimizerManager.buildOfflineA4Document(
+                        subject = sub,
+                        chapters = chapters,
+                        scope = requestedScope,
+                        state = requestedState,
+                        cssPxPerMmX = cssPxPerMmX,
+                        cssPxPerMmY = cssPxPerMmY,
+                        screenXdpi = xdpi
+                    )
+                }
+                if (requestId != renderRequestId || isFinishing || isDestroyed) return@launch
+                binding.notesWebView.stopLoading()
+                binding.notesWebView.loadDataWithBaseURL(
+                    expectedNotesUrl,
+                    html,
+                    "text/html",
+                    "UTF-8",
+                    null
+                )
+            } catch (ex: kotlinx.coroutines.CancellationException) {
+                throw ex
+            } catch (ex: Exception) {
+                if (requestId != renderRequestId) return@launch
+                Log.e("MainActivity", "Unable to render A4 notes", ex)
+                binding.notesLoadingIndicator.visibility = View.GONE
+                showNotesUnavailableMessage()
+                showActionError("Notes could not be rendered for this selection.")
+            }
         }
     }
 
@@ -916,13 +1157,17 @@ class MainActivity : AppCompatActivity() {
         }
         val html = "<!doctype html><meta charset=\"utf-8\"><body style=\"font:16px sans-serif;padding:24px;color:#334155\">${message}</body>"
         runCatching {
-            binding.notesWebView.loadDataWithBaseURL("file:///android_asset/", html, "text/html", "UTF-8", null)
+            notesDocumentReady = false
+            notesRenderedOnce = false
+            binding.notesLoadingIndicator.visibility = View.GONE
+            expectedNotesUrl = "file:///android_asset/?fallback=${System.currentTimeMillis()}"
+            binding.notesWebView.loadDataWithBaseURL(expectedNotesUrl, html, "text/html", "UTF-8", null)
         }.onFailure { Log.e("MainActivity", "Unable to show notes fallback", it) }
     }
 
     private fun showPrintStudioModal() {
-        if (activeSubject == null) {
-            showActionError("Notes are unavailable because subject data could not be loaded.")
+        if (activeSubject?.chapters.isNullOrEmpty()) {
+            showActionError("Wait for the selected chapter to finish loading before opening Print Studio.")
             return
         }
         val dialog = BottomSheetDialog(this)
@@ -1096,22 +1341,12 @@ class MainActivity : AppCompatActivity() {
 
         setSafeClickListener(modalBinding.btnPrintManagerPdf, "Open A4 print dialog") {
             dialog.dismiss()
-            if (activeTabId != R.id.nav_notes) {
-                switchTab(R.id.nav_notes)
-                binding.notesWebView.postDelayed({ triggerPrintManagerExport() }, 250L)
-            } else {
-                triggerPrintManagerExport()
-            }
+            runWhenNotesReady { triggerPrintManagerExport() }
         }
 
         setSafeClickListener(modalBinding.btnSilentA4Pdf, "Export A4 PDF") {
             dialog.dismiss()
-            if (activeTabId != R.id.nav_notes) {
-                switchTab(R.id.nav_notes)
-                binding.notesWebView.postDelayed({ triggerSilentPdfExport() }, 250L)
-            } else {
-                triggerSilentPdfExport()
-            }
+            runWhenNotesReady { triggerSilentPdfExport() }
         }
 
         dialog.setOnDismissListener {
@@ -1196,7 +1431,7 @@ class MainActivity : AppCompatActivity() {
     }
 
     private fun triggerPrintManagerExport() {
-        if (activeSubject == null) {
+        if (!notesDocumentReady || activeSubject?.chapters.isNullOrEmpty()) {
             showActionError("Select an available subject before printing.")
             return
         }
@@ -1207,7 +1442,7 @@ class MainActivity : AppCompatActivity() {
     }
 
     private fun triggerSilentPdfExport() {
-        if (activeSubject == null) {
+        if (!notesDocumentReady || activeSubject?.chapters.isNullOrEmpty()) {
             showActionError("Select an available subject before exporting.")
             return
         }
@@ -1228,17 +1463,34 @@ class MainActivity : AppCompatActivity() {
                 object : PdfExportHelper.PdfExportCallback {
                     override fun onSuccess(savedLocation: String) {
                         runOnUiThread {
-                            Toast.makeText(this@MainActivity, "PDF सेव हुआ: $savedLocation", Toast.LENGTH_LONG).show()
+                            if (!isFinishing && !isDestroyed) {
+                                Toast.makeText(this@MainActivity, "PDF सेव हुआ: $savedLocation", Toast.LENGTH_LONG).show()
+                            }
                         }
                     }
 
                     override fun onError(errorMessage: String) {
                         runOnUiThread {
-                            Toast.makeText(this@MainActivity, "PDF त्रुटि: $errorMessage", Toast.LENGTH_LONG).show()
+                            if (!isFinishing && !isDestroyed) {
+                                Toast.makeText(this@MainActivity, "PDF त्रुटि: $errorMessage", Toast.LENGTH_LONG).show()
+                            }
                         }
                     }
+
                 }
             )
+        }
+    }
+
+    private fun runWhenNotesReady(action: () -> Unit) {
+        if (activeTabId != R.id.nav_notes) switchTab(R.id.nav_notes)
+        if (notesDocumentReady) {
+            runUiSafely("Run Notes action", action)
+        } else if (activeSubjectSummary == null) {
+            showActionError("Notes are still loading. Please try again shortly.")
+        } else {
+            pendingNotesAction = action
+            showActionError("Preparing the selected A4 document…")
         }
     }
 
@@ -1261,29 +1513,42 @@ class MainActivity : AppCompatActivity() {
     }
 
     private fun injectPickedImageIntoWebView(slotId: String, uri: Uri) {
-        try {
-            val mime = contentResolver.getType(uri) ?: "image/jpeg"
-            val bytes = contentResolver.openInputStream(uri)?.use { input ->
-                val buffer = ByteArrayOutputStream()
-                val chunk = ByteArray(8192)
-                var read: Int
-                while (input.read(chunk).also { read = it } != -1) {
-                    buffer.write(chunk, 0, read)
+        lifecycleScope.launch {
+            try {
+                val imageData = withContext(Dispatchers.IO) {
+                    val mime = contentResolver.getType(uri)
+                        ?.takeIf { it.startsWith("image/") }
+                        ?: throw IllegalArgumentException("The selected file is not an image.")
+                    val bytes = contentResolver.openInputStream(uri)?.use { input ->
+                        val buffer = ByteArrayOutputStream()
+                        val chunk = ByteArray(8192)
+                        var total = 0
+                        while (true) {
+                            val read = input.read(chunk)
+                            if (read == -1) break
+                            total += read
+                            require(total <= MAX_DIAGRAM_IMAGE_BYTES) { "Image must be 8 MB or smaller." }
+                            buffer.write(chunk, 0, read)
+                        }
+                        buffer.toByteArray()
+                    } ?: throw IllegalStateException("The selected image could not be opened.")
+                    mime to Base64.encodeToString(bytes, Base64.NO_WRAP)
                 }
-                buffer.toByteArray()
-            } ?: return
-            val b64 = Base64.encodeToString(bytes, Base64.NO_WRAP)
-            val dataUrl = "data:$mime;base64,$b64"
-            val jsSlot = JSONObject.quote(slotId)
-            val jsUrl = JSONObject.quote(dataUrl)
-            binding.notesWebView.evaluateJavascript(
-                "if (window.replaceDiagramImage) window.replaceDiagramImage($jsSlot, $jsUrl);",
-                null
-            )
-            Toast.makeText(this, "NCERT चित्र सफलतापूर्वक जोड़ा गया।", Toast.LENGTH_SHORT).show()
-        } catch (ex: Exception) {
-            Log.e("MainActivity", "Could not load selected diagram image", ex)
-            Toast.makeText(this, "चित्र लोड नहीं हो सका: ${ex.localizedMessage}", Toast.LENGTH_SHORT).show()
+                if (isFinishing || isDestroyed) return@launch
+                val dataUrl = "data:${imageData.first};base64,${imageData.second}"
+                val jsSlot = JSONObject.quote(slotId)
+                val jsUrl = JSONObject.quote(dataUrl)
+                binding.notesWebView.evaluateJavascript(
+                    "if (window.replaceDiagramImage) window.replaceDiagramImage($jsSlot, $jsUrl);",
+                    null
+                )
+                Toast.makeText(this@MainActivity, "NCERT चित्र सफलतापूर्वक जोड़ा गया।", Toast.LENGTH_SHORT).show()
+            } catch (ex: kotlinx.coroutines.CancellationException) {
+                throw ex
+            } catch (ex: Exception) {
+                Log.e("MainActivity", "Could not load selected diagram image", ex)
+                showActionError("Image could not be loaded. Choose an image no larger than 8 MB.")
+            }
         }
     }
 
@@ -1301,6 +1566,7 @@ class MainActivity : AppCompatActivity() {
         @JavascriptInterface
         fun pickDiagramImage(slotId: String) {
             runOnUiThread {
+                if (isFinishing || isDestroyed) return@runOnUiThread
                 runUiSafely("Choose diagram image") {
                     if (slotId.isBlank()) {
                         showActionError("This diagram slot is unavailable.")
@@ -1384,6 +1650,21 @@ class MainActivity : AppCompatActivity() {
                             WebSettingsCompat.setForceDark(settings, WebSettingsCompat.FORCE_DARK_OFF)
                         }
                         webViewClient = object : WebViewClient() {
+                            override fun onRenderProcessGone(
+                                view: WebView?,
+                                detail: android.webkit.RenderProcessGoneDetail
+                            ): Boolean {
+                                Log.e("MainActivity", "Practice paper WebView renderer exited")
+                                if (view != null) {
+                                    (view.parent as? ViewGroup)?.removeView(view)
+                                    runCatching { view.destroy() }
+                                        .onFailure { Log.w("MainActivity", "Could not destroy print WebView", it) }
+                                }
+                                if (tempPrintWebView === view) tempPrintWebView = null
+                                showActionError("The practice paper preview stopped unexpectedly.")
+                                return true
+                            }
+
                             override fun onPageFinished(view: WebView?, url: String?) {
                                 if (view != null) {
                                     runUiSafely("Print practice paper") {
@@ -1413,6 +1694,7 @@ class MainActivity : AppCompatActivity() {
         fun saveAnalyticsJson(json: String) {
             AppPreferences.saveAnalyticsJson(this@MainActivity, json)
             runOnUiThread {
+                if (isFinishing || isDestroyed) return@runOnUiThread
                 if (dashboardWebViewReady) {
                     binding.dashboardWebView.evaluateJavascript(
                         "if (window.refreshDashboard) window.refreshDashboard();",
@@ -1431,6 +1713,7 @@ class MainActivity : AppCompatActivity() {
         fun removeBookmark(subjectId: String, chapterId: Int) {
             AppPreferences.removeChapterBookmark(this@MainActivity, subjectId, chapterId)
             runOnUiThread {
+                if (isFinishing || isDestroyed) return@runOnUiThread
                 updateBookmarkButtonUi()
                 if (dashboardWebViewReady) {
                     binding.dashboardWebView.evaluateJavascript(
@@ -1444,6 +1727,7 @@ class MainActivity : AppCompatActivity() {
         @JavascriptInterface
         fun openChapterNotes(subjectId: String, chapterId: Int) {
             runOnUiThread {
+                if (isFinishing || isDestroyed) return@runOnUiThread
                 activeScope = ExportScope.SINGLE
                 loadSubject(subjectId, initialChapterId = chapterId, switchToNotes = true)
             }
@@ -1452,6 +1736,7 @@ class MainActivity : AppCompatActivity() {
         @JavascriptInterface
         fun launchTestFromDashboard(configJson: String) {
             runOnUiThread {
+                if (isFinishing || isDestroyed) return@runOnUiThread
                 runUiSafely("Launch practice test") {
                     switchTab(R.id.nav_tests)
                     if (testsWebViewReady) {
@@ -1465,26 +1750,33 @@ class MainActivity : AppCompatActivity() {
 
         @JavascriptInterface
         fun openPrintStudioFromWeb() {
-            runOnUiThread { runUiSafely("Open Print Studio") { showPrintStudioModal() } }
+            runOnUiThread {
+                if (isFinishing || isDestroyed) return@runOnUiThread
+                runUiSafely("Open Print Studio") { showPrintStudioModal() }
+            }
         }
 
         @JavascriptInterface
         fun openSettingsFromWeb() {
-            runOnUiThread { runUiSafely("Open Settings") { openSettingsScreen() } }
+            runOnUiThread {
+                if (isFinishing || isDestroyed) return@runOnUiThread
+                runUiSafely("Open Settings") { openSettingsScreen() }
+            }
         }
 
         @JavascriptInterface
         fun exportA4PdfFromWeb() {
             runOnUiThread {
+                if (isFinishing || isDestroyed) return@runOnUiThread
                 runUiSafely("Export A4 PDF") {
-                    if (activeTabId != R.id.nav_notes) {
-                        switchTab(R.id.nav_notes)
-                        binding.notesWebView.postDelayed({ triggerPrintManagerExport() }, 250L)
-                    } else {
-                        triggerPrintManagerExport()
-                    }
+                    runWhenNotesReady { triggerPrintManagerExport() }
                 }
             }
         }
+    }
+
+    private companion object {
+        const val KEY_RENDERER_RECOVERY_ATTEMPTS = "renderer_recovery_attempts"
+        const val MAX_DIAGRAM_IMAGE_BYTES = 8 * 1024 * 1024
     }
 }

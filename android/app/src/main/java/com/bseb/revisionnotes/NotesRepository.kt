@@ -13,7 +13,8 @@ import java.io.InputStreamReader
  */
 class NotesRepository(private val context: Context) {
 
-    private val subjectCache = mutableMapOf<String, SubjectFullModel>()
+    private val subjectJsonCache = mutableMapOf<String, String>()
+    private val chapterCache = mutableMapOf<String, MutableMap<Int, ChapterModel>>()
     private var indexCache: List<SubjectSummaryModel>? = null
     private var rawSubjectsIndexJson: String? = null
     private var rawModelPapersJson: String? = null
@@ -46,7 +47,9 @@ class NotesRepository(private val context: Context) {
     @Synchronized
     fun getSubjectRawJson(subjectId: String): String {
         require(subjectId.matches(Regex("[a-z0-9_-]+"))) { "Invalid subject ID" }
-        return readAsset("notes_data/subject_${subjectId}.json")
+        return subjectJsonCache.getOrPut(subjectId) {
+            readAsset("notes_data/subject_${subjectId}.json")
+        }
     }
 
     @Synchronized
@@ -75,11 +78,16 @@ class NotesRepository(private val context: Context) {
     }
 
     @Synchronized
-    fun getSubjectFull(subjectId: String): SubjectFullModel {
-        subjectCache[subjectId]?.let { return it }
+    fun getSubjectFull(subjectId: String, chapterIds: Set<Int>? = null): SubjectFullModel {
+        require(subjectId.matches(Regex("[a-z0-9_-]+"))) { "Invalid subject ID" }
         val jsonText = getSubjectRawJson(subjectId)
         val obj = JSONObject(jsonText)
-        val model = SubjectFullModel(
+        val chapters = parseChapters(obj.optJSONArray("chapters"), chapterIds)
+        val subjectChapters = chapterCache.getOrPut(subjectId) { mutableMapOf() }
+        chapters.forEach { subjectChapters[it.id] = it }
+        val requestedChapters = chapterIds?.mapNotNull(subjectChapters::get) ?: chapters
+
+        return SubjectFullModel(
             id = obj.optString("id"),
             nameHindi = obj.optString("nameHindi"),
             nameEnglish = obj.optString("nameEnglish"),
@@ -87,10 +95,8 @@ class NotesRepository(private val context: Context) {
             totalMarksLabel = obj.optString("totalMarksLabel"),
             subtitleHindi = obj.optString("subtitleHindi"),
             units = parseUnits(obj.optJSONArray("units")),
-            chapters = parseChapters(obj.optJSONArray("chapters"))
+            chapters = requestedChapters
         )
-        subjectCache[subjectId] = model
-        return model
     }
 
     private fun readAsset(assetPath: String): String {
@@ -146,14 +152,16 @@ class NotesRepository(private val context: Context) {
         return list
     }
 
-    private fun parseChapters(arr: JSONArray?): List<ChapterModel> {
+    private fun parseChapters(arr: JSONArray?, chapterIds: Set<Int>? = null): List<ChapterModel> {
         if (arr == null) return emptyList()
         val list = mutableListOf<ChapterModel>()
         for (i in 0 until arr.length()) {
             val c = arr.optJSONObject(i) ?: continue
+            val id = c.optInt("id")
+            if (chapterIds != null && id !in chapterIds) continue
             list.add(
                 ChapterModel(
-                    id = c.optInt("id"),
+                    id = id,
                     unitId = c.optString("unitId"),
                     unitLabel = c.optString("unitLabel"),
                     titleHindi = c.optString("titleHindi"),
