@@ -192,6 +192,7 @@ object PrintOptimizerManager {
         val usable = max(100, wMm - m * 2)
         val widthPx = String.format(Locale.US, "%.2f", wMm * cssPxPerMmX)
         val ticks = StringBuilder()
+        val labels = StringBuilder()
 
         for (mm in 0..wMm) {
             val isCm = mm % 10 == 0
@@ -202,23 +203,15 @@ object PrintOptimizerManager {
             ticks.append("<line x1=\"$mm\" y1=\"24\" x2=\"$mm\" y2=\"${24f - h}\" stroke=\"$col\" stroke-width=\"$sw\"/>")
             if (isCm) {
                 val cm = mm / 10
-                val anchor = when (mm) {
-                    0 -> "start"
-                    wMm -> "end"
-                    else -> "middle"
-                }
-                val lx = when (mm) {
-                    0 -> "0.8"
-                    wMm -> "${wMm.toFloat() - 0.8f}"
-                    else -> mm.toString()
-                }
                 val txt = if (cm == 0) "0" else cm.toString()
-                ticks.append("<text x=\"$lx\" y=\"10\" text-anchor=\"$anchor\" font-size=\"3.6\" font-weight=\"700\" fill=\"#0f172a\" font-family=\"monospace\">$txt</text>")
+                val left = String.format(Locale.US, "%.4f", mm * 100f / wMm)
+                val alignment = if (mm == 0) "translateX(0)" else if (mm == wMm) "translateX(-100%)" else "translateX(-50%)"
+                labels.append("<span class=\"ruler-cm-label\" style=\"left:$left%;transform:$alignment\">$txt</span>")
             }
         }
         if (wMm % 10 != 0) {
             val endpoint = String.format(Locale.US, "%.1f", wMm / 10f)
-            ticks.append("<text x=\"${wMm.toFloat() - 0.8f}\" y=\"10\" text-anchor=\"end\" font-size=\"3.2\" font-weight=\"700\" fill=\"#0f172a\" font-family=\"monospace\">$endpoint</text>")
+            labels.append("<span class=\"ruler-cm-label\" style=\"left:100%;transform:translateX(-100%)\">$endpoint</span>")
         }
 
         val colGuides = StringBuilder()
@@ -242,6 +235,7 @@ object PrintOptimizerManager {
                 $colGuides
                 $ticks
               </svg>
+              $labels
             </div>
         """.trimIndent()
     }
@@ -255,6 +249,7 @@ object PrintOptimizerManager {
         val usable = max(100, hMm - m * 2)
         val heightPx = String.format(Locale.US, "%.2f", hMm * cssPxPerMmY)
         val ticks = StringBuilder()
+        val labels = StringBuilder()
 
         for (mm in 0..hMm) {
             val isCm = mm % 10 == 0
@@ -265,17 +260,14 @@ object PrintOptimizerManager {
             ticks.append("<line x1=\"24\" y1=\"$mm\" x2=\"${24f - w}\" y2=\"$mm\" stroke=\"$col\" stroke-width=\"$sw\"/>")
             if (isCm) {
                 val cm = mm / 10
-                val ly = when (mm) {
-                    0 -> "3.5"
-                    hMm -> "${hMm.toFloat() - 0.8f}"
-                    else -> "${mm + 1.2f}"
-                }
-                ticks.append("<text x=\"10.5\" y=\"$ly\" text-anchor=\"end\" font-size=\"3.4\" font-weight=\"700\" fill=\"#0f172a\" font-family=\"monospace\">$cm</text>")
+                val top = String.format(Locale.US, "%.4f", mm * 100f / hMm)
+                val alignment = if (mm == 0) "translateY(0)" else if (mm == hMm) "translateY(-100%)" else "translateY(-50%)"
+                labels.append("<span class=\"ruler-cm-label\" style=\"top:$top%;transform:$alignment\">$cm</span>")
             }
         }
         if (hMm % 10 != 0) {
             val endpoint = String.format(Locale.US, "%.1f", hMm / 10f)
-            ticks.append("<text x=\"10.5\" y=\"${hMm.toFloat() - 0.8f}\" text-anchor=\"end\" font-size=\"3.0\" font-weight=\"700\" fill=\"#0f172a\" font-family=\"monospace\">$endpoint</text>")
+            labels.append("<span class=\"ruler-cm-label\" style=\"top:100%;transform:translateY(-100%)\">$endpoint</span>")
         }
 
         return """
@@ -288,6 +280,7 @@ object PrintOptimizerManager {
                 <line x1="0" y1="${hMm - m}" x2="24" y2="${hMm - m}" stroke="#0f766e" stroke-width="0.45" stroke-dasharray="1.2,0.8"/>
                 $ticks
               </svg>
+              $labels
             </div>
         """.trimIndent()
     }
@@ -648,6 +641,7 @@ object PrintOptimizerManager {
               display: flex;
               flex-direction: column;
               width: ${logicalWidthPx}px;
+              max-width: 100%;
               height: ${physicalMinHeightPx}px;
               min-height: ${physicalMinHeightPx}px;
               padding: ${m}mm;
@@ -658,20 +652,29 @@ object PrintOptimizerManager {
               color: #111111 !important;
               font-size: ${px}px;
               line-height: $lh;
-              overflow: visible;
+              box-sizing: border-box;
+              overflow: hidden;
               break-inside: avoid;
               page-break-inside: avoid;
             }
             .preview-page-columns {
+              box-sizing: border-box;
+              width: 100%;
+              max-width: 100%;
               column-count: $cols;
               column-gap: ${columnGapPx}px;
               column-rule: 1px solid #E2E8F0;
               column-fill: auto;
               min-height: 0;
               flex: 1 1 auto;
+              overflow-wrap: anywhere;
               overflow: hidden;
             }
             .preview-page-columns > * {
+              box-sizing: border-box;
+              min-width: 0;
+              max-width: 100%;
+              overflow-wrap: anywhere;
               break-inside: avoid;
               page-break-inside: avoid;
               -webkit-column-break-inside: avoid;
@@ -696,10 +699,23 @@ object PrintOptimizerManager {
               overflow: hidden;
             }
             .preview-page-columns table {
+              box-sizing: border-box;
+              font-size: 0.85em;
+              table-layout: fixed;
               max-width: 100% !important;
               width: 100% !important;
-              height: auto !important;
+            }
+            .preview-page-columns table th,
+            .preview-page-columns table td,
+            .preview-page-columns th,
+            .preview-page-columns td {
               box-sizing: border-box;
+              word-wrap: break-word;
+              overflow-wrap: anywhere;
+              white-space: normal;
+            }
+            .preview-page-columns table {
+              height: auto !important;
               break-inside: avoid;
               page-break-inside: avoid;
               -webkit-column-break-inside: avoid;
@@ -839,6 +855,29 @@ object PrintOptimizerManager {
               background: #fffbeb;
               border-right: 1px solid #475569;
               overflow: hidden;
+            }
+            .a4-ruler-stage-top,
+            .a4-ruler-left {
+              position: relative;
+            }
+            .physical-page-card > .a4-ruler-stage-top,
+            .physical-page-card > .a4-ruler-left {
+              position: relative;
+            }
+            .ruler-cm-label {
+              position: absolute;
+              z-index: 1;
+              color: #1E293B;
+              background: #fffbeb;
+              font: 8px/9px monospace;
+              font-weight: 700;
+              white-space: nowrap;
+              pointer-events: none;
+            }
+            .a4-ruler-stage-top .ruler-cm-label { top: 0; }
+            .a4-ruler-left .ruler-cm-label {
+              right: 1px;
+              text-align: right;
             }
             .ruler-svg-top, .ruler-svg-left { display: block; }
             /* Pure White A4 Sheet */
@@ -981,6 +1020,16 @@ object PrintOptimizerManager {
               align-items: center;
               justify-content: space-between;
               gap: 6px;
+            }
+            .diagram-controls,
+            .btn-img-load,
+            .btn-img-reset,
+            [data-ncert-load-btn],
+            [data-ncert-reset-btn],
+            .diagram-icon,
+            .image-badge,
+            [data-image-badge] {
+              display: none !important;
             }
             .btn-img-load, .btn-img-reset {
               font-size: 10px;
@@ -1173,6 +1222,7 @@ object PrintOptimizerManager {
               }
               .preview-page {
                 display: flex !important;
+                box-sizing: border-box !important;
                 width: ${wMm}mm !important;
                 min-width: 0 !important;
                 max-width: ${wMm}mm !important;
@@ -1198,12 +1248,46 @@ object PrintOptimizerManager {
               }
               .preview-page-columns {
                 display: block !important;
+                box-sizing: border-box !important;
+                width: 100% !important;
+                max-width: 100% !important;
                 flex: 1 1 auto !important;
                 column-count: $cols !important;
                 column-gap: ${columnGapPx}px !important;
                 column-rule: 1px solid #E2E8F0 !important;
                 column-fill: auto !important;
                 overflow: hidden !important;
+              }
+              .preview-page-columns svg,
+              .preview-page-columns .svg-box,
+              .preview-page-columns img,
+              .preview-page-columns table,
+              .preview-page-columns .vvi-box,
+              .preview-page-columns .box-vvi,
+              .preview-page-columns .diagram-slot,
+              .preview-page-columns .table-container,
+              .preview-page-columns .table-wrapper-block {
+                box-sizing: border-box !important;
+                max-width: 100% !important;
+                width: 100% !important;
+                height: auto !important;
+                break-inside: avoid !important;
+                page-break-inside: avoid !important;
+                -webkit-column-break-inside: avoid !important;
+                overflow: hidden !important;
+              }
+              .preview-page-columns table {
+                table-layout: fixed !important;
+                font-size: 0.85em !important;
+              }
+              .preview-page-columns table th,
+              .preview-page-columns table td,
+              .preview-page-columns th,
+              .preview-page-columns td {
+                box-sizing: border-box !important;
+                word-wrap: break-word !important;
+                overflow-wrap: anywhere !important;
+                white-space: normal !important;
               }
               .preview-page-columns svg,
               .preview-page-columns .svg-box,
@@ -1394,6 +1478,34 @@ object PrintOptimizerManager {
                 svg.setAttribute('preserveAspectRatio', 'xMidYMid meet');
               });
             }
+            function normalizeDiagramPresentation(root) {
+              root.querySelectorAll('.diagram-slot').forEach(function(slot) {
+                slot.querySelectorAll(
+                  '.diagram-controls, .btn-img-load, .btn-img-reset, [data-ncert-load-btn], ' +
+                  '[data-ncert-reset-btn], .diagram-icon, .image-badge, [data-image-badge]'
+                ).forEach(function(control) {
+                  control.remove();
+                });
+                var seenCaptions = new Set();
+                slot.querySelectorAll('.diagram-caption').forEach(function(caption) {
+                  caption.textContent = caption.textContent
+                    .replace(/^[\s🖼️📷]+/, '')
+                    .replace(/\s+/g, ' ')
+                    .trim();
+                  var text = caption.textContent;
+                  if (!text || seenCaptions.has(text)) {
+                    caption.remove();
+                  } else {
+                    seenCaptions.add(text);
+                  }
+                });
+              });
+            }
+            window.prepareNotesForPrint = function() {
+              normalizeInlineSvg(document);
+              normalizeDiagramPresentation(document);
+              return true;
+            };
             function selectedAtomicBlocks(source) {
               var selector = '[data-pdf-block], [data-pdf-table], .diagram-slot, .table-wrapper-block, .overflow-x-auto, .svg-box, .box-vvi, .vvi-box, svg';
               var candidates = Array.from(source.querySelectorAll(selector));
@@ -1557,6 +1669,7 @@ object PrintOptimizerManager {
             }
             function paginateDocument() {
               normalizeInlineSvg(document);
+              normalizeDiagramPresentation(document);
               Array.from(document.querySelectorAll('.a4-sheet')).forEach(hideEmptySectionHeadings);
               var measurementHost = document.createElement('div');
               measurementHost.style.cssText = 'position:absolute;left:-100000px;top:0;visibility:hidden;width:' +

@@ -79,7 +79,8 @@ public final class PdfExportHelper {
     ) {
         try {
             webView.evaluateJavascript(
-                    "(function(){var pages=Array.from(document.querySelectorAll('.preview-page'));"
+                    "(function(){if(!window.prepareNotesForPrint||window.prepareNotesForPrint()!==true)return 0;"
+                            + "var pages=Array.from(document.querySelectorAll('.preview-page'));"
                             + "var count=window.notesPaginationPageCount;"
                             + "return window.notesPaginationReady===true&&Number.isInteger(count)"
                             + "&&count>0&&pages.length===count?count:0;})()",

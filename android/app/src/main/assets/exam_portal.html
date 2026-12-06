@@ -887,8 +887,8 @@
 
       let subjectsIndex = [];
       let modelPapers = [];
-      let practiceExtraBank = null;
-      const subjectCache = {};
+      const practiceExtraBank = new Map();
+      const subjectChapterCache = new Map();
       let practiceSetsCatalogCache = null;
 
       let analytics = loadAnalytics();
@@ -1057,7 +1057,28 @@
           const raw = window.AndroidBridge ? window.AndroidBridge.getSubjectsIndexJson() : '[]';
           const parsed = JSON.parse(raw || '[]');
           subjectsIndex = Array.isArray(parsed)
-            ? parsed.filter(subject => subject && typeof subject.id === 'string').map(subject => {
+            ? parsed.filter(subject => subject && typeof (subject.id || subject.i) === 'string').map(subject => {
+              if (!subject.id) {
+                subject = {
+                  id: subject.i,
+                  nameHindi: subject.h,
+                  nameEnglish: subject.e,
+                  shortCode: subject.s,
+                  totalMarksLabel: subject.t,
+                  subtitleHindi: subject.u,
+                  units: Array.isArray(subject.r) ? subject.r.map(unit => ({
+                    id: unit[0], roman: unit[1], titleHindi: unit[2], titleEnglish: unit[3],
+                    bsebWeightage: unit[4], chapterIds: unit[5]
+                  })) : [],
+                  chapterSummaries: Array.isArray(subject.c) ? subject.c.map(chapter => ({
+                    id: chapter.i, unitId: chapter.u, unitLabel: chapter.l,
+                    titleHindi: chapter.h, titleEnglish: chapter.e,
+                    bsebMarksRange: chapter.m, file: chapter.f
+                  })) : [],
+                  dir: subject.d,
+                  lang: subject.l
+                };
+              }
               subject.nameHindi = typeof subject.nameHindi === 'string' ? subject.nameHindi : subject.id;
               subject.nameEnglish = typeof subject.nameEnglish === 'string' ? subject.nameEnglish : subject.id;
               subject.chapterSummaries = Array.isArray(subject.chapterSummaries)
@@ -1081,10 +1102,10 @@
           const parsed = JSON.parse(raw || '[]');
           modelPapers = Array.isArray(parsed)
             ? parsed.filter(paper => paper && typeof paper.id === 'string' && validSubjectIds.has(paper.subjectId)).map(paper => {
-              paper.mcqs = Array.isArray(paper.mcqs) ? paper.mcqs.filter(item => item && typeof item === 'object').map(sanitizeMcq) : [];
-              paper.shortQuestions = Array.isArray(paper.shortQuestions) ? paper.shortQuestions.filter(item => item && typeof item === 'object').map(sanitizeSubjective) : [];
-              paper.longQuestions = Array.isArray(paper.longQuestions) ? paper.longQuestions.filter(item => item && typeof item === 'object').map(sanitizeSubjective) : [];
               paper.predictedTopics = Array.isArray(paper.predictedTopics) ? paper.predictedTopics.filter(item => typeof item === 'string') : [];
+              paper.mcqCount = Number(paper.mcqCount) || 0;
+              paper.shortCount = Number(paper.shortCount) || 0;
+              paper.longCount = Number(paper.longCount) || 0;
               return paper;
             })
             : [];
@@ -1095,47 +1116,87 @@
         return modelPapers;
       }
 
-      function loadPracticeExtraBank() {
-        if (practiceExtraBank !== null) return practiceExtraBank;
+      function loadPracticeExtraBank(subjectId) {
+        if (!subjectId) return { mcqs: [], shortQuestions: [], longQuestions: [] };
+        if (practiceExtraBank.has(subjectId)) {
+          const cached = practiceExtraBank.get(subjectId);
+          practiceExtraBank.delete(subjectId);
+          practiceExtraBank.set(subjectId, cached);
+          return cached;
+        }
         try {
           const raw = window.AndroidBridge && window.AndroidBridge.getPracticeBankJson
-            ? window.AndroidBridge.getPracticeBankJson()
+            ? window.AndroidBridge.getPracticeBankJson(subjectId)
             : '{}';
           const parsed = JSON.parse(raw || '{}');
-          practiceExtraBank = parsed && typeof parsed === 'object' && !Array.isArray(parsed) ? parsed : {};
+          const bank = parsed && typeof parsed === 'object' && !Array.isArray(parsed)
+            ? parsed
+            : { mcqs: [], shortQuestions: [], longQuestions: [] };
+          practiceExtraBank.set(subjectId, bank);
+          if (practiceExtraBank.size > 5) practiceExtraBank.delete(practiceExtraBank.keys().next().value);
+          return bank;
         } catch (e) {
           console.error('Could not load supplementary practice questions', e);
-          practiceExtraBank = {};
+          return { mcqs: [], shortQuestions: [], longQuestions: [] };
         }
-        return practiceExtraBank;
       }
 
-      function getSubjectFull(subjectId) {
-        if (subjectCache[subjectId]) return subjectCache[subjectId];
+      function getSubjectFull(subjectId, requestedChapterIds) {
         try {
-          if (!loadSubjectsIndex().some(subject => subject.id === subjectId)) {
+          const summary = loadSubjectsIndex().find(subject => subject.id === subjectId);
+          if (!summary) {
             throw new Error('Unsupported subject selection');
           }
-          const raw = window.AndroidBridge ? window.AndroidBridge.getSubjectJson(subjectId) : '{}';
-          const data = JSON.parse(raw || '{}');
-          if (!data || typeof data !== 'object' || Array.isArray(data)) throw new Error('Subject data is invalid');
-          const safeData = Object.assign({ id: subjectId, chapters: [] }, data);
-          safeData.chapters = Array.isArray(safeData.chapters)
-            ? safeData.chapters.filter(chapter => chapter && typeof chapter === 'object').map(chapter => {
+          const allChapterIds = (summary.chapterSummaries || []).map(chapter => Number(chapter.id)).filter(id => id > 0);
+          const chapterIds = Array.isArray(requestedChapterIds) && requestedChapterIds.length
+            ? Array.from(new Set(requestedChapterIds.map(Number).filter(id => allChapterIds.includes(id))))
+            : allChapterIds;
+          const missingIds = chapterIds.filter(id => !subjectChapterCache.has(subjectId + ':' + id));
+          const newlyLoaded = new Map();
+          if (missingIds.length && !window.AndroidBridge?.getSubjectJson) {
+            throw new Error('Chapter data is unavailable');
+          }
+          if (missingIds.length) {
+            const raw = window.AndroidBridge.getSubjectJson(subjectId, JSON.stringify(missingIds));
+            const data = JSON.parse(raw || '{}');
+            if (!data || typeof data !== 'object' || Array.isArray(data)) throw new Error('Subject data is invalid');
+            (Array.isArray(data.chapters) ? data.chapters : []).forEach(chapter => {
+              if (!chapter || typeof chapter !== 'object' || !allChapterIds.includes(Number(chapter.id))) return;
               ['mcqs', 'shortQuestions', 'longQuestions', 'importantFacts', 'keyPointGroups', 'definitions'].forEach(key => {
                 if (!Array.isArray(chapter[key])) chapter[key] = [];
               });
               chapter.mcqs = chapter.mcqs.filter(item => item && typeof item === 'object').map(sanitizeMcq);
               chapter.shortQuestions = chapter.shortQuestions.filter(item => item && typeof item === 'object').map(sanitizeSubjective);
               chapter.longQuestions = chapter.longQuestions.filter(item => item && typeof item === 'object').map(sanitizeSubjective);
-              return chapter;
-            })
-            : [];
-          subjectCache[subjectId] = safeData;
-          return safeData;
+              const key = subjectId + ':' + Number(chapter.id);
+              newlyLoaded.set(Number(chapter.id), chapter);
+              subjectChapterCache.delete(key);
+              subjectChapterCache.set(key, chapter);
+              if (subjectChapterCache.size > 5) subjectChapterCache.delete(subjectChapterCache.keys().next().value);
+            });
+          }
+          const chapters = chapterIds
+            .map(id => newlyLoaded.get(id) || subjectChapterCache.get(subjectId + ':' + id))
+            .filter(Boolean);
+          return Object.assign({}, summary, { chapters });
         } catch (e) {
           console.error('Could not load subject data for ' + subjectId, e);
-          return { id: subjectId, chapters: [] };
+          return { id: subjectId, chapterSummaries: [], chapters: [] };
+        }
+      }
+
+      function loadModelPaper(paperId) {
+        try {
+          if (!window.AndroidBridge || !window.AndroidBridge.getModelPaperJson) return null;
+          const paper = JSON.parse(window.AndroidBridge.getModelPaperJson(paperId) || '{}');
+          if (!paper || paper.id !== paperId) return null;
+          paper.mcqs = Array.isArray(paper.mcqs) ? paper.mcqs.filter(item => item && typeof item === 'object').map(sanitizeMcq) : [];
+          paper.shortQuestions = Array.isArray(paper.shortQuestions) ? paper.shortQuestions.filter(item => item && typeof item === 'object').map(sanitizeSubjective) : [];
+          paper.longQuestions = Array.isArray(paper.longQuestions) ? paper.longQuestions.filter(item => item && typeof item === 'object').map(sanitizeSubjective) : [];
+          return paper;
+        } catch (e) {
+          console.error('Could not load model paper ' + paperId, e);
+          return null;
         }
       }
 
@@ -1178,8 +1239,8 @@
       }
 
       function gatherSubjectPools(subjectId, chapterIds, difficultyFilter) {
-        const sub = getSubjectFull(subjectId);
-        const rawExtra = (loadPracticeExtraBank() || {})[subjectId];
+        const sub = getSubjectFull(subjectId, chapterIds);
+        const rawExtra = loadPracticeExtraBank(subjectId);
         const extra = rawExtra && typeof rawExtra === 'object' && !Array.isArray(rawExtra)
           ? rawExtra
           : { mcqs: [], shortQuestions: [], longQuestions: [] };
@@ -1478,9 +1539,9 @@
             totalMarks: p.totalMarks,
             durationMinutes: p.durationMinutes || 195,
             predictedTopics: p.predictedTopics || [],
-            mcqCount: (p.mcqs || []).length,
-            shortCount: (p.shortQuestions || []).length,
-            longCount: (p.longQuestions || []).length,
+            mcqCount: p.mcqCount || (p.mcqs || []).length,
+            shortCount: p.shortCount || (p.shortQuestions || []).length,
+            longCount: p.longCount || (p.longQuestions || []).length,
             sourceType: 'model',
             paperRef: p
           });
@@ -2272,6 +2333,13 @@
           showActionError(catalog.length ? 'The selected practice set is unavailable.' : 'No practice sets are available.');
           return;
         }
+        if (item.sourceType === 'model') {
+          item.paperRef = loadModelPaper(item.id);
+          if (!item.paperRef) {
+            showActionError('The selected model paper could not be loaded.');
+            return;
+          }
+        }
         activeTest = buildSessionFromCatalogItem(item, launchPracticeMode);
         if (!activeTest || !(activeTest.mcqs.length + activeTest.shortQuestions.length + activeTest.longQuestions.length)) {
           activeTest = null;
@@ -2930,7 +2998,6 @@
         console.error('Could not apply saved app theme', e);
       }
       loadSubjectsIndex();
-      loadPracticeExtraBank();
       if (MODE === 'tests') {
         loadModelPapers();
         renderTestsView();

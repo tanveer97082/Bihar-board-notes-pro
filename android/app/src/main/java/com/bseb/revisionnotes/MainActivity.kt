@@ -44,7 +44,9 @@ import com.google.android.material.bottomsheet.BottomSheetDialog
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.runBlocking
 import kotlinx.coroutines.withContext
+import org.json.JSONArray
 import org.json.JSONObject
 import java.io.ByteArrayOutputStream
 import kotlin.math.roundToInt
@@ -130,9 +132,7 @@ class MainActivity : AppCompatActivity() {
         lifecycleScope.launch {
             try {
                 val summaries = withContext(Dispatchers.IO) {
-                    repository.getSubjectSummaries().also {
-                        repository.getPracticeBankRawJson()
-                    }
+                    repository.getSubjectSummaries()
                 }
                 subjectSummaries = summaries
                 populateDropdownAdapters()
@@ -508,11 +508,6 @@ class MainActivity : AppCompatActivity() {
             try {
                 withContext(Dispatchers.IO) {
                     repository.getSubjectsIndexRawJson()
-                    repository.getModelPapersRawJson()
-                    repository.getPracticeBankRawJson()
-                    subjectSummaries.forEach { summary ->
-                        repository.getSubjectRawJson(summary.id)
-                    }
                 }
                 if (isFinishing || isDestroyed) return@launch
                 testsPortalLoaded = true
@@ -1577,7 +1572,9 @@ class MainActivity : AppCompatActivity() {
         @JavascriptInterface
         fun getSubjectsIndexJson(): String {
             return try {
-                repository.getSubjectsIndexRawJson()
+                runBlocking(Dispatchers.IO) {
+                    repository.getSubjectsIndexRawJson()
+                }
             } catch (ex: Exception) {
                 Log.e("WebAppBridge", "Unable to provide subjects index", ex)
                 "[]"
@@ -1585,9 +1582,21 @@ class MainActivity : AppCompatActivity() {
         }
 
         @JavascriptInterface
-        fun getSubjectJson(subjectId: String): String {
+        fun getSubjectJson(subjectId: String, chapterIdsJson: String): String {
             return try {
-                repository.getSubjectRawJson(subjectId)
+                val chapterIds = runCatching {
+                    JSONArray(chapterIdsJson)
+                }.getOrNull()?.let { ids ->
+                    buildSet {
+                        for (i in 0 until ids.length()) {
+                            val id = ids.optInt(i, 0)
+                            if (id > 0) add(id)
+                        }
+                    }
+                }
+                runBlocking(Dispatchers.IO) {
+                    repository.getSubjectRawJson(subjectId, chapterIds)
+                }
             } catch (ex: Exception) {
                 Log.e("WebAppBridge", "Unable to provide subject data for $subjectId", ex)
                 "{}"
@@ -1597,7 +1606,9 @@ class MainActivity : AppCompatActivity() {
         @JavascriptInterface
         fun getModelPapersJson(): String {
             return try {
-                repository.getModelPapersRawJson()
+                runBlocking(Dispatchers.IO) {
+                    repository.getModelPapersRawJson()
+                }
             } catch (ex: Exception) {
                 Log.e("WebAppBridge", "Unable to provide model papers", ex)
                 "[]"
@@ -1605,11 +1616,25 @@ class MainActivity : AppCompatActivity() {
         }
 
         @JavascriptInterface
-        fun getPracticeBankJson(): String {
+        fun getModelPaperJson(paperId: String): String {
             return try {
-                repository.getPracticeBankRawJson()
+                runBlocking(Dispatchers.IO) {
+                    repository.getModelPaperRawJson(paperId)
+                }
             } catch (ex: Exception) {
-                Log.e("WebAppBridge", "Unable to provide practice question bank", ex)
+                Log.e("WebAppBridge", "Unable to provide model paper $paperId", ex)
+                "{}"
+            }
+        }
+
+        @JavascriptInterface
+        fun getPracticeBankJson(subjectId: String): String {
+            return try {
+                runBlocking(Dispatchers.IO) {
+                    repository.getPracticeBankRawJson(subjectId)
+                }
+            } catch (ex: Exception) {
+                Log.e("WebAppBridge", "Unable to provide practice question bank for $subjectId", ex)
                 "{}"
             }
         }

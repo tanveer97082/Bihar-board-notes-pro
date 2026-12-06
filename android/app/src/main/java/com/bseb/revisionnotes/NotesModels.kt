@@ -68,7 +68,8 @@ data class ChapterSummaryModel(
     val unitLabel: String,
     val titleHindi: String,
     val titleEnglish: String,
-    val bsebMarksRange: String
+    val bsebMarksRange: String,
+    val filePath: String = ""
 )
 
 data class KeyPointGroupModel(
