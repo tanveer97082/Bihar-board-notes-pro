@@ -1,7 +1,44 @@
+import java.util.Properties
+
 plugins {
     id("com.android.application")
     id("org.jetbrains.kotlin.android")
 }
+
+val keystorePropertiesFile = rootProject.file("keystore.properties")
+val keystoreProperties = Properties().apply {
+    if (keystorePropertiesFile.exists()) {
+        keystorePropertiesFile.inputStream().use { load(it) }
+    }
+}
+val environment = System.getenv()
+fun configuredSigningValue(vararg candidates: String?): String? =
+    candidates.firstOrNull { !it.isNullOrBlank() }
+
+val keystorePath = configuredSigningValue(
+    environment["KEYSTORE_FILE"],
+    environment["ANDROID_KEYSTORE_PATH"],
+    keystoreProperties.getProperty("KEYSTORE_FILE"),
+    keystoreProperties.getProperty("storeFile")
+)
+val keystorePassword = configuredSigningValue(
+    environment["KEYSTORE_PASSWORD"],
+    environment["ANDROID_KEYSTORE_PASSWORD"],
+    keystoreProperties.getProperty("KEYSTORE_PASSWORD"),
+    keystoreProperties.getProperty("storePassword")
+)
+val releaseKeyAlias = configuredSigningValue(
+    environment["KEY_ALIAS"],
+    environment["ANDROID_KEY_ALIAS"],
+    keystoreProperties.getProperty("KEY_ALIAS"),
+    keystoreProperties.getProperty("keyAlias")
+)
+val releaseKeyPassword = configuredSigningValue(
+    environment["KEY_PASSWORD"],
+    environment["ANDROID_KEY_PASSWORD"],
+    keystoreProperties.getProperty("KEY_PASSWORD"),
+    keystoreProperties.getProperty("keyPassword")
+)
 
 android {
     namespace = "com.bseb.revisionnotes"
@@ -24,44 +61,23 @@ android {
         }
     }
 
-    val keystorePath = System.getenv("ANDROID_KEYSTORE_PATH")
-    val keystorePassword = System.getenv("ANDROID_KEYSTORE_PASSWORD")
-    val releaseKeyAlias = System.getenv("ANDROID_KEY_ALIAS")
-    val releaseKeyPassword = System.getenv("ANDROID_KEY_PASSWORD")
-    val hasReleaseSigning =
-        !keystorePath.isNullOrBlank() &&
-            file(keystorePath).exists() &&
-            !keystorePassword.isNullOrBlank() &&
-            !releaseKeyAlias.isNullOrBlank() &&
-            !releaseKeyPassword.isNullOrBlank()
-
     signingConfigs {
-        if (hasReleaseSigning) {
-            create("release") {
-                storeFile = file(keystorePath)
-                storePassword = keystorePassword
-                keyAlias = releaseKeyAlias
-                keyPassword = releaseKeyPassword
-            }
+        create("release") {
+            if (keystorePath != null) storeFile = file(keystorePath)
+            if (keystorePassword != null) storePassword = keystorePassword
+            if (releaseKeyAlias != null) keyAlias = releaseKeyAlias
+            if (releaseKeyPassword != null) keyPassword = releaseKeyPassword
         }
     }
 
     buildTypes {
         release {
-            isMinifyEnabled = true
-            isShrinkResources = true
-            proguardFiles(
-                getDefaultProguardFile("proguard-android-optimize.txt"),
-                "proguard-rules.pro"
-            )
-            if (hasReleaseSigning) {
-                signingConfig = signingConfigs.getByName("release")
-            }
+            isMinifyEnabled = false
+            signingConfig = signingConfigs.getByName("release")
         }
         debug {
             isMinifyEnabled = false
             applicationIdSuffix = ".debug"
-            versionNameSuffix = "-debug"
         }
     }
 

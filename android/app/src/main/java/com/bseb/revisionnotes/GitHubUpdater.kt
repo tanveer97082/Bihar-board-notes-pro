@@ -65,6 +65,8 @@ object GitHubUpdater {
                 instanceFollowRedirects = true
                 setRequestProperty("Accept", "application/vnd.github+json")
                 setRequestProperty("User-Agent", "BSEB-Notes-Studio-Android/${installedVersion.name}")
+                setRequestProperty("Cache-Control", "no-cache")
+                setRequestProperty("Pragma", "no-cache")
             }
 
             val status = conn.responseCode
@@ -183,9 +185,9 @@ object GitHubUpdater {
         return remoteSemver.isEmpty() && !cleanRemote.equals(cleanLocal, ignoreCase = true)
     }
 
-    private fun parseVersionParts(raw: String): List<Int> {
+    private fun parseVersionParts(raw: String): List<Long> {
         val match = Regex("^(\\d+(?:\\.\\d+){0,3})").find(raw) ?: return emptyList()
-        return match.groupValues[1].split(".").mapNotNull { it.toIntOrNull() }
+        return match.groupValues[1].split(".").mapNotNull { it.toLongOrNull() }
     }
 
     suspend fun downloadApk(

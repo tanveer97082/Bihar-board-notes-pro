@@ -209,7 +209,7 @@ class SettingsActivity : AppCompatActivity() {
     private fun setupGitHubUpdaterCard() {
         val installedVersion = getInstalledAppVersion()
         binding.tvInstalledVersion.text =
-            "Installed Version: v${installedVersion.name.removePrefix("v")} (Build ${installedVersion.code})"
+            "v${installedVersion.name.removePrefix("v").removePrefix("V")} (Build ${installedVersion.code})"
 
         binding.btnCheckUpdates.setOnClickListener {
             runUiSafely("Check for updates") { runManualUpdateCheck() }

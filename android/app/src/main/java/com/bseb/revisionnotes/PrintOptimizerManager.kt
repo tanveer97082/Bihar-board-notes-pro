@@ -351,7 +351,6 @@ object PrintOptimizerManager {
         val notesHtml = "<div class=\"theory-content\">$theory</div>"
 
         val pyqHtml = buildPyqHtml(chapter, isUrdu, state)
-        val useMultiCol = state.effectiveColumns >= 2
         val dirAttr = if (isUrdu) "dir=\"rtl\" lang=\"ur\"" else ""
         val chTitle = if (isUrdu) "سبق ${chapter.id}: ${escapeHtml(chapter.titleHindi)}" else "अध्याय ${chapter.id}: ${escapeHtml(chapter.titleHindi)}"
         val footerLeft = if (isUrdu) "بہار بورڈ جماعت ۱۲ ${escapeHtml(subject.nameHindi)} · سبق ${chapter.id}" else "BSEB कक्षा 12 ${escapeHtml(subject.nameHindi)} · अध्याय ${chapter.id}"
@@ -363,7 +362,6 @@ object PrintOptimizerManager {
                 <h1>$chTitle</h1>
                 <div class="header-sub">${escapeHtml(subject.nameHindi)} · ${escapeHtml(chapter.unitLabel)} · ${escapeHtml(chapter.bsebMarksRange)}</div>
               </header>
-              <div class="multi-col-pages-host" style="display:none;"></div>
               <div class="notes-body-source is-packed-hidden">
                 $notesHtml
                 $pyqHtml
@@ -537,7 +535,7 @@ object PrintOptimizerManager {
         val physicalMinHeightPx = String.format(Locale.US, "%.2f", hMm * cssPxPerMmY)
         val physicalScaleX = String.format(Locale.US, "%.5f", cssPxPerMmX / STD_PX_PER_MM)
         val physicalScaleY = String.format(Locale.US, "%.5f", cssPxPerMmY / STD_PX_PER_MM)
-        val colMeasurePx = max(210, ((wMm - m * 2 - (cols - 1) * 4) * STD_PX_PER_MM / cols).roundToInt())
+        val columnGapPx = if (cols == 3) 10 else 14
 
         return """
             @font-face {
@@ -611,9 +609,6 @@ object PrintOptimizerManager {
               letter-spacing: 0;
               color: #0f172a;
             }
-            .a4-sheet.rtl-urdu .multi-col-page {
-              direction: rtl;
-            }
             mark.notes-search-mark {
               background: #fef08a;
               color: #111827;
@@ -668,21 +663,47 @@ object PrintOptimizerManager {
               page-break-inside: avoid;
             }
             .preview-page-columns {
-              display: grid;
-              grid-template-columns: repeat($cols, minmax(0, 1fr));
-              gap: 3.5mm;
+              column-count: $cols;
+              column-gap: ${columnGapPx}px;
+              column-rule: 1px solid #E2E8F0;
+              column-fill: auto;
               min-height: 0;
               flex: 1 1 auto;
-              align-items: start;
+              overflow: hidden;
             }
-            .preview-page-column {
-              min-width: 0;
-              height: 100%;
-              overflow: visible;
+            .preview-page-columns > * {
+              break-inside: avoid;
+              page-break-inside: avoid;
+              -webkit-column-break-inside: avoid;
             }
-            .preview-page-column:not(:last-child) {
-              border-right: 0.6px dashed #cbd5e1;
-              padding-right: 3mm;
+            .preview-page-columns svg,
+            .preview-page-columns .svg-box,
+            .preview-page-columns img,
+            .preview-page-columns table,
+            .preview-page-columns .vvi-box,
+            .preview-page-columns .box-vvi,
+            .preview-page-columns .diagram-slot,
+            .preview-page-columns .table-container,
+            .preview-page-columns .table-wrapper-block {
+              display: block;
+              max-width: 100% !important;
+              width: 100% !important;
+              height: auto !important;
+              box-sizing: border-box;
+              break-inside: avoid;
+              page-break-inside: avoid;
+              -webkit-column-break-inside: avoid;
+              overflow: hidden;
+            }
+            .preview-page-columns table {
+              max-width: 100% !important;
+              width: 100% !important;
+              height: auto !important;
+              box-sizing: border-box;
+              break-inside: avoid;
+              page-break-inside: avoid;
+              -webkit-column-break-inside: avoid;
+              overflow: hidden;
             }
             .preview-page-badge {
               height: 16px;
@@ -1039,41 +1060,13 @@ object PrintOptimizerManager {
             }
             .sheet-page-number { font-weight: 700; white-space: nowrap; }
 
-            /* Continuous Sequential Multi-Column Packing (Notes + MCQs + 2M + 5M PYQs) */
+            /* Paginated chapter content uses CSS multicolumn flow */
             .notes-body-source.is-packed-hidden {
               position: absolute;
               left: -99999px;
               visibility: hidden;
-              width: ${colMeasurePx}px;
+              width: ${logicalWidthPx}px;
             }
-            .multi-col-a4-page {
-              display: grid;
-              grid-template-columns: repeat($cols, minmax(0, 1fr));
-              gap: 3.5mm;
-              align-items: start;
-              margin-bottom: 5px;
-              break-inside: avoid;
-              page-break-inside: avoid;
-            }
-            .multi-col-a4-page + .multi-col-a4-page {
-              border-top: 0.8px dashed #94a3b8;
-              padding-top: 5px;
-              break-before: page;
-              page-break-before: always;
-            }
-            .multi-col-a4-page::after {
-              content: "Page " attr(data-page-number);
-              grid-column: 1 / -1;
-              text-align: right;
-              font-size: 0.8em;
-              color: #475569;
-            }
-            .multi-col-column { min-width: 0; }
-            .multi-col-column:not(:last-child) {
-              border-right: 0.6px dashed #cbd5e1;
-              padding-right: 3mm;
-            }
-
             /* Filter Modes */
             .hide-theory .theory-content .theory-block,
             .hide-theory .theory-content section > p,
@@ -1095,7 +1088,6 @@ object PrintOptimizerManager {
             .hide-vvi .theory-content .vvi-alert { display: none !important; }
             .content-filter-empty { display: none !important; }
             .hide-page-header .header-banner, .hide-page-header .sheet-footer { display: none !important; }
-            .hide-page-header .multi-col-a4-page::after { display: none !important; }
             .hide-objective-pyqs .pyq-mcq,
             .hide-short-pyqs .pyq-short,
             .hide-long-pyqs .pyq-long { display: none !important; }
@@ -1190,7 +1182,10 @@ object PrintOptimizerManager {
                 padding: ${m}mm !important;
                 border: none !important;
                 box-shadow: none !important;
+                overflow: hidden !important;
                 transform: none !important;
+                break-inside: avoid;
+                page-break-inside: avoid;
                 break-after: page;
                 page-break-after: always;
               }
@@ -1201,7 +1196,15 @@ object PrintOptimizerManager {
                 height: ${hMm}mm !important;
                 min-height: ${hMm}mm !important;
               }
-              .preview-page-columns { flex: 1 1 auto; }
+              .preview-page-columns {
+                display: block !important;
+                flex: 1 1 auto !important;
+                column-count: $cols !important;
+                column-gap: ${columnGapPx}px !important;
+                column-rule: 1px solid #E2E8F0 !important;
+                column-fill: auto !important;
+                overflow: hidden !important;
+              }
               .preview-page[data-last-page="true"] { break-after: auto; page-break-after: auto; }
             }
         """.trimIndent()
@@ -1350,8 +1353,22 @@ object PrintOptimizerManager {
             };
             var logicalPageWidth = Number($logicalWidthPx);
             var logicalPageHeight = Number($logicalHeightPx);
-            var pageColumns = $cols;
             var physicalRulerMode = $isRealScale;
+            function normalizeInlineSvg(root) {
+              var svgs = Array.from(root.querySelectorAll('svg'));
+              root.querySelectorAll('template').forEach(function(template) {
+                svgs = svgs.concat(Array.from(template.content.querySelectorAll('svg')));
+              });
+              svgs.forEach(function(svg) {
+                var viewBox = (svg.getAttribute('viewBox') || '').trim().split(/[\s,]+/).map(Number);
+                if (viewBox.length !== 4 || !viewBox.every(Number.isFinite) || viewBox[2] <= 0 || viewBox[3] <= 0) {
+                  var width = parseFloat(svg.getAttribute('width')) || 100;
+                  var height = parseFloat(svg.getAttribute('height')) || 100;
+                  svg.setAttribute('viewBox', '0 0 ' + width + ' ' + height);
+                }
+                svg.setAttribute('preserveAspectRatio', 'xMidYMid meet');
+              });
+            }
             function selectedAtomicBlocks(source) {
               var selector = '[data-pdf-block], .diagram-slot, .table-wrapper-block';
               var candidates = Array.from(source.querySelectorAll(selector));
@@ -1405,14 +1422,9 @@ object PrintOptimizerManager {
               page.style.height = logicalPageHeight + 'px';
               page.style.minHeight = logicalPageHeight + 'px';
               if (firstPage && header) page.appendChild(header.cloneNode(true));
-              var grid = document.createElement('div');
-              grid.className = 'preview-page-columns';
-              for (var col = 0; col < pageColumns; col++) {
-                var column = document.createElement('div');
-                column.className = 'preview-page-column';
-                grid.appendChild(column);
-              }
-              page.appendChild(grid);
+              var flow = document.createElement('div');
+              flow.className = 'preview-page-columns';
+              page.appendChild(flow);
               if (footer) page.appendChild(footer.cloneNode(true));
               measurementHost.appendChild(page);
               var headerHeight = firstPage && header ? header.offsetHeight : 0;
@@ -1420,11 +1432,16 @@ object PrintOptimizerManager {
               var style = window.getComputedStyle(page);
               var verticalPadding = parseFloat(style.paddingTop) + parseFloat(style.paddingBottom);
               var gap = 12;
-              grid.style.height = Math.max(
+              flow.style.height = Math.max(
                 160,
                 logicalPageHeight - verticalPadding - headerHeight - footerHeight - gap
               ) + 'px';
-              return { page: page, columns: Array.from(grid.children) };
+              return { page: page, flow: flow };
+            }
+            function overflowsColumns(flow, block) {
+              var flowBounds = flow.getBoundingClientRect();
+              var blockBounds = block.getBoundingClientRect();
+              return blockBounds.left < flowBounds.left - 1 || blockBounds.right > flowBounds.right + 1;
             }
             function paginateChapter(sheet, measurementHost) {
               var source = sheet.querySelector('.notes-body-source');
@@ -1434,11 +1451,9 @@ object PrintOptimizerManager {
               var atomic = selectedAtomicBlocks(source);
               var pages = [];
               var pageState;
-              var columnIndex = 0;
               function newPage(firstPage) {
                 pageState = makeMeasuredPage(sheet, header, footer, measurementHost, firstPage);
                 pages.push(pageState.page);
-                columnIndex = 0;
               }
               newPage(true);
               atomic.forEach(function(node) {
@@ -1452,16 +1467,12 @@ object PrintOptimizerManager {
                   list.appendChild(clone);
                   clone = list;
                 }
-                var column = pageState.columns[columnIndex];
-                column.appendChild(clone);
-                if (column.scrollHeight > column.clientHeight && column.children.length > 1) {
-                  column.removeChild(clone);
-                  if (columnIndex < pageColumns - 1) {
-                    columnIndex++;
-                  } else {
-                    newPage(false);
-                  }
-                  pageState.columns[columnIndex].appendChild(clone);
+                var flow = pageState.flow;
+                flow.appendChild(clone);
+                if (overflowsColumns(flow, clone) && flow.children.length > 1) {
+                  flow.removeChild(clone);
+                  newPage(false);
+                  pageState.flow.appendChild(clone);
                 }
               });
               return pages;
@@ -1519,6 +1530,7 @@ object PrintOptimizerManager {
               });
             }
             function paginateDocument() {
+              normalizeInlineSvg(document);
               Array.from(document.querySelectorAll('.a4-sheet')).forEach(hideEmptySectionHeadings);
               var measurementHost = document.createElement('div');
               measurementHost.style.cssText = 'position:absolute;left:-100000px;top:0;visibility:hidden;width:' +
