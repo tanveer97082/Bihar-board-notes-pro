@@ -17,6 +17,7 @@ class NotesRepository(private val context: Context) {
     private var indexCache: List<SubjectSummaryModel>? = null
     private var rawSubjectsIndexJson: String? = null
     private var rawModelPapersJson: String? = null
+    private var rawPracticeBankJson: String? = null
 
     fun getSubjectsIndexRawJson(): String {
         rawSubjectsIndexJson?.let { return it }
@@ -29,6 +30,13 @@ class NotesRepository(private val context: Context) {
         rawModelPapersJson?.let { return it }
         val text = readAsset("notes_data/model_papers.json")
         rawModelPapersJson = text
+        return text
+    }
+
+    fun getPracticeBankRawJson(): String {
+        rawPracticeBankJson?.let { return it }
+        val text = readAsset("notes_data/practice_extra_bank.json")
+        rawPracticeBankJson = text
         return text
     }
 

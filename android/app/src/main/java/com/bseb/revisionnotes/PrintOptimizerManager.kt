@@ -587,6 +587,15 @@ object PrintOptimizerManager {
             .a4-sheet.rtl-urdu .bio-table td {
               padding: 5px 6px;
             }
+            .a4-sheet.rtl-urdu .pyq-q,
+            .a4-sheet.rtl-urdu .pyq-opts-grid,
+            .a4-sheet.rtl-urdu .pyq-opts-grid div {
+              font-family: 'Noto Naskh Arabic', 'Noto Nastaliq Urdu', 'Jameel Noori Nastaleeq', serif !important;
+              font-weight: 600;
+              line-height: 2.05;
+              letter-spacing: 0;
+              color: #0f172a;
+            }
             .a4-sheet.rtl-urdu .multi-col-page {
               direction: rtl;
             }

@@ -8,7 +8,6 @@ import android.content.res.Configuration
 import android.graphics.Color
 import android.graphics.Typeface
 import android.net.Uri
-import android.os.Build
 import android.os.Bundle
 import android.text.Editable
 import android.text.TextWatcher
@@ -72,6 +71,7 @@ class MainActivity : AppCompatActivity() {
 
     private var activeStudioBinding: DialogPrintStudioBinding? = null
     private var activeStudioDialog: BottomSheetDialog? = null
+    private var tempPrintWebView: WebView? = null
 
     private val imagePickerLauncher = registerForActivityResult(
         ActivityResultContracts.GetContent()
@@ -237,6 +237,9 @@ class MainActivity : AppCompatActivity() {
         binding.btnNotesPrintStudio.backgroundTintList = ColorStateList.valueOf(
             if (dark) Color.parseColor("#0F4C5C") else ContextCompat.getColor(this, R.color.brand_topbar)
         )
+        binding.btnNotesExportPdf.backgroundTintList = ColorStateList.valueOf(
+            if (dark) Color.parseColor("#059669") else ContextCompat.getColor(this, R.color.accent_emerald)
+        )
 
         populateDropdownAdapters()
         updateBookmarkButtonUi()
@@ -282,8 +285,8 @@ class MainActivity : AppCompatActivity() {
             ws.cacheMode = WebSettings.LOAD_NO_CACHE
 
             if (forceLightOnly) {
-                if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
-                    ws.isAlgorithmicDarkeningAllowed = false
+                if (WebViewFeature.isFeatureSupported(WebViewFeature.ALGORITHMIC_DARKENING)) {
+                    WebSettingsCompat.setAlgorithmicDarkeningAllowed(ws, false)
                 }
                 if (WebViewFeature.isFeatureSupported(WebViewFeature.FORCE_DARK)) {
                     @Suppress("DEPRECATION")
@@ -322,19 +325,18 @@ class MainActivity : AppCompatActivity() {
     }
 
     private fun setupTopBar() {
-        binding.tvTopBarTitle.text = getString(R.string.app_name)
+        updateTopBarTitleForTab(activeTabId)
 
         binding.btnOpenSettings.setOnClickListener {
             openSettingsScreen()
         }
+    }
 
-        binding.btnTopExportPdf.setOnClickListener {
-            if (activeTabId != R.id.nav_notes) {
-                switchTab(R.id.nav_notes)
-                binding.notesWebView.postDelayed({ triggerPrintManagerExport() }, 250L)
-            } else {
-                triggerPrintManagerExport()
-            }
+    private fun updateTopBarTitleForTab(tabId: Int) {
+        binding.tvTopBarTitle.text = when (tabId) {
+            R.id.nav_notes -> "A4 Notes & PDF"
+            R.id.nav_tests -> "Live Test & Sets"
+            else -> "Test Dashboard"
         }
     }
 
@@ -375,6 +377,10 @@ class MainActivity : AppCompatActivity() {
 
         binding.btnNotesPrintStudio.setOnClickListener {
             showPrintStudioModal()
+        }
+
+        binding.btnNotesExportPdf.setOnClickListener {
+            triggerPrintManagerExport()
         }
 
         binding.btnJumpTheory.setOnClickListener {
@@ -678,6 +684,7 @@ class MainActivity : AppCompatActivity() {
     }
 
     private fun setupBottomNavigation() {
+        binding.bottomNav.isItemActiveIndicatorEnabled = false
         binding.bottomNav.selectedItemId = R.id.nav_dashboard
         binding.bottomNav.setOnItemSelectedListener { item ->
             switchTab(item.itemId)
@@ -701,6 +708,7 @@ class MainActivity : AppCompatActivity() {
 
     private fun switchTab(tabId: Int) {
         activeTabId = tabId
+        updateTopBarTitleForTab(tabId)
         binding.dashboardWebView.visibility = if (tabId == R.id.nav_dashboard) View.VISIBLE else View.GONE
         binding.notesTabContainer.visibility = if (tabId == R.id.nav_notes) View.VISIBLE else View.GONE
         binding.testsWebView.visibility = if (tabId == R.id.nav_tests) View.VISIBLE else View.GONE
@@ -1130,6 +1138,43 @@ class MainActivity : AppCompatActivity() {
                 repository.getModelPapersRawJson()
             } catch (_: Exception) {
                 "[]"
+            }
+        }
+
+        @JavascriptInterface
+        fun getPracticeBankJson(): String {
+            return try {
+                repository.getPracticeBankRawJson()
+            } catch (_: Exception) {
+                "{}"
+            }
+        }
+
+        @JavascriptInterface
+        fun printCustomHtmlDocument(html: String, jobName: String) {
+            runOnUiThread {
+                val safeName = jobName.ifBlank { "BSEB_Practice_Paper_A4" }
+                val printWv = WebView(this@MainActivity).apply {
+                    setBackgroundColor(Color.WHITE)
+                    settings.javaScriptEnabled = false
+                    settings.allowFileAccess = true
+                    if (WebViewFeature.isFeatureSupported(WebViewFeature.ALGORITHMIC_DARKENING)) {
+                        WebSettingsCompat.setAlgorithmicDarkeningAllowed(settings, false)
+                    }
+                    if (WebViewFeature.isFeatureSupported(WebViewFeature.FORCE_DARK)) {
+                        @Suppress("DEPRECATION")
+                        WebSettingsCompat.setForceDark(settings, WebSettingsCompat.FORCE_DARK_OFF)
+                    }
+                    webViewClient = object : WebViewClient() {
+                        override fun onPageFinished(view: WebView?, url: String?) {
+                            if (view != null) {
+                                PdfExportHelper.printWebView(this@MainActivity, view, safeName, false)
+                            }
+                        }
+                    }
+                }
+                tempPrintWebView = printWv
+                printWv.loadDataWithBaseURL("file:///android_asset/", html, "text/html", "UTF-8", null)
             }
         }
 

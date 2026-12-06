@@ -15,7 +15,8 @@
         android:background="@color/brand_topbar"
         android:gravity="center_vertical"
         android:orientation="horizontal"
-        android:paddingHorizontal="8dp">
+        android:paddingStart="8dp"
+        android:paddingEnd="8dp">
 
         <com.google.android.material.button.MaterialButton
             android:id="@+id/btnSettingsBack"
@@ -100,7 +101,8 @@
                             android:id="@+id/rbThemeAmoled"
                             android:layout_width="match_parent"
                             android:layout_height="wrap_content"
-                            android:paddingVertical="6dp"
+                            android:paddingTop="6dp"
+                            android:paddingBottom="6dp"
                             android:text="@string/theme_amoled"
                             android:textColor="@color/text_primary_light"
                             android:textSize="13.5sp" />
@@ -109,7 +111,8 @@
                             android:id="@+id/rbThemeLight"
                             android:layout_width="match_parent"
                             android:layout_height="wrap_content"
-                            android:paddingVertical="6dp"
+                            android:paddingTop="6dp"
+                            android:paddingBottom="6dp"
                             android:text="@string/theme_light"
                             android:textColor="@color/text_primary_light"
                             android:textSize="13.5sp" />
@@ -118,7 +121,8 @@
                             android:id="@+id/rbThemeSystem"
                             android:layout_width="match_parent"
                             android:layout_height="wrap_content"
-                            android:paddingVertical="6dp"
+                            android:paddingTop="6dp"
+                            android:paddingBottom="6dp"
                             android:text="@string/theme_system"
                             android:textColor="@color/text_primary_light"
                             android:textSize="13.5sp" />
@@ -195,7 +199,8 @@
                             android:layout_weight="1"
                             android:insetTop="0dp"
                             android:insetBottom="0dp"
-                            android:paddingHorizontal="4dp"
+                            android:paddingStart="4dp"
+                            android:paddingEnd="4dp"
                             android:text="Pocket"
                             android:textSize="11.5sp" />
 
@@ -207,7 +212,8 @@
                             android:layout_weight="1"
                             android:insetTop="0dp"
                             android:insetBottom="0dp"
-                            android:paddingHorizontal="4dp"
+                            android:paddingStart="4dp"
+                            android:paddingEnd="4dp"
                             android:text="Exam Print"
                             android:textSize="11.5sp" />
 
@@ -219,7 +225,8 @@
                             android:layout_weight="1"
                             android:insetTop="0dp"
                             android:insetBottom="0dp"
-                            android:paddingHorizontal="4dp"
+                            android:paddingStart="4dp"
+                            android:paddingEnd="4dp"
                             android:text="Large Print"
                             android:textSize="11.5sp" />
                     </com.google.android.material.button.MaterialButtonToggleGroup>

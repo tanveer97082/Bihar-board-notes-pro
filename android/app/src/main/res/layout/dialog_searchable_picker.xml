@@ -45,7 +45,8 @@
         android:hint="🔍 Filter units or chapters..."
         android:imeOptions="actionSearch"
         android:inputType="text"
-        android:paddingHorizontal="12dp"
+        android:paddingStart="12dp"
+        android:paddingEnd="12dp"
         android:textColor="@color/text_primary_light"
         android:textColorHint="@color/text_secondary_light"
         android:textSize="13sp" />
