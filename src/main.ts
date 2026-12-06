@@ -14,6 +14,7 @@ interface ChapterSummary {
   titleHindi: string;
   titleEnglish: string;
   bsebMarksRange: string;
+  file?: string;
 }
 
 interface SubjectSummary {
@@ -128,9 +129,12 @@ interface ModelPaper {
   shortChoiceCap: number;
   longChoiceCap: number;
   predictedTopics: string[];
-  mcqs: McqItem[];
-  shortQuestions: SubjectiveItem[];
-  longQuestions: SubjectiveItem[];
+  mcqCount?: number;
+  shortCount?: number;
+  longCount?: number;
+  mcqs?: McqItem[];
+  shortQuestions?: SubjectiveItem[];
+  longQuestions?: SubjectiveItem[];
 }
 
 interface TestResultSummary {
@@ -321,6 +325,7 @@ const state = {
   subjectsIndex: [] as SubjectSummary[],
   subjectCache: new Map<string, SubjectFull>(),
   modelPapers: [] as ModelPaper[],
+  modelPaperBanks: new Map<string, ModelPaper[]>(),
   practiceExtraBank: {} as Record<string, PracticeExtraSubjectBank>,
   practiceSetsCatalogCache: null as PracticeCatalogItem[] | null,
   activeSubjectId: initialSettings.defaultSubjectId,
@@ -437,34 +442,95 @@ function seededShuffle<T>(items: T[], seedInput: number): T[] {
 async function fetchJson<T>(url: string): Promise<T> {
   const res = await fetch(url);
   if (!res.ok) throw new Error(`HTTP ${res.status} for ${url}`);
+  const contentType = res.headers.get('content-type') || '';
+  if (!contentType.includes('json')) {
+    throw new Error(`Expected JSON at ${url}, received ${contentType || 'an unknown content type'}`);
+  }
   return (await res.json()) as T;
+}
+
+function normalizeSubjectsIndex(raw: unknown): SubjectSummary[] {
+  if (!Array.isArray(raw)) throw new Error('Invalid subjects index: expected a JSON array.');
+  return raw.map((entry: Record<string, unknown>) => {
+    const units = Array.isArray(entry.r)
+      ? entry.r.map((unit: unknown[]) => ({
+          id: String(unit[0] || ''),
+          roman: String(unit[1] || ''),
+          titleHindi: String(unit[2] || ''),
+          titleEnglish: String(unit[3] || ''),
+          bsebWeightage: String(unit[4] || ''),
+          chapterIds: Array.isArray(unit[5]) ? unit[5].map(Number) : [],
+        }))
+      : (entry.units as UnitModel[] | undefined) || [];
+    const chapterSummaries = Array.isArray(entry.c)
+      ? entry.c.map((chapter: Record<string, unknown>) => ({
+          id: Number(chapter.i),
+          unitId: String(chapter.u || ''),
+          unitLabel: String(chapter.l || ''),
+          titleHindi: String(chapter.h || ''),
+          titleEnglish: String(chapter.e || ''),
+          bsebMarksRange: String(chapter.m || ''),
+          file: String(chapter.f || ''),
+        }))
+      : (entry.chapterSummaries as ChapterSummary[] | undefined) || [];
+    return {
+      id: String(entry.i || entry.id || ''),
+      nameHindi: String(entry.h || entry.nameHindi || ''),
+      nameEnglish: String(entry.e || entry.nameEnglish || ''),
+      shortCode: String(entry.s || entry.shortCode || ''),
+      totalMarksLabel: String(entry.t || entry.totalMarksLabel || ''),
+      subtitleHindi: String(entry.u || entry.subtitleHindi || ''),
+      units,
+      chapterSummaries,
+    };
+  });
 }
 
 async function ensureSubjectLoaded(subjectId: string): Promise<SubjectFull> {
   const cached = state.subjectCache.get(subjectId);
   if (cached) return cached;
-  const data = await fetchJson<SubjectFull>(`./notes_data/subject_${subjectId}.json`);
+  const summary = state.subjectsIndex.find((subject) => subject.id === subjectId);
+  if (!summary) throw new Error(`Subject '${subjectId}' is missing from the offline notes index.`);
+  const chapters = await Promise.all(
+    summary.chapterSummaries.map((chapter) =>
+      fetchJson<ChapterModel>(
+        `./notes_data/${chapter.file || `${subjectId}/ch${String(chapter.id).padStart(2, '0')}.json`}`,
+      ),
+    ),
+  );
+  const data: SubjectFull = { ...summary, chapters };
   state.subjectCache.set(subjectId, data);
   return data;
 }
 
 async function ensureModelPapersLoaded(): Promise<ModelPaper[]> {
   if (state.modelPapers.length > 0) return state.modelPapers;
-  state.modelPapers = await fetchJson<ModelPaper[]>('./notes_data/model_papers.json');
+  state.modelPapers = await fetchJson<ModelPaper[]>('./notes_data/model_papers/index.json');
   state.practiceSetsCatalogCache = null;
   return state.modelPapers;
 }
 
-async function ensurePracticeExtraBankLoaded(): Promise<Record<string, PracticeExtraSubjectBank>> {
-  if (Object.keys(state.practiceExtraBank).length > 0) return state.practiceExtraBank;
-  try {
-    state.practiceExtraBank = await fetchJson<Record<string, PracticeExtraSubjectBank>>(
-      './notes_data/practice_extra_bank.json',
-    );
-  } catch {
-    state.practiceExtraBank = {};
+async function ensureModelPaperLoaded(subjectId: string, paperId: string): Promise<ModelPaper> {
+  let papers = state.modelPaperBanks.get(subjectId);
+  if (!papers) {
+    papers = await fetchJson<ModelPaper[]>(`./notes_data/model_papers/${subjectId}.json`);
+    state.modelPaperBanks.set(subjectId, papers);
   }
-  return state.practiceExtraBank;
+  const paper = papers.find((item) => item.id === paperId);
+  if (!paper) throw new Error(`Model paper '${paperId}' was not found in the ${subjectId} asset.`);
+  return paper;
+}
+
+async function ensurePracticeExtraBankLoaded(
+  subjectId: string,
+): Promise<PracticeExtraSubjectBank> {
+  const cached = state.practiceExtraBank[subjectId];
+  if (cached) return cached;
+  const bank = await fetchJson<PracticeExtraSubjectBank>(
+    `./notes_data/practice_bank/${subjectId}.json`,
+  );
+  state.practiceExtraBank[subjectId] = bank;
+  return bank;
 }
 
 function getSelectedChapters(sub: SubjectFull): ChapterModel[] {
@@ -1315,9 +1381,9 @@ async function buildQuestionPoolSession(
 ): Promise<ActiveTestSession> {
   const [sub, extraBank] = await Promise.all([
     ensureSubjectLoaded(subjectId),
-    ensurePracticeExtraBankLoaded(),
+    ensurePracticeExtraBankLoaded(subjectId),
   ]);
-  const extra = extraBank[subjectId] || {};
+  const extra = extraBank;
   const chMap: Record<number, string> = {};
   sub.chapters.forEach((c) => {
     chMap[c.id] = c.titleHindi;
@@ -1489,11 +1555,10 @@ function getPracticeSetsCatalog(): PracticeCatalogItem[] {
       totalMarks: p.totalMarks,
       durationMinutes: p.durationMinutes || 195,
       predictedTopics: p.predictedTopics || [],
-      mcqCount: p.mcqs.length,
-      shortCount: p.shortQuestions.length,
-      longCount: p.longQuestions.length,
+      mcqCount: p.mcqCount ?? p.mcqs?.length ?? 0,
+      shortCount: p.shortCount ?? p.shortQuestions?.length ?? 0,
+      longCount: p.longCount ?? p.longQuestions?.length ?? 0,
       sourceType: 'model',
-      paperRef: p,
     });
   });
 
@@ -1623,8 +1688,11 @@ async function buildSessionFromCatalogItem(
   modeOverride?: PracticeMode,
 ): Promise<ActiveTestSession> {
   const mode = modeOverride || state.launchPracticeMode || 'timed';
-  if (item.sourceType === 'model' && item.paperRef) {
-    const p = item.paperRef;
+  if (item.sourceType === 'model') {
+    const p = await ensureModelPaperLoaded(item.subjectId, item.id);
+    const mcqs = p.mcqs || [];
+    const shortQuestions = p.shortQuestions || [];
+    const longQuestions = p.longQuestions || [];
     return {
       id: `${p.id}-${Date.now()}`,
       subjectId: p.subjectId,
@@ -1633,12 +1701,12 @@ async function buildSessionFromCatalogItem(
       durationMinutes: p.durationMinutes || 195,
       remainingSec: (p.durationMinutes || 195) * 60,
       practiceMode: mode,
-      mcqChoiceCap: p.mcqChoiceCap || Math.max(1, Math.floor(p.mcqs.length / 2)),
-      shortChoiceCap: p.shortChoiceCap || Math.max(1, Math.floor(p.shortQuestions.length / 2)),
-      longChoiceCap: p.longChoiceCap || Math.max(1, Math.floor(p.longQuestions.length / 2)),
-      mcqs: p.mcqs || [],
-      shortQuestions: p.shortQuestions || [],
-      longQuestions: p.longQuestions || [],
+      mcqChoiceCap: p.mcqChoiceCap || Math.max(1, Math.floor(mcqs.length / 2)),
+      shortChoiceCap: p.shortChoiceCap || Math.max(1, Math.floor(shortQuestions.length / 2)),
+      longChoiceCap: p.longChoiceCap || Math.max(1, Math.floor(longQuestions.length / 2)),
+      mcqs,
+      shortQuestions,
+      longQuestions,
       mcqAnswers: {},
       shortDrafts: {},
       shortScores: {},
@@ -3293,7 +3361,9 @@ function bindEvents(): void {
 
 async function init(): Promise<void> {
   try {
-    state.subjectsIndex = await fetchJson<SubjectSummary[]>('./notes_data/subjects_index.json');
+    state.subjectsIndex = normalizeSubjectsIndex(
+      await fetchJson<unknown>('./notes_data/subjects_index.json'),
+    );
     const validSub = state.subjectsIndex.some((s) => s.id === state.activeSubjectId)
       ? state.activeSubjectId
       : 'biology';
@@ -3309,11 +3379,7 @@ async function init(): Promise<void> {
         if (state.settings.themeMode === 'system') applyDocumentTheme('system');
       });
     }
-    await Promise.all([
-      ensureSubjectLoaded(validSub),
-      ensureModelPapersLoaded(),
-      ensurePracticeExtraBankLoaded(),
-    ]);
+    await Promise.all([ensureSubjectLoaded(validSub), ensureModelPapersLoaded()]);
     renderApp();
   } catch (err) {
     const root = document.getElementById('app');
