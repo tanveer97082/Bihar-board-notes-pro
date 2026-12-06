@@ -201,7 +201,7 @@ object PrintOptimizerManager {
         for (mm in 0..wMm) {
             val isCm = mm % 10 == 0
             val isHalf = !isCm && mm % 5 == 0
-            val h = if (isCm) 12 else if (isHalf) 7.5f else 4.2f
+            val h = if (isCm) 12f else if (isHalf) 7.5f else 4.2f
             val col = if (isCm) "#0f172a" else if (isHalf) "#334155" else "#94a3b8"
             val sw = if (isCm) "0.42" else "0.24"
             ticks.append("<line x1=\"$mm\" y1=\"24\" x2=\"$mm\" y2=\"${24f - h}\" stroke=\"$col\" stroke-width=\"$sw\"/>")
@@ -214,7 +214,7 @@ object PrintOptimizerManager {
                 }
                 val lx = when (mm) {
                     0 -> "0.8"
-                    wMm -> "${wMm - 0.8f}"
+                    wMm -> "${wMm.toFloat() - 0.8f}"
                     else -> mm.toString()
                 }
                 val txt = if (cm == 0) "0" else cm.toString()
@@ -260,7 +260,7 @@ object PrintOptimizerManager {
         for (mm in 0..hMm) {
             val isCm = mm % 10 == 0
             val isHalf = !isCm && mm % 5 == 0
-            val w = if (isCm) 11 else if (isHalf) 7f else 4f
+            val w = if (isCm) 11f else if (isHalf) 7f else 4f
             val col = if (isCm) "#0f172a" else if (isHalf) "#334155" else "#94a3b8"
             val sw = if (isCm) "0.42" else "0.24"
             ticks.append("<line x1=\"24\" y1=\"$mm\" x2=\"${24f - w}\" y2=\"$mm\" stroke=\"$col\" stroke-width=\"$sw\"/>")
@@ -268,7 +268,7 @@ object PrintOptimizerManager {
                 val cm = mm / 10
                 val ly = when (mm) {
                     0 -> "3.5"
-                    hMm -> "${hMm - 0.8f}"
+                    hMm -> "${hMm.toFloat() - 0.8f}"
                     else -> "${mm + 1.2f}"
                 }
                 ticks.append("<text x=\"10.5\" y=\"$ly\" text-anchor=\"end\" font-size=\"3.4\" font-weight=\"700\" fill=\"#0f172a\" font-family=\"monospace\">$cm</text>")

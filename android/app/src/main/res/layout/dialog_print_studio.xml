@@ -580,7 +580,6 @@
                 android:textSize="11.5sp" />
 
             <CheckBox
-                android:id="@+id/switchShowDiagrams"
                 android:id="@+id/switchShowPageHeader"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
