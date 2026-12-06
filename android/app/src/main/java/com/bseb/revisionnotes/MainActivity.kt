@@ -81,6 +81,8 @@ class MainActivity : AppCompatActivity() {
     private var dashboardPortalLoaded: Boolean = false
     private var testsPortalLoaded: Boolean = false
     private var suppressSpinnerCallbacks: Boolean = false
+    private var isProgrammaticTabSelect: Boolean = false
+    private var isSyncingStudioModal: Boolean = false
     private var subjectLoadJob: Job? = null
     private var notesRenderJob: Job? = null
     private var testsPortalLoadJob: Job? = null
@@ -213,6 +215,7 @@ class MainActivity : AppCompatActivity() {
         onChange: (checkedId: Int, isChecked: Boolean) -> Unit
     ) {
         group.addOnButtonCheckedListener { _, checkedId, isChecked ->
+            if (isSyncingStudioModal) return@addOnButtonCheckedListener
             runUiSafely(action) { onChange(checkedId, isChecked) }
         }
     }
@@ -223,6 +226,7 @@ class MainActivity : AppCompatActivity() {
         onChange: (isChecked: Boolean) -> Unit
     ) {
         button.setOnCheckedChangeListener { _, isChecked ->
+            if (isSyncingStudioModal) return@setOnCheckedChangeListener
             runUiSafely(action) { onChange(isChecked) }
         }
     }
@@ -255,32 +259,33 @@ class MainActivity : AppCompatActivity() {
     private fun populateDropdownAdapters() {
         val dark = AppPreferences.isDarkThemeActive(this)
         suppressSpinnerCallbacks = true
+        try {
+            val subjectLabels = subjectSummaries.map { sub ->
+                if (sub.id == "urdu") "${sub.nameHindi} (${sub.nameEnglish})"
+                else "${sub.nameHindi} (${sub.shortCode})"
+            }
+            binding.spinnerSubject.adapter = buildThemedSpinnerAdapter(subjectLabels, dark)
+            val activeSubIdx = subjectSummaries.indexOfFirst { it.id == activeSubject?.id }.coerceAtLeast(0)
+            if (subjectLabels.isNotEmpty()) {
+                binding.spinnerSubject.setSelection(activeSubIdx, false)
+            }
 
-        val subjectLabels = subjectSummaries.map { sub ->
-            if (sub.id == "urdu") "${sub.nameHindi} (${sub.nameEnglish})"
-            else "${sub.nameHindi} (${sub.shortCode})"
+            val isUrdu = activeSubject?.id == "urdu"
+            val scopeLabels = if (isUrdu) {
+                listOf("۱ سبق (Single Chapter)", "مکمل اکائی (Complete Unit)", "مکمل کتاب (Full Book)")
+            } else {
+                listOf("1 अध्याय (Single Chapter)", "पूर्ण इकाई (Complete Unit)", "पूरी पुस्तक (Full Subject Book)")
+            }
+            binding.spinnerScope.adapter = buildThemedSpinnerAdapter(scopeLabels, dark)
+            val scopeIdx = when (activeScope) {
+                ExportScope.SINGLE -> 0
+                ExportScope.UNIT -> 1
+                ExportScope.BOOK -> 2
+            }
+            binding.spinnerScope.setSelection(scopeIdx, false)
+        } finally {
+            suppressSpinnerCallbacks = false
         }
-        binding.spinnerSubject.adapter = buildThemedSpinnerAdapter(subjectLabels, dark)
-        val activeSubIdx = subjectSummaries.indexOfFirst { it.id == activeSubject?.id }.coerceAtLeast(0)
-        if (subjectLabels.isNotEmpty()) {
-            binding.spinnerSubject.setSelection(activeSubIdx, false)
-        }
-
-        val isUrdu = activeSubject?.id == "urdu"
-        val scopeLabels = if (isUrdu) {
-            listOf("۱ سبق (Single Chapter)", "مکمل اکائی (Complete Unit)", "مکمل کتاب (Full Book)")
-        } else {
-            listOf("1 अध्याय (Single Chapter)", "पूर्ण इकाई (Complete Unit)", "पूरी पुस्तक (Full Subject Book)")
-        }
-        binding.spinnerScope.adapter = buildThemedSpinnerAdapter(scopeLabels, dark)
-        val scopeIdx = when (activeScope) {
-            ExportScope.SINGLE -> 0
-            ExportScope.UNIT -> 1
-            ExportScope.BOOK -> 2
-        }
-        binding.spinnerScope.setSelection(scopeIdx, false)
-
-        suppressSpinnerCallbacks = false
     }
 
     private fun applyLiveThemeToUi() {
@@ -925,6 +930,7 @@ class MainActivity : AppCompatActivity() {
         binding.bottomNav.isItemActiveIndicatorEnabled = false
         binding.bottomNav.selectedItemId = R.id.nav_dashboard
         binding.bottomNav.setOnItemSelectedListener { item ->
+            if (isProgrammaticTabSelect || item.itemId == activeTabId) return@setOnItemSelectedListener true
             try {
                 switchTab(item.itemId)
                 true
@@ -959,7 +965,12 @@ class MainActivity : AppCompatActivity() {
         binding.testsTabContainer.visibility = if (tabId == R.id.nav_tests) View.VISIBLE else View.GONE
 
         if (binding.bottomNav.selectedItemId != tabId) {
-            binding.bottomNav.selectedItemId = tabId
+            isProgrammaticTabSelect = true
+            try {
+                binding.bottomNav.selectedItemId = tabId
+            } finally {
+                isProgrammaticTabSelect = false
+            }
         }
 
         when (tabId) {
@@ -1358,56 +1369,61 @@ class MainActivity : AppCompatActivity() {
     }
 
     private fun syncStudioModalViews(b: DialogPrintStudioBinding) {
-        b.orientationToggleGroup.check(
-            if (printState.isLandscape) R.id.btnOrientLandscape else R.id.btnOrientPortrait
-        )
-        b.btnCol3.isEnabled = printState.isLandscape
-        b.btnCol3.alpha = if (printState.isLandscape) 1.0f else 0.45f
-        b.colToggleGroup.check(
-            when (printState.effectiveColumns) {
-                1 -> R.id.btnCol1
-                3 -> R.id.btnCol3
-                else -> R.id.btnCol2
-            }
-        )
-        b.inkToggleGroup.check(
-            when (printState.inkMode) {
-                InkMode.ECO_COLOR -> R.id.btnInkEco
-                InkMode.PURE_BW -> R.id.btnInkBw
-                InkMode.FULL_COLOR -> R.id.btnInkFull
-            }
-        )
-        b.scaleToggleGroup.check(
-            if (printState.realPhysicalScale) R.id.btnScaleReal else R.id.btnScaleFit
-        )
-        val fontProgress = ((printState.fontSizePx - 8.5f) * 2.0f).roundToInt().coerceIn(0, 12)
-        b.seekFontSize.progress = fontProgress
-        b.tvFontSizeValue.text = PrintOptimizerManager.getReadabilityLabel(printState.fontSizePx)
+        isSyncingStudioModal = true
+        try {
+            b.orientationToggleGroup.check(
+                if (printState.isLandscape) R.id.btnOrientLandscape else R.id.btnOrientPortrait
+            )
+            b.btnCol3.isEnabled = printState.isLandscape
+            b.btnCol3.alpha = if (printState.isLandscape) 1.0f else 0.45f
+            b.colToggleGroup.check(
+                when (printState.effectiveColumns) {
+                    1 -> R.id.btnCol1
+                    3 -> R.id.btnCol3
+                    else -> R.id.btnCol2
+                }
+            )
+            b.inkToggleGroup.check(
+                when (printState.inkMode) {
+                    InkMode.ECO_COLOR -> R.id.btnInkEco
+                    InkMode.PURE_BW -> R.id.btnInkBw
+                    InkMode.FULL_COLOR -> R.id.btnInkFull
+                }
+            )
+            b.scaleToggleGroup.check(
+                if (printState.realPhysicalScale) R.id.btnScaleReal else R.id.btnScaleFit
+            )
+            val fontProgress = ((printState.fontSizePx - 8.5f) * 2.0f).roundToInt().coerceIn(0, 12)
+            b.seekFontSize.progress = fontProgress
+            b.tvFontSizeValue.text = PrintOptimizerManager.getReadabilityLabel(printState.fontSizePx)
 
-        b.marginToggleGroup.check(
-            when (printState.marginMm) {
-                4 -> R.id.btnMargin4
-                14 -> R.id.btnMargin14
-                else -> R.id.btnMargin8
-            }
-        )
-        b.lineSpacingToggleGroup.check(
-            when (printState.lineHeight) {
-                1.25f -> R.id.btnLineSpacing125
-                1.6f -> R.id.btnLineSpacing16
-                else -> R.id.btnLineSpacing14
-            }
-        )
+            b.marginToggleGroup.check(
+                when (printState.marginMm) {
+                    4 -> R.id.btnMargin4
+                    14 -> R.id.btnMargin14
+                    else -> R.id.btnMargin8
+                }
+            )
+            b.lineSpacingToggleGroup.check(
+                when (printState.lineHeight) {
+                    1.25f -> R.id.btnLineSpacing125
+                    1.6f -> R.id.btnLineSpacing16
+                    else -> R.id.btnLineSpacing14
+                }
+            )
 
-        b.switchHideAnswers.isChecked = printState.hideAnswers
-        b.switchShowTheory.isChecked = printState.includeTheory
-        b.switchShowDiagrams.isChecked = printState.includeDiagrams
-        b.switchShowTables.isChecked = printState.includeTables
-        b.switchShowVvi.isChecked = printState.includeVvi
-        b.switchShowObjectivePyqs.isChecked = printState.includeObjectivePyqs
-        b.switchShowShortPyqs.isChecked = printState.includeShortPyqs
-        b.switchShowLongPyqs.isChecked = printState.includeLongPyqs
-        b.switchShowPageHeader.isChecked = printState.includePageHeader
+            b.switchHideAnswers.isChecked = printState.hideAnswers
+            b.switchShowTheory.isChecked = printState.includeTheory
+            b.switchShowDiagrams.isChecked = printState.includeDiagrams
+            b.switchShowTables.isChecked = printState.includeTables
+            b.switchShowVvi.isChecked = printState.includeVvi
+            b.switchShowObjectivePyqs.isChecked = printState.includeObjectivePyqs
+            b.switchShowShortPyqs.isChecked = printState.includeShortPyqs
+            b.switchShowLongPyqs.isChecked = printState.includeLongPyqs
+            b.switchShowPageHeader.isChecked = printState.includePageHeader
+        } finally {
+            isSyncingStudioModal = false
+        }
 
         updateStudioEstimateBanner()
     }
