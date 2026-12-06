@@ -432,6 +432,40 @@ function esc(value: unknown): string {
     .replace(/"/g, '&quot;');
 }
 
+/**
+ * Web-app equivalent of the exam-portal showActionError notice: a temporary
+ * fixed alert toast. No stored question/year data is touched.
+ */
+function showActionError(message: string): void {
+  const detail = String(message ?? 'Unknown error');
+  try {
+    const existing = document.querySelector('.app-action-error');
+    if (existing) existing.remove();
+    const notice = document.createElement('div');
+    notice.className = 'app-action-error';
+    notice.setAttribute('role', 'alert');
+    notice.textContent = 'This action could not be completed. ' + detail;
+    Object.assign(notice.style, {
+      position: 'fixed',
+      zIndex: '99999',
+      left: '12px',
+      right: '12px',
+      bottom: '16px',
+      padding: '12px 14px',
+      borderRadius: '8px',
+      background: '#7f1d1d',
+      color: '#fff',
+      font: '14px system-ui, sans-serif',
+      boxShadow: '0 4px 18px rgba(0,0,0,.25)',
+    });
+    document.body.appendChild(notice);
+    window.setTimeout(() => notice.remove(), 6000);
+  } catch {
+    // ignore DOM failures while reporting an error
+  }
+}
+
+
 function isHundredMarkSubject(subjectId: string): boolean {
   return ['mathematics', 'english', 'urdu'].includes(subjectId);
 }
