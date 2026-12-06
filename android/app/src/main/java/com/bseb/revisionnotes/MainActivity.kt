@@ -2,7 +2,6 @@ package com.bseb.revisionnotes
 
 import android.annotation.SuppressLint
 import android.content.Intent
-import android.content.pm.PackageManager
 import android.content.res.ColorStateList
 import android.content.res.Configuration
 import android.graphics.Color
@@ -31,6 +30,8 @@ import androidx.activity.OnBackPressedCallback
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.appcompat.app.AppCompatActivity
 import androidx.core.content.ContextCompat
+import androidx.core.view.ViewCompat
+import androidx.core.view.WindowInsetsCompat
 import androidx.core.view.WindowInsetsControllerCompat
 import androidx.lifecycle.lifecycleScope
 import androidx.webkit.WebSettingsCompat
@@ -72,7 +73,6 @@ class MainActivity : AppCompatActivity() {
     private var printState: PrintOptimizerState = PrintOptimizerState()
     private var activeSubjectSummary: SubjectSummaryModel? = null
     private var pendingDiagramSlotId: String? = null
-    private var pendingSilentPdfAfterPermission: Boolean = false
     private var pendingTestLaunchPayload: String? = null
     private var testsWebViewReady: Boolean = false
     private var dashboardWebViewReady: Boolean = false
@@ -1184,6 +1184,22 @@ class MainActivity : AppCompatActivity() {
         val dialog = BottomSheetDialog(this)
         val modalBinding = DialogPrintStudioBinding.inflate(layoutInflater)
         dialog.setContentView(modalBinding.root)
+        dialog.setOnShowListener {
+            val actions = modalBinding.studioExportActions
+            val originalBottomPadding = actions.paddingBottom
+            ViewCompat.setOnApplyWindowInsetsListener(actions) { view, insets ->
+                val bottomInset = insets.getInsets(WindowInsetsCompat.Type.systemBars()).bottom
+                val extraPadding = (16 * resources.displayMetrics.density).roundToInt()
+                view.setPadding(
+                    view.paddingLeft,
+                    view.paddingTop,
+                    view.paddingRight,
+                    originalBottomPadding + bottomInset + extraPadding
+                )
+                insets
+            }
+            dialog.window?.decorView?.let { ViewCompat.requestApplyInsets(it) }
+        }
         activeStudioBinding = modalBinding
         activeStudioDialog = dialog
 
@@ -1357,7 +1373,7 @@ class MainActivity : AppCompatActivity() {
 
         setSafeClickListener(modalBinding.btnSilentA4Pdf, "Export A4 PDF") {
             dialog.dismiss()
-            runWhenNotesReady { triggerSilentPdfExport() }
+            runWhenNotesReady { triggerA4SaveExport() }
         }
 
         dialog.setOnDismissListener {
@@ -1457,45 +1473,17 @@ class MainActivity : AppCompatActivity() {
         }
     }
 
-    private fun triggerSilentPdfExport() {
+    private fun triggerA4SaveExport() {
         if (!notesDocumentReady || activeSubject?.chapters.isNullOrEmpty()) {
             showActionError("Select an available subject before exporting.")
             return
         }
-        runUiSafely("Export A4 PDF") {
-            if (!StoragePermissionHelper.hasLegacyStoragePermission(this)) {
-                pendingSilentPdfAfterPermission = true
-                StoragePermissionHelper.requestLegacyStoragePermission(this)
-                return@runUiSafely
-            }
-            val fileName = buildExportFileName()
-            Toast.makeText(this, "A4 PDF बन रहा है: $fileName...", Toast.LENGTH_SHORT).show()
-            PdfExportHelper.exportSilentA4Pdf(
-                this,
-                binding.notesWebView,
-                fileName,
-                printState.isLandscape,
-                printState.marginMm,
-                object : PdfExportHelper.PdfExportCallback {
-                    override fun onSuccess(savedLocation: String) {
-                        runOnUiThread {
-                            if (!isFinishing && !isDestroyed) {
-                                Toast.makeText(this@MainActivity, "PDF सेव हुआ: $savedLocation", Toast.LENGTH_LONG).show()
-                            }
-                        }
-                    }
-
-                    override fun onError(errorMessage: String) {
-                        runOnUiThread {
-                            if (!isFinishing && !isDestroyed) {
-                                Toast.makeText(this@MainActivity, "PDF त्रुटि: $errorMessage", Toast.LENGTH_LONG).show()
-                            }
-                        }
-                    }
-
-                }
-            )
-        }
+        Toast.makeText(
+            this,
+            "Choose “Save as PDF” in the Android print dialog to save this A4 document.",
+            Toast.LENGTH_LONG
+        ).show()
+        triggerPrintManagerExport()
     }
 
     private fun runWhenNotesReady(action: () -> Unit) {
@@ -1507,24 +1495,6 @@ class MainActivity : AppCompatActivity() {
         } else {
             pendingNotesAction = action
             showActionError("Preparing the selected A4 document…")
-        }
-    }
-
-    override fun onRequestPermissionsResult(
-        requestCode: Int,
-        permissions: Array<out String>,
-        grantResults: IntArray
-    ) {
-        super.onRequestPermissionsResult(requestCode, permissions, grantResults)
-        if (requestCode == StoragePermissionHelper.REQ_STORAGE_PERMISSION) {
-            val granted = grantResults.isNotEmpty() && grantResults[0] == PackageManager.PERMISSION_GRANTED
-            if (granted && pendingSilentPdfAfterPermission) {
-                pendingSilentPdfAfterPermission = false
-                triggerSilentPdfExport()
-            } else {
-                pendingSilentPdfAfterPermission = false
-                Toast.makeText(this, "PDF सेव करने हेतु स्टोरेज अनुमति आवश्यक है।", Toast.LENGTH_SHORT).show()
-            }
         }
     }
 

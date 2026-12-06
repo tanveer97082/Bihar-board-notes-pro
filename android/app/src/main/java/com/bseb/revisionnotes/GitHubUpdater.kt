@@ -53,9 +53,10 @@ object GitHubUpdater {
     private const val LATEST_RELEASE_API =
         "https://api.github.com/repos/tanveer97082/Bihar-board-notes-pro/releases/latest"
 
-    suspend fun checkLatestRelease(): UpdateCheckResult = withContext(Dispatchers.IO) {
+    suspend fun checkLatestRelease(context: Context): UpdateCheckResult = withContext(Dispatchers.IO) {
         var conn: HttpURLConnection? = null
         try {
+            val installedVersion = context.applicationContext.getInstalledAppVersion()
             val url = URL(LATEST_RELEASE_API)
             conn = (url.openConnection() as HttpURLConnection).apply {
                 requestMethod = "GET"
@@ -63,7 +64,7 @@ object GitHubUpdater {
                 readTimeout = 12000
                 instanceFollowRedirects = true
                 setRequestProperty("Accept", "application/vnd.github+json")
-                setRequestProperty("User-Agent", "BSEB-Notes-Studio-Android/${BuildConfig.VERSION_NAME}")
+                setRequestProperty("User-Agent", "BSEB-Notes-Studio-Android/${installedVersion.name}")
             }
 
             val status = conn.responseCode
@@ -112,13 +113,13 @@ object GitHubUpdater {
 
             val isNewer = isRemoteVersionNewer(
                 remoteTag = tagName,
-                installedVersionName = BuildConfig.VERSION_NAME,
-                installedVersionCode = BuildConfig.VERSION_CODE
+                installedVersionName = installedVersion.name,
+                installedVersionCode = installedVersion.code
             )
 
             if (!isNewer) {
                 return@withContext UpdateCheckResult.UpToDate(
-                    currentVersion = BuildConfig.VERSION_NAME,
+                    currentVersion = installedVersion.name,
                     latestTag = tagName
                 )
             }
@@ -145,7 +146,7 @@ object GitHubUpdater {
     fun isRemoteVersionNewer(
         remoteTag: String,
         installedVersionName: String,
-        installedVersionCode: Int
+        installedVersionCode: Long
     ): Boolean {
         val cleanRemote = remoteTag.trim().removePrefix("v").removePrefix("V")
         val cleanLocal = installedVersionName.trim().removePrefix("v").removePrefix("V")
@@ -153,7 +154,11 @@ object GitHubUpdater {
 
         if (cleanRemote.isEmpty()) return false
 
-        val remoteBase = cleanRemote.substringBefore("-")
+        val remoteBase = Regex("(?:^|[-_])v?(\\d+(?:\\.\\d+){1,3})(?:$|[-_])", RegexOption.IGNORE_CASE)
+            .find(remoteTag.trim())
+            ?.groupValues
+            ?.getOrNull(1)
+            ?: cleanRemote.substringBefore("-")
         val remoteSemver = parseVersionParts(remoteBase)
         val localSemver = parseVersionParts(cleanLocal)
 
@@ -171,7 +176,7 @@ object GitHubUpdater {
         val buildMatch = Regex("(?:build|run|rev|r)[._-]?(\\d+)", RegexOption.IGNORE_CASE).find(cleanRemote)
         val remoteBuildNum = buildMatch?.groupValues?.getOrNull(1)?.toIntOrNull()
         if (remoteBuildNum != null) {
-            return remoteBuildNum > installedVersionCode
+            return remoteBuildNum.toLong() > installedVersionCode
         }
 
         // If tags differ and remote isn't strictly older SemVer, check if exact tag differs when non-semver (e.g. latest-apk-2026)
@@ -219,7 +224,10 @@ object GitHubUpdater {
                 connectTimeout = 15000
                 readTimeout = 30000
                 instanceFollowRedirects = true
-                setRequestProperty("User-Agent", "BSEB-Notes-Studio-Android/${BuildConfig.VERSION_NAME}")
+                setRequestProperty(
+                    "User-Agent",
+                    "BSEB-Notes-Studio-Android/${context.getInstalledAppVersion().name}"
+                )
             }
 
             val status = conn.responseCode

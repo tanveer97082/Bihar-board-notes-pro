@@ -7,12 +7,17 @@ android {
     namespace = "com.bseb.revisionnotes"
     compileSdk = 35
 
+    val githubRunNumber = (System.getenv("ANDROID_BUILD_NUMBER") ?: System.getenv("GITHUB_RUN_NUMBER"))
+        ?.toIntOrNull()
+        ?.takeIf { it > 0 }
+        ?: 1
+
     defaultConfig {
         applicationId = "com.bseb.revisionnotes"
         minSdk = 24
         targetSdk = 35
-        versionCode = 1
-        versionName = "1.0.0"
+        versionCode = 100_000 + githubRunNumber
+        versionName = "1.0.$githubRunNumber"
 
         vectorDrawables {
             useSupportLibrary = true

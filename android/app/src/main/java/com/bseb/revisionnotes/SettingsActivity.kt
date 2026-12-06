@@ -207,8 +207,9 @@ class SettingsActivity : AppCompatActivity() {
     }
 
     private fun setupGitHubUpdaterCard() {
+        val installedVersion = getInstalledAppVersion()
         binding.tvInstalledVersion.text =
-            "Installed Version: v${BuildConfig.VERSION_NAME} (Build ${BuildConfig.VERSION_CODE})"
+            "Installed Version: v${installedVersion.name.removePrefix("v")} (Build ${installedVersion.code})"
 
         binding.btnCheckUpdates.setOnClickListener {
             runUiSafely("Check for updates") { runManualUpdateCheck() }
@@ -240,7 +241,7 @@ class SettingsActivity : AppCompatActivity() {
 
         lifecycleScope.launch {
             try {
-                when (val result = GitHubUpdater.checkLatestRelease()) {
+                when (val result = GitHubUpdater.checkLatestRelease(this@SettingsActivity)) {
                     is UpdateCheckResult.UpdateAvailable -> {
                         val rel = result.release
                         latestRelease = rel

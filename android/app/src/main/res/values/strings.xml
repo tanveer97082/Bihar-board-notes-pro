@@ -15,7 +15,7 @@
     <string name="search_chapters_hint">अध्याय या इकाई खोजें...</string>
     <string name="studio_modal_title">A4 Print Optimizer Studio</string>
     <string name="btn_print_pdf">प्रिंट / System PDF</string>
-    <string name="btn_save_silent_pdf">सेव Silent A4 PDF</string>
+    <string name="btn_save_silent_pdf">सेव / प्रिंट A4 PDF</string>
     <string name="preset_pocket">Pocket Cheat-Sheet</string>
     <string name="preset_exam">Exam Print</string>
     <string name="preset_large">Large Print</string>
