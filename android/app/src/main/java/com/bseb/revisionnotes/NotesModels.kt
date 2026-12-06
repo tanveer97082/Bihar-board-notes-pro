@@ -12,17 +12,33 @@ enum class InkMode(val cssClass: String) {
     PURE_BW("bw-mode")
 }
 
+enum class PageOrientation(val widthMm: Int, val heightMm: Int, val cssSize: String) {
+    PORTRAIT(210, 297, "A4 portrait"),
+    LANDSCAPE(297, 210, "A4 landscape")
+}
+
 data class PrintOptimizerState(
-    val fontSizePx: Float = 12.0f,
-    val lineHeight: Float = 1.45f,
+    val fontSizePx: Float = 11.5f,
+    val lineHeight: Float = 1.38f,
     val marginMm: Int = 8,
-    val isTwoColumn: Boolean = false,
+    val columnCount: Int = 2,
+    val orientation: PageOrientation = PageOrientation.PORTRAIT,
     val inkMode: InkMode = InkMode.FULL_COLOR,
     val hideAnswers: Boolean = false,
     val includeDiagrams: Boolean = true,
     val includeTables: Boolean = true,
     val realPhysicalScale: Boolean = false
-)
+) {
+    val isLandscape: Boolean
+        get() = orientation == PageOrientation.LANDSCAPE
+
+    val effectiveColumns: Int
+        get() = when {
+            columnCount >= 3 && isLandscape -> 3
+            columnCount >= 2 -> 2
+            else -> 1
+        }
+}
 
 data class PrintEstimate(
     val pages: Int,
@@ -38,6 +54,15 @@ data class UnitModel(
     val titleEnglish: String,
     val bsebWeightage: String,
     val chapterIds: List<Int>
+)
+
+data class ChapterSummaryModel(
+    val id: Int,
+    val unitId: String,
+    val unitLabel: String,
+    val titleHindi: String,
+    val titleEnglish: String,
+    val bsebMarksRange: String
 )
 
 data class KeyPointGroupModel(
@@ -106,7 +131,8 @@ data class SubjectSummaryModel(
     val shortCode: String,
     val totalMarksLabel: String,
     val subtitleHindi: String,
-    val units: List<UnitModel>
+    val units: List<UnitModel>,
+    val chapterSummaries: List<ChapterSummaryModel>
 )
 
 data class SubjectFullModel(

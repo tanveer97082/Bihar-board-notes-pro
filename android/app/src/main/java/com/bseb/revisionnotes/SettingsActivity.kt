@@ -1,0 +1,353 @@
+package com.bseb.revisionnotes
+
+import android.content.res.ColorStateList
+import android.content.res.Configuration
+import android.graphics.Color
+import android.os.Bundle
+import android.os.Environment
+import android.view.View
+import android.webkit.WebView
+import android.widget.AdapterView
+import android.widget.ArrayAdapter
+import android.widget.Toast
+import androidx.activity.result.contract.ActivityResultContracts
+import androidx.appcompat.app.AppCompatActivity
+import androidx.core.content.ContextCompat
+import androidx.lifecycle.lifecycleScope
+import com.bseb.revisionnotes.databinding.ActivitySettingsBinding
+import com.google.android.material.dialog.MaterialAlertDialogBuilder
+import kotlinx.coroutines.launch
+import java.io.File
+
+/**
+ * Dedicated Settings screen for BSEB Notes Studio:
+ * 1. Appearance & Theme Selector (Pure Pitch-Black AMOLED #000000, Crisp Pure White #FFFFFF, Follow System)
+ * 2. Study & Test Preferences (Default Subject, Default Print Preset, Reset Analytics / Clear Cache)
+ * 3. Manual-only GitHub Releases APK Updater (zero automatic popups on app launch)
+ */
+class SettingsActivity : AppCompatActivity() {
+
+    private lateinit var binding: ActivitySettingsBinding
+    private var latestRelease: GitHubReleaseInfo? = null
+    private var pendingInstallApkFile: File? = null
+    private var isUpdatingThemeUi: Boolean = false
+
+    private val subjectOptions = listOf(
+        "biology" to "जीव विज्ञान (Biology)",
+        "physics" to "भौतिकी (Physics)",
+        "chemistry" to "रसायन विज्ञान (Chemistry)",
+        "mathematics" to "गणित (Mathematics)",
+        "hindi" to "हिंदी (Hindi)",
+        "english" to "अंग्रेजी (English)",
+        "urdu" to "اردو (Urdu)"
+    )
+
+    private val unknownSourcesLauncher = registerForActivityResult(
+        ActivityResultContracts.StartActivityForResult()
+    ) {
+        val apkFile = pendingInstallApkFile
+        if (apkFile != null && apkFile.exists()) {
+            when (val res = GitHubUpdater.installApk(this, apkFile)) {
+                ApkInstallResult.InstallerLaunched -> {
+                    pendingInstallApkFile = null
+                }
+                is ApkInstallResult.NeedsUnknownSourcesPermission -> {
+                    Toast.makeText(
+                        this,
+                        "Please allow 'Install unknown apps' for BSEB Notes Studio to complete the update.",
+                        Toast.LENGTH_LONG
+                    ).show()
+                }
+                is ApkInstallResult.Error -> {
+                    Toast.makeText(this, res.message, Toast.LENGTH_LONG).show()
+                }
+            }
+        }
+    }
+
+    override fun onCreate(savedInstanceState: Bundle?) {
+        AppPreferences.applyNightMode(AppPreferences.getThemeMode(this))
+        super.onCreate(savedInstanceState)
+        binding = ActivitySettingsBinding.inflate(layoutInflater)
+        setContentView(binding.root)
+
+        binding.btnSettingsBack.setOnClickListener { finish() }
+
+        setupAppearanceCard()
+        setupStudyPreferencesCard()
+        setupGitHubUpdaterCard()
+        applyCurrentThemePalette()
+    }
+
+    override fun onConfigurationChanged(newConfig: Configuration) {
+        super.onConfigurationChanged(newConfig)
+        applyCurrentThemePalette()
+    }
+
+    private fun setupAppearanceCard() {
+        isUpdatingThemeUi = true
+        when (AppPreferences.getThemeMode(this)) {
+            AppThemeMode.AMOLED_DARK -> binding.rbThemeAmoled.isChecked = true
+            AppThemeMode.LIGHT -> binding.rbThemeLight.isChecked = true
+            AppThemeMode.SYSTEM -> binding.rbThemeSystem.isChecked = true
+        }
+        isUpdatingThemeUi = false
+
+        binding.radioGroupTheme.setOnCheckedChangeListener { _, checkedId ->
+            if (isUpdatingThemeUi) return@setOnCheckedChangeListener
+            val chosen = when (checkedId) {
+                R.id.rbThemeAmoled -> AppThemeMode.AMOLED_DARK
+                R.id.rbThemeSystem -> AppThemeMode.SYSTEM
+                else -> AppThemeMode.LIGHT
+            }
+            AppPreferences.setThemeMode(this, chosen)
+            applyCurrentThemePalette()
+        }
+    }
+
+    private fun setupStudyPreferencesCard() {
+        val labels = subjectOptions.map { it.second }
+        val adapter = ArrayAdapter(this, android.R.layout.simple_spinner_item, labels).apply {
+            setDropDownViewResource(android.R.layout.simple_spinner_dropdown_item)
+        }
+        binding.spinnerDefaultSubject.adapter = adapter
+
+        val savedSubject = AppPreferences.getDefaultSubjectId(this)
+        val initialIdx = subjectOptions.indexOfFirst { it.first == savedSubject }.coerceAtLeast(0)
+        binding.spinnerDefaultSubject.setSelection(initialIdx, false)
+
+        binding.spinnerDefaultSubject.onItemSelectedListener = object : AdapterView.OnItemSelectedListener {
+            override fun onItemSelected(parent: AdapterView<*>?, view: View?, position: Int, id: Long) {
+                val selectedId = subjectOptions.getOrNull(position)?.first ?: return
+                AppPreferences.setDefaultSubjectId(this@SettingsActivity, selectedId)
+            }
+
+            override fun onNothingSelected(parent: AdapterView<*>?) = Unit
+        }
+
+        val savedPreset = AppPreferences.getDefaultPrintPreset(this)
+        binding.defaultPresetToggleGroup.check(
+            when (savedPreset) {
+                DefaultPrintPreset.POCKET -> R.id.btnDefaultPresetPocket
+                DefaultPrintPreset.LARGE -> R.id.btnDefaultPresetLarge
+                DefaultPrintPreset.EXAM -> R.id.btnDefaultPresetExam
+            }
+        )
+
+        binding.defaultPresetToggleGroup.addOnButtonCheckedListener { _, checkedId, isChecked ->
+            if (!isChecked) return@addOnButtonCheckedListener
+            val preset = when (checkedId) {
+                R.id.btnDefaultPresetPocket -> DefaultPrintPreset.POCKET
+                R.id.btnDefaultPresetLarge -> DefaultPrintPreset.LARGE
+                else -> DefaultPrintPreset.EXAM
+            }
+            AppPreferences.setDefaultPrintPreset(this, preset)
+        }
+
+        binding.btnResetAnalytics.setOnClickListener {
+            MaterialAlertDialogBuilder(this)
+                .setTitle("Reset Analytics & Cache?")
+                .setMessage("This will clear your test history, streak, chapter mastery stats, and downloaded temporary cache. Your offline notes & model papers stay intact.")
+                .setNegativeButton("Cancel", null)
+                .setPositiveButton("Reset") { _, _ ->
+                    AppPreferences.resetTestAnalytics(this)
+                    clearOfflineCaches()
+                    Toast.makeText(this, "Test analytics & cache cleared.", Toast.LENGTH_SHORT).show()
+                }
+                .show()
+        }
+    }
+
+    private fun clearOfflineCaches() {
+        try {
+            WebView(this).clearCache(true)
+        } catch (_: Exception) {
+        }
+        try {
+            val updatesDir = File(getExternalFilesDir(Environment.DIRECTORY_DOWNLOADS), "updates")
+            updatesDir.listFiles()?.forEach { it.delete() }
+        } catch (_: Exception) {
+        }
+    }
+
+    private fun setupGitHubUpdaterCard() {
+        binding.tvInstalledVersion.text =
+            "Installed Version: v${BuildConfig.VERSION_NAME} (Build ${BuildConfig.VERSION_CODE})"
+
+        binding.btnCheckUpdates.setOnClickListener {
+            runManualUpdateCheck()
+        }
+
+        binding.btnDownloadInstallApk.setOnClickListener {
+            val rel = latestRelease ?: return@setOnClickListener
+            downloadAndInstallRelease(rel)
+        }
+    }
+
+    private fun runManualUpdateCheck() {
+        binding.btnCheckUpdates.isEnabled = false
+        binding.btnCheckUpdates.text = "Checking GitHub Releases..."
+        binding.tvUpdateStatus.visibility = View.VISIBLE
+        binding.tvUpdateStatus.text = "Contacting github.com/tanveer97082/Bihar-board-notes-pro..."
+        binding.layoutReleaseDetails.visibility = View.GONE
+
+        lifecycleScope.launch {
+            when (val result = GitHubUpdater.checkLatestRelease()) {
+                is UpdateCheckResult.UpdateAvailable -> {
+                    val rel = result.release
+                    latestRelease = rel
+                    AppPreferences.setLastKnownRemoteTag(this@SettingsActivity, rel.tagName)
+
+                    binding.tvUpdateStatus.text = "New version available on GitHub Releases!"
+                    binding.tvReleaseTitle.text =
+                        "${rel.releaseName} (${rel.tagName})${if (rel.publishedAt.isNotEmpty()) " · ${rel.publishedAt}" else ""}"
+                    binding.tvReleaseSize.text =
+                        "APK Asset: ${rel.apkName} (${GitHubUpdater.formatBytes(rel.apkSizeBytes)})"
+                    binding.tvReleaseNotes.text = rel.releaseNotes
+                    binding.progressDownload.visibility = View.GONE
+                    binding.tvDownloadProgress.visibility = View.GONE
+                    binding.btnDownloadInstallApk.isEnabled = true
+                    binding.btnDownloadInstallApk.text = getString(R.string.btn_download_install_apk)
+                    binding.layoutReleaseDetails.visibility = View.VISIBLE
+                }
+
+                is UpdateCheckResult.UpToDate -> {
+                    latestRelease = null
+                    AppPreferences.setLastKnownRemoteTag(this@SettingsActivity, result.latestTag)
+                    binding.tvUpdateStatus.text =
+                        "You are up to date! Installed v${result.currentVersion} matches latest GitHub release (${result.latestTag})."
+                }
+
+                is UpdateCheckResult.NoApkInRelease -> {
+                    latestRelease = null
+                    binding.tvUpdateStatus.text =
+                        "Latest release (${result.latestTag}) does not contain an .apk asset yet."
+                }
+
+                is UpdateCheckResult.Error -> {
+                    latestRelease = null
+                    binding.tvUpdateStatus.text = "Update check failed: ${result.message}"
+                }
+            }
+
+            binding.btnCheckUpdates.isEnabled = true
+            binding.btnCheckUpdates.text = getString(R.string.btn_check_github_updates)
+        }
+    }
+
+    private fun downloadAndInstallRelease(release: GitHubReleaseInfo) {
+        binding.btnDownloadInstallApk.isEnabled = false
+        binding.btnCheckUpdates.isEnabled = false
+        binding.btnDownloadInstallApk.text = "Downloading APK..."
+        binding.progressDownload.visibility = View.VISIBLE
+        binding.progressDownload.progress = 0
+        binding.tvDownloadProgress.visibility = View.VISIBLE
+        binding.tvDownloadProgress.text = "Starting download..."
+
+        lifecycleScope.launch {
+            val downloadResult = GitHubUpdater.downloadApk(
+                context = this@SettingsActivity,
+                release = release
+            ) { pct, downloaded, total ->
+                binding.progressDownload.progress = pct
+                val totalLabel = if (total > 0L) GitHubUpdater.formatBytes(total) else "..."
+                binding.tvDownloadProgress.text =
+                    "Downloading ${GitHubUpdater.formatBytes(downloaded)} / $totalLabel ($pct%)"
+            }
+
+            downloadResult.onSuccess { apkFile ->
+                binding.progressDownload.progress = 100
+                binding.tvDownloadProgress.text = "Download complete. Opening Android installer..."
+                pendingInstallApkFile = apkFile
+
+                when (val installRes = GitHubUpdater.installApk(this@SettingsActivity, apkFile)) {
+                    ApkInstallResult.InstallerLaunched -> {
+                        binding.btnDownloadInstallApk.text = "Install Triggered"
+                    }
+                    is ApkInstallResult.NeedsUnknownSourcesPermission -> {
+                        Toast.makeText(
+                            this@SettingsActivity,
+                            "Grant 'Install unknown apps' permission to install the update.",
+                            Toast.LENGTH_LONG
+                        ).show()
+                        unknownSourcesLauncher.launch(installRes.settingsIntent)
+                    }
+                    is ApkInstallResult.Error -> {
+                        binding.tvDownloadProgress.text = "Install error: ${installRes.message}"
+                        Toast.makeText(this@SettingsActivity, installRes.message, Toast.LENGTH_LONG).show()
+                    }
+                }
+            }.onFailure { err ->
+                binding.tvDownloadProgress.text = "Download failed: ${err.localizedMessage}"
+                Toast.makeText(
+                    this@SettingsActivity,
+                    "APK download failed: ${err.localizedMessage}",
+                    Toast.LENGTH_LONG
+                ).show()
+            }
+
+            binding.btnDownloadInstallApk.isEnabled = true
+            binding.btnCheckUpdates.isEnabled = true
+            binding.btnDownloadInstallApk.text = getString(R.string.btn_download_install_apk)
+        }
+    }
+
+    private fun applyCurrentThemePalette() {
+        val dark = AppPreferences.isDarkThemeActive(this)
+
+        val bg = if (dark) Color.BLACK else ContextCompat.getColor(this, R.color.surface_light_alt)
+        val cardBg = if (dark) Color.parseColor("#0B0C0E") else Color.WHITE
+        val cardStroke = if (dark) Color.parseColor("#222222") else ContextCompat.getColor(this, R.color.border_light)
+        val topBarBg = if (dark) Color.BLACK else ContextCompat.getColor(this, R.color.brand_topbar)
+        val textPrimary = if (dark) Color.WHITE else ContextCompat.getColor(this, R.color.text_primary_light)
+        val textSecondary = if (dark) Color.parseColor("#9CA3AF") else ContextCompat.getColor(this, R.color.text_secondary_light)
+        val accentText = if (dark) Color.parseColor("#5EEAD4") else ContextCompat.getColor(this, R.color.brand_topbar)
+        val releaseBoxBg = if (dark) Color.parseColor("#111315") else Color.parseColor("#F4F9FA")
+
+        window.statusBarColor = topBarBg
+        window.navigationBarColor = bg
+
+        binding.settingsRoot.setBackgroundColor(bg)
+        binding.settingsTopBar.setBackgroundColor(topBarBg)
+
+        listOf(binding.cardAppearance, binding.cardStudyPrefs, binding.cardUpdates).forEach { card ->
+            card.setCardBackgroundColor(cardBg)
+            card.strokeColor = cardStroke
+        }
+
+        listOf(
+            binding.tvAppearanceHeading,
+            binding.tvStudyHeading,
+            binding.tvUpdatesHeading,
+            binding.tvReleaseTitle
+        ).forEach { it.setTextColor(textPrimary) }
+
+        listOf(
+            binding.tvAppearanceSub,
+            binding.tvDefaultSubjectLbl,
+            binding.tvDefaultPresetLbl,
+            binding.tvUpdatesPolicy,
+            binding.tvUpdateStatus,
+            binding.tvReleaseNotes,
+            binding.tvDownloadProgress
+        ).forEach { it.setTextColor(textSecondary) }
+
+        binding.tvInstalledVersion.setTextColor(accentText)
+        binding.tvReleaseSize.setTextColor(accentText)
+        binding.layoutReleaseDetails.setBackgroundColor(releaseBoxBg)
+
+        listOf(binding.rbThemeAmoled, binding.rbThemeLight, binding.rbThemeSystem).forEach { rb ->
+            rb.setTextColor(textPrimary)
+            rb.buttonTintList = ColorStateList.valueOf(accentText)
+        }
+
+        listOf(
+            binding.btnDefaultPresetPocket,
+            binding.btnDefaultPresetExam,
+            binding.btnDefaultPresetLarge
+        ).forEach { btn ->
+            btn.setTextColor(textPrimary)
+            btn.strokeColor = ColorStateList.valueOf(cardStroke)
+        }
+    }
+}

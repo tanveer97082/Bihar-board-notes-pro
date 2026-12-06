@@ -1,54 +1,64 @@
 package com.bseb.revisionnotes
 
+import java.util.Locale
 import kotlin.math.ceil
 import kotlin.math.max
 import kotlin.math.roundToInt
 
 /**
- * Manages Print Optimizer presets, readability indicators, real-time A4 page/cost estimation,
- * and builds the 100% pure-white (#FFFFFF) offline HTML/CSS/SVG document rendered in WebView
- * and exported via PrintManager / PdfDocument.
+ * Manages Print Optimizer presets, readability labels, live cost/page estimation,
+ * hardware-DPI calibrated 1:1 physical A4 rulers (top + left), Portrait/Landscape
+ * orientation with continuous 1/2/3-column packing (zero right-column whitespace
+ * before PYQs and balanced two-sided 2-Mark / 5-Mark PYQ flow).
  */
 object PrintOptimizerManager {
 
-    fun pocketPreset(): PrintOptimizerState = PrintOptimizerState(
-        fontSizePx = 9.5f,
-        lineHeight = 1.28f,
-        marginMm = 4,
-        isTwoColumn = true,
-        inkMode = InkMode.PURE_BW,
-        hideAnswers = false,
-        includeDiagrams = true,
-        includeTables = true,
-        realPhysicalScale = false
-    )
+    private const val STD_PX_PER_MM = 96.0f / 25.4f // 3.7795276 CSS px per mm at 96 DPI
 
-    fun examPreset(): PrintOptimizerState = PrintOptimizerState(
-        fontSizePx = 11.0f,
-        lineHeight = 1.40f,
-        marginMm = 7,
-        isTwoColumn = true,
-        inkMode = InkMode.ECO_COLOR,
-        hideAnswers = false,
-        includeDiagrams = true,
-        includeTables = true,
-        realPhysicalScale = false
-    )
+    fun pocketPreset(currentOrientation: PageOrientation = PageOrientation.PORTRAIT): PrintOptimizerState =
+        PrintOptimizerState(
+            fontSizePx = 9.0f,
+            lineHeight = 1.32f,
+            marginMm = 4,
+            columnCount = if (currentOrientation == PageOrientation.LANDSCAPE) 3 else 2,
+            orientation = currentOrientation,
+            inkMode = InkMode.PURE_BW,
+            hideAnswers = false,
+            includeDiagrams = true,
+            includeTables = true,
+            realPhysicalScale = false
+        )
 
-    fun largePrintPreset(): PrintOptimizerState = PrintOptimizerState(
-        fontSizePx = 13.5f,
-        lineHeight = 1.55f,
-        marginMm = 10,
-        isTwoColumn = false,
-        inkMode = InkMode.FULL_COLOR,
-        hideAnswers = false,
-        includeDiagrams = true,
-        includeTables = true,
-        realPhysicalScale = false
-    )
+    fun examPreset(currentOrientation: PageOrientation = PageOrientation.PORTRAIT): PrintOptimizerState =
+        PrintOptimizerState(
+            fontSizePx = 11.0f,
+            lineHeight = 1.38f,
+            marginMm = 7,
+            columnCount = 2,
+            orientation = currentOrientation,
+            inkMode = InkMode.ECO_COLOR,
+            hideAnswers = false,
+            includeDiagrams = true,
+            includeTables = true,
+            realPhysicalScale = false
+        )
+
+    fun largePrintPreset(currentOrientation: PageOrientation = PageOrientation.PORTRAIT): PrintOptimizerState =
+        PrintOptimizerState(
+            fontSizePx = 13.5f,
+            lineHeight = 1.48f,
+            marginMm = 10,
+            columnCount = 1,
+            orientation = currentOrientation,
+            inkMode = InkMode.FULL_COLOR,
+            hideAnswers = false,
+            includeDiagrams = true,
+            includeTables = true,
+            realPhysicalScale = false
+        )
 
     fun getReadabilityLabel(fontSizePx: Float): String {
-        val px = String.format(java.util.Locale.US, "%.1f", fontSizePx)
+        val px = String.format(Locale.US, "%.1f", fontSizePx)
         return when {
             fontSizePx <= 9.5f -> "फ़ॉन्ट: ${px}px — Pocket Cheat-Sheet (Small Print)"
             fontSizePx <= 11.5f -> "फ़ॉन्ट: ${px}px — Ideal Exam Print"
@@ -61,12 +71,16 @@ object PrintOptimizerManager {
         chapters: List<ChapterModel>,
         state: PrintOptimizerState
     ): PrintEstimate {
-        val basePerChapter = 4.2f
-        val fontFactor = (state.fontSizePx / 12.0f) * (state.fontSizePx / 12.0f)
-        val colFactor = if (state.isTwoColumn) 0.62f else 1.0f
-        val marginFactor = 1.0f + ((state.marginMm - 8) * 0.025f)
+        val basePerChapter = 3.6f
+        val fontFactor = (state.fontSizePx / 11.5f) * (state.fontSizePx / 11.5f)
+        val colFactor = when (state.effectiveColumns) {
+            3 -> 0.48f
+            2 -> 0.62f
+            else -> 1.0f
+        }
+        val marginFactor = 1.0f + ((state.marginMm - 8) * 0.024f)
         val diagramFactor = if (state.includeDiagrams) 1.0f else 0.78f
-        val tableFactor = if (state.includeTables) 1.0f else 0.85f
+        val tableFactor = if (state.includeTables) 1.0f else 0.86f
         val tocPage = if (chapters.size > 1) 1 else 0
 
         val rawPages = chapters.size * basePerChapter * fontFactor * colFactor * marginFactor * diagramFactor * tableFactor
@@ -75,7 +89,7 @@ object PrintOptimizerManager {
         return PrintEstimate(
             pages = pages,
             duplexSheets = duplex,
-            bwCostInr = pages * 1,
+            bwCostInr = pages,
             colorCostInr = pages * 5
         )
     }
@@ -84,11 +98,22 @@ object PrintOptimizerManager {
         subject: SubjectFullModel,
         chapters: List<ChapterModel>,
         scope: ExportScope,
-        state: PrintOptimizerState
+        state: PrintOptimizerState,
+        cssPxPerMmX: Float = STD_PX_PER_MM,
+        cssPxPerMmY: Float = STD_PX_PER_MM,
+        screenXdpi: Float = 96.0f
     ): String {
+        val safePxPerMmX = cssPxPerMmX.coerceIn(1.5f, 12.0f)
+        val safePxPerMmY = cssPxPerMmY.coerceIn(1.5f, 12.0f)
+        val isUrdu = subject.id.equals("urdu", ignoreCase = true)
+
         val sb = StringBuilder(65536)
         val sheetClasses = buildList {
             add("a4-sheet")
+            if (isUrdu) add("rtl-urdu")
+            add(if (state.isLandscape) "orient-landscape" else "orient-portrait")
+            if (state.effectiveColumns == 3) add("cols-3")
+            else if (state.effectiveColumns == 2) add("cols-2")
             if (state.inkMode.cssClass.isNotEmpty()) add(state.inkMode.cssClass)
             if (state.marginMm <= 6) add("tight-mode")
             if (!state.includeTables) add("hide-tables")
@@ -96,87 +121,163 @@ object PrintOptimizerManager {
             if (state.hideAnswers) add("hide-answers")
         }.joinToString(" ")
 
-        val viewportContent = if (state.realPhysicalScale) {
-            "width=device-width, initial-scale=1.0, user-scalable=yes"
-        } else {
-            "width=device-width, initial-scale=1.0, maximum-scale=3.0, user-scalable=yes"
-        }
+        val viewportContent = "width=device-width, initial-scale=1.0, maximum-scale=3.0, user-scalable=yes"
+        val htmlLangAttr = if (isUrdu) "lang=\"ur\" dir=\"rtl\"" else "lang=\"hi\""
 
-        sb.append("<!DOCTYPE html><html lang=\"hi\"><head><meta charset=\"UTF-8\"/>")
+        sb.append("<!DOCTYPE html><html ").append(htmlLangAttr).append("><head><meta charset=\"UTF-8\"/>")
         sb.append("<meta name=\"viewport\" content=\"").append(viewportContent).append("\"/>")
         sb.append("<meta name=\"color-scheme\" content=\"light only\"/>")
         sb.append("<title>").append(escapeHtml(subject.nameHindi)).append(" — BSEB Notes Studio</title>")
-        sb.append("<style>").append(buildCss(state)).append("</style></head><body>")
+        sb.append("<style>").append(buildCss(state, safePxPerMmX, safePxPerMmY, isUrdu)).append("</style></head><body>")
 
-        sb.append("<div class=\"viewport-wrap ").append(if (state.realPhysicalScale) "real-1to1" else "fit-width").append("\">")
-        sb.append("<div class=\"stage-frame\">")
+        val modeClass = if (state.realPhysicalScale) "real-1to1" else "fit-width"
+        sb.append("<div class=\"viewport-wrap ").append(modeClass).append("\">")
 
         if (state.realPhysicalScale) {
-            sb.append(buildMillimeterRulerSvg(state))
+            sb.append(buildRulerMetaBar(state, screenXdpi, safePxPerMmX))
+            sb.append("<div class=\"ruler-grid-shell\" dir=\"ltr\">")
+            sb.append("<div class=\"ruler-corner no-print\">cm</div>")
+            sb.append(buildTopHorizontalRulerSvg(state, safePxPerMmX))
+            sb.append(buildLeftVerticalRulerSvg(state, safePxPerMmY))
+            sb.append("<div class=\"physical-sheet-host\"><div class=\"physical-sheet-scaler\">")
+        } else {
+            sb.append("<div class=\"stage-frame\">")
         }
 
         if (chapters.size > 1) {
-            sb.append(buildTocSheetHtml(subject, chapters, scope, sheetClasses))
+            sb.append(buildTocSheetHtml(subject, chapters, scope, sheetClasses, isUrdu))
         }
 
         for (chapter in chapters) {
-            sb.append(buildChapterSheetHtml(subject, chapter, sheetClasses, state))
+            sb.append(buildChapterSheetHtml(subject, chapter, sheetClasses, state, isUrdu))
         }
 
-        sb.append("</div></div>")
-        sb.append("<script>").append(buildInlineScript(state)).append("</script>")
+        if (state.realPhysicalScale) {
+            sb.append("</div></div></div>")
+        } else {
+            sb.append("</div>")
+        }
+
+        sb.append("</div>")
+        sb.append("<script>").append(buildInlineScript(state, safePxPerMmX)).append("</script>")
         sb.append("</body></html>")
         return sb.toString()
     }
 
-    private fun buildMillimeterRulerSvg(state: PrintOptimizerState): String {
+    private fun buildRulerMetaBar(
+        state: PrintOptimizerState,
+        screenXdpi: Float,
+        cssPxPerMmX: Float
+    ): String {
+        val wMm = state.orientation.widthMm
+        val hMm = state.orientation.heightMm
+        val orientLabel = if (state.isLandscape) "Landscape" else "Portrait"
+        val usableW = max(100, wMm - state.marginMm * 2)
+        val dpiStr = screenXdpi.roundToInt()
+        val pxMmStr = String.format(Locale.US, "%.2f", cssPxPerMmX)
+        return """
+            <div class="ruler-meta no-print">
+              <span><strong>1:1 Physical A4 $orientLabel (${wMm}×${hMm}mm)</strong> · Print: ${usableW}mm · ${dpiStr} DPI (${pxMmStr} px/mm)</span>
+              <span>↔ ↕ 2D पैन करें — 1 cm = असली 10 mm</span>
+            </div>
+        """.trimIndent()
+    }
+
+    private fun buildTopHorizontalRulerSvg(
+        state: PrintOptimizerState,
+        cssPxPerMmX: Float
+    ): String {
+        val wMm = state.orientation.widthMm
         val m = state.marginMm
-        val usable = max(100, 210 - m * 2)
+        val usable = max(100, wMm - m * 2)
+        val widthPx = String.format(Locale.US, "%.2f", wMm * cssPxPerMmX)
         val ticks = StringBuilder()
-        for (mm in 0..210) {
+
+        for (mm in 0..wMm) {
             val isCm = mm % 10 == 0
             val isHalf = !isCm && mm % 5 == 0
-            val h = if (isCm) 11 else if (isHalf) 7 else 4
-            val col = if (isCm) "#0f172a" else if (isHalf) "#475569" else "#94a3b8"
-            val sw = if (isCm) "0.45" else "0.25"
-            ticks.append("<line x1=\"$mm\" y1=\"26\" x2=\"$mm\" y2=\"${26 - h}\" stroke=\"$col\" stroke-width=\"$sw\"/>")
+            val h = if (isCm) 12 else if (isHalf) 7.5f else 4.2f
+            val col = if (isCm) "#0f172a" else if (isHalf) "#334155" else "#94a3b8"
+            val sw = if (isCm) "0.42" else "0.24"
+            ticks.append("<line x1=\"$mm\" y1=\"24\" x2=\"$mm\" y2=\"${24f - h}\" stroke=\"$col\" stroke-width=\"$sw\"/>")
             if (isCm) {
                 val cm = mm / 10
                 val anchor = when (mm) {
                     0 -> "start"
-                    210 -> "end"
+                    wMm -> "end"
                     else -> "middle"
                 }
                 val lx = when (mm) {
                     0 -> "0.8"
-                    210 -> "209.2"
+                    wMm -> "${wMm - 0.8f}"
                     else -> mm.toString()
                 }
-                val txt = when (cm) {
-                    0 -> "0cm"
-                    21 -> "21cm"
-                    else -> cm.toString()
-                }
-                ticks.append("<text x=\"$lx\" y=\"11\" text-anchor=\"$anchor\" font-size=\"3.5\" font-weight=\"700\" fill=\"#0f172a\" font-family=\"monospace\">$txt</text>")
+                val txt = if (cm == 0) "0" else cm.toString()
+                ticks.append("<text x=\"$lx\" y=\"10\" text-anchor=\"$anchor\" font-size=\"3.6\" font-weight=\"700\" fill=\"#0f172a\" font-family=\"monospace\">$txt</text>")
             }
         }
-        val midLine = if (state.isTwoColumn) {
-            "<line x1=\"105\" y1=\"0\" x2=\"105\" y2=\"26\" stroke=\"#4f46e5\" stroke-width=\"0.4\" stroke-dasharray=\"1.5,1\"/>"
-        } else ""
+
+        val colGuides = StringBuilder()
+        val cols = state.effectiveColumns
+        if (cols >= 2) {
+            for (c in 1 until cols) {
+                val gx = m + (usable.toFloat() * c / cols)
+                val gxStr = String.format(Locale.US, "%.2f", gx)
+                colGuides.append("<line x1=\"$gxStr\" y1=\"0\" x2=\"$gxStr\" y2=\"24\" stroke=\"#4f46e5\" stroke-width=\"0.4\" stroke-dasharray=\"1.5,1\"/>")
+            }
+        }
 
         return """
-            <div class="a4-ruler-bar no-print">
-              <div class="ruler-meta">
-                <span><strong>1:1 Physical A4 (210mm × 297mm)</strong> · मार्जिन: ${m}mm · प्रिंट क्षेत्र: ${usable}mm</span>
-                <span>↔ बाएँ-दाएँ स्लाइड करके असली कागज़ आकार जाँचें</span>
-              </div>
-              <svg viewBox="0 0 210 26" width="210mm" height="26" preserveAspectRatio="none" class="ruler-svg">
-                <rect x="0" y="0" width="$m" height="26" fill="#fde68a" opacity="0.75"/>
-                <rect x="${210 - m}" y="0" width="$m" height="26" fill="#fde68a" opacity="0.75"/>
-                <rect x="$m" y="0" width="$usable" height="26" fill="#ffffff" opacity="0.7"/>
-                <line x1="$m" y1="0" x2="$m" y2="26" stroke="#0f766e" stroke-width="0.45" stroke-dasharray="1.2,0.8"/>
-                <line x1="${210 - m}" y1="0" x2="${210 - m}" y2="26" stroke="#0f766e" stroke-width="0.45" stroke-dasharray="1.2,0.8"/>
-                $midLine
+            <div class="a4-ruler-stage-top no-print" style="width:${widthPx}px;">
+              <svg viewBox="0 0 $wMm 24" width="${widthPx}" height="24" preserveAspectRatio="none" class="ruler-svg-top">
+                <rect x="0" y="0" width="$m" height="24" fill="#fde68a" opacity="0.72"/>
+                <rect x="${wMm - m}" y="0" width="$m" height="24" fill="#fde68a" opacity="0.72"/>
+                <rect x="$m" y="0" width="$usable" height="24" fill="#fffbeb"/>
+                <line x1="$m" y1="0" x2="$m" y2="24" stroke="#0f766e" stroke-width="0.45" stroke-dasharray="1.2,0.8"/>
+                <line x1="${wMm - m}" y1="0" x2="${wMm - m}" y2="24" stroke="#0f766e" stroke-width="0.45" stroke-dasharray="1.2,0.8"/>
+                $colGuides
+                $ticks
+              </svg>
+            </div>
+        """.trimIndent()
+    }
+
+    private fun buildLeftVerticalRulerSvg(
+        state: PrintOptimizerState,
+        cssPxPerMmY: Float
+    ): String {
+        val hMm = state.orientation.heightMm
+        val m = state.marginMm
+        val usable = max(100, hMm - m * 2)
+        val heightPx = String.format(Locale.US, "%.2f", hMm * cssPxPerMmY)
+        val ticks = StringBuilder()
+
+        for (mm in 0..hMm) {
+            val isCm = mm % 10 == 0
+            val isHalf = !isCm && mm % 5 == 0
+            val w = if (isCm) 11 else if (isHalf) 7f else 4f
+            val col = if (isCm) "#0f172a" else if (isHalf) "#334155" else "#94a3b8"
+            val sw = if (isCm) "0.42" else "0.24"
+            ticks.append("<line x1=\"24\" y1=\"$mm\" x2=\"${24f - w}\" y2=\"$mm\" stroke=\"$col\" stroke-width=\"$sw\"/>")
+            if (isCm) {
+                val cm = mm / 10
+                val ly = when (mm) {
+                    0 -> "3.5"
+                    hMm -> "${hMm - 0.8f}"
+                    else -> "${mm + 1.2f}"
+                }
+                ticks.append("<text x=\"10.5\" y=\"$ly\" text-anchor=\"end\" font-size=\"3.4\" font-weight=\"700\" fill=\"#0f172a\" font-family=\"monospace\">$cm</text>")
+            }
+        }
+
+        return """
+            <div class="a4-ruler-left no-print" style="height:${heightPx}px;">
+              <svg viewBox="0 0 24 $hMm" width="24" height="${heightPx}" preserveAspectRatio="none" class="ruler-svg-left">
+                <rect x="0" y="0" width="24" height="$m" fill="#fde68a" opacity="0.72"/>
+                <rect x="0" y="${hMm - m}" width="24" height="$m" fill="#fde68a" opacity="0.72"/>
+                <rect x="0" y="$m" width="24" height="$usable" fill="#fffbeb"/>
+                <line x1="0" y1="$m" x2="24" y2="$m" stroke="#0f766e" stroke-width="0.45" stroke-dasharray="1.2,0.8"/>
+                <line x1="0" y1="${hMm - m}" x2="24" y2="${hMm - m}" stroke="#0f766e" stroke-width="0.45" stroke-dasharray="1.2,0.8"/>
                 $ticks
               </svg>
             </div>
@@ -187,25 +288,40 @@ object PrintOptimizerManager {
         subject: SubjectFullModel,
         chapters: List<ChapterModel>,
         scope: ExportScope,
-        sheetClasses: String
+        sheetClasses: String,
+        isUrdu: Boolean
     ): String {
         val rows = StringBuilder()
         for (ch in chapters) {
             rows.append(
                 "<tr><td style=\"text-align:center;font-weight:700;\">${ch.id}</td>" +
-                    "<td><strong>${escapeHtml(ch.titleHindi)}</strong><br/><span style=\"font-size:0.86em;color:#475569;\">${escapeHtml(ch.titleEnglish)}</span></td>" +
+                    "<td><strong>${escapeHtml(ch.titleHindi)}</strong><br/><span style=\"font-size:0.84em;color:#475569;\" dir=\"ltr\">${escapeHtml(ch.titleEnglish)}</span></td>" +
                     "<td style=\"text-align:center;\">${escapeHtml(ch.bsebMarksRange)}</td></tr>"
             )
         }
-        val label = if (scope == ExportScope.BOOK) "संपूर्ण पुस्तक (${chapters.size} अध्याय)" else "इकाई बुकलेट (${chapters.size} अध्याय)"
+        val dirAttr = if (isUrdu) "dir=\"rtl\" lang=\"ur\"" else ""
+        val headerTitle = if (isUrdu) {
+            "بہار بورڈ جماعت ۱۲ — ${escapeHtml(subject.nameHindi)} (${escapeHtml(subject.nameEnglish)})"
+        } else {
+            "बिहार बोर्ड कक्षा 12 — ${escapeHtml(subject.nameHindi)} (${escapeHtml(subject.nameEnglish)})"
+        }
+        val label = if (isUrdu) {
+            if (scope == ExportScope.BOOK) "مکمل کتاب (${chapters.size} ابواب)" else "مکمل حصہ (${chapters.size} ابواب)"
+        } else {
+            if (scope == ExportScope.BOOK) "संपूर्ण पुस्तक (${chapters.size} अध्याय)" else "इकाई बुकलेट (${chapters.size} अध्याय)"
+        }
+        val th1 = if (isUrdu) "سبق" else "अध्याय"
+        val th2 = if (isUrdu) "عنوانِ سبق" else "अध्याय का नाम"
+        val th3 = if (isUrdu) "نمبرات" else "बोर्ड अंक"
+
         return """
-            <article class="$sheetClasses" data-toc-sheet="true">
+            <article class="$sheetClasses" $dirAttr data-toc-sheet="true">
               <header class="header-banner">
-                <h1>बिहार बोर्ड कक्षा 12 — ${escapeHtml(subject.nameHindi)} (${escapeHtml(subject.nameEnglish)})</h1>
+                <h1>$headerTitle</h1>
                 <div class="header-sub">$label · ${escapeHtml(subject.totalMarksLabel)}</div>
               </header>
               <table class="bio-table">
-                <thead><tr><th style="width:12%">अध्याय</th><th style="width:68%">अध्याय का नाम</th><th style="width:20%">बोर्ड अंक</th></tr></thead>
+                <thead><tr><th style="width:12%">$th1</th><th style="width:68%">$th2</th><th style="width:20%">$th3</th></tr></thead>
                 <tbody>$rows</tbody>
               </table>
             </article>
@@ -216,39 +332,46 @@ object PrintOptimizerManager {
         subject: SubjectFullModel,
         chapter: ChapterModel,
         sheetClasses: String,
-        state: PrintOptimizerState
+        state: PrintOptimizerState,
+        isUrdu: Boolean
     ): String {
         val notesHtml = if (chapter.fullNotesHtml.isNotBlank()) {
             chapter.fullNotesHtml
         } else {
-            buildStructuredChapterHtml(chapter)
+            buildStructuredChapterHtml(chapter, isUrdu)
         }
 
-        val pyqHtml = buildPyqHtml(chapter)
+        val pyqHtml = buildPyqHtml(chapter, isUrdu)
+        val useMultiCol = state.effectiveColumns >= 2
+        val dirAttr = if (isUrdu) "dir=\"rtl\" lang=\"ur\"" else ""
+        val chTitle = if (isUrdu) "سبق ${chapter.id}: ${escapeHtml(chapter.titleHindi)}" else "अध्याय ${chapter.id}: ${escapeHtml(chapter.titleHindi)}"
+        val footerLeft = if (isUrdu) "بہار بورڈ جماعت ۱۲ ${escapeHtml(subject.nameHindi)} · سبق ${chapter.id}" else "BSEB कक्षा 12 ${escapeHtml(subject.nameHindi)} · अध्याय ${chapter.id}"
+        val footerRight = if (isUrdu) "۲۰۱۱ تا ۲۰۲۶ سابقہ سوالات · آف لائن A4 پرنٹ" else "2011–2026 PYQs · Offline A4 Print Ready"
 
         return """
-            <article class="$sheetClasses" data-chapter-id="${chapter.id}">
+            <article class="$sheetClasses" $dirAttr data-chapter-id="${chapter.id}">
               <header class="header-banner">
-                <h1>अध्याय ${chapter.id}: ${escapeHtml(chapter.titleHindi)}</h1>
-                <div class="header-sub">${escapeHtml(chapter.titleEnglish)} · ${escapeHtml(subject.nameHindi)} · ${escapeHtml(chapter.unitLabel)} · ${escapeHtml(chapter.bsebMarksRange)}</div>
+                <h1>$chTitle</h1>
+                <div class="header-sub">${escapeHtml(subject.nameHindi)} · ${escapeHtml(chapter.unitLabel)} · ${escapeHtml(chapter.bsebMarksRange)}</div>
               </header>
-              <div class="two-col-pages-host" style="display:${if (state.isTwoColumn) "block" else "none"};"></div>
-              <div class="notes-body-source ${if (state.isTwoColumn) "is-packed-hidden" else ""}">
+              <div class="multi-col-pages-host" style="display:${if (useMultiCol) "block" else "none"};"></div>
+              <div class="notes-body-source ${if (useMultiCol) "is-packed-hidden" else ""}">
                 $notesHtml
+                $pyqHtml
               </div>
-              $pyqHtml
               <footer class="sheet-footer">
-                <span>BSEB कक्षा 12 ${escapeHtml(subject.nameHindi)} · अध्याय ${chapter.id}</span>
-                <span>2011–2026 PYQs · Offline A4 Print Ready</span>
+                <span>$footerLeft</span>
+                <span>$footerRight</span>
               </footer>
             </article>
         """.trimIndent()
     }
 
-    private fun buildStructuredChapterHtml(ch: ChapterModel): String {
+    private fun buildStructuredChapterHtml(ch: ChapterModel, isUrdu: Boolean): String {
         val sb = StringBuilder()
         if (ch.overview.isNotBlank()) {
-            sb.append("<div class=\"box-ncert\" data-pdf-block><strong>अध्याय सारांश: </strong>")
+            val overviewLbl = if (isUrdu) "سبق کا خلاصہ: " else "अध्याय सारांश: "
+            sb.append("<div class=\"box-ncert\" data-pdf-block><strong>").append(overviewLbl).append("</strong>")
                 .append(escapeHtml(ch.overview)).append("</div>")
         }
         for ((idx, grp) in ch.keyPointGroups.withIndex()) {
@@ -261,11 +384,12 @@ object PrintOptimizerManager {
             sb.append("</ul>")
         }
         if (ch.definitions.isNotEmpty()) {
-            sb.append("<h2 class=\"sec-banner\" data-pdf-block data-pdf-keep-with-next=\"true\">प्रमुख परिभाषाएँ एवं सूत्र</h2>")
+            val defTitle = if (isUrdu) "اہم تعریفات اور ادبی اصطلاحات" else "प्रमुख परिभाषाएँ एवं सूत्र"
+            sb.append("<h2 class=\"sec-banner\" data-pdf-block data-pdf-keep-with-next=\"true\">$defTitle</h2>")
             for (d in ch.definitions) {
                 sb.append("<div class=\"box-flow\" data-pdf-block><strong>")
                     .append(escapeHtml(d.term))
-                if (d.englishTerm.isNotBlank()) sb.append(" (${escapeHtml(d.englishTerm)})")
+                if (!isUrdu && d.englishTerm.isNotBlank()) sb.append(" (${escapeHtml(d.englishTerm)})")
                 sb.append(":</strong> ").append(escapeHtml(d.definition)).append("</div>")
             }
         }
@@ -285,7 +409,8 @@ object PrintOptimizerManager {
             }
         }
         if (ch.importantFacts.isNotEmpty()) {
-            sb.append("<div class=\"box-vvi\" data-pdf-block><span class=\"box-title\">🔥 बोर्ड परीक्षा VVI तथ्य</span><ul class=\"note-list\">")
+            val factTitle = if (isUrdu) "بورڈ امتحان کے انتہائی اہم نکات" else "बोर्ड परीक्षा VVI तथ्य"
+            sb.append("<div class=\"box-vvi\" data-pdf-block><span class=\"box-title\">$factTitle</span><ul class=\"note-list\">")
             for (f in ch.importantFacts) {
                 sb.append("<li>").append(escapeHtml(f)).append("</li>")
             }
@@ -294,20 +419,35 @@ object PrintOptimizerManager {
         return sb.toString()
     }
 
-    private fun buildPyqHtml(ch: ChapterModel): String {
+    private fun formatYearBadge(rawYear: String): String {
+        val clean = rawYear.trim()
+        if (clean.isEmpty()) return ""
+        return if (clean.contains("BSEB", ignoreCase = true)) {
+            "[${escapeHtml(clean)}]"
+        } else {
+            "[BSEB ${escapeHtml(clean)}]"
+        }
+    }
+
+    private fun buildPyqHtml(ch: ChapterModel, isUrdu: Boolean): String {
         if (ch.mcqs.isEmpty() && ch.shortQuestions.isEmpty() && ch.longQuestions.isEmpty()) return ""
         val sb = StringBuilder()
-        sb.append("<section class=\"pyq-section\">")
-        sb.append("<h2 class=\"sec-banner pyq-banner\">बिहार बोर्ड विगत वर्षों के प्रश्न (2011–2026 PYQ Bank)</h2>")
+        val pyqBanner = if (isUrdu) "بہار بورڈ گزشتہ برسوں کے سوالات (2011–2026 PYQ)" else "बिहार बोर्ड विगत वर्षों के प्रश्न (2011–2026 PYQ Bank)"
+        val orPrefix = if (isUrdu) "یا:" else "↳ या:"
+        val ansPrefix = if (isUrdu) "جواب:" else "उत्तर:"
+
+        sb.append("<h2 class=\"sec-banner pyq-banner\" data-pdf-block data-pdf-keep-with-next=\"true\">$pyqBanner</h2>")
 
         if (ch.mcqs.isNotEmpty()) {
-            sb.append("<h3 class=\"sub-heading\">1-अंक वस्तुनिष्ठ प्रश्न (Objective MCQs)</h3>")
-            val labels = listOf("(A)", "(B)", "(C)", "(D)")
+            val mcqTitle = if (isUrdu) "۱-نمبر معروضی سوالات (Objective MCQs)" else "1-अंक वस्तुनिष्ठ प्रश्न (Objective MCQs)"
+            sb.append("<h3 class=\"sub-heading\" data-pdf-block data-pdf-keep-with-next=\"true\">$mcqTitle</h3>")
+            val labels = if (isUrdu) listOf("(الف)", "(ب)", "(ج)", "(د)") else listOf("(A)", "(B)", "(C)", "(D)")
+            val qTag = if (isUrdu) "سوال" else "Q"
             for ((idx, m) in ch.mcqs.withIndex()) {
-                sb.append("<div class=\"pyq-card\">")
-                sb.append("<div class=\"pyq-q\"><strong>Q${idx + 1}.</strong> ${escapeHtml(m.question)} <span class=\"yr-tag\">[${escapeHtml(m.year)}]</span></div>")
+                sb.append("<div class=\"pyq-item\" data-pdf-block>")
+                sb.append("<div class=\"pyq-q\"><strong>$qTag ${idx + 1}.</strong> ${escapeHtml(m.question)} <span class=\"yr-tag\" dir=\"ltr\">${formatYearBadge(m.year)}</span></div>")
                 for (v in m.variants) {
-                    sb.append("<div class=\"pyq-variant\">↳ या: ${escapeHtml(v.question)} <span>[${escapeHtml(v.year)}]</span></div>")
+                    sb.append("<div class=\"pyq-variant\">$orPrefix ${escapeHtml(v.question)} <span class=\"yr-tag\" dir=\"ltr\">${formatYearBadge(v.year)}</span></div>")
                 }
                 sb.append("<div class=\"pyq-opts\">")
                 for ((oIdx, opt) in m.options.withIndex()) {
@@ -315,75 +455,248 @@ object PrintOptimizerManager {
                     sb.append("<span><strong>$lbl</strong> ${escapeHtml(opt)}</span>")
                 }
                 sb.append("</div>")
-                val ansLbl = labels.getOrElse(m.correctIndex) { "(A)" }
+                val ansLbl = labels.getOrElse(m.correctIndex) { labels.first() }
                 val ansTxt = m.options.getOrElse(m.correctIndex) { "" }
-                sb.append("<div class=\"pyq-direct-ans\">✔ उत्तर: <strong>$ansLbl ${escapeHtml(ansTxt)}</strong>")
+                sb.append("<div class=\"pyq-direct-ans\"><strong>$ansPrefix $ansLbl ${escapeHtml(ansTxt)}</strong>")
                 if (m.explanation.isNotBlank()) sb.append(" — ${escapeHtml(m.explanation)}")
                 sb.append("</div>")
-                sb.append("<div class=\"pyq-blank-ans\">उत्तर लिखें: ______________________</div>")
+                sb.append("<div class=\"pyq-blank-ans\">$ansPrefix __________</div>")
                 sb.append("</div>")
             }
         }
 
         if (ch.shortQuestions.isNotEmpty()) {
-            sb.append("<h3 class=\"sub-heading\">2-अंक लघु उत्तरीय प्रश्न (Short Answer PYQs)</h3>")
+            val shortTitle = if (isUrdu) "۲-نمبر مختصر سوالات (Short Answer PYQs)" else "2-अंक लघु उत्तरीय प्रश्न (Short Answer PYQs)"
+            val sTag = if (isUrdu) "مختصر" else "S"
+            sb.append("<h3 class=\"sub-heading\" data-pdf-block data-pdf-keep-with-next=\"true\">$shortTitle</h3>")
             for ((idx, s) in ch.shortQuestions.withIndex()) {
-                sb.append("<div class=\"pyq-card\">")
-                sb.append("<div class=\"pyq-q\"><strong>S${idx + 1}.</strong> ${escapeHtml(s.question)} <span class=\"yr-tag\">[${escapeHtml(s.year)}]</span></div>")
+                sb.append("<div class=\"pyq-subj-item\" data-pdf-block>")
+                sb.append("<div class=\"pyq-q\"><strong>$sTag ${idx + 1}.</strong> ${escapeHtml(s.question)} <span class=\"yr-tag\" dir=\"ltr\">${formatYearBadge(s.year)}</span></div>")
                 for (v in s.variants) {
-                    sb.append("<div class=\"pyq-variant\">↳ या: ${escapeHtml(v.question)} <span>[${escapeHtml(v.year)}]</span></div>")
+                    sb.append("<div class=\"pyq-variant\">$orPrefix ${escapeHtml(v.question)} <span class=\"yr-tag\" dir=\"ltr\">${formatYearBadge(v.year)}</span></div>")
                 }
-                sb.append("<div class=\"pyq-direct-ans\"><ul class=\"note-list\">")
+                sb.append("<div class=\"pyq-direct-ans\"><ul class=\"pyq-ans-list\">")
                 for (pt in s.answerPoints) sb.append("<li>${escapeHtml(pt)}</li>")
                 sb.append("</ul></div>")
-                sb.append("<div class=\"pyq-blank-ans\">उत्तर अभ्यास स्थान: __________________________________________</div>")
+                sb.append("<div class=\"pyq-blank-ans\">$ansPrefix ____________________________________</div>")
                 sb.append("</div>")
             }
         }
 
         if (ch.longQuestions.isNotEmpty()) {
-            sb.append("<h3 class=\"sub-heading\">5-अंक दीर्घ उत्तरीय प्रश्न (Long Answer PYQs)</h3>")
+            val longTitle = if (isUrdu) "۵-نمبر طویل سوالات (Long Answer PYQs)" else "5-अंक दीर्घ उत्तरीय प्रश्न (Long Answer PYQs)"
+            val lTag = if (isUrdu) "طویل" else "L"
+            sb.append("<h3 class=\"sub-heading\" data-pdf-block data-pdf-keep-with-next=\"true\">$longTitle</h3>")
             for ((idx, l) in ch.longQuestions.withIndex()) {
-                sb.append("<div class=\"pyq-card\">")
-                sb.append("<div class=\"pyq-q\"><strong>L${idx + 1}.</strong> ${escapeHtml(l.question)} <span class=\"yr-tag\">[${escapeHtml(l.year)}]</span></div>")
+                sb.append("<div class=\"pyq-subj-item\" data-pdf-block>")
+                sb.append("<div class=\"pyq-q\"><strong>$lTag ${idx + 1}.</strong> ${escapeHtml(l.question)} <span class=\"yr-tag\" dir=\"ltr\">${formatYearBadge(l.year)}</span></div>")
                 for (v in l.variants) {
-                    sb.append("<div class=\"pyq-variant\">↳ या: ${escapeHtml(v.question)} <span>[${escapeHtml(v.year)}]</span></div>")
+                    sb.append("<div class=\"pyq-variant\">$orPrefix ${escapeHtml(v.question)} <span class=\"yr-tag\" dir=\"ltr\">${formatYearBadge(v.year)}</span></div>")
                 }
-                sb.append("<div class=\"pyq-direct-ans\"><ul class=\"note-list\">")
+                sb.append("<div class=\"pyq-direct-ans\"><ul class=\"pyq-ans-list\">")
                 for (pt in l.answerPoints) sb.append("<li>${escapeHtml(pt)}</li>")
                 sb.append("</ul></div>")
-                sb.append("<div class=\"pyq-blank-ans\">दीर्घ उत्तर अभ्यास स्थान: ______________________________________</div>")
+                sb.append("<div class=\"pyq-blank-ans\">$ansPrefix ________________________________</div>")
                 sb.append("</div>")
             }
         }
 
-        sb.append("</section>")
         return sb.toString()
     }
 
-    private fun buildCss(state: PrintOptimizerState): String {
+    private fun buildCss(
+        state: PrintOptimizerState,
+        cssPxPerMmX: Float,
+        cssPxPerMmY: Float,
+        isUrdu: Boolean
+    ): String {
         val m = state.marginMm
         val px = state.fontSizePx
-        val lh = state.lineHeight
+        val lh = if (isUrdu) max(1.92f, state.lineHeight + 0.54f) else state.lineHeight
+        val wMm = state.orientation.widthMm
+        val hMm = state.orientation.heightMm
+        val pageSizeCss = state.orientation.cssSize
+        val cols = state.effectiveColumns
+
+        val logicalWidthPx = String.format(Locale.US, "%.2f", wMm * STD_PX_PER_MM)
+        val physicalWidthPx = String.format(Locale.US, "%.2f", wMm * cssPxPerMmX)
+        val physicalMinHeightPx = String.format(Locale.US, "%.2f", hMm * cssPxPerMmY)
+        val physicalScale = String.format(Locale.US, "%.5f", cssPxPerMmX / STD_PX_PER_MM)
+        val colMeasurePx = max(210, ((wMm - m * 2 - (cols - 1) * 4) * STD_PX_PER_MM / cols).roundToInt())
+
         return """
-            @page { size: A4 portrait; margin: ${m}mm; }
+            @font-face {
+              font-family: 'Noto Nastaliq Urdu';
+              src: url('file:///android_asset/fonts/NotoNastaliqUrdu.ttf') format('truetype');
+              font-weight: 400 700;
+              font-style: normal;
+              font-display: swap;
+            }
+            @page { size: $pageSizeCss; margin: ${m}mm; }
             * { box-sizing: border-box; }
             html, body {
               margin: 0; padding: 0;
               background: #eef2f6 !important;
               color: #111111 !important;
               color-scheme: light only !important;
-              font-family: 'Noto Sans Devanagari', 'Kohinoor Devanagari', sans-serif;
+              font-family: ${if (isUrdu) "'Jameel Noori Nastaleeq', 'Noto Nastaliq Urdu', 'Noto Naskh Arabic', serif" else "'Noto Sans Devanagari', 'Kohinoor Devanagari', sans-serif"};
               -webkit-print-color-adjust: exact;
               print-color-adjust: exact;
             }
+            .a4-sheet.rtl-urdu {
+              direction: rtl !important;
+              text-align: right !important;
+              font-family: 'Jameel Noori Nastaleeq', 'Noto Nastaliq Urdu', 'Noto Naskh Arabic', serif !important;
+              line-height: 1.95 !important;
+            }
+            .a4-sheet.rtl-urdu h1,
+            .a4-sheet.rtl-urdu h2,
+            .a4-sheet.rtl-urdu h3,
+            .a4-sheet.rtl-urdu p,
+            .a4-sheet.rtl-urdu li,
+            .a4-sheet.rtl-urdu th,
+            .a4-sheet.rtl-urdu td {
+              text-align: right;
+              line-height: 1.95;
+            }
+            .a4-sheet.rtl-urdu .header-banner h1 {
+              line-height: 1.85;
+              padding: 2px 0 4px;
+            }
+            .a4-sheet.rtl-urdu .sec-banner,
+            .a4-sheet.rtl-urdu .sub-heading,
+            .a4-sheet.rtl-urdu .box-ncert,
+            .a4-sheet.rtl-urdu .box-flow,
+            .a4-sheet.rtl-urdu .box-vvi {
+              border-left: none;
+              border-right: 3px solid #0f4c5c;
+              padding: 4px 8px;
+            }
+            .a4-sheet.rtl-urdu .note-list,
+            .a4-sheet.rtl-urdu .pyq-ans-list {
+              margin: 3px 16px 5px 0;
+              padding: 0;
+            }
+            .a4-sheet.rtl-urdu .pyq-variant {
+              padding-left: 0;
+              padding-right: 10px;
+              border-left: none;
+              border-right: 2px solid #cbd5e1;
+            }
+            .a4-sheet.rtl-urdu .bio-table th,
+            .a4-sheet.rtl-urdu .bio-table td {
+              padding: 5px 6px;
+            }
+            .a4-sheet.rtl-urdu .multi-col-page {
+              direction: rtl;
+            }
+            mark.notes-search-mark {
+              background: #fef08a;
+              color: #111827;
+              padding: 0 1px;
+              border-radius: 2px;
+            }
+            mark.notes-search-mark.current {
+              background: #f59e0b;
+              color: #ffffff;
+            }
+            body.pdf-export-capture mark.notes-search-mark {
+              background: transparent !important;
+              color: inherit !important;
+              padding: 0 !important;
+            }
+            @media print {
+              mark.notes-search-mark {
+                background: transparent !important;
+                color: inherit !important;
+                padding: 0 !important;
+              }
+            }
             .viewport-wrap.fit-width { width: 100%; padding: 6px; }
-            .viewport-wrap.fit-width .stage-frame { width: 100%; max-width: 210mm; margin: 0 auto; }
-            .viewport-wrap.real-1to1 { width: 100%; overflow-x: auto; padding: 8px; }
-            .viewport-wrap.real-1to1 .stage-frame { width: 210mm; min-width: 210mm; margin: 0 auto; }
-            .a4-ruler-bar { width: 210mm; min-width: 210mm; margin-bottom: 6px; border: 1px solid #475569; border-radius: 4px; overflow: hidden; background: #fffbeb; }
-            .ruler-meta { background: #0f172a; color: #f8fafc; font-size: 10.5px; padding: 4px 8px; display: flex; justify-content: space-between; gap: 8px; }
-            .ruler-svg { display: block; width: 210mm; height: 26px; }
+            .viewport-wrap.fit-width .stage-frame { width: 100%; max-width: ${logicalWidthPx}px; margin: 0 auto; }
+
+            /* Hardware DPI-Calibrated 1:1 Physical Ruler Grid with Smooth 2D Panning */
+            .viewport-wrap.real-1to1 {
+              width: 100%;
+              height: 100vh;
+              overflow: auto;
+              -webkit-overflow-scrolling: touch;
+              padding: 0;
+              background: #cbd5e1 !important;
+            }
+            .ruler-meta {
+              position: sticky;
+              top: 0;
+              left: 0;
+              z-index: 30;
+              background: #0f4c5c;
+              color: #ffffff;
+              font-size: 10.5px;
+              padding: 4px 10px;
+              display: flex;
+              justify-content: space-between;
+              gap: 10px;
+              white-space: nowrap;
+              border-bottom: 1px solid #0d3b47;
+            }
+            .ruler-grid-shell {
+              display: grid;
+              grid-template-columns: 24px ${physicalWidthPx}px;
+              grid-template-rows: 24px auto;
+              width: max-content;
+              min-width: calc(${physicalWidthPx}px + 24px);
+              background: #cbd5e1;
+            }
+            .ruler-corner {
+              position: sticky;
+              top: 23px;
+              left: 0;
+              z-index: 25;
+              width: 24px;
+              height: 24px;
+              background: #0f4c5c;
+              color: #ffffff;
+              font-size: 9px;
+              font-weight: 700;
+              font-family: monospace;
+              display: flex;
+              align-items: center;
+              justify-content: center;
+              border-right: 1px solid #475569;
+              border-bottom: 1px solid #475569;
+            }
+            .a4-ruler-stage-top {
+              position: sticky;
+              top: 23px;
+              z-index: 20;
+              height: 24px;
+              background: #fffbeb;
+              border-bottom: 1px solid #475569;
+              overflow: hidden;
+            }
+            .a4-ruler-left {
+              position: sticky;
+              left: 0;
+              z-index: 18;
+              width: 24px;
+              background: #fffbeb;
+              border-right: 1px solid #475569;
+              overflow: hidden;
+            }
+            .ruler-svg-top, .ruler-svg-left { display: block; }
+            .physical-sheet-host {
+              width: ${physicalWidthPx}px;
+              min-height: ${physicalMinHeightPx}px;
+              overflow: visible;
+              position: relative;
+            }
+            .physical-sheet-scaler {
+              width: ${logicalWidthPx}px;
+              transform-origin: top left;
+              transform: scale($physicalScale);
+            }
+
+            /* Pure White A4 Sheet */
             .a4-sheet {
               width: 100%;
               background: #ffffff !important;
@@ -391,123 +704,364 @@ object PrintOptimizerManager {
               font-size: ${px}px;
               line-height: $lh;
               padding: ${m}mm;
-              margin-bottom: 12px;
+              margin-bottom: 10px;
               border: 1px solid #cbd5e1;
-              border-radius: 3px;
+              border-radius: 2px;
               overflow-wrap: break-word;
             }
-            .viewport-wrap.real-1to1 .a4-sheet { width: 210mm !important; min-width: 210mm !important; max-width: 210mm !important; }
-            .header-banner {
-              background: #0f766e; color: #ffffff;
-              padding: 7px 10px; border-radius: 4px; margin-bottom: 8px;
+            .viewport-wrap.real-1to1 .a4-sheet {
+              width: ${logicalWidthPx}px !important;
+              min-width: ${logicalWidthPx}px !important;
+              max-width: ${logicalWidthPx}px !important;
+              margin-bottom: 12px;
+              border-radius: 0;
+              box-shadow: 0 2px 8px rgba(15, 23, 42, 0.16);
             }
-            .header-banner h1 { margin: 0; font-size: 1.32em; line-height: 1.25; color: #ffffff; }
-            .header-sub { font-size: 0.84em; opacity: 0.95; margin-top: 2px; color: #e2f7f4; }
+
+            /* Clean Academic Typography */
+            .header-banner {
+              background: #0f4c5c;
+              color: #ffffff;
+              padding: 7px 10px;
+              border-radius: 3px;
+              margin-bottom: 7px;
+            }
+            .header-banner h1 { margin: 0; font-size: 1.24em; line-height: 1.32; color: #ffffff; padding-top: 1px; }
+            .header-sub { font-size: 0.84em; opacity: 0.94; margin-top: 2px; color: #ccfbf1; }
+
             .sec-banner {
-              background: #ecfdf5; color: #065f46;
-              border-left: 4px solid #0f766e;
-              padding: 4px 8px; margin: 8px 0 5px;
-              font-size: 1.06em; font-weight: 800;
-              break-after: avoid; page-break-after: avoid;
+              background: #f0fdfa;
+              color: #0f4c5c;
+              border: 1px solid #99f6e4;
+              border-radius: 3px;
+              padding: 3.5px 7px;
+              margin: 7px 0 4px;
+              font-size: 1.02em;
+              font-weight: 800;
+              line-height: 1.35;
+              break-after: avoid;
+              page-break-after: avoid;
             }
             .sub-heading {
-              color: #1e3a8a; font-size: 0.98em; font-weight: 700;
-              margin: 6px 0 3px; border-bottom: 1px dashed #cbd5e1; padding-bottom: 2px;
-              break-after: avoid; page-break-after: avoid;
+              color: #1e3a8a;
+              font-size: 0.94em;
+              font-weight: 800;
+              margin: 6px 0 3px;
+              border-bottom: 1px solid #cbd5e1;
+              padding-bottom: 2px;
+              line-height: 1.35;
+              break-after: avoid;
+              page-break-after: avoid;
             }
             .box-ncert, .box-vvi, .box-flow, .box-overview {
-              padding: 6px 9px; margin: 5px 0; border-radius: 4px;
-              break-inside: avoid; page-break-inside: avoid;
+              padding: 5px 8px;
+              margin: 5px 0;
+              border-radius: 3px;
+              border: 1px solid #cbd5e1;
+              break-inside: avoid;
+              page-break-inside: avoid;
             }
-            .box-ncert { background: #fefce8; border: 1px solid #eab308; border-left: 3.5px solid #ca8a04; }
-            .box-vvi { background: #fff1f2; border: 1px solid #fb7185; border-left: 3.5px solid #e11d48; }
-            .box-flow { background: #eff6ff; border: 1px solid #93c5fd; border-left: 3.5px solid #2563eb; }
-            .box-title { display: block; font-weight: 800; margin-bottom: 3px; color: #0f172a; }
-            ul, ol, .note-list { margin: 3px 0 6px; padding-left: 18px; }
-            li { margin-bottom: 3px; }
-            code { background: #f1f5f9; padding: 1px 4px; border-radius: 3px; font-family: monospace; font-size: 0.92em; color: #0f172a; }
-            .table-wrapper-block { margin: 6px 0; break-inside: avoid; page-break-inside: avoid; }
-            .table-cap { font-weight: 700; color: #1e3a8a; font-size: 0.92em; margin-bottom: 3px; }
+            .box-ncert { background: #fefce8; border-color: #fde047; }
+            .box-vvi { background: #fff1f2; border-color: #fecdd3; }
+            .box-flow { background: #f8fafc; border-color: #cbd5e1; }
+            .box-title { display: block; font-weight: 800; margin-bottom: 2px; color: #0f172a; }
+            ul, ol, .note-list { margin: 2px 0 5px; padding-left: 16px; }
+            li { margin-bottom: 2.5px; line-height: $lh; }
+            code { background: #f1f5f9; padding: 1px 4px; border-radius: 3px; font-family: monospace; font-size: 0.9em; color: #0f172a; }
+
+            /* Tables — Unbroken, Crisp, Multi-Column Safe */
+            .table-wrapper-block {
+              width: 100%;
+              margin: 5px 0;
+              overflow-x: auto;
+              break-inside: avoid;
+              page-break-inside: avoid;
+            }
+            .table-cap { font-weight: 700; color: #1e3a8a; font-size: 0.9em; margin-bottom: 2px; line-height: 1.35; }
             table, .bio-table {
-              width: 100%; border-collapse: collapse; margin: 4px 0;
-              font-size: 0.92em; background: #ffffff !important;
-              break-inside: avoid; page-break-inside: avoid;
+              width: 100%;
+              border-collapse: collapse;
+              margin: 3px 0;
+              font-size: 0.89em;
+              line-height: 1.35;
+              background: #ffffff !important;
+              break-inside: avoid;
+              page-break-inside: avoid;
             }
-            .bio-table th, .bio-table td { border: 1px solid #64748b; padding: 4px 6px; text-align: left; vertical-align: top; color: #111111; }
+            .bio-table th, .bio-table td {
+              border: 0.75px solid #94a3b8;
+              padding: 3.5px 5px;
+              text-align: left;
+              vertical-align: top;
+              color: #111111;
+              overflow-wrap: break-word;
+            }
             .bio-table th { background: #e0f2fe; color: #0c4a6e; font-weight: 700; }
             .bio-table tbody tr:nth-child(even) td { background: #f8fafc; }
+
+            /* Inline SVG Diagrams — Zero Clipping in 1/2/3-Col */
             .diagram-slot {
-              margin: 6px 0; padding: 6px; border: 1px solid #94a3b8; border-radius: 4px;
-              background: #ffffff !important; break-inside: avoid; page-break-inside: avoid;
+              margin: 5px 0;
+              padding: 5px;
+              border: 0.75px solid #cbd5e1;
+              border-radius: 3px;
+              background: #ffffff !important;
+              overflow: hidden;
+              break-inside: avoid;
+              page-break-inside: avoid;
             }
-            .diagram-slot svg { width: 100% !important; height: auto !important; display: block; background: #ffffff !important; }
-            .diagram-slot img.ncert-custom-img { width: 100%; max-height: 280px; object-fit: contain; display: block; margin: 0 auto; }
+            .diagram-svg-wrap { width: 100%; overflow: hidden; }
+            .diagram-slot svg {
+              width: 100% !important;
+              max-width: 100% !important;
+              height: auto !important;
+              display: block;
+              background: #ffffff !important;
+            }
+            .diagram-slot img.ncert-custom-img {
+              width: 100%;
+              max-height: 240px;
+              object-fit: contain;
+              display: block;
+              margin: 0 auto;
+            }
             .diagram-caption {
-              margin-top: 4px; font-size: 0.86em; font-weight: 700; color: #334155;
-              display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 6px;
+              margin-top: 3px;
+              font-size: 0.84em;
+              font-weight: 700;
+              color: #334155;
+              display: flex;
+              flex-wrap: wrap;
+              align-items: center;
+              justify-content: space-between;
+              gap: 6px;
             }
             .btn-img-load, .btn-img-reset {
-              font-size: 10.5px; padding: 2px 7px; border-radius: 4px;
-              border: 1px solid #0f766e; background: #f0fdfa; color: #0f766e; font-weight: 700; cursor: pointer;
+              font-size: 10px;
+              padding: 2px 6px;
+              border-radius: 3px;
+              border: 1px solid #0f4c5c;
+              background: #f0fdfa;
+              color: #0f4c5c;
+              font-weight: 700;
+              cursor: pointer;
             }
-            .pyq-section { margin-top: 10px; }
-            .pyq-card {
-              border: 1px solid #cbd5e1; border-radius: 4px; padding: 5px 8px; margin-bottom: 5px;
-              background: #ffffff !important; break-inside: avoid; page-break-inside: avoid;
+
+            /* Compact Exam-Book PYQ Items (Continuous 2-Col/3-Col Flow — Zero Empty Gaps) */
+            .pyq-item, .pyq-subj-item {
+              padding: 3px 0 3.5px;
+              border-bottom: 0.6px solid #e2e8f0;
+              background: transparent !important;
+              break-inside: avoid;
+              page-break-inside: avoid;
             }
-            .pyq-q { font-weight: 600; color: #0f172a; }
-            .yr-tag { font-size: 0.84em; font-weight: 700; color: #b91c1c; }
-            .pyq-variant { font-size: 0.88em; color: #334155; margin: 2px 0 2px 10px; }
-            .pyq-opts { display: grid; grid-template-columns: 1fr 1fr; gap: 2px 10px; margin-top: 3px; font-size: 0.92em; }
-            .pyq-direct-ans { margin-top: 3px; padding: 3px 6px; background: #ecfdf5; border-left: 3px solid #059669; color: #064e3b; font-size: 0.92em; }
-            .pyq-blank-ans { display: none; margin-top: 4px; font-size: 0.88em; color: #64748b; }
+            .pyq-q {
+              font-weight: 600;
+              color: #0f172a;
+              line-height: 1.36;
+            }
+            .yr-tag {
+              font-size: 0.82em;
+              font-weight: 700;
+              color: #991b1b;
+              white-space: nowrap;
+            }
+            .pyq-variant {
+              font-size: 0.87em;
+              color: #334155;
+              margin: 1px 0 1px 10px;
+              line-height: 1.34;
+            }
+            .pyq-opts {
+              display: grid;
+              grid-template-columns: 1fr 1fr;
+              gap: 1px 8px;
+              margin: 2px 0 1.5px 10px;
+              font-size: 0.92em;
+              line-height: 1.32;
+            }
+            .pyq-direct-ans {
+              margin: 1.5px 0 0 10px;
+              padding: 0;
+              background: none !important;
+              border: none !important;
+              color: #111111;
+              font-size: 0.91em;
+              line-height: 1.35;
+            }
+            .pyq-ans-list {
+              margin: 2px 0 1px;
+              padding-left: 16px;
+            }
+            .pyq-ans-list li {
+              margin-bottom: 1.5px;
+              line-height: 1.35;
+            }
+            .pyq-blank-ans {
+              display: none;
+              margin: 2px 0 0 10px;
+              font-size: 0.86em;
+              color: #64748b;
+            }
             .sheet-footer {
-              margin-top: 8px; padding-top: 4px; border-top: 1px solid #cbd5e1;
-              display: flex; justify-content: space-between; font-size: 0.82em; color: #475569;
+              margin-top: 7px;
+              padding-top: 4px;
+              border-top: 0.75px solid #cbd5e1;
+              display: flex;
+              justify-content: space-between;
+              font-size: 0.8em;
+              color: #475569;
             }
-            /* Sequential Page-by-Page 2-Column Packing */
-            .notes-body-source.is-packed-hidden { position: absolute; left: -99999px; visibility: hidden; width: 92mm; }
-            .two-col-a4-page { display: grid; grid-template-columns: 1fr 1fr; gap: 4mm; align-items: start; margin-bottom: 6px; break-inside: avoid; page-break-inside: avoid; }
-            .two-col-a4-page + .two-col-a4-page { border-top: 1px dashed #94a3b8; padding-top: 5px; break-before: page; page-break-before: always; }
-            .two-col-column { min-width: 0; }
-            .two-col-column:first-child { border-right: 1px dashed #cbd5e1; padding-right: 3mm; }
+
+            /* Continuous Sequential Multi-Column Packing (Notes + MCQs + 2M + 5M PYQs) */
+            .notes-body-source.is-packed-hidden {
+              position: absolute;
+              left: -99999px;
+              visibility: hidden;
+              width: ${colMeasurePx}px;
+            }
+            .multi-col-a4-page {
+              display: grid;
+              grid-template-columns: repeat($cols, minmax(0, 1fr));
+              gap: 3.5mm;
+              align-items: start;
+              margin-bottom: 5px;
+              break-inside: avoid;
+              page-break-inside: avoid;
+            }
+            .multi-col-a4-page + .multi-col-a4-page {
+              border-top: 0.8px dashed #94a3b8;
+              padding-top: 5px;
+              break-before: page;
+              page-break-before: always;
+            }
+            .multi-col-column { min-width: 0; }
+            .multi-col-column:not(:last-child) {
+              border-right: 0.6px dashed #cbd5e1;
+              padding-right: 3mm;
+            }
+
             /* Filter Modes */
             .hide-tables table.bio-table, .hide-tables .table-wrapper-block { display: none !important; }
             .hide-diagrams .diagram-slot { display: none !important; }
             .hide-answers .pyq-direct-ans { display: none !important; }
             .hide-answers .pyq-blank-ans { display: block !important; }
+
             /* Eco-Color Ink Saver */
-            .eco-color-mode .header-banner { background: #f0fdfa !important; color: #0f172a !important; border: 1.5px solid #0f766e; }
+            .eco-color-mode .header-banner { background: #f8fafc !important; color: #0f172a !important; border: 1.5px solid #0f4c5c; }
             .eco-color-mode .header-banner h1, .eco-color-mode .header-sub { color: #0f172a !important; }
-            .eco-color-mode .sec-banner { background: #f8fafc !important; color: #0f172a !important; }
+            .eco-color-mode .sec-banner { background: #ffffff !important; color: #0f172a !important; border-color: #0f4c5c; }
+
             /* Pure B&W Ink Saver */
             .bw-mode, .bw-mode * { color: #000000 !important; background-color: #ffffff !important; border-color: #222222 !important; }
-            .bw-mode .header-banner { border: 2px solid #000000 !important; }
+            .bw-mode .header-banner { border: 1.5px solid #000000 !important; }
             .bw-mode svg { filter: grayscale(100%) contrast(1.25); }
+
+            /* Silent PDF Capture Mode */
+            body.pdf-export-capture,
+            body.pdf-export-capture html {
+              background: #ffffff !important;
+            }
+            body.pdf-export-capture .no-print,
+            body.pdf-export-capture .ruler-meta,
+            body.pdf-export-capture .ruler-corner,
+            body.pdf-export-capture .a4-ruler-stage-top,
+            body.pdf-export-capture .a4-ruler-left,
+            body.pdf-export-capture .diagram-controls,
+            body.pdf-export-capture .btn-img-load,
+            body.pdf-export-capture .btn-img-reset {
+              display: none !important;
+            }
+            body.pdf-export-capture .viewport-wrap,
+            body.pdf-export-capture .ruler-grid-shell,
+            body.pdf-export-capture .physical-sheet-host,
+            body.pdf-export-capture .physical-sheet-scaler,
+            body.pdf-export-capture .stage-frame {
+              display: block !important;
+              width: 100% !important;
+              min-width: 0 !important;
+              max-width: none !important;
+              height: auto !important;
+              min-height: 0 !important;
+              padding: 0 !important;
+              margin: 0 !important;
+              overflow: visible !important;
+              transform: none !important;
+              background: #ffffff !important;
+            }
+            body.pdf-export-capture .a4-sheet {
+              width: 100% !important;
+              min-width: 0 !important;
+              max-width: none !important;
+              margin: 0 !important;
+              border: none !important;
+              box-shadow: none !important;
+              padding: 0 !important;
+            }
+
             @media print {
               html, body { background: #ffffff !important; }
-              .no-print, .a4-ruler-bar, .diagram-controls { display: none !important; }
-              .viewport-wrap, .stage-frame { width: 100% !important; min-width: 0 !important; padding: 0 !important; overflow: visible !important; }
-              .a4-sheet { width: 100% !important; min-width: 0 !important; max-width: none !important; margin: 0 !important; padding: 0 !important; border: none !important; }
+              .no-print,
+              .ruler-meta,
+              .ruler-corner,
+              .a4-ruler-stage-top,
+              .a4-ruler-left,
+              .diagram-controls,
+              .btn-img-load,
+              .btn-img-reset {
+                display: none !important;
+              }
+              .viewport-wrap,
+              .ruler-grid-shell,
+              .physical-sheet-host,
+              .physical-sheet-scaler,
+              .stage-frame {
+                display: block !important;
+                width: 100% !important;
+                min-width: 0 !important;
+                max-width: none !important;
+                height: auto !important;
+                min-height: 0 !important;
+                padding: 0 !important;
+                margin: 0 !important;
+                overflow: visible !important;
+                transform: none !important;
+                background: #ffffff !important;
+              }
+              .a4-sheet {
+                width: 100% !important;
+                min-width: 0 !important;
+                max-width: none !important;
+                margin: 0 !important;
+                padding: 0 !important;
+                border: none !important;
+                box-shadow: none !important;
+              }
               .a4-sheet + .a4-sheet { break-before: page; page-break-before: always; }
             }
         """.trimIndent()
     }
 
-    private fun buildInlineScript(state: PrintOptimizerState): String {
-        val usablePx = ((297 - state.marginMm * 2 - 14) * 3.7795f).toInt().coerceAtLeast(620)
+    private fun buildInlineScript(state: PrintOptimizerState, cssPxPerMmX: Float): String {
+        val hMm = state.orientation.heightMm
+        val cols = state.effectiveColumns
+        val usablePx = ((hMm - state.marginMm * 2 - 12) * STD_PX_PER_MM).roundToInt().coerceAtLeast(480)
+        val physicalScale = String.format(Locale.US, "%.5f", cssPxPerMmX / STD_PX_PER_MM)
+        val isRealScale = if (state.realPhysicalScale) "true" else "false"
+
         return """
             function openNativePhotoPicker(btn) {
               var slot = btn.closest('.diagram-slot');
               if (!slot) return;
               if (!slot.id) slot.id = 'slot-' + Math.random().toString(36).slice(2, 9);
-              if (window.AndroidBridge && window.AndroidBridge.pickDiagramPhoto) {
+              if (window.AndroidBridge && window.AndroidBridge.pickDiagramImage) {
+                window.AndroidBridge.pickDiagramImage(slot.id);
+              } else if (window.AndroidBridge && window.AndroidBridge.pickDiagramPhoto) {
                 window.AndroidBridge.pickDiagramPhoto(slot.id);
               }
             }
             function applyDiagramPhoto(slotId, dataUrl) {
-              var slots = document.querySelectorAll('.diagram-slot');
-              slots.forEach(function(slot) {
+              document.querySelectorAll('.diagram-slot').forEach(function(slot) {
                 if (slot.id === slotId || slot.getAttribute('data-origin-id') === slotId) {
                   var svgWrap = slot.querySelector('.diagram-svg-wrap');
                   var img = slot.querySelector('img.ncert-custom-img');
@@ -518,6 +1072,7 @@ object PrintOptimizerManager {
                 }
               });
             }
+            window.replaceDiagramImage = applyDiagramPhoto;
             function restoreDiagramSvg(btn) {
               var slot = btn.closest('.diagram-slot');
               if (!slot) return;
@@ -533,12 +1088,118 @@ object PrintOptimizerManager {
                 }
               });
             }
-            function packSequentialTwoCol() {
-              if (!${if (state.isTwoColumn) "true" else "false"}) return;
+            function isVisibleEl(el) {
+              return !!(el && el.offsetParent !== null && !el.closest('.is-packed-hidden'));
+            }
+            window.jumpToNotesSection = function(target) {
+              var selector = '.header-banner, .box-ncert, .sec-banner';
+              if (target === 'tables') {
+                selector = '.table-wrapper-block, table, .diagram-slot, svg';
+              } else if (target === 'pyqs') {
+                selector = '.pyq-banner, .pyq-item, .pyq-subj-item';
+              }
+              var all = Array.from(document.querySelectorAll(selector));
+              var found = all.find(isVisibleEl) || all[0];
+              if (found) {
+                found.scrollIntoView({ behavior: 'smooth', block: 'start' });
+                return 'ok';
+              }
+              return 'none';
+            };
+            var __searchHits = [];
+            var __searchIdx = -1;
+            var __lastSearchTerm = '';
+            window.clearNotesSearch = function() {
+              document.querySelectorAll('mark.notes-search-mark').forEach(function(m) {
+                var parent = m.parentNode;
+                if (!parent) return;
+                parent.replaceChild(document.createTextNode(m.textContent || ''), m);
+                parent.normalize();
+              });
+              __searchHits = [];
+              __searchIdx = -1;
+              __lastSearchTerm = '';
+              return '0/0';
+            };
+            window.searchInNotes = function(rawQuery, stepDir) {
+              var q = (rawQuery || '').trim();
+              if (!q) return window.clearNotesSearch();
+              if (q !== __lastSearchTerm) {
+                window.clearNotesSearch();
+                __lastSearchTerm = q;
+                var lowerQ = q.toLowerCase();
+                var roots = Array.from(document.querySelectorAll('.a4-sheet'));
+                roots.forEach(function(root) {
+                  var walker = document.createTreeWalker(root, NodeFilter.SHOW_TEXT, null);
+                  var nodes = [];
+                  var n;
+                  while ((n = walker.nextNode())) {
+                    if (!n.nodeValue || !n.parentElement) continue;
+                    var p = n.parentElement;
+                    if (p.closest('script, style, svg, .no-print, .is-packed-hidden')) continue;
+                    if (n.nodeValue.toLowerCase().indexOf(lowerQ) !== -1) nodes.push(n);
+                  }
+                  nodes.forEach(function(txtNode) {
+                    var val = txtNode.nodeValue;
+                    var low = val.toLowerCase();
+                    var frag = document.createDocumentFragment();
+                    var cursor = 0;
+                    var pos = low.indexOf(lowerQ, cursor);
+                    while (pos !== -1) {
+                      if (pos > cursor) frag.appendChild(document.createTextNode(val.slice(cursor, pos)));
+                      var mark = document.createElement('mark');
+                      mark.className = 'notes-search-mark';
+                      mark.textContent = val.slice(pos, pos + q.length);
+                      frag.appendChild(mark);
+                      __searchHits.push(mark);
+                      cursor = pos + q.length;
+                      pos = low.indexOf(lowerQ, cursor);
+                    }
+                    if (cursor < val.length) frag.appendChild(document.createTextNode(val.slice(cursor)));
+                    if (txtNode.parentNode) txtNode.parentNode.replaceChild(frag, txtNode);
+                  });
+                });
+                __searchIdx = __searchHits.length > 0 ? 0 : -1;
+              } else if (__searchHits.length > 0) {
+                var dir = Number(stepDir || 1);
+                __searchIdx = (__searchIdx + dir + __searchHits.length) % __searchHits.length;
+              }
+              __searchHits.forEach(function(m, idx) {
+                if (idx === __searchIdx) {
+                  m.classList.add('current');
+                  m.scrollIntoView({ behavior: 'smooth', block: 'center' });
+                } else {
+                  m.classList.remove('current');
+                }
+              });
+              return __searchHits.length > 0 ? ((__searchIdx + 1) + '/' + __searchHits.length) : '0/0';
+            };
+            function syncPhysicalScalerHeight() {
+              if (!$isRealScale) return;
+              var host = document.querySelector('.physical-sheet-host');
+              var scaler = document.querySelector('.physical-sheet-scaler');
+              if (host && scaler) {
+                host.style.height = Math.ceil(scaler.scrollHeight * $physicalScale) + 'px';
+              }
+            }
+            window.setPdfCaptureMode = function(active) {
+              if (active) {
+                document.body.classList.add('pdf-export-capture');
+              } else {
+                document.body.classList.remove('pdf-export-capture');
+                setTimeout(syncPhysicalScalerHeight, 30);
+              }
+            };
+            function packSequentialMultiCol() {
+              var colCount = $cols;
+              if (colCount < 2) {
+                syncPhysicalScalerHeight();
+                return;
+              }
               var usableH = $usablePx;
               document.querySelectorAll('.a4-sheet:not([data-toc-sheet="true"])').forEach(function(sheet) {
                 var src = sheet.querySelector('.notes-body-source');
-                var host = sheet.querySelector('.two-col-pages-host');
+                var host = sheet.querySelector('.multi-col-pages-host');
                 if (!src || !host) return;
                 host.innerHTML = '';
                 var blocks = Array.from(src.querySelectorAll('[data-pdf-block], .diagram-slot, .table-wrapper-block'));
@@ -550,15 +1211,22 @@ object PrintOptimizerManager {
                   src.classList.remove('is-packed-hidden');
                   return;
                 }
-                var pageDiv = document.createElement('div');
-                pageDiv.className = 'two-col-a4-page';
-                var leftCol = document.createElement('div'); leftCol.className = 'two-col-column';
-                var rightCol = document.createElement('div'); rightCol.className = 'two-col-column';
-                pageDiv.appendChild(leftCol); pageDiv.appendChild(rightCol);
-                host.appendChild(pageDiv);
-                var activeCol = leftCol;
-                var isLeft = true;
-                var budget = Math.max(420, usableH - 95);
+                function createPage() {
+                  var pageDiv = document.createElement('div');
+                  pageDiv.className = 'multi-col-a4-page';
+                  var colsArr = [];
+                  for (var c = 0; c < colCount; c++) {
+                    var colEl = document.createElement('div');
+                    colEl.className = 'multi-col-column';
+                    pageDiv.appendChild(colEl);
+                    colsArr.push(colEl);
+                  }
+                  host.appendChild(pageDiv);
+                  return colsArr;
+                }
+                var pageCols = createPage();
+                var colIdx = 0;
+                var budget = Math.max(360, usableH - 80);
                 atomic.forEach(function(node) {
                   var clone = node.cloneNode(true);
                   if (clone.classList && clone.classList.contains('diagram-slot') && node.id) {
@@ -570,29 +1238,24 @@ object PrintOptimizerManager {
                     ul.appendChild(clone);
                     clone = ul;
                   }
+                  var activeCol = pageCols[colIdx];
                   activeCol.appendChild(clone);
                   if (activeCol.scrollHeight > budget && activeCol.children.length > 1) {
                     activeCol.removeChild(clone);
-                    if (isLeft) {
-                      isLeft = false;
-                      activeCol = rightCol;
+                    if (colIdx < colCount - 1) {
+                      colIdx++;
                     } else {
-                      pageDiv = document.createElement('div');
-                      pageDiv.className = 'two-col-a4-page';
-                      leftCol = document.createElement('div'); leftCol.className = 'two-col-column';
-                      rightCol = document.createElement('div'); rightCol.className = 'two-col-column';
-                      pageDiv.appendChild(leftCol); pageDiv.appendChild(rightCol);
-                      host.appendChild(pageDiv);
-                      isLeft = true;
-                      activeCol = leftCol;
+                      pageCols = createPage();
+                      colIdx = 0;
                       budget = usableH;
                     }
-                    activeCol.appendChild(clone);
+                    pageCols[colIdx].appendChild(clone);
                   }
                 });
               });
+              syncPhysicalScalerHeight();
             }
-            window.addEventListener('load', function() { setTimeout(packSequentialTwoCol, 40); });
+            window.addEventListener('load', function() { setTimeout(packSequentialMultiCol, 40); });
         """.trimIndent()
     }
 

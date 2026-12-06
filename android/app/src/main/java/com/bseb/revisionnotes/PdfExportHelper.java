@@ -24,15 +24,16 @@ import java.io.OutputStream;
 
 /**
  * Native Java PDF & Print engine supporting:
- * 1. Android System PrintManager (vector A4 PDF spooling via WebView.createPrintDocumentAdapter).
- * 2. Silent pure-white (#FFFFFF) multi-page A4 PdfDocument export saved to Downloads/BSEB_Notes/
- *    via MediaStore (Android 10+) or legacy Downloads folder + automatic FileProvider sharing.
+ * 1. Android System PrintManager (Portrait ISO_A4 or Landscape ISO_A4.asLandscape()).
+ * 2. Silent pure-white (#FFFFFF) multi-page A4 PdfDocument export (595x842 Portrait or 842x595 Landscape)
+ *    with automatic hiding of physical rulers and diagram photo buttons before capture,
+ *    saved straight to Downloads/BSEB_Notes/ via MediaStore or legacy storage + FileProvider sharing.
  */
 public final class PdfExportHelper {
 
     // Exact ISO A4 dimensions in PostScript points (72 DPI): 210mm x 297mm
-    private static final int A4_WIDTH_PT = 595;
-    private static final int A4_HEIGHT_PT = 842;
+    private static final int A4_PORTRAIT_WIDTH_PT = 595;
+    private static final int A4_PORTRAIT_HEIGHT_PT = 842;
 
     public interface PdfExportCallback {
         void onSuccess(String savedLocation);
@@ -43,17 +44,25 @@ public final class PdfExportHelper {
     }
 
     /**
-     * Opens Android's native PrintManager dialog pre-configured for Portrait ISO A4 pure-white printing.
+     * Opens Android's native PrintManager dialog pre-configured for Portrait or Landscape ISO A4.
      */
-    public static void printWebView(Activity activity, WebView webView, String jobName) {
+    public static void printWebView(
+            Activity activity,
+            WebView webView,
+            String jobName,
+            boolean isLandscape
+    ) {
         PrintManager printManager = (PrintManager) activity.getSystemService(Context.PRINT_SERVICE);
         if (printManager == null) {
             return;
         }
         String safeJob = (jobName == null || jobName.trim().isEmpty()) ? "BSEB_Notes_A4" : jobName;
         PrintDocumentAdapter adapter = webView.createPrintDocumentAdapter(safeJob);
+        PrintAttributes.MediaSize mediaSize = isLandscape
+                ? PrintAttributes.MediaSize.ISO_A4.asLandscape()
+                : PrintAttributes.MediaSize.ISO_A4;
         PrintAttributes attributes = new PrintAttributes.Builder()
-                .setMediaSize(PrintAttributes.MediaSize.ISO_A4)
+                .setMediaSize(mediaSize)
                 .setResolution(new PrintAttributes.Resolution("bseb_pdf", "A4_PDF", 300, 300))
                 .setMinMargins(PrintAttributes.Margins.NO_MARGINS)
                 .build();
@@ -61,92 +70,117 @@ public final class PdfExportHelper {
     }
 
     /**
-     * Renders the WebView directly onto pure-white (#FFFFFF) A4 pages using android.graphics.pdf.PdfDocument,
-     * saves to Downloads/BSEB_Notes/<fileName>, and launches Android's share/open chooser via FileProvider.
+     * Toggles pdf-export-capture mode in the WebView so physical rulers and UI buttons are hidden,
+     * renders pure-white (#FFFFFF) Portrait or Landscape A4 pages via PdfDocument, saves to
+     * Downloads/BSEB_Notes/<fileName>, and opens the native FileProvider share chooser.
      */
     public static void exportSilentA4Pdf(
             Activity activity,
             WebView webView,
             String fileName,
+            boolean isLandscape,
             PdfExportCallback callback
     ) {
         final String safeName = fileName.endsWith(".pdf") ? fileName : (fileName + ".pdf");
+        final int pageWidthPt = isLandscape ? A4_PORTRAIT_HEIGHT_PT : A4_PORTRAIT_WIDTH_PT;
+        final int pageHeightPt = isLandscape ? A4_PORTRAIT_WIDTH_PT : A4_PORTRAIT_HEIGHT_PT;
+
         webView.post(() -> {
-            PdfDocument pdfDocument = new PdfDocument();
-            try {
-                int viewWidth = Math.max(1, webView.getWidth());
-                float density = activity.getResources().getDisplayMetrics().density;
-                int contentHeightPx = Math.max(
-                        webView.getHeight(),
-                        (int) Math.ceil(webView.getContentHeight() * density)
-                );
-
-                // Scale WebView width cleanly onto A4 width (595pt) with 12pt safe margin
-                final float horizontalMarginPt = 12f;
-                final float verticalMarginPt = 14f;
-                final float printableWidthPt = A4_WIDTH_PT - (horizontalMarginPt * 2f);
-                final float printableHeightPt = A4_HEIGHT_PT - (verticalMarginPt * 2f);
-                final float scale = printableWidthPt / (float) viewWidth;
-
-                int pageSlicePx = Math.max(100, (int) Math.floor(printableHeightPt / scale));
-                int totalPages = Math.max(1, (int) Math.ceil((double) contentHeightPx / (double) pageSlicePx));
-
-                int originalScrollY = webView.getScrollY();
-
-                for (int pageIndex = 0; pageIndex < totalPages; pageIndex++) {
-                    PdfDocument.PageInfo pageInfo = new PdfDocument.PageInfo.Builder(
-                            A4_WIDTH_PT,
-                            A4_HEIGHT_PT,
-                            pageIndex + 1
-                    ).create();
-                    PdfDocument.Page page = pdfDocument.startPage(pageInfo);
-                    Canvas canvas = page.getCanvas();
-
-                    // Force 100% solid pure-white A4 paper background (zero black pages in Dark Mode)
-                    canvas.drawColor(Color.WHITE);
-
-                    canvas.save();
-                    canvas.translate(horizontalMarginPt, verticalMarginPt);
-                    canvas.clipRect(0f, 0f, printableWidthPt, printableHeightPt);
-                    canvas.scale(scale, scale);
-
-                    int sliceTopPx = pageIndex * pageSlicePx;
-                    canvas.translate(0f, -sliceTopPx);
-                    webView.draw(canvas);
-                    canvas.restore();
-
-                    pdfDocument.finishPage(page);
-                }
-
-                webView.scrollTo(0, originalScrollY);
-
-                // 1. Write shareable cache copy for FileProvider
-                File shareFile = new File(activity.getCacheDir(), safeName);
-                try (FileOutputStream cacheFos = new FileOutputStream(shareFile)) {
-                    pdfDocument.writeTo(cacheFos);
-                }
-
-                // 2. Save permanent copy into Downloads/BSEB_Notes/
-                String savedLocation = saveToPublicDownloads(activity, pdfDocument, safeName);
-
-                pdfDocument.close();
-
-                if (callback != null) {
-                    callback.onSuccess(savedLocation);
-                }
-
-                // 3. Offer native share / open in PDF Viewer via FileProvider
-                sharePdfViaFileProvider(activity, shareFile, safeName);
-            } catch (Exception ex) {
-                try {
-                    pdfDocument.close();
-                } catch (Exception ignored) {
-                }
-                if (callback != null) {
-                    callback.onError(ex.getLocalizedMessage() != null ? ex.getLocalizedMessage() : "PDF generation failed");
-                }
-            }
+            webView.evaluateJavascript("if (window.setPdfCaptureMode) window.setPdfCaptureMode(true);", null);
+            webView.postDelayed(() -> captureAndSavePdf(
+                    activity,
+                    webView,
+                    safeName,
+                    pageWidthPt,
+                    pageHeightPt,
+                    callback
+            ), 110L);
         });
+    }
+
+    private static void captureAndSavePdf(
+            Activity activity,
+            WebView webView,
+            String safeName,
+            int pageWidthPt,
+            int pageHeightPt,
+            PdfExportCallback callback
+    ) {
+        PdfDocument pdfDocument = new PdfDocument();
+        int originalScrollX = webView.getScrollX();
+        int originalScrollY = webView.getScrollY();
+        try {
+            webView.scrollTo(0, 0);
+            int viewWidth = Math.max(1, webView.getWidth());
+            float density = activity.getResources().getDisplayMetrics().density;
+            int contentHeightPx = Math.max(
+                    webView.getHeight(),
+                    (int) Math.ceil(webView.getContentHeight() * density)
+            );
+
+            final float horizontalMarginPt = 14f;
+            final float verticalMarginPt = 14f;
+            final float printableWidthPt = pageWidthPt - (horizontalMarginPt * 2f);
+            final float printableHeightPt = pageHeightPt - (verticalMarginPt * 2f);
+            final float scale = printableWidthPt / (float) viewWidth;
+
+            int pageSlicePx = Math.max(100, (int) Math.floor(printableHeightPt / scale));
+            int totalPages = Math.max(1, (int) Math.ceil((double) contentHeightPx / (double) pageSlicePx));
+
+            for (int pageIndex = 0; pageIndex < totalPages; pageIndex++) {
+                PdfDocument.PageInfo pageInfo = new PdfDocument.PageInfo.Builder(
+                        pageWidthPt,
+                        pageHeightPt,
+                        pageIndex + 1
+                ).create();
+                PdfDocument.Page page = pdfDocument.startPage(pageInfo);
+                Canvas canvas = page.getCanvas();
+
+                // Force 100% solid pure-white A4 paper background (never black in Dark Mode)
+                canvas.drawColor(Color.WHITE);
+
+                canvas.save();
+                canvas.translate(horizontalMarginPt, verticalMarginPt);
+                canvas.clipRect(0f, 0f, printableWidthPt, printableHeightPt);
+                canvas.scale(scale, scale);
+
+                int sliceTopPx = pageIndex * pageSlicePx;
+                canvas.translate(0f, -sliceTopPx);
+                webView.draw(canvas);
+                canvas.restore();
+
+                pdfDocument.finishPage(page);
+            }
+
+            // 1. Write shareable cache copy for FileProvider
+            File shareFile = new File(activity.getCacheDir(), safeName);
+            try (FileOutputStream cacheFos = new FileOutputStream(shareFile)) {
+                pdfDocument.writeTo(cacheFos);
+            }
+
+            // 2. Save permanent copy into Downloads/BSEB_Notes/
+            String savedLocation = saveToPublicDownloads(activity, pdfDocument, safeName);
+
+            pdfDocument.close();
+
+            if (callback != null) {
+                callback.onSuccess(savedLocation);
+            }
+
+            // 3. Launch native share / open in PDF Viewer via FileProvider
+            sharePdfViaFileProvider(activity, shareFile, safeName);
+        } catch (Exception ex) {
+            try {
+                pdfDocument.close();
+            } catch (Exception ignored) {
+            }
+            if (callback != null) {
+                callback.onError(ex.getLocalizedMessage() != null ? ex.getLocalizedMessage() : "PDF generation failed");
+            }
+        } finally {
+            webView.evaluateJavascript("if (window.setPdfCaptureMode) window.setPdfCaptureMode(false);", null);
+            webView.scrollTo(originalScrollX, originalScrollY);
+        }
     }
 
     private static String saveToPublicDownloads(

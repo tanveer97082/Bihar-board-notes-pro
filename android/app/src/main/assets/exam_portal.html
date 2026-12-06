@@ -1,0 +1,1943 @@
+<!DOCTYPE html>
+<html lang="hi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=2.0, user-scalable=yes" />
+  <title>BSEB Exam Dashboard &amp; Live CBT Engine</title>
+  <style>
+    @font-face {
+      font-family: 'Noto Nastaliq Urdu';
+      src: url('file:///android_asset/fonts/NotoNastaliqUrdu.ttf') format('truetype');
+      font-weight: 400 700;
+      font-style: normal;
+      font-display: swap;
+    }
+    .rtl-urdu {
+      direction: rtl !important;
+      text-align: right !important;
+      font-family: 'Jameel Noori Nastaleeq', 'Noto Nastaliq Urdu', 'Noto Naskh Arabic', serif !important;
+      line-height: 1.92 !important;
+      unicode-bidi: isolate;
+    }
+    .rtl-urdu .q-head,
+    .rtl-urdu .paper-title,
+    .rtl-urdu .cbt-title {
+      line-height: 1.95 !important;
+      padding-top: 2px;
+      padding-bottom: 2px;
+    }
+    .rtl-urdu .q-alt {
+      border-left: none !important;
+      border-right: 2px solid var(--brand);
+      padding-left: 0 !important;
+      padding-right: 8px;
+    }
+    .rtl-urdu .predicted-line {
+      border-left: none !important;
+      border-right: 3px solid var(--brand);
+    }
+    .rtl-urdu .rule-banner {
+      border-left: none !important;
+      border-right: 3px solid var(--brand);
+    }
+    .rtl-urdu .explain-box {
+      border-left: none !important;
+      border-right: 3px solid var(--ok);
+    }
+    .rtl-urdu .rubric-points {
+      padding-left: 0 !important;
+      padding-right: 18px !important;
+    }
+    .rtl-urdu .opt-btn {
+      text-align: right !important;
+      line-height: 1.85 !important;
+      padding: 8px 10px !important;
+    }
+    .rtl-urdu textarea {
+      direction: rtl;
+      text-align: right;
+      font-family: 'Jameel Noori Nastaleeq', 'Noto Nastaliq Urdu', 'Noto Naskh Arabic', serif;
+      line-height: 1.85;
+    }
+    .rtl-urdu .q-year,
+    .rtl-urdu .paper-year {
+      direction: ltr;
+      unicode-bidi: embed;
+      font-family: 'Roboto', system-ui, sans-serif;
+    }
+    :root {
+      --brand: #0F4C5C;
+      --brand-dark: #0A3440;
+      --brand-soft: #E6F2F5;
+      --bg: #F4F7F9;
+      --card: #FFFFFF;
+      --ink: #111827;
+      --muted: #526071;
+      --border: #DDE5EB;
+      --ok: #0D7A5F;
+      --ok-soft: #E6F6F1;
+      --warn: #B45309;
+      --warn-soft: #FEF3C7;
+      --danger: #B91C1C;
+      --danger-soft: #FEE2E2;
+    }
+    html[data-theme="amoled"] {
+      --brand: #14B8A6;
+      --brand-dark: #5EEAD4;
+      --brand-soft: #072227;
+      --bg: #000000;
+      --card: #0B0C0E;
+      --ink: #FFFFFF;
+      --muted: #9CA3AF;
+      --border: #222222;
+      --ok: #10B981;
+      --ok-soft: #052E23;
+      --warn: #F59E0B;
+      --warn-soft: #2D1F05;
+      --danger: #EF4444;
+      --danger-soft: #2E0B0B;
+    }
+    html[data-theme="amoled"] .btn,
+    html[data-theme="amoled"] .tab-btn,
+    html[data-theme="amoled"] .sec-pill,
+    html[data-theme="amoled"] .score-btn,
+    html[data-theme="amoled"] .filter-bar select,
+    html[data-theme="amoled"] .field select,
+    html[data-theme="amoled"] .field input,
+    html[data-theme="amoled"] .field textarea,
+    html[data-theme="amoled"] .chapter-checklist,
+    html[data-theme="amoled"] .mastery-row,
+    html[data-theme="amoled"] .paper-card,
+    html[data-theme="amoled"] .q-card,
+    html[data-theme="amoled"] .cbt-sticky,
+    html[data-theme="amoled"] .opt-btn,
+    html[data-theme="amoled"] .rubric-box,
+    html[data-theme="amoled"] .rule-banner {
+      background: #0B0C0E;
+      color: #FFFFFF;
+      border-color: #222222;
+    }
+    html[data-theme="amoled"] .btn-primary,
+    html[data-theme="amoled"] .tab-btn.active,
+    html[data-theme="amoled"] .sec-pill.active,
+    html[data-theme="amoled"] .score-btn.picked {
+      background: #0F4C5C;
+      border-color: #14B8A6;
+      color: #FFFFFF;
+    }
+    html[data-theme="amoled"] .resume-card {
+      background: #07191D;
+      border-color: #1A3A42;
+    }
+    html[data-theme="amoled"] .resume-meta,
+    html[data-theme="amoled"] .predicted-line,
+    html[data-theme="amoled"] .rubric-points,
+    html[data-theme="amoled"] .explain-box {
+      color: #E2E8F0;
+    }
+    html[data-theme="amoled"] .predicted-line {
+      background: #081A1F;
+    }
+    html[data-theme="amoled"] .explain-box {
+      background: #06211A;
+    }
+    html[data-theme="amoled"] .bar-track {
+      background: #1C1F24;
+    }
+    html[data-theme="amoled"] .weak-item,
+    html[data-theme="amoled"] .history-table th,
+    html[data-theme="amoled"] .history-table td {
+      border-color: #222222;
+    }
+    * { box-sizing: border-box; }
+    html, body {
+      margin: 0;
+      padding: 0;
+      background: var(--bg);
+      color: var(--ink);
+      font-family: 'Noto Sans Devanagari', 'Roboto', system-ui, -apple-system, sans-serif;
+      font-size: 13.5px;
+      line-height: 1.45;
+      -webkit-tap-highlight-color: transparent;
+    }
+    .page-wrap {
+      max-width: 980px;
+      margin: 0 auto;
+      padding: 12px 12px 28px;
+    }
+    .section-heading {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin: 14px 0 8px;
+    }
+    .section-heading h2 {
+      margin: 0;
+      font-size: 15px;
+      font-weight: 800;
+      color: var(--brand-dark);
+    }
+    .section-sub {
+      font-size: 11.5px;
+      color: var(--muted);
+    }
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 12px;
+      margin-bottom: 10px;
+    }
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 8px;
+      margin-bottom: 12px;
+    }
+    @media (max-width: 640px) {
+      .kpi-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    }
+    .kpi-card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-left: 3px solid var(--brand);
+      border-radius: 8px;
+      padding: 10px 10px;
+    }
+    .kpi-label {
+      font-size: 11px;
+      color: var(--muted);
+      font-weight: 600;
+    }
+    .kpi-val {
+      font-size: 20px;
+      font-weight: 800;
+      color: var(--ink);
+      margin-top: 2px;
+      font-variant-numeric: tabular-nums;
+    }
+    .kpi-note {
+      font-size: 10.5px;
+      color: var(--brand);
+      margin-top: 2px;
+    }
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 5px;
+      border-radius: 7px;
+      border: 1px solid var(--border);
+      background: #FFFFFF;
+      color: var(--ink);
+      font-size: 12px;
+      font-weight: 700;
+      padding: 7px 11px;
+      cursor: pointer;
+      transition: background 0.12s ease;
+    }
+    .btn:active { opacity: 0.85; }
+    .btn-primary {
+      background: var(--brand);
+      border-color: var(--brand);
+      color: #FFFFFF;
+    }
+    .btn-ok {
+      background: var(--ok);
+      border-color: var(--ok);
+      color: #FFFFFF;
+    }
+    .btn-danger {
+      background: var(--danger);
+      border-color: var(--danger);
+      color: #FFFFFF;
+    }
+    .btn-sm {
+      padding: 5px 9px;
+      font-size: 11.2px;
+    }
+    .resume-card {
+      background: var(--brand-soft);
+      border: 1px solid #B7D7DF;
+      border-left: 4px solid var(--brand);
+      border-radius: 10px;
+      padding: 11px 12px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 12px;
+    }
+    .resume-title {
+      font-size: 13.5px;
+      font-weight: 800;
+      color: var(--brand-dark);
+    }
+    .resume-meta {
+      font-size: 11.5px;
+      color: #294650;
+      margin-top: 2px;
+    }
+    .mastery-list {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 8px;
+    }
+    @media (max-width: 680px) {
+      .mastery-list { grid-template-columns: 1fr; }
+    }
+    .mastery-row {
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 9px 10px;
+      background: #FFFFFF;
+    }
+    .mastery-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 5px;
+    }
+    .mastery-name {
+      font-weight: 800;
+      font-size: 12.8px;
+      color: var(--ink);
+    }
+    .mastery-pct {
+      font-weight: 800;
+      font-size: 12px;
+      font-variant-numeric: tabular-nums;
+      color: var(--brand);
+    }
+    .bar-track {
+      height: 7px;
+      width: 100%;
+      background: #E5EDF2;
+      border-radius: 4px;
+      overflow: hidden;
+      margin-bottom: 7px;
+    }
+    .bar-fill {
+      height: 100%;
+      background: var(--brand);
+      border-radius: 4px;
+    }
+    .bar-fill.high { background: var(--ok); }
+    .bar-fill.mid { background: #D97706; }
+    .bar-fill.low { background: var(--danger); }
+    .row-actions {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+    }
+    .weak-item {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 8px 0;
+      border-bottom: 1px solid #EEF2F5;
+    }
+    .weak-item:last-child { border-bottom: none; }
+    .weak-title {
+      font-weight: 700;
+      font-size: 12.6px;
+      color: var(--ink);
+    }
+    .weak-meta {
+      font-size: 11px;
+      color: var(--muted);
+    }
+    .form-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 9px;
+    }
+    @media (max-width: 600px) {
+      .form-grid { grid-template-columns: 1fr; }
+    }
+    .field label {
+      display: block;
+      font-size: 11.2px;
+      font-weight: 700;
+      color: var(--muted);
+      margin-bottom: 3px;
+    }
+    .field select, .field input[type="number"], .field input[type="text"], .field textarea {
+      width: 100%;
+      border: 1px solid var(--border);
+      border-radius: 7px;
+      padding: 7px 9px;
+      font-size: 12.5px;
+      color: var(--ink);
+      background: #FFFFFF;
+      font-family: inherit;
+    }
+    .chapter-checklist {
+      max-height: 148px;
+      overflow-y: auto;
+      border: 1px solid var(--border);
+      border-radius: 7px;
+      padding: 6px 8px;
+      background: #FAFDFE;
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 4px 8px;
+    }
+    @media (max-width: 560px) {
+      .chapter-checklist { grid-template-columns: 1fr; }
+    }
+    .ch-check {
+      display: flex;
+      align-items: flex-start;
+      gap: 5px;
+      font-size: 11.5px;
+      color: var(--ink);
+      cursor: pointer;
+    }
+    .ch-check input { margin-top: 2px; }
+    .tabs-strip {
+      display: flex;
+      gap: 6px;
+      flex-wrap: wrap;
+      margin-bottom: 10px;
+    }
+    .tab-btn {
+      border: 1px solid var(--border);
+      background: #FFFFFF;
+      color: var(--muted);
+      font-size: 12px;
+      font-weight: 700;
+      padding: 7px 11px;
+      border-radius: 7px;
+      cursor: pointer;
+    }
+    .tab-btn.active {
+      background: var(--brand);
+      border-color: var(--brand);
+      color: #FFFFFF;
+    }
+    .filter-bar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      align-items: center;
+      margin-bottom: 10px;
+    }
+    .filter-bar select {
+      border: 1px solid var(--border);
+      border-radius: 7px;
+      padding: 6px 9px;
+      font-size: 12px;
+      background: #FFFFFF;
+      color: var(--ink);
+      font-weight: 600;
+    }
+    .paper-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 9px;
+    }
+    @media (max-width: 680px) {
+      .paper-grid { grid-template-columns: 1fr; }
+    }
+    .paper-card {
+      background: #FFFFFF;
+      border: 1px solid var(--border);
+      border-radius: 9px;
+      padding: 11px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 8px;
+    }
+    .paper-year {
+      font-size: 11px;
+      font-weight: 800;
+      color: var(--brand);
+      letter-spacing: 0.2px;
+    }
+    .paper-title {
+      font-size: 13.5px;
+      font-weight: 800;
+      color: var(--ink);
+      margin-top: 2px;
+    }
+    .paper-pattern {
+      font-size: 11.4px;
+      color: var(--muted);
+      margin-top: 3px;
+    }
+    .predicted-line {
+      font-size: 11px;
+      color: #1F4E5F;
+      background: #F1F8FA;
+      border-left: 2.5px solid var(--brand);
+      padding: 4px 7px;
+      margin-top: 4px;
+    }
+    /* Live CBT Header */
+    .cbt-sticky {
+      position: sticky;
+      top: 0;
+      z-index: 20;
+      background: #FFFFFF;
+      border-bottom: 2px solid var(--brand);
+      padding: 9px 12px;
+      margin: -12px -12px 12px;
+    }
+    .cbt-top {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+    .cbt-title {
+      font-size: 13.5px;
+      font-weight: 800;
+      color: var(--brand-dark);
+    }
+    .timer-box {
+      font-size: 13px;
+      font-weight: 800;
+      color: var(--brand-dark);
+      background: var(--brand-soft);
+      border: 1px solid #B7D7DF;
+      border-radius: 6px;
+      padding: 4px 9px;
+      font-variant-numeric: tabular-nums;
+    }
+    .timer-box.low {
+      background: var(--danger-soft);
+      color: var(--danger);
+      border-color: #FCA5A5;
+    }
+    .cbt-sec-tabs {
+      display: flex;
+      gap: 6px;
+      margin-top: 8px;
+      flex-wrap: wrap;
+    }
+    .sec-pill {
+      border: 1px solid var(--border);
+      background: #F8FAFC;
+      color: var(--ink);
+      font-size: 11.5px;
+      font-weight: 700;
+      padding: 5px 9px;
+      border-radius: 6px;
+      cursor: pointer;
+    }
+    .sec-pill.active {
+      background: var(--brand);
+      border-color: var(--brand);
+      color: #FFFFFF;
+    }
+    .rule-banner {
+      background: #F8FBFC;
+      border: 1px solid var(--border);
+      border-left: 3px solid var(--brand);
+      padding: 7px 10px;
+      border-radius: 6px;
+      font-size: 11.8px;
+      color: #1F3A44;
+      margin-bottom: 10px;
+    }
+    .q-card {
+      background: #FFFFFF;
+      border: 1px solid var(--border);
+      border-radius: 9px;
+      padding: 11px 12px;
+      margin-bottom: 9px;
+    }
+    .q-head {
+      font-size: 13.2px;
+      font-weight: 700;
+      color: var(--ink);
+      line-height: 1.45;
+    }
+    .q-year {
+      font-size: 11px;
+      font-weight: 700;
+      color: var(--brand);
+      margin-left: 4px;
+    }
+    .q-alt {
+      font-size: 11.6px;
+      color: var(--muted);
+      margin-top: 3px;
+      padding-left: 10px;
+      border-left: 2px solid #CBD5E1;
+    }
+    .opt-list {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 6px;
+      margin-top: 8px;
+    }
+    @media (max-width: 540px) {
+      .opt-list { grid-template-columns: 1fr; }
+    }
+    .opt-btn {
+      text-align: left;
+      border: 1px solid var(--border);
+      background: #FAFDFE;
+      color: var(--ink);
+      border-radius: 7px;
+      padding: 7px 9px;
+      font-size: 12.3px;
+      cursor: pointer;
+      display: flex;
+      gap: 6px;
+      align-items: flex-start;
+    }
+    .opt-btn.selected {
+      background: var(--brand-soft);
+      border-color: var(--brand);
+      font-weight: 700;
+    }
+    .opt-btn.correct {
+      background: var(--ok-soft);
+      border-color: var(--ok);
+      color: #064E3B;
+      font-weight: 700;
+    }
+    .opt-btn.wrong {
+      background: var(--danger-soft);
+      border-color: var(--danger);
+      color: #7F1D1D;
+    }
+    .explain-box {
+      margin-top: 8px;
+      padding: 7px 9px;
+      border-radius: 6px;
+      background: #F4F9F7;
+      border-left: 3px solid var(--ok);
+      font-size: 12px;
+      color: #0F2E26;
+    }
+    .rubric-box {
+      margin-top: 8px;
+      background: #F8FAFC;
+      border: 1px solid var(--border);
+      border-radius: 7px;
+      padding: 9px 10px;
+    }
+    .rubric-points {
+      margin: 4px 0 8px 16px;
+      padding: 0;
+      font-size: 12.2px;
+      color: #1F2937;
+    }
+    .rubric-points li { margin-bottom: 3px; }
+    .score-btns {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 5px;
+      align-items: center;
+      margin-top: 6px;
+    }
+    .score-btn {
+      border: 1px solid var(--border);
+      background: #FFFFFF;
+      color: var(--ink);
+      border-radius: 6px;
+      padding: 5px 10px;
+      font-size: 11.8px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .score-btn.picked {
+      background: var(--brand);
+      border-color: var(--brand);
+      color: #FFFFFF;
+    }
+    .history-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 12px;
+    }
+    .history-table th, .history-table td {
+      border-bottom: 1px solid #EEF2F5;
+      padding: 6px 6px;
+      text-align: left;
+    }
+    .history-table th {
+      color: var(--muted);
+      font-size: 11px;
+      font-weight: 700;
+    }
+    .empty-note {
+      font-size: 12.2px;
+      color: var(--muted);
+      padding: 8px 0;
+    }
+  </style>
+</head>
+<body>
+  <div id="app" class="page-wrap">Loading BSEB Studio...</div>
+
+  <script>
+    (function () {
+      const params = new URLSearchParams(window.location.search);
+      const MODE = params.get('mode') || 'dashboard';
+      const STORAGE_KEY = 'bseb_notes_studio_analytics_v2';
+
+      let subjectsIndex = [];
+      let modelPapers = [];
+      const subjectCache = {};
+
+      let analytics = loadAnalytics();
+
+      // Dashboard builder state
+      let builderSubjectId = 'biology';
+      let builderSelectedChapters = new Set();
+      let builderPreset = 'official';
+      let builderMcqCount = 35;
+      let builderShortCount = 10;
+      let builderLongCount = 3;
+      let builderDurationMin = 90;
+
+      // Tests archive state
+      let archiveView = 'models'; // models | pyqs | custom
+      let filterSubject = 'all';
+      let filterYear = 'all';
+      let pyqSubjectId = 'biology';
+      let pyqChapterMode = 'full'; // full | specific
+      let pyqSelectedChapters = new Set();
+      let pyqTimerMin = 60;
+
+      // Live CBT session state
+      let activeTest = null;
+      let activeSection = 'A'; // A | B | C
+      let timerInterval = null;
+
+      function defaultAnalytics() {
+        return {
+          history: [],
+          streakDays: 1,
+          lastPracticeDate: new Date().toISOString().slice(0, 10),
+          chapterStats: {},
+          subjectStats: {},
+          resumableTest: null
+        };
+      }
+
+      function loadAnalytics() {
+        try {
+          let raw = '';
+          if (window.AndroidBridge && window.AndroidBridge.getAnalyticsJson) {
+            raw = window.AndroidBridge.getAnalyticsJson() || '';
+          } else {
+            raw = localStorage.getItem(STORAGE_KEY) || '';
+          }
+          if (!raw) return defaultAnalytics();
+          const parsed = JSON.parse(raw);
+          return Object.assign(defaultAnalytics(), parsed);
+        } catch (e) {
+          return defaultAnalytics();
+        }
+      }
+
+      function persistAnalytics() {
+        const json = JSON.stringify(analytics);
+        try {
+          if (window.AndroidBridge && window.AndroidBridge.saveAnalyticsJson) {
+            window.AndroidBridge.saveAnalyticsJson(json);
+          } else {
+            localStorage.setItem(STORAGE_KEY, json);
+          }
+        } catch (e) {}
+      }
+
+      function loadSubjectsIndex() {
+        if (subjectsIndex.length > 0) return subjectsIndex;
+        try {
+          const raw = window.AndroidBridge ? window.AndroidBridge.getSubjectsIndexJson() : '[]';
+          subjectsIndex = JSON.parse(raw || '[]');
+        } catch (e) {
+          subjectsIndex = [];
+        }
+        return subjectsIndex;
+      }
+
+      function loadModelPapers() {
+        if (modelPapers.length > 0) return modelPapers;
+        try {
+          const raw = window.AndroidBridge ? window.AndroidBridge.getModelPapersJson() : '[]';
+          modelPapers = JSON.parse(raw || '[]');
+        } catch (e) {
+          modelPapers = [];
+        }
+        return modelPapers;
+      }
+
+      function getSubjectFull(subjectId) {
+        if (subjectCache[subjectId]) return subjectCache[subjectId];
+        try {
+          const raw = window.AndroidBridge ? window.AndroidBridge.getSubjectJson(subjectId) : '{}';
+          const data = JSON.parse(raw || '{}');
+          subjectCache[subjectId] = data;
+          return data;
+        } catch (e) {
+          return { id: subjectId, chapters: [] };
+        }
+      }
+
+      function esc(str) {
+        return String(str == null ? '' : str)
+          .replace(/&/g, '&amp;')
+          .replace(/</g, '&lt;')
+          .replace(/>/g, '&gt;')
+          .replace(/"/g, '&quot;');
+      }
+
+      function subjectSummaryById(id) {
+        return loadSubjectsIndex().find(s => s.id === id) || loadSubjectsIndex()[0];
+      }
+
+      function isHundredMarkSubject(subjectId) {
+        return subjectId === 'mathematics' || subjectId === 'hindi' || subjectId === 'english' || subjectId === 'urdu';
+      }
+
+      function applyBuilderPreset(preset) {
+        builderPreset = preset;
+        const is100 = isHundredMarkSubject(builderSubjectId);
+        if (preset === 'official') {
+          builderMcqCount = is100 ? 100 : 70;
+          builderShortCount = is100 ? 30 : 20;
+          builderLongCount = is100 ? 8 : 6;
+          builderDurationMin = 195;
+        } else if (preset === 'fast') {
+          builderMcqCount = 20;
+          builderShortCount = 5;
+          builderLongCount = 2;
+          builderDurationMin = 45;
+        } else if (preset === 'mcq_only') {
+          builderMcqCount = is100 ? 50 : 35;
+          builderShortCount = 0;
+          builderLongCount = 0;
+          builderDurationMin = 35;
+        }
+      }
+
+      function buildQuestionPool(subjectId, chapterIds, mcqLimit, shortLimit, longLimit, title, durationMin, officialPattern) {
+        const sub = getSubjectFull(subjectId);
+        const chapters = (sub.chapters || []).filter(ch => !chapterIds || chapterIds.length === 0 || chapterIds.includes(ch.id));
+        const allMcqs = [];
+        const allShorts = [];
+        const allLongs = [];
+        chapters.forEach(ch => {
+          (ch.mcqs || []).forEach(m => allMcqs.push(Object.assign({}, m, { chapterId: ch.id, chapterTitle: ch.titleHindi })));
+          (ch.shortQuestions || []).forEach(s => allShorts.push(Object.assign({}, s, { chapterId: ch.id, chapterTitle: ch.titleHindi, marks: 2 })));
+          (ch.longQuestions || []).forEach(l => allLongs.push(Object.assign({}, l, { chapterId: ch.id, chapterTitle: ch.titleHindi, marks: 5 })));
+        });
+
+        function sample(arr, count) {
+          if (count <= 0 || arr.length === 0) return [];
+          const copy = arr.slice();
+          for (let i = copy.length - 1; i > 0; i--) {
+            const j = Math.floor(Math.random() * (i + 1));
+            const tmp = copy[i];
+            copy[i] = copy[j];
+            copy[j] = tmp;
+          }
+          return copy.slice(0, Math.min(count, copy.length));
+        }
+
+        const mcqs = sample(allMcqs, mcqLimit);
+        const shorts = sample(allShorts, shortLimit);
+        const longs = sample(allLongs, longLimit);
+        const is100 = isHundredMarkSubject(subjectId);
+        const mcqCap = officialPattern ? Math.min(mcqs.length, is100 ? 50 : 35) : mcqs.length;
+        const shortCap = officialPattern ? Math.min(shorts.length, is100 ? 15 : 10) : shorts.length;
+        const longCap = officialPattern ? Math.min(longs.length, is100 ? 4 : 3) : longs.length;
+
+        return {
+          id: 'test-' + Date.now(),
+          subjectId: subjectId,
+          subjectHindi: sub.nameHindi || subjectId,
+          title: title,
+          durationMinutes: durationMin,
+          remainingSec: durationMin * 60,
+          mcqChoiceCap: Math.max(1, mcqCap),
+          shortChoiceCap: Math.max(0, shortCap),
+          longChoiceCap: Math.max(0, longCap),
+          mcqs: mcqs,
+          shortQuestions: shorts,
+          longQuestions: longs,
+          mcqAnswers: {},
+          shortDrafts: {},
+          shortScores: {},
+          shortRevealed: {},
+          longDrafts: {},
+          longScores: {},
+          longRevealed: {},
+          submitted: false,
+          resultSummary: null
+        };
+      }
+
+      function computeOverallStats() {
+        const hist = analytics.history || [];
+        let totalTests = hist.length;
+        let totalPct = 0;
+        let totalQ = 0;
+        hist.forEach(h => {
+          totalPct += (h.percentage || 0);
+          totalQ += (h.questionsAttempted || 0);
+        });
+        const avgAccuracy = totalTests > 0 ? Math.round(totalPct / totalTests) : 0;
+        return { totalTests, avgAccuracy, totalQ, streakDays: analytics.streakDays || 1 };
+      }
+
+      function computeWeakChapters() {
+        const subs = loadSubjectsIndex();
+        const weak = [];
+        const stats = analytics.chapterStats || {};
+        Object.keys(stats).forEach(key => {
+          const st = stats[key];
+          if (st.total > 0) {
+            const acc = Math.round((st.correct / st.total) * 100);
+            if (acc < 75) {
+              weak.push({
+                subjectId: st.subjectId,
+                subjectHindi: st.subjectHindi,
+                chapterId: st.chapterId,
+                chapterTitle: st.chapterTitle,
+                accuracy: acc,
+                practiced: st.total
+              });
+            }
+          }
+        });
+        weak.sort((a, b) => a.accuracy - b.accuracy);
+        if (weak.length > 0) return weak.slice(0, 6);
+
+        // Fresh user: highlight high-yield board chapters across core subjects
+        const recommended = [];
+        subs.slice(0, 5).forEach(sub => {
+          const ch = (sub.chapterSummaries || [])[0];
+          if (ch) {
+            recommended.push({
+              subjectId: sub.id,
+              subjectHindi: sub.nameHindi,
+              chapterId: ch.id,
+              chapterTitle: ch.titleHindi,
+              accuracy: null,
+              practiced: 0,
+              marksRange: ch.bsebMarksRange || ''
+            });
+          }
+        });
+        return recommended;
+      }
+
+      function renderDashboard() {
+        const subs = loadSubjectsIndex();
+        if (!builderSubjectId && subs[0]) builderSubjectId = subs[0].id;
+        const activeBuilderSub = subjectSummaryById(builderSubjectId);
+        const kpi = computeOverallStats();
+        const weakList = computeWeakChapters();
+        const resumable = analytics.resumableTest;
+
+        let html = '';
+
+        // KPI Summary
+        html += '<div class="kpi-grid">';
+        html += `<div class="kpi-card"><div class="kpi-label">Overall Accuracy</div><div class="kpi-val">${kpi.totalTests > 0 ? kpi.avgAccuracy + '%' : '—'}</div><div class="kpi-note">${kpi.totalTests > 0 ? 'Based on MCQ + Rubric' : 'Attempt 1st test'}</div></div>`;
+        html += `<div class="kpi-card"><div class="kpi-label">Tests Attempted</div><div class="kpi-val">${kpi.totalTests}</div><div class="kpi-note">7 Subjects Ready</div></div>`;
+        html += `<div class="kpi-card"><div class="kpi-label">Daily Streak</div><div class="kpi-val">${kpi.streakDays} दिन</div><div class="kpi-note">BSEB 2026 Prep</div></div>`;
+        html += `<div class="kpi-card"><div class="kpi-label">Questions Solved</div><div class="kpi-val">${kpi.totalQ}</div><div class="kpi-note">2011–2026 PYQ Bank</div></div>`;
+        html += '</div>';
+
+        // Quick Resume Test Card
+        if (resumable && !resumable.submitted) {
+          const ansCount = Object.keys(resumable.mcqAnswers || {}).length + Object.keys(resumable.shortScores || {}).length + Object.keys(resumable.longScores || {}).length;
+          const minsLeft = Math.max(1, Math.ceil((resumable.remainingSec || 600) / 60));
+          html += `
+            <div class="resume-card">
+              <div>
+                <div class="resume-title">⏱️ Quick Resume: ${esc(resumable.title)}</div>
+                <div class="resume-meta">${esc(resumable.subjectHindi)} · ${ansCount} उत्तर सेव · ${minsLeft} मिनट शेष</div>
+              </div>
+              <div style="display:flex;gap:6px;">
+                <button class="btn btn-primary" data-action="resume-saved">▶ Resume Test</button>
+                <button class="btn btn-sm" data-action="discard-saved">Discard</button>
+              </div>
+            </div>`;
+        } else {
+          html += `
+            <div class="resume-card">
+              <div>
+                <div class="resume-title">🎯 BSEB 2026 Official Model Paper Ready (All 7 Subjects)</div>
+                <div class="resume-meta">50% Choice Pattern · Instant MCQ Auto-Grade + 2M/5M Step-Wise Self Evaluation</div>
+              </div>
+              <button class="btn btn-primary" data-action="quick-start-2026">▶ Start 2026 Model Set</button>
+            </div>`;
+        }
+
+        // One-Tap Custom Model Test Builder
+        html += `
+          <div class="section-heading">
+            <h2>🧪 One-Tap Custom Model Test Builder</h2>
+            <span class="section-sub">BSEB 50% Choice / Fast Revision</span>
+          </div>
+          <div class="card">
+            <div class="form-grid">
+              <div class="field">
+                <label>विषय चुनें (Subject)</label>
+                <select id="dashBuilderSubject">
+                  ${subs.map(s => `<option value="${esc(s.id)}" ${s.id === builderSubjectId ? 'selected' : ''}>${esc(s.nameHindi)} (${esc(s.nameEnglish)})</option>`).join('')}
+                </select>
+              </div>
+              <div class="field">
+                <label>पैटर्न प्रीसेट (Question Mix Preset)</label>
+                <select id="dashBuilderPreset">
+                  <option value="official" ${builderPreset === 'official' ? 'selected' : ''}>Official BSEB Pattern (${isHundredMarkSubject(builderSubjectId) ? '100 MCQs + 30 Short + 8 Long' : '70 MCQs + 20 Short + 6 Long'})</option>
+                  <option value="fast" ${builderPreset === 'fast' ? 'selected' : ''}>Fast Revision (20 MCQs + 5 Short 2M + 2 Long 5M)</option>
+                  <option value="mcq_only" ${builderPreset === 'mcq_only' ? 'selected' : ''}>Objective Speed Drill (${isHundredMarkSubject(builderSubjectId) ? '50' : '35'} MCQs Only)</option>
+                  <option value="custom" ${builderPreset === 'custom' ? 'selected' : ''}>Custom Question Count &amp; Timer</option>
+                </select>
+              </div>
+            </div>
+
+            <div class="form-grid" style="margin-top:8px;">
+              <div class="field">
+                <label>MCQs (1M) / Short (2M) / Long (5M)</label>
+                <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:6px;">
+                  <input type="number" id="dashMcqCount" min="0" max="100" value="${builderMcqCount}" title="MCQs" />
+                  <input type="number" id="dashShortCount" min="0" max="30" value="${builderShortCount}" title="2-Mark Short" />
+                  <input type="number" id="dashLongCount" min="0" max="10" value="${builderLongCount}" title="5-Mark Long" />
+                </div>
+              </div>
+              <div class="field">
+                <label>समय सीमा (Timer in Minutes)</label>
+                <input type="number" id="dashTimerMin" min="5" max="240" value="${builderDurationMin}" />
+              </div>
+            </div>
+
+            <div class="field" style="margin-top:9px;">
+              <label>${builderSubjectId === 'urdu' ? 'اسباق منتخب کریں (Select Chapters — خالی چھوڑنے پر پورا نصاب شامل ہوگا)' : 'अध्याय चुनें (Chapters — खाली छोड़ने पर Full Syllabus शामिल होगा)'}</label>
+              <div class="chapter-checklist ${builderSubjectId === 'urdu' ? 'rtl-urdu' : ''}" ${builderSubjectId === 'urdu' ? 'dir="rtl" lang="ur"' : ''}>
+                ${(activeBuilderSub && activeBuilderSub.chapterSummaries ? activeBuilderSub.chapterSummaries : []).map(ch => `
+                  <label class="ch-check">
+                    <input type="checkbox" class="dash-ch-cb" value="${ch.id}" ${builderSelectedChapters.has(ch.id) ? 'checked' : ''} />
+                    <span>${builderSubjectId === 'urdu' ? `سبق ${ch.id}: ${esc(ch.titleHindi)}` : `Ch ${ch.id}: ${esc(ch.titleHindi)}`}</span>
+                  </label>
+                `).join('')}
+              </div>
+            </div>
+
+            <div style="margin-top:10px;display:flex;justify-content:flex-end;gap:8px;flex-wrap:wrap;">
+              <button class="btn btn-sm" data-action="clear-builder-ch">Select All Chapters</button>
+              <button class="btn btn-primary" data-action="launch-custom-test">🚀 Generate &amp; Start Custom Model Test</button>
+            </div>
+          </div>
+        `;
+
+        // Subject-Wise Mastery Bars (All 7 Subjects)
+        html += `
+          <div class="section-heading">
+            <h2>📊 Subject-Wise Mastery (All 7 BSEB Subjects)</h2>
+            <span class="section-sub">Accuracy &amp; Practice Progress</span>
+          </div>
+          <div class="mastery-list">
+        `;
+        subs.forEach(s => {
+          const st = (analytics.subjectStats || {})[s.id] || { attempts: 0, avgPct: 0 };
+          const pct = st.attempts > 0 ? Math.round(st.avgPct) : 0;
+          const barClass = pct >= 75 ? 'high' : (pct >= 45 ? 'mid' : (st.attempts > 0 ? 'low' : ''));
+          html += `
+            <div class="mastery-row">
+              <div class="mastery-top">
+                <span class="mastery-name">${esc(s.nameHindi)} <span style="font-weight:500;color:var(--muted);font-size:11px;">(${esc(s.nameEnglish)})</span></span>
+                <span class="mastery-pct">${st.attempts > 0 ? pct + '%' : 'Not Tested'}</span>
+              </div>
+              <div class="bar-track"><div class="bar-fill ${barClass}" style="width:${Math.max(st.attempts > 0 ? 6 : 0, pct)}%;"></div></div>
+              <div class="row-actions">
+                <span class="weak-meta">${s.chapterSummaries ? s.chapterSummaries.length : 0} Chapters · ${st.attempts} Tests</span>
+                <div style="display:flex;gap:5px;">
+                  <button class="btn btn-sm" data-action="open-notes" data-sub="${esc(s.id)}" data-ch="1">📖 Notes</button>
+                  <button class="btn btn-sm btn-primary" data-action="start-subject-model" data-sub="${esc(s.id)}">📝 2026 Set</button>
+                </div>
+              </div>
+            </div>`;
+        });
+        html += '</div>';
+
+        // Bookmarked Chapters (Saved from A4 Notes & PDF tab)
+        let savedBookmarks = [];
+        try {
+          if (window.AndroidBridge && window.AndroidBridge.getBookmarksJson) {
+            savedBookmarks = JSON.parse(window.AndroidBridge.getBookmarksJson() || '[]') || [];
+          }
+        } catch (e) {}
+        if (savedBookmarks.length > 0) {
+          html += `
+            <div class="section-heading">
+              <h2>🔖 Bookmarked Chapters (${savedBookmarks.length})</h2>
+              <span class="section-sub">Saved from A4 Notes &amp; PDF</span>
+            </div>
+            <div class="card">
+          `;
+          savedBookmarks.forEach(bm => {
+            const isUrBm = bm.subjectId === 'urdu';
+            html += `
+              <div class="weak-item">
+                <div ${isUrBm ? 'class="rtl-urdu" dir="rtl" lang="ur" style="flex:1;"' : ''}>
+                  <div class="weak-title">${isUrBm ? `${esc(bm.subjectHindi)} · سبق ${bm.chapterId}: ${esc(bm.chapterTitle)}` : `${esc(bm.subjectHindi)} · Ch ${bm.chapterId}: ${esc(bm.chapterTitle)}`}</div>
+                  <div class="weak-meta">Bookmarked for quick revision &amp; chapter test</div>
+                </div>
+                <div style="display:flex;gap:6px;flex-wrap:wrap;">
+                  <button class="btn btn-sm" data-action="open-notes" data-sub="${esc(bm.subjectId)}" data-ch="${bm.chapterId}">📄 Open Notes</button>
+                  <button class="btn btn-sm btn-primary" data-action="practice-chapter" data-sub="${esc(bm.subjectId)}" data-ch="${bm.chapterId}">📝 Chapter Test</button>
+                  <button class="btn btn-sm" data-action="remove-bookmark" data-sub="${esc(bm.subjectId)}" data-ch="${bm.chapterId}" title="Remove Bookmark">✕</button>
+                </div>
+              </div>`;
+          });
+          html += '</div>';
+        }
+
+        // Weak Chapters Radar
+        html += `
+          <div class="section-heading">
+            <h2>🎯 Weak Chapters Radar &amp; Priority Revision</h2>
+            <span class="section-sub">Direct jump to A4 Notes or PYQ Drill</span>
+          </div>
+          <div class="card">
+        `;
+        weakList.forEach(w => {
+          const isUrWeak = w.subjectId === 'urdu';
+          html += `
+            <div class="weak-item">
+              <div ${isUrWeak ? 'class="rtl-urdu" dir="rtl" lang="ur" style="flex:1;"' : ''}>
+                <div class="weak-title">${isUrWeak ? `${esc(w.subjectHindi)} · سبق ${w.chapterId}: ${esc(w.chapterTitle)}` : `${esc(w.subjectHindi)} · Ch ${w.chapterId}: ${esc(w.chapterTitle)}`}</div>
+                <div class="weak-meta">${w.accuracy !== null ? `Accuracy: <strong style="color:var(--danger);">${w.accuracy}%</strong> (${w.practiced} Qs)` : `High-Yield Board Chapter ${w.marksRange ? '· ' + esc(w.marksRange) : '· Ready to practice'}`}</div>
+              </div>
+              <div style="display:flex;gap:6px;">
+                <button class="btn btn-sm" data-action="open-notes" data-sub="${esc(w.subjectId)}" data-ch="${w.chapterId}">📄 Revise A4 Notes</button>
+                <button class="btn btn-sm btn-primary" data-action="practice-chapter" data-sub="${esc(w.subjectId)}" data-ch="${w.chapterId}">⚡ Practice PYQs</button>
+              </div>
+            </div>`;
+        });
+        html += '</div>';
+
+        // Recent History
+        if (analytics.history && analytics.history.length > 0) {
+          html += `
+            <div class="section-heading">
+              <h2>🕒 Recent Test History</h2>
+              <span class="section-sub">Last ${Math.min(8, analytics.history.length)} attempts</span>
+            </div>
+            <div class="card" style="overflow-x:auto;">
+              <table class="history-table">
+                <thead><tr><th>Test</th><th>Subject</th><th>MCQ</th><th>2M+5M</th><th>Total</th><th>Date</th></tr></thead>
+                <tbody>
+                  ${analytics.history.slice(0, 8).map(h => `
+                    <tr>
+                      <td><strong>${esc(h.title)}</strong></td>
+                      <td>${esc(h.subjectHindi)}</td>
+                      <td>${h.mcqEarned}/${h.mcqMax}</td>
+                      <td>${h.subjEarned}/${h.subjMax}</td>
+                      <td><strong>${h.percentage}%</strong></td>
+                      <td>${esc(h.date)}</td>
+                    </tr>
+                  `).join('')}
+                </tbody>
+              </table>
+            </div>`;
+        }
+
+        document.getElementById('app').innerHTML = html;
+        bindDashboardEvents();
+      }
+
+      function bindDashboardEvents() {
+        const subSel = document.getElementById('dashBuilderSubject');
+        if (subSel) {
+          subSel.onchange = function () {
+            builderSubjectId = this.value;
+            builderSelectedChapters.clear();
+            applyBuilderPreset(builderPreset);
+            renderDashboard();
+          };
+        }
+        const presetSel = document.getElementById('dashBuilderPreset');
+        if (presetSel) {
+          presetSel.onchange = function () {
+            applyBuilderPreset(this.value);
+            renderDashboard();
+          };
+        }
+        document.querySelectorAll('.dash-ch-cb').forEach(cb => {
+          cb.onchange = function () {
+            const id = Number(this.value);
+            if (this.checked) builderSelectedChapters.add(id);
+            else builderSelectedChapters.delete(id);
+          };
+        });
+        document.querySelectorAll('[data-action]').forEach(btn => {
+          btn.onclick = function () {
+            const act = this.getAttribute('data-action');
+            if (act === 'open-notes') {
+              const sub = this.getAttribute('data-sub');
+              const ch = Number(this.getAttribute('data-ch') || 1);
+              if (window.AndroidBridge && window.AndroidBridge.openChapterNotes) {
+                window.AndroidBridge.openChapterNotes(sub, ch);
+              }
+            } else if (act === 'clear-builder-ch') {
+              builderSelectedChapters.clear();
+              renderDashboard();
+            } else if (act === 'launch-custom-test') {
+              const mcqC = Math.max(0, Number(document.getElementById('dashMcqCount').value || 0));
+              const shortC = Math.max(0, Number(document.getElementById('dashShortCount').value || 0));
+              const longC = Math.max(0, Number(document.getElementById('dashLongCount').value || 0));
+              const dur = Math.max(5, Number(document.getElementById('dashTimerMin').value || 60));
+              const payload = {
+                type: 'custom',
+                subjectId: builderSubjectId,
+                chapterIds: Array.from(builderSelectedChapters),
+                mcqCount: mcqC,
+                shortCount: shortC,
+                longCount: longC,
+                durationMin: dur,
+                officialPattern: builderPreset === 'official'
+              };
+              launchInTestsTab(payload);
+            } else if (act === 'start-subject-model') {
+              const sub = this.getAttribute('data-sub');
+              launchInTestsTab({ type: 'model', paperId: `bseb-${sub}-2026` });
+            } else if (act === 'quick-start-2026') {
+              launchInTestsTab({ type: 'model', paperId: 'bseb-biology-2026' });
+            } else if (act === 'practice-chapter') {
+              const sub = this.getAttribute('data-sub');
+              const ch = Number(this.getAttribute('data-ch') || 1);
+              launchInTestsTab({
+                type: 'custom',
+                subjectId: sub,
+                chapterIds: [ch],
+                mcqCount: 20,
+                shortCount: 5,
+                longCount: 2,
+                durationMin: 35,
+                officialPattern: false
+              });
+            } else if (act === 'resume-saved') {
+              launchInTestsTab({ type: 'resume' });
+            } else if (act === 'discard-saved') {
+              analytics.resumableTest = null;
+              persistAnalytics();
+              renderDashboard();
+            } else if (act === 'remove-bookmark') {
+              const sub = this.getAttribute('data-sub');
+              const ch = Number(this.getAttribute('data-ch') || 1);
+              if (window.AndroidBridge && window.AndroidBridge.removeBookmark) {
+                window.AndroidBridge.removeBookmark(sub, ch);
+              }
+              renderDashboard();
+            }
+          };
+        });
+      }
+
+      function launchInTestsTab(payload) {
+        if (window.AndroidBridge && window.AndroidBridge.launchTestFromDashboard) {
+          window.AndroidBridge.launchTestFromDashboard(JSON.stringify(payload));
+        } else {
+          window.startConfiguredTest(JSON.stringify(payload));
+        }
+      }
+
+      // ================= TESTS TAB (ARCHIVE + LIVE CBT ENGINE) =================
+
+      function stopTimer() {
+        if (timerInterval) {
+          clearInterval(timerInterval);
+          timerInterval = null;
+        }
+      }
+
+      function startTimer() {
+        stopTimer();
+        timerInterval = setInterval(() => {
+          if (!activeTest || activeTest.submitted) {
+            stopTimer();
+            return;
+          }
+          activeTest.remainingSec = Math.max(0, (activeTest.remainingSec || 0) - 1);
+          const el = document.getElementById('liveTimerDisplay');
+          if (el) {
+            el.textContent = formatTime(activeTest.remainingSec);
+            if (activeTest.remainingSec <= 300) el.classList.add('low');
+          }
+          if (activeTest.remainingSec % 15 === 0) {
+            analytics.resumableTest = activeTest;
+            persistAnalytics();
+          }
+          if (activeTest.remainingSec === 0) {
+            submitActiveTest();
+          }
+        }, 1000);
+      }
+
+      function formatTime(sec) {
+        const s = Math.max(0, sec | 0);
+        const h = Math.floor(s / 3600);
+        const m = Math.floor((s % 3600) / 60);
+        const r = s % 60;
+        const pad = n => (n < 10 ? '0' + n : '' + n);
+        return h > 0 ? `${h}:${pad(m)}:${pad(r)}` : `${pad(m)}:${pad(r)}`;
+      }
+
+      function startModelPaperById(paperId) {
+        const papers = loadModelPapers();
+        const paper = papers.find(p => p.id === paperId) || papers[0];
+        if (!paper) return;
+        activeTest = {
+          id: paper.id + '-' + Date.now(),
+          subjectId: paper.subjectId,
+          subjectHindi: paper.subjectHindi,
+          title: paper.title,
+          patternLabel: paper.patternLabel,
+          durationMinutes: paper.durationMinutes || 195,
+          remainingSec: (paper.durationMinutes || 195) * 60,
+          mcqChoiceCap: paper.mcqChoiceCap || Math.max(1, Math.floor((paper.mcqs || []).length / 2)),
+          shortChoiceCap: paper.shortChoiceCap || Math.max(1, Math.floor((paper.shortQuestions || []).length / 2)),
+          longChoiceCap: paper.longChoiceCap || Math.max(1, Math.floor((paper.longQuestions || []).length / 2)),
+          mcqs: paper.mcqs || [],
+          shortQuestions: paper.shortQuestions || [],
+          longQuestions: paper.longQuestions || [],
+          mcqAnswers: {},
+          shortDrafts: {},
+          shortScores: {},
+          shortRevealed: {},
+          longDrafts: {},
+          longScores: {},
+          longRevealed: {},
+          submitted: false,
+          resultSummary: null
+        };
+        activeSection = activeTest.mcqs.length > 0 ? 'A' : (activeTest.shortQuestions.length > 0 ? 'B' : 'C');
+        analytics.resumableTest = activeTest;
+        persistAnalytics();
+        startTimer();
+        renderTestsView();
+      }
+
+      function submitActiveTest() {
+        if (!activeTest || activeTest.submitted) return;
+        stopTimer();
+        activeTest.submitted = true;
+
+        // Grade Section A MCQs (respecting 50% choice cap if attempted exceeds cap: first N answered count)
+        let mcqAttempted = 0;
+        let mcqCorrect = 0;
+        const chapterDelta = {};
+        const mcqCap = activeTest.mcqChoiceCap || activeTest.mcqs.length;
+
+        activeTest.mcqs.forEach((m, idx) => {
+          const picked = activeTest.mcqAnswers[idx];
+          if (picked !== undefined && picked !== null) {
+            mcqAttempted++;
+            const isCounted = mcqAttempted <= mcqCap;
+            const ok = Number(picked) === Number(m.correctIndex);
+            if (isCounted && ok) mcqCorrect++;
+            const chKey = `${activeTest.subjectId}_${m.chapterId || 1}`;
+            if (!chapterDelta[chKey]) {
+              chapterDelta[chKey] = {
+                subjectId: activeTest.subjectId,
+                subjectHindi: activeTest.subjectHindi,
+                chapterId: m.chapterId || 1,
+                chapterTitle: m.chapterTitle || ('Chapter ' + (m.chapterId || 1)),
+                correct: 0,
+                total: 0
+              };
+            }
+            chapterDelta[chKey].total += 1;
+            if (ok) chapterDelta[chKey].correct += 1;
+          }
+        });
+
+        // Grade Section B (2M) & C (5M) from Self-Evaluation Rubric Scores
+        let shortEarned = 0;
+        let shortCounted = 0;
+        const shortCap = activeTest.shortChoiceCap || activeTest.shortQuestions.length;
+        activeTest.shortQuestions.forEach((s, idx) => {
+          const sc = activeTest.shortScores[idx];
+          if (sc !== undefined && sc !== null && shortCounted < shortCap) {
+            shortCounted++;
+            shortEarned += Number(sc);
+          }
+        });
+
+        let longEarned = 0;
+        let longCounted = 0;
+        const longCap = activeTest.longChoiceCap || activeTest.longQuestions.length;
+        activeTest.longQuestions.forEach((l, idx) => {
+          const sc = activeTest.longScores[idx];
+          if (sc !== undefined && sc !== null && longCounted < longCap) {
+            longCounted++;
+            longEarned += Number(sc);
+          }
+        });
+
+        const mcqMax = Math.min(mcqCap, activeTest.mcqs.length);
+        const shortMax = Math.min(shortCap, activeTest.shortQuestions.length) * 2;
+        const longMax = Math.min(longCap, activeTest.longQuestions.length) * 5;
+        const totalEarned = mcqCorrect + shortEarned + longEarned;
+        const totalMax = Math.max(1, mcqMax + shortMax + longMax);
+        const pct = Math.round((totalEarned / totalMax) * 100);
+
+        activeTest.resultSummary = {
+          mcqEarned: mcqCorrect,
+          mcqMax: mcqMax,
+          shortEarned: shortEarned,
+          shortMax: shortMax,
+          longEarned: longEarned,
+          longMax: longMax,
+          totalEarned: totalEarned,
+          totalMax: totalMax,
+          percentage: pct,
+          chapterBreakdown: Object.values(chapterDelta)
+        };
+
+        // Update persisted analytics
+        const today = new Date().toISOString().slice(0, 10);
+        if (analytics.lastPracticeDate !== today) {
+          analytics.streakDays = (analytics.streakDays || 1) + 1;
+          analytics.lastPracticeDate = today;
+        }
+        analytics.history = analytics.history || [];
+        analytics.history.unshift({
+          id: activeTest.id,
+          title: activeTest.title,
+          subjectId: activeTest.subjectId,
+          subjectHindi: activeTest.subjectHindi,
+          mcqEarned: mcqCorrect,
+          mcqMax: mcqMax,
+          subjEarned: shortEarned + longEarned,
+          subjMax: shortMax + longMax,
+          percentage: pct,
+          questionsAttempted: mcqAttempted + shortCounted + longCounted,
+          date: today
+        });
+        analytics.history = analytics.history.slice(0, 40);
+
+        analytics.subjectStats = analytics.subjectStats || {};
+        const prevSub = analytics.subjectStats[activeTest.subjectId] || { attempts: 0, avgPct: 0 };
+        const newAttempts = prevSub.attempts + 1;
+        analytics.subjectStats[activeTest.subjectId] = {
+          attempts: newAttempts,
+          avgPct: ((prevSub.avgPct * prevSub.attempts) + pct) / newAttempts
+        };
+
+        analytics.chapterStats = analytics.chapterStats || {};
+        Object.keys(chapterDelta).forEach(k => {
+          const d = chapterDelta[k];
+          const prev = analytics.chapterStats[k] || {
+            subjectId: d.subjectId,
+            subjectHindi: d.subjectHindi,
+            chapterId: d.chapterId,
+            chapterTitle: d.chapterTitle,
+            correct: 0,
+            total: 0
+          };
+          prev.correct += d.correct;
+          prev.total += d.total;
+          analytics.chapterStats[k] = prev;
+        });
+
+        analytics.resumableTest = null;
+        persistAnalytics();
+        renderTestsView();
+      }
+
+      function renderTestsView() {
+        if (activeTest) {
+          renderLiveCbt();
+          return;
+        }
+
+        const subs = loadSubjectsIndex();
+        const papers = loadModelPapers();
+        const years = [2026, 2025, 2024, 2023, 2022, 2021, 2020, 2019, 2018];
+
+        let html = `
+          <div class="tabs-strip">
+            <button class="tab-btn ${archiveView === 'models' ? 'active' : ''}" data-subtab="models">📄 Official BSEB Model Sets (2018–2026)</button>
+            <button class="tab-btn ${archiveView === 'pyqs' ? 'active' : ''}" data-subtab="pyqs">📚 2011–2026 Chapter &amp; Full PYQ Test</button>
+          </div>
+        `;
+
+        if (archiveView === 'models') {
+          const filtered = papers.filter(p =>
+            (filterSubject === 'all' || p.subjectId === filterSubject) &&
+            (filterYear === 'all' || String(p.year) === String(filterYear))
+          );
+
+          html += `
+            <div class="filter-bar">
+              <select id="filterSubSel">
+                <option value="all" ${filterSubject === 'all' ? 'selected' : ''}>सभी 7 विषय (All Subjects)</option>
+                ${subs.map(s => `<option value="${esc(s.id)}" ${filterSubject === s.id ? 'selected' : ''}>${esc(s.nameHindi)} (${esc(s.nameEnglish)})</option>`).join('')}
+              </select>
+              <select id="filterYearSel">
+                <option value="all" ${filterYear === 'all' ? 'selected' : ''}>सभी वर्ष (2018–2026)</option>
+                ${years.map(y => `<option value="${y}" ${String(filterYear) === String(y) ? 'selected' : ''}>BSEB ${y}</option>`).join('')}
+              </select>
+              <span class="section-sub">${filtered.length} Model Papers Available Offline</span>
+            </div>
+            <div class="paper-grid">
+          `;
+          filtered.forEach(p => {
+            const isUrPaper = p.subjectId === 'urdu';
+            html += `
+              <div class="paper-card ${isUrPaper ? 'rtl-urdu' : ''}" ${isUrPaper ? 'dir="rtl" lang="ur"' : ''}>
+                <div>
+                  <div class="paper-year">OFFICIAL BSEB MODEL SET · ${p.year} · ${p.totalMarks} MARKS · ${p.durationMinutes} MIN</div>
+                  <div class="paper-title">${esc(p.title)}</div>
+                  <div class="paper-pattern">${esc(p.patternLabel)}</div>
+                  ${p.predictedTopics && p.predictedTopics.length ? `<div class="predicted-line"><strong>${isUrPaper ? 'اہم عنوانات:' : 'High-Yield Focus:'}</strong> ${esc(p.predictedTopics.join(' · '))}</div>` : ''}
+                </div>
+                <div class="row-actions" style="margin-top:6px;">
+                  <span class="weak-meta">${(p.mcqs || []).length} MCQs · ${(p.shortQuestions || []).length} (2M) · ${(p.longQuestions || []).length} (5M)</span>
+                  <button class="btn btn-primary btn-sm" data-start-paper="${esc(p.id)}">${isUrPaper ? '▶ ٹیسٹ شروع کریں (CBT)' : '▶ Start Live CBT'}</button>
+                </div>
+              </div>`;
+          });
+          html += '</div>';
+        } else {
+          const pyqSub = subjectSummaryById(pyqSubjectId);
+          const isUrPyq = pyqSubjectId === 'urdu';
+          html += `
+            <div class="card">
+              <div class="section-heading" style="margin-top:0;">
+                <h2>📚 2011–2026 PYQ Test Mode (Chapter-Wise &amp; Full Syllabus)</h2>
+              </div>
+              <div class="form-grid">
+                <div class="field">
+                  <label>विषय (Subject)</label>
+                  <select id="pyqSubSel">
+                    ${subs.map(s => `<option value="${esc(s.id)}" ${s.id === pyqSubjectId ? 'selected' : ''}>${esc(s.nameHindi)} (${esc(s.nameEnglish)})</option>`).join('')}
+                  </select>
+                </div>
+                <div class="field">
+                  <label>टेस्ट मोड (Scope)</label>
+                  <select id="pyqModeSel">
+                    <option value="full" ${pyqChapterMode === 'full' ? 'selected' : ''}>Full Syllabus 2011–2026 PYQ Test</option>
+                    <option value="specific" ${pyqChapterMode === 'specific' ? 'selected' : ''}>Chapter-Wise Selected PYQ Test</option>
+                  </select>
+                </div>
+              </div>
+              ${pyqChapterMode === 'specific' ? `
+                <div class="field" style="margin-top:9px;">
+                  <label>${isUrPyq ? 'اسباق منتخب کریں (Select Urdu Chapters)' : 'अध्याय चुनें (Select Chapters for PYQ Test)'}</label>
+                  <div class="chapter-checklist ${isUrPyq ? 'rtl-urdu' : ''}" ${isUrPyq ? 'dir="rtl" lang="ur"' : ''}>
+                    ${(pyqSub && pyqSub.chapterSummaries ? pyqSub.chapterSummaries : []).map(ch => `
+                      <label class="ch-check">
+                        <input type="checkbox" class="pyq-ch-cb" value="${ch.id}" ${pyqSelectedChapters.has(ch.id) ? 'checked' : ''} />
+                        <span>${isUrPyq ? `سبق ${ch.id}: ${esc(ch.titleHindi)}` : `Ch ${ch.id}: ${esc(ch.titleHindi)}`}</span>
+                      </label>
+                    `).join('')}
+                  </div>
+                </div>
+              ` : ''}
+              <div class="form-grid" style="margin-top:9px;">
+                <div class="field">
+                  <label>CBT टाइमर (Minutes)</label>
+                  <select id="pyqTimerSel">
+                    <option value="30" ${pyqTimerMin === 30 ? 'selected' : ''}>30 Minutes (Quick PYQ Sprint)</option>
+                    <option value="60" ${pyqTimerMin === 60 ? 'selected' : ''}>60 Minutes (Chapter Mastery)</option>
+                    <option value="120" ${pyqTimerMin === 120 ? 'selected' : ''}>120 Minutes (Half-Syllabus Mock)</option>
+                    <option value="195" ${pyqTimerMin === 195 ? 'selected' : ''}>195 Minutes (Full 3h 15m Board Exam)</option>
+                  </select>
+                </div>
+                <div class="field" style="display:flex;align-items:flex-end;">
+                  <button class="btn btn-primary" style="width:100%;" id="btnStartPyqTest">🚀 Start 2011–2026 PYQ Test</button>
+                </div>
+              </div>
+            </div>
+          `;
+        }
+
+        document.getElementById('app').innerHTML = html;
+        bindArchiveEvents();
+      }
+
+      function bindArchiveEvents() {
+        document.querySelectorAll('[data-subtab]').forEach(b => {
+          b.onclick = function () {
+            archiveView = this.getAttribute('data-subtab');
+            renderTestsView();
+          };
+        });
+        const fSub = document.getElementById('filterSubSel');
+        if (fSub) fSub.onchange = function () { filterSubject = this.value; renderTestsView(); };
+        const fYear = document.getElementById('filterYearSel');
+        if (fYear) fYear.onchange = function () { filterYear = this.value; renderTestsView(); };
+
+        document.querySelectorAll('[data-start-paper]').forEach(b => {
+          b.onclick = function () {
+            startModelPaperById(this.getAttribute('data-start-paper'));
+          };
+        });
+
+        const pSub = document.getElementById('pyqSubSel');
+        if (pSub) pSub.onchange = function () { pyqSubjectId = this.value; pyqSelectedChapters.clear(); renderTestsView(); };
+        const pMode = document.getElementById('pyqModeSel');
+        if (pMode) pMode.onchange = function () { pyqChapterMode = this.value; renderTestsView(); };
+        const pTimer = document.getElementById('pyqTimerSel');
+        if (pTimer) pTimer.onchange = function () { pyqTimerMin = Number(this.value || 60); };
+        document.querySelectorAll('.pyq-ch-cb').forEach(cb => {
+          cb.onchange = function () {
+            const id = Number(this.value);
+            if (this.checked) pyqSelectedChapters.add(id);
+            else pyqSelectedChapters.delete(id);
+          };
+        });
+        const startBtn = document.getElementById('btnStartPyqTest');
+        if (startBtn) {
+          startBtn.onclick = function () {
+            const chIds = pyqChapterMode === 'specific' ? Array.from(pyqSelectedChapters) : [];
+            const subObj = subjectSummaryById(pyqSubjectId);
+            const title = `2011–2026 PYQ Test — ${subObj ? subObj.nameHindi : pyqSubjectId}` + (chIds.length ? ` (Ch ${chIds.join(', ')})` : ' (Full Syllabus)');
+            const is100 = isHundredMarkSubject(pyqSubjectId);
+            activeTest = buildQuestionPool(
+              pyqSubjectId,
+              chIds,
+              chIds.length ? 30 : (is100 ? 60 : 50),
+              chIds.length ? 8 : 14,
+              chIds.length ? 3 : 6,
+              title,
+              pyqTimerMin,
+              chIds.length === 0
+            );
+            activeSection = 'A';
+            analytics.resumableTest = activeTest;
+            persistAnalytics();
+            startTimer();
+            renderTestsView();
+          };
+        }
+      }
+
+      function renderLiveCbt() {
+        const t = activeTest;
+        const isUrdu = t.subjectId === 'urdu';
+        const mcqAnsweredCount = Object.keys(t.mcqAnswers || {}).length;
+        const shortScoredCount = Object.keys(t.shortScores || {}).length;
+        const longScoredCount = Object.keys(t.longScores || {}).length;
+
+        let html = `
+          <div class="cbt-sticky ${isUrdu ? 'rtl-urdu' : ''}" ${isUrdu ? 'dir="rtl" lang="ur"' : ''}>
+            <div class="cbt-top">
+              <div>
+                <div class="cbt-title">${esc(t.title)}</div>
+                <div class="section-sub">${esc(t.subjectHindi)} · ${t.submitted ? (isUrdu ? '✅ نتیجہ تیار ہے' : '✅ Submitted &amp; Graded') : (isUrdu ? 'لائیو CBT امتحان' : 'Live CBT Session')}</div>
+              </div>
+              <div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap;direction:ltr;">
+                ${!t.submitted ? `<span id="liveTimerDisplay" class="timer-box ${t.remainingSec <= 300 ? 'low' : ''}">⏱ ${formatTime(t.remainingSec)}</span>` : ''}
+                ${!t.submitted ? `<button class="btn btn-sm" id="btnSaveExitTest">Save &amp; Exit</button>` : `<button class="btn btn-sm" id="btnBackToArchive">← All Model Sets</button>`}
+                ${!t.submitted ? `<button class="btn btn-ok btn-sm" id="btnSubmitCbt">✓ Submit Test</button>` : ''}
+              </div>
+            </div>
+            <div class="cbt-sec-tabs">
+              ${t.mcqs.length ? `<button class="sec-pill ${activeSection === 'A' ? 'active' : ''}" data-sec="A">${isUrdu ? `حصہ الف: معروضی (${mcqAnsweredCount}/${t.mcqChoiceCap})` : `Sec A: MCQs (${mcqAnsweredCount}/${t.mcqChoiceCap})`}</button>` : ''}
+              ${t.shortQuestions.length ? `<button class="sec-pill ${activeSection === 'B' ? 'active' : ''}" data-sec="B">${isUrdu ? `حصہ ب: مختصر ۲ نمبر (${shortScoredCount}/${t.shortChoiceCap})` : `Sec B: 2M Short (${shortScoredCount}/${t.shortChoiceCap})`}</button>` : ''}
+              ${t.longQuestions.length ? `<button class="sec-pill ${activeSection === 'C' ? 'active' : ''}" data-sec="C">${isUrdu ? `حصہ ج: طویل ۵ نمبر (${longScoredCount}/${t.longChoiceCap})` : `Sec C: 5M Long (${longScoredCount}/${t.longChoiceCap})`}</button>` : ''}
+            </div>
+          </div>
+        `;
+
+        // Result Summary Card when submitted
+        if (t.submitted && t.resultSummary) {
+          const r = t.resultSummary;
+          html += `
+            <div class="card" style="border-left:4px solid var(--ok);background:#F6FBF9;">
+              <div class="section-heading" style="margin-top:0;">
+                <h2>🏆 Exam Result &amp; Score Breakdown — ${r.percentage}%</h2>
+                <span class="kpi-val" style="font-size:18px;color:var(--ok);">${r.totalEarned} / ${r.totalMax} Marks</span>
+              </div>
+              <div class="kpi-grid" style="margin-bottom:8px;">
+                <div class="kpi-card"><div class="kpi-label">Sec A (MCQ Auto)</div><div class="kpi-val">${r.mcqEarned}/${r.mcqMax}</div></div>
+                <div class="kpi-card"><div class="kpi-label">Sec B (2M Self-Eval)</div><div class="kpi-val">${r.shortEarned}/${r.shortMax}</div></div>
+                <div class="kpi-card"><div class="kpi-label">Sec C (5M Self-Eval)</div><div class="kpi-val">${r.longEarned}/${r.longMax}</div></div>
+                <div class="kpi-card"><div class="kpi-label">Overall Score</div><div class="kpi-val">${r.percentage}%</div></div>
+              </div>
+              ${r.chapterBreakdown && r.chapterBreakdown.length ? `
+                <div style="font-size:12px;font-weight:700;margin-bottom:4px;">Chapter-Wise Performance (Tap to Revise A4 Notes):</div>
+                <div style="display:flex;flex-wrap:wrap;gap:6px;">
+                  ${r.chapterBreakdown.map(cb => {
+                    const p = Math.round((cb.correct / Math.max(1, cb.total)) * 100);
+                    return `<button class="btn btn-sm" data-open-res-note="${cb.chapterId}">${isUrdu ? `سبق ${cb.chapterId}` : `Ch ${cb.chapterId}`}: ${p}% (${cb.correct}/${cb.total}) · 📖 Notes</button>`;
+                  }).join('')}
+                </div>
+              ` : ''}
+            </div>
+          `;
+        }
+
+        html += `<div class="${isUrdu ? 'rtl-urdu' : ''}" ${isUrdu ? 'dir="rtl" lang="ur"' : ''}>`;
+        if (activeSection === 'A') {
+          html += isUrdu
+            ? `<div class="rule-banner"><strong>حصہ الف — معروضی سوالات (BSEB 50% Choice Rule):</strong> کل ${t.mcqs.length} سوالات دیے گئے ہیں، جن میں سے کسی بھی <strong>${t.mcqChoiceCap}</strong> سوالات کے جوابات کا انتخاب کریں (ہر سوال ۱ نمبر)۔</div>`
+            : `<div class="rule-banner"><strong>Section A — Objective MCQs (BSEB 50% Choice Rule):</strong> कुल ${t.mcqs.length} प्रश्न उपलब्ध हैं, जिनमें से किसी भी <strong>${t.mcqChoiceCap}</strong> प्रश्नों के उत्तर का मूल्यांकन होगा (1 अंक प्रत्येक)।</div>`;
+          t.mcqs.forEach((m, idx) => {
+            const picked = t.mcqAnswers[idx];
+            const labels = isUrdu ? ['الف', 'ب', 'ج', 'د'] : ['A', 'B', 'C', 'D'];
+            html += `<div class="q-card">`;
+            html += `<div class="q-head">${isUrdu ? `سوال ${idx + 1}. ` : `Q${idx + 1}. `}${esc(m.question)} ${m.year ? `<span class="q-year">[${esc(m.year)}]</span>` : ''}</div>`;
+            if (m.variants && m.variants.length) {
+              m.variants.forEach(v => {
+                html += `<div class="q-alt">${isUrdu ? '↳ یا: ' : '↳ या: '}${esc(v.question)} ${v.year ? `<span class="q-year">[${esc(v.year)}]</span>` : ''}</div>`;
+              });
+            }
+            html += `<div class="opt-list">`;
+            (m.options || []).forEach((opt, oi) => {
+              let cls = 'opt-btn';
+              if (t.submitted) {
+                if (oi === Number(m.correctIndex)) cls += ' correct';
+                else if (picked !== undefined && Number(picked) === oi) cls += ' wrong';
+              } else if (picked !== undefined && Number(picked) === oi) {
+                cls += ' selected';
+              }
+              html += `<button class="${cls}" data-mcq-idx="${idx}" data-opt-idx="${oi}" ${t.submitted ? 'disabled' : ''}><strong>(${labels[oi] || oi})</strong><span>${esc(opt)}</span></button>`;
+            });
+            html += `</div>`;
+            if (t.submitted) {
+              const correctLbl = labels[m.correctIndex] || (isUrdu ? 'الف' : 'A');
+              const correctText = (m.options || [])[m.correctIndex] || '';
+              html += `<div class="explain-box"><strong>${isUrdu ? 'درست جواب:' : 'सही उत्तर:'} (${correctLbl}) ${esc(correctText)}</strong>${m.explanation ? ' — ' + esc(m.explanation) : ''}</div>`;
+            }
+            html += `</div>`;
+          });
+        } else if (activeSection === 'B') {
+          html += isUrdu
+            ? `<div class="rule-banner"><strong>حصہ ب — مختصر سوالات (۲ نمبر — خود تشخیصی):</strong> کسی بھی <strong>${t.shortChoiceCap}</strong> سوالات کے جوابات لکھیں (ہر سوال ۲ نمبر)، پھر <em>آفیشل ماڈل جواب</em> کھول کر خود <strong>0 / 1 / 2</strong> نمبر دیں۔</div>`
+            : `<div class="rule-banner"><strong>Section B — 2-Mark Short Subjective Self-Evaluation:</strong> किसी भी <strong>${t.shortChoiceCap}</strong> प्रश्नों का उत्तर लिखें (2 अंक प्रत्येक), फिर <em>Model Answer &amp; Rubric</em> खोलकर स्वयं <strong>0 / 1 / 2</strong> अंक दें।</div>`;
+          t.shortQuestions.forEach((s, idx) => {
+            const revealed = !!t.shortRevealed[idx] || t.submitted;
+            const sc = t.shortScores[idx];
+            html += `<div class="q-card">`;
+            html += `<div class="q-head">${isUrdu ? `مختصر ${idx + 1}. ` : `S${idx + 1}. `}${esc(s.question)} <span class="q-year">[2 Marks${s.year ? ' · ' + esc(s.year) : ''}]</span></div>`;
+            if (s.variants && s.variants.length) {
+              s.variants.forEach(v => {
+                html += `<div class="q-alt">${isUrdu ? '↳ یا: ' : '↳ या: '}${esc(v.question)} ${v.year ? `<span class="q-year">[${esc(v.year)}]</span>` : ''}</div>`;
+              });
+            }
+            html += `<div class="field" style="margin-top:7px;"><textarea rows="2" placeholder="${isUrdu ? 'اپنا مختصر جواب یا اہم نکات یہاں لکھیں (اختیاری)...' : 'अपना संक्षिप्त उत्तर या मुख्य बिंदु यहाँ लिखें (वैकल्पिक)...'}" data-short-draft="${idx}">${esc(t.shortDrafts[idx] || '')}</textarea></div>`;
+            html += `<div style="margin-top:6px;"><button class="btn btn-sm" data-toggle-short="${idx}">${revealed ? (isUrdu ? 'ماڈل جواب چھپائیں' : 'Hide Model Answer') : (isUrdu ? '👁️ آفیشل ماڈل جواب اور ۲ نمبر روبرک دیکھیں' : '👁️ Show Model Answer &amp; 2-Mark Rubric')}</button></div>`;
+            if (revealed) {
+              html += `<div class="rubric-box">
+                <div style="font-weight:800;font-size:12px;color:var(--brand-dark);">${isUrdu ? 'آفیشل ماڈل جواب (۲ نمبر بورڈ کلید):' : 'Official Model Answer (2-Mark Board Key):'}</div>
+                <ul class="rubric-points">${(s.answerPoints || []).map(pt => `<li>${esc(pt)}</li>`).join('')}</ul>
+                <div style="font-size:11.5px;font-weight:700;color:var(--muted);">${isUrdu ? 'خود تشخیصی نمبر (Self-Score):' : 'Step-Wise Self-Score (अंक चुनें):'}</div>
+                <div class="score-btns" style="direction:ltr;">
+                  <button class="score-btn ${sc === 0 ? 'picked' : ''}" data-short-score="${idx}" data-val="0">0 (Wrong/Skip)</button>
+                  <button class="score-btn ${sc === 1 ? 'picked' : ''}" data-short-score="${idx}" data-val="1">1 Mark (Partial)</button>
+                  <button class="score-btn ${sc === 2 ? 'picked' : ''}" data-short-score="${idx}" data-val="2">2 Marks (Full Key)</button>
+                </div>
+              </div>`;
+            }
+            html += `</div>`;
+          });
+        } else if (activeSection === 'C') {
+          html += isUrdu
+            ? `<div class="rule-banner"><strong>حصہ ج — طویل سوالات (۵ نمبر — خود تشخیصی):</strong> کسی بھی <strong>${t.longChoiceCap}</strong> طویل سوالات کے جوابات دیں (ہر سوال ۵ نمبر)، پھر <em>آفیشل ماڈل جواب</em> سے ملا کر <strong>0 سے 5</strong> نمبر دیں۔</div>`
+            : `<div class="rule-banner"><strong>Section C — 5-Mark Long Subjective Self-Evaluation:</strong> किसी भी <strong>${t.longChoiceCap}</strong> दीर्घ उत्तरीय प्रश्नों का उत्तर दें (5 अंक प्रत्येक), फिर <em>Model Answer &amp; 5-Point Rubric</em> से मिलान कर <strong>0 से 5</strong> अंक दें।</div>`;
+          t.longQuestions.forEach((l, idx) => {
+            const revealed = !!t.longRevealed[idx] || t.submitted;
+            const sc = t.longScores[idx];
+            html += `<div class="q-card">`;
+            html += `<div class="q-head">${isUrdu ? `طویل ${idx + 1}. ` : `L${idx + 1}. `}${esc(l.question)} <span class="q-year">[5 Marks${l.year ? ' · ' + esc(l.year) : ''}]</span></div>`;
+            if (l.variants && l.variants.length) {
+              l.variants.forEach(v => {
+                html += `<div class="q-alt">${isUrdu ? '↳ یا: ' : '↳ या: '}${esc(v.question)} ${v.year ? `<span class="q-year">[${esc(v.year)}]</span>` : ''}</div>`;
+              });
+            }
+            html += `<div class="field" style="margin-top:7px;"><textarea rows="3" placeholder="${isUrdu ? 'طویل جواب کے اہم نکات / خلاصہ / اشعار یہاں نوٹ کریں...' : 'दीर्घ उत्तर के मुख्य बिंदु / समीकरण / चित्र संकेत यहाँ नोट करें...'}" data-long-draft="${idx}">${esc(t.longDrafts[idx] || '')}</textarea></div>`;
+            html += `<div style="margin-top:6px;"><button class="btn btn-sm" data-toggle-long="${idx}">${revealed ? (isUrdu ? 'ماڈل جواب چھپائیں' : 'Hide Model Answer') : (isUrdu ? '👁️ آفیشل ماڈل جواب اور ۵ نمبر روبرک دیکھیں' : '👁️ Show Model Answer &amp; 5-Mark Rubric')}</button></div>`;
+            if (revealed) {
+              html += `<div class="rubric-box">
+                <div style="font-weight:800;font-size:12px;color:var(--brand-dark);">${isUrdu ? 'آفیشل ماڈل جواب (۵ نمبر مرحلہ وار کلید):' : 'Official Model Answer (5-Mark Step-Wise Rubric — 1 Mark per Key Step/Diagram):'}</div>
+                <ul class="rubric-points">${(l.answerPoints || []).map(pt => `<li>${esc(pt)}</li>`).join('')}</ul>
+                <div style="font-size:11.5px;font-weight:700;color:var(--muted);">${isUrdu ? 'خود تشخیصی نمبر (0–5 Marks):' : 'Step-Wise Self-Score (0–5 Marks):'}</div>
+                <div class="score-btns" style="direction:ltr;">
+                  ${[0, 1, 2, 3, 4, 5].map(v => `<button class="score-btn ${sc === v ? 'picked' : ''}" data-long-score="${idx}" data-val="${v}">${v} ${v === 1 ? 'Mark' : 'Marks'}</button>`).join('')}
+                </div>
+              </div>`;
+            }
+            html += `</div>`;
+          });
+        }
+        html += `</div>`;
+
+        document.getElementById('app').innerHTML = html;
+        bindLiveCbtEvents();
+      }
+
+      function bindLiveCbtEvents() {
+        document.querySelectorAll('[data-sec]').forEach(b => {
+          b.onclick = function () {
+            activeSection = this.getAttribute('data-sec');
+            renderLiveCbt();
+            window.scrollTo(0, 0);
+          };
+        });
+        const submitBtn = document.getElementById('btnSubmitCbt');
+        if (submitBtn) submitBtn.onclick = submitActiveTest;
+        const saveExit = document.getElementById('btnSaveExitTest');
+        if (saveExit) {
+          saveExit.onclick = function () {
+            stopTimer();
+            analytics.resumableTest = activeTest;
+            persistAnalytics();
+            activeTest = null;
+            renderTestsView();
+          };
+        }
+        const backBtn = document.getElementById('btnBackToArchive');
+        if (backBtn) {
+          backBtn.onclick = function () {
+            activeTest = null;
+            renderTestsView();
+          };
+        }
+        document.querySelectorAll('[data-mcq-idx]').forEach(btn => {
+          btn.onclick = function () {
+            const qi = Number(this.getAttribute('data-mcq-idx'));
+            const oi = Number(this.getAttribute('data-opt-idx'));
+            activeTest.mcqAnswers[qi] = oi;
+            analytics.resumableTest = activeTest;
+            persistAnalytics();
+            renderLiveCbt();
+          };
+        });
+        document.querySelectorAll('[data-short-draft]').forEach(ta => {
+          ta.oninput = function () {
+            activeTest.shortDrafts[Number(this.getAttribute('data-short-draft'))] = this.value;
+          };
+        });
+        document.querySelectorAll('[data-long-draft]').forEach(ta => {
+          ta.oninput = function () {
+            activeTest.longDrafts[Number(this.getAttribute('data-long-draft'))] = this.value;
+          };
+        });
+        document.querySelectorAll('[data-toggle-short]').forEach(btn => {
+          btn.onclick = function () {
+            const idx = Number(this.getAttribute('data-toggle-short'));
+            activeTest.shortRevealed[idx] = !activeTest.shortRevealed[idx];
+            renderLiveCbt();
+          };
+        });
+        document.querySelectorAll('[data-toggle-long]').forEach(btn => {
+          btn.onclick = function () {
+            const idx = Number(this.getAttribute('data-toggle-long'));
+            activeTest.longRevealed[idx] = !activeTest.longRevealed[idx];
+            renderLiveCbt();
+          };
+        });
+        document.querySelectorAll('[data-short-score]').forEach(btn => {
+          btn.onclick = function () {
+            const idx = Number(this.getAttribute('data-short-score'));
+            const val = Number(this.getAttribute('data-val'));
+            activeTest.shortScores[idx] = val;
+            analytics.resumableTest = activeTest;
+            persistAnalytics();
+            renderLiveCbt();
+          };
+        });
+        document.querySelectorAll('[data-long-score]').forEach(btn => {
+          btn.onclick = function () {
+            const idx = Number(this.getAttribute('data-long-score'));
+            const val = Number(this.getAttribute('data-val'));
+            activeTest.longScores[idx] = val;
+            analytics.resumableTest = activeTest;
+            persistAnalytics();
+            renderLiveCbt();
+          };
+        });
+        document.querySelectorAll('[data-open-res-note]').forEach(btn => {
+          btn.onclick = function () {
+            const chId = Number(this.getAttribute('data-open-res-note') || 1);
+            if (window.AndroidBridge && window.AndroidBridge.openChapterNotes) {
+              window.AndroidBridge.openChapterNotes(activeTest.subjectId, chId);
+            }
+          };
+        });
+      }
+
+      // Hooks callable from MainActivity.kt
+      window.refreshDashboard = function () {
+        analytics = loadAnalytics();
+        if (MODE === 'dashboard') renderDashboard();
+      };
+
+      window.startConfiguredTest = function (jsonStr) {
+        try {
+          const cfg = JSON.parse(jsonStr);
+          analytics = loadAnalytics();
+          if (cfg.type === 'resume' && analytics.resumableTest) {
+            activeTest = analytics.resumableTest;
+            activeSection = 'A';
+            startTimer();
+            renderTestsView();
+          } else if (cfg.type === 'model') {
+            startModelPaperById(cfg.paperId);
+          } else if (cfg.type === 'custom') {
+            const subObj = subjectSummaryById(cfg.subjectId);
+            const chIds = cfg.chapterIds || [];
+            const title = `Custom Model Test — ${subObj ? subObj.nameHindi : cfg.subjectId}` + (chIds.length ? ` (${chIds.length} Ch)` : ' (Full Syllabus)');
+            activeTest = buildQuestionPool(
+              cfg.subjectId,
+              chIds,
+              cfg.mcqCount != null ? cfg.mcqCount : 35,
+              cfg.shortCount != null ? cfg.shortCount : 10,
+              cfg.longCount != null ? cfg.longCount : 3,
+              title,
+              cfg.durationMin || 90,
+              !!cfg.officialPattern
+            );
+            activeSection = activeTest.mcqs.length > 0 ? 'A' : (activeTest.shortQuestions.length > 0 ? 'B' : 'C');
+            analytics.resumableTest = activeTest;
+            persistAnalytics();
+            startTimer();
+            renderTestsView();
+          }
+        } catch (e) {}
+      };
+
+      window.setAppTheme = function (isDark) {
+        if (isDark) {
+          document.documentElement.setAttribute('data-theme', 'amoled');
+        } else {
+          document.documentElement.removeAttribute('data-theme');
+        }
+      };
+
+      // Boot: sync initial theme from Android SharedPreferences (zero flicker)
+      try {
+        if (window.AndroidBridge && window.AndroidBridge.isDarkThemeActive) {
+          window.setAppTheme(!!window.AndroidBridge.isDarkThemeActive());
+        }
+      } catch (e) {}
+      loadSubjectsIndex();
+      applyBuilderPreset('official');
+      if (MODE === 'tests') {
+        loadModelPapers();
+        renderTestsView();
+      } else {
+        renderDashboard();
+      }
+    })();
+  </script>
+</body>
+</html>

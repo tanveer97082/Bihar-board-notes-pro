@@ -7,18 +7,38 @@ import java.io.BufferedReader
 import java.io.InputStreamReader
 
 /**
- * 100% Offline native Kotlin repository loading all 5 Bihar Board Class 12 subjects
- * (including all 16 full-notes Biology chapters with SVG diagrams, tables, and 2011–2026 PYQs)
- * from bundled Android assets (notes_data JSON files) using zero third-party JSON dependencies.
+ * 100% Offline native Kotlin repository loading all 7 Bihar Board Class 12 subjects
+ * (Biology, Physics, Chemistry, Mathematics, Hindi, English, Urdu) plus Official BSEB
+ * 2018-2026 Model Papers from bundled Android assets using zero third-party JSON dependencies.
  */
 class NotesRepository(private val context: Context) {
 
     private val subjectCache = mutableMapOf<String, SubjectFullModel>()
     private var indexCache: List<SubjectSummaryModel>? = null
+    private var rawSubjectsIndexJson: String? = null
+    private var rawModelPapersJson: String? = null
+
+    fun getSubjectsIndexRawJson(): String {
+        rawSubjectsIndexJson?.let { return it }
+        val text = readAsset("notes_data/subjects_index.json")
+        rawSubjectsIndexJson = text
+        return text
+    }
+
+    fun getModelPapersRawJson(): String {
+        rawModelPapersJson?.let { return it }
+        val text = readAsset("notes_data/model_papers.json")
+        rawModelPapersJson = text
+        return text
+    }
+
+    fun getSubjectRawJson(subjectId: String): String {
+        return readAsset("notes_data/subject_${subjectId}.json")
+    }
 
     fun getSubjectSummaries(): List<SubjectSummaryModel> {
         indexCache?.let { return it }
-        val jsonText = readAsset("notes_data/subjects_index.json")
+        val jsonText = getSubjectsIndexRawJson()
         val arr = JSONArray(jsonText)
         val result = mutableListOf<SubjectSummaryModel>()
         for (i in 0 until arr.length()) {
@@ -31,7 +51,8 @@ class NotesRepository(private val context: Context) {
                     shortCode = obj.optString("shortCode"),
                     totalMarksLabel = obj.optString("totalMarksLabel"),
                     subtitleHindi = obj.optString("subtitleHindi"),
-                    units = parseUnits(obj.optJSONArray("units"))
+                    units = parseUnits(obj.optJSONArray("units")),
+                    chapterSummaries = parseChapterSummaries(obj.optJSONArray("chapterSummaries"))
                 )
             )
         }
@@ -41,7 +62,7 @@ class NotesRepository(private val context: Context) {
 
     fun getSubjectFull(subjectId: String): SubjectFullModel {
         subjectCache[subjectId]?.let { return it }
-        val jsonText = readAsset("notes_data/subject_${subjectId}.json")
+        val jsonText = getSubjectRawJson(subjectId)
         val obj = JSONObject(jsonText)
         val model = SubjectFullModel(
             id = obj.optString("id"),
@@ -85,6 +106,25 @@ class NotesRepository(private val context: Context) {
                     titleEnglish = u.optString("titleEnglish"),
                     bsebWeightage = u.optString("bsebWeightage"),
                     chapterIds = chIds
+                )
+            )
+        }
+        return list
+    }
+
+    private fun parseChapterSummaries(arr: JSONArray?): List<ChapterSummaryModel> {
+        if (arr == null) return emptyList()
+        val list = mutableListOf<ChapterSummaryModel>()
+        for (i in 0 until arr.length()) {
+            val c = arr.getJSONObject(i)
+            list.add(
+                ChapterSummaryModel(
+                    id = c.optInt("id"),
+                    unitId = c.optString("unitId"),
+                    unitLabel = c.optString("unitLabel"),
+                    titleHindi = c.optString("titleHindi"),
+                    titleEnglish = c.optString("titleEnglish"),
+                    bsebMarksRange = c.optString("bsebMarksRange")
                 )
             )
         }
