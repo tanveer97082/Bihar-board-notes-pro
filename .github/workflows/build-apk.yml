@@ -1,4 +1,4 @@
-name: Build Android APK (BSEB Notes Studio)
+name: Build Native Android APK (BSEB Notes Studio)
 
 on:
   push:
@@ -10,20 +10,15 @@ permissions:
   contents: write
 
 jobs:
-  build-android-apk:
-    name: Build Capacitor Android APK
+  build-native-android-apk:
+    name: Build Native Kotlin + Java Android APK
     runs-on: ubuntu-latest
 
     steps:
       - name: Checkout repository
         uses: actions/checkout@v4
 
-      - name: Set up Node.js
-        uses: actions/setup-node@v4
-        with:
-          node-version: '24'
-
-      - name: Set up Java (Temurin 21 for Capacitor Android / Gradle)
+      - name: Set up Java 21 (Temurin)
         uses: actions/setup-java@v4
         with:
           distribution: 'temurin'
@@ -33,45 +28,21 @@ jobs:
   with:
     packages: platform-tools build-tools;34.0.0 platforms;android-34
 
-      - name: Install dependencies
-        run: npm install --legacy-peer-deps
+      - name: Set up Gradle 8.11.1
+        uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: '8.11.1'
 
-      - name: Build lightweight offline web bundle (Vite dist, no raw PDFs)
-        run: |
-          npm run build
-          rm -rf dist/assets/aistudio
-          find dist -type f -name '*.pdf' -delete || true
-
-      - name: Initialize or Sync Capacitor Android project (non-interactive)
-        env:
-          CI: 'true'
-        run: |
-          if [ ! -d "android" ]; then
-            CI=true npx cap add android
-          else
-            CI=true npx cap sync android
-          fi
-
-      - name: Patch AndroidManifest.xml, WebView & optional Release Signing
-        env:
-          ANDROID_KEYSTORE_BASE64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
-          ANDROID_KEYSTORE_PATH: ${{ github.workspace }}/android/app/release-keystore.jks
-          ANDROID_KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
-          ANDROID_KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
-          ANDROID_KEY_PASSWORD: ${{ secrets.ANDROID_KEY_PASSWORD }}
-        run: |
-          if [ -n "$ANDROID_KEYSTORE_BASE64" ]; then
-            echo "$ANDROID_KEYSTORE_BASE64" | base64 --decode > "$ANDROID_KEYSTORE_PATH"
-          fi
-          node scripts/patch-android-config.mjs
-
-      - name: Build Debug APK
+      - name: Ensure Gradle Wrapper & Build Native Debug APK
         working-directory: android
         run: |
+          if [ ! -f gradle/wrapper/gradle-wrapper.jar ]; then
+            gradle wrapper --gradle-version 8.11.1
+          fi
           chmod +x gradlew
           ./gradlew assembleDebug --no-daemon
 
-      - name: Build Signed Release APK (when keystore secrets are configured)
+      - name: Build Signed Native Release APK (when keystore secrets are configured)
         working-directory: android
         env:
           ANDROID_KEYSTORE_BASE64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
@@ -81,6 +52,7 @@ jobs:
           ANDROID_KEY_PASSWORD: ${{ secrets.ANDROID_KEY_PASSWORD }}
         run: |
           if [ -n "$ANDROID_KEYSTORE_BASE64" ] && [ -n "$ANDROID_KEYSTORE_PASSWORD" ] && [ -n "$ANDROID_KEY_ALIAS" ] && [ -n "$ANDROID_KEY_PASSWORD" ]; then
+            echo "$ANDROID_KEYSTORE_BASE64" | base64 --decode > "$ANDROID_KEYSTORE_PATH"
             ./gradlew assembleRelease --no-daemon
           else
             echo "Keystore secrets not configured; skipping signed release APK build."
@@ -97,20 +69,21 @@ jobs:
           fi
           ls -lh release-apks/
 
-      - name: Upload APK to GitHub Artifacts
+      - name: Upload APK to GitHub Actions Artifacts
         uses: actions/upload-artifact@v4
         with:
-          name: bseb-notes-studio-apk
+          name: bseb-notes-studio-native-apk
           path: release-apks/*.apk
           retention-days: 30
 
       - name: Publish GitHub Release with Downloadable APK
         uses: softprops/action-gh-release@v2
         with:
-          tag_name: apk-v1.0.${{ github.run_number }}
-          name: BSEB Notes Studio APK (Build #${{ github.run_number }})
+          tag_name: native-apk-v1.0.${{ github.run_number }}
+          name: BSEB Notes Studio Native APK (Build #${{ github.run_number }})
           body: |
-            Automated offline Android APK build for **BSEB Notes Studio** (Class 12 Multi-Subject Revision Notes + A4 Print & Low-Cost Studio + 1:1 Physical A4 Font Previewer).
-            - Install `BSEB-Notes-Studio-release.apk` (if signed) or `BSEB-Notes-Studio-debug.apk` directly on Android.
+            100% Native Android (Kotlin + Java + XML + Gradle) offline APK build for **BSEB Notes Studio**.
+            - All 5 subjects (including all 16 full Biology handwritten notes + SVGs + 2011–2026 PYQs) bundled offline.
+            - Native Print Optimizer Studio, 1:1 Physical A4 Ruler Preview (210mm), Android PrintManager + silent pure-white A4 PDF export, and native Gallery photo picker.
           files: release-apks/*.apk
           make_latest: true

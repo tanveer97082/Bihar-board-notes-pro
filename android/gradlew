@@ -1,0 +1,21 @@
+#!/usr/bin/env sh
+# Gradle Wrapper startup script for BSEB Notes Studio (Native Android)
+set -e
+
+APP_HOME="$(cd "$(dirname "$0")" && pwd)"
+WRAPPER_JAR="$APP_HOME/gradle/wrapper/gradle-wrapper.jar"
+
+if [ -f "$WRAPPER_JAR" ]; then
+  if [ -n "$JAVA_HOME" ]; then
+    JAVACMD="$JAVA_HOME/bin/java"
+  else
+    JAVACMD="java"
+  fi
+  exec "$JAVACMD" -Xmx1024m -classpath "$WRAPPER_JAR" org.gradle.wrapper.GradleWrapperMain "$@"
+elif command -v gradle >/dev/null 2>&1; then
+  exec gradle "$@"
+else
+  echo "ERROR: Neither gradle-wrapper.jar nor a system 'gradle' binary was found." >&2
+  echo "Run 'gradle wrapper --gradle-version 8.11.1' or build via Android Studio / GitHub Actions." >&2
+  exit 1
+fi
