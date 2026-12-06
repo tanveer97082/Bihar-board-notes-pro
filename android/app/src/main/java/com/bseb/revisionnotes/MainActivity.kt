@@ -49,6 +49,7 @@ import kotlinx.coroutines.runBlocking
 import kotlinx.coroutines.withContext
 import org.json.JSONArray
 import org.json.JSONObject
+import java.io.File
 import java.io.ByteArrayOutputStream
 import kotlin.math.roundToInt
 
@@ -94,6 +95,8 @@ class MainActivity : AppCompatActivity() {
     private var expectedNotesUrl: String? = null
     private var rendererRecoveryAttempts: Int = 0
     private var refreshPrintDefaultsOnResume: Boolean = false
+    private var lastPhotoResetVersion: Int = 0
+    private var lastProgressResetVersion: Int = 0
 
     private var activeStudioBinding: DialogPrintStudioBinding? = null
     private var activeStudioDialog: BottomSheetDialog? = null
@@ -121,6 +124,8 @@ class MainActivity : AppCompatActivity() {
 
         repository = NotesRepository(this)
         printState = AppPreferences.buildInitialPrintState(this)
+        lastPhotoResetVersion = AppPreferences.getPhotoResetVersion(this)
+        lastProgressResetVersion = AppPreferences.getProgressResetVersion(this)
 
         runUiSafely("Initialize WebView") { configureWebViews() }
         setupTopBar()
@@ -182,19 +187,40 @@ class MainActivity : AppCompatActivity() {
             val refreshedPrintState = printState.copy(
                 orientation = AppPreferences.getDefaultPdfOrientation(this),
                 columnCount = AppPreferences.getDefaultPdfColumns(this),
+                inkMode = AppPreferences.getDefaultInkMode(this),
+                fontSizePx = AppPreferences.getDefaultFontSize(this),
                 realPhysicalScale = AppPreferences.isDefaultPhysicalRulerEnabled(this),
-                studentFooterLabel = AppPreferences.getPdfFooterLabel(this)
+                studentFooterLabel = AppPreferences.getPdfFooterLabel(this),
+                showStudentHeader = AppPreferences.isStudentHeaderEnabled(this),
+                studentName = AppPreferences.getStudentName(this),
+                schoolName = AppPreferences.getSchoolName(this),
+                targetExamYear = AppPreferences.getTargetExamYear(this)
             )
             (refreshedPrintState != printState).also { printState = refreshedPrintState }
         } else false
+        val photoResetVersion = AppPreferences.getPhotoResetVersion(this)
+        if (photoResetVersion != lastPhotoResetVersion) {
+            lastPhotoResetVersion = photoResetVersion
+            binding.notesWebView.evaluateJavascript(
+                "if (window.restoreAllDiagramSvgs) window.restoreAllDiagramSvgs();",
+                null
+            )
+        }
+        val progressResetVersion = AppPreferences.getProgressResetVersion(this)
+        val progressReset = progressResetVersion != lastProgressResetVersion
+        if (progressReset) lastProgressResetVersion = progressResetVersion
         runUiSafely("Refresh app UI") {
             applyLiveThemeToUi()
             updateKeepScreenAwake()
             if (printDefaultsChanged && activeSubject != null && activeTabId == R.id.nav_notes) {
                 renderNotesDocument()
             }
+            if (activeSubject != null) updateBookmarkButtonUi()
             if (dashboardWebViewReady) {
                 binding.dashboardWebView.evaluateJavascript("if (window.refreshDashboard) window.refreshDashboard();", null)
+            }
+            if (progressReset && testsWebViewReady) {
+                binding.testsWebView.evaluateJavascript("if (window.refreshPracticeData) window.refreshPracticeData();", null)
             }
         }
     }
@@ -1031,6 +1057,7 @@ class MainActivity : AppCompatActivity() {
         notesRenderJob?.cancel()
         renderRequestId++
         activeSubjectSummary = summary
+        AppPreferences.setLastOpenedSubjectId(this, subjectId)
         activeSubject = summary.toFullModel(emptyList())
         refreshSubjectSmartToolsVisibility()
         activeScope = ExportScope.SINGLE
@@ -1568,6 +1595,7 @@ class MainActivity : AppCompatActivity() {
                         }
                         buffer.toByteArray()
                     } ?: throw IllegalStateException("The selected image could not be opened.")
+                    saveCustomDiagramImage(slotId, mime, bytes)
                     mime to Base64.encodeToString(bytes, Base64.NO_WRAP)
                 }
                 if (isFinishing || isDestroyed) return@launch
@@ -1585,6 +1613,47 @@ class MainActivity : AppCompatActivity() {
                 Log.e("MainActivity", "Could not load selected diagram image", ex)
                 showActionError("Image could not be loaded. Choose an image no larger than 8 MB.")
             }
+        }
+    }
+
+    private fun customDiagramImageFile(slotId: String, suffix: String): File {
+        require(slotId.matches(Regex("diagram-[a-z]+-\\d+-\\d+"))) { "Invalid diagram photo slot." }
+        return File(File(filesDir, "custom_photos"), "$slotId$suffix")
+    }
+
+    private fun saveCustomDiagramImage(slotId: String, mimeType: String, bytes: ByteArray) {
+        val directory = File(filesDir, "custom_photos")
+        if (!directory.exists() && !directory.mkdirs()) {
+            throw IllegalStateException("Could not create custom photo storage.")
+        }
+        val imageFile = customDiagramImageFile(slotId, ".image")
+        val mimeFile = customDiagramImageFile(slotId, ".mime")
+        val imageTemp = customDiagramImageFile(slotId, ".image.tmp")
+        val mimeTemp = customDiagramImageFile(slotId, ".mime.tmp")
+        imageTemp.writeBytes(bytes)
+        mimeTemp.writeText(mimeType, Charsets.UTF_8)
+        if (imageFile.exists() && !imageFile.delete()) throw IllegalStateException("Could not replace the saved diagram photo.")
+        if (mimeFile.exists() && !mimeFile.delete()) throw IllegalStateException("Could not update the saved diagram photo type.")
+        if (!imageTemp.renameTo(imageFile) || !mimeTemp.renameTo(mimeFile)) {
+            imageTemp.delete()
+            mimeTemp.delete()
+            throw IllegalStateException("Could not save the selected diagram photo.")
+        }
+    }
+
+    private fun loadCustomDiagramImage(slotId: String): String {
+        val imageFile = customDiagramImageFile(slotId, ".image")
+        val mimeFile = customDiagramImageFile(slotId, ".mime")
+        if (!imageFile.isFile || !mimeFile.isFile || imageFile.length() > MAX_DIAGRAM_IMAGE_BYTES) return ""
+        val mimeType = mimeFile.readText(Charsets.UTF_8).trim()
+        require(mimeType.startsWith("image/")) { "Saved diagram photo has an invalid image type." }
+        return "data:$mimeType;base64,${Base64.encodeToString(imageFile.readBytes(), Base64.NO_WRAP)}"
+    }
+
+    private fun removeCustomDiagramImage(slotId: String) {
+        listOf(".image", ".mime", ".image.tmp", ".mime.tmp").forEach { suffix ->
+            val file = customDiagramImageFile(slotId, suffix)
+            if (file.exists() && !file.delete()) throw IllegalStateException("Could not remove the saved diagram photo.")
         }
     }
 
@@ -1626,6 +1695,30 @@ class MainActivity : AppCompatActivity() {
 
         @JavascriptInterface
         fun getDefaultPracticeMode(): String = AppPreferences.getDefaultPracticeMode(this@MainActivity)
+
+        @JavascriptInterface
+        fun getDefaultTestTimerMinutes(): Int = AppPreferences.getDefaultTestTimerMinutes(this@MainActivity)
+
+        @JavascriptInterface
+        fun isAutoShowExplanationEnabled(): Boolean = AppPreferences.isAutoShowExplanationEnabled(this@MainActivity)
+
+        @JavascriptInterface
+        fun getCustomDiagramImage(slotId: String): String =
+            try {
+                loadCustomDiagramImage(slotId)
+            } catch (ex: Exception) {
+                Log.e("WebAppBridge", "Could not load saved diagram photo", ex)
+                ""
+            }
+
+        @JavascriptInterface
+        fun removeCustomDiagramImage(slotId: String) {
+            try {
+                this@MainActivity.removeCustomDiagramImage(slotId)
+            } catch (ex: Exception) {
+                Log.e("WebAppBridge", "Could not remove saved diagram photo", ex)
+            }
+        }
 
         @JavascriptInterface
         fun performOptionHapticFeedback() {

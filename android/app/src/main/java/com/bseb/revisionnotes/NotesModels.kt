@@ -35,6 +35,10 @@ data class PrintOptimizerState(
     val includePageHeader: Boolean = true,
     val realPhysicalScale: Boolean = false,
     val studentFooterLabel: String = "",
+    val showStudentHeader: Boolean = false,
+    val studentName: String = "",
+    val schoolName: String = "",
+    val targetExamYear: String = "BSEB 2026–27",
     val includeFormulas: Boolean = true,
     val includeUnitsDimensions: Boolean = true
 ) {

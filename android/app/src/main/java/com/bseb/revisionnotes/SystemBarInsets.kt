@@ -7,7 +7,7 @@ import androidx.core.view.WindowCompat
 import androidx.core.view.WindowInsetsCompat
 
 internal object SystemBarInsets {
-    fun apply(window: Window, root: View, header: View, bottomInsetView: View? = null) {
+    fun apply(window: Window, root: View, header: View, bottomInsetView: View? = null, includeIme: Boolean = false) {
         WindowCompat.setDecorFitsSystemWindows(window, false)
 
         val headerParams = header.layoutParams
@@ -23,6 +23,9 @@ internal object SystemBarInsets {
 
         ViewCompat.setOnApplyWindowInsetsListener(root) { _, insets ->
             val systemBars = insets.getInsets(WindowInsetsCompat.Type.systemBars())
+            val bottomInset = if (includeIme) {
+                maxOf(systemBars.bottom, insets.getInsets(WindowInsetsCompat.Type.ime()).bottom)
+            } else systemBars.bottom
             headerParams.height = if (headerHeight >= 0) headerHeight + systemBars.top else headerHeight
             header.layoutParams = headerParams
             header.setPadding(
@@ -35,7 +38,7 @@ internal object SystemBarInsets {
                 bottomPaddingLeft,
                 bottomPaddingTop,
                 bottomPaddingRight,
-                bottomPaddingBottom + systemBars.bottom
+                bottomPaddingBottom + bottomInset
             )
             insets
         }

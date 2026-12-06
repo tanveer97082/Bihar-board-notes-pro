@@ -372,6 +372,14 @@ object PrintOptimizerManager {
         val pyqHtml = buildPyqHtml(chapter, isUrdu, state)
         val dirAttr = if (isUrdu) "dir=\"rtl\" lang=\"ur\"" else ""
         val chTitle = if (isUrdu) "سبق ${chapter.id}: ${escapeHtml(chapter.titleHindi)}" else "अध्याय ${chapter.id}: ${escapeHtml(chapter.titleHindi)}"
+        val studentHeader = if (state.showStudentHeader) {
+            listOf(state.studentName, state.schoolName, state.targetExamYear)
+                .filter { it.isNotBlank() }
+                .joinToString(" · ") { escapeHtml(it) }
+                .takeIf { it.isNotBlank() }
+                ?.let { """<div class="student-print-header">$it</div>""" }
+                .orEmpty()
+        } else ""
         val footerLeft = if (isUrdu) "بہار بورڈ جماعت ۱۲ ${escapeHtml(subject.nameHindi)} · سبق ${chapter.id}" else "BSEB कक्षा 12 ${escapeHtml(subject.nameHindi)} · अध्याय ${chapter.id}"
         val footerRight = listOfNotNull(
             state.studentFooterLabel.takeIf { it.isNotBlank() }?.let(::escapeHtml),
@@ -379,10 +387,11 @@ object PrintOptimizerManager {
         ).joinToString(" · ")
 
         return """
-            <article class="$sheetClasses" $dirAttr data-chapter-id="${chapter.id}">
+            <article class="$sheetClasses" $dirAttr data-subject-id="${escapeHtml(subject.id)}" data-chapter-id="${chapter.id}">
               <header class="header-banner">
                 <h1>$chTitle</h1>
                 <div class="header-sub">${escapeHtml(subject.nameHindi)} · ${escapeHtml(chapter.unitLabel)} · ${escapeHtml(chapter.bsebMarksRange)}</div>
+                $studentHeader
               </header>
               <div class="notes-body-source is-packed-hidden">
                 $notesHtml
@@ -1054,6 +1063,13 @@ object PrintOptimizerManager {
               border-radius: 3px;
               margin-bottom: 7px;
             }
+            .student-print-header {
+              margin-top: 4px;
+              font-size: 0.88em;
+              line-height: 1.25;
+              font-weight: 600;
+              overflow-wrap: anywhere;
+            }
             .header-banner h1 { margin: 0; font-size: 1.24em; line-height: 1.32; color: #ffffff; padding-top: 1px; }
             .header-sub { font-size: 0.84em; opacity: 0.94; margin-top: 2px; color: #ccfbf1; }
 
@@ -1541,6 +1557,13 @@ object PrintOptimizerManager {
                 if (slot.id === slotId || slot.getAttribute('data-origin-id') === slotId) {
                   var svgWrap = slot.querySelector('.diagram-svg-wrap');
                   var img = slot.querySelector('img.ncert-custom-img');
+                  if (!img) {
+                    img = document.createElement('img');
+                    img.className = 'ncert-custom-img';
+                    if (svgWrap && svgWrap.nextSibling) slot.insertBefore(img, svgWrap.nextSibling);
+                    else if (svgWrap) slot.appendChild(img);
+                    else slot.insertBefore(img, slot.firstChild);
+                  }
                   var resetBtn = slot.querySelector('.btn-img-reset');
                   if (img) { img.src = dataUrl; img.style.display = 'block'; }
                   if (svgWrap) svgWrap.style.display = 'none';
@@ -1553,6 +1576,9 @@ object PrintOptimizerManager {
               var slot = btn.closest('.diagram-slot');
               if (!slot) return;
               var targetId = slot.id || slot.getAttribute('data-origin-id');
+              if (window.AndroidBridge && window.AndroidBridge.removeCustomDiagramImage) {
+                window.AndroidBridge.removeCustomDiagramImage(slot.getAttribute('data-photo-key') || targetId);
+              }
               document.querySelectorAll('.diagram-slot').forEach(function(s) {
                 if (s.id === targetId || s.getAttribute('data-origin-id') === targetId) {
                   var svgWrap = s.querySelector('.diagram-svg-wrap');
@@ -1562,6 +1588,16 @@ object PrintOptimizerManager {
                   if (svgWrap) svgWrap.style.display = 'block';
                   if (resetBtn) resetBtn.style.display = 'none';
                 }
+                window.restoreAllDiagramSvgs = function() {
+                  document.querySelectorAll('.diagram-slot').forEach(function(slot) {
+                    var svgWrap = slot.querySelector('.diagram-svg-wrap');
+                    var img = slot.querySelector('img.ncert-custom-img');
+                    var resetBtn = slot.querySelector('.btn-img-reset');
+                    if (img) { img.removeAttribute('src'); img.style.display = 'none'; }
+                    if (svgWrap) svgWrap.style.display = 'block';
+                    if (resetBtn) resetBtn.style.display = 'none';
+                  });
+                };
               });
             }
             function isVisibleEl(el) {
@@ -1676,6 +1712,15 @@ object PrintOptimizerManager {
               });
             }
             function normalizeDiagramPresentation(root) {
+              root.querySelectorAll('.a4-sheet[data-chapter-id]').forEach(function(sheet) {
+                var subjectId = sheet.getAttribute('data-subject-id') || 'subject';
+                var chapterId = sheet.getAttribute('data-chapter-id') || '0';
+                Array.from(sheet.querySelectorAll('.diagram-slot')).forEach(function(slot, index) {
+                  var photoKey = 'diagram-' + subjectId + '-' + chapterId + '-' + (index + 1);
+                  slot.id = photoKey;
+                  slot.setAttribute('data-photo-key', photoKey);
+                });
+              });
               root.querySelectorAll('.diagram-slot').forEach(function(slot) {
                 slot.querySelectorAll(
                   '.diagram-controls, .btn-img-load, .btn-img-reset, [data-ncert-load-btn], ' +
@@ -1696,6 +1741,11 @@ object PrintOptimizerManager {
                     seenCaptions.add(text);
                   }
                 });
+                var photoKey = slot.getAttribute('data-photo-key');
+                if (photoKey && window.AndroidBridge && window.AndroidBridge.getCustomDiagramImage) {
+                  var savedImage = window.AndroidBridge.getCustomDiagramImage(photoKey);
+                  if (savedImage) applyDiagramPhoto(photoKey, savedImage);
+                }
               });
             }
             window.prepareNotesForPrint = function() {

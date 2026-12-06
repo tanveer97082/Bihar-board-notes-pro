@@ -895,6 +895,9 @@
       const configuredPracticeMode = window.AndroidBridge && window.AndroidBridge.getDefaultPracticeMode
         ? window.AndroidBridge.getDefaultPracticeMode()
         : 'timed';
+      const configuredTimerMinutes = window.AndroidBridge && window.AndroidBridge.getDefaultTestTimerMinutes
+        ? Number(window.AndroidBridge.getDefaultTestTimerMinutes())
+        : 45;
 
       // Upgraded Custom Model Test Builder state
       let builderSubjectId = 'biology';
@@ -905,7 +908,9 @@
       let builderMcqCount = 35;
       let builderShortCount = 10;
       let builderLongCount = 3;
-      let builderDurationMin = 90;
+      let builderDurationMin = configuredTimerMinutes > 0 ? configuredTimerMinutes : 45;
+      let builderNoTimer = configuredTimerMinutes === 0;
+      let builderTimerCustomized = false;
 
       // Live Test & Sets Library state
       let activeCategory = 'all'; // all | models | sentup | ncert | vvi | pyq_builder
@@ -1540,7 +1545,7 @@
             title: p.title,
             patternLabel: p.patternLabel,
             totalMarks: p.totalMarks,
-            durationMinutes: p.durationMinutes || 195,
+            durationMinutes: p.durationMinutes ?? 195,
             predictedTopics: p.predictedTopics || [],
             mcqCount: p.mcqCount || (p.mcqs || []).length,
             shortCount: p.shortCount || (p.shortQuestions || []).length,
@@ -1676,8 +1681,8 @@
             subjectHindi: p.subjectHindi,
             title: p.title,
             patternLabel: p.patternLabel,
-            durationMinutes: p.durationMinutes || 195,
-            remainingSec: (p.durationMinutes || 195) * 60,
+            durationMinutes: p.durationMinutes ?? 195,
+            remainingSec: p.remainingSec ?? ((p.durationMinutes ?? 195) * 60),
             practiceMode: mode,
             mcqChoiceCap: p.mcqChoiceCap || Math.max(1, Math.floor(mcqs.length / 2)),
             shortChoiceCap: p.shortChoiceCap || Math.max(1, Math.floor(shortQuestions.length / 2)),
@@ -1787,6 +1792,13 @@
       }
 
       function renderDashboard() {
+        if (!builderTimerCustomized && window.AndroidBridge && window.AndroidBridge.getDefaultTestTimerMinutes) {
+          const defaultTimer = Number(window.AndroidBridge.getDefaultTestTimerMinutes());
+          if ([0, 15, 30, 45].includes(defaultTimer)) {
+            builderNoTimer = defaultTimer === 0;
+            if (defaultTimer > 0) builderDurationMin = defaultTimer;
+          }
+        }
         const subs = loadSubjectsIndex();
         if (!builderSubjectId && subs[0]) builderSubjectId = subs[0].id;
         const activeBuilderSub = subjectSummaryById(builderSubjectId);
@@ -1952,10 +1964,11 @@
                 </div>
 
                 <div class="field" style="margin-top:8px;">
-                  <label><span>Exam Duration (Minutes)</span><span class="slider-val" id="valTimerSlider">${builderDurationMin} min</span></label>
+                  <label><span>Exam Duration (Minutes)</span><span class="slider-val" id="valTimerSlider">${builderNoTimer ? 'No Timer' : builderDurationMin + ' min'}</span></label>
                   <div class="slider-row">
-                    <input type="range" id="sliderTimerMin" min="10" max="195" step="5" value="${builderDurationMin}" />
+                    <input type="range" id="sliderTimerMin" min="10" max="195" step="5" value="${builderDurationMin}" ${builderNoTimer ? 'disabled' : ''} />
                   </div>
+                  <label style="display:flex;align-items:center;gap:6px;margin-top:5px;"><input type="checkbox" id="checkNoTimer" ${builderNoTimer ? 'checked' : ''} /> No Timer</label>
                 </div>
               </div>
 
@@ -2164,9 +2177,21 @@
         };
         const sTimer = document.getElementById('sliderTimerMin');
         if (sTimer) sTimer.oninput = function () {
+          builderTimerCustomized = true;
           builderDurationMin = Number(this.value);
+          builderNoTimer = false;
           const lbl = document.getElementById('valTimerSlider');
           if (lbl) lbl.textContent = builderDurationMin + ' min';
+          const noTimer = document.getElementById('checkNoTimer');
+          if (noTimer) noTimer.checked = false;
+        };
+        const noTimer = document.getElementById('checkNoTimer');
+        if (noTimer) noTimer.onchange = function () {
+          builderTimerCustomized = true;
+          builderNoTimer = this.checked;
+          if (sTimer) sTimer.disabled = builderNoTimer;
+          const lbl = document.getElementById('valTimerSlider');
+          if (lbl) lbl.textContent = builderNoTimer ? 'No Timer' : builderDurationMin + ' min';
         };
 
         document.querySelectorAll('[data-action]').forEach(btn => {
@@ -2205,7 +2230,7 @@
                 mcqCount: builderMcqCount,
                 shortCount: builderShortCount,
                 longCount: builderLongCount,
-                durationMin: builderDurationMin,
+                durationMin: builderNoTimer ? 0 : builderDurationMin,
                 difficulty: builderDifficulty,
                 practiceMode: builderPracticeMode,
                 officialPattern: false
@@ -2221,7 +2246,7 @@
                 builderShortCount,
                 builderLongCount,
                 title,
-                builderDurationMin,
+                builderNoTimer ? 0 : builderDurationMin,
                 false,
                 builderDifficulty,
                 'timed'
@@ -2298,7 +2323,7 @@
 
       function startTimer() {
         stopTimer();
-        if (!activeTest || activeTest.practiceMode === 'instant') return;
+        if (!activeTest || activeTest.practiceMode === 'instant' || Number(activeTest.durationMinutes) <= 0) return;
         timerInterval = setInterval(() => {
           if (!activeTest || activeTest.submitted) {
             stopTimer();
@@ -2708,7 +2733,7 @@
                 <div class="section-sub">${esc(t.subjectHindi)} · ${t.submitted ? (isUrdu ? 'نتیجہ تیار ہے' : 'Submitted & Graded') : (isInstant ? 'Instant Feedback Practice' : 'Timed Exam Simulation')}</div>
               </div>
               <div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap;direction:ltr;">
-                ${!t.submitted && !isInstant ? `<span id="liveTimerDisplay" class="timer-box ${t.remainingSec <= 300 ? 'low' : ''}">⏱ ${formatTime(t.remainingSec)}</span>` : ''}
+                ${!t.submitted && !isInstant && Number(t.durationMinutes) > 0 ? `<span id="liveTimerDisplay" class="timer-box ${t.remainingSec <= 300 ? 'low' : ''}">⏱ ${formatTime(t.remainingSec)}</span>` : ''}
                 <button class="btn btn-sm" id="btnPrintActiveTest">📄 Print Paper</button>
                 ${!t.submitted ? `<button class="btn btn-sm" id="btnSaveExitTest">Save &amp; Exit</button>` : `<button class="btn btn-sm" id="btnBackToArchive">← All Sets</button>`}
                 ${!t.submitted ? `<button class="btn btn-ok btn-sm" id="btnSubmitCbt">✓ Submit</button>` : ''}
@@ -2756,7 +2781,9 @@
             : `<div class="rule-banner"><strong>Section A — Objective MCQs:</strong> Attempt <strong>${t.mcqChoiceCap}</strong> out of ${t.mcqs.length} questions (1 Mark each).${isInstant ? ' Instant Feedback enabled — tap any option to see the answer immediately.' : ''}</div>`;
           t.mcqs.forEach((m, idx) => {
             const picked = t.mcqAnswers[idx];
-            const showNow = t.submitted || (isInstant && picked !== undefined && picked !== null);
+            const autoShow = !!(window.AndroidBridge && window.AndroidBridge.isAutoShowExplanationEnabled
+              && window.AndroidBridge.isAutoShowExplanationEnabled());
+            const showNow = t.submitted || ((isInstant || autoShow) && picked !== undefined && picked !== null);
             const labels = isUrdu ? ['الف', 'ب', 'ج', 'د'] : ['A', 'B', 'C', 'D'];
             html += `<div class="q-card">`;
             html += `<div class="q-head">${isUrdu ? `سوال ${idx + 1}. ` : `Q${idx + 1}. `}${esc(m.question)} ${m.year ? `<span class="q-year">[${esc(m.year)}]</span>` : ''}</div>`;
@@ -2930,6 +2957,13 @@
       window.refreshDashboard = function () {
         analytics = loadAnalytics();
         if (MODE === 'dashboard') renderDashboard();
+      };
+      window.refreshPracticeData = function () {
+        analytics = loadAnalytics();
+        activeTest = null;
+        stopTimer();
+        if (MODE === 'dashboard') renderDashboard();
+        else if (MODE === 'tests') renderTestsView();
       };
 
       window.startConfiguredTest = function (jsonStr) {
