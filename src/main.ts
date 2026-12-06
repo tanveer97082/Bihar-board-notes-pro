@@ -1,5 +1,3 @@
-import './style.css';
-
 interface UnitModel {
   id: string;
   roman: string;
