@@ -3,10 +3,13 @@ package com.bseb.revisionnotes
 import android.content.res.ColorStateList
 import android.content.res.Configuration
 import android.content.Intent
+import android.content.ContentValues
 import android.graphics.Color
 import android.util.Log
 import android.os.Bundle
+import android.os.Build
 import android.os.Environment
+import android.provider.MediaStore
 import android.view.View
 import android.widget.AdapterView
 import android.widget.ArrayAdapter
@@ -22,6 +25,8 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import kotlinx.coroutines.launch
 import java.io.File
+import java.io.InputStreamReader
+import java.io.OutputStreamWriter
 
 /**
  * Dedicated Settings screen for BSEB Notes Studio:
@@ -35,6 +40,7 @@ class SettingsActivity : AppCompatActivity() {
     private var latestRelease: GitHubReleaseInfo? = null
     private var pendingInstallApkFile: File? = null
     private var isUpdatingThemeUi: Boolean = false
+    private var isBindingPreferenceSpinners: Boolean = true
 
     private val subjectOptions = listOf(
         "biology" to "जीव विज्ञान (Biology)",
@@ -66,6 +72,37 @@ class SettingsActivity : AppCompatActivity() {
                         Toast.makeText(this, res.message, Toast.LENGTH_LONG).show()
                     }
                 }
+
+            }
+        }
+    }
+
+    private val backupExportLauncher = registerForActivityResult(
+        ActivityResultContracts.CreateDocument("application/json")
+    ) { uri ->
+        if (uri != null) exportBackupToUri(uri)
+    }
+
+    private val backupRestoreLauncher = registerForActivityResult(
+        ActivityResultContracts.OpenDocument()
+    ) { uri ->
+        if (uri != null) lifecycleScope.launch {
+            try {
+                val raw = withContext(Dispatchers.IO) {
+                    contentResolver.openInputStream(uri)?.use { input ->
+                        InputStreamReader(input, Charsets.UTF_8).readText()
+                    } ?: throw IllegalStateException("Could not read the selected backup.")
+                }
+                withContext(Dispatchers.IO) {
+                    AppPreferences.restoreBackupJson(this@SettingsActivity, raw)
+                }
+                AppPreferences.applyNightMode(AppPreferences.getThemeMode(this@SettingsActivity))
+                applyCurrentThemePalette()
+                refreshPreferenceControls()
+                Toast.makeText(this@SettingsActivity, "Backup restored successfully.", Toast.LENGTH_LONG).show()
+            } catch (ex: Exception) {
+                Log.e("SettingsActivity", "Could not restore backup", ex)
+                Toast.makeText(this@SettingsActivity, "Backup is invalid or could not be restored.", Toast.LENGTH_LONG).show()
             }
         }
     }
@@ -87,6 +124,9 @@ class SettingsActivity : AppCompatActivity() {
 
         setupAppearanceCard()
         setupStudyPreferencesCard()
+        setupPdfPreferences()
+        setupReadingPreferences()
+        setupBackupStorageCard()
         setupGitHubUpdaterCard()
         runUiSafely("Apply settings theme") { applyCurrentThemePalette() }
     }
@@ -189,6 +229,219 @@ class SettingsActivity : AppCompatActivity() {
             }
         }
     }
+
+    private fun setupPdfPreferences() {
+        binding.etPdfFooterLabel.setText(AppPreferences.getPdfFooterLabel(this))
+        binding.btnSavePdfFooter.setOnClickListener {
+            runUiSafely("Save PDF footer label") {
+                AppPreferences.setPdfFooterLabel(this, binding.etPdfFooterLabel.text?.toString().orEmpty())
+                Toast.makeText(this, "PDF footer label saved.", Toast.LENGTH_SHORT).show()
+            }
+        }
+
+        binding.switchDefaultRuler.isChecked = AppPreferences.isDefaultPhysicalRulerEnabled(this)
+        binding.switchDefaultRuler.setOnCheckedChangeListener { _, checked ->
+            AppPreferences.setDefaultPhysicalRulerEnabled(this, checked)
+        }
+
+        val orientations = listOf("Portrait", "Landscape")
+        binding.spinnerPdfOrientation.adapter = spinnerAdapter(orientations)
+        binding.spinnerPdfOrientation.setSelection(
+            if (AppPreferences.getDefaultPdfOrientation(this) == PageOrientation.LANDSCAPE) 1 else 0,
+            false
+        )
+        binding.spinnerPdfOrientation.onItemSelectedListener = object : AdapterView.OnItemSelectedListener {
+            override fun onItemSelected(parent: AdapterView<*>?, view: View?, position: Int, id: Long) {
+                if (!isBindingPreferenceSpinners) {
+                    AppPreferences.setDefaultPdfOrientation(
+                        this@SettingsActivity,
+                        if (position == 1) PageOrientation.LANDSCAPE else PageOrientation.PORTRAIT
+                    )
+                }
+            }
+            override fun onNothingSelected(parent: AdapterView<*>?) = Unit
+        }
+
+        binding.spinnerPdfColumns.adapter = spinnerAdapter(listOf("1 Column", "2 Columns", "3 Columns"))
+        binding.spinnerPdfColumns.setSelection(AppPreferences.getDefaultPdfColumns(this) - 1, false)
+        binding.spinnerPdfColumns.onItemSelectedListener = object : AdapterView.OnItemSelectedListener {
+            override fun onItemSelected(parent: AdapterView<*>?, view: View?, position: Int, id: Long) {
+                if (!isBindingPreferenceSpinners) AppPreferences.setDefaultPdfColumns(this@SettingsActivity, position + 1)
+            }
+            override fun onNothingSelected(parent: AdapterView<*>?) = Unit
+        }
+        isBindingPreferenceSpinners = false
+    }
+
+    private fun setupReadingPreferences() {
+        binding.switchKeepScreenAwake.isChecked = AppPreferences.isKeepScreenAwakeEnabled(this)
+        binding.switchKeepScreenAwake.setOnCheckedChangeListener { _, checked ->
+            AppPreferences.setKeepScreenAwakeEnabled(this, checked)
+        }
+        binding.switchHapticFeedback.isChecked = AppPreferences.isHapticFeedbackEnabled(this)
+        binding.switchHapticFeedback.setOnCheckedChangeListener { _, checked ->
+            AppPreferences.setHapticFeedbackEnabled(this, checked)
+        }
+
+        binding.spinnerPracticeMode.adapter = spinnerAdapter(
+            listOf("Timed Exam Simulation", "Instant Feedback Practice")
+        )
+        binding.spinnerPracticeMode.setSelection(
+            if (AppPreferences.getDefaultPracticeMode(this) == "instant") 1 else 0,
+            false
+        )
+        binding.spinnerPracticeMode.onItemSelectedListener = object : AdapterView.OnItemSelectedListener {
+            override fun onItemSelected(parent: AdapterView<*>?, view: View?, position: Int, id: Long) {
+                AppPreferences.setDefaultPracticeMode(this@SettingsActivity, if (position == 1) "instant" else "timed")
+            }
+            override fun onNothingSelected(parent: AdapterView<*>?) = Unit
+        }
+    }
+
+    private fun spinnerAdapter(labels: List<String>) =
+        ArrayAdapter(this, android.R.layout.simple_spinner_item, labels).apply {
+            setDropDownViewResource(android.R.layout.simple_spinner_dropdown_item)
+        }
+
+    private fun setupBackupStorageCard() {
+        binding.btnExportBackup.setOnClickListener {
+            runUiSafely("Export progress backup") {
+                if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
+                    exportBackupToDownloads()
+                } else {
+                    backupExportLauncher.launch("BSEB_Notes_Backup.json")
+                }
+            }
+        }
+        binding.btnRestoreBackup.setOnClickListener {
+            runUiSafely("Restore progress backup") {
+                backupRestoreLauncher.launch(arrayOf("application/json", "text/json", "text/plain"))
+            }
+        }
+        binding.btnClearPdfCache.setOnClickListener {
+            runUiSafely("Clear temporary PDF cache") {
+                lifecycleScope.launch {
+                    try {
+                        val deletedBytes = withContext(Dispatchers.IO) { clearTemporaryPdfCache() }
+                        updateStorageUsage()
+                        Toast.makeText(
+                            this@SettingsActivity,
+                            "Temporary PDF cache cleared (${formatStorageSize(deletedBytes)}). Test scores were kept.",
+                            Toast.LENGTH_LONG
+                        ).show()
+                    } catch (ex: Exception) {
+                        Log.e("SettingsActivity", "Could not clear temporary PDF cache", ex)
+                        Toast.makeText(this@SettingsActivity, "PDF cache could not be cleared.", Toast.LENGTH_LONG).show()
+                    }
+                }
+            }
+        }
+        updateStorageUsage()
+    }
+
+    private fun exportBackupToDownloads() {
+        lifecycleScope.launch {
+            try {
+                withContext(Dispatchers.IO) {
+                    val json = AppPreferences.createBackupJson(this@SettingsActivity)
+                    val values = ContentValues().apply {
+                        put(MediaStore.Downloads.DISPLAY_NAME, "BSEB_Notes_Backup.json")
+                        put(MediaStore.Downloads.MIME_TYPE, "application/json")
+                        put(MediaStore.Downloads.RELATIVE_PATH, Environment.DIRECTORY_DOWNLOADS)
+                        put(MediaStore.Downloads.IS_PENDING, 1)
+                    }
+                    val uri = contentResolver.insert(MediaStore.Downloads.EXTERNAL_CONTENT_URI, values)
+                        ?: throw IllegalStateException("Could not create the backup in Downloads.")
+                    try {
+                        contentResolver.openOutputStream(uri)?.use { output ->
+                            OutputStreamWriter(output, Charsets.UTF_8).use { it.write(json) }
+                        } ?: throw IllegalStateException("Could not write the backup file.")
+                        val published = contentResolver.update(
+                            uri,
+                            ContentValues().apply { put(MediaStore.Downloads.IS_PENDING, 0) },
+                            null,
+                            null
+                        )
+                        if (published != 1) throw IllegalStateException("Could not publish the backup file.")
+                    } catch (ex: Exception) {
+                        contentResolver.delete(uri, null, null)
+                        throw ex
+                    }
+                }
+                Toast.makeText(this@SettingsActivity, "Backup saved to Downloads/BSEB_Notes_Backup.json.", Toast.LENGTH_LONG).show()
+            } catch (ex: Exception) {
+                Log.e("SettingsActivity", "Could not export backup to Downloads", ex)
+                Toast.makeText(this@SettingsActivity, "Backup export failed.", Toast.LENGTH_LONG).show()
+            }
+        }
+    }
+
+    private fun exportBackupToUri(uri: android.net.Uri) {
+        lifecycleScope.launch {
+            try {
+                val json = withContext(Dispatchers.IO) { AppPreferences.createBackupJson(this@SettingsActivity) }
+                withContext(Dispatchers.IO) {
+                    contentResolver.openOutputStream(uri)?.use { output ->
+                        OutputStreamWriter(output, Charsets.UTF_8).use { it.write(json) }
+                    } ?: throw IllegalStateException("Could not open the selected backup destination.")
+                }
+                Toast.makeText(this@SettingsActivity, "Progress and bookmarks backup exported.", Toast.LENGTH_LONG).show()
+            } catch (ex: Exception) {
+                Log.e("SettingsActivity", "Could not export backup", ex)
+                Toast.makeText(this@SettingsActivity, "Backup export failed.", Toast.LENGTH_LONG).show()
+            }
+        }
+    }
+
+    private fun refreshPreferenceControls() {
+        binding.etPdfFooterLabel.setText(AppPreferences.getPdfFooterLabel(this))
+        binding.switchDefaultRuler.isChecked = AppPreferences.isDefaultPhysicalRulerEnabled(this)
+        binding.switchKeepScreenAwake.isChecked = AppPreferences.isKeepScreenAwakeEnabled(this)
+        binding.switchHapticFeedback.isChecked = AppPreferences.isHapticFeedbackEnabled(this)
+        binding.spinnerPdfOrientation.setSelection(
+            if (AppPreferences.getDefaultPdfOrientation(this) == PageOrientation.LANDSCAPE) 1 else 0
+        )
+        binding.spinnerPdfColumns.setSelection(AppPreferences.getDefaultPdfColumns(this) - 1)
+        binding.spinnerPracticeMode.setSelection(
+            if (AppPreferences.getDefaultPracticeMode(this) == "instant") 1 else 0
+        )
+    }
+
+    private fun clearTemporaryPdfCache(): Long {
+        val pdfCache = File(cacheDir, "pdf")
+        if (!pdfCache.exists()) return 0L
+        val size = directorySize(pdfCache)
+        if (!pdfCache.deleteRecursively()) throw IllegalStateException("Could not delete the PDF cache.")
+        return size
+    }
+
+    private fun updateStorageUsage() {
+        lifecycleScope.launch {
+            val usage = withContext(Dispatchers.IO) {
+                val cacheBytes = directorySize(cacheDir)
+                val customPhotos = File(filesDir, "custom_photos")
+                cacheBytes to directorySize(customPhotos)
+            }
+            if (!isFinishing && !isDestroyed) {
+                binding.tvStorageUsage.text =
+                    "App cache: ${formatStorageSize(usage.first)} · Custom photos: ${formatStorageSize(usage.second)}"
+            }
+        }
+    }
+
+    private fun directorySize(file: File): Long {
+        if (!file.exists() || !file.canRead()) return 0L
+        if (file.isFile) return file.length()
+        return file.listFiles()?.sumOf(::directorySize) ?: 0L
+    }
+
+    private fun formatStorageSize(bytes: Long): String {
+        if (bytes < 1024) return "$bytes B"
+        val kb = bytes / 1024.0
+        if (kb < 1024) return String.format(java.util.Locale.US, "%.1f KB", kb)
+        return String.format(java.util.Locale.US, "%.1f MB", kb / 1024.0)
+    }
+
 
     private fun clearOfflineCaches() {
         cacheDir.listFiles()?.forEach { file ->
@@ -388,7 +641,14 @@ class SettingsActivity : AppCompatActivity() {
         binding.settingsRoot.setBackgroundColor(bg)
         binding.settingsTopBar.setBackgroundColor(topBarBg)
 
-        listOf(binding.cardAppearance, binding.cardStudyPrefs, binding.cardUpdates).forEach { card ->
+        listOf(
+            binding.cardAppearance,
+            binding.cardStudyPrefs,
+            binding.cardPdfPrefs,
+            binding.cardReadingPrefs,
+            binding.cardBackupStorage,
+            binding.cardUpdates
+        ).forEach { card ->
             card.setCardBackgroundColor(cardBg)
             card.strokeColor = cardStroke
         }
@@ -396,6 +656,9 @@ class SettingsActivity : AppCompatActivity() {
         listOf(
             binding.tvAppearanceHeading,
             binding.tvStudyHeading,
+            binding.tvPdfPrefsHeading,
+            binding.tvReadingPrefsHeading,
+            binding.tvBackupHeading,
             binding.tvUpdatesHeading,
             binding.tvReleaseTitle
         ).forEach { it.setTextColor(textPrimary) }
@@ -404,6 +667,10 @@ class SettingsActivity : AppCompatActivity() {
             binding.tvAppearanceSub,
             binding.tvDefaultSubjectLbl,
             binding.tvDefaultPresetLbl,
+            binding.tvDefaultOrientationLabel,
+            binding.tvDefaultColumnsLabel,
+            binding.tvPracticeModeLabel,
+            binding.tvStorageUsage,
             binding.tvUpdatesPolicy,
             binding.tvUpdateStatus,
             binding.tvReleaseNotes,
@@ -413,6 +680,17 @@ class SettingsActivity : AppCompatActivity() {
         binding.tvInstalledVersion.setTextColor(accentText)
         binding.tvReleaseSize.setTextColor(accentText)
         binding.layoutReleaseDetails.setBackgroundColor(releaseBoxBg)
+        binding.etPdfFooterLabel.setTextColor(textPrimary)
+        binding.etPdfFooterLabel.setHintTextColor(textSecondary)
+        listOf(
+            binding.switchDefaultRuler,
+            binding.switchKeepScreenAwake,
+            binding.switchHapticFeedback
+        ).forEach { toggle ->
+            toggle.setTextColor(textPrimary)
+            toggle.thumbTintList = ColorStateList.valueOf(accentText)
+            toggle.trackTintList = ColorStateList.valueOf(if (dark) Color.parseColor("#335EEAD4") else Color.parseColor("#330F4C5C"))
+        }
 
         listOf(binding.rbThemeAmoled, binding.rbThemeLight, binding.rbThemeSystem).forEach { rb ->
             rb.setTextColor(textPrimary)

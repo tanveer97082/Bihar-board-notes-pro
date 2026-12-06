@@ -33,7 +33,8 @@ data class PrintOptimizerState(
     val includeShortPyqs: Boolean = true,
     val includeLongPyqs: Boolean = true,
     val includePageHeader: Boolean = true,
-    val realPhysicalScale: Boolean = false
+    val realPhysicalScale: Boolean = false,
+    val studentFooterLabel: String = ""
 ) {
     val isLandscape: Boolean
         get() = orientation == PageOrientation.LANDSCAPE

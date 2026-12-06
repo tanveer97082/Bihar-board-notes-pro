@@ -892,13 +892,16 @@
       let practiceSetsCatalogCache = null;
 
       let analytics = loadAnalytics();
+      const configuredPracticeMode = window.AndroidBridge && window.AndroidBridge.getDefaultPracticeMode
+        ? window.AndroidBridge.getDefaultPracticeMode()
+        : 'timed';
 
       // Upgraded Custom Model Test Builder state
       let builderSubjectId = 'biology';
       let builderSelectedChapters = new Set();
       let builderChapterSearch = '';
       let builderDifficulty = 'board'; // board | ncert | vvi
-      let builderPracticeMode = 'timed'; // timed | instant
+      let builderPracticeMode = configuredPracticeMode === 'instant' ? 'instant' : 'timed';
       let builderMcqCount = 35;
       let builderShortCount = 10;
       let builderLongCount = 3;
@@ -908,7 +911,7 @@
       let activeCategory = 'all'; // all | models | sentup | ncert | vvi | pyq_builder
       let filterSubject = 'all';
       let filterYear = 'all';
-      let launchPracticeMode = 'timed'; // timed | instant
+      let launchPracticeMode = configuredPracticeMode === 'instant' ? 'instant' : 'timed';
       let pyqSubjectId = 'biology';
       let pyqChapterMode = 'full';
       let pyqSelectedChapters = new Set();
@@ -2868,6 +2871,9 @@
           btn.onclick = function () {
             const qi = Number(this.getAttribute('data-mcq-idx'));
             const oi = Number(this.getAttribute('data-opt-idx'));
+            if (window.AndroidBridge && window.AndroidBridge.performOptionHapticFeedback) {
+              window.AndroidBridge.performOptionHapticFeedback();
+            }
             activeTest.mcqAnswers[qi] = oi;
             analytics.resumableTest = activeTest;
             persistAnalytics();

@@ -15,6 +15,7 @@ import android.util.Base64
 import android.util.TypedValue
 import android.view.View
 import android.view.ViewGroup
+import android.view.HapticFeedbackConstants
 import android.widget.CompoundButton
 import android.webkit.JavascriptInterface
 import android.webkit.WebSettings
@@ -92,6 +93,7 @@ class MainActivity : AppCompatActivity() {
     private var renderRequestId: Int = 0
     private var expectedNotesUrl: String? = null
     private var rendererRecoveryAttempts: Int = 0
+    private var refreshPrintDefaultsOnResume: Boolean = false
 
     private var activeStudioBinding: DialogPrintStudioBinding? = null
     private var activeStudioDialog: BottomSheetDialog? = null
@@ -175,8 +177,22 @@ class MainActivity : AppCompatActivity() {
 
     override fun onResume() {
         super.onResume()
+        val printDefaultsChanged = if (refreshPrintDefaultsOnResume) {
+            refreshPrintDefaultsOnResume = false
+            val refreshedPrintState = printState.copy(
+                orientation = AppPreferences.getDefaultPdfOrientation(this),
+                columnCount = AppPreferences.getDefaultPdfColumns(this),
+                realPhysicalScale = AppPreferences.isDefaultPhysicalRulerEnabled(this),
+                studentFooterLabel = AppPreferences.getPdfFooterLabel(this)
+            )
+            (refreshedPrintState != printState).also { printState = refreshedPrintState }
+        } else false
         runUiSafely("Refresh app UI") {
             applyLiveThemeToUi()
+            updateKeepScreenAwake()
+            if (printDefaultsChanged && activeSubject != null && activeTabId == R.id.nav_notes) {
+                renderNotesDocument()
+            }
             if (dashboardWebViewReady) {
                 binding.dashboardWebView.evaluateJavascript("if (window.refreshDashboard) window.refreshDashboard();", null)
             }
@@ -189,6 +205,7 @@ class MainActivity : AppCompatActivity() {
     }
 
     private fun openSettingsScreen() {
+        refreshPrintDefaultsOnResume = true
         startActivity(Intent(this, SettingsActivity::class.java))
     }
 
@@ -954,6 +971,7 @@ class MainActivity : AppCompatActivity() {
     private fun switchTab(tabId: Int) {
         if (tabId !in setOf(R.id.nav_dashboard, R.id.nav_notes, R.id.nav_tests)) return
         activeTabId = tabId
+        updateKeepScreenAwake()
         updateTopBarTitleForTab(tabId)
         binding.dashboardWebView.visibility = if (tabId == R.id.nav_dashboard) View.VISIBLE else View.GONE
         binding.notesTabContainer.visibility = if (tabId == R.id.nav_notes) View.VISIBLE else View.GONE
@@ -984,6 +1002,22 @@ class MainActivity : AppCompatActivity() {
                 }
             }
             R.id.nav_tests -> loadTestsPortal()
+        }
+    }
+
+    private fun updateKeepScreenAwake() {
+        val shouldKeepAwake = activeTabId != R.id.nav_dashboard &&
+            AppPreferences.isKeepScreenAwakeEnabled(this)
+        if (shouldKeepAwake) window.addFlags(android.view.WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON)
+        else window.clearFlags(android.view.WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON)
+    }
+
+    private fun performOptionHapticFeedback() {
+        if (!AppPreferences.isHapticFeedbackEnabled(this) || isFinishing || isDestroyed) return
+        runOnUiThread {
+            if (!isFinishing && !isDestroyed) {
+                binding.root.performHapticFeedback(HapticFeedbackConstants.KEYBOARD_TAP)
+            }
         }
     }
 
@@ -1567,6 +1601,14 @@ class MainActivity : AppCompatActivity() {
         @JavascriptInterface
         fun isDarkThemeActive(): Boolean {
             return AppPreferences.isDarkThemeActive(this@MainActivity)
+        }
+
+        @JavascriptInterface
+        fun getDefaultPracticeMode(): String = AppPreferences.getDefaultPracticeMode(this@MainActivity)
+
+        @JavascriptInterface
+        fun performOptionHapticFeedback() {
+            this@MainActivity.performOptionHapticFeedback()
         }
 
         @JavascriptInterface

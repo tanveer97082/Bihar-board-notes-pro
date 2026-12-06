@@ -347,7 +347,10 @@ object PrintOptimizerManager {
         val dirAttr = if (isUrdu) "dir=\"rtl\" lang=\"ur\"" else ""
         val chTitle = if (isUrdu) "سبق ${chapter.id}: ${escapeHtml(chapter.titleHindi)}" else "अध्याय ${chapter.id}: ${escapeHtml(chapter.titleHindi)}"
         val footerLeft = if (isUrdu) "بہار بورڈ جماعت ۱۲ ${escapeHtml(subject.nameHindi)} · سبق ${chapter.id}" else "BSEB कक्षा 12 ${escapeHtml(subject.nameHindi)} · अध्याय ${chapter.id}"
-        val footerRight = if (isUrdu) "۲۰۱۱ تا ۲۰۲۶ سابقہ سوالات · آف لائن A4 پرنٹ" else "2011–2026 PYQs · Offline A4 Print Ready"
+        val footerRight = listOfNotNull(
+            state.studentFooterLabel.takeIf { it.isNotBlank() }?.let(::escapeHtml),
+            if (isUrdu) "۲۰۱۱ تا ۲۰۲۶ سابقہ سوالات · آف لائن A4 پرنٹ" else "2011–2026 PYQs · Offline A4 Print Ready"
+        ).joinToString(" · ")
 
         return """
             <article class="$sheetClasses" $dirAttr data-chapter-id="${chapter.id}">
@@ -644,7 +647,10 @@ object PrintOptimizerManager {
               max-width: 100%;
               height: ${physicalMinHeightPx}px;
               min-height: ${physicalMinHeightPx}px;
-              padding: ${m}mm;
+              padding-top: ${m}mm;
+              padding-bottom: ${m}mm;
+              padding-left: ${m}mm;
+              padding-right: ${m}mm;
               margin: 0;
               border: 1px solid #cbd5e1;
               border-radius: 2px;
@@ -664,7 +670,7 @@ object PrintOptimizerManager {
               column-count: $cols;
               column-gap: ${columnGapPx}px;
               column-rule: 1px solid #E2E8F0;
-              column-fill: auto;
+              column-fill: balance;
               min-height: 0;
               flex: 1 1 auto;
               overflow-wrap: anywhere;
@@ -678,6 +684,12 @@ object PrintOptimizerManager {
               break-inside: avoid;
               page-break-inside: avoid;
               -webkit-column-break-inside: avoid;
+            }
+            .preview-page-columns .pyq-banner {
+              column-span: all;
+              width: 100%;
+              margin-top: 12px;
+              margin-bottom: 8px;
             }
             .preview-page-columns svg,
             .preview-page-columns .svg-box,
@@ -1229,7 +1241,10 @@ object PrintOptimizerManager {
                 height: ${hMm}mm !important;
                 min-height: ${hMm}mm !important;
                 margin: 0 !important;
-                padding: ${m}mm !important;
+                padding-top: ${m}mm !important;
+                padding-bottom: ${m}mm !important;
+                padding-left: ${m}mm !important;
+                padding-right: ${m}mm !important;
                 border: none !important;
                 box-shadow: none !important;
                 overflow: hidden !important;
@@ -1255,8 +1270,14 @@ object PrintOptimizerManager {
                 column-count: $cols !important;
                 column-gap: ${columnGapPx}px !important;
                 column-rule: 1px solid #E2E8F0 !important;
-                column-fill: auto !important;
+                column-fill: balance !important;
                 overflow: hidden !important;
+              }
+              .preview-page-columns .pyq-banner {
+                column-span: all !important;
+                width: 100% !important;
+                margin-top: 12px !important;
+                margin-bottom: 8px !important;
               }
               .preview-page-columns svg,
               .preview-page-columns .svg-box,
