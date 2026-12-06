@@ -37,7 +37,6 @@ class SettingsActivity : AppCompatActivity() {
         "physics" to "भौतिकी (Physics)",
         "chemistry" to "रसायन विज्ञान (Chemistry)",
         "mathematics" to "गणित (Mathematics)",
-        "hindi" to "हिंदी (Hindi)",
         "english" to "अंग्रेजी (English)",
         "urdu" to "اردو (Urdu)"
     )

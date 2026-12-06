@@ -285,7 +285,7 @@
             </com.google.android.material.button.MaterialButtonToggleGroup>
         </LinearLayout>
 
-        <!-- Font Size Slider (8px - 16px) -->
+        <!-- Font Size Slider (8.5px - 14.5px) -->
         <LinearLayout
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
@@ -314,8 +314,8 @@
                 android:layout_marginStart="8dp"
                 android:layout_marginEnd="8dp"
                 android:layout_weight="1"
-                android:max="16"
-                android:progress="7" />
+                android:max="12"
+                android:progress="6" />
 
             <com.google.android.material.button.MaterialButton
                 android:id="@+id/btnFontPlus"
@@ -342,32 +342,119 @@
             android:textSize="11.5sp"
             android:textStyle="bold" />
 
-        <!-- Margin Slider -->
-        <LinearLayout
+        <TextView
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:layout_marginTop="8dp"
-            android:gravity="center_vertical"
-            android:orientation="horizontal">
+            android:text="Page Margins"
+            android:textColor="@color/text_secondary_light"
+            android:textSize="11.5sp"
+            android:textStyle="bold" />
 
-            <TextView
-                android:id="@+id/tvMarginValue"
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:text="मार्जिन: 8mm"
-                android:textColor="@color/text_primary_light"
-                android:textSize="12sp"
-                android:textStyle="bold" />
+        <com.google.android.material.button.MaterialButtonToggleGroup
+            android:id="@+id/marginToggleGroup"
+            android:layout_width="match_parent"
+            android:layout_height="36dp"
+            android:layout_marginTop="4dp"
+            app:selectionRequired="true"
+            app:singleSelection="true">
 
-            <SeekBar
-                android:id="@+id/seekMarginMm"
+            <com.google.android.material.button.MaterialButton
+                android:id="@+id/btnMargin4"
+                style="@style/Widget.Material3.Button.OutlinedButton"
                 android:layout_width="0dp"
-                android:layout_height="wrap_content"
-                android:layout_marginStart="8dp"
+                android:layout_height="36dp"
                 android:layout_weight="1"
-                android:max="11"
-                android:progress="4" />
-        </LinearLayout>
+                android:insetTop="0dp"
+                android:insetBottom="0dp"
+                android:text="4mm"
+                android:textColor="@color/text_primary_light"
+                android:textSize="11sp"
+                app:strokeColor="@color/border_light" />
+
+            <com.google.android.material.button.MaterialButton
+                android:id="@+id/btnMargin8"
+                style="@style/Widget.Material3.Button.OutlinedButton"
+                android:layout_width="0dp"
+                android:layout_height="36dp"
+                android:layout_weight="1"
+                android:insetTop="0dp"
+                android:insetBottom="0dp"
+                android:text="8mm"
+                android:textColor="@color/text_primary_light"
+                android:textSize="11sp"
+                app:strokeColor="@color/border_light" />
+
+            <com.google.android.material.button.MaterialButton
+                android:id="@+id/btnMargin14"
+                style="@style/Widget.Material3.Button.OutlinedButton"
+                android:layout_width="0dp"
+                android:layout_height="36dp"
+                android:layout_weight="1"
+                android:insetTop="0dp"
+                android:insetBottom="0dp"
+                android:text="14mm"
+                android:textColor="@color/text_primary_light"
+                android:textSize="11sp"
+                app:strokeColor="@color/border_light" />
+        </com.google.android.material.button.MaterialButtonToggleGroup>
+
+        <TextView
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="8dp"
+            android:text="Line Spacing"
+            android:textColor="@color/text_secondary_light"
+            android:textSize="11.5sp"
+            android:textStyle="bold" />
+
+        <com.google.android.material.button.MaterialButtonToggleGroup
+            android:id="@+id/lineSpacingToggleGroup"
+            android:layout_width="match_parent"
+            android:layout_height="36dp"
+            android:layout_marginTop="4dp"
+            app:selectionRequired="true"
+            app:singleSelection="true">
+
+            <com.google.android.material.button.MaterialButton
+                android:id="@+id/btnLineSpacing125"
+                style="@style/Widget.Material3.Button.OutlinedButton"
+                android:layout_width="0dp"
+                android:layout_height="36dp"
+                android:layout_weight="1"
+                android:insetTop="0dp"
+                android:insetBottom="0dp"
+                android:text="1.25"
+                android:textColor="@color/text_primary_light"
+                android:textSize="11sp"
+                app:strokeColor="@color/border_light" />
+
+            <com.google.android.material.button.MaterialButton
+                android:id="@+id/btnLineSpacing14"
+                style="@style/Widget.Material3.Button.OutlinedButton"
+                android:layout_width="0dp"
+                android:layout_height="36dp"
+                android:layout_weight="1"
+                android:insetTop="0dp"
+                android:insetBottom="0dp"
+                android:text="1.4"
+                android:textColor="@color/text_primary_light"
+                android:textSize="11sp"
+                app:strokeColor="@color/border_light" />
+
+            <com.google.android.material.button.MaterialButton
+                android:id="@+id/btnLineSpacing16"
+                style="@style/Widget.Material3.Button.OutlinedButton"
+                android:layout_width="0dp"
+                android:layout_height="36dp"
+                android:layout_weight="1"
+                android:insetTop="0dp"
+                android:insetBottom="0dp"
+                android:text="1.6"
+                android:textColor="@color/text_primary_light"
+                android:textSize="11sp"
+                app:strokeColor="@color/border_light" />
+        </com.google.android.material.button.MaterialButtonToggleGroup>
 
         <!-- Preview Scale Toggle: Fit Screen vs 1:1 Real A4 Physical Ruler -->
         <TextView
@@ -419,11 +506,74 @@
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:layout_marginTop="8dp"
-            android:orientation="horizontal">
+            android:orientation="vertical">
+
+            <CheckBox
+                android:id="@+id/switchShowTheory"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:checked="true"
+                android:text="Theory &amp; NCERT Key Facts"
+                android:textColor="@color/text_primary_light"
+                android:textSize="11.5sp" />
+
+            <CheckBox
+                android:id="@+id/switchShowTables"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:checked="true"
+                android:text="Comparison &amp; Data Tables"
+                android:textColor="@color/text_primary_light"
+                android:textSize="11.5sp" />
+
+            <CheckBox
+                android:id="@+id/switchShowDiagrams"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:checked="true"
+                android:text="Inline SVG Diagrams &amp; Image Slots"
+                android:textColor="@color/text_primary_light"
+                android:textSize="11.5sp" />
+
+            <CheckBox
+                android:id="@+id/switchShowVvi"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:checked="true"
+                android:text="VVI Board Callouts"
+                android:textColor="@color/text_primary_light"
+                android:textSize="11.5sp" />
+
+            <CheckBox
+                android:id="@+id/switchShowObjectivePyqs"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:checked="true"
+                android:text="1-Mark Objective PYQs (2011–2026)"
+                android:textColor="@color/text_primary_light"
+                android:textSize="11.5sp" />
+
+            <CheckBox
+                android:id="@+id/switchShowShortPyqs"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:checked="true"
+                android:text="2-Mark Short PYQs (2011–2026)"
+                android:textColor="@color/text_primary_light"
+                android:textSize="11.5sp" />
+
+            <CheckBox
+                android:id="@+id/switchShowLongPyqs"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:checked="true"
+                android:text="5-Mark Long PYQs (2011–2026)"
+                android:textColor="@color/text_primary_light"
+                android:textSize="11.5sp" />
 
             <CheckBox
                 android:id="@+id/switchHideAnswers"
-                android:layout_width="wrap_content"
+                android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:text="@string/toggle_hide_answers"
                 android:textColor="@color/text_primary_light"
@@ -431,21 +581,11 @@
 
             <CheckBox
                 android:id="@+id/switchShowDiagrams"
-                android:layout_width="wrap_content"
+                android:id="@+id/switchShowPageHeader"
+                android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:layout_marginStart="6dp"
                 android:checked="true"
-                android:text="@string/toggle_diagrams"
-                android:textColor="@color/text_primary_light"
-                android:textSize="11.5sp" />
-
-            <CheckBox
-                android:id="@+id/switchShowTables"
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:layout_marginStart="6dp"
-                android:checked="true"
-                android:text="@string/toggle_tables"
+                android:text="Page Header &amp; Page Numbers"
                 android:textColor="@color/text_primary_light"
                 android:textSize="11.5sp" />
         </LinearLayout>

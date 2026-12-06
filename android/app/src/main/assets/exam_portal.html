@@ -939,7 +939,16 @@
             raw = localStorage.getItem(STORAGE_KEY) || '';
           }
           if (!raw) return defaultAnalytics();
-          return Object.assign(defaultAnalytics(), JSON.parse(raw));
+          const loaded = Object.assign(defaultAnalytics(), JSON.parse(raw));
+          const validSubjectIds = new Set(loadSubjectsIndex().map(subject => subject.id));
+          loaded.history = (loaded.history || []).filter(entry => validSubjectIds.has(entry.subjectId));
+          Object.keys(loaded.subjectStats || {}).forEach(subjectId => {
+            if (!validSubjectIds.has(subjectId)) delete loaded.subjectStats[subjectId];
+          });
+          Object.keys(loaded.chapterStats || {}).forEach(key => {
+            if (!validSubjectIds.has(loaded.chapterStats[key].subjectId)) delete loaded.chapterStats[key];
+          });
+          return loaded;
         } catch (e) {
           return defaultAnalytics();
         }
@@ -1016,7 +1025,7 @@
       }
 
       function isHundredMarkSubject(subjectId) {
-        return subjectId === 'mathematics' || subjectId === 'hindi' || subjectId === 'english' || subjectId === 'urdu';
+        return subjectId === 'mathematics' || subjectId === 'english' || subjectId === 'urdu';
       }
 
       function seededShuffle(arr, seedNum) {
@@ -1300,7 +1309,7 @@
         }
       }
 
-      // ==================== MULTI-SOURCE PRACTICE TEST CATALOG (ALL 7 SUBJECTS) ====================
+      // ==================== MULTI-SOURCE PRACTICE TEST CATALOG (ALL 6 SUBJECTS) ====================
       function getPracticeSetsCatalog() {
         if (practiceSetsCatalogCache) return practiceSetsCatalogCache;
         const subs = loadSubjectsIndex();
@@ -1513,8 +1522,10 @@
         const subs = loadSubjectsIndex();
         const weak = [];
         const stats = analytics.chapterStats || {};
+        const validSubjectIds = new Set(subs.map(subject => subject.id));
         Object.keys(stats).forEach(key => {
           const st = stats[key];
+          if (!validSubjectIds.has(st.subjectId)) return;
           if (st.total > 0) {
             const acc = Math.round((st.correct / st.total) * 100);
             if (acc < 75) {
@@ -1594,7 +1605,7 @@
             <div class="kpi-card">
               <div class="kpi-label">Tests Attempted</div>
               <div class="kpi-val">${kpi.totalTests}</div>
-              <div class="kpi-note">7 Subjects · 230+ Sets</div>
+              <div class="kpi-note">6 Subjects · 200+ Sets</div>
             </div>
             <div class="kpi-card">
               <div class="kpi-label">Study Streak</div>
@@ -1629,7 +1640,7 @@
             <div class="resume-card">
               <div>
                 <div class="resume-title">2026 Official Model Papers &amp; Rapid Drills Ready</div>
-                <div class="resume-meta">Model Sets · Sent-Up Papers · NCERT Master · VVI Guess Sets (All 7 Subjects)</div>
+                <div class="resume-meta">Model Sets · Sent-Up Papers · NCERT Master · VVI Guess Sets (All 6 Subjects)</div>
               </div>
               <button class="btn btn-primary btn-sm" data-action="quick-start-2026">▶ Start 2026 Set</button>
             </div>`;
@@ -1654,7 +1665,7 @@
             <div class="builder-stack">
               <div class="builder-stack-2col">
                 <div class="field">
-                  <label><span>Subject (सभी 7 विषय)</span></label>
+                  <label><span>Subject (सभी 6 विषय)</span></label>
                   <select id="dashBuilderSubject">
                     ${subs.map(s => `<option value="${esc(s.id)}" ${s.id === builderSubjectId ? 'selected' : ''}>${esc(s.nameHindi)} (${esc(s.nameEnglish)})</option>`).join('')}
                   </select>
@@ -1744,7 +1755,7 @@
         html += `
           <div class="section-heading">
             <h2>Subject-Wise Mastery</h2>
-            <span class="section-sub">All 7 BSEB Class 12 Subjects</span>
+            <span class="section-sub">All 6 BSEB Class 12 Subjects</span>
           </div>
           <div class="mastery-list">
         `;
@@ -1779,6 +1790,8 @@
             savedBookmarks = JSON.parse(window.AndroidBridge.getBookmarksJson() || '[]') || [];
           }
         } catch (e) {}
+        const validSubjectIds = new Set(subs.map(subject => subject.id));
+        savedBookmarks = savedBookmarks.filter(bookmark => validSubjectIds.has(bookmark.subjectId));
         if (savedBookmarks.length > 0) {
           html += `
             <div class="section-heading">
@@ -2260,7 +2273,7 @@
           html += `
             <div class="filter-bar">
               <select id="filterSubSel">
-                <option value="all" ${filterSubject === 'all' ? 'selected' : ''}>All 7 Subjects (सभी विषय)</option>
+                <option value="all" ${filterSubject === 'all' ? 'selected' : ''}>All 6 Subjects (सभी विषय)</option>
                 ${subs.map(s => `<option value="${esc(s.id)}" ${filterSubject === s.id ? 'selected' : ''}>${esc(s.nameHindi)} (${esc(s.nameEnglish)})</option>`).join('')}
               </select>
               ${(activeCategory === 'models' || activeCategory === 'sentup') ? `

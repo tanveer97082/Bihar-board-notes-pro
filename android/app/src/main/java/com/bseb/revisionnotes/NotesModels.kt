@@ -19,14 +19,20 @@ enum class PageOrientation(val widthMm: Int, val heightMm: Int, val cssSize: Str
 
 data class PrintOptimizerState(
     val fontSizePx: Float = 11.5f,
-    val lineHeight: Float = 1.38f,
+    val lineHeight: Float = 1.4f,
     val marginMm: Int = 8,
     val columnCount: Int = 2,
     val orientation: PageOrientation = PageOrientation.PORTRAIT,
     val inkMode: InkMode = InkMode.FULL_COLOR,
     val hideAnswers: Boolean = false,
+    val includeTheory: Boolean = true,
     val includeDiagrams: Boolean = true,
     val includeTables: Boolean = true,
+    val includeVvi: Boolean = true,
+    val includeObjectivePyqs: Boolean = true,
+    val includeShortPyqs: Boolean = true,
+    val includeLongPyqs: Boolean = true,
+    val includePageHeader: Boolean = true,
     val realPhysicalScale: Boolean = false
 ) {
     val isLandscape: Boolean

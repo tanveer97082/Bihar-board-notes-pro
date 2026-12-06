@@ -42,6 +42,7 @@ object AppPreferences {
     private const val KEY_ANALYTICS_JSON = "exam_analytics_v2"
     private const val KEY_BOOKMARKS_JSON = "bookmarked_chapters_v1"
     private const val KEY_LAST_KNOWN_REMOTE_TAG = "last_known_remote_tag"
+    private val CORE_SUBJECT_IDS = setOf("biology", "physics", "chemistry", "mathematics", "english", "urdu")
 
     private fun prefs(context: Context) =
         context.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
@@ -78,11 +79,16 @@ object AppPreferences {
     }
 
     fun getDefaultSubjectId(context: Context): String {
-        return prefs(context).getString(KEY_DEFAULT_SUBJECT, "biology") ?: "biology"
+        val preferences = prefs(context)
+        val savedSubjectId = preferences.getString(KEY_DEFAULT_SUBJECT, "biology") ?: "biology"
+        if (savedSubjectId in CORE_SUBJECT_IDS) return savedSubjectId
+        preferences.edit().putString(KEY_DEFAULT_SUBJECT, "biology").apply()
+        return "biology"
     }
 
     fun setDefaultSubjectId(context: Context, subjectId: String) {
-        prefs(context).edit().putString(KEY_DEFAULT_SUBJECT, subjectId).apply()
+        val safeSubjectId = subjectId.takeIf { it in CORE_SUBJECT_IDS } ?: "biology"
+        prefs(context).edit().putString(KEY_DEFAULT_SUBJECT, safeSubjectId).apply()
     }
 
     fun getDefaultPrintPreset(context: Context): DefaultPrintPreset {

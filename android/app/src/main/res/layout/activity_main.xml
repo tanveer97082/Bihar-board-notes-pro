@@ -289,22 +289,6 @@
                             app:cornerRadius="6dp"
                             app:strokeColor="@color/border_light" />
 
-                        <com.google.android.material.button.MaterialButton
-                            android:id="@+id/btnTakeChapterTest"
-                            style="@style/Widget.Material3.Button.OutlinedButton"
-                            android:layout_width="wrap_content"
-                            android:layout_height="32dp"
-                            android:insetTop="0dp"
-                            android:insetBottom="0dp"
-                            android:minWidth="0dp"
-                            android:paddingStart="9dp"
-                            android:paddingEnd="9dp"
-                            android:text="📝 Take Chapter Test"
-                            android:textColor="@color/brand_topbar"
-                            android:textSize="11sp"
-                            android:textStyle="bold"
-                            app:cornerRadius="6dp"
-                            app:strokeColor="@color/brand_topbar" />
                     </LinearLayout>
                 </HorizontalScrollView>
 

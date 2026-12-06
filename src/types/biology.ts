@@ -97,7 +97,7 @@ export interface ChapterData {
   extras?: ChapterBoardExtras;
 }
 
-export type SubjectId = 'biology' | 'physics' | 'chemistry' | 'hindi' | 'english';
+export type SubjectId = 'biology' | 'physics' | 'chemistry' | 'english';
 
 export interface SubjectConfig {
   id: SubjectId;

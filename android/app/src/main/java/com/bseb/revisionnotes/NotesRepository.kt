@@ -7,8 +7,8 @@ import java.io.BufferedReader
 import java.io.InputStreamReader
 
 /**
- * 100% Offline native Kotlin repository loading all 7 Bihar Board Class 12 subjects
- * (Biology, Physics, Chemistry, Mathematics, Hindi, English, Urdu) plus Official BSEB
+ * 100% Offline native Kotlin repository loading all 6 Bihar Board Class 12 subjects
+ * (Biology, Physics, Chemistry, Mathematics, English, Urdu) plus Official BSEB
  * 2018-2026 Model Papers from bundled Android assets using zero third-party JSON dependencies.
  */
 class NotesRepository(private val context: Context) {

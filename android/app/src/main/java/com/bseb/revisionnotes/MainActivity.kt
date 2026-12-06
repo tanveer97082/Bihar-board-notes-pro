@@ -232,8 +232,6 @@ class MainActivity : AppCompatActivity() {
             btn.setTextColor(primaryInk)
             btn.strokeColor = ColorStateList.valueOf(borderColor)
         }
-        binding.btnTakeChapterTest.setTextColor(accentColor)
-        binding.btnTakeChapterTest.strokeColor = ColorStateList.valueOf(accentColor)
         binding.btnNotesPrintStudio.backgroundTintList = ColorStateList.valueOf(
             if (dark) Color.parseColor("#0F4C5C") else ContextCompat.getColor(this, R.color.brand_topbar)
         )
@@ -442,34 +440,6 @@ class MainActivity : AppCompatActivity() {
             ).show()
         }
 
-        binding.btnTakeChapterTest.setOnClickListener {
-            val sub = activeSubject ?: return@setOnClickListener
-            val chIds = when (activeScope) {
-                ExportScope.SINGLE -> listOf(activeChapterId)
-                ExportScope.UNIT -> {
-                    val u = sub.units.firstOrNull { it.id == activeUnitId }
-                    u?.chapterIds ?: listOf(activeChapterId)
-                }
-                ExportScope.BOOK -> emptyList()
-            }
-            val payload = JSONObject().apply {
-                put("type", "custom")
-                put("subjectId", sub.id)
-                put("chapterIds", JSONArray(chIds))
-                put("mcqCount", if (chIds.size == 1) 20 else 35)
-                put("shortCount", if (chIds.size == 1) 5 else 10)
-                put("longCount", if (chIds.size == 1) 2 else 3)
-                put("durationMin", if (chIds.size == 1) 35 else 60)
-                put("officialPattern", false)
-            }.toString()
-
-            switchTab(R.id.nav_tests)
-            if (testsWebViewReady) {
-                dispatchTestLaunchJs(payload)
-            } else {
-                pendingTestLaunchPayload = payload
-            }
-        }
     }
 
     private fun closeChapterSearchBar() {
@@ -847,6 +817,33 @@ class MainActivity : AppCompatActivity() {
             }
         }
 
+        modalBinding.marginToggleGroup.addOnButtonCheckedListener { _, checkedId, isChecked ->
+            if (!isChecked) return@addOnButtonCheckedListener
+            val margin = when (checkedId) {
+                R.id.btnMargin4 -> 4
+                R.id.btnMargin14 -> 14
+                else -> 8
+            }
+            if (margin != printState.marginMm) {
+                printState = printState.copy(marginMm = margin)
+                updateStudioEstimateBanner()
+                renderNotesDocument()
+            }
+        }
+
+        modalBinding.lineSpacingToggleGroup.addOnButtonCheckedListener { _, checkedId, isChecked ->
+            if (!isChecked) return@addOnButtonCheckedListener
+            val lineHeight = when (checkedId) {
+                R.id.btnLineSpacing125 -> 1.25f
+                R.id.btnLineSpacing16 -> 1.6f
+                else -> 1.4f
+            }
+            if (lineHeight != printState.lineHeight) {
+                printState = printState.copy(lineHeight = lineHeight)
+                renderNotesDocument()
+            }
+        }
+
         modalBinding.inkToggleGroup.addOnButtonCheckedListener { _, checkedId, isChecked ->
             if (!isChecked) return@addOnButtonCheckedListener
             val mode = when (checkedId) {
@@ -873,13 +870,13 @@ class MainActivity : AppCompatActivity() {
         }
 
         modalBinding.btnFontMinus.setOnClickListener {
-            val next = (printState.fontSizePx - 0.5f).coerceIn(8.0f, 16.0f)
+            val next = (printState.fontSizePx - 0.5f).coerceIn(8.5f, 14.5f)
             printState = printState.copy(fontSizePx = next)
             syncStudioModalViews(modalBinding)
             renderNotesDocument()
         }
         modalBinding.btnFontPlus.setOnClickListener {
-            val next = (printState.fontSizePx + 0.5f).coerceIn(8.0f, 16.0f)
+            val next = (printState.fontSizePx + 0.5f).coerceIn(8.5f, 14.5f)
             printState = printState.copy(fontSizePx = next)
             syncStudioModalViews(modalBinding)
             renderNotesDocument()
@@ -887,23 +884,9 @@ class MainActivity : AppCompatActivity() {
         modalBinding.seekFontSize.setOnSeekBarChangeListener(object : SeekBar.OnSeekBarChangeListener {
             override fun onProgressChanged(seekBar: SeekBar?, progress: Int, fromUser: Boolean) {
                 if (!fromUser) return
-                val nextSize = (8.0f + progress * 0.5f).coerceIn(8.0f, 16.0f)
+                val nextSize = (8.5f + progress * 0.5f).coerceIn(8.5f, 14.5f)
                 printState = printState.copy(fontSizePx = nextSize)
                 modalBinding.tvFontSizeValue.text = PrintOptimizerManager.getReadabilityLabel(nextSize)
-                updateStudioEstimateBanner()
-            }
-            override fun onStartTrackingTouch(seekBar: SeekBar?) = Unit
-            override fun onStopTrackingTouch(seekBar: SeekBar?) {
-                renderNotesDocument()
-            }
-        })
-
-        modalBinding.seekMarginMm.setOnSeekBarChangeListener(object : SeekBar.OnSeekBarChangeListener {
-            override fun onProgressChanged(seekBar: SeekBar?, progress: Int, fromUser: Boolean) {
-                if (!fromUser) return
-                val mm = (4 + progress).coerceIn(4, 15)
-                printState = printState.copy(marginMm = mm)
-                modalBinding.tvMarginValue.text = "मार्जिन: ${mm}mm"
                 updateStudioEstimateBanner()
             }
             override fun onStartTrackingTouch(seekBar: SeekBar?) = Unit
@@ -922,6 +905,30 @@ class MainActivity : AppCompatActivity() {
         }
         modalBinding.switchShowTables.setOnCheckedChangeListener { _, isChecked ->
             printState = printState.copy(includeTables = isChecked)
+            renderNotesDocument()
+        }
+        modalBinding.switchShowTheory.setOnCheckedChangeListener { _, isChecked ->
+            printState = printState.copy(includeTheory = isChecked)
+            renderNotesDocument()
+        }
+        modalBinding.switchShowVvi.setOnCheckedChangeListener { _, isChecked ->
+            printState = printState.copy(includeVvi = isChecked)
+            renderNotesDocument()
+        }
+        modalBinding.switchShowObjectivePyqs.setOnCheckedChangeListener { _, isChecked ->
+            printState = printState.copy(includeObjectivePyqs = isChecked)
+            renderNotesDocument()
+        }
+        modalBinding.switchShowShortPyqs.setOnCheckedChangeListener { _, isChecked ->
+            printState = printState.copy(includeShortPyqs = isChecked)
+            renderNotesDocument()
+        }
+        modalBinding.switchShowLongPyqs.setOnCheckedChangeListener { _, isChecked ->
+            printState = printState.copy(includeLongPyqs = isChecked)
+            renderNotesDocument()
+        }
+        modalBinding.switchShowPageHeader.setOnCheckedChangeListener { _, isChecked ->
+            printState = printState.copy(includePageHeader = isChecked)
             renderNotesDocument()
         }
 
@@ -976,17 +983,34 @@ class MainActivity : AppCompatActivity() {
         b.scaleToggleGroup.check(
             if (printState.realPhysicalScale) R.id.btnScaleReal else R.id.btnScaleFit
         )
-        val fontProgress = ((printState.fontSizePx - 8.0f) * 2.0f).roundToInt().coerceIn(0, 16)
+        val fontProgress = ((printState.fontSizePx - 8.5f) * 2.0f).roundToInt().coerceIn(0, 12)
         b.seekFontSize.progress = fontProgress
         b.tvFontSizeValue.text = PrintOptimizerManager.getReadabilityLabel(printState.fontSizePx)
 
-        val marginProgress = (printState.marginMm - 4).coerceIn(0, 11)
-        b.seekMarginMm.progress = marginProgress
-        b.tvMarginValue.text = "मार्जिन: ${printState.marginMm}mm"
+        b.marginToggleGroup.check(
+            when (printState.marginMm) {
+                4 -> R.id.btnMargin4
+                14 -> R.id.btnMargin14
+                else -> R.id.btnMargin8
+            }
+        )
+        b.lineSpacingToggleGroup.check(
+            when (printState.lineHeight) {
+                1.25f -> R.id.btnLineSpacing125
+                1.6f -> R.id.btnLineSpacing16
+                else -> R.id.btnLineSpacing14
+            }
+        )
 
         b.switchHideAnswers.isChecked = printState.hideAnswers
+        b.switchShowTheory.isChecked = printState.includeTheory
         b.switchShowDiagrams.isChecked = printState.includeDiagrams
         b.switchShowTables.isChecked = printState.includeTables
+        b.switchShowVvi.isChecked = printState.includeVvi
+        b.switchShowObjectivePyqs.isChecked = printState.includeObjectivePyqs
+        b.switchShowShortPyqs.isChecked = printState.includeShortPyqs
+        b.switchShowLongPyqs.isChecked = printState.includeLongPyqs
+        b.switchShowPageHeader.isChecked = printState.includePageHeader
 
         updateStudioEstimateBanner()
     }
@@ -1027,6 +1051,7 @@ class MainActivity : AppCompatActivity() {
             binding.notesWebView,
             fileName,
             printState.isLandscape,
+            printState.marginMm,
             object : PdfExportHelper.PdfExportCallback {
                 override fun onSuccess(savedLocation: String) {
                     runOnUiThread {

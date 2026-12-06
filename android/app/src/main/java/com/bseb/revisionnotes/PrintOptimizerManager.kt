@@ -18,7 +18,7 @@ object PrintOptimizerManager {
     fun pocketPreset(currentOrientation: PageOrientation = PageOrientation.PORTRAIT): PrintOptimizerState =
         PrintOptimizerState(
             fontSizePx = 9.0f,
-            lineHeight = 1.32f,
+            lineHeight = 1.25f,
             marginMm = 4,
             columnCount = if (currentOrientation == PageOrientation.LANDSCAPE) 3 else 2,
             orientation = currentOrientation,
@@ -32,8 +32,8 @@ object PrintOptimizerManager {
     fun examPreset(currentOrientation: PageOrientation = PageOrientation.PORTRAIT): PrintOptimizerState =
         PrintOptimizerState(
             fontSizePx = 11.0f,
-            lineHeight = 1.38f,
-            marginMm = 7,
+            lineHeight = 1.4f,
+            marginMm = 8,
             columnCount = 2,
             orientation = currentOrientation,
             inkMode = InkMode.ECO_COLOR,
@@ -46,8 +46,8 @@ object PrintOptimizerManager {
     fun largePrintPreset(currentOrientation: PageOrientation = PageOrientation.PORTRAIT): PrintOptimizerState =
         PrintOptimizerState(
             fontSizePx = 13.5f,
-            lineHeight = 1.48f,
-            marginMm = 10,
+            lineHeight = 1.6f,
+            marginMm = 14,
             columnCount = 1,
             orientation = currentOrientation,
             inkMode = InkMode.FULL_COLOR,
@@ -118,6 +118,11 @@ object PrintOptimizerManager {
             if (state.marginMm <= 6) add("tight-mode")
             if (!state.includeTables) add("hide-tables")
             if (!state.includeDiagrams) add("hide-diagrams")
+            if (!state.includeVvi) add("hide-vvi")
+            if (!state.includeObjectivePyqs) add("hide-objective-pyqs")
+            if (!state.includeShortPyqs) add("hide-short-pyqs")
+            if (!state.includeLongPyqs) add("hide-long-pyqs")
+            if (!state.includePageHeader) add("hide-page-header")
             if (state.hideAnswers) add("hide-answers")
         }.joinToString(" ")
 
@@ -335,13 +340,18 @@ object PrintOptimizerManager {
         state: PrintOptimizerState,
         isUrdu: Boolean
     ): String {
-        val notesHtml = if (chapter.fullNotesHtml.isNotBlank()) {
+        val notesHtml = if (state.includeTheory) {
+          val theory = if (chapter.fullNotesHtml.isNotBlank()) {
             chapter.fullNotesHtml
-        } else {
+          } else {
             buildStructuredChapterHtml(chapter, isUrdu)
+          }
+          "<div class=\"theory-content\">$theory</div>"
+        } else {
+          ""
         }
 
-        val pyqHtml = buildPyqHtml(chapter, isUrdu)
+        val pyqHtml = buildPyqHtml(chapter, isUrdu, state)
         val useMultiCol = state.effectiveColumns >= 2
         val dirAttr = if (isUrdu) "dir=\"rtl\" lang=\"ur\"" else ""
         val chTitle = if (isUrdu) "سبق ${chapter.id}: ${escapeHtml(chapter.titleHindi)}" else "अध्याय ${chapter.id}: ${escapeHtml(chapter.titleHindi)}"
@@ -362,6 +372,7 @@ object PrintOptimizerManager {
               <footer class="sheet-footer">
                 <span>$footerLeft</span>
                 <span>$footerRight</span>
+                <span class="sheet-page-number"></span>
               </footer>
             </article>
         """.trimIndent()
@@ -429,8 +440,11 @@ object PrintOptimizerManager {
         }
     }
 
-    private fun buildPyqHtml(ch: ChapterModel, isUrdu: Boolean): String {
-        if (ch.mcqs.isEmpty() && ch.shortQuestions.isEmpty() && ch.longQuestions.isEmpty()) return ""
+    private fun buildPyqHtml(ch: ChapterModel, isUrdu: Boolean, state: PrintOptimizerState): String {
+      val hasMcqs = state.includeObjectivePyqs && ch.mcqs.isNotEmpty()
+      val hasShorts = state.includeShortPyqs && ch.shortQuestions.isNotEmpty()
+      val hasLongs = state.includeLongPyqs && ch.longQuestions.isNotEmpty()
+      if (!hasMcqs && !hasShorts && !hasLongs) return ""
         val sb = StringBuilder()
         val pyqBanner = if (isUrdu) "بہار بورڈ گزشتہ برسوں کے سوالات (2011–2026 PYQ)" else "बिहार बोर्ड विगत वर्षों के प्रश्न (2011–2026 PYQ Bank)"
         val orPrefix = if (isUrdu) "یا:" else "↳ या:"
@@ -438,13 +452,13 @@ object PrintOptimizerManager {
 
         sb.append("<h2 class=\"sec-banner pyq-banner\" data-pdf-block data-pdf-keep-with-next=\"true\">$pyqBanner</h2>")
 
-        if (ch.mcqs.isNotEmpty()) {
+        if (hasMcqs) {
             val mcqTitle = if (isUrdu) "۱-نمبر معروضی سوالات (Objective MCQs)" else "1-अंक वस्तुनिष्ठ प्रश्न (Objective MCQs)"
-            sb.append("<h3 class=\"sub-heading\" data-pdf-block data-pdf-keep-with-next=\"true\">$mcqTitle</h3>")
+          sb.append("<h3 class=\"sub-heading pyq-mcq\" data-pdf-block data-pdf-keep-with-next=\"true\">$mcqTitle</h3>")
             val labels = if (isUrdu) listOf("(الف)", "(ب)", "(ج)", "(د)") else listOf("(A)", "(B)", "(C)", "(D)")
             val qTag = if (isUrdu) "سوال" else "Q"
             for ((idx, m) in ch.mcqs.withIndex()) {
-                sb.append("<div class=\"pyq-item\" data-pdf-block>")
+                sb.append("<div class=\"pyq-item pyq-mcq\" data-pdf-block>")
                 sb.append("<div class=\"pyq-q\"><strong>$qTag ${idx + 1}.</strong> ${escapeHtml(m.question)} <span class=\"yr-tag\" dir=\"ltr\">${formatYearBadge(m.year)}</span></div>")
                 for (v in m.variants) {
                     sb.append("<div class=\"pyq-variant\">$orPrefix ${escapeHtml(v.question)} <span class=\"yr-tag\" dir=\"ltr\">${formatYearBadge(v.year)}</span></div>")
@@ -465,12 +479,12 @@ object PrintOptimizerManager {
             }
         }
 
-        if (ch.shortQuestions.isNotEmpty()) {
+        if (hasShorts) {
             val shortTitle = if (isUrdu) "۲-نمبر مختصر سوالات (Short Answer PYQs)" else "2-अंक लघु उत्तरीय प्रश्न (Short Answer PYQs)"
             val sTag = if (isUrdu) "مختصر" else "S"
-            sb.append("<h3 class=\"sub-heading\" data-pdf-block data-pdf-keep-with-next=\"true\">$shortTitle</h3>")
+            sb.append("<h3 class=\"sub-heading pyq-short\" data-pdf-block data-pdf-keep-with-next=\"true\">$shortTitle</h3>")
             for ((idx, s) in ch.shortQuestions.withIndex()) {
-                sb.append("<div class=\"pyq-subj-item\" data-pdf-block>")
+                sb.append("<div class=\"pyq-subj-item pyq-short\" data-pdf-block>")
                 sb.append("<div class=\"pyq-q\"><strong>$sTag ${idx + 1}.</strong> ${escapeHtml(s.question)} <span class=\"yr-tag\" dir=\"ltr\">${formatYearBadge(s.year)}</span></div>")
                 for (v in s.variants) {
                     sb.append("<div class=\"pyq-variant\">$orPrefix ${escapeHtml(v.question)} <span class=\"yr-tag\" dir=\"ltr\">${formatYearBadge(v.year)}</span></div>")
@@ -483,12 +497,12 @@ object PrintOptimizerManager {
             }
         }
 
-        if (ch.longQuestions.isNotEmpty()) {
+        if (hasLongs) {
             val longTitle = if (isUrdu) "۵-نمبر طویل سوالات (Long Answer PYQs)" else "5-अंक दीर्घ उत्तरीय प्रश्न (Long Answer PYQs)"
             val lTag = if (isUrdu) "طویل" else "L"
-            sb.append("<h3 class=\"sub-heading\" data-pdf-block data-pdf-keep-with-next=\"true\">$longTitle</h3>")
+            sb.append("<h3 class=\"sub-heading pyq-long\" data-pdf-block data-pdf-keep-with-next=\"true\">$longTitle</h3>")
             for ((idx, l) in ch.longQuestions.withIndex()) {
-                sb.append("<div class=\"pyq-subj-item\" data-pdf-block>")
+                sb.append("<div class=\"pyq-subj-item pyq-long\" data-pdf-block>")
                 sb.append("<div class=\"pyq-q\"><strong>$lTag ${idx + 1}.</strong> ${escapeHtml(l.question)} <span class=\"yr-tag\" dir=\"ltr\">${formatYearBadge(l.year)}</span></div>")
                 for (v in l.variants) {
                     sb.append("<div class=\"pyq-variant\">$orPrefix ${escapeHtml(v.question)} <span class=\"yr-tag\" dir=\"ltr\">${formatYearBadge(v.year)}</span></div>")
@@ -512,7 +526,7 @@ object PrintOptimizerManager {
     ): String {
         val m = state.marginMm
         val px = state.fontSizePx
-        val lh = if (isUrdu) max(1.92f, state.lineHeight + 0.54f) else state.lineHeight
+        val lh = state.lineHeight
         val wMm = state.orientation.widthMm
         val hMm = state.orientation.heightMm
         val pageSizeCss = state.orientation.cssSize
@@ -547,7 +561,7 @@ object PrintOptimizerManager {
               direction: rtl !important;
               text-align: right !important;
               font-family: 'Jameel Noori Nastaleeq', 'Noto Nastaliq Urdu', 'Noto Naskh Arabic', serif !important;
-              line-height: 1.95 !important;
+              line-height: $lh !important;
             }
             .a4-sheet.rtl-urdu h1,
             .a4-sheet.rtl-urdu h2,
@@ -557,10 +571,10 @@ object PrintOptimizerManager {
             .a4-sheet.rtl-urdu th,
             .a4-sheet.rtl-urdu td {
               text-align: right;
-              line-height: 1.95;
+              line-height: $lh;
             }
             .a4-sheet.rtl-urdu .header-banner h1 {
-              line-height: 1.85;
+              line-height: $lh;
               padding: 2px 0 4px;
             }
             .a4-sheet.rtl-urdu .sec-banner,
@@ -592,7 +606,7 @@ object PrintOptimizerManager {
             .a4-sheet.rtl-urdu .pyq-opts-grid div {
               font-family: 'Noto Naskh Arabic', 'Noto Nastaliq Urdu', 'Jameel Noori Nastaleeq', serif !important;
               font-weight: 600;
-              line-height: 2.05;
+              line-height: $lh;
               letter-spacing: 0;
               color: #0f172a;
             }
@@ -921,6 +935,7 @@ object PrintOptimizerManager {
               font-size: 0.8em;
               color: #475569;
             }
+            .sheet-page-number { font-weight: 700; white-space: nowrap; }
 
             /* Continuous Sequential Multi-Column Packing (Notes + MCQs + 2M + 5M PYQs) */
             .notes-body-source.is-packed-hidden {
@@ -944,6 +959,13 @@ object PrintOptimizerManager {
               break-before: page;
               page-break-before: always;
             }
+            .multi-col-a4-page::after {
+              content: "Page " attr(data-page-number);
+              grid-column: 1 / -1;
+              text-align: right;
+              font-size: 0.8em;
+              color: #475569;
+            }
             .multi-col-column { min-width: 0; }
             .multi-col-column:not(:last-child) {
               border-right: 0.6px dashed #cbd5e1;
@@ -953,6 +975,12 @@ object PrintOptimizerManager {
             /* Filter Modes */
             .hide-tables table.bio-table, .hide-tables .table-wrapper-block { display: none !important; }
             .hide-diagrams .diagram-slot { display: none !important; }
+            .hide-vvi .box-vvi { display: none !important; }
+            .hide-page-header .header-banner, .hide-page-header .sheet-footer { display: none !important; }
+            .hide-page-header .multi-col-a4-page::after { display: none !important; }
+            .hide-objective-pyqs .pyq-mcq,
+            .hide-short-pyqs .pyq-short,
+            .hide-long-pyqs .pyq-long { display: none !important; }
             .hide-answers .pyq-direct-ans { display: none !important; }
             .hide-answers .pyq-blank-ans { display: block !important; }
 
@@ -1191,6 +1219,19 @@ object PrintOptimizerManager {
                 host.style.height = Math.ceil(scaler.scrollHeight * $physicalScale) + 'px';
               }
             }
+            function numberPages() {
+              var pageNumber = 0;
+              document.querySelectorAll('.a4-sheet').forEach(function(sheet) {
+                pageNumber++;
+                var label = sheet.querySelector('.sheet-page-number');
+                if (label) label.textContent = 'Page ' + pageNumber;
+                var packedPages = sheet.querySelectorAll('.multi-col-a4-page');
+                packedPages.forEach(function(page, index) {
+                  if (index > 0) pageNumber++;
+                  page.setAttribute('data-page-number', pageNumber);
+                });
+              });
+            }
             window.setPdfCaptureMode = function(active) {
               if (active) {
                 document.body.classList.add('pdf-export-capture');
@@ -1202,6 +1243,7 @@ object PrintOptimizerManager {
             function packSequentialMultiCol() {
               var colCount = $cols;
               if (colCount < 2) {
+                numberPages();
                 syncPhysicalScalerHeight();
                 return;
               }
@@ -1262,6 +1304,7 @@ object PrintOptimizerManager {
                   }
                 });
               });
+              numberPages();
               syncPhysicalScalerHeight();
             }
             window.addEventListener('load', function() { setTimeout(packSequentialMultiCol, 40); });

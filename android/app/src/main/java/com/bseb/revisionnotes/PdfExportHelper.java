@@ -79,6 +79,7 @@ public final class PdfExportHelper {
             WebView webView,
             String fileName,
             boolean isLandscape,
+            int marginMm,
             PdfExportCallback callback
     ) {
         final String safeName = fileName.endsWith(".pdf") ? fileName : (fileName + ".pdf");
@@ -93,6 +94,7 @@ public final class PdfExportHelper {
                     safeName,
                     pageWidthPt,
                     pageHeightPt,
+                    marginMm,
                     callback
             ), 110L);
         });
@@ -104,6 +106,7 @@ public final class PdfExportHelper {
             String safeName,
             int pageWidthPt,
             int pageHeightPt,
+            int marginMm,
             PdfExportCallback callback
     ) {
         PdfDocument pdfDocument = new PdfDocument();
@@ -118,8 +121,8 @@ public final class PdfExportHelper {
                     (int) Math.ceil(webView.getContentHeight() * density)
             );
 
-            final float horizontalMarginPt = 14f;
-            final float verticalMarginPt = 14f;
+            final float horizontalMarginPt = Math.max(0, Math.min(30, marginMm)) * 72f / 25.4f;
+            final float verticalMarginPt = horizontalMarginPt;
             final float printableWidthPt = pageWidthPt - (horizontalMarginPt * 2f);
             final float printableHeightPt = pageHeightPt - (verticalMarginPt * 2f);
             final float scale = printableWidthPt / (float) viewWidth;

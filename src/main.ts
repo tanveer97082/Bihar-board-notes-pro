@@ -411,7 +411,7 @@ function esc(value: unknown): string {
 }
 
 function isHundredMarkSubject(subjectId: string): boolean {
-  return ['mathematics', 'hindi', 'english', 'urdu'].includes(subjectId);
+  return ['mathematics', 'english', 'urdu'].includes(subjectId);
 }
 
 function hashStr(str: string): number {
@@ -793,7 +793,6 @@ function buildNotesDropdownBarHtml(sub: SubjectFull): string {
         <button type="button" class="utility-btn" data-notes-jump="pyqs">🎯 2011–2026 PYQs</button>
         <button type="button" class="utility-btn ${state.chapterSearchOpen ? 'accent' : ''}" id="btnToggleChapterSearch">🔍 Search</button>
         <button type="button" class="utility-btn ${isBookmarked ? 'bookmarked' : ''}" id="btnBookmarkChapter">${isBookmarked ? '★ Bookmarked' : '☆ Bookmark'}</button>
-        <button type="button" class="utility-btn accent" id="btnTakeChapterTest">📝 Take Chapter Test</button>
       </div>
 
       ${
@@ -980,7 +979,7 @@ function renderDashboardTabHtml(): string {
       <div class="kpi-card">
         <div class="kpi-label">Tests Attempted</div>
         <div class="kpi-val">${kpi.totalTests}</div>
-        <div class="kpi-sub">7 Subjects · 230+ Sets</div>
+        <div class="kpi-sub">Practice Sets · 2011–2026</div>
       </div>
       <div class="kpi-card">
         <div class="kpi-label">Study Streak</div>
@@ -1019,7 +1018,7 @@ function renderDashboardTabHtml(): string {
       <div class="resume-banner">
         <div>
           <div style="font-weight:800;font-size:13.8px;color:var(--brand-dark);">2026 Official Model Papers &amp; Rapid Drills Ready</div>
-          <div style="font-size:11.6px;color:var(--muted);margin-top:2px;">Model Sets · Sent-Up Papers · NCERT Master · VVI Guess Sets (All 7 Subjects)</div>
+          <div style="font-size:11.6px;color:var(--muted);margin-top:2px;">Model Sets · Sent-Up Papers · NCERT Master · VVI Guess Sets</div>
         </div>
         <button type="button" class="btn btn-primary btn-sm" data-dash-act="quick-2026">▶ Start 2026 Set</button>
       </div>
@@ -1040,12 +1039,12 @@ function renderDashboardTabHtml(): string {
   html += `
     <div class="section-bar">
       <h2>Custom Model Test Builder</h2>
-      <span style="font-size:11.5px;color:var(--muted);">7 Subjects · CBT or A4 Paper</span>
+      <span style="font-size:11.5px;color:var(--muted);">CBT or A4 Paper</span>
     </div>
     <div class="panel-card">
       <div class="builder-stack">
         <div class="field">
-          <label>Subject (सभी 7 विषय)</label>
+          <label>Subject (सभी विषय)</label>
           <select id="dashSubSel">
             ${subs.map((s) => `<option value="${esc(s.id)}" ${s.id === state.builderSubjectId ? 'selected' : ''}>${esc(s.nameHindi)} (${esc(s.nameEnglish)})</option>`).join('')}
           </select>
@@ -1128,7 +1127,7 @@ function renderDashboardTabHtml(): string {
   // 4. Subject-Wise Mastery Cards (Single-Column Mobile Friendly)
   html += `
     <div class="section-bar">
-      <h2>Subject-Wise Mastery (All 7 BSEB Subjects)</h2>
+      <h2>Subject-Wise Mastery</h2>
       <span style="font-size:11.5px;color:var(--muted);">Notes + Practice Progress</span>
     </div>
     <div class="mastery-grid">
@@ -1943,7 +1942,7 @@ function renderTestsTabHtml(): string {
     html += `
       <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-bottom:12px;">
         <select id="filterModelSub" class="filter-select">
-          <option value="all" ${state.filterSubject === 'all' ? 'selected' : ''}>All 7 Subjects</option>
+          <option value="all" ${state.filterSubject === 'all' ? 'selected' : ''}>All Subjects</option>
           ${subs.map((s) => `<option value="${esc(s.id)}" ${state.filterSubject === s.id ? 'selected' : ''}>${esc(s.nameHindi)} (${esc(s.nameEnglish)})</option>`).join('')}
         </select>
         ${
@@ -2816,26 +2815,6 @@ function bindEvents(): void {
     }
     saveBookmarks(state.bookmarks);
     renderApp();
-  });
-
-  document.getElementById('btnTakeChapterTest')?.addEventListener('click', async () => {
-    const sub = state.subjectCache.get(state.activeSubjectId);
-    if (!sub) return;
-    const chIds =
-      state.activeScope === 'single'
-        ? [state.activeChapterId]
-        : state.activeScope === 'unit'
-          ? sub.units.find((u) => u.id === state.activeUnitId)?.chapterIds || [state.activeChapterId]
-          : [];
-    await startCustomTest(
-      sub.id,
-      chIds,
-      chIds.length === 1 ? 20 : 35,
-      chIds.length === 1 ? 5 : 10,
-      chIds.length === 1 ? 2 : 3,
-      chIds.length === 1 ? 35 : 60,
-      false,
-    );
   });
 
   document.querySelectorAll<HTMLButtonElement>('[data-remove-bm-sub]').forEach((btn) => {

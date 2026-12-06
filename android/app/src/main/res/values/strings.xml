@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="app_name">BSEB Notes Studio</string>
-    <string name="drawer_subtitle">Class 12 · 7 Subjects Offline</string>
+    <string name="drawer_subtitle">Class 12 · 6 Subjects Offline</string>
     <string name="nav_dashboard">Test Dashboard</string>
     <string name="nav_notes">A4 Notes &amp; PDF</string>
     <string name="nav_tests">Live Test &amp; Sets</string>
@@ -22,8 +22,8 @@
     <string name="col_one">1-Col</string>
     <string name="col_two">2-Col</string>
     <string name="col_three">3-Col</string>
-    <string name="orient_portrait">Portrait (21×29.7cm)</string>
-    <string name="orient_landscape">Landscape (29.7×21cm)</string>
+    <string name="orient_portrait">Portrait (210×297mm)</string>
+    <string name="orient_landscape">Landscape (297×210mm)</string>
     <string name="scale_fit">Fit Screen</string>
     <string name="scale_real">1:1 Real A4 Size</string>
     <string name="ink_full">Full Color</string>

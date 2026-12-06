@@ -10,8 +10,6 @@ import { CHEMISTRY_CHAPTERS, CHEMISTRY_UNITS } from './chemistryChapters';
 import {
   ENGLISH_CHAPTERS,
   ENGLISH_UNITS,
-  HINDI_CHAPTERS,
-  HINDI_UNITS,
 } from './hindiEnglishChapters';
 
 export const UNITS: UnitInfo[] = [
@@ -114,16 +112,6 @@ export const SUBJECTS: SubjectConfig[] = [
     subtitleHindi: 'सभी 16 NCERT अध्याय',
     units: CHEMISTRY_UNITS,
     chapters: CHEMISTRY_CHAPTERS,
-  },
-  {
-    id: 'hindi',
-    nameHindi: 'हिंदी',
-    nameEnglish: 'Hindi',
-    shortCode: 'Hin',
-    totalMarksLabel: 'दिगंत भाग-2 + व्याकरण · कुल 100 अंक',
-    subtitleHindi: 'गद्य, काव्य एवं व्याकरण (8 मॉड्यूल)',
-    units: HINDI_UNITS,
-    chapters: HINDI_CHAPTERS,
   },
   {
     id: 'english',

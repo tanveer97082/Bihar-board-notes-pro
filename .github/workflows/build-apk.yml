@@ -27,14 +27,11 @@ jobs:
       - name: Set up Android SDK
         uses: android-actions/setup-android@v3
         with:
-          packages: |
-            platform-tools
-            build-tools;35.0.0
-            platforms;android-35
+          packages: platform-tools build-tools;35.0.0 platforms;android-35
 
       - name: Accept Android SDK Licenses
         run: |
-          yes | sdkmanager --licenses >/dev/null 2>&1 || true
+          yes | sdkmanager --licenses || true
 
       - name: Set up Gradle 8.11.1
         uses: gradle/actions/setup-gradle@v4
@@ -49,7 +46,7 @@ jobs:
             gradle wrapper --gradle-version 8.11.1 --distribution-type bin --validate-url --no-daemon
           fi
           chmod +x gradlew
-          ./gradlew assembleDebug --no-daemon --stacktrace
+          ./gradlew assembleDebug --no-daemon
           test -f app/build/outputs/apk/debug/app-debug.apk
 
       - name: Build Signed Native Release APK (optional keystore secrets)
@@ -83,7 +80,7 @@ jobs:
         uses: actions/upload-artifact@v4
         with:
           name: bseb-notes-studio-native-apk
-          path: release-apks/*.apk
+          path: android/app/build/outputs/apk/debug/app-debug.apk
           retention-days: 30
 
       - name: Publish GitHub Release with Downloadable APK
@@ -93,7 +90,7 @@ jobs:
           name: 'BSEB Notes Studio Native APK (Build #${{ github.run_number }})'
           body: |
             100% Native Android (Kotlin + Java + XML + Gradle) offline APK build for **BSEB Notes Studio**.
-            - All 7 Class 12 Bihar Board subjects (Biology, Physics, Chemistry, Mathematics, Hindi, English, and authentic Nastaliq RTL Urdu) bundled offline with 2011–2026 grouped PYQs and 2018–2026 Official BSEB Model Sets.
+            - All 6 Class 12 Bihar Board subjects (Biology, Physics, Chemistry, Mathematics, English, and authentic Nastaliq RTL Urdu) bundled offline with 2011–2026 grouped PYQs and 2018–2026 Official BSEB Model Sets.
             - Test Dashboard with responsive 2x2 stats, Multi-Subject CBT Engine, Practice Sets, Pure-White Print Optimizer Studio, 1:1 Physical A4 Ruler Preview, and AMOLED/Light/System Settings.
-          files: 'release-apks/*.apk'
+          files: 'android/app/build/outputs/apk/debug/app-debug.apk'
           make_latest: true
