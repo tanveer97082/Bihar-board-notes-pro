@@ -43,6 +43,7 @@ data class PrintOptimizerState(
     val includeShortPyqs: Boolean = true,
     val includeLongPyqs: Boolean = true,
     val includePageHeader: Boolean = true,
+    val includePageNumbers: Boolean = true,
     val realPhysicalScale: Boolean = false,
     val studentFooterLabel: String = "",
     val showStudentHeader: Boolean = false,

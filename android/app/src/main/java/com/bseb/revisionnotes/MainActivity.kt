@@ -1307,6 +1307,23 @@ class MainActivity : AppCompatActivity() {
             }
         }
 
+        setSafeToggleListener(modalBinding.fontPresetToggleGroup, "Choose exact PDF font size") { checkedId, isChecked ->
+            if (!isChecked) return@setSafeToggleListener
+            val fontSize = when (checkedId) {
+                R.id.btnFontSize85 -> 8.5f
+                R.id.btnFontSize95 -> 9.5f
+                R.id.btnFontSize105 -> 10.5f
+                R.id.btnFontSize115 -> 11.5f
+                R.id.btnFontSize13 -> 13.0f
+                else -> 14.5f
+            }
+            if (fontSize != printState.fontSizePx) {
+                printState = printState.copy(fontSizePx = fontSize)
+                syncStudioModalViews(modalBinding)
+                renderNotesDocument()
+            }
+        }
+
         setSafeToggleListener(modalBinding.marginToggleGroup, "Change page margins") { checkedId, isChecked ->
             if (!isChecked) return@setSafeToggleListener
             val margin = when (checkedId) {
@@ -1437,8 +1454,12 @@ class MainActivity : AppCompatActivity() {
             printState = printState.copy(includeLongPyqs = isChecked)
             renderNotesDocument()
         }
-        setSafeSwitchListener(modalBinding.switchShowPageHeader, "Toggle page header and numbers") { isChecked ->
+        setSafeSwitchListener(modalBinding.switchShowPageHeader, "Toggle chapter title header") { isChecked ->
             printState = printState.copy(includePageHeader = isChecked)
+            renderNotesDocument()
+        }
+        setSafeSwitchListener(modalBinding.switchShowPageNumbers, "Toggle PDF page numbers") { isChecked ->
+            printState = printState.copy(includePageNumbers = isChecked)
             renderNotesDocument()
         }
         setSafeSwitchListener(modalBinding.cbIncludeFormulas, "Toggle formula cheat-sheet") { isChecked ->
@@ -1474,8 +1495,6 @@ class MainActivity : AppCompatActivity() {
             b.orientationToggleGroup.check(
                 if (printState.isLandscape) R.id.btnOrientLandscape else R.id.btnOrientPortrait
             )
-            b.btnCol3.isEnabled = printState.isLandscape
-            b.btnCol3.alpha = if (printState.isLandscape) 1.0f else 0.45f
             b.colToggleGroup.check(
                 when (printState.effectiveColumns) {
                     1 -> R.id.btnCol1
@@ -1496,6 +1515,15 @@ class MainActivity : AppCompatActivity() {
             val fontProgress = ((printState.fontSizePx - 8.5f) * 2.0f).roundToInt().coerceIn(0, 12)
             b.seekFontSize.progress = fontProgress
             b.tvFontSizeValue.text = PrintOptimizerManager.getReadabilityLabel(printState.fontSizePx)
+            b.fontPresetToggleGroup.clearChecked()
+            when (printState.fontSizePx) {
+                8.5f -> b.fontPresetToggleGroup.check(R.id.btnFontSize85)
+                9.5f -> b.fontPresetToggleGroup.check(R.id.btnFontSize95)
+                10.5f -> b.fontPresetToggleGroup.check(R.id.btnFontSize105)
+                11.5f -> b.fontPresetToggleGroup.check(R.id.btnFontSize115)
+                13.0f -> b.fontPresetToggleGroup.check(R.id.btnFontSize13)
+                14.5f -> b.fontPresetToggleGroup.check(R.id.btnFontSize145)
+            }
 
             b.marginToggleGroup.check(
                 when (printState.marginMm) {
@@ -1514,6 +1542,9 @@ class MainActivity : AppCompatActivity() {
             b.pyqCoverageToggleGroup.check(
                 if (printState.pyqFilterMode == PyqFilterMode.REPEATED_ONLY) R.id.btnPyqRepeated else R.id.btnPyqAll
             )
+            val (allPyqs, repeatedPyqs) = PrintOptimizerManager.countPyqEntries(getSelectedChapters())
+            b.btnPyqAll.text = "All Available PYQs ($allPyqs)"
+            b.btnPyqRepeated.text = "Repeated VVI Only ($repeatedPyqs)"
             b.notesFontToggleGroup.check(
                 if (printState.notesFontStyle == NotesFontStyle.TEXTBOOK) R.id.btnFontTextbook else R.id.btnFontHandwritten
             )
@@ -1527,6 +1558,7 @@ class MainActivity : AppCompatActivity() {
             b.switchShowShortPyqs.isChecked = printState.includeShortPyqs
             b.switchShowLongPyqs.isChecked = printState.includeLongPyqs
             b.switchShowPageHeader.isChecked = printState.includePageHeader
+            b.switchShowPageNumbers.isChecked = printState.includePageNumbers
             b.cbIncludeFormulas.isChecked = printState.includeFormulas
             b.cbIncludeUnitsDimensions.isChecked = printState.includeUnitsDimensions
         } finally {

@@ -889,6 +889,7 @@
       let modelPapers = [];
       const practiceExtraBank = new Map();
       const subjectChapterCache = new Map();
+      const pyqCountsByChapter = new Map();
       let practiceSetsCatalogCache = null;
 
       let analytics = loadAnalytics();
@@ -1253,6 +1254,35 @@
         return new Set(years.match(/(?<!\d)(?:201[1-9]|202[0-6])(?!\d)/g) || []).size >= 2;
       }
 
+      function getPyqCountsForChapters(subjectId, chapterIds) {
+        const summary = subjectSummaryById(subjectId);
+        const ids = Array.from(new Set(chapterIds || [])).filter(id =>
+          (summary && summary.chapterSummaries || []).some(chapter => Number(chapter.id) === Number(id))
+        );
+        const missingIds = ids.filter(id => !pyqCountsByChapter.has(subjectId + ':' + id));
+        if (missingIds.length) {
+          const subject = getSubjectFull(subjectId, missingIds);
+          const loadedById = new Map((subject.chapters || []).map(chapter => [Number(chapter.id), chapter]));
+          missingIds.forEach(id => {
+            const chapter = loadedById.get(Number(id));
+            if (!chapter) return;
+            const questions = []
+              .concat(chapter.mcqs || [], chapter.shortQuestions || [], chapter.longQuestions || []);
+            pyqCountsByChapter.set(subjectId + ':' + id, {
+              allAvailable: questions.length,
+              repeated: questions.filter(hasRepeatedYearEvidence).length
+            });
+          });
+        }
+        return ids.reduce((counts, id) => {
+          const chapterCounts = pyqCountsByChapter.get(subjectId + ':' + id);
+          if (!chapterCounts) return counts;
+          counts.allAvailable += chapterCounts.allAvailable;
+          counts.repeated += chapterCounts.repeated;
+          return counts;
+        }, { allAvailable: 0, repeated: 0 });
+      }
+
       function gatherSubjectPools(subjectId, chapterIds, difficultyFilter) {
         const sub = getSubjectFull(subjectId, chapterIds);
         const rawExtra = loadPracticeExtraBank(subjectId);
@@ -1283,22 +1313,23 @@
           }));
         }
 
-        // Extra bank first for NCERT / VVI priority
-        (extra.mcqs || []).forEach(m => {
-          if (!chapterIds || chapterIds.length === 0 || chapterIds.includes(m.chapterId)) {
-            pushMcq(m, m.chapterId, chMap[m.chapterId], m.source, m.difficulty);
-          }
-        });
-        (extra.shortQuestions || []).forEach(s => {
-          if (!chapterIds || chapterIds.length === 0 || chapterIds.includes(s.chapterId)) {
-            allShorts.push(Object.assign({}, s, { chapterTitle: chMap[s.chapterId] || '', marks: 2 }));
-          }
-        });
-        (extra.longQuestions || []).forEach(l => {
-          if (!chapterIds || chapterIds.length === 0 || chapterIds.includes(l.chapterId)) {
-            allLongs.push(Object.assign({}, l, { chapterTitle: chMap[l.chapterId] || '', marks: 5 }));
-          }
-        });
+        if (difficultyFilter === 'ncert' || difficultyFilter === 'vvi') {
+          (extra.mcqs || []).forEach(m => {
+            if (!chapterIds || chapterIds.length === 0 || chapterIds.includes(m.chapterId)) {
+              pushMcq(m, m.chapterId, chMap[m.chapterId], m.source, m.difficulty);
+            }
+          });
+          (extra.shortQuestions || []).forEach(s => {
+            if (!chapterIds || chapterIds.length === 0 || chapterIds.includes(s.chapterId)) {
+              allShorts.push(Object.assign({}, s, { chapterTitle: chMap[s.chapterId] || '', marks: 2 }));
+            }
+          });
+          (extra.longQuestions || []).forEach(l => {
+            if (!chapterIds || chapterIds.length === 0 || chapterIds.includes(l.chapterId)) {
+              allLongs.push(Object.assign({}, l, { chapterTitle: chMap[l.chapterId] || '', marks: 5 }));
+            }
+          });
+        }
 
         chapters.forEach(ch => {
           (ch.mcqs || []).forEach(m => {
@@ -1818,6 +1849,10 @@
         const subs = loadSubjectsIndex();
         if (!builderSubjectId && subs[0]) builderSubjectId = subs[0].id;
         const activeBuilderSub = subjectSummaryById(builderSubjectId);
+        const builderChapterIds = builderSelectedChapters.size
+          ? Array.from(builderSelectedChapters)
+          : (activeBuilderSub && activeBuilderSub.chapterSummaries || []).map(chapter => Number(chapter.id));
+        const builderPyqCounts = getPyqCountsForChapters(builderSubjectId, builderChapterIds);
         const kpi = computeOverallStats();
         const weakList = computeWeakChapters();
         const resumable = analytics.resumableTest;
@@ -1918,8 +1953,8 @@
                 <div class="field">
                   <label><span>Difficulty Filter</span></label>
                   <div class="seg-group">
-                    <button type="button" class="seg-btn ${builderDifficulty === 'board' ? 'active' : ''}" data-bdiff="board">All Available PYQs</button>
-                    <button type="button" class="seg-btn ${builderDifficulty === 'repeated' ? 'active' : ''}" data-bdiff="repeated">Repeated VVI Only</button>
+                    <button type="button" class="seg-btn ${builderDifficulty === 'board' ? 'active' : ''}" data-bdiff="board">All Available PYQs (${builderPyqCounts.allAvailable})</button>
+                    <button type="button" class="seg-btn ${builderDifficulty === 'repeated' ? 'active' : ''}" data-bdiff="repeated">Repeated VVI Only (${builderPyqCounts.repeated})</button>
                     <button type="button" class="seg-btn ${builderDifficulty === 'ncert' ? 'active' : ''}" data-bdiff="ncert">NCERT Deep-Dive</button>
                     <button type="button" class="seg-btn ${builderDifficulty === 'vvi' ? 'active' : ''}" data-bdiff="vvi">High-Yield VVI</button>
                   </div>

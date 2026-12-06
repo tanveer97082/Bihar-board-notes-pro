@@ -222,8 +222,15 @@ interface PrintState {
   orientation: 'portrait' | 'landscape';
   inkMode: 'full' | 'eco' | 'bw';
   hideAnswers: boolean;
+  includeTheory: boolean;
   includeDiagrams: boolean;
   includeTables: boolean;
+  includeVviCallouts: boolean;
+  includeMcqs: boolean;
+  includeShortQuestions: boolean;
+  includeLongQuestions: boolean;
+  showChapterHeader: boolean;
+  showPageNumbers: boolean;
   realPhysicalScale: boolean;
   pyqFilterMode: PyqFilterMode;
   hindiFontStyle: 'handwritten' | 'textbook';
@@ -339,14 +346,21 @@ const state = {
 
   print: {
     fontSizePx: 11.5,
-    lineHeight: 1.38,
+    lineHeight: 1.4,
     marginMm: 8,
     columnCount: 2,
     orientation: 'portrait',
     inkMode: 'full',
     hideAnswers: false,
+    includeTheory: true,
     includeDiagrams: true,
     includeTables: true,
+    includeVviCallouts: true,
+    includeMcqs: true,
+    includeShortQuestions: true,
+    includeLongQuestions: true,
+    showChapterHeader: true,
+    showPageNumbers: true,
     realPhysicalScale: false,
     pyqFilterMode: 'all',
     hindiFontStyle: 'handwritten',
@@ -634,21 +648,23 @@ function buildChapterPyqFlowHtml(chapter: ChapterModel, isUrdu = false): string 
       ? questions.filter(hasRepeatedYearEvidence)
       : questions;
   const mcqs = filterQuestions(chapter.mcqs || []);
-  const shorts = filterQuestions(chapter.shortQuestions || []);
-  const longs = filterQuestions(chapter.longQuestions || []);
-  const questionCount = mcqs.length + shorts.length + longs.length;
+  const shorts = state.print.includeShortQuestions ? filterQuestions(chapter.shortQuestions || []) : [];
+  const longs = state.print.includeLongQuestions ? filterQuestions(chapter.longQuestions || []) : [];
+  const includedMcqs = state.print.includeMcqs ? mcqs : [];
+  const questionCount = includedMcqs.length + shorts.length + longs.length;
 
   if (!questionCount) {
-    return state.print.pyqFilterMode === 'repeated'
+    return state.print.pyqFilterMode === 'repeated' &&
+      (state.print.includeMcqs || state.print.includeShortQuestions || state.print.includeLongQuestions)
       ? `<div class="pyq-count-summary">No PYQ entries with two or more distinct recorded years are available for this chapter.</div>`
       : '';
   }
 
   parts.push(
-    `<div class="pyq-count-summary">Available entries in this chapter: ${mcqs.length} MCQs · ${shorts.length} short · ${longs.length} long · ${questionCount} total. Alternatives are not counted as separate entries.</div>`,
+    `<div class="pyq-count-summary">Available entries in this chapter: ${includedMcqs.length} MCQs · ${shorts.length} short · ${longs.length} long · ${questionCount} total. Alternatives are not counted as separate entries.</div>`,
   );
 
-  if (mcqs.length > 0) {
+  if (includedMcqs.length > 0) {
     parts.push(
       `<div class="pyq-section-title">${
         isUrdu
@@ -656,7 +672,7 @@ function buildChapterPyqFlowHtml(chapter: ChapterModel, isUrdu = false): string 
           : 'उपलब्ध वस्तुनिष्ठ प्रश्न (Objective MCQs)'
       }</div>`,
     );
-    mcqs.forEach((m, idx) => {
+    includedMcqs.forEach((m, idx) => {
       const altHtml = (m.variants || [])
         .map(
           (v) =>
@@ -762,27 +778,27 @@ function buildStructuredNotesHtml(chapter: ChapterModel, isUrdu = false): string
 
   const out: string[] = [];
   if (chapter.overview) {
-    out.push(`<p><strong>${isUrdu ? 'سبق کا خلاصہ:' : 'अध्याय सारांश:'}</strong> ${esc(chapter.overview)}</p>`);
+    out.push(`<p class="theory-block"><strong>${isUrdu ? 'سبق کا خلاصہ:' : 'अध्याय सारांश:'}</strong> ${esc(chapter.overview)}</p>`);
   }
   (chapter.keyPointGroups || []).forEach((grp) => {
-    out.push(`<h3>${esc(grp.heading)}</h3><ul>${grp.points.map((pt) => `<li>${esc(pt)}</li>`).join('')}</ul>`);
+    out.push(`<h3 class="theory-block">${esc(grp.heading)}</h3><ul class="theory-block">${grp.points.map((pt) => `<li>${esc(pt)}</li>`).join('')}</ul>`);
   });
   if (chapter.definitions && chapter.definitions.length > 0) {
-    out.push(`<h3>${isUrdu ? 'اہم اصطلاحات و تعریفات' : 'प्रमुख परिभाषाएँ एवं शब्दावली'}</h3><ul>`);
+    out.push(`<h3 class="theory-block">${isUrdu ? 'اہم اصطلاحات و تعریفات' : 'प्रमुख परिभाषाएँ एवं शब्दावली'}</h3><ul class="theory-block">`);
     chapter.definitions.forEach((d) => {
       out.push(`<li><strong>${esc(d.term)} (${esc(d.englishTerm)}):</strong> ${esc(d.definition)}</li>`);
     });
     out.push(`</ul>`);
   }
   if (chapter.table && chapter.table.headers.length > 0) {
-    out.push(`<h3>${esc(chapter.table.title)}</h3><table><thead><tr>${chapter.table.headers.map((h) => `<th>${esc(h)}</th>`).join('')}</tr></thead><tbody>`);
+    out.push(`<h3>${esc(chapter.table.title)}</h3><table class="bio-table"><thead><tr>${chapter.table.headers.map((h) => `<th>${esc(h)}</th>`).join('')}</tr></thead><tbody>`);
     chapter.table.rows.forEach((row) => {
       out.push(`<tr>${row.map((cell) => `<td>${esc(cell)}</td>`).join('')}</tr>`);
     });
     out.push(`</tbody></table>`);
   }
   if (chapter.importantFacts && chapter.importantFacts.length > 0) {
-    out.push(`<h3>${isUrdu ? 'امتحان کے لیے اہم نکات (Board One-Liners)' : 'परीक्षा-उपयोगी मुख्य तथ्य (Board One-Liners)'}</h3><ul>${chapter.importantFacts.map((f) => `<li>${esc(f)}</li>`).join('')}</ul>`);
+    out.push(`<h3 class="theory-block">${isUrdu ? 'امتحان کے لیے اہم نکات (Board One-Liners)' : 'परीक्षा-उपयोगी मुख्य तथ्य (Board One-Liners)'}</h3><ul class="theory-block">${chapter.importantFacts.map((f) => `<li>${esc(f)}</li>`).join('')}</ul>`);
   }
   return out.join('');
 }
@@ -906,6 +922,7 @@ function renderNotesTabHtml(): string {
   const isUrdu = sub.id === 'urdu';
   const chapters = getSelectedChapters(sub);
   const p = state.print;
+  const pyqCounts = countChapterPyqs(chapters);
   const effCols = p.columnCount === 3 && p.orientation === 'landscape' ? 3 : p.columnCount >= 2 ? 2 : 1;
   const sheetClasses = [
     'a4-sheet',
@@ -915,8 +932,12 @@ function renderNotesTabHtml(): string {
     effCols === 3 ? 'cols-3' : effCols === 2 ? 'cols-2' : '',
     p.inkMode === 'eco' ? 'eco-color-mode' : p.inkMode === 'bw' ? 'bw-mode' : '',
     p.hideAnswers ? 'hide-answers' : '',
+    !p.includeTheory ? 'hide-theory' : '',
     !p.includeDiagrams ? 'hide-diagrams' : '',
     !p.includeTables ? 'hide-tables' : '',
+    !p.includeVviCallouts ? 'hide-vvi' : '',
+    !p.showChapterHeader ? 'hide-chapter-header' : '',
+    p.showPageNumbers ? 'with-page-numbers' : 'hide-page-numbers',
   ]
     .filter(Boolean)
     .join(' ');
@@ -926,7 +947,7 @@ function renderNotesTabHtml(): string {
 
   const sheetsHtml = chapters
     .map((ch) => {
-      const notesHtml = buildStructuredNotesHtml(ch, isUrdu);
+      const notesHtml = `<div class="theory-content">${buildStructuredNotesHtml(ch, isUrdu)}</div>`;
       const pyqHtml = buildChapterPyqFlowHtml(ch, isUrdu);
       return `
         <article class="${sheetClasses}" ${isUrdu ? 'dir="rtl" lang="ur"' : ''} style="${sheetStyle}">
@@ -942,6 +963,7 @@ function renderNotesTabHtml(): string {
             ${notesHtml}
             ${pyqHtml}
           </div>
+          <footer class="web-pdf-footer"></footer>
         </article>
       `;
     })
@@ -1117,6 +1139,11 @@ function renderDashboardTabHtml(): string {
 
   // 3. Upgraded Mobile-First Custom Model Test Builder
   const allBuilderChs = builderSub?.chapterSummaries || [];
+  const builderFull = state.subjectCache.get(state.builderSubjectId);
+  const builderPyqChapters = builderFull?.chapters.filter(
+    (chapter) => state.builderSelectedChapters.size === 0 || state.builderSelectedChapters.has(chapter.id),
+  ) || [];
+  const builderPyqCounts = countChapterPyqs(builderPyqChapters);
   const qTerm = state.builderChapterSearch.trim().toLowerCase();
   const filteredChs = allBuilderChs.filter(
     (ch) =>
@@ -1144,8 +1171,8 @@ function renderDashboardTabHtml(): string {
           <div class="field">
             <label>PYQ / Difficulty Filter</label>
             <div class="seg-group">
-              <button type="button" class="seg-btn ${state.builderDifficulty === 'board' ? 'active' : ''}" data-diff="board">All Available PYQs</button>
-              <button type="button" class="seg-btn ${state.builderDifficulty === 'repeated' ? 'active' : ''}" data-diff="repeated">Repeated VVI Only</button>
+              <button type="button" class="seg-btn ${state.builderDifficulty === 'board' ? 'active' : ''}" data-diff="board">All Available PYQs (${builderPyqCounts.allAvailable})</button>
+              <button type="button" class="seg-btn ${state.builderDifficulty === 'repeated' ? 'active' : ''}" data-diff="repeated">Repeated VVI Only (${builderPyqCounts.repeated})</button>
               <button type="button" class="seg-btn ${state.builderDifficulty === 'ncert' ? 'active' : ''}" data-diff="ncert">NCERT Deep-Dive</button>
               <button type="button" class="seg-btn ${state.builderDifficulty === 'vvi' ? 'active' : ''}" data-diff="vvi">High-Yield VVI</button>
             </div>
@@ -1399,6 +1426,18 @@ function hasRepeatedYearEvidence(question: { year?: string; variants?: QuestionV
   return new Set(years).size >= 2;
 }
 
+function countChapterPyqs(chapters: ChapterModel[]): { allAvailable: number; repeated: number } {
+  let allAvailable = 0;
+  let repeated = 0;
+  chapters.forEach((chapter) => {
+    [...(chapter.mcqs || []), ...(chapter.shortQuestions || []), ...(chapter.longQuestions || [])].forEach((question) => {
+      allAvailable++;
+      if (hasRepeatedYearEvidence(question)) repeated++;
+    });
+  });
+  return { allAvailable, repeated };
+}
+
 async function buildQuestionPoolSession(
   subjectId: string,
   chapterIds: number[],
@@ -1449,21 +1488,23 @@ async function buildQuestionPoolSession(
     });
   };
 
-  (extra.mcqs || []).forEach((m) => {
-    if (chapterIds.length === 0 || (m.chapterId && chapterIds.includes(m.chapterId))) {
-      pushMcq(m, m.chapterId, m.chapterId ? chMap[m.chapterId] : undefined, m.source, m.difficulty);
-    }
-  });
-  (extra.shortQuestions || []).forEach((s) => {
-    if (chapterIds.length === 0 || (s.chapterId && chapterIds.includes(s.chapterId))) {
-      allShorts.push({ ...s, chapterTitle: s.chapterId ? chMap[s.chapterId] : '', marks: 2 });
-    }
-  });
-  (extra.longQuestions || []).forEach((l) => {
-    if (chapterIds.length === 0 || (l.chapterId && chapterIds.includes(l.chapterId))) {
-      allLongs.push({ ...l, chapterTitle: l.chapterId ? chMap[l.chapterId] : '', marks: 5 });
-    }
-  });
+  if (difficultyFilter === 'ncert' || difficultyFilter === 'vvi') {
+    (extra.mcqs || []).forEach((m) => {
+      if (chapterIds.length === 0 || (m.chapterId && chapterIds.includes(m.chapterId))) {
+        pushMcq(m, m.chapterId, m.chapterId ? chMap[m.chapterId] : undefined, m.source, m.difficulty);
+      }
+    });
+    (extra.shortQuestions || []).forEach((s) => {
+      if (chapterIds.length === 0 || (s.chapterId && chapterIds.includes(s.chapterId))) {
+        allShorts.push({ ...s, chapterTitle: s.chapterId ? chMap[s.chapterId] : '', marks: 2 });
+      }
+    });
+    (extra.longQuestions || []).forEach((l) => {
+      if (chapterIds.length === 0 || (l.chapterId && chapterIds.includes(l.chapterId))) {
+        allLongs.push({ ...l, chapterTitle: l.chapterId ? chMap[l.chapterId] : '', marks: 5 });
+      }
+    });
+  }
 
   poolChapters.forEach((ch) => {
     (ch.mcqs || []).forEach((m) => {
@@ -2427,7 +2468,9 @@ function renderSettingsModalHtml(): string {
 function renderPrintStudioModalHtml(): string {
   const p = state.print;
   const sub = state.subjectCache.get(state.activeSubjectId);
-  const chCount = sub ? getSelectedChapters(sub).length : 1;
+  const selectedChapters = sub ? getSelectedChapters(sub) : [];
+  const pyqCounts = countChapterPyqs(selectedChapters);
+  const chCount = selectedChapters.length || 1;
   const est = estimatePrintCost(chCount);
   const isLand = p.orientation === 'landscape';
 
@@ -2455,8 +2498,8 @@ function renderPrintStudioModalHtml(): string {
         <div class="studio-group">
           <div class="studio-lbl"><span>Paper Orientation</span></div>
           <div class="btn-row btn-row-2">
-            <button type="button" class="opt-chip-btn ${!isLand ? 'active' : ''}" data-orient="portrait">Portrait (21×29.7cm)</button>
-            <button type="button" class="opt-chip-btn ${isLand ? 'active' : ''}" data-orient="landscape">Landscape (29.7×21cm)</button>
+            <button type="button" class="opt-chip-btn ${!isLand ? 'active' : ''}" data-orient="portrait">Portrait (210mm × 297mm)</button>
+            <button type="button" class="opt-chip-btn ${isLand ? 'active' : ''}" data-orient="landscape">Landscape (297mm × 210mm)</button>
           </div>
         </div>
 
@@ -2464,8 +2507,8 @@ function renderPrintStudioModalHtml(): string {
           <div class="studio-lbl"><span>Columns (Continuous Flow)</span></div>
           <div class="btn-row btn-row-3">
             <button type="button" class="opt-chip-btn ${p.columnCount === 1 ? 'active' : ''}" data-cols="1">1-Column</button>
-            <button type="button" class="opt-chip-btn ${p.columnCount === 2 ? 'active' : ''}" data-cols="2">2-Column</button>
-            <button type="button" class="opt-chip-btn ${p.columnCount === 3 && isLand ? 'active' : ''}" data-cols="3" ${!isLand ? 'disabled' : ''}>3-Col (Land)</button>
+            <button type="button" class="opt-chip-btn ${p.columnCount === 2 ? 'active' : ''}" data-cols="2">2-Column Sequential</button>
+            <button type="button" class="opt-chip-btn ${p.columnCount === 3 && isLand ? 'active' : ''}" data-cols="3">3-Column Ultra-Compact</button>
           </div>
         </div>
 
@@ -2474,39 +2517,53 @@ function renderPrintStudioModalHtml(): string {
           <div class="btn-row btn-row-3">
             <button type="button" class="opt-chip-btn ${p.inkMode === 'full' ? 'active' : ''}" data-ink="full">Full Color</button>
             <button type="button" class="opt-chip-btn ${p.inkMode === 'eco' ? 'active' : ''}" data-ink="eco">Eco-Color</button>
-            <button type="button" class="opt-chip-btn ${p.inkMode === 'bw' ? 'active' : ''}" data-ink="bw">Pure B&amp;W</button>
+            <button type="button" class="opt-chip-btn ${p.inkMode === 'bw' ? 'active' : ''}" data-ink="bw">Pure Black &amp; White (Ink Saver)</button>
           </div>
         </div>
 
         <div class="studio-group">
           <div class="studio-lbl"><span>PYQ Coverage (recorded entries only)</span></div>
           <div class="btn-row btn-row-2">
-            <button type="button" class="opt-chip-btn ${p.pyqFilterMode === 'all' ? 'active' : ''}" data-pyq-filter="all">All Available PYQs</button>
-            <button type="button" class="opt-chip-btn ${p.pyqFilterMode === 'repeated' ? 'active' : ''}" data-pyq-filter="repeated">Repeated VVI Only</button>
+            <button type="button" class="opt-chip-btn ${p.pyqFilterMode === 'all' ? 'active' : ''}" data-pyq-filter="all">All Available PYQs (${pyqCounts.allAvailable})</button>
+            <button type="button" class="opt-chip-btn ${p.pyqFilterMode === 'repeated' ? 'active' : ''}" data-pyq-filter="repeated">Repeated VVI Only (${pyqCounts.repeated})</button>
           </div>
         </div>
 
         <div class="studio-group">
-          <div class="studio-lbl"><span>Hindi Font Style</span></div>
+          <div class="studio-lbl"><span>Notes Font Style</span></div>
           <div class="btn-row btn-row-2">
             <button type="button" class="opt-chip-btn ${p.hindiFontStyle === 'handwritten' ? 'active' : ''}" data-hindi-font="handwritten">Handwritten Notes (Kalam)</button>
-            <button type="button" class="opt-chip-btn ${p.hindiFontStyle === 'textbook' ? 'active' : ''}" data-hindi-font="textbook">Textbook Print (Noto)</button>
+            <button type="button" class="opt-chip-btn ${p.hindiFontStyle === 'textbook' ? 'active' : ''}" data-hindi-font="textbook">Clean Textbook Print</button>
           </div>
         </div>
 
         <div class="studio-group">
-          <div class="studio-lbl"><span>Font Size (8px–16px)</span><strong style="color:var(--brand);">${readabilityLabel(p.fontSizePx)}</strong></div>
+          <div class="studio-lbl"><span>Exact Font Size</span><strong style="color:var(--brand);">${p.fontSizePx}px</strong></div>
+          <div class="btn-row btn-row-3">
+            ${[8.5, 9.5, 10.5, 11.5, 13, 14.5].map((size) => `<button type="button" class="opt-chip-btn ${p.fontSizePx === size ? 'active' : ''}" data-font-size="${size}">${size}px</button>`).join('')}
+          </div>
           <div class="slider-row">
-            <button type="button" class="btn btn-sm" id="btnFontMinus">A-</button>
-            <input type="range" id="rangeFontSize" min="8" max="16" step="0.5" value="${p.fontSizePx}" />
-            <button type="button" class="btn btn-sm" id="btnFontPlus">A+</button>
+            <button type="button" class="btn btn-sm" id="btnFontMinus" aria-label="Decrease font size">−</button>
+            <span style="font-weight:700;min-width:52px;text-align:center;">${p.fontSizePx}px</span>
+            <button type="button" class="btn btn-sm" id="btnFontPlus" aria-label="Increase font size">+</button>
           </div>
         </div>
 
         <div class="studio-group">
-          <div class="studio-lbl"><span>Page Margin (4mm–15mm)</span><strong style="color:var(--brand);">${p.marginMm} mm</strong></div>
-          <div class="slider-row">
-            <input type="range" id="rangeMarginMm" min="4" max="15" step="1" value="${p.marginMm}" />
+          <div class="studio-lbl"><span>Line Spacing (Leading)</span></div>
+          <div class="btn-row btn-row-3">
+            <button type="button" class="opt-chip-btn ${p.lineHeight === 1.25 ? 'active' : ''}" data-leading="1.25">Compact (1.25)</button>
+            <button type="button" class="opt-chip-btn ${p.lineHeight === 1.4 ? 'active' : ''}" data-leading="1.4">Balanced (1.4)</button>
+            <button type="button" class="opt-chip-btn ${p.lineHeight === 1.6 ? 'active' : ''}" data-leading="1.6">Relaxed (1.6)</button>
+          </div>
+        </div>
+
+        <div class="studio-group">
+          <div class="studio-lbl"><span>Page Margins</span></div>
+          <div class="btn-row btn-row-3">
+            <button type="button" class="opt-chip-btn ${p.marginMm === 4 ? 'active' : ''}" data-margin="4">Ultra-Narrow (4mm)</button>
+            <button type="button" class="opt-chip-btn ${p.marginMm === 8 ? 'active' : ''}" data-margin="8">Standard (8mm)</button>
+            <button type="button" class="opt-chip-btn ${p.marginMm === 14 ? 'active' : ''}" data-margin="14">Wide Binding (14mm)</button>
           </div>
         </div>
 
@@ -2519,10 +2576,24 @@ function renderPrintStudioModalHtml(): string {
         </div>
 
         <div class="studio-group">
+          <div class="studio-lbl"><span>Content Sections (Live View &amp; Export)</span></div>
           <div class="check-row">
-            <label><input type="checkbox" id="chkHideAns" ${p.hideAnswers ? 'checked' : ''} /> Hide Answers</label>
-            <label><input type="checkbox" id="chkShowDiag" ${p.includeDiagrams ? 'checked' : ''} /> SVG Diagrams</label>
-            <label><input type="checkbox" id="chkShowTbl" ${p.includeTables ? 'checked' : ''} /> Tables</label>
+            <label><input type="checkbox" id="chkIncludeTheory" ${p.includeTheory ? 'checked' : ''} /> Theory &amp; NCERT Key Facts</label>
+            <label><input type="checkbox" id="chkShowTbl" ${p.includeTables ? 'checked' : ''} /> Comparison &amp; Data Tables</label>
+            <label><input type="checkbox" id="chkShowDiag" ${p.includeDiagrams ? 'checked' : ''} /> Inline SVG Diagrams &amp; NCERT Image Slots</label>
+            <label><input type="checkbox" id="chkIncludeVvi" ${p.includeVviCallouts ? 'checked' : ''} /> VVI Board Alert Callouts</label>
+            <label><input type="checkbox" id="chkIncludeMcqs" ${p.includeMcqs ? 'checked' : ''} /> 1-Mark Objective PYQs (2011–2026)</label>
+            <label><input type="checkbox" id="chkIncludeShort" ${p.includeShortQuestions ? 'checked' : ''} /> 2-Mark Short Answer PYQs (2011–2026)</label>
+            <label><input type="checkbox" id="chkIncludeLong" ${p.includeLongQuestions ? 'checked' : ''} /> 5-Mark Long Answer PYQs (2011–2026)</label>
+            <label><input type="checkbox" id="chkHideAns" ${p.hideAnswers ? 'checked' : ''} /> Hide Answers (Practice Worksheet Mode)</label>
+          </div>
+        </div>
+
+        <div class="studio-group">
+          <div class="studio-lbl"><span>PDF Header &amp; Footer</span></div>
+          <div class="check-row">
+            <label><input type="checkbox" id="chkChapterHeader" ${p.showChapterHeader ? 'checked' : ''} /> Chapter title header</label>
+            <label><input type="checkbox" id="chkPageNumbers" ${p.showPageNumbers ? 'checked' : ''} /> Page numbers (Page X of Y)</label>
           </div>
         </div>
 
@@ -2966,7 +3037,7 @@ function bindEvents(): void {
         state.print = {
           ...state.print,
           fontSizePx: 9.0,
-          lineHeight: 1.32,
+          lineHeight: 1.25,
           marginMm: 4,
           columnCount: state.print.orientation === 'landscape' ? 3 : 2,
           inkMode: 'bw',
@@ -2975,8 +3046,8 @@ function bindEvents(): void {
         state.print = {
           ...state.print,
           fontSizePx: 11.0,
-          lineHeight: 1.38,
-          marginMm: 7,
+          lineHeight: 1.4,
+          marginMm: 8,
           columnCount: 2,
           inkMode: 'eco',
         };
@@ -2984,8 +3055,8 @@ function bindEvents(): void {
         state.print = {
           ...state.print,
           fontSizePx: 13.5,
-          lineHeight: 1.48,
-          marginMm: 10,
+          lineHeight: 1.6,
+          marginMm: 14,
           columnCount: 1,
           inkMode: 'full',
         };
@@ -3026,6 +3097,27 @@ function bindEvents(): void {
     });
   });
 
+  document.querySelectorAll<HTMLButtonElement>('[data-font-size]').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      state.print.fontSizePx = Number(btn.dataset.fontSize);
+      renderApp();
+    });
+  });
+
+  document.querySelectorAll<HTMLButtonElement>('[data-leading]').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      state.print.lineHeight = Number(btn.dataset.leading);
+      renderApp();
+    });
+  });
+
+  document.querySelectorAll<HTMLButtonElement>('[data-margin]').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      state.print.marginMm = Number(btn.dataset.margin);
+      renderApp();
+    });
+  });
+
   document.querySelectorAll<HTMLButtonElement>('[data-hindi-font]').forEach((btn) => {
     btn.addEventListener('click', () => {
       state.print.hindiFontStyle = btn.dataset.hindiFont === 'textbook' ? 'textbook' : 'handwritten';
@@ -3049,12 +3141,8 @@ function bindEvents(): void {
     state.print.fontSizePx = Math.min(16, Number((state.print.fontSizePx + 0.5).toFixed(1)));
     renderApp();
   });
-  (document.getElementById('rangeFontSize') as HTMLInputElement | null)?.addEventListener('input', (e) => {
-    state.print.fontSizePx = Number((e.target as HTMLInputElement).value);
-    renderApp();
-  });
-  (document.getElementById('rangeMarginMm') as HTMLInputElement | null)?.addEventListener('input', (e) => {
-    state.print.marginMm = Number((e.target as HTMLInputElement).value);
+  (document.getElementById('chkIncludeTheory') as HTMLInputElement | null)?.addEventListener('change', (e) => {
+    state.print.includeTheory = (e.target as HTMLInputElement).checked;
     renderApp();
   });
   (document.getElementById('chkHideAns') as HTMLInputElement | null)?.addEventListener('change', (e) => {
@@ -3067,6 +3155,30 @@ function bindEvents(): void {
   });
   (document.getElementById('chkShowTbl') as HTMLInputElement | null)?.addEventListener('change', (e) => {
     state.print.includeTables = (e.target as HTMLInputElement).checked;
+    renderApp();
+  });
+  (document.getElementById('chkIncludeVvi') as HTMLInputElement | null)?.addEventListener('change', (e) => {
+    state.print.includeVviCallouts = (e.target as HTMLInputElement).checked;
+    renderApp();
+  });
+  (document.getElementById('chkIncludeMcqs') as HTMLInputElement | null)?.addEventListener('change', (e) => {
+    state.print.includeMcqs = (e.target as HTMLInputElement).checked;
+    renderApp();
+  });
+  (document.getElementById('chkIncludeShort') as HTMLInputElement | null)?.addEventListener('change', (e) => {
+    state.print.includeShortQuestions = (e.target as HTMLInputElement).checked;
+    renderApp();
+  });
+  (document.getElementById('chkIncludeLong') as HTMLInputElement | null)?.addEventListener('change', (e) => {
+    state.print.includeLongQuestions = (e.target as HTMLInputElement).checked;
+    renderApp();
+  });
+  (document.getElementById('chkChapterHeader') as HTMLInputElement | null)?.addEventListener('change', (e) => {
+    state.print.showChapterHeader = (e.target as HTMLInputElement).checked;
+    renderApp();
+  });
+  (document.getElementById('chkPageNumbers') as HTMLInputElement | null)?.addEventListener('change', (e) => {
+    state.print.showPageNumbers = (e.target as HTMLInputElement).checked;
     renderApp();
   });
   document.getElementById('btnModalExportPdf')?.addEventListener('click', () => {
@@ -3102,10 +3214,16 @@ function bindEvents(): void {
 
   // Dashboard Upgraded Custom Test Builder Events
   (document.getElementById('dashSubSel') as HTMLSelectElement | null)?.addEventListener('change', (e) => {
-    state.builderSubjectId = (e.target as HTMLSelectElement).value;
+    const subjectId = (e.target as HTMLSelectElement).value;
+    state.builderSubjectId = subjectId;
     state.builderSelectedChapters.clear();
     state.builderChapterSearch = '';
-    renderApp();
+    void ensureSubjectLoaded(subjectId)
+      .then(renderApp)
+      .catch((error: unknown) => {
+        console.error('Could not load custom-test subject data', error);
+        showActionError('Subject PYQ data could not be loaded.');
+      });
   });
 
   document.querySelectorAll<HTMLButtonElement>('[data-diff]').forEach((btn) => {

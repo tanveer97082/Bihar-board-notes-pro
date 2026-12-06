@@ -146,6 +146,7 @@ object PrintOptimizerManager {
             if (!state.includeShortPyqs) add("hide-short-pyqs")
             if (!state.includeLongPyqs) add("hide-long-pyqs")
             if (!state.includePageHeader) add("hide-page-header")
+            if (!state.includePageNumbers) add("hide-page-numbers")
             if (state.hideAnswers) add("hide-answers")
             add(if (state.notesFontStyle == NotesFontStyle.HANDWRITTEN) "hindi-font-handwritten" else "hindi-font-textbook")
         }.joinToString(" ")
@@ -192,6 +193,21 @@ object PrintOptimizerManager {
             .flatMap { YEAR_TAG_EXPRESSION.findAll(it).map(MatchResult::value).toList() }
             .toSet()
         return years.size >= 2
+    }
+
+    fun countPyqEntries(chapters: List<ChapterModel>): Pair<Int, Int> {
+        var all = 0
+        var repeated = 0
+        chapters.forEach { chapter ->
+            val questions = chapter.mcqs.map { it.year to it.variants } +
+                chapter.shortQuestions.map { it.year to it.variants } +
+                chapter.longQuestions.map { it.year to it.variants }
+            questions.forEach { (year, variants) ->
+                all++
+                if (isRepeatedQuestion(year, variants.map { it.year })) repeated++
+            }
+        }
+        return all to repeated
     }
 
     private val YEAR_TAG_EXPRESSION = Regex("""(?<!\d)(?:201[1-9]|202[0-6])(?!\d)""")
@@ -1915,7 +1931,8 @@ object PrintOptimizerManager {
             .units-reference li {
               font-family: "Noto Sans Devanagari", "Noto Naskh Arabic", "DejaVu Sans Mono", monospace;
             }
-            .hide-page-header .header-banner, .hide-page-header .sheet-footer { display: none !important; }
+            .hide-page-header .header-banner { display: none !important; }
+            .hide-page-numbers .sheet-page-number { display: none !important; }
             .hide-objective-pyqs .pyq-mcq,
             .hide-short-pyqs .pyq-short,
             .hide-long-pyqs .pyq-long { display: none !important; }
@@ -2527,7 +2544,7 @@ object PrintOptimizerManager {
               var badge = document.createElement('div');
               badge.className = 'physical-page-badge';
               badge.textContent = 'Page ' + (index + 1) + ' of ' + total;
-              if (page.classList.contains('hide-page-header')) badge.style.display = 'none';
+              if (page.classList.contains('hide-page-numbers')) badge.style.display = 'none';
               return badge;
             }
             function makePhysicalCard(page, index, total, host, topRuler, leftRuler) {

@@ -169,72 +169,80 @@
                 app:strokeColor="@color/border_light" />
         </com.google.android.material.button.MaterialButtonToggleGroup>
 
-        <!-- Columns & Color Mode -->
+        <!-- Column Layout & Color Mode -->
         <LinearLayout
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:layout_marginTop="10dp"
-            android:orientation="horizontal">
+            android:orientation="vertical">
 
             <com.google.android.material.button.MaterialButtonToggleGroup
                 android:id="@+id/colToggleGroup"
-                android:layout_width="wrap_content"
-                android:layout_height="36dp"
-                android:layout_marginEnd="6dp"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
                 app:selectionRequired="true"
                 app:singleSelection="true">
 
                 <com.google.android.material.button.MaterialButton
                     android:id="@+id/btnCol1"
                     style="@style/Widget.Material3.Button.OutlinedButton"
-                    android:layout_width="wrap_content"
-                    android:layout_height="36dp"
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_weight="1"
                     android:insetTop="0dp"
                     android:insetBottom="0dp"
                     android:minWidth="0dp"
-                    android:paddingStart="8dp"
-                    android:paddingEnd="8dp"
+                    android:minHeight="44dp"
+                    android:paddingStart="2dp"
+                    android:paddingEnd="2dp"
                     android:text="@string/col_one"
                     android:textColor="@color/text_primary_light"
-                    android:textSize="10.5sp"
+                    android:textSize="8.5sp"
+                    android:maxLines="2"
                     app:strokeColor="@color/border_light" />
 
                 <com.google.android.material.button.MaterialButton
                     android:id="@+id/btnCol2"
                     style="@style/Widget.Material3.Button.OutlinedButton"
-                    android:layout_width="wrap_content"
-                    android:layout_height="36dp"
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_weight="1"
                     android:insetTop="0dp"
                     android:insetBottom="0dp"
                     android:minWidth="0dp"
-                    android:paddingStart="8dp"
-                    android:paddingEnd="8dp"
+                    android:minHeight="44dp"
+                    android:paddingStart="2dp"
+                    android:paddingEnd="2dp"
                     android:text="@string/col_two"
                     android:textColor="@color/text_primary_light"
-                    android:textSize="10.5sp"
+                    android:textSize="8.5sp"
+                    android:maxLines="2"
                     app:strokeColor="@color/border_light" />
 
                 <com.google.android.material.button.MaterialButton
                     android:id="@+id/btnCol3"
                     style="@style/Widget.Material3.Button.OutlinedButton"
-                    android:layout_width="wrap_content"
-                    android:layout_height="36dp"
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_weight="1"
                     android:insetTop="0dp"
                     android:insetBottom="0dp"
                     android:minWidth="0dp"
-                    android:paddingStart="8dp"
-                    android:paddingEnd="8dp"
+                    android:minHeight="44dp"
+                    android:paddingStart="2dp"
+                    android:paddingEnd="2dp"
                     android:text="@string/col_three"
                     android:textColor="@color/text_primary_light"
-                    android:textSize="10.5sp"
+                    android:textSize="8.5sp"
+                    android:maxLines="2"
                     app:strokeColor="@color/border_light" />
             </com.google.android.material.button.MaterialButtonToggleGroup>
 
             <com.google.android.material.button.MaterialButtonToggleGroup
                 android:id="@+id/inkToggleGroup"
-                android:layout_width="0dp"
+                android:layout_width="match_parent"
                 android:layout_height="36dp"
-                android:layout_weight="1"
+                android:layout_marginTop="6dp"
                 app:selectionRequired="true"
                 app:singleSelection="true">
 
@@ -250,7 +258,8 @@
                     android:padding="0dp"
                     android:text="@string/ink_full"
                     android:textColor="@color/text_primary_light"
-                    android:textSize="10sp"
+                    android:textSize="8sp"
+                    android:maxLines="2"
                     app:strokeColor="@color/border_light" />
 
                 <com.google.android.material.button.MaterialButton
@@ -265,7 +274,8 @@
                     android:padding="0dp"
                     android:text="@string/ink_eco"
                     android:textColor="@color/text_primary_light"
-                    android:textSize="10sp"
+                    android:textSize="8sp"
+                    android:maxLines="2"
                     app:strokeColor="@color/border_light" />
 
                 <com.google.android.material.button.MaterialButton
@@ -280,7 +290,8 @@
                     android:padding="0dp"
                     android:text="@string/ink_bw"
                     android:textColor="@color/text_primary_light"
-                    android:textSize="10sp"
+                    android:textSize="8sp"
+                    android:maxLines="2"
                     app:strokeColor="@color/border_light" />
             </com.google.android.material.button.MaterialButtonToggleGroup>
         </LinearLayout>
@@ -342,6 +353,113 @@
             android:textSize="11.5sp"
             android:textStyle="bold" />
 
+        <com.google.android.material.button.MaterialButtonToggleGroup
+            android:id="@+id/fontPresetToggleGroup"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="4dp"
+            app:selectionRequired="false"
+            app:singleSelection="true">
+
+            <com.google.android.material.button.MaterialButton
+                android:id="@+id/btnFontSize85"
+                style="@style/Widget.Material3.Button.OutlinedButton"
+                android:layout_width="0dp"
+                android:layout_height="34dp"
+                android:layout_weight="1"
+                android:insetTop="0dp"
+                android:insetBottom="0dp"
+                android:minWidth="0dp"
+                android:padding="0dp"
+                android:text="8.5px"
+                android:textColor="@color/text_primary_light"
+                android:textSize="8.5sp"
+                app:strokeColor="@color/border_light" />
+
+            <com.google.android.material.button.MaterialButton
+                android:id="@+id/btnFontSize95"
+                style="@style/Widget.Material3.Button.OutlinedButton"
+                android:layout_width="0dp"
+                android:layout_height="34dp"
+                android:layout_weight="1"
+                android:insetTop="0dp"
+                android:insetBottom="0dp"
+                android:minWidth="0dp"
+                android:padding="0dp"
+                android:text="9.5px"
+                android:textColor="@color/text_primary_light"
+                android:textSize="8.5sp"
+                app:strokeColor="@color/border_light" />
+
+            <com.google.android.material.button.MaterialButton
+                android:id="@+id/btnFontSize105"
+                style="@style/Widget.Material3.Button.OutlinedButton"
+                android:layout_width="0dp"
+                android:layout_height="34dp"
+                android:layout_weight="1"
+                android:insetTop="0dp"
+                android:insetBottom="0dp"
+                android:minWidth="0dp"
+                android:padding="0dp"
+                android:text="10.5px"
+                android:textColor="@color/text_primary_light"
+                android:textSize="8sp"
+                app:strokeColor="@color/border_light" />
+
+            <com.google.android.material.button.MaterialButton
+                android:id="@+id/btnFontSize115"
+                style="@style/Widget.Material3.Button.OutlinedButton"
+                android:layout_width="0dp"
+                android:layout_height="34dp"
+                android:layout_weight="1"
+                android:insetTop="0dp"
+                android:insetBottom="0dp"
+                android:minWidth="0dp"
+                android:padding="0dp"
+                android:text="11.5px"
+                android:textColor="@color/text_primary_light"
+                android:textSize="8sp"
+                app:strokeColor="@color/border_light" />
+
+            <com.google.android.material.button.MaterialButton
+                android:id="@+id/btnFontSize13"
+                style="@style/Widget.Material3.Button.OutlinedButton"
+                android:layout_width="0dp"
+                android:layout_height="34dp"
+                android:layout_weight="1"
+                android:insetTop="0dp"
+                android:insetBottom="0dp"
+                android:minWidth="0dp"
+                android:padding="0dp"
+                android:text="13px"
+                android:textColor="@color/text_primary_light"
+                android:textSize="8.5sp"
+                app:strokeColor="@color/border_light" />
+
+            <com.google.android.material.button.MaterialButton
+                android:id="@+id/btnFontSize145"
+                style="@style/Widget.Material3.Button.OutlinedButton"
+                android:layout_width="0dp"
+                android:layout_height="34dp"
+                android:layout_weight="1"
+                android:insetTop="0dp"
+                android:insetBottom="0dp"
+                android:minWidth="0dp"
+                android:padding="0dp"
+                android:text="14.5px"
+                android:textColor="@color/text_primary_light"
+                android:textSize="8sp"
+                app:strokeColor="@color/border_light" />
+        </com.google.android.material.button.MaterialButtonToggleGroup>
+
+        <TextView
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="2dp"
+            android:text="Repeated means at least two distinct recorded years."
+            android:textColor="@color/text_secondary_light"
+            android:textSize="10sp" />
+
         <TextView
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
@@ -367,9 +485,9 @@
                 android:layout_weight="1"
                 android:insetTop="0dp"
                 android:insetBottom="0dp"
-                android:text="4mm"
+                android:text="Ultra-Narrow (4mm)"
                 android:textColor="@color/text_primary_light"
-                android:textSize="11sp"
+                android:textSize="8sp"
                 app:strokeColor="@color/border_light" />
 
             <com.google.android.material.button.MaterialButton
@@ -380,9 +498,9 @@
                 android:layout_weight="1"
                 android:insetTop="0dp"
                 android:insetBottom="0dp"
-                android:text="8mm"
+                android:text="Standard (8mm)"
                 android:textColor="@color/text_primary_light"
-                android:textSize="11sp"
+                android:textSize="8sp"
                 app:strokeColor="@color/border_light" />
 
             <com.google.android.material.button.MaterialButton
@@ -393,9 +511,9 @@
                 android:layout_weight="1"
                 android:insetTop="0dp"
                 android:insetBottom="0dp"
-                android:text="14mm"
+                android:text="Wide Binding (14mm)"
                 android:textColor="@color/text_primary_light"
-                android:textSize="11sp"
+                android:textSize="8sp"
                 app:strokeColor="@color/border_light" />
         </com.google.android.material.button.MaterialButtonToggleGroup>
 
@@ -424,9 +542,9 @@
                 android:layout_weight="1"
                 android:insetTop="0dp"
                 android:insetBottom="0dp"
-                android:text="1.25"
+                android:text="Compact (1.25)"
                 android:textColor="@color/text_primary_light"
-                android:textSize="11sp"
+                android:textSize="8sp"
                 app:strokeColor="@color/border_light" />
 
             <com.google.android.material.button.MaterialButton
@@ -437,9 +555,9 @@
                 android:layout_weight="1"
                 android:insetTop="0dp"
                 android:insetBottom="0dp"
-                android:text="1.4"
+                android:text="Balanced (1.4)"
                 android:textColor="@color/text_primary_light"
-                android:textSize="11sp"
+                android:textSize="8.5sp"
                 app:strokeColor="@color/border_light" />
 
             <com.google.android.material.button.MaterialButton
@@ -450,9 +568,9 @@
                 android:layout_weight="1"
                 android:insetTop="0dp"
                 android:insetBottom="0dp"
-                android:text="1.6"
+                android:text="Relaxed (1.6)"
                 android:textColor="@color/text_primary_light"
-                android:textSize="11sp"
+                android:textSize="8.5sp"
                 app:strokeColor="@color/border_light" />
         </com.google.android.material.button.MaterialButtonToggleGroup>
 
@@ -668,7 +786,7 @@
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:checked="true"
-                android:text="Inline SVG Diagrams &amp; Image Slots"
+                android:text="Inline SVG Diagrams &amp; NCERT Image Slots"
                 android:textColor="@color/text_primary_light"
                 android:textSize="11.5sp" />
 
@@ -677,7 +795,7 @@
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:checked="true"
-                android:text="VVI Board Callouts"
+                android:text="VVI Board Alert Callouts"
                 android:textColor="@color/text_primary_light"
                 android:textSize="11.5sp" />
 
@@ -695,7 +813,7 @@
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:checked="true"
-                android:text="2-Mark Short PYQs (2011–2026)"
+                android:text="2-Mark Short Answer PYQs (2011–2026)"
                 android:textColor="@color/text_primary_light"
                 android:textSize="11.5sp" />
 
@@ -704,7 +822,7 @@
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:checked="true"
-                android:text="5-Mark Long PYQs (2011–2026)"
+                android:text="5-Mark Long Answer PYQs (2011–2026)"
                 android:textColor="@color/text_primary_light"
                 android:textSize="11.5sp" />
 
@@ -721,7 +839,16 @@
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:checked="true"
-                android:text="Page Header &amp; Page Numbers"
+                android:text="Chapter title header"
+                android:textColor="@color/text_primary_light"
+                android:textSize="11.5sp" />
+
+            <CheckBox
+                android:id="@+id/switchShowPageNumbers"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:checked="true"
+                android:text="Page numbers (Page X of Y)"
                 android:textColor="@color/text_primary_light"
                 android:textSize="11.5sp" />
         </LinearLayout>
