@@ -1,1 +1,1322 @@
-{"mcqs":[{"id":"chem-ex-1","chapterId":1,"source":"ncert","difficulty":"ncert","year":"NCERT Exemplar","question":"फलक केंद्रित घनीय (FCC) एकक कोष्ठिका में परमाणुओं की कुल संख्या (Z) कितनी होती है?","options":["1","2","4","6"],"correctIndex":2,"explanation":"FCC में 8 कोने (8×1/8 = 1) + 6 फलक (6×1/2 = 3) = कुल 4 परमाणु होते हैं।"},{"id":"chem-ex-2","chapterId":2,"source":"sentup","difficulty":"board","year":"BSEB Sent-Up 2025","question":"निम्नलिखित में से कौन अणुसंख्य गुणधर्म (Colligative Property) नहीं है?","options":["परासरण दाब","क्वथनांक में उन्नयन","हिमांक में अवनमन","प्रकाशिक सक्रियता (Optical Activity)"],"correctIndex":3,"explanation":"परासरण दाब, वाष्पदाब अवनमन, क्वथनांक उन्नयन व हिमांक अवनमन अणुसंख्य गुण हैं; प्रकाशिक सक्रियता नहीं।"},{"id":"chem-ex-3","chapterId":3,"source":"vvi","difficulty":"vvi","year":"VVI 2026","question":"1 फैराडे (1 F) विद्युत आवेश का मान लगभग कितना होता है?","options":["9650 C","96500 C","6.022 × 10²³ C","1.6 × 10⁻¹⁹ C"],"correctIndex":1,"explanation":"1 मोल इलेक्ट्रॉनों का आवेश 1 F ≈ 96487 C ≈ 96500 C होता है।"},{"id":"chem-ex-4","chapterId":4,"source":"ncert","difficulty":"ncert","year":"NCERT Exemplar","question":"प्रथम कोटि (First Order) की अभिक्रिया के वेग स्थिरांक (k) की इकाई क्या है?","options":["mol L⁻¹ s⁻¹","s⁻¹ (समय⁻¹)","L mol⁻¹ s⁻¹","L² mol⁻² s⁻¹"],"correctIndex":1,"explanation":"n-कोटि के लिए k की इकाई (mol L⁻¹)¹⁻ⁿ s⁻¹ होती है; n=1 पर s⁻¹।"},{"id":"chem-ex-5","chapterId":5,"source":"sentup","difficulty":"board","year":"BSEB Sent-Up 2024","question":"कोलॉइडी कणों द्वारा प्रकाश का प्रकीर्णन क्या कहलाता है?","options":["ब्राउनी गति","टिंडल प्रभाव (Tyndall Effect)","वैद्युतकण संचलन","अपोहन"],"correctIndex":1,"explanation":"कोलॉइडी विलयन से प्रकाश पुंज गुजरने पर पथ चमकता है जिसे टिंडल प्रभाव कहते हैं।"},{"id":"chem-ex-6","chapterId":6,"source":"vvi","difficulty":"vvi","year":"VVI 2026","question":"सल्फाइड अयस्कों का सांद्रण मुख्यतः किस विधि द्वारा किया जाता है?","options":["गुरुत्वीय पृथक्करण","फेन प्लवन विधि (Froth Flotation)","चुंबकीय पृथक्करण","निक्षालन"],"correctIndex":1,"explanation":"पाइन ऑयल व जल के साथ झाग बनाकर सल्फाइड अयस्क (जैसे ZnS, PbS) सांद्रित किए जाते हैं।"},{"id":"chem-ex-7","chapterId":7,"source":"sentup","difficulty":"board","year":"BSEB Sent-Up 2026","question":"हैबर विधि (Haber Process) द्वारा अमोनिया निर्माण में कौन-सा उत्प्रेरक प्रयुक्त होता है?","options":["V₂O₅","Fe (आयरन चूर्ण) एवं Mo वर्धक","Pt जाली","Ni"],"correctIndex":1,"explanation":"N₂ + 3H₂ ⇌ 2NH₃ अभिक्रिया में Fe उत्प्रेरक और Mo/K₂O-Al₂O₃ वर्धक कार्य करते हैं।"},{"id":"chem-ex-8","chapterId":7,"source":"ncert","difficulty":"ncert","year":"NCERT Exemplar","question":"निम्नलिखित में से सबसे प्रबल अम्ल (Strongest Acid) कौन है?","options":["HF","HCl","HBr","HI"],"correctIndex":3,"explanation":"H–I आबंध लंबाई सर्वाधिक और वियोजन ऊर्जा न्यूनतम होने से HI सबसे प्रबल अम्ल है।"},{"id":"chem-ex-9","chapterId":8,"source":"vvi","difficulty":"vvi","year":"VVI 2026","question":"लैंथेनॉइड संकुचन (Lanthanoid Contraction) का मुख्य कारण क्या है?","options":["4f इलेक्ट्रॉनों का दुर्बल परिरक्षण प्रभाव","3d इलेक्ट्रॉनों का प्रबल परिरक्षण","परमाणु भार में वृद्धि","नाभिकीय विखंडन"],"correctIndex":0,"explanation":"4f कक्षकों का परिरक्षण प्रभाव बहुत क्षीण होने से प्रभावी नाभिकीय आवेश बढ़ता है।"},{"id":"chem-ex-10","chapterId":9,"source":"ncert","difficulty":"ncert","year":"NCERT Exemplar","question":"K₄[Fe(CN)₆] में आयरन (Fe) की ऑक्सीकरण अवस्था एवं समन्वय संख्या क्रमशः हैं:","options":["+2 और 6","+3 और 6","+2 और 4","+4 और 6"],"correctIndex":0,"explanation":"4(+1) + x + 6(-1) = 0 ⇒ x = +2; और 6 एकदंती CN⁻ लिगैंड से समन्वय संख्या 6 है।"},{"id":"chem-ex-11","chapterId":10,"source":"sentup","difficulty":"board","year":"BSEB Sent-Up 2025","question":"SN1 अभिक्रिया के प्रति ऐल्किल हैलाइडों की क्रियाशीलता का सही क्रम है:","options":["1° > 2° > 3°","3° > 2° > 1°","2° > 1° > 3°","CH₃X > 1° > 3°"],"correctIndex":1,"explanation":"SN1 में कार्बधनायन बनता है और 3° कार्बधनायन सर्वाधिक स्थायी होता है।"},{"id":"chem-ex-12","chapterId":11,"source":"vvi","difficulty":"vvi","year":"VVI 2026","question":"ल्यूकास अभिकर्मक (Lucas Reagent) किसका मिश्रण है?","options":["सांद्र HCl + निर्जल ZnCl₂","सांद्र HNO₃ + H₂SO₄","अमोनियामय AgNO₃","क्षारीय CuSO₄"],"correctIndex":0,"explanation":"ल्यूकास अभिकर्मक से 1°, 2° और 3° ऐल्कोहॉल में विभेद किया जाता है।"},{"id":"chem-ex-13","chapterId":12,"source":"ncert","difficulty":"ncert","year":"NCERT Exemplar","question":"निम्नलिखित में से कौन कैनिजारो अभिक्रिया (Cannizzaro Reaction) देता है?","options":["CH₃CHO","HCHO (फॉर्मेल्डिहाइड)","CH₃COCH₃","CH₃CH₂CHO"],"correctIndex":1,"explanation":"जिन ऐल्डिहाइडों में α-हाइड्रोजन नहीं होता (HCHO, C₆H₅CHO), वे कैनिजारो अभिक्रिया देते हैं।"},{"id":"chem-ex-14","chapterId":13,"source":"sentup","difficulty":"board","year":"BSEB Sent-Up 2024","question":"कार्बिलऐमीन अभिक्रिया (Carbylamine Test) किस प्रकार के ऐमीन की पहचान के लिए की जाती है?","options":["केवल प्राथमिक (1°) ऐमीन","द्वितीयक (2°) ऐमीन","तृतीयक (3°) ऐमीन","चतुष्क लवण"],"correctIndex":0,"explanation":"1° ऐलिफैटिक व ऐरोमैटिक ऐमीन CHCl₃ + KOH के साथ दुर्गंधयुक्त आइसोसायनाइड बनाते हैं।"},{"id":"chem-ex-15","chapterId":14,"source":"vvi","difficulty":"vvi","year":"VVI 2026","question":"DNA में कौन-सा पिरिमिडीन क्षारक पाया जाता है जो RNA में नहीं होता?","options":["यूरेसिल (Uracil)","थायमीन (Thymine)","साइटोसीन","एडीनीन"],"correctIndex":1,"explanation":"DNA में थायमीन होता है जबकि RNA में थायमीन के स्थान पर यूरेसिल होता है।"},{"id":"chem-ex-16","chapterId":15,"source":"vvi","difficulty":"vvi","year":"VVI 2026","question":"प्राकृतिक रबर किस एकलक (Monomer) का बहुलक है?","options":["क्लोरोप्रीन","आइसोप्रीन (2-मेथिल-1,3-ब्यूटाडाईन)","एथीन","स्टाइरीन"],"correctIndex":1,"explanation":"प्राकृतिक रबर सिस-1,4-पॉलीआइसोप्रीन है।"},{"id":"chem-ex-17","chapterId":16,"source":"sentup","difficulty":"board","year":"BSEB Sent-Up 2023","question":"पैरासिटामोल (Paracetamol) किस वर्ग की औषधि है?","options":["प्रतिजैविक","ज्वरनाशी एवं पीड़ाहारी (Antipyretic & Analgesic)","प्रशांतक","पूर्तिरोधी"],"correctIndex":1,"explanation":"पैरासिटामोल बुखार कम करने (ज्वरनाशी) और दर्द निवारक के रूप में प्रयुक्त होता है।"},{"id":"chem-ex-18","chapterId":12,"source":"vvi","difficulty":"vvi","year":"VVI 2026","question":"टॉलेन अभिकर्मक (Tollens' Reagent) के साथ रजत दर्पण (Silver Mirror) कौन बनाता है?","options":["कीटोन","ऐल्डिहाइड (Aldehyde)","ईथर","ऐल्केन"],"correctIndex":1,"explanation":"ऐल्डिहाइड अमोनियामय AgNO₃ को अपचयित कर धात्विक चाँदी (रजत दर्पण) बनाते हैं।"}],"shortQuestions":[{"id":"chem-exs-1","chapterId":2,"source":"ncert","difficulty":"ncert","year":"NCERT Exemplar","marks":2,"question":"राउल्ट का नियम (Raoult's Law) तथा आदर्श विलयन की दो विशेषताएँ लिखें।","answerPoints":["वाष्पशील द्रवों के विलयन में प्रत्येक घटक का आंशिक वाष्पदाब उसके मोल-अंश के समानुपाती होता है: P_A = P°_A · X_A।","आदर्श विलयन के लिए ΔH_mix = 0 तथा ΔV_mix = 0 होता है।"]},{"id":"chem-exs-2","chapterId":12,"source":"sentup","difficulty":"board","year":"BSEB Sent-Up 2025","marks":2,"question":"ऐल्डोल संघनन (Aldol Condensation) अभिक्रिया का रासायनिक समीकरण लिखें।","answerPoints":["α-हाइड्रोजन युक्त ऐल्डिहाइड तनु NaOH की उपस्थिति में β-हाइड्रॉक्सी ऐल्डिहाइड (ऐल्डोल) बनाते हैं।","2 CH₃CHO —(तनु NaOH)→ CH₃CH(OH)CH₂CHO (3-हाइड्रॉक्सीब्यूटेनल)।"]}],"longQuestions":[{"id":"chem-exl-1","chapterId":7,"source":"vvi","difficulty":"vvi","year":"VVI 2026","marks":5,"question":"संपर्क विधि (Contact Process) द्वारा सल्फ्यूरिक अम्ल (H₂SO₄) के औद्योगिक निर्माण के सिद्धांत व समीकरण लिखें।","answerPoints":["चरण 1: सल्फर/पायराइट का दहन: S + O₂ → SO₂।","चरण 2: V₂O₅ उत्प्रेरक, 720 K व 2 bar पर ऑक्सीकरण: 2SO₂ + O₂ ⇌ 2SO₃ (ΔH = -196.6 kJ)।","चरण 3: SO₃ को सांद्र H₂SO₄ में अवशोषित कर ओलियम (H₂S₂O₇) बनाना।","चरण 4: ओलियम का तनुकरण: H₂S₂O₇ + H₂O → 2H₂SO₄ (96-98% शुद्ध)।"]}]}
+{
+  "mcqs": [
+    {
+      "id": "pb-chemistry-m1",
+      "year": "BSEB 2012, 2016, 2020, 2024",
+      "variants": [],
+      "question": "निम्नलिखित में से कौन अक्रिस्टलीय (Amorphous) ठोस पदार्थ है?",
+      "questionEn": "Which of the following is an amorphous solid?",
+      "options": [
+        "काँच (Glass)",
+        "हीरा (Diamond)",
+        "ग्रेफाइट (Graphite)",
+        "साधारण नमक (NaCl)"
+      ],
+      "optionsEn": [
+        "Glass",
+        "Diamond",
+        "Graphite",
+        "Common salt (NaCl)"
+      ],
+      "correctIndex": 0,
+      "explanation": "काँच में लघु परासी व्यवस्था होती है, अतः यह अक्रिस्टलीय ठोस (अतिशीतित द्रव) है।",
+      "explanationEn": "Glass has short-range order and is an amorphous solid (supercooled liquid).",
+      "chapterId": 1,
+      "chapterTitle": "ठोस अवस्था",
+      "chapterTitleEn": "The Solid State",
+      "source": "NCERT Exemplar",
+      "difficulty": "Easy"
+    },
+    {
+      "id": "pb-chemistry-m2",
+      "year": "BSEB 2013, 2017, 2021, 2025",
+      "variants": [],
+      "question": "रवादार ठोसों में कुल ब्रेवैस जालकों (Bravais Lattices) की संख्या कितनी होती है?",
+      "questionEn": "What is the total number of Bravais lattices in crystals?",
+      "options": [
+        "14",
+        "7",
+        "3",
+        "23"
+      ],
+      "optionsEn": [
+        "14",
+        "7",
+        "3",
+        "23"
+      ],
+      "correctIndex": 0,
+      "explanation": "7 मूल क्रिस्टल तंत्रों से कुल 14 ब्रेवैस जालक बनते हैं।",
+      "explanationEn": "7 crystal systems give rise to 14 Bravais lattices in total.",
+      "chapterId": 1,
+      "chapterTitle": "ठोस अवस्था",
+      "chapterTitleEn": "The Solid State",
+      "source": "BSEB PYQ Bank",
+      "difficulty": "Medium"
+    },
+    {
+      "id": "pb-chemistry-m3",
+      "year": "BSEB 2014, 2018, 2022, 2026",
+      "variants": [],
+      "question": "किस आयनिक क्रिस्टल में शॉटकी एवं फ्रेंकल दोनों प्रकार के दोष पाए जाते हैं?",
+      "questionEn": "Which ionic crystal exhibits both Schottky and Frenkel defects?",
+      "options": [
+        "AgBr",
+        "NaCl",
+        "ZnS",
+        "KCl"
+      ],
+      "optionsEn": [
+        "AgBr",
+        "NaCl",
+        "ZnS",
+        "KCl"
+      ],
+      "correctIndex": 0,
+      "explanation": "AgBr में धनायन-ऋणायन आकार अनुपात मध्यवर्ती होने से दोनों दोष पाए जाते हैं।",
+      "explanationEn": "AgBr exhibits both Schottky and Frenkel defects.",
+      "chapterId": 1,
+      "chapterTitle": "ठोस अवस्था",
+      "chapterTitleEn": "The Solid State",
+      "source": "Board High-Yield",
+      "difficulty": "Hard"
+    },
+    {
+      "id": "pb-chemistry-m4",
+      "year": "BSEB 2015, 2019, 2023",
+      "variants": [],
+      "question": "फलक केंद्रित घनीय (FCC / HCP) जालक में संकुलन क्षमता तथा समन्वय संख्या क्रमशः होती है:",
+      "questionEn": "Packing efficiency and coordination number in an FCC/HCP lattice are respectively:",
+      "options": [
+        "74% तथा 12",
+        "68% तथा 8",
+        "52.4% तथा 6",
+        "74% तथा 8"
+      ],
+      "optionsEn": [
+        "74% and 12",
+        "68% and 8",
+        "52.4% and 6",
+        "74% and 8"
+      ],
+      "correctIndex": 0,
+      "explanation": "FCC/HCP में संकुलन क्षमता 74% तथा समन्वय संख्या 12 होती है।",
+      "explanationEn": "FCC/HCP has 74% packing efficiency and coordination number 12.",
+      "chapterId": 1,
+      "chapterTitle": "ठोस अवस्था",
+      "chapterTitleEn": "The Solid State",
+      "source": "NCERT Exemplar",
+      "difficulty": "Easy"
+    },
+    {
+      "id": "pb-chemistry-m5",
+      "year": "BSEB 2016, 2020, 2024",
+      "variants": [],
+      "question": "काय केंद्रित घनीय (BCC) एकक कोष्ठिका में परमाणुओं की संख्या (Z) एवं खाली जगह का प्रतिशत होता है:",
+      "questionEn": "In a BCC unit cell, number of atoms (Z) and percentage of empty space are:",
+      "options": [
+        "Z = 2 तथा 32%",
+        "Z = 4 तथा 26%",
+        "Z = 1 तथा 47.6%",
+        "Z = 2 तथा 68%"
+      ],
+      "optionsEn": [
+        "Z = 2 and 32%",
+        "Z = 4 and 26%",
+        "Z = 1 and 47.6%",
+        "Z = 2 and 68%"
+      ],
+      "correctIndex": 0,
+      "explanation": "BCC में Z = 2, भरा स्थान = 68%, अतः रिक्त स्थान = 100 - 68 = 32%।",
+      "explanationEn": "In BCC, Z = 2 and packing efficiency = 68%, leaving 32% empty space.",
+      "chapterId": 1,
+      "chapterTitle": "ठोस अवस्था",
+      "chapterTitleEn": "The Solid State",
+      "source": "BSEB PYQ Bank",
+      "difficulty": "Medium"
+    },
+    {
+      "id": "pb-chemistry-m6",
+      "year": "BSEB 2021",
+      "variants": [],
+      "question": "शॉटकी दोष (Schottky Defect) के कारण क्रिस्टल का घनत्व:",
+      "questionEn": "Due to Schottky defect, the density of a crystal:",
+      "options": [
+        "घट जाता है",
+        "बढ़ जाता है",
+        "अपरिवर्तित रहता है",
+        "शून्य हो जाता है"
+      ],
+      "optionsEn": [
+        "Decreases",
+        "Increases",
+        "Remains unchanged",
+        "Becomes zero"
+      ],
+      "correctIndex": 0,
+      "explanation": "समान संख्या में धनायन व ऋणायन क्रिस्टल से बाहर निकलने पर घनत्व घटता है।",
+      "explanationEn": "Equal cations and anions leave the lattice, so density decreases.",
+      "chapterId": 1,
+      "chapterTitle": "ठोस अवस्था",
+      "chapterTitleEn": "The Solid State",
+      "source": "Board High-Yield",
+      "difficulty": "Hard"
+    },
+    {
+      "id": "pb-chemistry-m7",
+      "year": "BSEB 2023",
+      "variants": [],
+      "question": "NaCl क्रिस्टल में Na⁺ तथा Cl⁻ की समन्वय संख्या होती है:",
+      "questionEn": "The coordination number of Na⁺ and Cl⁻ in NaCl crystal is:",
+      "options": [
+        "6 : 6",
+        "8 : 8",
+        "4 : 4",
+        "12 : 12"
+      ],
+      "optionsEn": [
+        "6 : 6",
+        "8 : 8",
+        "4 : 4",
+        "12 : 12"
+      ],
+      "correctIndex": 0,
+      "explanation": "NaCl (रॉक सॉल्ट) संरचना में प्रत्येक आयन 6 विपरीत आयनों से घिरा होता है (CsCl में 8:8)।",
+      "explanationEn": "In NaCl rock-salt lattice each ion has coordination number 6 (CsCl is 8:8).",
+      "chapterId": 1,
+      "chapterTitle": "ठोस अवस्था",
+      "chapterTitleEn": "The Solid State",
+      "source": "NCERT Exemplar",
+      "difficulty": "Easy"
+    },
+    {
+      "id": "pb-chemistry-m8",
+      "year": "BSEB 2025",
+      "variants": [],
+      "question": "षट्कोणीय निबिड़ संकुलित (hcp) संरचना में प्रत्येक परमाणु की उपसहसंयोजन संख्या है:",
+      "questionEn": "The coordination number of each atom in hexagonal close packed (hcp) structure is:",
+      "options": [
+        "12",
+        "8",
+        "6",
+        "4"
+      ],
+      "optionsEn": [
+        "12",
+        "8",
+        "6",
+        "4"
+      ],
+      "correctIndex": 0,
+      "explanation": "hcp तथा ccp दोनों में समन्वय संख्या 12 होती है।",
+      "explanationEn": "Coordination number in both hcp and ccp structures is 12.",
+      "chapterId": 1,
+      "chapterTitle": "ठोस अवस्था",
+      "chapterTitleEn": "The Solid State",
+      "source": "BSEB PYQ Bank",
+      "difficulty": "Medium"
+    },
+    {
+      "id": "pb-chemistry-m9",
+      "year": "Expected 2027",
+      "variants": [],
+      "question": "यदि किसी घनीय क्रिस्टल में N परमाणु हों, तो उसमें चतुष्फलकीय रिक्तियों की संख्या होगी:",
+      "questionEn": "If a close-packed crystal has N atoms, the number of tetrahedral voids is:",
+      "options": [
+        "2N",
+        "N",
+        "N/2",
+        "4N"
+      ],
+      "optionsEn": [
+        "2N",
+        "N",
+        "N/2",
+        "4N"
+      ],
+      "correctIndex": 0,
+      "explanation": "N गोलों के लिए अष्टफलकीय रिक्ति = N तथा चतुष्फलकीय रिक्ति = 2N होती है।",
+      "explanationEn": "For N spheres, octahedral voids = N and tetrahedral voids = 2N.",
+      "chapterId": 1,
+      "chapterTitle": "ठोस अवस्था",
+      "chapterTitleEn": "The Solid State",
+      "source": "Board High-Yield",
+      "difficulty": "Hard"
+    },
+    {
+      "id": "pb-chemistry-m10",
+      "year": "Expected 2027",
+      "variants": [],
+      "question": "निम्नलिखित में कौन लौहचुंबकीय (Ferromagnetic) ऑक्साइड है जिसका उपयोग ऑडियो टेप में होता है?",
+      "questionEn": "Which of the following is a ferromagnetic oxide used in magnetic tapes?",
+      "options": [
+        "CrO₂",
+        "TiO₂",
+        "MnO",
+        "NaCl"
+      ],
+      "optionsEn": [
+        "CrO₂",
+        "TiO₂",
+        "MnO",
+        "NaCl"
+      ],
+      "correctIndex": 0,
+      "explanation": "क्रोमियम डाइऑक्साइड (CrO₂) प्रबल लौहचुंबकीय पदार्थ है।",
+      "explanationEn": "Chromium dioxide (CrO₂) is strongly ferromagnetic and used in magnetic tapes.",
+      "chapterId": 1,
+      "chapterTitle": "ठोस अवस्था",
+      "chapterTitleEn": "The Solid State",
+      "source": "NCERT Exemplar",
+      "difficulty": "Easy"
+    },
+    {
+      "id": "pb-chemistry-m11",
+      "year": "BSEB 2012, 2016, 2020, 2024",
+      "variants": [],
+      "question": "निम्नलिखित में से कौन-सा अणुसंख्यक गुणधर्म (Colligative Property) है?",
+      "questionEn": "Which of the following is a colligative property?",
+      "options": [
+        "परासरण दाब (Osmotic Pressure)",
+        "पृष्ठ तनाव",
+        "श्यानता",
+        "प्रकाशिक क्रियाशीलता"
+      ],
+      "optionsEn": [
+        "Osmotic pressure",
+        "Surface tension",
+        "Viscosity",
+        "Optical activity"
+      ],
+      "correctIndex": 0,
+      "explanation": "वाष्प दाब अवनमन, क्वथनांक उन्नयन, हिमांक अवनमन व परासरण दाब चारों अणुसंख्यक गुणधर्म हैं।",
+      "explanationEn": "Relative lowering of VP, ΔT_b, ΔT_f, and osmotic pressure are the four colligative properties.",
+      "chapterId": 2,
+      "chapterTitle": "विलयन",
+      "chapterTitleEn": "Solutions",
+      "source": "BSEB PYQ Bank",
+      "difficulty": "Medium"
+    },
+    {
+      "id": "pb-chemistry-m12",
+      "year": "BSEB 2013, 2017, 2021, 2025",
+      "variants": [],
+      "question": "निम्नलिखित में से कौन-सी सांद्रता इकाई ताप से प्रभावित नहीं होती?",
+      "questionEn": "Which concentration unit is independent of temperature?",
+      "options": [
+        "मोललता (Molality)",
+        "मोलरता (Molarity)",
+        "नॉर्मलता (Normality)",
+        "फॉर्मलता"
+      ],
+      "optionsEn": [
+        "Molality",
+        "Molarity",
+        "Normality",
+        "Formality"
+      ],
+      "correctIndex": 0,
+      "explanation": "मोललता द्रव्यमान (kg) पर आधारित है जो ताप के साथ नहीं बदलता।",
+      "explanationEn": "Molality depends on mass (kg), which does not vary with temperature.",
+      "chapterId": 2,
+      "chapterTitle": "विलयन",
+      "chapterTitleEn": "Solutions",
+      "source": "Board High-Yield",
+      "difficulty": "Hard"
+    },
+    {
+      "id": "pb-chemistry-m13",
+      "year": "BSEB 2014, 2018, 2022, 2026",
+      "variants": [],
+      "question": "परासरण दाब (π) का सही समीकरण है:",
+      "questionEn": "The correct equation for osmotic pressure (π) is:",
+      "options": [
+        "π = CRT",
+        "π = C / RT",
+        "π = RT / C",
+        "π = CT / R"
+      ],
+      "optionsEn": [
+        "π = CRT",
+        "π = C / RT",
+        "π = RT / C",
+        "π = CT / R"
+      ],
+      "correctIndex": 0,
+      "explanation": "वांट हॉफ समीकरण के अनुसार परासरण दाब π = CRT = (n/V)RT होता है।",
+      "explanationEn": "By van't Hoff equation, osmotic pressure π = CRT.",
+      "chapterId": 2,
+      "chapterTitle": "विलयन",
+      "chapterTitleEn": "Solutions",
+      "source": "NCERT Exemplar",
+      "difficulty": "Easy"
+    },
+    {
+      "id": "pb-chemistry-m14",
+      "year": "BSEB 2015, 2019, 2023",
+      "variants": [],
+      "question": "BaCl₂ या Ca(NO₃)₂ के पूर्ण वियोजन पर वांट हॉफ गुणांक (i) का मान होता है:",
+      "questionEn": "The van't Hoff factor (i) for complete dissociation of BaCl₂ or Ca(NO₃)₂ is:",
+      "options": [
+        "3",
+        "2",
+        "1",
+        "4"
+      ],
+      "optionsEn": [
+        "3",
+        "2",
+        "1",
+        "4"
+      ],
+      "correctIndex": 0,
+      "explanation": "BaCl₂ → Ba²⁺ + 2Cl⁻ से कुल 3 आयन बनते हैं, अतः i = 3।",
+      "explanationEn": "BaCl₂ dissociates into 1 Ba²⁺ + 2 Cl⁻ = 3 ions, so i = 3.",
+      "chapterId": 2,
+      "chapterTitle": "विलयन",
+      "chapterTitleEn": "Solutions",
+      "source": "BSEB PYQ Bank",
+      "difficulty": "Medium"
+    },
+    {
+      "id": "pb-chemistry-m15",
+      "year": "BSEB 2016, 2020, 2024",
+      "variants": [],
+      "question": "आदर्श विलयन का निम्न में से कौन-सा गुण है?",
+      "questionEn": "Which property holds for an ideal solution?",
+      "options": [
+        "यह राउल्ट के नियम का पालन करता है (ΔH_mix = 0)",
+        "ΔH_mix > 0",
+        "ΔV_mix < 0",
+        "राउल्ट नियम का पालन नहीं करता"
+      ],
+      "optionsEn": [
+        "It obeys Raoult's law (ΔH_mix = 0)",
+        "ΔH_mix > 0",
+        "ΔV_mix < 0",
+        "Does not obey Raoult's law"
+      ],
+      "correctIndex": 0,
+      "explanation": "आदर्श विलयन राउल्ट नियम का पालन करते हैं तथा ΔH_mix = 0 व ΔV_mix = 0 होता है।",
+      "explanationEn": "Ideal solutions obey Raoult's law with ΔH_mix = 0 and ΔV_mix = 0.",
+      "chapterId": 2,
+      "chapterTitle": "विलयन",
+      "chapterTitleEn": "Solutions",
+      "source": "Board High-Yield",
+      "difficulty": "Hard"
+    },
+    {
+      "id": "pb-chemistry-m16",
+      "year": "BSEB 2021",
+      "variants": [],
+      "question": "समुद्री जल से शुद्ध पेयजल प्राप्त करने की प्रक्रिया कहलाती है:",
+      "questionEn": "The process of obtaining pure drinking water from sea water is called:",
+      "options": [
+        "प्रतिलोम परासरण (Reverse Osmosis)",
+        "परासरण",
+        "अपोहन",
+        "आसवन"
+      ],
+      "optionsEn": [
+        "Reverse Osmosis (RO)",
+        "Osmosis",
+        "Dialysis",
+        "Distillation"
+      ],
+      "correctIndex": 0,
+      "explanation": "विलयन पर परासरण दाब से अधिक दाब लगाने पर शुद्ध विलायक बाहर आता है (प्रतिलोम परासरण)।",
+      "explanationEn": "Applying pressure greater than osmotic pressure forces pure water out (Reverse Osmosis).",
+      "chapterId": 2,
+      "chapterTitle": "विलयन",
+      "chapterTitleEn": "Solutions",
+      "source": "NCERT Exemplar",
+      "difficulty": "Easy"
+    },
+    {
+      "id": "pb-chemistry-m17",
+      "year": "BSEB 2023",
+      "variants": [],
+      "question": "समान ताप पर जिन विलयनों का परासरण दाब समान होता है, वे कहलाते हैं:",
+      "questionEn": "Solutions having equal osmotic pressure at the same temperature are called:",
+      "options": [
+        "समपरासरी (Isotonic)",
+        "अतिपरासरी",
+        "अल्पपरासरी",
+        "संतृप्त"
+      ],
+      "optionsEn": [
+        "Isotonic",
+        "Hypertonic",
+        "Hypotonic",
+        "Saturated"
+      ],
+      "correctIndex": 0,
+      "explanation": "समान परासरण दाब (π₁ = π₂) वाले विलयन समपरासरी कहलाते हैं (जैसे 0.9% NaCl रक्त के समपरासरी)।",
+      "explanationEn": "Solutions with equal osmotic pressure (π₁ = π₂) are isotonic.",
+      "chapterId": 2,
+      "chapterTitle": "विलयन",
+      "chapterTitleEn": "Solutions",
+      "source": "BSEB PYQ Bank",
+      "difficulty": "Medium"
+    },
+    {
+      "id": "pb-chemistry-m18",
+      "year": "BSEB 2025",
+      "variants": [],
+      "question": "शुद्ध जल की मोलरता (Molarity of pure water) कितनी होती है?",
+      "questionEn": "What is the molarity of pure water?",
+      "options": [
+        "55.55 M",
+        "18 M",
+        "50 M",
+        "100 M"
+      ],
+      "optionsEn": [
+        "55.55 M",
+        "18 M",
+        "50 M",
+        "100 M"
+      ],
+      "correctIndex": 0,
+      "explanation": "1000 g जल / 18 g·mol⁻¹ = 55.55 mol/L = 55.55 M।",
+      "explanationEn": "1000 g water / 18 g·mol⁻¹ = 55.55 M.",
+      "chapterId": 2,
+      "chapterTitle": "विलयन",
+      "chapterTitleEn": "Solutions",
+      "source": "Board High-Yield",
+      "difficulty": "Hard"
+    },
+    {
+      "id": "pb-chemistry-m19",
+      "year": "Expected 2027",
+      "variants": [],
+      "question": "निम्नलिखित 0.1 M जलीय विलयनों में किसका हिमांक सबसे कम (तथा क्वथनांक सबसे अधिक) होगा?",
+      "questionEn": "Among the following 0.1 M aqueous solutions, which has the lowest freezing point (and highest boiling point)?",
+      "options": [
+        "Al₂(SO₄)₃ (i = 5)",
+        "BaCl₂ (i = 3)",
+        "NaCl (i = 2)",
+        "ग्लूकोज (i = 1)"
+      ],
+      "optionsEn": [
+        "Al₂(SO₄)₃ (i = 5)",
+        "BaCl₂ (i = 3)",
+        "NaCl (i = 2)",
+        "Glucose (i = 1)"
+      ],
+      "correctIndex": 0,
+      "explanation": "Al₂(SO₄)₃ सर्वाधिक 5 आयन देता है (i=5), अतः ΔT_f और ΔT_b सर्वाधिक होंगे।",
+      "explanationEn": "Al₂(SO₄)₃ yields 5 ions (i=5), causing largest ΔT_f and ΔT_b.",
+      "chapterId": 2,
+      "chapterTitle": "विलयन",
+      "chapterTitleEn": "Solutions",
+      "source": "NCERT Exemplar",
+      "difficulty": "Easy"
+    },
+    {
+      "id": "pb-chemistry-m20",
+      "year": "Expected 2027",
+      "variants": [],
+      "question": "क्लोरोफॉर्म तथा एसीटोन का मिश्रण राउल्ट के नियम से कैसा विचलन दर्शाता है?",
+      "questionEn": "A mixture of chloroform and acetone shows which deviation from Raoult's law?",
+      "options": [
+        "ऋणात्मक विचलन (H-बंध के कारण)",
+        "धनात्मक विचलन",
+        "आदर्श व्यवहार",
+        "शून्य विचलन"
+      ],
+      "optionsEn": [
+        "Negative deviation (due to H-bonding)",
+        "Positive deviation",
+        "Ideal behaviour",
+        "Zero deviation"
+      ],
+      "correctIndex": 0,
+      "explanation": "क्लोरोफॉर्म व एसीटोन के बीच नया H-बंध बनता है जिससे वाष्प दाब घटता है (ऋणात्मक विचलन)।",
+      "explanationEn": "Hydrogen bonding forms between chloroform and acetone, lowering vapour pressure (negative deviation).",
+      "chapterId": 2,
+      "chapterTitle": "विलयन",
+      "chapterTitleEn": "Solutions",
+      "source": "BSEB PYQ Bank",
+      "difficulty": "Medium"
+    },
+    {
+      "id": "pb-chemistry-m21",
+      "year": "BSEB 2012, 2016, 2020, 2024",
+      "variants": [],
+      "question": "एक फैराडे (1 Faraday) विद्युत धारा लगभग कितने कूलॉम के बराबर होती है?",
+      "questionEn": "One Faraday (1 F) of electricity is approximately equal to:",
+      "options": [
+        "96,500 कूलॉम",
+        "9650 कूलॉम",
+        "19,300 कूलॉम",
+        "6.022 × 10²³ कूलॉम"
+      ],
+      "optionsEn": [
+        "96,500 Coulombs",
+        "9,650 Coulombs",
+        "19,300 Coulombs",
+        "6.022 × 10²³ Coulombs"
+      ],
+      "correctIndex": 0,
+      "explanation": "1 मोल इलेक्ट्रॉन का आवेश = N_A × e ≈ 96,500 C = 1 फैराडे।",
+      "explanationEn": "Charge on 1 mole of electrons = N_A × e ≈ 96,500 C = 1 Faraday.",
+      "chapterId": 3,
+      "chapterTitle": "वैद्युत रसायन",
+      "chapterTitleEn": "Electrochemistry",
+      "source": "Board High-Yield",
+      "difficulty": "Hard"
+    },
+    {
+      "id": "pb-chemistry-m22",
+      "year": "BSEB 2013, 2017, 2021, 2025",
+      "variants": [],
+      "question": "फैराडे के विद्युत अपघटन का द्वितीय नियम संबंधित है:",
+      "questionEn": "Faraday's second law of electrolysis is related to:",
+      "options": [
+        "विद्युत अपघट्य के समतुल्य भार से",
+        "धनायन के वेग से",
+        "ऋणायन के परमाणु भार से",
+        "इलेक्ट्रॉन के वेग से"
+      ],
+      "optionsEn": [
+        "Equivalent weight of electrolyte",
+        "Speed of cation",
+        "Atomic weight of anion",
+        "Speed of electron"
+      ],
+      "correctIndex": 0,
+      "explanation": "द्वितीय नियम के अनुसार W₁/W₂ = E₁/E₂ (समतुल्य भार के समानुपाती)।",
+      "explanationEn": "By Faraday's 2nd law, W₁/W₂ = E₁/E₂ (proportional to equivalent weight).",
+      "chapterId": 3,
+      "chapterTitle": "वैद्युत रसायन",
+      "chapterTitleEn": "Electrochemistry",
+      "source": "NCERT Exemplar",
+      "difficulty": "Easy"
+    },
+    {
+      "id": "pb-chemistry-m23",
+      "year": "BSEB 2014, 2018, 2022, 2026",
+      "variants": [],
+      "question": "मोलर चालकता (Λ_m) का मात्रक है:",
+      "questionEn": "The unit of molar conductivity (Λ_m) is:",
+      "options": [
+        "Ω⁻¹·cm²·mol⁻¹ (S·cm²·mol⁻¹)",
+        "Ω⁻¹·cm⁻¹",
+        "cm⁻¹",
+        "Ω·cm"
+      ],
+      "optionsEn": [
+        "Ω⁻¹·cm²·mol⁻¹ (S·cm²·mol⁻¹)",
+        "Ω⁻¹·cm⁻¹",
+        "cm⁻¹",
+        "Ω·cm"
+      ],
+      "correctIndex": 0,
+      "explanation": "Λ_m = κ × 1000 / M का मात्रक S·cm²·mol⁻¹ होता है।",
+      "explanationEn": "Unit of molar conductivity Λ_m is S·cm²·mol⁻¹.",
+      "chapterId": 3,
+      "chapterTitle": "वैद्युत रसायन",
+      "chapterTitleEn": "Electrochemistry",
+      "source": "BSEB PYQ Bank",
+      "difficulty": "Medium"
+    },
+    {
+      "id": "pb-chemistry-m24",
+      "year": "BSEB 2015, 2019, 2023",
+      "variants": [],
+      "question": "मानक हाइड्रोजन इलेक्ट्रोड (SHE) का इलेक्ट्रोड विभव कितना माना जाता है?",
+      "questionEn": "The standard electrode potential of Standard Hydrogen Electrode (SHE) is taken as:",
+      "options": [
+        "0.00 V",
+        "+1.10 V",
+        "-0.76 V",
+        "+0.34 V"
+      ],
+      "optionsEn": [
+        "0.00 V",
+        "+1.10 V",
+        "-0.76 V",
+        "+0.34 V"
+      ],
+      "correctIndex": 0,
+      "explanation": "सभी तापों पर मानक हाइड्रोजन इलेक्ट्रोड का विभव स्वेच्छा से 0.00 V माना जाता है।",
+      "explanationEn": "Standard Hydrogen Electrode (SHE) is assigned 0.00 V at all temperatures.",
+      "chapterId": 3,
+      "chapterTitle": "वैद्युत रसायन",
+      "chapterTitleEn": "Electrochemistry",
+      "source": "Board High-Yield",
+      "difficulty": "Hard"
+    },
+    {
+      "id": "pb-chemistry-m25",
+      "year": "BSEB 2016, 2020, 2024",
+      "variants": [],
+      "question": "निम्नलिखित में कौन द्वितीयक (Rechargeable) सेल है?",
+      "questionEn": "Which of the following is a secondary (rechargeable) cell?",
+      "options": [
+        "लेड स्टोरेज बैटरी (सीसा संचायक)",
+        "लेक्लांशी सेल (शुष्क सेल)",
+        "सांद्रण सेल",
+        "डेनियल सेल"
+      ],
+      "optionsEn": [
+        "Lead storage battery",
+        "Leclanche dry cell",
+        "Concentration cell",
+        "Daniell cell"
+      ],
+      "correctIndex": 0,
+      "explanation": "लेड स्टोरेज बैटरी को बाह्य धारा प्रवाहित कर बार-बार आवेशित किया जा सकता है।",
+      "explanationEn": "Lead storage battery can be recharged repeatedly.",
+      "chapterId": 3,
+      "chapterTitle": "वैद्युत रसायन",
+      "chapterTitleEn": "Electrochemistry",
+      "source": "NCERT Exemplar",
+      "difficulty": "Easy"
+    },
+    {
+      "id": "pb-chemistry-m26",
+      "year": "BSEB 2021",
+      "variants": [],
+      "question": "सेल स्थिरांक (Cell Constant) का मात्रक है:",
+      "questionEn": "The unit of cell constant is:",
+      "options": [
+        "cm⁻¹ (या m⁻¹)",
+        "Ω⁻¹·cm⁻¹",
+        "Ω·cm",
+        "S·cm²"
+      ],
+      "optionsEn": [
+        "cm⁻¹ (or m⁻¹)",
+        "Ω⁻¹·cm⁻¹",
+        "Ω·cm",
+        "S·cm²"
+      ],
+      "correctIndex": 0,
+      "explanation": "सेल स्थिरांक G* = l / A ⇒ cm / cm² = cm⁻¹।",
+      "explanationEn": "Cell constant G* = l/A has unit cm⁻¹ or m⁻¹.",
+      "chapterId": 3,
+      "chapterTitle": "वैद्युत रसायन",
+      "chapterTitleEn": "Electrochemistry",
+      "source": "BSEB PYQ Bank",
+      "difficulty": "Medium"
+    },
+    {
+      "id": "pb-chemistry-m27",
+      "year": "BSEB 2023",
+      "variants": [],
+      "question": "Al³⁺ के 1 मोल को Al में अपचयित करने के लिए कितने फैराडे आवेश की आवश्यकता होगी?",
+      "questionEn": "How many Faradays of charge are needed to reduce 1 mole of Al³⁺ to Al?",
+      "options": [
+        "3 F",
+        "1 F",
+        "2 F",
+        "6 F"
+      ],
+      "optionsEn": [
+        "3 F",
+        "1 F",
+        "2 F",
+        "6 F"
+      ],
+      "correctIndex": 0,
+      "explanation": "Al³⁺ + 3e⁻ → Al, अतः 3 मोल इलेक्ट्रॉन = 3 F आवेश चाहिए।",
+      "explanationEn": "Al³⁺ + 3e⁻ → Al requires 3 moles of electrons = 3 F.",
+      "chapterId": 3,
+      "chapterTitle": "वैद्युत रसायन",
+      "chapterTitleEn": "Electrochemistry",
+      "source": "Board High-Yield",
+      "difficulty": "Hard"
+    },
+    {
+      "id": "pb-chemistry-m28",
+      "year": "BSEB 2025",
+      "variants": [],
+      "question": "लोहे पर जंग लगने से बचाने के लिए जिंक की परत चढ़ाने की प्रक्रिया कहलाती है:",
+      "questionEn": "The process of coating iron with zinc to prevent rusting is called:",
+      "options": [
+        "गैल्वनीकरण (Galvanization)",
+        "वैद्युत अपघटन",
+        "अपोहन",
+        "निस्तापन"
+      ],
+      "optionsEn": [
+        "Galvanization",
+        "Electrolysis",
+        "Dialysis",
+        "Calcination"
+      ],
+      "correctIndex": 0,
+      "explanation": "जिंक अधिक क्रियाशील होने से स्वयं ऑक्सीकृत होकर लोहे को जंग से बचाता है।",
+      "explanationEn": "Zinc acts as sacrificial anode protecting iron from rusting (galvanization).",
+      "chapterId": 3,
+      "chapterTitle": "वैद्युत रसायन",
+      "chapterTitleEn": "Electrochemistry",
+      "source": "NCERT Exemplar",
+      "difficulty": "Easy"
+    },
+    {
+      "id": "pb-chemistry-m29",
+      "year": "Expected 2027",
+      "variants": [],
+      "question": "तनुता (Dilution) बढ़ाने पर विद्युत अपघट्य विलयन की विशिष्ट चालकता (κ) तथा मोलर चालकता (Λ_m) क्रमशः:",
+      "questionEn": "On increasing dilution, specific conductivity (κ) and molar conductivity (Λ_m) of an electrolyte respectively:",
+      "options": [
+        "घटती है तथा बढ़ती है",
+        "बढ़ती है तथा घटती है",
+        "दोनों बढ़ती हैं",
+        "दोनों घटती हैं"
+      ],
+      "optionsEn": [
+        "Decreases and increases",
+        "Increases and decreases",
+        "Both increase",
+        "Both decrease"
+      ],
+      "correctIndex": 0,
+      "explanation": "तनुता पर प्रति एकांक आयतन आयन घटते हैं (κ घटती है), पर कुल आयतन बढ़ने से Λ_m बढ़ती है।",
+      "explanationEn": "Dilution lowers ions per unit volume (κ drops) while increasing total volume (Λ_m rises).",
+      "chapterId": 3,
+      "chapterTitle": "वैद्युत रसायन",
+      "chapterTitleEn": "Electrochemistry",
+      "source": "BSEB PYQ Bank",
+      "difficulty": "Medium"
+    },
+    {
+      "id": "pb-chemistry-m30",
+      "year": "Expected 2027",
+      "variants": [],
+      "question": "डैनियल सेल (Zn | Zn²⁺ || Cu²⁺ | Cu) का मानक EMF (E°_cell) होता है:",
+      "questionEn": "The standard EMF (E°_cell) of a Daniell cell (Zn|Zn²⁺||Cu²⁺|Cu) is:",
+      "options": [
+        "1.10 V",
+        "0.76 V",
+        "0.34 V",
+        "2.20 V"
+      ],
+      "optionsEn": [
+        "1.10 V",
+        "0.76 V",
+        "0.34 V",
+        "2.20 V"
+      ],
+      "correctIndex": 0,
+      "explanation": "E°_cell = E°(Cu²⁺/Cu) - E°(Zn²⁺/Zn) = 0.34 - (-0.76) = 1.10 V।",
+      "explanationEn": "E°_cell = 0.34 - (-0.76) = 1.10 V.",
+      "chapterId": 3,
+      "chapterTitle": "वैद्युत रसायन",
+      "chapterTitleEn": "Electrochemistry",
+      "source": "Board High-Yield",
+      "difficulty": "Hard"
+    },
+    {
+      "id": "pb-chemistry-m31",
+      "year": "BSEB 2012, 2016, 2020, 2024",
+      "variants": [],
+      "question": "प्रथम कोटि की अभिक्रिया के लिए अर्द्ध-आयु (t₁/₂) का मान होता है:",
+      "questionEn": "The half-life (t₁/₂) for a first-order reaction is:",
+      "options": [
+        "0.693 / k (प्रारंभिक सांद्रता से स्वतंत्र)",
+        "[R]₀ / 2k",
+        "1 / k[R]₀",
+        "0.693 × k"
+      ],
+      "optionsEn": [
+        "0.693 / k (independent of initial conc.)",
+        "[R]₀ / 2k",
+        "1 / k[R]₀",
+        "0.693 × k"
+      ],
+      "correctIndex": 0,
+      "explanation": "प्रथम कोटि अभिक्रिया का अर्द्ध-आयु t₁/₂ = 0.693/k होता है जो प्रारंभिक सांद्रता पर निर्भर नहीं करता।",
+      "explanationEn": "First-order half-life t₁/₂ = 0.693/k is independent of initial concentration.",
+      "chapterId": 4,
+      "chapterTitle": "रासायनिक बलगतिकी",
+      "chapterTitleEn": "Chemical Kinetics",
+      "source": "NCERT Exemplar",
+      "difficulty": "Easy"
+    },
+    {
+      "id": "pb-chemistry-m32",
+      "year": "BSEB 2013, 2017, 2021, 2025",
+      "variants": [],
+      "question": "प्रथम कोटि अभिक्रिया के वेग स्थिरांक (k) का मात्रक होता है:",
+      "questionEn": "The unit of rate constant (k) for a first-order reaction is:",
+      "options": [
+        "समय⁻¹ (s⁻¹)",
+        "mol·L⁻¹·s⁻¹",
+        "L·mol⁻¹·s⁻¹",
+        "L²·mol⁻²·s⁻¹"
+      ],
+      "optionsEn": [
+        "time⁻¹ (s⁻¹)",
+        "mol·L⁻¹·s⁻¹",
+        "L·mol⁻¹·s⁻¹",
+        "L²·mol⁻²·s⁻¹"
+      ],
+      "correctIndex": 0,
+      "explanation": "(mol·L⁻¹)^(1-1)·s⁻¹ = s⁻¹।",
+      "explanationEn": "For n=1, unit = (mol·L⁻¹)^(1-1)·s⁻¹ = s⁻¹.",
+      "chapterId": 4,
+      "chapterTitle": "रासायनिक बलगतिकी",
+      "chapterTitleEn": "Chemical Kinetics",
+      "source": "BSEB PYQ Bank",
+      "difficulty": "Medium"
+    },
+    {
+      "id": "pb-chemistry-m33",
+      "year": "BSEB 2014, 2018, 2022, 2026",
+      "variants": [],
+      "question": "शून्य कोटि की अभिक्रिया के वेग स्थिरांक (k) की इकाई होती है:",
+      "questionEn": "The unit of rate constant (k) for a zero-order reaction is:",
+      "options": [
+        "mol·L⁻¹·s⁻¹",
+        "s⁻¹",
+        "L·mol⁻¹·s⁻¹",
+        "मात्रकहीन"
+      ],
+      "optionsEn": [
+        "mol·L⁻¹·s⁻¹",
+        "s⁻¹",
+        "L·mol⁻¹·s⁻¹",
+        "Unitless"
+      ],
+      "correctIndex": 0,
+      "explanation": "शून्य कोटि (n=0) में k का मात्रक अभिक्रिया दर के मात्रक (mol·L⁻¹·s⁻¹) के समान होता है।",
+      "explanationEn": "For zero order (n=0), unit of k equals rate unit: mol·L⁻¹·s⁻¹.",
+      "chapterId": 4,
+      "chapterTitle": "रासायनिक बलगतिकी",
+      "chapterTitleEn": "Chemical Kinetics",
+      "source": "Board High-Yield",
+      "difficulty": "Hard"
+    },
+    {
+      "id": "pb-chemistry-m34",
+      "year": "BSEB 2015, 2019, 2023",
+      "variants": [],
+      "question": "अभिक्रिया H₂(g) + Cl₂(g) —(सूर्य प्रकाश)→ 2HCl की कोटि होती है:",
+      "questionEn": "The order of the photochemical reaction H₂(g) + Cl₂(g) —(hν)→ 2HCl is:",
+      "options": [
+        "शून्य (0)",
+        "1",
+        "2",
+        "3"
+      ],
+      "optionsEn": [
+        "Zero (0)",
+        "1",
+        "2",
+        "3"
+      ],
+      "correctIndex": 0,
+      "explanation": "सूर्य प्रकाश में H₂ व Cl₂ की अभिक्रिया सांद्रता से स्वतंत्र (शून्य कोटि) होती है।",
+      "explanationEn": "Photochemical H₂ + Cl₂ → 2HCl is independent of reactant concentration (zero order).",
+      "chapterId": 4,
+      "chapterTitle": "रासायनिक बलगतिकी",
+      "chapterTitleEn": "Chemical Kinetics",
+      "source": "NCERT Exemplar",
+      "difficulty": "Easy"
+    },
+    {
+      "id": "pb-chemistry-m35",
+      "year": "BSEB 2016, 2020, 2024",
+      "variants": [],
+      "question": "आर्हीनियस का समीकरण है:",
+      "questionEn": "The Arrhenius equation is:",
+      "options": [
+        "k = A · e^(-E_a / RT)",
+        "k = A · e^(E_a / RT)",
+        "k = A · E_a / RT",
+        "k = e^(-RT / E_a)"
+      ],
+      "optionsEn": [
+        "k = A · e^(-E_a / RT)",
+        "k = A · e^(E_a / RT)",
+        "k = A · E_a / RT",
+        "k = e^(-RT / E_a)"
+      ],
+      "correctIndex": 0,
+      "explanation": "आर्हीनियस समीकरण वेग स्थिरांक व ताप का संबंध k = A·e^(-E_a/RT) दर्शाता है।",
+      "explanationEn": "Arrhenius equation relates rate constant and temperature: k = A·e^(-E_a/RT).",
+      "chapterId": 4,
+      "chapterTitle": "रासायनिक बलगतिकी",
+      "chapterTitleEn": "Chemical Kinetics",
+      "source": "BSEB PYQ Bank",
+      "difficulty": "Medium"
+    },
+    {
+      "id": "pb-chemistry-m36",
+      "year": "BSEB 2021",
+      "variants": [],
+      "question": "किसी अभिक्रिया का वेग = k[A]²[B]¹ हो, तो अभिक्रिया की कुल कोटि होगी:",
+      "questionEn": "If rate = k[A]²[B]¹, the overall order of the reaction is:",
+      "options": [
+        "3",
+        "2",
+        "1",
+        "0"
+      ],
+      "optionsEn": [
+        "3",
+        "2",
+        "1",
+        "0"
+      ],
+      "correctIndex": 0,
+      "explanation": "कुल कोटि = घातांकों का योग = 2 + 1 = 3।",
+      "explanationEn": "Overall order = sum of exponents = 2 + 1 = 3.",
+      "chapterId": 4,
+      "chapterTitle": "रासायनिक बलगतिकी",
+      "chapterTitleEn": "Chemical Kinetics",
+      "source": "Board High-Yield",
+      "difficulty": "Hard"
+    }
+  ],
+  "shortQuestions": [
+    {
+      "id": "pb-chemistry-s1",
+      "year": "BSEB 2012, 2016, 2020, 2024",
+      "variants": [],
+      "question": "शॉटकी दोष तथा फ्रेंकल दोष में दो प्रमुख अंतर लिखें।",
+      "questionEn": "Write two main differences between Schottky and Frenkel defects.",
+      "answerPoints": [
+        "1. शॉटकी दोष में धनायन व ऋणायन क्रिस्टल से बाहर निकल जाते हैं जिससे घनत्व घटता है (उदा. NaCl); फ्रेंकल दोष में धनायन अंतराकाशी स्थल में चला जाता है जिससे घनत्व अपरिवर्तित रहता है (उदा. ZnS)।",
+        "2. शॉटकी दोष उच्च समन्वय संख्या वाले क्रिस्टलों में होता है, जबकि फ्रेंकल दोष निम्न समन्वय संख्या वाले क्रिस्टलों में होता है।"
+      ],
+      "answerPointsEn": [
+        "1. In Schottky defect ions leave the lattice decreasing density (NaCl); in Frenkel defect cation shifts to interstitial site keeping density unchanged (ZnS).",
+        "2. Schottky occurs in high coordination solids; Frenkel in low coordination solids with large size difference."
+      ],
+      "chapterId": 1,
+      "chapterTitle": "ठोस अवस्था",
+      "chapterTitleEn": "The Solid State",
+      "source": "NCERT Exemplar",
+      "difficulty": "Easy"
+    },
+    {
+      "id": "pb-chemistry-s2",
+      "year": "BSEB 2014, 2018, 2023",
+      "variants": [],
+      "question": "क्रिस्टलीय तथा अक्रिस्टलीय ठोसों में दो अंतर लिखें।",
+      "questionEn": "Write two differences between crystalline and amorphous solids.",
+      "answerPoints": [
+        "1. क्रिस्टलीय ठोसों में दीर्घ परासी व्यवस्था व निश्चित गलनांक होता है (NaCl, हीरा); अक्रिस्टलीय में लघु परासी व्यवस्था व अनिश्चित गलनांक होता है (काँच, रबड़)।",
+        "2. क्रिस्टलीय ठोस विषमदैशिक (Anisotropic) जबकि अक्रिस्टलीय समदैशिक (Isotropic) होते हैं।"
+      ],
+      "answerPointsEn": [
+        "1. Crystalline solids have long-range order and sharp melting points (NaCl, diamond); amorphous have short-range order and soften over a range (glass, rubber).",
+        "2. Crystalline solids are anisotropic whereas amorphous solids are isotropic."
+      ],
+      "chapterId": 1,
+      "chapterTitle": "ठोस अवस्था",
+      "chapterTitleEn": "The Solid State",
+      "source": "BSEB PYQ Bank",
+      "difficulty": "Medium"
+    },
+    {
+      "id": "pb-chemistry-s3",
+      "year": "BSEB 2015, 2019, 2025",
+      "variants": [],
+      "question": "F-केंद्र (F-Centre) क्या है? इसके कारण NaCl पीला क्यों दिखाई देता है?",
+      "questionEn": "What is an F-centre? Why does NaCl appear yellow due to it?",
+      "answerPoints": [
+        "धातु आधिक्य दोष में ऋणायन रिक्ति में फँसा अयुग्मित इलेक्ट्रॉन F-केंद्र कहलाता है। जब NaCl को Na वाष्प में गर्म करते हैं, तो Cl⁻ स्थान पर इलेक्ट्रॉन फँसकर दृश्य प्रकाश अवशोषित करता है और पीला रंग देता है।"
+      ],
+      "answerPointsEn": [
+        "An unpaired electron trapped in an anionic vacancy due to metal excess defect is an F-centre. In NaCl heated in Na vapour, trapped electrons absorb light and impart yellow colour."
+      ],
+      "chapterId": 1,
+      "chapterTitle": "ठोस अवस्था",
+      "chapterTitleEn": "The Solid State",
+      "source": "Board High-Yield",
+      "difficulty": "Hard"
+    },
+    {
+      "id": "pb-chemistry-s4",
+      "year": "BSEB 2022",
+      "variants": [],
+      "question": "काँच को अतिशीतित द्रव (Supercooled Liquid) क्यों माना जाता है?",
+      "questionEn": "Why is glass considered a supercooled liquid?",
+      "answerPoints": [
+        "काँच एक अक्रिस्टलीय ठोस है जिसमें द्रवों की भाँति अत्यंत मंद गति से प्रवाहित होने की प्रवृत्ति होती है (पुरानी इमारतों की खिड़कियों के शीशे नीचे से मोटे हो जाते हैं)।"
+      ],
+      "answerPointsEn": [
+        "Glass is an amorphous solid that retains a tendency to flow very slowly like liquids, seen in ancient windowpanes becoming thicker at the bottom."
+      ],
+      "chapterId": 1,
+      "chapterTitle": "ठोस अवस्था",
+      "chapterTitleEn": "The Solid State",
+      "source": "NCERT Exemplar",
+      "difficulty": "Easy"
+    },
+    {
+      "id": "pb-chemistry-s5",
+      "year": "Expected 2027",
+      "variants": [],
+      "question": "एकक कोष्ठिका के घनत्व का सूत्र लिखें तथा प्रत्येक पद को स्पष्ट करें।",
+      "questionEn": "Write the formula for density of a unit cell and explain each term.",
+      "answerPoints": [
+        "घनत्व d = (Z × M) / (a³ × N_A), जहाँ Z = प्रति कोष्ठिका परमाणु, M = मोलर द्रव्यमान, a = कोर की लंबाई तथा N_A = आवोगाद्रो संख्या (6.022×10²³)।"
+      ],
+      "answerPointsEn": [
+        "Density d = (Z × M)/(a³ × N_A), where Z = atoms per unit cell, M = molar mass, a = edge length, and N_A = Avogadro constant (6.022×10²³)."
+      ],
+      "chapterId": 1,
+      "chapterTitle": "ठोस अवस्था",
+      "chapterTitleEn": "The Solid State",
+      "source": "BSEB PYQ Bank",
+      "difficulty": "Medium"
+    },
+    {
+      "id": "pb-chemistry-s6",
+      "year": "BSEB 2012, 2016, 2020, 2024",
+      "variants": [],
+      "question": "राउल्ट का नियम (Raoult's Law) लिखें तथा इसका गणितीय व्यंजक दें।",
+      "questionEn": "State Raoult's law and write its mathematical expression.",
+      "answerPoints": [
+        "अवाष्पशील विलेय युक्त विलयन में वाष्प दाब का आपेक्षिक अवनमन विलेय के मोल अंश के बराबर होता है: (p° - p_s)/p° = χ_B।"
+      ],
+      "answerPointsEn": [
+        "For a solution containing non-volatile solute, relative lowering of vapour pressure equals mole fraction of solute: (p° - p_s)/p° = χ_B."
+      ],
+      "chapterId": 2,
+      "chapterTitle": "विलयन",
+      "chapterTitleEn": "Solutions",
+      "source": "Board High-Yield",
+      "difficulty": "Hard"
+    },
+    {
+      "id": "pb-chemistry-s7",
+      "year": "BSEB 2014, 2018, 2022, 2025",
+      "variants": [],
+      "question": "मोलरता (Molarity) तथा मोललता (Molality) में दो अंतर लिखें।",
+      "questionEn": "Write two differences between molarity and molality.",
+      "answerPoints": [
+        "1. मोलरता प्रति लीटर विलयन में मोलों की संख्या है (mol/L), जबकि मोललता प्रति kg विलायक में मोलों की संख्या है (mol/kg)।",
+        "2. मोलरता ताप के साथ बदलती है, जबकि मोललता ताप से स्वतंत्र रहती है।"
+      ],
+      "answerPointsEn": [
+        "1. Molarity is moles per litre of solution (mol/L); molality is moles per kg of solvent (mol/kg).",
+        "2. Molarity changes with temperature whereas molality is temperature-independent."
+      ],
+      "chapterId": 2,
+      "chapterTitle": "विलयन",
+      "chapterTitleEn": "Solutions",
+      "source": "NCERT Exemplar",
+      "difficulty": "Easy"
+    },
+    {
+      "id": "pb-chemistry-s8",
+      "year": "BSEB 2015, 2019, 2023",
+      "variants": [],
+      "question": "परासरण (Osmosis) तथा प्रतिलोम परासरण (Reverse Osmosis) से आप क्या समझते हैं?",
+      "questionEn": "What do you understand by osmosis and reverse osmosis?",
+      "answerPoints": [
+        "परासरण: अर्द्धपारगम्य झिल्ली से विलायक के अणुओं का निम्न सांद्रता से उच्च सांद्रता की ओर स्वतः प्रवाह।",
+        "प्रतिलोम परासरण: विलयन पर परासरण दाब से अधिक बाह्य दाब लगाने पर शुद्ध विलायक का विपरीत दिशा में प्रवाह (समुद्री जल शोधन में प्रयुक्त)।"
+      ],
+      "answerPointsEn": [
+        "Osmosis: Spontaneous flow of solvent from dilute to concentrated solution through a semipermeable membrane.",
+        "Reverse osmosis: Applying pressure > π reverses solvent flow, used for desalination of sea water."
+      ],
+      "chapterId": 2,
+      "chapterTitle": "विलयन",
+      "chapterTitleEn": "Solutions",
+      "source": "BSEB PYQ Bank",
+      "difficulty": "Medium"
+    },
+    {
+      "id": "pb-chemistry-s9",
+      "year": "BSEB 2022",
+      "variants": [],
+      "question": "हेनरी का नियम (Henry's Law) लिखें तथा इसके दो उपयोग बताएँ।",
+      "questionEn": "State Henry's law and mention its two applications.",
+      "answerPoints": [
+        "स्थिर ताप पर किसी द्रव में गैस की विलेयता उसके आंशिक दाब के समानुपाती होती है (p = K_H·χ)। उपयोग: (1) शीतल पेय में CO₂ घोलने में, (2) गोताखोरों के सिलेंडर में He मिलाने में।"
+      ],
+      "answerPointsEn": [
+        "At constant T, gas solubility in a liquid is proportional to its partial pressure (p = K_H·χ). Uses: (1) Carbonating soft drinks, (2) He-diluted air tanks for scuba divers."
+      ],
+      "chapterId": 2,
+      "chapterTitle": "विलयन",
+      "chapterTitleEn": "Solutions",
+      "source": "Board High-Yield",
+      "difficulty": "Hard"
+    },
+    {
+      "id": "pb-chemistry-s10",
+      "year": "Expected 2027",
+      "variants": [],
+      "question": "वांट हॉफ गुणांक (i) को परिभाषित करें। संगुणन व वियोजन में इसका मान कैसा होता है?",
+      "questionEn": "Define van't Hoff factor (i). What are its values for association and dissociation?",
+      "answerPoints": [
+        "i = (प्रेक्षित अणुसंख्यक गुणधर्म) / (सामान्य अणुसंख्यक गुणधर्म)। वियोजन में i > 1 (जैसे NaCl) तथा संगुणन में i < 1 (जैसे बेंजीन में एसिटिक अम्ल)।"
+      ],
+      "answerPointsEn": [
+        "i = (Observed colligative property)/(Calculated colligative property). For dissociation i > 1 (NaCl); for association i < 1 (acetic acid in benzene)."
+      ],
+      "chapterId": 2,
+      "chapterTitle": "विलयन",
+      "chapterTitleEn": "Solutions",
+      "source": "NCERT Exemplar",
+      "difficulty": "Easy"
+    },
+    {
+      "id": "pb-chemistry-s11",
+      "year": "BSEB 2012, 2016, 2020, 2024",
+      "variants": [],
+      "question": "फैराडे के विद्युत अपघटन के दोनों नियम लिखें।",
+      "questionEn": "State both Faraday's laws of electrolysis.",
+      "answerPoints": [
+        "1. प्रथम नियम: इलेक्ट्रोड पर निक्षेपित पदार्थ का द्रव्यमान प्रवाहित आवेश के समानुपाती होता है (W = Z·I·t)।",
+        "2. द्वितीय नियम: विभिन्न अपघट्यों में समान आवेश प्रवाहित करने पर मुक्त द्रव्यमान उनके समतुल्य भारों के समानुपाती होते हैं (W₁/W₂ = E₁/E₂)।"
+      ],
+      "answerPointsEn": [
+        "1. First law: Mass deposited at an electrode is proportional to charge passed (W = Z·I·t).",
+        "2. Second law: When same charge passes through different electrolytes, deposited masses are proportional to their equivalent weights (W₁/W₂ = E₁/E₂)."
+      ],
+      "chapterId": 3,
+      "chapterTitle": "वैद्युत रसायन",
+      "chapterTitleEn": "Electrochemistry",
+      "source": "BSEB PYQ Bank",
+      "difficulty": "Medium"
+    },
+    {
+      "id": "pb-chemistry-s12",
+      "year": "BSEB 2014, 2018, 2022, 2025",
+      "variants": [],
+      "question": "कोलराउश का नियम (Kohlrausch's Law) लिखें तथा इसके दो अनुप्रयोग बताएँ।",
+      "questionEn": "State Kohlrausch's law and write its two applications.",
+      "answerPoints": [
+        "अनंत तनुता पर किसी विद्युत अपघट्य की सीमांत मोलर चालकता उसके धनायन व ऋणायन के योगदानों के योग के बराबर होती है (Λ°_m = ν₊λ°₊ + ν₋λ°₋)।",
+        "अनुप्रयोग: (1) दुर्बल अपघट्य की Λ°_m निकालना, (2) वियोजन की मात्रा (α = Λ_m/Λ°_m) ज्ञात करना।"
+      ],
+      "answerPointsEn": [
+        "Limiting molar conductivity at infinite dilution equals sum of individual ionic conductivities (Λ°_m = ν₊λ°₊ + ν₋λ°₋).",
+        "Uses: (1) Finding Λ°_m of weak electrolytes, (2) Calculating degree of dissociation α = Λ_m/Λ°_m."
+      ],
+      "chapterId": 3,
+      "chapterTitle": "वैद्युत रसायन",
+      "chapterTitleEn": "Electrochemistry",
+      "source": "Board High-Yield",
+      "difficulty": "Hard"
+    }
+  ],
+  "longQuestions": [
+    {
+      "id": "pb-chemistry-l1",
+      "year": "BSEB 2013, 2018, 2022, 2026",
+      "variants": [],
+      "question": "सरल घनीय (SCC), काय केंद्रित (BCC) तथा फलक केंद्रित (FCC) एकक कोष्ठिकाओं में संकुलन क्षमता (Packing Efficiency) की गणना करें।",
+      "questionEn": "Calculate the packing efficiency in Simple Cubic (SCC), Body-Centred Cubic (BCC), and Face-Centred Cubic (FCC) unit cells.",
+      "answerPoints": [
+        "1. SCC: Z = 1, a = 2r ⇒ PE = [(1 × 4/3πr³) / (2r)³] × 100 = 52.4%।",
+        "2. BCC: Z = 2, √3a = 4r ⇒ a = 4r/√3 ⇒ PE = [(2 × 4/3πr³) / (4r/√3)³] × 100 = 68%।",
+        "3. FCC: Z = 4, √2a = 4r ⇒ a = 2√2r ⇒ PE = [(4 × 4/3πr³) / (2√2r)³] × 100 = 74%।"
+      ],
+      "answerPointsEn": [
+        "1. SCC: Z = 1, a = 2r ⇒ PE = [(4/3πr³)/(8r³)] × 100 = 52.4%.",
+        "2. BCC: Z = 2, a = 4r/√3 ⇒ PE = [(2 × 4/3πr³)/(64r³/3√3)] × 100 = 68%.",
+        "3. FCC: Z = 4, a = 2√2r ⇒ PE = [(4 × 4/3πr³)/(16√2r³)] × 100 = 74%."
+      ],
+      "chapterId": 1,
+      "chapterTitle": "ठोस अवस्था",
+      "chapterTitleEn": "The Solid State",
+      "source": "NCERT Exemplar",
+      "difficulty": "Easy"
+    },
+    {
+      "id": "pb-chemistry-l2",
+      "year": "BSEB 2015, 2020, 2024",
+      "variants": [],
+      "question": "क्रिस्टलों में बिंदु दोष क्या हैं? रससमीकरणमितीय (शॉटकी व फ्रेंकल) तथा अरससमीकरणमितीय दोषों का वर्णन करें।",
+      "questionEn": "What are point defects in crystals? Describe stoichiometric (Schottky & Frenkel) and non-stoichiometric defects.",
+      "answerPoints": [
+        "बिंदु दोष: क्रिस्टल जालक में किसी परमाणु/आयन के आदर्श क्रम में विचलन। रससमीकरणमितीय दोष में सूत्र अनुपात अपरिवर्तित रहता है (शॉटकी: घनत्व घटता है; फ्रेंकल: घनत्व समान)। अरससमीकरणमितीय दोष में धातु आधिक्य (F-केंद्र) या धातु न्यूनता दोष (FeO) उत्पन्न होते हैं।"
+      ],
+      "answerPointsEn": [
+        "Point defects are irregularities around a lattice point. Stoichiometric defects preserve formula ratio (Schottky lowers density; Frenkel preserves density). Non-stoichiometric defects include metal excess (F-centre) and metal deficiency (FeO)."
+      ],
+      "chapterId": 1,
+      "chapterTitle": "ठोस अवस्था",
+      "chapterTitleEn": "The Solid State",
+      "source": "BSEB PYQ Bank",
+      "difficulty": "Medium"
+    },
+    {
+      "id": "pb-chemistry-l3",
+      "year": "Expected 2027",
+      "variants": [],
+      "question": "विद्युत गुणों के आधार पर चालक, कुचालक व अर्धचालक तथा n-प्रकार व p-प्रकार अर्धचालकों की व्याख्या करें।",
+      "questionEn": "Explain conductors, insulators, semiconductors, and n-type/p-type semiconductors based on band theory.",
+      "answerPoints": [
+        "चालक में संयोजकता व चालन बैंड अतिव्यापित होते हैं; कुचालक में ऊर्जा अंतराल बड़ा; अर्धचालक में छोटा। वर्ग 15 अशुद्धि से n-प्रकार (इलेक्ट्रॉन) तथा वर्ग 13 से p-प्रकार (कोटर) अर्धचालक बनता है।"
+      ],
+      "answerPointsEn": [
+        "Conductors have overlapping valence & conduction bands; insulators have large gap; semiconductors have small gap. Group 15 doping creates n-type (electrons) and Group 13 creates p-type (holes)."
+      ],
+      "chapterId": 1,
+      "chapterTitle": "ठोस अवस्था",
+      "chapterTitleEn": "The Solid State",
+      "source": "Board High-Yield",
+      "difficulty": "Hard"
+    },
+    {
+      "id": "pb-chemistry-l4",
+      "year": "BSEB 2013, 2017, 2021, 2025",
+      "variants": [],
+      "question": "अणुसंख्यक गुणधर्म क्या हैं? चारों अणुसंख्यक गुणधर्मों के नाम लिखें तथा क्वथनांक उन्नयन से विलेय का अणुभार निकालने का सूत्र प्राप्त करें।",
+      "questionEn": "What are colligative properties? Name all four and derive the formula for solute molar mass from boiling point elevation.",
+      "answerPoints": [
+        "विलयन के वे गुण जो केवल विलेय के कणों की संख्या पर निर्भर करते हैं: (1) वाष्प दाब आपेक्षिक अवनमन, (2) क्वथनांक उन्नयन, (3) हिमांक अवनमन, (4) परासरण दाब।",
+        "क्वथनांक उन्नयन ΔT_b = K_b × m = K_b × (w_B × 1000)/(M_B × w_A) ⇒ M_B = (1000 × K_b × w_B) / (ΔT_b × w_A)।"
+      ],
+      "answerPointsEn": [
+        "Properties depending solely on solute particle count: (1) RLVP, (2) ΔT_b, (3) ΔT_f, (4) Osmotic pressure.",
+        "Since ΔT_b = K_b·m = K_b·(1000 w_B)/(M_B w_A), we get M_B = (1000·K_b·w_B)/(ΔT_b·w_A)."
+      ],
+      "chapterId": 2,
+      "chapterTitle": "विलयन",
+      "chapterTitleEn": "Solutions",
+      "source": "NCERT Exemplar",
+      "difficulty": "Easy"
+    },
+    {
+      "id": "pb-chemistry-l5",
+      "year": "BSEB 2015, 2019, 2024",
+      "variants": [],
+      "question": "आदर्श तथा अनादर्श विलयन क्या हैं? धनात्मक व ऋणात्मक विचलन दर्शाने वाले अनादर्श विलयनों की उदाहरण सहित तुलना करें।",
+      "questionEn": "What are ideal and non-ideal solutions? Compare non-ideal solutions showing positive and negative deviations with examples.",
+      "answerPoints": [
+        "आदर्श विलयन: राउल्ट नियम का पालन, ΔH_mix=0, ΔV_mix=0 (बेंजीन+टॉलूईन)। धनात्मक विचलन: p > राउल्ट, ΔH > 0, ΔV > 0 (एथेनॉल+एसीटोन)। ऋणात्मक विचलन: p < राउल्ट, ΔH < 0, ΔV < 0 (क्लोरोफॉर्म+एसीटोन)।"
+      ],
+      "answerPointsEn": [
+        "Ideal solutions obey Raoult's law with ΔH_mix=0, ΔV_mix=0 (benzene+toluene). Positive deviation: p > Raoult, ΔH>0, ΔV>0 (ethanol+acetone). Negative deviation: p < Raoult, ΔH<0, ΔV<0 (chloroform+acetone)."
+      ],
+      "chapterId": 2,
+      "chapterTitle": "विलयन",
+      "chapterTitleEn": "Solutions",
+      "source": "BSEB PYQ Bank",
+      "difficulty": "Medium"
+    },
+    {
+      "id": "pb-chemistry-l6",
+      "year": "Expected 2027",
+      "variants": [],
+      "question": "परासरण दाब मापन की बर्कले-हार्टले विधि का वर्णन करें तथा सिद्ध करें कि परासरण दाब एक अणुसंख्यक गुणधर्म है।",
+      "questionEn": "Describe the Berkeley-Hartley method for measuring osmotic pressure and prove it is a colligative property.",
+      "answerPoints": [
+        "बर्कले-हार्टले विधि में Cu₂[Fe(CN)₆] झिल्ली के बाहर विलयन पर पिस्टन द्वारा उतना दाब लगाते हैं कि केशनली में जल स्तर स्थिर रहे; यह दाब ही π है। चूँकि π = (n/V)RT ⇒ π ∝ n (विलेय के मोलों की संख्या), अतः यह अणुसंख्यक गुणधर्म है।"
+      ],
+      "answerPointsEn": [
+        "In Berkeley-Hartley method, external piston pressure balances osmotic flow across Cu₂[Fe(CN)₆] membrane directly reading π. Since π = (n/V)RT, π ∝ n (solute moles), proving it is a colligative property."
+      ],
+      "chapterId": 2,
+      "chapterTitle": "विलयन",
+      "chapterTitleEn": "Solutions",
+      "source": "Board High-Yield",
+      "difficulty": "Hard"
+    }
+  ]
+}

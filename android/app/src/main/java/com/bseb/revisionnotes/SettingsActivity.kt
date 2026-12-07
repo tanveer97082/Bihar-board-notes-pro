@@ -3,9 +3,13 @@ package com.bseb.revisionnotes
 import android.content.res.ColorStateList
 import android.content.res.Configuration
 import android.content.Intent
+import android.content.ContentValues
 import android.graphics.Color
 import android.util.Log
 import android.os.Bundle
+import android.os.Build
+import android.os.Environment
+import android.provider.MediaStore
 import android.view.View
 import android.widget.AdapterView
 import android.widget.ArrayAdapter
@@ -27,7 +31,7 @@ import java.io.OutputStreamWriter
 /**
  * Dedicated Settings screen for BSEB Notes Studio:
  * 1. Appearance & Theme Selector (Pure Pitch-Black AMOLED #000000, Crisp Pure White #FFFFFF, Follow System)
- * 2. Study, print, and live-test defaults with progress backup and storage controls
+ * 2. Study & Test Preferences (Default Subject, Default Print Preset, Reset Analytics / Clear Cache)
  * 3. Manual-only GitHub Releases APK Updater (zero automatic popups on app launch)
  */
 class SettingsActivity : AppCompatActivity() {
@@ -38,14 +42,30 @@ class SettingsActivity : AppCompatActivity() {
     private var isUpdatingThemeUi: Boolean = false
     private var isBindingPreferenceSpinners: Boolean = true
 
-    private val subjectOptions = listOf(
+    private val subjectOptionsHi = listOf(
         "biology" to "जीव विज्ञान (Biology)",
         "physics" to "भौतिकी (Physics)",
         "chemistry" to "रसायन विज्ञान (Chemistry)",
         "mathematics" to "गणित (Mathematics)",
+        "hindi" to "हिंदी (Hindi)",
         "english" to "अंग्रेजी (English)",
         "urdu" to "اردو (Urdu)"
     )
+
+    private val subjectOptionsEn = listOf(
+        "biology" to "Biology (जीव विज्ञान)",
+        "physics" to "Physics (भौतिकी)",
+        "chemistry" to "Chemistry (रसायन विज्ञान)",
+        "mathematics" to "Mathematics (गणित)",
+        "hindi" to "Hindi (हिंदी)",
+        "english" to "English",
+        "urdu" to "Urdu (اردو)"
+    )
+
+    private fun currentSubjectOptions(): List<Pair<String, String>> {
+        val base = if (AppPreferences.getStudyMedium(this) == StudyMedium.ENGLISH) subjectOptionsEn else subjectOptionsHi
+        return base.filter { AppPreferences.isSubjectEnabled(this, it.first) }
+    }
 
     private val unknownSourcesLauncher = registerForActivityResult(
         ActivityResultContracts.StartActivityForResult()
@@ -109,7 +129,7 @@ class SettingsActivity : AppCompatActivity() {
         CrashLog.install(this)
         binding = ActivitySettingsBinding.inflate(layoutInflater)
         setContentView(binding.root)
-        SystemBarInsets.apply(window, binding.settingsRoot, binding.settingsTopBar, binding.settingsContent, includeIme = true)
+        SystemBarInsets.apply(window, binding.settingsRoot, binding.settingsTopBar, binding.settingsContent)
 
         binding.btnSettingsBack.setOnClickListener { runUiSafely("Return to dashboard") { finish() } }
         binding.btnViewCrashLog.setOnClickListener {
@@ -124,6 +144,7 @@ class SettingsActivity : AppCompatActivity() {
         setupReadingPreferences()
         setupBackupStorageCard()
         setupGitHubUpdaterCard()
+        runUiSafely("Apply settings localization") { applyMediumLocalization() }
         runUiSafely("Apply settings theme") { applyCurrentThemePalette() }
     }
 
@@ -156,29 +177,43 @@ class SettingsActivity : AppCompatActivity() {
     }
 
     private fun setupStudyPreferencesCard() {
-        val labels = listOf("Remember Last Opened") + subjectOptions.map { it.second }
-        val adapter = ArrayAdapter(this, android.R.layout.simple_spinner_item, labels).apply {
-            setDropDownViewResource(android.R.layout.simple_spinner_dropdown_item)
-        }
-
-        binding.spinnerDefaultSubject.adapter = adapter
-
-        val savedSubject = AppPreferences.getDefaultSubjectId(this)
-        val initialIdx = if (AppPreferences.isRememberLastSubjectEnabled(this)) 0 else
-            subjectOptions.indexOfFirst { it.first == savedSubject }.coerceAtLeast(0) + 1
-        binding.spinnerDefaultSubject.setSelection(initialIdx, false)
+        refreshSubjectSpinner()
 
         binding.spinnerDefaultSubject.onItemSelectedListener = object : AdapterView.OnItemSelectedListener {
             override fun onItemSelected(parent: AdapterView<*>?, view: View?, position: Int, id: Long) {
-                if (position == 0) {
-                    AppPreferences.setRememberLastSubjectEnabled(this@SettingsActivity, true)
-                } else {
-                    val selectedId = subjectOptions.getOrNull(position - 1)?.first ?: return
-                    AppPreferences.setDefaultSubjectId(this@SettingsActivity, selectedId)
-                }
+                val selectedId = currentSubjectOptions().getOrNull(position)?.first ?: return
+                AppPreferences.setDefaultSubjectId(this@SettingsActivity, selectedId)
             }
 
             override fun onNothingSelected(parent: AdapterView<*>?) = Unit
+        }
+
+        val savedMedium = AppPreferences.getStudyMedium(this)
+        binding.studyMediumToggleGroup.check(
+            if (savedMedium == StudyMedium.ENGLISH) R.id.btnMediumEnglish else R.id.btnMediumHindi
+        )
+        binding.studyMediumToggleGroup.addOnButtonCheckedListener { _, checkedId, isChecked ->
+            if (!isChecked) return@addOnButtonCheckedListener
+            runUiSafely("Change study medium") {
+                val nextMedium = if (checkedId == R.id.btnMediumEnglish) StudyMedium.ENGLISH else StudyMedium.HINDI
+                AppPreferences.setStudyMedium(this, nextMedium)
+                applyMediumLocalization()
+            }
+        }
+
+        val savedLangSubject = AppPreferences.getActiveLanguageSubject(this)
+        binding.activeLangSubjectToggleGroup.check(
+            if (savedLangSubject == ActiveLanguageSubject.URDU) R.id.btnLangUrdu else R.id.btnLangHindi
+        )
+        binding.activeLangSubjectToggleGroup.addOnButtonCheckedListener { _, checkedId, isChecked ->
+            if (!isChecked) return@addOnButtonCheckedListener
+            runUiSafely("Change language subject") {
+                val nextLang = if (checkedId == R.id.btnLangUrdu) ActiveLanguageSubject.URDU else ActiveLanguageSubject.HINDI
+                AppPreferences.setActiveLanguageSubject(this, nextLang)
+                refreshSubjectSpinner()
+                val label = if (nextLang == ActiveLanguageSubject.URDU) "اردو (Urdu)" else "हिंदी (Hindi)"
+                Toast.makeText(this, "Active language subject: $label", Toast.LENGTH_SHORT).show()
+            }
         }
 
         val savedPreset = AppPreferences.getDefaultPrintPreset(this)
@@ -205,21 +240,21 @@ class SettingsActivity : AppCompatActivity() {
         binding.btnResetAnalytics.setOnClickListener {
             runUiSafely("Reset analytics") {
                 MaterialAlertDialogBuilder(this)
-                    .setTitle("Reset Test Progress & Bookmarks?")
-                    .setMessage("This clears test history, streaks, chapter mastery, and saved bookmarks. Offline notes, model papers, and custom photos remain intact.")
+                    .setTitle("Reset Analytics & Cache?")
+                    .setMessage("This will clear your test history, streak, chapter mastery stats, and downloaded temporary cache. Your offline notes & model papers stay intact.")
                     .setNegativeButton("Cancel", null)
                     .setPositiveButton("Reset") { _, _ ->
                         lifecycleScope.launch {
                             try {
-                                AppPreferences.resetTestProgressAndBookmarks(this@SettingsActivity)
-                                updateStorageUsage()
+                                AppPreferences.resetTestAnalytics(this@SettingsActivity)
+                                withContext(Dispatchers.IO) { clearOfflineCaches() }
                                 if (!isFinishing && !isDestroyed) {
-                                    Toast.makeText(this@SettingsActivity, "Test progress and bookmarks cleared.", Toast.LENGTH_SHORT).show()
+                                    Toast.makeText(this@SettingsActivity, "Test analytics & cache cleared.", Toast.LENGTH_SHORT).show()
                                 }
                             } catch (ex: kotlinx.coroutines.CancellationException) {
                                 throw ex
                             } catch (ex: Exception) {
-                                Log.e("SettingsActivity", "Could not reset test progress and bookmarks", ex)
+                                Log.e("SettingsActivity", "Could not reset analytics and cache", ex)
                                 runUiSafely("Reset analytics") {
                                     Toast.makeText(this@SettingsActivity, "Reset could not be completed.", Toast.LENGTH_LONG).show()
                                 }
@@ -237,22 +272,6 @@ class SettingsActivity : AppCompatActivity() {
             runUiSafely("Save PDF footer label") {
                 AppPreferences.setPdfFooterLabel(this, binding.etPdfFooterLabel.text?.toString().orEmpty())
                 Toast.makeText(this, "PDF footer label saved.", Toast.LENGTH_SHORT).show()
-            }
-        }
-
-        binding.etStudentName.setText(AppPreferences.getStudentName(this))
-        binding.etSchoolName.setText(AppPreferences.getSchoolName(this))
-        binding.etTargetExamYear.setText(AppPreferences.getTargetExamYear(this))
-        binding.switchStudentHeader.isChecked = AppPreferences.isStudentHeaderEnabled(this)
-        binding.switchStudentHeader.setOnCheckedChangeListener { _, checked ->
-        AppPreferences.setStudentHeaderEnabled(this, checked)
-        }
-        binding.btnSaveStudentHeader.setOnClickListener {
-            runUiSafely("Save student print header") {
-                AppPreferences.setStudentName(this, binding.etStudentName.text?.toString().orEmpty())
-                AppPreferences.setSchoolName(this, binding.etSchoolName.text?.toString().orEmpty())
-                AppPreferences.setTargetExamYear(this, binding.etTargetExamYear.text?.toString().orEmpty())
-                Toast.makeText(this, "Student / exam header saved.", Toast.LENGTH_SHORT).show()
             }
         }
 
@@ -287,48 +306,6 @@ class SettingsActivity : AppCompatActivity() {
             }
             override fun onNothingSelected(parent: AdapterView<*>?) = Unit
         }
-
-        binding.spinnerDefaultInkMode.adapter = spinnerAdapter(
-            listOf("Full Color", "Eco-Color", "Pure B&W")
-        )
-        binding.spinnerDefaultInkMode.setSelection(
-            when (AppPreferences.getDefaultInkMode(this)) {
-                InkMode.FULL_COLOR -> 0
-                InkMode.ECO_COLOR -> 1
-                InkMode.PURE_BW -> 2
-            },
-            false
-        )
-        binding.spinnerDefaultInkMode.onItemSelectedListener = object : AdapterView.OnItemSelectedListener {
-            override fun onItemSelected(parent: AdapterView<*>?, view: View?, position: Int, id: Long) {
-                if (!isBindingPreferenceSpinners) {
-                    AppPreferences.setDefaultInkMode(
-                        this@SettingsActivity,
-                        when (position) {
-                            0 -> InkMode.FULL_COLOR
-                            2 -> InkMode.PURE_BW
-                            else -> InkMode.ECO_COLOR
-                        }
-                    )
-                }
-            }
-            override fun onNothingSelected(parent: AdapterView<*>?) = Unit
-        }
-
-        val fontSizes = listOf(10f, 11f, 11.5f, 12f, 13f, 14f)
-        binding.spinnerDefaultFontSize.adapter = spinnerAdapter(fontSizes.map { "${it} px" })
-        binding.spinnerDefaultFontSize.setSelection(
-            fontSizes.indices.minByOrNull { kotlin.math.abs(fontSizes[it] - AppPreferences.getDefaultFontSize(this)) } ?: 2,
-            false
-        )
-        binding.spinnerDefaultFontSize.onItemSelectedListener = object : AdapterView.OnItemSelectedListener {
-            override fun onItemSelected(parent: AdapterView<*>?, view: View?, position: Int, id: Long) {
-                if (!isBindingPreferenceSpinners) {
-                    AppPreferences.setDefaultFontSize(this@SettingsActivity, fontSizes.getOrElse(position) { 11.5f })
-                }
-            }
-            override fun onNothingSelected(parent: AdapterView<*>?) = Unit
-        }
         isBindingPreferenceSpinners = false
     }
 
@@ -355,20 +332,6 @@ class SettingsActivity : AppCompatActivity() {
             }
             override fun onNothingSelected(parent: AdapterView<*>?) = Unit
         }
-
-        val timers = listOf(15, 30, 45, 0)
-        binding.spinnerDefaultTestTimer.adapter = spinnerAdapter(listOf("15 minutes", "30 minutes", "45 minutes", "No Timer"))
-        binding.spinnerDefaultTestTimer.setSelection(timers.indexOf(AppPreferences.getDefaultTestTimerMinutes(this)).coerceAtLeast(0), false)
-        binding.spinnerDefaultTestTimer.onItemSelectedListener = object : AdapterView.OnItemSelectedListener {
-            override fun onItemSelected(parent: AdapterView<*>?, view: View?, position: Int, id: Long) {
-                AppPreferences.setDefaultTestTimerMinutes(this@SettingsActivity, timers.getOrElse(position) { 45 })
-            }
-            override fun onNothingSelected(parent: AdapterView<*>?) = Unit
-        }
-        binding.switchAutoShowExplanation.isChecked = AppPreferences.isAutoShowExplanationEnabled(this)
-        binding.switchAutoShowExplanation.setOnCheckedChangeListener { _, checked ->
-            AppPreferences.setAutoShowExplanationEnabled(this, checked)
-        }
     }
 
     private fun spinnerAdapter(labels: List<String>) =
@@ -379,7 +342,11 @@ class SettingsActivity : AppCompatActivity() {
     private fun setupBackupStorageCard() {
         binding.btnExportBackup.setOnClickListener {
             runUiSafely("Export progress backup") {
-                backupExportLauncher.launch("BSEB_Notes_Backup.json")
+                if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
+                    exportBackupToDownloads()
+                } else {
+                    backupExportLauncher.launch("BSEB_Notes_Backup.json")
+                }
             }
         }
         binding.btnRestoreBackup.setOnClickListener {
@@ -405,40 +372,44 @@ class SettingsActivity : AppCompatActivity() {
                 }
             }
         }
-        binding.btnResetCustomPhotos.setOnClickListener {
-            runUiSafely("Reset custom attached photos") {
-                MaterialAlertDialogBuilder(this)
-                    .setTitle("Reset Custom Attached Photos?")
-                    .setMessage("All custom diagram photos will be removed and the original SVG diagrams restored.")
-                    .setNegativeButton("Cancel", null)
-                    .setPositiveButton("Reset Photos") { _, _ ->
-                        lifecycleScope.launch {
-                            try {
-                                val deletedBytes = withContext(Dispatchers.IO) {
-                                    val photos = File(filesDir, "custom_photos")
-                                    val size = directorySize(photos)
-                                    if (photos.exists() && !photos.deleteRecursively()) {
-                                        throw IllegalStateException("Could not remove custom photos.")
-                                    }
-                                    size
-                                }
-                                AppPreferences.requestCustomPhotoReset(this@SettingsActivity)
-                                updateStorageUsage()
-                                Toast.makeText(
-                                    this@SettingsActivity,
-                                    "Custom photos reset (${formatStorageSize(deletedBytes)} removed).",
-                                    Toast.LENGTH_LONG
-                                ).show()
-                            } catch (ex: Exception) {
-                                Log.e("SettingsActivity", "Could not reset custom photos", ex)
-                                Toast.makeText(this@SettingsActivity, "Custom photos could not be reset.", Toast.LENGTH_LONG).show()
-                            }
-                        }
+        updateStorageUsage()
+    }
+
+    private fun exportBackupToDownloads() {
+        lifecycleScope.launch {
+            try {
+                withContext(Dispatchers.IO) {
+                    val json = AppPreferences.createBackupJson(this@SettingsActivity)
+                    val values = ContentValues().apply {
+                        put(MediaStore.Downloads.DISPLAY_NAME, "BSEB_Notes_Backup.json")
+                        put(MediaStore.Downloads.MIME_TYPE, "application/json")
+                        put(MediaStore.Downloads.RELATIVE_PATH, Environment.DIRECTORY_DOWNLOADS)
+                        put(MediaStore.Downloads.IS_PENDING, 1)
                     }
-                    .show()
+                    val uri = contentResolver.insert(MediaStore.Downloads.EXTERNAL_CONTENT_URI, values)
+                        ?: throw IllegalStateException("Could not create the backup in Downloads.")
+                    try {
+                        contentResolver.openOutputStream(uri)?.use { output ->
+                            OutputStreamWriter(output, Charsets.UTF_8).use { it.write(json) }
+                        } ?: throw IllegalStateException("Could not write the backup file.")
+                        val published = contentResolver.update(
+                            uri,
+                            ContentValues().apply { put(MediaStore.Downloads.IS_PENDING, 0) },
+                            null,
+                            null
+                        )
+                        if (published != 1) throw IllegalStateException("Could not publish the backup file.")
+                    } catch (ex: Exception) {
+                        contentResolver.delete(uri, null, null)
+                        throw ex
+                    }
+                }
+                Toast.makeText(this@SettingsActivity, "Backup saved to Downloads/BSEB_Notes_Backup.json.", Toast.LENGTH_LONG).show()
+            } catch (ex: Exception) {
+                Log.e("SettingsActivity", "Could not export backup to Downloads", ex)
+                Toast.makeText(this@SettingsActivity, "Backup export failed.", Toast.LENGTH_LONG).show()
             }
         }
-        updateStorageUsage()
     }
 
     private fun exportBackupToUri(uri: android.net.Uri) {
@@ -463,11 +434,6 @@ class SettingsActivity : AppCompatActivity() {
         binding.switchDefaultRuler.isChecked = AppPreferences.isDefaultPhysicalRulerEnabled(this)
         binding.switchKeepScreenAwake.isChecked = AppPreferences.isKeepScreenAwakeEnabled(this)
         binding.switchHapticFeedback.isChecked = AppPreferences.isHapticFeedbackEnabled(this)
-        binding.switchStudentHeader.isChecked = AppPreferences.isStudentHeaderEnabled(this)
-        binding.switchAutoShowExplanation.isChecked = AppPreferences.isAutoShowExplanationEnabled(this)
-        binding.etStudentName.setText(AppPreferences.getStudentName(this))
-        binding.etSchoolName.setText(AppPreferences.getSchoolName(this))
-        binding.etTargetExamYear.setText(AppPreferences.getTargetExamYear(this))
         binding.spinnerPdfOrientation.setSelection(
             if (AppPreferences.getDefaultPdfOrientation(this) == PageOrientation.LANDSCAPE) 1 else 0
         )
@@ -475,22 +441,13 @@ class SettingsActivity : AppCompatActivity() {
         binding.spinnerPracticeMode.setSelection(
             if (AppPreferences.getDefaultPracticeMode(this) == "instant") 1 else 0
         )
-        binding.spinnerDefaultSubject.setSelection(
-            if (AppPreferences.isRememberLastSubjectEnabled(this)) 0 else
-                (subjectOptions.indexOfFirst { it.first == AppPreferences.getDefaultSubjectId(this) }.coerceAtLeast(0) + 1)
+        binding.studyMediumToggleGroup.check(
+            if (AppPreferences.getStudyMedium(this) == StudyMedium.ENGLISH) R.id.btnMediumEnglish else R.id.btnMediumHindi
         )
-        binding.spinnerDefaultInkMode.setSelection(
-            when (AppPreferences.getDefaultInkMode(this)) {
-                InkMode.FULL_COLOR -> 0
-                InkMode.ECO_COLOR -> 1
-                InkMode.PURE_BW -> 2
-            }
+        binding.activeLangSubjectToggleGroup.check(
+            if (AppPreferences.getActiveLanguageSubject(this) == ActiveLanguageSubject.URDU) R.id.btnLangUrdu else R.id.btnLangHindi
         )
-        val fontSizes = listOf(10f, 11f, 11.5f, 12f, 13f, 14f)
-        binding.spinnerDefaultFontSize.setSelection(
-            fontSizes.indices.minByOrNull { kotlin.math.abs(fontSizes[it] - AppPreferences.getDefaultFontSize(this)) } ?: 2
-        )
-        binding.spinnerDefaultTestTimer.setSelection(listOf(15, 30, 45, 0).indexOf(AppPreferences.getDefaultTestTimerMinutes(this)).coerceAtLeast(0))
+        refreshSubjectSpinner()
     }
 
     private fun clearTemporaryPdfCache(): Long {
@@ -504,15 +461,13 @@ class SettingsActivity : AppCompatActivity() {
     private fun updateStorageUsage() {
         lifecycleScope.launch {
             val usage = withContext(Dispatchers.IO) {
-                val cacheBytes = directorySize(File(cacheDir, "pdf"))
+                val cacheBytes = directorySize(cacheDir)
                 val customPhotos = File(filesDir, "custom_photos")
-                val progressBytes = AppPreferences.getAnalyticsJson(this@SettingsActivity).toByteArray(Charsets.UTF_8).size.toLong()
-                val bookmarkBytes = AppPreferences.getBookmarksJson(this@SettingsActivity).toByteArray(Charsets.UTF_8).size.toLong()
-                Triple(cacheBytes, directorySize(customPhotos), progressBytes + bookmarkBytes)
+                cacheBytes to directorySize(customPhotos)
             }
             if (!isFinishing && !isDestroyed) {
                 binding.tvStorageUsage.text =
-                    "Temp PDF cache: ${formatStorageSize(usage.first)} · Custom photos: ${formatStorageSize(usage.second)} · Progress & bookmarks: ${formatStorageSize(usage.third)}"
+                    "App cache: ${formatStorageSize(usage.first)} · Custom photos: ${formatStorageSize(usage.second)}"
             }
         }
     }
@@ -531,8 +486,44 @@ class SettingsActivity : AppCompatActivity() {
     }
 
 
+    private fun clearOfflineCaches() {
+        cacheDir.listFiles()?.forEach { file ->
+            if (!file.deleteRecursively()) {
+                Log.w("SettingsActivity", "Could not delete temporary cache ${file.name}")
+            }
+        }
+        try {
+            val downloadsDir = getExternalFilesDir(Environment.DIRECTORY_DOWNLOADS) ?: return
+            File(downloadsDir, "updates").listFiles()?.forEach { file ->
+                if (!file.delete()) Log.w("SettingsActivity", "Could not delete cached update ${file.name}")
+            }
+        } catch (ex: Exception) {
+            Log.w("SettingsActivity", "Could not clear downloaded update cache", ex)
+        }
+    }
+
+    private fun formatOtaLastSynced(): String {
+        val ms = AppPreferences.getOtaLastSyncedMs(this)
+        if (ms <= 0L) return "Last OTA Sync: Never (Using Bundled Offline Assets)"
+        val fmt = java.text.SimpleDateFormat("dd MMM yyyy, hh:mm a", java.util.Locale.getDefault())
+        return "Last OTA Sync: ${fmt.format(java.util.Date(ms))}"
+    }
+
     private fun setupGitHubUpdaterCard() {
-        binding.tvInstalledVersion.text = "v${BuildConfig.VERSION_NAME} (Build ${BuildConfig.VERSION_CODE})"
+        val installedVersion = getInstalledAppVersion()
+        binding.tvInstalledVersion.text =
+            "App APK: v${installedVersion.name.removePrefix("v").removePrefix("V")} (Build ${installedVersion.code})"
+        binding.tvOtaBundleVersion.text =
+            "Notes & UI Bundle: ${OtaBundleManager.getInstalledBundleVersion(this)}"
+        binding.tvOtaLastSynced.text = formatOtaLastSynced()
+
+        binding.btnCheckOtaUpdates.setOnClickListener {
+            runUiSafely("Check OTA updates") { runManualOtaCheck() }
+        }
+
+        binding.btnShareAppApk.setOnClickListener {
+            runUiSafely("Share App APK") { shareInstalledApk() }
+        }
 
         binding.btnCheckUpdates.setOnClickListener {
             runUiSafely("Check for updates") { runManualUpdateCheck() }
@@ -542,6 +533,138 @@ class SettingsActivity : AppCompatActivity() {
             runUiSafely("Download update") {
                 val rel = latestRelease ?: return@runUiSafely
                 downloadAndInstallRelease(rel)
+            }
+        }
+    }
+
+    private fun refreshSubjectSpinner() {
+        val opts = currentSubjectOptions()
+        val adapter = ArrayAdapter(this, android.R.layout.simple_spinner_item, opts.map { it.second }).apply {
+            setDropDownViewResource(android.R.layout.simple_spinner_dropdown_item)
+        }
+        binding.spinnerDefaultSubject.adapter = adapter
+        val savedSubject = AppPreferences.getDefaultSubjectId(this)
+        val initialIdx = opts.indexOfFirst { it.first == savedSubject }.coerceAtLeast(0)
+        binding.spinnerDefaultSubject.setSelection(initialIdx, false)
+    }
+
+    private fun applyMediumLocalization() {
+        val isEn = AppPreferences.getStudyMedium(this) == StudyMedium.ENGLISH
+        binding.tvSettingsTopTitle.text = if (isEn) "Settings" else "सेटिंग्स (Settings)"
+        binding.tvAppearanceHeading.text = if (isEn) "Appearance & Theme" else "थीम और दिखावट (Appearance)"
+        binding.tvStudyHeading.text = if (isEn) "Study & Medium Preferences" else "अध्ययन और माध्यम (Study Preferences)"
+        binding.tvDefaultSubjectLbl.text = if (isEn) "Default Subject on Startup" else "ऐप खुलने पर डिफ़ॉल्ट विषय"
+        binding.tvStudyMediumLbl.text = if (isEn) {
+            "Interface & Science/Maths Medium"
+        } else {
+            "ऐप भाषा व विज्ञान/गणित माध्यम"
+        }
+        binding.tvActiveLangSubjectLbl.text = if (isEn) {
+            "Language Subject (Hindi / Urdu — Choose One)"
+        } else {
+            "भाषा विषय चुनें (हिंदी या उर्दू — कोई एक)"
+        }
+        binding.tvActiveLangSubjectHint.text = if (isEn) {
+            "Only the active language appears in Notes, Dashboard, Flashcards & Mock Tests alongside English."
+        } else {
+            "चयनित भाषा विषय ही नोट्स, डैशबोर्ड, फ्लैशकार्ड और मॉक टेस्ट में दिखेगा।"
+        }
+        binding.tvDefaultPresetLbl.text = if (isEn) "Default A4 Print Preset" else "डिफ़ॉल्ट A4 प्रिंट प्रीसेट"
+        binding.tvPdfPrefsHeading.text = if (isEn) "PDF & Export Preferences" else "PDF और एक्सपोर्ट सेटिंग्स"
+        binding.tvReadingPrefsHeading.text = if (isEn) "Reading & Exam Experience" else "पठन और परीक्षा अनुभव"
+        binding.tvBackupHeading.text = if (isEn) "Backup, Restore & Storage" else "बैकअप, रिस्टोर और स्टोरेज"
+        binding.tvUpdatesHeading.text = if (isEn) "Share App & Updates (GitHub)" else "ऐप शेयर करें और अपडेट (GitHub)"
+        binding.btnShareAppApk.text = if (isEn) "📤 Share App (APK)" else "📤 ऐप शेयर करें (APK)"
+        refreshSubjectSpinner()
+    }
+
+    private fun shareInstalledApk() {
+        binding.btnShareAppApk.isEnabled = false
+        val prevText = binding.btnShareAppApk.text
+        binding.btnShareAppApk.text = "Preparing APK..."
+        lifecycleScope.launch {
+            try {
+                val apkFile = ApkShareHelper.prepareInstalledApk(this@SettingsActivity)
+                if (!isFinishing && !isDestroyed) {
+                    ApkShareHelper.launchApkShareChooser(this@SettingsActivity, apkFile)
+                }
+            } catch (ex: kotlinx.coroutines.CancellationException) {
+                throw ex
+            } catch (ex: Exception) {
+                Log.e("SettingsActivity", "Could not share installed APK", ex)
+                if (!isFinishing && !isDestroyed) {
+                    Toast.makeText(
+                        this@SettingsActivity,
+                        "Could not prepare APK for sharing: ${ex.localizedMessage ?: "Unknown error"}",
+                        Toast.LENGTH_LONG
+                    ).show()
+                }
+            } finally {
+                if (!isFinishing && !isDestroyed) {
+                    binding.btnShareAppApk.isEnabled = true
+                    binding.btnShareAppApk.text = prevText
+                }
+            }
+        }
+    }
+
+    private fun runManualOtaCheck() {
+        binding.btnCheckOtaUpdates.isEnabled = false
+        binding.btnCheckOtaUpdates.text = "Syncing OTA Bundle..."
+        binding.progressOtaSync.visibility = View.VISIBLE
+        binding.progressOtaSync.isIndeterminate = true
+        binding.progressOtaSync.progress = 0
+        binding.tvOtaStatus.visibility = View.VISIBLE
+        binding.tvOtaStatus.text = "Checking silent OTA manifest on GitHub..."
+
+        lifecycleScope.launch {
+            try {
+                val result = withContext(Dispatchers.IO) {
+                    OtaBundleManager.checkAndSyncOtaBundle(this@SettingsActivity) { done, total, currentFile ->
+                        runOnUiThread {
+                            if (!isFinishing && !isDestroyed) {
+                                if (total > 1) {
+                                    binding.progressOtaSync.isIndeterminate = false
+                                    binding.progressOtaSync.max = total
+                                    binding.progressOtaSync.progress = done.coerceIn(0, total)
+                                    val pct = ((done * 100) / total).coerceIn(0, 100)
+                                    binding.tvOtaStatus.text = "$currentFile ($done/$total · $pct%)"
+                                } else {
+                                    binding.progressOtaSync.isIndeterminate = true
+                                    binding.tvOtaStatus.text = currentFile
+                                }
+                            }
+                        }
+                    }
+                }
+                if (!isFinishing && !isDestroyed) {
+                    binding.progressOtaSync.isIndeterminate = false
+                    binding.progressOtaSync.max = 100
+                    binding.progressOtaSync.progress = if (result.status == OtaSyncResult.Status.FAILED) 0 else 100
+                    if (result.status == OtaSyncResult.Status.FAILED) {
+                        binding.progressOtaSync.visibility = View.GONE
+                    }
+                    binding.tvOtaBundleVersion.text =
+                        "Notes & UI Bundle: ${OtaBundleManager.getInstalledBundleVersion(this@SettingsActivity)}"
+                    binding.tvOtaLastSynced.text = formatOtaLastSynced()
+                    binding.tvOtaStatus.text = result.message
+                    if (result.status == OtaSyncResult.Status.UPDATED) {
+                        Toast.makeText(this@SettingsActivity, result.message, Toast.LENGTH_LONG).show()
+                    }
+                }
+            } catch (ex: kotlinx.coroutines.CancellationException) {
+                throw ex
+            } catch (ex: Exception) {
+                Log.e("SettingsActivity", "OTA check failed", ex)
+                if (!isFinishing && !isDestroyed) {
+                    binding.progressOtaSync.visibility = View.GONE
+                    binding.tvOtaStatus.text = "OTA sync failed. Please try again."
+                }
+            } finally {
+                if (!isFinishing && !isDestroyed) {
+                    binding.btnCheckOtaUpdates.isEnabled = true
+                    binding.btnCheckOtaUpdates.text = "Check & Apply OTA Update"
+                }
             }
         }
     }
@@ -736,12 +859,17 @@ class SettingsActivity : AppCompatActivity() {
         listOf(
             binding.tvAppearanceSub,
             binding.tvDefaultSubjectLbl,
-            binding.tvDefaultSubjectHelp,
+            binding.tvStudyMediumLbl,
+            binding.tvActiveLangSubjectLbl,
+            binding.tvActiveLangSubjectHint,
             binding.tvDefaultPresetLbl,
             binding.tvDefaultOrientationLabel,
             binding.tvDefaultColumnsLabel,
             binding.tvPracticeModeLabel,
             binding.tvStorageUsage,
+            binding.tvOtaBundleVersion,
+            binding.tvOtaLastSynced,
+            binding.tvOtaStatus,
             binding.tvUpdatesPolicy,
             binding.tvUpdateStatus,
             binding.tvReleaseNotes,
@@ -749,24 +877,14 @@ class SettingsActivity : AppCompatActivity() {
         ).forEach { it.setTextColor(textSecondary) }
 
         binding.tvInstalledVersion.setTextColor(accentText)
-        binding.tvOfflineSyllabusStatus.setTextColor(textSecondary)
         binding.tvReleaseSize.setTextColor(accentText)
         binding.layoutReleaseDetails.setBackgroundColor(releaseBoxBg)
-        listOf(
-            binding.etPdfFooterLabel,
-            binding.etStudentName,
-            binding.etSchoolName,
-            binding.etTargetExamYear
-        ).forEach { editText ->
-            editText.setTextColor(textPrimary)
-            editText.setHintTextColor(textSecondary)
-        }
+        binding.etPdfFooterLabel.setTextColor(textPrimary)
+        binding.etPdfFooterLabel.setHintTextColor(textSecondary)
         listOf(
             binding.switchDefaultRuler,
             binding.switchKeepScreenAwake,
-            binding.switchHapticFeedback,
-            binding.switchStudentHeader,
-            binding.switchAutoShowExplanation
+            binding.switchHapticFeedback
         ).forEach { toggle ->
             toggle.setTextColor(textPrimary)
             toggle.thumbTintList = ColorStateList.valueOf(accentText)
@@ -779,18 +897,19 @@ class SettingsActivity : AppCompatActivity() {
         }
 
         listOf(
+            binding.btnMediumHindi,
+            binding.btnMediumEnglish,
+            binding.btnLangHindi,
+            binding.btnLangUrdu,
             binding.btnDefaultPresetPocket,
             binding.btnDefaultPresetExam,
-            binding.btnDefaultPresetLarge,
-            binding.btnSavePdfFooter,
-            binding.btnSaveStudentHeader,
-            binding.btnClearPdfCache,
-            binding.btnResetCustomPhotos,
-            binding.btnRestoreBackup
+            binding.btnDefaultPresetLarge
         ).forEach { btn ->
             btn.setTextColor(textPrimary)
             btn.strokeColor = ColorStateList.valueOf(cardStroke)
         }
+        binding.btnCheckOtaUpdates.setTextColor(accentText)
+        binding.btnCheckOtaUpdates.strokeColor = ColorStateList.valueOf(accentText)
         binding.btnViewCrashLog.setTextColor(accentText)
         binding.btnViewCrashLog.strokeColor = ColorStateList.valueOf(cardStroke)
     }

@@ -1,1 +1,1347 @@
-{"mcqs":[{"id":"phy-ex-1","chapterId":1,"source":"ncert","difficulty":"ncert","year":"NCERT Exemplar","question":"गॉस के प्रमेय के अनुसार किसी बंद पृष्ठ से गुजरने वाला कुल विद्युत फ्लक्स (Φ) किसके बराबर होता है?","options":["q × ε₀","q / ε₀","ε₀ / q","q / 4πε₀"],"correctIndex":1,"explanation":"गॉस प्रमेय: Φ = ∮ E·dA = q_enclosed / ε₀।"},{"id":"phy-ex-2","chapterId":1,"source":"sentup","difficulty":"board","year":"BSEB Sent-Up 2025","question":"विद्युत द्विध्रुव आघूर्ण (p) का SI मात्रक क्या होता है?","options":["कूलॉम/मीटर","कूलॉम-मीटर (C·m)","वोल्ट-मीटर","न्यूटन/कूलॉम"],"correctIndex":1,"explanation":"p = q × 2l, अतः मात्रक कूलॉम-मीटर (C·m) है।"},{"id":"phy-ex-3","chapterId":2,"source":"vvi","difficulty":"vvi","year":"VVI 2026","question":"समान्तर प्लेट संधारित्र की प्लेटों के बीच परावैद्युत पदार्थ (K) भरने पर उसकी धारिता:","options":["K गुनी बढ़ जाती है","K गुनी घट जाती है","अपरिवर्तित रहती है","शून्य हो जाती है"],"correctIndex":0,"explanation":"C = Kε₀A / d, अतः परावैद्युत भरने पर धारिता K गुनी बढ़ जाती है।"},{"id":"phy-ex-4","chapterId":3,"source":"sentup","difficulty":"board","year":"BSEB Sent-Up 2024","question":"किरचॉफ का द्वितीय नियम (लूप नियम) किस संरक्षण सिद्धांत पर आधारित है?","options":["आवेश संरक्षण","ऊर्जा संरक्षण","संवेग संरक्षण","द्रव्यमान संरक्षण"],"correctIndex":1,"explanation":"प्रथम नियम आवेश संरक्षण और द्वितीय नियम ऊर्जा संरक्षण पर आधारित है।"},{"id":"phy-ex-5","chapterId":3,"source":"ncert","difficulty":"ncert","year":"NCERT Exemplar","question":"व्हीटस्टोन सेतु (Wheatstone Bridge) का उपयोग किसके यथार्थ मापन में किया जाता है?","options":["केवल उच्च प्रतिरोध","अज्ञात प्रतिरोध (मध्यम मान)","केवल विभवांतर","केवल धारा"],"correctIndex":1,"explanation":"संतुलन की स्थिति में P/Q = R/S द्वारा अज्ञात प्रतिरोध मापा जाता है।"},{"id":"phy-ex-6","chapterId":4,"source":"vvi","difficulty":"vvi","year":"VVI 2026","question":"चुंबकीय क्षेत्र (B) में गतिमान आवेश q पर लगने वाला लॉरेंज बल का सूत्र है:","options":["F = q(E + v × B)","F = q(E × B)","F = qv·B","F = qE/B"],"correctIndex":0,"explanation":"संपूर्ण विद्युत-चुंबकीय लॉरेंज बल F = qE + q(v × B) होता है।"},{"id":"phy-ex-7","chapterId":5,"source":"sentup","difficulty":"board","year":"BSEB Sent-Up 2023","question":"पृथ्वी के चुंबकीय ध्रुवों पर नमन कोण (Angle of Dip) का मान कितना होता है?","options":["0°","45°","60°","90°"],"correctIndex":3,"explanation":"चुंबकीय ध्रुवों पर नमन कोण 90° तथा विषुवत रेखा पर 0° होता है।"},{"id":"phy-ex-8","chapterId":6,"source":"ncert","difficulty":"ncert","year":"NCERT Exemplar","question":"लेंज का नियम (Lenz's Law) किस भौतिक राशि के संरक्षण के अनुकूल है?","options":["आवेश","ऊर्जा","कोणीय संवेग","चुंबकीय फ्लक्स"],"correctIndex":1,"explanation":"प्रेरित धारा सदैव उस कारण का विरोध करती है जिससे वह उत्पन्न हुई है, जो ऊर्जा संरक्षण का पालन है।"},{"id":"phy-ex-9","chapterId":7,"source":"vvi","difficulty":"vvi","year":"VVI 2026","question":"प्रत्यावर्ती धारा परिपथ में L-C-R अनुनाद (Resonance) की स्थिति में शक्ति गुणांक (cos φ) होता है:","options":["0","0.5","1","∞"],"correctIndex":2,"explanation":"अनुनाद पर X_L = X_C, अतः Z = R और शक्ति गुणांक cos φ = R/Z = 1 होता है।"},{"id":"phy-ex-10","chapterId":7,"source":"sentup","difficulty":"board","year":"BSEB Sent-Up 2026","question":"ट्रांसफॉर्मर का क्रोड परतदार (Laminated) क्यों बनाया जाता है?","options":["ताम्र हानि घटाने हेतु","भँवर धारा (Eddy Current) हानि घटाने हेतु","शैथिल्य हानि बढ़ाने हेतु","भार कम करने हेतु"],"correctIndex":1,"explanation":"नरम लोहे की परतदार पत्तियाँ भँवर धाराओं का प्रतिरोध बढ़ाकर ऊष्मा हानि न्यूनतम करती हैं।"},{"id":"phy-ex-11","chapterId":8,"source":"vvi","difficulty":"vvi","year":"VVI 2026","question":"विद्युत-चुंबकीय तरंगों के संचरण की दिशा किसके समानांतर होती है?","options":["E के","B के","E × B के","B × E के"],"correctIndex":2,"explanation":"विद्युत-चुंबकीय तरंगें अनुप्रस्थ होती हैं और E × B की दिशा में संचरित होती हैं।"},{"id":"phy-ex-12","chapterId":9,"source":"ncert","difficulty":"ncert","year":"NCERT Exemplar","question":"यदि उत्तल लेंस (μ = 1.5) को पानी (μ = 1.33) में डुबो दिया जाए, तो उसकी फोकस दूरी:","options":["घट जाएगी","बढ़ जाएगी","अपरिवर्तित रहेगी","ऋणात्मक हो जाएगी"],"correctIndex":1,"explanation":"सापेक्ष अपवर्तनांक कम होने से 1/f घटता है, अतः फोकस दूरी लगभग 4 गुनी बढ़ जाती है।"},{"id":"phy-ex-13","chapterId":10,"source":"sentup","difficulty":"board","year":"BSEB Sent-Up 2025","question":"ब्रूस्टर का नियम (Brewster's Law) प्रकाश के किस गुण से संबंधित है?","options":["व्यतिकरण","विवर्तन","ध्रुवण (Polarisation)","वर्ण-विक्षेपण"],"correctIndex":2,"explanation":"μ = tan(i_p), जहाँ i_p ध्रुवण कोण है।"},{"id":"phy-ex-14","chapterId":11,"source":"vvi","difficulty":"vvi","year":"VVI 2026","question":"डी-ब्रॉग्ली तरंगदैर्ध्य (λ) और संवेग (p) के बीच सही संबंध है:","options":["λ = h × p","λ = h / p","λ = p / h","λ = h / p²"],"correctIndex":1,"explanation":"डी-ब्रॉग्ली समीकरण λ = h / p = h / mv।"},{"id":"phy-ex-15","chapterId":12,"source":"ncert","difficulty":"ncert","year":"NCERT Exemplar","question":"हाइड्रोजन परमाणु के स्पेक्ट्रम की कौन-सी श्रेणी दृश्य क्षेत्र (Visible Region) में पड़ती है?","options":["लाइमन श्रेणी","बामर श्रेणी (Balmer Series)","पाश्चन श्रेणी","ब्रैकेट श्रेणी"],"correctIndex":1,"explanation":"बामर श्रेणी (n₂ → 2) दृश्य प्रकाश क्षेत्र में होती है।"},{"id":"phy-ex-16","chapterId":13,"source":"sentup","difficulty":"board","year":"BSEB Sent-Up 2024","question":"रेडियोसक्रिय तत्व की अर्ध-आयु (T½) और क्षय नियतांक (λ) में संबंध है:","options":["T½ = 0.693 / λ","T½ = 0.693 × λ","T½ = λ / 0.693","T½ = 1 / λ"],"correctIndex":0,"explanation":"T½ = ln(2) / λ = 0.693 / λ।"},{"id":"phy-ex-17","chapterId":14,"source":"vvi","difficulty":"vvi","year":"VVI 2026","question":"NAND गेट का बूलियन व्यंजक (Boolean Expression) क्या होता है?","options":["Y = A + B","Y = A · B","Y = (A · B)'","Y = (A + B)'"],"correctIndex":2,"explanation":"NAND गेट, AND गेट के आउटपुट का व्युत्क्रम Y = (A·B)' देता है।"},{"id":"phy-ex-18","chapterId":14,"source":"ncert","difficulty":"ncert","year":"NCERT Exemplar","question":"p-प्रकार के अर्धचालक (p-type Semiconductor) में बहुसंख्यक आवेश वाहक कौन होते हैं?","options":["इलेक्ट्रॉन","होल (कोटर / Holes)","प्रोटॉन","फोटॉन"],"correctIndex":1,"explanation":"त्रिसंयोजी अशुद्धि (B, Al, In) मिलाने से होल बहुसंख्यक वाहक बनते हैं।"},{"id":"phy-ex-19","chapterId":15,"source":"vvi","difficulty":"vvi","year":"VVI 2026","question":"आयाम मॉडुलन (Amplitude Modulation) में मॉडुलन सूचकांक (μ) का मान सामान्यतः किसके बीच रखा जाता है?","options":["0 और 1 के बीच","1 और ∞ के बीच","केवल 0","2 और 5 के बीच"],"correctIndex":0,"explanation":"विरूपण (Distortion) से बचने हेतु 0 ≤ μ ≤ 1 रखा जाता है।"},{"id":"phy-ex-20","chapterId":2,"source":"vvi","difficulty":"vvi","year":"VVI 2026","question":"यदि तीन संधारित्र (प्रत्येक 6 μF) श्रेणीक्रम में जोड़े जाएँ, तो तुल्य धारिता होगी:","options":["18 μF","6 μF","2 μF","3 μF"],"correctIndex":2,"explanation":"1/C = 1/6 + 1/6 + 1/6 = 3/6 = 1/2 ⇒ C = 2 μF।"}],"shortQuestions":[{"id":"phy-exs-1","chapterId":1,"source":"ncert","difficulty":"ncert","year":"NCERT Exemplar","marks":2,"question":"दो विद्युत बल रेखाएँ एक-दूसरे को कभी क्यों नहीं काटतीं?","answerPoints":["यदि वे काटें तो कटान बिंदु पर दो स्पर्श रेखाएँ खिंचेंगी।","इसका अर्थ एक ही बिंदु पर विद्युत क्षेत्र की दो दिशाएँ होंगी, जो असंभव है।"]},{"id":"phy-exs-2","chapterId":9,"source":"sentup","difficulty":"board","year":"BSEB Sent-Up 2025","marks":2,"question":"पूर्ण आंतरिक परावर्तन (Total Internal Reflection) की दो आवश्यक शर्तें लिखें।","answerPoints":["प्रकाश किरण सघन माध्यम से विरल माध्यम में जानी चाहिए।","आपतन कोण (i) का मान क्रांतिक कोण (i_c) से अधिक होना चाहिए।"]},{"id":"phy-exs-3","chapterId":14,"source":"vvi","difficulty":"vvi","year":"VVI 2026","marks":2,"question":"NAND गेट को सार्वत्रिक (Universal) गेट क्यों कहा जाता है?","answerPoints":["केवल NAND गेट के संयोजन से NOT, AND तथा OR तीनों मूल लॉजिक गेट प्राप्त किए जा सकते हैं।","इसी कारण डिजिटल परिपथों में इसे सार्वत्रिक गेट कहा जाता है।"]}],"longQuestions":[{"id":"phy-exl-1","chapterId":9,"source":"vvi","difficulty":"vvi","year":"VVI 2026","marks":5,"question":"पतले लेंस के लिए लेंस निर्माता सूत्र (Lens Maker's Formula) 1/f = (μ - 1)(1/R₁ - 1/R₂) व्युत्पन्न करें।","answerPoints":["स्वच्छ किरण आरेख जिसमें दोनों गोलीय पृष्ठों (त्रिज्या R₁ व R₂) से अपवर्तन दिखाया जाए।","प्रथम पृष्ठ पर अपवर्तन: μ/v' - 1/u = (μ - 1)/R₁।","द्वितीय पृष्ठ पर अपवर्तन (v' आभासी वस्तु): 1/v - μ/v' = (1 - μ)/R₂।","दोनों समीकरणों को जोड़ने पर 1/v - 1/u = (μ - 1)(1/R₁ - 1/R₂) ⇒ 1/f = (μ - 1)(1/R₁ - 1/R₂)।"]}]}
+{
+  "mcqs": [
+    {
+      "id": "pb-physics-m1",
+      "year": "BSEB 2012, 2016, 2020, 2024",
+      "question": "निर्वात की वैद्युतशीलता (ε₀) का SI मात्रक तथा मान क्या होता है?",
+      "options": [
+        "8.85 × 10⁻¹² C²·N⁻¹·m⁻²",
+        "9 × 10⁹ N·m²·C⁻²",
+        "1.6 × 10⁻¹⁹ C",
+        "8.85 × 10⁻¹² N·m²"
+      ],
+      "correctIndex": 0,
+      "explanation": "कूलॉम नियम F = q₁q₂/(4πε₀r²) से ε₀ का मात्रक C²/(N·m²) या F/m तथा मान 8.85 × 10⁻¹² होता है।",
+      "questionEn": "What are the SI unit and numerical value of permittivity of free space (ε₀)?",
+      "optionsEn": [
+        "8.85 × 10⁻¹² C²·N⁻¹·m⁻²",
+        "9 × 10⁹ N·m²·C⁻²",
+        "1.6 × 10⁻¹⁹ C",
+        "8.85 × 10⁻¹² N·m²"
+      ],
+      "explanationEn": "From Coulomb's law F = q₁q₂/(4πε₀r²), ε₀ has SI unit C²/(N·m²) or F/m and value 8.85 × 10⁻¹².",
+      "variants": [],
+      "chapterId": 1,
+      "chapterTitle": "विद्युत आवेश तथा क्षेत्र",
+      "chapterTitleEn": "Electric Charges and Fields",
+      "source": "NCERT Exemplar",
+      "difficulty": "Easy"
+    },
+    {
+      "id": "pb-physics-m2",
+      "year": "BSEB 2013, 2017, 2021, 2025",
+      "question": "वैद्युत द्विध्रुव आघूर्ण (p) का SI मात्रक तथा विमा क्रमशः क्या हैं?",
+      "options": [
+        "कूलॉम/मीटर, [L⁻¹TA]",
+        "कूलॉम·मीटर (C·m), [LTA]",
+        "न्यूटन/कूलॉम, [MLT⁻³A⁻¹]",
+        "वोल्ट·मीटर, [ML³T⁻³A⁻¹]"
+      ],
+      "correctIndex": 1,
+      "explanation": "p = q × 2l, अतः SI मात्रक C·m (अन्य मात्रक डेबाई) तथा विमा [AT][L] = [LTA] है।",
+      "questionEn": "What are the SI unit and dimensional formula of electric dipole moment (p)?",
+      "optionsEn": [
+        "Coulomb/meter, [L⁻¹TA]",
+        "Coulomb·meter (C·m), [LTA]",
+        "Newton/Coulomb, [MLT⁻³A⁻¹]",
+        "Volt·meter, [ML³T⁻³A⁻¹]"
+      ],
+      "explanationEn": "Since p = q × 2l, its SI unit is C·m (also Debye) and dimension is [AT][L] = [LTA].",
+      "variants": [],
+      "chapterId": 1,
+      "chapterTitle": "विद्युत आवेश तथा क्षेत्र",
+      "chapterTitleEn": "Electric Charges and Fields",
+      "source": "BSEB PYQ Bank",
+      "difficulty": "Medium"
+    },
+    {
+      "id": "pb-physics-m3",
+      "year": "BSEB 2011, 2015, 2019, 2023, 2026",
+      "question": "एकसमान वैद्युत क्षेत्र E⃗ में रखे वैद्युत द्विध्रुव (p⃗) पर लगने वाला बल आघूर्ण (τ⃗) होता है:",
+      "options": [
+        "τ⃗ = p⃗ × E⃗",
+        "τ⃗ = p⃗ · E⃗",
+        "τ⃗ = E⃗ × p⃗",
+        "τ = p / E"
+      ],
+      "correctIndex": 0,
+      "explanation": "बल आघूर्ण τ = pE sinθ, सदिश रूप में τ⃗ = p⃗ × E⃗ (θ = 90° पर अधिकतम pE)।",
+      "questionEn": "Torque (τ⃗) experienced by an electric dipole (p⃗) placed in a uniform electric field E⃗ is:",
+      "optionsEn": [
+        "τ⃗ = p⃗ × E⃗",
+        "τ⃗ = p⃗ · E⃗",
+        "τ⃗ = E⃗ × p⃗",
+        "τ = p / E"
+      ],
+      "explanationEn": "Torque τ = pE sinθ, in vector form τ⃗ = p⃗ × E⃗ (maximum pE at θ = 90°).",
+      "variants": [],
+      "chapterId": 1,
+      "chapterTitle": "विद्युत आवेश तथा क्षेत्र",
+      "chapterTitleEn": "Electric Charges and Fields",
+      "source": "Board High-Yield",
+      "difficulty": "Hard"
+    },
+    {
+      "id": "pb-physics-m4",
+      "year": "BSEB 2014, 2018, 2022, 2025",
+      "question": "किसी बंद पृष्ठ के भीतर यदि +q तथा -q के दो बराबर व विपरीत आवेश (एक वैद्युत द्विध्रुव) रखे हों, तो पृष्ठ से गुजरने वाला कुल वैद्युत फ्लक्स होगा:",
+      "options": [
+        "q / ε₀",
+        "2q / ε₀",
+        "शून्य (0)",
+        "अनंत"
+      ],
+      "correctIndex": 2,
+      "explanation": "कुल परिबद्ध आवेश Σq = +q - q = 0, अतः गाउस नियम से Φ_E = Σq / ε₀ = 0।",
+      "questionEn": "If two equal and opposite charges +q and -q (an electric dipole) are enclosed inside a closed surface, the net electric flux through it is:",
+      "optionsEn": [
+        "q / ε₀",
+        "2q / ε₀",
+        "Zero (0)",
+        "Infinity"
+      ],
+      "explanationEn": "Net enclosed charge Σq = +q - q = 0, so by Gauss's law Φ_E = Σq/ε₀ = 0.",
+      "variants": [],
+      "chapterId": 1,
+      "chapterTitle": "विद्युत आवेश तथा क्षेत्र",
+      "chapterTitleEn": "Electric Charges and Fields",
+      "source": "NCERT Exemplar",
+      "difficulty": "Easy"
+    },
+    {
+      "id": "pb-physics-m5",
+      "year": "BSEB 2012, 2017, 2021, 2024",
+      "question": "आवेशित खोखले गोलाकार चालक के भीतर वैद्युत क्षेत्र की तीव्रता होती है:",
+      "options": [
+        "σ / ε₀",
+        "σ / 2ε₀",
+        "शून्य (0)",
+        "अनंत"
+      ],
+      "correctIndex": 2,
+      "explanation": "खोखले चालक के भीतर कोई आवेश नहीं रहता (q = 0), अतः गाउस प्रमेय से E = 0।",
+      "questionEn": "Electric field intensity inside a charged hollow spherical conductor is:",
+      "optionsEn": [
+        "σ / ε₀",
+        "σ / 2ε₀",
+        "Zero (0)",
+        "Infinity"
+      ],
+      "explanationEn": "No charge resides inside a hollow conductor (q = 0), hence by Gauss's theorem E = 0.",
+      "variants": [],
+      "chapterId": 1,
+      "chapterTitle": "विद्युत आवेश तथा क्षेत्र",
+      "chapterTitleEn": "Electric Charges and Fields",
+      "source": "BSEB PYQ Bank",
+      "difficulty": "Medium"
+    },
+    {
+      "id": "pb-physics-m6",
+      "year": "BSEB 2013, 2018, 2023, 2026",
+      "question": "किसी आवेशित वस्तु पर 1 कूलॉम आवेश उत्पन्न करने के लिए उसमें से कितने इलेक्ट्रॉन निकालने होंगे?",
+      "options": [
+        "6.25 × 10¹⁸",
+        "1.6 × 10⁻¹⁹",
+        "6.25 × 10¹⁹",
+        "9 × 10⁹"
+      ],
+      "correctIndex": 0,
+      "explanation": "n = Q / e = 1 / (1.6 × 10⁻¹⁹) = 6.25 × 10¹⁸ इलेक्ट्रॉन।",
+      "questionEn": "How many electrons must be removed from a body to give it a positive charge of 1 Coulomb?",
+      "optionsEn": [
+        "6.25 × 10¹⁸",
+        "1.6 × 10⁻¹⁹",
+        "6.25 × 10¹⁹",
+        "9 × 10⁹"
+      ],
+      "explanationEn": "n = Q/e = 1/(1.6 × 10⁻¹⁹) = 6.25 × 10¹⁸ electrons.",
+      "variants": [],
+      "chapterId": 1,
+      "chapterTitle": "विद्युत आवेश तथा क्षेत्र",
+      "chapterTitleEn": "Electric Charges and Fields",
+      "source": "Board High-Yield",
+      "difficulty": "Hard"
+    },
+    {
+      "id": "pb-physics-m7",
+      "year": "BSEB 2015, 2019, 2022, 2025",
+      "question": "वैद्युत क्षेत्र की तीव्रता (E) का SI मात्रक एवं विमीय सूत्र है:",
+      "options": [
+        "N·C⁻¹, [MLT⁻³A⁻¹]",
+        "N·m², [ML²T⁻²]",
+        "C·m, [LTA]",
+        "J·C⁻¹, [ML²T⁻³A⁻¹]"
+      ],
+      "correctIndex": 0,
+      "explanation": "E = F / q₀ ⇒ मात्रक N/C (या V/m) तथा विमा [MLT⁻²]/[AT] = [MLT⁻³A⁻¹]।",
+      "questionEn": "The SI unit and dimensional formula of electric field intensity (E) are:",
+      "optionsEn": [
+        "N·C⁻¹, [MLT⁻³A⁻¹]",
+        "N·m², [ML²T⁻²]",
+        "C·m, [LTA]",
+        "J·C⁻¹, [ML²T⁻³A⁻¹]"
+      ],
+      "explanationEn": "E = F/q₀ gives unit N/C (or V/m) and dimensions [MLT⁻²]/[AT] = [MLT⁻³A⁻¹].",
+      "variants": [],
+      "chapterId": 1,
+      "chapterTitle": "विद्युत आवेश तथा क्षेत्र",
+      "chapterTitleEn": "Electric Charges and Fields",
+      "source": "NCERT Exemplar",
+      "difficulty": "Easy"
+    },
+    {
+      "id": "pb-physics-m8",
+      "year": "BSEB 2014, 2018, 2021, 2024",
+      "question": "एक वैद्युत द्विध्रुव के कारण अक्षीय स्थिति तथा निरक्षीय स्थिति में समान दूरी r पर वैद्युत क्षेत्र की तीव्रताओं का अनुपात होता है:",
+      "options": [
+        "1 : 2",
+        "2 : 1",
+        "1 : 4",
+        "4 : 1"
+      ],
+      "correctIndex": 1,
+      "explanation": "E_axial = 2p/(4πε₀r³) तथा E_equatorial = p/(4πε₀r³), अतः अनुपात 2 : 1 होता है।",
+      "questionEn": "The ratio of electric field intensities due to a short electric dipole at axial and equatorial positions at equal distance r is:",
+      "optionsEn": [
+        "1 : 2",
+        "2 : 1",
+        "1 : 4",
+        "4 : 1"
+      ],
+      "explanationEn": "E_axial = 2p/(4πε₀r³) and E_equatorial = p/(4πε₀r³), so the ratio is 2 : 1.",
+      "variants": [],
+      "chapterId": 1,
+      "chapterTitle": "विद्युत आवेश तथा क्षेत्र",
+      "chapterTitleEn": "Electric Charges and Fields",
+      "source": "BSEB PYQ Bank",
+      "difficulty": "Medium"
+    },
+    {
+      "id": "pb-physics-m9",
+      "year": "BSEB 2016, 2020, 2023",
+      "question": "दो बिंदु आवेशों के बीच हवा के स्थान पर परावैद्युतांक K वाला माध्यम रख देने पर उनके बीच लगने वाला बल:",
+      "options": [
+        "K गुना बढ़ जाता है",
+        "K गुना घट जाता है",
+        "अपरिवर्तित रहता है",
+        "K² गुना बढ़ जाता है"
+      ],
+      "correctIndex": 1,
+      "explanation": "F_medium = F_air / K, चूँकि परावैद्युत के लिए K > 1, इसलिए बल K गुना कम हो जाता है।",
+      "questionEn": "If a medium of dielectric constant K replaces air between two point charges, the electrostatic force between them:",
+      "optionsEn": [
+        "Increases K times",
+        "Decreases K times",
+        "Remains unchanged",
+        "Increases K² times"
+      ],
+      "explanationEn": "F_medium = F_air/K; since K > 1 for dielectrics, the force decreases by a factor of K.",
+      "variants": [],
+      "chapterId": 1,
+      "chapterTitle": "विद्युत आवेश तथा क्षेत्र",
+      "chapterTitleEn": "Electric Charges and Fields",
+      "source": "Board High-Yield",
+      "difficulty": "Hard"
+    },
+    {
+      "id": "pb-physics-m10",
+      "year": "BSEB 2015, 2020, 2024, 2026",
+      "question": "अनंत विस्तार की आवेशित समतल अचालक चादर के समीप दूरी r पर वैद्युत क्षेत्र की तीव्रता निर्भर करती है:",
+      "options": [
+        "1 / r पर",
+        "1 / r² पर",
+        "दूरी r पर निर्भर नहीं करती (E = σ/2ε₀)",
+        "r² पर"
+      ],
+      "correctIndex": 2,
+      "explanation": "समतल चादर के कारण E = σ / (2ε₀), जिसमें दूरी r का कोई पद नहीं है।",
+      "questionEn": "Electric field intensity near an infinite plane non-conducting uniformly charged sheet depends on distance r as:",
+      "optionsEn": [
+        "1 / r",
+        "1 / r²",
+        "Independent of distance r (E = σ/2ε₀)",
+        "r²"
+      ],
+      "explanationEn": "For an infinite plane sheet, E = σ/(2ε₀), which does not depend on distance r.",
+      "variants": [],
+      "chapterId": 1,
+      "chapterTitle": "विद्युत आवेश तथा क्षेत्र",
+      "chapterTitleEn": "Electric Charges and Fields",
+      "source": "NCERT Exemplar",
+      "difficulty": "Easy"
+    },
+    {
+      "id": "pb-physics-m11",
+      "year": "BSEB 2021",
+      "variants": [],
+      "question": "विद्युत आवेश का क्वांटम (e) e.s.u. (स्टैट-कूलॉम) मात्रक में कितना होता है?",
+      "questionEn": "What is the value of quantum of electric charge (e) in e.s.u. (stat-coulomb)?",
+      "options": [
+        "4.8 × 10⁻¹⁰ e.s.u.",
+        "1.6 × 10⁻¹⁹ e.s.u.",
+        "3 × 10⁹ e.s.u.",
+        "4.8 × 10⁻¹⁹ e.s.u."
+      ],
+      "optionsEn": [
+        "4.8 × 10⁻¹⁰ e.s.u.",
+        "1.6 × 10⁻¹⁹ e.s.u.",
+        "3 × 10⁹ e.s.u.",
+        "4.8 × 10⁻¹⁹ e.s.u."
+      ],
+      "correctIndex": 0,
+      "explanation": "1 C = 3×10⁹ e.s.u., अतः e = 1.6×10⁻¹⁹ × 3×10⁹ = 4.8×10⁻¹⁰ e.s.u.।",
+      "explanationEn": "1 C = 3×10⁹ e.s.u., so e = 1.6×10⁻¹⁹ × 3×10⁹ = 4.8×10⁻¹⁰ e.s.u.",
+      "chapterId": 1,
+      "chapterTitle": "विद्युत आवेश तथा क्षेत्र",
+      "chapterTitleEn": "Electric Charges and Fields",
+      "source": "BSEB PYQ Bank",
+      "difficulty": "Medium"
+    },
+    {
+      "id": "pb-physics-m12",
+      "year": "BSEB 2023",
+      "variants": [],
+      "question": "पृष्ठ आवेश घनत्व (Surface Charge Density, σ) का SI मात्रक क्या होता है?",
+      "questionEn": "What is the SI unit of surface charge density (σ)?",
+      "options": [
+        "कूलॉम / मीटर² (C·m⁻²)",
+        "कूलॉम / मीटर (C·m⁻¹)",
+        "कूलॉम / मीटर³ (C·m⁻³)",
+        "कूलॉम · मीटर (C·m)"
+      ],
+      "optionsEn": [
+        "Coulomb / m² (C·m⁻²)",
+        "Coulomb / m (C·m⁻¹)",
+        "Coulomb / m³ (C·m⁻³)",
+        "Coulomb · m (C·m)"
+      ],
+      "correctIndex": 0,
+      "explanation": "पृष्ठ आवेश घनत्व σ = q / A होता है, अतः इसका SI मात्रक C/m² है।",
+      "explanationEn": "Surface charge density σ = q/A, so its SI unit is C/m².",
+      "chapterId": 1,
+      "chapterTitle": "विद्युत आवेश तथा क्षेत्र",
+      "chapterTitleEn": "Electric Charges and Fields",
+      "source": "Board High-Yield",
+      "difficulty": "Hard"
+    },
+    {
+      "id": "pb-physics-m13",
+      "year": "BSEB 2025",
+      "variants": [],
+      "question": "किसी धातु (सुचालक) का परावैद्युतांक (Dielectric Constant, K) होता है:",
+      "questionEn": "The dielectric constant (K) of a metal (conductor) is:",
+      "options": [
+        "शून्य (0)",
+        "1",
+        "80",
+        "अनंत (∞)"
+      ],
+      "optionsEn": [
+        "Zero (0)",
+        "1",
+        "80",
+        "Infinity (∞)"
+      ],
+      "correctIndex": 3,
+      "explanation": "धातुओं के भीतर वैद्युत क्षेत्र शून्य होता है (E = E₀/K = 0), अतः धातुओं का परावैद्युतांक K = ∞ होता है।",
+      "explanationEn": "Electric field inside a metal is zero (E = E₀/K = 0), hence dielectric constant K = ∞.",
+      "chapterId": 1,
+      "chapterTitle": "विद्युत आवेश तथा क्षेत्र",
+      "chapterTitleEn": "Electric Charges and Fields",
+      "source": "NCERT Exemplar",
+      "difficulty": "Easy"
+    },
+    {
+      "id": "pb-physics-m14",
+      "year": "Expected 2027",
+      "variants": [],
+      "question": "यदि दो आवेशों के बीच की दूरी आधी कर दी जाए, तो उनके बीच लगने वाला कूलॉम बल कितना हो जाएगा?",
+      "questionEn": "If the distance between two point charges is halved, the Coulomb force between them becomes:",
+      "options": [
+        "2 गुना",
+        "4 गुना",
+        "आधा",
+        "एक-चौथाई"
+      ],
+      "optionsEn": [
+        "2 times",
+        "4 times",
+        "Half",
+        "One-fourth"
+      ],
+      "correctIndex": 1,
+      "explanation": "F ∝ 1/r², अतः r आधा होने पर F' = F / (1/2)² = 4F (4 गुना)।",
+      "explanationEn": "Since F ∝ 1/r², halving r makes F' = 4F (4 times).",
+      "chapterId": 1,
+      "chapterTitle": "विद्युत आवेश तथा क्षेत्र",
+      "chapterTitleEn": "Electric Charges and Fields",
+      "source": "BSEB PYQ Bank",
+      "difficulty": "Medium"
+    },
+    {
+      "id": "pb-physics-m15",
+      "year": "Expected 2027",
+      "variants": [],
+      "question": "वैद्युत द्विध्रुव आघूर्ण p⃗ को एकसमान वैद्युत क्षेत्र E⃗ में स्थायी संतुलन (θ = 0°) से अस्थायी संतुलन (θ = 180°) तक घुमाने में किया गया कार्य होता है:",
+      "questionEn": "Work done in rotating an electric dipole p⃗ from stable equilibrium (θ = 0°) to unstable equilibrium (θ = 180°) in uniform field E⃗ is:",
+      "options": [
+        "pE",
+        "2pE",
+        "शून्य",
+        "-pE"
+      ],
+      "optionsEn": [
+        "pE",
+        "2pE",
+        "Zero",
+        "-pE"
+      ],
+      "correctIndex": 1,
+      "explanation": "W = pE(cos 0° - cos 180°) = pE(1 - (-1)) = 2pE।",
+      "explanationEn": "W = pE(cos 0° - cos 180°) = pE(1 - (-1)) = 2pE.",
+      "chapterId": 1,
+      "chapterTitle": "विद्युत आवेश तथा क्षेत्र",
+      "chapterTitleEn": "Electric Charges and Fields",
+      "source": "Board High-Yield",
+      "difficulty": "Hard"
+    },
+    {
+      "id": "pb-physics-m16",
+      "year": "BSEB 2011, 2016, 2020, 2024",
+      "question": "वैद्युत विभव (Electric Potential) का SI मात्रक तथा विमीय सूत्र है:",
+      "options": [
+        "जूल/कूलॉम (वोल्ट), [ML²T⁻³A⁻¹]",
+        "न्यूटन/कूलॉम, [MLT⁻³A⁻¹]",
+        "फैरड, [M⁻¹L⁻²T⁴A²]",
+        "वोल्ट/मीटर, [MLT⁻³A⁻¹]"
+      ],
+      "correctIndex": 0,
+      "explanation": "V = W / q ⇒ मात्रक J/C = Volt तथा विमा [ML²T⁻²] / [AT] = [ML²T⁻³A⁻¹]।",
+      "questionEn": "What are the SI unit and dimensional formula of electric potential?",
+      "optionsEn": [
+        "Joule/Coulomb (Volt), [ML²T⁻³A⁻¹]",
+        "Newton/Coulomb, [MLT⁻³A⁻¹]",
+        "Farad, [M⁻¹L⁻²T⁴A²]",
+        "Volt/meter, [MLT⁻³A⁻¹]"
+      ],
+      "explanationEn": "V = W/q gives unit J/C = Volt and dimensions [ML²T⁻²]/[AT] = [ML²T⁻³A⁻¹].",
+      "variants": [],
+      "chapterId": 2,
+      "chapterTitle": "स्थिरवैद्युत विभव तथा धारिता",
+      "chapterTitleEn": "Electrostatic Potential and Capacitance",
+      "source": "NCERT Exemplar",
+      "difficulty": "Easy"
+    },
+    {
+      "id": "pb-physics-m17",
+      "year": "BSEB 2012, 2017, 2021, 2025",
+      "question": "1 इलेक्ट्रॉन-वोल्ट (1 eV) तथा 1 MeV का मान जूल में क्रमशः होता है:",
+      "options": [
+        "1.6 × 10⁻¹⁹ J तथा 1.6 × 10⁻¹³ J",
+        "9.1 × 10⁻³¹ J तथा 1.6 × 10⁻¹⁹ J",
+        "3.6 × 10⁶ J तथा 1.6 × 10⁻¹⁹ J",
+        "1.6 × 10⁻¹³ J तथा 1.6 × 10⁻¹⁹ J"
+      ],
+      "correctIndex": 0,
+      "explanation": "1 eV = 1.6 × 10⁻¹⁹ C × 1 V = 1.6 × 10⁻¹⁹ J तथा 1 MeV = 10⁶ eV = 1.6 × 10⁻¹³ J।",
+      "questionEn": "Values of 1 electron-volt (1 eV) and 1 MeV in Joules are respectively:",
+      "optionsEn": [
+        "1.6 × 10⁻¹⁹ J and 1.6 × 10⁻¹³ J",
+        "9.1 × 10⁻³¹ J and 1.6 × 10⁻¹⁹ J",
+        "3.6 × 10⁶ J and 1.6 × 10⁻¹⁹ J",
+        "1.6 × 10⁻¹³ J and 1.6 × 10⁻¹⁹ J"
+      ],
+      "explanationEn": "1 eV = 1.6×10⁻¹⁹ J and 1 MeV = 10⁶ eV = 1.6×10⁻¹³ J.",
+      "variants": [],
+      "chapterId": 2,
+      "chapterTitle": "स्थिरवैद्युत विभव तथा धारिता",
+      "chapterTitleEn": "Electrostatic Potential and Capacitance",
+      "source": "BSEB PYQ Bank",
+      "difficulty": "Medium"
+    },
+    {
+      "id": "pb-physics-m18",
+      "year": "BSEB 2013, 2018, 2022, 2026",
+      "question": "एक वैद्युत द्विध्रुव के कारण निरक्षीय स्थिति (Equatorial Position) में वैद्युत विभव का मान होता है:",
+      "options": [
+        "(1/4πε₀)·(p/r²)",
+        "शून्य (0)",
+        "(1/4πε₀)·(2p/r³)",
+        "अनंत"
+      ],
+      "correctIndex": 1,
+      "explanation": "निरक्षीय बिंदु की दूरी +q और -q दोनों से बराबर (√(r²+l²)) होती है, अतः V = V₁ + V₂ = 0।",
+      "questionEn": "Electric potential due to an electric dipole at its equatorial position is:",
+      "optionsEn": [
+        "(1/4πε₀)·(p/r²)",
+        "Zero (0)",
+        "(1/4πε₀)·(2p/r³)",
+        "Infinity"
+      ],
+      "explanationEn": "Equatorial point is equidistant from +q and -q, so V = V₁ + V₂ = 0.",
+      "variants": [],
+      "chapterId": 2,
+      "chapterTitle": "स्थिरवैद्युत विभव तथा धारिता",
+      "chapterTitleEn": "Electrostatic Potential and Capacitance",
+      "source": "Board High-Yield",
+      "difficulty": "Hard"
+    },
+    {
+      "id": "pb-physics-m19",
+      "year": "BSEB 2014, 2018, 2021, 2025",
+      "question": "वैद्युत क्षेत्र की तीव्रता (E) तथा विभव प्रवणता (dV/dx) के बीच सही संबंध है:",
+      "options": [
+        "E = -dV / dx",
+        "E = dV / dx",
+        "E = -dx / dV",
+        "V = -dE / dx"
+      ],
+      "correctIndex": 0,
+      "explanation": "वैद्युत क्षेत्र की तीव्रता ऋणात्मक विभव प्रवणता के बराबर होती है (E = -dV/dx)।",
+      "questionEn": "The correct relation between electric field intensity (E) and potential gradient (dV/dx) is:",
+      "optionsEn": [
+        "E = -dV / dx",
+        "E = dV / dx",
+        "E = -dx / dV",
+        "V = -dE / dx"
+      ],
+      "explanationEn": "Electric field intensity equals negative potential gradient: E = -dV/dx.",
+      "variants": [],
+      "chapterId": 2,
+      "chapterTitle": "स्थिरवैद्युत विभव तथा धारिता",
+      "chapterTitleEn": "Electrostatic Potential and Capacitance",
+      "source": "NCERT Exemplar",
+      "difficulty": "Easy"
+    },
+    {
+      "id": "pb-physics-m20",
+      "year": "BSEB 2012, 2016, 2020, 2024",
+      "question": "समविभव पृष्ठ (Equipotential Surface) पर किसी आवेश q को एक बिंदु से दूसरे बिंदु तक ले जाने में किया गया कार्य होता है:",
+      "options": [
+        "qV",
+        "शून्य (0)",
+        "qE",
+        "अनंत"
+      ],
+      "correctIndex": 1,
+      "explanation": "समविभव पृष्ठ पर ΔV = 0 होता है, अतः कार्य W = q · ΔV = 0।",
+      "questionEn": "Work done in moving a charge q from one point to another on an equipotential surface is:",
+      "optionsEn": [
+        "qV",
+        "Zero (0)",
+        "qE",
+        "Infinity"
+      ],
+      "explanationEn": "On an equipotential surface ΔV = 0, so W = q·ΔV = 0.",
+      "variants": [],
+      "chapterId": 2,
+      "chapterTitle": "स्थिरवैद्युत विभव तथा धारिता",
+      "chapterTitleEn": "Electrostatic Potential and Capacitance",
+      "source": "BSEB PYQ Bank",
+      "difficulty": "Medium"
+    },
+    {
+      "id": "pb-physics-m21",
+      "year": "BSEB 2015, 2019, 2023",
+      "question": "पृथ्वी की वैद्युत धारिता (Capacitance of Earth) तथा विभव क्रमशः होते हैं:",
+      "options": [
+        "अनंत (∞) तथा शून्य (0)",
+        "शून्य तथा अनंत",
+        "1 F तथा 1 V",
+        "6400 μF तथा 220 V"
+      ],
+      "correctIndex": 0,
+      "explanation": "पृथ्वी का विभव V = 0 माना जाता है, अतः C = q / V = q / 0 = ∞।",
+      "questionEn": "Electric capacitance and electric potential of Earth are respectively taken as:",
+      "optionsEn": [
+        "Infinity (∞) and Zero (0)",
+        "Zero and Infinity",
+        "1 F and 1 V",
+        "6400 μF and 220 V"
+      ],
+      "explanationEn": "Earth's potential is taken as V = 0, hence C = q/V = ∞.",
+      "variants": [],
+      "chapterId": 2,
+      "chapterTitle": "स्थिरवैद्युत विभव तथा धारिता",
+      "chapterTitleEn": "Electrostatic Potential and Capacitance",
+      "source": "Board High-Yield",
+      "difficulty": "Hard"
+    },
+    {
+      "id": "pb-physics-m22",
+      "year": "BSEB 2013, 2017, 2021, 2025",
+      "question": "समानांतर प्लेट संधारित्र की प्लेटों के बीच परावैद्युतांक K वाला माध्यम पूर्णतः भर देने पर धारिता:",
+      "options": [
+        "K गुना बढ़ जाती है",
+        "K गुना घट जाती है",
+        "अपरिवर्तित रहती है",
+        "शून्य हो जाती है"
+      ],
+      "correctIndex": 0,
+      "explanation": "C = K · C₀ = (Aε₀K) / d, चूँकि परावैद्युत के लिए K > 1 होता है।",
+      "questionEn": "If a dielectric medium of constant K completely fills the space between plates of a parallel plate capacitor, its capacitance:",
+      "optionsEn": [
+        "Increases K times",
+        "Decreases K times",
+        "Remains unchanged",
+        "Becomes zero"
+      ],
+      "explanationEn": "C = K·C₀ = Kε₀A/d; since K > 1, capacitance increases K times.",
+      "variants": [],
+      "chapterId": 2,
+      "chapterTitle": "स्थिरवैद्युत विभव तथा धारिता",
+      "chapterTitleEn": "Electrostatic Potential and Capacitance",
+      "source": "NCERT Exemplar",
+      "difficulty": "Easy"
+    },
+    {
+      "id": "pb-physics-m23",
+      "year": "BSEB 2014, 2019, 2023, 2026",
+      "question": "3 μF धारिता वाले तीन संधारित्रों को श्रेणीक्रम में जोड़ने पर तुल्य धारिता होगी:",
+      "options": [
+        "9 μF",
+        "1 μF",
+        "3 μF",
+        "1/3 μF"
+      ],
+      "correctIndex": 1,
+      "explanation": "श्रेणीक्रम में समान धारिता के लिए C_s = C / n = 3 / 3 = 1 μF।",
+      "questionEn": "Three capacitors each of capacitance 3 μF are connected in series. Their equivalent capacitance is:",
+      "optionsEn": [
+        "9 μF",
+        "1 μF",
+        "3 μF",
+        "1/3 μF"
+      ],
+      "explanationEn": "In series for n equal capacitors, C_s = C/n = 3/3 = 1 μF.",
+      "variants": [],
+      "chapterId": 2,
+      "chapterTitle": "स्थिरवैद्युत विभव तथा धारिता",
+      "chapterTitleEn": "Electrostatic Potential and Capacitance",
+      "source": "BSEB PYQ Bank",
+      "difficulty": "Medium"
+    },
+    {
+      "id": "pb-physics-m24",
+      "year": "BSEB 2015, 2020, 2024",
+      "question": "आवेशित समानांतर प्लेट संधारित्र की प्लेटों के बीच एकांक आयतन में संचित ऊर्जा (ऊर्जा घनत्व) होती है:",
+      "options": [
+        "(1/2)ε₀E²",
+        "(1/2)CV²",
+        "ε₀E",
+        "(1/2)ε₀²E"
+      ],
+      "correctIndex": 0,
+      "explanation": "ऊर्जा घनत्व u = U / (A·d) = (1/2)ε₀E²।",
+      "questionEn": "Energy stored per unit volume (energy density) between plates of a charged parallel plate capacitor is:",
+      "optionsEn": [
+        "(1/2)ε₀E²",
+        "(1/2)CV²",
+        "ε₀E",
+        "(1/2)ε₀²E"
+      ],
+      "explanationEn": "Energy density u = U/(A·d) = (1/2)ε₀E².",
+      "variants": [],
+      "chapterId": 2,
+      "chapterTitle": "स्थिरवैद्युत विभव तथा धारिता",
+      "chapterTitleEn": "Electrostatic Potential and Capacitance",
+      "source": "Board High-Yield",
+      "difficulty": "Hard"
+    },
+    {
+      "id": "pb-physics-m25",
+      "year": "BSEB 2016, 2021, 2025",
+      "question": "वान डे ग्राफ जनित्र (Van de Graaff Generator) उत्पन्न करता है:",
+      "options": [
+        "उच्च धारा एवं निम्न वोल्टता",
+        "उच्च वोल्टता (कई मिलियन वोल्ट)",
+        "प्रत्यावर्ती धारा (AC)",
+        "चुंबकीय क्षेत्र"
+      ],
+      "correctIndex": 1,
+      "explanation": "वान डे ग्राफ जनित्र स्थिरवैद्युत प्रेरण और तीक्ष्ण बिंदुओं से आवेश क्षरण के सिद्धांत पर कई मिलियन वोल्ट का उच्च विभव उत्पन्न करता है।",
+      "questionEn": "A Van de Graaff generator produces:",
+      "optionsEn": [
+        "High current and low voltage",
+        "High voltage (several million volts)",
+        "Alternating current (AC)",
+        "Magnetic field"
+      ],
+      "explanationEn": "Van de Graaff generator produces high electrostatic potential of several million volts.",
+      "variants": [],
+      "chapterId": 2,
+      "chapterTitle": "स्थिरवैद्युत विभव तथा धारिता",
+      "chapterTitleEn": "Electrostatic Potential and Capacitance",
+      "source": "NCERT Exemplar",
+      "difficulty": "Easy"
+    },
+    {
+      "id": "pb-physics-m26",
+      "year": "BSEB 2021",
+      "variants": [],
+      "question": "1 फैरड (1 F) बराबर होता है:",
+      "questionEn": "1 Farad (1 F) is equal to:",
+      "options": [
+        "1 कूलॉम / वोल्ट",
+        "1 वोल्ट / कूलॉम",
+        "1 कूलॉम · वोल्ट",
+        "1 जूल / वोल्ट"
+      ],
+      "optionsEn": [
+        "1 Coulomb / Volt",
+        "1 Volt / Coulomb",
+        "1 Coulomb · Volt",
+        "1 Joule / Volt"
+      ],
+      "correctIndex": 0,
+      "explanation": "C = Q / V से 1 फैरड = 1 कूलॉम / 1 वोल्ट।",
+      "explanationEn": "From C = Q/V, 1 Farad = 1 Coulomb / 1 Volt.",
+      "chapterId": 2,
+      "chapterTitle": "स्थिरवैद्युत विभव तथा धारिता",
+      "chapterTitleEn": "Electrostatic Potential and Capacitance",
+      "source": "BSEB PYQ Bank",
+      "difficulty": "Medium"
+    },
+    {
+      "id": "pb-physics-m27",
+      "year": "BSEB 2023",
+      "variants": [],
+      "question": "एक गोलीय चालक की त्रिज्या 9 km है, तो उसकी धारिता होगी:",
+      "questionEn": "A spherical conductor has radius 9 km; its capacitance is:",
+      "options": [
+        "1 μF",
+        "9 μF",
+        "1 F",
+        "9 pF"
+      ],
+      "optionsEn": [
+        "1 μF",
+        "9 μF",
+        "1 F",
+        "9 pF"
+      ],
+      "correctIndex": 0,
+      "explanation": "C = 4πε₀R = (9×10³) / (9×10⁹) = 10⁻⁶ F = 1 μF।",
+      "explanationEn": "C = 4πε₀R = (9×10³)/(9×10⁹) = 10⁻⁶ F = 1 μF.",
+      "chapterId": 2,
+      "chapterTitle": "स्थिरवैद्युत विभव तथा धारिता",
+      "chapterTitleEn": "Electrostatic Potential and Capacitance",
+      "source": "Board High-Yield",
+      "difficulty": "Hard"
+    },
+    {
+      "id": "pb-physics-m28",
+      "year": "BSEB 2025",
+      "variants": [],
+      "question": "यदि 64 समान बूँदें जिनमें प्रत्येक की धारिता 5 μF है, मिलकर एक बड़ी बूँद बनाती हैं, तो बड़ी बूँद की धारिता होगी:",
+      "questionEn": "If 64 identical drops each of capacitance 5 μF coalesce to form a big drop, capacitance of the big drop is:",
+      "options": [
+        "20 μF",
+        "16 μF",
+        "4 μF",
+        "25 μF"
+      ],
+      "optionsEn": [
+        "20 μF",
+        "16 μF",
+        "4 μF",
+        "25 μF"
+      ],
+      "correctIndex": 0,
+      "explanation": "C_big = n^(1/3)·C = 64^(1/3) × 5 = 4 × 5 = 20 μF।",
+      "explanationEn": "C_big = n^(1/3)·C = 64^(1/3) × 5 = 4 × 5 = 20 μF.",
+      "chapterId": 2,
+      "chapterTitle": "स्थिरवैद्युत विभव तथा धारिता",
+      "chapterTitleEn": "Electrostatic Potential and Capacitance",
+      "source": "NCERT Exemplar",
+      "difficulty": "Easy"
+    },
+    {
+      "id": "pb-physics-m29",
+      "year": "Expected 2027",
+      "variants": [],
+      "question": "यदि C धारिता के n संधारित्रों को पहले समानांतर तथा फिर श्रेणीक्रम में जोड़ा जाए, तो C_p / C_s का अनुपात होगा:",
+      "questionEn": "If n identical capacitors of capacitance C are connected first in parallel and then in series, the ratio C_p / C_s is:",
+      "options": [
+        "n",
+        "n²",
+        "1/n",
+        "1/n²"
+      ],
+      "optionsEn": [
+        "n",
+        "n²",
+        "1/n",
+        "1/n²"
+      ],
+      "correctIndex": 1,
+      "explanation": "C_p = nC तथा C_s = C/n, अतः C_p / C_s = n²।",
+      "explanationEn": "C_p = nC and C_s = C/n, so C_p / C_s = n².",
+      "chapterId": 2,
+      "chapterTitle": "स्थिरवैद्युत विभव तथा धारिता",
+      "chapterTitleEn": "Electrostatic Potential and Capacitance",
+      "source": "BSEB PYQ Bank",
+      "difficulty": "Medium"
+    },
+    {
+      "id": "pb-physics-m30",
+      "year": "Expected 2027",
+      "variants": [],
+      "question": "धारिता (C) का विमीय सूत्र है:",
+      "questionEn": "The dimensional formula of electrical capacitance (C) is:",
+      "options": [
+        "[M⁻¹L⁻²T⁴A²]",
+        "[ML²T⁻³A⁻¹]",
+        "[ML²T⁻²A⁻²]",
+        "[M⁻¹L⁻³T⁴A²]"
+      ],
+      "optionsEn": [
+        "[M⁻¹L⁻²T⁴A²]",
+        "[ML²T⁻³A⁻¹]",
+        "[ML²T⁻²A⁻²]",
+        "[M⁻¹L⁻³T⁴A²]"
+      ],
+      "correctIndex": 0,
+      "explanation": "C = Q/V = Q²/W = [A²T²]/[ML²T⁻²] = [M⁻¹L⁻²T⁴A²]।",
+      "explanationEn": "C = Q²/W = [A²T²]/[ML²T⁻²] = [M⁻¹L⁻²T⁴A²].",
+      "chapterId": 2,
+      "chapterTitle": "स्थिरवैद्युत विभव तथा धारिता",
+      "chapterTitleEn": "Electrostatic Potential and Capacitance",
+      "source": "Board High-Yield",
+      "difficulty": "Hard"
+    },
+    {
+      "id": "pb-physics-m31",
+      "year": "BSEB 2011, 2015, 2019, 2023, 2026",
+      "question": "किरचॉफ का प्रथम नियम (ΣI = 0) तथा द्वितीय नियम (ΣIR = ΣE) क्रमशः किन संरक्षण सिद्धांतों पर आधारित हैं?",
+      "options": [
+        "आवेश संरक्षण तथा ऊर्जा संरक्षण",
+        "ऊर्जा संरक्षण तथा आवेश संरक्षण",
+        "संवेग संरक्षण तथा द्रव्यमान संरक्षण",
+        "दोनों आवेश संरक्षण पर"
+      ],
+      "correctIndex": 0,
+      "explanation": "प्रथम नियम (संधि नियम) आवेश संरक्षण पर तथा द्वितीय नियम (लूप नियम) ऊर्जा संरक्षण के सिद्धांत पर आधारित है।",
+      "questionEn": "Kirchhoff's first law (ΣI = 0) and second law (ΣIR = ΣE) are based on which conservation principles respectively?",
+      "optionsEn": [
+        "Conservation of charge and conservation of energy",
+        "Conservation of energy and conservation of charge",
+        "Conservation of momentum and mass",
+        "Both on conservation of charge"
+      ],
+      "explanationEn": "First law (junction rule) follows conservation of charge, and second law (loop rule) follows conservation of energy.",
+      "variants": [],
+      "chapterId": 3,
+      "chapterTitle": "विद्युत धारा",
+      "chapterTitleEn": "Current Electricity",
+      "source": "NCERT Exemplar",
+      "difficulty": "Easy"
+    },
+    {
+      "id": "pb-physics-m32",
+      "year": "BSEB 2012, 2016, 2020, 2024",
+      "question": "विशिष्ट प्रतिरोध (प्रतिरोधकता, ρ) का SI मात्रक तथा विमीय सूत्र क्या है?",
+      "options": [
+        "ओम·मीटर (Ω·m), [ML³T⁻³A⁻²]",
+        "ओम (Ω), [ML²T⁻³A⁻²]",
+        "सीमेंस/मीटर, [M⁻¹L⁻³T³A²]",
+        "वोल्ट/ऐम्पियर"
+      ],
+      "correctIndex": 0,
+      "explanation": "ρ = RA / l ⇒ मात्रक Ω·m² / m = Ω·m तथा विमा [ML³T⁻³A⁻²]।",
+      "questionEn": "What are the SI unit and dimensional formula of specific resistance (resistivity, ρ)?",
+      "optionsEn": [
+        "Ohm·meter (Ω·m), [ML³T⁻³A⁻²]",
+        "Ohm (Ω), [ML²T⁻³A⁻²]",
+        "Siemens/meter, [M⁻¹L⁻³T³A²]",
+        "Volt/Ampere"
+      ],
+      "explanationEn": "ρ = RA/l gives SI unit Ω·m and dimensions [ML³T⁻³A⁻²].",
+      "variants": [],
+      "chapterId": 3,
+      "chapterTitle": "विद्युत धारा",
+      "chapterTitleEn": "Current Electricity",
+      "source": "BSEB PYQ Bank",
+      "difficulty": "Medium"
+    },
+    {
+      "id": "pb-physics-m33",
+      "year": "BSEB 2013, 2017, 2021, 2025",
+      "question": "व्हीटस्टोन सेतु (Wheatstone Bridge) से मापा जाता है:",
+      "options": [
+        "उच्च तथा निम्न प्रतिरोध",
+        "केवल विद्युत धारा",
+        "केवल विभवांतर",
+        "विद्युत आवेश"
+      ],
+      "correctIndex": 0,
+      "explanation": "व्हीटस्टोन सेतु संतुलन शर्त P/Q = R/S द्वारा अज्ञात प्रतिरोध मापने का उपकरण है।",
+      "questionEn": "A Wheatstone bridge is used to measure:",
+      "optionsEn": [
+        "Both high and low resistances",
+        "Only electric current",
+        "Only potential difference",
+        "Electric charge"
+      ],
+      "explanationEn": "Wheatstone bridge measures unknown resistance accurately using balance condition P/Q = R/S.",
+      "variants": [],
+      "chapterId": 3,
+      "chapterTitle": "विद्युत धारा",
+      "chapterTitleEn": "Current Electricity",
+      "source": "Board High-Yield",
+      "difficulty": "Hard"
+    },
+    {
+      "id": "pb-physics-m34",
+      "year": "BSEB 2014, 2018, 2022, 2025",
+      "question": "ताँबे के एक तार को खींचकर उसकी लंबाई दोगुनी कर दी जाती है, तो उसका नया प्रतिरोध हो जाएगा:",
+      "options": [
+        "2 गुना",
+        "4 गुना",
+        "आधा",
+        "8 गुना"
+      ],
+      "correctIndex": 1,
+      "explanation": "खींचने पर R' = n²R = 2²R = 4R (4 गुना) हो जाता है।",
+      "questionEn": "A copper wire is stretched to double its length. Its new resistance becomes:",
+      "optionsEn": [
+        "2 times",
+        "4 times",
+        "Half",
+        "8 times"
+      ],
+      "explanationEn": "On stretching, R' = n²R = 2²R = 4R (4 times).",
+      "variants": [],
+      "chapterId": 3,
+      "chapterTitle": "विद्युत धारा",
+      "chapterTitleEn": "Current Electricity",
+      "source": "NCERT Exemplar",
+      "difficulty": "Easy"
+    },
+    {
+      "id": "pb-physics-m35",
+      "year": "BSEB 2012, 2017, 2021, 2024",
+      "question": "विद्युत वाहक बल (EMF) की विमा होती है:",
+      "options": [
+        "[ML²T⁻³A⁻¹]",
+        "[MLT⁻²]",
+        "[ML²T⁻²]",
+        "[MLT⁻³A⁻¹]"
+      ],
+      "correctIndex": 0,
+      "explanation": "E = W / q ⇒ विमा [ML²T⁻²] / [AT] = [ML²T⁻³A⁻¹]।",
+      "questionEn": "The dimensional formula of Electromotive Force (EMF) is:",
+      "optionsEn": [
+        "[ML²T⁻³A⁻¹]",
+        "[MLT⁻²]",
+        "[ML²T⁻²]",
+        "[MLT⁻³A⁻¹]"
+      ],
+      "explanationEn": "E = W/q gives [ML²T⁻²]/[AT] = [ML²T⁻³A⁻¹].",
+      "variants": [],
+      "chapterId": 3,
+      "chapterTitle": "विद्युत धारा",
+      "chapterTitleEn": "Current Electricity",
+      "source": "BSEB PYQ Bank",
+      "difficulty": "Medium"
+    },
+    {
+      "id": "pb-physics-m36",
+      "year": "BSEB 2015, 2019, 2023, 2026",
+      "question": "स्वस्थ मनुष्य के शरीर का विद्युत प्रतिरोध लगभग कितना होता है?",
+      "options": [
+        "50,000 Ω",
+        "10,000 Ω",
+        "1,000 Ω",
+        "10 Ω"
+      ],
+      "correctIndex": 0,
+      "explanation": "बिहार बोर्ड पाठ्यपुस्तक के अनुसार शुष्क अवस्था में मानव शरीर का प्रतिरोध लगभग 50,000 Ω होता है।",
+      "questionEn": "The electrical resistance of a healthy dry human body is approximately:",
+      "optionsEn": [
+        "50,000 Ω",
+        "10,000 Ω",
+        "1,000 Ω",
+        "10 Ω"
+      ],
+      "explanationEn": "According to Bihar Board textbook, dry human body resistance is about 50,000 Ω.",
+      "variants": [],
+      "chapterId": 3,
+      "chapterTitle": "विद्युत धारा",
+      "chapterTitleEn": "Current Electricity",
+      "source": "Board High-Yield",
+      "difficulty": "Hard"
+    }
+  ],
+  "shortQuestions": [
+    {
+      "id": "pb-physics-s1",
+      "year": "BSEB 2012, 2016, 2020, 2024",
+      "marks": 2,
+      "question": "आवेश संरक्षण का सिद्धांत तथा आवेश के क्वाण्टीकरण से आप क्या समझते हैं?",
+      "answerPoints": [
+        "आवेश संरक्षण: किसी विलगित निकाय में आवेश न तो उत्पन्न किया जा सकता है और न ही नष्ट, कुल आवेश सदैव नियत रहता है।",
+        "आवेश का क्वाण्टीकरण: किसी वस्तु पर कुल आवेश सदैव मूल आवेश (e = 1.6 × 10⁻¹⁹ C) का पूर्ण गुणज होता है (Q = ±ne)।"
+      ],
+      "questionEn": "What do you understand by conservation of charge and quantization of charge?",
+      "answerPointsEn": [
+        "Conservation of charge: Charge can neither be created nor destroyed in an isolated system; total charge remains constant.",
+        "Quantization of charge: Total charge on any body is always an integral multiple of elementary charge e = 1.6×10⁻¹⁹ C (Q = ±ne)."
+      ],
+      "variants": [],
+      "chapterId": 1,
+      "chapterTitle": "विद्युत आवेश तथा क्षेत्र",
+      "chapterTitleEn": "Electric Charges and Fields",
+      "source": "NCERT Exemplar",
+      "difficulty": "Easy"
+    },
+    {
+      "id": "pb-physics-s2",
+      "year": "BSEB 2013, 2017, 2021, 2025",
+      "marks": 2,
+      "question": "वैद्युत बल रेखाओं के किन्हीं चार प्रमुख गुणों को लिखें।",
+      "answerPoints": [
+        "1. ये धनावेश से प्रारंभ होकर ऋणावेश पर समाप्त होती हैं।",
+        "2. ये कभी बंद लूप नहीं बनातीं और न ही एक-दूसरे को काटती हैं।",
+        "3. किसी बिंदु पर खींची गई स्पर्श रेखा उस बिंदु पर वैद्युत क्षेत्र की दिशा बताती है।",
+        "4. सघन बल रेखाएँ प्रबल वैद्युत क्षेत्र तथा विरल रेखाएँ दुर्बल क्षेत्र दर्शाती हैं।"
+      ],
+      "questionEn": "Write any four important properties of electric field lines.",
+      "answerPointsEn": [
+        "1. They originate from positive charge and terminate on negative charge.",
+        "2. They never form closed loops and never intersect each other.",
+        "3. Tangent at any point gives the direction of electric field at that point.",
+        "4. Closely spaced lines represent strong field while widely spaced lines show weak field."
+      ],
+      "variants": [],
+      "chapterId": 1,
+      "chapterTitle": "विद्युत आवेश तथा क्षेत्र",
+      "chapterTitleEn": "Electric Charges and Fields",
+      "source": "BSEB PYQ Bank",
+      "difficulty": "Medium"
+    },
+    {
+      "id": "pb-physics-s3",
+      "year": "BSEB 2014, 2018, 2022, 2026",
+      "marks": 2,
+      "question": "वैद्युत फ्लक्स (Electric Flux) को परिभाषित करें तथा इसका SI मात्रक व विमा लिखें।",
+      "answerPoints": [
+        "वैद्युत क्षेत्र में स्थित किसी पृष्ठ से अभिलंबवत् गुजरने वाली कुल वैद्युत बल रेखाओं की संख्या को वैद्युत फ्लक्स (Φ_E = E⃗·A⃗ = EA cosθ) कहते हैं। इसका SI मात्रक N·m²/C (या Volt·meter) तथा विमा [ML³T⁻³A⁻¹] है।"
+      ],
+      "questionEn": "Define electric flux and write its SI unit and dimensional formula.",
+      "answerPointsEn": [
+        "Total number of electric field lines passing normally through a surface in an electric field is electric flux (Φ_E = E⃗·A⃗ = EA cosθ). SI unit: N·m²/C (or V·m), dimensions: [ML³T⁻³A⁻¹]."
+      ],
+      "variants": [],
+      "chapterId": 1,
+      "chapterTitle": "विद्युत आवेश तथा क्षेत्र",
+      "chapterTitleEn": "Electric Charges and Fields",
+      "source": "Board High-Yield",
+      "difficulty": "Hard"
+    },
+    {
+      "id": "pb-physics-s4",
+      "year": "BSEB 2015, 2019, 2023",
+      "marks": 2,
+      "question": "परावैद्युतांक (Dielectric Constant / सापेक्षिक वैद्युतशीलता) की परिभाषा दें।",
+      "answerPoints": [
+        "किसी माध्यम की निरपेक्ष वैद्युतशीलता (ε) तथा निर्वात की वैद्युतशीलता (ε₀) के अनुपात को उस माध्यम का परावैद्युतांक या सापेक्षिक वैद्युतशीलता (K या εᵣ = ε / ε₀) कहते हैं। यह एक मात्रकहीन व विमाहीन राशि है।"
+      ],
+      "questionEn": "Define dielectric constant (relative permittivity).",
+      "answerPointsEn": [
+        "Ratio of absolute permittivity of a medium (ε) to permittivity of free space (ε₀) is dielectric constant (K = εᵣ = ε/ε₀). It is a unitless, dimensionless quantity."
+      ],
+      "variants": [],
+      "chapterId": 1,
+      "chapterTitle": "विद्युत आवेश तथा क्षेत्र",
+      "chapterTitleEn": "Electric Charges and Fields",
+      "source": "NCERT Exemplar",
+      "difficulty": "Easy"
+    },
+    {
+      "id": "pb-physics-s5",
+      "year": "BSEB 2011, 2017, 2021, 2025",
+      "marks": 2,
+      "question": "स्थिरवैद्युतिकी में गाउस का प्रमेय (Gauss's Theorem) लिखें।",
+      "answerPoints": [
+        "गाउस के प्रमेय के अनुसार, निर्वात में किसी बंद काल्पनिक पृष्ठ (गॉसीय पृष्ठ) से गुजरने वाला कुल वैद्युत फ्लक्स (Φ_E) उस पृष्ठ के भीतर उपस्थित कुल आवेश (Σq) का 1/ε₀ गुना होता है, अर्थात् Φ_E = ∮ E⃗·dA⃗ = Σq / ε₀।"
+      ],
+      "questionEn": "State Gauss's theorem in electrostatics.",
+      "answerPointsEn": [
+        "According to Gauss's theorem, total electric flux through any closed Gaussian surface in vacuum equals 1/ε₀ times the net charge enclosed within it: Φ_E = ∮ E⃗·dA⃗ = Σq / ε₀."
+      ],
+      "variants": [],
+      "chapterId": 1,
+      "chapterTitle": "विद्युत आवेश तथा क्षेत्र",
+      "chapterTitleEn": "Electric Charges and Fields",
+      "source": "BSEB PYQ Bank",
+      "difficulty": "Medium"
+    },
+    {
+      "id": "pb-physics-s6",
+      "year": "BSEB 2022",
+      "variants": [],
+      "question": "आवेश के आयतन घनत्व (Volume Charge Density) तथा पृष्ठ घनत्व को परिभाषित करें।",
+      "questionEn": "Define volume charge density and surface charge density.",
+      "answerPoints": [
+        "पृष्ठ आवेश घनत्व (σ): एकांक क्षेत्रफल पर वितरित आवेश (σ = q/A, मात्रक C/m²)।",
+        "आयतन आवेश घनत्व (ρ): एकांक आयतन में वितरित आवेश (ρ = q/V, मात्रक C/m³)।"
+      ],
+      "answerPointsEn": [
+        "Surface charge density (σ): Charge per unit area (σ = q/A, unit C/m²).",
+        "Volume charge density (ρ): Charge per unit volume (ρ = q/V, unit C/m³)."
+      ],
+      "chapterId": 1,
+      "chapterTitle": "विद्युत आवेश तथा क्षेत्र",
+      "chapterTitleEn": "Electric Charges and Fields",
+      "source": "Board High-Yield",
+      "difficulty": "Hard"
+    },
+    {
+      "id": "pb-physics-s7",
+      "year": "Expected 2027",
+      "variants": [],
+      "question": "वैद्युत बल रेखाएँ एक-दूसरे को कभी क्यों नहीं काटतीं?",
+      "questionEn": "Why do two electric field lines never intersect each other?",
+      "answerPoints": [
+        "यदि दो बल रेखाएँ किसी बिंदु पर काटेंगी, तो उस बिंदु पर दो स्पर्श रेखाएँ खींची जा सकेंगी जो वैद्युत क्षेत्र की दो भिन्न दिशाएँ दर्शाएँगी — यह असंभव है।"
+      ],
+      "answerPointsEn": [
+        "If two field lines intersected at a point, two tangents could be drawn there indicating two different directions of electric field simultaneously, which is impossible."
+      ],
+      "chapterId": 1,
+      "chapterTitle": "विद्युत आवेश तथा क्षेत्र",
+      "chapterTitleEn": "Electric Charges and Fields",
+      "source": "NCERT Exemplar",
+      "difficulty": "Easy"
+    },
+    {
+      "id": "pb-physics-s8",
+      "year": "BSEB 2012, 2016, 2020, 2024",
+      "marks": 2,
+      "question": "समविभव पृष्ठ (Equipotential Surface) क्या है? इसकी दो प्रमुख विशेषताएँ लिखें।",
+      "answerPoints": [
+        "वैद्युत क्षेत्र में खींचा गया वह पृष्ठ जिसके सभी बिंदुओं पर वैद्युत विभव समान होता है, समविभव पृष्ठ कहलाता है।",
+        "विशेषताएँ: (1) इस पृष्ठ पर किसी आवेश को एक बिंदु से दूसरे बिंदु तक ले जाने में किया गया कार्य शून्य होता है। (2) वैद्युत बल रेखाएँ सदैव इस पृष्ठ के लंबवत् होती हैं।"
+      ],
+      "questionEn": "What is an equipotential surface? Write its two main properties.",
+      "answerPointsEn": [
+        "A surface in an electric field where electric potential is identical at every point is called an equipotential surface.",
+        "Properties: (1) Work done in moving a charge between any two points on it is zero. (2) Electric field lines are always perpendicular to it."
+      ],
+      "variants": [],
+      "chapterId": 2,
+      "chapterTitle": "स्थिरवैद्युत विभव तथा धारिता",
+      "chapterTitleEn": "Electrostatic Potential and Capacitance",
+      "source": "BSEB PYQ Bank",
+      "difficulty": "Medium"
+    },
+    {
+      "id": "pb-physics-s9",
+      "year": "BSEB 2013, 2017, 2021, 2025",
+      "marks": 2,
+      "question": "विभव प्रवणता (Potential Gradient) को परिभाषित करें तथा वैद्युत क्षेत्र के साथ इसका संबंध लिखें।",
+      "answerPoints": [
+        "दूरी के सापेक्ष वैद्युत विभव में परिवर्तन की दर (-dV/dx) को विभव प्रवणता कहते हैं। इसका मात्रक वोल्ट/मीटर है तथा संबंध E = -dV / dx होता है।"
+      ],
+      "questionEn": "Define potential gradient and write its relation with electric field.",
+      "answerPointsEn": [
+        "Rate of change of electric potential with distance (-dV/dx) is potential gradient. Unit: V/m; Relation: E = -dV/dx."
+      ],
+      "variants": [],
+      "chapterId": 2,
+      "chapterTitle": "स्थिरवैद्युत विभव तथा धारिता",
+      "chapterTitleEn": "Electrostatic Potential and Capacitance",
+      "source": "Board High-Yield",
+      "difficulty": "Hard"
+    },
+    {
+      "id": "pb-physics-s10",
+      "year": "BSEB 2014, 2018, 2022, 2026",
+      "marks": 2,
+      "question": "संधारित्र (Capacitor) की धारिता किन-किन कारकों पर निर्भर करती है?",
+      "answerPoints": [
+        "1. प्लेटों के क्षेत्रफल (A) के अनुक्रमानुपाती (C ∝ A)।",
+        "2. प्लेटों के बीच की दूरी (d) के व्युत्क्रमानुपाती (C ∝ 1/d)।",
+        "3. प्लेटों के मध्य भरे माध्यम के परावैद्युतांक (K) के अनुक्रमानुपाती (C ∝ K)।"
+      ],
+      "questionEn": "On what factors does the capacitance of a parallel plate capacitor depend?",
+      "answerPointsEn": [
+        "1. Directly proportional to plate area A (C ∝ A).",
+        "2. Inversely proportional to separation d between plates (C ∝ 1/d).",
+        "3. Directly proportional to dielectric constant K of the medium (C ∝ K)."
+      ],
+      "variants": [],
+      "chapterId": 2,
+      "chapterTitle": "स्थिरवैद्युत विभव तथा धारिता",
+      "chapterTitleEn": "Electrostatic Potential and Capacitance",
+      "source": "NCERT Exemplar",
+      "difficulty": "Easy"
+    },
+    {
+      "id": "pb-physics-s11",
+      "year": "BSEB 2015, 2019, 2023",
+      "marks": 2,
+      "question": "परावैद्युत सामर्थ्य (Dielectric Strength) तथा भंजक विभवांतर (Breakdown Potential) से आप क्या समझते हैं?",
+      "answerPoints": [
+        "परावैद्युत सामर्थ्य: किसी परावैद्युत पदार्थ द्वारा बिना वैद्युत भंजन के सहन किया जा सकने वाला अधिकतम वैद्युत क्षेत्र।",
+        "भंजक विभवांतर: संधारित्र की प्लेटों के बीच का वह अधिकतम विभवांतर जिस पर परावैद्युत का कुचालक गुण समाप्त होकर वैद्युत भंजन प्रारंभ हो जाता है।"
+      ],
+      "questionEn": "What do you understand by dielectric strength and breakdown potential?",
+      "answerPointsEn": [
+        "Dielectric strength: Maximum electric field a dielectric can withstand without electrical breakdown.",
+        "Breakdown potential: Maximum potential difference across capacitor plates at which insulation breaks down."
+      ],
+      "variants": [],
+      "chapterId": 2,
+      "chapterTitle": "स्थिरवैद्युत विभव तथा धारिता",
+      "chapterTitleEn": "Electrostatic Potential and Capacitance",
+      "source": "BSEB PYQ Bank",
+      "difficulty": "Medium"
+    },
+    {
+      "id": "pb-physics-s12",
+      "year": "BSEB 2022",
+      "variants": [],
+      "question": "संधारित्र में परावैद्युत (Dielectric) का क्या कार्य है?",
+      "questionEn": "What is the role of a dielectric in a capacitor?",
+      "answerPoints": [
+        "1. यह प्लेटों के बीच वैद्युत क्षेत्र को कम कर विभवांतर घटाता है, जिससे धारिता K गुना बढ़ जाती है।",
+        "2. यह दोनों प्लेटों को यांत्रिक सहारा देता है और स्पार्क (भंजन) से बचाता है।"
+      ],
+      "answerPointsEn": [
+        "1. It reduces internal electric field and potential difference, increasing capacitance K times.",
+        "2. It provides mechanical support and prevents electrical breakdown between plates."
+      ],
+      "chapterId": 2,
+      "chapterTitle": "स्थिरवैद्युत विभव तथा धारिता",
+      "chapterTitleEn": "Electrostatic Potential and Capacitance",
+      "source": "Board High-Yield",
+      "difficulty": "Hard"
+    }
+  ],
+  "longQuestions": [
+    {
+      "id": "pb-physics-l1",
+      "year": "BSEB 2011, 2015, 2019, 2022, 2025",
+      "marks": 5,
+      "question": "वैद्युत द्विध्रुव के कारण अक्षीय स्थिति (Axial Position) तथा निरक्षीय स्थिति (Equatorial Position) में किसी बिंदु पर वैद्युत क्षेत्र की तीव्रता का व्यंजक प्राप्त करें।",
+      "answerPoints": [
+        "1. अक्षीय स्थिति: -q तथा +q आवेशों (दूरी 2l) के मध्य बिंदु O से अक्ष पर r दूरी पर बिंदु S लेने पर E₁ = q/[4πε₀(r-l)²] तथा E₂ = q/[4πε₀(r+l)²] विपरीत दिशा में हैं। परिणामी E = E₁ - E₂ = (1/4πε₀) · [2pr / (r² - l²)²]। यदि r >> l, तो E_axial = (1/4πε₀) · (2p / r³)।",
+        "2. निरक्षीय स्थिति: लंबअर्द्धक पर r दूरी पर बिंदु P लेने पर E₁ व E₂ के ऊर्ध्वाधर घटक (E sinθ) निरस्त हो जाते हैं तथा क्षैतिज घटक जुड़कर E = 2E₁ cosθ = (1/4πε₀) · [p / (r² + l²)^(3/2)] देते हैं। यदि r >> l, तो E_equatorial = (1/4πε₀) · (p / r³)।"
+      ],
+      "questionEn": "Derive expressions for electric field intensity due to an electric dipole at axial and equatorial positions.",
+      "answerPointsEn": [
+        "1. Axial position: At distance r from center O of dipole (-q, +q of length 2l), E₁ = q/[4πε₀(r-l)²] and E₂ = q/[4πε₀(r+l)²] oppose each other. Net E = E₁ - E₂ = (1/4πε₀)·[2pr/(r²-l²)²]. For r >> l, E_axial = (1/4πε₀)·(2p/r³).",
+        "2. Equatorial position: At perpendicular bisector distance r, vertical components (E sinθ) cancel and horizontal components add: E = 2E₁ cosθ = (1/4πε₀)·[p/(r²+l²)^(3/2)]. For r >> l, E_equatorial = (1/4πε₀)·(p/r³)."
+      ],
+      "variants": [],
+      "chapterId": 1,
+      "chapterTitle": "विद्युत आवेश तथा क्षेत्र",
+      "chapterTitleEn": "Electric Charges and Fields",
+      "source": "NCERT Exemplar",
+      "difficulty": "Easy"
+    },
+    {
+      "id": "pb-physics-l2",
+      "year": "BSEB 2012, 2016, 2020, 2023, 2026",
+      "marks": 5,
+      "question": "गाउस के प्रमेय को लिखें तथा इसकी सहायता से अनंत लंबाई के एकसमान आवेशित सीधे तार के कारण किसी बिंदु पर वैद्युत क्षेत्र की तीव्रता का व्यंजक प्राप्त करें।",
+      "answerPoints": [
+        "प्रमेय: किसी बंद पृष्ठ से गुजरने वाला कुल वैद्युत फ्लक्स Φ_E = ∮ E⃗·dA⃗ = q / ε₀।",
+        "व्युत्पत्ति: रेखीय आवेश घनत्व λ वाले अनंत तार से r दूरी पर l लंबाई का बेलनाकार गॉसीय पृष्ठ खींचने पर दोनों समतल सिरों से फ्लक्स शून्य (θ = 90°) तथा वक्र पृष्ठ से Φ_E = E(2πrl) प्राप्त होता है। गाउस नियम से E(2πrl) = λl / ε₀ ⇒ E = λ / (2πε₀r) = (1/4πε₀) · (2λ / r)।"
+      ],
+      "questionEn": "State Gauss's theorem and use it to derive the electric field due to an infinitely long uniformly charged straight wire.",
+      "answerPointsEn": [
+        "Theorem: Total electric flux through a closed surface Φ_E = ∮ E⃗·dA⃗ = q/ε₀.",
+        "Derivation: Consider a coaxial cylindrical Gaussian surface of radius r and length l around the wire (linear charge density λ). Flux through flat ends is zero (θ=90°) and curved surface gives Φ_E = E(2πrl). By Gauss's law, E(2πrl) = λl/ε₀ ⇒ E = λ/(2πε₀r)."
+      ],
+      "variants": [],
+      "chapterId": 1,
+      "chapterTitle": "विद्युत आवेश तथा क्षेत्र",
+      "chapterTitleEn": "Electric Charges and Fields",
+      "source": "BSEB PYQ Bank",
+      "difficulty": "Medium"
+    },
+    {
+      "id": "pb-physics-l3",
+      "year": "Expected 2027",
+      "variants": [],
+      "question": "गाउस प्रमेय की सहायता से एकसमान आवेशित गोलीय कोश (खोखले गोले) के बाहर, पृष्ठ पर तथा भीतर वैद्युत क्षेत्र की तीव्रता ज्ञात करें।",
+      "questionEn": "Using Gauss's theorem, derive electric field intensity outside, on the surface, and inside a uniformly charged thin spherical shell.",
+      "answerPoints": [
+        "1. बाहर (r > R): r त्रिज्या के गॉसीय गोले पर E(4πr²) = q/ε₀ ⇒ E = q/(4πε₀r²)।",
+        "2. पृष्ठ पर (r = R): E = q/(4πε₀R²) = σ/ε₀।",
+        "3. भीतर (r < R): परिबद्ध आवेश q = 0 होने से E = 0।"
+      ],
+      "answerPointsEn": [
+        "1. Outside (r > R): Over Gaussian sphere of radius r, E(4πr²) = q/ε₀ ⇒ E = q/(4πε₀r²).",
+        "2. On surface (r = R): E = q/(4πε₀R²) = σ/ε₀.",
+        "3. Inside (r < R): Since enclosed charge q = 0, E = 0."
+      ],
+      "chapterId": 1,
+      "chapterTitle": "विद्युत आवेश तथा क्षेत्र",
+      "chapterTitleEn": "Electric Charges and Fields",
+      "source": "Board High-Yield",
+      "difficulty": "Hard"
+    },
+    {
+      "id": "pb-physics-l4",
+      "year": "BSEB 2012, 2016, 2020, 2024",
+      "marks": 5,
+      "question": "समानांतर प्लेट संधारित्र की धारिता का व्यंजक प्राप्त करें जब उसकी प्लेटों के बीच आंशिक रूप से t मोटाई की परावैद्युत पट्टिका (परावैद्युतांक K) रखी हो।",
+      "answerPoints": [
+        "माना A क्षेत्रफल की दो प्लेटों के बीच दूरी d है तथा t मोटाई व K परावैद्युतांक की पट्टिका रखी है। वायु की मोटाई (d - t) में वैद्युत क्षेत्र E₁ = q/(Aε₀) तथा पट्टिका की मोटाई t में E₂ = q/(Aε₀K) है। कुल विभवांतर V = E₁(d - t) + E₂t = (q/Aε₀)[d - t + t/K]। अतः धारिता C = q / V = Aε₀ / (d - t + t/K)।"
+      ],
+      "questionEn": "Derive the expression for capacitance of a parallel plate capacitor partially filled with a dielectric slab of thickness t and dielectric constant K.",
+      "answerPointsEn": [
+        "Let two plates of area A be separated by d with a dielectric slab (thickness t, constant K) between them. Field in air (d-t) is E₁ = q/(Aε₀) and in slab (t) is E₂ = q/(Aε₀K). Total potential difference V = E₁(d-t) + E₂t = (q/Aε₀)[d - t + t/K]. Hence C = q/V = Aε₀/(d - t + t/K)."
+      ],
+      "variants": [],
+      "chapterId": 2,
+      "chapterTitle": "स्थिरवैद्युत विभव तथा धारिता",
+      "chapterTitleEn": "Electrostatic Potential and Capacitance",
+      "source": "NCERT Exemplar",
+      "difficulty": "Easy"
+    },
+    {
+      "id": "pb-physics-l5",
+      "year": "BSEB 2011, 2015, 2019, 2022, 2025",
+      "marks": 5,
+      "question": "वान डे ग्राफ जनित्र (Van de Graaff Generator) की रचना, सिद्धांत एवं कार्यविधि का सचित्र वर्णन करें।",
+      "answerPoints": [
+        "सिद्धांत: (1) खोखले गोलीय चालक को दिया गया आवेश सदैव उसके बाहरी पृष्ठ पर फैल जाता है। (2) तीक्ष्ण नुकीले चालकों से कोरोना विसर्जन द्वारा वायु में आवेश का क्षरण होता है।",
+        "कार्यविधि: मोटर से चलने वाली रेशम/रबड़ की बेल्ट पर नीचे की फुहार कंघी C₁ (उच्च विभव स्रोत से जुड़ी) धनावेश छिड़कती है। बेल्ट द्वारा ऊपर ले जाया गया आवेश संग्राहक कंघी C₂ द्वारा ग्रहण कर बड़े खोखले गोले S के बाहरी पृष्ठ पर समान रूप से फैल जाता है, जिससे गोले का विभव कई मिलियन वोल्ट तक बढ़ जाता है।"
+      ],
+      "questionEn": "Describe the principle, construction, and working of a Van de Graaff generator with a neat diagram.",
+      "answerPointsEn": [
+        "Principle: (1) Charge given to a hollow spherical conductor always spreads on its outer surface. (2) Action of sharp points causes corona discharge into air.",
+        "Working: Lower spray comb C₁ connected to high voltage sprays positive charge onto a motor-driven insulating belt. The belt carries charge upward to collector comb C₂ connected to a large hollow dome S, raising its potential to several million volts."
+      ],
+      "variants": [],
+      "chapterId": 2,
+      "chapterTitle": "स्थिरवैद्युत विभव तथा धारिता",
+      "chapterTitleEn": "Electrostatic Potential and Capacitance",
+      "source": "BSEB PYQ Bank",
+      "difficulty": "Medium"
+    },
+    {
+      "id": "pb-physics-l6",
+      "year": "Expected 2027",
+      "variants": [],
+      "question": "वैद्युत द्विध्रुव के कारण किसी सामान्य बिंदु (r, θ) पर वैद्युत विभव का व्यंजक स्थापित करें।",
+      "questionEn": "Derive an expression for electric potential at any general point (r, θ) due to a short electric dipole.",
+      "answerPoints": [
+        "+q व -q से बिंदु P की दूरियाँ क्रमशः r₁ ≈ r - l cosθ तथा r₂ ≈ r + l cosθ। कुल विभव V = (q/4πε₀)(1/r₁ - 1/r₂) = (q/4πε₀)[2l cosθ/(r² - l²cos²θ)]। यदि r >> l, तो V = (1/4πε₀)·(p cosθ / r²)।"
+      ],
+      "answerPointsEn": [
+        "Distances of point P from +q and -q are r₁ ≈ r - l cosθ and r₂ ≈ r + l cosθ. Total potential V = (q/4πε₀)(1/r₁ - 1/r₂) = (q/4πε₀)[2l cosθ/(r² - l²cos²θ)]. For r >> l, V = (1/4πε₀)·(p cosθ / r²)."
+      ],
+      "chapterId": 2,
+      "chapterTitle": "स्थिरवैद्युत विभव तथा धारिता",
+      "chapterTitleEn": "Electrostatic Potential and Capacitance",
+      "source": "Board High-Yield",
+      "difficulty": "Hard"
+    }
+  ]
+}

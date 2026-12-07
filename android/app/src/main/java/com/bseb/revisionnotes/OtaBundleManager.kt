@@ -1,0 +1,383 @@
+package com.bseb.revisionnotes
+
+import android.content.Context
+import org.json.JSONArray
+import org.json.JSONObject
+import java.io.BufferedInputStream
+import java.io.BufferedReader
+import java.io.File
+import java.io.FileOutputStream
+import java.io.InputStreamReader
+import java.net.HttpURLConnection
+import java.net.URL
+import java.security.MessageDigest
+
+data class OtaSyncResult(
+    val status: Status,
+    val message: String,
+    val bundleVersion: String,
+    val updatedFileCount: Int = 0
+) {
+    enum class Status {
+        UP_TO_DATE,
+        UPDATED,
+        FAILED
+    }
+}
+
+/**
+ * Silent in-app Over-The-Air (OTA) updater for JSON notes, PYQs, model papers,
+ * and exam_portal.html web UI hosted in the official GitHub repository.
+ *
+ * Security & integrity invariants:
+ * - Strictly HTTPS with host allowlist (raw.githubusercontent.com / github.com).
+ * - Relative path sanitization & canonical directory confinement (prevents path traversal).
+ * - SHA-256 verification and JSON/HTML syntax checks in staging before atomic swap.
+ * - Falls back seamlessly to bundled Android APK assets on any error.
+ */
+object OtaBundleManager {
+
+    private const val REPO_OWNER = "tanveer97082"
+    private const val REPO_NAME = "Bihar-board-notes-pro"
+    private const val REPO_BRANCH = "main"
+    private const val MANIFEST_URL =
+        "https://raw.githubusercontent.com/$REPO_OWNER/$REPO_NAME/$REPO_BRANCH/ota_manifest.json"
+    private const val RAW_BASE_URL =
+        "https://raw.githubusercontent.com/$REPO_OWNER/$REPO_NAME/$REPO_BRANCH/"
+
+    private val ALLOWED_HOSTS = setOf(
+        "raw.githubusercontent.com",
+        "github.com",
+        "objects.githubusercontent.com"
+    )
+    private val ALLOWED_EXTENSIONS = setOf(".json", ".html", ".js", ".css", ".woff2", ".ttf")
+    private const val MAX_FILE_BYTES = 15L * 1024L * 1024L // 15 MB hard cap per OTA asset
+    private const val BUNDLE_DIR_NAME = "ota_bundle"
+    private const val STAGING_DIR_NAME = "ota_staging"
+    private const val LOCAL_HASHES_FILE = ".ota_hashes.json"
+
+    private fun bundleDir(context: Context): File = File(context.filesDir, BUNDLE_DIR_NAME)
+    private fun stagingDir(context: Context): File = File(context.filesDir, STAGING_DIR_NAME)
+
+    fun getInstalledBundleVersion(context: Context): String {
+        val ver = AppPreferences.getOtaBundleVersion(context)
+        return ver.ifBlank { "Bundled (Offline APK)" }
+    }
+
+    /**
+     * Resolves exam_portal.html from the verified OTA bundle when available,
+     * falling back cleanly to the APK's bundled asset.
+     */
+    fun resolveExamPortalUrl(context: Context, mode: String): String {
+        val safeMode = if (mode == "tests") "tests" else "dashboard"
+        val otaHtml = safeResolveFile(bundleDir(context), "exam_portal.html")
+        if (otaHtml != null && otaHtml.isFile && otaHtml.length() > 512) {
+            return "file://${otaHtml.absolutePath}?mode=$safeMode"
+        }
+        return "file:///android_asset/exam_portal.html?mode=$safeMode"
+    }
+
+    /**
+     * Reads a text asset from the verified OTA bundle directory first,
+     * transparently falling back to APK assets if not overridden or unreadable.
+     */
+    fun readTextFromOtaOrAssets(context: Context, relativePath: String): String {
+        val otaFile = safeResolveFile(bundleDir(context), relativePath)
+        if (otaFile != null && otaFile.isFile && otaFile.canRead() && otaFile.length() > 0) {
+            try {
+                return otaFile.readText(Charsets.UTF_8)
+            } catch (_: Exception) {
+                // Fall back to bundled APK asset below
+            }
+        }
+        context.assets.open(relativePath).use { stream ->
+            BufferedReader(InputStreamReader(stream, Charsets.UTF_8)).use { reader ->
+                return reader.readText()
+            }
+        }
+    }
+
+    fun clearOtaBundle(context: Context) {
+        try {
+            bundleDir(context).deleteRecursively()
+            stagingDir(context).deleteRecursively()
+            AppPreferences.setOtaBundleVersion(context, "")
+        } catch (_: Exception) {
+            // Ignore cleanup failure
+        }
+    }
+
+    /**
+     * Synchronizes changed OTA content files from GitHub raw manifest into staging,
+     * verifies SHA-256 and JSON/HTML validity, and atomically promotes them into ota_bundle.
+     */
+    @Synchronized
+    fun checkAndSyncOtaBundle(
+        context: Context,
+        onProgress: ((done: Int, total: Int, currentFile: String) -> Unit)? = null
+    ): OtaSyncResult {
+        val installedVer = AppPreferences.getOtaBundleVersion(context)
+        return try {
+            onProgress?.invoke(0, 1, "Checking ota_manifest.json...")
+            val manifestText = fetchTextHttps(MANIFEST_URL)
+            val manifest = JSONObject(manifestText)
+            val remoteVersion = manifest.optString("bundleVersion").trim()
+            val filesArr = manifest.optJSONArray("files")
+                ?: return OtaSyncResult(
+                    status = OtaSyncResult.Status.FAILED,
+                    message = "Remote OTA manifest is missing file list.",
+                    bundleVersion = installedVer.ifBlank { "Bundled" }
+                )
+
+            if (remoteVersion.isBlank()) {
+                return OtaSyncResult(
+                    status = OtaSyncResult.Status.FAILED,
+                    message = "Remote OTA manifest version is invalid.",
+                    bundleVersion = installedVer.ifBlank { "Bundled" }
+                )
+            }
+
+            val totalEntries = filesArr.length()
+            val bDir = bundleDir(context)
+            val localHashes = loadLocalHashes(bDir)
+            if (installedVer == remoteVersion && localHashes.length() >= totalEntries && totalEntries > 0) {
+                AppPreferences.setOtaLastSyncedMs(context, System.currentTimeMillis())
+                onProgress?.invoke(totalEntries, totalEntries, "Verified up to date")
+                return OtaSyncResult(
+                    status = OtaSyncResult.Status.UP_TO_DATE,
+                    message = "Notes & UI are already up to date (v$remoteVersion).",
+                    bundleVersion = remoteVersion
+                )
+            }
+
+            // Prepare clean staging directory
+            val sDir = stagingDir(context)
+            if (sDir.exists()) sDir.deleteRecursively()
+            sDir.mkdirs()
+
+            val nextHashes = JSONObject()
+            val downloadedRelPaths = mutableListOf<String>()
+
+            for (i in 0 until totalEntries) {
+                val entry = filesArr.optJSONObject(i) ?: continue
+                val relPath = entry.optString("path").trim()
+                val sourcePath = entry.optString("sourcePath", "android/app/src/main/assets/$relPath").trim()
+                val expectedSha = entry.optString("sha256").trim().lowercase()
+
+                if (!isSafeRelativePath(relPath) || !isSafeRelativePath(sourcePath) || expectedSha.length != 64) {
+                    sDir.deleteRecursively()
+                    return OtaSyncResult(
+                        status = OtaSyncResult.Status.FAILED,
+                        message = "Rejected unsafe or malformed manifest entry.",
+                        bundleVersion = installedVer.ifBlank { "Bundled" }
+                    )
+                }
+
+                // Skip re-downloading if already present locally with identical verified SHA-256
+                val existingLocal = safeResolveFile(bDir, relPath)
+                if (existingLocal != null && existingLocal.isFile && localHashes.optString(relPath) == expectedSha) {
+                    nextHashes.put(relPath, expectedSha)
+                    onProgress?.invoke(i + 1, totalEntries, "Verified $relPath")
+                    continue
+                }
+
+                val stagedFile = safeResolveFile(sDir, relPath)
+                    ?: run {
+                        sDir.deleteRecursively()
+                        return OtaSyncResult(
+                            status = OtaSyncResult.Status.FAILED,
+                            message = "Blocked invalid staging path.",
+                            bundleVersion = installedVer.ifBlank { "Bundled" }
+                        )
+                    }
+
+                stagedFile.parentFile?.mkdirs()
+                onProgress?.invoke(i, totalEntries, "Downloading $relPath")
+                val downloadUrl = RAW_BASE_URL + sourcePath.trimStart('/')
+                val computedSha = downloadFileVerified(downloadUrl, stagedFile)
+                if (!computedSha.equals(expectedSha, ignoreCase = true)) {
+                    sDir.deleteRecursively()
+                    return OtaSyncResult(
+                        status = OtaSyncResult.Status.FAILED,
+                        message = "Integrity verification failed for $relPath. Kept existing bundle.",
+                        bundleVersion = installedVer.ifBlank { "Bundled" }
+                    )
+                }
+
+                if (!validateStagedContent(relPath, stagedFile)) {
+                    sDir.deleteRecursively()
+                    return OtaSyncResult(
+                        status = OtaSyncResult.Status.FAILED,
+                        message = "Syntax verification failed for $relPath. Kept existing bundle.",
+                        bundleVersion = installedVer.ifBlank { "Bundled" }
+                    )
+                }
+
+                nextHashes.put(relPath, expectedSha)
+                downloadedRelPaths.add(relPath)
+                onProgress?.invoke(i + 1, totalEntries, "Synced $relPath")
+            }
+
+            // Promote all staged files into live ota_bundle directory
+            if (!bDir.exists()) bDir.mkdirs()
+            for (relPath in downloadedRelPaths) {
+                val src = safeResolveFile(sDir, relPath) ?: continue
+                val dst = safeResolveFile(bDir, relPath) ?: continue
+                dst.parentFile?.mkdirs()
+                val tmpDst = File(dst.parentFile, "${dst.name}.tmp")
+                src.copyTo(tmpDst, overwrite = true)
+                if (dst.exists()) dst.delete()
+                if (!tmpDst.renameTo(dst)) {
+                    tmpDst.copyTo(dst, overwrite = true)
+                    tmpDst.delete()
+                }
+            }
+            saveLocalHashes(bDir, nextHashes)
+            sDir.deleteRecursively()
+
+            AppPreferences.setOtaBundleVersion(context, remoteVersion)
+            AppPreferences.setOtaLastSyncedMs(context, System.currentTimeMillis())
+
+            val msg = if (downloadedRelPaths.isEmpty()) {
+                "Notes & UI verified up to date (v$remoteVersion)."
+            } else {
+                "Updated ${downloadedRelPaths.size} study asset(s) silently (v$remoteVersion)."
+            }
+            OtaSyncResult(
+                status = if (downloadedRelPaths.isEmpty()) OtaSyncResult.Status.UP_TO_DATE else OtaSyncResult.Status.UPDATED,
+                message = msg,
+                bundleVersion = remoteVersion,
+                updatedFileCount = downloadedRelPaths.size
+            )
+        } catch (ex: Exception) {
+            stagingDir(context).deleteRecursively()
+            OtaSyncResult(
+                status = OtaSyncResult.Status.FAILED,
+                message = "Could not sync OTA bundle: ${ex.message ?: "Network error"}",
+                bundleVersion = installedVer.ifBlank { "Bundled" }
+            )
+        }
+    }
+
+    private fun isSafeRelativePath(path: String): Boolean {
+        if (path.isBlank() || path.startsWith("/") || path.contains("\\") || path.contains("..")) {
+            return false
+        }
+        val lower = path.lowercase()
+        if (ALLOWED_EXTENSIONS.none { lower.endsWith(it) }) return false
+        return path.matches(Regex("^[A-Za-z0-9_./-]+$"))
+    }
+
+    private fun safeResolveFile(baseDir: File, relativePath: String): File? {
+        if (!isSafeRelativePath(relativePath)) return null
+        return try {
+            val canonicalBase = baseDir.canonicalFile
+            val target = File(canonicalBase, relativePath).canonicalFile
+            if (target.path.startsWith(canonicalBase.path + File.separator)) target else null
+        } catch (_: Exception) {
+            null
+        }
+    }
+
+    private fun validateHttpsHost(urlStr: String): URL {
+        val url = URL(urlStr)
+        require(url.protocol.equals("https", ignoreCase = true)) { "HTTPS required" }
+        require(url.host.lowercase() in ALLOWED_HOSTS) { "Unapproved download host: ${url.host}" }
+        return url
+    }
+
+    private fun fetchTextHttps(urlStr: String): String {
+        val url = validateHttpsHost(urlStr)
+        val conn = (url.openConnection() as HttpURLConnection).apply {
+            requestMethod = "GET"
+            connectTimeout = 9000
+            readTimeout = 12000
+            setRequestProperty("User-Agent", "BSEB-Notes-Studio-Android-OTA")
+            setRequestProperty("Accept", "application/json")
+        }
+        try {
+            val code = conn.responseCode
+            if (code !in 200..299) throw IllegalStateException("HTTP $code")
+            BufferedReader(InputStreamReader(conn.inputStream, Charsets.UTF_8)).use { reader ->
+                return reader.readText()
+            }
+        } finally {
+            conn.disconnect()
+        }
+    }
+
+    private fun downloadFileVerified(urlStr: String, targetFile: File): String {
+        val url = validateHttpsHost(urlStr)
+        val conn = (url.openConnection() as HttpURLConnection).apply {
+            requestMethod = "GET"
+            connectTimeout = 10000
+            readTimeout = 20000
+            instanceFollowRedirects = true
+            setRequestProperty("User-Agent", "BSEB-Notes-Studio-Android-OTA")
+        }
+        try {
+            val code = conn.responseCode
+            if (code !in 200..299) throw IllegalStateException("HTTP $code")
+            validateHttpsHost(conn.url.toString())
+            val digest = MessageDigest.getInstance("SHA-256")
+            var total = 0L
+            BufferedInputStream(conn.inputStream).use { input ->
+                FileOutputStream(targetFile).use { output ->
+                    val buf = ByteArray(16 * 1024)
+                    while (true) {
+                        val n = input.read(buf)
+                        if (n <= 0) break
+                        total += n
+                        if (total > MAX_FILE_BYTES) {
+                            throw IllegalStateException("Asset exceeds maximum allowed size")
+                        }
+                        digest.update(buf, 0, n)
+                        output.write(buf, 0, n)
+                    }
+                    output.flush()
+                }
+            }
+            return digest.digest().joinToString("") { "%02x".format(it) }
+        } finally {
+            conn.disconnect()
+        }
+    }
+
+    private fun validateStagedContent(relPath: String, file: File): Boolean {
+        return try {
+            val lower = relPath.lowercase()
+            if (lower.endsWith(".woff2") || lower.endsWith(".ttf")) {
+                return file.isFile && file.length() > 64L
+            }
+            val text = file.readText(Charsets.UTF_8).trim()
+            if (text.isEmpty()) return false
+            when {
+                lower.endsWith(".json") -> {
+                    if (text.startsWith("[")) JSONArray(text) else JSONObject(text)
+                    true
+                }
+                lower.endsWith(".html") -> {
+                    text.length > 512 && (text.contains("<html", ignoreCase = true) || text.contains("<!doctype html", ignoreCase = true))
+                }
+                lower.endsWith(".js") || lower.endsWith(".css") -> true
+                else -> false
+            }
+        } catch (_: Exception) {
+            false
+        }
+    }
+
+    private fun loadLocalHashes(bDir: File): JSONObject {
+        return try {
+            val f = File(bDir, LOCAL_HASHES_FILE)
+            if (f.isFile) JSONObject(f.readText(Charsets.UTF_8)) else JSONObject()
+        } catch (_: Exception) {
+            JSONObject()
+        }
+    }
+
+    private fun saveLocalHashes(bDir: File, hashes: JSONObject) {
+        val f = File(bDir, LOCAL_HASHES_FILE)
+        f.writeText(hashes.toString(), Charsets.UTF_8)
+    }
+}

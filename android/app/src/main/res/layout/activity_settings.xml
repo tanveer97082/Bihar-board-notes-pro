@@ -178,10 +178,94 @@
                         android:layout_marginTop="4dp" />
 
                     <TextView
-                        android:id="@+id/tvDefaultSubjectHelp"
+                        android:id="@+id/tvStudyMediumLbl"
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
-                        android:text="Choose Remember Last Opened or a fixed launch subject."
+                        android:layout_marginTop="10dp"
+                        android:text="Science &amp; Maths Study Medium (Bio, Phy, Chem, Math)"
+                        android:textColor="@color/text_secondary_light"
+                        android:textSize="12sp"
+                        android:textStyle="bold" />
+
+                    <com.google.android.material.button.MaterialButtonToggleGroup
+                        android:id="@+id/studyMediumToggleGroup"
+                        android:layout_width="match_parent"
+                        android:layout_height="38dp"
+                        android:layout_marginTop="6dp"
+                        app:selectionRequired="true"
+                        app:singleSelection="true">
+
+                        <com.google.android.material.button.MaterialButton
+                            android:id="@+id/btnMediumHindi"
+                            style="@style/Widget.Material3.Button.OutlinedButton"
+                            android:layout_width="0dp"
+                            android:layout_height="38dp"
+                            android:layout_weight="1"
+                            android:insetTop="0dp"
+                            android:insetBottom="0dp"
+                            android:text="हिंदी माध्यम (Hindi)"
+                            android:textSize="11.5sp" />
+
+                        <com.google.android.material.button.MaterialButton
+                            android:id="@+id/btnMediumEnglish"
+                            style="@style/Widget.Material3.Button.OutlinedButton"
+                            android:layout_width="0dp"
+                            android:layout_height="38dp"
+                            android:layout_weight="1"
+                            android:insetTop="0dp"
+                            android:insetBottom="0dp"
+                            android:text="English Medium"
+                            android:textSize="11.5sp" />
+                    </com.google.android.material.button.MaterialButtonToggleGroup>
+
+                    <TextView
+                        android:id="@+id/tvActiveLangSubjectLbl"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="12dp"
+                        android:text="Language Subject (Hindi / Urdu — Choose One)"
+                        android:textColor="@color/text_secondary_light"
+                        android:textSize="12sp"
+                        android:textStyle="bold" />
+
+                    <com.google.android.material.button.MaterialButtonToggleGroup
+                        android:id="@+id/activeLangSubjectToggleGroup"
+                        android:layout_width="match_parent"
+                        android:layout_height="38dp"
+                        android:layout_marginTop="6dp"
+                        app:selectionRequired="true"
+                        app:singleSelection="true">
+
+                        <com.google.android.material.button.MaterialButton
+                            android:id="@+id/btnLangHindi"
+                            style="@style/Widget.Material3.Button.OutlinedButton"
+                            android:layout_width="0dp"
+                            android:layout_height="38dp"
+                            android:layout_weight="1"
+                            android:insetTop="0dp"
+                            android:insetBottom="0dp"
+                            android:text="हिंदी (Hindi)"
+                            android:textSize="11.5sp" />
+
+                        <com.google.android.material.button.MaterialButton
+                            android:id="@+id/btnLangUrdu"
+                            style="@style/Widget.Material3.Button.OutlinedButton"
+                            android:layout_width="0dp"
+                            android:layout_height="38dp"
+                            android:layout_weight="1"
+                            android:insetTop="0dp"
+                            android:insetBottom="0dp"
+                            android:text="اردو (Urdu)"
+                            android:textSize="11.5sp" />
+                    </com.google.android.material.button.MaterialButtonToggleGroup>
+
+                    <TextView
+                        android:id="@+id/tvActiveLangSubjectHint"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="4dp"
+                        android:text="Only the selected language appears in Notes, Dashboard, Flashcards &amp; Mock Tests alongside English."
+                        android:textColor="@color/text_secondary_light"
                         android:textSize="11sp" />
 
                     <TextView
@@ -248,7 +332,7 @@
                         android:layout_width="match_parent"
                         android:layout_height="40dp"
                         android:layout_marginTop="14dp"
-                        android:text="Reset Test Progress &amp; Bookmarks"
+                        android:text="@string/btn_reset_analytics"
                         android:textColor="@color/accent_danger"
                         android:textSize="12.2sp"
                         app:cornerRadius="8dp"
@@ -302,58 +386,12 @@
                         android:singleLine="true"
                         android:textSize="13sp" />
 
-                    <EditText
-                        android:id="@+id/etStudentName"
-                        android:layout_width="match_parent"
-                        android:layout_height="wrap_content"
-                        android:layout_marginTop="8dp"
-                        android:hint="Student name (optional)"
-                        android:inputType="textCapWords"
-                        android:maxLength="80"
-                        android:singleLine="true"
-                        android:textSize="13sp" />
-
-                    <EditText
-                        android:id="@+id/etSchoolName"
-                        android:layout_width="match_parent"
-                        android:layout_height="wrap_content"
-                        android:hint="School / College name (optional)"
-                        android:inputType="textCapWords"
-                        android:maxLength="100"
-                        android:singleLine="true"
-                        android:textSize="13sp" />
-
-                    <EditText
-                        android:id="@+id/etTargetExamYear"
-                        android:layout_width="match_parent"
-                        android:layout_height="wrap_content"
-                        android:hint="Target exam year"
-                        android:inputType="textCapSentences"
-                        android:maxLength="40"
-                        android:singleLine="true"
-                        android:textSize="13sp" />
-
-                    <com.google.android.material.switchmaterial.SwitchMaterial
-                        android:id="@+id/switchStudentHeader"
-                        android:layout_width="match_parent"
-                        android:layout_height="wrap_content"
-                        android:text="Show Student Details on A4 Print Header" />
-
                     <com.google.android.material.button.MaterialButton
                         android:id="@+id/btnSavePdfFooter"
                         style="@style/Widget.Material3.Button.OutlinedButton"
                         android:layout_width="match_parent"
                         android:layout_height="40dp"
                         android:text="Save PDF Footer Label"
-                        android:textSize="12sp"
-                        app:cornerRadius="8dp" />
-
-                    <com.google.android.material.button.MaterialButton
-                        android:id="@+id/btnSaveStudentHeader"
-                        style="@style/Widget.Material3.Button.OutlinedButton"
-                        android:layout_width="match_parent"
-                        android:layout_height="40dp"
-                        android:text="Save Student / Exam Header"
                         android:textSize="12sp"
                         app:cornerRadius="8dp" />
 
@@ -388,31 +426,6 @@
 
                     <Spinner
                         android:id="@+id/spinnerPdfColumns"
-                        android:layout_width="match_parent"
-                        android:layout_height="44dp" />
-
-                    <TextView
-                        android:layout_width="match_parent"
-                        android:layout_height="wrap_content"
-                        android:layout_marginTop="4dp"
-                        android:text="Default PDF Color Mode"
-                        android:textSize="12sp"
-                        android:textStyle="bold" />
-
-                    <Spinner
-                        android:id="@+id/spinnerDefaultInkMode"
-                        android:layout_width="match_parent"
-                        android:layout_height="44dp" />
-
-                    <TextView
-                        android:layout_width="match_parent"
-                        android:layout_height="wrap_content"
-                        android:text="Default PDF Font Size"
-                        android:textSize="12sp"
-                        android:textStyle="bold" />
-
-                    <Spinner
-                        android:id="@+id/spinnerDefaultFontSize"
                         android:layout_width="match_parent"
                         android:layout_height="44dp" />
                 </LinearLayout>
@@ -462,25 +475,6 @@
                         android:id="@+id/spinnerPracticeMode"
                         android:layout_width="match_parent"
                         android:layout_height="44dp" />
-
-                    <TextView
-                        android:layout_width="match_parent"
-                        android:layout_height="wrap_content"
-                        android:layout_marginTop="6dp"
-                        android:text="Default Test Timer"
-                        android:textSize="12sp"
-                        android:textStyle="bold" />
-
-                    <Spinner
-                        android:id="@+id/spinnerDefaultTestTimer"
-                        android:layout_width="match_parent"
-                        android:layout_height="44dp" />
-
-                    <com.google.android.material.switchmaterial.SwitchMaterial
-                        android:id="@+id/switchAutoShowExplanation"
-                        android:layout_width="match_parent"
-                        android:layout_height="wrap_content"
-                        android:text="Auto-Show Explanation After Answer" />
 
                     <com.google.android.material.switchmaterial.SwitchMaterial
                         android:id="@+id/switchHapticFeedback"
@@ -551,16 +545,6 @@
                         android:text="Clear Temp PDF Cache"
                         android:textSize="12sp"
                         app:cornerRadius="8dp" />
-
-                    <com.google.android.material.button.MaterialButton
-                        android:id="@+id/btnResetCustomPhotos"
-                        style="@style/Widget.Material3.Button.OutlinedButton"
-                        android:layout_width="match_parent"
-                        android:layout_height="42dp"
-                        android:layout_marginTop="6dp"
-                        android:text="Reset Custom Attached Photos"
-                        android:textSize="12sp"
-                        app:cornerRadius="8dp" />
                 </LinearLayout>
             </com.google.android.material.card.MaterialCardView>
 
@@ -586,7 +570,7 @@
                         android:id="@+id/tvUpdatesHeading"
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
-                        android:text="App Updates (GitHub Releases)"
+                        android:text="App &amp; Content Updates (GitHub)"
                         android:textColor="@color/text_primary_light"
                         android:textSize="15sp"
                         android:textStyle="bold" />
@@ -602,26 +586,80 @@
                         android:textStyle="bold" />
 
                     <TextView
-                        android:id="@+id/tvOfflineSyllabusStatus"
+                        android:id="@+id/tvOtaBundleVersion"
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
-                        android:text="6 Subjects • Offline Ready"
+                        android:layout_marginTop="2dp"
+                        android:text="Notes &amp; UI Bundle: Bundled (Offline APK)"
+                        android:textColor="@color/text_secondary_light"
                         android:textSize="12sp" />
+
+                    <TextView
+                        android:id="@+id/tvOtaLastSynced"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="2dp"
+                        android:text="Last OTA Sync: Never (Using Bundled Offline Assets)"
+                        android:textColor="@color/text_secondary_light"
+                        android:textSize="11.5sp" />
 
                     <TextView
                         android:id="@+id/tvUpdatesPolicy"
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
-                        android:layout_marginTop="2dp"
-                        android:text="Manual check only — zero launch popups or background interruptions. Source: tanveer97082/Bihar-board-notes-pro"
+                        android:layout_marginTop="3dp"
+                        android:text="Silent OTA sync updates notes, PYQs &amp; test portal directly in-app. Full APK updates install directly inside the app."
                         android:textColor="@color/text_secondary_light"
                         android:textSize="11.5sp" />
+
+                    <com.google.android.material.button.MaterialButton
+                        android:id="@+id/btnCheckOtaUpdates"
+                        style="@style/Widget.Material3.Button.OutlinedButton"
+                        android:layout_width="match_parent"
+                        android:layout_height="42dp"
+                        android:layout_marginTop="10dp"
+                        android:text="Check &amp; Apply OTA Update"
+                        android:textColor="@color/brand_topbar"
+                        android:textSize="12.5sp"
+                        android:textStyle="bold"
+                        app:cornerRadius="8dp"
+                        app:strokeColor="@color/brand_topbar" />
+
+                    <ProgressBar
+                        android:id="@+id/progressOtaSync"
+                        style="?android:attr/progressBarStyleHorizontal"
+                        android:layout_width="match_parent"
+                        android:layout_height="7dp"
+                        android:layout_marginTop="8dp"
+                        android:max="100"
+                        android:visibility="gone" />
+
+                    <TextView
+                        android:id="@+id/tvOtaStatus"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="6dp"
+                        android:textColor="@color/text_secondary_light"
+                        android:textSize="12sp"
+                        android:visibility="gone" />
+
+                    <com.google.android.material.button.MaterialButton
+                        android:id="@+id/btnShareAppApk"
+                        android:layout_width="match_parent"
+                        android:layout_height="44dp"
+                        android:layout_marginTop="10dp"
+                        android:text="📤 Share App (APK)"
+                        android:textColor="@color/pure_white"
+                        android:textSize="13sp"
+                        android:textStyle="bold"
+                        app:backgroundTint="@color/accent_emerald"
+                        app:cornerRadius="8dp" />
 
                     <com.google.android.material.button.MaterialButton
                         android:id="@+id/btnCheckUpdates"
                         android:layout_width="match_parent"
                         android:layout_height="44dp"
-                        android:layout_marginTop="12dp"
+                        android:layout_marginTop="10dp"
                         android:text="@string/btn_check_github_updates"
                         android:textColor="@color/pure_white"
                         android:textSize="13sp"

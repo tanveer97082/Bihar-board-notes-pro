@@ -24,6 +24,8 @@ import android.webkit.WebView
 import android.webkit.WebViewClient
 import android.widget.AdapterView
 import android.widget.ArrayAdapter
+import android.widget.LinearLayout
+import android.widget.ProgressBar
 import android.widget.SeekBar
 import android.widget.TextView
 import android.widget.Toast
@@ -42,6 +44,7 @@ import com.bseb.revisionnotes.databinding.ActivityMainBinding
 import com.bseb.revisionnotes.databinding.DialogPrintStudioBinding
 import com.bseb.revisionnotes.databinding.DialogSearchablePickerBinding
 import com.google.android.material.bottomsheet.BottomSheetDialog
+import com.google.android.material.dialog.MaterialAlertDialogBuilder
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.launch
@@ -49,8 +52,8 @@ import kotlinx.coroutines.runBlocking
 import kotlinx.coroutines.withContext
 import org.json.JSONArray
 import org.json.JSONObject
-import java.io.File
 import java.io.ByteArrayOutputStream
+import java.io.File
 import kotlin.math.roundToInt
 
 /**
@@ -87,6 +90,8 @@ class MainActivity : AppCompatActivity() {
     private var suppressSpinnerCallbacks: Boolean = false
     private var isProgrammaticTabSelect: Boolean = false
     private var isSyncingStudioModal: Boolean = false
+    private var isSyncingInlinePrintBar: Boolean = false
+    private var activeLanguageSubject: ActiveLanguageSubject = ActiveLanguageSubject.HINDI
     private var subjectLoadJob: Job? = null
     private var notesRenderJob: Job? = null
     private var testsPortalLoadJob: Job? = null
@@ -95,12 +100,16 @@ class MainActivity : AppCompatActivity() {
     private var expectedNotesUrl: String? = null
     private var rendererRecoveryAttempts: Int = 0
     private var refreshPrintDefaultsOnResume: Boolean = false
-    private var lastPhotoResetVersion: Int = 0
-    private var lastProgressResetVersion: Int = 0
+    private var appliedOtaBundleVersion: String = ""
 
     private var activeStudioBinding: DialogPrintStudioBinding? = null
     private var activeStudioDialog: BottomSheetDialog? = null
     private var tempPrintWebView: WebView? = null
+    private var pendingInstallApkFile: File? = null
+
+    private fun visibleSubjectSummaries(): List<SubjectSummaryModel> {
+        return subjectSummaries.filter { AppPreferences.isSubjectEnabled(this, it.id) }
+    }
 
     private val imagePickerLauncher = registerForActivityResult(
         ActivityResultContracts.GetContent()
@@ -109,6 +118,31 @@ class MainActivity : AppCompatActivity() {
         pendingDiagramSlotId = null
         if (uri != null) {
             injectPickedImageIntoWebView(slotId, uri)
+        }
+    }
+
+    private val unknownSourcesLauncher = registerForActivityResult(
+        ActivityResultContracts.StartActivityForResult()
+    ) {
+        runUiSafely("Complete APK installation") {
+            val apkFile = pendingInstallApkFile
+            if (apkFile != null && apkFile.exists()) {
+                when (val res = GitHubUpdater.installApk(this, apkFile)) {
+                    ApkInstallResult.InstallerLaunched -> {
+                        pendingInstallApkFile = null
+                    }
+                    is ApkInstallResult.NeedsUnknownSourcesPermission -> {
+                        Toast.makeText(
+                            this,
+                            "Please allow 'Install unknown apps' for BSEB Notes Studio to finish updating.",
+                            Toast.LENGTH_LONG
+                        ).show()
+                    }
+                    is ApkInstallResult.Error -> {
+                        Toast.makeText(this, res.message, Toast.LENGTH_LONG).show()
+                    }
+                }
+            }
         }
     }
 
@@ -124,8 +158,8 @@ class MainActivity : AppCompatActivity() {
 
         repository = NotesRepository(this)
         printState = AppPreferences.buildInitialPrintState(this)
-        lastPhotoResetVersion = AppPreferences.getPhotoResetVersion(this)
-        lastProgressResetVersion = AppPreferences.getProgressResetVersion(this)
+        activeLanguageSubject = AppPreferences.getActiveLanguageSubject(this)
+        appliedOtaBundleVersion = AppPreferences.getOtaBundleVersion(this)
 
         runUiSafely("Initialize WebView") { configureWebViews() }
         setupTopBar()
@@ -143,13 +177,16 @@ class MainActivity : AppCompatActivity() {
                 }
                 subjectSummaries = summaries
                 populateDropdownAdapters()
+                val visible = visibleSubjectSummaries()
                 val savedDefault = AppPreferences.getDefaultSubjectId(this@MainActivity)
-                val initialSubjectId = summaries.firstOrNull { it.id == savedDefault }?.id
-                    ?: summaries.firstOrNull()?.id
+                val initialSubjectId = visible.firstOrNull { it.id == savedDefault }?.id
+                    ?: visible.firstOrNull()?.id
                 if (initialSubjectId != null) {
                     loadSubject(initialSubjectId, initialChapterId = 1, switchToNotes = false)
                 }
                 loadDashboardPortal()
+                runBackgroundOtaSync()
+                runStartupApkUpdateCheck()
             } catch (ex: kotlinx.coroutines.CancellationException) {
                 throw ex
             } catch (ex: Exception) {
@@ -182,45 +219,61 @@ class MainActivity : AppCompatActivity() {
 
     override fun onResume() {
         super.onResume()
+        val savedMedium = AppPreferences.getStudyMedium(this)
+        val savedLangSubject = AppPreferences.getActiveLanguageSubject(this)
+        val savedHandwritten = AppPreferences.isHandwrittenFontEnabled(this)
+        val savedPyqFilter = AppPreferences.getPyqFilterMode(this)
+        val mediumChanged = savedMedium != printState.studyMedium
+        val langSubjectChanged = savedLangSubject != activeLanguageSubject
+        activeLanguageSubject = savedLangSubject
+
         val printDefaultsChanged = if (refreshPrintDefaultsOnResume) {
             refreshPrintDefaultsOnResume = false
             val refreshedPrintState = printState.copy(
                 orientation = AppPreferences.getDefaultPdfOrientation(this),
                 columnCount = AppPreferences.getDefaultPdfColumns(this),
-                inkMode = AppPreferences.getDefaultInkMode(this),
-                fontSizePx = AppPreferences.getDefaultFontSize(this),
                 realPhysicalScale = AppPreferences.isDefaultPhysicalRulerEnabled(this),
                 studentFooterLabel = AppPreferences.getPdfFooterLabel(this),
-                showStudentHeader = AppPreferences.isStudentHeaderEnabled(this),
-                studentName = AppPreferences.getStudentName(this),
-                schoolName = AppPreferences.getSchoolName(this),
-                targetExamYear = AppPreferences.getTargetExamYear(this)
+                studyMedium = savedMedium,
+                useHandwrittenFont = savedHandwritten,
+                pyqFilterMode = savedPyqFilter
             )
             (refreshedPrintState != printState).also { printState = refreshedPrintState }
-        } else false
-        val photoResetVersion = AppPreferences.getPhotoResetVersion(this)
-        if (photoResetVersion != lastPhotoResetVersion) {
-            lastPhotoResetVersion = photoResetVersion
-            binding.notesWebView.evaluateJavascript(
-                "if (window.restoreAllDiagramSvgs) window.restoreAllDiagramSvgs();",
-                null
+        } else {
+            val refreshedPrintState = printState.copy(
+                studyMedium = savedMedium,
+                useHandwrittenFont = savedHandwritten,
+                pyqFilterMode = savedPyqFilter
             )
+            (refreshedPrintState != printState).also { printState = refreshedPrintState }
         }
-        val progressResetVersion = AppPreferences.getProgressResetVersion(this)
-        val progressReset = progressResetVersion != lastProgressResetVersion
-        if (progressReset) lastProgressResetVersion = progressResetVersion
         runUiSafely("Refresh app UI") {
             applyLiveThemeToUi()
+            applyMediumLocalizationToChrome()
+            syncInlinePrintBarViews()
+            updateChapterUnitPickerLabel()
             updateKeepScreenAwake()
+            if (langSubjectChanged) {
+                populateDropdownAdapters()
+                val curSubId = activeSubject?.id
+                if (curSubId != null && !AppPreferences.isSubjectEnabled(this, curSubId)) {
+                    loadSubject(savedLangSubject.prefValue, initialChapterId = 1, switchToNotes = false)
+                }
+            }
+            if (mediumChanged || langSubjectChanged) {
+                pushNativeStateToWebViews()
+            }
             if (printDefaultsChanged && activeSubject != null && activeTabId == R.id.nav_notes) {
                 renderNotesDocument()
             }
-            if (activeSubject != null) updateBookmarkButtonUi()
-            if (dashboardWebViewReady) {
+            val latestOtaVersion = AppPreferences.getOtaBundleVersion(this)
+            if (latestOtaVersion != appliedOtaBundleVersion) {
+                reloadAllPortalsAfterOtaUpdate(
+                    updatedBundleVersion = latestOtaVersion,
+                    toastMessage = null
+                )
+            } else if (dashboardWebViewReady) {
                 binding.dashboardWebView.evaluateJavascript("if (window.refreshDashboard) window.refreshDashboard();", null)
-            }
-            if (progressReset && testsWebViewReady) {
-                binding.testsWebView.evaluateJavascript("if (window.refreshPracticeData) window.refreshPracticeData();", null)
             }
         }
     }
@@ -301,23 +354,28 @@ class MainActivity : AppCompatActivity() {
 
     private fun populateDropdownAdapters() {
         val dark = AppPreferences.isDarkThemeActive(this)
+        val isEn = printState.studyMedium == StudyMedium.ENGLISH
+        val visible = visibleSubjectSummaries()
         suppressSpinnerCallbacks = true
         try {
-            val subjectLabels = subjectSummaries.map { sub ->
-                if (sub.id == "urdu") "${sub.nameHindi} (${sub.nameEnglish})"
-                else "${sub.nameHindi} (${sub.shortCode})"
+            val subjectLabels = visible.map { sub ->
+                when {
+                    sub.id == "urdu" -> if (isEn) "Urdu (${sub.nameHindi})" else "${sub.nameHindi} (${sub.nameEnglish})"
+                    isEn -> "${sub.nameEnglish} (${sub.shortCode})"
+                    else -> "${sub.nameHindi} (${sub.shortCode})"
+                }
             }
             binding.spinnerSubject.adapter = buildThemedSpinnerAdapter(subjectLabels, dark)
-            val activeSubIdx = subjectSummaries.indexOfFirst { it.id == activeSubject?.id }.coerceAtLeast(0)
+            val activeSubIdx = visible.indexOfFirst { it.id == activeSubject?.id }.coerceAtLeast(0)
             if (subjectLabels.isNotEmpty()) {
                 binding.spinnerSubject.setSelection(activeSubIdx, false)
             }
 
             val isUrdu = activeSubject?.id == "urdu"
-            val scopeLabels = if (isUrdu) {
-                listOf("۱ سبق (Single Chapter)", "مکمل اکائی (Complete Unit)", "مکمل کتاب (Full Book)")
-            } else {
-                listOf("1 अध्याय (Single Chapter)", "पूर्ण इकाई (Complete Unit)", "पूरी पुस्तक (Full Subject Book)")
+            val scopeLabels = when {
+                isUrdu -> listOf("۱ سبق (Single Chapter)", "مکمل اکائی (Complete Unit)", "مکمل کتاب (Full Book)")
+                isEn -> listOf("Single Chapter", "Complete Unit", "Full Subject Book")
+                else -> listOf("1 अध्याय (Single Chapter)", "पूर्ण इकाई (Complete Unit)", "पूरी पुस्तक (Full Subject Book)")
             }
             binding.spinnerScope.adapter = buildThemedSpinnerAdapter(scopeLabels, dark)
             val scopeIdx = when (activeScope) {
@@ -379,12 +437,35 @@ class MainActivity : AppCompatActivity() {
             btn.setTextColor(primaryInk)
             btn.strokeColor = ColorStateList.valueOf(borderColor)
         }
-        binding.btnNotesPrintStudio.backgroundTintList = ColorStateList.valueOf(
+        binding.btnToggleInlinePrint.backgroundTintList = ColorStateList.valueOf(
             if (dark) Color.parseColor("#0F4C5C") else ContextCompat.getColor(this, R.color.brand_topbar)
         )
         binding.btnNotesExportPdf.backgroundTintList = ColorStateList.valueOf(
             if (dark) Color.parseColor("#059669") else ContextCompat.getColor(this, R.color.accent_emerald)
         )
+
+        // Theme inline collapsible Print Controls bar
+        binding.layoutInlinePrintBar.setBackgroundColor(inputBg)
+        binding.tvInlineFontSize.setTextColor(primaryInk)
+        listOf(
+            binding.btnInlineFontClean,
+            binding.btnInlineFontKalam,
+            binding.btnInlineCol1,
+            binding.btnInlineCol2,
+            binding.btnInlineFontMinus,
+            binding.btnInlineFontPlus,
+            binding.btnInlinePyqAll,
+            binding.btnInlinePyqVvi,
+            binding.btnInlinePyqUnique,
+            binding.btnInlineInkFull,
+            binding.btnInlineInkEco,
+            binding.btnInlineInkBw
+        ).forEach { btn ->
+            btn.setTextColor(primaryInk)
+            btn.strokeColor = ColorStateList.valueOf(borderColor)
+        }
+        binding.btnInlineMoreStudio.setTextColor(accentColor)
+        syncInlinePrintBarViews()
 
         populateDropdownAdapters()
         updateBookmarkButtonUi()
@@ -402,13 +483,7 @@ class MainActivity : AppCompatActivity() {
         // notesWebView ALWAYS stays pure white #FFFFFF for A4 print fidelity
         binding.notesWebView.setBackgroundColor(Color.WHITE)
 
-        val jsDark = if (dark) "true" else "false"
-        if (dashboardWebViewReady) {
-            binding.dashboardWebView.evaluateJavascript("if (window.setAppTheme) window.setAppTheme($jsDark);", null)
-        }
-        if (testsWebViewReady) {
-            binding.testsWebView.evaluateJavascript("if (window.setAppTheme) window.setAppTheme($jsDark);", null)
-        }
+        pushNativeStateToWebViews()
     }
 
     @SuppressLint("SetJavaScriptEnabled")
@@ -456,8 +531,7 @@ class MainActivity : AppCompatActivity() {
                 super.onPageFinished(view, url)
                 if (isFinishing || isDestroyed) return
                 dashboardWebViewReady = true
-                val jsDark = if (AppPreferences.isDarkThemeActive(this@MainActivity)) "true" else "false"
-                view?.evaluateJavascript("if (window.setAppTheme) window.setAppTheme($jsDark);", null)
+                pushNativeStateToWebView(view)
             }
 
             override fun onReceivedError(
@@ -508,8 +582,7 @@ class MainActivity : AppCompatActivity() {
                 if (isFinishing || isDestroyed) return
                 testsWebViewReady = true
                 binding.testsLoadingIndicator.visibility = View.GONE
-                val jsDark = if (AppPreferences.isDarkThemeActive(this@MainActivity)) "true" else "false"
-                view?.evaluateJavascript("if (window.setAppTheme) window.setAppTheme($jsDark);", null)
+                pushNativeStateToWebView(view)
                 val pending = pendingTestLaunchPayload
                 if (pending != null) {
                     pendingTestLaunchPayload = null
@@ -536,7 +609,7 @@ class MainActivity : AppCompatActivity() {
         if (dashboardPortalLoaded || isFinishing || isDestroyed) return
         try {
             dashboardPortalLoaded = true
-            binding.dashboardWebView.loadUrl("file:///android_asset/exam_portal.html?mode=dashboard")
+            binding.dashboardWebView.loadUrl(OtaBundleManager.resolveExamPortalUrl(this, "dashboard"))
         } catch (ex: Exception) {
             dashboardPortalLoaded = false
             Log.e("MainActivity", "Unable to load the dashboard portal", ex)
@@ -554,7 +627,7 @@ class MainActivity : AppCompatActivity() {
                 }
                 if (isFinishing || isDestroyed) return@launch
                 testsPortalLoaded = true
-                binding.testsWebView.loadUrl("file:///android_asset/exam_portal.html?mode=tests")
+                binding.testsWebView.loadUrl(OtaBundleManager.resolveExamPortalUrl(this@MainActivity, "tests"))
             } catch (ex: kotlinx.coroutines.CancellationException) {
                 throw ex
             } catch (ex: Exception) {
@@ -615,18 +688,122 @@ class MainActivity : AppCompatActivity() {
     }
 
     private fun setupTopBar() {
-        updateTopBarTitleForTab(activeTabId)
+        applyMediumLocalizationToChrome()
 
         setSafeClickListener(binding.btnOpenSettings, "Open Settings") {
             openSettingsScreen()
         }
     }
 
+    private fun shareInstalledApkFromMain() {
+        Toast.makeText(
+            this,
+            if (printState.studyMedium == StudyMedium.ENGLISH) "Preparing APK to share..." else "शेयर करने के लिए APK तैयार हो रहा है...",
+            Toast.LENGTH_SHORT
+        ).show()
+        lifecycleScope.launch {
+            try {
+                val apkFile = ApkShareHelper.prepareInstalledApk(this@MainActivity)
+                if (!isFinishing && !isDestroyed) {
+                    ApkShareHelper.launchApkShareChooser(this@MainActivity, apkFile)
+                }
+            } catch (ex: kotlinx.coroutines.CancellationException) {
+                throw ex
+            } catch (ex: Exception) {
+                Log.e("MainActivity", "Could not share installed APK", ex)
+                if (!isFinishing && !isDestroyed) {
+                    showActionError("Could not share APK: ${ex.localizedMessage ?: "Unknown error"}")
+                }
+            }
+        }
+    }
+
+    private fun updateInlinePrintToggleButtonLabel() {
+        val isEn = printState.studyMedium == StudyMedium.ENGLISH
+        val expanded = binding.layoutInlinePrintBar.visibility == View.VISIBLE
+        val arrow = if (expanded) "▴" else "▾"
+        binding.btnToggleInlinePrint.text = if (isEn) "🎛️ Print Controls $arrow" else "🎛️ प्रिंट कंट्रोल $arrow"
+    }
+
+    private fun applyMediumLocalizationToChrome() {
+        val isEn = printState.studyMedium == StudyMedium.ENGLISH
+        updateTopBarTitleForTab(activeTabId)
+        binding.bottomNav.menu.findItem(R.id.nav_dashboard)?.title = if (isEn) "Dashboard" else "डैशबोर्ड"
+        binding.bottomNav.menu.findItem(R.id.nav_notes)?.title = if (isEn) "A4 Notes" else "A4 नोट्स"
+        binding.bottomNav.menu.findItem(R.id.nav_tests)?.title = if (isEn) "Tests & Sets" else "टेस्ट व सेट्स"
+        updateInlinePrintToggleButtonLabel()
+        binding.btnNotesExportPdf.text = if (isEn) "📄 A4 PDF" else "📄 A4 पीडीएफ"
+        binding.btnJumpTheory.text = if (isEn) "Theory & Facts" else "थ्योरी व नोट्स"
+        binding.btnJumpTables.text = if (isEn) "Tables & SVGs" else "सारणी व चित्र"
+        binding.btnJumpPyqs.text = if (isEn) "2011–2026 PYQs" else "2011–2026 PYQ"
+        binding.btnToggleChapterSearch.text = if (isEn) "🔍 Search" else "🔍 खोजें"
+        binding.etChapterSearchInput.hint = if (isEn) "Search inside chapter..." else "अध्याय में खोजें..."
+        syncInlinePrintBarViews()
+    }
+
     private fun updateTopBarTitleForTab(tabId: Int) {
+        val isEn = printState.studyMedium == StudyMedium.ENGLISH
         binding.tvTopBarTitle.text = when (tabId) {
-            R.id.nav_notes -> "A4 Notes & PDF"
-            R.id.nav_tests -> "Live Test & Sets"
-            else -> "Test Dashboard"
+            R.id.nav_notes -> if (isEn) "A4 Notes & PDF" else "A4 नोट्स और PDF"
+            R.id.nav_tests -> if (isEn) "Live Test & Sets" else "लाइव टेस्ट और मॉडल सेट्स"
+            else -> if (isEn) "Test Dashboard" else "टेस्ट डैशबोर्ड"
+        }
+    }
+
+    private fun persistAndRenderPrintState() {
+        AppPreferences.savePrintState(this, printState)
+        syncInlinePrintBarViews()
+        activeStudioBinding?.let { syncStudioModalViews(it) }
+        if (activeSubject != null && activeTabId == R.id.nav_notes) {
+            renderNotesDocument()
+        }
+    }
+
+    private fun syncInlinePrintBarViews() {
+        isSyncingInlinePrintBar = true
+        try {
+            binding.inlineFontToggleGroup.check(
+                if (printState.useHandwrittenFont) R.id.btnInlineFontKalam else R.id.btnInlineFontClean
+            )
+            binding.inlineColToggleGroup.check(
+                if (printState.columnCount == 1) R.id.btnInlineCol1 else R.id.btnInlineCol2
+            )
+            binding.tvInlineFontSize.text = "${printState.fontSizePx.roundToInt()}px"
+            binding.inlinePyqToggleGroup.check(
+                when (printState.pyqFilterMode) {
+                    PyqFilterMode.REPEATED_VVI -> R.id.btnInlinePyqVvi
+                    PyqFilterMode.UNIQUE_ONLY -> R.id.btnInlinePyqUnique
+                    PyqFilterMode.ALL -> R.id.btnInlinePyqAll
+                }
+            )
+            binding.inlineInkToggleGroup.check(
+                when (printState.inkMode) {
+                    InkMode.ECO_COLOR -> R.id.btnInlineInkEco
+                    InkMode.PURE_BW -> R.id.btnInlineInkBw
+                    InkMode.FULL_COLOR -> R.id.btnInlineInkFull
+                }
+            )
+
+            val dark = AppPreferences.isDarkThemeActive(this)
+            val activeAccent = if (dark) Color.parseColor("#5EEAD4") else ContextCompat.getColor(this, R.color.brand_topbar)
+            val mutedInk = if (dark) Color.parseColor("#9CA3AF") else ContextCompat.getColor(this, R.color.text_secondary_light)
+            val borderColor = if (dark) Color.parseColor("#222222") else ContextCompat.getColor(this, R.color.border_light)
+
+            fun styleToggleBtn(btn: com.google.android.material.button.MaterialButton, on: Boolean, label: String) {
+                btn.text = if (on) "✓ $label" else label
+                btn.setTextColor(if (on) activeAccent else mutedInk)
+                btn.strokeColor = ColorStateList.valueOf(if (on) activeAccent else borderColor)
+            }
+
+            val pyqsOn = printState.includeObjectivePyqs || printState.includeShortPyqs || printState.includeLongPyqs
+            val isEn = printState.studyMedium == StudyMedium.ENGLISH
+            styleToggleBtn(binding.btnInlineToggleTheory, printState.includeTheory, if (isEn) "Theory" else "थ्योरी")
+            styleToggleBtn(binding.btnInlineToggleDiagrams, printState.includeDiagrams, if (isEn) "Diagrams" else "चित्र/ग्राफ़")
+            styleToggleBtn(binding.btnInlineTogglePyqs, pyqsOn, "PYQs")
+            styleToggleBtn(binding.btnInlineToggleHideAns, printState.hideAnswers, if (isEn) "Hide Ans" else "उत्तर छिपाएँ")
+            binding.btnInlineMoreStudio.text = if (isEn) "More ⚙" else "अधिक ⚙"
+        } finally {
+            isSyncingInlinePrintBar = false
         }
     }
 
@@ -634,7 +811,7 @@ class MainActivity : AppCompatActivity() {
         binding.spinnerSubject.onItemSelectedListener = object : AdapterView.OnItemSelectedListener {
             override fun onItemSelected(parent: AdapterView<*>?, view: View?, position: Int, id: Long) {
                 if (suppressSpinnerCallbacks) return
-                val selected = subjectSummaries.getOrNull(position) ?: return
+                val selected = visibleSubjectSummaries().getOrNull(position) ?: return
                 if (selected.id != activeSubject?.id) {
                     loadSubject(selected.id, initialChapterId = 1, switchToNotes = false)
                 }
@@ -665,12 +842,105 @@ class MainActivity : AppCompatActivity() {
             showSearchableChapterUnitPicker()
         }
 
-        setSafeClickListener(binding.btnNotesPrintStudio, "Open Print Studio") {
-            showPrintStudioModal()
+        setSafeClickListener(binding.btnToggleInlinePrint, "Toggle inline print controls") {
+            val showing = binding.layoutInlinePrintBar.visibility == View.VISIBLE
+            binding.layoutInlinePrintBar.visibility = if (showing) View.GONE else View.VISIBLE
+            updateInlinePrintToggleButtonLabel()
+            if (!showing) syncInlinePrintBarViews()
         }
 
         setSafeClickListener(binding.btnNotesExportPdf, "Export A4 PDF") {
             runWhenNotesReady { triggerPrintManagerExport() }
+        }
+
+        binding.inlineFontToggleGroup.addOnButtonCheckedListener { _, checkedId, isChecked ->
+            if (!isChecked || isSyncingInlinePrintBar) return@addOnButtonCheckedListener
+            runUiSafely("Change font style") {
+                val handwritten = checkedId == R.id.btnInlineFontKalam
+                if (handwritten != printState.useHandwrittenFont) {
+                    printState = printState.copy(useHandwrittenFont = handwritten)
+                    persistAndRenderPrintState()
+                }
+            }
+        }
+
+        binding.inlineColToggleGroup.addOnButtonCheckedListener { _, checkedId, isChecked ->
+            if (!isChecked || isSyncingInlinePrintBar) return@addOnButtonCheckedListener
+            runUiSafely("Change column layout") {
+                val cols = if (checkedId == R.id.btnInlineCol1) 1 else 2
+                if (cols != printState.columnCount) {
+                    printState = printState.copy(columnCount = cols)
+                    persistAndRenderPrintState()
+                }
+            }
+        }
+
+        setSafeClickListener(binding.btnInlineFontMinus, "Decrease font size") {
+            val next = (printState.fontSizePx - 0.5f).coerceIn(8.5f, 14.5f)
+            printState = printState.copy(fontSizePx = next)
+            persistAndRenderPrintState()
+        }
+
+        setSafeClickListener(binding.btnInlineFontPlus, "Increase font size") {
+            val next = (printState.fontSizePx + 0.5f).coerceIn(8.5f, 14.5f)
+            printState = printState.copy(fontSizePx = next)
+            persistAndRenderPrintState()
+        }
+
+        binding.inlinePyqToggleGroup.addOnButtonCheckedListener { _, checkedId, isChecked ->
+            if (!isChecked || isSyncingInlinePrintBar) return@addOnButtonCheckedListener
+            runUiSafely("Change PYQ filter") {
+                val mode = when (checkedId) {
+                    R.id.btnInlinePyqVvi -> PyqFilterMode.REPEATED_VVI
+                    R.id.btnInlinePyqUnique -> PyqFilterMode.UNIQUE_ONLY
+                    else -> PyqFilterMode.ALL
+                }
+                if (mode != printState.pyqFilterMode) {
+                    printState = printState.copy(pyqFilterMode = mode)
+                    persistAndRenderPrintState()
+                }
+            }
+        }
+
+        binding.inlineInkToggleGroup.addOnButtonCheckedListener { _, checkedId, isChecked ->
+            if (!isChecked || isSyncingInlinePrintBar) return@addOnButtonCheckedListener
+            runUiSafely("Change PDF color mode") {
+                val mode = when (checkedId) {
+                    R.id.btnInlineInkEco -> InkMode.ECO_COLOR
+                    R.id.btnInlineInkBw -> InkMode.PURE_BW
+                    else -> InkMode.FULL_COLOR
+                }
+                if (mode != printState.inkMode) {
+                    printState = printState.copy(inkMode = mode)
+                    persistAndRenderPrintState()
+                }
+            }
+        }
+
+        setSafeClickListener(binding.btnInlineToggleTheory, "Toggle Theory section") {
+            printState = printState.copy(includeTheory = !printState.includeTheory)
+            persistAndRenderPrintState()
+        }
+        setSafeClickListener(binding.btnInlineToggleDiagrams, "Toggle Diagrams section") {
+            printState = printState.copy(includeDiagrams = !printState.includeDiagrams)
+            persistAndRenderPrintState()
+        }
+        setSafeClickListener(binding.btnInlineTogglePyqs, "Toggle PYQs section") {
+            val currentlyOn = printState.includeObjectivePyqs || printState.includeShortPyqs || printState.includeLongPyqs
+            val nextOn = !currentlyOn
+            printState = printState.copy(
+                includeObjectivePyqs = nextOn,
+                includeShortPyqs = nextOn,
+                includeLongPyqs = nextOn
+            )
+            persistAndRenderPrintState()
+        }
+        setSafeClickListener(binding.btnInlineToggleHideAns, "Toggle Hide Answers") {
+            printState = printState.copy(hideAnswers = !printState.hideAnswers)
+            persistAndRenderPrintState()
+        }
+        setSafeClickListener(binding.btnInlineMoreStudio, "Open full Print Studio") {
+            showPrintStudioModal()
         }
 
         setSafeClickListener(binding.btnJumpTheory, "Open theory") {
@@ -767,29 +1037,36 @@ class MainActivity : AppCompatActivity() {
         }
         val chapterSummaries = activeSubjectSummary?.chapterSummaries.orEmpty()
         val isUrdu = sub.id == "urdu"
+        val useEnglish = printState.studyMedium == StudyMedium.ENGLISH && AppPreferences.supportsMediumToggle(sub.id)
         val label = when (activeScope) {
-            ExportScope.BOOK -> if (isUrdu) {
-                "${sub.nameHindi} · مکمل کتاب (${chapterSummaries.size} اسباق)"
-            } else {
-                "${sub.nameHindi} · पूरी पुस्तक (${chapterSummaries.size} Chapters)"
+            ExportScope.BOOK -> when {
+                isUrdu -> "${sub.nameHindi} · مکمل کتاب (${chapterSummaries.size} اسباق)"
+                useEnglish -> "${sub.nameEnglish} · Complete Book (${chapterSummaries.size} Chapters)"
+                else -> "${sub.nameHindi} · पूरी पुस्तक (${chapterSummaries.size} Chapters)"
             }
             ExportScope.UNIT -> {
                 val u = sub.units.firstOrNull { it.id == activeUnitId } ?: sub.units.firstOrNull()
                 if (u != null) {
-                    if (isUrdu) "${u.roman}: ${u.titleHindi} (${u.bsebWeightage})"
-                    else "इकाई ${u.roman}: ${u.titleHindi} (${u.bsebWeightage})"
+                    when {
+                        isUrdu -> "${u.roman}: ${u.titleHindi} (${u.bsebWeightage})"
+                        useEnglish -> "Unit ${u.roman}: ${u.titleEnglish.ifBlank { u.titleHindi }} (${u.bsebWeightage})"
+                        else -> "इकाई ${u.roman}: ${u.titleHindi} (${u.bsebWeightage})"
+                    }
                 } else {
-                    sub.nameHindi
+                    if (useEnglish) sub.nameEnglish else sub.nameHindi
                 }
             }
             ExportScope.SINGLE -> {
                 val ch = chapterSummaries.firstOrNull { it.id == activeChapterId }
                     ?: chapterSummaries.firstOrNull()
                 if (ch != null) {
-                    if (isUrdu) "سبق ${ch.id}. ${ch.titleHindi}"
-                    else "Ch ${ch.id}. ${ch.titleHindi}"
+                    when {
+                        isUrdu -> "سبق ${ch.id}. ${ch.titleHindi}"
+                        useEnglish -> "Ch ${ch.id}. ${ch.titleEnglish.ifBlank { ch.titleHindi }}"
+                        else -> "Ch ${ch.id}. ${ch.titleHindi}"
+                    }
                 } else {
-                    sub.nameHindi
+                    if (useEnglish) sub.nameEnglish else sub.nameHindi
                 }
             }
         }
@@ -798,15 +1075,51 @@ class MainActivity : AppCompatActivity() {
             if (isUrdu) View.LAYOUT_DIRECTION_RTL else View.LAYOUT_DIRECTION_LTR
     }
 
+    private fun buildNativeSyncPayloadJson(): String {
+        val payload = JSONObject().apply {
+            put("dark", AppPreferences.isDarkThemeActive(this@MainActivity))
+            put("studyMedium", printState.studyMedium.prefValue)
+            put("activeLanguageSubject", AppPreferences.getActiveLanguageSubject(this@MainActivity).prefValue)
+        }
+        return payload.toString()
+    }
+
+    private fun pushNativeStateToWebView(view: WebView?) {
+        if (view == null) return
+        val jsDark = if (AppPreferences.isDarkThemeActive(this)) "true" else "false"
+        val jsMed = JSONObject.quote(printState.studyMedium.prefValue)
+        val jsLang = JSONObject.quote(AppPreferences.getActiveLanguageSubject(this).prefValue)
+        val jsPayload = JSONObject.quote(buildNativeSyncPayloadJson())
+        view.evaluateJavascript(
+            "if (window.syncFromNative) { window.syncFromNative($jsPayload); } else { if (window.setAppTheme) window.setAppTheme($jsDark); if (window.setStudyMedium) window.setStudyMedium($jsMed); if (window.setActiveLanguageSubject) window.setActiveLanguageSubject($jsLang); }",
+            null
+        )
+    }
+
+    private fun pushNativeStateToWebViews() {
+        if (dashboardWebViewReady) {
+            pushNativeStateToWebView(binding.dashboardWebView)
+        }
+        if (testsWebViewReady) {
+            pushNativeStateToWebView(binding.testsWebView)
+        }
+    }
+
     private fun updateBookmarkButtonUi() {
         val sub = activeSubject ?: return
         val bookmarked = AppPreferences.isChapterBookmarked(this, sub.id, activeChapterId)
+        val isEn = printState.studyMedium == StudyMedium.ENGLISH
         val dark = AppPreferences.isDarkThemeActive(this)
         val accent = if (dark) Color.parseColor("#F59E0B") else Color.parseColor("#B45309")
         val primaryInk = if (dark) Color.WHITE else ContextCompat.getColor(this, R.color.text_primary_light)
         val border = if (dark) Color.parseColor("#222222") else ContextCompat.getColor(this, R.color.border_light)
 
-        binding.btnBookmarkChapter.text = if (bookmarked) "★ Bookmarked" else "☆ Bookmark"
+        binding.btnBookmarkChapter.text = when {
+            bookmarked && isEn -> "★ Bookmarked"
+            bookmarked -> "★ सेव किया गया"
+            isEn -> "☆ Bookmark"
+            else -> "☆ बुकमार्क"
+        }
         binding.btnBookmarkChapter.setTextColor(if (bookmarked) accent else primaryInk)
         binding.btnBookmarkChapter.strokeColor = ColorStateList.valueOf(if (bookmarked) accent else border)
     }
@@ -1057,7 +1370,6 @@ class MainActivity : AppCompatActivity() {
         notesRenderJob?.cancel()
         renderRequestId++
         activeSubjectSummary = summary
-        AppPreferences.setLastOpenedSubjectId(this, subjectId)
         activeSubject = summary.toFullModel(emptyList())
         refreshSubjectSmartToolsVisibility()
         activeScope = ExportScope.SINGLE
@@ -1069,6 +1381,7 @@ class MainActivity : AppCompatActivity() {
         notesDocumentReady = false
 
         populateDropdownAdapters()
+        syncInlinePrintBarViews()
         updateChapterUnitPickerLabel()
         updateBookmarkButtonUi()
 
@@ -1266,17 +1579,35 @@ class MainActivity : AppCompatActivity() {
         setSafeClickListener(modalBinding.btnCloseStudioModal, "Close Print Studio") { dialog.dismiss() }
 
         setSafeClickListener(modalBinding.btnPresetPocket, "Apply Pocket preset") {
-            printState = PrintOptimizerManager.pocketPreset(printState.orientation)
+            printState = PrintOptimizerManager.pocketPreset(printState.orientation).copy(
+                studentFooterLabel = printState.studentFooterLabel,
+                studyMedium = printState.studyMedium,
+                useHandwrittenFont = printState.useHandwrittenFont,
+                pyqFilterMode = printState.pyqFilterMode,
+                includeExpected2027 = printState.includeExpected2027
+            )
             syncStudioModalViews(modalBinding)
             renderNotesDocument()
         }
         setSafeClickListener(modalBinding.btnPresetExam, "Apply Exam Print preset") {
-            printState = PrintOptimizerManager.examPreset(printState.orientation)
+            printState = PrintOptimizerManager.examPreset(printState.orientation).copy(
+                studentFooterLabel = printState.studentFooterLabel,
+                studyMedium = printState.studyMedium,
+                useHandwrittenFont = printState.useHandwrittenFont,
+                pyqFilterMode = printState.pyqFilterMode,
+                includeExpected2027 = printState.includeExpected2027
+            )
             syncStudioModalViews(modalBinding)
             renderNotesDocument()
         }
         setSafeClickListener(modalBinding.btnPresetLarge, "Apply Large Print preset") {
-            printState = PrintOptimizerManager.largePrintPreset(printState.orientation)
+            printState = PrintOptimizerManager.largePrintPreset(printState.orientation).copy(
+                studentFooterLabel = printState.studentFooterLabel,
+                studyMedium = printState.studyMedium,
+                useHandwrittenFont = printState.useHandwrittenFont,
+                pyqFilterMode = printState.pyqFilterMode,
+                includeExpected2027 = printState.includeExpected2027
+            )
             syncStudioModalViews(modalBinding)
             renderNotesDocument()
         }
@@ -1302,23 +1633,6 @@ class MainActivity : AppCompatActivity() {
             val orient = if (cols == 3 && !printState.isLandscape) PageOrientation.LANDSCAPE else printState.orientation
             if (cols != printState.columnCount || orient != printState.orientation) {
                 printState = printState.copy(columnCount = cols, orientation = orient)
-                syncStudioModalViews(modalBinding)
-                renderNotesDocument()
-            }
-        }
-
-        setSafeToggleListener(modalBinding.fontPresetToggleGroup, "Choose exact PDF font size") { checkedId, isChecked ->
-            if (!isChecked) return@setSafeToggleListener
-            val fontSize = when (checkedId) {
-                R.id.btnFontSize85 -> 8.5f
-                R.id.btnFontSize95 -> 9.5f
-                R.id.btnFontSize105 -> 10.5f
-                R.id.btnFontSize115 -> 11.5f
-                R.id.btnFontSize13 -> 13.0f
-                else -> 14.5f
-            }
-            if (fontSize != printState.fontSizePx) {
-                printState = printState.copy(fontSizePx = fontSize)
                 syncStudioModalViews(modalBinding)
                 renderNotesDocument()
             }
@@ -1351,24 +1665,6 @@ class MainActivity : AppCompatActivity() {
             }
         }
 
-        setSafeToggleListener(modalBinding.pyqCoverageToggleGroup, "Change PYQ coverage") { checkedId, isChecked ->
-            if (!isChecked) return@setSafeToggleListener
-            val filter = if (checkedId == R.id.btnPyqRepeated) PyqFilterMode.REPEATED_ONLY else PyqFilterMode.ALL
-            if (filter != printState.pyqFilterMode) {
-                printState = printState.copy(pyqFilterMode = filter)
-                renderNotesDocument()
-            }
-        }
-
-        setSafeToggleListener(modalBinding.notesFontToggleGroup, "Change Hindi notes font") { checkedId, isChecked ->
-            if (!isChecked) return@setSafeToggleListener
-            val fontStyle = if (checkedId == R.id.btnFontTextbook) NotesFontStyle.TEXTBOOK else NotesFontStyle.HANDWRITTEN
-            if (fontStyle != printState.notesFontStyle) {
-                printState = printState.copy(notesFontStyle = fontStyle)
-                renderNotesDocument()
-            }
-        }
-
         setSafeToggleListener(modalBinding.inkToggleGroup, "Change PDF color mode") { checkedId, isChecked ->
             if (!isChecked) return@setSafeToggleListener
             val mode = when (checkedId) {
@@ -1391,6 +1687,31 @@ class MainActivity : AppCompatActivity() {
                 if (real) {
                     switchTab(R.id.nav_notes)
                 }
+            }
+        }
+
+        setSafeToggleListener(modalBinding.fontStyleToggleGroup, "Change notes typography") { checkedId, isChecked ->
+            if (!isChecked) return@setSafeToggleListener
+            val handwritten = checkedId == R.id.btnFontKalam
+            if (handwritten != printState.useHandwrittenFont) {
+                AppPreferences.setHandwrittenFontEnabled(this, handwritten)
+                printState = printState.copy(useHandwrittenFont = handwritten)
+                renderNotesDocument()
+            }
+        }
+
+        setSafeToggleListener(modalBinding.pyqFilterToggleGroup, "Change PYQ filter mode") { checkedId, isChecked ->
+            if (!isChecked) return@setSafeToggleListener
+            val nextMode = when (checkedId) {
+                R.id.btnPyqRepeatedVvi -> PyqFilterMode.REPEATED_VVI
+                R.id.btnPyqUnique -> PyqFilterMode.UNIQUE_ONLY
+                else -> PyqFilterMode.ALL
+            }
+            if (nextMode != printState.pyqFilterMode) {
+                AppPreferences.setPyqFilterMode(this, nextMode)
+                printState = printState.copy(pyqFilterMode = nextMode)
+                updateStudioEstimateBanner()
+                renderNotesDocument()
             }
         }
 
@@ -1454,12 +1775,12 @@ class MainActivity : AppCompatActivity() {
             printState = printState.copy(includeLongPyqs = isChecked)
             renderNotesDocument()
         }
-        setSafeSwitchListener(modalBinding.switchShowPageHeader, "Toggle chapter title header") { isChecked ->
-            printState = printState.copy(includePageHeader = isChecked)
+        setSafeSwitchListener(modalBinding.switchShowExpected2027, "Toggle 2027 expected questions") { isChecked ->
+            printState = printState.copy(includeExpected2027 = isChecked)
             renderNotesDocument()
         }
-        setSafeSwitchListener(modalBinding.switchShowPageNumbers, "Toggle PDF page numbers") { isChecked ->
-            printState = printState.copy(includePageNumbers = isChecked)
+        setSafeSwitchListener(modalBinding.switchShowPageHeader, "Toggle page header and numbers") { isChecked ->
+            printState = printState.copy(includePageHeader = isChecked)
             renderNotesDocument()
         }
         setSafeSwitchListener(modalBinding.cbIncludeFormulas, "Toggle formula cheat-sheet") { isChecked ->
@@ -1472,16 +1793,22 @@ class MainActivity : AppCompatActivity() {
         }
 
         setSafeClickListener(modalBinding.btnPrintManagerPdf, "Open A4 print dialog") {
+            AppPreferences.savePrintState(this, printState)
+            syncInlinePrintBarViews()
             dialog.dismiss()
             runWhenNotesReady { triggerPrintManagerExport() }
         }
 
         setSafeClickListener(modalBinding.btnSilentA4Pdf, "Export A4 PDF") {
+            AppPreferences.savePrintState(this, printState)
+            syncInlinePrintBarViews()
             dialog.dismiss()
             runWhenNotesReady { triggerA4SaveExport() }
         }
 
         dialog.setOnDismissListener {
+            AppPreferences.savePrintState(this, printState)
+            syncInlinePrintBarViews()
             activeStudioBinding = null
             activeStudioDialog = null
         }
@@ -1495,6 +1822,8 @@ class MainActivity : AppCompatActivity() {
             b.orientationToggleGroup.check(
                 if (printState.isLandscape) R.id.btnOrientLandscape else R.id.btnOrientPortrait
             )
+            b.btnCol3.isEnabled = printState.isLandscape
+            b.btnCol3.alpha = if (printState.isLandscape) 1.0f else 0.45f
             b.colToggleGroup.check(
                 when (printState.effectiveColumns) {
                     1 -> R.id.btnCol1
@@ -1515,15 +1844,6 @@ class MainActivity : AppCompatActivity() {
             val fontProgress = ((printState.fontSizePx - 8.5f) * 2.0f).roundToInt().coerceIn(0, 12)
             b.seekFontSize.progress = fontProgress
             b.tvFontSizeValue.text = PrintOptimizerManager.getReadabilityLabel(printState.fontSizePx)
-            b.fontPresetToggleGroup.clearChecked()
-            when (printState.fontSizePx) {
-                8.5f -> b.fontPresetToggleGroup.check(R.id.btnFontSize85)
-                9.5f -> b.fontPresetToggleGroup.check(R.id.btnFontSize95)
-                10.5f -> b.fontPresetToggleGroup.check(R.id.btnFontSize105)
-                11.5f -> b.fontPresetToggleGroup.check(R.id.btnFontSize115)
-                13.0f -> b.fontPresetToggleGroup.check(R.id.btnFontSize13)
-                14.5f -> b.fontPresetToggleGroup.check(R.id.btnFontSize145)
-            }
 
             b.marginToggleGroup.check(
                 when (printState.marginMm) {
@@ -1539,14 +1859,15 @@ class MainActivity : AppCompatActivity() {
                     else -> R.id.btnLineSpacing14
                 }
             )
-            b.pyqCoverageToggleGroup.check(
-                if (printState.pyqFilterMode == PyqFilterMode.REPEATED_ONLY) R.id.btnPyqRepeated else R.id.btnPyqAll
+            b.fontStyleToggleGroup.check(
+                if (printState.useHandwrittenFont) R.id.btnFontKalam else R.id.btnFontClean
             )
-            val (allPyqs, repeatedPyqs) = PrintOptimizerManager.countPyqEntries(getSelectedChapters())
-            b.btnPyqAll.text = "All Available PYQs ($allPyqs)"
-            b.btnPyqRepeated.text = "Repeated VVI Only ($repeatedPyqs)"
-            b.notesFontToggleGroup.check(
-                if (printState.notesFontStyle == NotesFontStyle.TEXTBOOK) R.id.btnFontTextbook else R.id.btnFontHandwritten
+            b.pyqFilterToggleGroup.check(
+                when (printState.pyqFilterMode) {
+                    PyqFilterMode.REPEATED_VVI -> R.id.btnPyqRepeatedVvi
+                    PyqFilterMode.UNIQUE_ONLY -> R.id.btnPyqUnique
+                    PyqFilterMode.ALL -> R.id.btnPyqAll
+                }
             )
 
             b.switchHideAnswers.isChecked = printState.hideAnswers
@@ -1557,8 +1878,8 @@ class MainActivity : AppCompatActivity() {
             b.switchShowObjectivePyqs.isChecked = printState.includeObjectivePyqs
             b.switchShowShortPyqs.isChecked = printState.includeShortPyqs
             b.switchShowLongPyqs.isChecked = printState.includeLongPyqs
+            b.switchShowExpected2027.isChecked = printState.includeExpected2027
             b.switchShowPageHeader.isChecked = printState.includePageHeader
-            b.switchShowPageNumbers.isChecked = printState.includePageNumbers
             b.cbIncludeFormulas.isChecked = printState.includeFormulas
             b.cbIncludeUnitsDimensions.isChecked = printState.includeUnitsDimensions
         } finally {
@@ -1651,7 +1972,6 @@ class MainActivity : AppCompatActivity() {
                         }
                         buffer.toByteArray()
                     } ?: throw IllegalStateException("The selected image could not be opened.")
-                    saveCustomDiagramImage(slotId, mime, bytes)
                     mime to Base64.encodeToString(bytes, Base64.NO_WRAP)
                 }
                 if (isFinishing || isDestroyed) return@launch
@@ -1669,47 +1989,6 @@ class MainActivity : AppCompatActivity() {
                 Log.e("MainActivity", "Could not load selected diagram image", ex)
                 showActionError("Image could not be loaded. Choose an image no larger than 8 MB.")
             }
-        }
-    }
-
-    private fun customDiagramImageFile(slotId: String, suffix: String): File {
-        require(slotId.matches(Regex("diagram-[a-z]+-\\d+-\\d+"))) { "Invalid diagram photo slot." }
-        return File(File(filesDir, "custom_photos"), "$slotId$suffix")
-    }
-
-    private fun saveCustomDiagramImage(slotId: String, mimeType: String, bytes: ByteArray) {
-        val directory = File(filesDir, "custom_photos")
-        if (!directory.exists() && !directory.mkdirs()) {
-            throw IllegalStateException("Could not create custom photo storage.")
-        }
-        val imageFile = customDiagramImageFile(slotId, ".image")
-        val mimeFile = customDiagramImageFile(slotId, ".mime")
-        val imageTemp = customDiagramImageFile(slotId, ".image.tmp")
-        val mimeTemp = customDiagramImageFile(slotId, ".mime.tmp")
-        imageTemp.writeBytes(bytes)
-        mimeTemp.writeText(mimeType, Charsets.UTF_8)
-        if (imageFile.exists() && !imageFile.delete()) throw IllegalStateException("Could not replace the saved diagram photo.")
-        if (mimeFile.exists() && !mimeFile.delete()) throw IllegalStateException("Could not update the saved diagram photo type.")
-        if (!imageTemp.renameTo(imageFile) || !mimeTemp.renameTo(mimeFile)) {
-            imageTemp.delete()
-            mimeTemp.delete()
-            throw IllegalStateException("Could not save the selected diagram photo.")
-        }
-    }
-
-    private fun loadCustomDiagramImage(slotId: String): String {
-        val imageFile = customDiagramImageFile(slotId, ".image")
-        val mimeFile = customDiagramImageFile(slotId, ".mime")
-        if (!imageFile.isFile || !mimeFile.isFile || imageFile.length() > MAX_DIAGRAM_IMAGE_BYTES) return ""
-        val mimeType = mimeFile.readText(Charsets.UTF_8).trim()
-        require(mimeType.startsWith("image/")) { "Saved diagram photo has an invalid image type." }
-        return "data:$mimeType;base64,${Base64.encodeToString(imageFile.readBytes(), Base64.NO_WRAP)}"
-    }
-
-    private fun removeCustomDiagramImage(slotId: String) {
-        listOf(".image", ".mime", ".image.tmp", ".mime.tmp").forEach { suffix ->
-            val file = customDiagramImageFile(slotId, suffix)
-            if (file.exists() && !file.delete()) throw IllegalStateException("Could not remove the saved diagram photo.")
         }
     }
 
@@ -1750,31 +2029,88 @@ class MainActivity : AppCompatActivity() {
         }
 
         @JavascriptInterface
-        fun getDefaultPracticeMode(): String = AppPreferences.getDefaultPracticeMode(this@MainActivity)
+        fun getStudyMedium(): String {
+            return AppPreferences.getStudyMedium(this@MainActivity).prefValue
+        }
 
         @JavascriptInterface
-        fun getDefaultTestTimerMinutes(): Int = AppPreferences.getDefaultTestTimerMinutes(this@MainActivity)
-
-        @JavascriptInterface
-        fun isAutoShowExplanationEnabled(): Boolean = AppPreferences.isAutoShowExplanationEnabled(this@MainActivity)
-
-        @JavascriptInterface
-        fun getCustomDiagramImage(slotId: String): String =
-            try {
-                loadCustomDiagramImage(slotId)
-            } catch (ex: Exception) {
-                Log.e("WebAppBridge", "Could not load saved diagram photo", ex)
-                ""
-            }
-
-        @JavascriptInterface
-        fun removeCustomDiagramImage(slotId: String) {
-            try {
-                this@MainActivity.removeCustomDiagramImage(slotId)
-            } catch (ex: Exception) {
-                Log.e("WebAppBridge", "Could not remove saved diagram photo", ex)
+        fun setStudyMedium(mediumCode: String) {
+            val next = StudyMedium.fromPref(mediumCode)
+            AppPreferences.setStudyMedium(this@MainActivity, next)
+            runOnUiThread {
+                if (isFinishing || isDestroyed) return@runOnUiThread
+                printState = printState.copy(studyMedium = next)
+                applyMediumLocalizationToChrome()
+                populateDropdownAdapters()
+                syncInlinePrintBarViews()
+                updateChapterUnitPickerLabel()
+                updateBookmarkButtonUi()
+                pushNativeStateToWebViews()
+                if (activeSubject != null && activeTabId == R.id.nav_notes) {
+                    renderNotesDocument()
+                }
             }
         }
+
+        @JavascriptInterface
+        fun getActiveLanguageSubject(): String {
+            return AppPreferences.getActiveLanguageSubject(this@MainActivity).prefValue
+        }
+
+        @JavascriptInterface
+        fun setActiveLanguageSubject(langCode: String) {
+            val nextLang = ActiveLanguageSubject.fromPref(langCode)
+            AppPreferences.setActiveLanguageSubject(this@MainActivity, nextLang)
+            runOnUiThread {
+                if (isFinishing || isDestroyed) return@runOnUiThread
+                activeLanguageSubject = nextLang
+                populateDropdownAdapters()
+                val curSubId = activeSubject?.id
+                if (curSubId != null && !AppPreferences.isSubjectEnabled(this@MainActivity, curSubId)) {
+                    loadSubject(nextLang.prefValue, initialChapterId = 1, switchToNotes = false)
+                }
+                pushNativeStateToWebViews()
+            }
+        }
+
+        @JavascriptInterface
+        fun getPrintSettingsJson(): String {
+            return AppPreferences.getPrintSettingsJson(this@MainActivity)
+        }
+
+        @JavascriptInterface
+        fun savePrintSettingsJson(json: String) {
+            val updated = AppPreferences.savePrintSettingsJson(this@MainActivity, json)
+            runOnUiThread {
+                if (isFinishing || isDestroyed) return@runOnUiThread
+                printState = updated.copy(studyMedium = AppPreferences.getStudyMedium(this@MainActivity))
+                syncInlinePrintBarViews()
+                if (activeSubject != null && activeTabId == R.id.nav_notes) {
+                    renderNotesDocument()
+                }
+            }
+        }
+
+        @JavascriptInterface
+        fun shareInstalledApk() {
+            runOnUiThread {
+                if (isFinishing || isDestroyed) return@runOnUiThread
+                runUiSafely("Share App APK") { shareInstalledApkFromMain() }
+            }
+        }
+
+        @JavascriptInterface
+        fun getQuickRevisionJson(): String {
+            return AppPreferences.getQuickRevisionJson(this@MainActivity)
+        }
+
+        @JavascriptInterface
+        fun saveQuickRevisionJson(json: String) {
+            AppPreferences.saveQuickRevisionJson(this@MainActivity, json)
+        }
+
+        @JavascriptInterface
+        fun getDefaultPracticeMode(): String = AppPreferences.getDefaultPracticeMode(this@MainActivity)
 
         @JavascriptInterface
         fun performOptionHapticFeedback() {
@@ -1933,6 +2269,21 @@ class MainActivity : AppCompatActivity() {
         }
 
         @JavascriptInterface
+        fun saveBookmarksJson(json: String) {
+            AppPreferences.saveBookmarksJson(this@MainActivity, json)
+            runOnUiThread {
+                if (isFinishing || isDestroyed) return@runOnUiThread
+                updateBookmarkButtonUi()
+                if (dashboardWebViewReady) {
+                    binding.dashboardWebView.evaluateJavascript(
+                        "if (window.refreshDashboard) window.refreshDashboard();",
+                        null
+                    )
+                }
+            }
+        }
+
+        @JavascriptInterface
         fun removeBookmark(subjectId: String, chapterId: Int) {
             AppPreferences.removeChapterBookmark(this@MainActivity, subjectId, chapterId)
             runOnUiThread {
@@ -1988,12 +2339,182 @@ class MainActivity : AppCompatActivity() {
         }
 
         @JavascriptInterface
+        fun openSettings() {
+            openSettingsFromWeb()
+        }
+
+        @JavascriptInterface
         fun exportA4PdfFromWeb() {
             runOnUiThread {
                 if (isFinishing || isDestroyed) return@runOnUiThread
                 runUiSafely("Export A4 PDF") {
                     runWhenNotesReady { triggerPrintManagerExport() }
                 }
+            }
+        }
+    }
+
+    private fun reloadAllPortalsAfterOtaUpdate(updatedBundleVersion: String, toastMessage: String?) {
+        appliedOtaBundleVersion = updatedBundleVersion
+        lifecycleScope.launch(Dispatchers.IO) {
+            try {
+                repository.clearCache()
+                val refreshedSummaries = repository.getSubjectSummaries()
+                withContext(Dispatchers.Main) {
+                    if (isFinishing || isDestroyed) return@withContext
+                    subjectSummaries = refreshedSummaries
+                    populateDropdownAdapters()
+                    if (activeSubjectSummary != null) {
+                        loadSelectedSubjectChapters()
+                    }
+                    // Immediately reload Dashboard WebView with updated OTA exam_portal.html & JSONs
+                    dashboardPortalLoaded = false
+                    dashboardWebViewReady = false
+                    loadDashboardPortal()
+                    // Reload Tests WebView if it was already initialized so updated model papers & UI appear immediately
+                    if (testsPortalLoaded) {
+                        testsPortalLoaded = false
+                        testsWebViewReady = false
+                        loadTestsPortal()
+                    }
+                    if (!toastMessage.isNullOrBlank()) {
+                        Toast.makeText(this@MainActivity, toastMessage, Toast.LENGTH_SHORT).show()
+                    }
+                }
+            } catch (ex: Exception) {
+                Log.w("MainActivity", "Could not reload portals after OTA update", ex)
+            }
+        }
+    }
+
+    private fun runBackgroundOtaSync() {
+        lifecycleScope.launch(Dispatchers.IO) {
+            try {
+                val result = OtaBundleManager.checkAndSyncOtaBundle(this@MainActivity)
+                if (result.status == OtaSyncResult.Status.UPDATED) {
+                    withContext(Dispatchers.Main) {
+                        if (isFinishing || isDestroyed) return@withContext
+                        reloadAllPortalsAfterOtaUpdate(
+                            updatedBundleVersion = result.bundleVersion,
+                            toastMessage = "Updated notes & study UI (${result.updatedFileCount} files synced)."
+                        )
+                    }
+                }
+            } catch (ex: Exception) {
+                Log.d("MainActivity", "Silent OTA sync skipped: ${ex.message}")
+            }
+        }
+    }
+
+    private fun runStartupApkUpdateCheck() {
+        if (!GitHubUpdater.shouldRunStartupCheck(this)) return
+        lifecycleScope.launch {
+            try {
+                AppPreferences.setLastApkAutoCheckMs(this@MainActivity, System.currentTimeMillis())
+                val result = GitHubUpdater.checkLatestRelease(this@MainActivity)
+                if (isFinishing || isDestroyed) return@launch
+                if (result is UpdateCheckResult.UpdateAvailable) {
+                    val dismissedTag = AppPreferences.getDismissedApkTag(this@MainActivity)
+                    if (dismissedTag.equals(result.release.tagName, ignoreCase = true)) return@launch
+                    showStartupApkUpdateDialog(result.release)
+                }
+            } catch (ex: Exception) {
+                Log.d("MainActivity", "Startup APK update check skipped: ${ex.message}")
+            }
+        }
+    }
+
+    private fun showStartupApkUpdateDialog(release: GitHubReleaseInfo) {
+        if (isFinishing || isDestroyed) return
+        val sizeMb = if (release.apkSizeBytes > 0L) {
+            String.format(java.util.Locale.US, "%.1f MB", release.apkSizeBytes / (1024.0 * 1024.0))
+        } else {
+            "APK"
+        }
+        val notesPreview = release.releaseNotes.take(360)
+        MaterialAlertDialogBuilder(this)
+            .setTitle("Update Available (${release.tagName})")
+            .setMessage(
+                "A newer version of BSEB Notes Studio is ready ($sizeMb).\n\n" +
+                    notesPreview +
+                    "\n\nTap Update Now to download and install directly in-app."
+            )
+            .setNegativeButton("Later") { _, _ ->
+                AppPreferences.setDismissedApkTag(this, release.tagName)
+            }
+            .setPositiveButton("Update Now") { _, _ ->
+                startInAppApkDownloadAndInstall(release)
+            }
+            .show()
+    }
+
+    private fun startInAppApkDownloadAndInstall(release: GitHubReleaseInfo) {
+        if (isFinishing || isDestroyed) return
+        val dp = resources.displayMetrics.density
+        val pad = (20 * dp).roundToInt()
+        val progressBar = ProgressBar(this, null, android.R.attr.progressBarStyleHorizontal).apply {
+            isIndeterminate = false
+            max = 100
+            progress = 0
+        }
+        val statusText = TextView(this).apply {
+            text = "Downloading ${release.apkName}…"
+            setPadding(0, 0, 0, (10 * dp).roundToInt())
+        }
+        val container = LinearLayout(this).apply {
+            orientation = LinearLayout.VERTICAL
+            setPadding(pad, pad, pad, pad)
+            addView(statusText)
+            addView(progressBar)
+        }
+
+        val progressDialog = MaterialAlertDialogBuilder(this)
+            .setTitle("Downloading Update (${release.tagName})")
+            .setView(container)
+            .setCancelable(false)
+            .create()
+        progressDialog.show()
+
+        lifecycleScope.launch {
+            val result = GitHubUpdater.downloadApk(this@MainActivity, release) { percent, downloaded, total ->
+                runOnUiThread {
+                    if (isFinishing || isDestroyed) return@runOnUiThread
+                    if (percent >= 0) {
+                        progressBar.isIndeterminate = false
+                        progressBar.progress = percent
+                        val dlMb = String.format(java.util.Locale.US, "%.1f", downloaded / (1024.0 * 1024.0))
+                        val totMb = String.format(java.util.Locale.US, "%.1f", total / (1024.0 * 1024.0))
+                        statusText.text = "Downloading ${release.tagName}: $percent% ($dlMb / $totMb MB)"
+                    } else {
+                        progressBar.isIndeterminate = true
+                        val dlMb = String.format(java.util.Locale.US, "%.1f", downloaded / (1024.0 * 1024.0))
+                        statusText.text = "Downloading ${release.tagName}: $dlMb MB…"
+                    }
+                }
+            }
+            if (isFinishing || isDestroyed) return@launch
+            progressDialog.dismiss()
+
+            result.onSuccess { apkFile ->
+                pendingInstallApkFile = apkFile
+                when (val installRes = GitHubUpdater.installApk(this@MainActivity, apkFile)) {
+                    ApkInstallResult.InstallerLaunched -> {
+                        pendingInstallApkFile = null
+                    }
+                    is ApkInstallResult.NeedsUnknownSourcesPermission -> {
+                        Toast.makeText(
+                            this@MainActivity,
+                            "Allow 'Install unknown apps' to finish updating.",
+                            Toast.LENGTH_LONG
+                        ).show()
+                        unknownSourcesLauncher.launch(installRes.settingsIntent)
+                    }
+                    is ApkInstallResult.Error -> {
+                        showActionError(installRes.message)
+                    }
+                }
+            }.onFailure { err ->
+                showActionError(err.localizedMessage ?: "APK download failed. Please try again.")
             }
         }
     }

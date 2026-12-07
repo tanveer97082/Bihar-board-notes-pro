@@ -1,1 +1,488 @@
-{"id":8,"unitId":"chem-u2","unitLabel":"अकार्बनिक रसायन — अध्याय 8","titleHindi":"d एवं f-ब्लॉक के तत्व","titleEnglish":"The d- and f-Block Elements","bsebMarksRange":"4 अंक","overview":"संक्रमण तत्वों के गुण (परिवर्ती ऑक्सीकरण अवस्था, रंगीन आयन, उत्प्रेरकीय गुण, चुंबकीय आघूर्ण μ = √n(n+2) BM) तथा लैंथेनॉयड संकुचन।","keyPointGroups":[{"heading":"1. संक्रमण तत्व एवं लैंथेनॉयड संकुचन","points":["Zn, Cd, Hg का d-कक्षक पूर्णतः भरा (d¹⁰) होने के कारण इन्हें संक्रमण तत्व नहीं माना जाता।","प्रचक्रण-मात्र चुंबकीय आघूर्ण μ = √[n(n+2)] BM (जहाँ n = अयुग्मित इलेक्ट्रॉनों की संख्या)।","लैंथेनॉयड संकुचन: 4f-इलेक्ट्रॉनों के दुर्बल परिरक्षण प्रभाव के कारण La से Lu तक परमाणु/आयनिक त्रिज्या में क्रमिक कमी।"]}],"definitions":[{"term":"लैंथेनॉयड संकुचन","englishTerm":"Lanthanoid Contraction","definition":"परमाणु क्रमांक बढ़ने पर 4f इलेक्ट्रॉनों के कमजोर परिरक्षण के कारण त्रिज्या का लगातार घटना।"}],"table":{"title":"संक्रमण तत्वों के प्रमुख गुण व कारण","headers":["गुण","वैज्ञानिक कारण"],"rows":[["रंगीन आयन व यौगिक","अपूर्ण d-कक्षक में d–d संक्रमण"],["अनुचुंबकीय व्यवहार","d-कक्षक में अयुग्मित इलेक्ट्रॉनों की उपस्थिति"],["उत्प्रेरकीय गुण","परिवर्ती ऑक्सीकरण अवस्था व बड़ा पृष्ठीय क्षेत्रफल"]]},"importantFacts":["KMnO₄ (बैंगनी) व K₂Cr₂O₇ (नारंगी) प्रबल ऑक्सीकारक हैं।"],"diagram":{"title":"3d-संक्रमण श्रेणी एवं लैंथेनॉयड संकुचन प्रवृत्ति","subtitle":"Sc (21) से Zn (30) तक इलेक्ट्रॉनिक विन्यास व चुंबकीय आघूर्ण","caption":"चित्र 8.1: 3d-संक्रमण तत्वों की ऑक्सीकरण अवस्थाएँ एवं लैंथेनॉयड संकुचन","labels":[{"id":"A","label":"अधिकतम ऑक्सीकरण अवस्था","detail":"Mn (+7 तक)"},{"id":"B","label":"अपवाद विन्यास","detail":"Cr (3d⁵4s¹) एवं Cu (3d¹⁰4s¹)"}]},"mcqs":[{"id":"chem8-m1","year":"BSEB 2016, 2019, 2022, 2025","question":"निम्नलिखित में कौन संक्रमण तत्व (Transition Element) नहीं है?","options":["Fe","Cu","Zn","Cr"],"correctIndex":2,"explanation":"Zn (3d¹⁰ 4s²) तथा Zn²⁺ (3d¹⁰) दोनों में d-कक्षक पूर्णतः भरा होता है।"}],"shortQuestions":[{"id":"chem8-s1","year":"BSEB 2017, 2021, 2024","marks":2,"question":"लैंथेनॉयड संकुचन क्या है? इसके दो परिणाम लिखें।","answerPoints":["4f इलेक्ट्रॉनों के दुर्बल परिरक्षण प्रभाव से La से Lu तक त्रिज्या का क्रमिक घटना लैंथेनॉयड संकुचन है।","परिणाम: 4d व 5d श्रेणी के तत्वों (जैसे Zr व Hf) के आकार लगभग समान हो जाते हैं और लैंथेनॉयड पृथक्करण कठिन होता है।"]}],"longQuestions":[{"id":"chem8-l1","year":"BSEB 2018, 2023","marks":5,"question":"संक्रमण तत्व क्या हैं? इनके रंगीन यौगिक, परिवर्ती ऑक्सीकरण अवस्था, अनुचुंबकत्व एवं संकुल निर्माण गुणों की व्याख्या करें।","answerPoints":["अपूर्ण (n−1)d कक्षक वाले d-ब्लॉक तत्व।","d–d संक्रमण, अयुग्मित इलेक्ट्रॉन (μ = √n(n+2)), छोटे आकार व रिक्त d-कक्षकों की भूमिका।"]}],"extras":null,"fullNotesHtml":""}
+{
+  "id": 8,
+  "unitId": "chem-u2",
+  "unitLabel": "अकार्बनिक रसायन — अध्याय 8",
+  "titleHindi": "d एवं f-ब्लॉक के तत्व",
+  "titleEnglish": "The d- and f-Block Elements",
+  "bsebMarksRange": "4 अंक",
+  "overview": "संक्रमण तत्व (d-ब्लॉक) के सामान्य गुण, इलेक्ट्रॉनिक विन्यास (Cr, Cu अपवाद), रंगीन आयन, चुंबकीय आघूर्ण (μ = √[n(n+2)] BM), KMnO₄ व K₂Cr₂O₇ तथा लैंथेनॉइड संकुचन (f-ब्लॉक)।",
+  "keyPointGroups": [
+    {
+      "heading": "1. संक्रमण तत्व एवं लैंथेनॉयड संकुचन",
+      "points": [
+        "Zn, Cd, Hg का d-कक्षक पूर्णतः भरा (d¹⁰) होने के कारण इन्हें संक्रमण तत्व नहीं माना जाता।",
+        "प्रचक्रण-मात्र चुंबकीय आघूर्ण μ = √[n(n+2)] BM (जहाँ n = अयुग्मित इलेक्ट्रॉनों की संख्या)।",
+        "लैंथेनॉयड संकुचन: 4f-इलेक्ट्रॉनों के दुर्बल परिरक्षण प्रभाव के कारण La से Lu तक परमाणु/आयनिक त्रिज्या में क्रमिक कमी।"
+      ]
+    }
+  ],
+  "definitions": [
+    {
+      "term": "लैंथेनॉयड संकुचन",
+      "englishTerm": "Lanthanoid Contraction",
+      "definition": "परमाणु क्रमांक बढ़ने पर 4f इलेक्ट्रॉनों के कमजोर परिरक्षण के कारण त्रिज्या का लगातार घटना।"
+    }
+  ],
+  "table": {
+    "title": "संक्रमण तत्वों के प्रमुख गुण व कारण",
+    "headers": [
+      "गुण",
+      "वैज्ञानिक कारण"
+    ],
+    "rows": [
+      [
+        "रंगीन आयन व यौगिक",
+        "अपूर्ण d-कक्षक में d–d संक्रमण"
+      ],
+      [
+        "अनुचुंबकीय व्यवहार",
+        "d-कक्षक में अयुग्मित इलेक्ट्रॉनों की उपस्थिति"
+      ],
+      [
+        "उत्प्रेरकीय गुण",
+        "परिवर्ती ऑक्सीकरण अवस्था व बड़ा पृष्ठीय क्षेत्रफल"
+      ]
+    ]
+  },
+  "importantFacts": [
+    "KMnO₄ (बैंगनी) व K₂Cr₂O₇ (नारंगी) प्रबल ऑक्सीकारक हैं।"
+  ],
+  "diagram": {
+    "title": "d एवं f-ब्लॉक के तत्व — NCERT SVG आरेख",
+    "caption": "चित्र 8.1: d एवं f-ब्लॉक के तत्व",
+    "svgMarkup": "<svg class=\"bio-svg\" viewBox=\"0 0 640 215\" xmlns=\"http://www.w3.org/2000/svg\"><defs><marker id=\"cArrB\" markerWidth=\"8\" markerHeight=\"8\" refX=\"6\" refY=\"3\" orient=\"auto\"><path d=\"M0,0 L7,3 L0,6 Z\" fill=\"#1d4ed8\"/></marker><marker id=\"cArrR\" markerWidth=\"8\" markerHeight=\"8\" refX=\"6\" refY=\"3\" orient=\"auto\"><path d=\"M0,0 L7,3 L0,6 Z\" fill=\"#dc2626\"/></marker><marker id=\"cArrG\" markerWidth=\"8\" markerHeight=\"8\" refX=\"6\" refY=\"3\" orient=\"auto\"><path d=\"M0,0 L7,3 L0,6 Z\" fill=\"#059669\"/></marker><marker id=\"cArrK\" markerWidth=\"8\" markerHeight=\"8\" refX=\"6\" refY=\"3\" orient=\"auto\"><path d=\"M0,0 L7,3 L0,6 Z\" fill=\"#0f172a\"/></marker></defs><rect width=\"640\" height=\"215\" fill=\"#f8fafc\" stroke=\"#cbd5e1\" stroke-width=\"1.2\" rx=\"6\"/><text x=\"320\" y=\"20\" text-anchor=\"middle\" font-size=\"13\" font-weight=\"700\" fill=\"#0f4c5c\">3d-संक्रमण श्रेणी: परमाणु त्रिज्या एवं ऑक्सीकरण अवस्था प्रवृत्ति ग्राफ</text><line x1=\"65\" y1=\"168\" x2=\"345\" y2=\"168\" stroke=\"#0f172a\" stroke-width=\"1.5\" marker-end=\"url(#cArrK)\"/><line x1=\"80\" y1=\"176\" x2=\"80\" y2=\"48\" stroke=\"#0f172a\" stroke-width=\"1.5\" marker-end=\"url(#cArrK)\"/><polyline points=\"95,148 122,130 148,112 175,92 202,65 228,88 255,112 282,126 308,142 332,148\" fill=\"none\" stroke=\"#dc2626\" stroke-width=\"2.4\"/><circle cx=\"202\" cy=\"65\" r=\"4.5\" fill=\"#dc2626\"/><text x=\"202\" y=\"56\" text-anchor=\"middle\" font-size=\"10.5\" font-weight=\"700\" fill=\"#dc2626\">Mn (+7 Max)</text><text x=\"210\" y=\"188\" text-anchor=\"middle\" font-size=\"10\" font-weight=\"700\">Sc  Ti  V  Cr  Mn  Fe  Co  Ni  Cu  Zn</text><rect x=\"370\" y=\"52\" width=\"245\" height=\"132\" rx=\"6\" fill=\"#eff6ff\" stroke=\"#1d4ed8\"/><text x=\"492\" y=\"76\" text-anchor=\"middle\" font-size=\"11\" font-weight=\"700\" fill=\"#1e3a8a\">चुंबकीय आघूर्ण व अपवाद</text><text x=\"382\" y=\"102\" font-size=\"10.6\" font-weight=\"700\">μ = √[n(n+2)] BM</text><text x=\"382\" y=\"124\" font-size=\"10.5\">• Cr(24): [Ar] 3d⁵ 4s¹</text><text x=\"382\" y=\"146\" font-size=\"10.5\">• Cu(29): [Ar] 3d¹⁰ 4s¹</text><text x=\"382\" y=\"168\" font-size=\"10.5\" fill=\"#991b1b\">• Zn, Cd, Hg: Non-transition (d¹⁰)</text></svg>"
+  },
+  "mcqs": [
+    {
+      "id": "chem8-m1",
+      "year": "BSEB 2012, 2016, 2020, 2024",
+      "variants": [],
+      "question": "निम्नलिखित में से कौन-सा तत्व संक्रमण तत्व (Transition Element) नहीं है?",
+      "questionEn": "Which of the following is NOT a transition element?",
+      "options": [
+        "जस्ता (Zn)",
+        "लोहा (Fe)",
+        "ताँबा (Cu)",
+        "मैंगनीज (Mn)"
+      ],
+      "optionsEn": [
+        "Zinc (Zn)",
+        "Iron (Fe)",
+        "Copper (Cu)",
+        "Manganese (Mn)"
+      ],
+      "correctIndex": 0,
+      "explanation": "Zn (3d¹⁰ 4s²) तथा Zn²⁺ (3d¹⁰) में d-कक्षक पूर्ण भरा होने से यह संक्रमण तत्व नहीं है।",
+      "explanationEn": "Zn and Zn²⁺ have completely filled 3d¹⁰ orbitals, so Zn is not a transition element."
+    },
+    {
+      "id": "chem8-m2",
+      "year": "BSEB 2013, 2017, 2021, 2025",
+      "variants": [],
+      "question": "प्रथम संक्रमण श्रेणी में अधिकतम ऑक्सीकरण अवस्था (+7) कौन-सा तत्व दर्शाता है?",
+      "questionEn": "Which element in the 3d transition series shows the highest oxidation state (+7)?",
+      "options": [
+        "मैंगनीज (Mn)",
+        "क्रोमियम (Cr)",
+        "लोहा (Fe)",
+        "निकेल (Ni)"
+      ],
+      "optionsEn": [
+        "Manganese (Mn)",
+        "Chromium (Cr)",
+        "Iron (Fe)",
+        "Nickel (Ni)"
+      ],
+      "correctIndex": 0,
+      "explanation": "Mn (3d⁵ 4s²) में कुल 7 संयोजी इलेक्ट्रॉन होने से यह KMnO₄ में +7 दर्शाता है।",
+      "explanationEn": "Mn (3d⁵ 4s²) has 7 valence electrons and reaches +7 in KMnO₄."
+    },
+    {
+      "id": "chem8-m3",
+      "year": "BSEB 2014, 2018, 2022, 2026",
+      "variants": [],
+      "question": "संक्रमण तत्वों का सामान्य बाह्य इलेक्ट्रॉनिक विन्यास है:",
+      "questionEn": "The general electronic configuration of transition elements is:",
+      "options": [
+        "(n-1)d¹⁻¹⁰ ns¹⁻²",
+        "(n-1)d¹⁻¹⁰ ns² np⁶",
+        "ns² np¹⁻⁶",
+        "(n-2)f¹⁻¹⁴ ns²"
+      ],
+      "optionsEn": [
+        "(n-1)d¹⁻¹⁰ ns¹⁻²",
+        "(n-1)d¹⁻¹⁰ ns² np⁶",
+        "ns² np¹⁻⁶",
+        "(n-2)f¹⁻¹⁴ ns²"
+      ],
+      "correctIndex": 0,
+      "explanation": "d-ब्लॉक संक्रमण तत्वों का सामान्य विन्यास (n-1)d¹⁻¹⁰ ns¹⁻² होता है।",
+      "explanationEn": "General configuration of d-block elements is (n-1)d¹⁻¹⁰ ns¹⁻²."
+    },
+    {
+      "id": "chem8-m4",
+      "year": "BSEB 2015, 2019, 2023",
+      "variants": [],
+      "question": "निम्नलिखित में कौन-सा आयन रंगहीन (Colourless) एवं प्रतिचुंबकीय है?",
+      "questionEn": "Which of the following ions is colourless and diamagnetic?",
+      "options": [
+        "Zn²⁺ (3d¹⁰)",
+        "Cu²⁺ (3d⁹)",
+        "Fe²⁺ (3d⁶)",
+        "Cr³⁺ (3d³)"
+      ],
+      "optionsEn": [
+        "Zn²⁺ (3d¹⁰)",
+        "Cu²⁺ (3d⁹)",
+        "Fe²⁺ (3d⁶)",
+        "Cr³⁺ (3d³)"
+      ],
+      "correctIndex": 0,
+      "explanation": "Zn²⁺ (3d¹⁰) में कोई अयुग्मित इलेक्ट्रॉन नहीं होता, अतः d-d संक्रमण नहीं होता।",
+      "explanationEn": "Zn²⁺ (3d¹⁰) has zero unpaired electrons, preventing d-d transitions."
+    },
+    {
+      "id": "chem8-m5",
+      "year": "BSEB 2016, 2020, 2024",
+      "variants": [],
+      "question": "लैंथेनॉइड तत्वों की सबसे सामान्य ऑक्सीकरण अवस्था होती है:",
+      "questionEn": "The most common oxidation state of lanthanoids is:",
+      "options": [
+        "+3",
+        "+2",
+        "+4",
+        "+1"
+      ],
+      "optionsEn": [
+        "+3",
+        "+2",
+        "+4",
+        "+1"
+      ],
+      "correctIndex": 0,
+      "explanation": "सभी लैंथेनॉइड तत्वों की मुख्य एवं स्थायी ऑक्सीकरण अवस्था +3 है।",
+      "explanationEn": "All lanthanoids predominantly exhibit the +3 oxidation state."
+    },
+    {
+      "id": "chem8-u1",
+      "year": "BSEB 2021",
+      "variants": [],
+      "question": "ताँबा (Cu, Z = 29) का सही इलेक्ट्रॉनिक विन्यास है:",
+      "questionEn": "The correct electronic configuration of Copper (Cu, Z = 29) is:",
+      "options": [
+        "[Ar] 3d¹⁰ 4s¹",
+        "[Ar] 3d⁹ 4s²",
+        "[Ar] 3d⁸ 4s²",
+        "[Ar] 3d¹⁰ 4s²"
+      ],
+      "optionsEn": [
+        "[Ar] 3d¹⁰ 4s¹",
+        "[Ar] 3d⁹ 4s²",
+        "[Ar] 3d⁸ 4s²",
+        "[Ar] 3d¹⁰ 4s²"
+      ],
+      "correctIndex": 0,
+      "explanation": "पूर्ण भरे 3d¹⁰ कक्षक के अतिरिक्त स्थायित्व के कारण Cu का विन्यास [Ar] 3d¹⁰ 4s¹ होता है।",
+      "explanationEn": "Extra stability of fully-filled 3d¹⁰ gives Cu [Ar] 3d¹⁰ 4s¹."
+    },
+    {
+      "id": "chem8-u2",
+      "year": "BSEB 2023",
+      "variants": [],
+      "question": "Mn²⁺ (Z = 25, n = 5) आयन का प्रचक्रण-मात्र चुंबकीय आघूर्ण (μ) होगा:",
+      "questionEn": "The spin-only magnetic moment (μ) of Mn²⁺ ion (Z = 25, n = 5) is:",
+      "options": [
+        "5.92 BM",
+        "1.73 BM",
+        "2.84 BM",
+        "4.90 BM"
+      ],
+      "optionsEn": [
+        "5.92 BM",
+        "1.73 BM",
+        "2.84 BM",
+        "4.90 BM"
+      ],
+      "correctIndex": 0,
+      "explanation": "μ = √[5(5+2)] = √35 ≈ 5.92 BM।",
+      "explanationEn": "μ = √[5(5+2)] = √35 ≈ 5.92 BM."
+    },
+    {
+      "id": "chem8-u3",
+      "year": "BSEB 2025",
+      "variants": [],
+      "question": "पीतल (Brass) किन धातुओं की मिश्रधातु है?",
+      "questionEn": "Brass is an alloy of which metals?",
+      "options": [
+        "ताँबा (Cu) तथा जस्ता (Zn)",
+        "ताँबा तथा टिन",
+        "लोहा तथा क्रोमियम",
+        "सीसा तथा टिन"
+      ],
+      "optionsEn": [
+        "Copper (Cu) and Zinc (Zn)",
+        "Copper and Tin",
+        "Iron and Chromium",
+        "Lead and Tin"
+      ],
+      "correctIndex": 0,
+      "explanation": "पीतल = Cu + Zn (ट्रिक: पिताजी = पीतल = ताँबा + जिंक); काँसा = Cu + Sn।",
+      "explanationEn": "Brass = Cu + Zn; Bronze = Cu + Sn."
+    }
+  ],
+  "shortQuestions": [
+    {
+      "id": "chem8-s1",
+      "year": "BSEB 2012, 2016, 2020, 2024",
+      "variants": [],
+      "question": "संक्रमण तत्व रंगीन यौगिक तथा परिवर्ती ऑक्सीकरण अवस्था क्यों दर्शाते हैं?",
+      "questionEn": "Why do transition elements form coloured compounds and show variable oxidation states?",
+      "answerPoints": [
+        "रंगीन यौगिक: अपूर्ण d-कक्षकों में अयुग्मित इलेक्ट्रॉनों के d-d संक्रमण से दृश्य प्रकाश अवशोषित होता है।",
+        "परिवर्ती ऑक्सीकरण अवस्था: (n-1)d तथा ns कक्षकों की ऊर्जा में बहुत कम अंतर होने से दोनों बंध बनाने में भाग लेते हैं।"
+      ],
+      "answerPointsEn": [
+        "Coloured ions: Unpaired electrons undergo d-d transitions absorbing visible light.",
+        "Variable oxidation states: Very small energy gap between (n-1)d and ns orbitals allows both to participate in bonding."
+      ]
+    },
+    {
+      "id": "chem8-s2",
+      "year": "BSEB 2014, 2018, 2022, 2025",
+      "variants": [],
+      "question": "लैंथेनॉइड संकुचन (Lanthanoid Contraction) क्या है? इसके दो परिणाम लिखें।",
+      "questionEn": "What is lanthanoid contraction? Write its two consequences.",
+      "answerPoints": [
+        "Ce से Lu तक 4f इलेक्ट्रॉनों के दुर्बल परिरक्षण प्रभाव से परमाणु त्रिज्या में नियमित कमी लैंथेनॉइड संकुचन है।",
+        "परिणाम: (1) 4d व 5d तत्वों (Zr व Hf) के आकार समान हो जाते हैं, (2) Ce(OH)₃ से Lu(OH)₃ तक क्षारीयता घटती है।"
+      ],
+      "answerPointsEn": [
+        "Steady decrease in atomic/ionic radii from Ce to Lu due to poor shielding of 4f electrons.",
+        "Consequences: (1) Nearly identical radii of 4d/5d pairs (Zr & Hf), (2) Decreasing basicity of hydroxides from Ce(OH)₃ to Lu(OH)₃."
+      ]
+    },
+    {
+      "id": "chem8-s3",
+      "year": "BSEB 2015, 2019, 2023",
+      "variants": [],
+      "question": "Cu⁺ आयन रंगहीन होता है जबकि Cu²⁺ आयन नीला (रंगीन) होता है, क्यों?",
+      "questionEn": "Why is Cu⁺ ion colourless while Cu²⁺ ion is blue (coloured)?",
+      "answerPoints": [
+        "Cu⁺ का विन्यास 3d¹⁰ (0 अयुग्मित इलेक्ट्रॉन ⇒ d-d संक्रमण नहीं) है, जबकि Cu²⁺ (3d⁹) में 1 अयुग्मित इलेक्ट्रॉन होने से d-d संक्रमण द्वारा नीला रंग दिखता है।"
+      ],
+      "answerPointsEn": [
+        "Cu⁺ has 3d¹⁰ (no unpaired e⁻ ⇒ no d-d transition), while Cu²⁺ has 3d⁹ (1 unpaired e⁻) allowing d-d transition giving blue colour."
+      ]
+    },
+    {
+      "id": "chem8-su1",
+      "year": "BSEB 2022",
+      "variants": [],
+      "question": "संक्रमण तत्व उत्तम उत्प्रेरक क्यों होते हैं?",
+      "questionEn": "Why do transition metals act as good catalysts?",
+      "answerPoints": [
+        "1. परिवर्ती ऑक्सीकरण अवस्था के कारण अस्थायी मध्यवर्ती यौगिक बनाते हैं। 2. अधिशोषण हेतु बड़ा मुक्त पृष्ठ क्षेत्रफल व रिक्त d-कक्षक प्रदान करते हैं।"
+      ],
+      "answerPointsEn": [
+        "1. Variable oxidation states allow intermediate complex formation. 2. Large surface area and vacant d-orbitals facilitate reactant adsorption."
+      ]
+    }
+  ],
+  "longQuestions": [
+    {
+      "id": "chem8-l1",
+      "year": "BSEB 2013, 2017, 2021, 2025",
+      "variants": [],
+      "question": "संक्रमण तत्व क्या हैं? इनके चार प्रमुख गुणों (ऑक्सीकरण अवस्था, चुंबकीय गुण, रंगीन आयन, संकुल निर्माण) की व्याख्या करें।",
+      "questionEn": "What are transition elements? Explain four major properties (oxidation states, magnetism, colour, complex formation).",
+      "answerPoints": [
+        "अपूर्ण d-कक्षक वाले तत्व संक्रमण तत्व हैं। (1) परिवर्ती ऑक्सीकरण अवस्था: ns व (n-1)d ऊर्जा निकटता। (2) अनुचुंबकत्व: अयुग्मित d-इलेक्ट्रॉन, μ = √[n(n+2)] BM। (3) रंग: d-d संक्रमण। (4) संकुल निर्माण: छोटा आकार, उच्च धनावेश व रिक्त d-कक्षक।"
+      ],
+      "answerPointsEn": [
+        "Elements with partially filled d-orbitals. (1) Variable oxidation states due to close ns/(n-1)d energies. (2) Paramagnetism from unpaired e⁻, μ = √[n(n+2)] BM. (3) Colour via d-d transition. (4) Complex formation via small size, high charge, and vacant d-orbitals."
+      ]
+    },
+    {
+      "id": "chem8-l2",
+      "year": "BSEB 2015, 2019, 2024",
+      "variants": [],
+      "question": "लैंथेनॉइड एवं ऐक्टिनॉइड श्रेणियों के गुणों की तुलना करें।",
+      "questionEn": "Compare the properties of Lanthanoids and Actinoids.",
+      "answerPoints": [
+        "1. लैंथेनॉइड में अंतिम इलेक्ट्रॉन 4f में, ऐक्टिनॉइड में 5f में प्रवेश करता है। 2. लैंथेनॉइड मुख्यतः +3 दर्शाते हैं; ऐक्टिनॉइड +3 से +7 तक परिवर्ती अवस्थाएँ। 3. प्रोमेथियम को छोड़ लैंथेनॉइड अरेडियोधर्मी हैं; सभी ऐक्टिनॉइड रेडियोधर्मी हैं।"
+      ],
+      "answerPointsEn": [
+        "1. Last electron enters 4f in lanthanoids vs 5f in actinoids. 2. Lanthanoids show mainly +3; actinoids show +3 to +7. 3. Lanthanoids (except Pm) are non-radioactive; all actinoids are radioactive."
+      ]
+    }
+  ],
+  "extras": null,
+  "fullNotesHtml": "<div class=\"notes-section\" data-section=\"theory\"><h3>1. संक्रमण तत्व (d-ब्लॉक) — परिभाषा, अपवाद एवं विशेषताएँ ⭐ VVI</h3><ul><li><b>संक्रमण तत्व:</b> वे d-ब्लॉक तत्व जिनके मूल अवस्था या किसी सामान्य ऑक्सीकरण अवस्था में <b>अपूर्ण d-कक्षक (d¹–d⁹)</b> हों। सामान्य विन्यास: <b>(n-1)d¹⁻¹⁰ ns¹⁻²</b>।</li><li><b>महत्वपूर्ण अपवाद (Zn, Cd, Hg):</b> इनका विन्यास d¹⁰ (पूर्ण भरा) होता है, अतः ये d-ब्लॉक तो हैं परंतु <b>संक्रमण तत्व नहीं</b> कहलाते!</li><li><b>इलेक्ट्रॉनिक विन्यास अपवाद:</b> <b>Cr (Z=24): [Ar] 3d⁵ 4s¹</b> (अर्द्ध-भरा स्थायी) तथा <b>Cu (Z=29): [Ar] 3d¹⁰ 4s¹</b> (पूर्ण-भरा स्थायी)।</li><li><b>प्रमुख गुण:</b> परिवर्ती ऑक्सीकरण अवस्था (Mn सर्वाधिक +7 तक), रंगीन आयन (<b>d-d संक्रमण</b>), अनुचुंबकत्व (<b>μ = √[n(n+2)] BM</b>), उत्प्रेरकीय गुण व मिश्रधातु निर्माण।</li></ul></div>\n<div class=\"notes-section\" data-section=\"theory\"><h3>2. K₂Cr₂O₇ (पोटैशियम डाइक्रोमेट) एवं KMnO₄ (पोटैशियम परमैंगनेट)</h3><ul><li><b>K₂Cr₂O₇:</b> नारंगी रंग (क्रोमेट CrO₄²⁻ पीला; pH परिवर्तन से परस्पर परिवर्तित), प्रबल ऑक्सीकारक।</li><li><b>KMnO₄:</b> गहरा बैंगनी रंग (आवेश स्थानांतरण के कारण), प्रबल ऑक्सीकारक। Mn की ऑक्सीकरण संख्या = <b>+7</b>।</li></ul></div>\n<div class=\"notes-section\" data-section=\"theory\"><h3>3. f-ब्लॉक तत्व एवं लैंथेनॉइड संकुचन (Lanthanoid Contraction)</h3><ul><li><b>लैंथेनॉइड (4f श्रेणी, Ce-58 से Lu-71):</b> सामान्य ऑक्सीकरण अवस्था <b>+3</b>।</li><li><b>लैंथेनॉइड संकुचन:</b> परमाणु संख्या बढ़ने पर 4f इलेक्ट्रॉनों के <b>दुर्बल परिरक्षण प्रभाव</b> के कारण परमाणु व आयनिक त्रिज्या में नियमित कमी। परिणाम: 4d व 5d श्रेणी (जैसे Zr व Hf) के आकार व गुण लगभग समान हो जाते हैं।</li></ul></div>\n<div class=\"table-wrap\" data-section=\"tables\"><div class=\"table-title\">d-ब्लॉक आयनों के अयुग्मित इलेक्ट्रॉन व चुंबकीय आघूर्ण (μ = √[n(n+2)] BM)</div><table class=\"bio-table\"><thead><tr><th>आयन</th><th>विन्यास</th><th>अयुग्मित e⁻ (n)</th><th>रंग / चुंबकत्व</th><th>μ (BM)</th></tr></thead><tbody><tr><td>Sc³⁺, Ti⁴⁺, Zn²⁺, Cu⁺</td><td>3d⁰ या 3d¹⁰</td><td>0</td><td>रंगहीन, प्रतिचुंबकीय</td><td>0.00</td></tr><tr><td>Cu²⁺, Ti³⁺</td><td>3d⁹ या 3d¹</td><td>1</td><td>रंगीन (Cu²⁺ नीला), अनुचुंबकीय</td><td>1.73</td></tr><tr><td>Fe²⁺</td><td>3d⁶</td><td>4</td><td>हरा, अनुचुंबकीय</td><td>4.90</td></tr><tr><td>Mn²⁺, Fe³⁺</td><td>3d⁵</td><td>5 (सर्वाधिक)</td><td>अनुचुंबकीय</td><td>5.92</td></tr></tbody></table></div>\n<div class=\"vvi-alert\" data-section=\"vvi\"><b>👨‍🏫 टीचर ट्रिक (Ch-08):</b> <b>Zn, Cd, Hg संक्रमण तत्व नहीं हैं (d¹⁰)</b>; <b>रंगहीन = d⁰ या d¹⁰ (Zn²⁺, Sc³⁺, Cu⁺)</b>; <b>Mn सर्वाधिक +7</b>; <b>μ = √[n(n+2)] BM</b> (शॉर्टकट: n=1→1.73, n=5→5.92)!</div>\n<div data-ncert-enriched=\"true\"><div class=\"box-ncert print-avoid-break\" data-section=\"theory\"><span class=\"box-title\">⭐ NCERT मानक मान, सूत्र एवं प्रमुख अभिक्रिया सिद्धांत</span><p>सामान्य विन्यास: d-ब्लॉक (n-1)d¹⁻¹⁰ ns¹⁻², f-ब्लॉक (n-2)f¹⁻¹⁴ (n-1)d⁰⁻¹ ns² | चुंबकीय आघूर्ण μ = √[n(n+2)] BM | लैंथेनॉइड की सामान्य ऑक्सीकरण अवस्था = +3 | मिश धातु (Mischmetal) = 95% लैंथेनॉइड + 5% Fe</p></div><div data-section=\"tables\" class=\"overflow-x-auto my-2\"><h3 class=\"sub-heading print-heading\">📊 लैंथेनॉइड (4f) बनाम ऐक्टिनॉइड (5f) तुलना</h3><table class=\"bio-table\"><thead><tr><th>गुण</th><th>लैंथेनॉइड (Ce 58 – Lu 71)</th><th>ऐक्टिनॉइड (Th 90 – Lr 103)</th></tr></thead><tbody><tr><td>ऑक्सीकरण अवस्था</td><td>मुख्यतः +3 (कभी +2, +4)</td><td>+3 से +7 तक अनेक अवस्थाएँ</td></tr><tr><td>रेडियोधर्मिता</td><td>प्रोमेथियम (Pm) के अलावा अरेडियोधर्मी</td><td>सभी तत्व रेडियोधर्मी</td></tr><tr><td>संकुल निर्माण प्रवृत्ति</td><td>कम</td><td>अधिक (5f कम गहराई में)</td></tr></tbody></table></div><div class=\"diagram-figure\" data-section=\"diagrams\"><svg class=\"bio-svg\" viewBox=\"0 0 640 215\" xmlns=\"http://www.w3.org/2000/svg\"><defs><marker id=\"cArrB\" markerWidth=\"8\" markerHeight=\"8\" refX=\"6\" refY=\"3\" orient=\"auto\"><path d=\"M0,0 L7,3 L0,6 Z\" fill=\"#1d4ed8\"/></marker><marker id=\"cArrR\" markerWidth=\"8\" markerHeight=\"8\" refX=\"6\" refY=\"3\" orient=\"auto\"><path d=\"M0,0 L7,3 L0,6 Z\" fill=\"#dc2626\"/></marker><marker id=\"cArrG\" markerWidth=\"8\" markerHeight=\"8\" refX=\"6\" refY=\"3\" orient=\"auto\"><path d=\"M0,0 L7,3 L0,6 Z\" fill=\"#059669\"/></marker><marker id=\"cArrK\" markerWidth=\"8\" markerHeight=\"8\" refX=\"6\" refY=\"3\" orient=\"auto\"><path d=\"M0,0 L7,3 L0,6 Z\" fill=\"#0f172a\"/></marker></defs><rect width=\"640\" height=\"215\" fill=\"#f8fafc\" stroke=\"#cbd5e1\" stroke-width=\"1.2\" rx=\"6\"/><text x=\"320\" y=\"20\" text-anchor=\"middle\" font-size=\"13\" font-weight=\"700\" fill=\"#0f4c5c\">3d-संक्रमण श्रेणी: परमाणु त्रिज्या एवं ऑक्सीकरण अवस्था प्रवृत्ति ग्राफ</text><line x1=\"65\" y1=\"168\" x2=\"345\" y2=\"168\" stroke=\"#0f172a\" stroke-width=\"1.5\" marker-end=\"url(#cArrK)\"/><line x1=\"80\" y1=\"176\" x2=\"80\" y2=\"48\" stroke=\"#0f172a\" stroke-width=\"1.5\" marker-end=\"url(#cArrK)\"/><polyline points=\"95,148 122,130 148,112 175,92 202,65 228,88 255,112 282,126 308,142 332,148\" fill=\"none\" stroke=\"#dc2626\" stroke-width=\"2.4\"/><circle cx=\"202\" cy=\"65\" r=\"4.5\" fill=\"#dc2626\"/><text x=\"202\" y=\"56\" text-anchor=\"middle\" font-size=\"10.5\" font-weight=\"700\" fill=\"#dc2626\">Mn (+7 Max)</text><text x=\"210\" y=\"188\" text-anchor=\"middle\" font-size=\"10\" font-weight=\"700\">Sc  Ti  V  Cr  Mn  Fe  Co  Ni  Cu  Zn</text><rect x=\"370\" y=\"52\" width=\"245\" height=\"132\" rx=\"6\" fill=\"#eff6ff\" stroke=\"#1d4ed8\"/><text x=\"492\" y=\"76\" text-anchor=\"middle\" font-size=\"11\" font-weight=\"700\" fill=\"#1e3a8a\">चुंबकीय आघूर्ण व अपवाद</text><text x=\"382\" y=\"102\" font-size=\"10.6\" font-weight=\"700\">μ = √[n(n+2)] BM</text><text x=\"382\" y=\"124\" font-size=\"10.5\">• Cr(24): [Ar] 3d⁵ 4s¹</text><text x=\"382\" y=\"146\" font-size=\"10.5\">• Cu(29): [Ar] 3d¹⁰ 4s¹</text><text x=\"382\" y=\"168\" font-size=\"10.5\" fill=\"#991b1b\">• Zn, Cd, Hg: Non-transition (d¹⁰)</text></svg><div class=\"diagram-caption\">चित्र A: NCERT रसायन आरेख व ग्राफ (Part 1)</div></div><div class=\"diagram-figure\" data-section=\"diagrams\"><svg class=\"bio-svg\" viewBox=\"0 0 640 215\" xmlns=\"http://www.w3.org/2000/svg\"><defs><marker id=\"cArrB\" markerWidth=\"8\" markerHeight=\"8\" refX=\"6\" refY=\"3\" orient=\"auto\"><path d=\"M0,0 L7,3 L0,6 Z\" fill=\"#1d4ed8\"/></marker><marker id=\"cArrR\" markerWidth=\"8\" markerHeight=\"8\" refX=\"6\" refY=\"3\" orient=\"auto\"><path d=\"M0,0 L7,3 L0,6 Z\" fill=\"#dc2626\"/></marker><marker id=\"cArrG\" markerWidth=\"8\" markerHeight=\"8\" refX=\"6\" refY=\"3\" orient=\"auto\"><path d=\"M0,0 L7,3 L0,6 Z\" fill=\"#059669\"/></marker><marker id=\"cArrK\" markerWidth=\"8\" markerHeight=\"8\" refX=\"6\" refY=\"3\" orient=\"auto\"><path d=\"M0,0 L7,3 L0,6 Z\" fill=\"#0f172a\"/></marker></defs><rect width=\"640\" height=\"215\" fill=\"#f8fafc\" stroke=\"#cbd5e1\" stroke-width=\"1.2\" rx=\"6\"/><text x=\"320\" y=\"20\" text-anchor=\"middle\" font-size=\"13\" font-weight=\"700\" fill=\"#0f4c5c\">KMnO₄ (बैंगनी, चतुष्फलकीय) एवं K₂Cr₂O₇ (नारंगी, Cr-O-Cr सेतु) संरचनाएँ</text><circle cx=\"155\" cy=\"115\" r=\"18\" fill=\"#ede9fe\" stroke=\"#7c3aed\" stroke-width=\"2\"/><text x=\"155\" y=\"119\" text-anchor=\"middle\" font-size=\"11\" font-weight=\"700\">Mn⁺⁷</text><line x1=\"155\" y1=\"97\" x2=\"155\" y2=\"62\" stroke=\"#7c3aed\" stroke-width=\"2.2\"/><text x=\"155\" y=\"56\" text-anchor=\"middle\" font-size=\"10.5\">O</text><line x1=\"139\" y1=\"124\" x2=\"108\" y2=\"148\" stroke=\"#7c3aed\" stroke-width=\"2.2\"/><text x=\"98\" y=\"156\" font-size=\"10.5\">O⁻</text><line x1=\"171\" y1=\"124\" x2=\"202\" y2=\"148\" stroke=\"#7c3aed\" stroke-width=\"2.2\"/><text x=\"206\" y=\"156\" font-size=\"10.5\">O</text><text x=\"155\" y=\"188\" text-anchor=\"middle\" font-size=\"10.5\" font-weight=\"700\" fill=\"#7c3aed\">MnO₄⁻ (Diamagnetic, d⁰)</text><circle cx=\"385\" cy=\"115\" r=\"16\" fill=\"#ffedd5\" stroke=\"#ea580c\" stroke-width=\"2\"/><text x=\"385\" y=\"119\" text-anchor=\"middle\" font-size=\"10.5\" font-weight=\"700\">Cr</text><circle cx=\"465\" cy=\"96\" r=\"12\" fill=\"#fee2e2\" stroke=\"#dc2626\"/><text x=\"465\" y=\"100\" text-anchor=\"middle\" font-size=\"10.5\" font-weight=\"700\">O</text><circle cx=\"545\" cy=\"115\" r=\"16\" fill=\"#ffedd5\" stroke=\"#ea580c\" stroke-width=\"2\"/><text x=\"545\" y=\"119\" text-anchor=\"middle\" font-size=\"10.5\" font-weight=\"700\">Cr</text><line x1=\"401\" y1=\"110\" x2=\"453\" y2=\"98\" stroke=\"#ea580c\" stroke-width=\"2.2\"/><line x1=\"477\" y1=\"98\" x2=\"529\" y2=\"110\" stroke=\"#ea580c\" stroke-width=\"2.2\"/><text x=\"465\" y=\"148\" text-anchor=\"middle\" font-size=\"10.5\" font-weight=\"700\" fill=\"#9a3412\">∠Cr-O-Cr = 126°</text><text x=\"465\" y=\"188\" text-anchor=\"middle\" font-size=\"10.5\" font-weight=\"700\" fill=\"#065f46\">Lanthanoid Contraction: Zr(160 pm) ≈ Hf(159 pm)</text></svg><div class=\"diagram-caption\">चित्र B: NCERT रसायन आरेख व अभिक्रिया मानचित्र (Part 2)</div></div><div class=\"box-vvi print-avoid-break\" data-section=\"vvi\"><span class=\"box-title\">🔥 NCERT अपवाद एवं BSEB बोर्ड परीक्षा टिप</span><p>रंगीन आयन व उत्प्रेरकीय गुण का कारण: अपूर्ण (n-1)d कक्षक में d-d संक्रमण तथा परिवर्तनशील ऑक्सीकरण अवस्था। Sc³⁺ (d⁰), Ti⁴⁺ (d⁰), Cu⁺ (d¹⁰), Zn²⁺ (d¹⁰) रंगहीन व प्रतिचुंबकीय हैं। लैंथेनॉइड संकुचन 4f इलेक्ट्रॉनों के दुर्बल परिरक्षण प्रभाव से होता है।</p></div></div>",
+  "unitLabelEn": "Inorganic Chemistry — Chapter 8",
+  "overviewEn": "General properties of transition elements (d-block), electronic configurations (Cr, Cu exceptions), coloured ions, magnetic moment (μ = √[n(n+2)] BM), KMnO₄ & K₂Cr₂O₇, and lanthanoid contraction (f-block).",
+  "keyPointGroupsEn": [
+    {
+      "heading": "1. Transition Elements & Lanthanoid Contraction",
+      "points": [
+        "Transition elements have incompletely filled d-orbitals (Zn, Cd, Hg are d-block but NOT transition metals due to full d¹⁰).",
+        "Magnetic moment: μ = √[n(n + 2)] Bohr Magneton (n = unpaired electrons). Colour arises from d–d transitions.",
+        "Lanthanoid Contraction: Steady decrease in atomic/ionic radii from La to Lu due to poor shielding of 4f electrons → Zr & Hf have nearly identical radii."
+      ]
+    }
+  ],
+  "tableEn": {
+    "title": "d-Block vs f-Block Key Facts",
+    "headers": [
+      "Property",
+      "Key Value / Reason"
+    ],
+    "rows": [
+      [
+        "Spin-only magnetic moment",
+        "μ = √[n(n+2)] BM"
+      ],
+      [
+        "Highest oxidation state in 3d",
+        "Mn (+7 in KMnO₄)"
+      ],
+      [
+        "Common oxidation state of Lanthanoids",
+        "+3"
+      ]
+    ]
+  },
+  "importantFactsEn": [
+    "Zn, Cd, and Hg are NOT considered transition elements because they have fully filled d¹⁰ configuration.",
+    "Cr (3d⁵4s¹) and Cu (3d¹⁰4s¹) have anomalous configurations for half/full-filled stability.",
+    "Lanthanoid contraction is caused by poor shielding effect of 4f electrons."
+  ],
+  "fullNotesHtmlEn": "<div class=\"notes-section\" data-section=\"theory\"><h3>1. Transition Elements (d-Block) — Definition, Exceptions & Properties ⭐ VVI</h3><ul><li><b>Transition Elements:</b> d-block elements having <b>incompletely filled d-orbitals (d¹–d⁹)</b> in ground or common oxidation state. General config: <b>(n-1)d¹⁻¹⁰ ns¹⁻²</b>.</li><li><b>Key Exception (Zn, Cd, Hg):</b> Have completely filled d¹⁰ orbitals, so they are d-block but <b>NOT transition elements</b>!</li><li><b>Configuration Exceptions:</b> <b>Cr (24): [Ar] 3d⁵ 4s¹</b> (half-filled stability) and <b>Cu (29): [Ar] 3d¹⁰ 4s¹</b> (fully-filled stability).</li><li><b>Key Properties:</b> Variable oxidation states (Mn max +7), coloured ions (<b>d-d transition</b>), paramagnetism (<b>μ = √[n(n+2)] BM</b>), catalytic activity, alloy formation.</li></ul></div>\n<div class=\"notes-section\" data-section=\"theory\"><h3>2. K₂Cr₂O₇ & KMnO₄</h3><ul><li><b>K₂Cr₂O₇:</b> Orange crystal (chromate CrO₄²⁻ is yellow; pH-dependent interconversion), strong oxidizing agent.</li><li><b>KMnO₄:</b> Deep purple (charge transfer), strong oxidizing agent; oxidation state of Mn = <b>+7</b>.</li></ul></div>\n<div class=\"notes-section\" data-section=\"theory\"><h3>3. f-Block Elements & Lanthanoid Contraction</h3><ul><li><b>Lanthanoids (4f series, Ce-58 to Lu-71):</b> Most common oxidation state is <b>+3</b>.</li><li><b>Lanthanoid Contraction:</b> Steady decrease in atomic/ionic radii across 4f series due to <b>poor shielding by 4f electrons</b>. Consequence: 4d and 5d pairs (like Zr & Hf) have nearly identical sizes.</li></ul></div>\n<div class=\"table-wrap\" data-section=\"tables\"><div class=\"table-title\">Unpaired Electrons & Magnetic Moment of d-Block Ions</div><table class=\"bio-table\"><thead><tr><th>Ion</th><th>Config</th><th>Unpaired e⁻ (n)</th><th>Colour / Magnetism</th><th>μ (BM)</th></tr></thead><tbody><tr><td>Sc³⁺, Ti⁴⁺, Zn²⁺, Cu⁺</td><td>3d⁰ or 3d¹⁰</td><td>0</td><td>Colourless, Diamagnetic</td><td>0.00</td></tr><tr><td>Cu²⁺, Ti³⁺</td><td>3d⁹ or 3d¹</td><td>1</td><td>Coloured (Cu²⁺ blue), Paramagnetic</td><td>1.73</td></tr><tr><td>Fe²⁺</td><td>3d⁶</td><td>4</td><td>Green, Paramagnetic</td><td>4.90</td></tr><tr><td>Mn²⁺, Fe³⁺</td><td>3d⁵</td><td>5 (Max)</td><td>Paramagnetic</td><td>5.92</td></tr></tbody></table></div>\n<div class=\"vvi-alert\" data-section=\"vvi\"><b>👨‍🏫 Teacher Trick (Ch-08):</b> <b>Zn, Cd, Hg are NOT transition elements (d¹⁰)</b>; <b>Colourless = d⁰ or d¹⁰ (Zn²⁺, Sc³⁺, Cu⁺)</b>; <b>Mn max +7</b>; <b>μ = √[n(n+2)] BM</b>!</div>\n<div data-ncert-enriched=\"true\"><div class=\"box-ncert print-avoid-break\" data-section=\"theory\"><span class=\"box-title\">⭐ NCERT Exact Values, Formulas & Key Chemical Principles</span><p>General configuration: d-block (n-1)d¹⁻¹⁰ ns¹⁻², f-block (n-2)f¹⁻¹⁴ (n-1)d⁰⁻¹ ns² | Magnetic moment μ = √[n(n+2)] BM | Common Lanthanoid oxidation state = +3 | Mischmetal = 95% Lanthanoids + 5% Fe</p></div><div data-section=\"tables\" class=\"overflow-x-auto my-2\"><h3 class=\"sub-heading print-heading\">📊 Lanthanoids (4f) vs Actinoids (5f) Comparison</h3><table class=\"bio-table\"><thead><tr><th>Property</th><th>Lanthanoids (Ce 58 – Lu 71)</th><th>Actinoids (Th 90 – Lr 103)</th></tr></thead><tbody><tr><td>Oxidation States</td><td>Mainly +3 (rarely +2, +4)</td><td>Wide range: +3 up to +7</td></tr><tr><td>Radioactivity</td><td>Non-radioactive except Pm</td><td>All elements are radioactive</td></tr><tr><td>Complex Formation</td><td>Less tendency</td><td>Greater tendency (less buried 5f)</td></tr></tbody></table></div><div class=\"diagram-figure\" data-section=\"diagrams\"><svg class=\"bio-svg\" viewBox=\"0 0 640 215\" xmlns=\"http://www.w3.org/2000/svg\"><defs><marker id=\"cArrB\" markerWidth=\"8\" markerHeight=\"8\" refX=\"6\" refY=\"3\" orient=\"auto\"><path d=\"M0,0 L7,3 L0,6 Z\" fill=\"#1d4ed8\"/></marker><marker id=\"cArrR\" markerWidth=\"8\" markerHeight=\"8\" refX=\"6\" refY=\"3\" orient=\"auto\"><path d=\"M0,0 L7,3 L0,6 Z\" fill=\"#dc2626\"/></marker><marker id=\"cArrG\" markerWidth=\"8\" markerHeight=\"8\" refX=\"6\" refY=\"3\" orient=\"auto\"><path d=\"M0,0 L7,3 L0,6 Z\" fill=\"#059669\"/></marker><marker id=\"cArrK\" markerWidth=\"8\" markerHeight=\"8\" refX=\"6\" refY=\"3\" orient=\"auto\"><path d=\"M0,0 L7,3 L0,6 Z\" fill=\"#0f172a\"/></marker></defs><rect width=\"640\" height=\"215\" fill=\"#f8fafc\" stroke=\"#cbd5e1\" stroke-width=\"1.2\" rx=\"6\"/><text x=\"320\" y=\"20\" text-anchor=\"middle\" font-size=\"13\" font-weight=\"700\" fill=\"#0f4c5c\">3d-Transition Series: Atomic Radius & Oxidation State Trend Graph</text><line x1=\"65\" y1=\"168\" x2=\"345\" y2=\"168\" stroke=\"#0f172a\" stroke-width=\"1.5\" marker-end=\"url(#cArrK)\"/><line x1=\"80\" y1=\"176\" x2=\"80\" y2=\"48\" stroke=\"#0f172a\" stroke-width=\"1.5\" marker-end=\"url(#cArrK)\"/><polyline points=\"95,148 122,130 148,112 175,92 202,65 228,88 255,112 282,126 308,142 332,148\" fill=\"none\" stroke=\"#dc2626\" stroke-width=\"2.4\"/><circle cx=\"202\" cy=\"65\" r=\"4.5\" fill=\"#dc2626\"/><text x=\"202\" y=\"56\" text-anchor=\"middle\" font-size=\"10.5\" font-weight=\"700\" fill=\"#dc2626\">Mn (+7 Max)</text><text x=\"210\" y=\"188\" text-anchor=\"middle\" font-size=\"10\" font-weight=\"700\">Sc  Ti  V  Cr  Mn  Fe  Co  Ni  Cu  Zn</text><rect x=\"370\" y=\"52\" width=\"245\" height=\"132\" rx=\"6\" fill=\"#eff6ff\" stroke=\"#1d4ed8\"/><text x=\"492\" y=\"76\" text-anchor=\"middle\" font-size=\"11\" font-weight=\"700\" fill=\"#1e3a8a\">Spin-Only μ & Exceptions</text><text x=\"382\" y=\"102\" font-size=\"10.6\" font-weight=\"700\">μ = √[n(n+2)] BM</text><text x=\"382\" y=\"124\" font-size=\"10.5\">• Cr(24): [Ar] 3d⁵ 4s¹</text><text x=\"382\" y=\"146\" font-size=\"10.5\">• Cu(29): [Ar] 3d¹⁰ 4s¹</text><text x=\"382\" y=\"168\" font-size=\"10.5\" fill=\"#991b1b\">• Zn, Cd, Hg: Non-transition (d¹⁰)</text></svg><div class=\"diagram-caption\">Figure A: NCERT Chemistry Diagram & Graph (Part 1)</div></div><div class=\"diagram-figure\" data-section=\"diagrams\"><svg class=\"bio-svg\" viewBox=\"0 0 640 215\" xmlns=\"http://www.w3.org/2000/svg\"><defs><marker id=\"cArrB\" markerWidth=\"8\" markerHeight=\"8\" refX=\"6\" refY=\"3\" orient=\"auto\"><path d=\"M0,0 L7,3 L0,6 Z\" fill=\"#1d4ed8\"/></marker><marker id=\"cArrR\" markerWidth=\"8\" markerHeight=\"8\" refX=\"6\" refY=\"3\" orient=\"auto\"><path d=\"M0,0 L7,3 L0,6 Z\" fill=\"#dc2626\"/></marker><marker id=\"cArrG\" markerWidth=\"8\" markerHeight=\"8\" refX=\"6\" refY=\"3\" orient=\"auto\"><path d=\"M0,0 L7,3 L0,6 Z\" fill=\"#059669\"/></marker><marker id=\"cArrK\" markerWidth=\"8\" markerHeight=\"8\" refX=\"6\" refY=\"3\" orient=\"auto\"><path d=\"M0,0 L7,3 L0,6 Z\" fill=\"#0f172a\"/></marker></defs><rect width=\"640\" height=\"215\" fill=\"#f8fafc\" stroke=\"#cbd5e1\" stroke-width=\"1.2\" rx=\"6\"/><text x=\"320\" y=\"20\" text-anchor=\"middle\" font-size=\"13\" font-weight=\"700\" fill=\"#0f4c5c\">KMnO₄ (Purple, Tetrahedral) & K₂Cr₂O₇ (Orange, Cr-O-Cr Bridge) Structures</text><circle cx=\"155\" cy=\"115\" r=\"18\" fill=\"#ede9fe\" stroke=\"#7c3aed\" stroke-width=\"2\"/><text x=\"155\" y=\"119\" text-anchor=\"middle\" font-size=\"11\" font-weight=\"700\">Mn⁺⁷</text><line x1=\"155\" y1=\"97\" x2=\"155\" y2=\"62\" stroke=\"#7c3aed\" stroke-width=\"2.2\"/><text x=\"155\" y=\"56\" text-anchor=\"middle\" font-size=\"10.5\">O</text><line x1=\"139\" y1=\"124\" x2=\"108\" y2=\"148\" stroke=\"#7c3aed\" stroke-width=\"2.2\"/><text x=\"98\" y=\"156\" font-size=\"10.5\">O⁻</text><line x1=\"171\" y1=\"124\" x2=\"202\" y2=\"148\" stroke=\"#7c3aed\" stroke-width=\"2.2\"/><text x=\"206\" y=\"156\" font-size=\"10.5\">O</text><text x=\"155\" y=\"188\" text-anchor=\"middle\" font-size=\"10.5\" font-weight=\"700\" fill=\"#7c3aed\">MnO₄⁻ (Diamagnetic, d⁰)</text><circle cx=\"385\" cy=\"115\" r=\"16\" fill=\"#ffedd5\" stroke=\"#ea580c\" stroke-width=\"2\"/><text x=\"385\" y=\"119\" text-anchor=\"middle\" font-size=\"10.5\" font-weight=\"700\">Cr</text><circle cx=\"465\" cy=\"96\" r=\"12\" fill=\"#fee2e2\" stroke=\"#dc2626\"/><text x=\"465\" y=\"100\" text-anchor=\"middle\" font-size=\"10.5\" font-weight=\"700\">O</text><circle cx=\"545\" cy=\"115\" r=\"16\" fill=\"#ffedd5\" stroke=\"#ea580c\" stroke-width=\"2\"/><text x=\"545\" y=\"119\" text-anchor=\"middle\" font-size=\"10.5\" font-weight=\"700\">Cr</text><line x1=\"401\" y1=\"110\" x2=\"453\" y2=\"98\" stroke=\"#ea580c\" stroke-width=\"2.2\"/><line x1=\"477\" y1=\"98\" x2=\"529\" y2=\"110\" stroke=\"#ea580c\" stroke-width=\"2.2\"/><text x=\"465\" y=\"148\" text-anchor=\"middle\" font-size=\"10.5\" font-weight=\"700\" fill=\"#9a3412\">∠Cr-O-Cr = 126°</text><text x=\"465\" y=\"188\" text-anchor=\"middle\" font-size=\"10.5\" font-weight=\"700\" fill=\"#065f46\">Lanthanoid Contraction: Zr(160 pm) ≈ Hf(159 pm)</text></svg><div class=\"diagram-caption\">Figure B: NCERT Chemistry Mechanism & Trend Diagram (Part 2)</div></div><div class=\"box-vvi print-avoid-break\" data-section=\"vvi\"><span class=\"box-title\">🔥 NCERT Exceptions & BSEB Board Exam Tip</span><p>Colour & Catalytic Activity Cause: d-d electronic transitions in partially filled (n-1)d orbitals and variable oxidation states. Sc³⁺(d⁰), Ti⁴⁺(d⁰), Cu⁺(d¹⁰), Zn²⁺(d¹⁰) are colourless & diamagnetic. Lanthanoid contraction stems from poor 4f shielding.</p></div></div>",
+  "expected2027": {
+    "mcqs": [
+      {
+        "id": "chem8-27m1",
+        "year": "Expected 2027",
+        "variants": [],
+        "question": "KMnO₄ में मैंगनीज (Mn) की ऑक्सीकरण संख्या होती है:",
+        "questionEn": "The oxidation state of Manganese (Mn) in KMnO₄ is:",
+        "options": [
+          "+7",
+          "+6",
+          "+4",
+          "+2"
+        ],
+        "optionsEn": [
+          "+7",
+          "+6",
+          "+4",
+          "+2"
+        ],
+        "correctIndex": 0,
+        "explanation": "+1 + x + 4(-2) = 0 ⇒ x = +7।",
+        "explanationEn": "+1 + x + 4(-2) = 0 ⇒ x = +7."
+      },
+      {
+        "id": "chem8-27m2",
+        "year": "Expected 2027",
+        "variants": [],
+        "question": "क्रोमियम (Cr, Z = 24) का स्थायी इलेक्ट्रॉनिक विन्यास है:",
+        "questionEn": "The stable electronic configuration of Chromium (Cr, Z = 24) is:",
+        "options": [
+          "[Ar] 3d⁵ 4s¹",
+          "[Ar] 3d⁴ 4s²",
+          "[Ar] 3d⁶ 4s⁰",
+          "[Ar] 3d³ 4s²"
+        ],
+        "optionsEn": [
+          "[Ar] 3d⁵ 4s¹",
+          "[Ar] 3d⁴ 4s²",
+          "[Ar] 3d⁶ 4s⁰",
+          "[Ar] 3d³ 4s²"
+        ],
+        "correctIndex": 0,
+        "explanation": "अर्द्ध-भरे 3d⁵ कक्षक के स्थायित्व के कारण Cr = [Ar] 3d⁵ 4s¹।",
+        "explanationEn": "Half-filled 3d⁵ stability gives Cr [Ar] 3d⁵ 4s¹."
+      }
+    ],
+    "shortQuestions": [
+      {
+        "id": "chem8-27s1",
+        "year": "Expected 2027",
+        "variants": [],
+        "question": "अंतराकाशी यौगिक (Interstitial Compounds) क्या हैं? इनके दो गुण लिखें।",
+        "questionEn": "What are interstitial compounds? Write two properties.",
+        "answerPoints": [
+          "संक्रमण धातुओं के क्रिस्टल जालक के रिक्त स्थानों में छोटे परमाणु (H, C, N, B) फँसने से बने यौगिक (जैसे TiC)। गुण: अत्यंत कठोर, उच्च गलनांक व रासायनिक रूप से निष्क्रिय।"
+        ],
+        "answerPointsEn": [
+          "Compounds formed when small atoms (H, C, N, B) occupy interstitial voids of transition metal lattices (e.g., TiC). Properties: very hard, high melting point, chemically inert."
+        ]
+      }
+    ],
+    "longQuestions": [
+      {
+        "id": "chem8-27l1",
+        "year": "Expected 2027",
+        "variants": [],
+        "question": "क्रोमाइट अयस्क (FeCr₂O₄) से पोटैशियम डाइक्रोमेट (K₂Cr₂O₇) बनाने की विधि समीकरण सहित लिखें।",
+        "questionEn": "Write the preparation of Potassium Dichromate (K₂Cr₂O₇) from chromite ore (FeCr₂O₄) with equations.",
+        "answerPoints": [
+          "1. 4FeCr₂O₄ + 8Na₂CO₃ + 7O₂ → 8Na₂CrO₄ (पीला) + 2Fe₂O₃ + 8CO₂। 2. 2Na₂CrO₄ + H₂SO₄ → Na₂Cr₂O₇ (नारंगी) + Na₂SO₄ + H₂O। 3. Na₂Cr₂O₇ + 2KCl → K₂Cr₂O₇ + 2NaCl।"
+        ],
+        "answerPointsEn": [
+          "1. 4FeCr₂O₄ + 8Na₂CO₃ + 7O₂ → 8Na₂CrO₄ + 2Fe₂O₃ + 8CO₂. 2. 2Na₂CrO₄ + H₂SO₄ → Na₂Cr₂O₇ + Na₂SO₄ + H₂O. 3. Na₂Cr₂O₇ + 2KCl → K₂Cr₂O₇ + 2NaCl."
+        ]
+      }
+    ]
+  },
+  "secondaryTable": {
+    "title": "लैंथेनॉइड (4f) बनाम ऐक्टिनॉइड (5f) तुलना",
+    "headers": [
+      "गुण",
+      "लैंथेनॉइड (Ce 58 – Lu 71)",
+      "ऐक्टिनॉइड (Th 90 – Lr 103)"
+    ],
+    "rows": [
+      [
+        "ऑक्सीकरण अवस्था",
+        "मुख्यतः +3 (कभी +2, +4)",
+        "+3 से +7 तक अनेक अवस्थाएँ"
+      ],
+      [
+        "रेडियोधर्मिता",
+        "प्रोमेथियम (Pm) के अलावा अरेडियोधर्मी",
+        "सभी तत्व रेडियोधर्मी"
+      ],
+      [
+        "संकुल निर्माण प्रवृत्ति",
+        "कम",
+        "अधिक (5f कम गहराई में)"
+      ]
+    ]
+  },
+  "secondaryTableEn": {
+    "title": "Lanthanoids (4f) vs Actinoids (5f) Comparison",
+    "headers": [
+      "Property",
+      "Lanthanoids (Ce 58 – Lu 71)",
+      "Actinoids (Th 90 – Lr 103)"
+    ],
+    "rows": [
+      [
+        "Oxidation States",
+        "Mainly +3 (rarely +2, +4)",
+        "Wide range: +3 up to +7"
+      ],
+      [
+        "Radioactivity",
+        "Non-radioactive except Pm",
+        "All elements are radioactive"
+      ],
+      [
+        "Complex Formation",
+        "Less tendency",
+        "Greater tendency (less buried 5f)"
+      ]
+    ]
+  }
+}

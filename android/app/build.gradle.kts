@@ -120,3 +120,43 @@ dependencies {
     implementation("androidx.lifecycle:lifecycle-runtime-ktx:2.8.7")
     implementation("org.jetbrains.kotlinx:kotlinx-coroutines-android:1.8.1")
 }
+
+val verifyBundledWebAssets by tasks.registering {
+    group = "verification"
+    description = "Verifies that exam_portal.html, fonts, and all 7 BSEB offline notes_data subjects exist before building APK."
+    doLast {
+        val assetsRoot = file("src/main/assets")
+        val requiredFiles = listOf(
+            "exam_portal.html",
+            "fonts/NotoNastaliqUrdu.ttf",
+            "notes_data/subjects_index.json",
+            "notes_data/model_papers/index.json"
+        )
+        requiredFiles.forEach { rel ->
+            val f = File(assetsRoot, rel)
+            if (!f.isFile || f.length() == 0L) {
+                throw GradleException("Missing or empty bundled Android asset: src/main/assets/$rel")
+            }
+        }
+        val requiredSubjects = listOf("biology", "physics", "chemistry", "mathematics", "hindi", "english", "urdu")
+        requiredSubjects.forEach { sub ->
+            val subDir = File(assetsRoot, "notes_data/$sub")
+            val jsonCount = subDir.listFiles { file -> file.isFile && file.name.endsWith(".json") }?.size ?: 0
+            if (jsonCount == 0) {
+                throw GradleException("Missing offline chapter JSONs in src/main/assets/notes_data/$sub")
+            }
+            val modelFile = File(assetsRoot, "notes_data/model_papers/$sub.json")
+            if (!modelFile.isFile || modelFile.length() == 0L) {
+                throw GradleException("Missing model paper bank: src/main/assets/notes_data/model_papers/$sub.json")
+            }
+            val practiceFile = File(assetsRoot, "notes_data/practice_bank/$sub.json")
+            if (!practiceFile.isFile || practiceFile.length() == 0L) {
+                throw GradleException("Missing practice bank: src/main/assets/notes_data/practice_bank/$sub.json")
+            }
+        }
+    }
+}
+
+tasks.named("preBuild").configure {
+    dependsOn(verifyBundledWebAssets)
+}

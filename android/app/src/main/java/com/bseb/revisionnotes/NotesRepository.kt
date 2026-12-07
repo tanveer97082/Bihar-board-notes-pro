@@ -5,19 +5,25 @@ import android.util.LruCache
 import org.json.JSONArray
 import org.json.JSONObject
 import java.io.BufferedReader
-import java.io.FileNotFoundException
 import java.io.InputStreamReader
 
 /**
- * 100% Offline native Kotlin repository loading all 6 Bihar Board Class 12 subjects
- * (Biology, Physics, Chemistry, Mathematics, English, Urdu) plus Official BSEB
- * 2018-2026 Model Papers from bundled Android assets using zero third-party JSON dependencies.
+ * 100% Offline-first native Kotlin repository loading all 7 Bihar Board Class 12 subjects
+ * (Biology, Physics, Chemistry, Mathematics, Hindi, English, Urdu) plus Official BSEB
+ * 2018-2026 Model Papers from verified OTA bundle overrides or bundled Android assets.
  */
 class NotesRepository(private val context: Context) {
 
-    private val assetCache = object : LruCache<String, String>(5) {}
+    private val assetCache = object : LruCache<String, String>(8) {}
     private var indexCache: List<SubjectSummaryModel>? = null
     private var rawSubjectsIndexJson: String? = null
+
+    @Synchronized
+    fun clearCache() {
+        assetCache.evictAll()
+        indexCache = null
+        rawSubjectsIndexJson = null
+    }
 
     @Synchronized
     fun getSubjectsIndexRawJson(): String {
@@ -112,7 +118,7 @@ class NotesRepository(private val context: Context) {
         val requestedIds = chapterIds ?: summary.chapterSummaries.map { it.id }.toSet()
         val chapters = summary.chapterSummaries
             .filter { it.id in requestedIds }
-            .map { chapter -> parseChapter(JSONObject(readChapterJson(subjectId, chapter)), chapter) }
+            .map { chapter -> parseChapter(JSONObject(readChapterJson(subjectId, chapter))) }
 
         return SubjectFullModel(
             id = summary.id,
@@ -150,32 +156,14 @@ class NotesRepository(private val context: Context) {
     private fun readChapterJson(subjectId: String, chapter: ChapterSummaryModel): String {
         val path = chapter.filePath.takeIf { it.matches(Regex("[a-z0-9_/-]+\\.json")) }
             ?: "$subjectId/ch${chapter.id.toString().padStart(2, '0')}.json"
-        return try {
-            readCachedAsset("chapter:$subjectId:${chapter.id}", "notes_data/$path")
-        } catch (missing: FileNotFoundException) {
-            if (subjectId != "physics") throw missing
-            val aggregate = JSONObject(readAsset("notes_data/subject_physics.json"))
-            val chapters = aggregate.optJSONArray("chapters")
-                ?: throw IllegalStateException("Physics compatibility asset has no chapters", missing)
-            for (i in 0 until chapters.length()) {
-                val candidate = chapters.optJSONObject(i) ?: continue
-                if (candidate.optInt("id", candidate.optInt("chapterNumber", -1)) == chapter.id) {
-                    return candidate.toString()
-                }
-            }
-            throw IllegalStateException("Physics chapter ${chapter.id} is missing from compatibility asset", missing)
-        }
+        return readCachedAsset("chapter:$subjectId:${chapter.id}", "notes_data/$path")
     }
 
     private fun readCachedAsset(key: String, assetPath: String): String =
         assetCache.get(key) ?: readAsset(assetPath).also { assetCache.put(key, it) }
 
     private fun readAsset(assetPath: String): String {
-        context.assets.open(assetPath).use { stream ->
-            BufferedReader(InputStreamReader(stream, Charsets.UTF_8)).use { reader ->
-                return reader.readText()
-            }
-        }
+        return OtaBundleManager.readTextFromOtaOrAssets(context, assetPath)
     }
 
     private fun parseUnits(arr: JSONArray?): List<UnitModel> {
@@ -226,216 +214,39 @@ class NotesRepository(private val context: Context) {
         return list
     }
 
-    private fun parseChapter(c: JSONObject, summary: ChapterSummaryModel) = ChapterModel(
-        id = c.optInt("id", c.optInt("chapterNumber", summary.id)).takeIf { it > 0 } ?: summary.id,
-        unitId = c.nonBlankString("unitId").ifBlank { summary.unitId },
-        unitLabel = c.nonBlankString("unitLabel").ifBlank { summary.unitLabel },
-        titleHindi = c.nonBlankString("titleHindi")
-            .ifBlank { c.nonBlankString("chapterTitle").substringBefore(" (").ifBlank { summary.titleHindi } },
-        titleEnglish = c.nonBlankString("titleEnglish")
-            .ifBlank { c.nonBlankString("chapterTitle").substringAfter("(", "").substringBeforeLast(")").ifBlank { summary.titleEnglish } },
-        bsebMarksRange = c.nonBlankString("bsebMarksRange")
-            .ifBlank { c.nonBlankString("boardMarks").ifBlank { summary.bsebMarksRange } },
-        overview = c.nonBlankString("overview").ifBlank {
-            c.optJSONArray("sections")?.optJSONObject(0)?.optJSONArray("theory")?.optString(0).orEmpty()
-        },
-        keyPointGroups = parseKeyPointGroups(c.optJSONArray("keyPointGroups"))
-            .ifEmpty { parseLegacyKeyPointGroups(c.optJSONArray("sections")) },
+    private fun parseChapter(c: JSONObject) = ChapterModel(
+        id = c.optInt("id"),
+        unitId = c.optString("unitId"),
+        unitLabel = c.optString("unitLabel"),
+        titleHindi = c.optString("titleHindi"),
+        titleEnglish = c.optString("titleEnglish"),
+        bsebMarksRange = c.optString("bsebMarksRange"),
+        overview = c.optString("overview"),
+        keyPointGroups = parseKeyPointGroups(c.optJSONArray("keyPointGroups")),
         definitions = parseDefinitions(c.optJSONArray("definitions")),
-        table = parseTable(c.optJSONObject("table"))
-            ?: parseLegacyTables(c.optJSONArray("sections")).firstOrNull(),
-        diagram = parseDiagram(c.optJSONObject("diagram")),
-        importantFacts = (parseStringList(c.optJSONArray("importantFacts")) +
-            parseLegacyNcertFacts(c.optJSONArray("sections"))).distinct(),
-        mcqs = parseMcqs(c.optJSONArray("mcqs"))
-            .ifEmpty { parseLegacyMcqs(c.optJSONObject("pyqs")?.optJSONArray("objective1Mark")) },
-        shortQuestions = parseSubjectives(c.optJSONArray("shortQuestions"), 2)
-            .ifEmpty { parseLegacySubjectives(c.optJSONObject("pyqs")?.optJSONArray("short2Mark"), 2) },
-        longQuestions = parseSubjectives(c.optJSONArray("longQuestions"), 5)
-            .ifEmpty { parseLegacySubjectives(c.optJSONObject("pyqs")?.optJSONArray("long5Mark"), 5) },
-        fullNotesHtml = c.nonBlankString("fullNotesHtml")
-            .ifBlank { buildLegacyNotesHtml(c.optJSONArray("sections")) }
+        table = parseTable(c.optJSONObject("table")),
+        importantFacts = parseStringList(c.optJSONArray("importantFacts")),
+        mcqs = parseMcqs(c.optJSONArray("mcqs")),
+        shortQuestions = parseSubjectives(c.optJSONArray("shortQuestions"), 2),
+        longQuestions = parseSubjectives(c.optJSONArray("longQuestions"), 5),
+        fullNotesHtml = c.optString("fullNotesHtml", ""),
+        unitLabelEn = c.optString("unitLabelEn", ""),
+        overviewEn = c.optString("overviewEn", ""),
+        keyPointGroupsEn = parseKeyPointGroups(c.optJSONArray("keyPointGroupsEn")),
+        tableEn = parseTable(c.optJSONObject("tableEn")),
+        importantFactsEn = parseStringList(c.optJSONArray("importantFactsEn")),
+        fullNotesHtmlEn = c.optString("fullNotesHtmlEn", ""),
+        expected2027 = parseExpected2027(c.optJSONObject("expected2027"))
     )
 
-    private fun JSONObject.nonBlankString(key: String): String =
-        optString(key).takeUnless { it == "null" }?.trim().orEmpty()
-
-    private fun parseLegacyKeyPointGroups(arr: JSONArray?): List<KeyPointGroupModel> {
-        if (arr == null) return emptyList()
-        return buildList {
-            for (i in 0 until arr.length()) {
-                val section = arr.optJSONObject(i) ?: continue
-                val points = parseStringList(section.optJSONArray("theory"))
-                if (points.isNotEmpty()) {
-                    add(KeyPointGroupModel(section.nonBlankString("heading"), points))
-                }
-            }
-        }
-    }
-
-    private fun parseLegacyNcertFacts(arr: JSONArray?): List<String> {
-        if (arr == null) return emptyList()
-        return buildList {
-            for (i in 0 until arr.length()) {
-                addAll(parseStringList(arr.optJSONObject(i)?.optJSONArray("ncertFacts")))
-            }
-        }
-    }
-
-    private fun parseLegacyTables(arr: JSONArray?): List<ComparisonTableModel> {
-        if (arr == null) return emptyList()
-        return buildList {
-            for (i in 0 until arr.length()) {
-                val section = arr.optJSONObject(i) ?: continue
-                val tables = section.optJSONArray("tables") ?: continue
-                for (j in 0 until tables.length()) {
-                    parseTable(tables.optJSONObject(j))?.let(::add)
-                }
-            }
-        }
-    }
-
-    private fun parseDiagram(obj: JSONObject?): DiagramModel? {
+    private fun parseExpected2027(obj: JSONObject?): Expected2027Model? {
         if (obj == null) return null
-        val labels = mutableListOf<DiagramLabelModel>()
-        val labelArray = obj.optJSONArray("labels")
-        if (labelArray != null) {
-            for (i in 0 until labelArray.length()) {
-                val label = labelArray.optJSONObject(i) ?: continue
-                labels.add(
-                    DiagramLabelModel(
-                        id = label.nonBlankString("id"),
-                        label = label.nonBlankString("label"),
-                        detail = label.nonBlankString("detail")
-                    )
-                )
-            }
-        }
-        return DiagramModel(
-            title = obj.nonBlankString("title"),
-            subtitle = obj.nonBlankString("subtitle"),
-            caption = obj.nonBlankString("caption"),
-            svg = obj.nonBlankString("svg"),
-            labels = labels
-        )
+        val mcqs = parseMcqs(obj.optJSONArray("mcqs"))
+        val shorts = parseSubjectives(obj.optJSONArray("shortQuestions"), 2)
+        val longs = parseSubjectives(obj.optJSONArray("longQuestions"), 5)
+        if (mcqs.isEmpty() && shorts.isEmpty() && longs.isEmpty()) return null
+        return Expected2027Model(mcqs = mcqs, shortQuestions = shorts, longQuestions = longs)
     }
-
-    private fun parseLegacyMcqs(arr: JSONArray?): List<McqModel> {
-        if (arr == null) return emptyList()
-        return buildList {
-            for (i in 0 until arr.length()) {
-                val item = arr.optJSONObject(i) ?: continue
-                val options = parseStringList(item.optJSONArray("options"))
-                val answer = item.nonBlankString("answer")
-                val answerLetter = Regex("""^\(?([A-D])\)?""", RegexOption.IGNORE_CASE)
-                    .find(answer)?.groupValues?.getOrNull(1)?.uppercase()
-                val correctIndex = answerLetter?.singleOrNull()?.let { it - 'A' }
-                    ?: options.indexOfFirst { it.equals(answer, ignoreCase = true) }
-                add(
-                    McqModel(
-                        id = item.nonBlankString("id").ifBlank { "legacy-mcq-${i + 1}" },
-                        year = item.nonBlankString("years"),
-                        question = item.nonBlankString("q"),
-                        variants = emptyList(),
-                        options = options,
-                        correctIndex = correctIndex.coerceAtLeast(0),
-                        explanation = item.nonBlankString("explanation")
-                    )
-                )
-            }
-        }
-    }
-
-    private fun parseLegacySubjectives(arr: JSONArray?, defaultMarks: Int): List<SubjectiveModel> {
-        if (arr == null) return emptyList()
-        return buildList {
-            for (i in 0 until arr.length()) {
-                val item = arr.optJSONObject(i) ?: continue
-                val answer = item.nonBlankString("answer")
-                add(
-                    SubjectiveModel(
-                        id = item.nonBlankString("id").ifBlank { "legacy-${defaultMarks}m-${i + 1}" },
-                        year = item.nonBlankString("years"),
-                        marks = defaultMarks,
-                        question = item.nonBlankString("q"),
-                        variants = emptyList(),
-                        answerPoints = answer.split(Regex("\\r?\\n")).map(String::trim).filter(String::isNotBlank)
-                    )
-                )
-            }
-        }
-    }
-
-    private fun buildLegacyNotesHtml(arr: JSONArray?): String {
-        if (arr == null) return ""
-        val html = StringBuilder()
-        for (i in 0 until arr.length()) {
-            val section = arr.optJSONObject(i) ?: continue
-            section.nonBlankString("heading").takeIf(String::isNotBlank)?.let {
-                html.append("<h2 class=\"sec-banner theory-block\">").append(escapeHtml(it)).append("</h2>")
-            }
-            parseStringList(section.optJSONArray("theory")).forEach {
-                html.append("<p class=\"theory-block\">").append(escapeHtml(it)).append("</p>")
-            }
-            parseStringList(section.optJSONArray("ncertFacts")).forEach {
-                html.append("<div class=\"box-ncert theory-block\">").append(escapeHtml(it)).append("</div>")
-            }
-            val tables = section.optJSONArray("tables")
-            if (tables != null) {
-                for (j in 0 until tables.length()) {
-                    val table = tables.optJSONObject(j) ?: continue
-                    html.append("<div class=\"table-wrapper-block\" data-pdf-table=\"true\">")
-                    html.append("<div class=\"table-cap\">").append(escapeHtml(table.nonBlankString("title"))).append("</div>")
-                    html.append("<table class=\"bio-table\"><thead><tr>")
-                    parseStringList(table.optJSONArray("headers")).forEach {
-                        html.append("<th>").append(escapeHtml(it)).append("</th>")
-                    }
-                    html.append("</tr></thead><tbody>")
-                    val rows = table.optJSONArray("rows")
-                    if (rows != null) {
-                        for (rowIndex in 0 until rows.length()) {
-                            html.append("<tr>")
-                            parseStringList(rows.optJSONArray(rowIndex)).forEach {
-                                html.append("<td>").append(escapeHtml(it)).append("</td>")
-                            }
-                            html.append("</tr>")
-                        }
-                    }
-                    html.append("</tbody></table></div>")
-                }
-            }
-            val diagrams = section.optJSONArray("diagrams")
-            if (diagrams != null) {
-                for (j in 0 until diagrams.length()) {
-                    val diagram = diagrams.optJSONObject(j) ?: continue
-                    html.append("<figure class=\"diagram-slot\">")
-                    html.append(diagram.nonBlankString("svg"))
-                    html.append("<figcaption class=\"diagram-caption\">")
-                        .append(escapeHtml(diagram.nonBlankString("caption")))
-                        .append("</figcaption></figure>")
-                }
-            }
-            val callouts = section.optJSONArray("vviCallouts")
-            if (callouts != null) {
-                for (j in 0 until callouts.length()) {
-                    val callout = callouts.optJSONObject(j) ?: continue
-                    html.append("<div class=\"box-vvi vvi-box\"><strong>")
-                        .append(escapeHtml(callout.nonBlankString("title")))
-                        .append("</strong><p>")
-                        .append(escapeHtml(callout.nonBlankString("content")))
-                        .append("</p></div>")
-                }
-            }
-        }
-        return html.toString()
-    }
-
-    private fun escapeHtml(value: String): String = value
-        .replace("&", "&amp;")
-        .replace("<", "&lt;")
-        .replace(">", "&gt;")
-        .replace("\"", "&quot;")
-        .replace("'", "&#39;")
 
     private fun parseKeyPointGroups(arr: JSONArray?): List<KeyPointGroupModel> {
         if (arr == null) return emptyList()
@@ -512,7 +323,10 @@ class NotesRepository(private val context: Context) {
                     variants = parseVariants(m.optJSONArray("variants")),
                     options = parseStringList(m.optJSONArray("options")),
                     correctIndex = m.optInt("correctIndex", 0),
-                    explanation = m.optString("explanation")
+                    explanation = m.optString("explanation"),
+                    questionEn = m.optString("questionEn", ""),
+                    optionsEn = parseStringList(m.optJSONArray("optionsEn")),
+                    explanationEn = m.optString("explanationEn", "")
                 )
             )
         }
@@ -524,6 +338,18 @@ class NotesRepository(private val context: Context) {
         val list = mutableListOf<SubjectiveModel>()
         for (i in 0 until arr.length()) {
             val s = arr.optJSONObject(i) ?: continue
+            val ptsHi = parseStringList(s.optJSONArray("answerPoints")).ifEmpty {
+                s.optString("answer", "")
+                    .split("\n")
+                    .map { it.trim() }
+                    .filter { it.isNotEmpty() }
+            }
+            val ptsEn = parseStringList(s.optJSONArray("answerPointsEn")).ifEmpty {
+                s.optString("answerEn", "")
+                    .split("\n")
+                    .map { it.trim() }
+                    .filter { it.isNotEmpty() }
+            }
             list.add(
                 SubjectiveModel(
                     id = s.optString("id"),
@@ -531,7 +357,9 @@ class NotesRepository(private val context: Context) {
                     marks = s.optInt("marks", defaultMarks),
                     question = s.optString("question"),
                     variants = parseVariants(s.optJSONArray("variants")),
-                    answerPoints = parseStringList(s.optJSONArray("answerPoints"))
+                    answerPoints = ptsHi,
+                    questionEn = s.optString("questionEn", ""),
+                    answerPointsEn = ptsEn
                 )
             )
         }

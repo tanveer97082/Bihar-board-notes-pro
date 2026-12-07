@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="app_name">BSEB Notes Studio</string>
-    <string name="drawer_subtitle">Class 12 · 6 Subjects Offline</string>
+    <string name="drawer_subtitle">Class 12 · 7 Subjects Offline</string>
     <string name="nav_dashboard">Test Dashboard</string>
     <string name="nav_notes">A4 Notes &amp; PDF</string>
     <string name="nav_tests">Live Test &amp; Sets</string>

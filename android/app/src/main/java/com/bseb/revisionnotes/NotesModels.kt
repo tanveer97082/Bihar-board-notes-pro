@@ -17,21 +17,11 @@ enum class PageOrientation(val widthMm: Int, val heightMm: Int, val cssSize: Str
     LANDSCAPE(297, 210, "A4 landscape")
 }
 
-enum class PyqFilterMode {
-    ALL,
-    REPEATED_ONLY
-}
-
-enum class NotesFontStyle {
-    HANDWRITTEN,
-    TEXTBOOK
-}
-
 data class PrintOptimizerState(
     val fontSizePx: Float = 11.5f,
     val lineHeight: Float = 1.4f,
     val marginMm: Int = 8,
-    val columnCount: Int = 1,
+    val columnCount: Int = 2,
     val orientation: PageOrientation = PageOrientation.PORTRAIT,
     val inkMode: InkMode = InkMode.FULL_COLOR,
     val hideAnswers: Boolean = false,
@@ -43,17 +33,14 @@ data class PrintOptimizerState(
     val includeShortPyqs: Boolean = true,
     val includeLongPyqs: Boolean = true,
     val includePageHeader: Boolean = true,
-    val includePageNumbers: Boolean = true,
     val realPhysicalScale: Boolean = false,
     val studentFooterLabel: String = "",
-    val showStudentHeader: Boolean = false,
-    val studentName: String = "",
-    val schoolName: String = "",
-    val targetExamYear: String = "BSEB 2026–27",
-    val includeFormulas: Boolean = false,
-    val includeUnitsDimensions: Boolean = false,
+    val includeFormulas: Boolean = true,
+    val includeUnitsDimensions: Boolean = true,
+    val useHandwrittenFont: Boolean = false,
     val pyqFilterMode: PyqFilterMode = PyqFilterMode.ALL,
-    val notesFontStyle: NotesFontStyle = NotesFontStyle.HANDWRITTEN
+    val studyMedium: StudyMedium = StudyMedium.HINDI,
+    val includeExpected2027: Boolean = true
 ) {
     val isLandscape: Boolean
         get() = orientation == PageOrientation.LANDSCAPE
@@ -109,20 +96,6 @@ data class ComparisonTableModel(
     val rows: List<List<String>>
 )
 
-data class DiagramLabelModel(
-    val id: String,
-    val label: String,
-    val detail: String
-)
-
-data class DiagramModel(
-    val title: String,
-    val subtitle: String,
-    val caption: String,
-    val svg: String,
-    val labels: List<DiagramLabelModel>
-)
-
 data class QuestionVariantModel(
     val question: String,
     val year: String
@@ -135,7 +108,10 @@ data class McqModel(
     val variants: List<QuestionVariantModel>,
     val options: List<String>,
     val correctIndex: Int,
-    val explanation: String
+    val explanation: String,
+    val questionEn: String = "",
+    val optionsEn: List<String> = emptyList(),
+    val explanationEn: String = ""
 )
 
 data class SubjectiveModel(
@@ -144,7 +120,15 @@ data class SubjectiveModel(
     val marks: Int,
     val question: String,
     val variants: List<QuestionVariantModel>,
-    val answerPoints: List<String>
+    val answerPoints: List<String>,
+    val questionEn: String = "",
+    val answerPointsEn: List<String> = emptyList()
+)
+
+data class Expected2027Model(
+    val mcqs: List<McqModel> = emptyList(),
+    val shortQuestions: List<SubjectiveModel> = emptyList(),
+    val longQuestions: List<SubjectiveModel> = emptyList()
 )
 
 data class ChapterModel(
@@ -158,12 +142,18 @@ data class ChapterModel(
     val keyPointGroups: List<KeyPointGroupModel>,
     val definitions: List<DefinitionModel>,
     val table: ComparisonTableModel?,
-    val diagram: DiagramModel?,
     val importantFacts: List<String>,
     val mcqs: List<McqModel>,
     val shortQuestions: List<SubjectiveModel>,
     val longQuestions: List<SubjectiveModel>,
-    val fullNotesHtml: String
+    val fullNotesHtml: String,
+    val unitLabelEn: String = "",
+    val overviewEn: String = "",
+    val keyPointGroupsEn: List<KeyPointGroupModel> = emptyList(),
+    val tableEn: ComparisonTableModel? = null,
+    val importantFactsEn: List<String> = emptyList(),
+    val fullNotesHtmlEn: String = "",
+    val expected2027: Expected2027Model? = null
 )
 
 data class SubjectSummaryModel(

@@ -1,1 +1,3007 @@
-{"mcqs":[{"id":"eng-ex-1","chapterId":1,"source":"sentup","difficulty":"board","year":"BSEB Sent-Up 2025","question":"Who wrote the speech 'Bharat is My Home'?","options":["Mahatma Gandhi","Dr. Zakir Hussain","Martin Luther King Jr.","Manohar Malgaonkar"],"correctIndex":1,"explanation":"Dr. Zakir Hussain delivered 'Bharat is My Home' in 1967 upon taking oath as President of India."},{"id":"eng-ex-2","chapterId":1,"source":"vvi","difficulty":"vvi","year":"VVI 2026","question":"In 'A Pinch of Snuff', Nanukaka was the narrator's:","options":["Paternal uncle","Maternal uncle","Elder brother","Father-in-law"],"correctIndex":1,"explanation":"Nanukaka is the witty maternal uncle of the narrator in Manohar Malgaonkar's story."},{"id":"eng-ex-3","chapterId":1,"source":"ncert","difficulty":"ncert","year":"NCERT Master","question":"Martin Luther King Jr. was awarded the Nobel Peace Prize in which year?","options":["1960","1964","1968","1955"],"correctIndex":1,"explanation":"Martin Luther King Jr. won the Nobel Peace Prize in 1964 for his civil rights movement."},{"id":"eng-ex-4","chapterId":2,"source":"vvi","difficulty":"vvi","year":"VVI 2026","question":"Seibei in Shiga Naoya's 'The Artist' was passionately interested in collecting:","options":["Stamps","Gourds","Coins","Paintings"],"correctIndex":1,"explanation":"Twelve-year-old Seibei loved polishing and collecting symmetrical gourds."},{"id":"eng-ex-5","chapterId":2,"source":"sentup","difficulty":"board","year":"BSEB Sent-Up 2024","question":"Who is the author of 'Ideas That Have Helped Mankind'?","options":["Bertrand Russell","Dorothy L. Sayers","H. E. Bates","Pearl S. Buck"],"correctIndex":0,"explanation":"Philosopher Bertrand Russell authored 'Ideas That Have Helped Mankind'."},{"id":"eng-ex-6","chapterId":3,"source":"vvi","difficulty":"vvi","year":"VVI 2026","question":"In H. E. Bates' 'The Earth', Benjy's parents gave him a piece of land to rear:","options":["Cows","Hens","Goats","Ducks"],"correctIndex":1,"explanation":"Johnson gave his simple-minded son Benjy hens to develop responsibility."},{"id":"eng-ex-7","chapterId":3,"source":"sentup","difficulty":"board","year":"BSEB Sent-Up 2026","question":"'A Marriage Proposal' is a one-act comedy written by:","options":["Anton Chekhov","William Shakespeare","Pearl S. Buck","Germaine Greer"],"correctIndex":0,"explanation":"Russian dramatist Anton Chekhov wrote 'A Marriage Proposal' (Lomov, Natalia, Chubukov)."},{"id":"eng-ex-8","chapterId":4,"source":"vvi","difficulty":"vvi","year":"VVI 2026","question":"John Donne, poet of 'Sweetest Love, I Do Not Goe', is celebrated as a pioneer of:","options":["Romantic poetry","Metaphysical poetry","Victorian poetry","War poetry"],"correctIndex":1,"explanation":"John Donne is the foremost Metaphysical poet of English literature."},{"id":"eng-ex-9","chapterId":4,"source":"ncert","difficulty":"ncert","year":"NCERT Master","question":"'Ode to Autumn' was composed by which Romantic poet?","options":["John Keats","W. H. Auden","Walt Whitman","Rupert Brooke"],"correctIndex":0,"explanation":"John Keats wrote 'To Autumn', celebrating the season of mists and mellow fruitfulness."},{"id":"eng-ex-10","chapterId":5,"source":"sentup","difficulty":"board","year":"BSEB Sent-Up 2025","question":"Rupert Brooke's sonnet 'The Soldier' expresses deep love for which country?","options":["France","England","America","Ireland"],"correctIndex":1,"explanation":"Rupert Brooke's patriotic war sonnet glorifies England."},{"id":"eng-ex-11","chapterId":5,"source":"vvi","difficulty":"vvi","year":"VVI 2026","question":"In T. S. Eliot's poem, Macavity is called 'The Hidden Paw' and is a:","options":["Mystery Cat","Detective Dog","Clever Fox","Secret Agent"],"correctIndex":0,"explanation":"Macavity is the master criminal Mystery Cat who baffles Scotland Yard."},{"id":"eng-ex-12","chapterId":5,"source":"ncert","difficulty":"ncert","year":"NCERT Master","question":"Who composed 'My Grandmother's House'?","options":["Sarojini Naidu","Kamala Das","Toru Dutt","Keki N. Daruwalla"],"correctIndex":1,"explanation":"Kamala Das wrote 'My Grandmother's House', recalling unconditional love from her childhood."},{"id":"eng-ex-13","chapterId":6,"source":"vvi","difficulty":"vvi","year":"VVI 2026","question":"Choose the correct Passive Voice: 'She writes a letter.'","options":["A letter was written by her.","A letter is written by her.","A letter has been written by her.","A letter is being written by her."],"correctIndex":1,"explanation":"Simple Present Active (V1/V5) converts to 'is/am/are + V3' in Passive Voice."},{"id":"eng-ex-14","chapterId":6,"source":"sentup","difficulty":"board","year":"BSEB Sent-Up 2025","question":"Choose the correct Indirect Speech: He said to me, \"I am busy now.\"","options":["He told me that he is busy now.","He told me that he was busy then.","He said me that he was busy now.","He asked me that he was busy then."],"correctIndex":1,"explanation":"'am' changes to 'was' and 'now' changes to 'then' in reported speech."},{"id":"eng-ex-15","chapterId":6,"source":"vvi","difficulty":"vvi","year":"VVI 2026","question":"Fill in the blank with the right article: He is ___ honest officer.","options":["a","an","the","no article"],"correctIndex":1,"explanation":"'honest' starts with a silent 'h' and a vowel sound (/ɒ/), so 'an' is used."},{"id":"eng-ex-16","chapterId":6,"source":"ncert","difficulty":"ncert","year":"NCERT Master","question":"Choose the correctly spelt word:","options":["Comittee","Committee","Commitee","Comitee"],"correctIndex":1,"explanation":"'Committee' has double m, double t, and double e."}],"shortQuestions":[{"id":"eng-exs-1","chapterId":1,"source":"vvi","difficulty":"vvi","year":"VVI 2026","marks":2,"question":"Why does Mahatma Gandhi say that 'mind is a restless bird'?","answerPoints":["The more the human mind gets, the more it wants and still remains unsatisfied.","Therefore, Indian civilization recommends self-restraint and limiting our desires."]}],"longQuestions":[{"id":"eng-exl-1","chapterId":4,"source":"vvi","difficulty":"vvi","year":"VVI 2026","marks":5,"question":"Write a critical summary of John Keats' poem 'Ode to Autumn'.","answerPoints":["Stanza 1: Autumn as a close friend of the maturing sun, filling fruits, vines, and gourds with ripeness.","Stanza 2: Autumn personified as a harvester sitting on a granary floor, sleeping in a half-reaped furrow, and watching a cider-press.","Stanza 3: Autumn's own music — gnats, bleating lambs, hedge-crickets, red-breast whistling, and gathering swallows.","Conclusion: Keats celebrates change and maturity with serene acceptance."]}]}
+{
+  "mcqs": [
+    {
+      "id": "pb-english-m1",
+      "year": "BSEB 2012, 2016, 2020, 2024",
+      "question": "'Indian Civilization and Culture' has been written by:",
+      "options": [
+        "Mahatma Gandhi",
+        "Dr. Zakir Husain",
+        "Jawaharlal Nehru",
+        "Manohar Malgonkar"
+      ],
+      "correctIndex": 0,
+      "explanation": "Mahatma Gandhi wrote 'Indian Civilization and Culture'.",
+      "variants": [],
+      "questionEn": "'Indian Civilization and Culture' has been written by:",
+      "optionsEn": [
+        "Mahatma Gandhi",
+        "Dr. Zakir Husain",
+        "Jawaharlal Nehru",
+        "Manohar Malgonkar"
+      ],
+      "explanationEn": "Mahatma Gandhi wrote 'Indian Civilization and Culture'.",
+      "chapterId": 1,
+      "chapterTitle": "Indian Civilization, Bharat is My Home, A Pinch of Snuff & I Have a Dream",
+      "chapterTitleEn": "Prose Chapters 1–4 Summary & Writers",
+      "source": "NCERT Exemplar",
+      "difficulty": "Easy"
+    },
+    {
+      "id": "pb-english-m2",
+      "year": "BSEB 2013, 2017, 2021, 2025",
+      "question": "According to Mahatma Gandhi, mind is a restless ______; the more it gets, the more it wants.",
+      "options": [
+        "bird",
+        "monkey",
+        "dog",
+        "cow"
+      ],
+      "correctIndex": 0,
+      "explanation": "Gandhi calls mind a 'restless bird'.",
+      "variants": [],
+      "questionEn": "According to Mahatma Gandhi, mind is a restless ______; the more it gets, the more it wants.",
+      "optionsEn": [
+        "bird",
+        "monkey",
+        "dog",
+        "cow"
+      ],
+      "explanationEn": "Gandhi calls mind a 'restless bird'.",
+      "chapterId": 1,
+      "chapterTitle": "Indian Civilization, Bharat is My Home, A Pinch of Snuff & I Have a Dream",
+      "chapterTitleEn": "Prose Chapters 1–4 Summary & Writers",
+      "source": "BSEB PYQ Bank",
+      "difficulty": "Medium"
+    },
+    {
+      "id": "pb-english-m3",
+      "year": "BSEB 2014, 2018, 2022, 2026",
+      "question": "Dr. Zakir Husain delivered his speech 'Bharat is My Home' in:",
+      "options": [
+        "1967",
+        "1965",
+        "1969",
+        "1947"
+      ],
+      "correctIndex": 0,
+      "explanation": "He delivered the speech in 1967 upon becoming the President of India.",
+      "variants": [],
+      "questionEn": "Dr. Zakir Husain delivered his speech 'Bharat is My Home' in:",
+      "optionsEn": [
+        "1967",
+        "1965",
+        "1969",
+        "1947"
+      ],
+      "explanationEn": "He delivered the speech in 1967 upon becoming the President of India.",
+      "chapterId": 1,
+      "chapterTitle": "Indian Civilization, Bharat is My Home, A Pinch of Snuff & I Have a Dream",
+      "chapterTitleEn": "Prose Chapters 1–4 Summary & Writers",
+      "source": "Board High-Yield",
+      "difficulty": "Hard"
+    },
+    {
+      "id": "pb-english-m4",
+      "year": "BSEB 2015, 2019, 2023",
+      "question": "Nanukaka travelled in ______ class on a third-class ticket.",
+      "options": [
+        "second",
+        "first",
+        "sleeper",
+        "air-conditioned"
+      ],
+      "correctIndex": 0,
+      "explanation": "Nanukaka cleverly travelled in 2nd class on a 3rd class ticket.",
+      "variants": [],
+      "questionEn": "Nanukaka travelled in ______ class on a third-class ticket.",
+      "optionsEn": [
+        "second",
+        "first",
+        "sleeper",
+        "air-conditioned"
+      ],
+      "explanationEn": "Nanukaka cleverly travelled in 2nd class on a 3rd class ticket.",
+      "chapterId": 1,
+      "chapterTitle": "Indian Civilization, Bharat is My Home, A Pinch of Snuff & I Have a Dream",
+      "chapterTitleEn": "Prose Chapters 1–4 Summary & Writers",
+      "source": "NCERT Exemplar",
+      "difficulty": "Easy"
+    },
+    {
+      "id": "pb-english-m5",
+      "year": "BSEB 2016, 2020, 2024",
+      "question": "Martin Luther King, Jr. received the Nobel Peace Prize in:",
+      "options": [
+        "1964",
+        "1963",
+        "1968",
+        "1960"
+      ],
+      "correctIndex": 0,
+      "explanation": "He won the Nobel Peace Prize in 1964.",
+      "variants": [],
+      "questionEn": "Martin Luther King, Jr. received the Nobel Peace Prize in:",
+      "optionsEn": [
+        "1964",
+        "1963",
+        "1968",
+        "1960"
+      ],
+      "explanationEn": "He won the Nobel Peace Prize in 1964.",
+      "chapterId": 1,
+      "chapterTitle": "Indian Civilization, Bharat is My Home, A Pinch of Snuff & I Have a Dream",
+      "chapterTitleEn": "Prose Chapters 1–4 Summary & Writers",
+      "source": "BSEB PYQ Bank",
+      "difficulty": "Medium"
+    },
+    {
+      "id": "pb-english-m6",
+      "year": "BSEB 2021",
+      "question": "The Pharaohs were rulers of ancient:",
+      "options": [
+        "Egypt",
+        "Greece",
+        "Rome",
+        "India"
+      ],
+      "correctIndex": 0,
+      "explanation": "Gandhi mentions Pharaohs as rulers of ancient Egypt.",
+      "variants": [],
+      "questionEn": "The Pharaohs were rulers of ancient:",
+      "optionsEn": [
+        "Egypt",
+        "Greece",
+        "Rome",
+        "India"
+      ],
+      "explanationEn": "Gandhi mentions Pharaohs as rulers of ancient Egypt.",
+      "chapterId": 1,
+      "chapterTitle": "Indian Civilization, Bharat is My Home, A Pinch of Snuff & I Have a Dream",
+      "chapterTitleEn": "Prose Chapters 1–4 Summary & Writers",
+      "source": "Board High-Yield",
+      "difficulty": "Hard"
+    },
+    {
+      "id": "pb-english-m7",
+      "year": "BSEB 2023",
+      "question": "Dr. Zakir Husain entered the office of the President in a spirit of ______ humility.",
+      "options": [
+        "prayerful",
+        "proud",
+        "political",
+        "royal"
+      ],
+      "correctIndex": 0,
+      "explanation": "He entered in a spirit of 'prayerful humility and total dedication'.",
+      "variants": [],
+      "questionEn": "Dr. Zakir Husain entered the office of the President in a spirit of ______ humility.",
+      "optionsEn": [
+        "prayerful",
+        "proud",
+        "political",
+        "royal"
+      ],
+      "explanationEn": "He entered in a spirit of 'prayerful humility and total dedication'.",
+      "chapterId": 1,
+      "chapterTitle": "Indian Civilization, Bharat is My Home, A Pinch of Snuff & I Have a Dream",
+      "chapterTitleEn": "Prose Chapters 1–4 Summary & Writers",
+      "source": "NCERT Exemplar",
+      "difficulty": "Easy"
+    },
+    {
+      "id": "pb-english-m8",
+      "year": "BSEB 2025",
+      "question": "'I Have a Dream' was delivered on the steps of the Lincoln Memorial on:",
+      "options": [
+        "August 28, 1963",
+        "July 4, 1963",
+        "August 15, 1964",
+        "January 26, 1963"
+      ],
+      "correctIndex": 0,
+      "explanation": "Delivered on August 28, 1963 in Washington, D.C.",
+      "variants": [],
+      "questionEn": "'I Have a Dream' was delivered on the steps of the Lincoln Memorial on:",
+      "optionsEn": [
+        "August 28, 1963",
+        "July 4, 1963",
+        "August 15, 1964",
+        "January 26, 1963"
+      ],
+      "explanationEn": "Delivered on August 28, 1963 in Washington, D.C.",
+      "chapterId": 1,
+      "chapterTitle": "Indian Civilization, Bharat is My Home, A Pinch of Snuff & I Have a Dream",
+      "chapterTitleEn": "Prose Chapters 1–4 Summary & Writers",
+      "source": "BSEB PYQ Bank",
+      "difficulty": "Medium"
+    },
+    {
+      "id": "pb-english-m9",
+      "year": "2027 Expected",
+      "question": "Who was Nanukaka's sister's son (the narrator) in 'A Pinch of Snuff'?",
+      "options": [
+        "An Under-Secretary on probation",
+        "A Minister",
+        "A Doctor",
+        "A Lawyer"
+      ],
+      "correctIndex": 0,
+      "explanation": "The narrator worked as an Under-Secretary on probation in Delhi.",
+      "variants": [],
+      "questionEn": "Who was Nanukaka's sister's son (the narrator) in 'A Pinch of Snuff'?",
+      "optionsEn": [
+        "An Under-Secretary on probation",
+        "A Minister",
+        "A Doctor",
+        "A Lawyer"
+      ],
+      "explanationEn": "The narrator worked as an Under-Secretary on probation in Delhi.",
+      "chapterId": 1,
+      "chapterTitle": "Indian Civilization, Bharat is My Home, A Pinch of Snuff & I Have a Dream",
+      "chapterTitleEn": "Prose Chapters 1–4 Summary & Writers",
+      "source": "Board High-Yield",
+      "difficulty": "Hard"
+    },
+    {
+      "id": "pb-english-m10",
+      "year": "BSEB 2012, 2016, 2020, 2024",
+      "question": "Bertrand Russell was awarded the Nobel Prize in Literature in:",
+      "options": [
+        "1950",
+        "1952",
+        "1948",
+        "1964"
+      ],
+      "correctIndex": 0,
+      "explanation": "Bertrand Russell received the Nobel Prize in Literature in 1950.",
+      "variants": [],
+      "questionEn": "Bertrand Russell was awarded the Nobel Prize in Literature in:",
+      "optionsEn": [
+        "1950",
+        "1952",
+        "1948",
+        "1964"
+      ],
+      "explanationEn": "Bertrand Russell received the Nobel Prize in Literature in 1950.",
+      "chapterId": 2,
+      "chapterTitle": "Ideas That Have Helped Mankind, The Artist, A Child is Born & How Free is the Press",
+      "chapterTitleEn": "Prose Chapters 5–8 Summary & Writers",
+      "source": "NCERT Exemplar",
+      "difficulty": "Easy"
+    },
+    {
+      "id": "pb-english-m11",
+      "year": "BSEB 2013, 2017, 2021, 2025",
+      "question": "Seibei was a twelve-year-old ______ boy passionately interested in gourds.",
+      "options": [
+        "Japanese",
+        "Chinese",
+        "Korean",
+        "Indian"
+      ],
+      "correctIndex": 0,
+      "explanation": "Shiga Naoya's story is set in Japan; Seibei is a 12-year-old Japanese boy.",
+      "variants": [],
+      "questionEn": "Seibei was a twelve-year-old ______ boy passionately interested in gourds.",
+      "optionsEn": [
+        "Japanese",
+        "Chinese",
+        "Korean",
+        "Indian"
+      ],
+      "explanationEn": "Shiga Naoya's story is set in Japan; Seibei is a 12-year-old Japanese boy.",
+      "chapterId": 2,
+      "chapterTitle": "Ideas That Have Helped Mankind, The Artist, A Child is Born & How Free is the Press",
+      "chapterTitleEn": "Prose Chapters 5–8 Summary & Writers",
+      "source": "BSEB PYQ Bank",
+      "difficulty": "Medium"
+    },
+    {
+      "id": "pb-english-m12",
+      "year": "BSEB 2014, 2018, 2022, 2026",
+      "question": "The curio-dealer sold Seibei's confiscated gourd to a wealthy collector for:",
+      "options": [
+        "600 yen",
+        "50 yen",
+        "10 sen",
+        "100 yen"
+      ],
+      "correctIndex": 0,
+      "explanation": "Bought for 10 sen, porter sold it for 50 yen, curio-dealer sold it for 600 yen.",
+      "variants": [],
+      "questionEn": "The curio-dealer sold Seibei's confiscated gourd to a wealthy collector for:",
+      "optionsEn": [
+        "600 yen",
+        "50 yen",
+        "10 sen",
+        "100 yen"
+      ],
+      "explanationEn": "Bought for 10 sen, porter sold it for 50 yen, curio-dealer sold it for 600 yen.",
+      "chapterId": 2,
+      "chapterTitle": "Ideas That Have Helped Mankind, The Artist, A Child is Born & How Free is the Press",
+      "chapterTitleEn": "Prose Chapters 5–8 Summary & Writers",
+      "source": "Board High-Yield",
+      "difficulty": "Hard"
+    },
+    {
+      "id": "pb-english-m13",
+      "year": "BSEB 2015, 2019, 2023",
+      "question": "'A Child is Born' is written by the Australian writer:",
+      "options": [
+        "Germaine Greer",
+        "Dorothy L. Sayers",
+        "Pearl S. Buck",
+        "Kamala Das"
+      ],
+      "correctIndex": 0,
+      "explanation": "Germaine Greer wrote 'A Child is Born'.",
+      "variants": [],
+      "questionEn": "'A Child is Born' is written by the Australian writer:",
+      "optionsEn": [
+        "Germaine Greer",
+        "Dorothy L. Sayers",
+        "Pearl S. Buck",
+        "Kamala Das"
+      ],
+      "explanationEn": "Germaine Greer wrote 'A Child is Born'.",
+      "chapterId": 2,
+      "chapterTitle": "Ideas That Have Helped Mankind, The Artist, A Child is Born & How Free is the Press",
+      "chapterTitleEn": "Prose Chapters 5–8 Summary & Writers",
+      "source": "NCERT Exemplar",
+      "difficulty": "Easy"
+    },
+    {
+      "id": "pb-english-m14",
+      "year": "BSEB 2016, 2020, 2024",
+      "question": "According to Dorothy L. Sayers, the press in peacetime is mainly controlled by:",
+      "options": [
+        "Advertisers and wealthy owners",
+        "Only judges",
+        "Only readers",
+        "Teachers"
+      ],
+      "correctIndex": 0,
+      "explanation": "Revenue from advertisers and ownership by wealthy proprietors restrict press freedom.",
+      "variants": [],
+      "questionEn": "According to Dorothy L. Sayers, the press in peacetime is mainly controlled by:",
+      "optionsEn": [
+        "Advertisers and wealthy owners",
+        "Only judges",
+        "Only readers",
+        "Teachers"
+      ],
+      "explanationEn": "Revenue from advertisers and ownership by wealthy proprietors restrict press freedom.",
+      "chapterId": 2,
+      "chapterTitle": "Ideas That Have Helped Mankind, The Artist, A Child is Born & How Free is the Press",
+      "chapterTitleEn": "Prose Chapters 5–8 Summary & Writers",
+      "source": "BSEB PYQ Bank",
+      "difficulty": "Medium"
+    },
+    {
+      "id": "pb-english-m15",
+      "year": "BSEB 2021",
+      "question": "Seibei bought the five-inch symmetrical gourd from an old woman for:",
+      "options": [
+        "10 sen",
+        "5 sen",
+        "50 yen",
+        "1 yen"
+      ],
+      "correctIndex": 0,
+      "explanation": "He paid 10 sen for the five-inch gourd.",
+      "variants": [],
+      "questionEn": "Seibei bought the five-inch symmetrical gourd from an old woman for:",
+      "optionsEn": [
+        "10 sen",
+        "5 sen",
+        "50 yen",
+        "1 yen"
+      ],
+      "explanationEn": "He paid 10 sen for the five-inch gourd.",
+      "chapterId": 2,
+      "chapterTitle": "Ideas That Have Helped Mankind, The Artist, A Child is Born & How Free is the Press",
+      "chapterTitleEn": "Prose Chapters 5–8 Summary & Writers",
+      "source": "Board High-Yield",
+      "difficulty": "Hard"
+    },
+    {
+      "id": "pb-english-m16",
+      "year": "BSEB 2023",
+      "question": "In Bangladesh, ______ is a kind of fairy tale told to children.",
+      "options": [
+        "Rupthoka",
+        "Jataka",
+        "Panchatantra",
+        "Haiku"
+      ],
+      "correctIndex": 0,
+      "explanation": "Germaine Greer mentions 'Rupthoka' fairy tales in Bangladesh.",
+      "variants": [],
+      "questionEn": "In Bangladesh, ______ is a kind of fairy tale told to children.",
+      "optionsEn": [
+        "Rupthoka",
+        "Jataka",
+        "Panchatantra",
+        "Haiku"
+      ],
+      "explanationEn": "Germaine Greer mentions 'Rupthoka' fairy tales in Bangladesh.",
+      "chapterId": 2,
+      "chapterTitle": "Ideas That Have Helped Mankind, The Artist, A Child is Born & How Free is the Press",
+      "chapterTitleEn": "Prose Chapters 5–8 Summary & Writers",
+      "source": "NCERT Exemplar",
+      "difficulty": "Easy"
+    },
+    {
+      "id": "pb-english-m17",
+      "year": "BSEB 2025",
+      "question": "The editorial policy of a popular daily is controlled by ______ chief factors.",
+      "options": [
+        "two",
+        "three",
+        "four",
+        "five"
+      ],
+      "correctIndex": 0,
+      "explanation": "Dorothy L. Sayers states two chief factors: advertisers and the proprietor.",
+      "variants": [],
+      "questionEn": "The editorial policy of a popular daily is controlled by ______ chief factors.",
+      "optionsEn": [
+        "two",
+        "three",
+        "four",
+        "five"
+      ],
+      "explanationEn": "Dorothy L. Sayers states two chief factors: advertisers and the proprietor.",
+      "chapterId": 2,
+      "chapterTitle": "Ideas That Have Helped Mankind, The Artist, A Child is Born & How Free is the Press",
+      "chapterTitleEn": "Prose Chapters 5–8 Summary & Writers",
+      "source": "BSEB PYQ Bank",
+      "difficulty": "Medium"
+    },
+    {
+      "id": "pb-english-m18",
+      "year": "2027 Expected",
+      "question": "Who was the first woman to graduate from Oxford University?",
+      "options": [
+        "Dorothy L. Sayers",
+        "Germaine Greer",
+        "Pearl S. Buck",
+        "Sarojini Naidu"
+      ],
+      "correctIndex": 0,
+      "explanation": "Dorothy L. Sayers (1893–1957) was one of the first women to graduate from Oxford.",
+      "variants": [],
+      "questionEn": "Who was the first woman to graduate from Oxford University?",
+      "optionsEn": [
+        "Dorothy L. Sayers",
+        "Germaine Greer",
+        "Pearl S. Buck",
+        "Sarojini Naidu"
+      ],
+      "explanationEn": "Dorothy L. Sayers (1893–1957) was one of the first women to graduate from Oxford.",
+      "chapterId": 2,
+      "chapterTitle": "Ideas That Have Helped Mankind, The Artist, A Child is Born & How Free is the Press",
+      "chapterTitleEn": "Prose Chapters 5–8 Summary & Writers",
+      "source": "Board High-Yield",
+      "difficulty": "Hard"
+    },
+    {
+      "id": "pb-english-m19",
+      "year": "BSEB 2012, 2016, 2020, 2024",
+      "question": "'The Earth' has been written by:",
+      "options": [
+        "H. E. Bates",
+        "Anton Chekhov",
+        "Pearl S. Buck",
+        "Shiga Naoya"
+      ],
+      "correctIndex": 0,
+      "explanation": "H. E. Bates wrote the short story 'The Earth'.",
+      "variants": [],
+      "questionEn": "'The Earth' has been written by:",
+      "optionsEn": [
+        "H. E. Bates",
+        "Anton Chekhov",
+        "Pearl S. Buck",
+        "Shiga Naoya"
+      ],
+      "explanationEn": "H. E. Bates wrote the short story 'The Earth'.",
+      "chapterId": 3,
+      "chapterTitle": "The Earth, India Through a Traveller’s Eyes & A Marriage Proposal",
+      "chapterTitleEn": "Prose Chapters 9–11 Summary & Writers",
+      "source": "NCERT Exemplar",
+      "difficulty": "Easy"
+    },
+    {
+      "id": "pb-english-m20",
+      "year": "BSEB 2013, 2017, 2021, 2025",
+      "question": "Benjy's parents gave him a bank passbook when he reached the age of:",
+      "options": [
+        "21 years",
+        "18 years",
+        "25 years",
+        "15 years"
+      ],
+      "correctIndex": 0,
+      "explanation": "At age 21, Johnson handed Benjy the passbook containing over £230.",
+      "variants": [],
+      "questionEn": "Benjy's parents gave him a bank passbook when he reached the age of:",
+      "optionsEn": [
+        "21 years",
+        "18 years",
+        "25 years",
+        "15 years"
+      ],
+      "explanationEn": "At age 21, Johnson handed Benjy the passbook containing over £230.",
+      "chapterId": 3,
+      "chapterTitle": "The Earth, India Through a Traveller’s Eyes & A Marriage Proposal",
+      "chapterTitleEn": "Prose Chapters 9–11 Summary & Writers",
+      "source": "BSEB PYQ Bank",
+      "difficulty": "Medium"
+    },
+    {
+      "id": "pb-english-m21",
+      "year": "BSEB 2014, 2018, 2022, 2026",
+      "question": "Pearl S. Buck was an ______ writer by birth who won the Nobel Prize in 1938.",
+      "options": [
+        "American",
+        "British",
+        "Indian",
+        "Russian"
+      ],
+      "correctIndex": 0,
+      "explanation": "Pearl S. Buck was American by birth and lived long in China.",
+      "variants": [],
+      "questionEn": "Pearl S. Buck was an ______ writer by birth who won the Nobel Prize in 1938.",
+      "optionsEn": [
+        "American",
+        "British",
+        "Indian",
+        "Russian"
+      ],
+      "explanationEn": "Pearl S. Buck was American by birth and lived long in China.",
+      "chapterId": 3,
+      "chapterTitle": "The Earth, India Through a Traveller’s Eyes & A Marriage Proposal",
+      "chapterTitleEn": "Prose Chapters 9–11 Summary & Writers",
+      "source": "Board High-Yield",
+      "difficulty": "Hard"
+    },
+    {
+      "id": "pb-english-m22",
+      "year": "BSEB 2015, 2019, 2023",
+      "question": "In 'A Marriage Proposal', what is the name of Lomov's dog?",
+      "options": [
+        "Guess",
+        "Leap",
+        "Bruno",
+        "Tiger"
+      ],
+      "correctIndex": 0,
+      "explanation": "Lomov's dog is Guess; Natalia's dog is Leap.",
+      "variants": [],
+      "questionEn": "In 'A Marriage Proposal', what is the name of Lomov's dog?",
+      "optionsEn": [
+        "Guess",
+        "Leap",
+        "Bruno",
+        "Tiger"
+      ],
+      "explanationEn": "Lomov's dog is Guess; Natalia's dog is Leap.",
+      "chapterId": 3,
+      "chapterTitle": "The Earth, India Through a Traveller’s Eyes & A Marriage Proposal",
+      "chapterTitleEn": "Prose Chapters 9–11 Summary & Writers",
+      "source": "NCERT Exemplar",
+      "difficulty": "Easy"
+    },
+    {
+      "id": "pb-english-m23",
+      "year": "BSEB 2016, 2020, 2024",
+      "question": "Lomov and Natalia first quarrelled over the ownership of:",
+      "options": [
+        "Ox-Meadows",
+        "A farmhouse",
+        "A horse",
+        "A well"
+      ],
+      "correctIndex": 0,
+      "explanation": "They argued fiercely over the disputed piece of land called Ox-Meadows.",
+      "variants": [],
+      "questionEn": "Lomov and Natalia first quarrelled over the ownership of:",
+      "optionsEn": [
+        "Ox-Meadows",
+        "A farmhouse",
+        "A horse",
+        "A well"
+      ],
+      "explanationEn": "They argued fiercely over the disputed piece of land called Ox-Meadows.",
+      "chapterId": 3,
+      "chapterTitle": "The Earth, India Through a Traveller’s Eyes & A Marriage Proposal",
+      "chapterTitleEn": "Prose Chapters 9–11 Summary & Writers",
+      "source": "BSEB PYQ Bank",
+      "difficulty": "Medium"
+    },
+    {
+      "id": "pb-english-m24",
+      "year": "BSEB 2021",
+      "question": "Whom did Benjy marry against his parents' wishes?",
+      "options": [
+        "Florence",
+        "Natalia",
+        "Mary",
+        "Clara"
+      ],
+      "correctIndex": 0,
+      "explanation": "Benjy married Florence, who worked in his poultry business.",
+      "variants": [],
+      "questionEn": "Whom did Benjy marry against his parents' wishes?",
+      "optionsEn": [
+        "Florence",
+        "Natalia",
+        "Mary",
+        "Clara"
+      ],
+      "explanationEn": "Benjy married Florence, who worked in his poultry business.",
+      "chapterId": 3,
+      "chapterTitle": "The Earth, India Through a Traveller’s Eyes & A Marriage Proposal",
+      "chapterTitleEn": "Prose Chapters 9–11 Summary & Writers",
+      "source": "Board High-Yield",
+      "difficulty": "Hard"
+    },
+    {
+      "id": "pb-english-m25",
+      "year": "BSEB 2023",
+      "question": "Pearl S. Buck came to India to see and listen to two groups of people:",
+      "options": [
+        "Young intellectuals and peasants",
+        "Kings and queens",
+        "British officers only",
+        "Soldiers and merchants"
+      ],
+      "correctIndex": 0,
+      "explanation": "She wanted to meet young intellectuals in cities and peasants in villages.",
+      "variants": [],
+      "questionEn": "Pearl S. Buck came to India to see and listen to two groups of people:",
+      "optionsEn": [
+        "Young intellectuals and peasants",
+        "Kings and queens",
+        "British officers only",
+        "Soldiers and merchants"
+      ],
+      "explanationEn": "She wanted to meet young intellectuals in cities and peasants in villages.",
+      "chapterId": 3,
+      "chapterTitle": "The Earth, India Through a Traveller’s Eyes & A Marriage Proposal",
+      "chapterTitleEn": "Prose Chapters 9–11 Summary & Writers",
+      "source": "NCERT Exemplar",
+      "difficulty": "Easy"
+    },
+    {
+      "id": "pb-english-m26",
+      "year": "BSEB 2025",
+      "question": "Anton Chekhov was a ______ by profession before becoming a great dramatist.",
+      "options": [
+        "doctor (physician)",
+        "teacher",
+        "lawyer",
+        "soldier"
+      ],
+      "correctIndex": 0,
+      "explanation": "Chekhov was a medical doctor by profession.",
+      "variants": [],
+      "questionEn": "Anton Chekhov was a ______ by profession before becoming a great dramatist.",
+      "optionsEn": [
+        "doctor (physician)",
+        "teacher",
+        "lawyer",
+        "soldier"
+      ],
+      "explanationEn": "Chekhov was a medical doctor by profession.",
+      "chapterId": 3,
+      "chapterTitle": "The Earth, India Through a Traveller’s Eyes & A Marriage Proposal",
+      "chapterTitleEn": "Prose Chapters 9–11 Summary & Writers",
+      "source": "BSEB PYQ Bank",
+      "difficulty": "Medium"
+    },
+    {
+      "id": "pb-english-m27",
+      "year": "2027 Expected",
+      "question": "From whom did Johnson rent his four acres of land in 'The Earth'?",
+      "options": [
+        "Sanders",
+        "Lomov",
+        "Choobookov",
+        "Seibei"
+      ],
+      "correctIndex": 0,
+      "explanation": "Johnson rented the 4 acres from Sanders, which Benjy later bought.",
+      "variants": [],
+      "questionEn": "From whom did Johnson rent his four acres of land in 'The Earth'?",
+      "optionsEn": [
+        "Sanders",
+        "Lomov",
+        "Choobookov",
+        "Seibei"
+      ],
+      "explanationEn": "Johnson rented the 4 acres from Sanders, which Benjy later bought.",
+      "chapterId": 3,
+      "chapterTitle": "The Earth, India Through a Traveller’s Eyes & A Marriage Proposal",
+      "chapterTitleEn": "Prose Chapters 9–11 Summary & Writers",
+      "source": "Board High-Yield",
+      "difficulty": "Hard"
+    },
+    {
+      "id": "pb-english-m28",
+      "year": "BSEB 2012, 2016, 2020, 2024",
+      "question": "John Donne is famously known as a ______ poet.",
+      "options": [
+        "Metaphysical",
+        "Romantic",
+        "War",
+        "Nature"
+      ],
+      "correctIndex": 0,
+      "explanation": "John Donne is the pioneer of Metaphysical poetry.",
+      "variants": [],
+      "questionEn": "John Donne is famously known as a ______ poet.",
+      "optionsEn": [
+        "Metaphysical",
+        "Romantic",
+        "War",
+        "Nature"
+      ],
+      "explanationEn": "John Donne is the pioneer of Metaphysical poetry.",
+      "chapterId": 4,
+      "chapterTitle": "Sweetest Love, Song of Myself, Now the Leaves, Ode to Autumn & An Epitaph",
+      "chapterTitleEn": "Poetry Chapters 1–5 Summary & Poets",
+      "source": "NCERT Exemplar",
+      "difficulty": "Easy"
+    },
+    {
+      "id": "pb-english-m29",
+      "year": "BSEB 2013, 2017, 2021, 2025",
+      "question": "'Leaves of Grass' is a famous collection of poems by:",
+      "options": [
+        "Walt Whitman",
+        "John Keats",
+        "W. H. Auden",
+        "T. S. Eliot"
+      ],
+      "correctIndex": 0,
+      "explanation": "Walt Whitman published 'Leaves of Grass' in 1855.",
+      "variants": [],
+      "questionEn": "'Leaves of Grass' is a famous collection of poems by:",
+      "optionsEn": [
+        "Walt Whitman",
+        "John Keats",
+        "W. H. Auden",
+        "T. S. Eliot"
+      ],
+      "explanationEn": "Walt Whitman published 'Leaves of Grass' in 1855.",
+      "chapterId": 4,
+      "chapterTitle": "Sweetest Love, Song of Myself, Now the Leaves, Ode to Autumn & An Epitaph",
+      "chapterTitleEn": "Poetry Chapters 1–5 Summary & Poets",
+      "source": "BSEB PYQ Bank",
+      "difficulty": "Medium"
+    },
+    {
+      "id": "pb-english-m30",
+      "year": "BSEB 2014, 2018, 2022, 2026",
+      "question": "W. H. Auden won the Pulitzer Prize in 1948 for his collection:",
+      "options": [
+        "The Age of Anxiety",
+        "Leaves of Grass",
+        "The Waste Land",
+        "Songs for Children"
+      ],
+      "correctIndex": 0,
+      "explanation": "Auden won the 1948 Pulitzer Prize for 'The Age of Anxiety'.",
+      "variants": [],
+      "questionEn": "W. H. Auden won the Pulitzer Prize in 1948 for his collection:",
+      "optionsEn": [
+        "The Age of Anxiety",
+        "Leaves of Grass",
+        "The Waste Land",
+        "Songs for Children"
+      ],
+      "explanationEn": "Auden won the 1948 Pulitzer Prize for 'The Age of Anxiety'.",
+      "chapterId": 4,
+      "chapterTitle": "Sweetest Love, Song of Myself, Now the Leaves, Ode to Autumn & An Epitaph",
+      "chapterTitleEn": "Poetry Chapters 1–5 Summary & Poets",
+      "source": "Board High-Yield",
+      "difficulty": "Hard"
+    },
+    {
+      "id": "pb-english-m31",
+      "year": "BSEB 2015, 2019, 2023",
+      "question": "'Season of mists and mellow fruitfulness' is the opening line of:",
+      "options": [
+        "Ode to Autumn",
+        "An Epitaph",
+        "Song of Myself",
+        "The Soldier"
+      ],
+      "correctIndex": 0,
+      "explanation": "This famous opening line belongs to John Keats's 'Ode to Autumn'.",
+      "variants": [],
+      "questionEn": "'Season of mists and mellow fruitfulness' is the opening line of:",
+      "optionsEn": [
+        "Ode to Autumn",
+        "An Epitaph",
+        "Song of Myself",
+        "The Soldier"
+      ],
+      "explanationEn": "This famous opening line belongs to John Keats's 'Ode to Autumn'.",
+      "chapterId": 4,
+      "chapterTitle": "Sweetest Love, Song of Myself, Now the Leaves, Ode to Autumn & An Epitaph",
+      "chapterTitleEn": "Poetry Chapters 1–5 Summary & Poets",
+      "source": "NCERT Exemplar",
+      "difficulty": "Easy"
+    },
+    {
+      "id": "pb-english-m32",
+      "year": "BSEB 2016, 2020, 2024",
+      "question": "Walter de la Mare received the Order of Merit from Queen Elizabeth II in:",
+      "options": [
+        "1953",
+        "1948",
+        "1950",
+        "1964"
+      ],
+      "correctIndex": 0,
+      "explanation": "Queen Elizabeth II honoured him with the Order of Merit in 1953.",
+      "variants": [],
+      "questionEn": "Walter de la Mare received the Order of Merit from Queen Elizabeth II in:",
+      "optionsEn": [
+        "1953",
+        "1948",
+        "1950",
+        "1964"
+      ],
+      "explanationEn": "Queen Elizabeth II honoured him with the Order of Merit in 1953.",
+      "chapterId": 4,
+      "chapterTitle": "Sweetest Love, Song of Myself, Now the Leaves, Ode to Autumn & An Epitaph",
+      "chapterTitleEn": "Poetry Chapters 1–5 Summary & Poets",
+      "source": "BSEB PYQ Bank",
+      "difficulty": "Medium"
+    },
+    {
+      "id": "pb-english-m33",
+      "year": "BSEB 2021",
+      "question": "In 'Song of Myself', how old is the speaker Walt Whitman?",
+      "options": [
+        "37 years",
+        "30 years",
+        "45 years",
+        "27 years"
+      ],
+      "correctIndex": 0,
+      "explanation": "Whitman writes: 'I, now thirty-seven years old in perfect health begin.'",
+      "variants": [],
+      "questionEn": "In 'Song of Myself', how old is the speaker Walt Whitman?",
+      "optionsEn": [
+        "37 years",
+        "30 years",
+        "45 years",
+        "27 years"
+      ],
+      "explanationEn": "Whitman writes: 'I, now thirty-seven years old in perfect health begin.'",
+      "chapterId": 4,
+      "chapterTitle": "Sweetest Love, Song of Myself, Now the Leaves, Ode to Autumn & An Epitaph",
+      "chapterTitleEn": "Poetry Chapters 1–5 Summary & Poets",
+      "source": "Board High-Yield",
+      "difficulty": "Hard"
+    },
+    {
+      "id": "pb-english-m34",
+      "year": "BSEB 2023",
+      "question": "In 'Now the Leaves are Falling Fast', the 'whispering neighbours' symbolize:",
+      "options": [
+        "Agents of death",
+        "Friendly villagers",
+        "School teachers",
+        "Rich landlords"
+      ],
+      "correctIndex": 0,
+      "explanation": "Whispering neighbours stand for the messengers of death.",
+      "variants": [],
+      "questionEn": "In 'Now the Leaves are Falling Fast', the 'whispering neighbours' symbolize:",
+      "optionsEn": [
+        "Agents of death",
+        "Friendly villagers",
+        "School teachers",
+        "Rich landlords"
+      ],
+      "explanationEn": "Whispering neighbours stand for the messengers of death.",
+      "chapterId": 4,
+      "chapterTitle": "Sweetest Love, Song of Myself, Now the Leaves, Ode to Autumn & An Epitaph",
+      "chapterTitleEn": "Poetry Chapters 1–5 Summary & Poets",
+      "source": "NCERT Exemplar",
+      "difficulty": "Easy"
+    },
+    {
+      "id": "pb-english-m35",
+      "year": "BSEB 2025",
+      "question": "John Keats died of tuberculosis at the young age of:",
+      "options": [
+        "26 years",
+        "36 years",
+        "46 years",
+        "50 years"
+      ],
+      "correctIndex": 0,
+      "explanation": "John Keats (1795–1821) died of tuberculosis at just 26.",
+      "variants": [],
+      "questionEn": "John Keats died of tuberculosis at the young age of:",
+      "optionsEn": [
+        "26 years",
+        "36 years",
+        "46 years",
+        "50 years"
+      ],
+      "explanationEn": "John Keats (1795–1821) died of tuberculosis at just 26.",
+      "chapterId": 4,
+      "chapterTitle": "Sweetest Love, Song of Myself, Now the Leaves, Ode to Autumn & An Epitaph",
+      "chapterTitleEn": "Poetry Chapters 1–5 Summary & Poets",
+      "source": "BSEB PYQ Bank",
+      "difficulty": "Medium"
+    },
+    {
+      "id": "pb-english-m36",
+      "year": "2027 Expected",
+      "question": "In 'An Epitaph', the most beautiful lady belonged to the:",
+      "options": [
+        "West Country",
+        "East Country",
+        "North Country",
+        "South Country"
+      ],
+      "correctIndex": 0,
+      "explanation": "The poem mourns 'a lady of the West Country'.",
+      "variants": [],
+      "questionEn": "In 'An Epitaph', the most beautiful lady belonged to the:",
+      "optionsEn": [
+        "West Country",
+        "East Country",
+        "North Country",
+        "South Country"
+      ],
+      "explanationEn": "The poem mourns 'a lady of the West Country'.",
+      "chapterId": 4,
+      "chapterTitle": "Sweetest Love, Song of Myself, Now the Leaves, Ode to Autumn & An Epitaph",
+      "chapterTitleEn": "Poetry Chapters 1–5 Summary & Poets",
+      "source": "Board High-Yield",
+      "difficulty": "Hard"
+    },
+    {
+      "id": "pb-english-ext-m1",
+      "year": "BSEB 2018, 2022, 2025",
+      "question": "Who wrote \"Indian Civilization and Culture\"?",
+      "options": [
+        "Dr. Zakir Husain",
+        "Mahatma Gandhi",
+        "Jawaharlal Nehru",
+        "Dr. Rajendra Prasad"
+      ],
+      "correctIndex": 1,
+      "explanation": "Mahatma Gandhi authored \"Indian Civilization and Culture\", contrasting moral Indian heritage with Western materialism.",
+      "variants": [],
+      "chapterId": 1,
+      "chapterTitle": "Indian Civilization, Bharat is My Home, A Pinch of Snuff & I Have a Dream",
+      "chapterTitleEn": "Prose Chapters 1–4 Summary & Writers",
+      "source": "BSEB PYQ Bank",
+      "difficulty": "Easy",
+      "questionEn": "Who wrote \"Indian Civilization and Culture\"?",
+      "optionsEn": [
+        "Dr. Zakir Husain",
+        "Mahatma Gandhi",
+        "Jawaharlal Nehru",
+        "Dr. Rajendra Prasad"
+      ],
+      "explanationEn": "Mahatma Gandhi authored \"Indian Civilization and Culture\", contrasting moral Indian heritage with Western materialism."
+    },
+    {
+      "id": "pb-english-ext-m2",
+      "year": "BSEB 2019, 2024",
+      "question": "\"Bharat is My Home\" is an extract from the speech delivered by Dr. Zakir Husain in:",
+      "options": [
+        "1947",
+        "1950",
+        "1967",
+        "1969"
+      ],
+      "correctIndex": 2,
+      "explanation": "Dr. Zakir Husain delivered this oath-taking speech in 1967 upon becoming the 3rd President of India.",
+      "variants": [],
+      "chapterId": 1,
+      "chapterTitle": "Indian Civilization, Bharat is My Home, A Pinch of Snuff & I Have a Dream",
+      "chapterTitleEn": "Prose Chapters 1–4 Summary & Writers",
+      "source": "Board High-Yield",
+      "difficulty": "Medium",
+      "questionEn": "\"Bharat is My Home\" is an extract from the speech delivered by Dr. Zakir Husain in:",
+      "optionsEn": [
+        "1947",
+        "1950",
+        "1967",
+        "1969"
+      ],
+      "explanationEn": "Dr. Zakir Husain delivered this oath-taking speech in 1967 upon becoming the 3rd President of India."
+    },
+    {
+      "id": "pb-english-ext-m3",
+      "year": "BSEB 2021, 2026",
+      "question": "In \"A Pinch of Snuff\", Nanukaka was the narrator’s:",
+      "options": [
+        "Uncle (Maternal)",
+        "Father",
+        "Brother",
+        "Grandfather"
+      ],
+      "correctIndex": 0,
+      "explanation": "Nanukaka was the narrator’s witty maternal uncle (mother’s brother) who came to Delhi to meet ministers.",
+      "variants": [],
+      "chapterId": 1,
+      "chapterTitle": "Indian Civilization, Bharat is My Home, A Pinch of Snuff & I Have a Dream",
+      "chapterTitleEn": "Prose Chapters 1–4 Summary & Writers",
+      "source": "BSEB PYQ Bank",
+      "difficulty": "Hard",
+      "questionEn": "In \"A Pinch of Snuff\", Nanukaka was the narrator’s:",
+      "optionsEn": [
+        "Uncle (Maternal)",
+        "Father",
+        "Brother",
+        "Grandfather"
+      ],
+      "explanationEn": "Nanukaka was the narrator’s witty maternal uncle (mother’s brother) who came to Delhi to meet ministers."
+    },
+    {
+      "id": "pb-english-ext-m4",
+      "year": "BSEB 2018, 2022, 2025",
+      "question": "Martin Luther King Jr. delivered \"I Have a Dream\" at Lincoln Memorial on:",
+      "options": [
+        "28 August 1963",
+        "15 August 1947",
+        "4 July 1965",
+        "26 January 1960"
+      ],
+      "correctIndex": 0,
+      "explanation": "Martin Luther King Jr. delivered his historic civil rights speech on 28 August 1963 in Washington, D.C.",
+      "variants": [],
+      "chapterId": 1,
+      "chapterTitle": "Indian Civilization, Bharat is My Home, A Pinch of Snuff & I Have a Dream",
+      "chapterTitleEn": "Prose Chapters 1–4 Summary & Writers",
+      "source": "Board High-Yield",
+      "difficulty": "Easy",
+      "questionEn": "Martin Luther King Jr. delivered \"I Have a Dream\" at Lincoln Memorial on:",
+      "optionsEn": [
+        "28 August 1963",
+        "15 August 1947",
+        "4 July 1965",
+        "26 January 1960"
+      ],
+      "explanationEn": "Martin Luther King Jr. delivered his historic civil rights speech on 28 August 1963 in Washington, D.C."
+    },
+    {
+      "id": "pb-english-ext-m5",
+      "year": "BSEB 2019, 2024",
+      "question": "Who is the author of \"Ideas That Have Helped Mankind\"?",
+      "options": [
+        "Bertrand Russell",
+        "H.E. Bates",
+        "Pearl S. Buck",
+        "Shiga Naoya"
+      ],
+      "correctIndex": 0,
+      "explanation": "Nobel Laureate philosopher Bertrand Russell wrote \"Ideas That Have Helped Mankind\".",
+      "variants": [],
+      "chapterId": 1,
+      "chapterTitle": "Indian Civilization, Bharat is My Home, A Pinch of Snuff & I Have a Dream",
+      "chapterTitleEn": "Prose Chapters 1–4 Summary & Writers",
+      "source": "BSEB PYQ Bank",
+      "difficulty": "Medium",
+      "questionEn": "Who is the author of \"Ideas That Have Helped Mankind\"?",
+      "optionsEn": [
+        "Bertrand Russell",
+        "H.E. Bates",
+        "Pearl S. Buck",
+        "Shiga Naoya"
+      ],
+      "explanationEn": "Nobel Laureate philosopher Bertrand Russell wrote \"Ideas That Have Helped Mankind\"."
+    },
+    {
+      "id": "pb-english-ext-m6",
+      "year": "BSEB 2021, 2026",
+      "question": "In \"The Artist\", Seibei was passionately fond of collecting:",
+      "options": [
+        "Stamps",
+        "Gourds",
+        "Coins",
+        "Paintings"
+      ],
+      "correctIndex": 1,
+      "explanation": "Seibei, a 12-year-old Japanese schoolboy in Shiga Naoya’s story, loved polishing symmetrical gourds.",
+      "variants": [],
+      "chapterId": 1,
+      "chapterTitle": "Indian Civilization, Bharat is My Home, A Pinch of Snuff & I Have a Dream",
+      "chapterTitleEn": "Prose Chapters 1–4 Summary & Writers",
+      "source": "Board High-Yield",
+      "difficulty": "Hard",
+      "questionEn": "In \"The Artist\", Seibei was passionately fond of collecting:",
+      "optionsEn": [
+        "Stamps",
+        "Gourds",
+        "Coins",
+        "Paintings"
+      ],
+      "explanationEn": "Seibei, a 12-year-old Japanese schoolboy in Shiga Naoya’s story, loved polishing symmetrical gourds."
+    },
+    {
+      "id": "pb-english-ext-m7",
+      "year": "BSEB 2018, 2022, 2025",
+      "question": "\"A Child is Born\" is written by Australian feminist writer:",
+      "options": [
+        "Dorothy L. Sayers",
+        "Germaine Greer",
+        "Pearl S. Buck",
+        "Kamala Das"
+      ],
+      "correctIndex": 1,
+      "explanation": "Germaine Greer wrote \"A Child is Born\" examining traditional childbirth practices across cultures.",
+      "variants": [],
+      "chapterId": 2,
+      "chapterTitle": "Ideas That Have Helped Mankind, The Artist, A Child is Born & How Free is the Press",
+      "chapterTitleEn": "Prose Chapters 5–8 Summary & Writers",
+      "source": "BSEB PYQ Bank",
+      "difficulty": "Easy",
+      "questionEn": "\"A Child is Born\" is written by Australian feminist writer:",
+      "optionsEn": [
+        "Dorothy L. Sayers",
+        "Germaine Greer",
+        "Pearl S. Buck",
+        "Kamala Das"
+      ],
+      "explanationEn": "Germaine Greer wrote \"A Child is Born\" examining traditional childbirth practices across cultures."
+    },
+    {
+      "id": "pb-english-ext-m8",
+      "year": "BSEB 2019, 2024",
+      "question": "Who wrote \"How Free is the Press\"?",
+      "options": [
+        "Dorothy L. Sayers",
+        "Bertrand Russell",
+        "H.E. Bates",
+        "Anton Chekhov"
+      ],
+      "correctIndex": 0,
+      "explanation": "Dorothy L. Sayers analyzed how advertisers and press proprietors limit press freedom.",
+      "variants": [],
+      "chapterId": 2,
+      "chapterTitle": "Ideas That Have Helped Mankind, The Artist, A Child is Born & How Free is the Press",
+      "chapterTitleEn": "Prose Chapters 5–8 Summary & Writers",
+      "source": "Board High-Yield",
+      "difficulty": "Medium",
+      "questionEn": "Who wrote \"How Free is the Press\"?",
+      "optionsEn": [
+        "Dorothy L. Sayers",
+        "Bertrand Russell",
+        "H.E. Bates",
+        "Anton Chekhov"
+      ],
+      "explanationEn": "Dorothy L. Sayers analyzed how advertisers and press proprietors limit press freedom."
+    },
+    {
+      "id": "pb-english-ext-m9",
+      "year": "BSEB 2021, 2026",
+      "question": "In \"The Earth\", Benjy’s parents were named:",
+      "options": [
+        "Johnson and his wife",
+        "Lomov and Natalia",
+        "Chubukov and Anna",
+        "Smith and Mary"
+      ],
+      "correctIndex": 0,
+      "explanation": "Johnson was a simple tenant farmer whose son Benjy grew wealthy from poultry farming.",
+      "variants": [],
+      "chapterId": 2,
+      "chapterTitle": "Ideas That Have Helped Mankind, The Artist, A Child is Born & How Free is the Press",
+      "chapterTitleEn": "Prose Chapters 5–8 Summary & Writers",
+      "source": "BSEB PYQ Bank",
+      "difficulty": "Hard",
+      "questionEn": "In \"The Earth\", Benjy’s parents were named:",
+      "optionsEn": [
+        "Johnson and his wife",
+        "Lomov and Natalia",
+        "Chubukov and Anna",
+        "Smith and Mary"
+      ],
+      "explanationEn": "Johnson was a simple tenant farmer whose son Benjy grew wealthy from poultry farming."
+    },
+    {
+      "id": "pb-english-ext-m10",
+      "year": "BSEB 2018, 2022, 2025",
+      "question": "Pearl S. Buck’s \"India Through a Traveller’s Eyes\" praises Indian:",
+      "options": [
+        "Industrial factories",
+        "Deep religious spirit & family values",
+        "Military power",
+        "Space technology"
+      ],
+      "correctIndex": 1,
+      "explanation": "Pearl S. Buck admired Indian rural simplicity, hospitality, and reverence for spiritual ideals.",
+      "variants": [],
+      "chapterId": 2,
+      "chapterTitle": "Ideas That Have Helped Mankind, The Artist, A Child is Born & How Free is the Press",
+      "chapterTitleEn": "Prose Chapters 5–8 Summary & Writers",
+      "source": "Board High-Yield",
+      "difficulty": "Easy",
+      "questionEn": "Pearl S. Buck’s \"India Through a Traveller’s Eyes\" praises Indian:",
+      "optionsEn": [
+        "Industrial factories",
+        "Deep religious spirit & family values",
+        "Military power",
+        "Space technology"
+      ],
+      "explanationEn": "Pearl S. Buck admired Indian rural simplicity, hospitality, and reverence for spiritual ideals."
+    },
+    {
+      "id": "pb-english-ext-m11",
+      "year": "BSEB 2019, 2024",
+      "question": "\"A Marriage Proposal\" is a one-act comedy written by:",
+      "options": [
+        "Anton Chekhov",
+        "William Shakespeare",
+        "G.B. Shaw",
+        "Oscar Wilde"
+      ],
+      "correctIndex": 0,
+      "explanation": "Russian dramatist Anton Chekhov wrote the humorous play \"A Marriage Proposal\" featuring Lomov, Natalia, and Chubukov.",
+      "variants": [],
+      "chapterId": 2,
+      "chapterTitle": "Ideas That Have Helped Mankind, The Artist, A Child is Born & How Free is the Press",
+      "chapterTitleEn": "Prose Chapters 5–8 Summary & Writers",
+      "source": "BSEB PYQ Bank",
+      "difficulty": "Medium",
+      "questionEn": "\"A Marriage Proposal\" is a one-act comedy written by:",
+      "optionsEn": [
+        "Anton Chekhov",
+        "William Shakespeare",
+        "G.B. Shaw",
+        "Oscar Wilde"
+      ],
+      "explanationEn": "Russian dramatist Anton Chekhov wrote the humorous play \"A Marriage Proposal\" featuring Lomov, Natalia, and Chubukov."
+    },
+    {
+      "id": "pb-english-ext-m12",
+      "year": "BSEB 2021, 2026",
+      "question": "In \"A Marriage Proposal\", the disputed piece of land is called:",
+      "options": [
+        "Green Valley",
+        "Ox Meadows",
+        "Birch Woods",
+        "Red Hills"
+      ],
+      "correctIndex": 1,
+      "explanation": "Lomov and Natalia quarrel fiercely over the ownership of Ox Meadows before proposing.",
+      "variants": [],
+      "chapterId": 2,
+      "chapterTitle": "Ideas That Have Helped Mankind, The Artist, A Child is Born & How Free is the Press",
+      "chapterTitleEn": "Prose Chapters 5–8 Summary & Writers",
+      "source": "Board High-Yield",
+      "difficulty": "Hard",
+      "questionEn": "In \"A Marriage Proposal\", the disputed piece of land is called:",
+      "optionsEn": [
+        "Green Valley",
+        "Ox Meadows",
+        "Birch Woods",
+        "Red Hills"
+      ],
+      "explanationEn": "Lomov and Natalia quarrel fiercely over the ownership of Ox Meadows before proposing."
+    },
+    {
+      "id": "pb-english-ext-m13",
+      "year": "BSEB 2018, 2022, 2025",
+      "question": "\"Sweetest Love, I Do Not Goe\" was composed by the Metaphysical poet:",
+      "options": [
+        "John Donne",
+        "John Keats",
+        "W.H. Auden",
+        "Rupert Brooke"
+      ],
+      "correctIndex": 0,
+      "explanation": "John Donne addressed this tender farewell poem to his wife Anne More before traveling to Europe.",
+      "variants": [],
+      "chapterId": 3,
+      "chapterTitle": "The Earth, India Through a Traveller’s Eyes & A Marriage Proposal",
+      "chapterTitleEn": "Prose Chapters 9–11 Summary & Writers",
+      "source": "BSEB PYQ Bank",
+      "difficulty": "Easy",
+      "questionEn": "\"Sweetest Love, I Do Not Goe\" was composed by the Metaphysical poet:",
+      "optionsEn": [
+        "John Donne",
+        "John Keats",
+        "W.H. Auden",
+        "Rupert Brooke"
+      ],
+      "explanationEn": "John Donne addressed this tender farewell poem to his wife Anne More before traveling to Europe."
+    },
+    {
+      "id": "pb-english-ext-m14",
+      "year": "BSEB 2019, 2024",
+      "question": "\"Song of Myself\" is written by the American \"People’s Poet\":",
+      "options": [
+        "Walt Whitman",
+        "Robert Frost",
+        "T.S. Eliot",
+        "W.H. Auden"
+      ],
+      "correctIndex": 0,
+      "explanation": "Walt Whitman celebrated democracy, nature, and universal brotherhood in \"Song of Myself\" (Leaves of Grass).",
+      "variants": [],
+      "chapterId": 3,
+      "chapterTitle": "The Earth, India Through a Traveller’s Eyes & A Marriage Proposal",
+      "chapterTitleEn": "Prose Chapters 9–11 Summary & Writers",
+      "source": "Board High-Yield",
+      "difficulty": "Medium",
+      "questionEn": "\"Song of Myself\" is written by the American \"People’s Poet\":",
+      "optionsEn": [
+        "Walt Whitman",
+        "Robert Frost",
+        "T.S. Eliot",
+        "W.H. Auden"
+      ],
+      "explanationEn": "Walt Whitman celebrated democracy, nature, and universal brotherhood in \"Song of Myself\" (Leaves of Grass)."
+    },
+    {
+      "id": "pb-english-ext-m15",
+      "year": "BSEB 2021, 2026",
+      "question": "\"Now the Leaves are Falling Fast\" was written by:",
+      "options": [
+        "W.H. Auden",
+        "John Keats",
+        "Walter de la Mare",
+        "D.H. Lawrence"
+      ],
+      "correctIndex": 0,
+      "explanation": "W.H. Auden portrayed human mortality and frustration in modern life in this lyric.",
+      "variants": [],
+      "chapterId": 3,
+      "chapterTitle": "The Earth, India Through a Traveller’s Eyes & A Marriage Proposal",
+      "chapterTitleEn": "Prose Chapters 9–11 Summary & Writers",
+      "source": "BSEB PYQ Bank",
+      "difficulty": "Hard",
+      "questionEn": "\"Now the Leaves are Falling Fast\" was written by:",
+      "optionsEn": [
+        "W.H. Auden",
+        "John Keats",
+        "Walter de la Mare",
+        "D.H. Lawrence"
+      ],
+      "explanationEn": "W.H. Auden portrayed human mortality and frustration in modern life in this lyric."
+    },
+    {
+      "id": "pb-english-ext-m16",
+      "year": "BSEB 2018, 2022, 2025",
+      "question": "\"Ode to Autumn\" is a famous Romantic ode by:",
+      "options": [
+        "William Wordsworth",
+        "John Keats",
+        "P.B. Shelley",
+        "Lord Byron"
+      ],
+      "correctIndex": 1,
+      "explanation": "John Keats called Autumn the \"Season of mists and mellow fruitfulness\".",
+      "variants": [],
+      "chapterId": 3,
+      "chapterTitle": "The Earth, India Through a Traveller’s Eyes & A Marriage Proposal",
+      "chapterTitleEn": "Prose Chapters 9–11 Summary & Writers",
+      "source": "Board High-Yield",
+      "difficulty": "Easy",
+      "questionEn": "\"Ode to Autumn\" is a famous Romantic ode by:",
+      "optionsEn": [
+        "William Wordsworth",
+        "John Keats",
+        "P.B. Shelley",
+        "Lord Byron"
+      ],
+      "explanationEn": "John Keats called Autumn the \"Season of mists and mellow fruitfulness\"."
+    },
+    {
+      "id": "pb-english-ext-m17",
+      "year": "BSEB 2019, 2024",
+      "question": "Who composed \"An Epitaph\"?",
+      "options": [
+        "Walter de la Mare",
+        "Rupert Brooke",
+        "T.S. Eliot",
+        "John Donne"
+      ],
+      "correctIndex": 0,
+      "explanation": "Walter de la Mare wrote \"An Epitaph\" mourning a beautiful lady of the West Country.",
+      "variants": [],
+      "chapterId": 3,
+      "chapterTitle": "The Earth, India Through a Traveller’s Eyes & A Marriage Proposal",
+      "chapterTitleEn": "Prose Chapters 9–11 Summary & Writers",
+      "source": "BSEB PYQ Bank",
+      "difficulty": "Medium",
+      "questionEn": "Who composed \"An Epitaph\"?",
+      "optionsEn": [
+        "Walter de la Mare",
+        "Rupert Brooke",
+        "T.S. Eliot",
+        "John Donne"
+      ],
+      "explanationEn": "Walter de la Mare wrote \"An Epitaph\" mourning a beautiful lady of the West Country."
+    },
+    {
+      "id": "pb-english-ext-m18",
+      "year": "BSEB 2021, 2026",
+      "question": "\"The Soldier\" is a patriotic war sonnet written by:",
+      "options": [
+        "Rupert Brooke",
+        "Wilfred Owen",
+        "W.H. Auden",
+        "D.H. Lawrence"
+      ],
+      "correctIndex": 0,
+      "explanation": "Rupert Brooke wrote \"The Soldier\" during World War I, expressing deep love for England.",
+      "variants": [],
+      "chapterId": 3,
+      "chapterTitle": "The Earth, India Through a Traveller’s Eyes & A Marriage Proposal",
+      "chapterTitleEn": "Prose Chapters 9–11 Summary & Writers",
+      "source": "Board High-Yield",
+      "difficulty": "Hard",
+      "questionEn": "\"The Soldier\" is a patriotic war sonnet written by:",
+      "optionsEn": [
+        "Rupert Brooke",
+        "Wilfred Owen",
+        "W.H. Auden",
+        "D.H. Lawrence"
+      ],
+      "explanationEn": "Rupert Brooke wrote \"The Soldier\" during World War I, expressing deep love for England."
+    },
+    {
+      "id": "pb-english-ext-m19",
+      "year": "BSEB 2018, 2022, 2025",
+      "question": "\"Macavity: The Mystery Cat\" was written by:",
+      "options": [
+        "T.S. Eliot",
+        "Walt Whitman",
+        "John Donne",
+        "Keki N. Daruwalla"
+      ],
+      "correctIndex": 0,
+      "explanation": "T.S. Eliot playfully described Macavity as \"the Napoleon of Crime\" who is never at the crime scene.",
+      "variants": [],
+      "chapterId": 4,
+      "chapterTitle": "Sweetest Love, Song of Myself, Now the Leaves, Ode to Autumn & An Epitaph",
+      "chapterTitleEn": "Poetry Chapters 1–5 Summary & Poets",
+      "source": "BSEB PYQ Bank",
+      "difficulty": "Easy",
+      "questionEn": "\"Macavity: The Mystery Cat\" was written by:",
+      "optionsEn": [
+        "T.S. Eliot",
+        "Walt Whitman",
+        "John Donne",
+        "Keki N. Daruwalla"
+      ],
+      "explanationEn": "T.S. Eliot playfully described Macavity as \"the Napoleon of Crime\" who is never at the crime scene."
+    },
+    {
+      "id": "pb-english-ext-m20",
+      "year": "BSEB 2019, 2024",
+      "question": "\"Fire-Hymn\" is composed by Indo-Anglian poet:",
+      "options": [
+        "Keki N. Daruwalla",
+        "Kamala Das",
+        "Sarojini Naidu",
+        "Nissim Ezekiel"
+      ],
+      "correctIndex": 0,
+      "explanation": "Keki N. Daruwalla, a Zoroastrian (Parsi), wrote \"Fire-Hymn\" about consigning his firstborn to flames.",
+      "variants": [],
+      "chapterId": 4,
+      "chapterTitle": "Sweetest Love, Song of Myself, Now the Leaves, Ode to Autumn & An Epitaph",
+      "chapterTitleEn": "Poetry Chapters 1–5 Summary & Poets",
+      "source": "Board High-Yield",
+      "difficulty": "Medium",
+      "questionEn": "\"Fire-Hymn\" is composed by Indo-Anglian poet:",
+      "optionsEn": [
+        "Keki N. Daruwalla",
+        "Kamala Das",
+        "Sarojini Naidu",
+        "Nissim Ezekiel"
+      ],
+      "explanationEn": "Keki N. Daruwalla, a Zoroastrian (Parsi), wrote \"Fire-Hymn\" about consigning his firstborn to flames."
+    },
+    {
+      "id": "pb-english-ext-m21",
+      "year": "BSEB 2021, 2026",
+      "question": "In D.H. Lawrence’s poem \"Snake\", the snake came to the poet’s water-trough on a:",
+      "options": [
+        "Rainy night",
+        "Hot, hot day in Sicily",
+        "Snowy winter morning",
+        "Spring evening"
+      ],
+      "correctIndex": 1,
+      "explanation": "A golden-brown venomous Sicilian snake came to drink on a hot July day in Taormina, Sicily.",
+      "variants": [],
+      "chapterId": 4,
+      "chapterTitle": "Sweetest Love, Song of Myself, Now the Leaves, Ode to Autumn & An Epitaph",
+      "chapterTitleEn": "Poetry Chapters 1–5 Summary & Poets",
+      "source": "BSEB PYQ Bank",
+      "difficulty": "Hard",
+      "questionEn": "In D.H. Lawrence’s poem \"Snake\", the snake came to the poet’s water-trough on a:",
+      "optionsEn": [
+        "Rainy night",
+        "Hot, hot day in Sicily",
+        "Snowy winter morning",
+        "Spring evening"
+      ],
+      "explanationEn": "A golden-brown venomous Sicilian snake came to drink on a hot July day in Taormina, Sicily."
+    },
+    {
+      "id": "pb-english-ext-m22",
+      "year": "BSEB 2018, 2022, 2025",
+      "question": "\"My Grandmother’s House\" is an autobiographical poem by:",
+      "options": [
+        "Kamala Das",
+        "Sarojini Naidu",
+        "Toru Dutt",
+        "Dorothy L. Sayers"
+      ],
+      "correctIndex": 0,
+      "explanation": "Kamala Das recalls the unconditional love she received in her grandmother’s house in Malabar.",
+      "variants": [],
+      "chapterId": 4,
+      "chapterTitle": "Sweetest Love, Song of Myself, Now the Leaves, Ode to Autumn & An Epitaph",
+      "chapterTitleEn": "Poetry Chapters 1–5 Summary & Poets",
+      "source": "Board High-Yield",
+      "difficulty": "Easy",
+      "questionEn": "\"My Grandmother’s House\" is an autobiographical poem by:",
+      "optionsEn": [
+        "Kamala Das",
+        "Sarojini Naidu",
+        "Toru Dutt",
+        "Dorothy L. Sayers"
+      ],
+      "explanationEn": "Kamala Das recalls the unconditional love she received in her grandmother’s house in Malabar."
+    },
+    {
+      "id": "pb-english-ext-m23",
+      "year": "BSEB 2019, 2024",
+      "question": "The Old English period lasted approximately from:",
+      "options": [
+        "AD 449 to 1066",
+        "AD 1066 to 1500",
+        "AD 1500 to 1800",
+        "AD 1800 to Present"
+      ],
+      "correctIndex": 0,
+      "explanation": "Old English (Anglo-Saxon) began with Germanic invasions in AD 449 and ended with the Norman Conquest in 1066.",
+      "variants": [],
+      "chapterId": 4,
+      "chapterTitle": "Sweetest Love, Song of Myself, Now the Leaves, Ode to Autumn & An Epitaph",
+      "chapterTitleEn": "Poetry Chapters 1–5 Summary & Poets",
+      "source": "BSEB PYQ Bank",
+      "difficulty": "Medium",
+      "questionEn": "The Old English period lasted approximately from:",
+      "optionsEn": [
+        "AD 449 to 1066",
+        "AD 1066 to 1500",
+        "AD 1500 to 1800",
+        "AD 1800 to Present"
+      ],
+      "explanationEn": "Old English (Anglo-Saxon) began with Germanic invasions in AD 449 and ended with the Norman Conquest in 1066."
+    },
+    {
+      "id": "pb-english-ext-m24",
+      "year": "BSEB 2021, 2026",
+      "question": "Who is regarded as the \"Father of English Poetry\"?",
+      "options": [
+        "William Shakespeare",
+        "Geoffrey Chaucer",
+        "John Milton",
+        "John Dryden"
+      ],
+      "correctIndex": 1,
+      "explanation": "Geoffrey Chaucer (author of The Canterbury Tales) is honored as the Father of English Poetry.",
+      "variants": [],
+      "chapterId": 4,
+      "chapterTitle": "Sweetest Love, Song of Myself, Now the Leaves, Ode to Autumn & An Epitaph",
+      "chapterTitleEn": "Poetry Chapters 1–5 Summary & Poets",
+      "source": "Board High-Yield",
+      "difficulty": "Hard",
+      "questionEn": "Who is regarded as the \"Father of English Poetry\"?",
+      "optionsEn": [
+        "William Shakespeare",
+        "Geoffrey Chaucer",
+        "John Milton",
+        "John Dryden"
+      ],
+      "explanationEn": "Geoffrey Chaucer (author of The Canterbury Tales) is honored as the Father of English Poetry."
+    },
+    {
+      "id": "pb-english-ext-m25",
+      "year": "BSEB 2018, 2022, 2025",
+      "question": "The \"Great Vowel Shift\" took place during the transition from:",
+      "options": [
+        "Old to Middle English",
+        "Middle to Modern English",
+        "Latin to French",
+        "Modern to Global English"
+      ],
+      "correctIndex": 1,
+      "explanation": "The Great Vowel Shift (1400–1700) transformed Middle English long vowel pronunciation into Modern English.",
+      "variants": [],
+      "chapterId": 4,
+      "chapterTitle": "Sweetest Love, Song of Myself, Now the Leaves, Ode to Autumn & An Epitaph",
+      "chapterTitleEn": "Poetry Chapters 1–5 Summary & Poets",
+      "source": "BSEB PYQ Bank",
+      "difficulty": "Easy",
+      "questionEn": "The \"Great Vowel Shift\" took place during the transition from:",
+      "optionsEn": [
+        "Old to Middle English",
+        "Middle to Modern English",
+        "Latin to French",
+        "Modern to Global English"
+      ],
+      "explanationEn": "The Great Vowel Shift (1400–1700) transformed Middle English long vowel pronunciation into Modern English."
+    },
+    {
+      "id": "pb-english-ext-m26",
+      "year": "BSEB 2019, 2024",
+      "question": "Who wrote the tragedies \"Macbeth\", \"Hamlet\", and \"Othello\"?",
+      "options": [
+        "Christopher Marlowe",
+        "William Shakespeare",
+        "Ben Jonson",
+        "John Webster"
+      ],
+      "correctIndex": 1,
+      "explanation": "William Shakespeare (1564–1616) authored Macbeth, Hamlet, Othello, and King Lear.",
+      "variants": [],
+      "chapterId": 4,
+      "chapterTitle": "Sweetest Love, Song of Myself, Now the Leaves, Ode to Autumn & An Epitaph",
+      "chapterTitleEn": "Poetry Chapters 1–5 Summary & Poets",
+      "source": "Board High-Yield",
+      "difficulty": "Medium",
+      "questionEn": "Who wrote the tragedies \"Macbeth\", \"Hamlet\", and \"Othello\"?",
+      "optionsEn": [
+        "Christopher Marlowe",
+        "William Shakespeare",
+        "Ben Jonson",
+        "John Webster"
+      ],
+      "explanationEn": "William Shakespeare (1564–1616) authored Macbeth, Hamlet, Othello, and King Lear."
+    },
+    {
+      "id": "pb-english-ext-m27",
+      "year": "BSEB 2021, 2026",
+      "question": "Choose the correct passive voice: \"He writes a letter.\"",
+      "options": [
+        "A letter is written by him.",
+        "A letter was written by him.",
+        "A letter has been written by him.",
+        "A letter is being written by him."
+      ],
+      "correctIndex": 0,
+      "explanation": "Simple present active (writes) changes to passive: is/am/are + V3 (is written).",
+      "variants": [],
+      "chapterId": 5,
+      "chapterTitle": "The Soldier, Macavity, Fire-Hymn, Snake & My Grandmother’s House",
+      "chapterTitleEn": "Poetry Chapters 6–10 Summary & Poets",
+      "source": "BSEB PYQ Bank",
+      "difficulty": "Hard",
+      "questionEn": "Choose the correct passive voice: \"He writes a letter.\"",
+      "optionsEn": [
+        "A letter is written by him.",
+        "A letter was written by him.",
+        "A letter has been written by him.",
+        "A letter is being written by him."
+      ],
+      "explanationEn": "Simple present active (writes) changes to passive: is/am/are + V3 (is written)."
+    },
+    {
+      "id": "pb-english-ext-m28",
+      "year": "BSEB 2018, 2022, 2025",
+      "question": "Choose the correct passive voice: \"Someone has stolen my watch.\"",
+      "options": [
+        "My watch was stolen.",
+        "My watch has been stolen.",
+        "My watch had been stolen.",
+        "My watch is stolen."
+      ],
+      "correctIndex": 1,
+      "explanation": "Present perfect active (has stolen) becomes present perfect passive (has been stolen).",
+      "variants": [],
+      "chapterId": 5,
+      "chapterTitle": "The Soldier, Macavity, Fire-Hymn, Snake & My Grandmother’s House",
+      "chapterTitleEn": "Poetry Chapters 6–10 Summary & Poets",
+      "source": "Board High-Yield",
+      "difficulty": "Easy",
+      "questionEn": "Choose the correct passive voice: \"Someone has stolen my watch.\"",
+      "optionsEn": [
+        "My watch was stolen.",
+        "My watch has been stolen.",
+        "My watch had been stolen.",
+        "My watch is stolen."
+      ],
+      "explanationEn": "Present perfect active (has stolen) becomes present perfect passive (has been stolen)."
+    },
+    {
+      "id": "pb-english-ext-m29",
+      "year": "BSEB 2019, 2024",
+      "question": "Choose the correct indirect narration: He said to me, \"I am busy.\"",
+      "options": [
+        "He told me that he is busy.",
+        "He told me that he was busy.",
+        "He asked me that he was busy.",
+        "He told me that I was busy."
+      ],
+      "correctIndex": 1,
+      "explanation": "When reporting verb is in past tense (said to -> told), \"I am\" shifts to \"he was\".",
+      "variants": [],
+      "chapterId": 5,
+      "chapterTitle": "The Soldier, Macavity, Fire-Hymn, Snake & My Grandmother’s House",
+      "chapterTitleEn": "Poetry Chapters 6–10 Summary & Poets",
+      "source": "BSEB PYQ Bank",
+      "difficulty": "Medium",
+      "questionEn": "Choose the correct indirect narration: He said to me, \"I am busy.\"",
+      "optionsEn": [
+        "He told me that he is busy.",
+        "He told me that he was busy.",
+        "He asked me that he was busy.",
+        "He told me that I was busy."
+      ],
+      "explanationEn": "When reporting verb is in past tense (said to -> told), \"I am\" shifts to \"he was\"."
+    },
+    {
+      "id": "pb-english-ext-m30",
+      "year": "BSEB 2021, 2026",
+      "question": "Choose the correct indirect narration: She said, \"The sun rises in the east.\"",
+      "options": [
+        "She said that the sun rose in the east.",
+        "She said that the sun rises in the east.",
+        "She told that the sun had risen in the east.",
+        "She asked if the sun rises in the east."
+      ],
+      "correctIndex": 1,
+      "explanation": "Universal truths never change tense in indirect speech.",
+      "variants": [],
+      "chapterId": 5,
+      "chapterTitle": "The Soldier, Macavity, Fire-Hymn, Snake & My Grandmother’s House",
+      "chapterTitleEn": "Poetry Chapters 6–10 Summary & Poets",
+      "source": "Board High-Yield",
+      "difficulty": "Hard",
+      "questionEn": "Choose the correct indirect narration: She said, \"The sun rises in the east.\"",
+      "optionsEn": [
+        "She said that the sun rose in the east.",
+        "She said that the sun rises in the east.",
+        "She told that the sun had risen in the east.",
+        "She asked if the sun rises in the east."
+      ],
+      "explanationEn": "Universal truths never change tense in indirect speech."
+    },
+    {
+      "id": "pb-english-ext-m31",
+      "year": "BSEB 2018, 2022, 2025",
+      "question": "Choose the correct tense: \"It ____ since morning.\"",
+      "options": [
+        "is raining",
+        "has been raining",
+        "rained",
+        "rains"
+      ],
+      "correctIndex": 1,
+      "explanation": "\"Since morning\" takes Present Perfect Continuous tense (has been raining).",
+      "variants": [],
+      "chapterId": 5,
+      "chapterTitle": "The Soldier, Macavity, Fire-Hymn, Snake & My Grandmother’s House",
+      "chapterTitleEn": "Poetry Chapters 6–10 Summary & Poets",
+      "source": "BSEB PYQ Bank",
+      "difficulty": "Easy",
+      "questionEn": "Choose the correct tense: \"It ____ since morning.\"",
+      "optionsEn": [
+        "is raining",
+        "has been raining",
+        "rained",
+        "rains"
+      ],
+      "explanationEn": "\"Since morning\" takes Present Perfect Continuous tense (has been raining)."
+    },
+    {
+      "id": "pb-english-ext-m32",
+      "year": "BSEB 2019, 2024",
+      "question": "Choose the correct tense: \"The patient ____ before the doctor arrived.\"",
+      "options": [
+        "died",
+        "had died",
+        "has died",
+        "dies"
+      ],
+      "correctIndex": 1,
+      "explanation": "An action completed before another past action uses Past Perfect (had died).",
+      "variants": [],
+      "chapterId": 5,
+      "chapterTitle": "The Soldier, Macavity, Fire-Hymn, Snake & My Grandmother’s House",
+      "chapterTitleEn": "Poetry Chapters 6–10 Summary & Poets",
+      "source": "Board High-Yield",
+      "difficulty": "Medium",
+      "questionEn": "Choose the correct tense: \"The patient ____ before the doctor arrived.\"",
+      "optionsEn": [
+        "died",
+        "had died",
+        "has died",
+        "dies"
+      ],
+      "explanationEn": "An action completed before another past action uses Past Perfect (had died)."
+    },
+    {
+      "id": "pb-english-ext-m33",
+      "year": "BSEB 2021, 2026",
+      "question": "Choose the correct article: \"He is ____ honest man.\"",
+      "options": [
+        "a",
+        "an",
+        "the",
+        "no article"
+      ],
+      "correctIndex": 1,
+      "explanation": "\"Honest\" begins with a silent \"h\" and a vowel sound (/ɒ/), so \"an\" is used.",
+      "variants": [],
+      "chapterId": 5,
+      "chapterTitle": "The Soldier, Macavity, Fire-Hymn, Snake & My Grandmother’s House",
+      "chapterTitleEn": "Poetry Chapters 6–10 Summary & Poets",
+      "source": "BSEB PYQ Bank",
+      "difficulty": "Hard",
+      "questionEn": "Choose the correct article: \"He is ____ honest man.\"",
+      "optionsEn": [
+        "a",
+        "an",
+        "the",
+        "no article"
+      ],
+      "explanationEn": "\"Honest\" begins with a silent \"h\" and a vowel sound (/ɒ/), so \"an\" is used."
+    },
+    {
+      "id": "pb-english-ext-m34",
+      "year": "BSEB 2018, 2022, 2025",
+      "question": "Choose the correct article: \"____ Ganga is a sacred river.\"",
+      "options": [
+        "A",
+        "An",
+        "The",
+        "No article"
+      ],
+      "correctIndex": 2,
+      "explanation": "The definite article \"The\" is always used before names of rivers.",
+      "variants": [],
+      "chapterId": 5,
+      "chapterTitle": "The Soldier, Macavity, Fire-Hymn, Snake & My Grandmother’s House",
+      "chapterTitleEn": "Poetry Chapters 6–10 Summary & Poets",
+      "source": "Board High-Yield",
+      "difficulty": "Easy",
+      "questionEn": "Choose the correct article: \"____ Ganga is a sacred river.\"",
+      "optionsEn": [
+        "A",
+        "An",
+        "The",
+        "No article"
+      ],
+      "explanationEn": "The definite article \"The\" is always used before names of rivers."
+    },
+    {
+      "id": "pb-english-ext-m35",
+      "year": "BSEB 2019, 2024",
+      "question": "Choose the correct preposition: \"He is fond ____ music.\"",
+      "options": [
+        "in",
+        "of",
+        "at",
+        "with"
+      ],
+      "correctIndex": 1,
+      "explanation": "The adjective \"fond\" is always followed by the preposition \"of\".",
+      "variants": [],
+      "chapterId": 5,
+      "chapterTitle": "The Soldier, Macavity, Fire-Hymn, Snake & My Grandmother’s House",
+      "chapterTitleEn": "Poetry Chapters 6–10 Summary & Poets",
+      "source": "BSEB PYQ Bank",
+      "difficulty": "Medium",
+      "questionEn": "Choose the correct preposition: \"He is fond ____ music.\"",
+      "optionsEn": [
+        "in",
+        "of",
+        "at",
+        "with"
+      ],
+      "explanationEn": "The adjective \"fond\" is always followed by the preposition \"of\"."
+    },
+    {
+      "id": "pb-english-ext-m36",
+      "year": "BSEB 2021, 2026",
+      "question": "Choose the correct preposition: \"Divide the sweets ____ the two brothers.\"",
+      "options": [
+        "among",
+        "between",
+        "into",
+        "from"
+      ],
+      "correctIndex": 1,
+      "explanation": "\"Between\" is used for two persons/things; \"among\" is used for more than two.",
+      "variants": [],
+      "chapterId": 5,
+      "chapterTitle": "The Soldier, Macavity, Fire-Hymn, Snake & My Grandmother’s House",
+      "chapterTitleEn": "Poetry Chapters 6–10 Summary & Poets",
+      "source": "Board High-Yield",
+      "difficulty": "Hard",
+      "questionEn": "Choose the correct preposition: \"Divide the sweets ____ the two brothers.\"",
+      "optionsEn": [
+        "among",
+        "between",
+        "into",
+        "from"
+      ],
+      "explanationEn": "\"Between\" is used for two persons/things; \"among\" is used for more than two."
+    },
+    {
+      "id": "pb-english-ext-m37",
+      "year": "BSEB 2018, 2022, 2025",
+      "question": "Choose the correct preposition: \"She is senior ____ me by two years.\"",
+      "options": [
+        "than",
+        "to",
+        "from",
+        "of"
+      ],
+      "correctIndex": 1,
+      "explanation": "Latin comparatives (senior, junior, superior, inferior, prefer) take \"to\", never \"than\".",
+      "variants": [],
+      "chapterId": 5,
+      "chapterTitle": "The Soldier, Macavity, Fire-Hymn, Snake & My Grandmother’s House",
+      "chapterTitleEn": "Poetry Chapters 6–10 Summary & Poets",
+      "source": "BSEB PYQ Bank",
+      "difficulty": "Easy",
+      "questionEn": "Choose the correct preposition: \"She is senior ____ me by two years.\"",
+      "optionsEn": [
+        "than",
+        "to",
+        "from",
+        "of"
+      ],
+      "explanationEn": "Latin comparatives (senior, junior, superior, inferior, prefer) take \"to\", never \"than\"."
+    },
+    {
+      "id": "pb-english-ext-m38",
+      "year": "BSEB 2019, 2024",
+      "question": "Choose the correct modal: \"We ____ obey the traffic rules.\"",
+      "options": [
+        "might",
+        "must",
+        "could",
+        "dare"
+      ],
+      "correctIndex": 1,
+      "explanation": "\"Must\" expresses strong moral or legal obligation.",
+      "variants": [],
+      "chapterId": 5,
+      "chapterTitle": "The Soldier, Macavity, Fire-Hymn, Snake & My Grandmother’s House",
+      "chapterTitleEn": "Poetry Chapters 6–10 Summary & Poets",
+      "source": "Board High-Yield",
+      "difficulty": "Medium",
+      "questionEn": "Choose the correct modal: \"We ____ obey the traffic rules.\"",
+      "optionsEn": [
+        "might",
+        "must",
+        "could",
+        "dare"
+      ],
+      "explanationEn": "\"Must\" expresses strong moral or legal obligation."
+    },
+    {
+      "id": "pb-english-ext-m39",
+      "year": "BSEB 2021, 2026",
+      "question": "Choose the correct modal: \"____ God bless you!\"",
+      "options": [
+        "Can",
+        "May",
+        "Must",
+        "Should"
+      ],
+      "correctIndex": 1,
+      "explanation": "\"May\" is used to express wishes, prayers, and blessings.",
+      "variants": [],
+      "chapterId": 5,
+      "chapterTitle": "The Soldier, Macavity, Fire-Hymn, Snake & My Grandmother’s House",
+      "chapterTitleEn": "Poetry Chapters 6–10 Summary & Poets",
+      "source": "BSEB PYQ Bank",
+      "difficulty": "Hard",
+      "questionEn": "Choose the correct modal: \"____ God bless you!\"",
+      "optionsEn": [
+        "Can",
+        "May",
+        "Must",
+        "Should"
+      ],
+      "explanationEn": "\"May\" is used to express wishes, prayers, and blessings."
+    },
+    {
+      "id": "pb-english-ext-m40",
+      "year": "BSEB 2018, 2022, 2025",
+      "question": "Choose the correct subject-verb agreement: \"Neither Ravi nor his friends ____ present.\"",
+      "options": [
+        "is",
+        "was",
+        "were",
+        "has been"
+      ],
+      "correctIndex": 2,
+      "explanation": "With \"neither...nor\", the verb agrees with the nearer subject (\"his friends\" -> plural \"were\").",
+      "variants": [],
+      "chapterId": 5,
+      "chapterTitle": "The Soldier, Macavity, Fire-Hymn, Snake & My Grandmother’s House",
+      "chapterTitleEn": "Poetry Chapters 6–10 Summary & Poets",
+      "source": "Board High-Yield",
+      "difficulty": "Easy",
+      "questionEn": "Choose the correct subject-verb agreement: \"Neither Ravi nor his friends ____ present.\"",
+      "optionsEn": [
+        "is",
+        "was",
+        "were",
+        "has been"
+      ],
+      "explanationEn": "With \"neither...nor\", the verb agrees with the nearer subject (\"his friends\" -> plural \"were\")."
+    },
+    {
+      "id": "pb-english-ext-m41",
+      "year": "BSEB 2019, 2024",
+      "question": "Choose the correct subject-verb agreement: \"Slow and steady ____ the race.\"",
+      "options": [
+        "win",
+        "wins",
+        "winning",
+        "have won"
+      ],
+      "correctIndex": 1,
+      "explanation": "When two nouns express a single idea, a singular verb (\"wins\") is used.",
+      "variants": [],
+      "chapterId": 5,
+      "chapterTitle": "The Soldier, Macavity, Fire-Hymn, Snake & My Grandmother’s House",
+      "chapterTitleEn": "Poetry Chapters 6–10 Summary & Poets",
+      "source": "BSEB PYQ Bank",
+      "difficulty": "Medium",
+      "questionEn": "Choose the correct subject-verb agreement: \"Slow and steady ____ the race.\"",
+      "optionsEn": [
+        "win",
+        "wins",
+        "winning",
+        "have won"
+      ],
+      "explanationEn": "When two nouns express a single idea, a singular verb (\"wins\") is used."
+    },
+    {
+      "id": "pb-english-ext-m42",
+      "year": "BSEB 2021, 2026",
+      "question": "Choose the correctly spelled word:",
+      "options": [
+        "Comittee",
+        "Committee",
+        "Commitee",
+        "Comitee"
+      ],
+      "correctIndex": 1,
+      "explanation": "\"Committee\" has double m, double t, and double e.",
+      "variants": [],
+      "chapterId": 5,
+      "chapterTitle": "The Soldier, Macavity, Fire-Hymn, Snake & My Grandmother’s House",
+      "chapterTitleEn": "Poetry Chapters 6–10 Summary & Poets",
+      "source": "Board High-Yield",
+      "difficulty": "Hard",
+      "questionEn": "Choose the correctly spelled word:",
+      "optionsEn": [
+        "Comittee",
+        "Committee",
+        "Commitee",
+        "Comitee"
+      ],
+      "explanationEn": "\"Committee\" has double m, double t, and double e."
+    },
+    {
+      "id": "pb-english-ext-m44",
+      "year": "BSEB 2019, 2024",
+      "question": "Choose the synonym of \"Enormous\":",
+      "options": [
+        "Tiny",
+        "Huge",
+        "Weak",
+        "Narrow"
+      ],
+      "correctIndex": 1,
+      "explanation": "\"Enormous\" means very large or huge.",
+      "variants": [],
+      "chapterId": 5,
+      "chapterTitle": "The Soldier, Macavity, Fire-Hymn, Snake & My Grandmother’s House",
+      "chapterTitleEn": "Poetry Chapters 6–10 Summary & Poets",
+      "source": "Board High-Yield",
+      "difficulty": "Medium",
+      "questionEn": "Choose the synonym of \"Enormous\":",
+      "optionsEn": [
+        "Tiny",
+        "Huge",
+        "Weak",
+        "Narrow"
+      ],
+      "explanationEn": "\"Enormous\" means very large or huge."
+    },
+    {
+      "id": "pb-english-ext-m45",
+      "year": "BSEB 2021, 2026",
+      "question": "Choose the antonym of \"Ancient\":",
+      "options": [
+        "Old",
+        "Modern",
+        "Historic",
+        "Antique"
+      ],
+      "correctIndex": 1,
+      "explanation": "The opposite of \"Ancient\" is \"Modern\".",
+      "variants": [],
+      "chapterId": 5,
+      "chapterTitle": "The Soldier, Macavity, Fire-Hymn, Snake & My Grandmother’s House",
+      "chapterTitleEn": "Poetry Chapters 6–10 Summary & Poets",
+      "source": "BSEB PYQ Bank",
+      "difficulty": "Hard",
+      "questionEn": "Choose the antonym of \"Ancient\":",
+      "optionsEn": [
+        "Old",
+        "Modern",
+        "Historic",
+        "Antique"
+      ],
+      "explanationEn": "The opposite of \"Ancient\" is \"Modern\"."
+    },
+    {
+      "id": "pb-english-ext-m46",
+      "year": "BSEB 2018, 2022, 2025",
+      "question": "Choose the antonym of \"Optimist\":",
+      "options": [
+        "Idealist",
+        "Pessimist",
+        "Realist",
+        "Activist"
+      ],
+      "correctIndex": 1,
+      "explanation": "An optimist looks at the bright side; a pessimist looks at the dark side.",
+      "variants": [],
+      "chapterId": 5,
+      "chapterTitle": "The Soldier, Macavity, Fire-Hymn, Snake & My Grandmother’s House",
+      "chapterTitleEn": "Poetry Chapters 6–10 Summary & Poets",
+      "source": "Board High-Yield",
+      "difficulty": "Easy",
+      "questionEn": "Choose the antonym of \"Optimist\":",
+      "optionsEn": [
+        "Idealist",
+        "Pessimist",
+        "Realist",
+        "Activist"
+      ],
+      "explanationEn": "An optimist looks at the bright side; a pessimist looks at the dark side."
+    },
+    {
+      "id": "pb-english-ext-m47",
+      "year": "BSEB 2019, 2024",
+      "question": "What does the idiom \"A bed of roses\" mean?",
+      "options": [
+        "A thorny path",
+        "An easy and comfortable situation",
+        "A flower garden",
+        "A dangerous task"
+      ],
+      "correctIndex": 1,
+      "explanation": "\"A bed of roses\" means a very comfortable, effortless life or situation.",
+      "variants": [],
+      "chapterId": 5,
+      "chapterTitle": "The Soldier, Macavity, Fire-Hymn, Snake & My Grandmother’s House",
+      "chapterTitleEn": "Poetry Chapters 6–10 Summary & Poets",
+      "source": "BSEB PYQ Bank",
+      "difficulty": "Medium",
+      "questionEn": "What does the idiom \"A bed of roses\" mean?",
+      "optionsEn": [
+        "A thorny path",
+        "An easy and comfortable situation",
+        "A flower garden",
+        "A dangerous task"
+      ],
+      "explanationEn": "\"A bed of roses\" means a very comfortable, effortless life or situation."
+    },
+    {
+      "id": "pb-english-ext-m48",
+      "year": "BSEB 2021, 2026",
+      "question": "What does the idiom \"Once in a blue moon\" mean?",
+      "options": [
+        "Every night",
+        "Very rarely",
+        "Twice a month",
+        "Always"
+      ],
+      "correctIndex": 1,
+      "explanation": "\"Once in a blue moon\" means something that happens very rarely.",
+      "variants": [],
+      "chapterId": 5,
+      "chapterTitle": "The Soldier, Macavity, Fire-Hymn, Snake & My Grandmother’s House",
+      "chapterTitleEn": "Poetry Chapters 6–10 Summary & Poets",
+      "source": "Board High-Yield",
+      "difficulty": "Hard",
+      "questionEn": "What does the idiom \"Once in a blue moon\" mean?",
+      "optionsEn": [
+        "Every night",
+        "Very rarely",
+        "Twice a month",
+        "Always"
+      ],
+      "explanationEn": "\"Once in a blue moon\" means something that happens very rarely."
+    },
+    {
+      "id": "pb-english-ext-m49",
+      "year": "BSEB 2018, 2022, 2025",
+      "question": "One-word substitution for \"A person who knows many languages\":",
+      "options": [
+        "Biographer",
+        "Polyglot",
+        "Botanist",
+        "Atheist"
+      ],
+      "correctIndex": 1,
+      "explanation": "A polyglot (or linguist) is someone fluent in multiple languages.",
+      "variants": [],
+      "chapterId": 5,
+      "chapterTitle": "The Soldier, Macavity, Fire-Hymn, Snake & My Grandmother’s House",
+      "chapterTitleEn": "Poetry Chapters 6–10 Summary & Poets",
+      "source": "BSEB PYQ Bank",
+      "difficulty": "Easy",
+      "questionEn": "One-word substitution for \"A person who knows many languages\":",
+      "optionsEn": [
+        "Biographer",
+        "Polyglot",
+        "Botanist",
+        "Atheist"
+      ],
+      "explanationEn": "A polyglot (or linguist) is someone fluent in multiple languages."
+    },
+    {
+      "id": "pb-english-ext-m50",
+      "year": "BSEB 2019, 2024",
+      "question": "One-word substitution for \"Life history of a person written by himself\":",
+      "options": [
+        "Biography",
+        "Autobiography",
+        "Calligraphy",
+        "Chronology"
+      ],
+      "correctIndex": 1,
+      "explanation": "An autobiography is written by the subject themselves.",
+      "variants": [],
+      "chapterId": 5,
+      "chapterTitle": "The Soldier, Macavity, Fire-Hymn, Snake & My Grandmother’s House",
+      "chapterTitleEn": "Poetry Chapters 6–10 Summary & Poets",
+      "source": "Board High-Yield",
+      "difficulty": "Medium",
+      "questionEn": "One-word substitution for \"Life history of a person written by himself\":",
+      "optionsEn": [
+        "Biography",
+        "Autobiography",
+        "Calligraphy",
+        "Chronology"
+      ],
+      "explanationEn": "An autobiography is written by the subject themselves."
+    },
+    {
+      "id": "pb-english-ext-m51",
+      "year": "BSEB 2021, 2026",
+      "question": "Choose the correct question tag: \"She can swim well, ____?\"",
+      "options": [
+        "can she",
+        "can't she",
+        "doesn't she",
+        "isn't she"
+      ],
+      "correctIndex": 1,
+      "explanation": "A positive statement with \"can\" takes the negative tag \"can't she?\".",
+      "variants": [],
+      "chapterId": 5,
+      "chapterTitle": "The Soldier, Macavity, Fire-Hymn, Snake & My Grandmother’s House",
+      "chapterTitleEn": "Poetry Chapters 6–10 Summary & Poets",
+      "source": "BSEB PYQ Bank",
+      "difficulty": "Hard",
+      "questionEn": "Choose the correct question tag: \"She can swim well, ____?\"",
+      "optionsEn": [
+        "can she",
+        "can't she",
+        "doesn't she",
+        "isn't she"
+      ],
+      "explanationEn": "A positive statement with \"can\" takes the negative tag \"can't she?\"."
+    },
+    {
+      "id": "pb-english-ext-m52",
+      "year": "BSEB 2018, 2022, 2025",
+      "question": "Choose the correct conditional: \"If I ____ a bird, I would fly.\"",
+      "options": [
+        "am",
+        "was",
+        "were",
+        "will be"
+      ],
+      "correctIndex": 2,
+      "explanation": "Imaginary/subjunctive conditionals use \"were\" for all subjects (\"If I were...\").",
+      "variants": [],
+      "chapterId": 5,
+      "chapterTitle": "The Soldier, Macavity, Fire-Hymn, Snake & My Grandmother’s House",
+      "chapterTitleEn": "Poetry Chapters 6–10 Summary & Poets",
+      "source": "Board High-Yield",
+      "difficulty": "Easy",
+      "questionEn": "Choose the correct conditional: \"If I ____ a bird, I would fly.\"",
+      "optionsEn": [
+        "am",
+        "was",
+        "were",
+        "will be"
+      ],
+      "explanationEn": "Imaginary/subjunctive conditionals use \"were\" for all subjects (\"If I were...\")."
+    },
+    {
+      "id": "pb-english-ext-m53",
+      "year": "BSEB 2019, 2024",
+      "question": "Combine correctly: \"He is very weak. He cannot walk.\"",
+      "options": [
+        "He is too weak to walk.",
+        "He is very weak to walk.",
+        "He is so weak to walk.",
+        "He is weak enough to walk."
+      ],
+      "correctIndex": 0,
+      "explanation": "\"Too + adjective + to + verb\" combines negative cause and effect concisely.",
+      "variants": [],
+      "chapterId": 5,
+      "chapterTitle": "The Soldier, Macavity, Fire-Hymn, Snake & My Grandmother’s House",
+      "chapterTitleEn": "Poetry Chapters 6–10 Summary & Poets",
+      "source": "BSEB PYQ Bank",
+      "difficulty": "Medium",
+      "questionEn": "Combine correctly: \"He is very weak. He cannot walk.\"",
+      "optionsEn": [
+        "He is too weak to walk.",
+        "He is very weak to walk.",
+        "He is so weak to walk.",
+        "He is weak enough to walk."
+      ],
+      "explanationEn": "\"Too + adjective + to + verb\" combines negative cause and effect concisely."
+    },
+    {
+      "id": "pb-english-ext-m54",
+      "year": "BSEB 2021, 2026",
+      "question": "Choose the correct degree: \"Mount Everest is the ____ peak in the world.\"",
+      "options": [
+        "high",
+        "higher",
+        "highest",
+        "most high"
+      ],
+      "correctIndex": 2,
+      "explanation": "Superlative degree after \"the\" is \"highest\".",
+      "variants": [],
+      "chapterId": 5,
+      "chapterTitle": "The Soldier, Macavity, Fire-Hymn, Snake & My Grandmother’s House",
+      "chapterTitleEn": "Poetry Chapters 6–10 Summary & Poets",
+      "source": "Board High-Yield",
+      "difficulty": "Hard",
+      "questionEn": "Choose the correct degree: \"Mount Everest is the ____ peak in the world.\"",
+      "optionsEn": [
+        "high",
+        "higher",
+        "highest",
+        "most high"
+      ],
+      "explanationEn": "Superlative degree after \"the\" is \"highest\"."
+    },
+    {
+      "id": "pb-english-ext-m55",
+      "year": "BSEB 2018, 2022, 2025",
+      "question": "In a formal letter to the Principal, the correct salutation is:",
+      "options": [
+        "Dear Friend",
+        "Respected Sir / Madam",
+        "Hey Sir",
+        "My Dearest Principal"
+      ],
+      "correctIndex": 1,
+      "explanation": "Formal academic applications always open with \"Respected Sir / Madam\".",
+      "variants": [],
+      "chapterId": 6,
+      "chapterTitle": "Story of English, Tense, Voice, Narration, Preposition & Essay",
+      "chapterTitleEn": "Story of English & Complete Board Grammar",
+      "source": "BSEB PYQ Bank",
+      "difficulty": "Easy",
+      "questionEn": "In a formal letter to the Principal, the correct salutation is:",
+      "optionsEn": [
+        "Dear Friend",
+        "Respected Sir / Madam",
+        "Hey Sir",
+        "My Dearest Principal"
+      ],
+      "explanationEn": "Formal academic applications always open with \"Respected Sir / Madam\"."
+    },
+    {
+      "id": "pb-english-ext-m56",
+      "year": "BSEB 2019, 2024",
+      "question": "A standard BSEB Precis should be approximately ____ of the original passage length.",
+      "options": [
+        "Half (1/2)",
+        "One-third (1/3)",
+        "Three-fourths (3/4)",
+        "Equal length"
+      ],
+      "correctIndex": 1,
+      "explanation": "A précis condenses the main ideas into about one-third of the original word count with a suitable title.",
+      "variants": [],
+      "chapterId": 6,
+      "chapterTitle": "Story of English, Tense, Voice, Narration, Preposition & Essay",
+      "chapterTitleEn": "Story of English & Complete Board Grammar",
+      "source": "Board High-Yield",
+      "difficulty": "Medium",
+      "questionEn": "A standard BSEB Precis should be approximately ____ of the original passage length.",
+      "optionsEn": [
+        "Half (1/2)",
+        "One-third (1/3)",
+        "Three-fourths (3/4)",
+        "Equal length"
+      ],
+      "explanationEn": "A précis condenses the main ideas into about one-third of the original word count with a suitable title."
+    },
+    {
+      "id": "pb-english-ext-m57",
+      "year": "BSEB 2021, 2026",
+      "question": "Which novel by R.K. Narayan is a classic of Indian English literature?",
+      "options": [
+        "The Guide",
+        "Gitanjali",
+        "Train to Pakistan",
+        "Coolie"
+      ],
+      "correctIndex": 0,
+      "explanation": "R.K. Narayan authored \"The Guide\" (Sahitya Akademi Award), set in the fictional town of Malgudi.",
+      "variants": [],
+      "chapterId": 4,
+      "chapterTitle": "Sweetest Love, Song of Myself, Now the Leaves, Ode to Autumn & An Epitaph",
+      "chapterTitleEn": "Poetry Chapters 1–5 Summary & Poets",
+      "source": "BSEB PYQ Bank",
+      "difficulty": "Hard",
+      "questionEn": "Which novel by R.K. Narayan is a classic of Indian English literature?",
+      "optionsEn": [
+        "The Guide",
+        "Gitanjali",
+        "Train to Pakistan",
+        "Coolie"
+      ],
+      "explanationEn": "R.K. Narayan authored \"The Guide\" (Sahitya Akademi Award), set in the fictional town of Malgudi."
+    },
+    {
+      "id": "pb-english-ext-m58",
+      "year": "BSEB 2018, 2022, 2025",
+      "question": "Who wrote the famous collection of poems \"Gitanjali\"?",
+      "options": [
+        "Sarojini Naidu",
+        "Rabindranath Tagore",
+        "Sri Aurobindo",
+        "Toru Dutt"
+      ],
+      "correctIndex": 1,
+      "explanation": "Rabindranath Tagore won the 1913 Nobel Prize in Literature for \"Gitanjali\".",
+      "variants": [],
+      "chapterId": 4,
+      "chapterTitle": "Sweetest Love, Song of Myself, Now the Leaves, Ode to Autumn & An Epitaph",
+      "chapterTitleEn": "Poetry Chapters 1–5 Summary & Poets",
+      "source": "Board High-Yield",
+      "difficulty": "Easy",
+      "questionEn": "Who wrote the famous collection of poems \"Gitanjali\"?",
+      "optionsEn": [
+        "Sarojini Naidu",
+        "Rabindranath Tagore",
+        "Sri Aurobindo",
+        "Toru Dutt"
+      ],
+      "explanationEn": "Rabindranath Tagore won the 1913 Nobel Prize in Literature for \"Gitanjali\"."
+    },
+    {
+      "id": "pb-english-ext-m59",
+      "year": "BSEB 2019, 2024",
+      "question": "In \"The Artist\", who confiscated Seibei’s prized five-inch gourd in class?",
+      "options": [
+        "The Headmaster",
+        "The Ethics teacher",
+        "His father",
+        "The porter"
+      ],
+      "correctIndex": 1,
+      "explanation": "The Ethics teacher caught Seibei polishing the gourd under his desk and confiscated it.",
+      "variants": [],
+      "chapterId": 1,
+      "chapterTitle": "Indian Civilization, Bharat is My Home, A Pinch of Snuff & I Have a Dream",
+      "chapterTitleEn": "Prose Chapters 1–4 Summary & Writers",
+      "source": "BSEB PYQ Bank",
+      "difficulty": "Medium",
+      "questionEn": "In \"The Artist\", who confiscated Seibei’s prized five-inch gourd in class?",
+      "optionsEn": [
+        "The Headmaster",
+        "The Ethics teacher",
+        "His father",
+        "The porter"
+      ],
+      "explanationEn": "The Ethics teacher caught Seibei polishing the gourd under his desk and confiscated it."
+    },
+    {
+      "id": "pb-english-ext-m60",
+      "year": "BSEB 2021, 2026",
+      "question": "\"I Have a Dream\" refers to the dream of:",
+      "options": [
+        "Racial equality and brotherhood in America",
+        "Conquering space",
+        "Industrial revolution",
+        "Colonial expansion"
+      ],
+      "correctIndex": 0,
+      "explanation": "Martin Luther King Jr. envisioned a nation where people are judged by character rather than skin color.",
+      "variants": [],
+      "chapterId": 1,
+      "chapterTitle": "Indian Civilization, Bharat is My Home, A Pinch of Snuff & I Have a Dream",
+      "chapterTitleEn": "Prose Chapters 1–4 Summary & Writers",
+      "source": "Board High-Yield",
+      "difficulty": "Hard",
+      "questionEn": "\"I Have a Dream\" refers to the dream of:",
+      "optionsEn": [
+        "Racial equality and brotherhood in America",
+        "Conquering space",
+        "Industrial revolution",
+        "Colonial expansion"
+      ],
+      "explanationEn": "Martin Luther King Jr. envisioned a nation where people are judged by character rather than skin color."
+    }
+  ],
+  "shortQuestions": [
+    {
+      "id": "pb-english-s1",
+      "year": "BSEB 2015, 2020, 2024",
+      "question": "How is Indian civilization different from European civilization?",
+      "answerPoints": [
+        "Indian civilization elevates moral being and relies on self-restraint.",
+        "Western civilization promotes materialism, endless wants, and machinery."
+      ],
+      "variants": [],
+      "questionEn": "How is Indian civilization different from European civilization?",
+      "answerPointsEn": [
+        "Indian civilization elevates moral being and relies on self-restraint.",
+        "Western civilization promotes materialism, endless wants, and machinery."
+      ],
+      "chapterId": 1,
+      "chapterTitle": "Indian Civilization, Bharat is My Home, A Pinch of Snuff & I Have a Dream",
+      "chapterTitleEn": "Prose Chapters 1–4 Summary & Writers",
+      "source": "NCERT Exemplar",
+      "difficulty": "Easy"
+    },
+    {
+      "id": "pb-english-s2",
+      "year": "BSEB 2016, 2021, 2025",
+      "question": "Why does Dr. Zakir Husain call India 'the young state of an ancient people'?",
+      "answerPoints": [
+        "India became a modern democratic republic recently (1947), yet its people carry thousands of years of timeless cultural heritage."
+      ],
+      "variants": [],
+      "questionEn": "Why does Dr. Zakir Husain call India 'the young state of an ancient people'?",
+      "answerPointsEn": [
+        "India became a modern democratic republic recently (1947), yet its people carry thousands of years of timeless cultural heritage."
+      ],
+      "chapterId": 1,
+      "chapterTitle": "Indian Civilization, Bharat is My Home, A Pinch of Snuff & I Have a Dream",
+      "chapterTitleEn": "Prose Chapters 1–4 Summary & Writers",
+      "source": "BSEB PYQ Bank",
+      "difficulty": "Medium"
+    },
+    {
+      "id": "pb-english-s3",
+      "year": "BSEB 2018, 2022",
+      "question": "What was the important information Nanukaka collected at Ratiram's house?",
+      "answerPoints": [
+        "He learned that the Welfare Minister had fixed his daughter's marriage with the Prince of Ninnore, which Nanukaka exploited to meet him."
+      ],
+      "variants": [],
+      "questionEn": "What was the important information Nanukaka collected at Ratiram's house?",
+      "answerPointsEn": [
+        "He learned that the Welfare Minister had fixed his daughter's marriage with the Prince of Ninnore, which Nanukaka exploited to meet him."
+      ],
+      "chapterId": 1,
+      "chapterTitle": "Indian Civilization, Bharat is My Home, A Pinch of Snuff & I Have a Dream",
+      "chapterTitleEn": "Prose Chapters 1–4 Summary & Writers",
+      "source": "Board High-Yield",
+      "difficulty": "Hard"
+    },
+    {
+      "id": "pb-english-s4",
+      "year": "BSEB 2023",
+      "question": "What does Martin Luther King, Jr. mean by 'the bank of justice is bankrupt'?",
+      "answerPoints": [
+        "He rejects the idea that America lacks enough justice for Negroes and demands equal constitutional rights immediately."
+      ],
+      "variants": [],
+      "questionEn": "What does Martin Luther King, Jr. mean by 'the bank of justice is bankrupt'?",
+      "answerPointsEn": [
+        "He rejects the idea that America lacks enough justice for Negroes and demands equal constitutional rights immediately."
+      ],
+      "chapterId": 1,
+      "chapterTitle": "Indian Civilization, Bharat is My Home, A Pinch of Snuff & I Have a Dream",
+      "chapterTitleEn": "Prose Chapters 1–4 Summary & Writers",
+      "source": "NCERT Exemplar",
+      "difficulty": "Easy"
+    },
+    {
+      "id": "pb-english-s5",
+      "year": "2027 Expected",
+      "question": "Why did our ancestors dissuade us from luxuries and pleasures?",
+      "answerPoints": [
+        "They saw that happiness is largely a mental condition, not wealth.",
+        "Indulgence in passions makes humans slaves to desires."
+      ],
+      "variants": [],
+      "questionEn": "Why did our ancestors dissuade us from luxuries and pleasures?",
+      "answerPointsEn": [
+        "They saw that happiness is largely a mental condition, not wealth.",
+        "Indulgence in passions makes humans slaves to desires."
+      ],
+      "chapterId": 1,
+      "chapterTitle": "Indian Civilization, Bharat is My Home, A Pinch of Snuff & I Have a Dream",
+      "chapterTitleEn": "Prose Chapters 1–4 Summary & Writers",
+      "source": "BSEB PYQ Bank",
+      "difficulty": "Medium"
+    },
+    {
+      "id": "pb-english-s6",
+      "year": "BSEB 2015, 2020, 2024",
+      "question": "What are the two broad categories of ideas that have helped mankind?",
+      "answerPoints": [
+        "(1) Ideas contributing to knowledge and technique (fire, language, agriculture).",
+        "(2) Ideas concerning morality and politics."
+      ],
+      "variants": [],
+      "questionEn": "What are the two broad categories of ideas that have helped mankind?",
+      "answerPointsEn": [
+        "(1) Ideas contributing to knowledge and technique (fire, language, agriculture).",
+        "(2) Ideas concerning morality and politics."
+      ],
+      "chapterId": 2,
+      "chapterTitle": "Ideas That Have Helped Mankind, The Artist, A Child is Born & How Free is the Press",
+      "chapterTitleEn": "Prose Chapters 5–8 Summary & Writers",
+      "source": "Board High-Yield",
+      "difficulty": "Hard"
+    },
+    {
+      "id": "pb-english-s7",
+      "year": "BSEB 2016, 2021, 2025",
+      "question": "Why did Seibei's father shout at him and smash his gourds?",
+      "answerPoints": [
+        "Seibei's ethics teacher caught him polishing a gourd during class and complained at home.",
+        "His father considered it an effeminate, useless pastime and smashed all his gourds with a hammer."
+      ],
+      "variants": [],
+      "questionEn": "Why did Seibei's father shout at him and smash his gourds?",
+      "answerPointsEn": [
+        "Seibei's ethics teacher caught him polishing a gourd during class and complained at home.",
+        "His father considered it an effeminate, useless pastime and smashed all his gourds with a hammer."
+      ],
+      "chapterId": 2,
+      "chapterTitle": "Ideas That Have Helped Mankind, The Artist, A Child is Born & How Free is the Press",
+      "chapterTitleEn": "Prose Chapters 5–8 Summary & Writers",
+      "source": "NCERT Exemplar",
+      "difficulty": "Easy"
+    },
+    {
+      "id": "pb-english-s8",
+      "year": "BSEB 2018, 2022",
+      "question": "How are pregnant women treated in traditional societies like Sylhet?",
+      "answerPoints": [
+        "They visit their mother's house, are freed from heavy work, and receive constant love and care from the whole family."
+      ],
+      "variants": [],
+      "questionEn": "How are pregnant women treated in traditional societies like Sylhet?",
+      "answerPointsEn": [
+        "They visit their mother's house, are freed from heavy work, and receive constant love and care from the whole family."
+      ],
+      "chapterId": 2,
+      "chapterTitle": "Ideas That Have Helped Mankind, The Artist, A Child is Born & How Free is the Press",
+      "chapterTitleEn": "Prose Chapters 5–8 Summary & Writers",
+      "source": "BSEB PYQ Bank",
+      "difficulty": "Medium"
+    },
+    {
+      "id": "pb-english-s9",
+      "year": "BSEB 2023",
+      "question": "What is the 'chief source of revenue' of a newspaper?",
+      "answerPoints": [
+        "Advertisements are the chief source of revenue of a newspaper, making papers reluctant to offend big advertisers."
+      ],
+      "variants": [],
+      "questionEn": "What is the 'chief source of revenue' of a newspaper?",
+      "answerPointsEn": [
+        "Advertisements are the chief source of revenue of a newspaper, making papers reluctant to offend big advertisers."
+      ],
+      "chapterId": 2,
+      "chapterTitle": "Ideas That Have Helped Mankind, The Artist, A Child is Born & How Free is the Press",
+      "chapterTitleEn": "Prose Chapters 5–8 Summary & Writers",
+      "source": "Board High-Yield",
+      "difficulty": "Hard"
+    },
+    {
+      "id": "pb-english-s10",
+      "year": "2027 Expected",
+      "question": "What happened to Seibei's hobby after his father smashed his gourds?",
+      "answerPoints": [
+        "Seibei stopped collecting gourds and turned his passion toward painting pictures."
+      ],
+      "variants": [],
+      "questionEn": "What happened to Seibei's hobby after his father smashed his gourds?",
+      "answerPointsEn": [
+        "Seibei stopped collecting gourds and turned his passion toward painting pictures."
+      ],
+      "chapterId": 2,
+      "chapterTitle": "Ideas That Have Helped Mankind, The Artist, A Child is Born & How Free is the Press",
+      "chapterTitleEn": "Prose Chapters 5–8 Summary & Writers",
+      "source": "NCERT Exemplar",
+      "difficulty": "Easy"
+    },
+    {
+      "id": "pb-english-s11",
+      "year": "BSEB 2015, 2020, 2024",
+      "question": "What did the doctor advise Benjy's parents to ensure his mental growth?",
+      "answerPoints": [
+        "The doctor advised them to give Benjy an absorbing interest/occupation—specifically keeping hens—so his mind would develop."
+      ],
+      "variants": [],
+      "questionEn": "What did the doctor advise Benjy's parents to ensure his mental growth?",
+      "answerPointsEn": [
+        "The doctor advised them to give Benjy an absorbing interest/occupation—specifically keeping hens—so his mind would develop."
+      ],
+      "chapterId": 3,
+      "chapterTitle": "The Earth, India Through a Traveller’s Eyes & A Marriage Proposal",
+      "chapterTitleEn": "Prose Chapters 9–11 Summary & Writers",
+      "source": "BSEB PYQ Bank",
+      "difficulty": "Medium"
+    },
+    {
+      "id": "pb-english-s12",
+      "year": "BSEB 2016, 2021, 2025",
+      "question": "Why did Pearl S. Buck praise Indian village life and hospitality?",
+      "answerPoints": [
+        "Despite poverty, Indian villagers showed remarkable cleanliness, courtesy, deep religious faith, and warm hospitality on green banana leaves."
+      ],
+      "variants": [],
+      "questionEn": "Why did Pearl S. Buck praise Indian village life and hospitality?",
+      "answerPointsEn": [
+        "Despite poverty, Indian villagers showed remarkable cleanliness, courtesy, deep religious faith, and warm hospitality on green banana leaves."
+      ],
+      "chapterId": 3,
+      "chapterTitle": "The Earth, India Through a Traveller’s Eyes & A Marriage Proposal",
+      "chapterTitleEn": "Prose Chapters 9–11 Summary & Writers",
+      "source": "Board High-Yield",
+      "difficulty": "Hard"
+    },
+    {
+      "id": "pb-english-ext-s1",
+      "year": "BSEB 2020, 2024",
+      "question": "What does Mahatma Gandhi mean by true civilization in \"Indian Civilization and Culture\"?",
+      "answerPoints": [
+        "Civilization is that mode of conduct which points out to man the path of duty.",
+        "Observance of morality means attaining mastery over our mind and passions rather than multiplying wants."
+      ],
+      "marks": 2,
+      "variants": [],
+      "chapterId": 1,
+      "chapterTitle": "Indian Civilization, Bharat is My Home, A Pinch of Snuff & I Have a Dream",
+      "chapterTitleEn": "Prose Chapters 1–4 Summary & Writers",
+      "source": "BSEB PYQ Bank",
+      "difficulty": "Medium",
+      "questionEn": "What does Mahatma Gandhi mean by true civilization in \"Indian Civilization and Culture\"?",
+      "answerPointsEn": [
+        "Civilization is that mode of conduct which points out to man the path of duty.",
+        "Observance of morality means attaining mastery over our mind and passions rather than multiplying wants."
+      ]
+    },
+    {
+      "id": "pb-english-ext-s2",
+      "year": "BSEB 2019, 2025",
+      "question": "Why did Dr. Zakir Husain call India \"the young state of an ancient people\"?",
+      "answerPoints": [
+        "India achieved political independence recently (1947), making it a young republic.",
+        "Yet its cultural and spiritual heritage stretches back thousands of years through diverse traditions."
+      ],
+      "marks": 2,
+      "variants": [],
+      "chapterId": 1,
+      "chapterTitle": "Indian Civilization, Bharat is My Home, A Pinch of Snuff & I Have a Dream",
+      "chapterTitleEn": "Prose Chapters 1–4 Summary & Writers",
+      "source": "BSEB PYQ Bank",
+      "difficulty": "Medium",
+      "questionEn": "Why did Dr. Zakir Husain call India \"the young state of an ancient people\"?",
+      "answerPointsEn": [
+        "India achieved political independence recently (1947), making it a young republic.",
+        "Yet its cultural and spiritual heritage stretches back thousands of years through diverse traditions."
+      ]
+    },
+    {
+      "id": "pb-english-ext-s3",
+      "year": "BSEB 2020, 2024",
+      "question": "How did Seibei’s passion for gourds end in \"The Artist\"?",
+      "answerPoints": [
+        "His Ethics teacher caught him polishing a gourd in class and confiscated it.",
+        "His father smashed all his remaining gourds, forcing Seibei to shift his artistic energy to painting."
+      ],
+      "marks": 2,
+      "variants": [],
+      "chapterId": 1,
+      "chapterTitle": "Indian Civilization, Bharat is My Home, A Pinch of Snuff & I Have a Dream",
+      "chapterTitleEn": "Prose Chapters 1–4 Summary & Writers",
+      "source": "BSEB PYQ Bank",
+      "difficulty": "Medium",
+      "questionEn": "How did Seibei’s passion for gourds end in \"The Artist\"?",
+      "answerPointsEn": [
+        "His Ethics teacher caught him polishing a gourd in class and confiscated it.",
+        "His father smashed all his remaining gourds, forcing Seibei to shift his artistic energy to painting."
+      ]
+    },
+    {
+      "id": "pb-english-ext-s4",
+      "year": "BSEB 2019, 2025",
+      "question": "Why does John Keats call Autumn the \"Season of mists and mellow fruitfulness\"?",
+      "answerPoints": [
+        "Autumn ripens apples, gourds, and hazel shells in close conspiracy with the maturing sun.",
+        "Keats celebrates Autumn’s abundant harvest, soft music, and calm beauty alongside Spring."
+      ],
+      "marks": 2,
+      "variants": [],
+      "chapterId": 3,
+      "chapterTitle": "The Earth, India Through a Traveller’s Eyes & A Marriage Proposal",
+      "chapterTitleEn": "Prose Chapters 9–11 Summary & Writers",
+      "source": "BSEB PYQ Bank",
+      "difficulty": "Medium",
+      "questionEn": "Why does John Keats call Autumn the \"Season of mists and mellow fruitfulness\"?",
+      "answerPointsEn": [
+        "Autumn ripens apples, gourds, and hazel shells in close conspiracy with the maturing sun.",
+        "Keats celebrates Autumn’s abundant harvest, soft music, and calm beauty alongside Spring."
+      ]
+    },
+    {
+      "id": "pb-english-ext-s5",
+      "year": "BSEB 2020, 2024",
+      "question": "Why did the poet regret throwing a log at the snake in D.H. Lawrence’s \"Snake\"?",
+      "answerPoints": [
+        "The snake came peacefully as a guest to drink at the poet’s water-trough.",
+        "Following the petty voice of human education, the poet threw a log and immediately despised his own vulgar act."
+      ],
+      "marks": 2,
+      "variants": [],
+      "chapterId": 4,
+      "chapterTitle": "Sweetest Love, Song of Myself, Now the Leaves, Ode to Autumn & An Epitaph",
+      "chapterTitleEn": "Poetry Chapters 1–5 Summary & Poets",
+      "source": "BSEB PYQ Bank",
+      "difficulty": "Medium",
+      "questionEn": "Why did the poet regret throwing a log at the snake in D.H. Lawrence’s \"Snake\"?",
+      "answerPointsEn": [
+        "The snake came peacefully as a guest to drink at the poet’s water-trough.",
+        "Following the petty voice of human education, the poet threw a log and immediately despised his own vulgar act."
+      ]
+    },
+    {
+      "id": "pb-english-ext-s6",
+      "year": "BSEB 2019, 2025",
+      "question": "Distinguish briefly between Old English and Modern English.",
+      "answerPoints": [
+        "Old English (AD 449–1066) was heavily inflected and mostly Germanic in vocabulary.",
+        "Modern English (1500 onward) has simplified grammar, standardized spelling, and rich global vocabulary."
+      ],
+      "marks": 2,
+      "variants": [],
+      "chapterId": 4,
+      "chapterTitle": "Sweetest Love, Song of Myself, Now the Leaves, Ode to Autumn & An Epitaph",
+      "chapterTitleEn": "Poetry Chapters 1–5 Summary & Poets",
+      "source": "BSEB PYQ Bank",
+      "difficulty": "Medium",
+      "questionEn": "Distinguish briefly between Old English and Modern English.",
+      "answerPointsEn": [
+        "Old English (AD 449–1066) was heavily inflected and mostly Germanic in vocabulary.",
+        "Modern English (1500 onward) has simplified grammar, standardized spelling, and rich global vocabulary."
+      ]
+    }
+  ],
+  "longQuestions": [
+    {
+      "id": "pb-english-l1",
+      "year": "BSEB 2014, 2018, 2022, 2025",
+      "question": "Write a summary of 'Indian Civilization and Culture' by Mahatma Gandhi.",
+      "answer": "In 'Indian Civilization and Culture', Mahatma Gandhi compares the timeless moral foundation of Indian civilization with modern Western materialism. While ancient civilizations like Rome, Greece, and Egypt perished, India has remained immovable because our ancestors prioritized simple living, high thinking, and control over passions. Gandhi calls the mind a 'restless bird' whose desires never end. True happiness lies not in luxuries or machines, but in duty, morality, and contentment.",
+      "variants": [],
+      "questionEn": "Write a summary of 'Indian Civilization and Culture' by Mahatma Gandhi.",
+      "answerEn": "In 'Indian Civilization and Culture', Mahatma Gandhi compares the timeless moral foundation of Indian civilization with modern Western materialism. While ancient civilizations like Rome, Greece, and Egypt perished, India has remained immovable because our ancestors prioritized simple living, high thinking, and control over passions. Gandhi calls the mind a 'restless bird' whose desires never end. True happiness lies not in luxuries or machines, but in duty, morality, and contentment.",
+      "chapterId": 1,
+      "chapterTitle": "Indian Civilization, Bharat is My Home, A Pinch of Snuff & I Have a Dream",
+      "chapterTitleEn": "Prose Chapters 1–4 Summary & Writers",
+      "source": "NCERT Exemplar",
+      "difficulty": "Easy"
+    },
+    {
+      "id": "pb-english-l2",
+      "year": "BSEB 2016, 2020, 2024",
+      "question": "Write a summary of 'Bharat is My Home' by Dr. Zakir Husain.",
+      "answer": "In his 1967 Presidential Oath speech 'Bharat is My Home', Dr. Zakir Husain pledges total dedication to India's culture and declares that the whole of Bharat is his home and its people are his family. He praises Dr. S. Radhakrishnan for bringing mental equipment and wealth of experience to the Presidency. He identifies education as the prime instrument of national progress and urges every citizen to perform two-fold work: individual self-improvement and social welfare.",
+      "variants": [],
+      "questionEn": "Write a summary of 'Bharat is My Home' by Dr. Zakir Husain.",
+      "answerEn": "In his 1967 Presidential Oath speech 'Bharat is My Home', Dr. Zakir Husain pledges total dedication to India's culture and declares that the whole of Bharat is his home and its people are his family. He praises Dr. S. Radhakrishnan for bringing mental equipment and wealth of experience to the Presidency. He identifies education as the prime instrument of national progress and urges every citizen to perform two-fold work: individual self-improvement and social welfare.",
+      "chapterId": 1,
+      "chapterTitle": "Indian Civilization, Bharat is My Home, A Pinch of Snuff & I Have a Dream",
+      "chapterTitleEn": "Prose Chapters 1–4 Summary & Writers",
+      "source": "BSEB PYQ Bank",
+      "difficulty": "Medium"
+    },
+    {
+      "id": "pb-english-l3",
+      "year": "2027 Expected",
+      "question": "Write a summary of 'I Have a Dream' by Martin Luther King, Jr.",
+      "answer": "Delivered on August 28, 1963 at the Lincoln Memorial, 'I Have a Dream' is a historic plea for racial equality and civil rights for African Americans. King laments that even 100 years after Abraham Lincoln's Emancipation Proclamation, Negroes suffer segregation and poverty. He dreams of a united America where his four little children will be judged not by the colour of their skin but by the content of their character.",
+      "variants": [],
+      "questionEn": "Write a summary of 'I Have a Dream' by Martin Luther King, Jr.",
+      "answerEn": "Delivered on August 28, 1963 at the Lincoln Memorial, 'I Have a Dream' is a historic plea for racial equality and civil rights for African Americans. King laments that even 100 years after Abraham Lincoln's Emancipation Proclamation, Negroes suffer segregation and poverty. He dreams of a united America where his four little children will be judged not by the colour of their skin but by the content of their character.",
+      "chapterId": 1,
+      "chapterTitle": "Indian Civilization, Bharat is My Home, A Pinch of Snuff & I Have a Dream",
+      "chapterTitleEn": "Prose Chapters 1–4 Summary & Writers",
+      "source": "Board High-Yield",
+      "difficulty": "Hard"
+    },
+    {
+      "id": "pb-english-l4",
+      "year": "BSEB 2014, 2018, 2022, 2025",
+      "question": "Write a summary of the short story 'The Artist' by Shiga Naoya.",
+      "answer": "'The Artist' by Shiga Naoya highlights how adult insensitivity destroys a child's natural creative talent. Seibei, a 12-year-old Japanese schoolboy, has an extraordinary eye for symmetrical gourds. One day he buys a rare 5-inch gourd for 10 sen and polishes it lovingly. Caught polishing it in ethics class, his teacher confiscates it and complains to Seibei's father, who furiously smashes all his gourds. Ironically, the school porter sells that single confiscated gourd for 50 yen to a curio-dealer, who resells it to a wealthy collector for 600 yen—proving Seibei's true artistic genius.",
+      "variants": [],
+      "questionEn": "Write a summary of the short story 'The Artist' by Shiga Naoya.",
+      "answerEn": "'The Artist' by Shiga Naoya highlights how adult insensitivity destroys a child's natural creative talent. Seibei, a 12-year-old Japanese schoolboy, has an extraordinary eye for symmetrical gourds. One day he buys a rare 5-inch gourd for 10 sen and polishes it lovingly. Caught polishing it in ethics class, his teacher confiscates it and complains to Seibei's father, who furiously smashes all his gourds. Ironically, the school porter sells that single confiscated gourd for 50 yen to a curio-dealer, who resells it to a wealthy collector for 600 yen—proving Seibei's true artistic genius.",
+      "chapterId": 2,
+      "chapterTitle": "Ideas That Have Helped Mankind, The Artist, A Child is Born & How Free is the Press",
+      "chapterTitleEn": "Prose Chapters 5–8 Summary & Writers",
+      "source": "NCERT Exemplar",
+      "difficulty": "Easy"
+    },
+    {
+      "id": "pb-english-l5",
+      "year": "BSEB 2016, 2020, 2024",
+      "question": "Write a summary of 'Ideas That Have Helped Mankind' by Bertrand Russell.",
+      "answer": "Bertrand Russell traces humanity's remarkable rise from weak, scarce creatures to masters of the earth through ideas. He classifies helpful ideas into knowledge/technique and morality/politics. Early breakthroughs like language, fire, domestication of animals, agriculture, and the art of writing allowed humans to multiply and build civilizations. However, Russell cautions that while human intelligence and technical skill have progressed enormously, moral wisdom must keep pace to ensure lasting peace.",
+      "variants": [],
+      "questionEn": "Write a summary of 'Ideas That Have Helped Mankind' by Bertrand Russell.",
+      "answerEn": "Bertrand Russell traces humanity's remarkable rise from weak, scarce creatures to masters of the earth through ideas. He classifies helpful ideas into knowledge/technique and morality/politics. Early breakthroughs like language, fire, domestication of animals, agriculture, and the art of writing allowed humans to multiply and build civilizations. However, Russell cautions that while human intelligence and technical skill have progressed enormously, moral wisdom must keep pace to ensure lasting peace.",
+      "chapterId": 2,
+      "chapterTitle": "Ideas That Have Helped Mankind, The Artist, A Child is Born & How Free is the Press",
+      "chapterTitleEn": "Prose Chapters 5–8 Summary & Writers",
+      "source": "BSEB PYQ Bank",
+      "difficulty": "Medium"
+    },
+    {
+      "id": "pb-english-l6",
+      "year": "2027 Expected",
+      "question": "Write a summary of 'How Free is the Press' by Dorothy L. Sayers.",
+      "answer": "Dorothy L. Sayers argues that a free press is vital for democracy, yet in peacetime Britain press freedom is subtly compromised. Without government censorship, newspapers remain bound by two masters: advertisers who fund the paper and wealthy proprietors who impose personal prejudices. She warns readers against sensational headlines, misquotations, and suppression of facts, urging citizens to read newspapers critically.",
+      "variants": [],
+      "questionEn": "Write a summary of 'How Free is the Press' by Dorothy L. Sayers.",
+      "answerEn": "Dorothy L. Sayers argues that a free press is vital for democracy, yet in peacetime Britain press freedom is subtly compromised. Without government censorship, newspapers remain bound by two masters: advertisers who fund the paper and wealthy proprietors who impose personal prejudices. She warns readers against sensational headlines, misquotations, and suppression of facts, urging citizens to read newspapers critically.",
+      "chapterId": 2,
+      "chapterTitle": "Ideas That Have Helped Mankind, The Artist, A Child is Born & How Free is the Press",
+      "chapterTitleEn": "Prose Chapters 5–8 Summary & Writers",
+      "source": "Board High-Yield",
+      "difficulty": "Hard"
+    }
+  ]
+}

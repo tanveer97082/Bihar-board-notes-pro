@@ -25,6 +25,19 @@ jobs:
           VERSION_NAME="$(TZ=Asia/Kolkata date +'%Y.%m.%d.%H%M%S')"
           echo "ANDROID_VERSION_NAME=$VERSION_NAME" >> "$GITHUB_ENV"
 
+      - name: Set up Node.js 20
+        uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+          cache: 'npm'
+
+      - name: Build Web Preview & Verify Android Asset + OTA Parity
+        run: |
+          npm ci
+          npm run lint
+          npm run build
+          node scripts/sync-and-manifest.mjs --check
+
       - name: Set up Java 21 (Temurin)
         uses: actions/setup-java@v4
         with:
@@ -89,7 +102,7 @@ jobs:
           name: 'BSEB Notes Studio Native APK ${{ env.ANDROID_VERSION_NAME }} IST (Build #${{ github.run_number }})'
           body: |
             100% Native Android (Kotlin + Java + XML + Gradle) offline APK build for **BSEB Notes Studio**.
-            - All 6 Class 12 Bihar Board subjects (Biology, Physics, Chemistry, Mathematics, English, and authentic Nastaliq RTL Urdu) bundled offline with 2011–2026 grouped PYQs and 2018–2026 Official BSEB Model Sets.
-            - Test Dashboard with responsive 2x2 stats, Multi-Subject CBT Engine, Practice Sets, Pure-White Print Optimizer Studio, 1:1 Physical A4 Ruler Preview, and AMOLED/Light/System Settings.
+            - All 7 Class 12 Bihar Board subjects (Biology, Physics, Chemistry, Mathematics, Hindi, English, and authentic Nastaliq RTL Urdu) with Hindi/English study medium, Hindi/Urdu toggle, 2011–2026 PYQs, and 63 full-length 70M/100M BSEB Model Sets (strict 35/70 & 50/100 choice rules).
+            - Compact mobile-first Test Dashboard, Quick Revision Studio, Pure-White Print Optimizer Studio, Direct APK Sharing, and Live OTA Push Updates with instant reload.
           files: 'android/app/build/outputs/apk/release/app-release.apk'
           make_latest: true

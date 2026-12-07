@@ -17,25 +17,29 @@ object PrintOptimizerManager {
     private val FORMULA_SIGNAL = Regex(
         "[=≠≤≥≈≡∝→⇒⇌±×÷√∫∑∏∆Δλμθπ²³⁴₀₁₂₃₄₅₆₇₈₉]|\\b[A-Za-z][A-Za-z0-9₀-₉]*\\s*/\\s*[A-Za-z][A-Za-z0-9₀-₉]*\\b"
     )
+    private val THEOREM_SIGNAL = Regex(
+        "\\b(?:theorem|law|principle|formula|equation|identity|relation)\\b|प्रमेय|नियम|सिद्धांत|सूत्र|समीकरण",
+        RegexOption.IGNORE_CASE
+    )
     private val DIMENSION_EXPRESSION = Regex("\\[[^\\]\\r\\n]{1,48}]")
     private val UNIT_SIGNAL = Regex(
         "\\b(?:m\\s*/\\s*s(?:\\^?2)?|kg|g|N|J|W|C|V|A|Ω|ohm|F|H|T|Pa|mol|Hz|eV|dyne|erg|cm|mm|km|s|min)\\b",
         RegexOption.IGNORE_CASE
     )
-    private val EQUATION_EXPRESSION = Regex(
-        """(?<![A-Za-z0-9])([A-Za-zΑ-Ωα-ω][A-Za-zΑ-Ωα-ω0-9₀-₉⁰¹²³⁴⁵⁶⁷⁸⁹⁻⁺⃗→]*\s*=\s*(?:\([^()]{1,48}\)|[A-Za-zΑ-Ωα-ω0-9₀-₉⁰¹²³⁴⁵⁶⁷⁸⁹⁻⁺±∞.]+)(?:\s*(?:·|×|/|\*|\+|−|-|÷|√|\^)\s*(?:\([^()]{1,48}\)|[A-Za-zΑ-Ωα-ω0-9₀-₉⁰¹²³⁴⁵⁶⁷⁸⁹⁻⁺±∞.]+)){0,8})"""
-    )
-    private val UNIT_LABEL_EXPRESSION = Regex(
-        """(?:SI\s+)?मात्रक\s*[:=]\s*([^|;।,]{1,55})""",
+    private val CONSTANT_SIGNAL = Regex(
+        "(?:\\b(?:c|G|h|k_B|R|N_A|e|ε₀|μ₀|g)\\b\\s*=|\\d+(?:\\.\\d+)?\\s*[×x]\\s*10\\s*[-−]?\\s*\\d+)",
         RegexOption.IGNORE_CASE
     )
-    private val CONSTANT_UNIT_EXPRESSION = Regex(
-        """([A-Za-zΑ-Ωα-ωεμ][A-Za-zΑ-Ωα-ω0-9₀-₉⁰¹²³⁴⁵⁶⁷⁸⁹_]*\s*=\s*[-+]?\d+(?:\.\d+)?\s*(?:[×x]\s*10\s*[⁻−-]?\s*\d+)?\s*[A-Za-zΑ-Ωα-ω]+[A-Za-zΑ-Ωα-ω0-9₀-₉⁰¹²³⁴⁵⁶⁷⁸⁹]*(?:\s*/\s*\([^)]{1,32}\))?)"""
-    )
-    private val DIMENSION_LABEL_EXPRESSION = Regex(
-        """(?:विमा|विमीय(?:\s+सूत्र)?|dimension(?:al)?(?:\s+formula)?)\s*[:=]\s*(\[[^\]]{1,48}])""",
-        RegexOption.IGNORE_CASE
-    )
+    private val YEAR_FOUR_DIGIT = Regex("\\b(?:19|20)\\d{2}\\b")
+
+    fun countDistinctYears(primaryYear: String, variants: List<QuestionVariantModel>): Int {
+        val years = HashSet<String>()
+        YEAR_FOUR_DIGIT.findAll(primaryYear).forEach { years.add(it.value) }
+        variants.forEach { v ->
+            YEAR_FOUR_DIGIT.findAll(v.year).forEach { years.add(it.value) }
+        }
+        return years.size
+    }
 
     fun pocketPreset(currentOrientation: PageOrientation = PageOrientation.PORTRAIT): PrintOptimizerState =
         PrintOptimizerState(
@@ -128,11 +132,16 @@ object PrintOptimizerManager {
         val safePxPerMmX = cssPxPerMmX.coerceIn(1.5f, 12.0f)
         val safePxPerMmY = cssPxPerMmY.coerceIn(1.5f, 12.0f)
         val isUrdu = subject.id.equals("urdu", ignoreCase = true)
+        val useEnglish = !isUrdu &&
+            (subject.id.equals("english", ignoreCase = true) ||
+                (AppPreferences.supportsMediumToggle(subject.id) && state.studyMedium == StudyMedium.ENGLISH))
+        val useHandwritten = state.useHandwrittenFont && !isUrdu
 
         val sb = StringBuilder(65536)
         val sheetClasses = buildList {
             add("a4-sheet")
             if (isUrdu) add("rtl-urdu")
+            if (useHandwritten) add("handwritten-kalam")
             add(if (state.isLandscape) "orient-landscape" else "orient-portrait")
             if (state.effectiveColumns == 3) add("cols-3")
             else if (state.effectiveColumns == 2) add("cols-2")
@@ -146,19 +155,25 @@ object PrintOptimizerManager {
             if (!state.includeShortPyqs) add("hide-short-pyqs")
             if (!state.includeLongPyqs) add("hide-long-pyqs")
             if (!state.includePageHeader) add("hide-page-header")
-            if (!state.includePageNumbers) add("hide-page-numbers")
             if (state.hideAnswers) add("hide-answers")
-            add(if (state.notesFontStyle == NotesFontStyle.HANDWRITTEN) "hindi-font-handwritten" else "hindi-font-textbook")
         }.joinToString(" ")
 
         val viewportContent = "width=device-width, initial-scale=1.0, maximum-scale=3.0, user-scalable=yes"
-        val htmlLangAttr = if (isUrdu) "lang=\"ur\" dir=\"rtl\"" else "lang=\"hi\""
+        val htmlLangAttr = when {
+            isUrdu -> "lang=\"ur\" dir=\"rtl\""
+            useEnglish -> "lang=\"en\""
+            else -> "lang=\"hi\""
+        }
 
         sb.append("<!DOCTYPE html><html ").append(htmlLangAttr).append("><head><meta charset=\"UTF-8\"/>")
         sb.append("<meta name=\"viewport\" content=\"").append(viewportContent).append("\"/>")
         sb.append("<meta name=\"color-scheme\" content=\"light only\"/>")
-        sb.append("<title>").append(escapeHtml(subject.nameHindi)).append(" — BSEB Notes Studio</title>")
-        sb.append("<style>").append(buildCss(state, safePxPerMmX, safePxPerMmY, isUrdu)).append("</style></head><body>")
+        if (useHandwritten) {
+            sb.append("<link rel=\"stylesheet\" href=\"https://fonts.googleapis.com/css2?family=Kalam:wght@400;700&amp;display=swap\"/>")
+        }
+        val docSubjectTitle = if (useEnglish) subject.nameEnglish else subject.nameHindi
+        sb.append("<title>").append(escapeHtml(docSubjectTitle)).append(" — BSEB Notes Studio</title>")
+        sb.append("<style>").append(buildCss(state, safePxPerMmX, safePxPerMmY, isUrdu, useHandwritten)).append("</style></head><body>")
 
         val modeClass = if (state.realPhysicalScale) "real-1to1" else "fit-width"
         sb.append("<div class=\"viewport-wrap ").append(modeClass).append("\">")
@@ -173,11 +188,11 @@ object PrintOptimizerManager {
         }
 
         if (chapters.size > 1) {
-            sb.append(buildTocSheetHtml(subject, chapters, scope, sheetClasses, isUrdu))
+            sb.append(buildTocSheetHtml(subject, chapters, scope, sheetClasses, isUrdu, useEnglish))
         }
 
         for (chapter in chapters) {
-            sb.append(buildChapterSheetHtml(subject, chapter, sheetClasses, state, isUrdu))
+            sb.append(buildChapterSheetHtml(subject, chapter, sheetClasses, state, isUrdu, useEnglish))
         }
 
         sb.append("</div>")
@@ -187,30 +202,6 @@ object PrintOptimizerManager {
         sb.append("</body></html>")
         return sb.toString()
     }
-
-    private fun isRepeatedQuestion(year: String, variantYears: List<String>): Boolean {
-        val years = (listOf(year) + variantYears)
-            .flatMap { YEAR_TAG_EXPRESSION.findAll(it).map(MatchResult::value).toList() }
-            .toSet()
-        return years.size >= 2
-    }
-
-    fun countPyqEntries(chapters: List<ChapterModel>): Pair<Int, Int> {
-        var all = 0
-        var repeated = 0
-        chapters.forEach { chapter ->
-            val questions = chapter.mcqs.map { it.year to it.variants } +
-                chapter.shortQuestions.map { it.year to it.variants } +
-                chapter.longQuestions.map { it.year to it.variants }
-            questions.forEach { (year, variants) ->
-                all++
-                if (isRepeatedQuestion(year, variants.map { it.year })) repeated++
-            }
-        }
-        return all to repeated
-    }
-
-    private val YEAR_TAG_EXPRESSION = Regex("""(?<!\d)(?:201[1-9]|202[0-6])(?!\d)""")
 
     private fun buildRulerMetaBar(
         state: PrintOptimizerState,
@@ -338,50 +329,54 @@ object PrintOptimizerManager {
         chapters: List<ChapterModel>,
         scope: ExportScope,
         sheetClasses: String,
-        isUrdu: Boolean
+        isUrdu: Boolean,
+        useEnglish: Boolean
     ): String {
         val rows = StringBuilder()
         for (ch in chapters) {
+            val primaryTitle = if (useEnglish && ch.titleEnglish.isNotBlank()) ch.titleEnglish else ch.titleHindi
+            val secondaryTitle = if (useEnglish) ch.titleHindi else ch.titleEnglish
             rows.append(
-                "<tr><td><span class=\"toc-chapter-number\">${ch.id}</span></td>" +
-                    "<td><strong class=\"toc-title-hi\">${escapeHtml(ch.titleHindi)}</strong>" +
-                    "<span class=\"toc-title-en\" dir=\"ltr\">${escapeHtml(ch.titleEnglish)}</span></td>" +
-                    "<td class=\"toc-unit\">${escapeHtml(ch.unitLabel)}</td>" +
-                    "<td><span class=\"toc-marks-badge\">${escapeHtml(ch.bsebMarksRange)}</span></td></tr>"
+                "<tr><td style=\"text-align:center;font-weight:700;\">${ch.id}</td>" +
+                    "<td><strong>${escapeHtml(primaryTitle)}</strong><br/><span style=\"font-size:0.84em;color:#475569;\" dir=\"ltr\">${escapeHtml(secondaryTitle)}</span></td>" +
+                    "<td style=\"text-align:center;\">${escapeHtml(ch.bsebMarksRange)}</td></tr>"
             )
         }
-        val dirAttr = if (isUrdu) "dir=\"rtl\" lang=\"ur\"" else ""
-        val uniqueUnits = chapters.map { it.unitLabel }.filter(String::isNotBlank).distinct()
-        val unitPills = uniqueUnits.joinToString("") {
-            "<span class=\"toc-unit-pill\">${escapeHtml(it)}</span>"
+        val dirAttr = if (isUrdu) "dir=\"rtl\" lang=\"ur\"" else if (useEnglish) "lang=\"en\"" else ""
+        val headerTitle = when {
+            isUrdu -> "بہار بورڈ جماعت ۱۲ — ${escapeHtml(subject.nameHindi)} (${escapeHtml(subject.nameEnglish)})"
+            useEnglish -> "Bihar Board Class 12 — ${escapeHtml(subject.nameEnglish)} (English Medium)"
+            else -> "बिहार बोर्ड कक्षा 12 — ${escapeHtml(subject.nameHindi)} (${escapeHtml(subject.nameEnglish)})"
         }
-        val coverTitle = if (isUrdu) "بہار بورڈ جماعت ۱۲ • مکمل نصاب اور نمبرات کی تقسیم"
-        else "बिहार बोर्ड कक्षा 12 • संपूर्ण पाठ्यक्रम एवं अंक विभाजन"
-        val scopeLabel = if (isUrdu) {
-            if (scope == ExportScope.BOOK) "مکمل کتاب · ${chapters.size} اسباق" else "اکائی بُک لیٹ · ${chapters.size} اسباق"
-        } else {
-            if (scope == ExportScope.BOOK) "संपूर्ण पुस्तक · ${chapters.size} अध्याय" else "इकाई बुकलेट · ${chapters.size} अध्याय"
+        val label = when {
+            isUrdu -> if (scope == ExportScope.BOOK) "مکمل کتاب (${chapters.size} ابواب)" else "مکمل حصہ (${chapters.size} ابواب)"
+            useEnglish -> if (scope == ExportScope.BOOK) "Complete Book (${chapters.size} Chapters)" else "Unit Booklet (${chapters.size} Chapters)"
+            else -> if (scope == ExportScope.BOOK) "संपूर्ण पुस्तक (${chapters.size} अध्याय)" else "इकाई बुकलेट (${chapters.size} अध्याय)"
         }
-        val subjectTitle = "${escapeHtml(subject.nameHindi)} (${escapeHtml(subject.nameEnglish)})"
-        val theoryMarksLabel = if (isUrdu) "کل نظری نمبر" else "कुल थ्योरी अंक"
-        val th1 = if (isUrdu) "نمبر" else "क्र."
-        val th2 = if (isUrdu) "سبق کا نام (اردو/انگریزی)" else "अध्याय का नाम (Hindi & English)"
-        val th3 = if (isUrdu) "اکائی" else "इकाई (Unit)"
-        val th4 = if (isUrdu) "بورڈ نمبر" else "बोर्ड अंक"
+        val th1 = when {
+            isUrdu -> "سبق"
+            useEnglish -> "Ch."
+            else -> "अध्याय"
+        }
+        val th2 = when {
+            isUrdu -> "عنوانِ سبق"
+            useEnglish -> "Chapter Title"
+            else -> "अध्याय का नाम"
+        }
+        val th3 = when {
+            isUrdu -> "نمبرات"
+            useEnglish -> "Board Marks"
+            else -> "बोर्ड अंक"
+        }
 
         return """
-            <article class="$sheetClasses toc-sheet" $dirAttr data-toc-sheet="true">
-              <header class="toc-cover-header">
-                <div class="toc-cover-kicker">${escapeHtml(coverTitle)}</div>
-                <div class="toc-cover-heading">
-                  <div><h1>$subjectTitle</h1><div class="toc-cover-scope">${escapeHtml(scopeLabel)}</div></div>
-                  <div class="toc-total-marks"><span>$theoryMarksLabel</span><strong>${escapeHtml(subject.totalMarksLabel)}</strong></div>
-                </div>
-                <div class="toc-unit-pills">$unitPills</div>
+            <article class="$sheetClasses" $dirAttr data-toc-sheet="true">
+              <header class="header-banner">
+                <h1>$headerTitle</h1>
+                <div class="header-sub">$label · ${escapeHtml(subject.totalMarksLabel)}</div>
               </header>
-              <table class="bio-table toc-table">
-                <colgroup><col style="width:8%"/><col style="width:56%"/><col style="width:18%"/><col style="width:18%"/></colgroup>
-                <thead><tr><th>$th1</th><th>$th2</th><th>$th3</th><th>$th4</th></tr></thead>
+              <table class="bio-table">
+                <thead><tr><th style="width:12%">$th1</th><th style="width:68%">$th2</th><th style="width:20%">$th3</th></tr></thead>
                 <tbody>$rows</tbody>
               </table>
             </article>
@@ -393,58 +388,67 @@ object PrintOptimizerManager {
         chapter: ChapterModel,
         sheetClasses: String,
         state: PrintOptimizerState,
-        isUrdu: Boolean
+        isUrdu: Boolean,
+        useEnglish: Boolean
     ): String {
+        val theory = if (useEnglish) {
+            if (chapter.fullNotesHtmlEn.isNotBlank()) {
+                chapter.fullNotesHtmlEn
+            } else {
+                buildStructuredChapterHtml(chapter, isUrdu = false, useEnglish = true)
+            }
+        } else {
+            if (chapter.fullNotesHtml.isNotBlank()) {
+                chapter.fullNotesHtml
+            } else {
+                buildStructuredChapterHtml(chapter, isUrdu = isUrdu, useEnglish = false)
+            }
+        }
         val isPhysics = subject.id == "physics"
         val isMath = subject.id == "mathematics"
-        val theory = if (isPhysics && chapter.fullNotesHtml.isNotBlank()) {
-            chapter.fullNotesHtml + buildPhysicsSupplementHtml(chapter)
-        } else if (chapter.fullNotesHtml.isNotBlank()) {
-            chapter.fullNotesHtml
-        } else {
-            buildStructuredChapterHtml(chapter, isUrdu, isPhysics)
-        }
         val smartReferenceHtml = buildString {
             if (state.includeFormulas && (isPhysics || isMath)) {
-                append(buildFormulaReferenceHtml(chapter, isUrdu))
+                append(buildFormulaReferenceHtml(chapter, isUrdu, useEnglish))
             }
             if (state.includeUnitsDimensions && isPhysics) {
-                append(buildUnitsDimensionsHtml(chapter, isUrdu))
+                append(buildUnitsDimensionsHtml(chapter, isUrdu, useEnglish))
             }
         }
         val notesHtml = "$smartReferenceHtml<div class=\"theory-content\">$theory</div>"
 
-        val pyqHtml = buildPyqHtml(chapter, isUrdu, state)
-        val dirAttr = if (isUrdu) "dir=\"rtl\" lang=\"ur\"" else ""
-        val studentHeader = if (state.showStudentHeader) {
-            listOf(state.studentName, state.schoolName, state.targetExamYear)
-                .filter { it.isNotBlank() }
-                .joinToString(" · ") { escapeHtml(it) }
-                .takeIf { it.isNotBlank() }
-                ?.let { """<div class="student-print-header">$it</div>""" }
-                .orEmpty()
-        } else ""
-        val footerLeft = if (isUrdu) "بہار بورڈ جماعت ۱۲ ${escapeHtml(subject.nameHindi)} · سبق ${chapter.id}" else "BSEB कक्षा 12 ${escapeHtml(subject.nameHindi)} · अध्याय ${chapter.id}"
+        val pyqHtml = buildPyqHtml(chapter, isUrdu, useEnglish, state)
+        val expected2027Html = buildExpected2027Html(chapter, isUrdu, useEnglish, state)
+        val dirAttr = if (isUrdu) "dir=\"rtl\" lang=\"ur\"" else if (useEnglish) "lang=\"en\"" else ""
+        val chTitle = when {
+            isUrdu -> "سبق ${chapter.id}: ${escapeHtml(chapter.titleHindi)}"
+            useEnglish -> "Chapter ${chapter.id}: ${escapeHtml(chapter.titleEnglish.ifBlank { chapter.titleHindi })}"
+            else -> "अध्याय ${chapter.id}: ${escapeHtml(chapter.titleHindi)}"
+        }
+        val subLine = if (useEnglish) {
+            "${escapeHtml(subject.nameEnglish)} · ${escapeHtml(chapter.unitLabelEn.ifBlank { chapter.unitLabel })} · ${escapeHtml(chapter.bsebMarksRange)}"
+        } else {
+            "${escapeHtml(subject.nameHindi)} · ${escapeHtml(chapter.unitLabel)} · ${escapeHtml(chapter.bsebMarksRange)}"
+        }
+        val footerLeft = when {
+            isUrdu -> "بہار بورڈ جماعت ۱۲ ${escapeHtml(subject.nameHindi)} · سبق ${chapter.id}"
+            useEnglish -> "BSEB Class 12 ${escapeHtml(subject.nameEnglish)} · Chapter ${chapter.id}"
+            else -> "BSEB कक्षा 12 ${escapeHtml(subject.nameHindi)} · अध्याय ${chapter.id}"
+        }
         val footerRight = listOfNotNull(
             state.studentFooterLabel.takeIf { it.isNotBlank() }?.let(::escapeHtml),
-            if (isUrdu) "دستیاب سابقہ سوالات · آف لائن A4 پرنٹ" else "Available PYQs · Offline A4 Print Ready"
+            if (isUrdu) "۲۰۱۱ تا ۲۰۲۶ سابقہ سوالات · آف لائن A4 پرنٹ" else "2011–2026 PYQs · Offline A4 Print Ready"
         ).joinToString(" · ")
 
         return """
-            <article class="$sheetClasses" $dirAttr data-subject-id="${escapeHtml(subject.id)}" data-chapter-id="${chapter.id}">
-              <header class="header-banner chapter-banner">
-                <div class="chapter-meta-row">
-                  <span class="chapter-number-pill">${if (isUrdu) "سبق" else "अध्याय"} ${chapter.id.toString().padStart(2, '0')}</span>
-                  <span>${escapeHtml(chapter.unitLabel)}</span>
-                  <span>${if (isUrdu) "بورڈ وزن" else "बोर्ड वेटेज"}: ${escapeHtml(chapter.bsebMarksRange)}</span>
-                </div>
-                <h1>${escapeHtml(chapter.titleHindi)}</h1>
-                <div class="chapter-title-en" dir="ltr">${escapeHtml(chapter.titleEnglish)}</div>
-                $studentHeader
+            <article class="$sheetClasses" $dirAttr data-chapter-id="${chapter.id}">
+              <header class="header-banner">
+                <h1>$chTitle</h1>
+                <div class="header-sub">$subLine</div>
               </header>
               <div class="notes-body-source is-packed-hidden">
                 $notesHtml
                 $pyqHtml
+                $expected2027Html
               </div>
               <footer class="sheet-footer">
                 <span>$footerLeft</span>
@@ -455,89 +459,91 @@ object PrintOptimizerManager {
         """.trimIndent()
     }
 
-    private fun buildFormulaReferenceHtml(chapter: ChapterModel, isUrdu: Boolean): String {
-        val formulas = collectStructuredChapterText(chapter)
-            .flatMap { text -> EQUATION_EXPRESSION.findAll(plainText(text)).map { it.groupValues[1].trim() }.toList() }
-            .filter { isStandaloneEquation(it) && FORMULA_SIGNAL.containsMatchIn(it) }
+    private fun buildFormulaReferenceHtml(chapter: ChapterModel, isUrdu: Boolean, useEnglish: Boolean): String {
+        val formulas = collectChapterText(chapter, useEnglish)
+            .flatMap { it.split(Regex("(?:\\r?\\n|<br\\s*/?>|</p>|[;।])", RegexOption.IGNORE_CASE)) }
+            .map(::plainText)
+            .map { it.trim().trim('.', '।', ';', ':') }
+            .filter { it.length in 3..260 }
+            .filter { FORMULA_SIGNAL.containsMatchIn(it) || THEOREM_SIGNAL.containsMatchIn(it) }
             .distinctBy { it.lowercase(Locale.ROOT) }
-            .take(12)
+            .take(40)
         if (formulas.isEmpty()) return ""
-        val title = if (isUrdu) "فارمولے اور مساوات (Formula & Equation Sheet)" else "सूत्र एवं समीकरण (Formula & Equation Sheet)"
+        val title = when {
+            isUrdu -> "فارمولے اور مساوات (Formula & Equation Sheet)"
+            useEnglish -> "Formula & Equation Quick Reference Sheet"
+            else -> "सूत्र एवं समीकरण (Formula & Equation Sheet)"
+        }
         return buildString {
             append("<section class=\"smart-reference-box formula-reference\" data-pdf-block>")
-            append("<h2>").append(escapeHtml(title)).append("</h2><div class=\"formula-strip\">")
-            formulas.forEach { append("<code>").append(escapeHtml(it)).append("</code>") }
-            append("</div></section>")
+            append("<h2>").append(escapeHtml(title)).append("</h2><ul>")
+            formulas.forEach { append("<li>").append(escapeHtml(it)).append("</li>") }
+            append("</ul></section>")
         }
     }
 
-    private fun buildUnitsDimensionsHtml(chapter: ChapterModel, isUrdu: Boolean): String {
+    private fun buildUnitsDimensionsHtml(chapter: ChapterModel, isUrdu: Boolean, useEnglish: Boolean): String {
+        val source = collectChapterText(chapter, useEnglish)
         val entries = buildList {
-            collectStructuredChapterText(chapter).forEach { raw ->
+            source.forEach { raw ->
                 val text = plainText(raw)
-                val dimensions = DIMENSION_LABEL_EXPRESSION.findAll(text).map { it.groupValues[1].trim() }.toList()
-                    .ifEmpty { DIMENSION_EXPRESSION.findAll(text).map { it.value.trim() }.toList() }
-                UNIT_LABEL_EXPRESSION.findAll(text).forEach { match ->
-                    val unit = match.groupValues[1].trim().takeIf { it.length <= 55 } ?: return@forEach
-                    add((listOf(unit) + dimensions).distinct().joinToString(" · "))
-                }
-                CONSTANT_UNIT_EXPRESSION.findAll(text)
-                    .map { it.groupValues[1].trim() }
-                    .filter { it.length <= 100 && UNIT_SIGNAL.containsMatchIn(it) }
-                    .forEach { constant -> add((listOf(constant) + dimensions).distinct().joinToString(" · ")) }
-                EQUATION_EXPRESSION.findAll(text)
-                    .map { it.groupValues[1].trim() }
-                    .filter { isStandaloneEquation(it) && it.length <= 100 && UNIT_SIGNAL.containsMatchIn(it) }
-                    .forEach { equation ->
-                        add((listOf(equation) + dimensions).distinct().joinToString(" · "))
-                    }
-                if (UNIT_SIGNAL.containsMatchIn(text)) {
-                    dimensions.forEach { dimension -> add(dimension) }
-                }
+                DIMENSION_EXPRESSION.findAll(text).forEach { match -> add(match.value.trim()) }
+                text.split(Regex("(?:\\r?\\n|[;।])"))
+                    .map(String::trim)
+                    .filter { it.length in 3..220 && (UNIT_SIGNAL.containsMatchIn(it) || CONSTANT_SIGNAL.containsMatchIn(it)) }
+                    .forEach(::add)
             }
-        }.filter { it.length in 2..115 }
-            .distinctBy { it.lowercase(Locale.ROOT) }
-            .take(10)
+        }.distinctBy { it.lowercase(Locale.ROOT) }.take(30)
         if (entries.isEmpty()) return ""
-        val title = if (isUrdu) "اکائیاں، ابعاد اور مستقلات (Units, Dimensions & Constants)" else
-            "SI मात्रक, विमा एवं नियतांक (Units, Dimensions & Constants)"
+        val title = when {
+            isUrdu -> "اکائیاں، ابعاد اور مستقلات (Units, Dimensions & Constants)"
+            useEnglish -> "SI Units, Dimensions & Constants"
+            else -> "SI मात्रक, विमा एवं नियतांक (Units, Dimensions & Constants)"
+        }
         return buildString {
             append("<section class=\"smart-reference-box units-reference\" data-pdf-block>")
-            append("<h2>").append(escapeHtml(title)).append("</h2><div class=\"formula-strip\">")
-            entries.forEach { append("<code>").append(escapeHtml(it)).append("</code>") }
-            append("</div></section>")
+            append("<h2>").append(escapeHtml(title)).append("</h2><ul>")
+            entries.forEach { append("<li>").append(escapeHtml(it)).append("</li>") }
+            append("</ul></section>")
         }
     }
 
-    private fun collectStructuredChapterText(chapter: ChapterModel): List<String> = buildList {
-        add(chapter.overview)
-        chapter.keyPointGroups.forEach { group ->
-            add(group.heading)
-            addAll(group.points)
-        }
-        chapter.definitions.forEach { definition ->
-            add(definition.term)
-            add(definition.englishTerm)
-            add(definition.definition)
-        }
-        chapter.table?.let { table ->
-            add(table.title)
-            addAll(table.headers)
-            table.rows.forEach { addAll(it) }
-        }
-        chapter.diagram?.let { diagram ->
-            add(diagram.title)
-            add(diagram.subtitle)
-            add(diagram.caption)
-            diagram.labels.forEach { label ->
-                add(label.label)
-                add(label.detail)
+    private fun collectChapterText(chapter: ChapterModel, useEnglish: Boolean): List<String> = buildList {
+        if (useEnglish && (chapter.overviewEn.isNotBlank() || chapter.keyPointGroupsEn.isNotEmpty())) {
+            add(chapter.overviewEn)
+            chapter.keyPointGroupsEn.forEach { group ->
+                add(group.heading)
+                addAll(group.points)
             }
+            chapter.tableEn?.let { table ->
+                add(table.title)
+                addAll(table.headers)
+                table.rows.forEach { addAll(it) }
+            }
+            addAll(chapter.importantFactsEn)
+            addAll(chapter.mcqs.map { it.questionEn.ifBlank { it.question } })
+        } else {
+            add(chapter.overview)
+            chapter.keyPointGroups.forEach { group ->
+                add(group.heading)
+                addAll(group.points)
+            }
+            chapter.definitions.forEach { definition ->
+                add(definition.term)
+                add(definition.englishTerm)
+                add(definition.definition)
+            }
+            chapter.table?.let { table ->
+                add(table.title)
+                addAll(table.headers)
+                table.rows.forEach { addAll(it) }
+            }
+            addAll(chapter.importantFacts)
+            addAll(chapter.mcqs.map { it.question })
+            addAll(chapter.shortQuestions.map { it.question })
+            addAll(chapter.longQuestions.map { it.question })
+            if (chapter.fullNotesHtml.isNotBlank()) add(chapter.fullNotesHtml)
         }
-        addAll(chapter.importantFacts)
-        addAll(chapter.mcqs.map { it.question })
-        addAll(chapter.shortQuestions.map { it.question })
-        addAll(chapter.longQuestions.map { it.question })
     }.filter(String::isNotBlank)
 
     private fun plainText(raw: String): String = raw
@@ -549,245 +555,69 @@ object PrintOptimizerManager {
         .replace(Regex("\\s+"), " ")
         .trim()
 
-    private fun formatInlineEquations(raw: String): String {
-        val matches = EQUATION_EXPRESSION.findAll(raw).filter { isStandaloneEquation(it.groupValues[1]) }.toList()
-        if (matches.isEmpty()) return escapeHtml(raw)
-        return buildString {
-            var cursor = 0
-            matches.forEach { match ->
-                append(escapeHtml(raw.substring(cursor, match.range.first)))
-                val equation = match.groupValues[1]
-                val compactClass = if (equation.length <= 56) " formula-inline-short" else ""
-                append("<span class=\"formula-inline$compactClass\">")
-                append(escapeHtml(equation))
-                append("</span>")
-                cursor = match.range.last + 1
-            }
-            append(escapeHtml(raw.substring(cursor)))
-        }
-    }
-
-    private fun isStandaloneEquation(expression: String): Boolean {
-        if (expression.length !in 5..120) return false
-        val rhs = expression.substringAfter('=').trim()
-        val hasOperator = rhs.any { it in "·×/*+−-÷√^±∫∑" }
-        val hasIndexedTerm = rhs.any { it in "₀₁₂₃₄₅₆₇₈₉⁰¹²³⁴⁵⁶⁷⁸⁹⁻⁺" }
-        val hasGreekSymbol = rhs.any { it in "αβγδεζηθικλμνξοπρστυφχψωΑΒΓΔΕΖΗΘΙΚΛΜΝΞΟΠΡΣΤΥΦΧΨΩ" }
-        val compactProduct = rhs.count(Char::isLetter) >= 2 && rhs.none(Char::isWhitespace)
-        return hasOperator || hasIndexedTerm || hasGreekSymbol || compactProduct
-    }
-
-    private fun buildStructuredChapterHtml(ch: ChapterModel, isUrdu: Boolean, isPhysics: Boolean): String {
-        fun text(value: String) = if (isPhysics) formatInlineEquations(value) else escapeHtml(value)
+    private fun buildStructuredChapterHtml(ch: ChapterModel, isUrdu: Boolean, useEnglish: Boolean): String {
         val sb = StringBuilder()
-        if (ch.overview.isNotBlank()) {
-            val overviewLbl = if (isUrdu) "سبق کا خلاصہ: " else "अध्याय सारांश: "
-            sb.append("<div class=\"box-ncert theory-block\" data-pdf-block><strong>").append(overviewLbl).append("</strong>")
-                .append(text(ch.overview)).append("</div>")
-        }
-        for ((idx, grp) in ch.keyPointGroups.withIndex()) {
-            val heading = grp.heading.trim().replace(Regex("^(?:${idx + 1}\\s*[.)-]\\s*)+"), "")
-            val isDerivation = Regex("व्युत्पत्ति|व्युत्पादन|स्थापित|derive|derivation", RegexOption.IGNORE_CASE)
-                .containsMatchIn(heading)
-            if (isDerivation) {
-                sb.append("<section class=\"derivation-box theory-block\" data-pdf-block>")
-                sb.append("<h2 class=\"sec-banner\" data-pdf-keep-with-next=\"true\">")
-                    .append("${idx + 1}. ${text(heading)}</h2>")
-                sb.append("<ol class=\"note-list derivation-steps\">")
-            } else {
-                sb.append("<h2 class=\"sec-banner theory-block\" data-pdf-block data-pdf-keep-with-next=\"true\">")
-                    .append("${idx + 1}. ${text(heading)}</h2>")
-                sb.append("<ul class=\"note-list theory-block\">")
+        val overview = if (useEnglish && ch.overviewEn.isNotBlank()) ch.overviewEn else ch.overview
+        val groups = if (useEnglish && ch.keyPointGroupsEn.isNotEmpty()) ch.keyPointGroupsEn else ch.keyPointGroups
+        val tbl = if (useEnglish && ch.tableEn != null) ch.tableEn else ch.table
+        val facts = if (useEnglish && ch.importantFactsEn.isNotEmpty()) ch.importantFactsEn else ch.importantFacts
+
+        if (overview.isNotBlank()) {
+            val overviewLbl = when {
+                isUrdu -> "سبق کا خلاصہ: "
+                useEnglish -> "Chapter Overview: "
+                else -> "अध्याय सारांश: "
             }
+            sb.append("<div class=\"box-ncert theory-block\" data-section=\"theory\" data-pdf-block><strong>").append(overviewLbl).append("</strong>")
+                .append(escapeHtml(overview)).append("</div>")
+        }
+        for ((idx, grp) in groups.withIndex()) {
+            sb.append("<h2 class=\"sec-banner theory-block\" data-section=\"theory\" data-pdf-block data-pdf-keep-with-next=\"true\">")
+                .append("${idx + 1}. ${escapeHtml(grp.heading)}</h2>")
+            sb.append("<ul class=\"note-list theory-block\" data-section=\"theory\">")
             for (pt in grp.points) {
-                sb.append("<li data-pdf-block>").append(text(pt)).append("</li>")
+                sb.append("<li data-pdf-block>").append(escapeHtml(pt)).append("</li>")
             }
-            sb.append(if (isDerivation) "</ol></section>" else "</ul>")
+            sb.append("</ul>")
         }
-        if (ch.definitions.isNotEmpty()) {
+        if (!useEnglish && ch.definitions.isNotEmpty()) {
             val defTitle = if (isUrdu) "اہم تعریفات اور ادبی اصطلاحات" else "प्रमुख परिभाषाएँ एवं सूत्र"
-            sb.append("<h2 class=\"sec-banner theory-block\" data-pdf-block data-pdf-keep-with-next=\"true\">$defTitle</h2>")
+            sb.append("<h2 class=\"sec-banner theory-block\" data-section=\"theory\" data-pdf-block data-pdf-keep-with-next=\"true\">$defTitle</h2>")
             for (d in ch.definitions) {
-                sb.append("<div class=\"box-flow theory-block\" data-pdf-block><strong>")
-                    .append(text(d.term))
-                    if (!isUrdu && d.englishTerm.isNotBlank()) sb.append(" (${text(d.englishTerm)})")
-                    sb.append(":</strong> ").append(text(d.definition)).append("</div>")
+                sb.append("<div class=\"box-flow theory-block\" data-section=\"theory\" data-pdf-block><strong>")
+                    .append(escapeHtml(d.term))
+                if (!isUrdu && d.englishTerm.isNotBlank()) sb.append(" (${escapeHtml(d.englishTerm)})")
+                sb.append(":</strong> ").append(escapeHtml(d.definition)).append("</div>")
             }
         }
-        ch.table?.let { tbl ->
-            if (tbl.headers.isNotEmpty() && tbl.rows.isNotEmpty()) {
-                sb.append("<div class=\"table-wrapper-block table-container\" data-pdf-block data-pdf-table=\"true\">")
-                sb.append("<div class=\"table-cap\">").append(text(tbl.title)).append("</div>")
+        tbl?.let { t ->
+            if (t.headers.isNotEmpty() && t.rows.isNotEmpty()) {
+                sb.append("<div class=\"table-wrapper-block table-container\" data-section=\"tables\" data-pdf-block data-pdf-table=\"true\">")
+                sb.append("<div class=\"table-cap\">").append(escapeHtml(t.title)).append("</div>")
                 sb.append("<table class=\"bio-table\"><thead><tr>")
-                for (h in tbl.headers) sb.append("<th>").append(text(h)).append("</th>")
+                for (h in t.headers) sb.append("<th>").append(escapeHtml(h)).append("</th>")
                 sb.append("</tr></thead><tbody>")
-                for (r in tbl.rows) {
+                for (r in t.rows) {
                     sb.append("<tr>")
-                    for (cell in r) sb.append("<td>").append(text(cell)).append("</td>")
+                    for (cell in r) sb.append("<td>").append(escapeHtml(cell)).append("</td>")
                     sb.append("</tr>")
                 }
                 sb.append("</tbody></table></div>")
             }
         }
-        ch.diagram?.let { diagram ->
-            val diagramSvg = diagram.svg.ifBlank { if (isPhysics) physicsDiagramFallbackSvg(ch.id) else "" }
-            if (diagramSvg.isNotBlank() || diagram.title.isNotBlank() || diagram.labels.isNotEmpty()) {
-                sb.append("<figure class=\"diagram-slot\" data-pdf-block>")
-                if (diagramSvg.isNotBlank()) {
-                    sb.append("<div class=\"diagram-svg-wrap\">").append(diagramSvg).append("</div>")
-                }
-                if (diagram.title.isNotBlank()) {
-                    sb.append("<div class=\"diagram-title\">").append(text(diagram.title)).append("</div>")
-                }
-                if (diagram.subtitle.isNotBlank()) {
-                    sb.append("<div class=\"diagram-subtitle\">").append(text(diagram.subtitle)).append("</div>")
-                }
-                if (diagram.labels.isNotEmpty()) {
-                    sb.append("<ul class=\"note-list\">")
-                    diagram.labels.forEach { label ->
-                        sb.append("<li><strong>").append(text(label.label)).append("</strong>")
-                        if (label.detail.isNotBlank()) {
-                            sb.append(": ").append(text(label.detail))
-                        }
-                        sb.append("</li>")
-                    }
-                    sb.append("</ul>")
-                }
-                if (diagram.caption.isNotBlank()) {
-                    sb.append("<figcaption class=\"diagram-caption\">")
-                        .append(text(diagram.caption))
-                        .append("</figcaption>")
-                }
-                sb.append("</figure>")
+        if (facts.isNotEmpty()) {
+            val factTitle = when {
+                isUrdu -> "بورڈ امتحان کے انتہائی اہم نکات"
+                useEnglish -> "BSEB VVI Board Exam Key Facts"
+                else -> "बोर्ड परीक्षा VVI तथ्य"
             }
-        }
-        if (ch.importantFacts.isNotEmpty()) {
-            val factTitle = if (isUrdu) "بورڈ امتحان کے انتہائی اہم نکات" else "बोर्ड परीक्षा VVI तथ्य"
-            sb.append("<div class=\"box-vvi vvi-box\" data-pdf-block><span class=\"box-title\">$factTitle</span><ul class=\"note-list\">")
-            for (f in ch.importantFacts) {
-                sb.append("<li>").append(text(f)).append("</li>")
+            sb.append("<div class=\"box-vvi vvi-box\" data-section=\"vvi\" data-pdf-block><span class=\"box-title\">$factTitle</span><ul class=\"note-list\">")
+            for (f in facts) {
+                sb.append("<li>").append(escapeHtml(f)).append("</li>")
             }
             sb.append("</ul></div>")
         }
         return sb.toString()
-    }
-
-    private fun buildPhysicsSupplementHtml(chapter: ChapterModel): String {
-        val supplements = chapter.keyPointGroups.filter { it.heading.startsWith("पूरक:") }
-        if (supplements.isEmpty()) return ""
-        val supplementChapter = chapter.copy(
-            overview = "",
-            keyPointGroups = supplements,
-            definitions = emptyList(),
-            table = null,
-            diagram = null,
-            importantFacts = emptyList(),
-            mcqs = emptyList(),
-            shortQuestions = emptyList(),
-            longQuestions = emptyList(),
-            fullNotesHtml = ""
-        )
-        return "<section class=\"physics-supplements\">" +
-            buildStructuredChapterHtml(supplementChapter, isUrdu = false, isPhysics = true) +
-            "</section>"
-    }
-
-    private fun physicsDiagramFallbackSvg(chapterId: Int): String = when (chapterId) {
-        12 -> """
-            <svg viewBox="0 0 520 230" width="100%" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Hydrogen atom energy levels">
-              <rect width="520" height="230" fill="#ffffff"/>
-              <text x="22" y="24" font-size="15" font-weight="700" fill="#0f172a">Hydrogen energy levels</text>
-              <line x1="75" y1="48" x2="490" y2="48" stroke="#64748b" stroke-dasharray="5 4"/>
-              <text x="20" y="52" font-size="12" fill="#334155">0 eV</text>
-              <line x1="75" y1="91" x2="490" y2="91" stroke="#0f766e" stroke-width="2"/>
-              <line x1="75" y1="128" x2="490" y2="128" stroke="#0f766e" stroke-width="2"/>
-              <line x1="75" y1="166" x2="490" y2="166" stroke="#0f766e" stroke-width="2"/>
-              <line x1="75" y1="202" x2="490" y2="202" stroke="#0f766e" stroke-width="2"/>
-              <text x="28" y="95" font-size="12" fill="#334155">n = 4</text>
-              <text x="28" y="132" font-size="12" fill="#334155">n = 3</text>
-              <text x="28" y="170" font-size="12" fill="#334155">n = 2</text>
-              <text x="28" y="206" font-size="12" fill="#334155">n = 1</text>
-              <path d="M170 94 L170 122 M164 116 L170 123 L176 116" fill="none" stroke="#dc2626" stroke-width="2"/>
-              <path d="M290 131 L290 159 M284 153 L290 160 L296 153" fill="none" stroke="#dc2626" stroke-width="2"/>
-              <path d="M410 169 L410 195 M404 189 L410 196 L416 189" fill="none" stroke="#dc2626" stroke-width="2"/>
-              <text x="185" y="113" font-size="11" fill="#991b1b">ΔE = hν</text>
-              <text x="305" y="151" font-size="11" fill="#991b1b">emission</text>
-            </svg>
-        """.trimIndent()
-        13 -> """
-            <svg viewBox="0 0 520 230" width="100%" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Nuclear binding energy per nucleon curve">
-              <rect width="520" height="230" fill="#ffffff"/>
-              <text x="22" y="24" font-size="15" font-weight="700" fill="#0f172a">Binding energy per nucleon</text>
-              <line x1="65" y1="190" x2="490" y2="190" stroke="#334155" stroke-width="1.5"/>
-              <line x1="65" y1="190" x2="65" y2="45" stroke="#334155" stroke-width="1.5"/>
-              <text x="250" y="218" font-size="12" fill="#334155">Mass number A</text>
-              <text x="16" y="115" font-size="12" fill="#334155" transform="rotate(-90 16 115)">BE / A (MeV)</text>
-              <text x="42" y="58" font-size="10" fill="#475569">9</text>
-              <text x="42" y="192" font-size="10" fill="#475569">0</text>
-              <polyline points="68,183 91,145 117,115 151,92 190,75 229,64 269,58 304,56 339,59 375,65 414,73 450,81 482,88"
-                fill="none" stroke="#0f766e" stroke-width="3" stroke-linejoin="round"/>
-              <line x1="304" y1="56" x2="304" y2="190" stroke="#94a3b8" stroke-dasharray="4 4"/>
-              <circle cx="304" cy="56" r="4" fill="#dc2626"/>
-              <text x="278" y="45" font-size="11" font-weight="700" fill="#991b1b">Fe-56</text>
-              <text x="75" y="205" font-size="10" fill="#475569">1</text>
-              <text x="294" y="205" font-size="10" fill="#475569">56</text>
-              <text x="462" y="205" font-size="10" fill="#475569">A</text>
-            </svg>
-        """.trimIndent()
-        14 -> """
-            <svg viewBox="0 0 600 245" width="100%" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Rectifier and logic gate overview">
-              <rect width="600" height="245" fill="#ffffff"/>
-              <text x="20" y="23" font-size="15" font-weight="700" fill="#0f172a">Full-wave rectifier and logic gates</text>
-              <rect x="22" y="47" width="116" height="52" rx="4" fill="#f0fdfa" stroke="#0f766e"/>
-              <text x="40" y="69" font-size="12" font-weight="700" fill="#0f172a">AC input</text>
-              <text x="42" y="87" font-size="10" fill="#334155">~ sinusoidal</text>
-              <path d="M142 73 H184 M176 67 L184 73 L176 79" fill="none" stroke="#334155" stroke-width="2"/>
-              <rect x="190" y="47" width="162" height="52" rx="4" fill="#eff6ff" stroke="#2563eb"/>
-              <text x="211" y="69" font-size="12" font-weight="700" fill="#0f172a">Diode bridge</text>
-              <text x="218" y="87" font-size="10" fill="#334155">four diodes</text>
-              <path d="M356 73 H398 M390 67 L398 73 L390 79" fill="none" stroke="#334155" stroke-width="2"/>
-              <rect x="404" y="47" width="160" height="52" rx="4" fill="#fff7ed" stroke="#ea580c"/>
-              <text x="434" y="69" font-size="12" font-weight="700" fill="#0f172a">Pulsating DC</text>
-              <text x="432" y="87" font-size="10" fill="#334155">load / output</text>
-              <line x1="20" y1="124" x2="580" y2="124" stroke="#cbd5e1"/>
-              <text x="20" y="146" font-size="12" font-weight="700" fill="#334155">Basic logic gate symbols (inputs → output)</text>
-              <g font-size="11" font-weight="700" fill="#0f172a" text-anchor="middle" stroke="#0f766e" stroke-width="1.5">
-                <rect x="20" y="160" width="96" height="54" rx="3" fill="#f8fafc"/><text x="68" y="191" stroke="none">AND</text>
-                <rect x="134" y="160" width="96" height="54" rx="3" fill="#f8fafc"/><text x="182" y="191" stroke="none">OR</text>
-                <rect x="248" y="160" width="96" height="54" rx="3" fill="#f8fafc"/><text x="296" y="191" stroke="none">NOT</text>
-                <rect x="362" y="160" width="96" height="54" rx="3" fill="#f8fafc"/><text x="410" y="191" stroke="none">NAND</text>
-                <rect x="476" y="160" width="96" height="54" rx="3" fill="#f8fafc"/><text x="524" y="191" stroke="none">NOR</text>
-              </g>
-            </svg>
-        """.trimIndent()
-        15 -> """
-            <svg viewBox="0 0 620 180" width="100%" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Communication system block diagram">
-              <rect width="620" height="180" fill="#ffffff"/>
-              <text x="20" y="25" font-size="15" font-weight="700" fill="#0f172a">Communication system</text>
-              <g fill="#f8fafc" stroke="#0f766e" stroke-width="1.5">
-                <rect x="18" y="62" width="92" height="58" rx="4"/>
-                <rect x="135" y="62" width="92" height="58" rx="4"/>
-                <rect x="252" y="62" width="92" height="58" rx="4"/>
-                <rect x="369" y="62" width="92" height="58" rx="4"/>
-                <rect x="486" y="62" width="112" height="58" rx="4"/>
-              </g>
-              <g fill="#0f172a" font-size="11" font-weight="700" text-anchor="middle">
-                <text x="64" y="86">Information</text><text x="64" y="103">source</text>
-                <text x="181" y="86">Transmitter</text><text x="181" y="103">modulator</text>
-                <text x="298" y="86">Communication</text><text x="298" y="103">channel</text>
-                <text x="415" y="86">Receiver</text><text x="415" y="103">demodulator</text>
-                <text x="542" y="86">Destination</text><text x="542" y="103">output</text>
-              </g>
-              <g fill="none" stroke="#334155" stroke-width="2">
-                <path d="M112 91 H130 M124 85 L130 91 L124 97"/>
-                <path d="M229 91 H247 M241 85 L247 91 L241 97"/>
-                <path d="M346 91 H364 M358 85 L364 91 L358 97"/>
-                <path d="M463 91 H481 M475 85 L481 91 L475 97"/>
-              </g>
-              <text x="300" y="148" font-size="11" text-anchor="middle" fill="#475569">Noise may enter the channel; amplification and filtering support reliable reception.</text>
-            </svg>
-        """.trimIndent()
-        else -> ""
     }
 
     private fun formatYearBadge(rawYear: String): String {
@@ -800,58 +630,104 @@ object PrintOptimizerManager {
         }
     }
 
-    private fun buildPyqHtml(ch: ChapterModel, isUrdu: Boolean, state: PrintOptimizerState): String {
-        val mcqs = ch.mcqs.filter { state.pyqFilterMode == PyqFilterMode.ALL || isRepeatedQuestion(it.year, it.variants.map { variant -> variant.year }) }
-        val shorts = ch.shortQuestions.filter { state.pyqFilterMode == PyqFilterMode.ALL || isRepeatedQuestion(it.year, it.variants.map { variant -> variant.year }) }
-        val longs = ch.longQuestions.filter { state.pyqFilterMode == PyqFilterMode.ALL || isRepeatedQuestion(it.year, it.variants.map { variant -> variant.year }) }
-        val includedMcqs = if (state.includeObjectivePyqs) mcqs else emptyList()
-        val includedShorts = if (state.includeShortPyqs) shorts else emptyList()
-        val includedLongs = if (state.includeLongPyqs) longs else emptyList()
-        val hasMcqs = includedMcqs.isNotEmpty()
-        val hasShorts = includedShorts.isNotEmpty()
-        val hasLongs = includedLongs.isNotEmpty()
-        val totalCount = includedMcqs.size + includedShorts.size + includedLongs.size
-        if (totalCount == 0) {
-            return if (state.pyqFilterMode == PyqFilterMode.REPEATED_ONLY) {
-                "<div class=\"pyq-count-summary\">No entries with two or more distinct recorded exam years are available for this chapter.</div>"
-            } else {
-                ""
+    private fun buildPyqHtml(ch: ChapterModel, isUrdu: Boolean, useEnglish: Boolean, state: PrintOptimizerState): String {
+        val filterMode = state.pyqFilterMode
+        val filteredMcqs = when (filterMode) {
+            PyqFilterMode.REPEATED_VVI -> ch.mcqs.filter { countDistinctYears(it.year, it.variants) >= 2 }
+            PyqFilterMode.UNIQUE_ONLY -> ch.mcqs.filter { countDistinctYears(it.year, it.variants) == 1 }
+            PyqFilterMode.ALL -> ch.mcqs
+        }
+        val filteredShorts = when (filterMode) {
+            PyqFilterMode.REPEATED_VVI -> ch.shortQuestions.filter { countDistinctYears(it.year, it.variants) >= 2 }
+            PyqFilterMode.UNIQUE_ONLY -> ch.shortQuestions.filter { countDistinctYears(it.year, it.variants) == 1 }
+            PyqFilterMode.ALL -> ch.shortQuestions
+        }
+        val filteredLongs = when (filterMode) {
+            PyqFilterMode.REPEATED_VVI -> ch.longQuestions.filter { countDistinctYears(it.year, it.variants) >= 2 }
+            PyqFilterMode.UNIQUE_ONLY -> ch.longQuestions.filter { countDistinctYears(it.year, it.variants) == 1 }
+            PyqFilterMode.ALL -> ch.longQuestions
+        }
+
+        val anySectionRequested = state.includeObjectivePyqs || state.includeShortPyqs || state.includeLongPyqs
+        if (!anySectionRequested) return ""
+
+        val hasMcqs = state.includeObjectivePyqs && filteredMcqs.isNotEmpty()
+        val hasShorts = state.includeShortPyqs && filteredShorts.isNotEmpty()
+        val hasLongs = state.includeLongPyqs && filteredLongs.isNotEmpty()
+
+        val sb = StringBuilder()
+        val pyqBanner = when {
+            isUrdu -> when (filterMode) {
+                PyqFilterMode.REPEATED_VVI -> "بار بار پوچھے گئے VVI سوالات (≥2 برس PYQ)"
+                PyqFilterMode.UNIQUE_ONLY -> "ایک سال میں پوچھے گئے منفرد سوالات (Unique Single-Year PYQ)"
+                PyqFilterMode.ALL -> "بہار بورڈ گزشتہ برسوں کے سوالات (2011–2026 PYQ)"
+            }
+            useEnglish -> when (filterMode) {
+                PyqFilterMode.REPEATED_VVI -> "BSEB Repeated VVI PYQs (Asked ≥2 Distinct Years)"
+                PyqFilterMode.UNIQUE_ONLY -> "BSEB Unique Single-Year PYQs (Asked Once)"
+                PyqFilterMode.ALL -> "Bihar Board Previous Year Questions (2011–2026 PYQ Bank)"
+            }
+            else -> when (filterMode) {
+                PyqFilterMode.REPEATED_VVI -> "बिहार बोर्ड बार-बार पूछे गए VVI प्रश्न (≥2 वर्ष PYQ)"
+                PyqFilterMode.UNIQUE_ONLY -> "बिहार बोर्ड अद्वितीय एकल-वर्ष प्रश्न (Unique Single-Year PYQ)"
+                PyqFilterMode.ALL -> "बिहार बोर्ड विगत वर्षों के प्रश्न (2011–2026 PYQ Bank)"
             }
         }
-        val sb = StringBuilder()
-        val pyqBanner = if (isUrdu) "دستیاب سابقہ سوالات (درج شدہ سالوں کے مطابق)" else "उपलब्ध PYQ प्रश्न (वर्ष टैग जैसा दर्ज है)"
-        val orPrefix = if (isUrdu) "یا:" else "↳ या:"
-        val ansPrefix = if (isUrdu) "جواب:" else "उत्तर:"
+        val orPrefix = when {
+            isUrdu -> "یا:"
+            useEnglish -> "↳ Or:"
+            else -> "↳ या:"
+        }
+        val ansPrefix = when {
+            isUrdu -> "جواب:"
+            useEnglish -> "Ans:"
+            else -> "उत्तर:"
+        }
+
+        if (!hasMcqs && !hasShorts && !hasLongs) {
+            if (filterMode == PyqFilterMode.ALL) return ""
+            val emptyMsg = when {
+                isUrdu -> "اس فلٹر کے تحت اس سبق میں سوالات موجود نہیں۔ تمام سوالات دیکھنے کے لیے PYQ Filter کو All کریں۔"
+                useEnglish -> "No PYQs match the selected filter in this chapter. Switch PYQ Filter to 'All PYQs' in Print Studio to view all questions."
+                else -> "इस अध्याय में चयनित फ़िल्टर के अंतर्गत प्रश्न नहीं हैं। सभी प्रश्न देखने हेतु Print Studio में PYQ Filter को All चुनें।"
+            }
+            sb.append("<h2 class=\"sec-banner pyq-banner\" data-pdf-block>$pyqBanner</h2>")
+            sb.append("<div class=\"box-flow\" data-pdf-block>").append(emptyMsg).append("</div>")
+            return sb.toString()
+        }
 
         sb.append("<h2 class=\"sec-banner pyq-banner\" data-pdf-block data-pdf-keep-with-next=\"true\">$pyqBanner</h2>")
-        val countSummary = if (isUrdu) {
-            "دستیاب اندراجات: ${includedMcqs.size} معروضی · ${includedShorts.size} مختصر · ${includedLongs.size} طویل · $totalCount کل؛ متبادل سوالات الگ شمار نہیں ہوئے۔"
-        } else {
-            "उपलब्ध प्रश्न: ${includedMcqs.size} वस्तुनिष्ठ · ${includedShorts.size} लघु · ${includedLongs.size} दीर्घ · कुल $totalCount; वैकल्पिक रूप अलग प्रश्न नहीं गिने गए हैं।"
-        }
-        sb.append("<div class=\"pyq-count-summary\">$countSummary</div>")
 
         if (hasMcqs) {
-            val mcqTitle = if (isUrdu) "۱-نمبر معروضی سوالات (Objective MCQs)" else "1-अंक वस्तुनिष्ठ प्रश्न (Objective MCQs)"
+            val mcqTitle = when {
+                isUrdu -> "۱-نمبر معروضی سوالات (Objective MCQs)"
+                useEnglish -> "1-Mark Objective Questions (MCQs)"
+                else -> "1-अंक वस्तुनिष्ठ प्रश्न (Objective MCQs)"
+            }
             sb.append("<h3 class=\"sub-heading pyq-mcq\" data-pdf-block data-pdf-keep-with-next=\"true\">$mcqTitle</h3>")
             val labels = if (isUrdu) listOf("(الف)", "(ب)", "(ج)", "(د)") else listOf("(A)", "(B)", "(C)", "(D)")
             val qTag = if (isUrdu) "سوال" else "Q"
-            for ((idx, m) in includedMcqs.withIndex()) {
+            for ((idx, m) in filteredMcqs.withIndex()) {
+                val qText = if (useEnglish && m.questionEn.isNotBlank()) m.questionEn else m.question
+                val optsList = if (useEnglish && m.optionsEn.size >= 2) m.optionsEn else m.options
+                val expText = if (useEnglish && m.explanationEn.isNotBlank()) m.explanationEn else m.explanation
                 sb.append("<div class=\"pyq-item pyq-mcq\" data-pdf-block>")
-                sb.append("<div class=\"pyq-q\"><strong>$qTag ${idx + 1}.</strong> ${escapeHtml(m.question)} <span class=\"yr-tag\" dir=\"ltr\">${formatYearBadge(m.year)}</span></div>")
-                for (v in m.variants) {
-                    sb.append("<div class=\"pyq-variant\">$orPrefix ${escapeHtml(v.question)} <span class=\"yr-tag\" dir=\"ltr\">${formatYearBadge(v.year)}</span></div>")
+                sb.append("<div class=\"pyq-q\"><strong>$qTag ${idx + 1}.</strong> ${escapeHtml(qText)} <span class=\"yr-tag\" dir=\"ltr\">${formatYearBadge(m.year)}</span></div>")
+                if (!useEnglish) {
+                    for (v in m.variants) {
+                        sb.append("<div class=\"pyq-variant\">$orPrefix ${escapeHtml(v.question)} <span class=\"yr-tag\" dir=\"ltr\">${formatYearBadge(v.year)}</span></div>")
+                    }
                 }
                 sb.append("<div class=\"pyq-opts\">")
-                for ((oIdx, opt) in m.options.withIndex()) {
+                for ((oIdx, opt) in optsList.withIndex()) {
                     val lbl = labels.getOrElse(oIdx) { "(${oIdx + 1})" }
                     sb.append("<span><strong>$lbl</strong> ${escapeHtml(opt)}</span>")
                 }
                 sb.append("</div>")
                 val ansLbl = labels.getOrElse(m.correctIndex) { labels.firstOrNull() ?: "" }
-                val ansTxt = m.options.getOrElse(m.correctIndex) { "" }
+                val ansTxt = optsList.getOrElse(m.correctIndex) { "" }
                 sb.append("<div class=\"pyq-direct-ans\"><strong>$ansPrefix $ansLbl ${escapeHtml(ansTxt)}</strong>")
-                if (m.explanation.isNotBlank()) sb.append(" — ${escapeHtml(m.explanation)}")
+                if (expText.isNotBlank()) sb.append(" — ${escapeHtml(expText)}")
                 sb.append("</div>")
                 sb.append("<div class=\"pyq-blank-ans\">$ansPrefix __________</div>")
                 sb.append("</div>")
@@ -859,17 +735,25 @@ object PrintOptimizerManager {
         }
 
         if (hasShorts) {
-            val shortTitle = if (isUrdu) "۲-نمبر مختصر سوالات (Short Answer PYQs)" else "2-अंक लघु उत्तरीय प्रश्न (Short Answer PYQs)"
+            val shortTitle = when {
+                isUrdu -> "۲-نمبر مختصر سوالات (Short Answer PYQs)"
+                useEnglish -> "2-Mark Short Answer Questions (PYQs)"
+                else -> "2-अंक लघु उत्तरीय प्रश्न (Short Answer PYQs)"
+            }
             val sTag = if (isUrdu) "مختصر" else "S"
             sb.append("<h3 class=\"sub-heading pyq-short\" data-pdf-block data-pdf-keep-with-next=\"true\">$shortTitle</h3>")
-            for ((idx, s) in includedShorts.withIndex()) {
+            for ((idx, s) in filteredShorts.withIndex()) {
+                val qText = if (useEnglish && s.questionEn.isNotBlank()) s.questionEn else s.question
+                val pts = if (useEnglish && s.answerPointsEn.isNotEmpty()) s.answerPointsEn else s.answerPoints
                 sb.append("<div class=\"pyq-subj-item pyq-short\" data-pdf-block>")
-                sb.append("<div class=\"pyq-q\"><strong>$sTag ${idx + 1}.</strong> ${escapeHtml(s.question)} <span class=\"yr-tag\" dir=\"ltr\">${formatYearBadge(s.year)}</span></div>")
-                for (v in s.variants) {
-                    sb.append("<div class=\"pyq-variant\">$orPrefix ${escapeHtml(v.question)} <span class=\"yr-tag\" dir=\"ltr\">${formatYearBadge(v.year)}</span></div>")
+                sb.append("<div class=\"pyq-q\"><strong>$sTag ${idx + 1}.</strong> ${escapeHtml(qText)} <span class=\"yr-tag\" dir=\"ltr\">${formatYearBadge(s.year)}</span></div>")
+                if (!useEnglish) {
+                    for (v in s.variants) {
+                        sb.append("<div class=\"pyq-variant\">$orPrefix ${escapeHtml(v.question)} <span class=\"yr-tag\" dir=\"ltr\">${formatYearBadge(v.year)}</span></div>")
+                    }
                 }
                 sb.append("<div class=\"pyq-direct-ans\"><ul class=\"pyq-ans-list\">")
-                for (pt in s.answerPoints) sb.append("<li>${escapeHtml(pt)}</li>")
+                for (pt in pts) sb.append("<li>${escapeHtml(pt)}</li>")
                 sb.append("</ul></div>")
                 sb.append("<div class=\"pyq-blank-ans\">$ansPrefix ____________________________________</div>")
                 sb.append("</div>")
@@ -877,17 +761,25 @@ object PrintOptimizerManager {
         }
 
         if (hasLongs) {
-            val longTitle = if (isUrdu) "۵-نمبر طویل سوالات (Long Answer PYQs)" else "5-अंक दीर्घ उत्तरीय प्रश्न (Long Answer PYQs)"
+            val longTitle = when {
+                isUrdu -> "۵-نمبر طویل سوالات (Long Answer PYQs)"
+                useEnglish -> "5-Mark Long Answer Questions (PYQs)"
+                else -> "5-अंक दीर्घ उत्तरीय प्रश्न (Long Answer PYQs)"
+            }
             val lTag = if (isUrdu) "طویل" else "L"
             sb.append("<h3 class=\"sub-heading pyq-long\" data-pdf-block data-pdf-keep-with-next=\"true\">$longTitle</h3>")
-            for ((idx, l) in includedLongs.withIndex()) {
+            for ((idx, l) in filteredLongs.withIndex()) {
+                val qText = if (useEnglish && l.questionEn.isNotBlank()) l.questionEn else l.question
+                val pts = if (useEnglish && l.answerPointsEn.isNotEmpty()) l.answerPointsEn else l.answerPoints
                 sb.append("<div class=\"pyq-subj-item pyq-long\" data-pdf-block>")
-                sb.append("<div class=\"pyq-q\"><strong>$lTag ${idx + 1}.</strong> ${escapeHtml(l.question)} <span class=\"yr-tag\" dir=\"ltr\">${formatYearBadge(l.year)}</span></div>")
-                for (v in l.variants) {
-                    sb.append("<div class=\"pyq-variant\">$orPrefix ${escapeHtml(v.question)} <span class=\"yr-tag\" dir=\"ltr\">${formatYearBadge(v.year)}</span></div>")
+                sb.append("<div class=\"pyq-q\"><strong>$lTag ${idx + 1}.</strong> ${escapeHtml(qText)} <span class=\"yr-tag\" dir=\"ltr\">${formatYearBadge(l.year)}</span></div>")
+                if (!useEnglish) {
+                    for (v in l.variants) {
+                        sb.append("<div class=\"pyq-variant\">$orPrefix ${escapeHtml(v.question)} <span class=\"yr-tag\" dir=\"ltr\">${formatYearBadge(v.year)}</span></div>")
+                    }
                 }
                 sb.append("<div class=\"pyq-direct-ans\"><ul class=\"pyq-ans-list\">")
-                for (pt in l.answerPoints) sb.append("<li>${escapeHtml(pt)}</li>")
+                for (pt in pts) sb.append("<li>${escapeHtml(pt)}</li>")
                 sb.append("</ul></div>")
                 sb.append("<div class=\"pyq-blank-ans\">$ansPrefix ________________________________</div>")
                 sb.append("</div>")
@@ -897,11 +789,81 @@ object PrintOptimizerManager {
         return sb.toString()
     }
 
+    private fun buildExpected2027Html(
+        ch: ChapterModel,
+        isUrdu: Boolean,
+        useEnglish: Boolean,
+        state: PrintOptimizerState
+    ): String {
+        if (!state.includeExpected2027) return ""
+        val exp = ch.expected2027 ?: return ""
+        if (exp.mcqs.isEmpty() && exp.shortQuestions.isEmpty() && exp.longQuestions.isEmpty()) return ""
+
+        val sb = StringBuilder()
+        val banner = when {
+            isUrdu -> "🎯 2027 بورڈ متوقع / انتہائی اہم سوالات (2027 High-Probability)"
+            useEnglish -> "🎯 2027 Board Expected / High-Probability Questions"
+            else -> "🎯 2027 बोर्ड संभावित / अति-महत्वपूर्ण प्रश्न (2027 Expected)"
+        }
+        val ansPrefix = when {
+            isUrdu -> "جواب:"
+            useEnglish -> "Ans:"
+            else -> "उत्तर:"
+        }
+        val labels = if (isUrdu) listOf("(الف)", "(ب)", "(ج)", "(د)") else listOf("(A)", "(B)", "(C)", "(D)")
+        sb.append("<h2 class=\"sec-banner expected-2027-banner\" data-section=\"expected2027\" data-pdf-block data-pdf-keep-with-next=\"true\">$banner</h2>")
+
+        for ((idx, m) in exp.mcqs.withIndex()) {
+            val qText = if (useEnglish && m.questionEn.isNotBlank()) m.questionEn else m.question
+            val optsList = if (useEnglish && m.optionsEn.size >= 2) m.optionsEn else m.options
+            val expText = if (useEnglish && m.explanationEn.isNotBlank()) m.explanationEn else m.explanation
+            val tag = if (isUrdu) "متوقع MCQ" else "2027 MCQ"
+            sb.append("<div class=\"pyq-item expected-2027-item\" data-section=\"expected2027\" data-pdf-block>")
+            sb.append("<div class=\"pyq-q\"><strong>$tag ${idx + 1}.</strong> ${escapeHtml(qText)} <span class=\"yr-tag\" dir=\"ltr\">[2027 Expected]</span></div>")
+            sb.append("<div class=\"pyq-opts\">")
+            for ((oIdx, opt) in optsList.withIndex()) {
+                val lbl = labels.getOrElse(oIdx) { "(${oIdx + 1})" }
+                sb.append("<span><strong>$lbl</strong> ${escapeHtml(opt)}</span>")
+            }
+            sb.append("</div>")
+            val ansLbl = labels.getOrElse(m.correctIndex) { labels.firstOrNull() ?: "" }
+            val ansTxt = optsList.getOrElse(m.correctIndex) { "" }
+            sb.append("<div class=\"pyq-direct-ans\"><strong>$ansPrefix $ansLbl ${escapeHtml(ansTxt)}</strong>")
+            if (expText.isNotBlank()) sb.append(" — ${escapeHtml(expText)}")
+            sb.append("</div><div class=\"pyq-blank-ans\">$ansPrefix __________</div></div>")
+        }
+
+        for ((idx, s) in exp.shortQuestions.withIndex()) {
+            val qText = if (useEnglish && s.questionEn.isNotBlank()) s.questionEn else s.question
+            val pts = if (useEnglish && s.answerPointsEn.isNotEmpty()) s.answerPointsEn else s.answerPoints
+            val tag = if (isUrdu) "متوقع مختصر (2M)" else "2027 Short (2M)"
+            sb.append("<div class=\"pyq-subj-item expected-2027-item\" data-section=\"expected2027\" data-pdf-block>")
+            sb.append("<div class=\"pyq-q\"><strong>$tag ${idx + 1}.</strong> ${escapeHtml(qText)} <span class=\"yr-tag\" dir=\"ltr\">[2027 Expected]</span></div>")
+            sb.append("<div class=\"pyq-direct-ans\"><ul class=\"pyq-ans-list\">")
+            for (pt in pts) sb.append("<li>${escapeHtml(pt)}</li>")
+            sb.append("</ul></div><div class=\"pyq-blank-ans\">$ansPrefix ________________________________</div></div>")
+        }
+
+        for ((idx, l) in exp.longQuestions.withIndex()) {
+            val qText = if (useEnglish && l.questionEn.isNotBlank()) l.questionEn else l.question
+            val pts = if (useEnglish && l.answerPointsEn.isNotEmpty()) l.answerPointsEn else l.answerPoints
+            val tag = if (isUrdu) "متوقع طویل (5M)" else "2027 Long (5M)"
+            sb.append("<div class=\"pyq-subj-item expected-2027-item\" data-section=\"expected2027\" data-pdf-block>")
+            sb.append("<div class=\"pyq-q\"><strong>$tag ${idx + 1}.</strong> ${escapeHtml(qText)} <span class=\"yr-tag\" dir=\"ltr\">[2027 Expected]</span></div>")
+            sb.append("<div class=\"pyq-direct-ans\"><ul class=\"pyq-ans-list\">")
+            for (pt in pts) sb.append("<li>${escapeHtml(pt)}</li>")
+            sb.append("</ul></div><div class=\"pyq-blank-ans\">$ansPrefix ________________________________</div></div>")
+        }
+
+        return sb.toString()
+    }
+
     private fun buildCss(
         state: PrintOptimizerState,
         cssPxPerMmX: Float,
         cssPxPerMmY: Float,
-        isUrdu: Boolean
+        isUrdu: Boolean,
+        useHandwritten: Boolean
     ): String {
         val m = state.marginMm
         val px = state.fontSizePx
@@ -918,6 +880,11 @@ object PrintOptimizerManager {
         val physicalScaleX = String.format(Locale.US, "%.5f", cssPxPerMmX / STD_PX_PER_MM)
         val physicalScaleY = String.format(Locale.US, "%.5f", cssPxPerMmY / STD_PX_PER_MM)
         val columnGapPx = if (cols == 3) 10 else 14
+        val baseFontStack = when {
+            isUrdu -> "'Jameel Noori Nastaleeq', 'Noto Nastaliq Urdu', 'Noto Naskh Arabic', serif"
+            useHandwritten -> "'Kalam', 'Segoe Print', 'Bradley Hand', 'Comic Sans MS', 'Noto Sans Devanagari', cursive"
+            else -> "'Noto Sans Devanagari', 'Kohinoor Devanagari', sans-serif"
+        }
 
         return """
             @font-face {
@@ -927,40 +894,29 @@ object PrintOptimizerManager {
               font-style: normal;
               font-display: swap;
             }
-            @font-face {
-              font-family: 'HindiHandwritten';
-              src: url('file:///android_asset/fonts/Kalam-Regular.ttf') format('truetype');
-              font-weight: 400;
-              font-style: normal;
-              font-display: block;
-            }
-            @font-face {
-              font-family: 'HindiHandwritten';
-              src: url('file:///android_asset/fonts/Kalam-Bold.ttf') format('truetype');
-              font-weight: 700;
-              font-style: normal;
-              font-display: block;
-            }
             @page { size: $pageSizeCss; margin: 0mm; }
             * { box-sizing: border-box; }
-            .hindi-font-handwritten:not(.rtl-urdu) {
-              font-family: 'HindiHandwritten', 'Noto Sans Devanagari', 'Kohinoor Devanagari', sans-serif;
-            }
-            .hindi-font-handwritten:not(.rtl-urdu) .chapter-title-en,
-            .hindi-font-handwritten:not(.rtl-urdu) [dir="ltr"]:not(.formula-inline):not(code) {
-              font-family: 'Noto Sans Devanagari', 'Kohinoor Devanagari', Arial, sans-serif;
-            }
-            .hindi-font-textbook:not(.rtl-urdu) {
-              font-family: 'Noto Sans Devanagari', 'Kohinoor Devanagari', Arial, sans-serif;
-            }
             html, body {
               margin: 0; padding: 0;
               background: #eef2f6 !important;
               color: #111111 !important;
               color-scheme: light only !important;
-              font-family: ${if (isUrdu) "'Jameel Noori Nastaleeq', 'Noto Nastaliq Urdu', 'Noto Naskh Arabic', serif" else if (state.notesFontStyle == NotesFontStyle.HANDWRITTEN) "'HindiHandwritten', 'Noto Sans Devanagari', 'Kohinoor Devanagari', sans-serif" else "'Noto Sans Devanagari', 'Kohinoor Devanagari', sans-serif"};
+              font-family: $baseFontStack;
               -webkit-print-color-adjust: exact;
               print-color-adjust: exact;
+            }
+            .a4-sheet.handwritten-kalam {
+              font-family: 'Kalam', 'Segoe Print', 'Bradley Hand', 'Comic Sans MS', 'Noto Sans Devanagari', cursive !important;
+              letter-spacing: 0.01em;
+            }
+            .a4-sheet.handwritten-kalam h1,
+            .a4-sheet.handwritten-kalam h2,
+            .a4-sheet.handwritten-kalam h3,
+            .a4-sheet.handwritten-kalam p,
+            .a4-sheet.handwritten-kalam li,
+            .a4-sheet.handwritten-kalam td,
+            .a4-sheet.handwritten-kalam th {
+              font-family: 'Kalam', 'Segoe Print', 'Bradley Hand', 'Comic Sans MS', 'Noto Sans Devanagari', cursive !important;
             }
             .a4-sheet.rtl-urdu {
               direction: rtl !important;
@@ -1305,8 +1261,6 @@ object PrintOptimizerManager {
             /* Pure White A4 Sheet */
             .a4-sheet {
               width: 100%;
-              max-width: 100%;
-              box-sizing: border-box;
               background: #ffffff !important;
               color: #111111 !important;
               font-size: ${px}px;
@@ -1316,40 +1270,6 @@ object PrintOptimizerManager {
               border: 1px solid #cbd5e1;
               border-radius: 2px;
               overflow-wrap: break-word;
-              word-wrap: break-word;
-            }
-            .a4-sheet .theory-content,
-            .a4-sheet .theory-content > *,
-            .a4-sheet .theory-content .box-ncert,
-            .a4-sheet .theory-content .box-flow,
-            .a4-sheet .theory-content .box-vvi,
-            .a4-sheet .theory-content .table-wrapper-block,
-            .a4-sheet .theory-content .diagram-slot,
-            .a4-sheet .theory-content .svg-box,
-            .a4-sheet .theory-content table,
-            .a4-sheet .theory-content th,
-            .a4-sheet .theory-content td {
-              box-sizing: border-box;
-              max-width: 100%;
-              overflow-wrap: break-word;
-              word-wrap: break-word;
-            }
-            .a4-sheet .theory-content { width: 100%; min-width: 0; }
-            .a4-sheet .theory-content table {
-              width: 100%;
-              table-layout: fixed;
-            }
-            .a4-sheet .theory-content svg,
-            .a4-sheet .theory-content .svg-box,
-            .a4-sheet .theory-content .diagram-svg-wrap {
-              box-sizing: border-box;
-              width: 100%;
-              max-width: 100%;
-              overflow: hidden;
-            }
-            .a4-sheet .theory-content svg {
-              height: auto;
-              display: block;
             }
 
             /* Clean Academic Typography */
@@ -1360,189 +1280,8 @@ object PrintOptimizerManager {
               border-radius: 3px;
               margin-bottom: 7px;
             }
-            .student-print-header {
-              margin-top: 4px;
-              font-size: 0.88em;
-              line-height: 1.25;
-              font-weight: 600;
-              overflow-wrap: anywhere;
-            }
             .header-banner h1 { margin: 0; font-size: 1.24em; line-height: 1.32; color: #ffffff; padding-top: 1px; }
             .header-sub { font-size: 0.84em; opacity: 0.94; margin-top: 2px; color: #ccfbf1; }
-            .chapter-banner {
-              box-sizing: border-box;
-              width: 100%;
-              max-width: 100%;
-              column-span: all;
-              margin: 0 0 10px;
-              padding: 10px 14px;
-              border: 1.5px solid #0f172a;
-              border-left: 6px solid #0f172a;
-              border-radius: 6px;
-              background: #f1f5f9 !important;
-              color: #0f172a !important;
-              overflow-wrap: anywhere;
-            }
-            .chapter-meta-row {
-              display: flex;
-              flex-wrap: wrap;
-              align-items: center;
-              gap: 4px 10px;
-              margin-bottom: 5px;
-              color: #334155;
-              font-size: 0.78em;
-              font-weight: 700;
-              line-height: 1.45;
-            }
-            .chapter-number-pill {
-              display: inline-block;
-              padding: 2px 7px;
-              border-radius: 999px;
-              background: #0f172a;
-              color: #ffffff;
-              white-space: nowrap;
-            }
-            .chapter-banner h1 {
-              margin: 0;
-              padding: 0;
-              color: #0f172a !important;
-              font-size: 19px;
-              font-weight: 800;
-              line-height: 1.45;
-              overflow-wrap: anywhere;
-            }
-            .chapter-title-en {
-              margin-top: 1px;
-              color: #475569;
-              font-size: 0.88em;
-              font-weight: 600;
-              line-height: 1.45;
-              overflow-wrap: anywhere;
-            }
-            .chapter-banner .student-print-header {
-              color: #334155;
-            }
-            .toc-cover-header {
-              box-sizing: border-box;
-              width: 100%;
-              max-width: 100%;
-              margin-bottom: 10px;
-              padding: 10px 12px;
-              border: 1.5px solid #0f172a;
-              border-left: 6px solid #0f172a;
-              border-radius: 6px;
-              background: #f1f5f9;
-              color: #0f172a;
-              overflow: hidden;
-            }
-            .toc-cover-kicker {
-              font-size: 0.93em;
-              font-weight: 800;
-              line-height: 1.45;
-              overflow-wrap: anywhere;
-            }
-            .toc-cover-heading {
-              display: flex;
-              align-items: center;
-              justify-content: space-between;
-              gap: 8px;
-              margin-top: 5px;
-            }
-            .toc-cover-heading h1 {
-              margin: 0;
-              color: #0f172a;
-              font-size: 19px;
-              font-weight: 800;
-              line-height: 1.4;
-              overflow-wrap: anywhere;
-            }
-            .toc-cover-scope {
-              margin-top: 1px;
-              color: #475569;
-              font-size: 0.82em;
-              line-height: 1.4;
-            }
-            .toc-total-marks {
-              flex: 0 0 auto;
-              display: flex;
-              flex-direction: column;
-              align-items: center;
-              padding: 4px 8px;
-              border: 1px solid #94a3b8;
-              border-radius: 5px;
-              background: #ffffff;
-              text-align: center;
-              line-height: 1.4;
-            }
-            .toc-total-marks span { color: #475569; font-size: 0.72em; font-weight: 700; }
-            .toc-total-marks strong { color: #0f172a; font-size: 0.95em; white-space: nowrap; }
-            .toc-unit-pills {
-              display: flex;
-              flex-wrap: wrap;
-              gap: 4px;
-              margin-top: 7px;
-            }
-            .toc-unit-pill {
-              max-width: 100%;
-              padding: 2px 7px;
-              border: 1px solid #cbd5e1;
-              border-radius: 999px;
-              background: #ffffff;
-              color: #334155;
-              font-size: 0.74em;
-              font-weight: 700;
-              line-height: 1.4;
-              overflow-wrap: anywhere;
-            }
-            .toc-table {
-              box-sizing: border-box;
-              width: 100% !important;
-              max-width: 100% !important;
-              table-layout: fixed !important;
-              border-collapse: collapse;
-              border: 1px solid #cbd5e1;
-              font-size: 0.82em !important;
-            }
-            .toc-table th,
-            .toc-table td {
-              box-sizing: border-box;
-              max-width: 100%;
-              padding: 6px 8px !important;
-              border: 1px solid #cbd5e1 !important;
-              vertical-align: middle;
-              overflow-wrap: anywhere;
-              word-wrap: break-word;
-              white-space: normal;
-            }
-            .toc-table th { background: #e2e8f0 !important; color: #0f172a !important; }
-            .toc-table tbody tr:nth-child(even) td { background: #f8fafc; }
-            .toc-table td:first-child,
-            .toc-table td:last-child { text-align: center; }
-            .toc-chapter-number {
-              display: inline-block;
-              min-width: 1.6em;
-              padding: 2px 4px;
-              border-radius: 999px;
-              background: #e2e8f0;
-              color: #0f172a;
-              font-weight: 800;
-              text-align: center;
-            }
-            .toc-title-hi { display: block; color: #0f172a; font-weight: 800; line-height: 1.45; }
-            .toc-title-en { display: block; margin-top: 1px; color: #64748b; font-size: 0.88em; line-height: 1.4; }
-            .toc-unit { color: #334155; font-size: 0.9em; line-height: 1.4; }
-            .toc-marks-badge {
-              display: inline-block;
-              max-width: 100%;
-              padding: 2px 5px;
-              border: 1px solid #cbd5e1;
-              border-radius: 999px;
-              background: #ffffff;
-              color: #0f172a;
-              font-weight: 800;
-              line-height: 1.4;
-              overflow-wrap: anywhere;
-            }
 
             .sec-banner {
               background: #f0fdfa;
@@ -1556,16 +1295,6 @@ object PrintOptimizerManager {
               line-height: 1.35;
               break-after: avoid;
               page-break-after: avoid;
-            }
-            .pyq-count-summary {
-              margin: 3px 0 5px;
-              padding: 4px 7px;
-              border: 1px solid #cbd5e1;
-              border-radius: 3px;
-              background: #f8fafc;
-              color: #334155;
-              font-size: 0.84em;
-              line-height: 1.4;
             }
             .sub-heading {
               color: #1e3a8a;
@@ -1585,49 +1314,6 @@ object PrintOptimizerManager {
               border: 1px solid #cbd5e1;
               break-inside: avoid;
               page-break-inside: avoid;
-            }
-            .derivation-box {
-              box-sizing: border-box;
-              max-width: 100%;
-              margin: 6px 0;
-              padding: 7px 9px;
-              border: 1px solid #94a3b8;
-              border-left: 3px solid #0f4c5c;
-              border-radius: 4px;
-              background: #f8fafc !important;
-              color: #0f172a;
-              line-height: 1.55;
-              overflow-wrap: anywhere;
-              break-inside: avoid;
-              page-break-inside: avoid;
-            }
-            .derivation-box h3,
-            .derivation-box strong.derivation-title {
-              display: block;
-              margin: 0 0 4px;
-              color: #0f172a;
-              font-size: 1em;
-              line-height: 1.45;
-            }
-            .derivation-box p {
-              margin: 3px 0;
-              line-height: 1.55;
-              overflow-wrap: anywhere;
-            }
-            .derivation-step {
-              display: block;
-              margin: 2px 0;
-              line-height: 1.55;
-            }
-            .derivation-equation {
-              display: block;
-              margin: 3px 0;
-              padding: 2px 6px;
-              border-radius: 3px;
-              background: #ffffff;
-              font-family: "DejaVu Sans Mono", "Noto Sans Devanagari", monospace;
-              line-height: 1.6;
-              overflow-wrap: anywhere;
             }
             .box-ncert { background: #fefce8; border-color: #fde047; }
             .box-vvi { background: #fff1f2; border-color: #fecdd3; }
@@ -1670,21 +1356,13 @@ object PrintOptimizerManager {
             /* Inline SVG Diagrams — Zero Clipping in 1/2/3-Col */
             .diagram-slot {
               margin: 5px 0;
-              padding: 8px 8px 10px;
+              padding: 5px;
               border: 0.75px solid #cbd5e1;
               border-radius: 3px;
               background: #ffffff !important;
-              overflow: visible;
-              height: auto;
+              overflow: hidden;
               break-inside: avoid;
               page-break-inside: avoid;
-            }
-            .svg-box, .diagram-card {
-              box-sizing: border-box;
-              max-width: 100%;
-              padding: 8px 8px 10px;
-              height: auto;
-              overflow: visible;
             }
             .svg-box,
             .diagram-svg-wrap,
@@ -1695,13 +1373,7 @@ object PrintOptimizerManager {
               break-inside: avoid;
               page-break-inside: avoid;
             }
-            .diagram-svg-wrap { width: 100%; max-width: 100%; overflow: visible; }
-            .diagram-slot svg text,
-            .svg-box svg text,
-            .diagram-card svg text {
-              line-height: 1.45;
-              overflow: visible;
-            }
+            .diagram-svg-wrap { width: 100%; overflow: hidden; }
             .diagram-slot svg {
               width: 100% !important;
               max-width: 100% !important;
@@ -1718,36 +1390,14 @@ object PrintOptimizerManager {
             }
             .diagram-caption {
               margin-top: 3px;
-              padding-top: 4px;
-              padding-bottom: 4px;
               font-size: 0.84em;
               font-weight: 700;
               color: #334155;
-              display: block;
-              line-height: 1.45 !important;
-              white-space: normal;
-              word-wrap: break-word;
-              overflow-wrap: anywhere;
-            }
-            .diagram-slot figcaption,
-            .svg-box figcaption,
-            .diagram-card figcaption {
-              box-sizing: border-box;
-              max-width: 100%;
-              height: auto;
-              padding-top: 4px;
-              padding-bottom: 4px;
-              line-height: 1.45 !important;
-              white-space: normal;
-              word-wrap: break-word;
-              overflow-wrap: anywhere;
-            }
-            .preview-page-columns .diagram-slot,
-            .preview-page-columns .svg-box,
-            .preview-page-columns .diagram-card {
-              height: auto;
-              padding: 8px 8px 10px;
-              overflow: visible !important;
+              display: flex;
+              flex-wrap: wrap;
+              align-items: center;
+              justify-content: space-between;
+              gap: 6px;
             }
             .diagram-controls,
             .btn-img-load,
@@ -1844,21 +1494,68 @@ object PrintOptimizerManager {
               visibility: hidden;
               width: ${logicalWidthPx}px;
             }
+            /* Normalized Section Styling */
+            .notes-section h3 {
+              background: #f0fdfa;
+              color: #0f4c5c;
+              border: 1px solid #99f6e4;
+              border-radius: 3px;
+              padding: 3px 7px;
+              margin: 6px 0 4px;
+              font-size: 0.98em;
+              font-weight: 800;
+            }
+            .ncert-box {
+              background: #fefce8;
+              border: 1px solid #fde047;
+              border-radius: 3px;
+              padding: 5px 8px;
+              margin: 5px 0;
+            }
+            .table-wrap { margin: 5px 0; break-inside: avoid; page-break-inside: avoid; }
+            .table-title { font-weight: 700; color: #1e3a8a; font-size: 0.9em; margin-bottom: 2px; }
+            .table-wrap th, .table-wrap td { border: 0.75px solid #94a3b8; padding: 3.5px 5px; text-align: left; }
+            .table-wrap th { background: #e0f2fe; color: #0c4a6e; font-weight: 700; }
+            .diagram-card {
+              margin: 5px 0;
+              padding: 5px;
+              border: 0.75px solid #cbd5e1;
+              border-radius: 3px;
+              background: #ffffff !important;
+              break-inside: avoid;
+              page-break-inside: avoid;
+            }
+            .vvi-alert {
+              background: #fff1f2;
+              border: 1px solid #fecdd3;
+              border-left: 3px solid #be123c;
+              border-radius: 3px;
+              padding: 5px 8px;
+              margin: 5px 0;
+              break-inside: avoid;
+              page-break-inside: avoid;
+            }
             /* Filter Modes */
+            .hide-theory .theory-content [data-section="theory"],
+            .hide-theory .theory-content .notes-section,
             .hide-theory .theory-content .theory-block,
             .hide-theory .theory-content section > p,
             .hide-theory .theory-content section > ul,
             .hide-theory .theory-content .box-ncert,
             .hide-theory .theory-content .box-flow { display: none !important; }
+            .hide-tables .theory-content [data-section="tables"],
             .hide-tables .theory-content table,
             .hide-tables .theory-content .table-container,
             .hide-tables .theory-content .table-wrapper-block,
             .hide-tables .theory-content .table-wrap { display: none !important; }
+            .hide-diagrams .theory-content [data-section="diagrams"],
+            .hide-diagrams .theory-content .diagram-card,
             .hide-diagrams .theory-content .diagram-slot,
             .hide-diagrams .theory-content .svg-box,
             .hide-diagrams .theory-content .diagram-figure,
             .hide-diagrams .theory-content figure.diagram,
             .hide-diagrams .theory-content svg { display: none !important; }
+            .hide-vvi .theory-content [data-section="vvi"],
             .hide-vvi .theory-content .box-vvi,
             .hide-vvi .theory-content .vvi-box,
             .hide-vvi .theory-content .vvi-callout,
@@ -1896,43 +1593,11 @@ object PrintOptimizerManager {
               overflow-wrap: anywhere;
               word-break: break-word;
             }
-            .formula-strip {
-              display: flex;
-              flex-wrap: wrap;
-              align-items: flex-start;
-              gap: 4px 6px;
-              max-width: 100%;
-            }
-            .formula-strip code,
-            .formula-inline {
-              box-sizing: border-box;
-              max-width: 100%;
-              color: #0f172a;
-              font-family: "DejaVu Sans Mono", "Noto Sans Devanagari", monospace;
-              font-size: 0.94em;
-              font-variant-numeric: tabular-nums;
-            }
-            .formula-strip code {
-              display: inline-block;
-              padding: 2px 4px;
-              white-space: nowrap;
-              overflow-x: auto;
-              background: #ffffff;
-              border: 1px solid #e2e8f0;
-              border-radius: 3px;
-            }
-            .formula-inline-short {
-              white-space: nowrap;
-              overflow-wrap: normal;
-              background: #f8fafc;
-              padding: 0 1px;
-            }
             .formula-reference li,
             .units-reference li {
               font-family: "Noto Sans Devanagari", "Noto Naskh Arabic", "DejaVu Sans Mono", monospace;
             }
-            .hide-page-header .header-banner { display: none !important; }
-            .hide-page-numbers .sheet-page-number { display: none !important; }
+            .hide-page-header .header-banner, .hide-page-header .sheet-footer { display: none !important; }
             .hide-objective-pyqs .pyq-mcq,
             .hide-short-pyqs .pyq-short,
             .hide-long-pyqs .pyq-long { display: none !important; }
@@ -2113,27 +1778,6 @@ object PrintOptimizerManager {
                 -webkit-column-break-inside: avoid !important;
                 overflow: hidden !important;
               }
-              .preview-page-columns .diagram-slot,
-              .preview-page-columns .svg-box,
-              .preview-page-columns .diagram-card {
-                height: auto !important;
-                padding: 8px 8px 10px !important;
-                overflow: visible !important;
-              }
-              .preview-page-columns .diagram-slot figcaption,
-              .preview-page-columns .svg-box figcaption,
-              .preview-page-columns .diagram-card figcaption,
-              .preview-page-columns .diagram-caption {
-                box-sizing: border-box !important;
-                max-width: 100% !important;
-                height: auto !important;
-                padding-top: 4px !important;
-                padding-bottom: 4px !important;
-                line-height: 1.45 !important;
-                white-space: normal !important;
-                word-wrap: break-word !important;
-                overflow-wrap: anywhere !important;
-              }
               .preview-page-columns > * {
                 break-inside: avoid !important;
                 page-break-inside: avoid !important;
@@ -2166,37 +1810,22 @@ object PrintOptimizerManager {
               }
             }
             function applyDiagramPhoto(slotId, dataUrl) {
-              var imageValue = String(dataUrl || '').trim();
-              var isValidImage = /^data:image\/[a-z0-9.+-]+(?:;[^,]*)?,[\s\S]+$/i.test(imageValue) ||
-                /^file:\/\/\/[^?#]+/i.test(imageValue);
-              if (!isValidImage) return false;
               document.querySelectorAll('.diagram-slot').forEach(function(slot) {
                 if (slot.id === slotId || slot.getAttribute('data-origin-id') === slotId) {
                   var svgWrap = slot.querySelector('.diagram-svg-wrap');
                   var img = slot.querySelector('img.ncert-custom-img');
-                  if (!img) {
-                    img = document.createElement('img');
-                    img.className = 'ncert-custom-img';
-                    if (svgWrap && svgWrap.nextSibling) slot.insertBefore(img, svgWrap.nextSibling);
-                    else if (svgWrap) slot.appendChild(img);
-                    else slot.insertBefore(img, slot.firstChild);
-                  }
                   var resetBtn = slot.querySelector('.btn-img-reset');
-                  if (img) { img.src = imageValue; img.style.display = 'block'; }
+                  if (img) { img.src = dataUrl; img.style.display = 'block'; }
                   if (svgWrap) svgWrap.style.display = 'none';
                   if (resetBtn) resetBtn.style.display = 'inline-block';
                 }
               });
-              return true;
             }
             window.replaceDiagramImage = applyDiagramPhoto;
             function restoreDiagramSvg(btn) {
               var slot = btn.closest('.diagram-slot');
               if (!slot) return;
               var targetId = slot.id || slot.getAttribute('data-origin-id');
-              if (window.AndroidBridge && window.AndroidBridge.removeCustomDiagramImage) {
-                window.AndroidBridge.removeCustomDiagramImage(slot.getAttribute('data-photo-key') || targetId);
-              }
               document.querySelectorAll('.diagram-slot').forEach(function(s) {
                 if (s.id === targetId || s.getAttribute('data-origin-id') === targetId) {
                   var svgWrap = s.querySelector('.diagram-svg-wrap');
@@ -2206,16 +1835,6 @@ object PrintOptimizerManager {
                   if (svgWrap) svgWrap.style.display = 'block';
                   if (resetBtn) resetBtn.style.display = 'none';
                 }
-                window.restoreAllDiagramSvgs = function() {
-                  document.querySelectorAll('.diagram-slot').forEach(function(slot) {
-                    var svgWrap = slot.querySelector('.diagram-svg-wrap');
-                    var img = slot.querySelector('img.ncert-custom-img');
-                    var resetBtn = slot.querySelector('.btn-img-reset');
-                    if (img) { img.removeAttribute('src'); img.style.display = 'none'; }
-                    if (svgWrap) svgWrap.style.display = 'block';
-                    if (resetBtn) resetBtn.style.display = 'none';
-                  });
-                };
               });
             }
             function isVisibleEl(el) {
@@ -2330,68 +1949,6 @@ object PrintOptimizerManager {
               });
             }
             function normalizeDiagramPresentation(root) {
-              function normalizeText(value) {
-                return value
-                  .replace(/E\|\|/g, '𝐄⃗')
-                  .replace(/p\|\|/g, '𝐩⃗')
-                  .replace(/B\[\|/g, '𝐁⃗')
-                  .replace(/E\[/g, '𝐄⃗');
-              }
-              var textWalker = document.createTreeWalker(root, NodeFilter.SHOW_TEXT);
-              var textNode;
-              while ((textNode = textWalker.nextNode())) {
-                if (!textNode.parentElement || /^(SCRIPT|STYLE)$/i.test(textNode.parentElement.tagName)) continue;
-                var normalized = normalizeText(textNode.nodeValue || '');
-                if (textNode.parentElement.closest('svg')) {
-                  if (normalized !== textNode.nodeValue) textNode.nodeValue = normalized;
-                  continue;
-                }
-                var notationPattern = /([A-Za-zΑ-Ωα-ω0-9])_(?:\{([^}]+)\}|([A-Za-z0-9]+))|([A-Za-zΑ-Ωα-ω0-9])\^(?:\{([^}]+)\}|([+-]?\d+))/g;
-                var fragment = document.createDocumentFragment();
-                var cursor = 0;
-                var match;
-                while ((match = notationPattern.exec(normalized)) !== null) {
-                  if (match.index > cursor) fragment.appendChild(document.createTextNode(normalized.slice(cursor, match.index)));
-                  var base = match[1] || match[4];
-                  var subscript = match[2] || match[3];
-                  var superscript = match[5] || match[6];
-                  fragment.appendChild(document.createTextNode(base));
-                  var scriptTag = document.createElement(match[1] ? 'sub' : 'sup');
-                  scriptTag.textContent = match[1] ? subscript : superscript;
-                  fragment.appendChild(scriptTag);
-                  cursor = notationPattern.lastIndex;
-                }
-                if (cursor < normalized.length) fragment.appendChild(document.createTextNode(normalized.slice(cursor)));
-                if (cursor > 0) textNode.parentNode.replaceChild(fragment, textNode);
-                else if (normalized !== textNode.nodeValue) textNode.nodeValue = normalized;
-              }
-              root.querySelectorAll('h2, h3, .sec-banner, .section-heading').forEach(function(heading) {
-                var text = (heading.textContent || '').trim();
-                text = text.replace(/^(\d+)\.\s+\1\.\s+/, '$1. ');
-                if (heading.textContent !== text) heading.textContent = text;
-              });
-              root.querySelectorAll('p, .theory-block, .box-flow').forEach(function(block) {
-                if (/व्युत्पत्ति|व्युत्पन्न|स्थापित करें|derive|derivation/i.test(block.textContent || '')) {
-                  block.classList.add('derivation-box');
-                }
-              });
-              function isAllowedDiagramImage(src) {
-                return /^data:image\/[a-z0-9.+-]+(?:;[^,]*)?,[\s\S]+$/i.test(src) ||
-                  /^file:\/\/\/[^?#]+/i.test(src);
-              }
-              root.querySelectorAll('img').forEach(function(img) {
-                var src = (img.getAttribute('src') || '').trim();
-                if (!isAllowedDiagramImage(src)) img.remove();
-              });
-              root.querySelectorAll('.a4-sheet[data-chapter-id]').forEach(function(sheet) {
-                var subjectId = sheet.getAttribute('data-subject-id') || 'subject';
-                var chapterId = sheet.getAttribute('data-chapter-id') || '0';
-                Array.from(sheet.querySelectorAll('.diagram-slot')).forEach(function(slot, index) {
-                  var photoKey = 'diagram-' + subjectId + '-' + chapterId + '-' + (index + 1);
-                  slot.id = photoKey;
-                  slot.setAttribute('data-photo-key', photoKey);
-                });
-              });
               root.querySelectorAll('.diagram-slot').forEach(function(slot) {
                 slot.querySelectorAll(
                   '.diagram-controls, .btn-img-load, .btn-img-reset, [data-ncert-load-btn], ' +
@@ -2400,10 +1957,9 @@ object PrintOptimizerManager {
                   control.remove();
                 });
                 var seenCaptions = new Set();
-                slot.querySelectorAll('figcaption, .diagram-caption').forEach(function(caption) {
-                  caption.classList.add('diagram-caption');
+                slot.querySelectorAll('.diagram-caption').forEach(function(caption) {
                   caption.textContent = caption.textContent
-                    .replace(/🖼️|📷/g, '')
+                    .replace(/^[\s🖼️📷]+/, '')
                     .replace(/\s+/g, ' ')
                     .trim();
                   var text = caption.textContent;
@@ -2413,16 +1969,9 @@ object PrintOptimizerManager {
                     seenCaptions.add(text);
                   }
                 });
-                var photoKey = slot.getAttribute('data-photo-key');
-                if (photoKey && window.AndroidBridge && window.AndroidBridge.getCustomDiagramImage) {
-                  var savedImage = window.AndroidBridge.getCustomDiagramImage(photoKey);
-                  if (savedImage) applyDiagramPhoto(photoKey, savedImage);
-                }
               });
             }
             window.prepareNotesForPrint = function() {
-              if (document.fonts && !document.fonts.check('12px HindiHandwritten') &&
-                  document.querySelector('.hindi-font-handwritten')) return false;
               normalizeInlineSvg(document);
               normalizeDiagramPresentation(document);
               return true;
@@ -2544,7 +2093,7 @@ object PrintOptimizerManager {
               var badge = document.createElement('div');
               badge.className = 'physical-page-badge';
               badge.textContent = 'Page ' + (index + 1) + ' of ' + total;
-              if (page.classList.contains('hide-page-numbers')) badge.style.display = 'none';
+              if (page.classList.contains('hide-page-header')) badge.style.display = 'none';
               return badge;
             }
             function makePhysicalCard(page, index, total, host, topRuler, leftRuler) {

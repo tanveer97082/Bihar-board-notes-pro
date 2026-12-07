@@ -29,22 +29,72 @@ enum class DefaultPrintPreset(val prefValue: String) {
     }
 }
 
+enum class StudyMedium(val prefValue: String) {
+    HINDI("hi"),
+    ENGLISH("en");
+
+    companion object {
+        fun fromPref(raw: String?): StudyMedium {
+            return if (raw.equals("en", ignoreCase = true) || raw.equals("english", ignoreCase = true)) {
+                ENGLISH
+            } else {
+                HINDI
+            }
+        }
+    }
+}
+
+enum class PyqFilterMode(val prefValue: String) {
+    ALL("all"),
+    REPEATED_VVI("repeated_vvi"),
+    UNIQUE_ONLY("unique_only");
+
+    companion object {
+        fun fromPref(raw: String?): PyqFilterMode {
+            return when {
+                raw.equals("repeated_vvi", ignoreCase = true) -> REPEATED_VVI
+                raw.equals("unique_only", ignoreCase = true) -> UNIQUE_ONLY
+                else -> ALL
+            }
+        }
+    }
+}
+
+enum class ActiveLanguageSubject(val prefValue: String) {
+    HINDI("hindi"),
+    URDU("urdu");
+
+    companion object {
+        fun fromPref(raw: String?): ActiveLanguageSubject {
+            return if (raw.equals("urdu", ignoreCase = true)) URDU else HINDI
+        }
+    }
+}
+
 /**
- * Centralized SharedPreferences manager for BSEB Notes Studio theme, study/test defaults,
- * and offline analytics persistence. Exported A4 PDFs remain strictly Pure White (#FFFFFF)
- * regardless of the selected app UI theme.
+ * Centralized SharedPreferences manager for BSEB Notes Studio theme, study medium,
+ * print defaults, OTA state, and offline analytics persistence. Exported A4 PDFs remain
+ * strictly Pure White (#FFFFFF) regardless of the selected app UI theme.
  */
 object AppPreferences {
 
     const val PREFS_NAME = "bseb_notes_studio_prefs"
     private const val KEY_THEME_MODE = "app_theme_mode"
     private const val KEY_DEFAULT_SUBJECT = "default_subject_id"
-    private const val KEY_REMEMBER_LAST_SUBJECT = "remember_last_subject"
-    private const val KEY_LAST_OPENED_SUBJECT = "last_opened_subject"
     private const val KEY_DEFAULT_PRINT_PRESET = "default_print_preset"
     private const val KEY_ANALYTICS_JSON = "exam_analytics_v2"
+    private const val KEY_QUICK_REVISION_JSON = "quick_revision_v1"
     private const val KEY_BOOKMARKS_JSON = "bookmarked_chapters_v1"
     private const val KEY_LAST_KNOWN_REMOTE_TAG = "last_known_remote_tag"
+    private const val KEY_DISMISSED_APK_TAG = "dismissed_apk_tag"
+    private const val KEY_LAST_APK_AUTO_CHECK_MS = "last_apk_auto_check_ms"
+    private const val KEY_OTA_BUNDLE_VERSION = "ota_bundle_version"
+    private const val KEY_OTA_LAST_SYNCED_MS = "ota_last_synced_ms"
+    private const val KEY_STUDY_MEDIUM = "study_medium"
+    private const val KEY_ACTIVE_LANGUAGE_SUBJECT = "active_language_subject"
+    private const val KEY_PRINT_SETTINGS_JSON = "print_settings_v1"
+    private const val KEY_USE_HANDWRITTEN_FONT = "use_handwritten_font"
+    private const val KEY_PYQ_FILTER_MODE = "pyq_filter_mode"
     private const val KEY_PDF_FOOTER_LABEL = "pdf_footer_label"
     private const val KEY_DEFAULT_RULER = "default_physical_ruler"
     private const val KEY_DEFAULT_ORIENTATION = "default_pdf_orientation"
@@ -52,20 +102,195 @@ object AppPreferences {
     private const val KEY_KEEP_SCREEN_AWAKE = "keep_screen_awake"
     private const val KEY_DEFAULT_PRACTICE_MODE = "default_practice_mode"
     private const val KEY_HAPTIC_FEEDBACK = "haptic_feedback"
-    private const val KEY_DEFAULT_INK_MODE = "default_ink_mode"
-    private const val KEY_DEFAULT_FONT_SIZE = "default_font_size"
-    private const val KEY_DEFAULT_TEST_TIMER = "default_test_timer"
-    private const val KEY_AUTO_SHOW_EXPLANATION = "auto_show_explanation"
-    private const val KEY_SHOW_STUDENT_HEADER = "show_student_header"
-    private const val KEY_STUDENT_NAME = "student_name"
-    private const val KEY_SCHOOL_NAME = "school_name"
-    private const val KEY_TARGET_EXAM_YEAR = "target_exam_year"
-    private const val KEY_PHOTO_RESET_VERSION = "photo_reset_version"
-    private const val KEY_PROGRESS_RESET_VERSION = "progress_reset_version"
-    private val CORE_SUBJECT_IDS = setOf("biology", "physics", "chemistry", "mathematics", "english", "urdu")
+    private val CORE_SUBJECT_IDS = setOf("biology", "physics", "chemistry", "mathematics", "hindi", "english", "urdu")
+    private val MEDIUM_SWITCHABLE_SUBJECTS = setOf("biology", "physics", "chemistry", "mathematics")
 
     private fun prefs(context: Context) =
         context.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
+
+    fun supportsMediumToggle(subjectId: String): Boolean = subjectId in MEDIUM_SWITCHABLE_SUBJECTS
+
+    fun getStudyMedium(context: Context): StudyMedium =
+        StudyMedium.fromPref(prefs(context).getString(KEY_STUDY_MEDIUM, StudyMedium.HINDI.prefValue))
+
+    fun setStudyMedium(context: Context, medium: StudyMedium) {
+        prefs(context).edit().putString(KEY_STUDY_MEDIUM, medium.prefValue).apply()
+    }
+
+    fun getActiveLanguageSubject(context: Context): ActiveLanguageSubject =
+        ActiveLanguageSubject.fromPref(
+            prefs(context).getString(KEY_ACTIVE_LANGUAGE_SUBJECT, ActiveLanguageSubject.HINDI.prefValue)
+        )
+
+    fun setActiveLanguageSubject(context: Context, lang: ActiveLanguageSubject) {
+        val editor = prefs(context).edit().putString(KEY_ACTIVE_LANGUAGE_SUBJECT, lang.prefValue)
+        val currentDefault = prefs(context).getString(KEY_DEFAULT_SUBJECT, "biology") ?: "biology"
+        val disabledId = if (lang == ActiveLanguageSubject.URDU) "hindi" else "urdu"
+        if (currentDefault == disabledId) {
+            editor.putString(KEY_DEFAULT_SUBJECT, lang.prefValue)
+        }
+        editor.apply()
+    }
+
+    fun isSubjectEnabled(context: Context, subjectId: String): Boolean {
+        val activeLang = getActiveLanguageSubject(context)
+        return when (subjectId) {
+            "hindi" -> activeLang == ActiveLanguageSubject.HINDI
+            "urdu" -> activeLang == ActiveLanguageSubject.URDU
+            else -> true
+        }
+    }
+
+    fun isHandwrittenFontEnabled(context: Context): Boolean =
+        prefs(context).getBoolean(KEY_USE_HANDWRITTEN_FONT, false)
+
+    fun setHandwrittenFontEnabled(context: Context, enabled: Boolean) {
+        prefs(context).edit().putBoolean(KEY_USE_HANDWRITTEN_FONT, enabled).apply()
+    }
+
+    fun getPyqFilterMode(context: Context): PyqFilterMode =
+        PyqFilterMode.fromPref(prefs(context).getString(KEY_PYQ_FILTER_MODE, PyqFilterMode.ALL.prefValue))
+
+    fun setPyqFilterMode(context: Context, mode: PyqFilterMode) {
+        prefs(context).edit().putString(KEY_PYQ_FILTER_MODE, mode.prefValue).apply()
+    }
+
+    fun savePrintState(context: Context, state: PrintOptimizerState) {
+        val obj = JSONObject().apply {
+            put("fontSizePx", state.fontSizePx.toDouble())
+            put("lineHeight", state.lineHeight.toDouble())
+            put("marginMm", state.marginMm)
+            put("columnCount", state.columnCount)
+            put("orientation", if (state.orientation == PageOrientation.LANDSCAPE) "landscape" else "portrait")
+            put("inkMode", when (state.inkMode) {
+                InkMode.ECO_COLOR -> "eco"
+                InkMode.PURE_BW -> "bw"
+                InkMode.FULL_COLOR -> "full"
+            })
+            put("hideAnswers", state.hideAnswers)
+            put("includeTheory", state.includeTheory)
+            put("includeTables", state.includeTables)
+            put("includeDiagrams", state.includeDiagrams)
+            put("includeVvi", state.includeVvi)
+            put("includeObjectivePyqs", state.includeObjectivePyqs)
+            put("includeShortPyqs", state.includeShortPyqs)
+            put("includeLongPyqs", state.includeLongPyqs)
+            put("includeExpected2027", state.includeExpected2027)
+            put("includePageHeader", state.includePageHeader)
+            put("useHandwrittenFont", state.useHandwrittenFont)
+            put("pyqFilterMode", state.pyqFilterMode.prefValue)
+        }
+        prefs(context).edit()
+            .putString(KEY_PRINT_SETTINGS_JSON, obj.toString())
+            .putBoolean(KEY_USE_HANDWRITTEN_FONT, state.useHandwrittenFont)
+            .putString(KEY_PYQ_FILTER_MODE, state.pyqFilterMode.prefValue)
+            .apply()
+    }
+
+    fun getPrintSettingsJson(context: Context): String {
+        val raw = prefs(context).getString(KEY_PRINT_SETTINGS_JSON, "")
+        if (!raw.isNullOrBlank()) return raw
+        val state = buildInitialPrintState(context)
+        return JSONObject().apply {
+            put("fontSizePx", state.fontSizePx.toDouble())
+            put("lineHeight", state.lineHeight.toDouble())
+            put("marginMm", state.marginMm)
+            put("columnCount", state.columnCount)
+            put("orientation", if (state.orientation == PageOrientation.LANDSCAPE) "landscape" else "portrait")
+            put("inkMode", when (state.inkMode) {
+                InkMode.ECO_COLOR -> "eco"
+                InkMode.PURE_BW -> "bw"
+                InkMode.FULL_COLOR -> "full"
+            })
+            put("hideAnswers", state.hideAnswers)
+            put("includeTheory", state.includeTheory)
+            put("includeTables", state.includeTables)
+            put("includeDiagrams", state.includeDiagrams)
+            put("includeVvi", state.includeVvi)
+            put("includeObjectivePyqs", state.includeObjectivePyqs)
+            put("includeShortPyqs", state.includeShortPyqs)
+            put("includeLongPyqs", state.includeLongPyqs)
+            put("includeExpected2027", state.includeExpected2027)
+            put("includePageHeader", state.includePageHeader)
+            put("useHandwrittenFont", state.useHandwrittenFont)
+            put("pyqFilterMode", state.pyqFilterMode.prefValue)
+        }.toString()
+    }
+
+    fun savePrintSettingsJson(context: Context, json: String): PrintOptimizerState {
+        val base = buildInitialPrintState(context)
+        return try {
+            val obj = JSONObject(json)
+            val updated = applyPrintSettingsJson(base, obj)
+            savePrintState(context, updated)
+            updated
+        } catch (_: Exception) {
+            base
+        }
+    }
+
+    private fun applyPrintSettingsJson(base: PrintOptimizerState, obj: JSONObject): PrintOptimizerState {
+        val fontSize = obj.optDouble("fontSizePx", base.fontSizePx.toDouble()).toFloat().coerceIn(8.5f, 14.5f)
+        val lineHeight = obj.optDouble("lineHeight", base.lineHeight.toDouble()).toFloat().coerceIn(1.15f, 1.8f)
+        val marginMm = obj.optInt("marginMm", base.marginMm).coerceIn(4, 16)
+        val columnCount = obj.optInt("columnCount", base.columnCount).coerceIn(1, 3)
+        val orientation = if (obj.optString("orientation") == "landscape") PageOrientation.LANDSCAPE else PageOrientation.PORTRAIT
+        val inkMode = when (obj.optString("inkMode")) {
+            "eco" -> InkMode.ECO_COLOR
+            "bw" -> InkMode.PURE_BW
+            "full" -> InkMode.FULL_COLOR
+            else -> base.inkMode
+        }
+        val pyqFilter = PyqFilterMode.fromPref(obj.optString("pyqFilterMode", base.pyqFilterMode.prefValue))
+        return base.copy(
+            fontSizePx = fontSize,
+            lineHeight = lineHeight,
+            marginMm = marginMm,
+            columnCount = columnCount,
+            orientation = orientation,
+            inkMode = inkMode,
+            hideAnswers = obj.optBoolean("hideAnswers", base.hideAnswers),
+            includeTheory = obj.optBoolean("includeTheory", base.includeTheory),
+            includeTables = obj.optBoolean("includeTables", base.includeTables),
+            includeDiagrams = obj.optBoolean("includeDiagrams", base.includeDiagrams),
+            includeVvi = obj.optBoolean("includeVvi", base.includeVvi),
+            includeObjectivePyqs = obj.optBoolean("includeObjectivePyqs", base.includeObjectivePyqs),
+            includeShortPyqs = obj.optBoolean("includeShortPyqs", base.includeShortPyqs),
+            includeLongPyqs = obj.optBoolean("includeLongPyqs", base.includeLongPyqs),
+            includeExpected2027 = obj.optBoolean("includeExpected2027", base.includeExpected2027),
+            includePageHeader = obj.optBoolean("includePageHeader", base.includePageHeader),
+            useHandwrittenFont = obj.optBoolean("useHandwrittenFont", base.useHandwrittenFont),
+            pyqFilterMode = pyqFilter
+        )
+    }
+
+    fun getOtaBundleVersion(context: Context): String =
+        prefs(context).getString(KEY_OTA_BUNDLE_VERSION, "").orEmpty()
+
+    fun setOtaBundleVersion(context: Context, version: String) {
+        prefs(context).edit().putString(KEY_OTA_BUNDLE_VERSION, version.trim()).apply()
+    }
+
+    fun getOtaLastSyncedMs(context: Context): Long =
+        prefs(context).getLong(KEY_OTA_LAST_SYNCED_MS, 0L)
+
+    fun setOtaLastSyncedMs(context: Context, timestampMs: Long) {
+        prefs(context).edit().putLong(KEY_OTA_LAST_SYNCED_MS, timestampMs).apply()
+    }
+
+    fun getDismissedApkTag(context: Context): String =
+        prefs(context).getString(KEY_DISMISSED_APK_TAG, "").orEmpty()
+
+    fun setDismissedApkTag(context: Context, tag: String) {
+        prefs(context).edit().putString(KEY_DISMISSED_APK_TAG, tag.trim()).apply()
+    }
+
+    fun getLastApkAutoCheckMs(context: Context): Long =
+        prefs(context).getLong(KEY_LAST_APK_AUTO_CHECK_MS, 0L)
+
+    fun setLastApkAutoCheckMs(context: Context, timestampMs: Long) {
+        prefs(context).edit().putLong(KEY_LAST_APK_AUTO_CHECK_MS, timestampMs).apply()
+    }
 
     fun getThemeMode(context: Context): AppThemeMode {
         return AppThemeMode.fromPref(prefs(context).getString(KEY_THEME_MODE, AppThemeMode.LIGHT.prefValue))
@@ -100,35 +325,22 @@ object AppPreferences {
 
     fun getDefaultSubjectId(context: Context): String {
         val preferences = prefs(context)
-        val savedSubjectId = if (isRememberLastSubjectEnabled(context)) {
-            preferences.getString(KEY_LAST_OPENED_SUBJECT, "biology") ?: "biology"
-        } else {
-            preferences.getString(KEY_DEFAULT_SUBJECT, "biology") ?: "biology"
+        val savedSubjectId = preferences.getString(KEY_DEFAULT_SUBJECT, "biology") ?: "biology"
+        if (savedSubjectId in CORE_SUBJECT_IDS && isSubjectEnabled(context, savedSubjectId)) {
+            return savedSubjectId
         }
-        if (savedSubjectId in CORE_SUBJECT_IDS) return savedSubjectId
-        preferences.edit().putString(KEY_DEFAULT_SUBJECT, "biology").apply()
-        return "biology"
+        val fallback = if (savedSubjectId == "hindi" || savedSubjectId == "urdu") {
+            getActiveLanguageSubject(context).prefValue
+        } else {
+            "biology"
+        }
+        preferences.edit().putString(KEY_DEFAULT_SUBJECT, fallback).apply()
+        return fallback
     }
 
     fun setDefaultSubjectId(context: Context, subjectId: String) {
-        val safeSubjectId = subjectId.takeIf { it in CORE_SUBJECT_IDS } ?: "biology"
-        prefs(context).edit()
-            .putBoolean(KEY_REMEMBER_LAST_SUBJECT, false)
-            .putString(KEY_DEFAULT_SUBJECT, safeSubjectId)
-            .apply()
-    }
-
-    fun isRememberLastSubjectEnabled(context: Context): Boolean =
-        prefs(context).getBoolean(KEY_REMEMBER_LAST_SUBJECT, false)
-
-    fun setRememberLastSubjectEnabled(context: Context, enabled: Boolean) {
-        prefs(context).edit().putBoolean(KEY_REMEMBER_LAST_SUBJECT, enabled).apply()
-    }
-
-    fun setLastOpenedSubjectId(context: Context, subjectId: String) {
-        if (subjectId in CORE_SUBJECT_IDS) {
-            prefs(context).edit().putString(KEY_LAST_OPENED_SUBJECT, subjectId).apply()
-        }
+        val safeSubjectId = subjectId.takeIf { it in CORE_SUBJECT_IDS && isSubjectEnabled(context, it) } ?: "biology"
+        prefs(context).edit().putString(KEY_DEFAULT_SUBJECT, safeSubjectId).apply()
     }
 
     fun getDefaultPrintPreset(context: Context): DefaultPrintPreset {
@@ -151,92 +363,28 @@ object AppPreferences {
             PageOrientation.LANDSCAPE -> PageOrientation.LANDSCAPE
             else -> PageOrientation.PORTRAIT
         }
-        return preset.copy(
+        val base = preset.copy(
             orientation = orientation,
             columnCount = getDefaultPdfColumns(context),
-            inkMode = getDefaultInkMode(context),
-            fontSizePx = getDefaultFontSize(context),
             realPhysicalScale = isDefaultPhysicalRulerEnabled(context),
             studentFooterLabel = getPdfFooterLabel(context),
-            showStudentHeader = isStudentHeaderEnabled(context),
-            studentName = getStudentName(context),
-            schoolName = getSchoolName(context),
-            targetExamYear = getTargetExamYear(context)
+            useHandwrittenFont = isHandwrittenFontEnabled(context),
+            pyqFilterMode = getPyqFilterMode(context),
+            studyMedium = getStudyMedium(context)
         )
-    }
-
-    fun getDefaultInkMode(context: Context): InkMode =
-        when (prefs(context).getString(KEY_DEFAULT_INK_MODE, "eco")) {
-            "bw" -> InkMode.PURE_BW
-            "full" -> InkMode.FULL_COLOR
-            else -> InkMode.ECO_COLOR
+        val savedJson = prefs(context).getString(KEY_PRINT_SETTINGS_JSON, "").orEmpty()
+        return if (savedJson.isNotBlank()) {
+            try {
+                applyPrintSettingsJson(base, JSONObject(savedJson)).copy(
+                    studyMedium = getStudyMedium(context),
+                    studentFooterLabel = getPdfFooterLabel(context)
+                )
+            } catch (_: Exception) {
+                base
+            }
+        } else {
+            base
         }
-
-    fun setDefaultInkMode(context: Context, mode: InkMode) {
-        val value = when (mode) {
-            InkMode.FULL_COLOR -> "full"
-            InkMode.ECO_COLOR -> "eco"
-            InkMode.PURE_BW -> "bw"
-        }
-        prefs(context).edit().putString(KEY_DEFAULT_INK_MODE, value).apply()
-    }
-
-    fun getDefaultFontSize(context: Context): Float =
-        prefs(context).getFloat(KEY_DEFAULT_FONT_SIZE, 11.5f).coerceIn(10f, 14f)
-
-    fun setDefaultFontSize(context: Context, size: Float) {
-        prefs(context).edit().putFloat(KEY_DEFAULT_FONT_SIZE, size.coerceIn(10f, 14f)).apply()
-    }
-
-    fun getDefaultTestTimerMinutes(context: Context): Int =
-        prefs(context).getInt(KEY_DEFAULT_TEST_TIMER, 45).let { if (it in setOf(0, 15, 30, 45)) it else 45 }
-
-    fun setDefaultTestTimerMinutes(context: Context, minutes: Int) {
-        prefs(context).edit().putInt(KEY_DEFAULT_TEST_TIMER, minutes.takeIf { it in setOf(0, 15, 30, 45) } ?: 45).apply()
-    }
-
-    fun isAutoShowExplanationEnabled(context: Context): Boolean =
-        prefs(context).getBoolean(KEY_AUTO_SHOW_EXPLANATION, false)
-
-    fun setAutoShowExplanationEnabled(context: Context, enabled: Boolean) {
-        prefs(context).edit().putBoolean(KEY_AUTO_SHOW_EXPLANATION, enabled).apply()
-    }
-
-    fun isStudentHeaderEnabled(context: Context): Boolean =
-        prefs(context).getBoolean(KEY_SHOW_STUDENT_HEADER, false)
-
-    fun setStudentHeaderEnabled(context: Context, enabled: Boolean) {
-        prefs(context).edit().putBoolean(KEY_SHOW_STUDENT_HEADER, enabled).apply()
-    }
-
-    fun getStudentName(context: Context): String =
-        prefs(context).getString(KEY_STUDENT_NAME, "").orEmpty()
-
-    fun setStudentName(context: Context, value: String) {
-        prefs(context).edit().putString(KEY_STUDENT_NAME, value.trim().take(80)).apply()
-    }
-
-    fun getSchoolName(context: Context): String =
-        prefs(context).getString(KEY_SCHOOL_NAME, "").orEmpty()
-
-    fun setSchoolName(context: Context, value: String) {
-        prefs(context).edit().putString(KEY_SCHOOL_NAME, value.trim().take(100)).apply()
-    }
-
-    fun getTargetExamYear(context: Context): String =
-        prefs(context).getString(KEY_TARGET_EXAM_YEAR, "BSEB 2026–27").orEmpty()
-
-    fun setTargetExamYear(context: Context, value: String) {
-        prefs(context).edit().putString(KEY_TARGET_EXAM_YEAR, value.trim().take(40).ifBlank { "BSEB 2026–27" }).apply()
-    }
-
-    fun getPhotoResetVersion(context: Context): Int =
-        prefs(context).getInt(KEY_PHOTO_RESET_VERSION, 0)
-
-    fun requestCustomPhotoReset(context: Context): Int {
-        val next = getPhotoResetVersion(context) + 1
-        prefs(context).edit().putInt(KEY_PHOTO_RESET_VERSION, next).apply()
-        return next
     }
 
     fun getPdfFooterLabel(context: Context): String =
@@ -265,7 +413,7 @@ object AppPreferences {
     }
 
     fun getDefaultPdfColumns(context: Context): Int =
-        prefs(context).getInt(KEY_DEFAULT_COLUMNS, 1).coerceIn(1, 3)
+        prefs(context).getInt(KEY_DEFAULT_COLUMNS, 2).coerceIn(1, 3)
 
     fun setDefaultPdfColumns(context: Context, columns: Int) {
         prefs(context).edit().putInt(KEY_DEFAULT_COLUMNS, columns.coerceIn(1, 3)).apply()
@@ -300,51 +448,42 @@ object AppPreferences {
         prefs(context).edit().putString(KEY_ANALYTICS_JSON, json).apply()
     }
 
-    fun resetTestAnalytics(context: Context) {
-        prefs(context).edit().remove(KEY_ANALYTICS_JSON).apply()
+    fun getQuickRevisionJson(context: Context): String {
+        return prefs(context).getString(KEY_QUICK_REVISION_JSON, "{}") ?: "{}"
     }
 
-    fun resetTestProgressAndBookmarks(context: Context) {
-        val preferences = prefs(context)
-        preferences.edit()
+    fun saveQuickRevisionJson(context: Context, json: String) {
+        prefs(context).edit().putString(KEY_QUICK_REVISION_JSON, json).apply()
+    }
+
+    fun resetTestAnalytics(context: Context) {
+        prefs(context).edit()
             .remove(KEY_ANALYTICS_JSON)
-            .putString(KEY_BOOKMARKS_JSON, "[]")
-            .putInt(KEY_PROGRESS_RESET_VERSION, preferences.getInt(KEY_PROGRESS_RESET_VERSION, 0) + 1)
+            .remove(KEY_QUICK_REVISION_JSON)
             .apply()
     }
-
-    fun getProgressResetVersion(context: Context): Int =
-        prefs(context).getInt(KEY_PROGRESS_RESET_VERSION, 0)
 
     fun createBackupJson(context: Context): String = JSONObject().apply {
         put("format", "bseb-notes-backup")
         put("version", 1)
         put("analytics", JSONObject(getAnalyticsJson(context).ifBlank { "{}" }))
+        put("quickRevision", JSONObject(getQuickRevisionJson(context).ifBlank { "{}" }))
         put("bookmarks", org.json.JSONArray(getBookmarksJson(context)))
         put("preferences", JSONObject().apply {
             put("theme", getThemeMode(context).prefValue)
             put("defaultSubject", getDefaultSubjectId(context))
-            put("rememberLastSubject", isRememberLastSubjectEnabled(context))
             put("defaultPrintPreset", getDefaultPrintPreset(context).prefValue)
-            put("defaultInkMode", when (getDefaultInkMode(context)) {
-                InkMode.FULL_COLOR -> "full"
-                InkMode.ECO_COLOR -> "eco"
-                InkMode.PURE_BW -> "bw"
-            })
-            put("defaultFontSize", getDefaultFontSize(context).toDouble())
-            put("defaultTestTimer", getDefaultTestTimerMinutes(context))
-            put("autoShowExplanation", isAutoShowExplanationEnabled(context))
             put("pdfFooterLabel", getPdfFooterLabel(context))
-            put("showStudentHeader", isStudentHeaderEnabled(context))
-            put("studentName", getStudentName(context))
-            put("schoolName", getSchoolName(context))
-            put("targetExamYear", getTargetExamYear(context))
             put("defaultRuler", isDefaultPhysicalRulerEnabled(context))
             put("defaultOrientation", getDefaultPdfOrientation(context).name.lowercase())
             put("defaultColumns", getDefaultPdfColumns(context))
             put("keepScreenAwake", isKeepScreenAwakeEnabled(context))
             put("defaultPracticeMode", getDefaultPracticeMode(context))
             put("hapticFeedback", isHapticFeedbackEnabled(context))
+            put("studyMedium", getStudyMedium(context).prefValue)
+            put("activeLanguageSubject", getActiveLanguageSubject(context).prefValue)
+            put("useHandwrittenFont", isHandwrittenFontEnabled(context))
+            put("pyqFilterMode", getPyqFilterMode(context).prefValue)
         })
     }.toString(2)
 
@@ -361,31 +500,27 @@ object AppPreferences {
         val defaultPreset = saved.optString("defaultPrintPreset")
             .takeIf { value -> DefaultPrintPreset.entries.any { it.prefValue == value } }
             ?: DefaultPrintPreset.EXAM.prefValue
-        val inkMode = saved.optString("defaultInkMode").takeIf { it in setOf("full", "eco", "bw") } ?: "eco"
-        val subjectId = saved.optString("defaultSubject", "biology").takeIf { it in CORE_SUBJECT_IDS } ?: "biology"
+        val quickRevision = root.optJSONObject("quickRevision")
+        val restoredLang = ActiveLanguageSubject.fromPref(saved.optString("activeLanguageSubject", "hindi"))
         val editor = prefs(context).edit()
             .putString(KEY_ANALYTICS_JSON, analytics.toString())
             .putString(KEY_BOOKMARKS_JSON, bookmarks.toString())
-            .putString(KEY_DEFAULT_SUBJECT, subjectId)
-            .putString(KEY_LAST_OPENED_SUBJECT, subjectId)
-            .putBoolean(KEY_REMEMBER_LAST_SUBJECT, saved.optBoolean("rememberLastSubject", false))
+            .apply {
+                if (quickRevision != null) putString(KEY_QUICK_REVISION_JSON, quickRevision.toString())
+            }
+            .putString(KEY_ACTIVE_LANGUAGE_SUBJECT, restoredLang.prefValue)
+            .putString(KEY_DEFAULT_SUBJECT, saved.optString("defaultSubject", "biology").takeIf { it in CORE_SUBJECT_IDS } ?: "biology")
             .putString(KEY_DEFAULT_PRINT_PRESET, defaultPreset)
-            .putString(KEY_DEFAULT_INK_MODE, inkMode)
-            .putFloat(KEY_DEFAULT_FONT_SIZE, saved.optDouble("defaultFontSize", 11.5).toFloat().coerceIn(10f, 14f))
-            .putInt(KEY_DEFAULT_TEST_TIMER, saved.optInt("defaultTestTimer", 45).let { if (it in setOf(0, 15, 30, 45)) it else 45 })
-            .putBoolean(KEY_AUTO_SHOW_EXPLANATION, saved.optBoolean("autoShowExplanation", false))
             .putString(KEY_PDF_FOOTER_LABEL, saved.optString("pdfFooterLabel").take(100))
-            .putBoolean(KEY_SHOW_STUDENT_HEADER, saved.optBoolean("showStudentHeader", false))
-            .putString(KEY_STUDENT_NAME, saved.optString("studentName").take(80))
-            .putString(KEY_SCHOOL_NAME, saved.optString("schoolName").take(100))
-            .putString(KEY_TARGET_EXAM_YEAR, saved.optString("targetExamYear", "BSEB 2026–27").take(40))
             .putBoolean(KEY_DEFAULT_RULER, saved.optBoolean("defaultRuler", false))
             .putString(KEY_DEFAULT_ORIENTATION, if (saved.optString("defaultOrientation") == "landscape") "landscape" else "portrait")
-            .putInt(KEY_DEFAULT_COLUMNS, saved.optInt("defaultColumns", 1).coerceIn(1, 3))
+            .putInt(KEY_DEFAULT_COLUMNS, saved.optInt("defaultColumns", 2).coerceIn(1, 3))
             .putBoolean(KEY_KEEP_SCREEN_AWAKE, saved.optBoolean("keepScreenAwake", false))
             .putString(KEY_DEFAULT_PRACTICE_MODE, if (saved.optString("defaultPracticeMode") == "instant") "instant" else "timed")
             .putBoolean(KEY_HAPTIC_FEEDBACK, saved.optBoolean("hapticFeedback", true))
-            .putInt(KEY_PROGRESS_RESET_VERSION, prefs(context).getInt(KEY_PROGRESS_RESET_VERSION, 0) + 1)
+            .putString(KEY_STUDY_MEDIUM, StudyMedium.fromPref(saved.optString("studyMedium", "hi")).prefValue)
+            .putBoolean(KEY_USE_HANDWRITTEN_FONT, saved.optBoolean("useHandwrittenFont", false))
+            .putString(KEY_PYQ_FILTER_MODE, PyqFilterMode.fromPref(saved.optString("pyqFilterMode", "all")).prefValue)
         when (saved.optString("theme")) {
             AppThemeMode.AMOLED_DARK.prefValue, AppThemeMode.SYSTEM.prefValue, AppThemeMode.LIGHT.prefValue ->
                 editor.putString(KEY_THEME_MODE, saved.optString("theme"))
@@ -395,6 +530,15 @@ object AppPreferences {
 
     fun getBookmarksJson(context: Context): String {
         return prefs(context).getString(KEY_BOOKMARKS_JSON, "[]") ?: "[]"
+    }
+
+    fun saveBookmarksJson(context: Context, json: String) {
+        try {
+            val arr = org.json.JSONArray(json)
+            prefs(context).edit().putString(KEY_BOOKMARKS_JSON, arr.toString()).apply()
+        } catch (_: Exception) {
+            // Ignore malformed JSON array
+        }
     }
 
     fun isChapterBookmarked(context: Context, subjectId: String, chapterId: Int): Boolean {

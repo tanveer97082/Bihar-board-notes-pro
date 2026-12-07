@@ -44,14 +44,39 @@ sealed class ApkInstallResult {
 }
 
 /**
- * Manual-only GitHub Releases APK updater for BSEB Notes Studio.
- * Never triggers automatically on app launch; runs strictly on background Dispatchers.IO
- * when the user taps "Check for Updates on GitHub" inside SettingsActivity.
+ * Self-updating GitHub Releases APK updater for BSEB Notes Studio.
+ * Supports both throttled non-blocking startup notifications and manual checks
+ * inside SettingsActivity, streaming the .apk in-app and invoking Android's
+ * native package installer via FileProvider without opening an external browser.
  */
 object GitHubUpdater {
 
     private const val LATEST_RELEASE_API =
         "https://api.github.com/repos/tanveer97082/Bihar-board-notes-pro/releases/latest"
+    private const val STARTUP_CHECK_INTERVAL_MS = 6L * 60L * 60L * 1000L // 6 hours
+    private val ALLOWED_APK_HOSTS = setOf(
+        "github.com",
+        "objects.githubusercontent.com",
+        "release-assets.githubusercontent.com",
+        "codeload.github.com",
+        "raw.githubusercontent.com"
+    )
+
+    private fun isAllowedGitHubUrl(rawUrl: String): Boolean {
+        return try {
+            val u = URL(rawUrl)
+            if (!u.protocol.equals("https", ignoreCase = true)) return false
+            val host = u.host.lowercase(Locale.US)
+            host in ALLOWED_APK_HOSTS || host.endsWith(".githubusercontent.com")
+        } catch (_: Exception) {
+            false
+        }
+    }
+
+    fun shouldRunStartupCheck(context: Context): Boolean {
+        val lastMs = AppPreferences.getLastApkAutoCheckMs(context)
+        return (System.currentTimeMillis() - lastMs) >= STARTUP_CHECK_INTERVAL_MS
+    }
 
     suspend fun checkLatestRelease(context: Context): UpdateCheckResult = withContext(Dispatchers.IO) {
         var conn: HttpURLConnection? = null
@@ -97,7 +122,7 @@ object GitHubUpdater {
                     val name = asset.optString("name")
                     val dlUrl = asset.optString("browser_download_url")
                     val size = asset.optLong("size", 0L)
-                    if (name.lowercase(Locale.US).endsWith(".apk") && dlUrl.startsWith("https://")) {
+                    if (name.lowercase(Locale.US).endsWith(".apk") && isAllowedGitHubUrl(dlUrl)) {
                         val isReleaseApk = !name.lowercase(Locale.US).contains("debug")
                         if (chosenApkUrl.isEmpty() || isReleaseApk) {
                             chosenApkName = name
@@ -197,12 +222,12 @@ object GitHubUpdater {
     ): Result<File> = withContext(Dispatchers.IO) {
         var conn: HttpURLConnection? = null
         try {
-            if (!release.apkDownloadUrl.startsWith("https://")) {
-                return@withContext Result.failure(IllegalArgumentException("Only HTTPS APK URLs are allowed."))
+            if (!isAllowedGitHubUrl(release.apkDownloadUrl)) {
+                return@withContext Result.failure(IllegalArgumentException("APK URL must be hosted on HTTPS GitHub Releases."))
             }
 
             val baseDownloads = context.getExternalFilesDir(Environment.DIRECTORY_DOWNLOADS)
-                ?: context.filesDir
+                ?: context.cacheDir
             val updatesDir = File(baseDownloads, "updates")
             if (!updatesDir.exists() && !updatesDir.mkdirs()) {
                 return@withContext Result.failure(IllegalStateException("Unable to create updates folder."))
@@ -236,6 +261,9 @@ object GitHubUpdater {
             if (status !in 200..299) {
                 return@withContext Result.failure(IllegalStateException("APK download failed with HTTP $status"))
             }
+            if (!isAllowedGitHubUrl(conn.url.toString())) {
+                return@withContext Result.failure(IllegalStateException("Blocked redirect to untrusted host."))
+            }
 
             val totalBytes = if (conn.contentLengthLong > 0L) conn.contentLengthLong else release.apkSizeBytes
             var downloaded = 0L
@@ -264,12 +292,31 @@ object GitHubUpdater {
                 }
             }
 
+            if (!verifyApkIntegrity(outFile, conn.contentLengthLong)) {
+                outFile.delete()
+                return@withContext Result.failure(IllegalStateException("Downloaded APK failed integrity check."))
+            }
+
             Result.success(outFile)
         } catch (ex: Exception) {
             Result.failure(ex)
         } finally {
             conn?.disconnect()
         }
+    }
+
+    private fun verifyApkIntegrity(apkFile: File, expectedLength: Long): Boolean {
+        if (!apkFile.isFile || apkFile.length() < 1024L) return false
+        if (expectedLength > 0L && apkFile.length() != expectedLength) return false
+        val header = ByteArray(4)
+        apkFile.inputStream().use { input ->
+            if (input.read(header) != 4) return false
+        }
+        // Valid APK is a ZIP archive starting with PK\x03\x04
+        return header[0] == 0x50.toByte() &&
+            header[1] == 0x4B.toByte() &&
+            header[2] == 0x03.toByte() &&
+            header[3] == 0x04.toByte()
     }
 
     fun installApk(context: Context, apkFile: File): ApkInstallResult {
