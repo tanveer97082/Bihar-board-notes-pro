@@ -455,14 +455,6 @@
         <TextView
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:layout_marginTop="2dp"
-            android:text="Repeated means at least two distinct recorded years."
-            android:textColor="@color/text_secondary_light"
-            android:textSize="10sp" />
-
-        <TextView
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
             android:layout_marginTop="8dp"
             android:text="Page Margins"
             android:textColor="@color/text_secondary_light"
@@ -571,106 +563,6 @@
                 android:text="Relaxed (1.6)"
                 android:textColor="@color/text_primary_light"
                 android:textSize="8.5sp"
-                app:strokeColor="@color/border_light" />
-        </com.google.android.material.button.MaterialButtonToggleGroup>
-
-        <TextView
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="10dp"
-            android:text="PYQ Coverage"
-            android:textColor="@color/text_secondary_light"
-            android:textSize="11.5sp"
-            android:textStyle="bold" />
-
-        <com.google.android.material.button.MaterialButtonToggleGroup
-            android:id="@+id/pyqCoverageToggleGroup"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="4dp"
-            app:selectionRequired="true"
-            app:singleSelection="true">
-
-            <com.google.android.material.button.MaterialButton
-                android:id="@+id/btnPyqAll"
-                style="@style/Widget.Material3.Button.OutlinedButton"
-                android:layout_width="0dp"
-                android:layout_height="wrap_content"
-                android:layout_weight="1"
-                android:insetTop="0dp"
-                android:insetBottom="0dp"
-                android:minHeight="40dp"
-                android:paddingStart="6dp"
-                android:paddingEnd="6dp"
-                android:text="All Available PYQs"
-                android:textColor="@color/text_primary_light"
-                android:textSize="10sp"
-                app:strokeColor="@color/border_light" />
-
-            <com.google.android.material.button.MaterialButton
-                android:id="@+id/btnPyqRepeated"
-                style="@style/Widget.Material3.Button.OutlinedButton"
-                android:layout_width="0dp"
-                android:layout_height="wrap_content"
-                android:layout_weight="1"
-                android:insetTop="0dp"
-                android:insetBottom="0dp"
-                android:minHeight="40dp"
-                android:paddingStart="6dp"
-                android:paddingEnd="6dp"
-                android:text="Repeated VVI Only"
-                android:textColor="@color/text_primary_light"
-                android:textSize="10sp"
-                app:strokeColor="@color/border_light" />
-        </com.google.android.material.button.MaterialButtonToggleGroup>
-
-        <TextView
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="10dp"
-            android:text="Hindi Notes Font"
-            android:textColor="@color/text_secondary_light"
-            android:textSize="11.5sp"
-            android:textStyle="bold" />
-
-        <com.google.android.material.button.MaterialButtonToggleGroup
-            android:id="@+id/notesFontToggleGroup"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="4dp"
-            app:selectionRequired="true"
-            app:singleSelection="true">
-
-            <com.google.android.material.button.MaterialButton
-                android:id="@+id/btnFontHandwritten"
-                style="@style/Widget.Material3.Button.OutlinedButton"
-                android:layout_width="0dp"
-                android:layout_height="wrap_content"
-                android:layout_weight="1"
-                android:insetTop="0dp"
-                android:insetBottom="0dp"
-                android:minHeight="40dp"
-                android:paddingStart="6dp"
-                android:paddingEnd="6dp"
-                android:text="Handwritten (Kalam)"
-                android:textColor="@color/text_primary_light"
-                android:textSize="10sp"
-                app:strokeColor="@color/border_light" />
-
-            <com.google.android.material.button.MaterialButton
-                android:id="@+id/btnFontTextbook"
-                style="@style/Widget.Material3.Button.OutlinedButton"
-                android:layout_width="0dp"
-                android:layout_height="wrap_content"
-                android:layout_weight="1"
-                android:insetTop="0dp"
-                android:insetBottom="0dp"
-                android:minHeight="40dp"
-                android:paddingStart="6dp"
-                android:paddingEnd="6dp"
-                android:text="Textbook (Noto Sans)"
-                android:textColor="@color/text_primary_light"
-                android:textSize="10sp"
                 app:strokeColor="@color/border_light" />
         </com.google.android.material.button.MaterialButtonToggleGroup>
 

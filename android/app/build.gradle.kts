@@ -1,7 +1,9 @@
+import java.io.File
 import java.util.Properties
 import java.time.ZoneId
 import java.time.ZonedDateTime
 import java.time.format.DateTimeFormatter
+import org.gradle.api.GradleException
 
 plugins {
     id("com.android.application")
@@ -79,6 +81,10 @@ android {
     buildTypes {
         release {
             isMinifyEnabled = false
+            proguardFiles(
+                getDefaultProguardFile("proguard-android-optimize.txt"),
+                "proguard-rules.pro"
+            )
             signingConfig = signingConfigs.getByName("release")
         }
         debug {
@@ -121,11 +127,13 @@ dependencies {
     implementation("org.jetbrains.kotlinx:kotlinx-coroutines-android:1.8.1")
 }
 
+val bundledAssetsRootDir = layout.projectDirectory.dir("src/main/assets").asFile
+
 val verifyBundledWebAssets by tasks.registering {
     group = "verification"
     description = "Verifies that exam_portal.html, fonts, and all 7 BSEB offline notes_data subjects exist before building APK."
+    val assetsRoot = bundledAssetsRootDir
     doLast {
-        val assetsRoot = file("src/main/assets")
         val requiredFiles = listOf(
             "exam_portal.html",
             "fonts/NotoNastaliqUrdu.ttf",
@@ -141,7 +149,7 @@ val verifyBundledWebAssets by tasks.registering {
         val requiredSubjects = listOf("biology", "physics", "chemistry", "mathematics", "hindi", "english", "urdu")
         requiredSubjects.forEach { sub ->
             val subDir = File(assetsRoot, "notes_data/$sub")
-            val jsonCount = subDir.listFiles { file -> file.isFile && file.name.endsWith(".json") }?.size ?: 0
+            val jsonCount = subDir.listFiles()?.count { it.isFile && it.name.endsWith(".json") } ?: 0
             if (jsonCount == 0) {
                 throw GradleException("Missing offline chapter JSONs in src/main/assets/notes_data/$sub")
             }
