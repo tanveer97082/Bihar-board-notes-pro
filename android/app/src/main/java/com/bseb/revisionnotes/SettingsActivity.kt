@@ -1,18 +1,16 @@
 package com.bseb.revisionnotes
 
+import android.content.ContentValues
+import android.content.Intent
 import android.content.res.ColorStateList
 import android.content.res.Configuration
-import android.content.Intent
-import android.content.ContentValues
 import android.graphics.Color
-import android.util.Log
-import android.os.Bundle
 import android.os.Build
+import android.os.Bundle
 import android.os.Environment
 import android.provider.MediaStore
+import android.util.Log
 import android.view.View
-import android.widget.AdapterView
-import android.widget.ArrayAdapter
 import android.widget.Toast
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.annotation.RequiresApi
@@ -21,52 +19,28 @@ import androidx.core.content.ContextCompat
 import androidx.core.view.WindowInsetsControllerCompat
 import androidx.lifecycle.lifecycleScope
 import com.bseb.revisionnotes.databinding.ActivitySettingsBinding
+import com.google.android.material.button.MaterialButton
 import com.google.android.material.dialog.MaterialAlertDialogBuilder
 import kotlinx.coroutines.Dispatchers
-import kotlinx.coroutines.withContext
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
 import java.io.File
 import java.io.InputStreamReader
 import java.io.OutputStreamWriter
 
 /**
- * Dedicated Settings screen for BSEB Notes Studio:
- * 1. Appearance & Theme Selector (Pure Pitch-Black AMOLED #000000, Crisp Pure White #FFFFFF, Follow System)
- * 2. Study & Test Preferences (Default Subject, Default Print Preset, Reset Analytics / Clear Cache)
- * 3. Manual-only GitHub Releases APK Updater (zero automatic popups on app launch)
+ * Dedicated Settings screen for Bihar Board Notes Pro:
+ * 1. Appearance & Theme (3-segment pill: AMOLED Black, Pure White, System)
+ * 2. Study Medium (Hindi / English) & Mutually Exclusive Language Subject (Hindi / Urdu)
+ * 3. Reading & Exam Experience + Backup/Restore
+ * 4. App Share (APK), Silent OTA Update & GitHub Releases Updater
  */
 class SettingsActivity : AppCompatActivity() {
 
     private lateinit var binding: ActivitySettingsBinding
     private var latestRelease: GitHubReleaseInfo? = null
     private var pendingInstallApkFile: File? = null
-    private var isUpdatingThemeUi: Boolean = false
-    private var isBindingPreferenceSpinners: Boolean = true
-
-    private val subjectOptionsHi = listOf(
-        "biology" to "जीव विज्ञान (Biology)",
-        "physics" to "भौतिकी (Physics)",
-        "chemistry" to "रसायन विज्ञान (Chemistry)",
-        "mathematics" to "गणित (Mathematics)",
-        "hindi" to "हिंदी (Hindi)",
-        "english" to "अंग्रेजी (English)",
-        "urdu" to "اردو (Urdu)"
-    )
-
-    private val subjectOptionsEn = listOf(
-        "biology" to "Biology (जीव विज्ञान)",
-        "physics" to "Physics (भौतिकी)",
-        "chemistry" to "Chemistry (रसायन विज्ञान)",
-        "mathematics" to "Mathematics (गणित)",
-        "hindi" to "Hindi (हिंदी)",
-        "english" to "English",
-        "urdu" to "Urdu (اردو)"
-    )
-
-    private fun currentSubjectOptions(): List<Pair<String, String>> {
-        val base = if (AppPreferences.getStudyMedium(this) == StudyMedium.ENGLISH) subjectOptionsEn else subjectOptionsHi
-        return base.filter { AppPreferences.isSubjectEnabled(this, it.first) }
-    }
+    private var isUpdatingToggleUi: Boolean = false
 
     private val unknownSourcesLauncher = registerForActivityResult(
         ActivityResultContracts.StartActivityForResult()
@@ -81,7 +55,7 @@ class SettingsActivity : AppCompatActivity() {
                     is ApkInstallResult.NeedsUnknownSourcesPermission -> {
                         Toast.makeText(
                             this,
-                            "Please allow 'Install unknown apps' for BSEB Notes Studio to complete the update.",
+                            "Please allow 'Install unknown apps' for Bihar Board Notes Pro to complete the update.",
                             Toast.LENGTH_LONG
                         ).show()
                     }
@@ -89,7 +63,6 @@ class SettingsActivity : AppCompatActivity() {
                         Toast.makeText(this, res.message, Toast.LENGTH_LONG).show()
                     }
                 }
-
             }
         }
     }
@@ -114,8 +87,9 @@ class SettingsActivity : AppCompatActivity() {
                     AppPreferences.restoreBackupJson(this@SettingsActivity, raw)
                 }
                 AppPreferences.applyNightMode(AppPreferences.getThemeMode(this@SettingsActivity))
-                applyCurrentThemePalette()
                 refreshPreferenceControls()
+                applyMediumLocalization()
+                applyCurrentThemePalette()
                 Toast.makeText(this@SettingsActivity, "Backup restored successfully.", Toast.LENGTH_LONG).show()
             } catch (ex: Exception) {
                 Log.e("SettingsActivity", "Could not restore backup", ex)
@@ -141,7 +115,6 @@ class SettingsActivity : AppCompatActivity() {
 
         setupAppearanceCard()
         setupStudyPreferencesCard()
-        setupPdfPreferences()
         setupReadingPreferences()
         setupBackupStorageCard()
         setupGitHubUpdaterCard()
@@ -155,20 +128,22 @@ class SettingsActivity : AppCompatActivity() {
     }
 
     private fun setupAppearanceCard() {
-        isUpdatingThemeUi = true
-        when (AppPreferences.getThemeMode(this)) {
-            AppThemeMode.AMOLED_DARK -> binding.rbThemeAmoled.isChecked = true
-            AppThemeMode.LIGHT -> binding.rbThemeLight.isChecked = true
-            AppThemeMode.SYSTEM -> binding.rbThemeSystem.isChecked = true
-        }
-        isUpdatingThemeUi = false
+        isUpdatingToggleUi = true
+        binding.themePillToggleGroup.check(
+            when (AppPreferences.getThemeMode(this)) {
+                AppThemeMode.AMOLED_DARK -> R.id.btnThemeAmoled
+                AppThemeMode.SYSTEM -> R.id.btnThemeSystem
+                AppThemeMode.LIGHT -> R.id.btnThemeLight
+            }
+        )
+        isUpdatingToggleUi = false
 
-        binding.radioGroupTheme.setOnCheckedChangeListener { _, checkedId ->
-            if (isUpdatingThemeUi) return@setOnCheckedChangeListener
+        binding.themePillToggleGroup.addOnButtonCheckedListener { _, checkedId, isChecked ->
+            if (!isChecked || isUpdatingToggleUi) return@addOnButtonCheckedListener
             runUiSafely("Change app theme") {
                 val chosen = when (checkedId) {
-                    R.id.rbThemeAmoled -> AppThemeMode.AMOLED_DARK
-                    R.id.rbThemeSystem -> AppThemeMode.SYSTEM
+                    R.id.btnThemeAmoled -> AppThemeMode.AMOLED_DARK
+                    R.id.btnThemeSystem -> AppThemeMode.SYSTEM
                     else -> AppThemeMode.LIGHT
                 }
                 AppPreferences.setThemeMode(this, chosen)
@@ -178,63 +153,35 @@ class SettingsActivity : AppCompatActivity() {
     }
 
     private fun setupStudyPreferencesCard() {
-        refreshSubjectSpinner()
-
-        binding.spinnerDefaultSubject.onItemSelectedListener = object : AdapterView.OnItemSelectedListener {
-            override fun onItemSelected(parent: AdapterView<*>?, view: View?, position: Int, id: Long) {
-                val selectedId = currentSubjectOptions().getOrNull(position)?.first ?: return
-                AppPreferences.setDefaultSubjectId(this@SettingsActivity, selectedId)
-            }
-
-            override fun onNothingSelected(parent: AdapterView<*>?) = Unit
-        }
-
+        isUpdatingToggleUi = true
         val savedMedium = AppPreferences.getStudyMedium(this)
         binding.studyMediumToggleGroup.check(
             if (savedMedium == StudyMedium.ENGLISH) R.id.btnMediumEnglish else R.id.btnMediumHindi
         )
-        binding.studyMediumToggleGroup.addOnButtonCheckedListener { _, checkedId, isChecked ->
-            if (!isChecked) return@addOnButtonCheckedListener
-            runUiSafely("Change study medium") {
-                val nextMedium = if (checkedId == R.id.btnMediumEnglish) StudyMedium.ENGLISH else StudyMedium.HINDI
-                AppPreferences.setStudyMedium(this, nextMedium)
-                applyMediumLocalization()
-            }
-        }
-
         val savedLangSubject = AppPreferences.getActiveLanguageSubject(this)
         binding.activeLangSubjectToggleGroup.check(
             if (savedLangSubject == ActiveLanguageSubject.URDU) R.id.btnLangUrdu else R.id.btnLangHindi
         )
-        binding.activeLangSubjectToggleGroup.addOnButtonCheckedListener { _, checkedId, isChecked ->
-            if (!isChecked) return@addOnButtonCheckedListener
-            runUiSafely("Change language subject") {
-                val nextLang = if (checkedId == R.id.btnLangUrdu) ActiveLanguageSubject.URDU else ActiveLanguageSubject.HINDI
-                AppPreferences.setActiveLanguageSubject(this, nextLang)
-                refreshSubjectSpinner()
-                val label = if (nextLang == ActiveLanguageSubject.URDU) "اردو (Urdu)" else "हिंदी (Hindi)"
-                Toast.makeText(this, "Active language subject: $label", Toast.LENGTH_SHORT).show()
+        isUpdatingToggleUi = false
+
+        binding.studyMediumToggleGroup.addOnButtonCheckedListener { _, checkedId, isChecked ->
+            if (!isChecked || isUpdatingToggleUi) return@addOnButtonCheckedListener
+            runUiSafely("Change study medium") {
+                val nextMedium = if (checkedId == R.id.btnMediumEnglish) StudyMedium.ENGLISH else StudyMedium.HINDI
+                AppPreferences.setStudyMedium(this, nextMedium)
+                applyMediumLocalization()
+                applyCurrentThemePalette()
             }
         }
 
-        val savedPreset = AppPreferences.getDefaultPrintPreset(this)
-        binding.defaultPresetToggleGroup.check(
-            when (savedPreset) {
-                DefaultPrintPreset.POCKET -> R.id.btnDefaultPresetPocket
-                DefaultPrintPreset.LARGE -> R.id.btnDefaultPresetLarge
-                DefaultPrintPreset.EXAM -> R.id.btnDefaultPresetExam
-            }
-        )
-
-        binding.defaultPresetToggleGroup.addOnButtonCheckedListener { _, checkedId, isChecked ->
-            if (!isChecked) return@addOnButtonCheckedListener
-            runUiSafely("Change default print preset") {
-                val preset = when (checkedId) {
-                    R.id.btnDefaultPresetPocket -> DefaultPrintPreset.POCKET
-                    R.id.btnDefaultPresetLarge -> DefaultPrintPreset.LARGE
-                    else -> DefaultPrintPreset.EXAM
-                }
-                AppPreferences.setDefaultPrintPreset(this, preset)
+        binding.activeLangSubjectToggleGroup.addOnButtonCheckedListener { _, checkedId, isChecked ->
+            if (!isChecked || isUpdatingToggleUi) return@addOnButtonCheckedListener
+            runUiSafely("Change language subject") {
+                val nextLang = if (checkedId == R.id.btnLangUrdu) ActiveLanguageSubject.URDU else ActiveLanguageSubject.HINDI
+                AppPreferences.setActiveLanguageSubject(this, nextLang)
+                applyCurrentThemePalette()
+                val label = if (nextLang == ActiveLanguageSubject.URDU) "اردو (Urdu)" else "हिंदी (Hindi)"
+                Toast.makeText(this, "Active language subject: $label", Toast.LENGTH_SHORT).show()
             }
         }
 
@@ -242,7 +189,7 @@ class SettingsActivity : AppCompatActivity() {
             runUiSafely("Reset analytics") {
                 MaterialAlertDialogBuilder(this)
                     .setTitle("Reset Analytics & Cache?")
-                    .setMessage("This will clear your test history, streak, chapter mastery stats, and downloaded temporary cache. Your offline notes & model papers stay intact.")
+                    .setMessage("This will clear your test history, streak, chapter mastery stats, and temporary cache. Your offline notes & model papers stay intact.")
                     .setNegativeButton("Cancel", null)
                     .setPositiveButton("Reset") { _, _ ->
                         lifecycleScope.launch {
@@ -267,49 +214,6 @@ class SettingsActivity : AppCompatActivity() {
         }
     }
 
-    private fun setupPdfPreferences() {
-        binding.etPdfFooterLabel.setText(AppPreferences.getPdfFooterLabel(this))
-        binding.btnSavePdfFooter.setOnClickListener {
-            runUiSafely("Save PDF footer label") {
-                AppPreferences.setPdfFooterLabel(this, binding.etPdfFooterLabel.text?.toString().orEmpty())
-                Toast.makeText(this, "PDF footer label saved.", Toast.LENGTH_SHORT).show()
-            }
-        }
-
-        binding.switchDefaultRuler.isChecked = AppPreferences.isDefaultPhysicalRulerEnabled(this)
-        binding.switchDefaultRuler.setOnCheckedChangeListener { _, checked ->
-            AppPreferences.setDefaultPhysicalRulerEnabled(this, checked)
-        }
-
-        val orientations = listOf("Portrait", "Landscape")
-        binding.spinnerPdfOrientation.adapter = spinnerAdapter(orientations)
-        binding.spinnerPdfOrientation.setSelection(
-            if (AppPreferences.getDefaultPdfOrientation(this) == PageOrientation.LANDSCAPE) 1 else 0,
-            false
-        )
-        binding.spinnerPdfOrientation.onItemSelectedListener = object : AdapterView.OnItemSelectedListener {
-            override fun onItemSelected(parent: AdapterView<*>?, view: View?, position: Int, id: Long) {
-                if (!isBindingPreferenceSpinners) {
-                    AppPreferences.setDefaultPdfOrientation(
-                        this@SettingsActivity,
-                        if (position == 1) PageOrientation.LANDSCAPE else PageOrientation.PORTRAIT
-                    )
-                }
-            }
-            override fun onNothingSelected(parent: AdapterView<*>?) = Unit
-        }
-
-        binding.spinnerPdfColumns.adapter = spinnerAdapter(listOf("1 Column", "2 Columns", "3 Columns"))
-        binding.spinnerPdfColumns.setSelection(AppPreferences.getDefaultPdfColumns(this) - 1, false)
-        binding.spinnerPdfColumns.onItemSelectedListener = object : AdapterView.OnItemSelectedListener {
-            override fun onItemSelected(parent: AdapterView<*>?, view: View?, position: Int, id: Long) {
-                if (!isBindingPreferenceSpinners) AppPreferences.setDefaultPdfColumns(this@SettingsActivity, position + 1)
-            }
-            override fun onNothingSelected(parent: AdapterView<*>?) = Unit
-        }
-        isBindingPreferenceSpinners = false
-    }
-
     private fun setupReadingPreferences() {
         binding.switchKeepScreenAwake.isChecked = AppPreferences.isKeepScreenAwakeEnabled(this)
         binding.switchKeepScreenAwake.setOnCheckedChangeListener { _, checked ->
@@ -320,25 +224,21 @@ class SettingsActivity : AppCompatActivity() {
             AppPreferences.setHapticFeedbackEnabled(this, checked)
         }
 
-        binding.spinnerPracticeMode.adapter = spinnerAdapter(
-            listOf("Timed Exam Simulation", "Instant Feedback Practice")
+        isUpdatingToggleUi = true
+        binding.practiceModeToggleGroup.check(
+            if (AppPreferences.getDefaultPracticeMode(this) == "instant") R.id.btnPracticeInstant else R.id.btnPracticeTimed
         )
-        binding.spinnerPracticeMode.setSelection(
-            if (AppPreferences.getDefaultPracticeMode(this) == "instant") 1 else 0,
-            false
-        )
-        binding.spinnerPracticeMode.onItemSelectedListener = object : AdapterView.OnItemSelectedListener {
-            override fun onItemSelected(parent: AdapterView<*>?, view: View?, position: Int, id: Long) {
-                AppPreferences.setDefaultPracticeMode(this@SettingsActivity, if (position == 1) "instant" else "timed")
+        isUpdatingToggleUi = false
+
+        binding.practiceModeToggleGroup.addOnButtonCheckedListener { _, checkedId, isChecked ->
+            if (!isChecked || isUpdatingToggleUi) return@addOnButtonCheckedListener
+            runUiSafely("Change practice mode") {
+                val mode = if (checkedId == R.id.btnPracticeInstant) "instant" else "timed"
+                AppPreferences.setDefaultPracticeMode(this, mode)
+                applyCurrentThemePalette()
             }
-            override fun onNothingSelected(parent: AdapterView<*>?) = Unit
         }
     }
-
-    private fun spinnerAdapter(labels: List<String>) =
-        ArrayAdapter(this, android.R.layout.simple_spinner_item, labels).apply {
-            setDropDownViewResource(android.R.layout.simple_spinner_dropdown_item)
-        }
 
     private fun setupBackupStorageCard() {
         binding.btnExportBackup.setOnClickListener {
@@ -432,24 +332,29 @@ class SettingsActivity : AppCompatActivity() {
     }
 
     private fun refreshPreferenceControls() {
-        binding.etPdfFooterLabel.setText(AppPreferences.getPdfFooterLabel(this))
-        binding.switchDefaultRuler.isChecked = AppPreferences.isDefaultPhysicalRulerEnabled(this)
-        binding.switchKeepScreenAwake.isChecked = AppPreferences.isKeepScreenAwakeEnabled(this)
-        binding.switchHapticFeedback.isChecked = AppPreferences.isHapticFeedbackEnabled(this)
-        binding.spinnerPdfOrientation.setSelection(
-            if (AppPreferences.getDefaultPdfOrientation(this) == PageOrientation.LANDSCAPE) 1 else 0
-        )
-        binding.spinnerPdfColumns.setSelection(AppPreferences.getDefaultPdfColumns(this) - 1)
-        binding.spinnerPracticeMode.setSelection(
-            if (AppPreferences.getDefaultPracticeMode(this) == "instant") 1 else 0
-        )
-        binding.studyMediumToggleGroup.check(
-            if (AppPreferences.getStudyMedium(this) == StudyMedium.ENGLISH) R.id.btnMediumEnglish else R.id.btnMediumHindi
-        )
-        binding.activeLangSubjectToggleGroup.check(
-            if (AppPreferences.getActiveLanguageSubject(this) == ActiveLanguageSubject.URDU) R.id.btnLangUrdu else R.id.btnLangHindi
-        )
-        refreshSubjectSpinner()
+        isUpdatingToggleUi = true
+        try {
+            binding.themePillToggleGroup.check(
+                when (AppPreferences.getThemeMode(this)) {
+                    AppThemeMode.AMOLED_DARK -> R.id.btnThemeAmoled
+                    AppThemeMode.SYSTEM -> R.id.btnThemeSystem
+                    AppThemeMode.LIGHT -> R.id.btnThemeLight
+                }
+            )
+            binding.switchKeepScreenAwake.isChecked = AppPreferences.isKeepScreenAwakeEnabled(this)
+            binding.switchHapticFeedback.isChecked = AppPreferences.isHapticFeedbackEnabled(this)
+            binding.practiceModeToggleGroup.check(
+                if (AppPreferences.getDefaultPracticeMode(this) == "instant") R.id.btnPracticeInstant else R.id.btnPracticeTimed
+            )
+            binding.studyMediumToggleGroup.check(
+                if (AppPreferences.getStudyMedium(this) == StudyMedium.ENGLISH) R.id.btnMediumEnglish else R.id.btnMediumHindi
+            )
+            binding.activeLangSubjectToggleGroup.check(
+                if (AppPreferences.getActiveLanguageSubject(this) == ActiveLanguageSubject.URDU) R.id.btnLangUrdu else R.id.btnLangHindi
+            )
+        } finally {
+            isUpdatingToggleUi = false
+        }
     }
 
     private fun clearTemporaryPdfCache(): Long {
@@ -487,7 +392,6 @@ class SettingsActivity : AppCompatActivity() {
         return String.format(java.util.Locale.US, "%.1f MB", kb / 1024.0)
     }
 
-
     private fun clearOfflineCaches() {
         cacheDir.listFiles()?.forEach { file ->
             if (!file.deleteRecursively()) {
@@ -518,6 +422,8 @@ class SettingsActivity : AppCompatActivity() {
         binding.tvOtaBundleVersion.text =
             "Notes & UI Bundle: ${OtaBundleManager.getInstalledBundleVersion(this)}"
         binding.tvOtaLastSynced.text = formatOtaLastSynced()
+        binding.tvUpdateStatusBadge.text =
+            if (AppPreferences.getOtaLastSyncedMs(this) > 0L) "SYNCED" else "OFFLINE"
 
         binding.btnCheckOtaUpdates.setOnClickListener {
             runUiSafely("Check OTA updates") { runManualOtaCheck() }
@@ -539,23 +445,11 @@ class SettingsActivity : AppCompatActivity() {
         }
     }
 
-    private fun refreshSubjectSpinner() {
-        val opts = currentSubjectOptions()
-        val adapter = ArrayAdapter(this, android.R.layout.simple_spinner_item, opts.map { it.second }).apply {
-            setDropDownViewResource(android.R.layout.simple_spinner_dropdown_item)
-        }
-        binding.spinnerDefaultSubject.adapter = adapter
-        val savedSubject = AppPreferences.getDefaultSubjectId(this)
-        val initialIdx = opts.indexOfFirst { it.first == savedSubject }.coerceAtLeast(0)
-        binding.spinnerDefaultSubject.setSelection(initialIdx, false)
-    }
-
     private fun applyMediumLocalization() {
         val isEn = AppPreferences.getStudyMedium(this) == StudyMedium.ENGLISH
         binding.tvSettingsTopTitle.text = if (isEn) "Settings" else "सेटिंग्स (Settings)"
         binding.tvAppearanceHeading.text = if (isEn) "Appearance & Theme" else "थीम और दिखावट (Appearance)"
-        binding.tvStudyHeading.text = if (isEn) "Study & Medium Preferences" else "अध्ययन और माध्यम (Study Preferences)"
-        binding.tvDefaultSubjectLbl.text = if (isEn) "Default Subject on Startup" else "ऐप खुलने पर डिफ़ॉल्ट विषय"
+        binding.tvStudyHeading.text = if (isEn) "Study Medium & Language" else "अध्ययन माध्यम व भाषा"
         binding.tvStudyMediumLbl.text = if (isEn) {
             "Interface & Science/Maths Medium"
         } else {
@@ -567,17 +461,15 @@ class SettingsActivity : AppCompatActivity() {
             "भाषा विषय चुनें (हिंदी या उर्दू — कोई एक)"
         }
         binding.tvActiveLangSubjectHint.text = if (isEn) {
-            "Only the active language appears in Notes, Dashboard, Flashcards & Mock Tests alongside English."
+            "Only the active language appears in Notes, Dashboard, Revision & Mock Tests alongside English."
         } else {
-            "चयनित भाषा विषय ही नोट्स, डैशबोर्ड, फ्लैशकार्ड और मॉक टेस्ट में दिखेगा।"
+            "चयनित भाषा विषय ही नोट्स, डैशबोर्ड, रिवीज़न और मॉक टेस्ट में दिखेगा।"
         }
-        binding.tvDefaultPresetLbl.text = if (isEn) "Default A4 Print Preset" else "डिफ़ॉल्ट A4 प्रिंट प्रीसेट"
-        binding.tvPdfPrefsHeading.text = if (isEn) "PDF & Export Preferences" else "PDF और एक्सपोर्ट सेटिंग्स"
         binding.tvReadingPrefsHeading.text = if (isEn) "Reading & Exam Experience" else "पठन और परीक्षा अनुभव"
         binding.tvBackupHeading.text = if (isEn) "Backup, Restore & Storage" else "बैकअप, रिस्टोर और स्टोरेज"
-        binding.tvUpdatesHeading.text = if (isEn) "Share App & Updates (GitHub)" else "ऐप शेयर करें और अपडेट (GitHub)"
+        binding.tvUpdatesHeading.text = if (isEn) "Share App & Live Updates" else "ऐप शेयर करें और अपडेट"
         binding.btnShareAppApk.text = if (isEn) "📤 Share App (APK)" else "📤 ऐप शेयर करें (APK)"
-        refreshSubjectSpinner()
+        binding.btnCheckOtaUpdates.text = if (isEn) "Check & Apply OTA Update" else "OTA अपडेट जाँचें और लागू करें"
     }
 
     private fun shareInstalledApk() {
@@ -613,6 +505,7 @@ class SettingsActivity : AppCompatActivity() {
     private fun runManualOtaCheck() {
         binding.btnCheckOtaUpdates.isEnabled = false
         binding.btnCheckOtaUpdates.text = "Syncing OTA Bundle..."
+        binding.tvUpdateStatusBadge.text = "SYNCING"
         binding.progressOtaSync.visibility = View.VISIBLE
         binding.progressOtaSync.isIndeterminate = true
         binding.progressOtaSync.progress = 0
@@ -645,6 +538,10 @@ class SettingsActivity : AppCompatActivity() {
                     binding.progressOtaSync.progress = if (result.status == OtaSyncResult.Status.FAILED) 0 else 100
                     if (result.status == OtaSyncResult.Status.FAILED) {
                         binding.progressOtaSync.visibility = View.GONE
+                        binding.tvUpdateStatusBadge.text = "ERROR"
+                    } else {
+                        binding.tvUpdateStatusBadge.text =
+                            if (result.status == OtaSyncResult.Status.UPDATED) "UPDATED" else "UP TO DATE"
                     }
                     binding.tvOtaBundleVersion.text =
                         "Notes & UI Bundle: ${OtaBundleManager.getInstalledBundleVersion(this@SettingsActivity)}"
@@ -660,12 +557,14 @@ class SettingsActivity : AppCompatActivity() {
                 Log.e("SettingsActivity", "OTA check failed", ex)
                 if (!isFinishing && !isDestroyed) {
                     binding.progressOtaSync.visibility = View.GONE
+                    binding.tvUpdateStatusBadge.text = "ERROR"
                     binding.tvOtaStatus.text = "OTA sync failed. Please try again."
                 }
             } finally {
                 if (!isFinishing && !isDestroyed) {
+                    val isEn = AppPreferences.getStudyMedium(this@SettingsActivity) == StudyMedium.ENGLISH
                     binding.btnCheckOtaUpdates.isEnabled = true
-                    binding.btnCheckOtaUpdates.text = "Check & Apply OTA Update"
+                    binding.btnCheckOtaUpdates.text = if (isEn) "Check & Apply OTA Update" else "OTA अपडेट जाँचें और लागू करें"
                 }
             }
         }
@@ -694,6 +593,7 @@ class SettingsActivity : AppCompatActivity() {
                         val rel = result.release
                         latestRelease = rel
                         AppPreferences.setLastKnownRemoteTag(this@SettingsActivity, rel.tagName)
+                        binding.tvUpdateStatusBadge.text = "NEW APK"
 
                         binding.tvUpdateStatus.text = "New version available on GitHub Releases!"
                         binding.tvReleaseTitle.text =
@@ -711,6 +611,7 @@ class SettingsActivity : AppCompatActivity() {
                     is UpdateCheckResult.UpToDate -> {
                         latestRelease = null
                         AppPreferences.setLastKnownRemoteTag(this@SettingsActivity, result.latestTag)
+                        binding.tvUpdateStatusBadge.text = "LATEST"
                         binding.tvUpdateStatus.text =
                             "You are up to date! Installed v${result.currentVersion} matches latest GitHub release (${result.latestTag})."
                     }
@@ -816,6 +717,24 @@ class SettingsActivity : AppCompatActivity() {
         }
     }
 
+    private fun styleSegmentedGroup(
+        buttons: List<MaterialButton>,
+        checkedId: Int,
+        dark: Boolean,
+        cardStroke: Int,
+        textPrimary: Int,
+        accentBg: Int,
+        accentFg: Int
+    ) {
+        val idleBg = if (dark) Color.parseColor("#111315") else Color.WHITE
+        buttons.forEach { btn ->
+            val selected = btn.id == checkedId
+            btn.backgroundTintList = ColorStateList.valueOf(if (selected) accentBg else idleBg)
+            btn.setTextColor(if (selected) accentFg else textPrimary)
+            btn.strokeColor = ColorStateList.valueOf(if (selected) accentBg else cardStroke)
+        }
+    }
+
     private fun applyCurrentThemePalette() {
         val dark = AppPreferences.isDarkThemeActive(this)
 
@@ -826,7 +745,9 @@ class SettingsActivity : AppCompatActivity() {
         val textPrimary = if (dark) Color.WHITE else ContextCompat.getColor(this, R.color.text_primary_light)
         val textSecondary = if (dark) Color.parseColor("#9CA3AF") else ContextCompat.getColor(this, R.color.text_secondary_light)
         val accentText = if (dark) Color.parseColor("#5EEAD4") else ContextCompat.getColor(this, R.color.brand_topbar)
+        val accentSolidBg = if (dark) Color.parseColor("#0F4C5C") else ContextCompat.getColor(this, R.color.brand_topbar)
         val releaseBoxBg = if (dark) Color.parseColor("#111315") else Color.parseColor("#F4F9FA")
+        val badgeBg = if (dark) Color.parseColor("#0F2E34") else ContextCompat.getColor(this, R.color.brand_teal_soft)
 
         WindowInsetsControllerCompat(window, binding.settingsRoot).apply {
             isAppearanceLightStatusBars = false
@@ -839,7 +760,6 @@ class SettingsActivity : AppCompatActivity() {
         listOf(
             binding.cardAppearance,
             binding.cardStudyPrefs,
-            binding.cardPdfPrefs,
             binding.cardReadingPrefs,
             binding.cardBackupStorage,
             binding.cardUpdates
@@ -851,7 +771,6 @@ class SettingsActivity : AppCompatActivity() {
         listOf(
             binding.tvAppearanceHeading,
             binding.tvStudyHeading,
-            binding.tvPdfPrefsHeading,
             binding.tvReadingPrefsHeading,
             binding.tvBackupHeading,
             binding.tvUpdatesHeading,
@@ -860,13 +779,9 @@ class SettingsActivity : AppCompatActivity() {
 
         listOf(
             binding.tvAppearanceSub,
-            binding.tvDefaultSubjectLbl,
             binding.tvStudyMediumLbl,
             binding.tvActiveLangSubjectLbl,
             binding.tvActiveLangSubjectHint,
-            binding.tvDefaultPresetLbl,
-            binding.tvDefaultOrientationLabel,
-            binding.tvDefaultColumnsLabel,
             binding.tvPracticeModeLabel,
             binding.tvStorageUsage,
             binding.tvOtaBundleVersion,
@@ -880,39 +795,66 @@ class SettingsActivity : AppCompatActivity() {
 
         binding.tvInstalledVersion.setTextColor(accentText)
         binding.tvReleaseSize.setTextColor(accentText)
+        binding.layoutVersionSummary.setBackgroundColor(releaseBoxBg)
         binding.layoutReleaseDetails.setBackgroundColor(releaseBoxBg)
-        binding.etPdfFooterLabel.setTextColor(textPrimary)
-        binding.etPdfFooterLabel.setHintTextColor(textSecondary)
+        binding.tvUpdateStatusBadge.setBackgroundColor(badgeBg)
+        binding.tvUpdateStatusBadge.setTextColor(accentText)
+
         listOf(
-            binding.switchDefaultRuler,
             binding.switchKeepScreenAwake,
             binding.switchHapticFeedback
         ).forEach { toggle ->
             toggle.setTextColor(textPrimary)
             toggle.thumbTintList = ColorStateList.valueOf(accentText)
-            toggle.trackTintList = ColorStateList.valueOf(if (dark) Color.parseColor("#335EEAD4") else Color.parseColor("#330F4C5C"))
+            toggle.trackTintList = ColorStateList.valueOf(
+                if (dark) Color.parseColor("#335EEAD4") else Color.parseColor("#330F4C5C")
+            )
         }
 
-        listOf(binding.rbThemeAmoled, binding.rbThemeLight, binding.rbThemeSystem).forEach { rb ->
-            rb.setTextColor(textPrimary)
-            rb.buttonTintList = ColorStateList.valueOf(accentText)
-        }
+        styleSegmentedGroup(
+            listOf(binding.btnThemeAmoled, binding.btnThemeLight, binding.btnThemeSystem),
+            binding.themePillToggleGroup.checkedButtonId,
+            dark,
+            cardStroke,
+            textPrimary,
+            accentSolidBg,
+            Color.WHITE
+        )
+        styleSegmentedGroup(
+            listOf(binding.btnMediumHindi, binding.btnMediumEnglish),
+            binding.studyMediumToggleGroup.checkedButtonId,
+            dark,
+            cardStroke,
+            textPrimary,
+            accentSolidBg,
+            Color.WHITE
+        )
+        styleSegmentedGroup(
+            listOf(binding.btnLangHindi, binding.btnLangUrdu),
+            binding.activeLangSubjectToggleGroup.checkedButtonId,
+            dark,
+            cardStroke,
+            textPrimary,
+            accentSolidBg,
+            Color.WHITE
+        )
+        styleSegmentedGroup(
+            listOf(binding.btnPracticeTimed, binding.btnPracticeInstant),
+            binding.practiceModeToggleGroup.checkedButtonId,
+            dark,
+            cardStroke,
+            textPrimary,
+            accentSolidBg,
+            Color.WHITE
+        )
 
-        listOf(
-            binding.btnMediumHindi,
-            binding.btnMediumEnglish,
-            binding.btnLangHindi,
-            binding.btnLangUrdu,
-            binding.btnDefaultPresetPocket,
-            binding.btnDefaultPresetExam,
-            binding.btnDefaultPresetLarge
-        ).forEach { btn ->
-            btn.setTextColor(textPrimary)
-            btn.strokeColor = ColorStateList.valueOf(cardStroke)
-        }
         binding.btnCheckOtaUpdates.setTextColor(accentText)
         binding.btnCheckOtaUpdates.strokeColor = ColorStateList.valueOf(accentText)
         binding.btnViewCrashLog.setTextColor(accentText)
         binding.btnViewCrashLog.strokeColor = ColorStateList.valueOf(cardStroke)
+        binding.btnRestoreBackup.setTextColor(textPrimary)
+        binding.btnRestoreBackup.strokeColor = ColorStateList.valueOf(cardStroke)
+        binding.btnClearPdfCache.setTextColor(textPrimary)
+        binding.btnClearPdfCache.strokeColor = ColorStateList.valueOf(cardStroke)
     }
 }

@@ -54,7 +54,7 @@ public final class PdfExportHelper {
         }
 
         String safeJob = jobName == null || jobName.trim().isEmpty() ? "BSEB_Notes_A4" : jobName;
-        waitForPaginationReady(webView, 50, expectedPageCount -> {
+        waitForPaginationReady(webView, 60, expectedPageCount -> {
             if (activity.isFinishing() || activity.isDestroyed()) {
                 releasePrint(webView, request);
                 return;
@@ -172,7 +172,7 @@ public final class PdfExportHelper {
                                         onReady,
                                         onTimeout
                                 ),
-                                100L
+                                50L
                         )) {
                             onTimeout.run();
                         }

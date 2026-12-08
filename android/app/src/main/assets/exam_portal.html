@@ -1395,6 +1395,328 @@
       border-color: var(--warn);
       color: #FFFFFF;
     }
+
+    /* ==================== COMPACT 4-KPI, BOTTOM-SHEET PICKER & 6-MODE REVISION ==================== */
+    .kpi-strip-4 {
+      grid-template-columns: repeat(4, minmax(0, 1fr)) !important;
+      gap: 7px !important;
+      margin-bottom: 10px !important;
+    }
+    @media (max-width: 350px) {
+      .kpi-strip-4 {
+        grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+      }
+    }
+    .kpi-tile {
+      padding: 8px 6px !important;
+      text-align: center;
+      align-items: center;
+    }
+    .kpi-tile-val {
+      font-size: 16.5px !important;
+    }
+    .kpi-tile-lbl {
+      font-size: 9.8px !important;
+    }
+    .dash-seg-tabs-2 {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 4px;
+      padding: 4px;
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 11px;
+      margin-bottom: 12px;
+    }
+    .dash-rev-shortcut {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      width: 100%;
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 11px 13px;
+      margin-bottom: 12px;
+      cursor: pointer;
+      text-align: left;
+      font-family: inherit;
+      color: var(--ink);
+    }
+    .dash-rev-shortcut:active {
+      border-color: var(--brand);
+    }
+    .mastery-grid-2 {
+      grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+      gap: 9px !important;
+    }
+    @media (max-width: 440px) {
+      .mastery-grid-2 {
+        grid-template-columns: 1fr !important;
+      }
+    }
+    .mastery-title-text {
+      font-size: 13px;
+      font-weight: 800;
+      color: var(--ink);
+      line-height: 1.3;
+      word-break: break-word;
+    }
+    .picker-trigger {
+      width: 100%;
+      min-height: 40px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      background: var(--surface-subtle);
+      color: var(--ink);
+      border: 1px solid var(--border);
+      border-radius: 9px;
+      padding: 8px 11px;
+      font-family: inherit;
+      font-size: 12.6px;
+      font-weight: 700;
+      text-align: left;
+      cursor: pointer;
+    }
+    .picker-trigger-compact {
+      width: auto;
+      min-width: 118px;
+      flex: 1 1 124px;
+    }
+    .picker-trigger-text {
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+      flex: 1;
+      min-width: 0;
+    }
+    .picker-trigger-caret {
+      color: var(--brand);
+      font-size: 12px;
+      flex-shrink: 0;
+    }
+    .bs-backdrop {
+      position: fixed;
+      inset: 0;
+      z-index: 980;
+      background: rgba(0, 0, 0, 0.62);
+      display: flex;
+      align-items: flex-end;
+      justify-content: center;
+    }
+    .bs-sheet {
+      width: 100%;
+      max-width: 560px;
+      max-height: 82vh;
+      background: var(--card);
+      color: var(--ink);
+      border: 1px solid var(--border);
+      border-radius: 18px 18px 0 0;
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+      box-shadow: 0 -10px 36px rgba(0, 0, 0, 0.35);
+    }
+    .bs-handle {
+      width: 38px;
+      height: 4px;
+      border-radius: 999px;
+      background: var(--border);
+      margin: 8px auto 2px;
+      flex-shrink: 0;
+    }
+    .bs-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 8px 14px 10px;
+      border-bottom: 1px solid var(--border);
+    }
+    .bs-title {
+      font-size: 14.5px;
+      font-weight: 800;
+      color: var(--ink);
+    }
+    .bs-search-wrap {
+      padding: 9px 14px;
+      border-bottom: 1px solid var(--border);
+    }
+    .bs-search-input {
+      width: 100%;
+      min-height: 38px;
+      border: 1px solid var(--border);
+      border-radius: 9px;
+      padding: 8px 11px;
+      background: var(--bg);
+      color: var(--ink);
+      font-family: inherit;
+      font-size: 13px;
+    }
+    .bs-list {
+      flex: 1;
+      overflow-y: auto;
+      padding: 6px 10px 14px;
+      -webkit-overflow-scrolling: touch;
+    }
+    .bs-option {
+      width: 100%;
+      min-height: 44px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      border: 1px solid transparent;
+      background: transparent;
+      color: var(--ink);
+      border-radius: 10px;
+      padding: 10px 12px;
+      text-align: left;
+      font-family: inherit;
+      font-size: 13.2px;
+      font-weight: 600;
+      cursor: pointer;
+      margin-bottom: 3px;
+    }
+    .bs-option.selected {
+      background: var(--brand-soft);
+      border-color: var(--brand);
+      color: var(--brand-dark);
+      font-weight: 800;
+    }
+    .bs-option-sub {
+      display: block;
+      font-size: 11px;
+      color: var(--muted);
+      font-weight: 500;
+      margin-top: 2px;
+    }
+    .rev-mode-strip {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 6px;
+      margin-bottom: 12px;
+    }
+    @media (min-width: 720px) {
+      .rev-mode-strip {
+        grid-template-columns: repeat(6, minmax(0, 1fr));
+      }
+    }
+    .rev-mode-btn {
+      min-height: 44px;
+      border: 1px solid var(--border);
+      background: var(--card);
+      color: var(--ink);
+      border-radius: 10px;
+      padding: 8px 6px;
+      font-family: inherit;
+      font-size: 11.4px;
+      font-weight: 700;
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 3px;
+      text-align: center;
+      line-height: 1.2;
+    }
+    .rev-mode-btn.active {
+      background: var(--brand);
+      color: #FFFFFF;
+      border-color: var(--brand);
+    }
+    .autoplay-card {
+      background: var(--surface-subtle);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 18px 15px;
+      min-height: 158px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 12px;
+    }
+    .autoplay-text {
+      font-size: 15px;
+      font-weight: 700;
+      color: var(--ink);
+      line-height: 1.55;
+    }
+    .autoplay-sub {
+      font-size: 12.6px;
+      color: var(--brand-dark);
+      font-weight: 700;
+      background: var(--brand-soft);
+      padding: 8px 10px;
+      border-radius: 8px;
+    }
+    .match-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 8px;
+    }
+    .match-col {
+      display: flex;
+      flex-direction: column;
+      gap: 7px;
+    }
+    .match-item {
+      width: 100%;
+      min-height: 50px;
+      border: 1.5px solid var(--border);
+      background: var(--surface-subtle);
+      color: var(--ink);
+      border-radius: 10px;
+      padding: 8px 10px;
+      font-family: inherit;
+      font-size: 12px;
+      font-weight: 700;
+      text-align: left;
+      line-height: 1.35;
+      cursor: pointer;
+    }
+    .match-item.selected {
+      border-color: var(--brand);
+      background: var(--brand-soft);
+      color: var(--brand-dark);
+    }
+    .match-item.matched {
+      border-color: var(--ok);
+      background: var(--ok-soft);
+      color: var(--ok);
+      opacity: 0.8;
+      cursor: default;
+    }
+    .match-item.wrong {
+      border-color: var(--danger);
+      background: var(--danger-soft);
+      color: var(--danger);
+    }
+    html[data-theme="amoled"] .bs-sheet,
+    html[data-theme="amoled"] .picker-trigger,
+    html[data-theme="amoled"] .dash-seg-tabs-2,
+    html[data-theme="amoled"] .dash-rev-shortcut,
+    html[data-theme="amoled"] .rev-mode-btn {
+      background: #0A0A0A;
+      border-color: #222222;
+      color: #F8FAFC;
+    }
+    html[data-theme="amoled"] .bs-search-input,
+    html[data-theme="amoled"] .autoplay-card,
+    html[data-theme="amoled"] .match-item {
+      background: #000000;
+      border-color: #222222;
+      color: #F8FAFC;
+    }
+    html[data-theme="amoled"] .rev-mode-btn.active {
+      background: #14B8A6;
+      color: #000000;
+      border-color: #14B8A6;
+    }
   </style>
 </head>
 <body>
@@ -1534,7 +1856,7 @@
       }
 
       let quickRev = loadQuickRev();
-      let qrMode = 'flashcards'; // flashcards | rapid_sheet | sprint | mistakes
+      let qrMode = 'flashcards'; // flashcards | rapid_sheet | sprint | mistakes | autoplay | match
       let qrSubjectId = 'biology';
       let qrChapterId = 1;
       let qrCardIdx = 0;
@@ -1542,12 +1864,37 @@
       let qrDrillRevealed = {};
       let qrSprint = null; // { subjectId, mcqs, idx, answers, remainingSec, finished }
       let qrSprintTimer = null;
+      let qrAutoPlayIdx = 0;
+      let qrAutoPlayRunning = false;
+      let qrAutoPlaySpeedMs = 4000;
+      let qrAutoPlayTimer = null;
+      let qrMatch = null;
+      let sheetPicker = null;
+
+      function renderActivePortalMode() {
+        if (MODE === 'tests') {
+          if (activeTest) renderLiveCbt();
+          else renderTestsView();
+        } else if (MODE === 'revision') {
+          renderRevisionView();
+        } else {
+          renderDashboard();
+        }
+      }
 
       function stopQrSprintTimer() {
         if (qrSprintTimer) {
           clearInterval(qrSprintTimer);
           qrSprintTimer = null;
         }
+      }
+
+      function stopQrAutoPlay() {
+        if (qrAutoPlayTimer) {
+          clearInterval(qrAutoPlayTimer);
+          qrAutoPlayTimer = null;
+        }
+        qrAutoPlayRunning = false;
       }
 
       function recordMistakeMcq(subjectId, chapterId, m) {
@@ -1710,7 +2057,7 @@
             finishRapidFireSprint();
           }
         }, 1000);
-        renderDashboard();
+        renderActivePortalMode();
       }
 
       function finishRapidFireSprint() {
@@ -1731,11 +2078,364 @@
         quickRev.sprintsCompleted = (quickRev.sprintsCompleted || 0) + 1;
         if (pct > (quickRev.sprintBestScore || 0)) quickRev.sprintBestScore = pct;
         persistQuickRev();
-        renderDashboard();
+        renderActivePortalMode();
       }
 
-      function renderQuickRevisionStudioHtml(subs) {
-        if (!qrSubjectId && subs[0]) qrSubjectId = subs[0].id;
+      function buildOneLiners(subjectId, chapter) {
+        if (!chapter) return [];
+        const isUrdu = subjectId === 'urdu';
+        const useEn = useEnglishFor(subjectId);
+        const items = [];
+        const facts = (useEn && Array.isArray(chapter.importantFactsEn) && chapter.importantFactsEn.length)
+          ? chapter.importantFactsEn
+          : (Array.isArray(chapter.importantFacts) ? chapter.importantFacts : []);
+        facts.forEach((f, idx) => {
+          const txt = String(f || '').trim();
+          if (!txt) return;
+          items.push({
+            tag: isUrdu ? `اہم نکتہ #${idx + 1}` : (useEn ? `High-Yield Fact #${idx + 1}` : `महत्वपूर्ण तथ्य #${idx + 1}`),
+            lead: txt,
+            detail: chapterDisplayTitle(chapter, useEn)
+          });
+        });
+        if (!useEn && Array.isArray(chapter.definitions)) {
+          chapter.definitions.slice(0, 8).forEach(d => {
+            if (!d || !d.term || !d.definition) return;
+            items.push({
+              tag: isUrdu ? 'اصطلاح' : 'परिभाषा',
+              lead: d.englishTerm ? `${d.term} (${d.englishTerm})` : d.term,
+              detail: d.definition
+            });
+          });
+        }
+        const expMcqs = chapter.expected2027 && Array.isArray(chapter.expected2027.mcqs) ? chapter.expected2027.mcqs : [];
+        expMcqs.slice(0, 6).forEach(m => {
+          const opts = mcqOptionsList(m, useEn);
+          items.push({
+            tag: isUrdu ? '🎯 2027 متوقع' : (useEn ? '🎯 2027 Expected' : '🎯 2027 संभावित'),
+            lead: mcqQuestionText(m, useEn),
+            detail: '✓ ' + (opts[Number(m.correctIndex) || 0] || '')
+          });
+        });
+        (chapter.mcqs || []).slice(0, 10).forEach(m => {
+          const opts = mcqOptionsList(m, useEn);
+          items.push({
+            tag: m.year ? `PYQ [${m.year}]` : 'Board PYQ',
+            lead: mcqQuestionText(m, useEn),
+            detail: '✓ ' + (opts[Number(m.correctIndex) || 0] || '')
+          });
+        });
+        return items;
+      }
+
+      function startQrAutoPlay(totalItems) {
+        stopQrAutoPlay();
+        if (totalItems <= 1) return;
+        qrAutoPlayRunning = true;
+        qrAutoPlayTimer = setInterval(function () {
+          if (!qrAutoPlayRunning || MODE !== 'revision' || qrMode !== 'autoplay') {
+            stopQrAutoPlay();
+            return;
+          }
+          qrAutoPlayIdx = (qrAutoPlayIdx + 1) % totalItems;
+          renderRevisionView();
+        }, qrAutoPlaySpeedMs);
+      }
+
+      function buildMatchPairs(subjectId, chapter) {
+        if (!chapter) return [];
+        const useEn = useEnglishFor(subjectId);
+        const pairs = [];
+        const seen = new Set();
+        const addPair = (id, left, right) => {
+          const l = String(left || '').trim();
+          const r = String(right || '').trim();
+          if (!l || !r || l === r || seen.has(l.toLowerCase())) return;
+          seen.add(l.toLowerCase());
+          pairs.push({
+            id: id,
+            left: l.length > 72 ? l.slice(0, 69) + '…' : l,
+            right: r.length > 78 ? r.slice(0, 75) + '…' : r
+          });
+        };
+        if (!useEn && Array.isArray(chapter.definitions)) {
+          chapter.definitions.forEach((d, i) => {
+            if (d && d.term && d.definition) addPair('def_' + i, d.term, d.definition);
+          });
+        }
+        const tbl = (useEn && chapter.tableEn) ? chapter.tableEn : chapter.table;
+        if (tbl && Array.isArray(tbl.rows)) {
+          tbl.rows.forEach((row, i) => {
+            if (row && row.length >= 2) addPair('tbl_' + i, row[0], row[1]);
+          });
+        }
+        const facts = (useEn && Array.isArray(chapter.importantFactsEn) && chapter.importantFactsEn.length)
+          ? chapter.importantFactsEn
+          : (Array.isArray(chapter.importantFacts) ? chapter.importantFacts : []);
+        facts.forEach((f, i) => {
+          const txt = String(f || '');
+          const sep = txt.indexOf(':') > 2 && txt.indexOf(':') < 55 ? txt.indexOf(':') : txt.indexOf('—');
+          if (sep > 2 && sep < 55) addPair('fact_' + i, txt.slice(0, sep), txt.slice(sep + 1));
+        });
+        (chapter.mcqs || []).slice(0, 10).forEach((m, i) => {
+          const opts = mcqOptionsList(m, useEn);
+          const ans = opts[Number(m.correctIndex) || 0] || '';
+          if (ans) addPair('mcq_' + i, mcqQuestionText(m, useEn), ans);
+        });
+        return pairs;
+      }
+
+      function ensureMatchRound(subjectId, chapter, forceNew) {
+        const key = `${subjectId}_${chapter ? chapter.id : 0}_${studyMedium}`;
+        if (!forceNew && qrMatch && qrMatch.key === key) return qrMatch;
+        const allPairs = buildMatchPairs(subjectId, chapter);
+        if (allPairs.length < 2) {
+          qrMatch = null;
+          return null;
+        }
+        const seed = Date.now();
+        const picked = seededShuffle(allPairs, seed).slice(0, Math.min(5, allPairs.length));
+        qrMatch = {
+          key: key,
+          leftItems: picked.map(p => ({ id: p.id, text: p.left })),
+          rightItems: seededShuffle(picked.map(p => ({ id: p.id, text: p.right })), seed + 37),
+          selectedLeft: null,
+          matchedIds: [],
+          wrongPair: null,
+          attempts: 0
+        };
+        return qrMatch;
+      }
+
+      // ==================== THEME-AWARE BOTTOM-SHEET PICKER ====================
+      function openSheetPicker(target) {
+        const subs = loadSubjectsIndex();
+        const subOpts = subs.map(s => ({
+          value: s.id,
+          label: formatSubjectName(s),
+          sublabel: `${(s.units || []).length} ${t('Units', 'इकाई')} · ${(s.chapterSummaries || []).length} ${t('Chapters', 'अध्याय')}`
+        }));
+
+        if (target === 'dashBoardSubject') {
+          sheetPicker = { target, title: t('Select Board Subject', 'बोर्ड विषय चुनें'), searchable: false, searchQuery: '', selectedValue: boardSubId, options: subOpts };
+        } else if (target === 'dashBoardYear') {
+          const allPapers = loadModelPapers().filter(p => isSubjectEnabled(p.subjectId) && p.subjectId === boardSubId);
+          const yrs = allPapers.length ? allPapers.map(p => p.year) : [2026, 2025, 2024, 2023, 2022, 2021, 2020, 2019, 2018];
+          sheetPicker = {
+            target,
+            title: t('Official BSEB Year', 'आधिकारिक BSEB वर्ष'),
+            searchable: false,
+            searchQuery: '',
+            selectedValue: String(boardModelYear),
+            options: yrs.map(y => ({ value: String(y), label: `BSEB ${y} ${t('Model Set', 'मॉडल सेट')}` }))
+          };
+        } else if (target === 'dashBuilderSubject') {
+          sheetPicker = { target, title: t('Custom Test Subject', 'कस्टम टेस्ट विषय'), searchable: false, searchQuery: '', selectedValue: builderSubjectId, options: subOpts };
+        } else if (target === 'qrSubject') {
+          sheetPicker = { target, title: t('Revision Subject', 'रिवीज़न विषय'), searchable: false, searchQuery: '', selectedValue: qrSubjectId, options: subOpts };
+        } else if (target === 'qrChapter') {
+          const sub = subjectSummaryById(qrSubjectId) || subs[0];
+          const isUr = qrSubjectId === 'urdu';
+          const useEn = useEnglishFor(qrSubjectId);
+          sheetPicker = {
+            target,
+            title: t('Select Revision Chapter', 'रिवीज़न अध्याय चुनें'),
+            searchable: true,
+            searchQuery: '',
+            selectedValue: String(qrChapterId),
+            options: ((sub && sub.chapterSummaries) || []).map(ch => ({
+              value: String(ch.id),
+              label: isUr ? `سبق ${ch.id}: ${ch.titleHindi}` : `Ch ${ch.id}. ${chapterDisplayTitle(ch, useEn)}`,
+              sublabel: ch.unitLabel || ch.bsebMarksRange || ''
+            }))
+          };
+        } else if (target === 'filterSubSel') {
+          sheetPicker = {
+            target,
+            title: t('Filter by Subject', 'विषय फ़िल्टर'),
+            searchable: false,
+            searchQuery: '',
+            selectedValue: filterSubject,
+            options: [{ value: 'all', label: t('All Active Subjects', 'सभी सक्रिय विषय') }].concat(subOpts)
+          };
+        } else if (target === 'filterYearSel') {
+          sheetPicker = {
+            target,
+            title: t('Filter by Year', 'वर्ष फ़िल्टर'),
+            searchable: false,
+            searchQuery: '',
+            selectedValue: String(filterYear),
+            options: [{ value: 'all', label: t('All Years (2018–2026)', 'सभी वर्ष (2018–2026)') }].concat(
+              [2026, 2025, 2024, 2023, 2022, 2021, 2020, 2019, 2018].map(y => ({ value: String(y), label: `BSEB ${y}` }))
+            )
+          };
+        } else if (target === 'launchModeSel') {
+          sheetPicker = {
+            target,
+            title: t('Practice Launch Mode', 'अभ्यास मोड चुनें'),
+            searchable: false,
+            searchQuery: '',
+            selectedValue: launchPracticeMode,
+            options: [
+              { value: 'timed', label: `⏱ ${t('Timed Exam Mode', 'टाइम्ड परीक्षा मोड')}`, sublabel: t('Real BSEB countdown & final score', 'वास्तविक बोर्ड टाइमर और अंतिम स्कोर') },
+              { value: 'instant', label: `⚡ ${t('Instant Feedback Mode', 'तुरंत उत्तर अभ्यास')}`, sublabel: t('Immediate answer & explanation per question', 'प्रत्येक प्रश्न के तुरंत बाद सही उत्तर') }
+            ]
+          };
+        } else if (target === 'pyqSubSel') {
+          sheetPicker = { target, title: t('PYQ Test Subject', 'PYQ टेस्ट विषय'), searchable: false, searchQuery: '', selectedValue: pyqSubjectId, options: subOpts };
+        } else if (target === 'pyqModeSel') {
+          sheetPicker = {
+            target,
+            title: t('PYQ Scope', 'PYQ दायरा'),
+            searchable: false,
+            searchQuery: '',
+            selectedValue: pyqChapterMode,
+            options: [
+              { value: 'full', label: t('Full Syllabus 2011–2026 PYQs', 'पूर्ण पाठ्यक्रम 2011–2026 PYQ') },
+              { value: 'specific', label: t('Selected Chapters Only', 'केवल चयनित अध्याय') }
+            ]
+          };
+        } else if (target === 'pyqTimerSel') {
+          sheetPicker = {
+            target,
+            title: t('CBT Timer Duration', 'CBT टाइमर अवधि'),
+            searchable: false,
+            searchQuery: '',
+            selectedValue: String(pyqTimerMin),
+            options: [
+              { value: '30', label: `30 Min (${t('Quick Sprint', 'त्वरित स्प्रिंट')})` },
+              { value: '60', label: `60 Min (${t('Chapter Mastery', 'अध्याय अभ्यास')})` },
+              { value: '120', label: `120 Min (${t('Half-Syllabus', 'अर्ध-पाठ्यक्रम')})` },
+              { value: '195', label: `195 Min (${t('Full Board 3h 15m', 'पूर्ण बोर्ड 3 घंटे 15 मिनट')})` }
+            ]
+          };
+        }
+        renderActivePortalMode();
+      }
+
+      function applySheetChoice(target, val) {
+        sheetPicker = null;
+        if (target === 'dashBoardSubject') {
+          boardSubId = val;
+        } else if (target === 'dashBoardYear') {
+          boardModelYear = val;
+        } else if (target === 'dashBuilderSubject') {
+          builderSubjectId = val;
+          builderSelectedChapters.clear();
+          builderChapterSearch = '';
+          const bp = getBoardBlueprint(builderSubjectId);
+          builderMcqCount = bp.mcqTotal;
+          builderShortCount = bp.shortTotal;
+          builderLongCount = bp.longTotal;
+          builderDurationMin = bp.durationMin;
+        } else if (target === 'qrSubject') {
+          stopQrAutoPlay();
+          stopQrSprintTimer();
+          qrSubjectId = val;
+          const sub = subjectSummaryById(qrSubjectId);
+          qrChapterId = (sub && sub.chapterSummaries && sub.chapterSummaries[0]) ? sub.chapterSummaries[0].id : 1;
+          qrCardIdx = 0;
+          qrCardFlipped = false;
+          qrAutoPlayIdx = 0;
+          qrSprint = null;
+          qrMatch = null;
+        } else if (target === 'qrChapter') {
+          stopQrAutoPlay();
+          qrChapterId = Number(val || 1);
+          qrCardIdx = 0;
+          qrCardFlipped = false;
+          qrAutoPlayIdx = 0;
+          qrMatch = null;
+        } else if (target === 'filterSubSel') {
+          filterSubject = val;
+        } else if (target === 'filterYearSel') {
+          filterYear = val;
+        } else if (target === 'launchModeSel') {
+          launchPracticeMode = val;
+        } else if (target === 'pyqSubSel') {
+          pyqSubjectId = val;
+          pyqSelectedChapters.clear();
+        } else if (target === 'pyqModeSel') {
+          pyqChapterMode = val;
+        } else if (target === 'pyqTimerSel') {
+          pyqTimerMin = Number(val || 60);
+        }
+        renderActivePortalMode();
+      }
+
+      function renderBottomSheetHtml() {
+        if (!sheetPicker) return '';
+        const q = (sheetPicker.searchQuery || '').trim().toLowerCase();
+        const filtered = (sheetPicker.options || []).filter(o =>
+          !q ||
+          (o.label || '').toLowerCase().includes(q) ||
+          (o.sublabel || '').toLowerCase().includes(q)
+        );
+        return `
+          <div class="bs-backdrop" id="bsBackdrop">
+            <div class="bs-sheet" role="dialog" aria-label="${esc(sheetPicker.title)}">
+              <div class="bs-handle"></div>
+              <div class="bs-header">
+                <div class="bs-title">${esc(sheetPicker.title)}</div>
+                <button type="button" class="btn btn-sm" id="btnCloseBs">✕</button>
+              </div>
+              ${sheetPicker.searchable ? `<div class="bs-search-wrap"><input type="text" class="bs-search-input" id="bsSearchInput" placeholder="${t('Search...', 'खोजें...')}" value="${esc(sheetPicker.searchQuery)}" /></div>` : ''}
+              <div class="bs-list">
+                ${filtered.length === 0
+                  ? `<div style="padding:18px;text-align:center;color:var(--muted);font-size:12.5px;">${t('No matching options.', 'कोई विकल्प नहीं मिला।')}</div>`
+                  : filtered.map(o => {
+                      const sel = String(o.value) === String(sheetPicker.selectedValue);
+                      return `
+                        <button type="button" class="bs-option ${sel ? 'selected' : ''}" data-bs-opt="${esc(o.value)}">
+                          <span style="min-width:0;flex:1;">
+                            <span>${esc(o.label)}</span>
+                            ${o.sublabel ? `<span class="bs-option-sub">${esc(o.sublabel)}</span>` : ''}
+                          </span>
+                          <span style="flex-shrink:0;color:var(--brand);font-weight:800;">${sel ? '✓' : ''}</span>
+                        </button>`;
+                    }).join('')}
+              </div>
+            </div>
+          </div>
+        `;
+      }
+
+      function bindBottomSheetEvents() {
+        document.querySelectorAll('[data-open-sheet]').forEach(btn => {
+          btn.onclick = function () {
+            openSheetPicker(this.getAttribute('data-open-sheet'));
+          };
+        });
+        const closeBs = () => {
+          sheetPicker = null;
+          renderActivePortalMode();
+        };
+        const btnClose = document.getElementById('btnCloseBs');
+        if (btnClose) btnClose.onclick = closeBs;
+        const bd = document.getElementById('bsBackdrop');
+        if (bd) bd.onclick = function (e) { if (e.target === bd) closeBs(); };
+        const inp = document.getElementById('bsSearchInput');
+        if (inp && sheetPicker) {
+          inp.oninput = function () {
+            const pos = this.selectionStart || this.value.length;
+            sheetPicker.searchQuery = this.value;
+            renderActivePortalMode();
+            const el = document.getElementById('bsSearchInput');
+            if (el) { el.focus(); el.setSelectionRange(pos, pos); }
+          };
+        }
+        document.querySelectorAll('[data-bs-opt]').forEach(btn => {
+          btn.onclick = function () {
+            if (!sheetPicker) return;
+            applySheetChoice(sheetPicker.target, this.getAttribute('data-bs-opt'));
+          };
+        });
+      }
+
+      // ==================== DEDICATED 6-MODE QUICK REVISION TAB ====================
+      function renderRevisionView() {
+        const subs = loadSubjectsIndex();
+        if ((!qrSubjectId || !isSubjectEnabled(qrSubjectId)) && subs[0]) qrSubjectId = subs[0].id;
         const qrSubSummary = subjectSummaryById(qrSubjectId) || subs[0];
         const chSummaries = (qrSubSummary && qrSubSummary.chapterSummaries) ? qrSubSummary.chapterSummaries : [];
         if (!chSummaries.some(c => c.id === qrChapterId) && chSummaries[0]) qrChapterId = chSummaries[0].id;
@@ -1750,6 +2450,11 @@
         const knownCount = cards.filter(c => quickRev.cardMastery[c.id] && quickRev.cardMastery[c.id].status === 'known').length;
         const reviseCount = cards.filter(c => quickRev.cardMastery[c.id] && quickRev.cardMastery[c.id].status === 'revise').length;
         const mistakeCount = quickRev.mistakes.length;
+
+        const activeChSum = chSummaries.find(c => c.id === qrChapterId) || chSummaries[0];
+        const chTriggerLbl = activeChSum
+          ? (isUrQr ? `سبق ${activeChSum.id}: ${activeChSum.titleHindi}` : `Ch ${activeChSum.id}. ${chapterDisplayTitle(activeChSum, useEnQr)}`)
+          : t('Select Chapter', 'अध्याय चुनें');
 
         let bodyHtml = '';
         if (qrMode === 'flashcards') {
@@ -1789,26 +2494,17 @@
             `;
           }
         } else if (qrMode === 'rapid_sheet') {
-          const facts = activeCh
-            ? ((useEnQr && Array.isArray(activeCh.importantFactsEn) && activeCh.importantFactsEn.length)
-                ? activeCh.importantFactsEn
-                : (activeCh.importantFacts || []))
-            : [];
-          const keyGroups = activeCh
-            ? ((useEnQr && Array.isArray(activeCh.keyPointGroupsEn) && activeCh.keyPointGroupsEn.length)
-                ? activeCh.keyPointGroupsEn
-                : (activeCh.keyPointGroups || []))
-            : [];
+          const facts = activeCh ? ((useEnQr && Array.isArray(activeCh.importantFactsEn) && activeCh.importantFactsEn.length) ? activeCh.importantFactsEn : (activeCh.importantFacts || [])) : [];
+          const keyGroups = activeCh ? ((useEnQr && Array.isArray(activeCh.keyPointGroupsEn) && activeCh.keyPointGroupsEn.length) ? activeCh.keyPointGroupsEn : (activeCh.keyPointGroups || [])) : [];
           const tbl = activeCh ? ((useEnQr && activeCh.tableEn) ? activeCh.tableEn : activeCh.table) : null;
           const exp27 = activeCh && activeCh.expected2027 ? activeCh.expected2027 : null;
           const expMcqs = exp27 && Array.isArray(exp27.mcqs) ? exp27.mcqs : [];
           const expShorts = exp27 && Array.isArray(exp27.shortQuestions) ? exp27.shortQuestions : [];
-
           bodyHtml = `
             <div class="rapid-sheet-box ${isUrQr ? 'rtl-urdu' : ''}" ${isUrQr ? 'dir="rtl" lang="ur"' : ''}>
               <div style="display:flex;justify-content:space-between;align-items:center;gap:6px;flex-wrap:wrap;margin-bottom:6px;">
                 <strong>⚡ ${esc(chapterDisplayTitle(activeCh, useEnQr))}</strong>
-                <button type="button" class="btn btn-sm" data-action="open-notes" data-sub="${esc(qrSubjectId)}" data-ch="${qrChapterId}">📖 ${t('Full A4 Notes', 'पूर्ण A4 नोट्स')}</button>
+                <button type="button" class="btn btn-sm" data-rev-open-notes="${esc(qrSubjectId)}" data-rev-ch="${qrChapterId}">📖 ${t('Full A4 Notes', 'पूर्ण A4 नोट्स')}</button>
               </div>
               ${facts.length ? `<h4>${isUrQr ? 'اہم فارمولے اور VVI نکات' : t('Key Formulas, Exceptions & VVI Facts', 'मुख्य सूत्र, अपवाद और VVI तथ्य')}</h4><ul>${facts.slice(0, 7).map(f => `<li>${esc(f)}</li>`).join('')}</ul>` : ''}
               ${keyGroups.length ? `<h4>${isUrQr ? 'فوری نظرثانی خلاصہ' : t('High-Yield Concept Summary', 'त्वरित अवधारणा सारांश')}</h4><ul>${keyGroups.slice(0, 4).map(g => `<li><strong>${esc(g.heading)}:</strong> ${esc((g.points || []).slice(0, 2).join(' · '))}</li>`).join('')}</ul>` : ''}
@@ -1821,7 +2517,7 @@
                   </table>
                 </div>` : ''}
               ${(expMcqs.length || expShorts.length) ? `
-                <h4>🎯 ${isUrQr ? '2027 بورڈ متوقع نکات' : t('2027 Board Expected High-Probability Pointers', '2027 बोर्ड संभावित महत्वपूर्ण बिंदु')}</h4>
+                <h4>🎯 ${isUrQr ? '2027 بورڈ متوقع نکات' : t('2027 Board Expected Pointers', '2027 बोर्ड संभावित बिंदु')}</h4>
                 <ul>
                   ${expMcqs.slice(0, 3).map(m => {
                     const opts = mcqOptionsList(m, useEnQr);
@@ -1835,15 +2531,15 @@
           if (!qrSprint) {
             bodyHtml = `
               <div class="rapid-sheet-box">
-                <div style="font-weight:800;font-size:13.5px;color:var(--brand-dark);margin-bottom:4px;">🔥 ${t('10-Question Rapid-Fire Active Recall Sprint', '10-प्रश्न रैपिड-फायर एक्टिव रिकॉल स्प्रिंट')}</div>
+                <div style="font-weight:800;font-size:13.5px;color:var(--brand-dark);margin-bottom:4px;">🔥 ${t('10-Question Timed Active Recall Sprint', '10-प्रश्न टाइम्ड एक्टिव रिकॉल स्प्रिंट')}</div>
                 <div class="weak-meta" style="margin-bottom:10px;">
-                  ${t('5-minute timer · Prioritizes your Mistake Book, 2027 Expected & Chapter VVI PYQs · Auto-updates weak topic queue.', '5 मिनट टाइमर · आपकी मिस्टेक बुक, 2027 संभावित और VVI PYQ को प्राथमिकता · कमजोर टॉपिक ऑटो-अपडेट।')}
+                  ${t('5-minute timer · Prioritizes Mistake Book, 2027 Expected & Chapter VVI PYQs.', '5 मिनट टाइमर · मिस्टेक बुक, 2027 संभावित और VVI PYQ को प्राथमिकता।')}
                 </div>
                 <div class="qr-stat-strip" style="padding-top:0;">
                   <span>${t('Sprints Done', 'पूर्ण स्प्रिंट')}: <strong>${quickRev.sprintsCompleted || 0}</strong></span>
                   <span>${t('Best Accuracy', 'सर्वश्रेष्ठ सटीकता')}: <strong style="color:var(--ok);">${quickRev.sprintBestScore || 0}%</strong></span>
                 </div>
-                <button type="button" class="btn btn-primary" style="width:100%;" id="btnStartQrSprint">⚡ ${t('Start 10Q Rapid-Fire (5:00)', '10 प्रश्न रैपिड-फायर शुरू करें (5:00)')}</button>
+                <button type="button" class="btn btn-primary" style="width:100%;" id="btnStartQrSprint">⚡ ${t('Start 10Q Sprint (5:00)', '10 प्रश्न स्प्रिंट शुरू करें (5:00)')}</button>
               </div>
             `;
           } else if (qrSprint.finished) {
@@ -1858,11 +2554,11 @@
                   <strong style="font-size:18px;color:${pct >= 70 ? 'var(--ok)' : 'var(--warn)'};">${score}/${total} (${pct}%)</strong>
                 </div>
                 <div class="weak-meta" style="margin-bottom:10px;">
-                  ${t('Missed questions were automatically added to your Mistake Book for targeted revision.', 'गलत हुए प्रश्न स्वतः आपकी मिस्टेक बुक में सहेज दिए गए हैं।')}
+                  ${t('Missed questions were automatically added to your Mistake Book.', 'गलत हुए प्रश्न स्वतः आपकी मिस्टेक बुक में सहेज दिए गए हैं।')}
                 </div>
                 <div style="display:flex;gap:8px;flex-wrap:wrap;">
                   <button type="button" class="btn btn-primary btn-sm" id="btnStartQrSprint">↻ ${t('New 10Q Sprint', 'नया 10Q स्प्रिंट')}</button>
-                  <button type="button" class="btn btn-sm" data-qr-tab="mistakes">📕 ${t('Review Mistake Book', 'मिस्टेक बुक देखें')} (${quickRev.mistakes.length})</button>
+                  <button type="button" class="btn btn-sm" data-qr-tab="mistakes">📕 ${t('Mistake Book', 'मिस्टेक बुक')} (${quickRev.mistakes.length})</button>
                 </div>
               </div>
             `;
@@ -1903,8 +2599,74 @@
               </div>
             `;
           }
+        } else if (qrMode === 'autoplay') {
+          const stream = buildOneLiners(qrSubjectId, activeCh);
+          if (stream.length === 0) {
+            bodyHtml = `<div class="weak-meta">${t('No one-liners available for this chapter.', 'इस अध्याय के लिए वन-लाइनर उपलब्ध नहीं हैं।')}</div>`;
+          } else {
+            if (qrAutoPlayIdx >= stream.length) qrAutoPlayIdx = 0;
+            const item = stream[qrAutoPlayIdx];
+            const pct = Math.round(((qrAutoPlayIdx + 1) / stream.length) * 100);
+            bodyHtml = `
+              <div class="qr-stat-strip">
+                <span><strong>${qrAutoPlayIdx + 1} / ${stream.length}</strong> · ${esc(item.tag)}</span>
+                <span style="font-size:11.2px;color:var(--brand);font-weight:800;">${qrAutoPlayRunning ? t('▶ Playing', '▶ चालू') : t('⏸ Paused', '⏸ रुका')}</span>
+              </div>
+              <div class="sprint-progress-track"><div class="sprint-progress-fill" style="width:${pct}%;"></div></div>
+              <div class="autoplay-card ${isUrQr ? 'rtl-urdu' : ''}" ${isUrQr ? 'dir="rtl" lang="ur"' : ''}>
+                <div class="autoplay-text">${esc(item.lead)}</div>
+                <div class="autoplay-sub">${esc(item.detail)}</div>
+              </div>
+              <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;margin-top:10px;">
+                <div style="display:flex;gap:6px;">
+                  <button type="button" class="btn btn-sm" data-autoplay-nav="-1">◀</button>
+                  <button type="button" class="btn btn-primary btn-sm" id="btnAutoPlayToggle">${qrAutoPlayRunning ? `⏸ ${t('Pause', 'रोकें')}` : `▶ ${t('Auto-Play', 'ऑटो-प्ले')}`}</button>
+                  <button type="button" class="btn btn-sm" data-autoplay-nav="1">▶</button>
+                </div>
+                <div class="seg-group" style="max-width:170px;">
+                  <button type="button" class="seg-btn ${qrAutoPlaySpeedMs === 2500 ? 'active' : ''}" data-autoplay-speed="2500">2.5s</button>
+                  <button type="button" class="seg-btn ${qrAutoPlaySpeedMs === 4000 ? 'active' : ''}" data-autoplay-speed="4000">4s</button>
+                  <button type="button" class="seg-btn ${qrAutoPlaySpeedMs === 6000 ? 'active' : ''}" data-autoplay-speed="6000">6s</button>
+                </div>
+              </div>
+            `;
+          }
+        } else if (qrMode === 'match') {
+          const round = ensureMatchRound(qrSubjectId, activeCh, false);
+          if (!round) {
+            bodyHtml = `<div class="weak-meta">${t('Not enough pairs in this chapter for Match-the-Following.', 'इस अध्याय में मिलान अभ्यास के लिए पर्याप्त जोड़े नहीं हैं।')}</div>`;
+          } else {
+            const doneAll = round.matchedIds.length >= round.leftItems.length;
+            bodyHtml = `
+              <div class="qr-stat-strip">
+                <span>${t('Matched', 'सही मिलान')}: <strong style="color:var(--ok);">${round.matchedIds.length}/${round.leftItems.length}</strong> · ${t('Tries', 'प्रयास')}: <strong>${round.attempts}</strong></span>
+                <button type="button" class="btn btn-sm" id="btnMatchShuffle">↻ ${t('New Round', 'नया सेट')}</button>
+              </div>
+              ${doneAll
+                ? `<div class="explain-box" style="margin-bottom:10px;border-color:var(--ok);background:var(--ok-soft);color:var(--ok);"><strong>🎉 ${t('All pairs matched accurately!', 'सभी जोड़े सही मिलान हो गए!')}</strong></div>`
+                : `<div class="weak-meta" style="margin-bottom:8px;">${t('Tap a term on the left, then tap its matching answer on the right.', 'बाईं ओर एक विषय चुनें, फिर दाईं ओर उसका सही उत्तर टैप करें।')}</div>`}
+              <div class="match-grid ${isUrQr ? 'rtl-urdu' : ''}" ${isUrQr ? 'dir="rtl" lang="ur"' : ''}>
+                <div class="match-col">
+                  ${round.leftItems.map(li => {
+                    const isMatched = round.matchedIds.includes(li.id);
+                    const isSel = round.selectedLeft === li.id;
+                    const isWrong = round.wrongPair && round.wrongPair.left === li.id;
+                    const cls = `match-item ${isMatched ? 'matched' : isWrong ? 'wrong' : isSel ? 'selected' : ''}`;
+                    return `<button type="button" class="${cls}" data-match-left="${esc(li.id)}" ${isMatched ? 'disabled' : ''}>${isMatched ? '✓ ' : ''}${esc(li.text)}</button>`;
+                  }).join('')}
+                </div>
+                <div class="match-col">
+                  ${round.rightItems.map(ri => {
+                    const isMatched = round.matchedIds.includes(ri.id);
+                    const isWrong = round.wrongPair && round.wrongPair.right === ri.id;
+                    const cls = `match-item ${isMatched ? 'matched' : isWrong ? 'wrong' : ''}`;
+                    return `<button type="button" class="${cls}" data-match-right="${esc(ri.id)}" ${isMatched ? 'disabled' : ''}>${isMatched ? '✓ ' : ''}${esc(ri.text)}</button>`;
+                  }).join('')}
+                </div>
+              </div>
+            `;
+          }
         } else {
-          // Mistake Book & Formula/Table Cloze Drill
           const tbl = activeCh ? ((useEnQr && activeCh.tableEn) ? activeCh.tableEn : activeCh.table) : null;
           const drillRows = (tbl && Array.isArray(tbl.rows) && tbl.rows.length)
             ? tbl.rows.slice(0, 4).map((r, ri) => ({
@@ -1914,10 +2676,9 @@
               }))
             : ((useEnQr && activeCh && activeCh.importantFactsEn ? activeCh.importantFactsEn : (activeCh && activeCh.importantFacts) || []).slice(0, 4).map((f, fi) => ({
                 id: `fact_${qrSubjectId}_${qrChapterId}_${fi}`,
-                prompt: t(`Recall Key Formula / Board Fact #${fi + 1}`, `मुख्य सूत्र / बोर्ड तथ्य #${fi + 1} याद करें`),
+                prompt: t(`Recall Key Formula / Fact #${fi + 1}`, `मुख्य सूत्र / तथ्य #${fi + 1} याद करें`),
                 answer: f
               })));
-
           bodyHtml = `
             <div style="margin-bottom:10px;">
               <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px;">
@@ -1925,7 +2686,7 @@
                 ${mistakeCount > 0 ? `<button type="button" class="btn btn-sm" id="btnClearAllMistakes">${t('Clear All', 'सभी साफ करें')}</button>` : ''}
               </div>
               ${mistakeCount === 0
-                ? `<div class="weak-meta">${t('No mistakes logged yet! Any wrong MCQ from CBT Tests or Rapid-Fire Sprints appears here automatically.', 'अभी कोई गलती दर्ज नहीं है! CBT या रैपिड-फायर में गलत हुए MCQ यहाँ स्वतः जुड़ते हैं।')}</div>`
+                ? `<div class="weak-meta">${t('No mistakes logged yet! Wrong MCQs from CBT Tests or Sprints appear here automatically.', 'अभी कोई गलती दर्ज नहीं है! CBT या स्प्रिंट में गलत हुए MCQ यहाँ स्वतः जुड़ते हैं।')}</div>`
                 : quickRev.mistakes.slice(0, 6).map(mk => {
                     const isUrM = mk.subjectId === 'urdu';
                     const useEnM = useEnglishFor(mk.subjectId);
@@ -1943,7 +2704,7 @@
                   }).join('')}
             </div>
             <div>
-              <strong style="font-size:12.6px;color:var(--brand-dark);display:block;margin-bottom:6px;">🧪 ${t('Formula & Table Active-Recall Drill', 'सूत्र एवं तालिका एक्टिव-रिकॉल अभ्यास')}</strong>
+              <strong style="font-size:12.6px;color:var(--brand-dark);display:block;margin-bottom:6px;">🧪 ${t('Formula & Table Active-Recall Drill', 'सूत्र एवं तालिका अभ्यास')}</strong>
               ${drillRows.map(dr => {
                 const rev = !!qrDrillRevealed[dr.id];
                 return `
@@ -1959,34 +2720,206 @@
           `;
         }
 
-        return `
-          <div class="section-heading">
-            <h2>⚡ ${t('Smart Quick Revision Studio', 'स्मार्ट क्विक रिवीज़न स्टूडियो')}</h2>
-            <span class="section-sub">${t('Active Recall & Spaced Repetition', 'एक्टिव रिकॉल और स्पेस्ड रिवीज़न')}</span>
+        const html = `
+          <div class="section-heading" style="margin-top:2px;">
+            <h2>⚡ ${t('Quick Revision Studio', 'क्विक रिवीज़न स्टूडियो')}</h2>
+            <span class="section-sub">${t('6 Active Recall Modes', '6 एक्टिव रिकॉल मोड')}</span>
+          </div>
+          <div class="qr-controls-row" style="margin-bottom:10px;">
+            <button type="button" class="picker-trigger" data-open-sheet="qrSubject">
+              <span class="picker-trigger-text">${esc(qrSubSummary ? formatSubjectName(qrSubSummary) : '')}</span>
+              <span class="picker-trigger-caret">▾</span>
+            </button>
+            <button type="button" class="picker-trigger ${isUrQr ? 'rtl-urdu' : ''}" data-open-sheet="qrChapter" ${isUrQr ? 'dir="rtl" lang="ur"' : ''}>
+              <span class="picker-trigger-text">${esc(chTriggerLbl)}</span>
+              <span class="picker-trigger-caret">▾</span>
+            </button>
+          </div>
+          <div class="rev-mode-strip" role="tablist">
+            <button type="button" class="rev-mode-btn ${qrMode === 'flashcards' ? 'active' : ''}" data-qr-tab="flashcards"><span>🃏</span><span>${t('Flashcards', 'फ्लैशकार्ड')}</span></button>
+            <button type="button" class="rev-mode-btn ${qrMode === 'rapid_sheet' ? 'active' : ''}" data-qr-tab="rapid_sheet"><span>⚡</span><span>${t('5-Min Sheet', '5-मिनट शीट')}</span></button>
+            <button type="button" class="rev-mode-btn ${qrMode === 'sprint' ? 'active' : ''}" data-qr-tab="sprint"><span>🔥</span><span>${t('10-Q Sprint', '10-Q स्प्रिंट')}</span></button>
+            <button type="button" class="rev-mode-btn ${qrMode === 'mistakes' ? 'active' : ''}" data-qr-tab="mistakes"><span>📕</span><span>${t('Mistakes', 'मिस्टेक')} (${mistakeCount})</span></button>
+            <button type="button" class="rev-mode-btn ${qrMode === 'autoplay' ? 'active' : ''}" data-qr-tab="autoplay"><span>▶</span><span>${t('Auto-Play', 'ऑटो-प्ले')}</span></button>
+            <button type="button" class="rev-mode-btn ${qrMode === 'match' ? 'active' : ''}" data-qr-tab="match"><span>🔗</span><span>${t('Match Pairs', 'मिलान करें')}</span></button>
           </div>
           <div class="card">
-            <div class="qr-tabs" role="tablist">
-              <button type="button" class="qr-tab-btn ${qrMode === 'flashcards' ? 'active' : ''}" data-qr-tab="flashcards">🃏 ${t('Flashcards', 'फ्लैशकार्ड')}</button>
-              <button type="button" class="qr-tab-btn ${qrMode === 'rapid_sheet' ? 'active' : ''}" data-qr-tab="rapid_sheet">⚡ ${t('5-Min Sheet', '5-मिनट शीट')}</button>
-              <button type="button" class="qr-tab-btn ${qrMode === 'sprint' ? 'active' : ''}" data-qr-tab="sprint">🔥 ${t('Rapid-Fire', 'रैपिड-फायर')}</button>
-              <button type="button" class="qr-tab-btn ${qrMode === 'mistakes' ? 'active' : ''}" data-qr-tab="mistakes">📕 ${t('Mistakes', 'मिस्टेक बुक')} (${mistakeCount})</button>
-            </div>
-            <div class="qr-controls-row">
-              <select id="qrSubSel">
-                ${subs.map(s => `<option value="${esc(s.id)}" ${s.id === qrSubjectId ? 'selected' : ''}>${esc(formatSubjectName(s))}</option>`).join('')}
-              </select>
-              <select id="qrChSel">
-                ${chSummaries.map(ch => `<option value="${ch.id}" ${ch.id === qrChapterId ? 'selected' : ''}>${isUrQr ? `سبق ${ch.id}: ${esc(ch.titleHindi)}` : `Ch ${ch.id}. ${esc(chapterDisplayTitle(ch, useEnQr))}`}</option>`).join('')}
-              </select>
-            </div>
             ${bodyHtml}
           </div>
+          ${renderBottomSheetHtml()}
         `;
+
+        document.getElementById('app').innerHTML = html;
+        bindRevisionEvents();
+        bindBottomSheetEvents();
+      }
+
+      function bindRevisionEvents() {
+        document.querySelectorAll('[data-qr-tab]').forEach(btn => {
+          btn.onclick = function () {
+            const nextMode = this.getAttribute('data-qr-tab') || 'flashcards';
+            if (qrMode === 'sprint' && nextMode !== 'sprint') stopQrSprintTimer();
+            if (qrMode === 'autoplay' && nextMode !== 'autoplay') stopQrAutoPlay();
+            qrMode = nextMode;
+            renderRevisionView();
+          };
+        });
+        document.querySelectorAll('[data-rev-open-notes]').forEach(btn => {
+          btn.onclick = function () {
+            const sub = this.getAttribute('data-rev-open-notes');
+            const ch = Number(this.getAttribute('data-rev-ch') || 1);
+            if (window.AndroidBridge && window.AndroidBridge.openChapterNotes) {
+              window.AndroidBridge.openChapterNotes(sub, ch);
+            }
+          };
+        });
+        const flipCard = document.getElementById('qrFlipCard');
+        if (flipCard) {
+          flipCard.onclick = function () {
+            qrCardFlipped = !qrCardFlipped;
+            this.classList.toggle('flipped', qrCardFlipped);
+          };
+        }
+        document.querySelectorAll('[data-qr-rate]').forEach(btn => {
+          btn.onclick = function () {
+            const status = this.getAttribute('data-qr-rate');
+            const cid = this.getAttribute('data-qr-card');
+            if (cid) {
+              const prev = quickRev.cardMastery[cid] || { count: 0 };
+              quickRev.cardMastery[cid] = { status: status, count: (prev.count || 0) + 1, updatedAt: Date.now() };
+              persistQuickRev();
+            }
+            qrCardFlipped = false;
+            qrCardIdx++;
+            renderRevisionView();
+          };
+        });
+        document.querySelectorAll('[data-qr-nav]').forEach(btn => {
+          btn.onclick = function () {
+            const delta = Number(this.getAttribute('data-qr-nav') || 1);
+            const fullSub = getSubjectFull(qrSubjectId, [qrChapterId]);
+            const ch = (fullSub.chapters || []).find(c => c.id === qrChapterId) || (fullSub.chapters || [])[0];
+            const total = Math.max(1, buildChapterFlashcards(qrSubjectId, ch).length);
+            qrCardIdx = (qrCardIdx + delta + total) % total;
+            qrCardFlipped = false;
+            renderRevisionView();
+          };
+        });
+        const btnStartSprint = document.getElementById('btnStartQrSprint');
+        if (btnStartSprint) btnStartSprint.onclick = function () { startRapidFireSprint(qrSubjectId, qrChapterId); };
+        const btnCancelSprint = document.getElementById('btnCancelQrSprint');
+        if (btnCancelSprint) btnCancelSprint.onclick = function () { stopQrSprintTimer(); qrSprint = null; renderRevisionView(); };
+        const btnNextSprint = document.getElementById('btnNextQrSprint');
+        if (btnNextSprint) btnNextSprint.onclick = function () {
+          if (!qrSprint) return;
+          if (qrSprint.idx + 1 < qrSprint.mcqs.length) { qrSprint.idx++; renderRevisionView(); }
+          else finishRapidFireSprint();
+        };
+        document.querySelectorAll('[data-qr-sprint-opt]').forEach(btn => {
+          btn.onclick = function () {
+            if (!qrSprint || qrSprint.finished) return;
+            const oi = Number(this.getAttribute('data-qr-sprint-opt'));
+            if (qrSprint.answers[qrSprint.idx] !== undefined) return;
+            qrSprint.answers[qrSprint.idx] = oi;
+            const curM = qrSprint.mcqs[qrSprint.idx];
+            if (oi !== Number(curM.correctIndex)) recordMistakeMcq(qrSprint.subjectId, curM.chapterId || qrSprint.chapterId, curM);
+            else clearMistakeById(`${qrSprint.subjectId}_${curM.chapterId || 1}_${hashStr(String(curM.question).slice(0, 80))}`);
+            renderRevisionView();
+          };
+        });
+        document.querySelectorAll('[data-qr-reveal]').forEach(btn => {
+          btn.onclick = function () {
+            const id = this.getAttribute('data-qr-reveal');
+            qrDrillRevealed[id] = !qrDrillRevealed[id];
+            renderRevisionView();
+          };
+        });
+        document.querySelectorAll('[data-qr-master-mistake]').forEach(btn => {
+          btn.onclick = function () {
+            clearMistakeById(this.getAttribute('data-qr-master-mistake'));
+            renderRevisionView();
+          };
+        });
+        const btnClearAllMistakes = document.getElementById('btnClearAllMistakes');
+        if (btnClearAllMistakes) {
+          btnClearAllMistakes.onclick = function () {
+            quickRev.mistakes = [];
+            persistQuickRev();
+            renderRevisionView();
+          };
+        }
+        const btnAutoPlay = document.getElementById('btnAutoPlayToggle');
+        if (btnAutoPlay) {
+          btnAutoPlay.onclick = function () {
+            const fullSub = getSubjectFull(qrSubjectId, [qrChapterId]);
+            const ch = (fullSub.chapters || []).find(c => c.id === qrChapterId) || (fullSub.chapters || [])[0];
+            const total = buildOneLiners(qrSubjectId, ch).length;
+            if (qrAutoPlayRunning) stopQrAutoPlay();
+            else startQrAutoPlay(total);
+            renderRevisionView();
+          };
+        }
+        document.querySelectorAll('[data-autoplay-nav]').forEach(btn => {
+          btn.onclick = function () {
+            const delta = Number(this.getAttribute('data-autoplay-nav') || 1);
+            const fullSub = getSubjectFull(qrSubjectId, [qrChapterId]);
+            const ch = (fullSub.chapters || []).find(c => c.id === qrChapterId) || (fullSub.chapters || [])[0];
+            const total = Math.max(1, buildOneLiners(qrSubjectId, ch).length);
+            qrAutoPlayIdx = (qrAutoPlayIdx + delta + total) % total;
+            renderRevisionView();
+          };
+        });
+        document.querySelectorAll('[data-autoplay-speed]').forEach(btn => {
+          btn.onclick = function () {
+            qrAutoPlaySpeedMs = Number(this.getAttribute('data-autoplay-speed') || 4000);
+            if (qrAutoPlayRunning) {
+              const fullSub = getSubjectFull(qrSubjectId, [qrChapterId]);
+              const ch = (fullSub.chapters || []).find(c => c.id === qrChapterId) || (fullSub.chapters || [])[0];
+              startQrAutoPlay(buildOneLiners(qrSubjectId, ch).length);
+            }
+            renderRevisionView();
+          };
+        });
+        const btnShuffle = document.getElementById('btnMatchShuffle');
+        if (btnShuffle) {
+          btnShuffle.onclick = function () {
+            const fullSub = getSubjectFull(qrSubjectId, [qrChapterId]);
+            const ch = (fullSub.chapters || []).find(c => c.id === qrChapterId) || (fullSub.chapters || [])[0];
+            ensureMatchRound(qrSubjectId, ch, true);
+            renderRevisionView();
+          };
+        }
+        document.querySelectorAll('[data-match-left]').forEach(btn => {
+          btn.onclick = function () {
+            if (!qrMatch) return;
+            const id = this.getAttribute('data-match-left');
+            if (qrMatch.matchedIds.includes(id)) return;
+            qrMatch.selectedLeft = qrMatch.selectedLeft === id ? null : id;
+            qrMatch.wrongPair = null;
+            renderRevisionView();
+          };
+        });
+        document.querySelectorAll('[data-match-right]').forEach(btn => {
+          btn.onclick = function () {
+            if (!qrMatch || !qrMatch.selectedLeft) return;
+            const rid = this.getAttribute('data-match-right');
+            if (qrMatch.matchedIds.includes(rid)) return;
+            qrMatch.attempts += 1;
+            if (qrMatch.selectedLeft === rid) {
+              qrMatch.matchedIds.push(rid);
+              qrMatch.selectedLeft = null;
+              qrMatch.wrongPair = null;
+            } else {
+              qrMatch.wrongPair = { left: qrMatch.selectedLeft, right: rid };
+              qrMatch.selectedLeft = null;
+            }
+            renderRevisionView();
+          };
+        });
       }
 
       // Compact Mobile Dashboard & Custom Builder state
-      let dashTab = 'revision'; // revision | board | custom
-      let qrModalOpen = false;
+      let dashTab = 'board'; // board | custom
       let builderExpanded = false;
       let boardSubId = 'biology';
       let boardModelYear = '2026';
@@ -2959,28 +3892,24 @@
 
         let html = '';
 
-        // 0. Compact Top Summary Strip (4 crisp metric tiles — zero bloat)
+        // 0. Sleek Compact 4 Mini-Card Analytics Strip
         html += `
           <div class="kpi-strip-4">
             <div class="kpi-tile">
-              <div class="kpi-tile-lbl">${t('Accuracy', 'सटीकता')}</div>
               <div class="kpi-tile-val" style="color:var(--brand);">${kpi.totalTests > 0 ? kpi.avgAccuracy + '%' : '0%'}</div>
-              <div class="kpi-tile-sub">${kpi.totalTests > 0 ? t('Overall avg', 'कुल औसत') : t('Ready', 'तैयार')}</div>
+              <div class="kpi-tile-lbl">${t('Accuracy', 'सटीकता')}</div>
             </div>
             <div class="kpi-tile">
-              <div class="kpi-tile-lbl">${t('Tests Taken', 'दिए गए टेस्ट')}</div>
               <div class="kpi-tile-val">${kpi.totalTests}</div>
-              <div class="kpi-tile-sub">${activeSubCount} ${t('Subjects', 'विषय')}</div>
+              <div class="kpi-tile-lbl">${t('Tests Taken', 'टेस्ट')}</div>
             </div>
             <div class="kpi-tile">
-              <div class="kpi-tile-lbl">${t('Solved', 'हल प्रश्न')}</div>
               <div class="kpi-tile-val">${kpi.masteredQ}</div>
-              <div class="kpi-tile-sub">${t('PYQ + Model', 'PYQ + मॉडल')}</div>
+              <div class="kpi-tile-lbl">${t('Solved', 'हल प्रश्न')}</div>
             </div>
             <div class="kpi-tile">
-              <div class="kpi-tile-lbl">${t('Study Streak', 'स्ट्रीक')}</div>
               <div class="kpi-tile-val">${kpi.streakDays}d</div>
-              <div class="kpi-tile-sub">${t('BSEB 2027', 'BSEB 2027')}</div>
+              <div class="kpi-tile-lbl">${t('Streak', 'स्ट्रीक')}</div>
             </div>
           </div>
         `;
@@ -3002,63 +3931,28 @@
             </div>`;
         }
 
-        // Segmented Category Tabs (Eliminates long vertical scroll bloat on mobile)
+        // Dedicated Quick Revision Tab Shortcut Card
         html += `
-          <div class="dash-seg-tabs" role="tablist">
-            <button type="button" class="dash-seg-tab ${dashTab === 'revision' ? 'active' : ''}" data-dash-tab="revision">${t('Quick Revision', 'क्विक रिवीज़न')}</button>
-            <button type="button" class="dash-seg-tab ${dashTab === 'board' ? 'active' : ''}" data-dash-tab="board">${t('BSEB Board Sets', 'बोर्ड मॉडल सेट')}</button>
-            <button type="button" class="dash-seg-tab ${dashTab === 'custom' ? 'active' : ''}" data-dash-tab="custom">${t('Custom & Mastery', 'कस्टम व प्रगति')}</button>
+          <button type="button" class="dash-rev-shortcut" id="btnDashJumpRevision">
+            <div style="min-width:0;flex:1;">
+              <div style="font-size:13.5px;font-weight:800;color:var(--ink);">⚡ ${t('Quick Revision Studio (6 Modes)', 'क्विक रिवीज़न स्टूडियो (6 मोड)')}</div>
+              <div style="font-size:11.2px;color:var(--muted);margin-top:2px;">${t('Flashcards, 5-Min Sheet, 10-Q Sprint, Mistakes, Auto-Play & Match Pairs', 'फ्लैशकार्ड, 5-मिनट शीट, स्प्रिंट, मिस्टेक बुक, ऑटो-प्ले व मिलान')}</div>
+            </div>
+            <span style="font-size:12px;font-weight:800;color:var(--brand);flex-shrink:0;">${t('Open', 'खोलें')} →</span>
+          </button>
+        `;
+
+        // Clean 2-Tab Dashboard Switcher (Board Sets vs Mastery & Custom Builder)
+        if (dashTab !== 'board' && dashTab !== 'custom') dashTab = 'board';
+        html += `
+          <div class="dash-seg-tabs-2" role="tablist">
+            <button type="button" class="dash-seg-tab ${dashTab === 'board' ? 'active' : ''}" data-dash-tab="board">🎯 ${t('BSEB Board Sets', 'बोर्ड मॉडल सेट')}</button>
+            <button type="button" class="dash-seg-tab ${dashTab === 'custom' ? 'active' : ''}" data-dash-tab="custom">📊 ${t('Mastery & Builder', 'प्रगति व बिल्डर')}</button>
           </div>
         `;
 
-        // ==================== TAB 1: QUICK REVISION (COMPACT LAUNCHERS + MODAL) ====================
-        if (dashTab === 'revision') {
-          const isUrQr = qrSubjectId === 'urdu';
-          const useEnQr = useEnglishFor(qrSubjectId);
-          html += `
-            <div class="card" style="padding:11px 12px;margin-bottom:10px;">
-              <div class="qr-controls-row" style="margin-bottom:0;">
-                <select id="qrSubSelDash">
-                  ${subs.map(s => `<option value="${esc(s.id)}" ${s.id === qrSubjectId ? 'selected' : ''}>${esc(formatSubjectName(s))}</option>`).join('')}
-                </select>
-                <select id="qrChSelDash">
-                  ${qrChList.map(ch => `<option value="${ch.id}" ${ch.id === qrChapterId ? 'selected' : ''}>${isUrQr ? `سبق ${ch.id}: ${esc(ch.titleHindi)}` : `Ch ${ch.id}. ${esc(chapterDisplayTitle(ch, useEnQr))}`}</option>`).join('')}
-                </select>
-              </div>
-            </div>
-            <div class="qr-launcher-grid">
-              <button type="button" class="qr-launch-card" data-open-qr="flashcards">
-                <div class="qr-launch-top"><span class="qr-launch-icon">🃏</span><span class="qr-launch-stat">${knownTotal} ${t('mastered', 'याद')}</span></div>
-                <div>
-                  <div class="qr-launch-title">${t('3D Flashcards', '3D फ्लैशकार्ड')}</div>
-                  <div class="qr-launch-sub">${t('Tap-to-flip spaced repetition deck', 'टैप कर पलटें · स्पेस्ड रिवीज़न')}</div>
-                </div>
-              </button>
-              <button type="button" class="qr-launch-card" data-open-qr="rapid_sheet">
-                <div class="qr-launch-top"><span class="qr-launch-icon">⚡</span><span class="qr-launch-stat">${t('5 Min', '5 मिनट')}</span></div>
-                <div>
-                  <div class="qr-launch-title">${t('5-Min Rapid Sheet', '5-मिनट रैपिड शीट')}</div>
-                  <div class="qr-launch-sub">${t('Formulas, exceptions & 2027 VVI', 'मुख्य सूत्र, तालिका व 2027 VVI')}</div>
-                </div>
-              </button>
-              <button type="button" class="qr-launch-card" data-open-qr="sprint">
-                <div class="qr-launch-top"><span class="qr-launch-icon">🔥</span><span class="qr-launch-stat">${quickRev.sprintBestScore || 0}% ${t('best', 'बेस्ट')}</span></div>
-                <div>
-                  <div class="qr-launch-title">${t('10-Q Sprint', '10-प्रश्न स्प्रिंट')}</div>
-                  <div class="qr-launch-sub">${t('5-minute active recall speed quiz', '5 मिनट त्वरित MCQ अभ्यास')}</div>
-                </div>
-              </button>
-              <button type="button" class="qr-launch-card" data-open-qr="mistakes">
-                <div class="qr-launch-top"><span class="qr-launch-icon">📕</span><span class="qr-launch-stat">${mistakeCount} ${t('queued', 'शेष')}</span></div>
-                <div>
-                  <div class="qr-launch-title">${t('Mistake Book', 'मिस्टेक बुक')}</div>
-                  <div class="qr-launch-sub">${t('Auto-saved wrong MCQs & drill', 'गलत प्रश्नों का स्मार्ट रिवीज़न')}</div>
-                </div>
-              </button>
-            </div>
-          `;
-        } else if (dashTab === 'board') {
-          // ==================== TAB 2: BSEB OFFICIAL BOARD SETS (EXACT 70/100 MARKS) ====================
+        if (dashTab === 'board') {
+          // ==================== BSEB OFFICIAL BOARD SETS (EXACT 70/100 MARKS) ====================
           const bp = getBoardBlueprint(boardSubId);
           const isUrBoard = boardSubId === 'urdu';
           const allPapers = loadModelPapers().filter(p => isSubjectEnabled(p.subjectId));
@@ -3070,9 +3964,10 @@
             <div class="card" style="padding:11px 12px;margin-bottom:10px;">
               <div class="field" style="margin-bottom:8px;">
                 <label><span>${t('Select Board Subject', 'बोर्ड विषय चुनें')}</span></label>
-                <select id="dashBoardSubject">
-                  ${subs.map(s => `<option value="${esc(s.id)}" ${s.id === boardSubId ? 'selected' : ''}>${esc(formatSubjectName(s))}</option>`).join('')}
-                </select>
+                <button type="button" class="picker-trigger" data-open-sheet="dashBoardSubject">
+                  <span class="picker-trigger-text">${esc(activeBoardSub ? formatSubjectName(activeBoardSub) : '')}</span>
+                  <span class="picker-trigger-caret">▾</span>
+                </button>
               </div>
               <div class="blueprint-bar" style="margin-bottom:0;">
                 ${isUrBoard
@@ -3088,9 +3983,10 @@
                   <div class="board-set-meta">${bp.totalMarks} ${t('Marks', 'अंक')} · ${bp.mcqTotal} MCQs (${t('Attempt', 'हल करें')} ${bp.mcqCap}) · ${bp.shortTotal} (2M) · ${bp.longTotal} (5M) · 195m</div>
                 </div>
                 <div style="display:flex;gap:6px;align-items:center;flex-wrap:wrap;">
-                  <select id="dashBoardYearSel" style="flex:0 0 auto;min-width:96px;border:1px solid var(--border);border-radius:8px;padding:7px 8px;font-size:12px;font-weight:700;background:var(--bg);color:var(--ink);">
-                    ${subPapers.map(p => `<option value="${p.year}" ${selectedYearPaper && p.year === selectedYearPaper.year ? 'selected' : ''}>BSEB ${p.year}</option>`).join('')}
-                  </select>
+                  <button type="button" class="picker-trigger picker-trigger-compact" style="min-width:105px;flex:0 0 auto;" data-open-sheet="dashBoardYear">
+                    <span class="picker-trigger-text">BSEB ${selectedYearPaper ? selectedYearPaper.year : boardModelYear}</span>
+                    <span class="picker-trigger-caret">▾</span>
+                  </button>
                   <button type="button" class="btn btn-primary btn-sm" style="flex:1;" data-action="launch-official-latest" data-paper-id="${esc(selectedYearPaper ? selectedYearPaper.id : 'bseb-biology-2026')}">▶ ${t('Start', 'शुरू करें')} ${selectedYearPaper ? selectedYearPaper.year : ''}</button>
                   <button type="button" class="btn btn-sm" data-action="browse-official-sets">${t('All', 'सभी')}</button>
                 </div>
@@ -3120,7 +4016,7 @@
             </div>
           `;
         } else {
-          // ==================== TAB 3: COLLAPSIBLE CUSTOM BUILDER & SUBJECT MASTERY ====================
+          // ==================== COLLAPSIBLE CUSTOM BUILDER & SUBJECT MASTERY ====================
           const allBuilderChs = (activeBuilderSub && activeBuilderSub.chapterSummaries) ? activeBuilderSub.chapterSummaries : [];
           const qTerm = builderChapterSearch.trim().toLowerCase();
           const filteredChs = allBuilderChs.filter(ch =>
@@ -3150,13 +4046,14 @@
                   <div class="builder-stack-2col">
                     <div class="field">
                       <label><span>${t('Subject', 'विषय')}</span></label>
-                      <select id="dashBuilderSubject">
-                        ${subs.map(s => `<option value="${esc(s.id)}" ${s.id === builderSubjectId ? 'selected' : ''}>${esc(formatSubjectName(s))}</option>`).join('')}
-                      </select>
+                      <button type="button" class="picker-trigger" data-open-sheet="dashBuilderSubject">
+                        <span class="picker-trigger-text">${esc(activeBuilderSub ? formatSubjectName(activeBuilderSub) : '')}</span>
+                        <span class="picker-trigger-caret">▾</span>
+                      </button>
                     </div>
                     <div class="field">
                       <label><span>${t('One-Tap Blueprint', 'बोर्ड प्रीसेट')}</span></label>
-                      <button type="button" class="btn btn-sm" style="width:100%;height:38px;" data-action="apply-board-preset">
+                      <button type="button" class="btn btn-sm" style="width:100%;height:40px;" data-action="apply-board-preset">
                         ${t(`Apply Exact ${bpBuilder.totalMarks}M Board (${bpBuilder.mcqTotal}/${bpBuilder.shortTotal}/${bpBuilder.longTotal})`, `सटीक ${bpBuilder.totalMarks}M बोर्ड पैटर्न (${bpBuilder.mcqTotal}/${bpBuilder.shortTotal}/${bpBuilder.longTotal})`)}
                       </button>
                     </div>
@@ -3248,15 +4145,17 @@
             const barClass = pct >= 75 ? 'high' : (pct >= 45 ? 'mid' : (st.attempts > 0 ? 'low' : ''));
             html += `
               <div class="mastery-tile">
-                <div class="mastery-top">
-                  <span class="mastery-name" style="font-size:12.8px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${esc(subjectShortLabel(s))}</span>
-                  <span class="mastery-pct" style="font-size:12px;">${st.attempts > 0 ? pct + '%' : '—'}</span>
+                <div class="mastery-top" style="align-items:flex-start;gap:6px;">
+                  <span class="mastery-title-text">${esc(formatSubjectName(s))}</span>
+                  <span class="mastery-pct" style="font-size:12px;flex-shrink:0;">${st.attempts > 0 ? pct + '%' : t('Ready', 'तैयार')}</span>
                 </div>
                 <div class="bar-track" style="margin:0;"><div class="bar-fill ${barClass}" style="width:${st.attempts > 0 ? Math.max(8, pct) : 0}%;"></div></div>
-                <div class="weak-meta" style="font-size:10.8px;">${doneCh}/${totalCh} ${t('Ch', 'अध्याय')} · ${st.attempts} ${t('Tests', 'टेस्ट')}</div>
-                <div style="display:flex;gap:5px;">
-                  <button class="btn btn-sm" style="flex:1;padding:5px 4px;font-size:11px;" data-action="open-notes" data-sub="${esc(s.id)}" data-ch="1">📖 ${t('Notes', 'नोट्स')}</button>
-                  <button class="btn btn-sm btn-primary" style="flex:1;padding:5px 4px;font-size:11px;" data-action="practice-subject" data-sub="${esc(s.id)}">⚡ ${t('Test', 'टेस्ट')}</button>
+                <div style="display:flex;justify-content:space-between;align-items:center;gap:6px;">
+                  <span class="weak-meta" style="font-size:11px;">${doneCh}/${totalCh} ${t('Ch', 'अध्याय')} · ${st.attempts} ${t('Tests', 'टेस्ट')}</span>
+                  <div style="display:flex;gap:5px;">
+                    <button class="btn btn-sm" data-action="open-notes" data-sub="${esc(s.id)}" data-ch="1">📖</button>
+                    <button class="btn btn-sm btn-primary" data-action="practice-subject" data-sub="${esc(s.id)}">▶</button>
+                  </div>
                 </div>
               </div>`;
           });
@@ -3355,232 +4254,35 @@
           }
         }
 
-        // Dedicated Quick Revision Modal / Sub-View Sheet (keeps Dashboard scroll compact!)
-        if (qrModalOpen) {
-          html += `
-            <div class="qr-modal-overlay" id="qrModalBackdrop">
-              <div class="qr-modal-sheet" role="dialog" aria-label="${t('Quick Revision Studio', 'क्विक रिवीज़न स्टूडियो')}">
-                <div class="qr-modal-head">
-                  <strong style="font-size:14.5px;color:var(--ink);">⚡ ${t('Quick Revision Studio', 'क्विक रिवीज़न स्टूडियो')}</strong>
-                  <button type="button" class="btn btn-sm" id="btnCloseQrModal">✕ ${t('Close', 'बंद करें')}</button>
-                </div>
-                <div class="qr-modal-body">
-                  ${renderQuickRevisionStudioHtml(subs)}
-                </div>
-              </div>
-            </div>
-          `;
-        }
-
+        html += renderBottomSheetHtml();
         document.getElementById('app').innerHTML = html;
         bindDashboardEvents();
+        bindBottomSheetEvents();
       }
 
       function bindDashboardEvents() {
+        const btnJumpRev = document.getElementById('btnDashJumpRevision');
+        if (btnJumpRev) {
+          btnJumpRev.onclick = function () {
+            if (window.AndroidBridge && window.AndroidBridge.openRevisionTab) {
+              window.AndroidBridge.openRevisionTab(qrSubjectId || 'biology', qrChapterId || 1);
+            }
+          };
+        }
+
         // Segmented Dashboard Category Tabs
         document.querySelectorAll('[data-dash-tab]').forEach(btn => {
           btn.onclick = function () {
-            dashTab = this.getAttribute('data-dash-tab') || 'revision';
+            const next = this.getAttribute('data-dash-tab') || 'board';
+            dashTab = next === 'custom' ? 'custom' : 'board';
             renderDashboard();
           };
         });
-
-        // Quick Revision Compact Launcher Cards -> Open clean modal sheet
-        document.querySelectorAll('[data-open-qr]').forEach(btn => {
-          btn.onclick = function () {
-            const nextMode = this.getAttribute('data-open-qr') || 'flashcards';
-            if (qrMode === 'sprint' && nextMode !== 'sprint') stopQrSprintTimer();
-            qrMode = nextMode;
-            qrModalOpen = true;
-            renderDashboard();
-          };
-        });
-
-        const closeQrModal = () => {
-          stopQrSprintTimer();
-          qrModalOpen = false;
-          renderDashboard();
-        };
-        const btnCloseQr = document.getElementById('btnCloseQrModal');
-        if (btnCloseQr) btnCloseQr.onclick = closeQrModal;
-        const qrBackdrop = document.getElementById('qrModalBackdrop');
-        if (qrBackdrop) {
-          qrBackdrop.onclick = function (e) {
-            if (e.target === qrBackdrop) closeQrModal();
-          };
-        }
-
-        const qrSubDash = document.getElementById('qrSubSelDash');
-        if (qrSubDash) {
-          qrSubDash.onchange = function () {
-            qrSubjectId = this.value;
-            const sub = subjectSummaryById(qrSubjectId);
-            qrChapterId = (sub && sub.chapterSummaries && sub.chapterSummaries[0]) ? sub.chapterSummaries[0].id : 1;
-            qrCardIdx = 0;
-            qrCardFlipped = false;
-            qrSprint = null;
-            stopQrSprintTimer();
-            renderDashboard();
-          };
-        }
-        const qrChDash = document.getElementById('qrChSelDash');
-        if (qrChDash) {
-          qrChDash.onchange = function () {
-            qrChapterId = Number(this.value || 1);
-            qrCardIdx = 0;
-            qrCardFlipped = false;
-            renderDashboard();
-          };
-        }
-
-        const boardSubEl = document.getElementById('dashBoardSubject');
-        if (boardSubEl) {
-          boardSubEl.onchange = function () {
-            boardSubId = this.value;
-            renderDashboard();
-          };
-        }
-        const boardYearEl = document.getElementById('dashBoardYearSel');
-        if (boardYearEl) {
-          boardYearEl.onchange = function () {
-            boardModelYear = this.value;
-            renderDashboard();
-          };
-        }
 
         const btnToggleBuilder = document.getElementById('btnToggleCustomBuilder');
         if (btnToggleBuilder) {
           btnToggleBuilder.onclick = function () {
             builderExpanded = !builderExpanded;
-            renderDashboard();
-          };
-        }
-
-        // Smart Quick Revision Studio modal internal bindings
-        document.querySelectorAll('[data-qr-tab]').forEach(btn => {
-          btn.onclick = function () {
-            const nextMode = this.getAttribute('data-qr-tab');
-            if (qrMode === 'sprint' && nextMode !== 'sprint') stopQrSprintTimer();
-            qrMode = nextMode;
-            renderDashboard();
-          };
-        });
-        const qrSubEl = document.getElementById('qrSubSel');
-        if (qrSubEl) {
-          qrSubEl.onchange = function () {
-            qrSubjectId = this.value;
-            const sub = subjectSummaryById(qrSubjectId);
-            qrChapterId = (sub && sub.chapterSummaries && sub.chapterSummaries[0]) ? sub.chapterSummaries[0].id : 1;
-            qrCardIdx = 0;
-            qrCardFlipped = false;
-            qrSprint = null;
-            stopQrSprintTimer();
-            renderDashboard();
-          };
-        }
-        const qrChEl = document.getElementById('qrChSel');
-        if (qrChEl) {
-          qrChEl.onchange = function () {
-            qrChapterId = Number(this.value || 1);
-            qrCardIdx = 0;
-            qrCardFlipped = false;
-            renderDashboard();
-          };
-        }
-        const flipCard = document.getElementById('qrFlipCard');
-        if (flipCard) {
-          flipCard.onclick = function () {
-            qrCardFlipped = !qrCardFlipped;
-            this.classList.toggle('flipped', qrCardFlipped);
-          };
-        }
-        document.querySelectorAll('[data-qr-rate]').forEach(btn => {
-          btn.onclick = function () {
-            const status = this.getAttribute('data-qr-rate');
-            const cid = this.getAttribute('data-qr-card');
-            if (cid) {
-              const prev = quickRev.cardMastery[cid] || { count: 0 };
-              quickRev.cardMastery[cid] = { status: status, count: (prev.count || 0) + 1, updatedAt: Date.now() };
-              persistQuickRev();
-            }
-            qrCardFlipped = false;
-            qrCardIdx++;
-            renderDashboard();
-          };
-        });
-        document.querySelectorAll('[data-qr-nav]').forEach(btn => {
-          btn.onclick = function () {
-            const delta = Number(this.getAttribute('data-qr-nav') || 1);
-            const fullSub = getSubjectFull(qrSubjectId, [qrChapterId]);
-            const ch = (fullSub.chapters || []).find(c => c.id === qrChapterId) || (fullSub.chapters || [])[0];
-            const total = Math.max(1, buildChapterFlashcards(qrSubjectId, ch).length);
-            qrCardIdx = (qrCardIdx + delta + total) % total;
-            qrCardFlipped = false;
-            renderDashboard();
-          };
-        });
-        const btnStartSprint = document.getElementById('btnStartQrSprint');
-        if (btnStartSprint) btnStartSprint.onclick = function () { startRapidFireSprint(qrSubjectId, qrChapterId); };
-        const btnCancelSprint = document.getElementById('btnCancelQrSprint');
-        if (btnCancelSprint) btnCancelSprint.onclick = function () { stopQrSprintTimer(); qrSprint = null; renderDashboard(); };
-        const btnNextSprint = document.getElementById('btnNextQrSprint');
-        if (btnNextSprint) btnNextSprint.onclick = function () {
-          if (!qrSprint) return;
-          if (qrSprint.idx + 1 < qrSprint.mcqs.length) {
-            qrSprint.idx++;
-            renderDashboard();
-          } else {
-            finishRapidFireSprint();
-          }
-        };
-        document.querySelectorAll('[data-qr-sprint-opt]').forEach(btn => {
-          btn.onclick = function () {
-            if (!qrSprint || qrSprint.finished) return;
-            const oi = Number(this.getAttribute('data-qr-sprint-opt'));
-            if (qrSprint.answers[qrSprint.idx] !== undefined) return;
-            qrSprint.answers[qrSprint.idx] = oi;
-            const curM = qrSprint.mcqs[qrSprint.idx];
-            if (oi !== Number(curM.correctIndex)) {
-              recordMistakeMcq(qrSprint.subjectId, curM.chapterId || qrSprint.chapterId, curM);
-            } else {
-              clearMistakeById(`${qrSprint.subjectId}_${curM.chapterId || 1}_${hashStr(String(curM.question).slice(0, 80))}`);
-            }
-            renderDashboard();
-          };
-        });
-        document.querySelectorAll('[data-qr-reveal]').forEach(btn => {
-          btn.onclick = function () {
-            const id = this.getAttribute('data-qr-reveal');
-            qrDrillRevealed[id] = !qrDrillRevealed[id];
-            renderDashboard();
-          };
-        });
-        document.querySelectorAll('[data-qr-master-mistake]').forEach(btn => {
-          btn.onclick = function () {
-            clearMistakeById(this.getAttribute('data-qr-master-mistake'));
-            renderDashboard();
-          };
-        });
-        const btnClearAllMistakes = document.getElementById('btnClearAllMistakes');
-        if (btnClearAllMistakes) {
-          btnClearAllMistakes.onclick = function () {
-            quickRev.mistakes = [];
-            persistQuickRev();
-            renderDashboard();
-          };
-        }
-
-        const subSel = document.getElementById('dashBuilderSubject');
-        if (subSel) {
-          subSel.onchange = function () {
-            builderSubjectId = this.value;
-            builderSelectedChapters.clear();
-            builderChapterSearch = '';
-            const bp = getBoardBlueprint(builderSubjectId);
-            builderMcqCount = bp.mcqTotal;
-            builderShortCount = bp.shortTotal;
-            builderLongCount = bp.longTotal;
-            builderDurationMin = bp.durationMin;
             renderDashboard();
           };
         }
@@ -4062,22 +4764,27 @@
             (filterYear === 'all' || String(item.year) === String(filterYear))
           );
 
+          const filterSubObj = filterSubject === 'all' ? null : subs.find(s => s.id === filterSubject);
+          const filterSubLbl = filterSubObj ? formatSubjectName(filterSubObj) : t('All Active Subjects', 'सभी सक्रिय विषय');
+          const filterYearLbl = filterYear === 'all' ? t('All Years', 'सभी वर्ष') : `BSEB ${filterYear}`;
+          const launchModeLbl = launchPracticeMode === 'instant' ? `⚡ ${t('Instant', 'तुरंत उत्तर')}` : `⏱ ${t('Timed Exam', 'टाइम्ड परीक्षा')}`;
+
           html += `
             <div class="filter-bar">
-              <select id="filterSubSel">
-                <option value="all" ${filterSubject === 'all' ? 'selected' : ''}>${t('All 7 Subjects', 'सभी 7 विषय')}</option>
-                ${subs.map(s => `<option value="${esc(s.id)}" ${filterSubject === s.id ? 'selected' : ''}>${esc(formatSubjectName(s))}</option>`).join('')}
-              </select>
+              <button type="button" class="picker-trigger picker-trigger-compact" data-open-sheet="filterSubSel">
+                <span class="picker-trigger-text">${esc(filterSubLbl)}</span>
+                <span class="picker-trigger-caret">▾</span>
+              </button>
               ${(activeCategory === 'models' || activeCategory === 'sentup') ? `
-                <select id="filterYearSel">
-                  <option value="all" ${filterYear === 'all' ? 'selected' : ''}>${t('All Years (2018–2026)', 'सभी वर्ष (2018–2026)')}</option>
-                  ${years.map(y => `<option value="${y}" ${String(filterYear) === String(y) ? 'selected' : ''}>BSEB ${y}</option>`).join('')}
-                </select>
+                <button type="button" class="picker-trigger picker-trigger-compact" data-open-sheet="filterYearSel">
+                  <span class="picker-trigger-text">${esc(filterYearLbl)}</span>
+                  <span class="picker-trigger-caret">▾</span>
+                </button>
               ` : ''}
-              <select id="launchModeSel">
-                <option value="timed" ${launchPracticeMode === 'timed' ? 'selected' : ''}>${t('Mode: Timed Exam', 'मोड: टाइम्ड परीक्षा')}</option>
-                <option value="instant" ${launchPracticeMode === 'instant' ? 'selected' : ''}>${t('Mode: Instant Feedback', 'मोड: तुरंत उत्तर')}</option>
-              </select>
+              <button type="button" class="picker-trigger picker-trigger-compact" data-open-sheet="launchModeSel">
+                <span class="picker-trigger-text">${esc(launchModeLbl)}</span>
+                <span class="picker-trigger-caret">▾</span>
+              </button>
             </div>
             <div class="section-sub" style="margin-bottom:10px;">${t('Showing', 'उपलब्ध')} ${filtered.length} ${t('offline practice sets', 'ऑफ़लाइन अभ्यास सेट')}</div>
             <div class="paper-grid">
@@ -4110,6 +4817,16 @@
           const pyqSub = subjectSummaryById(pyqSubjectId);
           const isUrPyq = pyqSubjectId === 'urdu';
           const useEnPyq = useEnglishFor(pyqSubjectId);
+          const pyqModeLbl = pyqChapterMode === 'specific'
+            ? t('Selected Chapters Only', 'केवल चयनित अध्याय')
+            : t('Full Syllabus 2011–2026 PYQs', 'पूर्ण पाठ्यक्रम 2011–2026 PYQ');
+          const pyqTimerLbl = pyqTimerMin === 30
+            ? `30 Min (${t('Quick Sprint', 'त्वरित स्प्रिंट')})`
+            : pyqTimerMin === 120
+              ? `120 Min (${t('Half-Syllabus', 'अर्ध-पाठ्यक्रम')})`
+              : pyqTimerMin === 195
+                ? `195 Min (${t('Full Board 3h 15m', 'पूर्ण बोर्ड 3 घंटे 15 मिनट')})`
+                : `60 Min (${t('Chapter Mastery', 'अध्याय अभ्यास')})`;
           html += `
             <div class="card">
               <div class="section-heading" style="margin-top:0;">
@@ -4120,16 +4837,17 @@
                 <div class="builder-stack-2col">
                   <div class="field">
                     <label><span>${t('Subject', 'विषय')}</span></label>
-                    <select id="pyqSubSel">
-                      ${subs.map(s => `<option value="${esc(s.id)}" ${s.id === pyqSubjectId ? 'selected' : ''}>${esc(formatSubjectName(s))}</option>`).join('')}
-                    </select>
+                    <button type="button" class="picker-trigger" data-open-sheet="pyqSubSel">
+                      <span class="picker-trigger-text">${esc(pyqSub ? formatSubjectName(pyqSub) : '')}</span>
+                      <span class="picker-trigger-caret">▾</span>
+                    </button>
                   </div>
                   <div class="field">
                     <label><span>${t('Scope', 'दायरा')}</span></label>
-                    <select id="pyqModeSel">
-                      <option value="full" ${pyqChapterMode === 'full' ? 'selected' : ''}>${t('Full Syllabus 2011–2026 PYQs', 'पूर्ण पाठ्यक्रम 2011–2026 PYQ')}</option>
-                      <option value="specific" ${pyqChapterMode === 'specific' ? 'selected' : ''}>${t('Selected Chapters Only', 'केवल चयनित अध्याय')}</option>
-                    </select>
+                    <button type="button" class="picker-trigger" data-open-sheet="pyqModeSel">
+                      <span class="picker-trigger-text">${esc(pyqModeLbl)}</span>
+                      <span class="picker-trigger-caret">▾</span>
+                    </button>
                   </div>
                 </div>
                 ${pyqChapterMode === 'specific' ? `
@@ -4147,12 +4865,10 @@
                 <div class="builder-stack-2col">
                   <div class="field">
                     <label><span>${t('Timer (Minutes)', 'टाइमर (मिनट)')}</span></label>
-                    <select id="pyqTimerSel">
-                      <option value="30" ${pyqTimerMin === 30 ? 'selected' : ''}>30 Min (${t('Quick Sprint', 'त्वरित स्प्रिंट')})</option>
-                      <option value="60" ${pyqTimerMin === 60 ? 'selected' : ''}>60 Min (${t('Chapter Mastery', 'अध्याय अभ्यास')})</option>
-                      <option value="120" ${pyqTimerMin === 120 ? 'selected' : ''}>120 Min (${t('Half-Syllabus', 'अर्ध-पाठ्यक्रम')})</option>
-                      <option value="195" ${pyqTimerMin === 195 ? 'selected' : ''}>195 Min (${t('Full Board 3h 15m', 'पूर्ण बोर्ड 3 घंटे 15 मिनट')})</option>
-                    </select>
+                    <button type="button" class="picker-trigger" data-open-sheet="pyqTimerSel">
+                      <span class="picker-trigger-text">${esc(pyqTimerLbl)}</span>
+                      <span class="picker-trigger-caret">▾</span>
+                    </button>
                   </div>
                   <div class="field" style="display:flex;align-items:flex-end;">
                     <button type="button" class="btn btn-primary" style="width:100%;" id="btnStartPyqTest">${t('Start 2011–2026 PYQ Test', '2011–2026 PYQ टेस्ट शुरू करें')}</button>
@@ -4163,8 +4879,10 @@
           `;
         }
 
+        html += renderBottomSheetHtml();
         document.getElementById('app').innerHTML = html;
         bindArchiveEvents();
+        bindBottomSheetEvents();
       }
 
       function bindArchiveEvents() {
@@ -4175,12 +4893,6 @@
             renderTestsView();
           };
         });
-        const fSub = document.getElementById('filterSubSel');
-        if (fSub) fSub.onchange = function () { filterSubject = this.value; renderTestsView(); };
-        const fYear = document.getElementById('filterYearSel');
-        if (fYear) fYear.onchange = function () { filterYear = this.value; renderTestsView(); };
-        const lMode = document.getElementById('launchModeSel');
-        if (lMode) lMode.onchange = function () { launchPracticeMode = this.value; };
 
         document.querySelectorAll('[data-start-set]').forEach(b => {
           b.onclick = function () {
@@ -4198,12 +4910,6 @@
           };
         });
 
-        const pSub = document.getElementById('pyqSubSel');
-        if (pSub) pSub.onchange = function () { pyqSubjectId = this.value; pyqSelectedChapters.clear(); renderTestsView(); };
-        const pMode = document.getElementById('pyqModeSel');
-        if (pMode) pMode.onchange = function () { pyqChapterMode = this.value; renderTestsView(); };
-        const pTimer = document.getElementById('pyqTimerSel');
-        if (pTimer) pTimer.onchange = function () { pyqTimerMin = Number(this.value || 60); };
         document.querySelectorAll('[data-pyq-ch]').forEach(btn => {
           btn.onclick = function () {
             const id = Number(this.getAttribute('data-pyq-ch'));
@@ -4557,7 +5263,20 @@
       // Hooks callable from MainActivity.kt
       window.refreshDashboard = function () {
         analytics = loadAnalytics();
+        quickRev = loadQuickRev();
         if (MODE === 'dashboard') renderDashboard();
+        else if (MODE === 'revision') renderRevisionView();
+      };
+
+      window.openRevisionContext = function (subjectId, chapterId) {
+        if (subjectId && isSubjectEnabled(subjectId)) qrSubjectId = subjectId;
+        if (chapterId) qrChapterId = Number(chapterId) || 1;
+        qrCardIdx = 0;
+        qrCardFlipped = false;
+        qrAutoPlayIdx = 0;
+        qrMatch = null;
+        quickRev = loadQuickRev();
+        if (MODE === 'revision') renderRevisionView();
       };
 
       window.startConfiguredTest = function (jsonStr) {
@@ -4631,12 +5350,8 @@
         const next = mediumCode === 'en' ? 'en' : 'hi';
         if (next === studyMedium) return;
         studyMedium = next;
-        if (MODE === 'tests') {
-          if (activeTest) renderLiveCbt();
-          else renderTestsView();
-        } else {
-          renderDashboard();
-        }
+        qrMatch = null;
+        renderActivePortalMode();
       };
 
       window.setActiveLanguageSubject = function (langCode) {
@@ -4651,17 +5366,14 @@
         }
         if (qrSubjectId && !isSubjectEnabled(qrSubjectId)) {
           qrSubjectId = next;
+          qrChapterId = 1;
+          qrMatch = null;
         }
         if (boardSubId && !isSubjectEnabled(boardSubId)) {
           boardSubId = next;
         }
-        if (MODE === 'tests') {
-          loadModelPapers();
-          if (activeTest) renderLiveCbt();
-          else renderTestsView();
-        } else {
-          renderDashboard();
-        }
+        if (MODE === 'tests') loadModelPapers();
+        renderActivePortalMode();
       };
 
       window.syncFromNative = function (payloadJson) {
@@ -4671,7 +5383,7 @@
           let changed = false;
           if (data.studyMedium) {
             const nextMed = data.studyMedium === 'en' ? 'en' : 'hi';
-            if (nextMed !== studyMedium) { studyMedium = nextMed; changed = true; }
+            if (nextMed !== studyMedium) { studyMedium = nextMed; qrMatch = null; changed = true; }
           }
           if (data.activeLanguageSubject) {
             const nextLang = data.activeLanguageSubject === 'urdu' ? 'urdu' : 'hindi';
@@ -4685,6 +5397,8 @@
               }
               if (qrSubjectId && !isSubjectEnabled(qrSubjectId)) {
                 qrSubjectId = nextLang;
+                qrChapterId = 1;
+                qrMatch = null;
               }
               if (boardSubId && !isSubjectEnabled(boardSubId)) {
                 boardSubId = nextLang;
@@ -4693,13 +5407,8 @@
             }
           }
           if (changed) {
-            if (MODE === 'tests') {
-              loadModelPapers();
-              if (activeTest) renderLiveCbt();
-              else renderTestsView();
-            } else {
-              renderDashboard();
-            }
+            if (MODE === 'tests') loadModelPapers();
+            renderActivePortalMode();
           }
         } catch (e) {
           console.error('syncFromNative failed', e);
@@ -4717,6 +5426,8 @@
       if (MODE === 'tests') {
         loadModelPapers();
         renderTestsView();
+      } else if (MODE === 'revision') {
+        renderRevisionView();
       } else {
         renderDashboard();
       }

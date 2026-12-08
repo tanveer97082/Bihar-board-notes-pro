@@ -349,9 +349,21 @@ object PrintOptimizerManager {
             else -> "बिहार बोर्ड कक्षा 12 — ${escapeHtml(subject.nameHindi)} (${escapeHtml(subject.nameEnglish)})"
         }
         val label = when {
-            isUrdu -> if (scope == ExportScope.BOOK) "مکمل کتاب (${chapters.size} ابواب)" else "مکمل حصہ (${chapters.size} ابواب)"
-            useEnglish -> if (scope == ExportScope.BOOK) "Complete Book (${chapters.size} Chapters)" else "Unit Booklet (${chapters.size} Chapters)"
-            else -> if (scope == ExportScope.BOOK) "संपूर्ण पुस्तक (${chapters.size} अध्याय)" else "इकाई बुकलेट (${chapters.size} अध्याय)"
+            isUrdu -> when (scope) {
+                ExportScope.BOOK -> "مکمل کتاب (${chapters.size} ابواب)"
+                ExportScope.CUSTOM -> "منتخب اسباق (${chapters.size} ابواب)"
+                else -> "مکمل حصہ (${chapters.size} ابواب)"
+            }
+            useEnglish -> when (scope) {
+                ExportScope.BOOK -> "Complete Book (${chapters.size} Chapters)"
+                ExportScope.CUSTOM -> "Selected Chapters (${chapters.size} Chapters)"
+                else -> "Unit Booklet (${chapters.size} Chapters)"
+            }
+            else -> when (scope) {
+                ExportScope.BOOK -> "संपूर्ण पुस्तक (${chapters.size} अध्याय)"
+                ExportScope.CUSTOM -> "चयनित अध्याय (${chapters.size} अध्याय)"
+                else -> "इकाई बुकलेट (${chapters.size} अध्याय)"
+            }
         }
         val th1 = when {
             isUrdu -> "سبق"
@@ -2185,7 +2197,13 @@ object PrintOptimizerManager {
             }
             window.addEventListener('resize', updateFitPageScale);
             window.addEventListener('load', function() {
-              var run = function() { setTimeout(paginateDocument, 80); };
+              var run = function() {
+                if (typeof requestAnimationFrame === 'function') {
+                  requestAnimationFrame(paginateDocument);
+                } else {
+                  setTimeout(paginateDocument, 16);
+                }
+              };
               if (document.fonts && document.fonts.ready) document.fonts.ready.then(run, run);
               else run();
             });

@@ -59,7 +59,7 @@
             android:orientation="vertical"
             android:padding="14dp">
 
-            <!-- CARD 1: Appearance & Theme Selector -->
+            <!-- CARD 1: Appearance & Theme (Sleek 3-Segment Pill Switcher) -->
             <com.google.android.material.card.MaterialCardView
                 android:id="@+id/cardAppearance"
                 android:layout_width="match_parent"
@@ -91,50 +91,67 @@
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
                         android:layout_marginTop="2dp"
-                        android:text="Changes apply instantly across UI. Exported A4 PDFs always stay strictly Pure White (#FFFFFF)."
+                        android:text="Applies instantly across UI &amp; all pickers. Exported A4 PDFs always stay strictly Pure White (#FFFFFF)."
                         android:textColor="@color/text_secondary_light"
                         android:textSize="11.8sp" />
 
-                    <RadioGroup
-                        android:id="@+id/radioGroupTheme"
+                    <com.google.android.material.button.MaterialButtonToggleGroup
+                        android:id="@+id/themePillToggleGroup"
                         android:layout_width="match_parent"
-                        android:layout_height="wrap_content"
-                        android:layout_marginTop="10dp">
+                        android:layout_height="40dp"
+                        android:layout_marginTop="12dp"
+                        app:selectionRequired="true"
+                        app:singleSelection="true">
 
-                        <RadioButton
-                            android:id="@+id/rbThemeAmoled"
-                            android:layout_width="match_parent"
-                            android:layout_height="wrap_content"
-                            android:paddingTop="6dp"
-                            android:paddingBottom="6dp"
-                            android:text="@string/theme_amoled"
-                            android:textColor="@color/text_primary_light"
-                            android:textSize="13.5sp" />
+                        <com.google.android.material.button.MaterialButton
+                            android:id="@+id/btnThemeAmoled"
+                            style="@style/Widget.Material3.Button.OutlinedButton"
+                            android:layout_width="0dp"
+                            android:layout_height="40dp"
+                            android:layout_weight="1.15"
+                            android:insetTop="0dp"
+                            android:insetBottom="0dp"
+                            android:minWidth="0dp"
+                            android:paddingStart="4dp"
+                            android:paddingEnd="4dp"
+                            android:text="@string/theme_amoled_short"
+                            android:textSize="11sp"
+                            android:textStyle="bold" />
 
-                        <RadioButton
-                            android:id="@+id/rbThemeLight"
-                            android:layout_width="match_parent"
-                            android:layout_height="wrap_content"
-                            android:paddingTop="6dp"
-                            android:paddingBottom="6dp"
-                            android:text="@string/theme_light"
-                            android:textColor="@color/text_primary_light"
-                            android:textSize="13.5sp" />
+                        <com.google.android.material.button.MaterialButton
+                            android:id="@+id/btnThemeLight"
+                            style="@style/Widget.Material3.Button.OutlinedButton"
+                            android:layout_width="0dp"
+                            android:layout_height="40dp"
+                            android:layout_weight="1"
+                            android:insetTop="0dp"
+                            android:insetBottom="0dp"
+                            android:minWidth="0dp"
+                            android:paddingStart="4dp"
+                            android:paddingEnd="4dp"
+                            android:text="@string/theme_light_short"
+                            android:textSize="11sp"
+                            android:textStyle="bold" />
 
-                        <RadioButton
-                            android:id="@+id/rbThemeSystem"
-                            android:layout_width="match_parent"
-                            android:layout_height="wrap_content"
-                            android:paddingTop="6dp"
-                            android:paddingBottom="6dp"
-                            android:text="@string/theme_system"
-                            android:textColor="@color/text_primary_light"
-                            android:textSize="13.5sp" />
-                    </RadioGroup>
+                        <com.google.android.material.button.MaterialButton
+                            android:id="@+id/btnThemeSystem"
+                            style="@style/Widget.Material3.Button.OutlinedButton"
+                            android:layout_width="0dp"
+                            android:layout_height="40dp"
+                            android:layout_weight="0.85"
+                            android:insetTop="0dp"
+                            android:insetBottom="0dp"
+                            android:minWidth="0dp"
+                            android:paddingStart="4dp"
+                            android:paddingEnd="4dp"
+                            android:text="@string/theme_system_short"
+                            android:textSize="11sp"
+                            android:textStyle="bold" />
+                    </com.google.android.material.button.MaterialButtonToggleGroup>
                 </LinearLayout>
             </com.google.android.material.card.MaterialCardView>
 
-            <!-- CARD 2: Study & Test Preferences -->
+            <!-- CARD 2: Study Medium & Language Subject -->
             <com.google.android.material.card.MaterialCardView
                 android:id="@+id/cardStudyPrefs"
                 android:layout_width="match_parent"
@@ -156,33 +173,17 @@
                         android:id="@+id/tvStudyHeading"
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
-                        android:text="Study &amp; Test Preferences"
+                        android:text="Study Medium &amp; Language"
                         android:textColor="@color/text_primary_light"
                         android:textSize="15sp"
                         android:textStyle="bold" />
-
-                    <TextView
-                        android:id="@+id/tvDefaultSubjectLbl"
-                        android:layout_width="match_parent"
-                        android:layout_height="wrap_content"
-                        android:layout_marginTop="10dp"
-                        android:text="Default Subject on Startup"
-                        android:textColor="@color/text_secondary_light"
-                        android:textSize="12sp"
-                        android:textStyle="bold" />
-
-                    <Spinner
-                        android:id="@+id/spinnerDefaultSubject"
-                        android:layout_width="match_parent"
-                        android:layout_height="44dp"
-                        android:layout_marginTop="4dp" />
 
                     <TextView
                         android:id="@+id/tvStudyMediumLbl"
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
                         android:layout_marginTop="10dp"
-                        android:text="Science &amp; Maths Study Medium (Bio, Phy, Chem, Math)"
+                        android:text="Interface &amp; Science/Maths Medium (Bio, Phy, Chem, Math)"
                         android:textColor="@color/text_secondary_light"
                         android:textSize="12sp"
                         android:textStyle="bold" />
@@ -264,67 +265,9 @@
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
                         android:layout_marginTop="4dp"
-                        android:text="Only the selected language appears in Notes, Dashboard, Flashcards &amp; Mock Tests alongside English."
+                        android:text="Only the selected language appears in Notes, Dashboard, Revision &amp; Mock Tests alongside English."
                         android:textColor="@color/text_secondary_light"
                         android:textSize="11sp" />
-
-                    <TextView
-                        android:id="@+id/tvDefaultPresetLbl"
-                        android:layout_width="match_parent"
-                        android:layout_height="wrap_content"
-                        android:layout_marginTop="10dp"
-                        android:text="Default A4 Print Preset"
-                        android:textColor="@color/text_secondary_light"
-                        android:textSize="12sp"
-                        android:textStyle="bold" />
-
-                    <com.google.android.material.button.MaterialButtonToggleGroup
-                        android:id="@+id/defaultPresetToggleGroup"
-                        android:layout_width="match_parent"
-                        android:layout_height="38dp"
-                        android:layout_marginTop="6dp"
-                        app:selectionRequired="true"
-                        app:singleSelection="true">
-
-                        <com.google.android.material.button.MaterialButton
-                            android:id="@+id/btnDefaultPresetPocket"
-                            style="@style/Widget.Material3.Button.OutlinedButton"
-                            android:layout_width="0dp"
-                            android:layout_height="38dp"
-                            android:layout_weight="1"
-                            android:insetTop="0dp"
-                            android:insetBottom="0dp"
-                            android:paddingStart="4dp"
-                            android:paddingEnd="4dp"
-                            android:text="Pocket"
-                            android:textSize="11.5sp" />
-
-                        <com.google.android.material.button.MaterialButton
-                            android:id="@+id/btnDefaultPresetExam"
-                            style="@style/Widget.Material3.Button.OutlinedButton"
-                            android:layout_width="0dp"
-                            android:layout_height="38dp"
-                            android:layout_weight="1"
-                            android:insetTop="0dp"
-                            android:insetBottom="0dp"
-                            android:paddingStart="4dp"
-                            android:paddingEnd="4dp"
-                            android:text="Exam Print"
-                            android:textSize="11.5sp" />
-
-                        <com.google.android.material.button.MaterialButton
-                            android:id="@+id/btnDefaultPresetLarge"
-                            style="@style/Widget.Material3.Button.OutlinedButton"
-                            android:layout_width="0dp"
-                            android:layout_height="38dp"
-                            android:layout_weight="1"
-                            android:insetTop="0dp"
-                            android:insetBottom="0dp"
-                            android:paddingStart="4dp"
-                            android:paddingEnd="4dp"
-                            android:text="Large Print"
-                            android:textSize="11.5sp" />
-                    </com.google.android.material.button.MaterialButtonToggleGroup>
 
                     <com.google.android.material.button.MaterialButton
                         android:id="@+id/btnResetAnalytics"
@@ -350,87 +293,7 @@
                 </LinearLayout>
             </com.google.android.material.card.MaterialCardView>
 
-            <com.google.android.material.card.MaterialCardView
-                android:id="@+id/cardPdfPrefs"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:layout_marginBottom="12dp"
-                app:cardBackgroundColor="@color/surface_light"
-                app:cardCornerRadius="12dp"
-                app:cardElevation="0dp"
-                app:strokeColor="@color/border_light"
-                app:strokeWidth="1dp">
-
-                <LinearLayout
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:orientation="vertical"
-                    android:padding="14dp">
-
-                    <TextView
-                        android:id="@+id/tvPdfPrefsHeading"
-                        android:layout_width="wrap_content"
-                        android:layout_height="wrap_content"
-                        android:text="PDF &amp; Export Preferences"
-                        android:textSize="15sp"
-                        android:textStyle="bold" />
-
-                    <EditText
-                        android:id="@+id/etPdfFooterLabel"
-                        android:layout_width="match_parent"
-                        android:layout_height="wrap_content"
-                        android:layout_marginTop="8dp"
-                        android:hint="Optional footer label (e.g. Prepared by Tanveer Alam)"
-                        android:inputType="textCapSentences"
-                        android:maxLength="100"
-                        android:singleLine="true"
-                        android:textSize="13sp" />
-
-                    <com.google.android.material.button.MaterialButton
-                        android:id="@+id/btnSavePdfFooter"
-                        style="@style/Widget.Material3.Button.OutlinedButton"
-                        android:layout_width="match_parent"
-                        android:layout_height="40dp"
-                        android:text="Save PDF Footer Label"
-                        android:textSize="12sp"
-                        app:cornerRadius="8dp" />
-
-                    <com.google.android.material.switchmaterial.SwitchMaterial
-                        android:id="@+id/switchDefaultRuler"
-                        android:layout_width="match_parent"
-                        android:layout_height="wrap_content"
-                        android:text="Default 1:1 Physical Millimeter Rulers" />
-
-                    <TextView
-                        android:id="@+id/tvDefaultOrientationLabel"
-                        android:layout_width="match_parent"
-                        android:layout_height="wrap_content"
-                        android:layout_marginTop="8dp"
-                        android:text="Default PDF Orientation"
-                        android:textSize="12sp"
-                        android:textStyle="bold" />
-
-                    <Spinner
-                        android:id="@+id/spinnerPdfOrientation"
-                        android:layout_width="match_parent"
-                        android:layout_height="44dp" />
-
-                    <TextView
-                        android:id="@+id/tvDefaultColumnsLabel"
-                        android:layout_width="match_parent"
-                        android:layout_height="wrap_content"
-                        android:layout_marginTop="4dp"
-                        android:text="Default PDF Columns"
-                        android:textSize="12sp"
-                        android:textStyle="bold" />
-
-                    <Spinner
-                        android:id="@+id/spinnerPdfColumns"
-                        android:layout_width="match_parent"
-                        android:layout_height="44dp" />
-                </LinearLayout>
-            </com.google.android.material.card.MaterialCardView>
-
+            <!-- CARD 3: Reading & Exam Experience -->
             <com.google.android.material.card.MaterialCardView
                 android:id="@+id/cardReadingPrefs"
                 android:layout_width="match_parent"
@@ -460,6 +323,7 @@
                         android:id="@+id/switchKeepScreenAwake"
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
+                        android:layout_marginTop="4dp"
                         android:text="Keep Screen Awake While Reading or Testing" />
 
                     <TextView
@@ -471,19 +335,47 @@
                         android:textSize="12sp"
                         android:textStyle="bold" />
 
-                    <Spinner
-                        android:id="@+id/spinnerPracticeMode"
+                    <com.google.android.material.button.MaterialButtonToggleGroup
+                        android:id="@+id/practiceModeToggleGroup"
                         android:layout_width="match_parent"
-                        android:layout_height="44dp" />
+                        android:layout_height="38dp"
+                        android:layout_marginTop="6dp"
+                        app:selectionRequired="true"
+                        app:singleSelection="true">
+
+                        <com.google.android.material.button.MaterialButton
+                            android:id="@+id/btnPracticeTimed"
+                            style="@style/Widget.Material3.Button.OutlinedButton"
+                            android:layout_width="0dp"
+                            android:layout_height="38dp"
+                            android:layout_weight="1"
+                            android:insetTop="0dp"
+                            android:insetBottom="0dp"
+                            android:text="Timed Exam"
+                            android:textSize="11.5sp" />
+
+                        <com.google.android.material.button.MaterialButton
+                            android:id="@+id/btnPracticeInstant"
+                            style="@style/Widget.Material3.Button.OutlinedButton"
+                            android:layout_width="0dp"
+                            android:layout_height="38dp"
+                            android:layout_weight="1"
+                            android:insetTop="0dp"
+                            android:insetBottom="0dp"
+                            android:text="Instant Feedback"
+                            android:textSize="11.5sp" />
+                    </com.google.android.material.button.MaterialButtonToggleGroup>
 
                     <com.google.android.material.switchmaterial.SwitchMaterial
                         android:id="@+id/switchHapticFeedback"
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
+                        android:layout_marginTop="6dp"
                         android:text="Haptic Feedback on MCQ Selection" />
                 </LinearLayout>
             </com.google.android.material.card.MaterialCardView>
 
+            <!-- CARD 4: Backup, Restore & Storage -->
             <com.google.android.material.card.MaterialCardView
                 android:id="@+id/cardBackupStorage"
                 android:layout_width="match_parent"
@@ -514,15 +406,15 @@
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
                         android:layout_marginTop="4dp"
-                        android:text="Calculating app cache and custom photo usage..."
+                        android:text="Calculating app cache usage..."
                         android:textSize="12sp" />
 
                     <com.google.android.material.button.MaterialButton
                         android:id="@+id/btnExportBackup"
                         android:layout_width="match_parent"
-                        android:layout_height="42dp"
+                        android:layout_height="40dp"
                         android:layout_marginTop="8dp"
-                        android:text="Export Progress &amp; Bookmarks Backup (JSON)"
+                        android:text="Export Progress &amp; Bookmarks (JSON)"
                         android:textSize="11.5sp"
                         app:cornerRadius="8dp" />
 
@@ -530,7 +422,7 @@
                         android:id="@+id/btnRestoreBackup"
                         style="@style/Widget.Material3.Button.OutlinedButton"
                         android:layout_width="match_parent"
-                        android:layout_height="42dp"
+                        android:layout_height="40dp"
                         android:layout_marginTop="6dp"
                         android:text="Restore Progress from Backup"
                         android:textSize="12sp"
@@ -540,7 +432,7 @@
                         android:id="@+id/btnClearPdfCache"
                         style="@style/Widget.Material3.Button.OutlinedButton"
                         android:layout_width="match_parent"
-                        android:layout_height="42dp"
+                        android:layout_height="40dp"
                         android:layout_marginTop="6dp"
                         android:text="Clear Temp PDF Cache"
                         android:textSize="12sp"
@@ -548,7 +440,7 @@
                 </LinearLayout>
             </com.google.android.material.card.MaterialCardView>
 
-            <!-- CARD 3: Manual GitHub Releases APK Updater (Zero Launch Popups) -->
+            <!-- CARD 5: Modern App Share, Silent OTA Sync & GitHub Releases Card -->
             <com.google.android.material.card.MaterialCardView
                 android:id="@+id/cardUpdates"
                 android:layout_width="match_parent"
@@ -566,58 +458,101 @@
                     android:orientation="vertical"
                     android:padding="14dp">
 
-                    <TextView
-                        android:id="@+id/tvUpdatesHeading"
-                        android:layout_width="wrap_content"
-                        android:layout_height="wrap_content"
-                        android:text="App &amp; Content Updates (GitHub)"
-                        android:textColor="@color/text_primary_light"
-                        android:textSize="15sp"
-                        android:textStyle="bold" />
-
-                    <TextView
-                        android:id="@+id/tvInstalledVersion"
+                    <LinearLayout
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
-                        android:layout_marginTop="4dp"
-                        android:text="Installed Version: Loading..."
-                        android:textColor="@color/brand_topbar"
-                        android:textSize="13sp"
-                        android:textStyle="bold" />
+                        android:gravity="center_vertical"
+                        android:orientation="horizontal">
 
-                    <TextView
-                        android:id="@+id/tvOtaBundleVersion"
+                        <TextView
+                            android:id="@+id/tvUpdatesHeading"
+                            android:layout_width="0dp"
+                            android:layout_height="wrap_content"
+                            android:layout_weight="1"
+                            android:text="Share App &amp; Live Updates"
+                            android:textColor="@color/text_primary_light"
+                            android:textSize="15sp"
+                            android:textStyle="bold" />
+
+                        <TextView
+                            android:id="@+id/tvUpdateStatusBadge"
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:background="@color/brand_teal_soft"
+                            android:paddingStart="8dp"
+                            android:paddingEnd="8dp"
+                            android:paddingTop="3dp"
+                            android:paddingBottom="3dp"
+                            android:text="READY"
+                            android:textColor="@color/brand_topbar"
+                            android:textSize="10.5sp"
+                            android:textStyle="bold" />
+                    </LinearLayout>
+
+                    <LinearLayout
+                        android:id="@+id/layoutVersionSummary"
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
-                        android:layout_marginTop="2dp"
-                        android:text="Notes &amp; UI Bundle: Bundled (Offline APK)"
-                        android:textColor="@color/text_secondary_light"
-                        android:textSize="12sp" />
+                        android:layout_marginTop="8dp"
+                        android:background="@color/surface_light_alt"
+                        android:orientation="vertical"
+                        android:padding="10dp">
 
-                    <TextView
-                        android:id="@+id/tvOtaLastSynced"
-                        android:layout_width="match_parent"
-                        android:layout_height="wrap_content"
-                        android:layout_marginTop="2dp"
-                        android:text="Last OTA Sync: Never (Using Bundled Offline Assets)"
-                        android:textColor="@color/text_secondary_light"
-                        android:textSize="11.5sp" />
+                        <TextView
+                            android:id="@+id/tvInstalledVersion"
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:text="App APK: Loading..."
+                            android:textColor="@color/brand_topbar"
+                            android:textSize="13sp"
+                            android:textStyle="bold" />
+
+                        <TextView
+                            android:id="@+id/tvOtaBundleVersion"
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:layout_marginTop="2dp"
+                            android:text="Notes &amp; UI Bundle: Bundled (Offline APK)"
+                            android:textColor="@color/text_secondary_light"
+                            android:textSize="12sp" />
+
+                        <TextView
+                            android:id="@+id/tvOtaLastSynced"
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:layout_marginTop="2dp"
+                            android:text="Last OTA Sync: Never"
+                            android:textColor="@color/text_secondary_light"
+                            android:textSize="11.5sp" />
+                    </LinearLayout>
 
                     <TextView
                         android:id="@+id/tvUpdatesPolicy"
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
-                        android:layout_marginTop="3dp"
-                        android:text="Silent OTA sync updates notes, PYQs &amp; test portal directly in-app. Full APK updates install directly inside the app."
+                        android:layout_marginTop="6dp"
+                        android:text="Sync latest notes, PYQs &amp; UI silently over-the-air, share the APK offline with classmates, or install full APK updates from GitHub."
                         android:textColor="@color/text_secondary_light"
                         android:textSize="11.5sp" />
+
+                    <com.google.android.material.button.MaterialButton
+                        android:id="@+id/btnShareAppApk"
+                        android:layout_width="match_parent"
+                        android:layout_height="44dp"
+                        android:layout_marginTop="10dp"
+                        android:text="📤 Share App (APK)"
+                        android:textColor="@color/pure_white"
+                        android:textSize="13sp"
+                        android:textStyle="bold"
+                        app:backgroundTint="@color/accent_emerald"
+                        app:cornerRadius="8dp" />
 
                     <com.google.android.material.button.MaterialButton
                         android:id="@+id/btnCheckOtaUpdates"
                         style="@style/Widget.Material3.Button.OutlinedButton"
                         android:layout_width="match_parent"
                         android:layout_height="42dp"
-                        android:layout_marginTop="10dp"
+                        android:layout_marginTop="8dp"
                         android:text="Check &amp; Apply OTA Update"
                         android:textColor="@color/brand_topbar"
                         android:textSize="12.5sp"
@@ -644,22 +579,10 @@
                         android:visibility="gone" />
 
                     <com.google.android.material.button.MaterialButton
-                        android:id="@+id/btnShareAppApk"
-                        android:layout_width="match_parent"
-                        android:layout_height="44dp"
-                        android:layout_marginTop="10dp"
-                        android:text="📤 Share App (APK)"
-                        android:textColor="@color/pure_white"
-                        android:textSize="13sp"
-                        android:textStyle="bold"
-                        app:backgroundTint="@color/accent_emerald"
-                        app:cornerRadius="8dp" />
-
-                    <com.google.android.material.button.MaterialButton
                         android:id="@+id/btnCheckUpdates"
                         android:layout_width="match_parent"
                         android:layout_height="44dp"
-                        android:layout_marginTop="10dp"
+                        android:layout_marginTop="8dp"
                         android:text="@string/btn_check_github_updates"
                         android:textColor="@color/pure_white"
                         android:textSize="13sp"

@@ -3,6 +3,7 @@ package com.bseb.revisionnotes
 enum class ExportScope {
     SINGLE,
     UNIT,
+    CUSTOM,
     BOOK
 }
 

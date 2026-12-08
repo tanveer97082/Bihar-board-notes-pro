@@ -69,7 +69,11 @@ object OtaBundleManager {
      * falling back cleanly to the APK's bundled asset.
      */
     fun resolveExamPortalUrl(context: Context, mode: String): String {
-        val safeMode = if (mode == "tests") "tests" else "dashboard"
+        val safeMode = when (mode) {
+            "tests" -> "tests"
+            "revision" -> "revision"
+            else -> "dashboard"
+        }
         val otaHtml = safeResolveFile(bundleDir(context), "exam_portal.html")
         if (otaHtml != null && otaHtml.isFile && otaHtml.length() > 512) {
             return "file://${otaHtml.absolutePath}?mode=$safeMode"

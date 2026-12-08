@@ -8,22 +8,22 @@ import android.graphics.Color
 import android.graphics.Typeface
 import android.net.Uri
 import android.os.Bundle
-import android.util.Log
 import android.text.Editable
 import android.text.TextWatcher
 import android.util.Base64
+import android.util.Log
 import android.util.TypedValue
+import android.view.Gravity
+import android.view.HapticFeedbackConstants
 import android.view.View
 import android.view.ViewGroup
-import android.view.HapticFeedbackConstants
-import android.widget.CompoundButton
 import android.webkit.JavascriptInterface
-import android.webkit.WebSettings
 import android.webkit.WebResourceRequest
+import android.webkit.WebSettings
 import android.webkit.WebView
 import android.webkit.WebViewClient
-import android.widget.AdapterView
-import android.widget.ArrayAdapter
+import android.widget.CheckBox
+import android.widget.CompoundButton
 import android.widget.LinearLayout
 import android.widget.ProgressBar
 import android.widget.SeekBar
@@ -33,17 +33,17 @@ import androidx.activity.OnBackPressedCallback
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.appcompat.app.AppCompatActivity
 import androidx.core.content.ContextCompat
-import androidx.core.view.ViewCompat
-import androidx.core.view.WindowInsetsCompat
 import androidx.core.view.WindowInsetsControllerCompat
 import androidx.lifecycle.lifecycleScope
 import androidx.webkit.WebSettingsCompat
 import androidx.webkit.WebViewFeature
-import com.google.android.material.button.MaterialButtonToggleGroup
 import com.bseb.revisionnotes.databinding.ActivityMainBinding
 import com.bseb.revisionnotes.databinding.DialogPrintStudioBinding
 import com.bseb.revisionnotes.databinding.DialogSearchablePickerBinding
 import com.google.android.material.bottomsheet.BottomSheetDialog
+import com.google.android.material.button.MaterialButton
+import com.google.android.material.button.MaterialButtonToggleGroup
+import com.google.android.material.card.MaterialCardView
 import com.google.android.material.dialog.MaterialAlertDialogBuilder
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
@@ -57,49 +57,60 @@ import java.io.File
 import kotlin.math.roundToInt
 
 /**
- * Primary native Android controller for BSEB Notes Studio.
+ * Primary native Android controller for Bihar Board Notes Pro.
  * Coordinates:
- * - Slim 46dp top app bar with app title on left and Settings + A4 PDF on right (zero slide-out sidebar)
- * - Consolidated Dropdown Selector Bar + Quick-Action Utility Strip inside the A4 Notes & PDF tab
- * - 3-Tab Bottom Navigation (Tab 1: Test Dashboard, Tab 2: A4 Notes & PDF, Tab 3: Live CBT & 2018-2026 Model Sets)
- * - Live AMOLED Pitch-Black (#000000) / Crisp Pure White (#FFFFFF) / System theme switching without state loss
- * - Pure-White (#FFFFFF) BottomSheetDialog Print Optimizer Studio & offline A4 PDF export (always pure white)
+ * - Slim 46dp top app bar displaying "Bihar Board Notes Pro" / "बिहार बोर्ड नोट्स प्रो" and Settings
+ * - 4-Tab Bottom Navigation: Dashboard, A4 Notes, Quick Revision, Tests & Sets
+ * - Progressive 3-Level A4 Notes (Subject Cards -> Expandable Unit Accordions -> Full-Screen Reader)
+ * - Theme-aware Hierarchical Bottom-Sheet Picker (Subject -> Unit -> Multi-Chapter)
+ * - Streamlined Print Studio with top-bar Print & Save A4 PDF buttons (strictly Pure White A4 output)
  */
 class MainActivity : AppCompatActivity() {
+
+    private enum class NotesLevel {
+        SUBJECTS,
+        UNITS,
+        READER
+    }
 
     private lateinit var binding: ActivityMainBinding
     private lateinit var repository: NotesRepository
 
     private var subjectSummaries: List<SubjectSummaryModel> = emptyList()
     private var activeSubject: SubjectFullModel? = null
+    private var activeSubjectSummary: SubjectSummaryModel? = null
     private var activeScope: ExportScope = ExportScope.SINGLE
     private var activeUnitId: String = ""
     private var activeChapterId: Int = 1
+    private val customSelectedChapterIds: MutableSet<Int> = linkedSetOf()
+    private val expandedUnitIds: MutableSet<String> = linkedSetOf()
+    private var notesLevel: NotesLevel = NotesLevel.SUBJECTS
+    private var isFullScreenReading: Boolean = false
 
     private var activeTabId: Int = R.id.nav_dashboard
     private var printState: PrintOptimizerState = PrintOptimizerState()
-    private var activeSubjectSummary: SubjectSummaryModel? = null
     private var pendingDiagramSlotId: String? = null
     private var pendingTestLaunchPayload: String? = null
+    private var pendingRevisionContext: Pair<String, Int>? = null
     private var testsWebViewReady: Boolean = false
+    private var revisionWebViewReady: Boolean = false
     private var dashboardWebViewReady: Boolean = false
     private var notesRenderedOnce: Boolean = false
     private var notesDocumentReady: Boolean = false
     private var dashboardPortalLoaded: Boolean = false
+    private var revisionPortalLoaded: Boolean = false
     private var testsPortalLoaded: Boolean = false
-    private var suppressSpinnerCallbacks: Boolean = false
     private var isProgrammaticTabSelect: Boolean = false
     private var isSyncingStudioModal: Boolean = false
-    private var isSyncingInlinePrintBar: Boolean = false
     private var activeLanguageSubject: ActiveLanguageSubject = ActiveLanguageSubject.HINDI
     private var subjectLoadJob: Job? = null
     private var notesRenderJob: Job? = null
+    private var revisionPortalLoadJob: Job? = null
     private var testsPortalLoadJob: Job? = null
     private var pendingNotesAction: (() -> Unit)? = null
     private var renderRequestId: Int = 0
     private var expectedNotesUrl: String? = null
     private var rendererRecoveryAttempts: Int = 0
-    private var refreshPrintDefaultsOnResume: Boolean = false
     private var appliedOtaBundleVersion: String = ""
 
     private var activeStudioBinding: DialogPrintStudioBinding? = null
@@ -134,7 +145,7 @@ class MainActivity : AppCompatActivity() {
                     is ApkInstallResult.NeedsUnknownSourcesPermission -> {
                         Toast.makeText(
                             this,
-                            "Please allow 'Install unknown apps' for BSEB Notes Studio to finish updating.",
+                            "Please allow 'Install unknown apps' for Bihar Board Notes Pro to finish updating.",
                             Toast.LENGTH_LONG
                         ).show()
                     }
@@ -157,16 +168,17 @@ class MainActivity : AppCompatActivity() {
         CrashLog.showPreviousCrashNotice(this)
 
         repository = NotesRepository(this)
-        printState = AppPreferences.buildInitialPrintState(this)
+        printState = AppPreferences.buildInitialPrintState(this).copy(realPhysicalScale = false)
         activeLanguageSubject = AppPreferences.getActiveLanguageSubject(this)
         appliedOtaBundleVersion = AppPreferences.getOtaBundleVersion(this)
 
         runUiSafely("Initialize WebView") { configureWebViews() }
         setupTopBar()
-        setupNotesDropdownBarAndUtilities()
+        setupNotesNavigationAndUtilities()
         setupBottomNavigation()
         setupBackHandler()
 
+        showNotesLevel(NotesLevel.SUBJECTS)
         switchTab(R.id.nav_dashboard)
         runUiSafely("Apply app theme") { applyLiveThemeToUi() }
 
@@ -176,13 +188,15 @@ class MainActivity : AppCompatActivity() {
                     repository.getSubjectSummaries()
                 }
                 subjectSummaries = summaries
-                populateDropdownAdapters()
+                renderNotesSubjectsLanding()
                 val visible = visibleSubjectSummaries()
                 val savedDefault = AppPreferences.getDefaultSubjectId(this@MainActivity)
-                val initialSubjectId = visible.firstOrNull { it.id == savedDefault }?.id
-                    ?: visible.firstOrNull()?.id
-                if (initialSubjectId != null) {
-                    loadSubject(initialSubjectId, initialChapterId = 1, switchToNotes = false)
+                val initialSummary = visible.firstOrNull { it.id == savedDefault } ?: visible.firstOrNull()
+                if (initialSummary != null) {
+                    activeSubjectSummary = initialSummary
+                    activeSubject = initialSummary.toFullModel(emptyList())
+                    activeChapterId = initialSummary.chapterSummaries.firstOrNull()?.id ?: 1
+                    activeUnitId = initialSummary.units.firstOrNull()?.id.orEmpty()
                 }
                 loadDashboardPortal()
                 runBackgroundOtaSync()
@@ -205,6 +219,7 @@ class MainActivity : AppCompatActivity() {
     override fun onDestroy() {
         subjectLoadJob?.cancel()
         notesRenderJob?.cancel()
+        revisionPortalLoadJob?.cancel()
         testsPortalLoadJob?.cancel()
         tempPrintWebView?.let { webView ->
             runCatching {
@@ -227,43 +242,42 @@ class MainActivity : AppCompatActivity() {
         val langSubjectChanged = savedLangSubject != activeLanguageSubject
         activeLanguageSubject = savedLangSubject
 
-        val printDefaultsChanged = if (refreshPrintDefaultsOnResume) {
-            refreshPrintDefaultsOnResume = false
-            val refreshedPrintState = printState.copy(
-                orientation = AppPreferences.getDefaultPdfOrientation(this),
-                columnCount = AppPreferences.getDefaultPdfColumns(this),
-                realPhysicalScale = AppPreferences.isDefaultPhysicalRulerEnabled(this),
-                studentFooterLabel = AppPreferences.getPdfFooterLabel(this),
-                studyMedium = savedMedium,
-                useHandwrittenFont = savedHandwritten,
-                pyqFilterMode = savedPyqFilter
-            )
-            (refreshedPrintState != printState).also { printState = refreshedPrintState }
-        } else {
-            val refreshedPrintState = printState.copy(
-                studyMedium = savedMedium,
-                useHandwrittenFont = savedHandwritten,
-                pyqFilterMode = savedPyqFilter
-            )
-            (refreshedPrintState != printState).also { printState = refreshedPrintState }
-        }
+        val refreshedPrintState = printState.copy(
+            studyMedium = savedMedium,
+            useHandwrittenFont = savedHandwritten,
+            pyqFilterMode = savedPyqFilter,
+            realPhysicalScale = false
+        )
+        val printDefaultsChanged = refreshedPrintState != printState
+        printState = refreshedPrintState
+
         runUiSafely("Refresh app UI") {
             applyLiveThemeToUi()
             applyMediumLocalizationToChrome()
-            syncInlinePrintBarViews()
             updateChapterUnitPickerLabel()
             updateKeepScreenAwake()
+            renderNotesSubjectsLanding()
+            if (notesLevel == NotesLevel.UNITS) {
+                renderNotesUnitsBrowser()
+            }
             if (langSubjectChanged) {
-                populateDropdownAdapters()
-                val curSubId = activeSubject?.id
+                val curSubId = activeSubjectSummary?.id
                 if (curSubId != null && !AppPreferences.isSubjectEnabled(this, curSubId)) {
-                    loadSubject(savedLangSubject.prefValue, initialChapterId = 1, switchToNotes = false)
+                    val replacement = visibleSubjectSummaries().firstOrNull { it.id == savedLangSubject.prefValue }
+                        ?: visibleSubjectSummaries().firstOrNull()
+                    if (replacement != null) {
+                        activeSubjectSummary = replacement
+                        activeSubject = replacement.toFullModel(emptyList())
+                        if (notesLevel != NotesLevel.SUBJECTS) {
+                            showNotesLevel(NotesLevel.SUBJECTS)
+                        }
+                    }
                 }
             }
             if (mediumChanged || langSubjectChanged) {
                 pushNativeStateToWebViews()
             }
-            if (printDefaultsChanged && activeSubject != null && activeTabId == R.id.nav_notes) {
+            if (printDefaultsChanged && activeSubject != null && activeTabId == R.id.nav_notes && notesLevel == NotesLevel.READER) {
                 renderNotesDocument()
             }
             val latestOtaVersion = AppPreferences.getOtaBundleVersion(this)
@@ -284,7 +298,6 @@ class MainActivity : AppCompatActivity() {
     }
 
     private fun openSettingsScreen() {
-        refreshPrintDefaultsOnResume = true
         startActivity(Intent(this, SettingsActivity::class.java))
     }
 
@@ -327,68 +340,6 @@ class MainActivity : AppCompatActivity() {
         }
     }
 
-    private fun buildThemedSpinnerAdapter(items: List<String>, dark: Boolean): ArrayAdapter<String> {
-        val primaryInk = if (dark) Color.WHITE else ContextCompat.getColor(this, R.color.text_primary_light)
-        val dropdownBg = if (dark) Color.parseColor("#0B0C0E") else Color.WHITE
-        return object : ArrayAdapter<String>(this, android.R.layout.simple_spinner_item, items) {
-            override fun getView(position: Int, convertView: View?, parent: ViewGroup): View {
-                val tv = super.getView(position, convertView, parent) as TextView
-                tv.setTextColor(primaryInk)
-                tv.setTextSize(TypedValue.COMPLEX_UNIT_SP, 12.5f)
-                tv.setTypeface(null, Typeface.BOLD)
-                tv.maxLines = 1
-                return tv
-            }
-
-            override fun getDropDownView(position: Int, convertView: View?, parent: ViewGroup): View {
-                val tv = super.getDropDownView(position, convertView, parent) as TextView
-                tv.setTextColor(primaryInk)
-                tv.setBackgroundColor(dropdownBg)
-                tv.setTextSize(TypedValue.COMPLEX_UNIT_SP, 13f)
-                val pad = (12 * resources.displayMetrics.density).roundToInt()
-                tv.setPadding(pad, pad, pad, pad)
-                return tv
-            }
-        }
-    }
-
-    private fun populateDropdownAdapters() {
-        val dark = AppPreferences.isDarkThemeActive(this)
-        val isEn = printState.studyMedium == StudyMedium.ENGLISH
-        val visible = visibleSubjectSummaries()
-        suppressSpinnerCallbacks = true
-        try {
-            val subjectLabels = visible.map { sub ->
-                when {
-                    sub.id == "urdu" -> if (isEn) "Urdu (${sub.nameHindi})" else "${sub.nameHindi} (${sub.nameEnglish})"
-                    isEn -> "${sub.nameEnglish} (${sub.shortCode})"
-                    else -> "${sub.nameHindi} (${sub.shortCode})"
-                }
-            }
-            binding.spinnerSubject.adapter = buildThemedSpinnerAdapter(subjectLabels, dark)
-            val activeSubIdx = visible.indexOfFirst { it.id == activeSubject?.id }.coerceAtLeast(0)
-            if (subjectLabels.isNotEmpty()) {
-                binding.spinnerSubject.setSelection(activeSubIdx, false)
-            }
-
-            val isUrdu = activeSubject?.id == "urdu"
-            val scopeLabels = when {
-                isUrdu -> listOf("۱ سبق (Single Chapter)", "مکمل اکائی (Complete Unit)", "مکمل کتاب (Full Book)")
-                isEn -> listOf("Single Chapter", "Complete Unit", "Full Subject Book")
-                else -> listOf("1 अध्याय (Single Chapter)", "पूर्ण इकाई (Complete Unit)", "पूरी पुस्तक (Full Subject Book)")
-            }
-            binding.spinnerScope.adapter = buildThemedSpinnerAdapter(scopeLabels, dark)
-            val scopeIdx = when (activeScope) {
-                ExportScope.SINGLE -> 0
-                ExportScope.UNIT -> 1
-                ExportScope.BOOK -> 2
-            }
-            binding.spinnerScope.setSelection(scopeIdx, false)
-        } finally {
-            suppressSpinnerCallbacks = false
-        }
-    }
-
     private fun applyLiveThemeToUi() {
         val dark = AppPreferences.isDarkThemeActive(this)
 
@@ -400,6 +351,7 @@ class MainActivity : AppCompatActivity() {
         val primaryInk = if (dark) Color.WHITE else ContextCompat.getColor(this, R.color.text_primary_light)
         val secondaryInk = if (dark) Color.parseColor("#9CA3AF") else ContextCompat.getColor(this, R.color.text_secondary_light)
         val accentColor = if (dark) Color.parseColor("#5EEAD4") else ContextCompat.getColor(this, R.color.brand_topbar)
+        val brandSolid = if (dark) Color.parseColor("#0F4C5C") else ContextCompat.getColor(this, R.color.brand_topbar)
 
         WindowInsetsControllerCompat(window, binding.rootContainer).apply {
             isAppearanceLightStatusBars = false
@@ -409,11 +361,29 @@ class MainActivity : AppCompatActivity() {
         binding.topAppBar.setBackgroundColor(topBarBg)
         binding.rootContainer.setBackgroundColor(surfaceBg)
 
-        // Theme-aware Consolidated Dropdown Bar inside A4 Notes Tab
-        binding.notesControlStrip.setBackgroundColor(panelBg)
+        // Notes Level 1: Subjects Landing
+        binding.notesSubjectsLanding.setBackgroundColor(surfaceBg)
+        binding.tvNotesLandingTitle.setTextColor(primaryInk)
+        binding.tvNotesLandingSub.setTextColor(secondaryInk)
+
+        // Notes Level 2: Units Browser
+        binding.notesUnitsBrowser.setBackgroundColor(surfaceBg)
+        binding.notesUnitsTopBar.setBackgroundColor(panelBg)
+        binding.notesUnitsDivider.setBackgroundColor(borderColor)
+        binding.tvNotesUnitsSubjectTitle.setTextColor(primaryInk)
+        binding.btnNotesBackToSubjects.setTextColor(primaryInk)
+        binding.btnNotesBackToSubjects.strokeColor = ColorStateList.valueOf(borderColor)
+        binding.btnOpenMultiChapterPicker.setTextColor(accentColor)
+        binding.btnOpenMultiChapterPicker.strokeColor = ColorStateList.valueOf(accentColor)
+        binding.btnOpenFullBook.backgroundTintList = ColorStateList.valueOf(brandSolid)
+
+        // Notes Level 3: Reader Control Bar
+        binding.notesReaderControlBar.setBackgroundColor(panelBg)
         binding.notesControlDivider.setBackgroundColor(borderColor)
-        binding.subjectSpinnerFrame.setBackgroundColor(inputBg)
-        binding.scopeSpinnerFrame.setBackgroundColor(inputBg)
+        binding.btnNotesBackToUnits.setTextColor(primaryInk)
+        binding.btnNotesBackToUnits.strokeColor = ColorStateList.valueOf(borderColor)
+        binding.btnToggleFullScreen.setTextColor(primaryInk)
+        binding.btnToggleFullScreen.strokeColor = ColorStateList.valueOf(borderColor)
         binding.btnChapterUnitPicker.setBackgroundColor(inputBg)
         binding.tvActiveChapterUnitLabel.setTextColor(primaryInk)
         binding.tvChapterPickerChevron.setTextColor(accentColor)
@@ -426,48 +396,23 @@ class MainActivity : AppCompatActivity() {
             it.setTextColor(primaryInk)
         }
 
-        val outlinedUtilityButtons = listOf(
+        listOf(
             binding.btnJumpTheory,
             binding.btnJumpTables,
             binding.btnJumpPyqs,
             binding.btnToggleChapterSearch,
             binding.btnBookmarkChapter
-        )
-        outlinedUtilityButtons.forEach { btn ->
-            btn.setTextColor(primaryInk)
-            btn.strokeColor = ColorStateList.valueOf(borderColor)
-        }
-        binding.btnToggleInlinePrint.backgroundTintList = ColorStateList.valueOf(
-            if (dark) Color.parseColor("#0F4C5C") else ContextCompat.getColor(this, R.color.brand_topbar)
-        )
-        binding.btnNotesExportPdf.backgroundTintList = ColorStateList.valueOf(
-            if (dark) Color.parseColor("#059669") else ContextCompat.getColor(this, R.color.accent_emerald)
-        )
-
-        // Theme inline collapsible Print Controls bar
-        binding.layoutInlinePrintBar.setBackgroundColor(inputBg)
-        binding.tvInlineFontSize.setTextColor(primaryInk)
-        listOf(
-            binding.btnInlineFontClean,
-            binding.btnInlineFontKalam,
-            binding.btnInlineCol1,
-            binding.btnInlineCol2,
-            binding.btnInlineFontMinus,
-            binding.btnInlineFontPlus,
-            binding.btnInlinePyqAll,
-            binding.btnInlinePyqVvi,
-            binding.btnInlinePyqUnique,
-            binding.btnInlineInkFull,
-            binding.btnInlineInkEco,
-            binding.btnInlineInkBw
         ).forEach { btn ->
             btn.setTextColor(primaryInk)
             btn.strokeColor = ColorStateList.valueOf(borderColor)
         }
-        binding.btnInlineMoreStudio.setTextColor(accentColor)
-        syncInlinePrintBarViews()
+        binding.btnOpenPrintStudio.backgroundTintList = ColorStateList.valueOf(brandSolid)
+        binding.btnExitFullScreen.backgroundTintList = ColorStateList.valueOf(brandSolid)
 
-        populateDropdownAdapters()
+        renderNotesSubjectsLanding()
+        if (notesLevel == NotesLevel.UNITS) {
+            renderNotesUnitsBrowser()
+        }
         updateBookmarkButtonUi()
 
         binding.bottomNav.setBackgroundColor(panelBg)
@@ -479,6 +424,7 @@ class MainActivity : AppCompatActivity() {
         binding.bottomNav.itemTextColor = navIconColors
 
         binding.dashboardWebView.setBackgroundColor(surfaceBg)
+        binding.revisionWebView.setBackgroundColor(surfaceBg)
         binding.testsWebView.setBackgroundColor(surfaceBg)
         // notesWebView ALWAYS stays pure white #FFFFFF for A4 print fidelity
         binding.notesWebView.setBackgroundColor(Color.WHITE)
@@ -521,6 +467,7 @@ class MainActivity : AppCompatActivity() {
 
         setupCommon(binding.dashboardWebView, allowZoom = false, forceLightOnly = true)
         setupCommon(binding.notesWebView, allowZoom = true, forceLightOnly = true)
+        setupCommon(binding.revisionWebView, allowZoom = false, forceLightOnly = true)
         setupCommon(binding.testsWebView, allowZoom = false, forceLightOnly = true)
 
         binding.dashboardWebView.webViewClient = object : WebViewClient() {
@@ -543,6 +490,7 @@ class MainActivity : AppCompatActivity() {
                 if (request?.isForMainFrame == true) showWebViewError(view, "Dashboard")
             }
         }
+
         binding.notesWebView.webViewClient = object : WebViewClient() {
             override fun onRenderProcessGone(view: WebView?, detail: android.webkit.RenderProcessGoneDetail): Boolean =
                 handleWebViewRendererGone(view, "Notes")
@@ -573,6 +521,38 @@ class MainActivity : AppCompatActivity() {
                 }
             }
         }
+
+        binding.revisionWebView.webViewClient = object : WebViewClient() {
+            override fun onRenderProcessGone(view: WebView?, detail: android.webkit.RenderProcessGoneDetail): Boolean =
+                handleWebViewRendererGone(view, "Revision")
+
+            override fun onPageFinished(view: WebView?, url: String?) {
+                super.onPageFinished(view, url)
+                if (isFinishing || isDestroyed) return
+                revisionWebViewReady = true
+                binding.revisionLoadingIndicator.visibility = View.GONE
+                pushNativeStateToWebView(view)
+                val pending = pendingRevisionContext
+                if (pending != null) {
+                    pendingRevisionContext = null
+                    dispatchRevisionContextJs(pending.first, pending.second)
+                }
+            }
+
+            override fun onReceivedError(
+                view: WebView?,
+                request: WebResourceRequest?,
+                error: android.webkit.WebResourceError?
+            ) {
+                super.onReceivedError(view, request, error)
+                if (request?.isForMainFrame == true) {
+                    revisionWebViewReady = false
+                    binding.revisionLoadingIndicator.visibility = View.GONE
+                    showWebViewError(view, "Quick Revision")
+                }
+            }
+        }
+
         binding.testsWebView.webViewClient = object : WebViewClient() {
             override fun onRenderProcessGone(view: WebView?, detail: android.webkit.RenderProcessGoneDetail): Boolean =
                 handleWebViewRendererGone(view, "Practice sets")
@@ -617,6 +597,28 @@ class MainActivity : AppCompatActivity() {
         }
     }
 
+    private fun loadRevisionPortal() {
+        if (revisionPortalLoaded || revisionPortalLoadJob?.isActive == true || isFinishing || isDestroyed) return
+        binding.revisionLoadingIndicator.visibility = View.VISIBLE
+        revisionPortalLoadJob = lifecycleScope.launch {
+            try {
+                withContext(Dispatchers.IO) {
+                    repository.getSubjectsIndexRawJson()
+                }
+                if (isFinishing || isDestroyed) return@launch
+                revisionPortalLoaded = true
+                binding.revisionWebView.loadUrl(OtaBundleManager.resolveExamPortalUrl(this@MainActivity, "revision"))
+            } catch (ex: kotlinx.coroutines.CancellationException) {
+                throw ex
+            } catch (ex: Exception) {
+                revisionPortalLoaded = false
+                binding.revisionLoadingIndicator.visibility = View.GONE
+                Log.e("MainActivity", "Unable to load Quick Revision portal", ex)
+                showActionError("Quick Revision could not be loaded.")
+            }
+        }
+    }
+
     private fun loadTestsPortal() {
         if (testsPortalLoaded || testsPortalLoadJob?.isActive == true || isFinishing || isDestroyed) return
         binding.testsLoadingIndicator.visibility = View.VISIBLE
@@ -643,6 +645,11 @@ class MainActivity : AppCompatActivity() {
         Log.e("MainActivity", "$section WebView renderer exited")
         when (section) {
             "Dashboard" -> dashboardWebViewReady = false
+            "Revision" -> {
+                revisionWebViewReady = false
+                revisionPortalLoaded = false
+                binding.revisionLoadingIndicator.visibility = View.GONE
+            }
             "Notes" -> {
                 notesDocumentReady = false
                 notesRenderedOnce = false
@@ -689,7 +696,6 @@ class MainActivity : AppCompatActivity() {
 
     private fun setupTopBar() {
         applyMediumLocalizationToChrome()
-
         setSafeClickListener(binding.btnOpenSettings, "Open Settings") {
             openSettingsScreen()
         }
@@ -718,228 +724,467 @@ class MainActivity : AppCompatActivity() {
         }
     }
 
-    private fun updateInlinePrintToggleButtonLabel() {
-        val isEn = printState.studyMedium == StudyMedium.ENGLISH
-        val expanded = binding.layoutInlinePrintBar.visibility == View.VISIBLE
-        val arrow = if (expanded) "▴" else "▾"
-        binding.btnToggleInlinePrint.text = if (isEn) "🎛️ Print Controls $arrow" else "🎛️ प्रिंट कंट्रोल $arrow"
-    }
-
     private fun applyMediumLocalizationToChrome() {
         val isEn = printState.studyMedium == StudyMedium.ENGLISH
-        updateTopBarTitleForTab(activeTabId)
+        binding.tvTopBarTitle.text = if (isEn) getString(R.string.app_name) else getString(R.string.app_name_hi)
         binding.bottomNav.menu.findItem(R.id.nav_dashboard)?.title = if (isEn) "Dashboard" else "डैशबोर्ड"
         binding.bottomNav.menu.findItem(R.id.nav_notes)?.title = if (isEn) "A4 Notes" else "A4 नोट्स"
-        binding.bottomNav.menu.findItem(R.id.nav_tests)?.title = if (isEn) "Tests & Sets" else "टेस्ट व सेट्स"
-        updateInlinePrintToggleButtonLabel()
-        binding.btnNotesExportPdf.text = if (isEn) "📄 A4 PDF" else "📄 A4 पीडीएफ"
-        binding.btnJumpTheory.text = if (isEn) "Theory & Facts" else "थ्योरी व नोट्स"
+        binding.bottomNav.menu.findItem(R.id.nav_revision)?.title = if (isEn) "Revision" else "रिवीज़न"
+        binding.bottomNav.menu.findItem(R.id.nav_tests)?.title = if (isEn) "Tests" else "टेस्ट व सेट्स"
+
+        binding.tvNotesLandingTitle.text = if (isEn) "A4 Notes & PDF Studio" else "A4 नोट्स और PDF स्टूडियो"
+        binding.tvNotesLandingSub.text = if (isEn) {
+            "Choose a subject to explore units and open clean A4 study sheets."
+        } else {
+            "इकाइयाँ और अध्याय देखने के लिए कोई विषय चुनें।"
+        }
+        binding.btnNotesBackToSubjects.text = if (isEn) "← Subjects" else "← विषय"
+        binding.btnOpenMultiChapterPicker.text = if (isEn) "☑ Multi" else "☑ कई अध्याय"
+        binding.btnOpenFullBook.text = if (isEn) "Full Book" else "पूरी पुस्तक"
+        binding.btnOpenPrintStudio.text = if (isEn) "🖨️ Print Studio" else "🖨️ प्रिंट स्टूडियो"
+        binding.btnJumpTheory.text = if (isEn) "Theory" else "थ्योरी"
         binding.btnJumpTables.text = if (isEn) "Tables & SVGs" else "सारणी व चित्र"
         binding.btnJumpPyqs.text = if (isEn) "2011–2026 PYQs" else "2011–2026 PYQ"
         binding.btnToggleChapterSearch.text = if (isEn) "🔍 Search" else "🔍 खोजें"
         binding.etChapterSearchInput.hint = if (isEn) "Search inside chapter..." else "अध्याय में खोजें..."
-        syncInlinePrintBarViews()
+        binding.btnExitFullScreen.text = if (isEn) "✕ Exit Full Screen" else "✕ फुल स्क्रीन बंद करें"
     }
 
-    private fun updateTopBarTitleForTab(tabId: Int) {
+    private fun showNotesLevel(level: NotesLevel) {
+        if (level != NotesLevel.READER && isFullScreenReading) {
+            toggleFullScreenReadingMode(false)
+        }
+        notesLevel = level
+        binding.notesSubjectsLanding.visibility = if (level == NotesLevel.SUBJECTS) View.VISIBLE else View.GONE
+        binding.notesUnitsBrowser.visibility = if (level == NotesLevel.UNITS) View.VISIBLE else View.GONE
+        binding.notesReaderStage.visibility = if (level == NotesLevel.READER) View.VISIBLE else View.GONE
+
+        when (level) {
+            NotesLevel.SUBJECTS -> renderNotesSubjectsLanding()
+            NotesLevel.UNITS -> renderNotesUnitsBrowser()
+            NotesLevel.READER -> {
+                updateChapterUnitPickerLabel()
+                updateBookmarkButtonUi()
+            }
+        }
+    }
+
+    private fun toggleFullScreenReadingMode(enabled: Boolean) {
+        isFullScreenReading = enabled
+        binding.topAppBar.visibility = if (enabled) View.GONE else View.VISIBLE
+        binding.bottomNav.visibility = if (enabled) View.GONE else View.VISIBLE
+        binding.notesReaderControlBar.visibility = if (enabled) View.GONE else View.VISIBLE
+        binding.notesControlDivider.visibility = if (enabled) View.GONE else View.VISIBLE
+        binding.btnExitFullScreen.visibility = if (enabled) View.VISIBLE else View.GONE
+    }
+
+    private fun renderNotesSubjectsLanding() {
+        val container = binding.notesSubjectsGrid
+        container.removeAllViews()
+        val visible = visibleSubjectSummaries()
+        if (visible.isEmpty()) return
+
+        val dark = AppPreferences.isDarkThemeActive(this)
         val isEn = printState.studyMedium == StudyMedium.ENGLISH
-        binding.tvTopBarTitle.text = when (tabId) {
-            R.id.nav_notes -> if (isEn) "A4 Notes & PDF" else "A4 नोट्स और PDF"
-            R.id.nav_tests -> if (isEn) "Live Test & Sets" else "लाइव टेस्ट और मॉडल सेट्स"
-            else -> if (isEn) "Test Dashboard" else "टेस्ट डैशबोर्ड"
+        val cardBg = if (dark) Color.parseColor("#0B0C0E") else Color.WHITE
+        val cardStroke = if (dark) Color.parseColor("#222222") else ContextCompat.getColor(this, R.color.border_light)
+        val primaryInk = if (dark) Color.WHITE else ContextCompat.getColor(this, R.color.text_primary_light)
+        val secondaryInk = if (dark) Color.parseColor("#9CA3AF") else ContextCompat.getColor(this, R.color.text_secondary_light)
+        val accentInk = if (dark) Color.parseColor("#5EEAD4") else ContextCompat.getColor(this, R.color.brand_topbar)
+        val badgeBg = if (dark) Color.parseColor("#0F2E34") else ContextCompat.getColor(this, R.color.brand_teal_soft)
+
+        val dp = resources.displayMetrics.density
+        val gap = (10 * dp).roundToInt()
+
+        var i = 0
+        while (i < visible.size) {
+            val row = LinearLayout(this).apply {
+                orientation = LinearLayout.HORIZONTAL
+                layoutParams = LinearLayout.LayoutParams(
+                    LinearLayout.LayoutParams.MATCH_PARENT,
+                    LinearLayout.LayoutParams.WRAP_CONTENT
+                ).apply { bottomMargin = gap }
+            }
+
+            for (col in 0..1) {
+                val sub = visible.getOrNull(i + col)
+                if (sub == null) {
+                    val spacer = View(this).apply {
+                        layoutParams = LinearLayout.LayoutParams(0, 1, 1f).apply {
+                            if (col == 1) marginStart = gap
+                        }
+                    }
+                    row.addView(spacer)
+                    continue
+                }
+
+                val card = MaterialCardView(this).apply {
+                    layoutParams = LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f).apply {
+                        if (col == 1) marginStart = gap
+                    }
+                    radius = 12 * dp
+                    cardElevation = 0f
+                    strokeWidth = (1 * dp).roundToInt().coerceAtLeast(1)
+                    setCardBackgroundColor(cardBg)
+                    strokeColor = cardStroke
+                    isClickable = true
+                    isFocusable = true
+                    setOnClickListener {
+                        runUiSafely("Open subject units") {
+                            openSubjectUnitsBrowser(sub)
+                        }
+                    }
+                }
+
+                val inner = LinearLayout(this).apply {
+                    orientation = LinearLayout.VERTICAL
+                    val pad = (13 * dp).roundToInt()
+                    setPadding(pad, pad, pad, pad)
+                }
+
+                val codePill = TextView(this).apply {
+                    text = sub.shortCode
+                    setTextColor(accentInk)
+                    setBackgroundColor(badgeBg)
+                    setTextSize(TypedValue.COMPLEX_UNIT_SP, 10.5f)
+                    setTypeface(null, Typeface.BOLD)
+                    setPadding((7 * dp).roundToInt(), (2 * dp).roundToInt(), (7 * dp).roundToInt(), (2 * dp).roundToInt())
+                    layoutParams = LinearLayout.LayoutParams(
+                        LinearLayout.LayoutParams.WRAP_CONTENT,
+                        LinearLayout.LayoutParams.WRAP_CONTENT
+                    )
+                }
+
+                val isUrdu = sub.id == "urdu"
+                val titleView = TextView(this).apply {
+                    text = when {
+                        isUrdu -> sub.nameHindi
+                        isEn -> sub.nameEnglish
+                        else -> sub.nameHindi
+                    }
+                    setTextColor(primaryInk)
+                    setTextSize(TypedValue.COMPLEX_UNIT_SP, 15f)
+                    setTypeface(null, Typeface.BOLD)
+                    maxLines = 2
+                    layoutParams = LinearLayout.LayoutParams(
+                        LinearLayout.LayoutParams.MATCH_PARENT,
+                        LinearLayout.LayoutParams.WRAP_CONTENT
+                    ).apply { topMargin = (8 * dp).roundToInt() }
+                }
+
+                val metaView = TextView(this).apply {
+                    val unitCount = sub.units.size
+                    val chCount = sub.chapterSummaries.size
+                    text = if (isEn) {
+                        "$unitCount Units · $chCount Chapters"
+                    } else {
+                        "$unitCount इकाइयाँ · $chCount अध्याय"
+                    }
+                    setTextColor(secondaryInk)
+                    setTextSize(TypedValue.COMPLEX_UNIT_SP, 11.5f)
+                    layoutParams = LinearLayout.LayoutParams(
+                        LinearLayout.LayoutParams.MATCH_PARENT,
+                        LinearLayout.LayoutParams.WRAP_CONTENT
+                    ).apply { topMargin = (4 * dp).roundToInt() }
+                }
+
+                val marksView = TextView(this).apply {
+                    text = sub.totalMarksLabel
+                    setTextColor(accentInk)
+                    setTextSize(TypedValue.COMPLEX_UNIT_SP, 11f)
+                    setTypeface(null, Typeface.BOLD)
+                    layoutParams = LinearLayout.LayoutParams(
+                        LinearLayout.LayoutParams.MATCH_PARENT,
+                        LinearLayout.LayoutParams.WRAP_CONTENT
+                    ).apply { topMargin = (4 * dp).roundToInt() }
+                }
+
+                inner.addView(codePill)
+                inner.addView(titleView)
+                inner.addView(metaView)
+                inner.addView(marksView)
+                card.addView(inner)
+                row.addView(card)
+            }
+            container.addView(row)
+            i += 2
         }
     }
 
-    private fun persistAndRenderPrintState() {
-        AppPreferences.savePrintState(this, printState)
-        syncInlinePrintBarViews()
-        activeStudioBinding?.let { syncStudioModalViews(it) }
-        if (activeSubject != null && activeTabId == R.id.nav_notes) {
-            renderNotesDocument()
+    private fun openSubjectUnitsBrowser(summary: SubjectSummaryModel) {
+        activeSubjectSummary = summary
+        if (activeSubject?.id != summary.id) {
+            activeSubject = summary.toFullModel(emptyList())
+        }
+        expandedUnitIds.clear()
+        customSelectedChapterIds.clear()
+        showNotesLevel(NotesLevel.UNITS)
+    }
+
+    private fun renderNotesUnitsBrowser() {
+        val summary = activeSubjectSummary ?: return
+        val container = binding.notesUnitsContainer
+        container.removeAllViews()
+
+        val dark = AppPreferences.isDarkThemeActive(this)
+        val isEn = printState.studyMedium == StudyMedium.ENGLISH
+        val isUrdu = summary.id == "urdu"
+        val useEnglish = !isUrdu && (summary.id == "english" || (isEn && AppPreferences.supportsMediumToggle(summary.id)))
+
+        binding.tvNotesUnitsSubjectTitle.text = when {
+            isUrdu -> summary.nameHindi
+            useEnglish -> summary.nameEnglish
+            else -> summary.nameHindi
+        }
+
+        val cardBg = if (dark) Color.parseColor("#0B0C0E") else Color.WHITE
+        val cardStroke = if (dark) Color.parseColor("#222222") else ContextCompat.getColor(this, R.color.border_light)
+        val dividerCol = if (dark) Color.parseColor("#1F2937") else ContextCompat.getColor(this, R.color.border_light)
+        val primaryInk = if (dark) Color.WHITE else ContextCompat.getColor(this, R.color.text_primary_light)
+        val secondaryInk = if (dark) Color.parseColor("#9CA3AF") else ContextCompat.getColor(this, R.color.text_secondary_light)
+        val accentInk = if (dark) Color.parseColor("#5EEAD4") else ContextCompat.getColor(this, R.color.brand_topbar)
+
+        val dp = resources.displayMetrics.density
+
+        if (summary.units.isNotEmpty()) {
+            for (unit in summary.units) {
+                val unitChapters = summary.chapterSummaries.filter { unit.chapterIds.contains(it.id) }
+                val isExpanded = expandedUnitIds.contains(unit.id)
+
+                val unitCard = MaterialCardView(this).apply {
+                    layoutParams = LinearLayout.LayoutParams(
+                        LinearLayout.LayoutParams.MATCH_PARENT,
+                        LinearLayout.LayoutParams.WRAP_CONTENT
+                    ).apply { bottomMargin = (10 * dp).roundToInt() }
+                    radius = 12 * dp
+                    cardElevation = 0f
+                    strokeWidth = (1 * dp).roundToInt().coerceAtLeast(1)
+                    setCardBackgroundColor(cardBg)
+                    strokeColor = cardStroke
+                }
+
+                val cardBody = LinearLayout(this).apply {
+                    orientation = LinearLayout.VERTICAL
+                }
+
+                // Unit Header Row (tap to expand/collapse chapters)
+                val headerRow = LinearLayout(this).apply {
+                    orientation = LinearLayout.HORIZONTAL
+                    gravity = Gravity.CENTER_VERTICAL
+                    val padH = (12 * dp).roundToInt()
+                    val padV = (11 * dp).roundToInt()
+                    setPadding(padH, padV, padH, padV)
+                    isClickable = true
+                    isFocusable = true
+                    setOnClickListener {
+                        if (expandedUnitIds.contains(unit.id)) expandedUnitIds.remove(unit.id)
+                        else expandedUnitIds.add(unit.id)
+                        renderNotesUnitsBrowser()
+                    }
+                }
+
+                val chevron = TextView(this).apply {
+                    text = if (isExpanded) "▾" else "▸"
+                    setTextColor(accentInk)
+                    setTextSize(TypedValue.COMPLEX_UNIT_SP, 15f)
+                    setTypeface(null, Typeface.BOLD)
+                    setPadding(0, 0, (8 * dp).roundToInt(), 0)
+                }
+
+                val textCol = LinearLayout(this).apply {
+                    orientation = LinearLayout.VERTICAL
+                    layoutParams = LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f)
+                }
+
+                val unitTitle = TextView(this).apply {
+                    text = when {
+                        isUrdu -> "${unit.roman}: ${unit.titleHindi}"
+                        useEnglish -> "Unit ${unit.roman}: ${unit.titleEnglish.ifBlank { unit.titleHindi }}"
+                        else -> "इकाई ${unit.roman}: ${unit.titleHindi}"
+                    }
+                    layoutDirection = if (isUrdu) View.LAYOUT_DIRECTION_RTL else View.LAYOUT_DIRECTION_LTR
+                    setTextColor(primaryInk)
+                    setTextSize(TypedValue.COMPLEX_UNIT_SP, 13.5f)
+                    setTypeface(null, Typeface.BOLD)
+                }
+
+                val unitMeta = TextView(this).apply {
+                    text = if (useEnglish) {
+                        "${unitChapters.size} Chapters · ${unit.bsebWeightage}"
+                    } else {
+                        "${unitChapters.size} अध्याय · ${unit.bsebWeightage}"
+                    }
+                    setTextColor(secondaryInk)
+                    setTextSize(TypedValue.COMPLEX_UNIT_SP, 11.5f)
+                    setPadding(0, (2 * dp).roundToInt(), 0, 0)
+                }
+
+                textCol.addView(unitTitle)
+                textCol.addView(unitMeta)
+
+                val btnReadUnit = MaterialButton(this, null, com.google.android.material.R.attr.materialButtonOutlinedStyle).apply {
+                    text = if (useEnglish) "Read Unit" else "इकाई पढ़ें"
+                    setTextSize(TypedValue.COMPLEX_UNIT_SP, 10.5f)
+                    setTextColor(accentInk)
+                    strokeColor = ColorStateList.valueOf(accentInk)
+                    cornerRadius = (8 * dp).roundToInt()
+                    insetTop = 0
+                    insetBottom = 0
+                    minWidth = 0
+                    minimumWidth = 0
+                    val pH = (9 * dp).roundToInt()
+                    setPadding(pH, 0, pH, 0)
+                    layoutParams = LinearLayout.LayoutParams(
+                        LinearLayout.LayoutParams.WRAP_CONTENT,
+                        (30 * dp).roundToInt()
+                    ).apply { marginStart = (8 * dp).roundToInt() }
+                    setOnClickListener {
+                        runUiSafely("Open unit notes") {
+                            activeScope = ExportScope.UNIT
+                            activeUnitId = unit.id
+                            activeChapterId = unitChapters.firstOrNull()?.id ?: activeChapterId
+                            openNotesReaderForCurrentSelection()
+                        }
+                    }
+                }
+
+                headerRow.addView(chevron)
+                headerRow.addView(textCol)
+                headerRow.addView(btnReadUnit)
+                cardBody.addView(headerRow)
+
+                if (isExpanded) {
+                    val divider = View(this).apply {
+                        layoutParams = LinearLayout.LayoutParams(
+                            LinearLayout.LayoutParams.MATCH_PARENT,
+                            (1 * dp).roundToInt().coerceAtLeast(1)
+                        )
+                        setBackgroundColor(dividerCol)
+                    }
+                    cardBody.addView(divider)
+
+                    for (ch in unitChapters) {
+                        val chRow = LinearLayout(this).apply {
+                            orientation = LinearLayout.HORIZONTAL
+                            gravity = Gravity.CENTER_VERTICAL
+                            val pH = (14 * dp).roundToInt()
+                            val pV = (10 * dp).roundToInt()
+                            setPadding(pH, pV, pH, pV)
+                            isClickable = true
+                            isFocusable = true
+                            setOnClickListener {
+                                runUiSafely("Open chapter notes") {
+                                    activeScope = ExportScope.SINGLE
+                                    activeUnitId = unit.id
+                                    activeChapterId = ch.id
+                                    openNotesReaderForCurrentSelection()
+                                }
+                            }
+                        }
+
+                        val chTitle = TextView(this).apply {
+                            text = when {
+                                isUrdu -> "سبق ${ch.id}. ${ch.titleHindi}"
+                                useEnglish -> "Ch ${ch.id}. ${ch.titleEnglish.ifBlank { ch.titleHindi }}"
+                                else -> "Ch ${ch.id}. ${ch.titleHindi}"
+                            }
+                            layoutDirection = if (isUrdu) View.LAYOUT_DIRECTION_RTL else View.LAYOUT_DIRECTION_LTR
+                            setTextColor(primaryInk)
+                            setTextSize(TypedValue.COMPLEX_UNIT_SP, 13f)
+                            layoutParams = LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f)
+                        }
+
+                        val chArrow = TextView(this).apply {
+                            text = "→"
+                            setTextColor(accentInk)
+                            setTextSize(TypedValue.COMPLEX_UNIT_SP, 13f)
+                            setPadding((8 * dp).roundToInt(), 0, 0, 0)
+                        }
+
+                        chRow.addView(chTitle)
+                        chRow.addView(chArrow)
+                        cardBody.addView(chRow)
+                    }
+                }
+
+                unitCard.addView(cardBody)
+                container.addView(unitCard)
+            }
+        } else {
+            for (ch in summary.chapterSummaries) {
+                val card = MaterialCardView(this).apply {
+                    layoutParams = LinearLayout.LayoutParams(
+                        LinearLayout.LayoutParams.MATCH_PARENT,
+                        LinearLayout.LayoutParams.WRAP_CONTENT
+                    ).apply { bottomMargin = (8 * dp).roundToInt() }
+                    radius = 10 * dp
+                    cardElevation = 0f
+                    strokeWidth = (1 * dp).roundToInt().coerceAtLeast(1)
+                    setCardBackgroundColor(cardBg)
+                    strokeColor = cardStroke
+                    setOnClickListener {
+                        runUiSafely("Open chapter notes") {
+                            activeScope = ExportScope.SINGLE
+                            activeChapterId = ch.id
+                            activeUnitId = ch.unitId
+                            openNotesReaderForCurrentSelection()
+                        }
+                    }
+                }
+                val tv = TextView(this).apply {
+                    text = when {
+                        isUrdu -> "سبق ${ch.id}. ${ch.titleHindi}"
+                        useEnglish -> "Ch ${ch.id}. ${ch.titleEnglish.ifBlank { ch.titleHindi }}"
+                        else -> "Ch ${ch.id}. ${ch.titleHindi}"
+                    }
+                    setTextColor(primaryInk)
+                    setTextSize(TypedValue.COMPLEX_UNIT_SP, 13.5f)
+                    val p = (12 * dp).roundToInt()
+                    setPadding(p, p, p, p)
+                }
+                card.addView(tv)
+                container.addView(card)
+            }
         }
     }
 
-    private fun syncInlinePrintBarViews() {
-        isSyncingInlinePrintBar = true
-        try {
-            binding.inlineFontToggleGroup.check(
-                if (printState.useHandwrittenFont) R.id.btnInlineFontKalam else R.id.btnInlineFontClean
-            )
-            binding.inlineColToggleGroup.check(
-                if (printState.columnCount == 1) R.id.btnInlineCol1 else R.id.btnInlineCol2
-            )
-            binding.tvInlineFontSize.text = "${printState.fontSizePx.roundToInt()}px"
-            binding.inlinePyqToggleGroup.check(
-                when (printState.pyqFilterMode) {
-                    PyqFilterMode.REPEATED_VVI -> R.id.btnInlinePyqVvi
-                    PyqFilterMode.UNIQUE_ONLY -> R.id.btnInlinePyqUnique
-                    PyqFilterMode.ALL -> R.id.btnInlinePyqAll
-                }
-            )
-            binding.inlineInkToggleGroup.check(
-                when (printState.inkMode) {
-                    InkMode.ECO_COLOR -> R.id.btnInlineInkEco
-                    InkMode.PURE_BW -> R.id.btnInlineInkBw
-                    InkMode.FULL_COLOR -> R.id.btnInlineInkFull
-                }
-            )
-
-            val dark = AppPreferences.isDarkThemeActive(this)
-            val activeAccent = if (dark) Color.parseColor("#5EEAD4") else ContextCompat.getColor(this, R.color.brand_topbar)
-            val mutedInk = if (dark) Color.parseColor("#9CA3AF") else ContextCompat.getColor(this, R.color.text_secondary_light)
-            val borderColor = if (dark) Color.parseColor("#222222") else ContextCompat.getColor(this, R.color.border_light)
-
-            fun styleToggleBtn(btn: com.google.android.material.button.MaterialButton, on: Boolean, label: String) {
-                btn.text = if (on) "✓ $label" else label
-                btn.setTextColor(if (on) activeAccent else mutedInk)
-                btn.strokeColor = ColorStateList.valueOf(if (on) activeAccent else borderColor)
-            }
-
-            val pyqsOn = printState.includeObjectivePyqs || printState.includeShortPyqs || printState.includeLongPyqs
-            val isEn = printState.studyMedium == StudyMedium.ENGLISH
-            styleToggleBtn(binding.btnInlineToggleTheory, printState.includeTheory, if (isEn) "Theory" else "थ्योरी")
-            styleToggleBtn(binding.btnInlineToggleDiagrams, printState.includeDiagrams, if (isEn) "Diagrams" else "चित्र/ग्राफ़")
-            styleToggleBtn(binding.btnInlineTogglePyqs, pyqsOn, "PYQs")
-            styleToggleBtn(binding.btnInlineToggleHideAns, printState.hideAnswers, if (isEn) "Hide Ans" else "उत्तर छिपाएँ")
-            binding.btnInlineMoreStudio.text = if (isEn) "More ⚙" else "अधिक ⚙"
-        } finally {
-            isSyncingInlinePrintBar = false
-        }
+    private fun openNotesReaderForCurrentSelection() {
+        showNotesLevel(NotesLevel.READER)
+        loadSelectedSubjectChapters()
     }
 
-    private fun setupNotesDropdownBarAndUtilities() {
-        binding.spinnerSubject.onItemSelectedListener = object : AdapterView.OnItemSelectedListener {
-            override fun onItemSelected(parent: AdapterView<*>?, view: View?, position: Int, id: Long) {
-                if (suppressSpinnerCallbacks) return
-                val selected = visibleSubjectSummaries().getOrNull(position) ?: return
-                if (selected.id != activeSubject?.id) {
-                    loadSubject(selected.id, initialChapterId = 1, switchToNotes = false)
-                }
-            }
-
-            override fun onNothingSelected(parent: AdapterView<*>?) = Unit
+    private fun setupNotesNavigationAndUtilities() {
+        setSafeClickListener(binding.btnNotesBackToSubjects, "Back to subjects") {
+            showNotesLevel(NotesLevel.SUBJECTS)
         }
 
-        binding.spinnerScope.onItemSelectedListener = object : AdapterView.OnItemSelectedListener {
-            override fun onItemSelected(parent: AdapterView<*>?, view: View?, position: Int, id: Long) {
-                if (suppressSpinnerCallbacks) return
-                val nextScope = when (position) {
-                    1 -> ExportScope.UNIT
-                    2 -> ExportScope.BOOK
-                    else -> ExportScope.SINGLE
-                }
-                if (nextScope != activeScope) {
-                    activeScope = nextScope
-                    updateChapterUnitPickerLabel()
-                    loadSelectedSubjectChapters()
-                }
-            }
+        setSafeClickListener(binding.btnOpenMultiChapterPicker, "Open multi-chapter picker") {
+            showSearchableChapterUnitPicker()
+        }
 
-            override fun onNothingSelected(parent: AdapterView<*>?) = Unit
+        setSafeClickListener(binding.btnOpenFullBook, "Open full book") {
+            activeScope = ExportScope.BOOK
+            openNotesReaderForCurrentSelection()
+        }
+
+        setSafeClickListener(binding.btnNotesBackToUnits, "Back to units") {
+            closeChapterSearchBar()
+            showNotesLevel(NotesLevel.UNITS)
         }
 
         setSafeClickListener(binding.btnChapterUnitPicker, "Open chapter selector") {
             showSearchableChapterUnitPicker()
         }
 
-        setSafeClickListener(binding.btnToggleInlinePrint, "Toggle inline print controls") {
-            val showing = binding.layoutInlinePrintBar.visibility == View.VISIBLE
-            binding.layoutInlinePrintBar.visibility = if (showing) View.GONE else View.VISIBLE
-            updateInlinePrintToggleButtonLabel()
-            if (!showing) syncInlinePrintBarViews()
+        setSafeClickListener(binding.btnToggleFullScreen, "Toggle full-screen reading") {
+            toggleFullScreenReadingMode(!isFullScreenReading)
         }
 
-        setSafeClickListener(binding.btnNotesExportPdf, "Export A4 PDF") {
-            runWhenNotesReady { triggerPrintManagerExport() }
+        setSafeClickListener(binding.btnExitFullScreen, "Exit full-screen reading") {
+            toggleFullScreenReadingMode(false)
         }
 
-        binding.inlineFontToggleGroup.addOnButtonCheckedListener { _, checkedId, isChecked ->
-            if (!isChecked || isSyncingInlinePrintBar) return@addOnButtonCheckedListener
-            runUiSafely("Change font style") {
-                val handwritten = checkedId == R.id.btnInlineFontKalam
-                if (handwritten != printState.useHandwrittenFont) {
-                    printState = printState.copy(useHandwrittenFont = handwritten)
-                    persistAndRenderPrintState()
-                }
-            }
-        }
-
-        binding.inlineColToggleGroup.addOnButtonCheckedListener { _, checkedId, isChecked ->
-            if (!isChecked || isSyncingInlinePrintBar) return@addOnButtonCheckedListener
-            runUiSafely("Change column layout") {
-                val cols = if (checkedId == R.id.btnInlineCol1) 1 else 2
-                if (cols != printState.columnCount) {
-                    printState = printState.copy(columnCount = cols)
-                    persistAndRenderPrintState()
-                }
-            }
-        }
-
-        setSafeClickListener(binding.btnInlineFontMinus, "Decrease font size") {
-            val next = (printState.fontSizePx - 0.5f).coerceIn(8.5f, 14.5f)
-            printState = printState.copy(fontSizePx = next)
-            persistAndRenderPrintState()
-        }
-
-        setSafeClickListener(binding.btnInlineFontPlus, "Increase font size") {
-            val next = (printState.fontSizePx + 0.5f).coerceIn(8.5f, 14.5f)
-            printState = printState.copy(fontSizePx = next)
-            persistAndRenderPrintState()
-        }
-
-        binding.inlinePyqToggleGroup.addOnButtonCheckedListener { _, checkedId, isChecked ->
-            if (!isChecked || isSyncingInlinePrintBar) return@addOnButtonCheckedListener
-            runUiSafely("Change PYQ filter") {
-                val mode = when (checkedId) {
-                    R.id.btnInlinePyqVvi -> PyqFilterMode.REPEATED_VVI
-                    R.id.btnInlinePyqUnique -> PyqFilterMode.UNIQUE_ONLY
-                    else -> PyqFilterMode.ALL
-                }
-                if (mode != printState.pyqFilterMode) {
-                    printState = printState.copy(pyqFilterMode = mode)
-                    persistAndRenderPrintState()
-                }
-            }
-        }
-
-        binding.inlineInkToggleGroup.addOnButtonCheckedListener { _, checkedId, isChecked ->
-            if (!isChecked || isSyncingInlinePrintBar) return@addOnButtonCheckedListener
-            runUiSafely("Change PDF color mode") {
-                val mode = when (checkedId) {
-                    R.id.btnInlineInkEco -> InkMode.ECO_COLOR
-                    R.id.btnInlineInkBw -> InkMode.PURE_BW
-                    else -> InkMode.FULL_COLOR
-                }
-                if (mode != printState.inkMode) {
-                    printState = printState.copy(inkMode = mode)
-                    persistAndRenderPrintState()
-                }
-            }
-        }
-
-        setSafeClickListener(binding.btnInlineToggleTheory, "Toggle Theory section") {
-            printState = printState.copy(includeTheory = !printState.includeTheory)
-            persistAndRenderPrintState()
-        }
-        setSafeClickListener(binding.btnInlineToggleDiagrams, "Toggle Diagrams section") {
-            printState = printState.copy(includeDiagrams = !printState.includeDiagrams)
-            persistAndRenderPrintState()
-        }
-        setSafeClickListener(binding.btnInlineTogglePyqs, "Toggle PYQs section") {
-            val currentlyOn = printState.includeObjectivePyqs || printState.includeShortPyqs || printState.includeLongPyqs
-            val nextOn = !currentlyOn
-            printState = printState.copy(
-                includeObjectivePyqs = nextOn,
-                includeShortPyqs = nextOn,
-                includeLongPyqs = nextOn
-            )
-            persistAndRenderPrintState()
-        }
-        setSafeClickListener(binding.btnInlineToggleHideAns, "Toggle Hide Answers") {
-            printState = printState.copy(hideAnswers = !printState.hideAnswers)
-            persistAndRenderPrintState()
-        }
-        setSafeClickListener(binding.btnInlineMoreStudio, "Open full Print Studio") {
+        setSafeClickListener(binding.btnOpenPrintStudio, "Open Print Studio") {
             showPrintStudioModal()
         }
 
@@ -1005,7 +1250,6 @@ class MainActivity : AppCompatActivity() {
                 ).show()
             }
         }
-
     }
 
     private fun closeChapterSearchBar() {
@@ -1030,30 +1274,39 @@ class MainActivity : AppCompatActivity() {
     }
 
     private fun updateChapterUnitPickerLabel() {
-        val sub = activeSubject
-        if (sub == null) {
+        val summary = activeSubjectSummary
+        if (summary == null) {
             binding.tvActiveChapterUnitLabel.text = "Select Chapter"
             return
         }
-        val chapterSummaries = activeSubjectSummary?.chapterSummaries.orEmpty()
-        val isUrdu = sub.id == "urdu"
-        val useEnglish = printState.studyMedium == StudyMedium.ENGLISH && AppPreferences.supportsMediumToggle(sub.id)
+        val chapterSummaries = summary.chapterSummaries
+        val isUrdu = summary.id == "urdu"
+        val useEnglish = !isUrdu &&
+            (summary.id == "english" || (printState.studyMedium == StudyMedium.ENGLISH && AppPreferences.supportsMediumToggle(summary.id)))
         val label = when (activeScope) {
             ExportScope.BOOK -> when {
-                isUrdu -> "${sub.nameHindi} · مکمل کتاب (${chapterSummaries.size} اسباق)"
-                useEnglish -> "${sub.nameEnglish} · Complete Book (${chapterSummaries.size} Chapters)"
-                else -> "${sub.nameHindi} · पूरी पुस्तक (${chapterSummaries.size} Chapters)"
+                isUrdu -> "${summary.nameHindi} · مکمل کتاب (${chapterSummaries.size})"
+                useEnglish -> "${summary.nameEnglish} · Full Book (${chapterSummaries.size} Ch)"
+                else -> "${summary.nameHindi} · पूरी पुस्तक (${chapterSummaries.size} अध्याय)"
+            }
+            ExportScope.CUSTOM -> {
+                val count = customSelectedChapterIds.size.coerceAtLeast(1)
+                when {
+                    isUrdu -> "${summary.nameHindi} · $count منتخب اسباق"
+                    useEnglish -> "${summary.nameEnglish} · $count Selected Chapters"
+                    else -> "${summary.nameHindi} · $count चयनित अध्याय"
+                }
             }
             ExportScope.UNIT -> {
-                val u = sub.units.firstOrNull { it.id == activeUnitId } ?: sub.units.firstOrNull()
+                val u = summary.units.firstOrNull { it.id == activeUnitId } ?: summary.units.firstOrNull()
                 if (u != null) {
                     when {
-                        isUrdu -> "${u.roman}: ${u.titleHindi} (${u.bsebWeightage})"
-                        useEnglish -> "Unit ${u.roman}: ${u.titleEnglish.ifBlank { u.titleHindi }} (${u.bsebWeightage})"
-                        else -> "इकाई ${u.roman}: ${u.titleHindi} (${u.bsebWeightage})"
+                        isUrdu -> "${u.roman}: ${u.titleHindi}"
+                        useEnglish -> "Unit ${u.roman}: ${u.titleEnglish.ifBlank { u.titleHindi }}"
+                        else -> "इकाई ${u.roman}: ${u.titleHindi}"
                     }
                 } else {
-                    if (useEnglish) sub.nameEnglish else sub.nameHindi
+                    if (useEnglish) summary.nameEnglish else summary.nameHindi
                 }
             }
             ExportScope.SINGLE -> {
@@ -1066,7 +1319,7 @@ class MainActivity : AppCompatActivity() {
                         else -> "Ch ${ch.id}. ${ch.titleHindi}"
                     }
                 } else {
-                    if (useEnglish) sub.nameEnglish else sub.nameHindi
+                    if (useEnglish) summary.nameEnglish else summary.nameHindi
                 }
             }
         }
@@ -1097,17 +1350,14 @@ class MainActivity : AppCompatActivity() {
     }
 
     private fun pushNativeStateToWebViews() {
-        if (dashboardWebViewReady) {
-            pushNativeStateToWebView(binding.dashboardWebView)
-        }
-        if (testsWebViewReady) {
-            pushNativeStateToWebView(binding.testsWebView)
-        }
+        if (dashboardWebViewReady) pushNativeStateToWebView(binding.dashboardWebView)
+        if (revisionWebViewReady) pushNativeStateToWebView(binding.revisionWebView)
+        if (testsWebViewReady) pushNativeStateToWebView(binding.testsWebView)
     }
 
     private fun updateBookmarkButtonUi() {
-        val sub = activeSubject ?: return
-        val bookmarked = AppPreferences.isChapterBookmarked(this, sub.id, activeChapterId)
+        val summary = activeSubjectSummary ?: return
+        val bookmarked = AppPreferences.isChapterBookmarked(this, summary.id, activeChapterId)
         val isEn = printState.studyMedium == StudyMedium.ENGLISH
         val dark = AppPreferences.isDarkThemeActive(this)
         val accent = if (dark) Color.parseColor("#F59E0B") else Color.parseColor("#B45309")
@@ -1125,104 +1375,184 @@ class MainActivity : AppCompatActivity() {
     }
 
     private fun showSearchableChapterUnitPicker() {
-        val sub = activeSubject ?: return
-        val summary = activeSubjectSummary ?: return
-        val chapters = summary.chapterSummaries
+        val visible = visibleSubjectSummaries()
+        if (visible.isEmpty()) return
+        var workingSummary = activeSubjectSummary ?: visible.first()
+        val workingSelection = linkedSetOf<Int>()
+        workingSelection.addAll(selectedChapterIds(workingSummary))
+        val sheetExpandedUnits = linkedSetOf<String>()
+        if (activeUnitId.isNotBlank()) sheetExpandedUnits.add(activeUnitId)
+
         val dialog = BottomSheetDialog(this)
         val pBind = DialogSearchablePickerBinding.inflate(layoutInflater)
         dialog.setContentView(pBind.root)
 
         val dark = AppPreferences.isDarkThemeActive(this)
+        val isEn = printState.studyMedium == StudyMedium.ENGLISH
         val panelBg = if (dark) Color.BLACK else Color.WHITE
         val inputBg = if (dark) Color.parseColor("#111315") else ContextCompat.getColor(this, R.color.surface_light_alt)
         val primaryInk = if (dark) Color.WHITE else ContextCompat.getColor(this, R.color.text_primary_light)
         val secondaryInk = if (dark) Color.parseColor("#9CA3AF") else ContextCompat.getColor(this, R.color.text_secondary_light)
         val brandInk = if (dark) Color.parseColor("#5EEAD4") else ContextCompat.getColor(this, R.color.brand_topbar)
+        val brandSolid = if (dark) Color.parseColor("#0F4C5C") else ContextCompat.getColor(this, R.color.brand_topbar)
+        val borderCol = if (dark) Color.parseColor("#222222") else ContextCompat.getColor(this, R.color.border_light)
         val highlightBg = if (dark) Color.parseColor("#0B262B") else Color.parseColor("#E6F2F5")
 
-        val isUrdu = summary.id == "urdu"
         pBind.pickerRoot.setBackgroundColor(panelBg)
-        pBind.tvPickerTitle.text = if (isUrdu) "${summary.nameHindi} — ابواب اور اسباق" else "${summary.nameHindi} — Unit & Chapter Picker"
         pBind.tvPickerTitle.setTextColor(primaryInk)
         pBind.btnClosePicker.setTextColor(secondaryInk)
         pBind.etPickerSearch.setBackgroundColor(inputBg)
         pBind.etPickerSearch.setTextColor(primaryInk)
         pBind.etPickerSearch.setHintTextColor(secondaryInk)
-        pBind.etPickerSearch.hint = if (isUrdu) "🔍 سبق یا باب تلاش کریں..." else "🔍 Filter units or chapters..."
+        pBind.pickerFooterDivider.setBackgroundColor(borderCol)
+        pBind.tvPickerSelectionSummary.setTextColor(secondaryInk)
+        pBind.btnPickerSelectAll.setTextColor(brandInk)
+        pBind.btnPickerSelectAll.strokeColor = ColorStateList.valueOf(brandInk)
+        pBind.btnPickerApply.backgroundTintList = ColorStateList.valueOf(brandSolid)
         setSafeClickListener(pBind.btnClosePicker, "Close chapter selector") { dialog.dismiss() }
 
         val dp = resources.displayMetrics.density
-        val padH = (10 * dp).roundToInt()
-        val padV = (9 * dp).roundToInt()
+        val padH = (8 * dp).roundToInt()
+
+        fun updateSummaryBar() {
+            val total = workingSummary.chapterSummaries.size
+            val selectedCount = workingSelection.size
+            pBind.tvPickerSelectionSummary.text = if (isEn) {
+                "$selectedCount / $total selected"
+            } else {
+                "$selectedCount / $total चयनित"
+            }
+            pBind.btnPickerApply.text = if (isEn) "Open ($selectedCount)" else "खोलें ($selectedCount)"
+            pBind.btnPickerSelectAll.text = if (selectedCount >= total && total > 0) {
+                if (isEn) "Clear" else "साफ़ करें"
+            } else {
+                if (isEn) "Full Book" else "पूरी पुस्तक"
+            }
+        }
 
         fun renderPickerItems(rawQuery: String) {
             val query = rawQuery.trim().lowercase()
+            val isUrdu = workingSummary.id == "urdu"
+            val useEnglish = !isUrdu &&
+                (workingSummary.id == "english" || (isEn && AppPreferences.supportsMediumToggle(workingSummary.id)))
+            pBind.tvPickerTitle.text = when {
+                isUrdu -> "${workingSummary.nameHindi} — ابواب اور اسباق"
+                useEnglish -> "${workingSummary.nameEnglish} — Units & Chapters"
+                else -> "${workingSummary.nameHindi} — इकाई और अध्याय चुनें"
+            }
+            pBind.etPickerSearch.hint = when {
+                isUrdu -> "🔍 سبق یا باب تلاش کریں..."
+                useEnglish -> "🔍 Filter units or chapters..."
+                else -> "🔍 इकाई या अध्याय खोजें..."
+            }
             pBind.pickerItemsContainer.removeAllViews()
 
-            if (summary.units.isNotEmpty()) {
-                for (unit in summary.units) {
+            val chapters = workingSummary.chapterSummaries
+            if (workingSummary.units.isNotEmpty()) {
+                for (unit in workingSummary.units) {
                     val unitChapters = chapters.filter { ch ->
                         unit.chapterIds.contains(ch.id) && (
                             query.isEmpty() ||
                                 ch.titleHindi.lowercase().contains(query) ||
                                 ch.titleEnglish.lowercase().contains(query) ||
                                 unit.titleHindi.lowercase().contains(query) ||
+                                unit.titleEnglish.lowercase().contains(query) ||
                                 "ch ${ch.id}".contains(query) ||
                                 "${ch.id}".contains(query)
                             )
                     }
                     if (query.isNotEmpty() && unitChapters.isEmpty()) continue
 
-                    val isUnitSelected = activeScope == ExportScope.UNIT && activeUnitId == unit.id
-                    val unitRow = TextView(this).apply {
-                        text = if (isUrdu) {
-                            "${unit.roman}: ${unit.titleHindi} (${unit.bsebWeightage})"
-                        } else {
-                            "इकाई ${unit.roman}: ${unit.titleHindi} (${unit.bsebWeightage})"
-                        }
-                        layoutDirection = if (isUrdu) View.LAYOUT_DIRECTION_RTL else View.LAYOUT_DIRECTION_LTR
-                        setTextSize(TypedValue.COMPLEX_UNIT_SP, 12f)
-                        setTypeface(null, Typeface.BOLD)
-                        setTextColor(brandInk)
-                        setPadding(padH, (10 * dp).roundToInt(), padH, (5 * dp).roundToInt())
-                        setBackgroundColor(if (isUnitSelected) highlightBg else Color.TRANSPARENT)
-                        setOnClickListener {
-                            runUiSafely("Select unit") {
-                                activeUnitId = unit.id
-                                activeScope = ExportScope.UNIT
-                                populateDropdownAdapters()
-                                updateChapterUnitPickerLabel()
-                                loadSelectedSubjectChapters()
-                                dialog.dismiss()
-                            }
+                    val allUnitIds = unit.chapterIds.filter { id -> chapters.any { it.id == id } }
+                    val allUnitSelected = allUnitIds.isNotEmpty() && allUnitIds.all { workingSelection.contains(it) }
+                    val isUnitExpanded = query.isNotEmpty() || sheetExpandedUnits.contains(unit.id)
+
+                    val unitRow = LinearLayout(this).apply {
+                        orientation = LinearLayout.HORIZONTAL
+                        gravity = Gravity.CENTER_VERTICAL
+                        setPadding(padH, (8 * dp).roundToInt(), padH, (8 * dp).roundToInt())
+                        setBackgroundColor(if (allUnitSelected) highlightBg else Color.TRANSPARENT)
+                    }
+
+                    val unitCb = CheckBox(this).apply {
+                        isChecked = allUnitSelected
+                        buttonTintList = ColorStateList.valueOf(brandInk)
+                        setOnCheckedChangeListener { _, checked ->
+                            if (checked) workingSelection.addAll(allUnitIds)
+                            else workingSelection.removeAll(allUnitIds.toSet())
+                            updateSummaryBar()
+                            renderPickerItems(pBind.etPickerSearch.text?.toString().orEmpty())
                         }
                     }
+
+                    val unitLabel = TextView(this).apply {
+                        text = when {
+                            isUrdu -> "${if (isUnitExpanded) "▾" else "▸"} ${unit.roman}: ${unit.titleHindi} (${unit.bsebWeightage})"
+                            useEnglish -> "${if (isUnitExpanded) "▾" else "▸"} Unit ${unit.roman}: ${unit.titleEnglish.ifBlank { unit.titleHindi }}"
+                            else -> "${if (isUnitExpanded) "▾" else "▸"} इकाई ${unit.roman}: ${unit.titleHindi}"
+                        }
+                        layoutDirection = if (isUrdu) View.LAYOUT_DIRECTION_RTL else View.LAYOUT_DIRECTION_LTR
+                        setTextSize(TypedValue.COMPLEX_UNIT_SP, 12.5f)
+                        setTypeface(null, Typeface.BOLD)
+                        setTextColor(brandInk)
+                        layoutParams = LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f)
+                        setOnClickListener {
+                            if (sheetExpandedUnits.contains(unit.id)) sheetExpandedUnits.remove(unit.id)
+                            else sheetExpandedUnits.add(unit.id)
+                            renderPickerItems(pBind.etPickerSearch.text?.toString().orEmpty())
+                        }
+                    }
+
+                    unitRow.addView(unitCb)
+                    unitRow.addView(unitLabel)
                     pBind.pickerItemsContainer.addView(unitRow)
 
-                    for (ch in unitChapters) {
-                        val isSelected = activeScope == ExportScope.SINGLE && activeChapterId == ch.id
-                        val chRow = TextView(this).apply {
-                            text = if (isUrdu) "سبق ${ch.id}. ${ch.titleHindi}" else "Ch ${ch.id}. ${ch.titleHindi}"
-                            layoutDirection = if (isUrdu) View.LAYOUT_DIRECTION_RTL else View.LAYOUT_DIRECTION_LTR
-                            setTextSize(TypedValue.COMPLEX_UNIT_SP, 13.5f)
-                            setTypeface(null, if (isSelected) Typeface.BOLD else Typeface.NORMAL)
-                            setTextColor(if (isSelected) brandInk else primaryInk)
-                            setPadding((16 * dp).roundToInt(), padV, padH, padV)
-                            setBackgroundColor(if (isSelected) highlightBg else Color.TRANSPARENT)
-                            setOnClickListener {
-                                runUiSafely("Select chapter") {
-                                    activeChapterId = ch.id
-                                    activeUnitId = ch.unitId
-                                    activeScope = ExportScope.SINGLE
-                                    populateDropdownAdapters()
-                                    updateChapterUnitPickerLabel()
-                                    updateBookmarkButtonUi()
-                                    loadSelectedSubjectChapters()
-                                    dialog.dismiss()
+                    if (isUnitExpanded) {
+                        for (ch in unitChapters) {
+                            val isCheckedNow = workingSelection.contains(ch.id)
+                            val chRow = LinearLayout(this).apply {
+                                orientation = LinearLayout.HORIZONTAL
+                                gravity = Gravity.CENTER_VERTICAL
+                                setPadding((20 * dp).roundToInt(), (5 * dp).roundToInt(), padH, (5 * dp).roundToInt())
+                                setBackgroundColor(if (isCheckedNow) highlightBg else Color.TRANSPARENT)
+                            }
+                            val chCb = CheckBox(this).apply {
+                                isChecked = isCheckedNow
+                                buttonTintList = ColorStateList.valueOf(brandInk)
+                                setOnCheckedChangeListener { _, checked ->
+                                    if (checked) workingSelection.add(ch.id)
+                                    else workingSelection.remove(ch.id)
+                                    updateSummaryBar()
                                 }
                             }
+                            val chText = TextView(this).apply {
+                                text = when {
+                                    isUrdu -> "سبق ${ch.id}. ${ch.titleHindi}"
+                                    useEnglish -> "Ch ${ch.id}. ${ch.titleEnglish.ifBlank { ch.titleHindi }}"
+                                    else -> "Ch ${ch.id}. ${ch.titleHindi}"
+                                }
+                                layoutDirection = if (isUrdu) View.LAYOUT_DIRECTION_RTL else View.LAYOUT_DIRECTION_LTR
+                                setTextSize(TypedValue.COMPLEX_UNIT_SP, 13f)
+                                setTextColor(if (isCheckedNow) brandInk else primaryInk)
+                                setTypeface(null, if (isCheckedNow) Typeface.BOLD else Typeface.NORMAL)
+                                layoutParams = LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f)
+                                setOnClickListener {
+                                    // Single-tap opens this chapter immediately
+                                    runUiSafely("Select chapter") {
+                                        activeSubjectSummary = workingSummary
+                                        activeChapterId = ch.id
+                                        activeUnitId = ch.unitId
+                                        activeScope = ExportScope.SINGLE
+                                        customSelectedChapterIds.clear()
+                                        openNotesReaderForCurrentSelection()
+                                        dialog.dismiss()
+                                    }
+                                }
+                            }
+                            chRow.addView(chCb)
+                            chRow.addView(chText)
+                            pBind.pickerItemsContainer.addView(chRow)
                         }
-                        pBind.pickerItemsContainer.addView(chRow)
                     }
                 }
             } else {
@@ -1230,41 +1560,146 @@ class MainActivity : AppCompatActivity() {
                     if (query.isNotEmpty() && !ch.titleHindi.lowercase().contains(query) && !ch.titleEnglish.lowercase().contains(query)) {
                         continue
                     }
-                    val isSelected = activeScope == ExportScope.SINGLE && activeChapterId == ch.id
-                    val chRow = TextView(this).apply {
-                        text = if (isUrdu) "سبق ${ch.id}. ${ch.titleHindi}" else "Ch ${ch.id}. ${ch.titleHindi}"
-                        setTextSize(TypedValue.COMPLEX_UNIT_SP, 13.5f)
-                        setTextColor(if (isSelected) brandInk else primaryInk)
-                        setPadding(padH, padV, padH, padV)
-                        setBackgroundColor(if (isSelected) highlightBg else Color.TRANSPARENT)
+                    val isCheckedNow = workingSelection.contains(ch.id)
+                    val chRow = LinearLayout(this).apply {
+                        orientation = LinearLayout.HORIZONTAL
+                        gravity = Gravity.CENTER_VERTICAL
+                        setPadding(padH, (6 * dp).roundToInt(), padH, (6 * dp).roundToInt())
+                        setBackgroundColor(if (isCheckedNow) highlightBg else Color.TRANSPARENT)
+                    }
+                    val chCb = CheckBox(this).apply {
+                        isChecked = isCheckedNow
+                        buttonTintList = ColorStateList.valueOf(brandInk)
+                        setOnCheckedChangeListener { _, checked ->
+                            if (checked) workingSelection.add(ch.id)
+                            else workingSelection.remove(ch.id)
+                            updateSummaryBar()
+                        }
+                    }
+                    val chText = TextView(this).apply {
+                        text = if (useEnglish) "Ch ${ch.id}. ${ch.titleEnglish.ifBlank { ch.titleHindi }}" else "Ch ${ch.id}. ${ch.titleHindi}"
+                        setTextSize(TypedValue.COMPLEX_UNIT_SP, 13f)
+                        setTextColor(if (isCheckedNow) brandInk else primaryInk)
+                        layoutParams = LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f)
                         setOnClickListener {
                             runUiSafely("Select chapter") {
+                                activeSubjectSummary = workingSummary
                                 activeChapterId = ch.id
                                 activeUnitId = ch.unitId
                                 activeScope = ExportScope.SINGLE
-                                populateDropdownAdapters()
-                                updateChapterUnitPickerLabel()
-                                updateBookmarkButtonUi()
-                                loadSelectedSubjectChapters()
+                                customSelectedChapterIds.clear()
+                                openNotesReaderForCurrentSelection()
                                 dialog.dismiss()
                             }
                         }
                     }
+                    chRow.addView(chCb)
+                    chRow.addView(chText)
                     pBind.pickerItemsContainer.addView(chRow)
                 }
             }
 
             if (pBind.pickerItemsContainer.childCount == 0) {
                 val empty = TextView(this).apply {
-                    text = if (isUrdu) "کوئی سبق نہیں ملا" else "कोई अध्याय नहीं मिला"
+                    text = if (isUrdu) "کوئی سبق نہیں ملا" else if (isEn) "No matching chapters" else "कोई अध्याय नहीं मिला"
                     setTextColor(secondaryInk)
                     setTextSize(TypedValue.COMPLEX_UNIT_SP, 12.5f)
                     setPadding(padH, padH, padH, padH)
                 }
                 pBind.pickerItemsContainer.addView(empty)
             }
+            updateSummaryBar()
         }
 
+        fun renderSubjectChips() {
+            pBind.pickerSubjectChipsRow.removeAllViews()
+            for (sub in visible) {
+                val selected = sub.id == workingSummary.id
+                val chip = MaterialButton(this, null, com.google.android.material.R.attr.materialButtonOutlinedStyle).apply {
+                    text = when {
+                        sub.id == "urdu" -> sub.nameHindi
+                        isEn -> sub.nameEnglish
+                        else -> sub.nameHindi
+                    }
+                    setTextSize(TypedValue.COMPLEX_UNIT_SP, 11.5f)
+                    setTextColor(if (selected) Color.WHITE else primaryInk)
+                    backgroundTintList = ColorStateList.valueOf(if (selected) brandSolid else inputBg)
+                    strokeColor = ColorStateList.valueOf(if (selected) brandSolid else borderCol)
+                    cornerRadius = (16 * dp).roundToInt()
+                    insetTop = 0
+                    insetBottom = 0
+                    minWidth = 0
+                    minimumWidth = 0
+                    val pH = (11 * dp).roundToInt()
+                    setPadding(pH, 0, pH, 0)
+                    layoutParams = LinearLayout.LayoutParams(
+                        LinearLayout.LayoutParams.WRAP_CONTENT,
+                        (32 * dp).roundToInt()
+                    ).apply { marginEnd = (6 * dp).roundToInt() }
+                    setOnClickListener {
+                        if (sub.id != workingSummary.id) {
+                            workingSummary = sub
+                            workingSelection.clear()
+                            sub.chapterSummaries.firstOrNull()?.id?.let { workingSelection.add(it) }
+                            sheetExpandedUnits.clear()
+                            sub.units.firstOrNull()?.id?.let { sheetExpandedUnits.add(it) }
+                            renderSubjectChips()
+                            renderPickerItems(pBind.etPickerSearch.text?.toString().orEmpty())
+                        }
+                    }
+                }
+                pBind.pickerSubjectChipsRow.addView(chip)
+            }
+        }
+
+        setSafeClickListener(pBind.btnPickerSelectAll, "Select all or clear") {
+            val allIds = workingSummary.chapterSummaries.map { it.id }
+            if (workingSelection.size >= allIds.size && allIds.isNotEmpty()) {
+                workingSelection.clear()
+            } else {
+                workingSelection.clear()
+                workingSelection.addAll(allIds)
+            }
+            renderPickerItems(pBind.etPickerSearch.text?.toString().orEmpty())
+        }
+
+        setSafeClickListener(pBind.btnPickerApply, "Apply chapter selection") {
+            if (workingSelection.isEmpty()) {
+                Toast.makeText(
+                    this,
+                    if (isEn) "Select at least one chapter." else "कम से कम एक अध्याय चुनें।",
+                    Toast.LENGTH_SHORT
+                ).show()
+                return@setSafeClickListener
+            }
+            activeSubjectSummary = workingSummary
+            val allIds = workingSummary.chapterSummaries.map { it.id }
+            when {
+                workingSelection.size == 1 -> {
+                    val onlyId = workingSelection.first()
+                    val chSummary = workingSummary.chapterSummaries.firstOrNull { it.id == onlyId }
+                    activeScope = ExportScope.SINGLE
+                    activeChapterId = onlyId
+                    activeUnitId = chSummary?.unitId.orEmpty()
+                    customSelectedChapterIds.clear()
+                }
+                workingSelection.size >= allIds.size -> {
+                    activeScope = ExportScope.BOOK
+                    activeChapterId = allIds.firstOrNull() ?: 1
+                    customSelectedChapterIds.clear()
+                }
+                else -> {
+                    activeScope = ExportScope.CUSTOM
+                    customSelectedChapterIds.clear()
+                    customSelectedChapterIds.addAll(workingSelection)
+                    activeChapterId = workingSelection.first()
+                }
+            }
+            openNotesReaderForCurrentSelection()
+            dialog.dismiss()
+        }
+
+        renderSubjectChips()
         renderPickerItems("")
         pBind.etPickerSearch.addTextChangedListener(object : TextWatcher {
             override fun beforeTextChanged(s: CharSequence?, start: Int, count: Int, after: Int) = Unit
@@ -1296,24 +1731,28 @@ class MainActivity : AppCompatActivity() {
     private fun setupBackHandler() {
         onBackPressedDispatcher.addCallback(this, object : OnBackPressedCallback(true) {
             override fun handleOnBackPressed() {
-                if (binding.chapterSearchBar.visibility == View.VISIBLE) {
-                    closeChapterSearchBar()
-                } else if (activeTabId != R.id.nav_dashboard) {
-                    binding.bottomNav.selectedItemId = R.id.nav_dashboard
-                } else {
-                    finish()
+                when {
+                    isFullScreenReading -> toggleFullScreenReadingMode(false)
+                    binding.chapterSearchBar.visibility == View.VISIBLE -> closeChapterSearchBar()
+                    activeTabId == R.id.nav_notes && notesLevel == NotesLevel.READER -> showNotesLevel(NotesLevel.UNITS)
+                    activeTabId == R.id.nav_notes && notesLevel == NotesLevel.UNITS -> showNotesLevel(NotesLevel.SUBJECTS)
+                    activeTabId != R.id.nav_dashboard -> binding.bottomNav.selectedItemId = R.id.nav_dashboard
+                    else -> finish()
                 }
             }
         })
     }
 
     private fun switchTab(tabId: Int) {
-        if (tabId !in setOf(R.id.nav_dashboard, R.id.nav_notes, R.id.nav_tests)) return
+        if (tabId !in setOf(R.id.nav_dashboard, R.id.nav_notes, R.id.nav_revision, R.id.nav_tests)) return
+        if (isFullScreenReading && tabId != R.id.nav_notes) {
+            toggleFullScreenReadingMode(false)
+        }
         activeTabId = tabId
         updateKeepScreenAwake()
-        updateTopBarTitleForTab(tabId)
         binding.dashboardWebView.visibility = if (tabId == R.id.nav_dashboard) View.VISIBLE else View.GONE
         binding.notesTabContainer.visibility = if (tabId == R.id.nav_notes) View.VISIBLE else View.GONE
+        binding.revisionTabContainer.visibility = if (tabId == R.id.nav_revision) View.VISIBLE else View.GONE
         binding.testsTabContainer.visibility = if (tabId == R.id.nav_tests) View.VISIBLE else View.GONE
 
         if (binding.bottomNav.selectedItemId != tabId) {
@@ -1332,12 +1771,20 @@ class MainActivity : AppCompatActivity() {
                 }
             }
             R.id.nav_notes -> {
-                if (activeSubjectSummary == null) {
-                    if (subjectSummaries.isEmpty()) showNotesUnavailableMessage()
-                } else if (activeSubject?.chapters.isNullOrEmpty()) {
-                    if (subjectLoadJob?.isActive != true) loadSelectedSubjectChapters()
+                if (notesLevel == NotesLevel.SUBJECTS) {
+                    renderNotesSubjectsLanding()
+                } else if (notesLevel == NotesLevel.UNITS) {
+                    renderNotesUnitsBrowser()
+                } else if (activeSubject?.chapters.isNullOrEmpty() && subjectLoadJob?.isActive != true) {
+                    loadSelectedSubjectChapters()
                 } else if (!notesRenderedOnce) {
                     renderNotesDocument()
+                }
+            }
+            R.id.nav_revision -> {
+                loadRevisionPortal()
+                if (revisionWebViewReady) {
+                    binding.revisionWebView.evaluateJavascript("if (window.refreshDashboard) window.refreshDashboard();", null)
                 }
             }
             R.id.nav_tests -> loadTestsPortal()
@@ -1373,6 +1820,7 @@ class MainActivity : AppCompatActivity() {
         activeSubject = summary.toFullModel(emptyList())
         refreshSubjectSmartToolsVisibility()
         activeScope = ExportScope.SINGLE
+        customSelectedChapterIds.clear()
         val targetChapter = summary.chapterSummaries.firstOrNull { it.id == initialChapterId }
             ?: summary.chapterSummaries.firstOrNull()
         activeChapterId = targetChapter?.id ?: 1
@@ -1380,14 +1828,14 @@ class MainActivity : AppCompatActivity() {
         notesRenderedOnce = false
         notesDocumentReady = false
 
-        populateDropdownAdapters()
-        syncInlinePrintBarViews()
         updateChapterUnitPickerLabel()
         updateBookmarkButtonUi()
 
         if (switchToNotes) {
+            showNotesLevel(NotesLevel.READER)
             switchTab(R.id.nav_notes)
-        } else if (activeTabId == R.id.nav_notes) {
+            loadSelectedSubjectChapters()
+        } else if (activeTabId == R.id.nav_notes && notesLevel == NotesLevel.READER) {
             loadSelectedSubjectChapters()
         }
     }
@@ -1412,6 +1860,10 @@ class MainActivity : AppCompatActivity() {
             val unitIds = summary.units.firstOrNull { it.id == activeUnitId }?.chapterIds.orEmpty().toSet()
             summary.chapterSummaries.filter { it.id in unitIds }.map { it.id }
                 .ifEmpty { listOfNotNull(summary.chapterSummaries.firstOrNull()?.id) }
+        }
+        ExportScope.CUSTOM -> {
+            val valid = summary.chapterSummaries.filter { customSelectedChapterIds.contains(it.id) }.map { it.id }
+            valid.ifEmpty { listOfNotNull(summary.chapterSummaries.firstOrNull()?.id) }
         }
         ExportScope.BOOK -> summary.chapterSummaries.map { it.id }
     }
@@ -1463,6 +1915,10 @@ class MainActivity : AppCompatActivity() {
                 if (unit != null) sub.chapters.filter { unit.chapterIds.contains(it.id) }
                 else sub.chapters
             }
+            ExportScope.CUSTOM -> {
+                sub.chapters.filter { customSelectedChapterIds.contains(it.id) }
+                    .ifEmpty { sub.chapters }
+            }
             ExportScope.BOOK -> sub.chapters
         }
     }
@@ -1478,7 +1934,6 @@ class MainActivity : AppCompatActivity() {
             return
         }
 
-        updateStudioEstimateBanner()
         binding.tvSearchMatchCount.text = ""
 
         val dm = resources.displayMetrics
@@ -1487,7 +1942,7 @@ class MainActivity : AppCompatActivity() {
         val ydpi = dm.ydpi.takeIf { it.isFinite() && it > 72f } ?: (160f * density)
         val cssPxPerMmX = (xdpi / 25.4f) / density
         val cssPxPerMmY = (ydpi / 25.4f) / density
-        val requestedState = printState
+        val requestedState = printState.copy(realPhysicalScale = false)
         val requestedScope = activeScope
         val requestId = ++renderRequestId
         notesRenderJob?.cancel()
@@ -1546,6 +2001,62 @@ class MainActivity : AppCompatActivity() {
         }.onFailure { Log.e("MainActivity", "Unable to show notes fallback", it) }
     }
 
+    private fun applyThemeToPrintStudioModal(b: DialogPrintStudioBinding) {
+        val dark = AppPreferences.isDarkThemeActive(this)
+        val panelBg = if (dark) Color.BLACK else Color.WHITE
+        val borderCol = if (dark) Color.parseColor("#222222") else ContextCompat.getColor(this, R.color.border_light)
+        val primaryInk = if (dark) Color.WHITE else ContextCompat.getColor(this, R.color.text_primary_light)
+        val secondaryInk = if (dark) Color.parseColor("#9CA3AF") else ContextCompat.getColor(this, R.color.text_secondary_light)
+        val accentInk = if (dark) Color.parseColor("#5EEAD4") else ContextCompat.getColor(this, R.color.brand_topbar)
+        val accentSolid = if (dark) Color.parseColor("#0F4C5C") else ContextCompat.getColor(this, R.color.brand_topbar)
+
+        b.printStudioScroll.setBackgroundColor(panelBg)
+        b.printStudioRoot.setBackgroundColor(panelBg)
+        b.tvStudioModalTitle.setTextColor(primaryInk)
+        b.btnCloseStudioModal.setTextColor(secondaryInk)
+        b.btnSilentA4Pdf.backgroundTintList = ColorStateList.valueOf(accentSolid)
+        b.btnPrintManagerPdf.setTextColor(accentInk)
+        b.btnPrintManagerPdf.strokeColor = ColorStateList.valueOf(accentInk)
+
+        listOf(
+            b.tvStudioPresetsLbl,
+            b.tvStudioOrientLbl,
+            b.tvStudioMarginsLbl,
+            b.tvStudioLineSpacingLbl,
+            b.tvStudioFontStyleLbl,
+            b.tvStudioPyqFilterLbl
+        ).forEach { it.setTextColor(secondaryInk) }
+
+        b.tvFontSizeValue.setTextColor(accentInk)
+        b.tvStudioSmartToolsLbl.setTextColor(accentInk)
+
+        listOf(
+            b.btnPresetPocket, b.btnPresetExam, b.btnPresetLarge,
+            b.btnOrientPortrait, b.btnOrientLandscape,
+            b.btnCol1, b.btnCol2, b.btnCol3,
+            b.btnInkFull, b.btnInkEco, b.btnInkBw,
+            b.btnFontMinus, b.btnFontPlus,
+            b.btnMargin4, b.btnMargin8, b.btnMargin14,
+            b.btnLineSpacing125, b.btnLineSpacing14, b.btnLineSpacing16,
+            b.btnFontClean, b.btnFontKalam,
+            b.btnPyqAll, b.btnPyqRepeatedVvi, b.btnPyqUnique
+        ).forEach { btn ->
+            btn.setTextColor(primaryInk)
+            btn.strokeColor = ColorStateList.valueOf(borderCol)
+        }
+
+        listOf(
+            b.cbIncludeFormulas, b.cbIncludeUnitsDimensions,
+            b.switchShowTheory, b.switchShowTables, b.switchShowDiagrams,
+            b.switchShowVvi, b.switchShowObjectivePyqs, b.switchShowShortPyqs,
+            b.switchShowLongPyqs, b.switchShowExpected2027, b.switchHideAnswers,
+            b.switchShowPageHeader
+        ).forEach { cb ->
+            cb.setTextColor(primaryInk)
+            cb.buttonTintList = ColorStateList.valueOf(accentInk)
+        }
+    }
+
     private fun showPrintStudioModal() {
         if (activeSubject?.chapters.isNullOrEmpty()) {
             showActionError("Wait for the selected chapter to finish loading before opening Print Studio.")
@@ -1554,25 +2065,10 @@ class MainActivity : AppCompatActivity() {
         val dialog = BottomSheetDialog(this)
         val modalBinding = DialogPrintStudioBinding.inflate(layoutInflater)
         dialog.setContentView(modalBinding.root)
-        dialog.setOnShowListener {
-            val actions = modalBinding.studioExportActions
-            val originalBottomPadding = actions.paddingBottom
-            ViewCompat.setOnApplyWindowInsetsListener(actions) { view, insets ->
-                val bottomInset = insets.getInsets(WindowInsetsCompat.Type.systemBars()).bottom
-                val extraPadding = (16 * resources.displayMetrics.density).roundToInt()
-                view.setPadding(
-                    view.paddingLeft,
-                    view.paddingTop,
-                    view.paddingRight,
-                    originalBottomPadding + bottomInset + extraPadding
-                )
-                insets
-            }
-            dialog.window?.decorView?.let { ViewCompat.requestApplyInsets(it) }
-        }
         activeStudioBinding = modalBinding
         activeStudioDialog = dialog
 
+        applyThemeToPrintStudioModal(modalBinding)
         syncStudioModalViews(modalBinding)
         refreshSubjectSmartToolsVisibility()
 
@@ -1584,7 +2080,8 @@ class MainActivity : AppCompatActivity() {
                 studyMedium = printState.studyMedium,
                 useHandwrittenFont = printState.useHandwrittenFont,
                 pyqFilterMode = printState.pyqFilterMode,
-                includeExpected2027 = printState.includeExpected2027
+                includeExpected2027 = printState.includeExpected2027,
+                realPhysicalScale = false
             )
             syncStudioModalViews(modalBinding)
             renderNotesDocument()
@@ -1595,7 +2092,8 @@ class MainActivity : AppCompatActivity() {
                 studyMedium = printState.studyMedium,
                 useHandwrittenFont = printState.useHandwrittenFont,
                 pyqFilterMode = printState.pyqFilterMode,
-                includeExpected2027 = printState.includeExpected2027
+                includeExpected2027 = printState.includeExpected2027,
+                realPhysicalScale = false
             )
             syncStudioModalViews(modalBinding)
             renderNotesDocument()
@@ -1606,7 +2104,8 @@ class MainActivity : AppCompatActivity() {
                 studyMedium = printState.studyMedium,
                 useHandwrittenFont = printState.useHandwrittenFont,
                 pyqFilterMode = printState.pyqFilterMode,
-                includeExpected2027 = printState.includeExpected2027
+                includeExpected2027 = printState.includeExpected2027,
+                realPhysicalScale = false
             )
             syncStudioModalViews(modalBinding)
             renderNotesDocument()
@@ -1647,7 +2146,6 @@ class MainActivity : AppCompatActivity() {
             }
             if (margin != printState.marginMm) {
                 printState = printState.copy(marginMm = margin)
-                updateStudioEstimateBanner()
                 renderNotesDocument()
             }
         }
@@ -1678,18 +2176,6 @@ class MainActivity : AppCompatActivity() {
             }
         }
 
-        setSafeToggleListener(modalBinding.scaleToggleGroup, "Change ruler scale") { checkedId, isChecked ->
-            if (!isChecked) return@setSafeToggleListener
-            val real = checkedId == R.id.btnScaleReal
-            if (real != printState.realPhysicalScale) {
-                printState = printState.copy(realPhysicalScale = real)
-                renderNotesDocument()
-                if (real) {
-                    switchTab(R.id.nav_notes)
-                }
-            }
-        }
-
         setSafeToggleListener(modalBinding.fontStyleToggleGroup, "Change notes typography") { checkedId, isChecked ->
             if (!isChecked) return@setSafeToggleListener
             val handwritten = checkedId == R.id.btnFontKalam
@@ -1710,7 +2196,6 @@ class MainActivity : AppCompatActivity() {
             if (nextMode != printState.pyqFilterMode) {
                 AppPreferences.setPyqFilterMode(this, nextMode)
                 printState = printState.copy(pyqFilterMode = nextMode)
-                updateStudioEstimateBanner()
                 renderNotesDocument()
             }
         }
@@ -1734,7 +2219,6 @@ class MainActivity : AppCompatActivity() {
                     val nextSize = (8.5f + progress * 0.5f).coerceIn(8.5f, 14.5f)
                     printState = printState.copy(fontSizePx = nextSize)
                     modalBinding.tvFontSizeValue.text = PrintOptimizerManager.getReadabilityLabel(nextSize)
-                    updateStudioEstimateBanner()
                 }
             }
             override fun onStartTrackingTouch(seekBar: SeekBar?) = Unit
@@ -1794,21 +2278,18 @@ class MainActivity : AppCompatActivity() {
 
         setSafeClickListener(modalBinding.btnPrintManagerPdf, "Open A4 print dialog") {
             AppPreferences.savePrintState(this, printState)
-            syncInlinePrintBarViews()
             dialog.dismiss()
             runWhenNotesReady { triggerPrintManagerExport() }
         }
 
         setSafeClickListener(modalBinding.btnSilentA4Pdf, "Export A4 PDF") {
             AppPreferences.savePrintState(this, printState)
-            syncInlinePrintBarViews()
             dialog.dismiss()
             runWhenNotesReady { triggerA4SaveExport() }
         }
 
         dialog.setOnDismissListener {
             AppPreferences.savePrintState(this, printState)
-            syncInlinePrintBarViews()
             activeStudioBinding = null
             activeStudioDialog = null
         }
@@ -1837,9 +2318,6 @@ class MainActivity : AppCompatActivity() {
                     InkMode.PURE_BW -> R.id.btnInkBw
                     InkMode.FULL_COLOR -> R.id.btnInkFull
                 }
-            )
-            b.scaleToggleGroup.check(
-                if (printState.realPhysicalScale) R.id.btnScaleReal else R.id.btnScaleFit
             )
             val fontProgress = ((printState.fontSizePx - 8.5f) * 2.0f).roundToInt().coerceIn(0, 12)
             b.seekFontSize.progress = fontProgress
@@ -1885,8 +2363,6 @@ class MainActivity : AppCompatActivity() {
         } finally {
             isSyncingStudioModal = false
         }
-
-        updateStudioEstimateBanner()
     }
 
     private fun refreshSubjectSmartToolsVisibility() {
@@ -1898,27 +2374,20 @@ class MainActivity : AppCompatActivity() {
         tools.cbIncludeUnitsDimensions.visibility = if (subjectId == "physics") View.VISIBLE else View.GONE
     }
 
-    private fun updateStudioEstimateBanner() {
-        val chapters = getSelectedChapters()
-        val est = PrintOptimizerManager.estimatePrintCost(chapters, printState)
-        val orientTag = if (printState.isLandscape) "Landscape" else "Portrait"
-        activeStudioBinding?.tvModalPrintEstimate?.text =
-            "~${est.pages} A4 Pages ($orientTag) | ₹${est.bwCostInr} B&W / ₹${est.colorCostInr} Color · ${est.duplexSheets} Sheets"
-    }
-
     private fun buildExportFileName(): String {
         val sub = activeSubject ?: return "BSEB_Notes_A4.pdf"
         val orient = if (printState.isLandscape) "Landscape" else "Portrait"
         return when (activeScope) {
             ExportScope.SINGLE -> "BSEB_${sub.shortCode}_Ch${activeChapterId}_${orient}_A4.pdf"
             ExportScope.UNIT -> "BSEB_${sub.shortCode}_${activeUnitId}_${orient}_A4.pdf"
+            ExportScope.CUSTOM -> "BSEB_${sub.shortCode}_Selected_${customSelectedChapterIds.size}Ch_${orient}_A4.pdf"
             ExportScope.BOOK -> "BSEB_${sub.shortCode}_FullBook_${orient}_A4.pdf"
         }
     }
 
     private fun triggerPrintManagerExport() {
         if (!notesDocumentReady || activeSubject?.chapters.isNullOrEmpty()) {
-            showActionError("Select an available subject before printing.")
+            showActionError("Select an available chapter before printing.")
             return
         }
         runUiSafely("Open A4 print dialog") {
@@ -1929,7 +2398,7 @@ class MainActivity : AppCompatActivity() {
 
     private fun triggerA4SaveExport() {
         if (!notesDocumentReady || activeSubject?.chapters.isNullOrEmpty()) {
-            showActionError("Select an available subject before exporting.")
+            showActionError("Select an available chapter before exporting.")
             return
         }
         Toast.makeText(
@@ -1942,6 +2411,12 @@ class MainActivity : AppCompatActivity() {
 
     private fun runWhenNotesReady(action: () -> Unit) {
         if (activeTabId != R.id.nav_notes) switchTab(R.id.nav_notes)
+        if (notesLevel != NotesLevel.READER) {
+            showNotesLevel(NotesLevel.READER)
+            if (!notesDocumentReady && activeSubjectSummary != null) {
+                loadSelectedSubjectChapters()
+            }
+        }
         if (notesDocumentReady) {
             runUiSafely("Run Notes action", action)
         } else if (activeSubjectSummary == null) {
@@ -2002,6 +2477,16 @@ class MainActivity : AppCompatActivity() {
         }
     }
 
+    private fun dispatchRevisionContextJs(subjectId: String, chapterId: Int) {
+        runUiSafely("Open revision context") {
+            val quotedSub = JSONObject.quote(subjectId)
+            binding.revisionWebView.evaluateJavascript(
+                "if (window.openRevisionContext) window.openRevisionContext($quotedSub, $chapterId);",
+                null
+            )
+        }
+    }
+
     inner class WebAppBridge {
         @JavascriptInterface
         fun pickDiagramImage(slotId: String) {
@@ -2041,12 +2526,12 @@ class MainActivity : AppCompatActivity() {
                 if (isFinishing || isDestroyed) return@runOnUiThread
                 printState = printState.copy(studyMedium = next)
                 applyMediumLocalizationToChrome()
-                populateDropdownAdapters()
-                syncInlinePrintBarViews()
+                renderNotesSubjectsLanding()
+                if (notesLevel == NotesLevel.UNITS) renderNotesUnitsBrowser()
                 updateChapterUnitPickerLabel()
                 updateBookmarkButtonUi()
                 pushNativeStateToWebViews()
-                if (activeSubject != null && activeTabId == R.id.nav_notes) {
+                if (activeSubject != null && activeTabId == R.id.nav_notes && notesLevel == NotesLevel.READER) {
                     renderNotesDocument()
                 }
             }
@@ -2064,8 +2549,8 @@ class MainActivity : AppCompatActivity() {
             runOnUiThread {
                 if (isFinishing || isDestroyed) return@runOnUiThread
                 activeLanguageSubject = nextLang
-                populateDropdownAdapters()
-                val curSubId = activeSubject?.id
+                renderNotesSubjectsLanding()
+                val curSubId = activeSubjectSummary?.id
                 if (curSubId != null && !AppPreferences.isSubjectEnabled(this@MainActivity, curSubId)) {
                     loadSubject(nextLang.prefValue, initialChapterId = 1, switchToNotes = false)
                 }
@@ -2083,9 +2568,11 @@ class MainActivity : AppCompatActivity() {
             val updated = AppPreferences.savePrintSettingsJson(this@MainActivity, json)
             runOnUiThread {
                 if (isFinishing || isDestroyed) return@runOnUiThread
-                printState = updated.copy(studyMedium = AppPreferences.getStudyMedium(this@MainActivity))
-                syncInlinePrintBarViews()
-                if (activeSubject != null && activeTabId == R.id.nav_notes) {
+                printState = updated.copy(
+                    studyMedium = AppPreferences.getStudyMedium(this@MainActivity),
+                    realPhysicalScale = false
+                )
+                if (activeSubject != null && activeTabId == R.id.nav_notes && notesLevel == NotesLevel.READER) {
                     renderNotesDocument()
                 }
             }
@@ -2308,6 +2795,21 @@ class MainActivity : AppCompatActivity() {
         }
 
         @JavascriptInterface
+        fun openRevisionTab(subjectId: String, chapterId: Int) {
+            runOnUiThread {
+                if (isFinishing || isDestroyed) return@runOnUiThread
+                runUiSafely("Open Quick Revision") {
+                    switchTab(R.id.nav_revision)
+                    if (revisionWebViewReady) {
+                        dispatchRevisionContextJs(subjectId, chapterId)
+                    } else {
+                        pendingRevisionContext = subjectId to chapterId
+                    }
+                }
+            }
+        }
+
+        @JavascriptInterface
         fun launchTestFromDashboard(configJson: String) {
             runOnUiThread {
                 if (isFinishing || isDestroyed) return@runOnUiThread
@@ -2363,15 +2865,19 @@ class MainActivity : AppCompatActivity() {
                 withContext(Dispatchers.Main) {
                     if (isFinishing || isDestroyed) return@withContext
                     subjectSummaries = refreshedSummaries
-                    populateDropdownAdapters()
-                    if (activeSubjectSummary != null) {
+                    renderNotesSubjectsLanding()
+                    if (notesLevel == NotesLevel.UNITS) renderNotesUnitsBrowser()
+                    if (activeSubjectSummary != null && notesLevel == NotesLevel.READER) {
                         loadSelectedSubjectChapters()
                     }
-                    // Immediately reload Dashboard WebView with updated OTA exam_portal.html & JSONs
                     dashboardPortalLoaded = false
                     dashboardWebViewReady = false
                     loadDashboardPortal()
-                    // Reload Tests WebView if it was already initialized so updated model papers & UI appear immediately
+                    if (revisionPortalLoaded) {
+                        revisionPortalLoaded = false
+                        revisionWebViewReady = false
+                        loadRevisionPortal()
+                    }
                     if (testsPortalLoaded) {
                         testsPortalLoaded = false
                         testsWebViewReady = false
@@ -2435,7 +2941,7 @@ class MainActivity : AppCompatActivity() {
         MaterialAlertDialogBuilder(this)
             .setTitle("Update Available (${release.tagName})")
             .setMessage(
-                "A newer version of BSEB Notes Studio is ready ($sizeMb).\n\n" +
+                "A newer version of Bihar Board Notes Pro is ready ($sizeMb).\n\n" +
                     notesPreview +
                     "\n\nTap Update Now to download and install directly in-app."
             )

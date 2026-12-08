@@ -292,10 +292,48 @@ interface PrintState {
   realPhysicalScale: boolean;
 }
 
-type ActiveTab = 'dashboard' | 'notes' | 'tests';
-type ExportScope = 'single' | 'unit' | 'book';
+type ActiveTab = 'dashboard' | 'notes' | 'revision' | 'tests';
+type ExportScope = 'single' | 'unit' | 'custom' | 'book';
 type ThemeMode = 'amoled' | 'light' | 'system';
 type PresetPref = 'pocket' | 'exam' | 'large';
+type QrMode = 'flashcards' | 'rapid_sheet' | 'sprint' | 'mistakes' | 'autoplay' | 'match';
+type NotesViewMode = 'subjects' | 'units' | 'reader';
+
+interface BottomSheetOption {
+  value: string;
+  label: string;
+  sublabel?: string;
+}
+
+interface BottomSheetState {
+  mode: 'single' | 'hierarchy';
+  target: string;
+  title: string;
+  searchable?: boolean;
+  searchQuery: string;
+  selectedValue: string;
+  options: BottomSheetOption[];
+  // For Subject -> Unit -> Multi-Chapter hierarchy picker
+  subjectId?: string;
+  selectedChapterIds?: number[];
+  expandedUnitIds?: string[];
+}
+
+interface MatchPairItem {
+  id: string;
+  left: string;
+  right: string;
+}
+
+interface MatchRoundState {
+  key: string;
+  leftItems: Array<{ id: string; text: string }>;
+  rightItems: Array<{ id: string; text: string }>;
+  selectedLeft: string | null;
+  matchedIds: string[];
+  wrongPair: { left: string; right: string } | null;
+  attempts: number;
+}
 
 interface WebReleaseInfo {
   tagName: string;
@@ -345,6 +383,51 @@ function saveQuickRevState(qr: QuickRevState): void {
   } catch {
     // ignore storage errors
   }
+}
+
+const SAVED_QUESTIONS_KEY = 'bseb_saved_questions_v1';
+
+interface SavedQuestionBookmark {
+  key: string;
+  kind: 'mcq' | 'short' | 'long';
+  subjectId: string;
+  subjectHindi: string;
+  chapterId: number;
+  chapterTitle: string;
+  question: string;
+  questionEn?: string;
+  options?: string[];
+  optionsEn?: string[];
+  correctIndex?: number;
+  explanation?: string;
+  explanationEn?: string;
+  answerPoints?: string[];
+  answerPointsEn?: string[];
+  year?: string;
+  savedAt: number;
+}
+
+function loadSavedQuestions(): SavedQuestionBookmark[] {
+  try {
+    const raw = localStorage.getItem(SAVED_QUESTIONS_KEY);
+    if (!raw) return [];
+    const parsed = JSON.parse(raw);
+    return Array.isArray(parsed) ? (parsed as SavedQuestionBookmark[]) : [];
+  } catch {
+    return [];
+  }
+}
+
+function saveSavedQuestions(list: SavedQuestionBookmark[]): void {
+  try {
+    localStorage.setItem(SAVED_QUESTIONS_KEY, JSON.stringify(list.slice(0, 200)));
+  } catch {
+    // ignore storage errors
+  }
+}
+
+function questionBookmarkKey(subjectId: string, kind: 'mcq' | 'short' | 'long', questionText: string): string {
+  return `${subjectId}_${kind}_${hashStr((questionText || '').trim().slice(0, 90))}`;
 }
 
 interface ChapterBookmark {
@@ -481,6 +564,9 @@ const state = {
   settings: initialSettings,
   updateChecking: false,
   updateStatusText: '',
+  otaChecking: false,
+  otaProgress: 0,
+  otaStatusText: '',
   latestRelease: null as WebReleaseInfo | null,
   subjectsIndex: [] as SubjectSummary[],
   subjectCache: new Map<string, SubjectFull>(),
@@ -492,18 +578,23 @@ const state = {
   activeScope: 'single' as ExportScope,
   activeUnitId: 'unit-1',
   activeChapterId: 1,
+  activeSelectedChapterIds: new Set<number>(),
+  notesViewMode: 'subjects' as NotesViewMode,
+  notesExpandedUnits: new Set<string>(),
+  notesFullScreen: false,
   customDiagramImages: new Map<string, string>(),
+  sheetPicker: null as BottomSheetState | null,
 
   print: loadSavedPrintState(initialSettings),
 
-  // Smart Quick Revision Studio state & Compact Dashboard UI state
-  dashTab: 'revision' as 'revision' | 'board' | 'custom',
+  // Dedicated Quick Revision Studio (6 modes) & Compact Dashboard UI state
+  dashTab: 'board' as 'board' | 'custom',
   qrModalOpen: false,
   builderExpanded: false,
   boardSubId: initialSettings.defaultSubjectId,
-  boardModelYear: '2026',
+  boardModelYear: '2027',
   quickRev: loadQuickRevState(),
-  qrMode: 'flashcards' as 'flashcards' | 'rapid_sheet' | 'sprint' | 'mistakes',
+  qrMode: 'flashcards' as QrMode,
   qrSubjectId: initialSettings.defaultSubjectId,
   qrChapterId: 1,
   qrCardIdx: 0,
@@ -511,6 +602,11 @@ const state = {
   qrDrillRevealed: {} as Record<string, boolean>,
   qrSprint: null as RapidSprintSession | null,
   qrSprintHandle: null as number | null,
+  qrAutoPlayIdx: 0,
+  qrAutoPlayRunning: false,
+  qrAutoPlaySpeedMs: 4000,
+  qrAutoPlayHandle: null as number | null,
+  qrMatch: null as MatchRoundState | null,
 
   // Upgraded Mobile-First Custom Model Test Builder
   builderSubjectId: 'biology',
@@ -523,7 +619,12 @@ const state = {
   builderLongCount: 3,
   builderDurationMin: 90,
 
-  // Multi-Source Practice Test Library
+  // Subject-First Progressive Test Hub (mirroring Notes hierarchy)
+  testHubSubjectId: null as string | null,
+  testHubSubTab: 'setup2027' as 'setup2027' | 'models' | 'sentup' | 'ncert' | 'vvi' | 'saved',
+  testHubExpandedUnits: new Set<string>(),
+  testHubSelectedChapters: new Set<number>(),
+  testHubPracticeMode: 'instant' as PracticeMode,
   activeCategory: 'all' as PracticeCategory,
   filterSubject: 'all',
   filterYear: 'all',
@@ -533,11 +634,13 @@ const state = {
   pyqSelectedChapters: new Set<number>(),
   pyqTimerMin: 60,
 
-  // Live CBT
+  // Live CBT + Bilingual Display Mode + Offline Question Bookmarks
   activeTest: null as ActiveTestSession | null,
   activeSection: 'A' as 'A' | 'B' | 'C',
+  cbtLangMode: 'auto' as 'auto' | 'hi' | 'en' | 'both',
   cbtChoiceNotice: '',
   timerHandle: null as number | null,
+  savedQuestions: loadSavedQuestions(),
 
   analytics: loadAnalytics(),
 };
@@ -814,6 +917,10 @@ async function ensurePracticeExtraBankLoaded(
 
 function getSelectedChapters(sub: SubjectFull): ChapterModel[] {
   if (state.activeScope === 'book') return sub.chapters;
+  if (state.activeScope === 'custom' && state.activeSelectedChapterIds.size > 0) {
+    const picked = sub.chapters.filter((ch) => state.activeSelectedChapterIds.has(ch.id));
+    if (picked.length > 0) return picked;
+  }
   if (state.activeScope === 'unit') {
     const unit = sub.units.find((u) => u.id === state.activeUnitId);
     if (unit) return sub.chapters.filter((ch) => unit.chapterIds.includes(ch.id));
@@ -821,29 +928,6 @@ function getSelectedChapters(sub: SubjectFull): ChapterModel[] {
   }
   const single = sub.chapters.filter((ch) => ch.id === state.activeChapterId);
   return single.length ? single : sub.chapters.slice(0, 1);
-}
-
-function estimatePrintCost(chaptersCount: number): {
-  pages: number;
-  duplex: number;
-  bwInr: number;
-  colorInr: number;
-} {
-  const p = state.print;
-  const effCols = p.columnCount === 3 && p.orientation === 'landscape' ? 3 : p.columnCount >= 2 ? 2 : 1;
-  const fontFactor = (p.fontSizePx / 11.5) ** 2;
-  const colFactor = effCols === 3 ? 0.48 : effCols === 2 ? 0.62 : 1.0;
-  const marginFactor = 1.0 + (p.marginMm - 8) * 0.024;
-  const diagFactor = p.includeDiagrams ? 1.0 : 0.78;
-  const tabFactor = p.includeTables ? 1.0 : 0.86;
-  const toc = chaptersCount > 1 ? 1 : 0;
-  const pages = Math.max(1, Math.round(chaptersCount * 3.6 * fontFactor * colFactor * marginFactor * diagFactor * tabFactor)) + toc;
-  return {
-    pages,
-    duplex: Math.max(1, Math.ceil(pages / 2)),
-    bwInr: pages,
-    colorInr: pages * 5,
-  };
 }
 
 function readabilityLabel(fontPx: number): string {
@@ -855,48 +939,10 @@ function readabilityLabel(fontPx: number): string {
 }
 
 function getActiveTabBarTitle(): string {
-  if (state.tab === 'dashboard') return ui('Test Dashboard', 'टेस्ट डैशबोर्ड');
-  if (state.tab === 'notes') return ui('A4 Notes & PDF', 'A4 नोट्स एवं PDF');
-  return ui('Live Test & Sets', 'लाइव टेस्ट एवं सेट');
+  return ui('Bihar Board Notes Pro', 'बिहार बोर्ड नोट्स प्रो');
 }
 
 // ==================== A4 NOTES RENDERER ====================
-function buildRulerSvg(lengthMm: number, vertical: boolean): string {
-  const pxPerMm = 96 / 25.4;
-  const totalPx = Math.round(lengthMm * pxPerMm);
-  const parts: string[] = [];
-
-  if (!vertical) {
-    parts.push(`<svg width="${totalPx}" height="25" viewBox="0 0 ${totalPx} 25" xmlns="http://www.w3.org/2000/svg">`);
-    parts.push(`<rect x="0" y="0" width="${totalPx}" height="25" fill="#F8FAFC"/>`);
-    for (let mm = 0; mm <= lengthMm; mm++) {
-      const x = (mm * pxPerMm).toFixed(2);
-      const isCm = mm % 10 === 0;
-      const isHalf = mm % 5 === 0 && !isCm;
-      const yTop = isCm ? 11 : isHalf ? 16 : 20;
-      parts.push(`<line x1="${x}" y1="${yTop}" x2="${x}" y2="25" stroke="${isCm ? '#0F4C5C' : '#64748B'}" stroke-width="${isCm ? 1 : 0.6}"/>`);
-      if (isCm && mm < lengthMm) {
-        parts.push(`<text x="${(mm * pxPerMm + 2).toFixed(1)}" y="10" font-size="8.5" font-weight="700" fill="#0F4C5C" font-family="sans-serif">${mm / 10}</text>`);
-      }
-    }
-    parts.push(`</svg>`);
-  } else {
-    parts.push(`<svg width="27" height="${totalPx}" viewBox="0 0 27 ${totalPx}" xmlns="http://www.w3.org/2000/svg">`);
-    parts.push(`<rect x="0" y="0" width="27" height="${totalPx}" fill="#F8FAFC"/>`);
-    for (let mm = 0; mm <= lengthMm; mm++) {
-      const y = (mm * pxPerMm).toFixed(2);
-      const isCm = mm % 10 === 0;
-      const isHalf = mm % 5 === 0 && !isCm;
-      const xLeft = isCm ? 13 : isHalf ? 18 : 22;
-      parts.push(`<line x1="${xLeft}" y1="${y}" x2="27" y2="${y}" stroke="${isCm ? '#0F4C5C' : '#64748B'}" stroke-width="${isCm ? 1 : 0.6}"/>`);
-      if (isCm && mm < lengthMm) {
-        parts.push(`<text x="2" y="${(mm * pxPerMm + 8).toFixed(1)}" font-size="8" font-weight="700" fill="#0F4C5C" font-family="sans-serif">${mm / 10}</text>`);
-      }
-    }
-    parts.push(`</svg>`);
-  }
-  return parts.join('');
-}
 
 function buildChapterPyqFlowHtml(chapter: ChapterModel, isUrdu = false, useEn = false): string {
   const parts: string[] = [];
@@ -1194,10 +1240,9 @@ function getVisibleSubjects(): SubjectSummary[] {
   return state.subjectsIndex.filter((s) => isSubjectEnabled(s.id));
 }
 
-function buildNotesDropdownBarHtml(sub: SubjectFull): string {
+function buildNotesReaderBarHtml(sub: SubjectFull): string {
   const isUrdu = sub.id === 'urdu';
   const useEn = useEnglishFor(sub.id);
-  const visibleSubs = getVisibleSubjects();
   const activeCh = sub.chapters.find((c) => c.id === state.activeChapterId) || sub.chapters[0];
   const activeUnit = sub.units.find((u) => u.id === state.activeUnitId) || sub.units[0];
   const isBookmarked = state.bookmarks.some(
@@ -1209,57 +1254,28 @@ function buildNotesDropdownBarHtml(sub: SubjectFull): string {
   let pickerLabel = '';
   if (state.activeScope === 'book') {
     pickerLabel = isUrdu
-      ? `${sub.nameHindi} · مکمل کتاب (${sub.chapters.length} اسباق)`
+      ? `${sub.nameHindi} · مکمل کتاب (${sub.chapters.length})`
       : useEn
-        ? `${sub.nameEnglish} · Complete Book (${sub.chapters.length} Chapters)`
-        : `${sub.nameHindi} · पूरी पुस्तक (${sub.chapters.length} Chapters)`;
+        ? `${sub.nameEnglish} · Full Book (${sub.chapters.length} Ch)`
+        : `${sub.nameHindi} · पूरी पुस्तक (${sub.chapters.length} अध्याय)`;
+  } else if (state.activeScope === 'custom' && state.activeSelectedChapterIds.size > 0) {
+    pickerLabel = isUrdu
+      ? `${sub.nameHindi} · ${state.activeSelectedChapterIds.size} منتخب اسباق`
+      : useEn
+        ? `${sub.nameEnglish} · ${state.activeSelectedChapterIds.size} Selected Chapters`
+        : `${sub.nameHindi} · ${state.activeSelectedChapterIds.size} चयनित अध्याय`;
   } else if (state.activeScope === 'unit' && activeUnit) {
     pickerLabel = isUrdu
-      ? `${activeUnit.roman}: ${activeUnit.titleHindi} (${activeUnit.bsebWeightage})`
+      ? `${activeUnit.roman}: ${activeUnit.titleHindi}`
       : useEn
-        ? `Unit ${activeUnit.roman}: ${activeUnit.titleEnglish || activeUnit.titleHindi} (${activeUnit.bsebWeightage})`
-        : `इकाई ${activeUnit.roman}: ${activeUnit.titleHindi} (${activeUnit.bsebWeightage})`;
+        ? `Unit ${activeUnit.roman}: ${activeUnit.titleEnglish || activeUnit.titleHindi}`
+        : `इकाई ${activeUnit.roman}: ${activeUnit.titleHindi}`;
   } else if (activeCh) {
     pickerLabel = isUrdu
       ? `سبق ${activeCh.id}. ${activeCh.titleHindi}`
       : useEn
         ? `Ch ${activeCh.id}. ${activeCh.titleEnglish || activeCh.titleHindi}`
-        : `Ch ${activeCh.id}. ${activeCh.titleHindi}`;
-  }
-
-  const q = state.chapterPickerSearch.trim().toLowerCase();
-  let pickerItemsHtml = '';
-  if (state.chapterPickerOpen) {
-    sub.units.forEach((u) => {
-      const unitChs = sub.chapters.filter(
-        (ch) =>
-          u.chapterIds.includes(ch.id) &&
-          (!q ||
-            ch.titleHindi.toLowerCase().includes(q) ||
-            ch.titleEnglish.toLowerCase().includes(q) ||
-            u.titleHindi.toLowerCase().includes(q) ||
-            u.titleEnglish.toLowerCase().includes(q) ||
-            `ch ${ch.id}`.includes(q) ||
-            `${ch.id}`.includes(q)),
-      );
-      if (q && unitChs.length === 0) return;
-
-      const unitHeading = isUrdu
-        ? `${esc(u.titleHindi)} (${esc(u.bsebWeightage)})`
-        : useEn
-          ? `Unit ${esc(u.roman)}: ${esc(u.titleEnglish || u.titleHindi)} (${esc(u.bsebWeightage)})`
-          : `इकाई ${esc(u.roman)}: ${esc(u.titleHindi)} (${esc(u.bsebWeightage)})`;
-      pickerItemsHtml += `<button type="button" class="tree-unit-btn ${state.activeScope === 'unit' && state.activeUnitId === u.id ? 'active' : ''}" data-picker-unit="${esc(u.id)}">${unitHeading}</button>`;
-      unitChs.forEach((ch) => {
-        const isAct = state.activeScope === 'single' && state.activeChapterId === ch.id;
-        const chLbl = isUrdu
-          ? `سبق ${ch.id}. ${esc(ch.titleHindi)}`
-          : useEn
-            ? `Ch ${ch.id}. ${esc(ch.titleEnglish || ch.titleHindi)}`
-            : `Ch ${ch.id}. ${esc(ch.titleHindi)}`;
-        pickerItemsHtml += `<button type="button" class="tree-ch-btn ${isAct ? 'active' : ''}" data-picker-ch="${ch.id}" data-picker-ch-unit="${esc(ch.unitId)}">${chLbl}</button>`;
-      });
-    });
+        : `अध्याय ${activeCh.id}. ${activeCh.titleHindi}`;
   }
 
   const inlinePrintBarHtml = state.inlinePrintBarOpen
@@ -1267,8 +1283,8 @@ function buildNotesDropdownBarHtml(sub: SubjectFull): string {
       <div class="inline-print-bar" id="inlinePrintControlBar">
         <div class="inline-print-row">
           <div class="inline-seg-group" aria-label="Font Style">
-            <button type="button" class="inline-seg-btn ${!p.useHandwrittenFont ? 'active' : ''}" data-font-style="clean">${ui('Textbook Print', 'प्रिंट फ़ॉन्ट')}</button>
-            <button type="button" class="inline-seg-btn ${p.useHandwrittenFont ? 'active' : ''}" data-font-style="kalam">${ui('Kalam Handwritten', 'कलम हस्तलिखित')}</button>
+            <button type="button" class="inline-seg-btn ${!p.useHandwrittenFont ? 'active' : ''}" data-font-style="clean">${ui('Textbook', 'टेक्स्टबुक')}</button>
+            <button type="button" class="inline-seg-btn ${p.useHandwrittenFont ? 'active' : ''}" data-font-style="kalam">${ui('Kalam', 'कलम')}</button>
           </div>
           <div class="inline-seg-group" aria-label="Columns">
             <button type="button" class="inline-seg-btn ${p.columnCount === 1 ? 'active' : ''}" data-cols="1">1 Col</button>
@@ -1283,68 +1299,42 @@ function buildNotesDropdownBarHtml(sub: SubjectFull): string {
         <div class="inline-print-row">
           <div class="inline-seg-group" aria-label="PYQ Filter">
             <button type="button" class="inline-seg-btn ${p.pyqFilterMode === 'all' ? 'active' : ''}" data-pyq-filter="all">${ui('All PYQs', 'सभी PYQ')}</button>
-            <button type="button" class="inline-seg-btn ${p.pyqFilterMode === 'repeated_vvi' ? 'active' : ''}" data-pyq-filter="repeated_vvi">${ui('Repeated VVI', 'दोहराए गए VVI')}</button>
+            <button type="button" class="inline-seg-btn ${p.pyqFilterMode === 'repeated_vvi' ? 'active' : ''}" data-pyq-filter="repeated_vvi">${ui('Repeated VVI', 'दोहराए VVI')}</button>
             <button type="button" class="inline-seg-btn ${p.pyqFilterMode === 'unique_only' ? 'active' : ''}" data-pyq-filter="unique_only">${ui('Unique', 'अद्वितीय')}</button>
           </div>
           <div class="inline-seg-group" aria-label="Color Mode">
-            <button type="button" class="inline-seg-btn ${p.inkMode === 'full' ? 'active' : ''}" data-ink="full">${ui('Full Color', 'रंगीन')}</button>
+            <button type="button" class="inline-seg-btn ${p.inkMode === 'full' ? 'active' : ''}" data-ink="full">${ui('Color', 'रंगीन')}</button>
             <button type="button" class="inline-seg-btn ${p.inkMode === 'eco' ? 'active' : ''}" data-ink="eco">Eco</button>
             <button type="button" class="inline-seg-btn ${p.inkMode === 'bw' ? 'active' : ''}" data-ink="bw">B&amp;W</button>
           </div>
         </div>
         <div class="inline-print-row">
           <button type="button" class="inline-toggle-btn ${p.includeTheory ? 'active' : ''}" data-inline-toggle="theory">${p.includeTheory ? '✓ ' : ''}${ui('Theory', 'थ्योरी')}</button>
-          <button type="button" class="inline-toggle-btn ${p.includeDiagrams ? 'active' : ''}" data-inline-toggle="diagrams">${p.includeDiagrams ? '✓ ' : ''}${ui('Diagrams & Graphs', 'चित्र व ग्राफ़')}</button>
+          <button type="button" class="inline-toggle-btn ${p.includeDiagrams ? 'active' : ''}" data-inline-toggle="diagrams">${p.includeDiagrams ? '✓ ' : ''}${ui('Diagrams', 'चित्र')}</button>
           <button type="button" class="inline-toggle-btn ${pyqsOn ? 'active' : ''}" data-inline-toggle="pyqs">${pyqsOn ? '✓ ' : ''}PYQs</button>
-          <button type="button" class="inline-toggle-btn ${p.hideAnswers ? 'active' : ''}" data-inline-toggle="hideAns">${p.hideAnswers ? '✓ ' : ''}${ui('Hide Answers', 'उत्तर छिपाएँ')}</button>
-          <button type="button" class="inline-more-btn" id="btnNotesPrintStudio">${ui('More Options ⚙', 'अधिक विकल्प ⚙')}</button>
+          <button type="button" class="inline-toggle-btn ${p.hideAnswers ? 'active' : ''}" data-inline-toggle="hideAns">${p.hideAnswers ? '✓ ' : ''}${ui('Hide Ans', 'उत्तर छुपाएं')}</button>
         </div>
       </div>
     `
     : '';
 
   return `
-    <section class="notes-control-strip no-print" aria-label="Notes Navigation and Utilities">
-      <div class="notes-dropdown-row">
-        <select id="notesSubjectSelect" class="notes-select" aria-label="${ui('Subject', 'विषय')}">
-          ${visibleSubs
-            .map(
-              (s) =>
-                `<option value="${esc(s.id)}" ${s.id === state.activeSubjectId ? 'selected' : ''}>${esc(formatSubjectOptionLabel(s))}</option>`,
-            )
-            .join('')}
-        </select>
-
-        <select id="notesScopeSelect" class="notes-select" aria-label="${ui('Scope', 'दायरा')}">
-          <option value="single" ${state.activeScope === 'single' ? 'selected' : ''}>${isUrdu ? '۱ سبق (Single Chapter)' : useEn ? '1 Chapter (Single)' : '1 अध्याय (Single Chapter)'}</option>
-          <option value="unit" ${state.activeScope === 'unit' ? 'selected' : ''}>${isUrdu ? 'مکمل اکائی (Complete Unit)' : useEn ? 'Complete Unit' : 'पूर्ण इकाई (Complete Unit)'}</option>
-          <option value="book" ${state.activeScope === 'book' ? 'selected' : ''}>${isUrdu ? 'مکمل کتاب (Full Subject Book)' : useEn ? 'Full Subject Book' : 'पूरी पुस्तक (Full Subject Book)'}</option>
-        </select>
-
-        <div class="chapter-picker-wrap">
-          <button type="button" id="btnChapterPickerTrigger" class="chapter-picker-btn ${isUrdu ? 'rtl-urdu' : ''}" ${isUrdu ? 'dir="rtl" lang="ur"' : ''}>
-            <span class="picker-lbl">${esc(pickerLabel)}</span>
-            <span style="color:var(--brand);font-size:13px;">▾</span>
-          </button>
-          ${
-            state.chapterPickerOpen
-              ? `<div class="chapter-picker-popover ${isUrdu ? 'rtl-urdu' : ''}" id="chapterPickerPopover" ${isUrdu ? 'dir="rtl" lang="ur"' : ''}>
-                  <input type="text" id="chapterPickerSearchInput" class="chapter-picker-search" placeholder="${isUrdu ? '🔍 سبق یا باب تلاش کریں...' : ui('🔍 Filter units or chapters...', '🔍 इकाई या अध्याय खोजें...')}" value="${esc(state.chapterPickerSearch)}" />
-                  <div class="chapter-picker-list">${pickerItemsHtml || `<div style="padding:10px;font-size:12px;color:var(--muted);">${isUrdu ? 'کوئی سبق نہیں ملا' : ui('No matching chapters', 'कोई अध्याय नहीं मिला')}</div>`}</div>
-                </div>`
-              : ''
-          }
-        </div>
+    <section class="notes-control-strip no-print" aria-label="Notes Reader Controls">
+      <div class="notes-dropdown-row" style="grid-template-columns:auto 1fr auto;">
+        <button type="button" class="btn btn-sm" id="btnNotesBackToUnits" title="${ui('Back to Units', 'इकाइयों पर वापस जाएं')}">← ${ui('Units', 'इकाई')}</button>
+        <button type="button" class="picker-trigger ${isUrdu ? 'rtl-urdu' : ''}" id="btnOpenNotesHierarchyPicker" ${isUrdu ? 'dir="rtl" lang="ur"' : ''}>
+          <span class="picker-trigger-text">${esc(pickerLabel)}</span>
+          <span class="picker-trigger-caret">▾</span>
+        </button>
+        <button type="button" class="btn btn-sm" id="btnToggleNotesFullScreen" title="${ui('Full-Screen Reading Mode', 'फुल-स्क्रीन रीडिंग मोड')}">⛶ ${ui('Read', 'फुल स्क्रीन')}</button>
       </div>
 
       <div class="notes-utility-row">
-        <button type="button" class="utility-btn primary" id="btnToggleInlinePrint">🎛️ ${ui('Print Controls', 'प्रिंट कंट्रोल')} ${state.inlinePrintBarOpen ? '▴' : '▾'}</button>
-        <button type="button" class="utility-btn emerald" id="btnNotesExportPdf">📄 ${ui('Export A4 PDF', 'A4 PDF')}</button>
-        <button type="button" class="utility-btn" data-notes-jump="theory">📝 ${ui('Theory', 'थ्योरी')}</button>
-        <button type="button" class="utility-btn" data-notes-jump="tables">📊 ${ui('Diagrams & Tables', 'सारणी व चित्र')}</button>
-        <button type="button" class="utility-btn" data-notes-jump="pyqs">🎯 ${ui('2011–2026 PYQs', '2011–2026 PYQ')}</button>
+        <button type="button" class="utility-btn primary" id="btnNotesPrintStudio">🖨️ ${ui('Print Studio & PDF', 'प्रिंट स्टूडियो व PDF')}</button>
+        <button type="button" class="utility-btn" id="btnToggleInlinePrint">🎛️ ${ui('Quick Format', 'फ़ॉर्मेट')} ${state.inlinePrintBarOpen ? '▴' : '▾'}</button>
         <button type="button" class="utility-btn ${state.chapterSearchOpen ? 'accent' : ''}" id="btnToggleChapterSearch">🔍 ${ui('Search', 'खोजें')}</button>
-        <button type="button" class="utility-btn ${isBookmarked ? 'bookmarked' : ''}" id="btnBookmarkChapter">${isBookmarked ? ui('★ Bookmarked', '★ सहेजा गया') : ui('☆ Bookmark', '☆ बुकमार्क')}</button>
+        <button type="button" class="utility-btn ${isBookmarked ? 'bookmarked' : ''}" id="btnBookmarkChapter">${isBookmarked ? ui('★ Saved', '★ सहेजा') : ui('☆ Bookmark', '☆ बुकमार्क')}</button>
+        <button type="button" class="utility-btn" data-notes-jump="pyqs">🎯 ${ui('PYQs', 'PYQ')}</button>
       </div>
 
       ${inlinePrintBarHtml}
@@ -1365,6 +1355,130 @@ function buildNotesDropdownBarHtml(sub: SubjectFull): string {
 }
 
 function renderNotesTabHtml(): string {
+  const subs = getVisibleSubjects();
+
+  // LEVEL 1: CLEAN SUBJECT CARDS LANDING (Zero extra selectors or print controls!)
+  if (state.notesViewMode === 'subjects') {
+    return `
+      <div class="portal-wrap">
+        <div class="section-bar" style="margin-top:2px;">
+          <h2>${ui('Choose Subject', 'विषय चुनें')}</h2>
+          <span style="font-size:11.6px;color:var(--muted);">${subs.length} ${ui('Subjects', 'विषय')}</span>
+        </div>
+        <div class="notes-subject-grid">
+          ${subs
+            .map((s) => {
+              const isUr = s.id === 'urdu';
+              const title = isUr
+                ? s.nameHindi
+                : useEnglishFor(s.id)
+                  ? s.nameEnglish
+                  : s.nameHindi;
+              const subTitle = isUr
+                ? s.nameEnglish
+                : useEnglishFor(s.id)
+                  ? s.nameHindi
+                  : s.nameEnglish;
+              return `
+                <button type="button" class="notes-sub-card ${isUr ? 'rtl-urdu' : ''}" data-notes-pick-subject="${esc(s.id)}" ${isUr ? 'dir="rtl" lang="ur"' : ''}>
+                  <div>
+                    <div class="notes-sub-code">${esc(s.shortCode)} · ${esc(s.totalMarksLabel)}</div>
+                    <div class="notes-sub-name">${esc(title)}</div>
+                    <div style="font-size:11.2px;color:var(--muted);margin-top:2px;">${esc(subTitle)}</div>
+                  </div>
+                  <div class="notes-sub-meta">
+                    <span>${s.units.length} ${ui('Units', 'इकाई')} · ${s.chapterSummaries.length} ${ui('Chapters', 'अध्याय')}</span>
+                    <span style="color:var(--brand);font-weight:800;">→</span>
+                  </div>
+                </button>
+              `;
+            })
+            .join('')}
+        </div>
+      </div>
+    `;
+  }
+
+  // LEVEL 2: UNITS FIRST WITH COLLAPSED CHAPTERS INSIDE EACH UNIT
+  if (state.notesViewMode === 'units') {
+    const subSummary = subs.find((s) => s.id === state.activeSubjectId) || subs[0];
+    if (!subSummary) {
+      return `<div class="portal-wrap"><div class="panel-card">${ui('No subject available.', 'कोई विषय उपलब्ध नहीं है।')}</div></div>`;
+    }
+    const isUrdu = subSummary.id === 'urdu';
+    const useEn = useEnglishFor(subSummary.id);
+    const subTitle = isUrdu
+      ? subSummary.nameHindi
+      : useEn
+        ? subSummary.nameEnglish
+        : subSummary.nameHindi;
+
+    return `
+      <div class="portal-wrap">
+        <div class="notes-browse-head">
+          <div style="display:flex;align-items:center;gap:8px;min-width:0;">
+            <button type="button" class="btn btn-sm" id="btnNotesBackToSubjects">← ${ui('Subjects', 'विषय')}</button>
+            <strong style="font-size:15px;color:var(--ink);">${esc(subTitle)}</strong>
+          </div>
+          <div style="display:flex;gap:6px;flex-wrap:wrap;">
+            <button type="button" class="btn btn-sm" id="btnOpenNotesHierarchyPicker">☑ ${ui('Multi-Chapter', 'एकाधिक अध्याय')}</button>
+            <button type="button" class="btn btn-primary btn-sm" id="btnNotesOpenFullBook">📚 ${ui('Full Book', 'पूरी पुस्तक')}</button>
+          </div>
+        </div>
+        <div style="font-size:11.6px;color:var(--muted);margin-bottom:10px;">
+          ${ui('Tap any Unit to expand its chapters, or open a full Unit directly.', 'अध्याय देखने के लिए किसी भी इकाई पर टैप करें, या पूरी इकाई खोलें।')}
+        </div>
+        ${subSummary.units
+          .map((u) => {
+            const expanded = state.notesExpandedUnits.has(u.id);
+            const unitChapters = subSummary.chapterSummaries.filter((ch) => u.chapterIds.includes(ch.id));
+            const unitTitle = isUrdu
+              ? `${u.roman}: ${u.titleHindi}`
+              : useEn
+                ? `Unit ${u.roman}: ${u.titleEnglish || u.titleHindi}`
+                : `इकाई ${u.roman}: ${u.titleHindi}`;
+            return `
+              <div class="unit-accordion ${isUrdu ? 'rtl-urdu' : ''}" ${isUrdu ? 'dir="rtl" lang="ur"' : ''}>
+                <button type="button" class="unit-acc-head" data-toggle-notes-unit="${esc(u.id)}" aria-expanded="${expanded ? 'true' : 'false'}">
+                  <div style="min-width:0;flex:1;">
+                    <div class="unit-acc-title">${esc(unitTitle)}</div>
+                    <div class="unit-acc-meta">${unitChapters.length} ${ui('Chapters', 'अध्याय')}${u.bsebWeightage ? ` · ${esc(u.bsebWeightage)}` : ''}</div>
+                  </div>
+                  <span style="font-size:13px;font-weight:800;color:var(--brand);flex-shrink:0;">${expanded ? '▴' : '▾'}</span>
+                </button>
+                ${
+                  expanded
+                    ? `<div class="unit-acc-body">
+                        <div style="display:flex;justify-content:flex-end;margin-bottom:8px;">
+                          <button type="button" class="btn btn-sm btn-primary" data-open-notes-unit="${esc(u.id)}">📖 ${ui('Open Complete Unit', 'पूरी इकाई खोलें')}</button>
+                        </div>
+                        ${unitChapters
+                          .map((ch) => {
+                            const chLabel = isUrdu
+                              ? `سبق ${ch.id}. ${ch.titleHindi}`
+                              : useEn
+                                ? `Ch ${ch.id}. ${ch.titleEnglish || ch.titleHindi}`
+                                : `अध्याय ${ch.id}. ${ch.titleHindi}`;
+                            return `
+                              <button type="button" class="unit-ch-item" data-open-notes-chapter="${ch.id}" data-open-notes-chapter-unit="${esc(u.id)}">
+                                <span>${esc(chLabel)}</span>
+                                <span style="font-size:11px;color:var(--muted);flex-shrink:0;">${esc(ch.bsebMarksRange || '')} →</span>
+                              </button>
+                            `;
+                          })
+                          .join('')}
+                      </div>`
+                    : ''
+                }
+              </div>
+            `;
+          })
+          .join('')}
+      </div>
+    `;
+  }
+
+  // LEVEL 3: ACTIVE DOCUMENT READER (Print & Full-Screen controls revealed only here!)
   const sub = state.subjectCache.get(state.activeSubjectId);
   if (!sub) return `<div class="portal-wrap"><div class="panel-card">${ui('Loading subject notes...', 'अध्याय नोट्स लोड हो रहे हैं...')}</div></div>`;
 
@@ -1426,33 +1540,17 @@ function renderNotesTabHtml(): string {
     })
     .join('');
 
-  const controlStripHtml = buildNotesDropdownBarHtml(sub);
-
-  if (p.realPhysicalScale) {
-    const wMm = p.orientation === 'landscape' ? 297 : 210;
-    const hMm = p.orientation === 'landscape' ? 210 : 297;
-    return `
-      ${controlStripHtml}
-      <div class="notes-stage-wrap real-1to1">
-        <div class="ruler-meta-bar no-print">
-          <span>📏 1:1 Physical A4 Scale · ${p.orientation === 'landscape' ? 'Landscape 29.7 × 21.0 cm' : 'Portrait 21.0 × 29.7 cm'} · ${effCols}-Col Continuous Flow</span>
-          <button type="button" class="topbar-btn-outline" id="btnExitRealScale">Switch to Fit Screen</button>
-        </div>
-        <div class="ruler-grid-shell" dir="ltr">
-          <div class="ruler-corner no-print">cm</div>
-          <div class="ruler-top-wrap no-print">${buildRulerSvg(wMm, false)}</div>
-          <div class="ruler-left-wrap no-print">${buildRulerSvg(hMm, true)}</div>
-          <div class="physical-sheet-host">${sheetsHtml}</div>
-        </div>
-      </div>
-    `;
-  }
+  const controlStripHtml = buildNotesReaderBarHtml(sub);
+  const exitFullBtn = state.notesFullScreen
+    ? `<button type="button" class="fab-exit-fullscreen no-print" id="btnExitNotesFullScreen">✕ ${ui('Exit Full Screen', 'फुल स्क्रीन बंद करें')}</button>`
+    : '';
 
   return `
     ${controlStripHtml}
     <div class="notes-stage-wrap">
       <div class="fit-stage-frame">${sheetsHtml}</div>
     </div>
+    ${exitFullBtn}
   `;
 }
 
@@ -1723,7 +1821,163 @@ function finishWebRapidFireSprint(): void {
   renderApp();
 }
 
-function renderWebQuickRevisionStudioHtml(subs: SubjectSummary[]): string {
+function stopQrAutoPlay(): void {
+  if (state.qrAutoPlayHandle !== null) {
+    window.clearInterval(state.qrAutoPlayHandle);
+    state.qrAutoPlayHandle = null;
+  }
+  state.qrAutoPlayRunning = false;
+}
+
+function buildWebOneLiners(subjectId: string, chapter?: ChapterModel): Array<{ tag: string; lead: string; detail: string }> {
+  if (!chapter) return [];
+  const isUrdu = subjectId === 'urdu';
+  const useEn = useEnglishFor(subjectId);
+  const items: Array<{ tag: string; lead: string; detail: string }> = [];
+
+  const facts =
+    useEn && chapter.importantFactsEn?.length ? chapter.importantFactsEn : chapter.importantFacts || [];
+  facts.forEach((f, idx) => {
+    const txt = String(f || '').trim();
+    if (!txt) return;
+    items.push({
+      tag: isUrdu ? `اہم نکتہ #${idx + 1}` : useEn ? `High-Yield Fact #${idx + 1}` : `महत्वपूर्ण तथ्य #${idx + 1}`,
+      lead: txt,
+      detail: useEn ? chapter.titleEnglish || chapter.titleHindi : chapter.titleHindi,
+    });
+  });
+
+  if (!useEn && Array.isArray(chapter.definitions)) {
+    chapter.definitions.slice(0, 8).forEach((d) => {
+      if (!d?.term || !d?.definition) return;
+      items.push({
+        tag: isUrdu ? 'اصطلاح' : 'परिभाषा',
+        lead: d.englishTerm ? `${d.term} (${d.englishTerm})` : d.term,
+        detail: d.definition,
+      });
+    });
+  }
+
+  (chapter.expected2027?.mcqs || []).slice(0, 6).forEach((m) => {
+    const opts = resolveMcqOptions(m, useEn);
+    const ans = opts[m.correctIndex] || '';
+    items.push({
+      tag: isUrdu ? '🎯 2027 متوقع' : useEn ? '🎯 2027 Expected' : '🎯 2027 संभावित',
+      lead: resolveMcqQuestion(m, useEn),
+      detail: `✓ ${ans}`,
+    });
+  });
+
+  (chapter.mcqs || []).slice(0, 10).forEach((m) => {
+    const opts = resolveMcqOptions(m, useEn);
+    const ans = opts[m.correctIndex] || '';
+    items.push({
+      tag: m.year ? `PYQ [${m.year}]` : 'Board PYQ',
+      lead: resolveMcqQuestion(m, useEn),
+      detail: `✓ ${ans}`,
+    });
+  });
+
+  return items;
+}
+
+function startQrAutoPlay(totalItems: number): void {
+  stopQrAutoPlay();
+  if (totalItems <= 1) return;
+  state.qrAutoPlayRunning = true;
+  state.qrAutoPlayHandle = window.setInterval(() => {
+    if (!state.qrAutoPlayRunning || state.tab !== 'revision' || state.qrMode !== 'autoplay') {
+      stopQrAutoPlay();
+      return;
+    }
+    state.qrAutoPlayIdx = (state.qrAutoPlayIdx + 1) % totalItems;
+    renderApp();
+  }, state.qrAutoPlaySpeedMs);
+}
+
+function buildWebMatchPairs(subjectId: string, chapter?: ChapterModel): MatchPairItem[] {
+  if (!chapter) return [];
+  const useEn = useEnglishFor(subjectId);
+  const pairs: MatchPairItem[] = [];
+  const seen = new Set<string>();
+  const addPair = (id: string, left: string, right: string) => {
+    const l = left.trim();
+    const r = right.trim();
+    if (!l || !r || l === r || seen.has(l.toLowerCase())) return;
+    seen.add(l.toLowerCase());
+    pairs.push({
+      id,
+      left: l.length > 72 ? `${l.slice(0, 69)}…` : l,
+      right: r.length > 78 ? `${r.slice(0, 75)}…` : r,
+    });
+  };
+
+  if (!useEn && Array.isArray(chapter.definitions)) {
+    chapter.definitions.forEach((d, i) => {
+      if (d?.term && d?.definition) addPair(`def_${i}`, d.term, d.definition);
+    });
+  }
+
+  const tbl = useEn && chapter.tableEn ? chapter.tableEn : chapter.table;
+  if (tbl && Array.isArray(tbl.rows)) {
+    tbl.rows.forEach((row, i) => {
+      if (row.length >= 2) addPair(`tbl_${i}`, String(row[0] || ''), String(row[1] || ''));
+    });
+  }
+
+  const facts =
+    useEn && chapter.importantFactsEn?.length ? chapter.importantFactsEn : chapter.importantFacts || [];
+  facts.forEach((f, i) => {
+    const txt = String(f || '');
+    const sep = txt.indexOf(':') > 2 && txt.indexOf(':') < 55 ? txt.indexOf(':') : txt.indexOf('—');
+    if (sep > 2 && sep < 55) {
+      addPair(`fact_${i}`, txt.slice(0, sep), txt.slice(sep + 1));
+    }
+  });
+
+  (chapter.mcqs || []).slice(0, 10).forEach((m, i) => {
+    const opts = resolveMcqOptions(m, useEn);
+    const ans = opts[m.correctIndex] || '';
+    if (ans) addPair(`mcq_${i}`, resolveMcqQuestion(m, useEn), ans);
+  });
+
+  return pairs;
+}
+
+function ensureWebMatchRound(subjectId: string, chapter?: ChapterModel, forceNew = false): MatchRoundState | null {
+  const key = `${subjectId}_${chapter?.id || 0}_${state.settings.studyMedium}`;
+  if (!forceNew && state.qrMatch && state.qrMatch.key === key) {
+    return state.qrMatch;
+  }
+  const allPairs = buildWebMatchPairs(subjectId, chapter);
+  if (allPairs.length < 2) {
+    state.qrMatch = null;
+    return null;
+  }
+  const seed = Date.now();
+  const picked = seededShuffle(allPairs, seed).slice(0, Math.min(5, allPairs.length));
+  const leftItems = picked.map((p) => ({ id: p.id, text: p.left }));
+  const rightItems = seededShuffle(
+    picked.map((p) => ({ id: p.id, text: p.right })),
+    seed + 37,
+  );
+  state.qrMatch = {
+    key,
+    leftItems,
+    rightItems,
+    selectedLeft: null,
+    matchedIds: [],
+    wrongPair: null,
+    attempts: 0,
+  };
+  return state.qrMatch;
+}
+
+function renderRevisionTabHtml(): string {
+  const subs = getVisibleSubjects();
+  if ((!state.qrSubjectId || !isSubjectEnabled(state.qrSubjectId)) && subs[0]) {
+    state.qrSubjectId = subs[0].id;
+  }
   const qrSubSummary = subs.find((s) => s.id === state.qrSubjectId) || subs[0];
   const chSummaries = qrSubSummary?.chapterSummaries || [];
   if (chSummaries.length && !chSummaries.some((c) => c.id === state.qrChapterId)) {
@@ -1740,9 +1994,16 @@ function renderWebQuickRevisionStudioHtml(subs: SubjectSummary[]): string {
   const reviseCount = cards.filter((c) => state.quickRev.cardMastery[c.id]?.status === 'revise').length;
   const mistakeCount = state.quickRev.mistakes.length;
 
+  const activeChSummary = chSummaries.find((c) => c.id === state.qrChapterId) || chSummaries[0];
+  const chTriggerLabel = activeChSummary
+    ? isUrQr
+      ? `سبق ${activeChSummary.id}. ${activeChSummary.titleHindi}`
+      : `Ch ${activeChSummary.id}. ${useEnQr ? activeChSummary.titleEnglish || activeChSummary.titleHindi : activeChSummary.titleHindi}`
+    : ui('Select Chapter', 'अध्याय चुनें');
+
   let bodyHtml = '';
   if (!fullSub) {
-    bodyHtml = `<div style="font-size:12.4px;color:var(--muted);padding:8px 0;">${ui('Loading chapter revision data...', 'अध्याय रिवीज़न डेटा लोड हो रहा है...')}</div>`;
+    bodyHtml = `<div style="font-size:12.4px;color:var(--muted);padding:12px 0;">${ui('Loading chapter revision data...', 'अध्याय रिवीज़न डेटा लोड हो रहा है...')}</div>`;
   } else if (state.qrMode === 'flashcards') {
     if (cards.length === 0) {
       bodyHtml = `<div style="font-size:12.4px;color:var(--muted);">${ui('No flashcards available for this chapter.', 'इस अध्याय के लिए अभी फ्लैशकार्ड उपलब्ध नहीं हैं।')}</div>`;
@@ -1834,15 +2095,15 @@ function renderWebQuickRevisionStudioHtml(subs: SubjectSummary[]): string {
     if (!state.qrSprint) {
       bodyHtml = `
         <div class="rapid-sheet-box">
-          <div style="font-weight:800;font-size:13.5px;color:var(--brand-dark);margin-bottom:4px;">🔥 ${ui('10-Question Rapid-Fire Active Recall Sprint', '10-प्रश्न रैपिड-फायर एक्टिव रिकॉल स्प्रिंट')}</div>
+          <div style="font-weight:800;font-size:13.5px;color:var(--brand-dark);margin-bottom:4px;">🔥 ${ui('10-Question Timed Active Recall Sprint', '10-प्रश्न टाइम्ड एक्टिव रिकॉल स्प्रिंट')}</div>
           <div style="font-size:11.8px;color:var(--muted);margin-bottom:10px;">
-            ${ui('5-minute timer · Prioritizes your Mistake Book, 2027 Expected & Chapter VVI PYQs · Auto-updates weak topic queue.', '5 मिनट टाइमर · आपकी मिस्टेक बुक, 2027 संभावित और VVI PYQ को प्राथमिकता · कमजोर टॉपिक ऑटो-अपडेट।')}
+            ${ui('5-minute timer · Prioritizes your Mistake Book, 2027 Expected & Chapter VVI PYQs.', '5 मिनट टाइमर · आपकी मिस्टेक बुक, 2027 संभावित और VVI PYQ को प्राथमिकता।')}
           </div>
           <div class="qr-stat-strip" style="padding-top:0;">
             <span>${ui('Sprints Done', 'पूर्ण स्प्रिंट')}: <strong>${state.quickRev.sprintsCompleted}</strong></span>
             <span>${ui('Best Accuracy', 'सर्वश्रेष्ठ सटीकता')}: <strong style="color:var(--ok);">${state.quickRev.sprintBestScore}%</strong></span>
           </div>
-          <button type="button" class="btn btn-primary" style="width:100%;" id="btnWebStartQrSprint">⚡ ${ui('Start 10Q Rapid-Fire (5:00)', '10 प्रश्न रैपिड-फायर शुरू करें (5:00)')}</button>
+          <button type="button" class="btn btn-primary" style="width:100%;" id="btnWebStartQrSprint">⚡ ${ui('Start 10Q Sprint (5:00)', '10 प्रश्न स्प्रिंट शुरू करें (5:00)')}</button>
         </div>
       `;
     } else if (state.qrSprint.finished) {
@@ -1860,11 +2121,11 @@ function renderWebQuickRevisionStudioHtml(subs: SubjectSummary[]): string {
             <strong style="font-size:18px;color:${pct >= 70 ? 'var(--ok)' : 'var(--warn)'};">${score}/${total} (${pct}%)</strong>
           </div>
           <div style="font-size:11.8px;color:var(--muted);margin-bottom:10px;">
-            ${ui('Missed questions were automatically added to your Mistake Book for targeted revision.', 'गलत हुए प्रश्न स्वतः आपकी मिस्टेक बुक में सहेज दिए गए हैं।')}
+            ${ui('Missed questions were automatically added to your Mistake Book.', 'गलत हुए प्रश्न स्वतः आपकी मिस्टेक बुक में सहेज दिए गए हैं।')}
           </div>
           <div style="display:flex;gap:8px;flex-wrap:wrap;">
             <button type="button" class="btn btn-primary btn-sm" id="btnWebStartQrSprint">↻ ${ui('New 10Q Sprint', 'नया 10Q स्प्रिंट')}</button>
-            <button type="button" class="btn btn-sm" data-web-qr-tab="mistakes">📕 ${ui('Review Mistake Book', 'मिस्टेक बुक देखें')} (${state.quickRev.mistakes.length})</button>
+            <button type="button" class="btn btn-sm" data-web-qr-tab="mistakes">📕 ${ui('Mistake Book', 'मिस्टेक बुक')} (${state.quickRev.mistakes.length})</button>
           </div>
         </div>
       `;
@@ -1916,7 +2177,81 @@ function renderWebQuickRevisionStudioHtml(subs: SubjectSummary[]): string {
         </div>
       `;
     }
+  } else if (state.qrMode === 'autoplay') {
+    const stream = buildWebOneLiners(state.qrSubjectId, activeCh);
+    if (stream.length === 0) {
+      bodyHtml = `<div style="font-size:12.4px;color:var(--muted);">${ui('No one-liners available for this chapter.', 'इस अध्याय के लिए वन-लाइनर उपलब्ध नहीं हैं।')}</div>`;
+    } else {
+      if (state.qrAutoPlayIdx >= stream.length) state.qrAutoPlayIdx = 0;
+      const item = stream[state.qrAutoPlayIdx];
+      const pct = Math.round(((state.qrAutoPlayIdx + 1) / stream.length) * 100);
+      bodyHtml = `
+        <div class="qr-stat-strip">
+          <span><strong>${state.qrAutoPlayIdx + 1} / ${stream.length}</strong> · ${esc(item.tag)}</span>
+          <span style="font-size:11.2px;color:var(--brand);font-weight:800;">${state.qrAutoPlayRunning ? ui('▶ Playing', '▶ चालू') : ui('⏸ Paused', '⏸ रुका')}</span>
+        </div>
+        <div class="sprint-progress-track"><div class="sprint-progress-fill" style="width:${pct}%;"></div></div>
+        <div class="autoplay-card ${isUrQr ? 'rtl-urdu' : ''}" ${isUrQr ? 'dir="rtl" lang="ur"' : ''}>
+          <div class="autoplay-text">${esc(item.lead)}</div>
+          <div class="autoplay-sub">${esc(item.detail)}</div>
+        </div>
+        <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;margin-top:10px;">
+          <div style="display:flex;gap:6px;">
+            <button type="button" class="btn btn-sm" data-autoplay-nav="-1">◀</button>
+            <button type="button" class="btn btn-primary btn-sm" id="btnAutoPlayToggle">${state.qrAutoPlayRunning ? `⏸ ${ui('Pause', 'रोकें')}` : `▶ ${ui('Auto-Play', 'ऑटो-प्ले')}`}</button>
+            <button type="button" class="btn btn-sm" data-autoplay-nav="1">▶</button>
+          </div>
+          <div class="seg-group" style="max-width:170px;">
+            <button type="button" class="seg-btn ${state.qrAutoPlaySpeedMs === 2500 ? 'active' : ''}" data-autoplay-speed="2500">2.5s</button>
+            <button type="button" class="seg-btn ${state.qrAutoPlaySpeedMs === 4000 ? 'active' : ''}" data-autoplay-speed="4000">4s</button>
+            <button type="button" class="seg-btn ${state.qrAutoPlaySpeedMs === 6000 ? 'active' : ''}" data-autoplay-speed="6000">6s</button>
+          </div>
+        </div>
+      `;
+    }
+  } else if (state.qrMode === 'match') {
+    const round = ensureWebMatchRound(state.qrSubjectId, activeCh, false);
+    if (!round) {
+      bodyHtml = `<div style="font-size:12.4px;color:var(--muted);">${ui('Not enough pairs in this chapter for Match-the-Following.', 'इस अध्याय में मिलान अभ्यास के लिए पर्याप्त जोड़े नहीं हैं।')}</div>`;
+    } else {
+      const doneAll = round.matchedIds.length >= round.leftItems.length;
+      bodyHtml = `
+        <div class="qr-stat-strip">
+          <span>${ui('Matched', 'सही मिलान')}: <strong style="color:var(--ok);">${round.matchedIds.length}/${round.leftItems.length}</strong> · ${ui('Tries', 'प्रयास')}: <strong>${round.attempts}</strong></span>
+          <button type="button" class="btn btn-sm" id="btnMatchShuffle">↻ ${ui('New Round', 'नया सेट')}</button>
+        </div>
+        ${
+          doneAll
+            ? `<div class="explain-box" style="margin-bottom:10px;border-color:var(--ok);background:var(--ok-soft);color:var(--ok);"><strong>🎉 ${ui('All pairs matched accurately!', 'सभी जोड़े सही मिलान हो गए!')}</strong></div>`
+            : `<div style="font-size:11.5px;color:var(--muted);margin-bottom:8px;">${ui('Tap a term on the left, then tap its matching definition/answer on the right.', 'बाईं ओर एक विषय चुनें, फिर दाईं ओर उसका सही उत्तर टैप करें।')}</div>`
+        }
+        <div class="match-grid ${isUrQr ? 'rtl-urdu' : ''}" ${isUrQr ? 'dir="rtl" lang="ur"' : ''}>
+          <div class="match-col">
+            ${round.leftItems
+              .map((li) => {
+                const isMatched = round.matchedIds.includes(li.id);
+                const isSel = round.selectedLeft === li.id;
+                const isWrong = round.wrongPair?.left === li.id;
+                const cls = `match-item ${isMatched ? 'matched' : isWrong ? 'wrong' : isSel ? 'selected' : ''}`;
+                return `<button type="button" class="${cls}" data-match-left="${esc(li.id)}" ${isMatched ? 'disabled' : ''}>${isMatched ? '✓ ' : ''}${esc(li.text)}</button>`;
+              })
+              .join('')}
+          </div>
+          <div class="match-col">
+            ${round.rightItems
+              .map((ri) => {
+                const isMatched = round.matchedIds.includes(ri.id);
+                const isWrong = round.wrongPair?.right === ri.id;
+                const cls = `match-item ${isMatched ? 'matched' : isWrong ? 'wrong' : ''}`;
+                return `<button type="button" class="${cls}" data-match-right="${esc(ri.id)}" ${isMatched ? 'disabled' : ''}>${isMatched ? '✓ ' : ''}${esc(ri.text)}</button>`;
+              })
+              .join('')}
+          </div>
+        </div>
+      `;
+    }
   } else {
+    // MISTAKE BOOK
     const tbl = useEnQr && activeCh?.tableEn ? activeCh.tableEn : activeCh?.table;
     const drillRows =
       tbl && tbl.rows.length
@@ -1944,7 +2279,7 @@ function renderWebQuickRevisionStudioHtml(subs: SubjectSummary[]): string {
         </div>
         ${
           mistakeCount === 0
-            ? `<div style="font-size:11.8px;color:var(--muted);">${ui('No mistakes logged yet! Wrong MCQs from CBT Tests or Rapid-Fire Sprints appear here automatically.', 'अभी कोई गलती दर्ज नहीं है! CBT या रैपिड-फायर में गलत हुए MCQ यहाँ स्वतः जुड़ते हैं।')}</div>`
+            ? `<div style="font-size:11.8px;color:var(--muted);">${ui('No mistakes logged yet! Wrong MCQs from CBT Tests or Sprints appear here automatically.', 'अभी कोई गलती दर्ज नहीं है! CBT या स्प्रिंट में गलत हुए MCQ यहाँ स्वतः जुड़ते हैं।')}</div>`
             : state.quickRev.mistakes
                 .slice(0, 6)
                 .map((mk) => {
@@ -1989,30 +2324,36 @@ function renderWebQuickRevisionStudioHtml(subs: SubjectSummary[]): string {
   }
 
   return `
-    <div class="qr-tabs" role="tablist">
-      <button type="button" class="qr-tab-btn ${state.qrMode === 'flashcards' ? 'active' : ''}" data-web-qr-tab="flashcards">🃏 ${ui('Flashcards', 'फ्लैशकार्ड')}</button>
-      <button type="button" class="qr-tab-btn ${state.qrMode === 'rapid_sheet' ? 'active' : ''}" data-web-qr-tab="rapid_sheet">⚡ ${ui('5-Min Sheet', '5-मिनट शीट')}</button>
-      <button type="button" class="qr-tab-btn ${state.qrMode === 'sprint' ? 'active' : ''}" data-web-qr-tab="sprint">🔥 ${ui('10-Q Sprint', '10-Q स्प्रिंट')}</button>
-      <button type="button" class="qr-tab-btn ${state.qrMode === 'mistakes' ? 'active' : ''}" data-web-qr-tab="mistakes">📕 ${ui('Mistakes', 'मिस्टेक बुक')} (${mistakeCount})</button>
+    <div class="portal-wrap">
+      <div class="section-bar" style="margin-top:2px;">
+        <h2>⚡ ${ui('Quick Revision Studio', 'क्विक रिवीज़न स्टूडियो')}</h2>
+        <span style="font-size:11.4px;color:var(--muted);">${ui('6 Active Recall Modes', '6 एक्टिव रिकॉल मोड')}</span>
+      </div>
+
+      <div class="qr-controls-row" style="margin-bottom:10px;">
+        <button type="button" class="picker-trigger" data-open-sheet="qrSubject">
+          <span class="picker-trigger-text">${esc(qrSubSummary ? formatSubjectOptionLabel(qrSubSummary) : '')}</span>
+          <span class="picker-trigger-caret">▾</span>
+        </button>
+        <button type="button" class="picker-trigger ${isUrQr ? 'rtl-urdu' : ''}" data-open-sheet="qrChapter" ${isUrQr ? 'dir="rtl" lang="ur"' : ''}>
+          <span class="picker-trigger-text">${esc(chTriggerLabel)}</span>
+          <span class="picker-trigger-caret">▾</span>
+        </button>
+      </div>
+
+      <div class="rev-mode-strip" role="tablist">
+        <button type="button" class="rev-mode-btn ${state.qrMode === 'flashcards' ? 'active' : ''}" data-web-qr-tab="flashcards"><span>🃏</span><span>${ui('Flashcards', 'फ्लैशकार्ड')}</span></button>
+        <button type="button" class="rev-mode-btn ${state.qrMode === 'rapid_sheet' ? 'active' : ''}" data-web-qr-tab="rapid_sheet"><span>⚡</span><span>${ui('5-Min Sheet', '5-मिनट शीट')}</span></button>
+        <button type="button" class="rev-mode-btn ${state.qrMode === 'sprint' ? 'active' : ''}" data-web-qr-tab="sprint"><span>🔥</span><span>${ui('10-Q Sprint', '10-Q स्प्रिंट')}</span></button>
+        <button type="button" class="rev-mode-btn ${state.qrMode === 'mistakes' ? 'active' : ''}" data-web-qr-tab="mistakes"><span>📕</span><span>${ui('Mistakes', 'मिस्टेक')} (${mistakeCount})</span></button>
+        <button type="button" class="rev-mode-btn ${state.qrMode === 'autoplay' ? 'active' : ''}" data-web-qr-tab="autoplay"><span>▶</span><span>${ui('Auto-Play', 'ऑटो-प्ले')}</span></button>
+        <button type="button" class="rev-mode-btn ${state.qrMode === 'match' ? 'active' : ''}" data-web-qr-tab="match"><span>🔗</span><span>${ui('Match Pairs', 'मिलान करें')}</span></button>
+      </div>
+
+      <div class="panel-card">
+        ${bodyHtml}
+      </div>
     </div>
-    <div class="qr-controls-row">
-      <select id="webQrSubSel">
-        ${subs.map((s) => `<option value="${esc(s.id)}" ${s.id === state.qrSubjectId ? 'selected' : ''}>${esc(formatSubjectOptionLabel(s))}</option>`).join('')}
-      </select>
-      <select id="webQrChSel">
-        ${chSummaries
-          .map(
-            (ch) =>
-              `<option value="${ch.id}" ${ch.id === state.qrChapterId ? 'selected' : ''}>${
-                isUrQr
-                  ? `سبق ${ch.id}: ${esc(ch.titleHindi)}`
-                  : `Ch ${ch.id}. ${esc(useEnQr ? ch.titleEnglish || ch.titleHindi : ch.titleHindi)}`
-              }</option>`,
-          )
-          .join('')}
-      </select>
-    </div>
-    ${bodyHtml}
   `;
 }
 
@@ -2029,7 +2370,6 @@ function renderDashboardTabHtml(): string {
     state.boardSubId = subs[0].id;
   }
   const builderSub = subs.find((s) => s.id === state.builderSubjectId) || subs[0];
-  const qrSub = subs.find((s) => s.id === state.qrSubjectId) || subs[0];
   const boardSub = subs.find((s) => s.id === state.boardSubId) || subs[0];
   const kpi = computeDashboardStats();
   const weakList = computeWeakChapters().filter((w) => isSubjectEnabled(w.subjectId));
@@ -2038,22 +2378,13 @@ function renderDashboardTabHtml(): string {
   const useEnBuilder = useEnglishFor(state.builderSubjectId);
   const activeSubCount = subs.length;
 
-  const qrChList = qrSub?.chapterSummaries || [];
-  if (qrChList.length && !qrChList.some((c) => c.id === state.qrChapterId)) {
-    state.qrChapterId = qrChList[0].id;
-  }
-  const isUrQr = state.qrSubjectId === 'urdu';
-  const useEnQr = useEnglishFor(state.qrSubjectId);
-  const mistakeCount = state.quickRev.mistakes.length;
-
   const bp = getBoardBlueprint(boardSub?.id || 'biology');
-  const years = [2026, 2025, 2024, 2023, 2022, 2021, 2020, 2019, 2018];
   const selectedYear = Number(state.boardModelYear || 2026);
   const selectedModelPaperId = `bseb-${boardSub?.id || 'biology'}-${selectedYear}`;
 
   let html = `<div class="portal-wrap">`;
 
-  // 1. Compact 4-Metric Top Summary Strip
+  // 1. Sleek Compact 4-Mini-Card Analytics Strip
   html += `
     <div class="kpi-strip-4">
       <div class="kpi-tile">
@@ -2062,7 +2393,7 @@ function renderDashboardTabHtml(): string {
       </div>
       <div class="kpi-tile">
         <div class="kpi-tile-val">${kpi.totalTests}</div>
-        <div class="kpi-tile-lbl">${ui('Tests Taken', 'दिए गए टेस्ट')}</div>
+        <div class="kpi-tile-lbl">${ui('Tests Taken', 'टेस्ट')}</div>
       </div>
       <div class="kpi-tile">
         <div class="kpi-tile-val">${kpi.masteredQ}</div>
@@ -2084,11 +2415,11 @@ function renderDashboardTabHtml(): string {
     const minsLeft = Math.max(1, Math.ceil(resumable.remainingSec / 60));
     html += `
       <div class="resume-banner">
-        <div>
+        <div style="min-width:0;flex:1;">
           <div style="font-weight:800;font-size:13px;color:var(--brand-dark);">${ui('Resume Active Test:', 'जारी रखें:')} ${esc(resumable.title)}</div>
           <div style="font-size:11.2px;color:var(--muted);margin-top:2px;">${esc(resumable.subjectHindi)} · ${savedAns} ${ui('saved', 'सहेजे')} · ${minsLeft} ${ui('min left', 'मिनट शेष')}</div>
         </div>
-        <div style="display:flex;gap:6px;">
+        <div style="display:flex;gap:6px;flex-shrink:0;">
           <button type="button" class="btn btn-primary btn-sm" data-dash-act="resume-test">▶ ${ui('Resume', 'जारी रखें')}</button>
           <button type="button" class="btn btn-sm" data-dash-act="discard-resume">✕</button>
         </div>
@@ -2096,71 +2427,37 @@ function renderDashboardTabHtml(): string {
     `;
   }
 
-  // 2. Clean 3-Tab Segmented Switcher
+  // Quick Revision Dedicated Tab Shortcut
   html += `
-    <div class="dash-seg-tabs" role="tablist">
-      <button type="button" class="dash-seg-tab ${state.dashTab === 'revision' ? 'active' : ''}" data-dash-tab="revision">⚡ ${ui('Quick Revision', 'क्विक रिवीज़न')}</button>
-      <button type="button" class="dash-seg-tab ${state.dashTab === 'board' ? 'active' : ''}" data-dash-tab="board">🎯 ${ui('BSEB Board Sets', 'बोर्ड सेट्स')}</button>
-      <button type="button" class="dash-seg-tab ${state.dashTab === 'custom' ? 'active' : ''}" data-dash-tab="custom">📊 ${ui('Custom & Mastery', 'कस्टम और प्रगति')}</button>
+    <button type="button" class="dash-rev-shortcut" id="btnDashJumpRevision">
+      <div style="min-width:0;">
+        <div style="font-size:13.2px;font-weight:800;color:var(--ink);">⚡ ${ui('Quick Revision Studio (6 Modes)', 'क्विक रिवीज़न स्टूडियो (6 मोड)')}</div>
+        <div style="font-size:11.2px;color:var(--muted);margin-top:2px;">${ui('Flashcards · 5-Min Sheet · 10-Q Sprint · Auto-Play · Match Pairs', 'फ्लैशकार्ड · 5-मिनट शीट · 10-Q स्प्रिंट · ऑटो-प्ले · मिलान')}</div>
+      </div>
+      <span style="font-size:13px;font-weight:800;color:var(--brand);flex-shrink:0;">${ui('Open →', 'खोलें →')}</span>
+    </button>
+  `;
+
+  // 2. Clean 2-Tab Segmented Switcher
+  html += `
+    <div class="dash-seg-tabs-2" role="tablist">
+      <button type="button" class="dash-seg-tab ${state.dashTab === 'board' ? 'active' : ''}" data-dash-tab="board">🎯 ${ui('BSEB Board Sets', 'बोर्ड मॉडल सेट्स')}</button>
+      <button type="button" class="dash-seg-tab ${state.dashTab === 'custom' ? 'active' : ''}" data-dash-tab="custom">📊 ${ui('Mastery & Builder', 'प्रगति व बिल्डर')}</button>
     </div>
   `;
 
-  if (state.dashTab === 'revision') {
-    // TAB 1: QUICK REVISION
-    html += `
-      <div class="panel-card">
-        <div class="qr-controls-row" style="margin-bottom:10px;">
-          <select id="webQrSubSel" aria-label="${ui('Revision Subject', 'रिवीज़न विषय')}">
-            ${subs.map((s) => `<option value="${esc(s.id)}" ${s.id === state.qrSubjectId ? 'selected' : ''}>${esc(formatSubjectOptionLabel(s))}</option>`).join('')}
-          </select>
-          <select id="webQrChSel" aria-label="${ui('Revision Chapter', 'रिवीज़न अध्याय')}">
-            ${qrChList
-              .map(
-                (ch) =>
-                  `<option value="${ch.id}" ${ch.id === state.qrChapterId ? 'selected' : ''}>${
-                    isUrQr
-                      ? `سبق ${ch.id}: ${esc(ch.titleHindi)}`
-                      : `Ch ${ch.id}. ${esc(useEnQr ? ch.titleEnglish || ch.titleHindi : ch.titleHindi)}`
-                  }</option>`,
-              )
-              .join('')}
-          </select>
-        </div>
-        <div class="qr-launcher-grid">
-          <button type="button" class="qr-launch-card" data-open-qr="flashcards">
-            <span class="qr-launch-icon">🃏</span>
-            <span class="qr-launch-title">${ui('3D Flashcards', '3D फ्लैशकार्ड')}</span>
-            <span class="qr-launch-sub">${ui('Spaced repetition active recall cards', 'स्पेस्ड रिवीज़न कार्ड')}</span>
-          </button>
-          <button type="button" class="qr-launch-card" data-open-qr="rapid_sheet">
-            <span class="qr-launch-icon">⚡</span>
-            <span class="qr-launch-title">${ui('5-Min Rapid Sheet', '5-मिनट रैपिड शीट')}</span>
-            <span class="qr-launch-sub">${ui('Formulas, tables & 2027 key pointers', 'मुख्य सूत्र, तालिका और 2027 तथ्य')}</span>
-          </button>
-          <button type="button" class="qr-launch-card" data-open-qr="sprint">
-            <span class="qr-launch-icon">🔥</span>
-            <span class="qr-launch-title">${ui('10-Q Sprint', '10-प्रश्न स्प्रिंट')}</span>
-            <span class="qr-launch-sub">${ui('5-min timed high-yield MCQ recall', '5 मिनट त्वरित MCQ अभ्यास')}</span>
-          </button>
-          <button type="button" class="qr-launch-card" data-open-qr="mistakes">
-            <span class="qr-launch-icon">📕</span>
-            <span class="qr-launch-title">${ui('Mistake Book', 'मिस्टेक बुक')} (${mistakeCount})</span>
-            <span class="qr-launch-sub">${ui('Auto-saved wrong MCQs & drills', 'गलत प्रश्नों का ऑटो-पुनरावलोकन')}</span>
-          </button>
-        </div>
-      </div>
-    `;
-  } else if (state.dashTab === 'board') {
-    // TAB 2: BSEB BOARD SETS
+  if (state.dashTab === 'board') {
     html += `
       <div class="panel-card">
         <div class="qr-controls-row" style="margin-bottom:8px;">
-          <select id="dashBoardSubject" aria-label="${ui('Board Subject', 'बोर्ड विषय')}">
-            ${subs.map((s) => `<option value="${esc(s.id)}" ${s.id === boardSub?.id ? 'selected' : ''}>${esc(formatSubjectOptionLabel(s))}</option>`).join('')}
-          </select>
-          <select id="dashBoardYearSel" aria-label="${ui('Model Paper Year', 'मॉडल पेपर वर्ष')}">
-            ${years.map((y) => `<option value="${y}" ${selectedYear === y ? 'selected' : ''}>BSEB Official Model ${y}</option>`).join('')}
-          </select>
+          <button type="button" class="picker-trigger" data-open-sheet="dashBoardSubject">
+            <span class="picker-trigger-text">${esc(boardSub ? formatSubjectOptionLabel(boardSub) : '')}</span>
+            <span class="picker-trigger-caret">▾</span>
+          </button>
+          <button type="button" class="picker-trigger" data-open-sheet="dashBoardYear">
+            <span class="picker-trigger-text">BSEB Official Model ${selectedYear}</span>
+            <span class="picker-trigger-caret">▾</span>
+          </button>
         </div>
         <div class="blueprint-bar">
           <span>📋 ${bp.totalMarks}M Official Pattern · 3h 15m (195m)</span>
@@ -2203,7 +2500,6 @@ function renderDashboardTabHtml(): string {
       </div>
     `;
   } else {
-    // TAB 3: CUSTOM & MASTERY
     const allBuilderChs = builderSub?.chapterSummaries || [];
     const qTerm = state.builderChapterSearch.trim().toLowerCase();
     const filteredChs = allBuilderChs.filter(
@@ -2228,9 +2524,10 @@ function renderDashboardTabHtml(): string {
           <div class="builder-stack">
             <div class="field">
               <label>${ui('Subject', 'विषय')} (${activeSubCount} ${ui('Active', 'सक्रिय')})</label>
-              <select id="dashSubSel">
-                ${subs.map((s) => `<option value="${esc(s.id)}" ${s.id === state.builderSubjectId ? 'selected' : ''}>${esc(formatSubjectOptionLabel(s))}</option>`).join('')}
-              </select>
+              <button type="button" class="picker-trigger" data-open-sheet="dashBuilderSubject">
+                <span class="picker-trigger-text">${esc(builderSub ? formatSubjectOptionLabel(builderSub) : '')}</span>
+                <span class="picker-trigger-caret">▾</span>
+              </button>
             </div>
 
             <div class="builder-stack-2col">
@@ -2315,7 +2612,7 @@ function renderDashboardTabHtml(): string {
       `;
     }
 
-    // Compact 2-Column Subject Mastery Grid
+    // Polished Subject Mastery Grid (Zero truncated subject names)
     html += `
       <div class="section-bar" style="margin-top:4px;">
         <h2>${ui('Subject Mastery', 'विषय-वार प्रगति')}</h2>
@@ -2331,14 +2628,14 @@ function renderDashboardTabHtml(): string {
       const totalCh = s.chapterSummaries.length;
       html += `
         <div class="mastery-tile">
-          <div style="display:flex;justify-content:space-between;align-items:center;gap:6px;">
-            <strong style="font-size:12.6px;line-height:1.25;">${esc(formatSubjectOptionLabel(s))}</strong>
-            <strong style="font-size:12px;color:var(--brand);font-variant-numeric:tabular-nums;">${st.attempts > 0 ? `${pct}%` : ui('Ready', 'तैयार')}</strong>
+          <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:8px;">
+            <strong class="mastery-title-text">${esc(formatSubjectOptionLabel(s))}</strong>
+            <strong style="font-size:12px;color:var(--brand);font-variant-numeric:tabular-nums;flex-shrink:0;">${st.attempts > 0 ? `${pct}%` : ui('Ready', 'तैयार')}</strong>
           </div>
           <div class="bar-track"><div class="bar-fill ${cls}" style="width:${st.attempts > 0 ? Math.max(8, pct) : 0}%;"></div></div>
-          <div style="display:flex;justify-content:space-between;align-items:center;gap:4px;">
-            <span style="font-size:10.8px;color:var(--muted);">${doneCh}/${totalCh} Ch · ${st.attempts}T</span>
-            <div style="display:flex;gap:4px;">
+          <div style="display:flex;justify-content:space-between;align-items:center;gap:6px;">
+            <span style="font-size:11px;color:var(--muted);font-variant-numeric:tabular-nums;">${doneCh}/${totalCh} ${ui('Ch', 'अध्याय')} · ${st.attempts} ${ui('Tests', 'टेस्ट')}</span>
+            <div style="display:flex;gap:5px;">
               <button type="button" class="btn btn-sm" data-open-notes-sub="${esc(s.id)}" data-open-notes-ch="1">📖</button>
               <button type="button" class="btn btn-sm btn-primary" data-quick-model-sub="${esc(s.id)}">▶</button>
             </div>
@@ -2348,7 +2645,7 @@ function renderDashboardTabHtml(): string {
     });
     html += `</div>`;
 
-    // Bookmarked Chapters (compact)
+    // Bookmarked Chapters
     const visibleBookmarks = state.bookmarks.filter((bm) => isSubjectEnabled(bm.subjectId));
     if (visibleBookmarks.length > 0) {
       html += `
@@ -2362,11 +2659,11 @@ function renderDashboardTabHtml(): string {
               const isUrBm = bm.subjectId === 'urdu';
               return `
               <div class="weak-row">
-                <div ${isUrBm ? 'class="rtl-urdu" dir="rtl" lang="ur" style="flex:1;"' : ''}>
-                  <div style="font-weight:700;font-size:12.4px;">${isUrBm ? `${esc(bm.subjectHindi)} · سبق ${bm.chapterId}: ${esc(bm.chapterTitle)}` : `${esc(bm.subjectHindi)} · Ch ${bm.chapterId}: ${esc(bm.chapterTitle)}`}</div>
+                <div ${isUrBm ? 'class="rtl-urdu" dir="rtl" lang="ur" style="flex:1;min-width:0;"' : 'style="flex:1;min-width:0;"'}>
+                  <div style="font-weight:700;font-size:12.6px;line-height:1.35;">${isUrBm ? `${esc(bm.subjectHindi)} · سبق ${bm.chapterId}: ${esc(bm.chapterTitle)}` : `${esc(bm.subjectHindi)} · Ch ${bm.chapterId}: ${esc(bm.chapterTitle)}`}</div>
                 </div>
-                <div style="display:flex;gap:5px;">
-                  <button type="button" class="btn btn-sm" data-open-notes-sub="${esc(bm.subjectId)}" data-open-notes-ch="${bm.chapterId}">📄</button>
+                <div style="display:flex;gap:5px;flex-shrink:0;">
+                  <button type="button" class="btn btn-sm" data-open-notes-sub="${esc(bm.subjectId)}" data-open-notes-ch="${bm.chapterId}">📖</button>
                   <button type="button" class="btn btn-sm btn-primary" data-practice-sub="${esc(bm.subjectId)}" data-practice-ch="${bm.chapterId}">▶</button>
                   <button type="button" class="btn btn-sm" data-remove-bm-sub="${esc(bm.subjectId)}" data-remove-bm-ch="${bm.chapterId}">✕</button>
                 </div>
@@ -2378,7 +2675,7 @@ function renderDashboardTabHtml(): string {
       `;
     }
 
-    // Weak Chapters Radar (compact)
+    // Priority Chapters (Clean spacing, zero text clipping)
     if (weakList.length > 0) {
       html += `
         <div class="section-bar">
@@ -2390,14 +2687,14 @@ function renderDashboardTabHtml(): string {
             .map(
               (w) => `
               <div class="weak-row">
-                <div>
-                  <div style="font-weight:700;font-size:12.4px;">${esc(w.subjectHindi)} · Ch ${w.chapterId}: ${esc(w.chapterTitle)}</div>
-                  <div style="font-size:11px;color:var(--muted);">
+                <div style="flex:1;min-width:0;">
+                  <div style="font-weight:700;font-size:12.6px;line-height:1.35;">${esc(w.subjectHindi)} · Ch ${w.chapterId}: ${esc(w.chapterTitle)}</div>
+                  <div style="font-size:11.2px;color:var(--muted);margin-top:2px;">
                     ${w.accuracy !== null ? `${ui('Accuracy:', 'सटीकता:')} <strong style="color:var(--danger);">${w.accuracy}%</strong>` : `${ui('High-Yield', 'महत्वपूर्ण')} ${w.marksRange ? `· ${esc(w.marksRange)}` : ''}`}
                   </div>
                 </div>
-                <div style="display:flex;gap:5px;">
-                  <button type="button" class="btn btn-sm" data-open-notes-sub="${esc(w.subjectId)}" data-open-notes-ch="${w.chapterId}">📄</button>
+                <div style="display:flex;gap:5px;flex-shrink:0;">
+                  <button type="button" class="btn btn-sm" data-open-notes-sub="${esc(w.subjectId)}" data-open-notes-ch="${w.chapterId}">📖</button>
                   <button type="button" class="btn btn-sm btn-primary" data-practice-sub="${esc(w.subjectId)}" data-practice-ch="${w.chapterId}">⚡</button>
                 </div>
               </div>
@@ -2408,7 +2705,7 @@ function renderDashboardTabHtml(): string {
       `;
     }
 
-    // Recent Test History (compact)
+    // Recent Test History
     if (state.analytics.history.length > 0) {
       html += `
         <div class="section-bar">
@@ -2443,23 +2740,6 @@ function renderDashboardTabHtml(): string {
         </div>
       `;
     }
-  }
-
-  // Quick Revision Modal Sheet (opened cleanly from any Quick Revision launcher card)
-  if (state.qrModalOpen) {
-    html += `
-      <div class="qr-modal-overlay" id="qrModalOverlay">
-        <div class="qr-modal-sheet" role="dialog" aria-label="${ui('Quick Revision Studio', 'क्विक रिवीज़न स्टूडियो')}">
-          <div class="qr-modal-head">
-            <strong style="font-size:13.8px;color:var(--brand-dark);">⚡ ${ui('Quick Revision Studio', 'क्विक रिवीज़न स्टूडियो')}</strong>
-            <button type="button" class="btn btn-sm" id="btnCloseQrModal">✕ ${ui('Close', 'बंद करें')}</button>
-          </div>
-          <div class="qr-modal-body">
-            ${renderWebQuickRevisionStudioHtml(subs)}
-          </div>
-        </div>
-      </div>
-    `;
   }
 
   html += `</div>`;
@@ -2612,6 +2892,30 @@ async function buildQuestionPoolSession(
     (ch.expected2027?.longQuestions || []).forEach((l) => pushLong(l, ch.id, ch.titleHindi));
   });
 
+  // Top up from official subject model papers if full-syllabus pool needs exact BSEB 70/100 paper length
+  if (
+    chapterIds.length === 0 &&
+    (allMcqs.length < mcqLimit || allShorts.length < shortLimit || allLongs.length < longLimit)
+  ) {
+    try {
+      await ensureModelPapersLoaded();
+      const bank = state.modelPaperBanks.get(subjectId);
+      const papers =
+        bank ||
+        (await fetchJson<ModelPaper[]>(`./notes_data/model_papers/${subjectId}.json`).then((arr) => {
+          state.modelPaperBanks.set(subjectId, arr);
+          return arr;
+        }));
+      for (const mp of papers) {
+        (mp.mcqs || []).forEach((m) => pushMcq(m, m.chapterId, m.chapterTitle, 'board', 'board'));
+        (mp.shortQuestions || []).forEach((s) => pushShort(s, s.chapterId, s.chapterTitle));
+        (mp.longQuestions || []).forEach((l) => pushLong(l, l.chapterId, l.chapterTitle));
+      }
+    } catch {
+      // keep existing pool
+    }
+  }
+
   const pick = <T,>(arr: T[], limit: number, salt: number): T[] => {
     if (limit <= 0 || arr.length === 0) return [];
     const list = seededShuffle(arr, (seedVal ?? Date.now()) + salt);
@@ -2620,8 +2924,8 @@ async function buildQuestionPoolSession(
 
   let mcqs: McqItem[];
   if (difficultyFilter === 'ncert' || difficultyFilter === 'vvi') {
-    const primary = allMcqs.filter((m) => m._difficulty === difficultyFilter || m._source === difficultyFilter);
-    const secondary = allMcqs.filter((m) => !(m._difficulty === difficultyFilter || m._source === difficultyFilter));
+    const primary = allMcqs.filter((m) => m._difficulty === difficultyFilter || m._source === difficultyFilter || m._source === 'expected2027');
+    const secondary = allMcqs.filter((m) => !(m._difficulty === difficultyFilter || m._source === difficultyFilter || m._source === 'expected2027'));
     mcqs = [
       ...pick(primary, mcqLimit, 11),
       ...pick(secondary, Math.max(0, mcqLimit - primary.length), 23),
@@ -2704,14 +3008,14 @@ function getPracticeSetsCatalog(): PracticeCatalogItem[] {
   const subs = getVisibleSubjects();
   const catalog: PracticeCatalogItem[] = [];
 
-  // 1. Official BSEB Model Sets (2018-2026) — filtered by active language subject
+  // 1. Official BSEB Model Sets (2018-2027) — filtered by active language subject
   state.modelPapers
     .filter((p) => isSubjectEnabled(p.subjectId))
     .forEach((p) => {
       catalog.push({
         id: p.id,
         category: 'models',
-        categoryLabel: 'Official BSEB Model Set',
+        categoryLabel: p.year === 2027 ? '2027 Official Board Setup' : 'Official BSEB Model Set',
         subjectId: p.subjectId,
         subjectHindi: p.subjectHindi,
         year: p.year,
@@ -2727,7 +3031,7 @@ function getPracticeSetsCatalog(): PracticeCatalogItem[] {
       });
     });
 
-  const sentupYears = [2026, 2025, 2024, 2023, 2022, 2021, 2020, 2019, 2018];
+  const sentupYears = [2027, 2026, 2025, 2024, 2023, 2022, 2021, 2020, 2019, 2018];
   const ncertThemes: Array<{ key: string; hi: string; ur: string }> = [
     { key: 'line1', hi: 'NCERT Line-by-Line Master — Part I (Units 1–2)', ur: 'این سی ای آر ٹی مکمل مشق — حصہ اول (نثر و خاکہ)' },
     { key: 'line2', hi: 'NCERT Line-by-Line Master — Part II (Core Chapters)', ur: 'این سی ای آر ٹی مکمل مشق — حصہ دوم (افسانہ و انشائیہ)' },
@@ -2746,16 +3050,16 @@ function getPracticeSetsCatalog(): PracticeCatalogItem[] {
     catalog.push({
       id: `expected-2027-${sub.id}`,
       category: 'models',
-      categoryLabel: '2027 Expected Full Board Set',
+      categoryLabel: '2027 High-Probability Board Set',
       subjectId: sub.id,
       subjectHindi: sub.nameHindi,
       year: 2027,
       title: isUr
-        ? `بہار بورڈ 2027 متوقع مکمل ماڈل پیپر — ${sub.nameHindi}`
-        : `BSEB 2027 Expected Full-Length Board Paper — ${sub.nameHindi}`,
+        ? `بہار بورڈ 2027 متوقع گیس ماڈل پیپر — ${sub.nameHindi}`
+        : `BSEB 2027 High-Probability Expected Set — ${sub.nameHindi} (${sub.nameEnglish})`,
       patternLabel: isUr
         ? `مکمل ${marks} نمبر (۳ گھنٹے ۱۵ منٹ): ${bp.mcqTotal} معروضی (${bp.mcqCap} حل) · ${bp.shortTotal} مختصر (${bp.shortCap} حل) · ${bp.longTotal} طویل (${bp.longCap} حل)`
-        : `Full ${marks} Marks · 195 Min: ${bp.mcqTotal} MCQs (Attempt ${bp.mcqCap}) · ${bp.shortTotal} Short (${bp.shortCap}) · ${bp.longTotal} Long (${bp.longCap})`,
+        : `Exact ${marks} Marks · 3h 15m (195m): ${bp.mcqTotal} MCQs (Attempt ${bp.mcqCap}) · ${bp.shortTotal} Short (${bp.shortCap}) · ${bp.longTotal} Long (${bp.longCap})`,
       totalMarks: marks,
       durationMinutes: 195,
       predictedTopics: sub.chapterSummaries.slice(0, 4).map((c) => c.titleHindi),
@@ -2768,13 +3072,13 @@ function getPracticeSetsCatalog(): PracticeCatalogItem[] {
       seed: hashStr(`expected-2027-${sub.id}`),
     });
 
-    // 2. BSEB Sent-Up Exam & Compartment Papers (2018-2026) — Exact 70/100M full-length blueprint
+    // 2. BSEB Sent-Up Exam & Compartment Papers (2018-2027) — Exact 70/100M full-length blueprint
     sentupYears.forEach((yr, idx) => {
-      const isComp = idx % 2 === 1;
-      const kindLabel = isComp ? 'Compartment Paper' : 'Sent-Up Exam Paper';
+      const isComp = yr !== 2027 && idx % 2 === 1;
+      const kindLabel = yr === 2027 ? '2027 Sent-Up Setup Paper' : isComp ? 'Compartment Paper' : 'Sent-Up Exam Paper';
       const title = isUr
         ? `بہار بورڈ ${isComp ? 'کمپارٹمنٹل' : 'سینٹ اپ'} امتحان ${yr} — ${sub.nameHindi}`
-        : `BSEB ${kindLabel} ${yr} — ${sub.nameHindi}`;
+        : `BSEB ${kindLabel} ${yr} — ${sub.nameHindi} (${sub.nameEnglish})`;
       const startIdx = idx % Math.max(1, chCount - 2);
       catalog.push({
         id: `sentup-${sub.id}-${yr}`,
@@ -2933,94 +3237,165 @@ async function startModelPaper(paperId: string): Promise<void> {
   launchSession(session);
 }
 
+function getEffectiveCbtLang(subjectId: string): 'hi' | 'en' | 'both' {
+  if (subjectId === 'urdu') return 'hi';
+  if (subjectId === 'hindi') return state.cbtLangMode === 'both' ? 'both' : 'hi';
+  if (subjectId === 'english') return state.cbtLangMode === 'both' ? 'both' : 'en';
+  if (state.cbtLangMode === 'auto') return useEnglishFor(subjectId) ? 'en' : 'hi';
+  return state.cbtLangMode;
+}
+
+function isQuestionSaved(subjectId: string, kind: 'mcq' | 'short' | 'long', questionText: string): boolean {
+  const key = questionBookmarkKey(subjectId, kind, questionText);
+  return state.savedQuestions.some((q) => q.key === key);
+}
+
+function toggleSavedQuestion(item: SavedQuestionBookmark): void {
+  const exists = state.savedQuestions.some((q) => q.key === item.key);
+  if (exists) {
+    state.savedQuestions = state.savedQuestions.filter((q) => q.key !== item.key);
+  } else {
+    state.savedQuestions.unshift(item);
+  }
+  saveSavedQuestions(state.savedQuestions);
+}
+
 function printTestSessionAsA4Paper(session: ActiveTestSession): void {
   const host = document.getElementById('printPaperHost');
   if (!host) return;
   const isUrdu = session.subjectId === 'urdu';
+  const langMode = getEffectiveCbtLang(session.subjectId);
+  const useEn = langMode === 'en';
+  const showBoth = langMode === 'both';
   const labels = isUrdu ? ['الف', 'ب', 'ج', 'د'] : ['A', 'B', 'C', 'D'];
   const totalMarks = session.mcqChoiceCap + session.shortChoiceCap * 2 + session.longChoiceCap * 5;
+  const durationLabel = session.durationMinutes === 195 ? '3 Hours 15 Minutes (195 Min)' : `${session.durationMinutes} Min`;
 
   const mcqHtml = session.mcqs
-    .map(
-      (m, i) => `
+    .map((m, i) => {
+      const qMain = showBoth ? m.question : resolveMcqQuestion(m, useEn);
+      const qAlt = showBoth && m.questionEn && m.questionEn !== m.question ? m.questionEn : '';
+      const optsMain = showBoth ? m.options || [] : resolveMcqOptions(m, useEn);
+      const optsAlt = showBoth && m.optionsEn && m.optionsEn.length === 4 ? m.optionsEn : null;
+      return `
       <div style="padding:4px 0;border-bottom:0.5px dotted #CBD5E1;break-inside:avoid;">
-        <div style="font-weight:700;">${isUrdu ? `سوال ${i + 1}. ` : `Q${i + 1}. `}${esc(m.question)} ${
-          m.year ? `<span style="font-size:0.86em;color:#475569;direction:ltr;unicode-bidi:embed;">[${esc(m.year)}]</span>` : ''
+        <div style="font-weight:700;">${isUrdu ? `سوال ${i + 1}. ` : `Q${i + 1}. `}${esc(qMain)} ${
+          m.year ? `<span style="font-size:0.84em;color:#475569;direction:ltr;unicode-bidi:embed;">[${esc(m.year)}]</span>` : ''
         }</div>
+        ${qAlt ? `<div style="font-size:0.92em;color:#334155;margin-top:1px;">${esc(qAlt)}</div>` : ''}
         <div style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:2px 8px;margin-top:3px;font-weight:600;">
-          ${(m.options || []).map((o, oi) => `<div><strong>(${labels[oi] || oi})</strong> ${esc(o)}</div>`).join('')}
+          ${optsMain
+            .map(
+              (o, oi) =>
+                `<div><strong>(${labels[oi] || oi})</strong> ${esc(o)}${optsAlt && optsAlt[oi] && optsAlt[oi] !== o ? ` <span style="color:#475569;font-weight:400;">/ ${esc(optsAlt[oi])}</span>` : ''}</div>`,
+            )
+            .join('')}
         </div>
-      </div>`,
-    )
+      </div>`;
+    })
     .join('');
 
   const shortHtml = session.shortQuestions
-    .map(
-      (s, i) =>
-        `<div style="padding:4px 0;border-bottom:0.5px dotted #CBD5E1;break-inside:avoid;font-weight:700;">${
-          isUrdu ? `مختصر ${i + 1}. ` : `S${i + 1}. `
-        }${esc(s.question)} <span style="font-size:0.86em;color:#475569;">[2 Marks]</span></div>`,
-    )
+    .map((s, i) => {
+      const qMain = showBoth ? s.question : resolveSubjQuestion(s, useEn);
+      const qAlt = showBoth && s.questionEn && s.questionEn !== s.question ? s.questionEn : '';
+      return `<div style="padding:5px 0;border-bottom:0.5px dotted #CBD5E1;break-inside:avoid;">
+        <div style="font-weight:700;">${isUrdu ? `مختصر ${i + 1}. ` : `S${i + 1}. `}${esc(qMain)} <span style="font-size:0.86em;color:#475569;">[2 Marks]</span></div>
+        ${qAlt ? `<div style="font-size:0.92em;color:#334155;margin-top:1px;">${esc(qAlt)}</div>` : ''}
+      </div>`;
+    })
     .join('');
 
   const longHtml = session.longQuestions
-    .map(
-      (l, i) =>
-        `<div style="padding:4px 0;border-bottom:0.5px dotted #CBD5E1;break-inside:avoid;font-weight:700;">${
-          isUrdu ? `طویل ${i + 1}. ` : `L${i + 1}. `
-        }${esc(l.question)} <span style="font-size:0.86em;color:#475569;">[5 Marks]</span></div>`,
-    )
+    .map((l, i) => {
+      const qMain = showBoth ? l.question : resolveSubjQuestion(l, useEn);
+      const qAlt = showBoth && l.questionEn && l.questionEn !== l.question ? l.questionEn : '';
+      return `<div style="padding:5px 0;border-bottom:0.5px dotted #CBD5E1;break-inside:avoid;">
+        <div style="font-weight:700;">${isUrdu ? `طویل ${i + 1}. ` : `L${i + 1}. `}${esc(qMain)} <span style="font-size:0.86em;color:#475569;">[5 Marks]</span></div>
+        ${qAlt ? `<div style="font-size:0.92em;color:#334155;margin-top:1px;">${esc(qAlt)}</div>` : ''}
+      </div>`;
+    })
     .join('');
 
   const ansKeyHtml = session.mcqs
-    .map((m, i) => `<span><strong>${i + 1}:</strong> (${labels[m.correctIndex] || labels[0]})</span>`)
-    .join(' · ');
+    .map(
+      (m, i) =>
+        `<div style="border:0.5px solid #CBD5E1;padding:2px 4px;text-align:center;font-size:10px;"><strong>${i + 1}</strong>: ${labels[m.correctIndex] || labels[0]}</div>`,
+    )
+    .join('');
+
+  const shortKeyHtml = session.shortQuestions
+    .map((s, i) => {
+      const pts = resolveSubjPoints(s, useEn);
+      return `<div style="padding:3px 0;border-bottom:0.5px dotted #CBD5E1;break-inside:avoid;font-size:10.5px;"><strong>S${i + 1}.</strong> ${pts.map((p) => esc(p)).join(' • ')}</div>`;
+    })
+    .join('');
+
+  const longKeyHtml = session.longQuestions
+    .map((l, i) => {
+      const pts = resolveSubjPoints(l, useEn);
+      return `<div style="padding:3px 0;border-bottom:0.5px dotted #CBD5E1;break-inside:avoid;font-size:10.5px;"><strong>L${i + 1}.</strong> ${pts.map((p) => esc(p)).join(' • ')}</div>`;
+    })
+    .join('');
 
   host.innerHTML = `
-    <div class="${isUrdu ? 'rtl-urdu' : ''}" ${isUrdu ? 'dir="rtl" lang="ur"' : ''} style="background:#FFFFFF;color:#0F172A;font-size:${isUrdu ? '14px' : '11.5px'};line-height:${isUrdu ? '2.0' : '1.45'};">
+    <div class="${isUrdu ? 'rtl-urdu' : ''}" ${isUrdu ? 'dir="rtl" lang="ur"' : ''} style="background:#FFFFFF;color:#0F172A;font-size:${isUrdu ? '14px' : '11.2px'};line-height:${isUrdu ? '1.95' : '1.42'};">
       <div style="border:1.5px solid #0F172A;padding:8px 12px;text-align:center;margin-bottom:10px;">
-        <div style="font-size:13px;font-weight:800;letter-spacing:0.4px;">BIHAR SCHOOL EXAMINATION BOARD (BSEB) — CLASS 12 PRACTICE PAPER</div>
-        <div style="font-size:15px;font-weight:800;margin-top:3px;">${esc(session.title)}</div>
-        <div style="display:flex;justify-content:space-between;font-size:11px;font-weight:700;border-top:1px solid #94A3B8;margin-top:6px;padding-top:5px;">
+        <div style="font-size:12.5px;font-weight:800;letter-spacing:0.4px;">BIHAR SCHOOL EXAMINATION BOARD (BSEB), PATNA — INTERMEDIATE CLASS 12</div>
+        <div style="font-size:14.5px;font-weight:800;margin-top:3px;">${esc(session.title)}</div>
+        <div style="display:flex;justify-content:space-between;font-size:10.8px;font-weight:700;border-top:1px solid #94A3B8;margin-top:6px;padding-top:5px;">
           <span>Subject: ${esc(session.subjectHindi)}</span>
           <span>Full Marks: ${totalMarks}</span>
-          <span>Time: ${session.durationMinutes} Min</span>
+          <span>Time: ${durationLabel}</span>
+        </div>
+        <div style="font-size:10px;color:#334155;margin-top:4px;border-top:0.5px dashed #CBD5E1;padding-top:4px;">
+          ${
+            isUrdu
+              ? `ہدایات: حصہ الف میں ${session.mcqs.length} میں سے ${session.mcqChoiceCap} معروضی، حصہ ب میں ${session.shortQuestions.length} میں سے ${session.shortChoiceCap} مختصر اور حصہ ج میں ${session.longQuestions.length} میں سے ${session.longChoiceCap} طویل سوالات حل کریں۔`
+              : `Instructions: Attempt any ${session.mcqChoiceCap} of ${session.mcqs.length} MCQs (1M each)${session.shortQuestions.length ? `, any ${session.shortChoiceCap} of ${session.shortQuestions.length} Short Qs (2M each)` : ''}${session.longQuestions.length ? `, and any ${session.longChoiceCap} of ${session.longQuestions.length} Long Qs (5M each)` : ''}.`
+          }
         </div>
       </div>
       ${
         session.mcqs.length
-          ? `<div style="font-weight:800;font-size:12.5px;background:#F1F5F9;border:1px solid #CBD5E1;padding:4px 8px;margin:10px 0 6px;">${
+          ? `<div style="font-weight:800;font-size:12px;background:#F1F5F9;border:1px solid #CBD5E1;padding:4px 8px;margin:8px 0 6px;">${
               isUrdu
                 ? `حصہ الف — معروضی سوالات (کل ${session.mcqs.length} میں سے ${session.mcqChoiceCap} حل کریں)`
-                : `Section A — Objective MCQs (Attempt ${session.mcqChoiceCap} out of ${session.mcqs.length} · 1 Mark each)`
+                : `Section A — Objective MCQs (Attempt any ${session.mcqChoiceCap} out of ${session.mcqs.length} · 1 Mark each)`
             }</div><div style="column-count:${isUrdu ? '1' : '2'};column-gap:6mm;">${mcqHtml}</div>`
           : ''
       }
       ${
         session.shortQuestions.length
-          ? `<div style="font-weight:800;font-size:12.5px;background:#F1F5F9;border:1px solid #CBD5E1;padding:4px 8px;margin:10px 0 6px;">${
+          ? `<div style="font-weight:800;font-size:12px;background:#F1F5F9;border:1px solid #CBD5E1;padding:4px 8px;margin:10px 0 6px;break-after:avoid;">${
               isUrdu
                 ? `حصہ ب — مختصر سوالات (۲ نمبر — ${session.shortChoiceCap} حل کریں)`
-                : `Section B — Short Answer Questions (Attempt ${session.shortChoiceCap} out of ${session.shortQuestions.length} · 2 Marks each)`
+                : `Section B — Short Answer Questions (Attempt any ${session.shortChoiceCap} out of ${session.shortQuestions.length} · 2 Marks each)`
             }</div>${shortHtml}`
           : ''
       }
       ${
         session.longQuestions.length
-          ? `<div style="font-weight:800;font-size:12.5px;background:#F1F5F9;border:1px solid #CBD5E1;padding:4px 8px;margin:10px 0 6px;">${
+          ? `<div style="font-weight:800;font-size:12px;background:#F1F5F9;border:1px solid #CBD5E1;padding:4px 8px;margin:10px 0 6px;break-after:avoid;">${
               isUrdu
                 ? `حصہ ج — طویل سوالات (۵ نمبر — ${session.longChoiceCap} حل کریں)`
-                : `Section C — Long Answer Questions (Attempt ${session.longChoiceCap} out of ${session.longQuestions.length} · 5 Marks each)`
+                : `Section C — Long Answer Questions (Attempt any ${session.longChoiceCap} out of ${session.longQuestions.length} · 5 Marks each)`
             }</div>${longHtml}`
           : ''
       }
-      ${
-        session.mcqs.length
-          ? `<div style="margin-top:14px;padding-top:8px;border-top:1.5px solid #0F172A;font-size:11px;break-inside:avoid;"><strong>${
-              isUrdu ? 'جوابی کلید (Answer Key):' : 'Objective Answer Key:'
-            }</strong> ${ansKeyHtml}</div>`
-          : ''
-      }
+      <div style="page-break-before:always;break-before:page;padding-top:4px;">
+        <div style="border:1.5px solid #0F172A;padding:6px 10px;text-align:center;font-weight:800;font-size:12.5px;margin-bottom:8px;">
+          ${isUrdu ? 'آفیشل جوابی کلید اور ماڈل نکات (Answer Key &amp; Marking Scheme)' : 'OFFICIAL ANSWER KEY &amp; MODEL MARKING SCHEME'} — ${esc(session.title)}
+        </div>
+        ${
+          session.mcqs.length
+            ? `<div style="font-weight:800;font-size:11.5px;margin-bottom:5px;">${isUrdu ? 'حصہ الف — OMR جوابی کلید:' : 'Section A — Objective OMR Answer Key:'}</div>
+               <div style="display:grid;grid-template-columns:repeat(10,minmax(0,1fr));gap:3px;direction:ltr;margin-bottom:10px;">${ansKeyHtml}</div>`
+            : ''
+        }
+        ${session.shortQuestions.length ? `<div style="font-weight:800;font-size:11.5px;margin:8px 0 4px;">${isUrdu ? 'حصہ ب — مختصر ماڈل نکات:' : 'Section B — 2-Mark Key Points:'}</div>${shortKeyHtml}` : ''}
+        ${session.longQuestions.length ? `<div style="font-weight:800;font-size:11.5px;margin:8px 0 4px;">${isUrdu ? 'حصہ ج — طویل ماڈل نکات:' : 'Section C — 5-Mark Step-Wise Points:'}</div>${longKeyHtml}` : ''}
+      </div>
     </div>
   `;
 
@@ -3162,153 +3537,252 @@ function renderTestsTabHtml(): string {
 
   const subs = getVisibleSubjects();
   const catalog = getPracticeSetsCatalog();
-  const years = [2026, 2025, 2024, 2023, 2022, 2021, 2020, 2019, 2018];
 
-  const categories: Array<{ id: PracticeCategory; label: string }> = [
-    { id: 'all', label: `${ui('All Sets', 'सभी सेट')} (${catalog.length})` },
-    { id: 'models', label: ui('Official Model Sets', 'ऑफिशियल मॉडल सेट') },
-    { id: 'sentup', label: ui('Sent-Up Papers', 'सेंट-अप पेपर्स') },
-    { id: 'ncert', label: ui('NCERT Master', 'NCERT मास्टर') },
-    { id: 'vvi', label: ui('VVI Guess & Rapid Drills', 'VVI गेस और रैपिड ड्रिल') },
-    { id: 'pyq_builder', label: ui('2011–2026 PYQ Builder', '2011–2026 PYQ बिल्डर') },
-  ];
-
-  let html = `
-    <div class="portal-wrap">
-      <div class="cat-strip" role="tablist">
-        ${categories
-          .map(
-            (c) =>
-              `<button type="button" class="cat-chip ${state.activeCategory === c.id ? 'active' : ''}" data-cat-tab="${c.id}">${esc(c.label)}</button>`,
-          )
-          .join('')}
-      </div>
-  `;
-
-  if (state.activeCategory !== 'pyq_builder') {
-    const filtered = catalog.filter((item) => {
-      if (state.activeCategory !== 'all' && item.category !== state.activeCategory) return false;
-      if (state.filterSubject !== 'all' && item.subjectId !== state.filterSubject) return false;
-      if (
-        (state.activeCategory === 'models' || state.activeCategory === 'sentup') &&
-        state.filterYear !== 'all' &&
-        String(item.year) !== state.filterYear
-      ) {
-        return false;
-      }
-      return true;
-    });
-
-    const showYearFilter = state.activeCategory === 'models' || state.activeCategory === 'sentup';
-
-    html += `
-      <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-bottom:12px;">
-        <select id="filterModelSub" class="filter-select">
-          <option value="all" ${state.filterSubject === 'all' ? 'selected' : ''}>${ui('All Subjects', 'सभी विषय')}</option>
-          ${subs.map((s) => `<option value="${esc(s.id)}" ${state.filterSubject === s.id ? 'selected' : ''}>${esc(formatSubjectOptionLabel(s))}</option>`).join('')}
-        </select>
-        ${
-          showYearFilter
-            ? `<select id="filterModelYear" class="filter-select">
-                <option value="all" ${state.filterYear === 'all' ? 'selected' : ''}>${ui('All Years (2018–2026)', 'सभी वर्ष (2018–2026)')}</option>
-                ${years.map((y) => `<option value="${y}" ${state.filterYear === String(y) ? 'selected' : ''}>BSEB ${y}</option>`).join('')}
-              </select>`
-            : ''
-        }
-        <select id="filterLaunchMode" class="filter-select">
-          <option value="timed" ${state.launchPracticeMode === 'timed' ? 'selected' : ''}>${ui('Mode: Timed Exam', 'मोड: टाइम्ड परीक्षा')}</option>
-          <option value="instant" ${state.launchPracticeMode === 'instant' ? 'selected' : ''}>${ui('Mode: Instant Feedback', 'मोड: तुरंत उत्तर')}</option>
-        </select>
-        <span style="font-size:11.6px;color:var(--muted);font-weight:700;">${filtered.length} ${ui('Offline Sets', 'ऑफ़लाइन सेट')}</span>
-      </div>
-      <div class="paper-grid">
-        ${filtered
-          .slice(0, 84)
-          .map((p) => {
-            const isUrPaper = p.subjectId === 'urdu';
-            return `
-            <div class="paper-card ${isUrPaper ? 'rtl-urdu' : ''}" ${isUrPaper ? 'dir="rtl" lang="ur"' : ''}>
-              <div>
-                <div class="paper-year" style="font-size:11.2px;font-weight:800;color:var(--brand);">${esc(p.categoryLabel)} · ${p.year} · ${p.totalMarks}M · ${p.durationMinutes}m</div>
-                <div style="font-size:14px;font-weight:800;margin-top:3px;">${esc(p.title)}</div>
-                <div style="font-size:11.8px;color:var(--muted);margin-top:3px;">${esc(p.patternLabel)}</div>
-                ${p.predictedTopics.length ? `<div class="predicted-box"><strong>${isUrPaper ? 'اہم عنوانات:' : ui('Key Topics:', 'मुख्य टॉपिक:')}</strong> ${esc(p.predictedTopics.join(' · '))}</div>` : ''}
-              </div>
-              <div style="display:flex;justify-content:space-between;align-items:center;gap:6px;flex-wrap:wrap;margin-top:6px;">
-                <span style="font-size:11.2px;color:var(--muted);font-variant-numeric:tabular-nums;">${p.mcqCount} MCQs${p.shortCount ? ` · ${p.shortCount} (2M)` : ''}${p.longCount ? ` · ${p.longCount} (5M)` : ''}</span>
-                <div style="display:flex;gap:6px;direction:ltr;">
-                  <button type="button" class="btn btn-sm" data-print-catalog="${esc(p.id)}" title="${ui('Export A4 Question Paper PDF', 'A4 प्रश्न पत्र PDF निर्यात')}">📄 ${ui('Print Paper', 'प्रिंट पेपर')}</button>
-                  <button type="button" class="btn btn-primary btn-sm" data-start-catalog="${esc(p.id)}">${isUrPaper ? '▶ شروع کریں' : `▶ ${ui('Start Test', 'टेस्ट शुरू करें')}`}</button>
-                </div>
-              </div>
-            </div>
-          `;
-          })
-          .join('')}
-      </div>
-    `;
-  } else {
-    const pyqSub = subs.find((s) => s.id === state.pyqSubjectId) || subs[0];
-    const isUrPyq = state.pyqSubjectId === 'urdu';
-    html += `
-      <div class="panel-card">
-        <h2 style="margin:0 0 10px;font-size:15px;color:var(--brand-dark);">${ui('2011–2026 PYQ Test Mode (Chapter-Wise & Full Syllabus)', '2011–2026 PYQ टेस्ट मोड (अध्याय-वार व पूर्ण पाठ्यक्रम)')}</h2>
-        <div class="form-grid">
-          <div class="field">
-            <label>${ui('Subject', 'विषय')}</label>
-            <select id="pyqSubSelect">
-              ${subs.map((s) => `<option value="${esc(s.id)}" ${s.id === state.pyqSubjectId ? 'selected' : ''}>${esc(formatSubjectOptionLabel(s))}</option>`).join('')}
-            </select>
-          </div>
-          <div class="field">
-            <label>${ui('Scope', 'दायरा')}</label>
-            <select id="pyqModeSelect">
-              <option value="full" ${state.pyqChapterMode === 'full' ? 'selected' : ''}>${ui('Full Syllabus 2011–2026 PYQ Test', 'पूर्ण पाठ्यक्रम 2011–2026 PYQ टेस्ट')}</option>
-              <option value="specific" ${state.pyqChapterMode === 'specific' ? 'selected' : ''}>${ui('Chapter-Wise Selected PYQ Test', 'अध्याय-वार चयनित PYQ टेस्ट')}</option>
-            </select>
-          </div>
+  // LEVEL 1: SUBJECT-FIRST LANDING (Mirroring Notes Hierarchy — Zero top dropdowns!)
+  if (!state.testHubSubjectId || !isSubjectEnabled(state.testHubSubjectId)) {
+    const savedTotal = state.savedQuestions.filter((q) => isSubjectEnabled(q.subjectId)).length;
+    return `
+      <div class="portal-wrap">
+        <div class="section-bar" style="margin-top:2px;">
+          <h2>${ui('Live Test & 2027 Exam Sets', 'लाइव टेस्ट व 2027 परीक्षा सेट')}</h2>
+          <span style="font-size:11.6px;color:var(--muted);">${ui('Select a Subject to start', 'शुरू करने के लिए विषय चुनें')}</span>
         </div>
+
+        <div class="test-sub-grid">
+          ${subs
+            .map((sub) => {
+              const isUr = sub.id === 'urdu';
+              const bp = getBoardBlueprint(sub.id);
+              const subSetsCount = catalog.filter((c) => c.subjectId === sub.id).length;
+              const subSavedCount = state.savedQuestions.filter((q) => q.subjectId === sub.id).length;
+              const displayTitle = isUr
+                ? `اردو (Urdu)`
+                : `${sub.nameHindi} (${sub.nameEnglish})`;
+              return `
+                <button type="button" class="test-sub-card ${isUr ? 'rtl-urdu' : ''}" data-open-test-sub="${esc(sub.id)}" ${isUr ? 'dir="rtl" lang="ur"' : ''}>
+                  <div class="test-sub-title">${esc(displayTitle)}</div>
+                  <div class="test-sub-blueprint">${bp.totalMarks} ${ui('Marks', 'अंक')} · 3h 15m · ${bp.mcqTotal}→${bp.mcqCap} MCQ · ${bp.shortTotal}→${bp.shortCap} (2M) · ${bp.longTotal}→${bp.longCap} (5M)</div>
+                  <div class="test-sub-meta">
+                    ${sub.units.length} ${ui('Units', 'इकाइयाँ')} · ${sub.chapterSummaries.length} ${ui('Chapters', 'अध्याय')} · ${subSetsCount} ${ui('Offline Sets', 'ऑफ़लाइन सेट')}${subSavedCount ? ` · ★ ${subSavedCount} ${ui('Saved', 'सहेजे')}` : ''}
+                  </div>
+                </button>
+              `;
+            })
+            .join('')}
+        </div>
+
         ${
-          state.pyqChapterMode === 'specific'
+          savedTotal > 0
             ? `
-          <div class="field" style="margin-top:10px;">
-            <label>${isUrPyq ? 'اسباق منتخب کریں (Select Urdu Chapters)' : ui('Select Chapters', 'अध्याय चुनें')}</label>
-            <div class="chapter-checklist ${isUrPyq ? 'rtl-urdu' : ''}" ${isUrPyq ? 'dir="rtl" lang="ur"' : ''}>
-              ${(pyqSub?.chapterSummaries || [])
-                .map(
-                  (ch) => `
-                <label class="ch-check">
-                  <input type="checkbox" class="pyq-ch-check" value="${ch.id}" ${state.pyqSelectedChapters.has(ch.id) ? 'checked' : ''} />
-                  <span>${isUrPyq ? `سبق ${ch.id}: ${esc(ch.titleHindi)}` : `Ch ${ch.id}: ${esc(useEnglishFor(state.pyqSubjectId) && ch.titleEnglish ? ch.titleEnglish : ch.titleHindi)}`}</span>
-                </label>
-              `,
-                )
-                .join('')}
+          <div class="panel-card" style="margin-top:12px;display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;">
+            <div>
+              <div style="font-size:13.6px;font-weight:800;color:var(--ink);">★ ${ui('Saved Questions for Revision', 'रिवीज़न के लिए सहेजे गए प्रश्न')} (${savedTotal})</div>
+              <div style="font-size:11.8px;color:var(--muted);">${ui('Offline bookmarked MCQs, 2M & 5M questions from your tests', 'आपके टेस्ट से ऑफ़लाइन सहेजे गए MCQ, 2M व 5M प्रश्न')}</div>
             </div>
+            <button type="button" class="btn btn-primary btn-sm" id="btnPracticeAllSaved">▶ ${ui('Practice Saved Questions', 'सहेजे प्रश्नों का टेस्ट दें')}</button>
           </div>
         `
             : ''
         }
-        <div class="form-grid" style="margin-top:10px;">
-          <div class="field">
-            <label>${ui('CBT Timer (Minutes)', 'CBT टाइमर (मिनट)')}</label>
-            <select id="pyqTimerSelect">
-              <option value="30" ${state.pyqTimerMin === 30 ? 'selected' : ''}>${ui('30 Minutes (Quick PYQ Sprint)', '30 मिनट (त्वरित PYQ स्प्रिंट)')}</option>
-              <option value="60" ${state.pyqTimerMin === 60 ? 'selected' : ''}>${ui('60 Minutes (Chapter Mastery)', '60 मिनट (अध्याय मास्टरी)')}</option>
-              <option value="120" ${state.pyqTimerMin === 120 ? 'selected' : ''}>${ui('120 Minutes (Half-Syllabus Mock)', '120 मिनट (अर्ध-पाठ्यक्रम मॉक)')}</option>
-              <option value="195" ${state.pyqTimerMin === 195 ? 'selected' : ''}>${ui('195 Minutes (Full 3h 15m Exam)', '195 मिनट (पूर्ण 3 घंटे 15 मिनट परीक्षा)')}</option>
-            </select>
-          </div>
-          <div class="field" style="display:flex;align-items:flex-end;">
-            <button type="button" class="btn btn-primary" style="width:100%;" id="btnLaunchPyqTest">🚀 ${ui('Start 2011–2026 PYQ Test', '2011–2026 PYQ टेस्ट शुरू करें')}</button>
-          </div>
-        </div>
       </div>
     `;
   }
 
-  html += `</div>`;
-  return html;
+  // LEVEL 2: PROGRESSIVE SUBJECT TEST HUB (Subject → Unit → Multi-Chapter → Mode)
+  const sub = subs.find((s) => s.id === state.testHubSubjectId) || subs[0];
+  const isUr = sub.id === 'urdu';
+  const useEn = useEnglishFor(sub.id);
+  const bp = getBoardBlueprint(sub.id);
+  const subCatalog = catalog.filter((c) => c.subjectId === sub.id);
+  const subSaved = state.savedQuestions.filter((q) => q.subjectId === sub.id);
+  const selectedChCount = state.testHubSelectedChapters.size;
+  const scopeLabel =
+    selectedChCount === 0
+      ? ui(`Full Syllabus (${sub.chapterSummaries.length} Chapters)`, `पूर्ण पाठ्यक्रम (${sub.chapterSummaries.length} अध्याय)`)
+      : ui(`${selectedChCount} Selected Chapter${selectedChCount > 1 ? 's' : ''}`, `${selectedChCount} चयनित अध्याय`);
+
+  const subTabs: Array<{ id: typeof state.testHubSubTab; label: string }> = [
+    { id: 'setup2027', label: ui('2027 Board Setup', '2027 बोर्ड सेटअप') },
+    { id: 'models', label: ui('Official Models (2018–2027)', 'मॉडल पेपर (2018–2027)') },
+    { id: 'sentup', label: ui('Sent-Up Papers', 'सेंट-अप पेपर') },
+    { id: 'ncert', label: ui('NCERT Master', 'NCERT मास्टर') },
+    { id: 'vvi', label: ui('VVI & Rapid', 'VVI व रैपिड') },
+    { id: 'saved', label: `★ ${ui('Saved', 'सहेजे')} (${subSaved.length})` },
+  ];
+
+  let listHtml = '';
+  if (state.testHubSubTab === 'saved') {
+    if (subSaved.length === 0) {
+      listHtml = `
+        <div class="panel-card" style="text-align:center;color:var(--muted);font-size:12.6px;">
+          ${ui('No questions bookmarked in this subject yet. Tap "Save" on any question during a test to collect it here offline.', 'इस विषय में अभी कोई प्रश्न सहेजा नहीं गया है। किसी भी टेस्ट के दौरान "Save" टैप करें।')}
+        </div>
+      `;
+    } else {
+      listHtml = `
+        <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:8px;flex-wrap:wrap;">
+          <span style="font-size:12px;color:var(--muted);font-weight:700;">${subSaved.length} ${ui('Bookmarked Questions Offline', 'ऑफ़लाइन सहेजे प्रश्न')}</span>
+          <button type="button" class="btn btn-primary btn-sm" id="btnPracticeSubSaved">▶ ${ui('Start Revision Quiz from Saved', 'सहेजे प्रश्नों का अभ्यास शुरू करें')}</button>
+        </div>
+        ${subSaved
+          .map((sq) => {
+            const qText = useEn && sq.questionEn ? sq.questionEn : sq.question;
+            const kindLbl = sq.kind === 'mcq' ? 'MCQ (1M)' : sq.kind === 'short' ? 'Short (2M)' : 'Long (5M)';
+            return `
+              <div class="q-card ${isUr ? 'rtl-urdu' : ''}" ${isUr ? 'dir="rtl" lang="ur"' : ''}>
+                <div class="q-card-top">
+                  <div>
+                    <div style="font-size:11.2px;color:var(--brand-dark);font-weight:800;">${kindLbl} · Ch ${sq.chapterId}${sq.year ? ` · ${esc(sq.year)}` : ''}</div>
+                    <div style="font-weight:700;font-size:13.2px;margin-top:3px;">${esc(qText)}</div>
+                  </div>
+                  <button type="button" class="btn btn-sm" data-remove-saved-q="${esc(sq.key)}">✕</button>
+                </div>
+                ${
+                  sq.kind === 'mcq' && sq.options && sq.correctIndex !== undefined
+                    ? `<div class="explain-box" style="margin-top:7px;"><strong>${ui('Answer:', 'उत्तर:')}</strong> ${esc((useEn && sq.optionsEn?.[sq.correctIndex]) || sq.options[sq.correctIndex] || '')}${(useEn ? sq.explanationEn : sq.explanation) ? ` — ${esc(useEn ? sq.explanationEn : sq.explanation)}` : ''}</div>`
+                    : (sq.answerPoints || []).length
+                      ? `<div class="explain-box" style="margin-top:7px;">${((useEn && sq.answerPointsEn?.length ? sq.answerPointsEn : sq.answerPoints) || []).map((pt) => `<div>• ${esc(pt)}</div>`).join('')}</div>`
+                      : ''
+                }
+              </div>
+            `;
+          })
+          .join('')}
+      `;
+    }
+  } else {
+    const filteredSets = subCatalog.filter((item) => {
+      if (state.testHubSubTab === 'setup2027') return item.year === 2027;
+      return item.category === state.testHubSubTab;
+    });
+    listHtml = `
+      <div class="paper-grid">
+        ${filteredSets
+          .map((p) => {
+            return `
+              <div class="paper-card ${isUr ? 'rtl-urdu' : ''}" ${isUr ? 'dir="rtl" lang="ur"' : ''}>
+                <div>
+                  <div class="paper-year" style="font-size:11.2px;font-weight:800;color:var(--brand);">${esc(p.categoryLabel)} · ${p.year} · ${p.totalMarks}M · ${p.durationMinutes === 195 ? '3h 15m' : `${p.durationMinutes}m`}</div>
+                  <div class="paper-card-title" style="margin-top:4px;">${esc(p.title)}</div>
+                  <div class="paper-card-pattern" style="margin-top:4px;">${esc(p.patternLabel)}</div>
+                  ${p.predictedTopics.length ? `<div style="font-size:11.4px;color:var(--muted);margin-top:6px;"><strong>${isUr ? 'اہم عنوانات:' : ui('Focus:', 'मुख्य विषय:')}</strong> ${esc(p.predictedTopics.join(' · '))}</div>` : ''}
+                </div>
+                <div style="display:flex;justify-content:space-between;align-items:center;gap:6px;flex-wrap:wrap;margin-top:8px;">
+                  <span style="font-size:11.2px;color:var(--muted);font-variant-numeric:tabular-nums;">${p.mcqCount} MCQs${p.shortCount ? ` · ${p.shortCount} (2M)` : ''}${p.longCount ? ` · ${p.longCount} (5M)` : ''}</span>
+                  <div style="display:flex;gap:6px;direction:ltr;">
+                    <button type="button" class="btn btn-sm" data-print-catalog="${esc(p.id)}">📄 ${ui('Print A4', 'प्रिंट A4')}</button>
+                    <button type="button" class="btn btn-primary btn-sm" data-start-catalog="${esc(p.id)}">${isUr ? '▶ شروع کریں' : `▶ ${ui('Start Test', 'टेस्ट शुरू करें')}`}</button>
+                  </div>
+                </div>
+              </div>
+            `;
+          })
+          .join('')}
+      </div>
+    `;
+  }
+
+  return `
+    <div class="portal-wrap">
+      <div class="test-hub-header">
+        <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;">
+          <button type="button" class="btn btn-sm" id="btnTestBackSubjects">← ${ui('All Subjects', 'सभी विषय')}</button>
+          <div>
+            <div style="font-size:15px;font-weight:800;color:var(--ink);">${esc(isUr ? 'اردو (Urdu)' : `${sub.nameHindi} (${sub.nameEnglish})`)}</div>
+            <div style="font-size:11.6px;color:var(--muted);font-variant-numeric:tabular-nums;">${bp.totalMarks} ${ui('Marks', 'अंक')} · 3h 15m (195m) · ${bp.mcqTotal}→${bp.mcqCap} MCQ · ${bp.shortTotal}→${bp.shortCap} (2M) · ${bp.longTotal}→${bp.longCap} (5M)</div>
+          </div>
+        </div>
+        <button type="button" class="btn btn-sm" id="btnTestHubPrintScope">📄 ${ui('Print Selected A4 Paper', 'चयनित A4 पेपर प्रिंट')}</button>
+      </div>
+
+      <div class="panel-card">
+        <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:8px;">
+          <div>
+            <div style="font-size:13.8px;font-weight:800;color:var(--brand-dark);">${ui('Unit → Multi-Chapter Test Generator', 'इकाई → बहु-अध्याय टेस्ट जेनरेटर')}</div>
+            <div style="font-size:11.6px;color:var(--muted);">${ui('Scope:', 'दायरा:')} <strong>${esc(scopeLabel)}</strong></div>
+          </div>
+          <div style="display:flex;gap:6px;flex-wrap:wrap;">
+            <button type="button" class="btn btn-sm" id="btnHubSelectAllCh">${ui('Full Syllabus', 'पूर्ण पाठ्यक्रम')}</button>
+            ${selectedChCount > 0 ? `<button type="button" class="btn btn-sm" id="btnHubClearCh">${ui('Clear', 'साफ करें')}</button>` : ''}
+          </div>
+        </div>
+
+        <div class="${isUr ? 'rtl-urdu' : ''}" ${isUr ? 'dir="rtl" lang="ur"' : ''} style="display:flex;flex-direction:column;gap:8px;">
+          ${sub.units
+            .map((unit) => {
+              const unitChapters = sub.chapterSummaries.filter((c) => unit.chapterIds.includes(c.id));
+              const expanded = state.testHubExpandedUnits.has(unit.id);
+              const selectedInUnit = unitChapters.filter((c) => state.testHubSelectedChapters.has(c.id)).length;
+              const allInUnitSelected = unitChapters.length > 0 && selectedInUnit === unitChapters.length;
+              const unitTitle = isUr
+                ? `${unit.roman} — ${unit.titleHindi}`
+                : `${unit.roman} · ${useEn && unit.titleEnglish ? unit.titleEnglish : unit.titleHindi}`;
+              return `
+                <div class="unit-accordion">
+                  <div class="unit-check-row">
+                    <input type="checkbox" class="hub-unit-check" data-hub-unit="${esc(unit.id)}" ${allInUnitSelected ? 'checked' : ''} aria-label="${esc(unitTitle)}" />
+                    <button type="button" class="unit-expand-btn" data-toggle-hub-unit="${esc(unit.id)}">
+                      <div>
+                        <div style="font-size:13px;font-weight:800;color:var(--ink);">${esc(unitTitle)}</div>
+                        <div style="font-size:11.2px;color:var(--muted);">${unitChapters.length} ${ui('Chapters', 'अध्याय')} · ${esc(unit.bsebWeightage)}${selectedInUnit > 0 ? ` · ${selectedInUnit} ${ui('selected', 'चयनित')}` : ''}</div>
+                      </div>
+                      <span style="font-size:12px;color:var(--muted);font-weight:800;">${expanded ? '▲' : '▼'}</span>
+                    </button>
+                  </div>
+                  ${
+                    expanded
+                      ? `<div class="unit-acc-body">
+                          ${unitChapters
+                            .map((ch) => {
+                              const checked = state.testHubSelectedChapters.has(ch.id);
+                              const chName = isUr
+                                ? `سبق ${ch.id}: ${ch.titleHindi}`
+                                : `Ch ${ch.id}: ${useEn && ch.titleEnglish ? ch.titleEnglish : ch.titleHindi}`;
+                              return `
+                                <label class="ch-check-item">
+                                  <input type="checkbox" class="hub-ch-check" value="${ch.id}" ${checked ? 'checked' : ''} />
+                                  <span><strong>${esc(chName)}</strong> <span style="color:var(--muted);font-size:11.2px;">· ${esc(ch.bsebMarksRange)}</span></span>
+                                </label>
+                              `;
+                            })
+                            .join('')}
+                        </div>`
+                      : ''
+                  }
+                </div>
+              `;
+            })
+            .join('')}
+        </div>
+
+        <div class="test-mode-grid">
+          <button type="button" class="test-mode-card primary-mode" id="btnHubLaunchBoard">
+            <span class="test-mode-title">🎯 ${ui('Live Board Exam', 'लाइव बोर्ड परीक्षा')}</span>
+            <span class="test-mode-sub">${bp.totalMarks}M · 3h 15m · ${bp.mcqTotal}→${bp.mcqCap} MCQ · ${bp.shortTotal}→${bp.shortCap} (2M) · ${bp.longTotal}→${bp.longCap} (5M)</span>
+          </button>
+          <button type="button" class="test-mode-card" id="btnHubLaunchPractice">
+            <span class="test-mode-title">⚡ ${ui('Chapter Practice', 'अध्याय अभ्यास')}</span>
+            <span class="test-mode-sub">${ui('Instant answer key & explanation for selected scope', 'चयनित अध्यायों का तुरंत उत्तर व व्याख्या अभ्यास')}</span>
+          </button>
+          <button type="button" class="test-mode-card" id="btnHubLaunchRevision">
+            <span class="test-mode-title">🧠 ${ui('Quick Revision', 'क्विक रिवीज़न')}</span>
+            <span class="test-mode-sub">${ui('Flashcards, 5-Min Sheet, 10-Q Sprint & Match Pairs', 'फ्लैशकार्ड, 5-मिनट शीट, स्प्रिंट और मिलान')}</span>
+          </button>
+        </div>
+      </div>
+
+      <div class="cat-strip" role="tablist" style="margin-top:4px;">
+        ${subTabs
+          .map(
+            (st) =>
+              `<button type="button" class="cat-chip ${state.testHubSubTab === st.id ? 'active' : ''}" data-hub-subtab="${st.id}">${esc(st.label)}</button>`,
+          )
+          .join('')}
+      </div>
+
+      ${listHtml}
+    </div>
+  `;
 }
 
 function renderLiveCbtHtml(t: ActiveTestSession): string {
@@ -3318,6 +3792,10 @@ function renderLiveCbtHtml(t: ActiveTestSession): string {
   const shortScCount = Object.keys(t.shortScores).length;
   const longScCount = Object.keys(t.longScores).length;
   const labels = isUrdu ? ['الف', 'ب', 'ج', 'د'] : ['A', 'B', 'C', 'D'];
+  const langMode = getEffectiveCbtLang(t.subjectId);
+  const useEnCbt = langMode === 'en';
+  const showBoth = langMode === 'both';
+  const supportsBilingual = !isUrdu;
 
   let html = `
     <div class="portal-wrap">
@@ -3329,27 +3807,36 @@ function renderLiveCbtHtml(t: ActiveTestSession): string {
               t.submitted
                 ? isUrdu
                   ? '✅ نتیجہ تیار ہے'
-                  : '✅ Submitted &amp; Graded'
+                  : ui('Submitted & Graded', 'सबमिट व मूल्यांकन पूर्ण')
                 : isInstant
                   ? isUrdu
                     ? 'فوری جواب پریکٹس موڈ'
-                    : 'Instant Feedback Practice Mode'
+                    : ui('Instant Feedback Practice', 'तुरंत उत्तर अभ्यास मोड')
                   : isUrdu
                     ? 'لائیو CBT امتحان'
-                    : 'Timed Exam Simulation'
+                    : ui('BSEB Timed Board Exam', 'BSEB टाइम्ड बोर्ड परीक्षा')
             }</div>
           </div>
-          <div style="display:flex;align-items:center;gap:7px;flex-wrap:wrap;direction:ltr;">
+          <div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap;direction:ltr;">
+            ${
+              supportsBilingual
+                ? `<div class="cbt-lang-toggle" role="group" aria-label="Question Language">
+                    <button type="button" class="cbt-lang-btn ${langMode === 'hi' ? 'active' : ''}" data-cbt-lang="hi">HI</button>
+                    <button type="button" class="cbt-lang-btn ${langMode === 'en' ? 'active' : ''}" data-cbt-lang="en">EN</button>
+                    <button type="button" class="cbt-lang-btn ${langMode === 'both' ? 'active' : ''}" data-cbt-lang="both">HI+EN</button>
+                  </div>`
+                : ''
+            }
             ${!t.submitted && !isInstant ? `<span id="webLiveTimer" class="timer-pill ${t.remainingSec <= 300 ? 'low' : ''}">⏱ ${formatTimer(t.remainingSec)}</span>` : ''}
-            <button type="button" class="btn btn-sm" id="btnCbtPrintPaper">📄 Print Paper</button>
-            ${!t.submitted ? `<button type="button" class="btn btn-sm" id="btnCbtSaveExit">Save &amp; Exit</button>` : `<button type="button" class="btn btn-sm" id="btnCbtBackArchive">← All Practice Sets</button>`}
-            ${!t.submitted ? `<button type="button" class="btn btn-ok btn-sm" id="btnCbtSubmit">✓ Submit &amp; Grade</button>` : ''}
+            <button type="button" class="btn btn-sm" id="btnCbtPrintPaper">📄 ${ui('A4 PDF + Key', 'A4 पेपर + कुंजी')}</button>
+            ${!t.submitted ? `<button type="button" class="btn btn-sm" id="btnCbtSaveExit">${ui('Save & Exit', 'सहेजें व बाहर')}</button>` : `<button type="button" class="btn btn-sm" id="btnCbtBackArchive">← ${ui('Back to Subject', 'विषय पर लौटें')}</button>`}
+            ${!t.submitted ? `<button type="button" class="btn btn-ok btn-sm" id="btnCbtSubmit">✓ ${ui('Submit', 'सबमिट करें')}</button>` : ''}
           </div>
         </div>
         <div style="display:flex;gap:6px;flex-wrap:wrap;margin-top:8px;">
-          ${t.mcqs.length ? `<button type="button" class="btn btn-sm ${state.activeSection === 'A' ? 'btn-primary' : ''}" data-cbt-sec="A">${isUrdu ? `حصہ الف: معروضی (${mcqAnsCount}/${t.mcqChoiceCap} · کل ${t.mcqs.length})` : `Sec A: Attempted ${mcqAnsCount}/${t.mcqChoiceCap} (Total ${t.mcqs.length})`}</button>` : ''}
-          ${t.shortQuestions.length ? `<button type="button" class="btn btn-sm ${state.activeSection === 'B' ? 'btn-primary' : ''}" data-cbt-sec="B">${isUrdu ? `حصہ ب: مختصر ۲ نمبر (${shortScCount}/${t.shortChoiceCap} · کل ${t.shortQuestions.length})` : `Sec B: 2M (${shortScCount}/${t.shortChoiceCap} of ${t.shortQuestions.length})`}</button>` : ''}
-          ${t.longQuestions.length ? `<button type="button" class="btn btn-sm ${state.activeSection === 'C' ? 'btn-primary' : ''}" data-cbt-sec="C">${isUrdu ? `حصہ ج: طویل ۵ نمبر (${longScCount}/${t.longChoiceCap} · کل ${t.longQuestions.length})` : `Sec C: 5M (${longScCount}/${t.longChoiceCap} of ${t.longQuestions.length})`}</button>` : ''}
+          ${t.mcqs.length ? `<button type="button" class="btn btn-sm ${state.activeSection === 'A' ? 'btn-primary' : ''}" data-cbt-sec="A">${isUrdu ? `حصہ الف: معروضی (${mcqAnsCount}/${t.mcqChoiceCap} · کل ${t.mcqs.length})` : `Sec A: ${mcqAnsCount}/${t.mcqChoiceCap} (of ${t.mcqs.length})`}</button>` : ''}
+          ${t.shortQuestions.length ? `<button type="button" class="btn btn-sm ${state.activeSection === 'B' ? 'btn-primary' : ''}" data-cbt-sec="B">${isUrdu ? `حصہ ب: مختصر ۲ نمبر (${shortScCount}/${t.shortChoiceCap} · کل ${t.shortQuestions.length})` : `Sec B (2M): ${shortScCount}/${t.shortChoiceCap} (of ${t.shortQuestions.length})`}</button>` : ''}
+          ${t.longQuestions.length ? `<button type="button" class="btn btn-sm ${state.activeSection === 'C' ? 'btn-primary' : ''}" data-cbt-sec="C">${isUrdu ? `حصہ ج: طویل ۵ نمبر (${longScCount}/${t.longChoiceCap} · کل ${t.longQuestions.length})` : `Sec C (5M): ${longScCount}/${t.longChoiceCap} (of ${t.longQuestions.length})`}</button>` : ''}
         </div>
       </div>
   `;
@@ -3365,35 +3852,68 @@ function renderLiveCbtHtml(t: ActiveTestSession): string {
 
   if (t.submitted && t.resultSummary) {
     const r = t.resultSummary;
+    const sortedChapters = [...r.chapterBreakdown].sort(
+      (a, b) => a.correct / Math.max(1, a.total) - b.correct / Math.max(1, b.total),
+    );
+    const weakChapters = sortedChapters.filter((cb) => cb.correct / Math.max(1, cb.total) < 0.75);
     html += `
       <div class="panel-card" style="border-color:var(--ok);background:var(--ok-soft);">
         <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;margin-bottom:8px;">
-          <h2 style="margin:0;font-size:15.5px;color:var(--ok);">Exam Result — ${r.percentage}%</h2>
-          <strong style="font-size:18px;color:var(--ok);font-variant-numeric:tabular-nums;">${r.totalEarned} / ${r.totalMax} Marks</strong>
+          <h2 style="margin:0;font-size:15.5px;color:var(--ok);">${ui('Exam Result & Weak-Topic Diagnosis', 'परीक्षा परिणाम व कमजोर विषय निदान')} — ${r.percentage}%</h2>
+          <strong style="font-size:18px;color:var(--ok);font-variant-numeric:tabular-nums;">${r.totalEarned} / ${r.totalMax} ${ui('Marks', 'अंक')}</strong>
         </div>
-        <div class="kpi-grid" style="margin-bottom:8px;">
-          <div class="kpi-card"><div class="kpi-label">Sec A (MCQ Auto)</div><div class="kpi-val">${r.mcqEarned}/${r.mcqMax}</div></div>
-          <div class="kpi-card"><div class="kpi-label">Sec B (2M Self-Eval)</div><div class="kpi-val">${r.shortEarned}/${r.shortMax}</div></div>
-          <div class="kpi-card"><div class="kpi-label">Sec C (5M Self-Eval)</div><div class="kpi-val">${r.longEarned}/${r.longMax}</div></div>
-          <div class="kpi-card"><div class="kpi-label">Percentage</div><div class="kpi-val">${r.percentage}%</div></div>
+        <div class="kpi-grid" style="margin-bottom:10px;">
+          <div class="kpi-card"><div class="kpi-label">Sec A (MCQ)</div><div class="kpi-val">${r.mcqEarned}/${r.mcqMax}</div></div>
+          <div class="kpi-card"><div class="kpi-label">Sec B (2M)</div><div class="kpi-val">${r.shortEarned}/${r.shortMax}</div></div>
+          <div class="kpi-card"><div class="kpi-label">Sec C (5M)</div><div class="kpi-val">${r.longEarned}/${r.longMax}</div></div>
+          <div class="kpi-card"><div class="kpi-label">${ui('Accuracy', 'सटीकता')}</div><div class="kpi-val">${r.percentage}%</div></div>
         </div>
         ${
-          r.chapterBreakdown.length
-            ? `<div style="display:flex;flex-wrap:wrap;gap:6px;">
-              ${r.chapterBreakdown
-                .map((cb) => {
-                  const pct = Math.round((cb.correct / Math.max(1, cb.total)) * 100);
-                  return `<button type="button" class="btn btn-sm" data-open-notes-sub="${esc(cb.subjectId)}" data-open-notes-ch="${cb.chapterId}">${isUrdu ? `سبق ${cb.chapterId}` : `Ch ${cb.chapterId}`}: ${pct}% (${cb.correct}/${cb.total}) · 📖 Revise Notes</button>`;
-                })
-                .join('')}
-            </div>`
+          sortedChapters.length
+            ? `
+          <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;margin-top:4px;">
+            <strong style="font-size:12.8px;color:var(--ink);">${ui('Instant Weak-Topic Diagnosis', 'त्वरित कमजोर टॉपिक विश्लेषण')} (${weakChapters.length} ${ui('Priority Chapter(s)', 'प्राथमिक अध्याय')})</strong>
+            ${
+              weakChapters.length > 0
+                ? `<button type="button" class="btn btn-primary btn-sm" id="btnRetryWeakTopics">🎯 ${ui('Retry Weak Topics Quiz', 'कमजोर टॉपिक पुनः अभ्यास')}</button>`
+                : ''
+            }
+          </div>
+          <div class="diag-list">
+            ${sortedChapters
+              .map((cb) => {
+                const pct = Math.round((cb.correct / Math.max(1, cb.total)) * 100);
+                const missed = Math.max(0, cb.total - cb.correct);
+                const tier = pct < 50 ? 'weak' : pct < 75 ? 'mid' : 'strong';
+                const tierLabel =
+                  tier === 'weak'
+                    ? ui('Critical Weak', 'अति कमजोर')
+                    : tier === 'mid'
+                      ? ui('Needs Practice', 'अभ्यास आवश्यक')
+                      : ui('Strong', 'मज़बूत');
+                return `
+                  <div class="diag-row">
+                    <div class="diag-row-head">
+                      <span style="font-size:12.6px;font-weight:800;color:var(--ink);">${isUrdu ? `سبق ${cb.chapterId}` : `Ch ${cb.chapterId}`}: ${esc(cb.chapterTitle)}</span>
+                      <span class="diag-status ${tier}">${tierLabel} · ${pct}% (${cb.correct}/${cb.total}${missed ? ` · ${missed} ${ui('missed', 'गलत')}` : ''})</span>
+                    </div>
+                    <div class="bar-track" style="margin:2px 0;"><div class="bar-fill ${tier === 'weak' ? 'low' : tier === 'mid' ? 'mid' : 'high'}" style="width:${pct}%;"></div></div>
+                    <div style="display:flex;gap:6px;flex-wrap:wrap;">
+                      <button type="button" class="btn btn-sm" data-open-notes-sub="${esc(cb.subjectId)}" data-open-notes-ch="${cb.chapterId}">📖 ${ui('Revise Notes', 'नोट्स पढ़ें')}</button>
+                      <button type="button" class="btn btn-sm" data-open-rev-sub="${esc(cb.subjectId)}" data-open-rev-ch="${cb.chapterId}">⚡ ${ui('5-Min Revision', '5-मिनट रिवीज़न')}</button>
+                    </div>
+                  </div>
+                `;
+              })
+              .join('')}
+          </div>
+        `
             : ''
         }
       </div>
     `;
   }
 
-  const useEnCbt = useEnglishFor(t.subjectId);
   const mcqCapReached = !t.submitted && t.mcqChoiceCap < t.mcqs.length && mcqAnsCount >= t.mcqChoiceCap;
   const shortCapReached = !t.submitted && t.shortChoiceCap < t.shortQuestions.length && shortScCount >= t.shortChoiceCap;
   const longCapReached = !t.submitted && t.longChoiceCap < t.longQuestions.length && longScCount >= t.longChoiceCap;
@@ -3407,14 +3927,25 @@ function renderLiveCbtHtml(t: ActiveTestSession): string {
       const picked = t.mcqAnswers[idx];
       const isLockedByCap = mcqCapReached && picked === undefined;
       const revealAns = t.submitted || (isInstant && picked !== undefined);
-      const opts = resolveMcqOptions(m, useEnCbt);
-      const expl = resolveMcqExplanation(m, useEnCbt);
+      const qMain = showBoth ? m.question : resolveMcqQuestion(m, useEnCbt);
+      const qAlt = showBoth && m.questionEn && m.questionEn !== m.question ? m.questionEn : '';
+      const optsMain = showBoth ? m.options || [] : resolveMcqOptions(m, useEnCbt);
+      const optsAlt = showBoth && m.optionsEn && m.optionsEn.length === 4 ? m.optionsEn : null;
+      const explMain = showBoth ? m.explanation || '' : resolveMcqExplanation(m, useEnCbt);
+      const explAlt = showBoth && m.explanationEn && m.explanationEn !== m.explanation ? m.explanationEn : '';
+      const saved = isQuestionSaved(t.subjectId, 'mcq', m.question);
       html += `
         <div class="q-card">
-          <div class="q-head-web" style="font-weight:700;font-size:13.6px;">${isUrdu ? `سوال ${idx + 1}. ` : `Q${idx + 1}. `}${esc(resolveMcqQuestion(m, useEnCbt))} ${m.year ? `<span class="yr-tag">[${esc(m.year)}]</span>` : ''}</div>
+          <div class="q-card-top">
+            <div style="flex:1;min-width:0;">
+              <div class="q-head-web" style="font-weight:700;font-size:13.6px;">${isUrdu ? `سوال ${idx + 1}. ` : `Q${idx + 1}. `}${esc(qMain)} ${m.year ? `<span class="yr-tag">[${esc(m.year)}]</span>` : ''}</div>
+              ${qAlt ? `<div class="q-bilingual-sub">${esc(qAlt)}</div>` : ''}
+            </div>
+            <button type="button" class="btn-save-q ${saved ? 'saved' : ''}" data-save-cbt-q="mcq" data-q-idx="${idx}">${saved ? '★ Saved' : '🔖 Save'}</button>
+          </div>
           ${useEnCbt ? '' : (m.variants || []).map((v) => `<div class="q-alt">${isUrdu ? '↳ یا: ' : '↳ या: '}${esc(v.question)} ${v.year ? `<span class="yr-tag">[${esc(v.year)}]</span>` : ''}</div>`).join('')}
           <div class="opt-grid">
-            ${opts
+            ${optsMain
               .map((opt, oi) => {
                 let cls = 'opt-choice';
                 if (revealAns) {
@@ -3425,13 +3956,14 @@ function renderLiveCbtHtml(t: ActiveTestSession): string {
                 } else if (isLockedByCap) {
                   cls += ' locked-cap';
                 }
-                return `<button type="button" class="${cls}" data-mcq-q="${idx}" data-mcq-o="${oi}" ${t.submitted ? 'disabled' : ''}><strong>(${labels[oi] || oi})</strong><span>${esc(opt)}</span></button>`;
+                const altOpt = optsAlt && optsAlt[oi] && optsAlt[oi] !== opt ? optsAlt[oi] : '';
+                return `<button type="button" class="${cls}" data-mcq-q="${idx}" data-mcq-o="${oi}" ${t.submitted ? 'disabled' : ''}><strong>(${labels[oi] || oi})</strong><span>${esc(opt)}${altOpt ? `<span class="opt-bilingual-sub">${esc(altOpt)}</span>` : ''}</span></button>`;
               })
               .join('')}
           </div>
           ${
             revealAns
-              ? `<div class="explain-box"><strong>${isUrdu ? 'درست جواب:' : useEnCbt ? 'Correct Answer:' : 'सही उत्तर:'} (${labels[m.correctIndex] || (isUrdu ? 'الف' : 'A')}) ${esc(opts[m.correctIndex] || '')}</strong>${expl ? ` — ${esc(expl)}` : ''}</div>`
+              ? `<div class="explain-box"><strong>${isUrdu ? 'درست جواب:' : useEnCbt ? 'Correct Answer:' : 'सही उत्तर:'} (${labels[m.correctIndex] || (isUrdu ? 'الف' : 'A')}) ${esc(optsMain[m.correctIndex] || '')}</strong>${explMain ? ` — ${esc(explMain)}` : ''}${explAlt ? `<div class="q-bilingual-sub" style="margin-top:4px;">${esc(explAlt)}</div>` : ''}</div>`
               : ''
           }
         </div>
@@ -3445,9 +3977,18 @@ function renderLiveCbtHtml(t: ActiveTestSession): string {
       const rev = !!t.shortRevealed[idx] || t.submitted;
       const sc = t.shortScores[idx];
       const lockedShort = shortCapReached && sc === undefined;
+      const qMain = showBoth ? s.question : resolveSubjQuestion(s, useEnCbt);
+      const qAlt = showBoth && s.questionEn && s.questionEn !== s.question ? s.questionEn : '';
+      const saved = isQuestionSaved(t.subjectId, 'short', s.question);
       html += `
         <div class="q-card">
-          <div class="q-head-web" style="font-weight:700;font-size:13.6px;">${isUrdu ? `مختصر ${idx + 1}. ` : `S${idx + 1}. `}${esc(resolveSubjQuestion(s, useEnCbt))} <span class="yr-tag">[2 Marks${s.year ? ` · ${esc(s.year)}` : ''}]</span></div>
+          <div class="q-card-top">
+            <div style="flex:1;min-width:0;">
+              <div class="q-head-web" style="font-weight:700;font-size:13.6px;">${isUrdu ? `مختصر ${idx + 1}. ` : `S${idx + 1}. `}${esc(qMain)} <span class="yr-tag">[2 Marks${s.year ? ` · ${esc(s.year)}` : ''}]</span></div>
+              ${qAlt ? `<div class="q-bilingual-sub">${esc(qAlt)}</div>` : ''}
+            </div>
+            <button type="button" class="btn-save-q ${saved ? 'saved' : ''}" data-save-cbt-q="short" data-q-idx="${idx}">${saved ? '★ Saved' : '🔖 Save'}</button>
+          </div>
           ${useEnCbt ? '' : (s.variants || []).map((v) => `<div class="q-alt">${isUrdu ? '↳ یا: ' : '↳ या: '}${esc(v.question)} ${v.year ? `<span class="yr-tag">[${esc(v.year)}]</span>` : ''}</div>`).join('')}
           <div class="field" style="margin-top:8px;"><textarea rows="2" placeholder="${isUrdu ? 'اپنا مختصر جواب یا اہم نکات یہاں لکھیں...' : useEnCbt ? 'Write your concise answer or key points...' : 'अपना उत्तर या मुख्य बिंदु लिखें...'}" data-short-draft="${idx}">${esc(t.shortDrafts[idx] || '')}</textarea></div>
           <div style="margin-top:7px;"><button type="button" class="btn btn-sm" data-rev-short="${idx}">${rev ? (isUrdu ? 'ماڈل جواب چھپائیں' : 'Hide Model Answer') : (isUrdu ? '👁️ آفیشل ماڈل جواب اور ۲ نمبر روبرک دیکھیں' : '👁️ Show Model Answer &amp; 2-Mark Rubric')}</button></div>
@@ -3456,12 +3997,13 @@ function renderLiveCbtHtml(t: ActiveTestSession): string {
               ? `<div class="rubric-box">
                   <div style="font-weight:800;font-size:12px;color:var(--brand-dark);">${isUrdu ? 'آفیشل ماڈل جواب (۲ نمبر بورڈ کلید):' : 'Official 2-Mark Model Answer:'}</div>
                   <ul class="rubric-points" style="margin:4px 0 8px;font-size:12.4px;">${resolveSubjPoints(s, useEnCbt).map((pt) => `<li>${esc(pt)}</li>`).join('')}</ul>
+                  ${showBoth && s.answerPointsEn?.length ? `<ul class="rubric-points" style="margin:4px 0 8px;font-size:12px;color:var(--muted);">${s.answerPointsEn.map((pt) => `<li>${esc(pt)}</li>`).join('')}</ul>` : ''}
                   <div style="display:flex;gap:6px;flex-wrap:wrap;align-items:center;direction:ltr;">
                     <span style="font-size:11.5px;font-weight:700;color:var(--muted);">Self-Score:</span>
                     ${[0, 1, 2]
                       .map(
                         (val) =>
-                          `<button type="button" class="score-btn ${sc === val ? 'picked' : ''} ${lockedShort ? 'locked-cap' : ''}" data-short-sc="${idx}" data-val="${val}">${val} ${val === 0 ? '(Skip/Wrong)' : val === 1 ? 'Mark (Partial)' : 'Marks (Full)'}</button>`,
+                          `<button type="button" class="score-btn ${sc === val ? 'picked' : ''} ${lockedShort ? 'locked-cap' : ''}" data-short-sc="${idx}" data-val="${val}">${val} ${val === 0 ? '(Skip)' : val === 1 ? 'Mark' : 'Marks'}</button>`,
                       )
                       .join('')}
                   </div>
@@ -3479,9 +4021,18 @@ function renderLiveCbtHtml(t: ActiveTestSession): string {
       const rev = !!t.longRevealed[idx] || t.submitted;
       const sc = t.longScores[idx];
       const lockedLong = longCapReached && sc === undefined;
+      const qMain = showBoth ? l.question : resolveSubjQuestion(l, useEnCbt);
+      const qAlt = showBoth && l.questionEn && l.questionEn !== l.question ? l.questionEn : '';
+      const saved = isQuestionSaved(t.subjectId, 'long', l.question);
       html += `
         <div class="q-card">
-          <div class="q-head-web" style="font-weight:700;font-size:13.6px;">${isUrdu ? `طویل ${idx + 1}. ` : `L${idx + 1}. `}${esc(resolveSubjQuestion(l, useEnCbt))} <span class="yr-tag">[5 Marks${l.year ? ` · ${esc(l.year)}` : ''}]</span></div>
+          <div class="q-card-top">
+            <div style="flex:1;min-width:0;">
+              <div class="q-head-web" style="font-weight:700;font-size:13.6px;">${isUrdu ? `طویل ${idx + 1}. ` : `L${idx + 1}. `}${esc(qMain)} <span class="yr-tag">[5 Marks${l.year ? ` · ${esc(l.year)}` : ''}]</span></div>
+              ${qAlt ? `<div class="q-bilingual-sub">${esc(qAlt)}</div>` : ''}
+            </div>
+            <button type="button" class="btn-save-q ${saved ? 'saved' : ''}" data-save-cbt-q="long" data-q-idx="${idx}">${saved ? '★ Saved' : '🔖 Save'}</button>
+          </div>
           ${useEnCbt ? '' : (l.variants || []).map((v) => `<div class="q-alt">${isUrdu ? '↳ یا: ' : '↳ या: '}${esc(v.question)} ${v.year ? `<span class="yr-tag">[${esc(v.year)}]</span>` : ''}</div>`).join('')}
           <div class="field" style="margin-top:8px;"><textarea rows="3" placeholder="${isUrdu ? 'طویل جواب کے اہم نکات / خلاصہ / اشعار یہاں نوٹ کریں...' : useEnCbt ? 'Write key steps, derivations, formulas, or diagram points...' : 'दीर्घ उत्तर के मुख्य चरण / सूत्र / चित्र संकेत लिखें...'}" data-long-draft="${idx}">${esc(t.longDrafts[idx] || '')}</textarea></div>
           <div style="margin-top:7px;"><button type="button" class="btn btn-sm" data-rev-long="${idx}">${rev ? (isUrdu ? 'ماڈل جواب چھپائیں' : 'Hide Model Answer') : (isUrdu ? '👁️ آفیشل ماڈل جواب اور ۵ نمبر روبرک دیکھیں' : '👁️ Show Model Answer &amp; 5-Mark Rubric')}</button></div>
@@ -3490,6 +4041,7 @@ function renderLiveCbtHtml(t: ActiveTestSession): string {
               ? `<div class="rubric-box">
                   <div style="font-weight:800;font-size:12px;color:var(--brand-dark);">${isUrdu ? 'آفیشل ماڈل جواب (۵ نمبر مرحلہ وار کلید):' : 'Official 5-Mark Model Answer (Step-Wise Rubric):'}</div>
                   <ul class="rubric-points" style="margin:4px 0 8px;font-size:12.4px;">${resolveSubjPoints(l, useEnCbt).map((pt) => `<li>${esc(pt)}</li>`).join('')}</ul>
+                  ${showBoth && l.answerPointsEn?.length ? `<ul class="rubric-points" style="margin:4px 0 8px;font-size:12px;color:var(--muted);">${l.answerPointsEn.map((pt) => `<li>${esc(pt)}</li>`).join('')}</ul>` : ''}
                   <div style="display:flex;gap:6px;flex-wrap:wrap;align-items:center;direction:ltr;">
                     <span style="font-size:11.5px;font-weight:700;color:var(--muted);">Self-Score (0–5):</span>
                     ${[0, 1, 2, 3, 4, 5]
@@ -3550,6 +4102,13 @@ function renderShareApkModalHtml(): string {
 function renderSettingsModalHtml(): string {
   const s = state.settings;
   const rel = state.latestRelease;
+  const themeBadge =
+    s.themeMode === 'amoled'
+      ? ui('AMOLED Black (#000000)', 'AMOLED ब्लैक (#000000)')
+      : s.themeMode === 'light'
+        ? ui('Pure White (#FFFFFF)', 'शुद्ध सफेद (#FFFFFF)')
+        : ui('System Auto', 'सिस्टम ऑटो');
+
   return `
     <div class="modal-backdrop ${state.settingsModalOpen ? 'open' : ''}" id="settingsModalBackdrop">
       <div class="settings-modal" role="dialog" aria-label="${ui('Settings', 'सेटिंग्स')}">
@@ -3559,32 +4118,22 @@ function renderSettingsModalHtml(): string {
         </div>
 
         <div class="settings-card">
-          <h3>${ui('Appearance & Theme', 'थीम और दिखावट')}</h3>
-          <div style="font-size:11.6px;color:var(--muted);margin-bottom:6px;">
-            ${ui('Applies immediately without losing your active study or test session. Exported A4 PDFs always stay strictly Pure White (#FFFFFF).', 'तुरंत लागू होता है। एक्सपोर्ट किए गए A4 PDF हमेशा शुद्ध सफेद (#FFFFFF) रहते हैं।')}
+          <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;">
+            <h3 style="margin:0;">${ui('Appearance & Theme', 'थीम और दिखावट')}</h3>
+            <span style="font-size:11px;font-weight:700;color:var(--brand);">${esc(themeBadge)}</span>
           </div>
-          <label class="theme-radio-row ${s.themeMode === 'amoled' ? 'active' : ''}">
-            <input type="radio" name="appThemeMode" value="amoled" ${s.themeMode === 'amoled' ? 'checked' : ''} />
-            <span>${ui('Pure Pitch-Black (AMOLED Dark #000000)', 'शुद्ध काला (AMOLED डार्क #000000)')}</span>
-          </label>
-          <label class="theme-radio-row ${s.themeMode === 'light' ? 'active' : ''}">
-            <input type="radio" name="appThemeMode" value="light" ${s.themeMode === 'light' ? 'checked' : ''} />
-            <span>${ui('Crisp Pure White (Light #FFFFFF)', 'शुद्ध सफेद (लाइट #FFFFFF)')}</span>
-          </label>
-          <label class="theme-radio-row ${s.themeMode === 'system' ? 'active' : ''}">
-            <input type="radio" name="appThemeMode" value="system" ${s.themeMode === 'system' ? 'checked' : ''} />
-            <span>${ui('Follow System Default', 'सिस्टम डिफ़ॉल्ट के अनुसार')}</span>
-          </label>
+          <div style="font-size:11.5px;color:var(--muted);margin-top:4px;">
+            ${ui('Applies immediately across UI & all pickers. Exported A4 PDFs always stay strictly Pure White (#FFFFFF).', 'सभी स्क्रीन व पिकर पर तुरंत लागू होता है। A4 PDF हमेशा शुद्ध सफेद (#FFFFFF) रहता है।')}
+          </div>
+          <div class="theme-pill-group" role="radiogroup" aria-label="${ui('Theme Selector', 'थीम चयन')}">
+            <button type="button" class="theme-pill-btn ${s.themeMode === 'amoled' ? 'active' : ''}" data-theme-pill="amoled">🌙 ${ui('AMOLED Black', 'AMOLED ब्लैक')}</button>
+            <button type="button" class="theme-pill-btn ${s.themeMode === 'light' ? 'active' : ''}" data-theme-pill="light">☀️ ${ui('Pure White', 'शुद्ध सफेद')}</button>
+            <button type="button" class="theme-pill-btn ${s.themeMode === 'system' ? 'active' : ''}" data-theme-pill="system">📱 ${ui('System', 'सिस्टम')}</button>
+          </div>
         </div>
 
         <div class="settings-card">
-          <h3>${ui('Study & Test Preferences', 'अध्ययन और टेस्ट सेटिंग्स')}</h3>
-          <div class="field" style="margin-top:8px;">
-            <label>${ui('Default Subject', 'डिफ़ॉल्ट विषय')}</label>
-            <select id="settingsDefaultSub">
-              ${getVisibleSubjects().map((sub) => `<option value="${esc(sub.id)}" ${sub.id === s.defaultSubjectId ? 'selected' : ''}>${esc(formatSubjectOptionLabel(sub))}</option>`).join('')}
-            </select>
-          </div>
+          <h3>${ui('Study Medium & Language', 'अध्ययन माध्यम एवं भाषा')}</h3>
           <div class="field" style="margin-top:9px;">
             <label>${ui('Study Medium (Bio, Physics, Chemistry, Math)', 'अध्ययन माध्यम (जीव विज्ञान, भौतिकी, रसायन, गणित)')}</label>
             <div class="btn-row btn-row-2">
@@ -3592,61 +4141,58 @@ function renderSettingsModalHtml(): string {
               <button type="button" class="btn btn-sm ${s.studyMedium === 'en' ? 'btn-primary' : ''}" data-def-medium="en">English Medium</button>
             </div>
           </div>
-          <div class="field" style="margin-top:9px;">
+          <div class="field" style="margin-top:10px;">
             <label>${ui('Language Subject (Hindi / Urdu — Choose One)', 'भाषा विषय चुनें (हिंदी या उर्दू — कोई एक)')}</label>
             <div class="btn-row btn-row-2">
               <button type="button" class="btn btn-sm ${s.activeLanguageSubject === 'hindi' ? 'btn-primary' : ''}" data-active-lang="hindi">हिंदी (Hindi)</button>
               <button type="button" class="btn btn-sm ${s.activeLanguageSubject === 'urdu' ? 'btn-primary' : ''}" data-active-lang="urdu">اردو (Urdu)</button>
             </div>
             <div style="font-size:11px;color:var(--muted);margin-top:4px;">
-              ${ui('Only the selected language appears in Notes, Dashboard, Flashcards & Mock Tests alongside English.', 'चयनित भाषा विषय ही नोट्स, डैशबोर्ड, फ्लैशकार्ड और मॉक टेस्ट में दिखेगा।')}
+              ${ui('Only the selected language appears in Notes, Dashboard, Revision & Mock Tests alongside English.', 'चयनित भाषा विषय ही नोट्स, डैशबोर्ड, रिवीज़न और मॉक टेस्ट में दिखेगा।')}
             </div>
           </div>
-          <div class="field" style="margin-top:9px;">
-            <label>${ui('Default Print Preset', 'डिफ़ॉल्ट प्रिंट प्रीसेट')}</label>
-            <div class="btn-row btn-row-3">
-              <button type="button" class="btn btn-sm ${s.defaultPrintPreset === 'pocket' ? 'btn-primary' : ''}" data-def-preset="pocket">${ui('Pocket', 'पॉकेट')}</button>
-              <button type="button" class="btn btn-sm ${s.defaultPrintPreset === 'exam' ? 'btn-primary' : ''}" data-def-preset="exam">${ui('Exam Print', 'एग्ज़ाम प्रिंट')}</button>
-              <button type="button" class="btn btn-sm ${s.defaultPrintPreset === 'large' ? 'btn-primary' : ''}" data-def-preset="large">${ui('Large Print', 'बड़ा फ़ॉन्ट')}</button>
-            </div>
-          </div>
-          <div style="margin-top:11px;">
+          <div style="margin-top:12px;">
             <button type="button" class="btn btn-sm" id="btnSettingsResetAnalytics" style="width:100%;color:var(--danger);border-color:var(--danger);">
-              ${ui('Reset Test Analytics & Clear Offline Cache', 'टेस्ट एनालिटिक्स रीसेट करें')}
+              ${ui('Reset Test Analytics & Progress', 'टेस्ट एनालिटिक्स व प्रगति रीसेट करें')}
             </button>
           </div>
         </div>
 
-        <div class="settings-card">
-          <h3>📤 ${ui('Share App Directly (APK)', 'ऐप सीधे शेयर करें (APK)')}</h3>
-          <div style="font-size:11.6px;color:var(--muted);margin-top:3px;">
-            ${ui('Share the offline Bihar Board Notes Pro APK with classmates via WhatsApp, Telegram, or Nearby Share.', 'बिना इंटरनेट दोस्तों को WhatsApp, Telegram या Nearby Share से ऐप भेजें।')}
-          </div>
-          <button type="button" class="btn btn-ok" id="btnSettingsShareApk" style="width:100%;margin-top:9px;">
-            📤 ${ui('Share App (APK)', 'ऐप शेयर करें (APK)')}
-          </button>
-        </div>
-
         <div class="settings-card" style="margin-bottom:0;">
-          <h3>${ui('App Updates (Manual GitHub Releases)', 'ऐप अपडेट (GitHub Releases)')}</h3>
-          <div style="font-size:12.4px;font-weight:800;color:var(--brand);margin-top:4px;">
-            ${ui('Installed Version:', 'इंस्टॉल संस्करण:')} v${INSTALLED_VERSION_NAME} (Build ${INSTALLED_VERSION_CODE})
+          <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;">
+            <h3 style="margin:0;">📦 ${ui('App Share & Live Updates', 'ऐप शेयर एवं लाइव अपडेट')}</h3>
+            <span style="font-size:11px;font-weight:800;padding:3px 8px;border-radius:999px;background:var(--brand-soft);color:var(--brand-dark);">v${INSTALLED_VERSION_NAME} · Build ${INSTALLED_VERSION_CODE}</span>
           </div>
-          <div style="font-size:11.4px;color:var(--muted);margin-top:2px;">
-            ${ui('Zero automatic launch popups. Tap below to manually check', 'कोई स्वचालित पॉपअप नहीं। मैन्युअल जांच के लिए नीचे टैप करें:')} <code>tanveer97082/Bihar-board-notes-pro</code>.
+          <div style="font-size:11.5px;color:var(--muted);margin-top:5px;line-height:1.45;">
+            ${ui('Share the offline Bihar Board Notes Pro APK with classmates, sync live OTA notes & practice sets, or check GitHub Releases.', 'दोस्तों के साथ ऑफ़लाइन APK शेयर करें, लाइव OTA नोट्स सिंक करें या GitHub रिलीज़ जांचें।')}
           </div>
-          <button type="button" class="btn btn-primary" id="btnManualGitHubCheck" style="width:100%;margin-top:10px;" ${state.updateChecking ? 'disabled' : ''}>
-            ${state.updateChecking ? ui('Checking GitHub Releases...', 'GitHub पर जांच हो रही है...') : ui('Check for Updates on GitHub', 'GitHub पर अपडेट जांचें')}
+
+          <div style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-top:10px;">
+            <button type="button" class="btn btn-ok btn-sm" id="btnSettingsShareApk">📤 ${ui('Share App (APK)', 'ऐप शेयर (APK)')}</button>
+            <button type="button" class="btn btn-primary btn-sm" id="btnWebOtaCheck" ${state.otaChecking ? 'disabled' : ''}>
+              ${state.otaChecking ? `⏳ ${ui('Syncing...', 'सिंक हो रहा...')}` : `⚡ ${ui('Check & Apply OTA', 'OTA अपडेट जांचें')}`}
+            </button>
+          </div>
+
+          ${
+            state.otaChecking || state.otaProgress > 0
+              ? `<div class="ota-progress-track"><div class="ota-progress-fill" style="width:${Math.min(100, Math.max(8, state.otaProgress))}%;"></div></div>`
+              : ''
+          }
+          ${state.otaStatusText ? `<div style="margin-top:6px;font-size:11.8px;font-weight:700;color:var(--brand);">${esc(state.otaStatusText)}</div>` : ''}
+
+          <button type="button" class="btn btn-sm" id="btnManualGitHubCheck" style="width:100%;margin-top:9px;" ${state.updateChecking ? 'disabled' : ''}>
+            ${state.updateChecking ? ui('Checking GitHub Releases...', 'GitHub पर जांच हो रही है...') : `🔄 ${ui('Check APK Releases on GitHub', 'GitHub पर APK अपडेट जांचें')}`}
           </button>
-          ${state.updateStatusText ? `<div style="margin-top:8px;font-size:12px;color:var(--muted);">${esc(state.updateStatusText)}</div>` : ''}
+          ${state.updateStatusText ? `<div style="margin-top:7px;font-size:11.8px;color:var(--muted);">${esc(state.updateStatusText)}</div>` : ''}
           ${
             rel
-              ? `<div style="margin-top:9px;padding:10px;border:1px solid var(--border);border-radius:8px;">
-                  <div style="font-weight:800;font-size:13px;">${esc(rel.releaseName)} (${esc(rel.tagName)})${rel.publishedAt ? ` · ${esc(rel.publishedAt)}` : ''}</div>
-                  <div style="font-size:11.6px;color:var(--brand);font-weight:700;margin-top:2px;">APK: ${esc(rel.apkName)} (${formatFileBytes(rel.apkSizeBytes)})</div>
-                  <div style="font-size:11.8px;color:var(--muted);margin-top:5px;white-space:pre-wrap;">${esc(rel.releaseNotes)}</div>
-                  <a href="${esc(rel.apkDownloadUrl)}" download="${esc(rel.apkName)}" class="btn btn-ok" style="width:100%;margin-top:9px;text-decoration:none;">
-                    ${ui('Download & Install Update (.apk)', 'अपडेट डाउनलोड और इंस्टॉल करें (.apk)')}
+              ? `<div style="margin-top:9px;padding:10px;border:1px solid var(--border);border-radius:9px;">
+                  <div style="font-weight:800;font-size:12.8px;">${esc(rel.releaseName)} (${esc(rel.tagName)})${rel.publishedAt ? ` · ${esc(rel.publishedAt)}` : ''}</div>
+                  <div style="font-size:11.4px;color:var(--brand);font-weight:700;margin-top:2px;">APK: ${esc(rel.apkName)} (${formatFileBytes(rel.apkSizeBytes)})</div>
+                  <div style="font-size:11.6px;color:var(--muted);margin-top:5px;white-space:pre-wrap;">${esc(rel.releaseNotes)}</div>
+                  <a href="${esc(rel.apkDownloadUrl)}" download="${esc(rel.apkName)}" class="btn btn-ok btn-sm" style="width:100%;margin-top:9px;text-decoration:none;">
+                    ⬇ ${ui('Download & Install Update (.apk)', 'अपडेट डाउनलोड और इंस्टॉल करें (.apk)')}
                   </a>
                 </div>`
               : ''
@@ -3659,42 +4205,37 @@ function renderSettingsModalHtml(): string {
 
 function renderPrintStudioModalHtml(): string {
   const p = state.print;
-  const sub = state.subjectCache.get(state.activeSubjectId);
-  const chCount = sub ? getSelectedChapters(sub).length : 1;
-  const est = estimatePrintCost(chCount);
   const isLand = p.orientation === 'landscape';
 
   return `
     <div class="modal-backdrop ${state.printModalOpen ? 'open' : ''}" id="printModalBackdrop">
       <div class="print-modal" role="dialog" aria-label="${ui('Print Optimizer Studio', 'प्रिंट ऑप्टिमाइज़र स्टूडियो')}">
-        <div class="modal-head">
-          <div class="modal-title">⚙️ ${ui('Print Optimizer Studio', 'प्रिंट ऑप्टिमाइज़र स्टूडियो')}</div>
-          <button type="button" class="modal-close" id="btnClosePrintModal">✕</button>
-        </div>
-
-        <div class="modal-estimate">
-          ~${est.pages} A4 ${ui('Pages', 'पृष्ठ')} (${isLand ? ui('Landscape', 'लैंडस्केप') : ui('Portrait', 'पोर्ट्रेट')}) | ₹${est.bwInr} B&amp;W / ₹${est.colorInr} Color · ${est.duplex} ${ui('Duplex Sheets', 'डुप्लेक्स शीट')}
+        <div class="print-modal-topbar">
+          <div style="display:flex;align-items:center;justify-content:space-between;width:100%;gap:8px;">
+            <div class="modal-title">🖨️ ${ui('Print & A4 PDF Studio', 'प्रिंट एवं A4 PDF स्टूडियो')}</div>
+            <button type="button" class="modal-close" id="btnClosePrintModal">✕</button>
+          </div>
+          <div class="print-topbar-actions" style="width:100%;">
+            <button type="button" class="btn btn-primary btn-sm" style="flex:1;" id="btnModalExportPdf">📄 ${ui('Save / Print A4 PDF', 'A4 PDF सेव / प्रिंट')}</button>
+            <button type="button" class="btn btn-sm" style="flex:1;" id="btnModalSystemPrint">🖨️ ${ui('System Print', 'सिस्टम प्रिंट')}</button>
+          </div>
         </div>
 
         <div class="studio-group">
           <div class="studio-lbl"><span>${ui('Quick Presets', 'त्वरित प्रीसेट')}</span></div>
           <div class="btn-row btn-row-3">
-            <button type="button" class="opt-chip-btn" data-preset="pocket">${ui('Pocket Cheat-Sheet', 'पॉकेट चीट-शीट')}</button>
+            <button type="button" class="opt-chip-btn" data-preset="pocket">${ui('Pocket Compact', 'पॉकेट कॉम्पैक्ट')}</button>
             <button type="button" class="opt-chip-btn" data-preset="exam">${ui('Exam Print', 'एग्ज़ाम प्रिंट')}</button>
             <button type="button" class="opt-chip-btn" data-preset="large">${ui('Large Print', 'बड़ा प्रिंट')}</button>
           </div>
         </div>
 
         <div class="studio-group">
-          <div class="studio-lbl"><span>${ui('Paper Orientation', 'कागज़ का अभिविन्यास')}</span></div>
-          <div class="btn-row btn-row-2">
-            <button type="button" class="opt-chip-btn ${!isLand ? 'active' : ''}" data-orient="portrait">${ui('Portrait', 'पोर्ट्रेट')} (21×29.7cm)</button>
-            <button type="button" class="opt-chip-btn ${isLand ? 'active' : ''}" data-orient="landscape">${ui('Landscape', 'लैंडस्केप')} (29.7×21cm)</button>
+          <div class="studio-lbl"><span>${ui('Paper Orientation & Columns', 'अभिविन्यास व कॉलम')}</span></div>
+          <div class="btn-row btn-row-2" style="margin-bottom:6px;">
+            <button type="button" class="opt-chip-btn ${!isLand ? 'active' : ''}" data-orient="portrait">${ui('Portrait', 'पोर्ट्रेट')} (A4)</button>
+            <button type="button" class="opt-chip-btn ${isLand ? 'active' : ''}" data-orient="landscape">${ui('Landscape', 'लैंडस्केप')} (A4)</button>
           </div>
-        </div>
-
-        <div class="studio-group">
-          <div class="studio-lbl"><span>${ui('Columns (Continuous Flow)', 'कॉलम लेआउट')}</span></div>
           <div class="btn-row btn-row-3">
             <button type="button" class="opt-chip-btn ${p.columnCount === 1 ? 'active' : ''}" data-cols="1">1-Column</button>
             <button type="button" class="opt-chip-btn ${p.columnCount === 2 ? 'active' : ''}" data-cols="2">2-Column</button>
@@ -3703,7 +4244,7 @@ function renderPrintStudioModalHtml(): string {
         </div>
 
         <div class="studio-group">
-          <div class="studio-lbl"><span>${ui('Color & Ink Saver Mode', 'रंग और स्याही बचत मोड')}</span></div>
+          <div class="studio-lbl"><span>${ui('Color & Ink Mode', 'रंग और स्याही मोड')}</span></div>
           <div class="btn-row btn-row-3">
             <button type="button" class="opt-chip-btn ${p.inkMode === 'full' ? 'active' : ''}" data-ink="full">${ui('Full Color', 'पूर्ण रंग')}</button>
             <button type="button" class="opt-chip-btn ${p.inkMode === 'eco' ? 'active' : ''}" data-ink="eco">${ui('Eco-Color', 'इको-कलर')}</button>
@@ -3729,16 +4270,16 @@ function renderPrintStudioModalHtml(): string {
         </div>
 
         <div class="studio-group">
-          <div class="studio-lbl"><span>${ui('Line Spacing & Page Margins', 'लाइन अंतराल और मार्जिन')}</span></div>
+          <div class="studio-lbl"><span>${ui('Line Spacing & Margins', 'लाइन अंतराल और मार्जिन')}</span></div>
           <div class="btn-row btn-row-3" style="margin-bottom:6px;">
-            <button type="button" class="opt-chip-btn ${p.lineHeight <= 1.3 ? 'active' : ''}" data-lh="1.25">Compact (1.25)</button>
-            <button type="button" class="opt-chip-btn ${p.lineHeight > 1.3 && p.lineHeight < 1.55 ? 'active' : ''}" data-lh="1.4">Standard (1.4)</button>
-            <button type="button" class="opt-chip-btn ${p.lineHeight >= 1.55 ? 'active' : ''}" data-lh="1.6">Airy (1.6)</button>
+            <button type="button" class="opt-chip-btn ${p.lineHeight <= 1.3 ? 'active' : ''}" data-lh="1.25">Compact</button>
+            <button type="button" class="opt-chip-btn ${p.lineHeight > 1.3 && p.lineHeight < 1.55 ? 'active' : ''}" data-lh="1.4">Standard</button>
+            <button type="button" class="opt-chip-btn ${p.lineHeight >= 1.55 ? 'active' : ''}" data-lh="1.6">Airy</button>
           </div>
           <div class="btn-row btn-row-3">
-            <button type="button" class="opt-chip-btn ${p.marginMm <= 5 ? 'active' : ''}" data-margin="4">Narrow (4mm)</button>
-            <button type="button" class="opt-chip-btn ${p.marginMm > 5 && p.marginMm < 12 ? 'active' : ''}" data-margin="8">Normal (8mm)</button>
-            <button type="button" class="opt-chip-btn ${p.marginMm >= 12 ? 'active' : ''}" data-margin="14">Wide (14mm)</button>
+            <button type="button" class="opt-chip-btn ${p.marginMm <= 5 ? 'active' : ''}" data-margin="4">4mm</button>
+            <button type="button" class="opt-chip-btn ${p.marginMm > 5 && p.marginMm < 12 ? 'active' : ''}" data-margin="8">8mm</button>
+            <button type="button" class="opt-chip-btn ${p.marginMm >= 12 ? 'active' : ''}" data-margin="14">14mm</button>
           </div>
         </div>
 
@@ -3746,20 +4287,12 @@ function renderPrintStudioModalHtml(): string {
           <div class="studio-lbl"><span>${ui('PYQ Year Filter (2011–2026)', 'PYQ वर्ष फ़िल्टर (2011–2026)')}</span></div>
           <div class="btn-row btn-row-3">
             <button type="button" class="opt-chip-btn ${p.pyqFilterMode === 'all' ? 'active' : ''}" data-pyq-filter="all">${ui('All PYQs', 'सभी PYQ')}</button>
-            <button type="button" class="opt-chip-btn ${p.pyqFilterMode === 'repeated_vvi' ? 'active' : ''}" data-pyq-filter="repeated_vvi">${ui('Repeated (2+ Yrs)', 'दोहराए गए (2+ वर्ष)')}</button>
-            <button type="button" class="opt-chip-btn ${p.pyqFilterMode === 'unique_only' ? 'active' : ''}" data-pyq-filter="unique_only">${ui('Unique (1 Yr)', 'अद्वितीय (1 वर्ष)')}</button>
+            <button type="button" class="opt-chip-btn ${p.pyqFilterMode === 'repeated_vvi' ? 'active' : ''}" data-pyq-filter="repeated_vvi">${ui('Repeated (2+)', 'दोहराए (2+)')}</button>
+            <button type="button" class="opt-chip-btn ${p.pyqFilterMode === 'unique_only' ? 'active' : ''}" data-pyq-filter="unique_only">${ui('Unique (1 Yr)', 'अद्वितीय')}</button>
           </div>
         </div>
 
-        <div class="studio-group">
-          <div class="studio-lbl"><span>${ui('A4 Preview Scale', 'A4 प्रीव्यू स्केल')}</span></div>
-          <div class="btn-row btn-row-2">
-            <button type="button" class="opt-chip-btn ${!p.realPhysicalScale ? 'active' : ''}" data-scale="fit">${ui('Fit Screen', 'स्क्रीन फ़िट')}</button>
-            <button type="button" class="opt-chip-btn ${p.realPhysicalScale ? 'active' : ''}" data-scale="real">${ui('1:1 Real A4 Ruler', '1:1 वास्तविक A4 रूलर')}</button>
-          </div>
-        </div>
-
-        <div class="studio-group">
+        <div class="studio-group" style="margin-bottom:0;">
           <div class="studio-lbl"><span>${ui('Content Sections (Include / Exclude)', 'सामग्री अनुभाग (शामिल / हटाएं)')}</span></div>
           <div class="check-row">
             <label><input type="checkbox" id="chkShowTheory" ${p.includeTheory ? 'checked' : ''} /> ${ui('Theory & NCERT', 'सिद्धांत और NCERT')}</label>
@@ -3774,9 +4307,406 @@ function renderPrintStudioModalHtml(): string {
             <label><input type="checkbox" id="chkHideAns" ${p.hideAnswers ? 'checked' : ''} /> ${ui('Hide Answers', 'उत्तर छुपाएं')}</label>
           </div>
         </div>
+      </div>
+    </div>
+  `;
+}
 
-        <div style="display:flex;gap:8px;margin-top:14px;">
-          <button type="button" class="btn btn-primary" style="flex:1;" id="btnModalExportPdf">📄 ${ui('Print / Save Pure-White A4 PDF', 'शुद्ध सफेद A4 PDF प्रिंट / सेव करें')}</button>
+// ==================== THEME-AWARE CUSTOM BOTTOM-SHEET PICKER ====================
+function openBottomSheet(target: string): void {
+  const subs = getVisibleSubjects();
+  const subjectOptions = (): BottomSheetOption[] =>
+    subs.map((s) => ({
+      value: s.id,
+      label: formatSubjectOptionLabel(s),
+      sublabel: `${s.units.length} ${ui('Units', 'इकाई')} · ${s.chapterSummaries.length} ${ui('Chapters', 'अध्याय')}`,
+    }));
+
+  if (target === 'dashBoardSubject') {
+    state.sheetPicker = {
+      mode: 'single',
+      target,
+      title: ui('Select Subject', 'विषय चुनें'),
+      searchable: false,
+      searchQuery: '',
+      selectedValue: state.boardSubId,
+      options: subjectOptions(),
+    };
+  } else if (target === 'dashBoardYear') {
+    state.sheetPicker = {
+      mode: 'single',
+      target,
+      title: ui('Official BSEB Year', 'आधिकारिक BSEB वर्ष'),
+      searchable: false,
+      searchQuery: '',
+      selectedValue: state.boardModelYear,
+      options: [2026, 2025, 2024, 2023, 2022, 2021, 2020, 2019, 2018].map((y) => ({
+        value: String(y),
+        label: ui(`BSEB ${y} Model Set`, `BSEB ${y} मॉडल सेट`),
+      })),
+    };
+  } else if (target === 'dashBuilderSubject') {
+    state.sheetPicker = {
+      mode: 'single',
+      target,
+      title: ui('Custom Test Subject', 'कस्टम टेस्ट विषय'),
+      searchable: false,
+      searchQuery: '',
+      selectedValue: state.builderSubjectId,
+      options: subjectOptions(),
+    };
+  } else if (target === 'qrSubject') {
+    state.sheetPicker = {
+      mode: 'single',
+      target,
+      title: ui('Revision Subject', 'रिवीज़न विषय'),
+      searchable: false,
+      searchQuery: '',
+      selectedValue: state.qrSubjectId,
+      options: subjectOptions(),
+    };
+  } else if (target === 'qrChapter') {
+    const sub = subs.find((s) => s.id === state.qrSubjectId) || subs[0];
+    const isUr = state.qrSubjectId === 'urdu';
+    const useEn = useEnglishFor(state.qrSubjectId);
+    state.sheetPicker = {
+      mode: 'single',
+      target,
+      title: ui('Select Revision Chapter', 'रिवीज़न अध्याय चुनें'),
+      searchable: true,
+      searchQuery: '',
+      selectedValue: String(state.qrChapterId),
+      options: (sub?.chapterSummaries || []).map((c) => ({
+        value: String(c.id),
+        label: isUr
+          ? `سبق ${c.id}. ${c.titleHindi}`
+          : `Ch ${c.id}. ${useEn ? c.titleEnglish || c.titleHindi : c.titleHindi}`,
+        sublabel: c.unitLabel || c.bsebMarksRange || '',
+      })),
+    };
+  } else if (target === 'filterModelSub') {
+    state.sheetPicker = {
+      mode: 'single',
+      target,
+      title: ui('Filter by Subject', 'विषय फ़िल्टर'),
+      searchable: false,
+      searchQuery: '',
+      selectedValue: state.filterSubject,
+      options: [
+        { value: 'all', label: ui('All Active Subjects', 'सभी सक्रिय विषय') },
+        ...subjectOptions(),
+      ],
+    };
+  } else if (target === 'filterModelYear') {
+    state.sheetPicker = {
+      mode: 'single',
+      target,
+      title: ui('Filter by Year', 'वर्ष फ़िल्टर'),
+      searchable: false,
+      searchQuery: '',
+      selectedValue: state.filterYear,
+      options: [
+        { value: 'all', label: ui('All Years (2018–2027)', 'सभी वर्ष (2018–2027)') },
+        ...[2027, 2026, 2025, 2024, 2023, 2022, 2021, 2020, 2019, 2018].map((y) => ({
+          value: String(y),
+          label: `${y} ${ui('Exam Set', 'परीक्षा सेट')}`,
+        })),
+      ],
+    };
+  } else if (target === 'filterLaunchMode') {
+    state.sheetPicker = {
+      mode: 'single',
+      target,
+      title: ui('Practice Launch Mode', 'अभ्यास मोड चुनें'),
+      searchable: false,
+      searchQuery: '',
+      selectedValue: state.launchPracticeMode,
+      options: [
+        {
+          value: 'timed',
+          label: `⏱ ${ui('Timed Exam Mode', 'टाइम्ड परीक्षा मोड')}`,
+          sublabel: ui('Real BSEB countdown timer & final grading', 'वास्तविक बोर्ड टाइमर और अंतिम स्कोर'),
+        },
+        {
+          value: 'instant',
+          label: `⚡ ${ui('Instant Answer Practice', 'तुरंत उत्तर अभ्यास')}`,
+          sublabel: ui('See correct answer & explanation right after each tap', 'हर उत्तर के तुरंत बाद सही कुंजी देखें'),
+        },
+      ],
+    };
+  } else if (target === 'pyqSubject') {
+    state.sheetPicker = {
+      mode: 'single',
+      target,
+      title: ui('PYQ Test Subject', 'PYQ टेस्ट विषय'),
+      searchable: false,
+      searchQuery: '',
+      selectedValue: state.pyqSubjectId,
+      options: subjectOptions(),
+    };
+  } else if (target === 'pyqMode') {
+    state.sheetPicker = {
+      mode: 'single',
+      target,
+      title: ui('PYQ Syllabus Scope', 'PYQ पाठ्यक्रम दायरा'),
+      searchable: false,
+      searchQuery: '',
+      selectedValue: state.pyqChapterMode,
+      options: [
+        { value: 'full', label: ui('Full Syllabus 2011–2026 PYQ Test', 'पूर्ण पाठ्यक्रम 2011–2026 PYQ टेस्ट') },
+        { value: 'specific', label: ui('Chapter-Wise Selected PYQ Test', 'अध्याय-वार चयनित PYQ टेस्ट') },
+      ],
+    };
+  } else if (target === 'pyqTimer') {
+    state.sheetPicker = {
+      mode: 'single',
+      target,
+      title: ui('CBT Timer Duration', 'CBT टाइमर अवधि'),
+      searchable: false,
+      searchQuery: '',
+      selectedValue: String(state.pyqTimerMin),
+      options: [
+        { value: '30', label: ui('30 Minutes (Quick PYQ Sprint)', '30 मिनट (त्वरित PYQ स्प्रिंट)') },
+        { value: '60', label: ui('60 Minutes (Chapter Mastery)', '60 मिनट (अध्याय मास्टरी)') },
+        { value: '120', label: ui('120 Minutes (Half-Syllabus Mock)', '120 मिनट (अर्ध-पाठ्यक्रम मॉक)') },
+        { value: '195', label: ui('195 Minutes (Full 3h 15m Exam)', '195 मिनट (पूर्ण 3 घंटे 15 मिनट परीक्षा)') },
+      ],
+    };
+  }
+  renderApp();
+}
+
+function openNotesHierarchySheet(): void {
+  const subs = getVisibleSubjects();
+  const subSummary = subs.find((s) => s.id === state.activeSubjectId) || subs[0];
+  if (!subSummary) return;
+
+  let initialIds: number[] = [];
+  if (state.activeScope === 'custom' && state.activeSelectedChapterIds.size > 0) {
+    initialIds = Array.from(state.activeSelectedChapterIds);
+  } else if (state.activeScope === 'book') {
+    initialIds = subSummary.chapterSummaries.map((c) => c.id);
+  } else if (state.activeScope === 'unit') {
+    const unit = subSummary.units.find((u) => u.id === state.activeUnitId);
+    initialIds = unit ? [...unit.chapterIds] : [];
+  } else if (state.notesViewMode === 'reader') {
+    initialIds = [state.activeChapterId];
+  }
+
+  state.sheetPicker = {
+    mode: 'hierarchy',
+    target: 'notesHierarchy',
+    title: ui('Select Subject, Units & Chapters', 'विषय, इकाई और अध्याय चुनें'),
+    searchable: true,
+    searchQuery: '',
+    selectedValue: '',
+    options: [],
+    subjectId: subSummary.id,
+    selectedChapterIds: initialIds,
+    expandedUnitIds: subSummary.units.slice(0, 1).map((u) => u.id),
+  };
+  renderApp();
+}
+
+async function applyBottomSheetSingleChoice(target: string, val: string): Promise<void> {
+  state.sheetPicker = null;
+  if (target === 'dashBoardSubject') {
+    state.boardSubId = val;
+  } else if (target === 'dashBoardYear') {
+    state.boardModelYear = val;
+  } else if (target === 'dashBuilderSubject') {
+    state.builderSubjectId = val;
+    state.builderSelectedChapters.clear();
+    state.builderChapterSearch = '';
+  } else if (target === 'qrSubject') {
+    stopQrAutoPlay();
+    stopQrSprintTimer();
+    state.qrSubjectId = val;
+    const loaded = await ensureSubjectLoaded(val);
+    state.qrChapterId = loaded.chapters[0]?.id || 1;
+    state.qrCardIdx = 0;
+    state.qrCardFlipped = false;
+    state.qrAutoPlayIdx = 0;
+    state.qrSprint = null;
+    state.qrMatch = null;
+  } else if (target === 'qrChapter') {
+    stopQrAutoPlay();
+    state.qrChapterId = Number(val || 1);
+    state.qrCardIdx = 0;
+    state.qrCardFlipped = false;
+    state.qrAutoPlayIdx = 0;
+    state.qrMatch = null;
+  } else if (target === 'filterModelSub') {
+    state.filterSubject = val;
+  } else if (target === 'filterModelYear') {
+    state.filterYear = val;
+  } else if (target === 'filterLaunchMode') {
+    state.launchPracticeMode = (val as PracticeMode) || 'timed';
+  } else if (target === 'pyqSubject') {
+    state.pyqSubjectId = val;
+    state.pyqSelectedChapters.clear();
+  } else if (target === 'pyqMode') {
+    state.pyqChapterMode = val === 'specific' ? 'specific' : 'full';
+  } else if (target === 'pyqTimer') {
+    state.pyqTimerMin = Number(val || 60);
+  }
+  renderApp();
+}
+
+function renderBottomSheetPickerHtml(): string {
+  const sp = state.sheetPicker;
+  if (!sp) return '';
+
+  const q = sp.searchQuery.trim().toLowerCase();
+
+  if (sp.mode === 'single') {
+    const filtered = sp.options.filter(
+      (opt) =>
+        !q ||
+        opt.label.toLowerCase().includes(q) ||
+        (opt.sublabel || '').toLowerCase().includes(q),
+    );
+    return `
+      <div class="bs-backdrop" id="bsBackdrop">
+        <div class="bs-sheet" role="dialog" aria-label="${esc(sp.title)}">
+          <div class="bs-handle"></div>
+          <div class="bs-header">
+            <div class="bs-title">${esc(sp.title)}</div>
+            <button type="button" class="modal-close" id="btnCloseBs">✕</button>
+          </div>
+          ${
+            sp.searchable
+              ? `<div class="bs-search-wrap">
+                   <input type="text" class="bs-search-input" id="bsSearchInput" placeholder="${ui('Search...', 'खोजें...')}" value="${esc(sp.searchQuery)}" />
+                 </div>`
+              : ''
+          }
+          <div class="bs-list">
+            ${
+              filtered.length === 0
+                ? `<div style="padding:18px;text-align:center;color:var(--muted);font-size:12.5px;">${ui('No matching options.', 'कोई विकल्प नहीं मिला।')}</div>`
+                : filtered
+                    .map((opt) => {
+                      const sel = opt.value === sp.selectedValue;
+                      return `
+                        <button type="button" class="bs-option ${sel ? 'selected' : ''}" data-bs-option="${esc(opt.value)}">
+                          <span style="min-width:0;flex:1;">
+                            <span>${esc(opt.label)}</span>
+                            ${opt.sublabel ? `<span class="bs-option-sub">${esc(opt.sublabel)}</span>` : ''}
+                          </span>
+                          <span style="flex-shrink:0;color:var(--brand);font-weight:800;">${sel ? '✓' : ''}</span>
+                        </button>
+                      `;
+                    })
+                    .join('')
+            }
+          </div>
+        </div>
+      </div>
+    `;
+  }
+
+  // HIERARCHICAL SUBJECT -> UNIT -> MULTI-CHAPTER PICKER
+  const subs = getVisibleSubjects();
+  const activeSubId = sp.subjectId || state.activeSubjectId;
+  const subSummary = subs.find((s) => s.id === activeSubId) || subs[0];
+  const selectedSet = new Set<number>(sp.selectedChapterIds || []);
+  const expandedSet = new Set<string>(sp.expandedUnitIds || []);
+  const isUr = subSummary?.id === 'urdu';
+  const useEn = subSummary ? useEnglishFor(subSummary.id) : false;
+
+  const unitsHtml = (subSummary?.units || [])
+    .map((u) => {
+      const unitChs = (subSummary?.chapterSummaries || []).filter((ch) => u.chapterIds.includes(ch.id));
+      const matchedChs = q
+        ? unitChs.filter(
+            (ch) =>
+              ch.titleHindi.toLowerCase().includes(q) ||
+              ch.titleEnglish.toLowerCase().includes(q) ||
+              String(ch.id).includes(q) ||
+              u.titleHindi.toLowerCase().includes(q) ||
+              u.titleEnglish.toLowerCase().includes(q),
+          )
+        : unitChs;
+      if (q && matchedChs.length === 0) return '';
+
+      const allChecked = unitChs.length > 0 && unitChs.every((c) => selectedSet.has(c.id));
+      const someChecked = unitChs.some((c) => selectedSet.has(c.id));
+      const isExpanded = q ? true : expandedSet.has(u.id);
+      const unitLbl = isUr
+        ? `${u.roman}: ${u.titleHindi}`
+        : useEn
+          ? `Unit ${u.roman}: ${u.titleEnglish || u.titleHindi}`
+          : `इकाई ${u.roman}: ${u.titleHindi}`;
+
+      return `
+        <div class="bs-unit-group ${isUr ? 'rtl-urdu' : ''}" ${isUr ? 'dir="rtl" lang="ur"' : ''}>
+          <div class="bs-unit-head">
+            <input type="checkbox" data-bs-unit-check="${esc(u.id)}" ${allChecked ? 'checked' : ''} style="width:17px;height:17px;accent-color:var(--brand);flex-shrink:0;" />
+            <button type="button" class="bs-unit-toggle" data-bs-toggle-unit="${esc(u.id)}">
+              <span style="flex:1;min-width:0;">${esc(unitLbl)}</span>
+              <span style="font-size:11px;color:${someChecked ? 'var(--brand)' : 'var(--muted)'};flex-shrink:0;">
+                ${unitChs.filter((c) => selectedSet.has(c.id)).length}/${unitChs.length} ${isExpanded ? '▴' : '▾'}
+              </span>
+            </button>
+          </div>
+          ${
+            isExpanded
+              ? `<div class="bs-ch-list">
+                  ${matchedChs
+                    .map((ch) => {
+                      const chLbl = isUr
+                        ? `سبق ${ch.id}. ${ch.titleHindi}`
+                        : useEn
+                          ? `Ch ${ch.id}. ${ch.titleEnglish || ch.titleHindi}`
+                          : `अध्याय ${ch.id}. ${ch.titleHindi}`;
+                      return `
+                        <label class="bs-ch-row">
+                          <input type="checkbox" data-bs-ch-check="${ch.id}" ${selectedSet.has(ch.id) ? 'checked' : ''} />
+                          <span style="flex:1;min-width:0;">${esc(chLbl)}</span>
+                        </label>
+                      `;
+                    })
+                    .join('')}
+                </div>`
+              : ''
+          }
+        </div>
+      `;
+    })
+    .filter(Boolean)
+    .join('');
+
+  return `
+    <div class="bs-backdrop" id="bsBackdrop">
+      <div class="bs-sheet" role="dialog" aria-label="${esc(sp.title)}">
+        <div class="bs-handle"></div>
+        <div class="bs-header">
+          <div class="bs-title">${esc(sp.title)}</div>
+          <button type="button" class="modal-close" id="btnCloseBs">✕</button>
+        </div>
+        <div class="bs-sub-strip">
+          ${subs
+            .map(
+              (s) =>
+                `<button type="button" class="bs-sub-chip ${s.id === activeSubId ? 'active' : ''}" data-bs-sub="${esc(s.id)}">${esc(s.id === 'urdu' ? s.nameHindi : useEnglishFor(s.id) ? s.nameEnglish : s.nameHindi)}</button>`,
+            )
+            .join('')}
+        </div>
+        <div class="bs-search-wrap">
+          <input type="text" class="bs-search-input" id="bsSearchInput" placeholder="${ui('Filter units or chapters...', 'इकाई या अध्याय खोजें...')}" value="${esc(sp.searchQuery)}" />
+        </div>
+        <div class="bs-list">
+          ${unitsHtml || `<div style="padding:18px;text-align:center;color:var(--muted);font-size:12.5px;">${ui('No matching chapters.', 'कोई अध्याय नहीं मिला।')}</div>`}
+        </div>
+        <div class="bs-footer">
+          <div style="display:flex;gap:6px;">
+            <button type="button" class="btn btn-sm" id="btnBsHierarchyAll">${ui('Full Book', 'पूरी पुस्तक')}</button>
+            <button type="button" class="btn btn-sm" id="btnBsHierarchyClear">${ui('Clear', 'साफ')}</button>
+          </div>
+          <button type="button" class="btn btn-primary btn-sm" id="btnBsHierarchyApply" ${selectedSet.size === 0 ? 'disabled' : ''}>
+            ✓ ${ui('Open', 'खोलें')} (${selectedSet.size})
+          </button>
         </div>
       </div>
     </div>
@@ -3793,10 +4723,14 @@ function renderApp(): void {
       ? renderDashboardTabHtml()
       : state.tab === 'notes'
         ? renderNotesTabHtml()
-        : renderTestsTabHtml();
+        : state.tab === 'revision'
+          ? renderRevisionTabHtml()
+          : renderTestsTabHtml();
+
+  const fullScreenCls = state.tab === 'notes' && state.notesViewMode === 'reader' && state.notesFullScreen ? ' notes-fullscreen' : '';
 
   root.innerHTML = `
-    <div class="app-shell">
+    <div class="app-shell${fullScreenCls}">
       <header class="top-bar no-print">
         <div class="top-bar-left">
           <div class="top-bar-title">${esc(getActiveTabBarTitle())}</div>
@@ -3813,21 +4747,26 @@ function renderApp(): void {
       <nav class="bottom-nav no-print" aria-label="Primary Tabs">
         <button type="button" class="bottom-tab ${state.tab === 'dashboard' ? 'active' : ''}" data-tab="dashboard">
           <span class="tab-ico">📊</span>
-          <span>${ui('Test Dashboard', 'टेस्ट डैशबोर्ड')}</span>
+          <span>${ui('Dashboard', 'डैशबोर्ड')}</span>
         </button>
         <button type="button" class="bottom-tab ${state.tab === 'notes' ? 'active' : ''}" data-tab="notes">
-          <span class="tab-ico">📄</span>
-          <span>${ui('A4 Notes & PDF', 'A4 नोट्स एवं PDF')}</span>
+          <span class="tab-ico">📖</span>
+          <span>${ui('Notes', 'A4 नोट्स')}</span>
+        </button>
+        <button type="button" class="bottom-tab ${state.tab === 'revision' ? 'active' : ''}" data-tab="revision">
+          <span class="tab-ico">⚡</span>
+          <span>${ui('Revision', 'क्विक रिवीज़न')}</span>
         </button>
         <button type="button" class="bottom-tab ${state.tab === 'tests' ? 'active' : ''}" data-tab="tests">
           <span class="tab-ico">📝</span>
-          <span>${ui('Live Test & Sets', 'लाइव टेस्ट एवं सेट')}</span>
+          <span>${ui('Tests', 'टेस्ट व सेट्स')}</span>
         </button>
       </nav>
 
       ${renderPrintStudioModalHtml()}
       ${renderSettingsModalHtml()}
       ${renderShareApkModalHtml()}
+      ${renderBottomSheetPickerHtml()}
       <input type="file" id="hiddenDiagramPicker" accept="image/*" style="display:none;" />
     </div>
     <div class="print-paper-only" id="printPaperHost"></div>
@@ -3917,20 +4856,19 @@ function applyWebChapterSearch(rawQuery: string, stepDir: number): void {
 
 function triggerPrintExport(): void {
   const doPrint = () => {
-    const prevReal = state.print.realPhysicalScale;
     state.print.realPhysicalScale = false;
+    state.notesFullScreen = false;
     renderApp();
-    window.setTimeout(() => {
-      window.print();
-      if (prevReal) {
-        state.print.realPhysicalScale = true;
-        renderApp();
-      }
-    }, 120);
+    window.requestAnimationFrame(() => {
+      window.requestAnimationFrame(() => {
+        window.print();
+      });
+    });
   };
 
-  if (state.tab !== 'notes') {
+  if (state.tab !== 'notes' || state.notesViewMode !== 'reader') {
     state.tab = 'notes';
+    state.notesViewMode = 'reader';
     ensureSubjectLoaded(state.activeSubjectId).then(() => {
       renderApp();
       doPrint();
@@ -4005,23 +4943,20 @@ function bindEvents(): void {
   document.getElementById('settingsModalBackdrop')?.addEventListener('click', (e) => {
     if (e.target === e.currentTarget) closeSettings();
   });
-  document.querySelectorAll<HTMLInputElement>('input[name="appThemeMode"]').forEach((rb) => {
-    rb.addEventListener('change', () => {
-      if (!rb.checked) return;
-      state.settings.themeMode = rb.value as ThemeMode;
+  document.querySelectorAll<HTMLButtonElement>('[data-theme-pill]').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      const nextMode = (btn.dataset.themePill as ThemeMode) || 'light';
+      state.settings.themeMode = nextMode;
       saveSettings(state.settings);
-      applyDocumentTheme(state.settings.themeMode);
+      applyDocumentTheme(nextMode);
       renderApp();
     });
-  });
-  (document.getElementById('settingsDefaultSub') as HTMLSelectElement | null)?.addEventListener('change', (e) => {
-    state.settings.defaultSubjectId = (e.target as HTMLSelectElement).value;
-    saveSettings(state.settings);
   });
   document.querySelectorAll<HTMLButtonElement>('[data-def-medium]').forEach((btn) => {
     btn.addEventListener('click', () => {
       state.settings.studyMedium = btn.dataset.defMedium === 'en' ? 'en' : 'hi';
       saveSettings(state.settings);
+      state.qrMatch = null;
       renderApp();
     });
   });
@@ -4042,6 +4977,7 @@ function bindEvents(): void {
       if (state.qrSubjectId === disabledLang) {
         state.qrSubjectId = nextLang;
         state.qrChapterId = 1;
+        state.qrMatch = null;
       }
       if (state.boardSubId === disabledLang) {
         state.boardSubId = nextLang;
@@ -4061,26 +4997,38 @@ function bindEvents(): void {
       renderApp();
     });
   });
-  document.querySelectorAll<HTMLButtonElement>('[data-def-preset]').forEach((btn) => {
-    btn.addEventListener('click', () => {
-      const pr = btn.dataset.defPreset as PresetPref;
-      state.settings.defaultPrintPreset = pr;
-      saveSettings(state.settings);
-      if (pr === 'pocket') {
-        state.print = { ...state.print, fontSizePx: 9.0, marginMm: 4, columnCount: 2, inkMode: 'bw' };
-      } else if (pr === 'exam') {
-        state.print = { ...state.print, fontSizePx: 11.0, marginMm: 8, columnCount: 2, inkMode: 'eco' };
+  document.getElementById('btnWebOtaCheck')?.addEventListener('click', async () => {
+    state.otaChecking = true;
+    state.otaProgress = 25;
+    state.otaStatusText = ui('Checking live OTA bundle manifest...', 'लाइव OTA बंडल जांचा जा रहा है...');
+    renderApp();
+    try {
+      const resp = await fetch(`./notes_data/ota_manifest.json?ts=${Date.now()}`, { cache: 'no-store' });
+      state.otaProgress = 70;
+      if (!resp.ok) {
+        state.otaStatusText = ui(`OTA check returned HTTP ${resp.status}.`, `OTA जांच में HTTP ${resp.status} त्रुटि।`);
       } else {
-        state.print = { ...state.print, fontSizePx: 13.5, marginMm: 14, columnCount: 1, inkMode: 'full' };
+        const manifest = (await resp.json()) as { bundleVersion?: string; fileCount?: number; generatedAt?: string };
+        state.otaProgress = 100;
+        const ver = manifest.bundleVersion || 'latest';
+        const cnt = manifest.fileCount || 0;
+        state.otaStatusText = ui(
+          `✓ Live OTA synced (Bundle ${ver} · ${cnt} offline files ready).`,
+          `✓ लाइव OTA सिंक पूर्ण (बंडल ${ver} · ${cnt} ऑफ़लाइन फ़ाइलें तैयार)।`,
+        );
       }
-      savePrintState(state.print);
+    } catch {
+      state.otaProgress = 0;
+      state.otaStatusText = ui('Offline mode active — bundled study data is up to date.', 'ऑफ़लाइन मोड सक्रिय — स्थानीय अध्ययन डेटा तैयार है।');
+    } finally {
+      state.otaChecking = false;
       renderApp();
-    });
+    }
   });
   document.getElementById('btnSettingsResetAnalytics')?.addEventListener('click', () => {
     state.analytics = defaultAnalytics();
     persistAnalytics();
-    state.updateStatusText = 'Test analytics and cached progress have been reset.';
+    state.updateStatusText = ui('Test analytics and progress have been reset.', 'टेस्ट एनालिटिक्स व प्रगति रीसेट कर दी गई है।');
     renderApp();
   });
   document.getElementById('btnManualGitHubCheck')?.addEventListener('click', async () => {
@@ -4132,91 +5080,234 @@ function bindEvents(): void {
     }
   });
 
-  // Bottom Navigation
+  // 4-Tab Bottom Navigation
   document.querySelectorAll<HTMLButtonElement>('[data-tab]').forEach((btn) => {
     btn.addEventListener('click', async () => {
       const target = btn.dataset.tab as ActiveTab;
+      if (state.tab === 'revision' && target !== 'revision') {
+        stopQrAutoPlay();
+        stopQrSprintTimer();
+      }
+      if (target !== 'notes') {
+        state.notesFullScreen = false;
+      }
       state.tab = target;
-      state.chapterPickerOpen = false;
-      if (target === 'notes') await ensureSubjectLoaded(state.activeSubjectId);
-      if (target === 'tests') await ensureModelPapersLoaded();
+      state.sheetPicker = null;
+      if (target === 'notes' && state.notesViewMode === 'reader') {
+        await ensureSubjectLoaded(state.activeSubjectId);
+      }
+      if (target === 'revision') {
+        await ensureSubjectLoaded(state.qrSubjectId);
+      }
+      if (target === 'tests') {
+        await ensureModelPapersLoaded();
+      }
       renderApp();
     });
   });
 
-  // Consolidated Dropdown Selector Bar & Quick-Action Utilities inside A4 Notes Tab
-  (document.getElementById('notesSubjectSelect') as HTMLSelectElement | null)?.addEventListener('change', async (e) => {
-    const subId = (e.target as HTMLSelectElement).value;
-    state.activeSubjectId = subId;
-    state.chapterPickerOpen = false;
-    state.chapterPickerSearch = '';
-    const loaded = await ensureSubjectLoaded(subId);
-    state.activeChapterId = loaded.chapters[0]?.id || 1;
-    state.activeUnitId = loaded.units[0]?.id || '';
-    renderApp();
+  // Theme-Aware Bottom-Sheet Picker Events (Single & Subject -> Unit -> Multi-Chapter Hierarchy)
+  document.querySelectorAll<HTMLButtonElement>('[data-open-sheet]').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      const target = btn.dataset.openSheet || '';
+      if (target) openBottomSheet(target);
+    });
   });
-
-  (document.getElementById('notesScopeSelect') as HTMLSelectElement | null)?.addEventListener('change', async (e) => {
-    state.activeScope = ((e.target as HTMLSelectElement).value as ExportScope) || 'single';
-    state.chapterPickerOpen = false;
-    await ensureSubjectLoaded(state.activeSubjectId);
+  const closeBs = () => {
+    state.sheetPicker = null;
     renderApp();
+  };
+  document.getElementById('btnCloseBs')?.addEventListener('click', closeBs);
+  document.getElementById('bsBackdrop')?.addEventListener('click', (e) => {
+    if (e.target === e.currentTarget) closeBs();
   });
-
-  document.getElementById('btnChapterPickerTrigger')?.addEventListener('click', () => {
-    state.chapterPickerOpen = !state.chapterPickerOpen;
-    renderApp();
-    if (state.chapterPickerOpen) {
-      (document.getElementById('chapterPickerSearchInput') as HTMLInputElement | null)?.focus();
-    }
-  });
-
-  const pickerSearch = document.getElementById('chapterPickerSearchInput') as HTMLInputElement | null;
-  if (pickerSearch) {
-    pickerSearch.addEventListener('input', () => {
-      const pos = pickerSearch.selectionStart || pickerSearch.value.length;
-      state.chapterPickerSearch = pickerSearch.value;
+  const bsSearchEl = document.getElementById('bsSearchInput') as HTMLInputElement | null;
+  if (bsSearchEl && state.sheetPicker) {
+    bsSearchEl.addEventListener('input', () => {
+      if (!state.sheetPicker) return;
+      const pos = bsSearchEl.selectionStart || bsSearchEl.value.length;
+      state.sheetPicker.searchQuery = bsSearchEl.value;
       renderApp();
-      const refreshed = document.getElementById('chapterPickerSearchInput') as HTMLInputElement | null;
+      const refreshed = document.getElementById('bsSearchInput') as HTMLInputElement | null;
       if (refreshed) {
         refreshed.focus();
         refreshed.setSelectionRange(pos, pos);
       }
     });
   }
-
-  document.querySelectorAll<HTMLButtonElement>('[data-picker-unit]').forEach((btn) => {
-    btn.addEventListener('click', async () => {
-      state.activeUnitId = btn.dataset.pickerUnit || '';
-      state.activeScope = 'unit';
-      state.chapterPickerOpen = false;
-      await ensureSubjectLoaded(state.activeSubjectId);
+  document.querySelectorAll<HTMLButtonElement>('[data-bs-option]').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      if (!state.sheetPicker) return;
+      void applyBottomSheetSingleChoice(state.sheetPicker.target, btn.dataset.bsOption || '');
+    });
+  });
+  document.querySelectorAll<HTMLButtonElement>('[data-bs-sub]').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      if (!state.sheetPicker || state.sheetPicker.mode !== 'hierarchy') return;
+      const nextSubId = btn.dataset.bsSub || 'biology';
+      const subSum = state.subjectsIndex.find((s) => s.id === nextSubId);
+      state.sheetPicker.subjectId = nextSubId;
+      state.sheetPicker.selectedChapterIds = [];
+      state.sheetPicker.expandedUnitIds = subSum?.units.slice(0, 1).map((u) => u.id) || [];
+      state.sheetPicker.searchQuery = '';
       renderApp();
     });
   });
-
-  document.querySelectorAll<HTMLButtonElement>('[data-picker-ch]').forEach((btn) => {
-    btn.addEventListener('click', async () => {
-      state.activeChapterId = Number(btn.dataset.pickerCh || 1);
-      state.activeUnitId = btn.dataset.pickerChUnit || state.activeUnitId;
-      state.activeScope = 'single';
-      state.chapterPickerOpen = false;
-      await ensureSubjectLoaded(state.activeSubjectId);
+  document.querySelectorAll<HTMLButtonElement>('[data-bs-toggle-unit]').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      if (!state.sheetPicker || state.sheetPicker.mode !== 'hierarchy') return;
+      const uid = btn.dataset.bsToggleUnit || '';
+      const set = new Set<string>(state.sheetPicker.expandedUnitIds || []);
+      if (set.has(uid)) set.delete(uid);
+      else set.add(uid);
+      state.sheetPicker.expandedUnitIds = Array.from(set);
       renderApp();
     });
+  });
+  document.querySelectorAll<HTMLInputElement>('[data-bs-unit-check]').forEach((cb) => {
+    cb.addEventListener('change', () => {
+      if (!state.sheetPicker || state.sheetPicker.mode !== 'hierarchy') return;
+      const uid = cb.dataset.bsUnitCheck || '';
+      const subSum = state.subjectsIndex.find((s) => s.id === state.sheetPicker?.subjectId);
+      const unit = subSum?.units.find((u) => u.id === uid);
+      if (!unit) return;
+      const set = new Set<number>(state.sheetPicker.selectedChapterIds || []);
+      if (cb.checked) unit.chapterIds.forEach((id) => set.add(id));
+      else unit.chapterIds.forEach((id) => set.delete(id));
+      state.sheetPicker.selectedChapterIds = Array.from(set);
+      renderApp();
+    });
+  });
+  document.querySelectorAll<HTMLInputElement>('[data-bs-ch-check]').forEach((cb) => {
+    cb.addEventListener('change', () => {
+      if (!state.sheetPicker || state.sheetPicker.mode !== 'hierarchy') return;
+      const cid = Number(cb.dataset.bsChCheck || 0);
+      const set = new Set<number>(state.sheetPicker.selectedChapterIds || []);
+      if (cb.checked) set.add(cid);
+      else set.delete(cid);
+      state.sheetPicker.selectedChapterIds = Array.from(set);
+      renderApp();
+    });
+  });
+  document.getElementById('btnBsHierarchyAll')?.addEventListener('click', () => {
+    if (!state.sheetPicker || state.sheetPicker.mode !== 'hierarchy') return;
+    const subSum = state.subjectsIndex.find((s) => s.id === state.sheetPicker?.subjectId);
+    state.sheetPicker.selectedChapterIds = (subSum?.chapterSummaries || []).map((c) => c.id);
+    renderApp();
+  });
+  document.getElementById('btnBsHierarchyClear')?.addEventListener('click', () => {
+    if (!state.sheetPicker || state.sheetPicker.mode !== 'hierarchy') return;
+    state.sheetPicker.selectedChapterIds = [];
+    renderApp();
+  });
+  document.getElementById('btnBsHierarchyApply')?.addEventListener('click', async () => {
+    const sp = state.sheetPicker;
+    if (!sp || sp.mode !== 'hierarchy') return;
+    const subId = sp.subjectId || state.activeSubjectId;
+    const picked = Array.from(new Set(sp.selectedChapterIds || [])).sort((a, b) => a - b);
+    if (picked.length === 0) return;
+    state.sheetPicker = null;
+    state.activeSubjectId = subId;
+    const loaded = await ensureSubjectLoaded(subId);
+    if (picked.length === loaded.chapters.length) {
+      state.activeScope = 'book';
+      state.activeSelectedChapterIds = new Set(picked);
+    } else if (picked.length === 1) {
+      state.activeScope = 'single';
+      state.activeChapterId = picked[0];
+      const foundCh = loaded.chapters.find((c) => c.id === picked[0]);
+      if (foundCh) state.activeUnitId = foundCh.unitId;
+      state.activeSelectedChapterIds = new Set(picked);
+    } else {
+      state.activeScope = 'custom';
+      state.activeChapterId = picked[0];
+      state.activeSelectedChapterIds = new Set(picked);
+    }
+    state.notesViewMode = 'reader';
+    renderApp();
+    document.getElementById('mainViewport')?.scrollTo(0, 0);
+  });
+
+  // Progressive A4 Notes Hierarchy Navigation (Subjects -> Units Accordion -> Reader + Full-Screen)
+  document.querySelectorAll<HTMLButtonElement>('[data-notes-pick-subject]').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      const subId = btn.dataset.notesPickSubject || 'biology';
+      state.activeSubjectId = subId;
+      state.notesViewMode = 'units';
+      state.notesExpandedUnits.clear();
+      state.notesFullScreen = false;
+      renderApp();
+      document.getElementById('mainViewport')?.scrollTo(0, 0);
+    });
+  });
+  document.getElementById('btnNotesBackToSubjects')?.addEventListener('click', () => {
+    state.notesViewMode = 'subjects';
+    state.notesFullScreen = false;
+    renderApp();
+  });
+  document.getElementById('btnNotesBackToUnits')?.addEventListener('click', () => {
+    state.notesViewMode = 'units';
+    state.notesFullScreen = false;
+    state.inlinePrintBarOpen = false;
+    state.chapterSearchOpen = false;
+    renderApp();
+  });
+  document.querySelectorAll<HTMLButtonElement>('[data-toggle-notes-unit]').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      const uid = btn.dataset.toggleNotesUnit || '';
+      if (state.notesExpandedUnits.has(uid)) state.notesExpandedUnits.delete(uid);
+      else state.notesExpandedUnits.add(uid);
+      renderApp();
+    });
+  });
+  document.querySelectorAll<HTMLButtonElement>('[data-open-notes-unit]').forEach((btn) => {
+    btn.addEventListener('click', async () => {
+      const uid = btn.dataset.openNotesUnit || '';
+      state.activeUnitId = uid;
+      state.activeScope = 'unit';
+      state.notesViewMode = 'reader';
+      await ensureSubjectLoaded(state.activeSubjectId);
+      renderApp();
+      document.getElementById('mainViewport')?.scrollTo(0, 0);
+    });
+  });
+  document.querySelectorAll<HTMLButtonElement>('[data-open-notes-chapter]').forEach((btn) => {
+    btn.addEventListener('click', async () => {
+      state.activeChapterId = Number(btn.dataset.openNotesChapter || 1);
+      state.activeUnitId = btn.dataset.openNotesChapterUnit || state.activeUnitId;
+      state.activeScope = 'single';
+      state.notesViewMode = 'reader';
+      await ensureSubjectLoaded(state.activeSubjectId);
+      renderApp();
+      document.getElementById('mainViewport')?.scrollTo(0, 0);
+    });
+  });
+  document.getElementById('btnNotesOpenFullBook')?.addEventListener('click', async () => {
+    state.activeScope = 'book';
+    state.notesViewMode = 'reader';
+    await ensureSubjectLoaded(state.activeSubjectId);
+    renderApp();
+    document.getElementById('mainViewport')?.scrollTo(0, 0);
+  });
+  document.getElementById('btnOpenNotesHierarchyPicker')?.addEventListener('click', openNotesHierarchySheet);
+  document.getElementById('btnToggleNotesFullScreen')?.addEventListener('click', () => {
+    state.notesFullScreen = !state.notesFullScreen;
+    state.inlinePrintBarOpen = false;
+    renderApp();
+  });
+  document.getElementById('btnExitNotesFullScreen')?.addEventListener('click', () => {
+    state.notesFullScreen = false;
+    renderApp();
   });
 
   document.getElementById('btnToggleInlinePrint')?.addEventListener('click', () => {
-    state.chapterPickerOpen = false;
     state.inlinePrintBarOpen = !state.inlinePrintBarOpen;
     renderApp();
   });
   document.getElementById('btnNotesPrintStudio')?.addEventListener('click', () => {
-    state.chapterPickerOpen = false;
     state.printModalOpen = true;
     renderApp();
   });
-  document.getElementById('btnNotesExportPdf')?.addEventListener('click', triggerPrintExport);
 
   // Inline Print Control Bar quick steppers & section toggles
   document.getElementById('btnInlineFontMinus')?.addEventListener('click', () => {
@@ -4517,6 +5608,10 @@ function bindEvents(): void {
     state.printModalOpen = false;
     triggerPrintExport();
   });
+  document.getElementById('btnModalSystemPrint')?.addEventListener('click', () => {
+    state.printModalOpen = false;
+    triggerPrintExport();
+  });
 
   // Notes Tab: Replace Diagram with NCERT Photo + Exit 1:1 Ruler
   document.getElementById('btnExitRealScale')?.addEventListener('click', () => {
@@ -4617,39 +5712,21 @@ function bindEvents(): void {
     if (lbl) lbl.textContent = `${state.builderDurationMin} min`;
   });
 
-  // Compact Dashboard Segmented Tabs, Board Pickers, Quick Revision Modal & Collapsible Builder
+  // Compact Dashboard Segmented Tabs, Quick Revision Shortcut & Collapsible Builder
+  document.getElementById('btnDashJumpRevision')?.addEventListener('click', async () => {
+    state.tab = 'revision';
+    await ensureSubjectLoaded(state.qrSubjectId);
+    renderApp();
+  });
+
   document.querySelectorAll<HTMLButtonElement>('[data-dash-tab]').forEach((btn) => {
     btn.addEventListener('click', () => {
-      const next = btn.dataset.dashTab as 'revision' | 'board' | 'custom';
-      if (next === 'revision' || next === 'board' || next === 'custom') {
+      const next = btn.dataset.dashTab;
+      if (next === 'board' || next === 'custom') {
         state.dashTab = next;
         renderApp();
       }
     });
-  });
-
-  document.querySelectorAll<HTMLButtonElement>('[data-open-qr]').forEach((btn) => {
-    btn.addEventListener('click', async () => {
-      const next = (btn.dataset.openQr as 'flashcards' | 'rapid_sheet' | 'sprint' | 'mistakes') || 'flashcards';
-      state.qrMode = next;
-      state.qrModalOpen = true;
-      await ensureSubjectLoaded(state.qrSubjectId);
-      renderApp();
-    });
-  });
-
-  document.getElementById('btnCloseQrModal')?.addEventListener('click', () => {
-    stopQrSprintTimer();
-    state.qrModalOpen = false;
-    renderApp();
-  });
-
-  document.getElementById('qrModalOverlay')?.addEventListener('click', (e) => {
-    if (e.target === e.currentTarget) {
-      stopQrSprintTimer();
-      state.qrModalOpen = false;
-      renderApp();
-    }
   });
 
   document.getElementById('btnToggleCustomBuilder')?.addEventListener('click', () => {
@@ -4657,40 +5734,86 @@ function bindEvents(): void {
     renderApp();
   });
 
-  (document.getElementById('dashBoardSubject') as HTMLSelectElement | null)?.addEventListener('change', (e) => {
-    state.boardSubId = (e.target as HTMLSelectElement).value;
-    renderApp();
-  });
-
-  (document.getElementById('dashBoardYearSel') as HTMLSelectElement | null)?.addEventListener('change', (e) => {
-    state.boardModelYear = (e.target as HTMLSelectElement).value;
-    renderApp();
-  });
-
-  // Smart Quick Revision Studio Events (Web Dashboard)
+  // Dedicated Quick Revision Studio (6 Modes)
   document.querySelectorAll<HTMLButtonElement>('[data-web-qr-tab]').forEach((btn) => {
     btn.addEventListener('click', () => {
-      const next = (btn.dataset.webQrTab as 'flashcards' | 'rapid_sheet' | 'sprint' | 'mistakes') || 'flashcards';
+      const next = (btn.dataset.webQrTab as QrMode) || 'flashcards';
       if (state.qrMode === 'sprint' && next !== 'sprint') stopQrSprintTimer();
+      if (state.qrMode === 'autoplay' && next !== 'autoplay') stopQrAutoPlay();
       state.qrMode = next;
       renderApp();
     });
   });
-  (document.getElementById('webQrSubSel') as HTMLSelectElement | null)?.addEventListener('change', async (e) => {
-    state.qrSubjectId = (e.target as HTMLSelectElement).value;
-    const loaded = await ensureSubjectLoaded(state.qrSubjectId);
-    state.qrChapterId = loaded.chapters[0]?.id || 1;
-    state.qrCardIdx = 0;
-    state.qrCardFlipped = false;
-    state.qrSprint = null;
-    stopQrSprintTimer();
+
+  // Auto-Play One-Liner Scroll Controls
+  document.getElementById('btnAutoPlayToggle')?.addEventListener('click', () => {
+    const sub = state.subjectCache.get(state.qrSubjectId);
+    const ch = sub?.chapters.find((c) => c.id === state.qrChapterId) || sub?.chapters[0];
+    const total = buildWebOneLiners(state.qrSubjectId, ch).length;
+    if (state.qrAutoPlayRunning) {
+      stopQrAutoPlay();
+    } else {
+      startQrAutoPlay(total);
+    }
     renderApp();
   });
-  (document.getElementById('webQrChSel') as HTMLSelectElement | null)?.addEventListener('change', (e) => {
-    state.qrChapterId = Number((e.target as HTMLSelectElement).value || 1);
-    state.qrCardIdx = 0;
-    state.qrCardFlipped = false;
+  document.querySelectorAll<HTMLButtonElement>('[data-autoplay-nav]').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      const delta = Number(btn.dataset.autoplayNav || 1);
+      const sub = state.subjectCache.get(state.qrSubjectId);
+      const ch = sub?.chapters.find((c) => c.id === state.qrChapterId) || sub?.chapters[0];
+      const total = Math.max(1, buildWebOneLiners(state.qrSubjectId, ch).length);
+      state.qrAutoPlayIdx = (state.qrAutoPlayIdx + delta + total) % total;
+      renderApp();
+    });
+  });
+  document.querySelectorAll<HTMLButtonElement>('[data-autoplay-speed]').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      state.qrAutoPlaySpeedMs = Number(btn.dataset.autoplaySpeed || 4000);
+      if (state.qrAutoPlayRunning) {
+        const sub = state.subjectCache.get(state.qrSubjectId);
+        const ch = sub?.chapters.find((c) => c.id === state.qrChapterId) || sub?.chapters[0];
+        startQrAutoPlay(buildWebOneLiners(state.qrSubjectId, ch).length);
+      }
+      renderApp();
+    });
+  });
+
+  // Match-the-Following Active Recall Controls
+  document.getElementById('btnMatchShuffle')?.addEventListener('click', () => {
+    const sub = state.subjectCache.get(state.qrSubjectId);
+    const ch = sub?.chapters.find((c) => c.id === state.qrChapterId) || sub?.chapters[0];
+    ensureWebMatchRound(state.qrSubjectId, ch, true);
     renderApp();
+  });
+  document.querySelectorAll<HTMLButtonElement>('[data-match-left]').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      const round = state.qrMatch;
+      if (!round) return;
+      const id = btn.dataset.matchLeft || '';
+      if (round.matchedIds.includes(id)) return;
+      round.selectedLeft = round.selectedLeft === id ? null : id;
+      round.wrongPair = null;
+      renderApp();
+    });
+  });
+  document.querySelectorAll<HTMLButtonElement>('[data-match-right]').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      const round = state.qrMatch;
+      if (!round || !round.selectedLeft) return;
+      const rid = btn.dataset.matchRight || '';
+      if (round.matchedIds.includes(rid)) return;
+      round.attempts += 1;
+      if (round.selectedLeft === rid) {
+        round.matchedIds = [...round.matchedIds, rid];
+        round.selectedLeft = null;
+        round.wrongPair = null;
+      } else {
+        round.wrongPair = { left: round.selectedLeft, right: rid };
+        round.selectedLeft = null;
+      }
+      renderApp();
+    });
   });
   document.getElementById('webQrFlipCard')?.addEventListener('click', (e) => {
     state.qrCardFlipped = !state.qrCardFlipped;
@@ -4847,8 +5970,9 @@ function bindEvents(): void {
         await ensureModelPapersLoaded();
         await startModelPaper(paperId);
       } else if (act === 'browse-official-sets') {
-        state.activeCategory = 'models';
-        state.filterSubject = state.boardSubId || 'all';
+        state.testHubSubjectId = state.boardSubId || 'biology';
+        state.testHubSubTab = 'models';
+        state.testHubSelectedChapters.clear();
         state.activeTest = null;
         state.tab = 'tests';
         await ensureModelPapersLoaded();
@@ -4862,9 +5986,9 @@ function bindEvents(): void {
       } else if (act === 'launch-expected-2027') {
         const subId = btn.dataset.sub || state.boardSubId || 'biology';
         await ensureModelPapersLoaded();
-        await startModelPaper(`expected-2027-${subId}`);
+        await startModelPaper(`bseb-${subId}-2027`);
       } else if (act === 'quick-2026') {
-        await startModelPaper('bseb-biology-2026');
+        await startModelPaper('bseb-biology-2027');
       } else if (act === 'resume-test' && state.analytics.resumableTest) {
         state.activeTest = state.analytics.resumableTest;
         state.cbtChoiceNotice = '';
@@ -4887,6 +6011,8 @@ function bindEvents(): void {
       state.activeSubjectId = subId;
       state.activeChapterId = chId;
       state.activeScope = 'single';
+      state.notesViewMode = 'reader';
+      state.notesFullScreen = false;
       const loaded = await ensureSubjectLoaded(subId);
       const foundCh = loaded.chapters.find((c) => c.id === chId);
       if (foundCh) state.activeUnitId = foundCh.unitId;
@@ -4895,11 +6021,26 @@ function bindEvents(): void {
     });
   });
 
+  document.querySelectorAll<HTMLButtonElement>('[data-open-rev-sub]').forEach((btn) => {
+    btn.addEventListener('click', async () => {
+      const subId = btn.dataset.openRevSub || 'biology';
+      const chId = Number(btn.dataset.openRevCh || 1);
+      state.qrSubjectId = subId;
+      state.qrChapterId = chId;
+      state.qrMode = 'rapid_sheet';
+      state.activeTest = null;
+      await ensureSubjectLoaded(subId);
+      state.tab = 'revision';
+      renderApp();
+    });
+  });
+
   document.querySelectorAll<HTMLButtonElement>('[data-quick-model-sub]').forEach((btn) => {
     btn.addEventListener('click', async () => {
       const subId = btn.dataset.quickModelSub || 'biology';
-      state.filterSubject = subId;
-      state.activeCategory = 'all';
+      state.testHubSubjectId = subId;
+      state.testHubSubTab = 'setup2027';
+      state.testHubSelectedChapters.clear();
       state.activeTest = null;
       state.tab = 'tests';
       await ensureModelPapersLoaded();
@@ -4915,24 +6056,226 @@ function bindEvents(): void {
     });
   });
 
-  // Multi-Source Practice Test Library Events
-  document.querySelectorAll<HTMLButtonElement>('[data-cat-tab]').forEach((btn) => {
-    btn.addEventListener('click', () => {
-      state.activeCategory = (btn.dataset.catTab as PracticeCategory) || 'all';
+  // Subject-First Progressive Test Hub Events
+  document.querySelectorAll<HTMLButtonElement>('[data-open-test-sub]').forEach((btn) => {
+    btn.addEventListener('click', async () => {
+      const subId = btn.dataset.openTestSub || 'biology';
+      state.testHubSubjectId = subId;
+      state.testHubSubTab = 'setup2027';
+      state.testHubSelectedChapters.clear();
+      state.testHubExpandedUnits.clear();
+      await ensureModelPapersLoaded();
       renderApp();
     });
   });
-  (document.getElementById('filterModelSub') as HTMLSelectElement | null)?.addEventListener('change', (e) => {
-    state.filterSubject = (e.target as HTMLSelectElement).value;
+
+  document.getElementById('btnTestBackSubjects')?.addEventListener('click', () => {
+    state.testHubSubjectId = null;
+    state.testHubSelectedChapters.clear();
     renderApp();
   });
-  (document.getElementById('filterModelYear') as HTMLSelectElement | null)?.addEventListener('change', (e) => {
-    state.filterYear = (e.target as HTMLSelectElement).value;
+
+  document.querySelectorAll<HTMLButtonElement>('[data-toggle-hub-unit]').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      const uid = btn.dataset.toggleHubUnit || '';
+      if (state.testHubExpandedUnits.has(uid)) state.testHubExpandedUnits.delete(uid);
+      else state.testHubExpandedUnits.add(uid);
+      renderApp();
+    });
+  });
+
+  document.querySelectorAll<HTMLInputElement>('.hub-unit-check').forEach((cb) => {
+    cb.addEventListener('change', () => {
+      const uid = cb.dataset.hubUnit || '';
+      const sub = state.subjectsIndex.find((s) => s.id === state.testHubSubjectId);
+      const unit = sub?.units.find((u) => u.id === uid);
+      if (!unit) return;
+      unit.chapterIds.forEach((cid) => {
+        if (cb.checked) state.testHubSelectedChapters.add(cid);
+        else state.testHubSelectedChapters.delete(cid);
+      });
+      renderApp();
+    });
+  });
+
+  document.querySelectorAll<HTMLInputElement>('.hub-ch-check').forEach((cb) => {
+    cb.addEventListener('change', () => {
+      const cid = Number(cb.value);
+      if (cb.checked) state.testHubSelectedChapters.add(cid);
+      else state.testHubSelectedChapters.delete(cid);
+      renderApp();
+    });
+  });
+
+  document.getElementById('btnHubSelectAllCh')?.addEventListener('click', () => {
+    state.testHubSelectedChapters.clear();
     renderApp();
   });
-  (document.getElementById('filterLaunchMode') as HTMLSelectElement | null)?.addEventListener('change', (e) => {
-    state.launchPracticeMode = ((e.target as HTMLSelectElement).value as PracticeMode) || 'timed';
+
+  document.getElementById('btnHubClearCh')?.addEventListener('click', () => {
+    state.testHubSelectedChapters.clear();
+    renderApp();
   });
+
+  document.getElementById('btnHubLaunchBoard')?.addEventListener('click', async () => {
+    const subId = state.testHubSubjectId || 'biology';
+    const sub = state.subjectsIndex.find((s) => s.id === subId);
+    const bp = getBoardBlueprint(subId);
+    const chIds = Array.from(state.testHubSelectedChapters);
+    const title = chIds.length
+      ? `BSEB Board Pattern Mock — ${sub?.nameHindi || subId} (${chIds.length} Ch)`
+      : `BSEB 2027 Full Board Exam — ${sub?.nameHindi || subId} (${bp.totalMarks}M · 3h 15m)`;
+    await startCustomTest(
+      subId,
+      chIds,
+      bp.mcqTotal,
+      bp.shortTotal,
+      bp.longTotal,
+      bp.durationMin,
+      true,
+      title,
+      'board',
+      'timed',
+    );
+  });
+
+  document.getElementById('btnHubLaunchPractice')?.addEventListener('click', async () => {
+    const subId = state.testHubSubjectId || 'biology';
+    const sub = state.subjectsIndex.find((s) => s.id === subId);
+    const chIds = Array.from(state.testHubSelectedChapters);
+    const title = `Chapter Practice — ${sub?.nameHindi || subId}${chIds.length ? ` (Ch ${chIds.join(', ')})` : ' (Full Syllabus)'}`;
+    await startCustomTest(subId, chIds, chIds.length ? 30 : 40, chIds.length ? 8 : 10, chIds.length ? 3 : 4, 45, false, title, 'vvi', 'instant');
+  });
+
+  document.getElementById('btnHubLaunchRevision')?.addEventListener('click', async () => {
+    const subId = state.testHubSubjectId || 'biology';
+    const firstCh = Array.from(state.testHubSelectedChapters)[0] || 1;
+    state.qrSubjectId = subId;
+    state.qrChapterId = firstCh;
+    state.qrCardIdx = 0;
+    state.qrCardFlipped = false;
+    state.qrMatch = null;
+    await ensureSubjectLoaded(subId);
+    state.tab = 'revision';
+    renderApp();
+  });
+
+  document.getElementById('btnTestHubPrintScope')?.addEventListener('click', async () => {
+    const subId = state.testHubSubjectId || 'biology';
+    const sub = state.subjectsIndex.find((s) => s.id === subId);
+    const bp = getBoardBlueprint(subId);
+    const chIds = Array.from(state.testHubSelectedChapters);
+    const title = `BSEB 2027 Practice Paper — ${sub?.nameHindi || subId}${chIds.length ? ` (Ch ${chIds.join(', ')})` : ''}`;
+    const session = await buildQuestionPoolSession(
+      subId,
+      chIds,
+      chIds.length ? 35 : bp.mcqTotal,
+      chIds.length ? 10 : bp.shortTotal,
+      chIds.length ? 3 : bp.longTotal,
+      chIds.length ? 90 : bp.durationMin,
+      chIds.length === 0,
+      'vvi',
+      'timed',
+      title,
+    );
+    printTestSessionAsA4Paper(session);
+  });
+
+  document.querySelectorAll<HTMLButtonElement>('[data-hub-subtab]').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      state.testHubSubTab = (btn.dataset.hubSubtab as typeof state.testHubSubTab) || 'setup2027';
+      renderApp();
+    });
+  });
+
+  const launchSavedRevisionQuiz = (subjectFilter?: string) => {
+    const list = state.savedQuestions.filter((q) =>
+      subjectFilter ? q.subjectId === subjectFilter : isSubjectEnabled(q.subjectId),
+    );
+    if (!list.length) return;
+    const firstSubId = subjectFilter || list[0].subjectId;
+    const firstSub = state.subjectsIndex.find((s) => s.id === firstSubId);
+    const mcqs: McqItem[] = list
+      .filter((q) => q.kind === 'mcq' && Array.isArray(q.options))
+      .map((q, i) => ({
+        id: `saved-m-${i}`,
+        year: q.year || 'Saved',
+        question: q.question,
+        questionEn: q.questionEn,
+        options: q.options || [],
+        optionsEn: q.optionsEn,
+        correctIndex: q.correctIndex ?? 0,
+        explanation: q.explanation || '',
+        explanationEn: q.explanationEn,
+        chapterId: q.chapterId,
+        chapterTitle: q.chapterTitle,
+      }));
+    const shorts: SubjectiveItem[] = list
+      .filter((q) => q.kind === 'short')
+      .map((q, i) => ({
+        id: `saved-s-${i}`,
+        year: q.year || 'Saved',
+        marks: 2,
+        question: q.question,
+        questionEn: q.questionEn,
+        answerPoints: q.answerPoints || [],
+        answerPointsEn: q.answerPointsEn,
+        chapterId: q.chapterId,
+        chapterTitle: q.chapterTitle,
+      }));
+    const longs: SubjectiveItem[] = list
+      .filter((q) => q.kind === 'long')
+      .map((q, i) => ({
+        id: `saved-l-${i}`,
+        year: q.year || 'Saved',
+        marks: 5,
+        question: q.question,
+        questionEn: q.questionEn,
+        answerPoints: q.answerPoints || [],
+        answerPointsEn: q.answerPointsEn,
+        chapterId: q.chapterId,
+        chapterTitle: q.chapterTitle,
+      }));
+    launchSession({
+      id: `saved-quiz-${Date.now()}`,
+      subjectId: firstSubId,
+      subjectHindi: firstSub?.nameHindi || firstSubId,
+      title: `Saved Questions Revision — ${subjectFilter ? firstSub?.nameHindi || firstSubId : 'All Subjects'}`,
+      durationMinutes: 45,
+      remainingSec: 45 * 60,
+      practiceMode: 'instant',
+      mcqChoiceCap: Math.max(1, mcqs.length),
+      shortChoiceCap: shorts.length,
+      longChoiceCap: longs.length,
+      mcqs,
+      shortQuestions: shorts,
+      longQuestions: longs,
+      mcqAnswers: {},
+      shortDrafts: {},
+      shortScores: {},
+      shortRevealed: {},
+      longDrafts: {},
+      longScores: {},
+      longRevealed: {},
+      submitted: false,
+      resultSummary: null,
+    });
+  };
+
+  document.getElementById('btnPracticeAllSaved')?.addEventListener('click', () => launchSavedRevisionQuiz());
+  document.getElementById('btnPracticeSubSaved')?.addEventListener('click', () => {
+    if (state.testHubSubjectId) launchSavedRevisionQuiz(state.testHubSubjectId);
+  });
+
+  document.querySelectorAll<HTMLButtonElement>('[data-remove-saved-q]').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      const key = btn.dataset.removeSavedQ || '';
+      state.savedQuestions = state.savedQuestions.filter((q) => q.key !== key);
+      saveSavedQuestions(state.savedQuestions);
+      renderApp();
+    });
+  });
+
   document.querySelectorAll<HTMLButtonElement>('[data-start-catalog]').forEach((btn) => {
     btn.addEventListener('click', async () => {
       const item = getPracticeSetsCatalog().find((x) => x.id === btn.dataset.startCatalog);
@@ -4950,48 +6293,87 @@ function bindEvents(): void {
     });
   });
 
-  (document.getElementById('pyqSubSelect') as HTMLSelectElement | null)?.addEventListener('change', (e) => {
-    state.pyqSubjectId = (e.target as HTMLSelectElement).value;
-    state.pyqSelectedChapters.clear();
-    renderApp();
-  });
-  (document.getElementById('pyqModeSelect') as HTMLSelectElement | null)?.addEventListener('change', (e) => {
-    state.pyqChapterMode = (e.target as HTMLSelectElement).value as 'full' | 'specific';
-    renderApp();
-  });
-  (document.getElementById('pyqTimerSelect') as HTMLSelectElement | null)?.addEventListener('change', (e) => {
-    state.pyqTimerMin = Number((e.target as HTMLSelectElement).value || 60);
-  });
-  document.querySelectorAll<HTMLInputElement>('.pyq-ch-check').forEach((cb) => {
-    cb.addEventListener('change', () => {
-      const id = Number(cb.value);
-      if (cb.checked) state.pyqSelectedChapters.add(id);
-      else state.pyqSelectedChapters.delete(id);
-    });
-  });
-  document.getElementById('btnLaunchPyqTest')?.addEventListener('click', async () => {
-    const chIds = state.pyqChapterMode === 'specific' ? Array.from(state.pyqSelectedChapters) : [];
-    const subSummary = state.subjectsIndex.find((s) => s.id === state.pyqSubjectId);
-    const title = `2011–2026 PYQ Test — ${subSummary?.nameHindi || state.pyqSubjectId}${chIds.length ? ` (Ch ${chIds.join(', ')})` : ' (Full Syllabus)'}`;
-    const bp = getBoardBlueprint(state.pyqSubjectId);
-    await startCustomTest(
-      state.pyqSubjectId,
-      chIds,
-      chIds.length ? 30 : bp.mcqTotal,
-      chIds.length ? 8 : bp.shortTotal,
-      chIds.length ? 3 : bp.longTotal,
-      chIds.length ? state.pyqTimerMin : bp.durationMin,
-      chIds.length === 0,
-      title,
-      'board',
-      state.launchPracticeMode,
-    );
-  });
-
   // Live CBT Events
   document.getElementById('btnDismissChoiceNotice')?.addEventListener('click', () => {
     state.cbtChoiceNotice = '';
     renderApp();
+  });
+
+  document.querySelectorAll<HTMLButtonElement>('[data-cbt-lang]').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      state.cbtLangMode = (btn.dataset.cbtLang as typeof state.cbtLangMode) || 'auto';
+      renderApp();
+    });
+  });
+
+  document.querySelectorAll<HTMLButtonElement>('[data-save-cbt-q]').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      const t = state.activeTest;
+      if (!t) return;
+      const kind = (btn.dataset.saveCbtQ as 'mcq' | 'short' | 'long') || 'mcq';
+      const idx = Number(btn.dataset.qIdx || 0);
+      if (kind === 'mcq') {
+        const m = t.mcqs[idx];
+        if (!m) return;
+        toggleSavedQuestion({
+          key: questionBookmarkKey(t.subjectId, 'mcq', m.question),
+          kind: 'mcq',
+          subjectId: t.subjectId,
+          subjectHindi: t.subjectHindi,
+          chapterId: m.chapterId || 1,
+          chapterTitle: m.chapterTitle || `Ch ${m.chapterId || 1}`,
+          question: m.question,
+          questionEn: m.questionEn,
+          options: m.options,
+          optionsEn: m.optionsEn,
+          correctIndex: m.correctIndex,
+          explanation: m.explanation,
+          explanationEn: m.explanationEn,
+          year: m.year,
+          savedAt: Date.now(),
+        });
+      } else {
+        const arr = kind === 'short' ? t.shortQuestions : t.longQuestions;
+        const q = arr[idx];
+        if (!q) return;
+        toggleSavedQuestion({
+          key: questionBookmarkKey(t.subjectId, kind, q.question),
+          kind,
+          subjectId: t.subjectId,
+          subjectHindi: t.subjectHindi,
+          chapterId: q.chapterId || 1,
+          chapterTitle: q.chapterTitle || `Ch ${q.chapterId || 1}`,
+          question: q.question,
+          questionEn: q.questionEn,
+          answerPoints: q.answerPoints,
+          answerPointsEn: q.answerPointsEn,
+          year: q.year,
+          savedAt: Date.now(),
+        });
+      }
+      renderApp();
+    });
+  });
+
+  document.getElementById('btnRetryWeakTopics')?.addEventListener('click', async () => {
+    const t = state.activeTest;
+    if (!t || !t.resultSummary) return;
+    const weakChIds = t.resultSummary.chapterBreakdown
+      .filter((cb) => cb.correct / Math.max(1, cb.total) < 0.75)
+      .map((cb) => cb.chapterId);
+    if (!weakChIds.length) return;
+    await startCustomTest(
+      t.subjectId,
+      weakChIds,
+      25,
+      6,
+      2,
+      35,
+      false,
+      `Weak-Topics Targeted Practice — ${t.subjectHindi} (Ch ${weakChIds.join(', ')})`,
+      'vvi',
+      'instant',
+    );
   });
 
   document.querySelectorAll<HTMLButtonElement>('[data-cbt-sec]').forEach((btn) => {
@@ -5010,11 +6392,13 @@ function bindEvents(): void {
     stopCbtTimer();
     state.analytics.resumableTest = state.activeTest;
     persistAnalytics();
+    if (state.activeTest) state.testHubSubjectId = state.activeTest.subjectId;
     state.activeTest = null;
     state.cbtChoiceNotice = '';
     renderApp();
   });
   document.getElementById('btnCbtBackArchive')?.addEventListener('click', () => {
+    if (state.activeTest) state.testHubSubjectId = state.activeTest.subjectId;
     state.activeTest = null;
     state.cbtChoiceNotice = '';
     renderApp();

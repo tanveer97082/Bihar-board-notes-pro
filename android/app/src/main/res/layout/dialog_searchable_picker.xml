@@ -1,5 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
     android:id="@+id/pickerRoot"
     android:layout_width="match_parent"
     android:layout_height="wrap_content"
@@ -7,6 +8,7 @@
     android:orientation="vertical"
     android:padding="14dp">
 
+    <!-- Sheet Header -->
     <LinearLayout
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
@@ -18,9 +20,9 @@
             android:layout_width="0dp"
             android:layout_height="wrap_content"
             android:layout_weight="1"
-            android:text="Select Unit / Chapter"
+            android:text="Select Subject, Units &amp; Chapters"
             android:textColor="@color/text_primary_light"
-            android:textSize="15sp"
+            android:textSize="15.5sp"
             android:textStyle="bold" />
 
         <TextView
@@ -36,11 +38,27 @@
             android:textStyle="bold" />
     </LinearLayout>
 
+    <!-- Subject Selector Pills -->
+    <HorizontalScrollView
+        android:id="@+id/pickerSubjectChipsScroll"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="8dp"
+        android:scrollbars="none">
+
+        <LinearLayout
+            android:id="@+id/pickerSubjectChipsRow"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:orientation="horizontal" />
+    </HorizontalScrollView>
+
+    <!-- Live Search Input -->
     <EditText
         android:id="@+id/etPickerSearch"
         android:layout_width="match_parent"
         android:layout_height="40dp"
-        android:layout_marginTop="10dp"
+        android:layout_marginTop="8dp"
         android:background="@color/surface_light_alt"
         android:hint="🔍 Filter units or chapters..."
         android:imeOptions="actionSearch"
@@ -51,9 +69,10 @@
         android:textColorHint="@color/text_secondary_light"
         android:textSize="13sp" />
 
+    <!-- Hierarchical Units & Chapters Checklist -->
     <ScrollView
         android:layout_width="match_parent"
-        android:layout_height="360dp"
+        android:layout_height="320dp"
         android:layout_marginTop="8dp"
         android:fillViewport="true">
 
@@ -64,5 +83,63 @@
             android:orientation="vertical"
             android:paddingBottom="10dp" />
     </ScrollView>
+
+    <View
+        android:id="@+id/pickerFooterDivider"
+        android:layout_width="match_parent"
+        android:layout_height="1dp"
+        android:layout_marginTop="6dp"
+        android:background="@color/border_light" />
+
+    <!-- Bottom Multi-Select Action Footer -->
+    <LinearLayout
+        android:id="@+id/pickerFooterBar"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="8dp"
+        android:gravity="center_vertical"
+        android:orientation="horizontal">
+
+        <TextView
+            android:id="@+id/tvPickerSelectionSummary"
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_weight="1"
+            android:text="1 chapter selected"
+            android:textColor="@color/text_secondary_light"
+            android:textSize="12sp"
+            android:textStyle="bold" />
+
+        <com.google.android.material.button.MaterialButton
+            android:id="@+id/btnPickerSelectAll"
+            style="@style/Widget.Material3.Button.OutlinedButton"
+            android:layout_width="wrap_content"
+            android:layout_height="36dp"
+            android:layout_marginEnd="6dp"
+            android:insetTop="0dp"
+            android:insetBottom="0dp"
+            android:minWidth="0dp"
+            android:paddingStart="10dp"
+            android:paddingEnd="10dp"
+            android:text="Full Book"
+            android:textSize="11.5sp"
+            app:cornerRadius="8dp" />
+
+        <com.google.android.material.button.MaterialButton
+            android:id="@+id/btnPickerApply"
+            android:layout_width="wrap_content"
+            android:layout_height="36dp"
+            android:insetTop="0dp"
+            android:insetBottom="0dp"
+            android:minWidth="0dp"
+            android:paddingStart="14dp"
+            android:paddingEnd="14dp"
+            android:text="Open Selected"
+            android:textColor="@color/pure_white"
+            android:textSize="12sp"
+            android:textStyle="bold"
+            app:backgroundTint="@color/brand_topbar"
+            app:cornerRadius="8dp" />
+    </LinearLayout>
 
 </LinearLayout>
