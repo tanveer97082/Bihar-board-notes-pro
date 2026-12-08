@@ -1909,6 +1909,15 @@
     html[data-theme="amoled"] .d3-trend-detail,
     html[data-theme="amoled"] .d3-delta.flat { background: #000000; border-color: #222222; color: #CBD5E1; }
     html[data-theme="amoled"] .d3-filter-chip.active { background: #14B8A6; border-color: #14B8A6; color: #000000; }
+    sub, sup { font-size: 0.74em; line-height: 0; position: relative; vertical-align: baseline; }
+    sup { top: -0.42em; }
+    sub { bottom: -0.22em; }
+    .math-formula, .formula-pill { display: inline-flex; align-items: center; gap: 3px; padding: 2px 7px; border-radius: 6px; background: rgba(13, 148, 136, 0.08); border: 1px solid rgba(13, 148, 136, 0.22); font-family: 'Cambria Math', 'STIX Two Math', 'Noto Sans Devanagari', Georgia, serif; font-weight: 700; color: var(--brand-dark); }
+    .math-frac { display: inline-flex; flex-direction: column; align-items: center; vertical-align: middle; margin: 0 2px; line-height: 1.05; font-size: 0.9em; }
+    .math-frac .math-num { border-bottom: 1.2px solid currentColor; padding: 0 3px 1px; }
+    .math-frac .math-den { padding: 1px 3px 0; }
+    html[data-theme="amoled"] .math-formula,
+    html[data-theme="amoled"] .formula-pill { background: rgba(20, 184, 166, 0.14); border-color: rgba(20, 184, 166, 0.35); color: #5EEAD4; }
   </style>
 </head>
 <body>
@@ -2667,12 +2676,12 @@
                 <div class="fc-card ${qrCardFlipped ? 'flipped' : ''}" id="qrFlipCard">
                   <div class="fc-face fc-front">
                     <div class="fc-tag">${esc(card.tag)}</div>
-                    <div class="fc-body">${esc(card.front)}</div>
+                    <div class="fc-body">${escMath(card.front)}</div>
                     <div class="fc-hint"><span>${isUrQr ? 'جواب دیکھنے کے لیے ٹیپ کریں' : t('Tap card to flip & reveal answer', 'उत्तर देखने के लिए कार्ड पर टैप करें')}</span><span>↻</span></div>
                   </div>
                   <div class="fc-face fc-back">
                     <div class="fc-tag">${isUrQr ? 'درست جواب / وضاحت' : t('Answer / Board Key', 'उत्तर / बोर्ड कुंजी')}</div>
-                    <div class="fc-body">${esc(card.back)}</div>
+                    <div class="fc-body">${escMath(card.back)}</div>
                     <div class="fc-hint"><span>${isUrQr ? 'اپنی یادداشت منتخب کریں' : t('Rate recall below for spaced repetition', 'स्पेस्ड रिवीज़न के लिए नीचे चुनें')}</span><span>✓</span></div>
                   </div>
                 </div>
@@ -2698,14 +2707,14 @@
                 <strong>⚡ ${esc(chapterDisplayTitle(activeCh, useEnQr))}</strong>
                 <button type="button" class="btn btn-sm" data-rev-open-notes="${esc(qrSubjectId)}" data-rev-ch="${qrChapterId}">📖 ${t('Full A4 Notes', 'पूर्ण A4 नोट्स')}</button>
               </div>
-              ${facts.length ? `<h4>${isUrQr ? 'اہم فارمولے اور VVI نکات' : t('Key Formulas, Exceptions & VVI Facts', 'मुख्य सूत्र, अपवाद और VVI तथ्य')}</h4><ul>${facts.slice(0, 7).map(f => `<li>${esc(f)}</li>`).join('')}</ul>` : ''}
-              ${keyGroups.length ? `<h4>${isUrQr ? 'فوری نظرثانی خلاصہ' : t('High-Yield Concept Summary', 'त्वरित अवधारणा सारांश')}</h4><ul>${keyGroups.slice(0, 4).map(g => `<li><strong>${esc(g.heading)}:</strong> ${esc((g.points || []).slice(0, 2).join(' · '))}</li>`).join('')}</ul>` : ''}
+              ${facts.length ? `<h4>${isUrQr ? 'اہم فارمولے اور VVI نکات' : t('Key Formulas, Exceptions & VVI Facts', 'मुख्य सूत्र, अपवाद और VVI तथ्य')}</h4><ul>${facts.slice(0, 7).map(f => `<li>${escMath(f)}</li>`).join('')}</ul>` : ''}
+              ${keyGroups.length ? `<h4>${isUrQr ? 'فوری نظرثانی خلاصہ' : t('High-Yield Concept Summary', 'त्वरित अवधारणा सारांश')}</h4><ul>${keyGroups.slice(0, 4).map(g => `<li><strong>${escMath(g.heading)}:</strong> ${escMath((g.points || []).slice(0, 2).join(' · '))}</li>`).join('')}</ul>` : ''}
               ${tbl && Array.isArray(tbl.headers) && tbl.headers.length ? `
-                <h4>${esc(tbl.title || t('Quick Comparison Table', 'त्वरित तुलना तालिका'))}</h4>
+                <h4>${escMath(tbl.title || t('Quick Comparison Table', 'त्वरित तुलना तालिका'))}</h4>
                 <div style="overflow-x:auto;">
                   <table class="rapid-sheet-table">
-                    <thead><tr>${tbl.headers.map(h => `<th>${esc(h)}</th>`).join('')}</tr></thead>
-                    <tbody>${(tbl.rows || []).slice(0, 4).map(r => `<tr>${r.map(c => `<td>${esc(c)}</td>`).join('')}</tr>`).join('')}</tbody>
+                    <thead><tr>${tbl.headers.map(h => `<th>${escMath(h)}</th>`).join('')}</tr></thead>
+                    <tbody>${(tbl.rows || []).slice(0, 4).map(r => `<tr>${r.map(c => `<td>${escMath(c)}</td>`).join('')}</tr>`).join('')}</tbody>
                   </table>
                 </div>` : ''}
               ${(expMcqs.length || expShorts.length) ? `
@@ -2713,9 +2722,9 @@
                 <ul>
                   ${expMcqs.slice(0, 3).map(m => {
                     const opts = mcqOptionsList(m, useEnQr);
-                    return `<li><strong>${esc(mcqQuestionText(m, useEnQr))}</strong> → ${esc(opts[Number(m.correctIndex) || 0] || '')}</li>`;
+                    return `<li><strong>${escMath(mcqQuestionText(m, useEnQr))}</strong> → ${escMath(opts[Number(m.correctIndex) || 0] || '')}</li>`;
                   }).join('')}
-                  ${expShorts.slice(0, 2).map(s => `<li><strong>2M:</strong> ${esc(subjQuestionText(s, useEnQr))}</li>`).join('')}
+                  ${expShorts.slice(0, 2).map(s => `<li><strong>2M:</strong> ${escMath(subjQuestionText(s, useEnQr))}</li>`).join('')}
                 </ul>` : ''}
             </div>
           `;
@@ -3502,10 +3511,12 @@
 
       const _MATH_SUP = {'0':'⁰','1':'¹','2':'²','3':'³','4':'⁴','5':'⁵','6':'⁶','7':'⁷','8':'⁸','9':'⁹','+':'⁺','-':'⁻','n':'ⁿ','i':'ⁱ','T':'ᵀ','°':'°'};
       const _MATH_SUB = {'0':'₀','1':'₁','2':'₂','3':'₃','4':'₄','5':'₅','6':'₆','7':'₇','8':'₈','9':'₉','+':'₊','-':'₋','a':'ₐ','e':'ₑ','h':'ₕ','i':'ᵢ','j':'ⱼ','k':'ₖ','l':'ₗ','m':'ₘ','n':'ₙ','o':'ₒ','p':'ₚ','r':'ᵣ','s':'ₛ','t':'ₜ','u':'ᵤ','v':'ᵥ','x':'ₓ'};
-      const _RAW_LATEX_RE = /\$[^$\n]{1,260}\$|\\(?:frac|vec|hat|bar|overline|sqrt|text|mathrm|mathbf|operatorname|mathbb|xrightarrow|varepsilon|epsilon|alpha|beta|gamma|Delta|delta|rho|sigma|omega|theta|phi|Phi|lambda|mu|nu|tau|pi|oint|int|sum|infty|times|cdot|pm|leq|le|geq|ge|neq|ne|approx|propto|Rightarrow|rightarrow|to|rightleftharpoons|circ|AA|sin|cos|tan|log|ln)\b/;
+      const _RAW_LATEX_RE = /\$[^$\n]{1,260}\$|\\⃗tau|\\%|\\(?:frac|vec|hat|bar|overline|sqrt|text|mathrm|mathbf|operatorname|mathbb|xrightarrow|varepsilon|epsilon|alpha|beta|gamma|Delta|delta|rho|sigma|omega|theta|phi|Phi|lambda|mu|nu|tau|pi|oint|int|sum|infty|times|cdot|pm|leq|le|geq|ge|neq|ne|approx|propto|Rightarrow|rightarrow|to|rightleftharpoons|circ|AA|sin|cos|tan|log|ln)\b|\*\*[^*\n]{1,220}\*\*|[A-Za-zΦΔεμλσρθωΩαβγτΛχ°⃗]_(?:\{[^{}]{1,16}\}|1\/2|[A-Za-z0-9+-]{1,12}(?![A-Za-z0-9_]))|[A-Za-z0-9)\]]\^(?:\{[^{}]{1,14}\}|[-+]?[A-Za-z0-9]{1,8}(?![A-Za-z0-9]))/;
       function sanitizeMathPlain(raw) {
         if (!raw || !_RAW_LATEX_RE.test(raw)) return raw;
         const conv = (expr) => expr
+          .replace(/\\⃗tau/g, 'τ\u20D7')
+          .replace(/\\%/g, '%')
           .replace(/\\(?:text|mathrm|mathbf|operatorname)\{([^{}]*)\}/g, '$1')
           .replace(/\\mathbb\{([A-Z])\}/g, (_, c) => ({R:'ℝ',N:'ℕ',Z:'ℤ',Q:'ℚ',C:'ℂ'}[c] || c))
           .replace(/\\xrightarrow\{([^{}]*)\}/g, (_, l) => l.trim() ? ' —(' + l.trim() + ')→ ' : ' → ')
@@ -3531,9 +3542,19 @@
           .replace(/\\circ\b/g, '°').replace(/\\AA\b/g, 'Å').replace(/\\cap\b/g, '∩').replace(/\\cup\b/g, '∪')
           .replace(/\\in\b/g, '∈').replace(/\\(sin|cos|tan|cot|sec|csc|log|ln|lim)\b/g, '$1')
           .replace(/\\(?:left|right)\b/g, '').replace(/\\[,;: ]/g, ' ').replace(/\\!/g, '')
-          .replace(/\^\{([^{}]+)\}|\^([0-9+\-°a-zA-Z])/g, (_, g, c) => [...(g || c || '').trim()].map(ch => _MATH_SUP[ch] || ch).join(''))
-          .replace(/_\{([^{}]+)\}|_([0-9+\-a-zA-Z])/g, (_, g, c) => [...(g || c || '').trim()].map(ch => _MATH_SUB[ch] || ch).join(''))
-          .replace(/\\([{}])/g, '$1').replace(/\s{2,}/g, ' ').trim();
+          .replace(/\*\*([^*\n]{1,220}?)\*\*/g, '$1')
+          .replace(/([A-Za-z0-9)\]])\^(?:\{([^{}]{1,14})\}|([-+]?[A-Za-z0-9°]{1,8})(?![A-Za-z0-9]))/g, (m, base, g, c) => {
+            const val = (g || c || '').trim();
+            const chars = [...val];
+            return chars.every(ch => _MATH_SUP[ch]) ? base + chars.map(ch => _MATH_SUP[ch]).join('') : base + '^' + val;
+          })
+          .replace(/([A-Za-zΦΔεμλσρθωΩαβγτΛχ°⃗])_(?:\{([^{}]{1,16})\}|(1\/2|[A-Za-z0-9+-]{1,12})(?![A-Za-z0-9_]))/g, (m, base, g, c) => {
+            const val = (g || c || '').trim();
+            if (val === '1/2') return base + '₁/₂';
+            const chars = [...val];
+            return chars.every(ch => _MATH_SUB[ch]) ? base + chars.map(ch => _MATH_SUB[ch]).join('') : base + '_' + val;
+          })
+          .replace(/\\([{}])/g, '$1').replace(/p⃗×\s*E⃗/g, 'p⃗ × E⃗').replace(/\s{2,}/g, ' ').trim();
         let out = raw.replace(/\$\$([\s\S]+?)\$\$/g, (_, e) => conv(e)).replace(/\$([^$\n]{1,260}?)\$/g, (_, e) => conv(e));
         return _RAW_LATEX_RE.test(out) ? conv(out) : out;
       }
@@ -3544,6 +3565,12 @@
           .replace(/</g, '&lt;')
           .replace(/>/g, '&gt;')
           .replace(/"/g, '&quot;');
+      }
+
+      function escMath(str) {
+        return esc(str)
+          .replace(/([A-Za-zΦΔεμλσρθωΩαβγτΛχ°⃗])_(1\/2|[A-Za-z0-9+-]{1,12})(?![A-Za-z0-9_])/g, '$1<sub>$2</sub>')
+          .replace(/([A-Za-z0-9)\]])\^([-+]?[A-Za-z0-9]{1,8})(?![A-Za-z0-9])/g, '$1<sup>$2</sup>');
       }
 
       function subjectSummaryById(id) {
@@ -5887,7 +5914,7 @@
             const explAlt = showBothCbt ? (enPrimary && explEn ? explHi : explEn) : '';
             const saved = isQuestionSaved(cur.subjectId, 'mcq', m.question);
             html += `<div class="q-card">`;
-            html += `<div class="q-card-top"><div style="flex:1;min-width:0;"><div class="q-head">${isUrdu ? `سوال ${idx + 1}. ` : `Q${idx + 1}. `}${esc(qMain)} ${m.year ? `<span class="q-year">[${esc(m.year)}]</span>` : ''}</div>${qAlt && qAlt !== qMain ? `<div class="q-bilingual-sub">${esc(qAlt)}</div>` : ''}</div><button type="button" class="btn-save-q ${saved ? 'saved' : ''}" data-save-mcq="${idx}">${saved ? '★ Saved' : '🔖 Save'}</button></div>`;
+            html += `<div class="q-card-top"><div style="flex:1;min-width:0;"><div class="q-head">${isUrdu ? `سوال ${idx + 1}. ` : `Q${idx + 1}. `}${escMath(qMain)} ${m.year ? `<span class="q-year">[${esc(m.year)}]</span>` : ''}</div>${qAlt && qAlt !== qMain ? `<div class="q-bilingual-sub">${escMath(qAlt)}</div>` : ''}</div><button type="button" class="btn-save-q ${saved ? 'saved' : ''}" data-save-mcq="${idx}">${saved ? '★ Saved' : '🔖 Save'}</button></div>`;
             html += `<div class="opt-list">`;
             opts.forEach((opt, oi) => {
               let cls = 'opt-btn';
@@ -5900,14 +5927,14 @@
                 cls += ' locked-cap';
               }
               const lockOpt = cur.submitted || (isInstant && isPicked);
-              const subOptHtml = optsAlt && optsAlt[oi] && optsAlt[oi] !== opt ? `<span class="opt-bilingual-sub">${esc(optsAlt[oi])}</span>` : '';
-              html += `<button class="${cls}" data-mcq-idx="${idx}" data-opt-idx="${oi}" ${lockOpt ? 'disabled' : ''}><strong>(${labels[oi] || oi})</strong><span>${esc(opt)}${subOptHtml}</span></button>`;
+              const subOptHtml = optsAlt && optsAlt[oi] && optsAlt[oi] !== opt ? `<span class="opt-bilingual-sub">${escMath(optsAlt[oi])}</span>` : '';
+              html += `<button class="${cls}" data-mcq-idx="${idx}" data-opt-idx="${oi}" ${lockOpt ? 'disabled' : ''}><strong>(${labels[oi] || oi})</strong><span>${escMath(opt)}${subOptHtml}</span></button>`;
             });
             html += `</div>`;
             if (showNow) {
               const correctLbl = labels[m.correctIndex] || (isUrdu ? 'الف' : 'A');
               const correctText = opts[m.correctIndex] || '';
-              html += `<div class="explain-box"><strong>${isUrdu ? 'درست جواب:' : ((useEnCbt || (showBothCbt && enPrimary)) ? 'Correct Answer:' : 'सही उत्तर:')} (${correctLbl}) ${esc(correctText)}</strong>${explMain ? ' — ' + esc(explMain) : ''}${explAlt && explAlt !== explMain ? `<div class="q-bilingual-sub" style="margin-top:4px;">${esc(explAlt)}</div>` : ''}</div>`;
+              html += `<div class="explain-box"><strong>${isUrdu ? 'درست جواب:' : ((useEnCbt || (showBothCbt && enPrimary)) ? 'Correct Answer:' : 'सही उत्तर:')} (${correctLbl}) ${escMath(correctText)}</strong>${explMain ? ' — ' + escMath(explMain) : ''}${explAlt && explAlt !== explMain ? `<div class="q-bilingual-sub" style="margin-top:4px;">${escMath(explAlt)}</div>` : ''}</div>`;
             }
             html += `</div>`;
           });
@@ -5928,14 +5955,14 @@
             const ptsAlt = showBothCbt ? (enPrimary && ptsEn.length ? ptsHi : ptsEn) : [];
             const saved = isQuestionSaved(cur.subjectId, 'short', s.question);
             html += `<div class="q-card">`;
-            html += `<div class="q-card-top"><div style="flex:1;min-width:0;"><div class="q-head">${isUrdu ? `مختصر ${idx + 1}. ` : `S${idx + 1}. `}${esc(qMain)} <span class="q-year">[2 Marks${s.year ? ' · ' + esc(s.year) : ''}]</span></div>${qAlt && qAlt !== qMain ? `<div class="q-bilingual-sub">${esc(qAlt)}</div>` : ''}</div><button type="button" class="btn-save-q ${saved ? 'saved' : ''}" data-save-short="${idx}">${saved ? '★ Saved' : '🔖 Save'}</button></div>`;
+            html += `<div class="q-card-top"><div style="flex:1;min-width:0;"><div class="q-head">${isUrdu ? `مختصر ${idx + 1}. ` : `S${idx + 1}. `}${escMath(qMain)} <span class="q-year">[2 Marks${s.year ? ' · ' + esc(s.year) : ''}]</span></div>${qAlt && qAlt !== qMain ? `<div class="q-bilingual-sub">${escMath(qAlt)}</div>` : ''}</div><button type="button" class="btn-save-q ${saved ? 'saved' : ''}" data-save-short="${idx}">${saved ? '★ Saved' : '🔖 Save'}</button></div>`;
             html += `<div class="field" style="margin-top:7px;"><textarea rows="2" placeholder="${isUrdu ? 'اپنا مختصر جواب یہاں لکھیں...' : ((useEnCbt || (showBothCbt && enPrimary)) ? 'Write your concise answer or key points...' : 'अपना संक्षिप्त उत्तर लिखें...')}" data-short-draft="${idx}">${esc(cur.shortDrafts[idx] || '')}</textarea></div>`;
             html += `<div style="margin-top:7px;"><button class="btn btn-sm" data-toggle-short="${idx}">${revealed ? (isUrdu ? 'ماڈل جواب چھپائیں' : 'Hide Model Answer') : (isUrdu ? 'ماڈل جواب دیکھیں' : 'Show Model Answer & 2M Rubric')}</button></div>`;
             if (revealed) {
               html += `<div class="rubric-box">
                 <div style="font-weight:800;font-size:12.5px;color:var(--brand-dark);">${isUrdu ? 'آفیشل ماڈل جواب (۲ نمبر):' : 'Official Model Answer (2 Marks):'}</div>
-                <ul class="rubric-points">${ptsMain.map(pt => `<li>${esc(pt)}</li>`).join('')}</ul>
-                ${ptsAlt.length && ptsAlt.join('|') !== ptsMain.join('|') ? `<ul class="rubric-points" style="margin-top:4px;color:var(--muted);">${ptsAlt.map(pt => `<li>${esc(pt)}</li>`).join('')}</ul>` : ''}
+                <ul class="rubric-points">${ptsMain.map(pt => `<li>${escMath(pt)}</li>`).join('')}</ul>
+                ${ptsAlt.length && ptsAlt.join('|') !== ptsMain.join('|') ? `<ul class="rubric-points" style="margin-top:4px;color:var(--muted);">${ptsAlt.map(pt => `<li>${escMath(pt)}</li>`).join('')}</ul>` : ''}
                 <div class="score-btns" style="direction:ltr;">
                   <button class="score-btn ${sc === 0 ? 'picked' : ''}" data-short-score="${idx}" data-val="0">0 (Skip)</button>
                   <button class="score-btn ${sc === 1 ? 'picked' : ''}" data-short-score="${idx}" data-val="1">1 Mark</button>
@@ -5962,14 +5989,14 @@
             const ptsAlt = showBothCbt ? (enPrimary && ptsEn.length ? ptsHi : ptsEn) : [];
             const saved = isQuestionSaved(cur.subjectId, 'long', l.question);
             html += `<div class="q-card">`;
-            html += `<div class="q-card-top"><div style="flex:1;min-width:0;"><div class="q-head">${isUrdu ? `طویل ${idx + 1}. ` : `L${idx + 1}. `}${esc(qMain)} <span class="q-year">[5 Marks${l.year ? ' · ' + esc(l.year) : ''}]</span></div>${qAlt && qAlt !== qMain ? `<div class="q-bilingual-sub">${esc(qAlt)}</div>` : ''}</div><button type="button" class="btn-save-q ${saved ? 'saved' : ''}" data-save-long="${idx}">${saved ? '★ Saved' : '🔖 Save'}</button></div>`;
+            html += `<div class="q-card-top"><div style="flex:1;min-width:0;"><div class="q-head">${isUrdu ? `طویل ${idx + 1}. ` : `L${idx + 1}. `}${escMath(qMain)} <span class="q-year">[5 Marks${l.year ? ' · ' + esc(l.year) : ''}]</span></div>${qAlt && qAlt !== qMain ? `<div class="q-bilingual-sub">${escMath(qAlt)}</div>` : ''}</div><button type="button" class="btn-save-q ${saved ? 'saved' : ''}" data-save-long="${idx}">${saved ? '★ Saved' : '🔖 Save'}</button></div>`;
             html += `<div class="field" style="margin-top:7px;"><textarea rows="3" placeholder="${isUrdu ? 'طویل جواب کے اہم نکات یہاں لکھیں...' : ((useEnCbt || (showBothCbt && enPrimary)) ? 'Write key steps, equations, or diagram points...' : 'दीर्घ उत्तर के मुख्य बिंदु लिखें...')}" data-long-draft="${idx}">${esc(cur.longDrafts[idx] || '')}</textarea></div>`;
             html += `<div style="margin-top:7px;"><button class="btn btn-sm" data-toggle-long="${idx}">${revealed ? (isUrdu ? 'ماڈل جواب چھپائیں' : 'Hide Model Answer') : (isUrdu ? 'ماڈل جواب دیکھیں' : 'Show Model Answer & 5M Rubric')}</button></div>`;
             if (revealed) {
               html += `<div class="rubric-box">
                 <div style="font-weight:800;font-size:12.5px;color:var(--brand-dark);">${isUrdu ? 'آفیشل ماڈل جواب (۵ نمبر):' : 'Official Model Answer (5 Marks):'}</div>
-                <ul class="rubric-points">${ptsMain.map(pt => `<li>${esc(pt)}</li>`).join('')}</ul>
-                ${ptsAlt.length && ptsAlt.join('|') !== ptsMain.join('|') ? `<ul class="rubric-points" style="margin-top:4px;color:var(--muted);">${ptsAlt.map(pt => `<li>${esc(pt)}</li>`).join('')}</ul>` : ''}
+                <ul class="rubric-points">${ptsMain.map(pt => `<li>${escMath(pt)}</li>`).join('')}</ul>
+                ${ptsAlt.length && ptsAlt.join('|') !== ptsMain.join('|') ? `<ul class="rubric-points" style="margin-top:4px;color:var(--muted);">${ptsAlt.map(pt => `<li>${escMath(pt)}</li>`).join('')}</ul>` : ''}
                 <div class="score-btns" style="direction:ltr;">
                   ${[0, 1, 2, 3, 4, 5].map(v => `<button class="score-btn ${sc === v ? 'picked' : ''}" data-long-score="${idx}" data-val="${v}">${v} ${v === 1 ? 'Mark' : 'Marks'}</button>`).join('')}
                 </div>

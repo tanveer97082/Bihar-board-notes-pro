@@ -1574,6 +1574,30 @@ object PrintOptimizerManager {
             .hide-vvi .theory-content .vvi-callout,
             .hide-vvi .theory-content .vvi-alert { display: none !important; }
             .content-filter-empty { display: none !important; }
+            sub, sup { font-size: 0.74em; line-height: 0; position: relative; vertical-align: baseline; }
+            sup { top: -0.42em; }
+            sub { bottom: -0.22em; }
+            .math-formula, .formula-pill {
+              display: inline-block;
+              padding: 1px 6px;
+              border-radius: 4px;
+              background: #f0fdfa;
+              border: 1px solid #99f6e4;
+              color: #0f4c5c;
+              font-family: 'Cambria Math', 'STIX Two Math', 'Noto Sans Devanagari', Georgia, serif;
+              font-weight: 700;
+            }
+            .math-frac {
+              display: inline-flex;
+              flex-direction: column;
+              align-items: center;
+              vertical-align: middle;
+              margin: 0 2px;
+              line-height: 1.05;
+              font-size: 0.9em;
+            }
+            .math-frac .math-num { border-bottom: 1px solid #0f172a; padding: 0 3px 1px; }
+            .math-frac .math-den { padding: 1px 3px 0; }
             .smart-reference-box {
               box-sizing: border-box;
               width: 100%;
@@ -2212,10 +2236,10 @@ object PrintOptimizerManager {
     }
 
     private val rawLatexDetectRegex = Regex(
-        """\$[^$\n]{1,260}\$|\\(?:frac|vec|hat|bar|overline|sqrt|text|mathrm|mathbf|operatorname|mathbb|xrightarrow|varepsilon|epsilon|alpha|beta|gamma|Delta|delta|rho|sigma|omega|theta|phi|Phi|lambda|mu|nu|tau|pi|oint|int|sum|infty|times|cdot|pm|leq|le|geq|ge|neq|ne|approx|propto|Rightarrow|rightarrow|to|rightleftharpoons|circ|AA|sin|cos|tan|log|ln)\b"""
+        """\$[^$\n]{1,260}\$|\\⃗tau|\\%|\\(?:frac|vec|hat|bar|overline|sqrt|text|mathrm|mathbf|operatorname|mathbb|xrightarrow|varepsilon|epsilon|alpha|beta|gamma|Delta|delta|rho|sigma|omega|theta|phi|Phi|lambda|mu|nu|tau|pi|oint|int|sum|infty|times|cdot|pm|leq|le|geq|ge|neq|ne|approx|propto|Rightarrow|rightarrow|to|rightleftharpoons|circ|AA|sin|cos|tan|log|ln)\b|\*\*[^*\n]{1,220}\*\*|[A-Za-zΦΔεμλσρθωΩαβγτΛχ°⃗]_(?:\{[^{}]{1,16}\}|1/2|[A-Za-z0-9+-]{1,12}(?![A-Za-z0-9_]))|[A-Za-z0-9)\]]\^(?:\{[^{}]{1,14}\}|[-+]?[A-Za-z0-9]{1,8}(?![A-Za-z0-9]))"""
     )
 
-    private fun convertLatexSnippet(expr: String): String {
+    private fun convertLatexSnippet(expr: String, allowHtml: Boolean = false): String {
         val supMap = mapOf(
             '0' to '⁰', '1' to '¹', '2' to '²', '3' to '³', '4' to '⁴',
             '5' to '⁵', '6' to '⁶', '7' to '⁷', '8' to '⁸', '9' to '⁹',
@@ -2230,6 +2254,8 @@ object PrintOptimizerManager {
             't' to 'ₜ', 'u' to 'ᵤ', 'v' to 'ᵥ', 'x' to 'ₓ'
         )
         var s = expr
+            .replace("\\⃗tau", "τ\u20D7")
+            .replace("\\%", "%")
             .replace(Regex("""\\(?:text|mathrm|mathbf|operatorname)\{([^{}]*)\}"""), "$1")
             .replace(Regex("""\\xrightarrow\{([^{}]*)\}""")) { m ->
                 val lbl = m.groupValues[1].trim()
@@ -2245,7 +2271,9 @@ object PrintOptimizerManager {
                     "1/2" -> "½"
                     "1/4" -> "¼"
                     "3/4" -> "¾"
-                    else -> {
+                    else -> if (allowHtml) {
+                        """<span class="math-frac"><span class="math-num">$n</span><span class="math-den">$d</span></span>"""
+                    } else {
                         val ns = if (n.any { it == '+' || it == '-' || it == ' ' }) "($n)" else n
                         val ds = if (d.any { it == '+' || it == '-' || it == ' ' || it == '/' || it == '*' }) "($d)" else d
                         "$ns/$ds"
@@ -2297,54 +2325,89 @@ object PrintOptimizerManager {
             .replace(Regex("""\\(?:left|right)\b"""), "")
             .replace(Regex("""\\[,;: ]"""), " ")
             .replace("\\!", "")
-        s = s.replace(Regex("""\^\{([^{}]+)\}|\^([0-9+\-°a-zA-Z])""")) { m ->
-            val v = (m.groupValues[1].ifEmpty { m.groupValues[2] }).trim()
-            v.map { ch -> supMap[ch] ?: ch }.joinToString("")
+            .replace(Regex("""\*\*([^*\n]{1,220}?)\*\*"""), if (allowHtml) "<strong>$1</strong>" else "$1")
+        s = s.replace(Regex("""([A-Za-z0-9)\]])\^(?:\{([^{}]{1,14})\}|([-+]?[A-Za-z0-9°]{1,8})(?![A-Za-z0-9]))""")) { m ->
+            val base = m.groupValues[1]
+            val v = (m.groupValues[2].ifEmpty { m.groupValues[3] }).trim()
+            if (v == "°") "$base°"
+            else if (allowHtml) "$base<sup>$v</sup>"
+            else if (v.all { it in supMap }) base + v.map { supMap[it]!! }.joinToString("")
+            else "$base^$v"
         }
-        s = s.replace(Regex("""_\{([^{}]+)\}|_([0-9+\-a-zA-Z])""")) { m ->
-            val v = (m.groupValues[1].ifEmpty { m.groupValues[2] }).trim()
-            v.map { ch -> subMap[ch] ?: ch }.joinToString("")
+        s = s.replace(Regex("""([A-Za-zΦΔεμλσρθωΩαβγτΛχ°⃗])_(?:\{([^{}]{1,16})\}|(1/2|[A-Za-z0-9+-]{1,12})(?![A-Za-z0-9_]))""")) { m ->
+            val base = m.groupValues[1]
+            val v = (m.groupValues[2].ifEmpty { m.groupValues[3] }).trim()
+            if (v == "1/2") if (allowHtml) "${base}<sub>1/2</sub>" else "${base}₁/₂"
+            else if (allowHtml) "${base}<sub>$v</sub>"
+            else if (v.all { it in subMap }) base + v.map { subMap[it]!! }.joinToString("")
+            else "${base}_$v"
         }
-        return s.replace(Regex("""\\([{}])"""), "$1").replace(Regex("""\s{2,}"""), " ").trim()
+        return s.replace(Regex("""\\([{}])"""), "$1").replace(Regex("""p⃗×\s*E⃗"""), "p⃗ × E⃗").replace(Regex("""\s{2,}"""), " ").trim()
     }
 
-    private fun sanitizeMathPlain(text: String): String {
+    private fun sanitizeMathPlain(text: String, allowHtml: Boolean = false): String {
         if (!rawLatexDetectRegex.containsMatchIn(text)) return text
         var out = text
-            .replace(Regex("""\$\$([\s\S]+?)\$\$""")) { m -> convertLatexSnippet(m.groupValues[1]) }
-            .replace(Regex("""\$([^$\n]{1,260}?)\$""")) { m -> convertLatexSnippet(m.groupValues[1]) }
+            .replace(Regex("""\$\$([\s\S]+?)\$\$""")) { m -> convertLatexSnippet(m.groupValues[1], allowHtml) }
+            .replace(Regex("""\$([^$\n]{1,260}?)\$""")) { m -> convertLatexSnippet(m.groupValues[1], allowHtml) }
         if (rawLatexDetectRegex.containsMatchIn(out)) {
-            out = convertLatexSnippet(out)
+            out = convertLatexSnippet(out, allowHtml)
         }
         return out
     }
 
     private fun sanitizeMathHtml(html: String): String {
-        var cleaned = html
+        val cleaned = html
             .replace(Regex("""<div class="diagram-(?:tools|controls)[^"]*"[^>]*>[\s\S]*?</div>""", RegexOption.IGNORE_CASE), "")
             .replace(Regex("""<button\b[^>]*>[^<]*(?:Replace with NCERT Photo|Restore SVG)[^<]*</button>""", RegexOption.IGNORE_CASE), "")
         if (!rawLatexDetectRegex.containsMatchIn(cleaned)) return cleaned
+        val svgSplitRegex = Regex("""(<svg\b[\s\S]*?</svg>)""", RegexOption.IGNORE_CASE)
         val tagRegex = Regex("""</?[a-zA-Z][a-zA-Z0-9-]*(?:\s+(?:[^"'<>]|"[^"]*"|'[^']*')*)?\s*/?>""")
-        val out = StringBuilder(cleaned.length)
-        var last = 0
-        for (match in tagRegex.findAll(cleaned)) {
-            if (match.range.first > last) {
-                out.append(sanitizeMathPlain(cleaned.substring(last, match.range.first)))
+        val finalOut = StringBuilder(cleaned.length)
+        var segLast = 0
+        fun processSegment(seg: String, isSvg: Boolean) {
+            val allowHtml = !isSvg
+            var last = 0
+            var subSupDepth = 0
+            for (match in tagRegex.findAll(seg)) {
+                if (match.range.first > last) {
+                    val slice = seg.substring(last, match.range.first)
+                    finalOut.append(
+                        if (subSupDepth > 0) slice.replace("\\%", "%").replace("\\⃗tau", "τ\u20D7")
+                        else sanitizeMathPlain(slice, allowHtml)
+                    )
+                }
+                val tag = match.value
+                if (Regex("""^<(?:sub|sup)\b""", RegexOption.IGNORE_CASE).containsMatchIn(tag)) subSupDepth++
+                else if (Regex("""^</(?:sub|sup)>""", RegexOption.IGNORE_CASE).containsMatchIn(tag)) subSupDepth = maxOf(0, subSupDepth - 1)
+                finalOut.append(tag)
+                last = match.range.last + 1
             }
-            out.append(match.value)
-            last = match.range.last + 1
+            if (last < seg.length) {
+                val tail = seg.substring(last)
+                finalOut.append(
+                    if (subSupDepth > 0) tail.replace("\\%", "%").replace("\\⃗tau", "τ\u20D7")
+                    else sanitizeMathPlain(tail, allowHtml)
+                )
+            }
         }
-        if (last < cleaned.length) {
-            out.append(sanitizeMathPlain(cleaned.substring(last)))
+        for (m in svgSplitRegex.findAll(cleaned)) {
+            if (m.range.first > segLast) processSegment(cleaned.substring(segLast, m.range.first), false)
+            processSegment(m.value, true)
+            segLast = m.range.last + 1
         }
-        return out.toString()
+        if (segLast < cleaned.length) processSegment(cleaned.substring(segLast), false)
+        return finalOut.toString()
     }
 
     private fun escapeHtml(text: String): String {
-        return sanitizeMathPlain(text)
+        val escaped = sanitizeMathPlain(text, false)
             .replace("&", "&amp;")
             .replace("<", "&lt;")
             .replace(">", "&gt;")
             .replace("\"", "&quot;")
+        return escaped
+            .replace(Regex("""([A-Za-zΦΔεμλσρθωΩαβγτΛχ°⃗])_(1/2|[A-Za-z0-9+-]{1,12})(?![A-Za-z0-9_])"""), "$1<sub>$2</sub>")
+            .replace(Regex("""([A-Za-z0-9)\]])\^([-+]?[A-Za-z0-9]{1,8})(?![A-Za-z0-9])"""), "$1<sup>$2</sup>")
     }
 }

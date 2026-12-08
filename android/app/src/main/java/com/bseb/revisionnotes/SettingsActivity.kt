@@ -449,11 +449,11 @@ class SettingsActivity : AppCompatActivity() {
         val isEn = AppPreferences.getStudyMedium(this) == StudyMedium.ENGLISH
         binding.tvSettingsTopTitle.text = if (isEn) "Settings" else "सेटिंग्स (Settings)"
         binding.tvAppearanceHeading.text = if (isEn) "Appearance & Theme" else "थीम और दिखावट (Appearance)"
-        binding.tvStudyHeading.text = if (isEn) "Study Medium & Language" else "अध्ययन माध्यम व भाषा"
+        binding.tvStudyHeading.text = if (isEn) "Study Medium & Active Language" else "अध्ययन माध्यम एवं सक्रिय भाषा"
         binding.tvStudyMediumLbl.text = if (isEn) {
-            "Interface & Science/Maths Medium"
+            "Study Medium (Biology, Physics, Chemistry, Maths)"
         } else {
-            "ऐप भाषा व विज्ञान/गणित माध्यम"
+            "अध्ययन माध्यम (जीव विज्ञान, भौतिकी, रसायन, गणित)"
         }
         binding.tvActiveLangSubjectLbl.text = if (isEn) {
             "Language Subject (Hindi / Urdu — Choose One)"
@@ -465,12 +465,16 @@ class SettingsActivity : AppCompatActivity() {
         } else {
             "चयनित भाषा विषय ही नोट्स, डैशबोर्ड, रिवीज़न और मॉक टेस्ट में दिखेगा।"
         }
-        binding.tvReadingPrefsHeading.text = if (isEn) "Reading & Exam Experience" else "पठन और परीक्षा अनुभव"
-        binding.tvBackupHeading.text = if (isEn) "Backup, Restore & Storage" else "बैकअप, रिस्टोर और स्टोरेज"
-        binding.tvUpdatesHeading.text = if (isEn) "Share App & Live Updates" else "ऐप शेयर करें और अपडेट"
+        binding.tvUpdatesHeading.text = if (isEn) "App Share & Live Updates" else "ऐप शेयर एवं लाइव अपडेट"
         binding.btnShareAppApk.text = if (isEn) "📤 Share App (APK)" else "📤 ऐप शेयर करें (APK)"
-        binding.btnCheckOtaUpdates.text = if (isEn) "⚡ Apply Live OTA Sync" else "⚡ लाइव OTA सिंक लागू करें"
+        binding.btnCheckOtaUpdates.text = if (isEn) "⚡ Apply Instant OTA Update" else "⚡ तुरंत OTA अपडेट लागू करें"
         binding.btnCheckUpdates.text = if (isEn) "📦 App Update Center (APK)" else "📦 ऐप अपडेट सेंटर (APK)"
+        binding.tvBackupHeading.text = if (isEn) "Backup & Reset" else "बैकअप और रीसेट"
+        binding.btnExportBackup.text = if (isEn) "💾 Export Progress Backup (JSON)" else "💾 प्रगति बैकअप एक्सपोर्ट करें (JSON)"
+        binding.btnRestoreBackup.text = if (isEn) "📂 Restore Progress from Backup" else "📂 बैकअप से प्रगति रिस्टोर करें"
+        binding.btnClearPdfCache.text = if (isEn) "🧹 Clear Temp PDF Cache" else "🧹 अस्थायी PDF कैश साफ़ करें"
+        binding.btnResetAnalytics.text = if (isEn) "🗑 Reset Test Analytics & Progress" else "🗑 टेस्ट एनालिटिक्स व प्रगति रीसेट करें"
+        binding.tvReadingPrefsHeading.text = if (isEn) "Reading & Exam Experience" else "पठन और परीक्षा अनुभव"
     }
 
     private fun shareInstalledApk() {
@@ -565,7 +569,7 @@ class SettingsActivity : AppCompatActivity() {
                 if (!isFinishing && !isDestroyed) {
                     val isEn = AppPreferences.getStudyMedium(this@SettingsActivity) == StudyMedium.ENGLISH
                     binding.btnCheckOtaUpdates.isEnabled = true
-                    binding.btnCheckOtaUpdates.text = if (isEn) "⚡ Apply Live OTA Sync" else "⚡ लाइव OTA सिंक लागू करें"
+                    binding.btnCheckOtaUpdates.text = if (isEn) "⚡ Apply Instant OTA Update" else "⚡ तुरंत OTA अपडेट लागू करें"
                 }
             }
         }
@@ -798,9 +802,11 @@ class SettingsActivity : AppCompatActivity() {
 
         binding.tvInstalledVersion.setTextColor(accentText)
         binding.tvReleaseSize.setTextColor(accentText)
-        binding.layoutVersionSummary.setBackgroundColor(releaseBoxBg)
-        binding.layoutReleaseDetails.setBackgroundColor(releaseBoxBg)
-        binding.tvUpdateStatusBadge.setBackgroundColor(badgeBg)
+        binding.layoutVersionSummary.setCardBackgroundColor(releaseBoxBg)
+        binding.layoutVersionSummary.strokeColor = cardStroke
+        binding.layoutReleaseDetails.setCardBackgroundColor(releaseBoxBg)
+        binding.layoutReleaseDetails.strokeColor = cardStroke
+        binding.cardStatusBadge.setCardBackgroundColor(badgeBg)
         binding.tvUpdateStatusBadge.setTextColor(accentText)
 
         listOf(

@@ -95,8 +95,8 @@
         "Any real number"
       ],
       "correctIndex": 0,
-      "explanation": "aᵢᵢ = -aᵢᵢ ⇒ 2a_ii = 0 ⇒ aᵢᵢ = 0।",
-      "explanationEn": "aᵢᵢ = -aᵢᵢ ⇒ 2a_ii = 0 ⇒ aᵢᵢ = 0."
+      "explanation": "aᵢᵢ = -aᵢᵢ ⇒ 2aᵢᵢ = 0 ⇒ aᵢᵢ = 0।",
+      "explanationEn": "aᵢᵢ = -aᵢᵢ ⇒ 2aᵢᵢ = 0 ⇒ aᵢᵢ = 0."
     },
     {
       "id": "math3-m3",
@@ -293,7 +293,7 @@
         "Any real number"
       ],
       "correctIndex": 2,
-      "explanation": "aᵢᵢ = -aᵢᵢ ⇒ 2a_ii = 0 ⇒ aᵢᵢ = 0।",
+      "explanation": "aᵢᵢ = -aᵢᵢ ⇒ 2aᵢᵢ = 0 ⇒ aᵢᵢ = 0।",
       "explanationEn": "aᵢᵢ = -aᵢᵢ forces aᵢᵢ = 0."
     },
     {

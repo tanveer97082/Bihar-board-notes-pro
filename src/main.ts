@@ -712,6 +712,7 @@ const state = {
   otaChecking: false,
   otaProgress: 0,
   otaStatusText: '',
+  backupStatusText: '',
   latestRelease: null as WebReleaseInfo | null,
   unifiedUpdateModalOpen: false,
   updateReadyBannerTag: '',
@@ -860,10 +861,12 @@ const MATH_CMD_MAP: ReadonlyArray<readonly [RegExp, string]> = [
   [/\\(sin|cos|tan|cot|sec|csc|log|ln|lim|exp)\b/g, '$1'],
   [/\\(?:left|right)\b/g, ''], [/\\[,;: ]/g, ' '], [/\\!/g, ''],
 ];
-const HAS_RAW_LATEX_RE = /\$[^$\n]{1,260}\$|\\(?:frac|dfrac|tfrac|vec|hat|bar|overline|sqrt|text|mathrm|mathbf|operatorname|mathbb|xrightarrow|varepsilon|epsilon|alpha|beta|gamma|Delta|delta|rho|sigma|omega|theta|phi|Phi|lambda|mu|nu|tau|pi|oint|int|sum|infty|times|cdot|pm|leq|le|geq|ge|neq|ne|approx|propto|Rightarrow|rightarrow|to|rightleftharpoons|circ|AA|sin|cos|tan|log|ln)\b/;
+const HAS_RAW_LATEX_RE = /\$[^$\n]{1,260}\$|\\⃗tau|\\%|\\(?:frac|dfrac|tfrac|vec|hat|bar|overline|sqrt|text|mathrm|mathbf|operatorname|mathbb|xrightarrow|varepsilon|epsilon|alpha|beta|gamma|Delta|delta|rho|sigma|omega|theta|phi|Phi|lambda|mu|nu|tau|pi|oint|int|sum|infty|times|cdot|pm|leq|le|geq|ge|neq|ne|approx|propto|Rightarrow|rightarrow|to|rightleftharpoons|circ|AA|sin|cos|tan|log|ln)\b|\*\*[^*\n]{1,220}\*\*|[A-Za-zΦΔεμλσρθωΩαβγτΛχ°⃗]_(?:\{[^{}]{1,16}\}|1\/2|[A-Za-z0-9+-]{1,12}(?![A-Za-z0-9_]))|[A-Za-z0-9)\]]\^(?:\{[^{}]{1,14}\}|[-+]?[A-Za-z0-9]{1,8}(?![A-Za-z0-9]))/;
 
 function convertLatexInline(expr: string, allowHtml: boolean): string {
   let s = expr
+    .replace(/\\⃗tau/g, 'τ\u20D7')
+    .replace(/\\%/g, '%')
     .replace(/\\(?:text|mathrm|mathbf|operatorname)\{([^{}]*)\}/g, '$1')
     .replace(/\\mathbb\{([A-Z])\}/g, (_, c: string) => ({ R: 'ℝ', N: 'ℕ', Z: 'ℤ', Q: 'ℚ', C: 'ℂ' }[c] || c))
     .replace(/\\xrightarrow\{([^{}]*)\}/g, (_, l: string) => (l.trim() ? ` —(${l.trim()})→ ` : ' → '))
@@ -871,30 +874,43 @@ function convertLatexInline(expr: string, allowHtml: boolean): string {
     .replace(/\\hat\{([^{}]+)\}/g, (_, v: string) => ({ i: 'î', j: 'ĵ', k: 'k̂', n: 'n̂', r: 'r̂' }[v.trim()] || `${v.trim()}\u0302`))
     .replace(/\\(?:bar|overline)\{([^{}]+)\}/g, (_, v: string) => `${v.trim()}\u0304`)
     .replace(/\\(?:d|t)?frac\{([^{}]+)\}\{([^{}]+)\}/g, (_, n: string, d: string) => {
-      const k = `${n.trim()}/${d.trim()}`;
+      const nt = n.trim();
+      const dt = d.trim();
+      const k = `${nt}/${dt}`;
       if (k === '1/2') return '½';
       if (k === '1/4') return '¼';
       if (k === '3/4') return '¾';
-      const ns = /[+\-\s]/.test(n.trim()) ? `(${n.trim()})` : n.trim();
-      const ds = /[+\-\s/*·×]/.test(d.trim()) ? `(${d.trim()})` : d.trim();
+      if (allowHtml) {
+        return `<span class="math-frac"><span class="math-num">${nt}</span><span class="math-den">${dt}</span></span>`;
+      }
+      const ns = /[+\-\s]/.test(nt) ? `(${nt})` : nt;
+      const ds = /[+\-\s/*·×]/.test(dt) ? `(${dt})` : dt;
       return `${ns}/${ds}`;
     })
     .replace(/\\sqrt\{([^{}]+)\}/g, (_, v: string) => (/^[a-zA-Z0-9πλμ]+$/.test(v.trim()) ? `√${v.trim()}` : `√(${v.trim()})`));
   for (const [re, sym] of MATH_CMD_MAP) s = s.replace(re, sym);
-  s = s.replace(/\^\{([^{}]+)\}|\^([0-9+\-°a-zA-Z])/g, (_, grp?: string, ch?: string) => {
+  s = s.replace(/\*\*([^*\n]{1,220}?)\*\*/g, allowHtml ? '<strong>$1</strong>' : '$1');
+  s = s.replace(/([A-Za-z0-9)\]])\^(?:\{([^{}]{1,14})\}|([-+]?[A-Za-z0-9°]{1,8})(?![A-Za-z0-9]))/g, (_, base: string, grp?: string, ch?: string) => {
     const val = (grp ?? ch ?? '').trim();
-    if (val === '°') return '°';
+    if (val === '°') return `${base}°`;
     const chars = [...val];
-    if (chars.every((c) => MATH_SUP_MAP[c])) return chars.map((c) => MATH_SUP_MAP[c]).join('');
-    return allowHtml ? `<sup>${val}</sup>` : chars.map((c) => MATH_SUP_MAP[c] || c).join('');
+    if (!allowHtml && chars.every((c) => MATH_SUP_MAP[c])) {
+      return `${base}${chars.map((c) => MATH_SUP_MAP[c]).join('')}`;
+    }
+    if (allowHtml) return `${base}<sup>${val}</sup>`;
+    return `${base}${chars.every((c) => MATH_SUP_MAP[c]) ? chars.map((c) => MATH_SUP_MAP[c]).join('') : `^${val}`}`;
   });
-  s = s.replace(/_\{([^{}]+)\}|_([0-9+\-a-zA-Z])/g, (_, grp?: string, ch?: string) => {
+  s = s.replace(/([A-Za-zΦΔεμλσρθωΩαβγτΛχ°⃗])_(?:\{([^{}]{1,16})\}|(1\/2|[A-Za-z0-9+-]{1,12})(?![A-Za-z0-9_]))/g, (_, base: string, grp?: string, ch?: string) => {
     const val = (grp ?? ch ?? '').trim();
+    if (val === '1/2') return allowHtml ? `${base}<sub>1/2</sub>` : `${base}₁/₂`;
     const chars = [...val];
-    if (chars.every((c) => MATH_SUB_MAP[c])) return chars.map((c) => MATH_SUB_MAP[c]).join('');
-    return allowHtml ? `<sub>${val}</sub>` : chars.map((c) => MATH_SUB_MAP[c] || c).join('');
+    if (!allowHtml && chars.every((c) => MATH_SUB_MAP[c])) {
+      return `${base}${chars.map((c) => MATH_SUB_MAP[c]).join('')}`;
+    }
+    if (allowHtml) return `${base}<sub>${val}</sub>`;
+    return `${base}${chars.every((c) => MATH_SUB_MAP[c]) ? chars.map((c) => MATH_SUB_MAP[c]).join('') : `_${val}`}`;
   });
-  return s.replace(/\\([{}])/g, '$1').replace(/\s{2,}/g, ' ').trim();
+  return s.replace(/\\([{}])/g, '$1').replace(/p⃗×\s*E⃗/g, 'p⃗ × E⃗').replace(/\s{2,}/g, ' ').trim();
 }
 
 function sanitizeMathText(raw: string, allowHtml = false): string {
@@ -919,14 +935,24 @@ function sanitizeMathHtml(html: string): string {
       const allowHtml = !/^<svg\b/i.test(part);
       let res = '';
       let last = 0;
+      let subSupDepth = 0;
       tagRe.lastIndex = 0;
       let m: RegExpExecArray | null;
       while ((m = tagRe.exec(part)) !== null) {
-        if (m.index > last) res += sanitizeMathText(part.slice(last, m.index), allowHtml);
-        res += m[0];
+        if (m.index > last) {
+          const slice = part.slice(last, m.index);
+          res += subSupDepth > 0 ? slice.replace(/\\%/g, '%').replace(/\\⃗tau/g, 'τ\u20D7') : sanitizeMathText(slice, allowHtml);
+        }
+        const tag = m[0];
+        if (/^<(?:sub|sup)\b/i.test(tag)) subSupDepth++;
+        else if (/^<\/(?:sub|sup)>/i.test(tag)) subSupDepth = Math.max(0, subSupDepth - 1);
+        res += tag;
         last = tagRe.lastIndex;
       }
-      if (last < part.length) res += sanitizeMathText(part.slice(last), allowHtml);
+      if (last < part.length) {
+        const tail = part.slice(last);
+        res += subSupDepth > 0 ? tail.replace(/\\%/g, '%').replace(/\\⃗tau/g, 'τ\u20D7') : sanitizeMathText(tail, allowHtml);
+      }
       return res;
     })
     .join('');
@@ -939,6 +965,13 @@ function esc(value: unknown): string {
     .replace(/</g, '&lt;')
     .replace(/>/g, '&gt;')
     .replace(/"/g, '&quot;');
+}
+
+function escMath(value: unknown): string {
+  const escaped = esc(value);
+  return escaped
+    .replace(/([A-Za-zΦΔεμλσρθωΩαβγτΛχ°⃗])_(1\/2|[A-Za-z0-9+-]{1,12})(?![A-Za-z0-9_])/g, '$1<sub>$2</sub>')
+    .replace(/([A-Za-z0-9)\]])\^([-+]?[A-Za-z0-9]{1,8})(?![A-Za-z0-9])/g, '$1<sup>$2</sup>');
 }
 
 function isHundredMarkSubject(subjectId: string): boolean {
@@ -2318,12 +2351,12 @@ function renderRevisionTabHtml(): string {
           <div class="fc-card ${state.qrCardFlipped ? 'flipped' : ''}" id="webQrFlipCard">
             <div class="fc-face fc-front">
               <div class="fc-tag">${esc(card.tag)}</div>
-              <div class="fc-body">${esc(card.front)}</div>
+              <div class="fc-body">${escMath(card.front)}</div>
               <div class="fc-hint"><span>${isUrQr ? 'جواب دیکھنے کے لیے کلک کریں' : ui('Tap card to flip & reveal answer', 'उत्तर देखने के लिए कार्ड पर टैप करें')}</span><span>↻</span></div>
             </div>
             <div class="fc-face fc-back">
               <div class="fc-tag">${isUrQr ? 'درست جواب / وضاحت' : ui('Answer / Board Key', 'उत्तर / बोर्ड कुंजी')}</div>
-              <div class="fc-body">${esc(card.back)}</div>
+              <div class="fc-body">${escMath(card.back)}</div>
               <div class="fc-hint"><span>${isUrQr ? 'اپنی یادداشت منتخب کریں' : ui('Rate recall below for spaced repetition', 'स्पेस्ड रिवीज़न के लिए नीचे चुनें')}</span><span>✓</span></div>
             </div>
           </div>
@@ -2355,15 +2388,15 @@ function renderRevisionTabHtml(): string {
           <strong>⚡ ${esc(chLbl)}</strong>
           <button type="button" class="btn btn-sm" data-open-notes-sub="${esc(state.qrSubjectId)}" data-open-notes-ch="${state.qrChapterId}">📖 ${ui('Full A4 Notes', 'पूर्ण A4 नोट्स')}</button>
         </div>
-        ${facts.length ? `<h4>${isUrQr ? 'اہم فارمولے اور VVI نکات' : ui('Key Formulas, Exceptions & VVI Facts', 'मुख्य सूत्र, अपवाद और VVI तथ्य')}</h4><ul>${facts.slice(0, 7).map((f) => `<li>${esc(f)}</li>`).join('')}</ul>` : ''}
-        ${keyGroups.length ? `<h4>${isUrQr ? 'فوری نظرثانی خلاصہ' : ui('High-Yield Concept Summary', 'त्वरित अवधारणा सारांश')}</h4><ul>${keyGroups.slice(0, 4).map((g) => `<li><strong>${esc(g.heading)}:</strong> ${esc(g.points.slice(0, 2).join(' · '))}</li>`).join('')}</ul>` : ''}
+        ${facts.length ? `<h4>${isUrQr ? 'اہم فارمولے اور VVI نکات' : ui('Key Formulas, Exceptions & VVI Facts', 'मुख्य सूत्र, अपवाद और VVI तथ्य')}</h4><ul>${facts.slice(0, 7).map((f) => `<li>${escMath(f)}</li>`).join('')}</ul>` : ''}
+        ${keyGroups.length ? `<h4>${isUrQr ? 'فوری نظرثانی خلاصہ' : ui('High-Yield Concept Summary', 'त्वरित अवधारणा सारांश')}</h4><ul>${keyGroups.slice(0, 4).map((g) => `<li><strong>${escMath(g.heading)}:</strong> ${escMath(g.points.slice(0, 2).join(' · '))}</li>`).join('')}</ul>` : ''}
         ${
           tbl && tbl.headers.length
-            ? `<h4>${esc(tbl.title || ui('Quick Comparison Table', 'त्वरित तुलना तालिका'))}</h4>
+            ? `<h4>${escMath(tbl.title || ui('Quick Comparison Table', 'त्वरित तुलना तालिका'))}</h4>
                <div style="overflow-x:auto;">
                  <table class="rapid-sheet-table">
-                   <thead><tr>${tbl.headers.map((h) => `<th>${esc(h)}</th>`).join('')}</tr></thead>
-                   <tbody>${tbl.rows.slice(0, 4).map((r) => `<tr>${r.map((c) => `<td>${esc(c)}</td>`).join('')}</tr>`).join('')}</tbody>
+                   <thead><tr>${tbl.headers.map((h) => `<th>${escMath(h)}</th>`).join('')}</tr></thead>
+                   <tbody>${tbl.rows.slice(0, 4).map((r) => `<tr>${r.map((c) => `<td>${escMath(c)}</td>`).join('')}</tr>`).join('')}</tbody>
                  </table>
                </div>`
             : ''
@@ -4361,12 +4394,12 @@ function renderLiveCbtHtml(t: ActiveTestSession): string {
         <div class="q-card">
           <div class="q-card-top">
             <div style="flex:1;min-width:0;">
-              <div class="q-head-web" style="font-weight:700;font-size:13.6px;">${isUrdu ? `سوال ${idx + 1}. ` : `Q${idx + 1}. `}${esc(qMain)} ${m.year ? `<span class="yr-tag">[${esc(m.year)}]</span>` : ''}</div>
-              ${qAlt && qAlt !== qMain ? `<div class="q-bilingual-sub">${esc(qAlt)}</div>` : ''}
+              <div class="q-head-web" style="font-weight:700;font-size:13.6px;">${isUrdu ? `سوال ${idx + 1}. ` : `Q${idx + 1}. `}${escMath(qMain)} ${m.year ? `<span class="yr-tag">[${esc(m.year)}]</span>` : ''}</div>
+              ${qAlt && qAlt !== qMain ? `<div class="q-bilingual-sub">${escMath(qAlt)}</div>` : ''}
             </div>
             <button type="button" class="btn-save-q ${saved ? 'saved' : ''}" data-save-cbt-q="mcq" data-q-idx="${idx}">${saved ? '★ Saved' : '🔖 Save'}</button>
           </div>
-          ${useEnCbt ? '' : (m.variants || []).map((v) => `<div class="q-alt">${isUrdu ? '↳ یا: ' : '↳ या: '}${esc(v.question)} ${v.year ? `<span class="yr-tag">[${esc(v.year)}]</span>` : ''}</div>`).join('')}
+          ${useEnCbt ? '' : (m.variants || []).map((v) => `<div class="q-alt">${isUrdu ? '↳ یا: ' : '↳ या: '}${escMath(v.question)} ${v.year ? `<span class="yr-tag">[${esc(v.year)}]</span>` : ''}</div>`).join('')}
           <div class="opt-grid">
             ${optsMain
               .map((opt, oi) => {
@@ -4380,13 +4413,13 @@ function renderLiveCbtHtml(t: ActiveTestSession): string {
                   cls += ' locked-cap';
                 }
                 const altOpt = optsAlt && optsAlt[oi] && optsAlt[oi] !== opt ? optsAlt[oi] : '';
-                return `<button type="button" class="${cls}" data-mcq-q="${idx}" data-mcq-o="${oi}" ${t.submitted ? 'disabled' : ''}><strong>(${labels[oi] || oi})</strong><span>${esc(opt)}${altOpt ? `<span class="opt-bilingual-sub">${esc(altOpt)}</span>` : ''}</span></button>`;
+                return `<button type="button" class="${cls}" data-mcq-q="${idx}" data-mcq-o="${oi}" ${t.submitted ? 'disabled' : ''}><strong>(${labels[oi] || oi})</strong><span>${escMath(opt)}${altOpt ? `<span class="opt-bilingual-sub">${escMath(altOpt)}</span>` : ''}</span></button>`;
               })
               .join('')}
           </div>
           ${
             revealAns
-              ? `<div class="explain-box"><strong>${isUrdu ? 'درست جواب:' : useEnCbt || (showBoth && enPrimary) ? 'Correct Answer:' : 'सही उत्तर:'} (${labels[m.correctIndex] || (isUrdu ? 'الف' : 'A')}) ${esc(optsMain[m.correctIndex] || '')}</strong>${explMain ? ` — ${esc(explMain)}` : ''}${explAlt && explAlt !== explMain ? `<div class="q-bilingual-sub" style="margin-top:4px;">${esc(explAlt)}</div>` : ''}</div>`
+              ? `<div class="explain-box"><strong>${isUrdu ? 'درست جواب:' : useEnCbt || (showBoth && enPrimary) ? 'Correct Answer:' : 'सही उत्तर:'} (${labels[m.correctIndex] || (isUrdu ? 'الف' : 'A')}) ${escMath(optsMain[m.correctIndex] || '')}</strong>${explMain ? ` — ${escMath(explMain)}` : ''}${explAlt && explAlt !== explMain ? `<div class="q-bilingual-sub" style="margin-top:4px;">${escMath(explAlt)}</div>` : ''}</div>`
               : ''
           }
         </div>
@@ -4413,20 +4446,20 @@ function renderLiveCbtHtml(t: ActiveTestSession): string {
         <div class="q-card">
           <div class="q-card-top">
             <div style="flex:1;min-width:0;">
-              <div class="q-head-web" style="font-weight:700;font-size:13.6px;">${isUrdu ? `مختصر ${idx + 1}. ` : `S${idx + 1}. `}${esc(qMain)} <span class="yr-tag">[2 Marks${s.year ? ` · ${esc(s.year)}` : ''}]</span></div>
-              ${qAlt && qAlt !== qMain ? `<div class="q-bilingual-sub">${esc(qAlt)}</div>` : ''}
+              <div class="q-head-web" style="font-weight:700;font-size:13.6px;">${isUrdu ? `مختصر ${idx + 1}. ` : `S${idx + 1}. `}${escMath(qMain)} <span class="yr-tag">[2 Marks${s.year ? ` · ${esc(s.year)}` : ''}]</span></div>
+              ${qAlt && qAlt !== qMain ? `<div class="q-bilingual-sub">${escMath(qAlt)}</div>` : ''}
             </div>
             <button type="button" class="btn-save-q ${saved ? 'saved' : ''}" data-save-cbt-q="short" data-q-idx="${idx}">${saved ? '★ Saved' : '🔖 Save'}</button>
           </div>
-          ${useEnCbt ? '' : (s.variants || []).map((v) => `<div class="q-alt">${isUrdu ? '↳ یا: ' : '↳ या: '}${esc(v.question)} ${v.year ? `<span class="yr-tag">[${esc(v.year)}]</span>` : ''}</div>`).join('')}
+          ${useEnCbt ? '' : (s.variants || []).map((v) => `<div class="q-alt">${isUrdu ? '↳ یا: ' : '↳ या: '}${escMath(v.question)} ${v.year ? `<span class="yr-tag">[${esc(v.year)}]</span>` : ''}</div>`).join('')}
           <div class="field" style="margin-top:8px;"><textarea rows="2" placeholder="${isUrdu ? 'اپنا مختصر جواب یا اہم نکات یہاں لکھیں...' : useEnCbt || (showBoth && enPrimary) ? 'Write your concise answer or key points...' : 'अपना उत्तर या मुख्य बिंदु लिखें...'}" data-short-draft="${idx}">${esc(t.shortDrafts[idx] || '')}</textarea></div>
           <div style="margin-top:7px;"><button type="button" class="btn btn-sm" data-rev-short="${idx}">${rev ? (isUrdu ? 'ماڈل جواب چھپائیں' : 'Hide Model Answer') : (isUrdu ? '👁️ آفیشل ماڈل جواب اور ۲ نمبر روبرک دیکھیں' : '👁️ Show Model Answer &amp; 2-Mark Rubric')}</button></div>
           ${
             rev
               ? `<div class="rubric-box">
                   <div style="font-weight:800;font-size:12px;color:var(--brand-dark);">${isUrdu ? 'آفیشل ماڈل جواب (۲ نمبر بورڈ کلید):' : 'Official 2-Mark Model Answer:'}</div>
-                  <ul class="rubric-points" style="margin:4px 0 8px;font-size:12.4px;">${ptsMain.map((pt) => `<li>${esc(pt)}</li>`).join('')}</ul>
-                  ${ptsAlt && ptsAlt.length && ptsAlt !== ptsMain ? `<ul class="rubric-points" style="margin:4px 0 8px;font-size:12px;color:var(--muted);">${ptsAlt.map((pt) => `<li>${esc(pt)}</li>`).join('')}</ul>` : ''}
+                  <ul class="rubric-points" style="margin:4px 0 8px;font-size:12.4px;">${ptsMain.map((pt) => `<li>${escMath(pt)}</li>`).join('')}</ul>
+                  ${ptsAlt && ptsAlt.length && ptsAlt !== ptsMain ? `<ul class="rubric-points" style="margin:4px 0 8px;font-size:12px;color:var(--muted);">${ptsAlt.map((pt) => `<li>${escMath(pt)}</li>`).join('')}</ul>` : ''}
                   <div style="display:flex;gap:6px;flex-wrap:wrap;align-items:center;direction:ltr;">
                     <span style="font-size:11.5px;font-weight:700;color:var(--muted);">Self-Score:</span>
                     ${[0, 1, 2]
@@ -4463,20 +4496,20 @@ function renderLiveCbtHtml(t: ActiveTestSession): string {
         <div class="q-card">
           <div class="q-card-top">
             <div style="flex:1;min-width:0;">
-              <div class="q-head-web" style="font-weight:700;font-size:13.6px;">${isUrdu ? `طویل ${idx + 1}. ` : `L${idx + 1}. `}${esc(qMain)} <span class="yr-tag">[5 Marks${l.year ? ` · ${esc(l.year)}` : ''}]</span></div>
-              ${qAlt && qAlt !== qMain ? `<div class="q-bilingual-sub">${esc(qAlt)}</div>` : ''}
+              <div class="q-head-web" style="font-weight:700;font-size:13.6px;">${isUrdu ? `طویل ${idx + 1}. ` : `L${idx + 1}. `}${escMath(qMain)} <span class="yr-tag">[5 Marks${l.year ? ` · ${esc(l.year)}` : ''}]</span></div>
+              ${qAlt && qAlt !== qMain ? `<div class="q-bilingual-sub">${escMath(qAlt)}</div>` : ''}
             </div>
             <button type="button" class="btn-save-q ${saved ? 'saved' : ''}" data-save-cbt-q="long" data-q-idx="${idx}">${saved ? '★ Saved' : '🔖 Save'}</button>
           </div>
-          ${useEnCbt ? '' : (l.variants || []).map((v) => `<div class="q-alt">${isUrdu ? '↳ یا: ' : '↳ या: '}${esc(v.question)} ${v.year ? `<span class="yr-tag">[${esc(v.year)}]</span>` : ''}</div>`).join('')}
+          ${useEnCbt ? '' : (l.variants || []).map((v) => `<div class="q-alt">${isUrdu ? '↳ یا: ' : '↳ या: '}${escMath(v.question)} ${v.year ? `<span class="yr-tag">[${esc(v.year)}]</span>` : ''}</div>`).join('')}
           <div class="field" style="margin-top:8px;"><textarea rows="3" placeholder="${isUrdu ? 'طویل جواب کے اہم نکات / خلاصہ / اشعار یہاں نوٹ کریں...' : useEnCbt || (showBoth && enPrimary) ? 'Write key steps, derivations, formulas, or diagram points...' : 'दीर्घ उत्तर के मुख्य चरण / सूत्र / चित्र संकेत लिखें...'}" data-long-draft="${idx}">${esc(t.longDrafts[idx] || '')}</textarea></div>
           <div style="margin-top:7px;"><button type="button" class="btn btn-sm" data-rev-long="${idx}">${rev ? (isUrdu ? 'ماڈل جواب چھپائیں' : 'Hide Model Answer') : (isUrdu ? '👁️ آفیشل ماڈل جواب اور ۵ نمبر روبرک دیکھیں' : '👁️ Show Model Answer &amp; 5-Mark Rubric')}</button></div>
           ${
             rev
               ? `<div class="rubric-box">
                   <div style="font-weight:800;font-size:12px;color:var(--brand-dark);">${isUrdu ? 'آفیشل ماڈل جواب (۵ نمبر مرحلہ وار کلید):' : 'Official 5-Mark Model Answer (Step-Wise Rubric):'}</div>
-                  <ul class="rubric-points" style="margin:4px 0 8px;font-size:12.4px;">${ptsMain.map((pt) => `<li>${esc(pt)}</li>`).join('')}</ul>
-                  ${ptsAlt && ptsAlt.length && ptsAlt !== ptsMain ? `<ul class="rubric-points" style="margin:4px 0 8px;font-size:12px;color:var(--muted);">${ptsAlt.map((pt) => `<li>${esc(pt)}</li>`).join('')}</ul>` : ''}
+                  <ul class="rubric-points" style="margin:4px 0 8px;font-size:12.4px;">${ptsMain.map((pt) => `<li>${escMath(pt)}</li>`).join('')}</ul>
+                  ${ptsAlt && ptsAlt.length && ptsAlt !== ptsMain ? `<ul class="rubric-points" style="margin:4px 0 8px;font-size:12px;color:var(--muted);">${ptsAlt.map((pt) => `<li>${escMath(pt)}</li>`).join('')}</ul>` : ''}
                   <div style="display:flex;gap:6px;flex-wrap:wrap;align-items:center;direction:ltr;">
                     <span style="font-size:11.5px;font-weight:700;color:var(--muted);">Self-Score (0–5):</span>
                     ${[0, 1, 2, 3, 4, 5]
@@ -4539,10 +4572,23 @@ function renderSettingsModalHtml(): string {
   const rel = state.latestRelease;
   const themeBadge =
     s.themeMode === 'amoled'
-      ? ui('AMOLED Black (#000000)', 'AMOLED ब्लैक (#000000)')
+      ? ui('AMOLED Black', 'AMOLED ब्लैक')
       : s.themeMode === 'light'
-        ? ui('Pure White (#FFFFFF)', 'शुद्ध सफेद (#FFFFFF)')
+        ? ui('Pure White', 'शुद्ध सफेद')
         : ui('System Auto', 'सिस्टम ऑटो');
+  const otaBadge = state.otaChecking
+    ? ui('SYNCING', 'सिंक...')
+    : rel
+      ? ui('NEW APK', 'नया APK')
+      : state.appVersion.otaLastSyncedMs > 0
+        ? ui('SYNCED', 'सिंक है')
+        : ui('READY', 'तैयार');
+  const appVerStr = state.appVersion.versionName
+    ? `App APK: v${state.appVersion.versionName.replace(/^[vV]/, '')}${state.appVersion.versionCode ? ` (Build ${state.appVersion.versionCode})` : ''}`
+    : formatVersionMetaLine();
+  const bundleStr = state.appVersion.otaBundleVersion
+    ? `Notes & UI Bundle: ${state.appVersion.otaBundleVersion}${state.appVersion.otaFileCount ? ` (${state.appVersion.otaFileCount} files)` : ''}`
+    : ui('Notes & UI Bundle: Bundled (Offline Ready)', 'नोट्स व UI बंडल: बंडल्ड (ऑफ़लाइन तैयार)');
 
   return `
     <div class="modal-backdrop ${state.settingsModalOpen ? 'open' : ''}" id="settingsModalBackdrop">
@@ -4552,13 +4598,14 @@ function renderSettingsModalHtml(): string {
           <button type="button" class="modal-close" id="btnCloseSettingsModal">✕</button>
         </div>
 
+        <!-- 1. Appearance & Theme -->
         <div class="settings-card">
-          <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;">
-            <h3 style="margin:0;">${ui('Appearance & Theme', 'थीम और दिखावट')}</h3>
-            <span style="font-size:11px;font-weight:700;color:var(--brand);">${esc(themeBadge)}</span>
+          <div class="settings-card-head">
+            <h3>${ui('Appearance & Theme', 'थीम और दिखावट')}</h3>
+            <span class="settings-badge">${esc(themeBadge)}</span>
           </div>
-          <div style="font-size:11.5px;color:var(--muted);margin-top:4px;">
-            ${ui('Applies immediately across UI & all pickers. Exported A4 PDFs always stay strictly Pure White (#FFFFFF).', 'सभी स्क्रीन व पिकर पर तुरंत लागू होता है। A4 PDF हमेशा शुद्ध सफेद (#FFFFFF) रहता है।')}
+          <div class="settings-helper">
+            ${ui('Switches instantly across UI & pickers. Exported A4 PDFs always remain strictly Pure White (#FFFFFF).', 'सभी स्क्रीन व पिकर पर तुरंत लागू होता है। A4 PDF हमेशा शुद्ध सफेद (#FFFFFF) रहता है।')}
           </div>
           <div class="theme-pill-group" role="radiogroup" aria-label="${ui('Theme Selector', 'थीम चयन')}">
             <button type="button" class="theme-pill-btn ${s.themeMode === 'amoled' ? 'active' : ''}" data-theme-pill="amoled">🌙 ${ui('AMOLED Black', 'AMOLED ब्लैक')}</button>
@@ -4567,50 +4614,50 @@ function renderSettingsModalHtml(): string {
           </div>
         </div>
 
+        <!-- 2. Study Medium & Active Language -->
         <div class="settings-card">
-          <h3>${ui('Study Medium & Language', 'अध्ययन माध्यम एवं भाषा')}</h3>
-          <div class="field" style="margin-top:9px;">
-            <label>${ui('Study Medium (Bio, Physics, Chemistry, Math)', 'अध्ययन माध्यम (जीव विज्ञान, भौतिकी, रसायन, गणित)')}</label>
-            <div class="btn-row btn-row-2">
-              <button type="button" class="btn btn-sm ${s.studyMedium === 'hi' ? 'btn-primary' : ''}" data-def-medium="hi">हिंदी माध्यम</button>
-              <button type="button" class="btn btn-sm ${s.studyMedium === 'en' ? 'btn-primary' : ''}" data-def-medium="en">English Medium</button>
+          <div class="settings-card-head">
+            <h3>${ui('Study Medium & Active Language', 'अध्ययन माध्यम एवं सक्रिय भाषा')}</h3>
+          </div>
+          <div class="settings-field-block">
+            <span class="settings-field-label">${ui('Study Medium (Biology, Physics, Chemistry, Maths)', 'अध्ययन माध्यम (जीव विज्ञान, भौतिकी, रसायन, गणित)')}</span>
+            <div class="settings-seg-2" role="radiogroup">
+              <button type="button" class="settings-seg-btn ${s.studyMedium === 'hi' ? 'active' : ''}" data-def-medium="hi">हिंदी माध्यम</button>
+              <button type="button" class="settings-seg-btn ${s.studyMedium === 'en' ? 'active' : ''}" data-def-medium="en">English Medium</button>
             </div>
           </div>
-          <div class="field" style="margin-top:10px;">
-            <label>${ui('Language Subject (Hindi / Urdu — Choose One)', 'भाषा विषय चुनें (हिंदी या उर्दू — कोई एक)')}</label>
-            <div class="btn-row btn-row-2">
-              <button type="button" class="btn btn-sm ${s.activeLanguageSubject === 'hindi' ? 'btn-primary' : ''}" data-active-lang="hindi">हिंदी (Hindi)</button>
-              <button type="button" class="btn btn-sm ${s.activeLanguageSubject === 'urdu' ? 'btn-primary' : ''}" data-active-lang="urdu">اردو (Urdu)</button>
+          <div class="settings-field-block">
+            <span class="settings-field-label">${ui('Language Subject (Choose One: Hindi or Urdu)', 'भाषा विषय चुनें (कोई एक: हिंदी या उर्दू)')}</span>
+            <div class="settings-seg-2" role="radiogroup">
+              <button type="button" class="settings-seg-btn ${s.activeLanguageSubject === 'hindi' ? 'active' : ''}" data-active-lang="hindi">हिंदी (Hindi)</button>
+              <button type="button" class="settings-seg-btn ${s.activeLanguageSubject === 'urdu' ? 'active' : ''}" data-active-lang="urdu">اردو (Urdu)</button>
             </div>
-            <div style="font-size:11px;color:var(--muted);margin-top:4px;">
-              ${ui('Only the selected language appears in Notes, Dashboard, Revision & Mock Tests alongside English.', 'चयनित भाषा विषय ही नोट्स, डैशबोर्ड, रिवीज़न और मॉक टेस्ट में दिखेगा।')}
+            <div class="settings-helper">
+              ${ui('Only the selected language appears in Notes, Dashboard, Quick Revision & Tests alongside English.', 'चयनित भाषा विषय ही नोट्स, डैशबोर्ड, क्विक रिवीज़न और टेस्ट में अंग्रेजी के साथ दिखेगा।')}
             </div>
-          </div>
-          <div style="margin-top:12px;">
-            <button type="button" class="btn btn-sm" id="btnSettingsResetAnalytics" style="width:100%;color:var(--danger);border-color:var(--danger);">
-              ${ui('Reset Test Analytics & Progress', 'टेस्ट एनालिटिक्स व प्रगति रीसेट करें')}
-            </button>
           </div>
         </div>
 
-        <div class="settings-card" style="margin-bottom:0;">
-          <h3 style="margin:0;">📦 ${ui('App Share & Live Updates', 'ऐप शेयर एवं लाइव अपडेट')}</h3>
-          <div style="font-size:11.6px;font-weight:700;color:var(--brand-dark);font-variant-numeric:tabular-nums;margin-top:4px;line-height:1.45;">
-            ${esc(formatVersionMetaLine())}
+        <!-- 3. App Share & Live Updates (OTA + APK) -->
+        <div class="settings-card">
+          <div class="settings-card-head">
+            <h3>📦 ${ui('App Share & Live Updates', 'ऐप शेयर एवं लाइव अपडेट')}</h3>
+            <span class="settings-badge">${esc(otaBadge)}</span>
           </div>
-          <div style="font-size:11.5px;color:var(--muted);margin-top:5px;line-height:1.45;">
-            ${ui('Share the offline BSEB Topper Studio APK with classmates, sync live OTA notes & practice sets, or manage APK releases.', 'दोस्तों के साथ ऑफ़लाइन BSEB Topper Studio APK शेयर करें, लाइव OTA नोट्स सिंक करें या APK अपडेट प्रबंधित करें।')}
+          <div class="settings-version-box">
+            <div class="settings-version-main">${esc(appVerStr)}</div>
+            <div class="settings-version-sub">${esc(bundleStr)}</div>
+          </div>
+          <div class="settings-helper">
+            ${ui('Share the offline APK with classmates, sync instant OTA notes & PYQs, or install full APK releases.', 'दोस्तों के साथ ऑफ़लाइन APK शेयर करें, तुरंत OTA नोट्स सिंक करें या नया APK अपडेट इंस्टॉल करें।')}
           </div>
 
-          <div style="margin-top:10px;">
-            <button type="button" class="btn btn-ok btn-sm" id="btnSettingsShareApk" style="width:100%;">📤 ${ui('Share App (APK)', 'ऐप शेयर करें (APK)')}</button>
-          </div>
-
-          <div style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-top:8px;">
-            <button type="button" class="btn btn-primary btn-sm" id="btnWebOtaCheck" ${state.otaChecking ? 'disabled' : ''}>
-              ${state.otaChecking ? `⏳ ${ui('Syncing...', 'सिंक हो रहा...')}` : `⚡ ${ui('Apply Live OTA Sync', 'लाइव OTA सिंक लागू करें')}`}
+          <div class="settings-action-stack">
+            <button type="button" class="btn btn-ok" id="btnSettingsShareApk">📤 ${ui('Share App (APK)', 'ऐप शेयर करें (APK)')}</button>
+            <button type="button" class="btn" id="btnWebOtaCheck" ${state.otaChecking ? 'disabled' : ''} style="color:var(--brand);border-color:var(--brand);">
+              ${state.otaChecking ? `⏳ ${ui('Applying Instant OTA Update...', 'OTA अपडेट लागू हो रहा है...')}` : `⚡ ${ui('Apply Instant OTA Update', 'तुरंत OTA अपडेट लागू करें')}`}
             </button>
-            <button type="button" class="btn btn-sm" id="btnOpenUnifiedUpdatePopup">
+            <button type="button" class="btn btn-primary" id="btnOpenUnifiedUpdatePopup">
               📦 ${ui('App Update Center (APK)', 'ऐप अपडेट सेंटर (APK)')}
             </button>
           </div>
@@ -4620,20 +4667,40 @@ function renderSettingsModalHtml(): string {
               ? `<div class="ota-progress-track"><div class="ota-progress-fill" style="width:${Math.min(100, Math.max(8, state.otaProgress))}%;"></div></div>`
               : ''
           }
-          ${state.otaStatusText ? `<div style="margin-top:6px;font-size:11.8px;font-weight:700;color:var(--brand);">${esc(state.otaStatusText)}</div>` : ''}
+          ${state.otaStatusText ? `<div style="margin-top:8px;font-size:11.8px;font-weight:700;color:var(--brand);">${esc(state.otaStatusText)}</div>` : ''}
           ${state.updateStatusText ? `<div style="margin-top:6px;font-size:11.8px;color:var(--muted);">${esc(state.updateStatusText)}</div>` : ''}
           ${
             rel
-              ? `<div style="margin-top:9px;padding:10px;border:1px solid var(--border);border-radius:9px;">
+              ? `<div class="settings-version-box" style="margin-top:10px;">
                   <div style="font-weight:800;font-size:12.8px;">${esc(rel.releaseName)} (${esc(rel.tagName)})${rel.publishedAt ? ` · ${esc(rel.publishedAt)}` : ''}</div>
-                  <div style="font-size:11.4px;color:var(--brand);font-weight:700;margin-top:2px;">APK: ${esc(rel.apkName)} (${formatFileBytes(rel.apkSizeBytes)})</div>
-                  <div style="font-size:11.6px;color:var(--muted);margin-top:5px;white-space:pre-wrap;">${esc(rel.releaseNotes)}</div>
-                  <button type="button" class="btn btn-ok btn-sm" id="btnDownloadApkBgSettings" style="width:100%;margin-top:9px;">
+                  <div style="font-size:11.4px;color:var(--brand);font-weight:700;">APK: ${esc(rel.apkName)} (${formatFileBytes(rel.apkSizeBytes)})</div>
+                  <div style="font-size:11.6px;color:var(--muted);white-space:pre-wrap;">${esc(rel.releaseNotes)}</div>
+                  <button type="button" class="btn btn-ok" id="btnDownloadApkBgSettings" style="width:100%;min-height:42px;margin-top:6px;">
                     ⬇ ${ui('Prepare Update in Background (.apk)', 'बैकग्राउंड में अपडेट तैयार करें (.apk)')}
                   </button>
                 </div>`
               : ''
           }
+        </div>
+
+        <!-- 4. Backup & Reset -->
+        <div class="settings-card">
+          <div class="settings-card-head">
+            <h3>🛡️ ${ui('Backup & Reset', 'बैकअप और रीसेट')}</h3>
+          </div>
+          <div class="settings-helper">
+            ${ui('Save or restore your test analytics, chapter completion progress, and saved bookmarks as a portable JSON file.', 'अपना टेस्ट एनालिटिक्स, पूर्ण अध्याय प्रगति और बुकमार्क JSON फ़ाइल में सुरक्षित या रिस्टोर करें।')}
+          </div>
+          <input type="file" id="hiddenWebRestoreInput" accept=".json,application/json" style="display:none;" />
+          <div class="settings-action-stack">
+            <button type="button" class="btn btn-primary" id="btnWebExportBackup">💾 ${ui('Export Progress Backup (JSON)', 'प्रगति बैकअप एक्सपोर्ट करें (JSON)')}</button>
+            <button type="button" class="btn" id="btnWebRestoreBackup">📂 ${ui('Restore Progress Backup', 'बैकअप से प्रगति रिस्टोर करें')}</button>
+            <button type="button" class="btn" id="btnWebClearCache">🧹 ${ui('Clear Cache', 'कैश साफ़ करें')}</button>
+            <button type="button" class="btn settings-danger-btn" id="btnSettingsResetAnalytics">
+              🗑 ${ui('Reset Test Analytics & Progress', 'टेस्ट एनालिटिक्स व प्रगति रीसेट करें')}
+            </button>
+          </div>
+          ${state.backupStatusText ? `<div style="margin-top:8px;font-size:11.8px;font-weight:700;color:var(--ok);">${esc(state.backupStatusText)}</div>` : ''}
         </div>
       </div>
     </div>
@@ -5752,10 +5819,80 @@ function bindEvents(): void {
   document.getElementById('btnWebOtaCheck')?.addEventListener('click', () => {
     void triggerLiveOtaSync();
   });
+  document.getElementById('btnWebExportBackup')?.addEventListener('click', () => {
+    try {
+      const payload = {
+        exportedAt: new Date().toISOString(),
+        app: 'BSEB Topper Studio',
+        settings: state.settings,
+        analytics: state.analytics,
+        bookmarks: state.bookmarks,
+        completedChapters: state.completedChapters,
+        quickRev: state.quickRev,
+      };
+      const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = 'BSEB_Notes_Backup.json';
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+      URL.revokeObjectURL(url);
+      state.backupStatusText = ui('Progress backup exported (BSEB_Notes_Backup.json).', 'प्रगति बैकअप एक्सपोर्ट हो गया (BSEB_Notes_Backup.json)।');
+    } catch {
+      state.backupStatusText = ui('Could not export backup.', 'बैकअप एक्सपोर्ट नहीं हो सका।');
+    }
+    renderApp();
+  });
+  document.getElementById('btnWebRestoreBackup')?.addEventListener('click', () => {
+    (document.getElementById('hiddenWebRestoreInput') as HTMLInputElement | null)?.click();
+  });
+  document.getElementById('hiddenWebRestoreInput')?.addEventListener('change', (ev) => {
+    const file = (ev.target as HTMLInputElement).files?.[0];
+    if (!file) return;
+    const reader = new FileReader();
+    reader.onload = () => {
+      try {
+        const parsed = JSON.parse(String(reader.result || '{}'));
+        if (parsed.settings && typeof parsed.settings === 'object') {
+          state.settings = { ...state.settings, ...parsed.settings };
+          saveSettings(state.settings);
+          applyDocumentTheme(state.settings.themeMode);
+        }
+        if (parsed.analytics && typeof parsed.analytics === 'object') {
+          state.analytics = { ...defaultAnalytics(), ...parsed.analytics };
+          persistAnalytics();
+        }
+        if (Array.isArray(parsed.bookmarks)) {
+          state.bookmarks = parsed.bookmarks;
+          saveBookmarks(state.bookmarks);
+        }
+        if (parsed.completedChapters && typeof parsed.completedChapters === 'object') {
+          state.completedChapters = parsed.completedChapters;
+          saveCompletedChapters(state.completedChapters);
+        }
+        state.backupStatusText = ui('Backup restored successfully.', 'बैकअप सफलतापूर्वक रिस्टोर हो गया।');
+      } catch {
+        state.backupStatusText = ui('Invalid backup JSON file.', 'अमान्य बैकअप JSON फ़ाइल।');
+      }
+      renderApp();
+    };
+    reader.readAsText(file);
+  });
+  document.getElementById('btnWebClearCache')?.addEventListener('click', () => {
+    state.subjectCache.clear();
+    state.modelPaperBanks.clear();
+    state.practiceSetsCatalogCache = null;
+    state.backupStatusText = ui('Temporary cache cleared. Your progress & bookmarks were kept.', 'अस्थायी कैश साफ़ हो गया। आपकी प्रगति व बुकमार्क सुरक्षित हैं।');
+    renderApp();
+  });
   document.getElementById('btnSettingsResetAnalytics')?.addEventListener('click', () => {
     state.analytics = defaultAnalytics();
     persistAnalytics();
-    state.updateStatusText = ui('Test analytics and progress have been reset.', 'टेस्ट एनालिटिक्स व प्रगति रीसेट कर दी गई है।');
+    state.completedChapters = {};
+    saveCompletedChapters(state.completedChapters);
+    state.backupStatusText = ui('Test analytics and chapter progress have been reset.', 'टेस्ट एनालिटिक्स व अध्याय प्रगति रीसेट कर दी गई है।');
     renderApp();
   });
 

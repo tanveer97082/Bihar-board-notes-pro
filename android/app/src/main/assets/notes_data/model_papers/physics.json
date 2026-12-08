@@ -35,7 +35,7 @@
         ],
         "correctIndex": 2,
         "explanation": "बल-आघूर्ण τ = pE sinθ होता है। θ = 90° पर sin90° = 1 होने से τ अधिकतम (= pE) होता है।",
-        "explanationEn": "Torque τ = pE sinθ. At θ = 90°, sin90° = 1, giving maximum torque τ_max = pE.",
+        "explanationEn": "Torque τ = pE sinθ. At θ = 90°, sin90° = 1, giving maximum torque τₘₐₓ = pE.",
         "id": "bseb-physics-2027-m1"
       },
       {
@@ -358,7 +358,7 @@
           "4 : 1"
         ],
         "correctIndex": 1,
-        "explanation": "E_axial = 2p/(4πε₀r³) तथा E_equatorial = p/(4πε₀r³), अतः अनुपात 2 : 1 होता है।",
+        "explanation": "Eₐₓᵢₐₗ = 2p/(4πε₀r³) तथा E_equatorial = p/(4πε₀r³), अतः अनुपात 2 : 1 होता है।",
         "questionEn": "The ratio of electric field intensities due to a short electric dipole at axial and equatorial positions at equal distance r is:",
         "optionsEn": [
           "1 : 2",
@@ -366,7 +366,7 @@
           "1 : 4",
           "4 : 1"
         ],
-        "explanationEn": "E_axial = 2p/(4πε₀r³) and E_equatorial = p/(4πε₀r³), so the ratio is 2 : 1.",
+        "explanationEn": "Eₐₓᵢₐₗ = 2p/(4πε₀r³) and E_equatorial = p/(4πε₀r³), so the ratio is 2 : 1.",
         "variants": [],
         "chapterId": 1,
         "chapterTitle": "विद्युत आवेश तथा क्षेत्र",
@@ -385,7 +385,7 @@
           "K² गुना बढ़ जाता है"
         ],
         "correctIndex": 1,
-        "explanation": "F_medium = F_air / K, चूँकि परावैद्युत के लिए K > 1, इसलिए बल K गुना कम हो जाता है।",
+        "explanation": "F_medium = Fₐᵢᵣ / K, चूँकि परावैद्युत के लिए K > 1, इसलिए बल K गुना कम हो जाता है।",
         "questionEn": "If a medium of dielectric constant K replaces air between two point charges, the electrostatic force between them:",
         "optionsEn": [
           "Increases K times",
@@ -393,7 +393,7 @@
           "Remains unchanged",
           "Increases K² times"
         ],
-        "explanationEn": "F_medium = F_air/K; since K > 1 for dielectrics, the force decreases by a factor of K.",
+        "explanationEn": "F_medium = Fₐᵢᵣ/K; since K > 1 for dielectrics, the force decreases by a factor of K.",
         "variants": [],
         "chapterId": 1,
         "chapterTitle": "विद्युत आवेश तथा क्षेत्र",
@@ -1842,11 +1842,11 @@
         "questionEn": "Define power factor and wattless current in an alternating current (AC) circuit.",
         "answerPoints": [
           "शक्ति गुणांक cosφ = R / Z (वास्तविक शक्ति एवं आभासी शक्ति का अनुपात) होता है।",
-          "शुद्ध प्रेरक या शुद्ध संधारित्र परिपथ में φ = 90° होने से औसत शक्ति P = V_rms·I_rms·cos90° = 0 होती है; इस स्थिति में प्रवाहित धारा को वाटहीन धारा कहते हैं।"
+          "शुद्ध प्रेरक या शुद्ध संधारित्र परिपथ में φ = 90° होने से औसत शक्ति P = Vᵣₘₛ·Iᵣₘₛ·cos90° = 0 होती है; इस स्थिति में प्रवाहित धारा को वाटहीन धारा कहते हैं।"
         ],
         "answerPointsEn": [
           "Power factor cosφ = R / Z is the ratio of true power to apparent power in an AC circuit.",
-          "In a purely inductive or capacitive circuit (φ = 90°), average power P = V_rms·I_rms·cos90° = 0; the current flowing without power dissipation is wattless current."
+          "In a purely inductive or capacitive circuit (φ = 90°), average power P = Vᵣₘₛ·Iᵣₘₛ·cos90° = 0; the current flowing without power dissipation is wattless current."
         ],
         "id": "bseb-physics-2027-s1"
       },
@@ -2252,12 +2252,12 @@
         "marks": 5,
         "question": "वैद्युत द्विध्रुव के कारण अक्षीय स्थिति (Axial Position) तथा निरक्षीय स्थिति (Equatorial Position) में किसी बिंदु पर वैद्युत क्षेत्र की तीव्रता का व्यंजक प्राप्त करें।",
         "answerPoints": [
-          "1. अक्षीय स्थिति: -q तथा +q आवेशों (दूरी 2l) के मध्य बिंदु O से अक्ष पर r दूरी पर बिंदु S लेने पर E₁ = q/[4πε₀(r-l)²] तथा E₂ = q/[4πε₀(r+l)²] विपरीत दिशा में हैं। परिणामी E = E₁ - E₂ = (1/4πε₀) · [2pr / (r² - l²)²]। यदि r >> l, तो E_axial = (1/4πε₀) · (2p / r³)।",
+          "1. अक्षीय स्थिति: -q तथा +q आवेशों (दूरी 2l) के मध्य बिंदु O से अक्ष पर r दूरी पर बिंदु S लेने पर E₁ = q/[4πε₀(r-l)²] तथा E₂ = q/[4πε₀(r+l)²] विपरीत दिशा में हैं। परिणामी E = E₁ - E₂ = (1/4πε₀) · [2pr / (r² - l²)²]। यदि r >> l, तो Eₐₓᵢₐₗ = (1/4πε₀) · (2p / r³)।",
           "2. निरक्षीय स्थिति: लंबअर्द्धक पर r दूरी पर बिंदु P लेने पर E₁ व E₂ के ऊर्ध्वाधर घटक (E sinθ) निरस्त हो जाते हैं तथा क्षैतिज घटक जुड़कर E = 2E₁ cosθ = (1/4πε₀) · [p / (r² + l²)^(3/2)] देते हैं। यदि r >> l, तो E_equatorial = (1/4πε₀) · (p / r³)।"
         ],
         "questionEn": "Derive expressions for electric field intensity due to an electric dipole at axial and equatorial positions.",
         "answerPointsEn": [
-          "1. Axial position: At distance r from center O of dipole (-q, +q of length 2l), E₁ = q/[4πε₀(r-l)²] and E₂ = q/[4πε₀(r+l)²] oppose each other. Net E = E₁ - E₂ = (1/4πε₀)·[2pr/(r²-l²)²]. For r >> l, E_axial = (1/4πε₀)·(2p/r³).",
+          "1. Axial position: At distance r from center O of dipole (-q, +q of length 2l), E₁ = q/[4πε₀(r-l)²] and E₂ = q/[4πε₀(r+l)²] oppose each other. Net E = E₁ - E₂ = (1/4πε₀)·[2pr/(r²-l²)²]. For r >> l, Eₐₓᵢₐₗ = (1/4πε₀)·(2p/r³).",
           "2. Equatorial position: At perpendicular bisector distance r, vertical components (E sinθ) cancel and horizontal components add: E = 2E₁ cosθ = (1/4πε₀)·[p/(r²+l²)^(3/2)]. For r >> l, E_equatorial = (1/4πε₀)·(p/r³)."
         ],
         "variants": [],
@@ -2408,7 +2408,7 @@
           "K² गुना बढ़ जाता है"
         ],
         "correctIndex": 1,
-        "explanation": "F_medium = F_air / K, चूँकि परावैद्युत के लिए K > 1, इसलिए बल K गुना कम हो जाता है।",
+        "explanation": "F_medium = Fₐᵢᵣ / K, चूँकि परावैद्युत के लिए K > 1, इसलिए बल K गुना कम हो जाता है।",
         "questionEn": "If a medium of dielectric constant K replaces air between two point charges, the electrostatic force between them:",
         "optionsEn": [
           "Increases K times",
@@ -2416,7 +2416,7 @@
           "Remains unchanged",
           "Increases K² times"
         ],
-        "explanationEn": "F_medium = F_air/K; since K > 1 for dielectrics, the force decreases by a factor of K.",
+        "explanationEn": "F_medium = Fₐᵢᵣ/K; since K > 1 for dielectrics, the force decreases by a factor of K.",
         "variants": [],
         "chapterId": 1,
         "chapterTitle": "विद्युत आवेश तथा क्षेत्र",
@@ -3133,7 +3133,7 @@
           "4 : 1"
         ],
         "correctIndex": 1,
-        "explanation": "E_axial = 2p/(4πε₀r³) तथा E_equatorial = p/(4πε₀r³), अतः अनुपात 2 : 1 होता है।",
+        "explanation": "Eₐₓᵢₐₗ = 2p/(4πε₀r³) तथा E_equatorial = p/(4πε₀r³), अतः अनुपात 2 : 1 होता है।",
         "questionEn": "The ratio of electric field intensities due to a short electric dipole at axial and equatorial positions at equal distance r is:",
         "optionsEn": [
           "1 : 2",
@@ -3141,7 +3141,7 @@
           "1 : 4",
           "4 : 1"
         ],
-        "explanationEn": "E_axial = 2p/(4πε₀r³) and E_equatorial = p/(4πε₀r³), so the ratio is 2 : 1.",
+        "explanationEn": "Eₐₓᵢₐₗ = 2p/(4πε₀r³) and E_equatorial = p/(4πε₀r³), so the ratio is 2 : 1.",
         "variants": [],
         "chapterId": 1,
         "chapterTitle": "विद्युत आवेश तथा क्षेत्र",
@@ -3475,23 +3475,23 @@
       {
         "id": "bseb-physics-2026-m45",
         "year": "BSEB 2013, 2017, 2021, 2025",
-        "question": "आपेक्षिक चुम्बकशीलता (μ_r) तथा चुम्बकीय प्रवृत्ति (χ_m) के बीच सही संबंध है:",
+        "question": "आपेक्षिक चुम्बकशीलता (μᵣ) तथा चुम्बकीय प्रवृत्ति (χₘ) के बीच सही संबंध है:",
         "options": [
-          "μ_r = 1 + χ_m",
-          "μ_r = 1 - χ_m",
-          "χ_m = 1 + μ_r",
-          "μ_r = μ₀ · χ_m"
+          "μᵣ = 1 + χₘ",
+          "μᵣ = 1 - χₘ",
+          "χₘ = 1 + μᵣ",
+          "μᵣ = μ₀ · χₘ"
         ],
         "correctIndex": 0,
-        "explanation": "B = μ₀(H + I) = μ₀H(1 + χ_m) से μ / μ₀ = μ_r = 1 + χ_m प्राप्त होता है।",
-        "questionEn": "The correct relation between relative permeability (μᵣ) and magnetic susceptibility (χ_m) is:",
+        "explanation": "B = μ₀(H + I) = μ₀H(1 + χₘ) से μ / μ₀ = μᵣ = 1 + χₘ प्राप्त होता है।",
+        "questionEn": "The correct relation between relative permeability (μᵣ) and magnetic susceptibility (χₘ) is:",
         "optionsEn": [
-          "μᵣ = 1 + χ_m",
-          "μᵣ = 1 - χ_m",
-          "χ_m = 1 + μᵣ",
-          "μᵣ = μ₀ · χ_m"
+          "μᵣ = 1 + χₘ",
+          "μᵣ = 1 - χₘ",
+          "χₘ = 1 + μᵣ",
+          "μᵣ = μ₀ · χₘ"
         ],
-        "explanationEn": "From B = μ₀(H + I) = μ₀H(1 + χ_m), we get μᵣ = 1 + χ_m.",
+        "explanationEn": "From B = μ₀(H + I) = μ₀H(1 + χₘ), we get μᵣ = 1 + χₘ.",
         "variants": [],
         "chapterId": 5,
         "chapterTitle": "चुंबकत्व एवं द्रव्य",
@@ -4497,12 +4497,12 @@
         "marks": 5,
         "question": "वैद्युत द्विध्रुव के कारण अक्षीय स्थिति (Axial Position) तथा निरक्षीय स्थिति (Equatorial Position) में किसी बिंदु पर वैद्युत क्षेत्र की तीव्रता का व्यंजक प्राप्त करें।",
         "answerPoints": [
-          "1. अक्षीय स्थिति: -q तथा +q आवेशों (दूरी 2l) के मध्य बिंदु O से अक्ष पर r दूरी पर बिंदु S लेने पर E₁ = q/[4πε₀(r-l)²] तथा E₂ = q/[4πε₀(r+l)²] विपरीत दिशा में हैं। परिणामी E = E₁ - E₂ = (1/4πε₀) · [2pr / (r² - l²)²]। यदि r >> l, तो E_axial = (1/4πε₀) · (2p / r³)।",
+          "1. अक्षीय स्थिति: -q तथा +q आवेशों (दूरी 2l) के मध्य बिंदु O से अक्ष पर r दूरी पर बिंदु S लेने पर E₁ = q/[4πε₀(r-l)²] तथा E₂ = q/[4πε₀(r+l)²] विपरीत दिशा में हैं। परिणामी E = E₁ - E₂ = (1/4πε₀) · [2pr / (r² - l²)²]। यदि r >> l, तो Eₐₓᵢₐₗ = (1/4πε₀) · (2p / r³)।",
           "2. निरक्षीय स्थिति: लंबअर्द्धक पर r दूरी पर बिंदु P लेने पर E₁ व E₂ के ऊर्ध्वाधर घटक (E sinθ) निरस्त हो जाते हैं तथा क्षैतिज घटक जुड़कर E = 2E₁ cosθ = (1/4πε₀) · [p / (r² + l²)^(3/2)] देते हैं। यदि r >> l, तो E_equatorial = (1/4πε₀) · (p / r³)।"
         ],
         "questionEn": "Derive expressions for electric field intensity due to an electric dipole at axial and equatorial positions.",
         "answerPointsEn": [
-          "1. Axial position: At distance r from center O of dipole (-q, +q of length 2l), E₁ = q/[4πε₀(r-l)²] and E₂ = q/[4πε₀(r+l)²] oppose each other. Net E = E₁ - E₂ = (1/4πε₀)·[2pr/(r²-l²)²]. For r >> l, E_axial = (1/4πε₀)·(2p/r³).",
+          "1. Axial position: At distance r from center O of dipole (-q, +q of length 2l), E₁ = q/[4πε₀(r-l)²] and E₂ = q/[4πε₀(r+l)²] oppose each other. Net E = E₁ - E₂ = (1/4πε₀)·[2pr/(r²-l²)²]. For r >> l, Eₐₓᵢₐₗ = (1/4πε₀)·(2p/r³).",
           "2. Equatorial position: At perpendicular bisector distance r, vertical components (E sinθ) cancel and horizontal components add: E = 2E₁ cosθ = (1/4πε₀)·[p/(r²+l²)^(3/2)]. For r >> l, E_equatorial = (1/4πε₀)·(p/r³)."
         ],
         "variants": [],
@@ -4630,7 +4630,7 @@
           "4 : 1"
         ],
         "correctIndex": 1,
-        "explanation": "E_axial = 2p/(4πε₀r³) तथा E_equatorial = p/(4πε₀r³), अतः अनुपात 2 : 1 होता है।",
+        "explanation": "Eₐₓᵢₐₗ = 2p/(4πε₀r³) तथा E_equatorial = p/(4πε₀r³), अतः अनुपात 2 : 1 होता है।",
         "questionEn": "The ratio of electric field intensities due to a short electric dipole at axial and equatorial positions at equal distance r is:",
         "optionsEn": [
           "1 : 2",
@@ -4638,7 +4638,7 @@
           "1 : 4",
           "4 : 1"
         ],
-        "explanationEn": "E_axial = 2p/(4πε₀r³) and E_equatorial = p/(4πε₀r³), so the ratio is 2 : 1.",
+        "explanationEn": "Eₐₓᵢₐₗ = 2p/(4πε₀r³) and E_equatorial = p/(4πε₀r³), so the ratio is 2 : 1.",
         "variants": [],
         "chapterId": 1,
         "chapterTitle": "विद्युत आवेश तथा क्षेत्र",
@@ -4772,23 +4772,23 @@
       {
         "id": "bseb-physics-2025-m7",
         "year": "BSEB 2013, 2017, 2021, 2025",
-        "question": "आपेक्षिक चुम्बकशीलता (μ_r) तथा चुम्बकीय प्रवृत्ति (χ_m) के बीच सही संबंध है:",
+        "question": "आपेक्षिक चुम्बकशीलता (μᵣ) तथा चुम्बकीय प्रवृत्ति (χₘ) के बीच सही संबंध है:",
         "options": [
-          "μ_r = 1 + χ_m",
-          "μ_r = 1 - χ_m",
-          "χ_m = 1 + μ_r",
-          "μ_r = μ₀ · χ_m"
+          "μᵣ = 1 + χₘ",
+          "μᵣ = 1 - χₘ",
+          "χₘ = 1 + μᵣ",
+          "μᵣ = μ₀ · χₘ"
         ],
         "correctIndex": 0,
-        "explanation": "B = μ₀(H + I) = μ₀H(1 + χ_m) से μ / μ₀ = μ_r = 1 + χ_m प्राप्त होता है।",
-        "questionEn": "The correct relation between relative permeability (μᵣ) and magnetic susceptibility (χ_m) is:",
+        "explanation": "B = μ₀(H + I) = μ₀H(1 + χₘ) से μ / μ₀ = μᵣ = 1 + χₘ प्राप्त होता है।",
+        "questionEn": "The correct relation between relative permeability (μᵣ) and magnetic susceptibility (χₘ) is:",
         "optionsEn": [
-          "μᵣ = 1 + χ_m",
-          "μᵣ = 1 - χ_m",
-          "χ_m = 1 + μᵣ",
-          "μᵣ = μ₀ · χ_m"
+          "μᵣ = 1 + χₘ",
+          "μᵣ = 1 - χₘ",
+          "χₘ = 1 + μᵣ",
+          "μᵣ = μ₀ · χₘ"
         ],
-        "explanationEn": "From B = μ₀(H + I) = μ₀H(1 + χ_m), we get μᵣ = 1 + χ_m.",
+        "explanationEn": "From B = μ₀(H + I) = μ₀H(1 + χₘ), we get μᵣ = 1 + χₘ.",
         "variants": [],
         "chapterId": 5,
         "chapterTitle": "चुंबकत्व एवं द्रव्य",
@@ -5855,7 +5855,7 @@
           "K² गुना बढ़ जाता है"
         ],
         "correctIndex": 1,
-        "explanation": "F_medium = F_air / K, चूँकि परावैद्युत के लिए K > 1, इसलिए बल K गुना कम हो जाता है।",
+        "explanation": "F_medium = Fₐᵢᵣ / K, चूँकि परावैद्युत के लिए K > 1, इसलिए बल K गुना कम हो जाता है।",
         "questionEn": "If a medium of dielectric constant K replaces air between two point charges, the electrostatic force between them:",
         "optionsEn": [
           "Increases K times",
@@ -5863,7 +5863,7 @@
           "Remains unchanged",
           "Increases K² times"
         ],
-        "explanationEn": "F_medium = F_air/K; since K > 1 for dielectrics, the force decreases by a factor of K.",
+        "explanationEn": "F_medium = Fₐᵢᵣ/K; since K > 1 for dielectrics, the force decreases by a factor of K.",
         "variants": [],
         "chapterId": 1,
         "chapterTitle": "विद्युत आवेश तथा क्षेत्र",
@@ -6690,7 +6690,7 @@
         ],
         "questionEn": "Define mass defect and nuclear binding energy.",
         "answerPointsEn": [
-          "Mass defect (Δm): Difference between total mass of constituent nucleons and actual nuclear mass: Δm = [Zm_p + (A-Z)mₙ] - M.",
+          "Mass defect (Δm): Difference between total mass of constituent nucleons and actual nuclear mass: Δm = [Zmₚ + (A-Z)mₙ] - M.",
           "Binding energy (BE): Minimum energy required to separate all nucleons to infinity (BE = Δm·c² = Δm × 931.5 MeV)."
         ],
         "variants": [],
@@ -7839,8 +7839,8 @@
           "4 fₘ"
         ],
         "correctIndex": 0,
-        "explanation": "AM में ऊपरी व निचले पार्श्व बैंड (fc + fₘ तथा fc - fₘ) होते हैं, अतः बैंडविड्थ = 2f_m।",
-        "explanationEn": "AM has upper (fc + fₘ) and lower (fc - fₘ) sidebands, giving bandwidth = 2f_m.",
+        "explanation": "AM में ऊपरी व निचले पार्श्व बैंड (fc + fₘ तथा fc - fₘ) होते हैं, अतः बैंडविड्थ = 2fₘ।",
+        "explanationEn": "AM has upper (fc + fₘ) and lower (fc - fₘ) sidebands, giving bandwidth = 2fₘ.",
         "chapterId": 15,
         "chapterTitle": "संचार व्यवस्था",
         "chapterTitleEn": "Communication Systems"
@@ -8098,7 +8098,7 @@
       {
         "id": "bseb-physics-2024-m50",
         "year": "BSEB 2014, 2018, 2022, 2025",
-        "question": "निम्नलिखित में से किस पदार्थ की चुम्बकीय प्रवृत्ति (χ_m) ऋणात्मक होती है?",
+        "question": "निम्नलिखित में से किस पदार्थ की चुम्बकीय प्रवृत्ति (χₘ) ऋणात्मक होती है?",
         "options": [
           "प्रतिचुम्बकीय पदार्थ (जैसे ताँबा, बिस्मथ, जल)",
           "अनुचुम्बकीय पदार्थ (जैसे ऐलुमिनियम)",
@@ -8106,15 +8106,15 @@
           "निर्वात"
         ],
         "correctIndex": 0,
-        "explanation": "प्रतिचुम्बकीय पदार्थ बाह्य चुम्बकीय क्षेत्र से प्रतिकर्षित होते हैं और इनकी चुम्बकीय प्रवृत्ति ऋणात्मक तथा μ_r < 1 होती है।",
-        "questionEn": "Which of the following materials has negative magnetic susceptibility (χ_m)?",
+        "explanation": "प्रतिचुम्बकीय पदार्थ बाह्य चुम्बकीय क्षेत्र से प्रतिकर्षित होते हैं और इनकी चुम्बकीय प्रवृत्ति ऋणात्मक तथा μᵣ < 1 होती है।",
+        "questionEn": "Which of the following materials has negative magnetic susceptibility (χₘ)?",
         "optionsEn": [
           "Diamagnetic (e.g., Cu, Bi, Water)",
           "Paramagnetic (e.g., Al)",
           "Ferromagnetic (e.g., Fe)",
           "Vacuum"
         ],
-        "explanationEn": "Diamagnetic substances are weakly repelled by magnetic fields and have negative χ_m and μᵣ < 1.",
+        "explanationEn": "Diamagnetic substances are weakly repelled by magnetic fields and have negative χₘ and μᵣ < 1.",
         "variants": [],
         "chapterId": 5,
         "chapterTitle": "चुंबकत्व एवं द्रव्य",
@@ -8206,7 +8206,7 @@
           "4 : 1"
         ],
         "correctIndex": 1,
-        "explanation": "E_axial = 2p/(4πε₀r³) तथा E_equatorial = p/(4πε₀r³), अतः अनुपात 2 : 1 होता है।",
+        "explanation": "Eₐₓᵢₐₗ = 2p/(4πε₀r³) तथा E_equatorial = p/(4πε₀r³), अतः अनुपात 2 : 1 होता है।",
         "questionEn": "The ratio of electric field intensities due to a short electric dipole at axial and equatorial positions at equal distance r is:",
         "optionsEn": [
           "1 : 2",
@@ -8214,7 +8214,7 @@
           "1 : 4",
           "4 : 1"
         ],
-        "explanationEn": "E_axial = 2p/(4πε₀r³) and E_equatorial = p/(4πε₀r³), so the ratio is 2 : 1.",
+        "explanationEn": "Eₐₓᵢₐₗ = 2p/(4πε₀r³) and E_equatorial = p/(4πε₀r³), so the ratio is 2 : 1.",
         "variants": [],
         "chapterId": 1,
         "chapterTitle": "विद्युत आवेश तथा क्षेत्र",
@@ -8381,7 +8381,7 @@
           "K² गुना बढ़ जाता है"
         ],
         "correctIndex": 1,
-        "explanation": "F_medium = F_air / K, चूँकि परावैद्युत के लिए K > 1, इसलिए बल K गुना कम हो जाता है।",
+        "explanation": "F_medium = Fₐᵢᵣ / K, चूँकि परावैद्युत के लिए K > 1, इसलिए बल K गुना कम हो जाता है।",
         "questionEn": "If a medium of dielectric constant K replaces air between two point charges, the electrostatic force between them:",
         "optionsEn": [
           "Increases K times",
@@ -8389,7 +8389,7 @@
           "Remains unchanged",
           "Increases K² times"
         ],
-        "explanationEn": "F_medium = F_air/K; since K > 1 for dielectrics, the force decreases by a factor of K.",
+        "explanationEn": "F_medium = Fₐᵢᵣ/K; since K > 1 for dielectrics, the force decreases by a factor of K.",
         "variants": [],
         "chapterId": 1,
         "chapterTitle": "विद्युत आवेश तथा क्षेत्र",
@@ -8900,7 +8900,7 @@
         ],
         "questionEn": "Define mass defect and nuclear binding energy.",
         "answerPointsEn": [
-          "Mass defect (Δm): Difference between total mass of constituent nucleons and actual nuclear mass: Δm = [Zm_p + (A-Z)mₙ] - M.",
+          "Mass defect (Δm): Difference between total mass of constituent nucleons and actual nuclear mass: Δm = [Zmₚ + (A-Z)mₙ] - M.",
           "Binding energy (BE): Minimum energy required to separate all nucleons to infinity (BE = Δm·c² = Δm × 931.5 MeV)."
         ],
         "variants": [],
@@ -9413,8 +9413,8 @@
         "year": "BSEB 2012, 2016, 2020, 2024",
         "question": "आइंस्टीन का प्रकाश-वैद्युत समीकरण (Photoelectric Equation) है:",
         "options": [
-          "(1/2)mv_max² = hν - Φ₀",
-          "(1/2)mv_max² = hν + Φ₀",
+          "(1/2)mvₘₐₓ² = hν - Φ₀",
+          "(1/2)mvₘₐₓ² = hν + Φ₀",
           "Φ₀ = hν + Kₘₐₓ",
           "E = mc²"
         ],
@@ -9422,8 +9422,8 @@
         "explanation": "फोटॉन की ऊर्जा hν कार्यफलन Φ₀ तथा अधिकतम गतिज ऊर्जा Kₘₐₓ के योग के बराबर होती है।",
         "questionEn": "Einstein's photoelectric equation is:",
         "optionsEn": [
-          "(1/2)mv_max² = hν - Φ₀",
-          "(1/2)mv_max² = hν + Φ₀",
+          "(1/2)mvₘₐₓ² = hν - Φ₀",
+          "(1/2)mvₘₐₓ² = hν + Φ₀",
           "Φ₀ = hν + Kₘₐₓ",
           "E = mc²"
         ],
@@ -9577,8 +9577,8 @@
           "4 fₘ"
         ],
         "correctIndex": 0,
-        "explanation": "AM में ऊपरी व निचले पार्श्व बैंड (fc + fₘ तथा fc - fₘ) होते हैं, अतः बैंडविड्थ = 2f_m।",
-        "explanationEn": "AM has upper (fc + fₘ) and lower (fc - fₘ) sidebands, giving bandwidth = 2f_m.",
+        "explanation": "AM में ऊपरी व निचले पार्श्व बैंड (fc + fₘ तथा fc - fₘ) होते हैं, अतः बैंडविड्थ = 2fₘ।",
+        "explanationEn": "AM has upper (fc + fₘ) and lower (fc - fₘ) sidebands, giving bandwidth = 2fₘ.",
         "chapterId": 15,
         "chapterTitle": "संचार व्यवस्था",
         "chapterTitleEn": "Communication Systems"
@@ -9794,7 +9794,7 @@
           "K² गुना बढ़ जाता है"
         ],
         "correctIndex": 1,
-        "explanation": "F_medium = F_air / K, चूँकि परावैद्युत के लिए K > 1, इसलिए बल K गुना कम हो जाता है।",
+        "explanation": "F_medium = Fₐᵢᵣ / K, चूँकि परावैद्युत के लिए K > 1, इसलिए बल K गुना कम हो जाता है।",
         "questionEn": "If a medium of dielectric constant K replaces air between two point charges, the electrostatic force between them:",
         "optionsEn": [
           "Increases K times",
@@ -9802,7 +9802,7 @@
           "Remains unchanged",
           "Increases K² times"
         ],
-        "explanationEn": "F_medium = F_air/K; since K > 1 for dielectrics, the force decreases by a factor of K.",
+        "explanationEn": "F_medium = Fₐᵢᵣ/K; since K > 1 for dielectrics, the force decreases by a factor of K.",
         "variants": [],
         "chapterId": 1,
         "chapterTitle": "विद्युत आवेश तथा क्षेत्र",
@@ -10211,7 +10211,7 @@
       {
         "id": "bseb-physics-2023-m45",
         "year": "BSEB 2014, 2018, 2022, 2025",
-        "question": "निम्नलिखित में से किस पदार्थ की चुम्बकीय प्रवृत्ति (χ_m) ऋणात्मक होती है?",
+        "question": "निम्नलिखित में से किस पदार्थ की चुम्बकीय प्रवृत्ति (χₘ) ऋणात्मक होती है?",
         "options": [
           "प्रतिचुम्बकीय पदार्थ (जैसे ताँबा, बिस्मथ, जल)",
           "अनुचुम्बकीय पदार्थ (जैसे ऐलुमिनियम)",
@@ -10219,15 +10219,15 @@
           "निर्वात"
         ],
         "correctIndex": 0,
-        "explanation": "प्रतिचुम्बकीय पदार्थ बाह्य चुम्बकीय क्षेत्र से प्रतिकर्षित होते हैं और इनकी चुम्बकीय प्रवृत्ति ऋणात्मक तथा μ_r < 1 होती है।",
-        "questionEn": "Which of the following materials has negative magnetic susceptibility (χ_m)?",
+        "explanation": "प्रतिचुम्बकीय पदार्थ बाह्य चुम्बकीय क्षेत्र से प्रतिकर्षित होते हैं और इनकी चुम्बकीय प्रवृत्ति ऋणात्मक तथा μᵣ < 1 होती है।",
+        "questionEn": "Which of the following materials has negative magnetic susceptibility (χₘ)?",
         "optionsEn": [
           "Diamagnetic (e.g., Cu, Bi, Water)",
           "Paramagnetic (e.g., Al)",
           "Ferromagnetic (e.g., Fe)",
           "Vacuum"
         ],
-        "explanationEn": "Diamagnetic substances are weakly repelled by magnetic fields and have negative χ_m and μᵣ < 1.",
+        "explanationEn": "Diamagnetic substances are weakly repelled by magnetic fields and have negative χₘ and μᵣ < 1.",
         "variants": [],
         "chapterId": 5,
         "chapterTitle": "चुंबकत्व एवं द्रव्य",
@@ -10436,23 +10436,23 @@
       {
         "id": "bseb-physics-2023-m54",
         "year": "BSEB 2013, 2017, 2021, 2025",
-        "question": "आपेक्षिक चुम्बकशीलता (μ_r) तथा चुम्बकीय प्रवृत्ति (χ_m) के बीच सही संबंध है:",
+        "question": "आपेक्षिक चुम्बकशीलता (μᵣ) तथा चुम्बकीय प्रवृत्ति (χₘ) के बीच सही संबंध है:",
         "options": [
-          "μ_r = 1 + χ_m",
-          "μ_r = 1 - χ_m",
-          "χ_m = 1 + μ_r",
-          "μ_r = μ₀ · χ_m"
+          "μᵣ = 1 + χₘ",
+          "μᵣ = 1 - χₘ",
+          "χₘ = 1 + μᵣ",
+          "μᵣ = μ₀ · χₘ"
         ],
         "correctIndex": 0,
-        "explanation": "B = μ₀(H + I) = μ₀H(1 + χ_m) से μ / μ₀ = μ_r = 1 + χ_m प्राप्त होता है।",
-        "questionEn": "The correct relation between relative permeability (μᵣ) and magnetic susceptibility (χ_m) is:",
+        "explanation": "B = μ₀(H + I) = μ₀H(1 + χₘ) से μ / μ₀ = μᵣ = 1 + χₘ प्राप्त होता है।",
+        "questionEn": "The correct relation between relative permeability (μᵣ) and magnetic susceptibility (χₘ) is:",
         "optionsEn": [
-          "μᵣ = 1 + χ_m",
-          "μᵣ = 1 - χ_m",
-          "χ_m = 1 + μᵣ",
-          "μᵣ = μ₀ · χ_m"
+          "μᵣ = 1 + χₘ",
+          "μᵣ = 1 - χₘ",
+          "χₘ = 1 + μᵣ",
+          "μᵣ = μ₀ · χₘ"
         ],
-        "explanationEn": "From B = μ₀(H + I) = μ₀H(1 + χ_m), we get μᵣ = 1 + χ_m.",
+        "explanationEn": "From B = μ₀(H + I) = μ₀H(1 + χₘ), we get μᵣ = 1 + χₘ.",
         "variants": [],
         "chapterId": 5,
         "chapterTitle": "चुंबकत्व एवं द्रव्य",
@@ -10914,15 +10914,15 @@
         "id": "bseb-physics-2023-s4",
         "year": "BSEB 2014, 2018, 2022, 2025",
         "marks": 2,
-        "question": "चुम्बकीय प्रवृत्ति (χ_m) तथा आपेक्षिक चुम्बकशीलता (μ_r) को परिभाषित करें एवं इनमें संबंध लिखें।",
+        "question": "चुम्बकीय प्रवृत्ति (χₘ) तथा आपेक्षिक चुम्बकशीलता (μᵣ) को परिभाषित करें एवं इनमें संबंध लिखें।",
         "answerPoints": [
-          "चुम्बकीय प्रवृत्ति: पदार्थ में उत्पन्न चुम्बकन तीव्रता (I) तथा चुम्बकन क्षेत्र (H) का अनुपात (χ_m = I / H)।",
-          "आपेक्षिक चुम्बकशीलता: माध्यम की चुम्बकशीलता (μ) तथा निर्वात की चुम्बकशीलता (μ₀) का अनुपात (μ_r = μ / μ₀)। संबंध: μ_r = 1 + χ_m।"
+          "चुम्बकीय प्रवृत्ति: पदार्थ में उत्पन्न चुम्बकन तीव्रता (I) तथा चुम्बकन क्षेत्र (H) का अनुपात (χₘ = I / H)।",
+          "आपेक्षिक चुम्बकशीलता: माध्यम की चुम्बकशीलता (μ) तथा निर्वात की चुम्बकशीलता (μ₀) का अनुपात (μᵣ = μ / μ₀)। संबंध: μᵣ = 1 + χₘ।"
         ],
-        "questionEn": "Define magnetic susceptibility (χ_m) and relative permeability (μᵣ) and relate them.",
+        "questionEn": "Define magnetic susceptibility (χₘ) and relative permeability (μᵣ) and relate them.",
         "answerPointsEn": [
-          "Magnetic susceptibility: Ratio of intensity of magnetization (I) to magnetizing field (H): χ_m = I/H.",
-          "Relative permeability: Ratio μᵣ = μ/μ₀. Relation: μᵣ = 1 + χ_m."
+          "Magnetic susceptibility: Ratio of intensity of magnetization (I) to magnetizing field (H): χₘ = I/H.",
+          "Relative permeability: Ratio μᵣ = μ/μ₀. Relation: μᵣ = 1 + χₘ."
         ],
         "variants": [],
         "chapterId": 5,
@@ -11030,7 +11030,7 @@
         ],
         "questionEn": "Define mass defect and nuclear binding energy.",
         "answerPointsEn": [
-          "Mass defect (Δm): Difference between total mass of constituent nucleons and actual nuclear mass: Δm = [Zm_p + (A-Z)mₙ] - M.",
+          "Mass defect (Δm): Difference between total mass of constituent nucleons and actual nuclear mass: Δm = [Zmₚ + (A-Z)mₙ] - M.",
           "Binding energy (BE): Minimum energy required to separate all nucleons to infinity (BE = Δm·c² = Δm × 931.5 MeV)."
         ],
         "variants": [],
@@ -11299,15 +11299,15 @@
         "marks": 5,
         "question": "प्रतिचुम्बकीय, अनुचुम्बकीय तथा लौहचुम्बकीय पदार्थों के गुणों की तुलना उदाहरण सहित करें।",
         "answerPoints": [
-          "1. प्रतिचुम्बकीय (Bi, Cu, Au, जल): बाह्य चुम्बकीय क्षेत्र में विपरीत दिशा में क्षीण चुम्बकित होते हैं, असमान क्षेत्र में अधिक से कम तीव्रता की ओर जाते हैं, χ_m अल्प ऋणात्मक तथा 0 ≤ μ_r < 1 होती है।",
-          "2. अनुचुम्बकीय (Al, Na, Pt, O₂): क्षेत्र की दिशा में क्षीण चुम्बकित होते हैं, χ_m अल्प धनात्मक व μ_r > 1 होती है तथा क्यूरी नियम (χ_m ∝ 1/T) का पालन करते हैं।",
-          "3. लौहचुम्बकीय (Fe, Ni, Co): क्षेत्र की दिशा में प्रबल रूप से चुम्बकित होते हैं, इनमें डोमेन संरचना होती है, χ_m अत्यधिक धनात्मक (10³–10⁵) व μ_r >> 1 होती है।"
+          "1. प्रतिचुम्बकीय (Bi, Cu, Au, जल): बाह्य चुम्बकीय क्षेत्र में विपरीत दिशा में क्षीण चुम्बकित होते हैं, असमान क्षेत्र में अधिक से कम तीव्रता की ओर जाते हैं, χₘ अल्प ऋणात्मक तथा 0 ≤ μᵣ < 1 होती है।",
+          "2. अनुचुम्बकीय (Al, Na, Pt, O₂): क्षेत्र की दिशा में क्षीण चुम्बकित होते हैं, χₘ अल्प धनात्मक व μᵣ > 1 होती है तथा क्यूरी नियम (χₘ ∝ 1/T) का पालन करते हैं।",
+          "3. लौहचुम्बकीय (Fe, Ni, Co): क्षेत्र की दिशा में प्रबल रूप से चुम्बकित होते हैं, इनमें डोमेन संरचना होती है, χₘ अत्यधिक धनात्मक (10³–10⁵) व μᵣ >> 1 होती है।"
         ],
         "questionEn": "Compare properties of diamagnetic, paramagnetic, and ferromagnetic materials with examples.",
         "answerPointsEn": [
-          "1. Diamagnetic (Bi, Cu, Au, Water): Weakly repelled, move from strong to weak field, χ_m small negative, 0 ≤ μᵣ < 1.",
-          "2. Paramagnetic (Al, Na, Pt, O₂): Weakly attracted, χ_m small positive, μᵣ > 1, obey Curie's law (χ_m ∝ 1/T).",
-          "3. Ferromagnetic (Fe, Ni, Co): Strongly attracted, possess magnetic domains, χ_m very large positive (10³–10⁵), μᵣ >> 1."
+          "1. Diamagnetic (Bi, Cu, Au, Water): Weakly repelled, move from strong to weak field, χₘ small negative, 0 ≤ μᵣ < 1.",
+          "2. Paramagnetic (Al, Na, Pt, O₂): Weakly attracted, χₘ small positive, μᵣ > 1, obey Curie's law (χₘ ∝ 1/T).",
+          "3. Ferromagnetic (Fe, Ni, Co): Strongly attracted, possess magnetic domains, χₘ very large positive (10³–10⁵), μᵣ >> 1."
         ],
         "variants": [],
         "chapterId": 5,
@@ -11890,7 +11890,7 @@
           "4 : 1"
         ],
         "correctIndex": 1,
-        "explanation": "E_axial = 2p/(4πε₀r³) तथा E_equatorial = p/(4πε₀r³), अतः अनुपात 2 : 1 होता है।",
+        "explanation": "Eₐₓᵢₐₗ = 2p/(4πε₀r³) तथा E_equatorial = p/(4πε₀r³), अतः अनुपात 2 : 1 होता है।",
         "questionEn": "The ratio of electric field intensities due to a short electric dipole at axial and equatorial positions at equal distance r is:",
         "optionsEn": [
           "1 : 2",
@@ -11898,7 +11898,7 @@
           "1 : 4",
           "4 : 1"
         ],
-        "explanationEn": "E_axial = 2p/(4πε₀r³) and E_equatorial = p/(4πε₀r³), so the ratio is 2 : 1.",
+        "explanationEn": "Eₐₓᵢₐₗ = 2p/(4πε₀r³) and E_equatorial = p/(4πε₀r³), so the ratio is 2 : 1.",
         "variants": [],
         "chapterId": 1,
         "chapterTitle": "विद्युत आवेश तथा क्षेत्र",
@@ -12582,23 +12582,23 @@
       {
         "id": "bseb-physics-2022-m50",
         "year": "BSEB 2013, 2017, 2021, 2025",
-        "question": "आपेक्षिक चुम्बकशीलता (μ_r) तथा चुम्बकीय प्रवृत्ति (χ_m) के बीच सही संबंध है:",
+        "question": "आपेक्षिक चुम्बकशीलता (μᵣ) तथा चुम्बकीय प्रवृत्ति (χₘ) के बीच सही संबंध है:",
         "options": [
-          "μ_r = 1 + χ_m",
-          "μ_r = 1 - χ_m",
-          "χ_m = 1 + μ_r",
-          "μ_r = μ₀ · χ_m"
+          "μᵣ = 1 + χₘ",
+          "μᵣ = 1 - χₘ",
+          "χₘ = 1 + μᵣ",
+          "μᵣ = μ₀ · χₘ"
         ],
         "correctIndex": 0,
-        "explanation": "B = μ₀(H + I) = μ₀H(1 + χ_m) से μ / μ₀ = μ_r = 1 + χ_m प्राप्त होता है।",
-        "questionEn": "The correct relation between relative permeability (μᵣ) and magnetic susceptibility (χ_m) is:",
+        "explanation": "B = μ₀(H + I) = μ₀H(1 + χₘ) से μ / μ₀ = μᵣ = 1 + χₘ प्राप्त होता है।",
+        "questionEn": "The correct relation between relative permeability (μᵣ) and magnetic susceptibility (χₘ) is:",
         "optionsEn": [
-          "μᵣ = 1 + χ_m",
-          "μᵣ = 1 - χ_m",
-          "χ_m = 1 + μᵣ",
-          "μᵣ = μ₀ · χ_m"
+          "μᵣ = 1 + χₘ",
+          "μᵣ = 1 - χₘ",
+          "χₘ = 1 + μᵣ",
+          "μᵣ = μ₀ · χₘ"
         ],
-        "explanationEn": "From B = μ₀(H + I) = μ₀H(1 + χ_m), we get μᵣ = 1 + χ_m.",
+        "explanationEn": "From B = μ₀(H + I) = μ₀H(1 + χₘ), we get μᵣ = 1 + χₘ.",
         "variants": [],
         "chapterId": 5,
         "chapterTitle": "चुंबकत्व एवं द्रव्य",
@@ -13464,15 +13464,15 @@
         "marks": 5,
         "question": "प्रतिचुम्बकीय, अनुचुम्बकीय तथा लौहचुम्बकीय पदार्थों के गुणों की तुलना उदाहरण सहित करें।",
         "answerPoints": [
-          "1. प्रतिचुम्बकीय (Bi, Cu, Au, जल): बाह्य चुम्बकीय क्षेत्र में विपरीत दिशा में क्षीण चुम्बकित होते हैं, असमान क्षेत्र में अधिक से कम तीव्रता की ओर जाते हैं, χ_m अल्प ऋणात्मक तथा 0 ≤ μ_r < 1 होती है।",
-          "2. अनुचुम्बकीय (Al, Na, Pt, O₂): क्षेत्र की दिशा में क्षीण चुम्बकित होते हैं, χ_m अल्प धनात्मक व μ_r > 1 होती है तथा क्यूरी नियम (χ_m ∝ 1/T) का पालन करते हैं।",
-          "3. लौहचुम्बकीय (Fe, Ni, Co): क्षेत्र की दिशा में प्रबल रूप से चुम्बकित होते हैं, इनमें डोमेन संरचना होती है, χ_m अत्यधिक धनात्मक (10³–10⁵) व μ_r >> 1 होती है।"
+          "1. प्रतिचुम्बकीय (Bi, Cu, Au, जल): बाह्य चुम्बकीय क्षेत्र में विपरीत दिशा में क्षीण चुम्बकित होते हैं, असमान क्षेत्र में अधिक से कम तीव्रता की ओर जाते हैं, χₘ अल्प ऋणात्मक तथा 0 ≤ μᵣ < 1 होती है।",
+          "2. अनुचुम्बकीय (Al, Na, Pt, O₂): क्षेत्र की दिशा में क्षीण चुम्बकित होते हैं, χₘ अल्प धनात्मक व μᵣ > 1 होती है तथा क्यूरी नियम (χₘ ∝ 1/T) का पालन करते हैं।",
+          "3. लौहचुम्बकीय (Fe, Ni, Co): क्षेत्र की दिशा में प्रबल रूप से चुम्बकित होते हैं, इनमें डोमेन संरचना होती है, χₘ अत्यधिक धनात्मक (10³–10⁵) व μᵣ >> 1 होती है।"
         ],
         "questionEn": "Compare properties of diamagnetic, paramagnetic, and ferromagnetic materials with examples.",
         "answerPointsEn": [
-          "1. Diamagnetic (Bi, Cu, Au, Water): Weakly repelled, move from strong to weak field, χ_m small negative, 0 ≤ μᵣ < 1.",
-          "2. Paramagnetic (Al, Na, Pt, O₂): Weakly attracted, χ_m small positive, μᵣ > 1, obey Curie's law (χ_m ∝ 1/T).",
-          "3. Ferromagnetic (Fe, Ni, Co): Strongly attracted, possess magnetic domains, χ_m very large positive (10³–10⁵), μᵣ >> 1."
+          "1. Diamagnetic (Bi, Cu, Au, Water): Weakly repelled, move from strong to weak field, χₘ small negative, 0 ≤ μᵣ < 1.",
+          "2. Paramagnetic (Al, Na, Pt, O₂): Weakly attracted, χₘ small positive, μᵣ > 1, obey Curie's law (χₘ ∝ 1/T).",
+          "3. Ferromagnetic (Fe, Ni, Co): Strongly attracted, possess magnetic domains, χₘ very large positive (10³–10⁵), μᵣ >> 1."
         ],
         "variants": [],
         "chapterId": 5,
@@ -14178,23 +14178,23 @@
       {
         "id": "bseb-physics-2021-m24",
         "year": "BSEB 2013, 2017, 2021, 2025",
-        "question": "आपेक्षिक चुम्बकशीलता (μ_r) तथा चुम्बकीय प्रवृत्ति (χ_m) के बीच सही संबंध है:",
+        "question": "आपेक्षिक चुम्बकशीलता (μᵣ) तथा चुम्बकीय प्रवृत्ति (χₘ) के बीच सही संबंध है:",
         "options": [
-          "μ_r = 1 + χ_m",
-          "μ_r = 1 - χ_m",
-          "χ_m = 1 + μ_r",
-          "μ_r = μ₀ · χ_m"
+          "μᵣ = 1 + χₘ",
+          "μᵣ = 1 - χₘ",
+          "χₘ = 1 + μᵣ",
+          "μᵣ = μ₀ · χₘ"
         ],
         "correctIndex": 0,
-        "explanation": "B = μ₀(H + I) = μ₀H(1 + χ_m) से μ / μ₀ = μ_r = 1 + χ_m प्राप्त होता है।",
-        "questionEn": "The correct relation between relative permeability (μᵣ) and magnetic susceptibility (χ_m) is:",
+        "explanation": "B = μ₀(H + I) = μ₀H(1 + χₘ) से μ / μ₀ = μᵣ = 1 + χₘ प्राप्त होता है।",
+        "questionEn": "The correct relation between relative permeability (μᵣ) and magnetic susceptibility (χₘ) is:",
         "optionsEn": [
-          "μᵣ = 1 + χ_m",
-          "μᵣ = 1 - χ_m",
-          "χ_m = 1 + μᵣ",
-          "μᵣ = μ₀ · χ_m"
+          "μᵣ = 1 + χₘ",
+          "μᵣ = 1 - χₘ",
+          "χₘ = 1 + μᵣ",
+          "μᵣ = μ₀ · χₘ"
         ],
-        "explanationEn": "From B = μ₀(H + I) = μ₀H(1 + χ_m), we get μᵣ = 1 + χ_m.",
+        "explanationEn": "From B = μ₀(H + I) = μ₀H(1 + χₘ), we get μᵣ = 1 + χₘ.",
         "variants": [],
         "chapterId": 5,
         "chapterTitle": "चुंबकत्व एवं द्रव्य",
@@ -14661,7 +14661,7 @@
           "4 : 1"
         ],
         "correctIndex": 1,
-        "explanation": "E_axial = 2p/(4πε₀r³) तथा E_equatorial = p/(4πε₀r³), अतः अनुपात 2 : 1 होता है।",
+        "explanation": "Eₐₓᵢₐₗ = 2p/(4πε₀r³) तथा E_equatorial = p/(4πε₀r³), अतः अनुपात 2 : 1 होता है।",
         "questionEn": "The ratio of electric field intensities due to a short electric dipole at axial and equatorial positions at equal distance r is:",
         "optionsEn": [
           "1 : 2",
@@ -14669,7 +14669,7 @@
           "1 : 4",
           "4 : 1"
         ],
-        "explanationEn": "E_axial = 2p/(4πε₀r³) and E_equatorial = p/(4πε₀r³), so the ratio is 2 : 1.",
+        "explanationEn": "Eₐₓᵢₐₗ = 2p/(4πε₀r³) and E_equatorial = p/(4πε₀r³), so the ratio is 2 : 1.",
         "variants": [],
         "chapterId": 1,
         "chapterTitle": "विद्युत आवेश तथा क्षेत्र",
@@ -14944,8 +14944,8 @@
           "4 fₘ"
         ],
         "correctIndex": 0,
-        "explanation": "AM में ऊपरी व निचले पार्श्व बैंड (fc + fₘ तथा fc - fₘ) होते हैं, अतः बैंडविड्थ = 2f_m।",
-        "explanationEn": "AM has upper (fc + fₘ) and lower (fc - fₘ) sidebands, giving bandwidth = 2f_m.",
+        "explanation": "AM में ऊपरी व निचले पार्श्व बैंड (fc + fₘ तथा fc - fₘ) होते हैं, अतः बैंडविड्थ = 2fₘ।",
+        "explanationEn": "AM has upper (fc + fₘ) and lower (fc - fₘ) sidebands, giving bandwidth = 2fₘ.",
         "chapterId": 15,
         "chapterTitle": "संचार व्यवस्था",
         "chapterTitleEn": "Communication Systems"
@@ -15746,7 +15746,7 @@
         "marks": 5,
         "question": "ट्रांसफॉर्मर (Transformer) की रचना, सिद्धांत एवं कार्यविधि का वर्णन करें तथा इसमें होने वाली ऊर्जा हानियों को लिखें।",
         "answerPoints": [
-          "सिद्धांत: ट्रांसफॉर्मर अन्योन्य प्रेरण के सिद्धांत पर कार्य करता है। पटलित नर्म लोहे के क्रोड पर प्राथमिक (Nₚ फेरे) व द्वितीयक (Nₛ फेरे) कुंडलियाँ लिपटी होती हैं। फैराडे नियम से e_s / e_p = Vₛ / Vₚ = Nₛ / Nₚ = Iₚ / Iₛ।",
+          "सिद्धांत: ट्रांसफॉर्मर अन्योन्य प्रेरण के सिद्धांत पर कार्य करता है। पटलित नर्म लोहे के क्रोड पर प्राथमिक (Nₚ फेरे) व द्वितीयक (Nₛ फेरे) कुंडलियाँ लिपटी होती हैं। फैराडे नियम से eₛ / eₚ = Vₛ / Vₚ = Nₛ / Nₚ = Iₚ / Iₛ।",
           "ऊर्जा हानियाँ: (1) ताम्र हानि (I²R), (2) भँवर धारा हानि (पटलित क्रोड से कम होती है), (3) शैथिल्य हानि (नर्म लोहे से कम होती है), (4) चुम्बकीय फ्लक्स क्षरण।"
         ],
         "questionEn": "Describe the construction, principle, working, and energy losses of a transformer.",
@@ -16675,7 +16675,7 @@
           "4 : 1"
         ],
         "correctIndex": 1,
-        "explanation": "E_axial = 2p/(4πε₀r³) तथा E_equatorial = p/(4πε₀r³), अतः अनुपात 2 : 1 होता है।",
+        "explanation": "Eₐₓᵢₐₗ = 2p/(4πε₀r³) तथा E_equatorial = p/(4πε₀r³), अतः अनुपात 2 : 1 होता है।",
         "questionEn": "The ratio of electric field intensities due to a short electric dipole at axial and equatorial positions at equal distance r is:",
         "optionsEn": [
           "1 : 2",
@@ -16683,7 +16683,7 @@
           "1 : 4",
           "4 : 1"
         ],
-        "explanationEn": "E_axial = 2p/(4πε₀r³) and E_equatorial = p/(4πε₀r³), so the ratio is 2 : 1.",
+        "explanationEn": "Eₐₓᵢₐₗ = 2p/(4πε₀r³) and E_equatorial = p/(4πε₀r³), so the ratio is 2 : 1.",
         "variants": [],
         "chapterId": 1,
         "chapterTitle": "विद्युत आवेश तथा क्षेत्र",
@@ -16842,7 +16842,7 @@
       {
         "id": "bseb-physics-2020-m40",
         "year": "BSEB 2014, 2018, 2022, 2025",
-        "question": "निम्नलिखित में से किस पदार्थ की चुम्बकीय प्रवृत्ति (χ_m) ऋणात्मक होती है?",
+        "question": "निम्नलिखित में से किस पदार्थ की चुम्बकीय प्रवृत्ति (χₘ) ऋणात्मक होती है?",
         "options": [
           "प्रतिचुम्बकीय पदार्थ (जैसे ताँबा, बिस्मथ, जल)",
           "अनुचुम्बकीय पदार्थ (जैसे ऐलुमिनियम)",
@@ -16850,15 +16850,15 @@
           "निर्वात"
         ],
         "correctIndex": 0,
-        "explanation": "प्रतिचुम्बकीय पदार्थ बाह्य चुम्बकीय क्षेत्र से प्रतिकर्षित होते हैं और इनकी चुम्बकीय प्रवृत्ति ऋणात्मक तथा μ_r < 1 होती है।",
-        "questionEn": "Which of the following materials has negative magnetic susceptibility (χ_m)?",
+        "explanation": "प्रतिचुम्बकीय पदार्थ बाह्य चुम्बकीय क्षेत्र से प्रतिकर्षित होते हैं और इनकी चुम्बकीय प्रवृत्ति ऋणात्मक तथा μᵣ < 1 होती है।",
+        "questionEn": "Which of the following materials has negative magnetic susceptibility (χₘ)?",
         "optionsEn": [
           "Diamagnetic (e.g., Cu, Bi, Water)",
           "Paramagnetic (e.g., Al)",
           "Ferromagnetic (e.g., Fe)",
           "Vacuum"
         ],
-        "explanationEn": "Diamagnetic substances are weakly repelled by magnetic fields and have negative χ_m and μᵣ < 1.",
+        "explanationEn": "Diamagnetic substances are weakly repelled by magnetic fields and have negative χₘ and μᵣ < 1.",
         "variants": [],
         "chapterId": 5,
         "chapterTitle": "चुंबकत्व एवं द्रव्य",
@@ -17517,23 +17517,23 @@
       {
         "id": "bseb-physics-2020-m67",
         "year": "BSEB 2013, 2017, 2021, 2025",
-        "question": "आपेक्षिक चुम्बकशीलता (μ_r) तथा चुम्बकीय प्रवृत्ति (χ_m) के बीच सही संबंध है:",
+        "question": "आपेक्षिक चुम्बकशीलता (μᵣ) तथा चुम्बकीय प्रवृत्ति (χₘ) के बीच सही संबंध है:",
         "options": [
-          "μ_r = 1 + χ_m",
-          "μ_r = 1 - χ_m",
-          "χ_m = 1 + μ_r",
-          "μ_r = μ₀ · χ_m"
+          "μᵣ = 1 + χₘ",
+          "μᵣ = 1 - χₘ",
+          "χₘ = 1 + μᵣ",
+          "μᵣ = μ₀ · χₘ"
         ],
         "correctIndex": 0,
-        "explanation": "B = μ₀(H + I) = μ₀H(1 + χ_m) से μ / μ₀ = μ_r = 1 + χ_m प्राप्त होता है।",
-        "questionEn": "The correct relation between relative permeability (μᵣ) and magnetic susceptibility (χ_m) is:",
+        "explanation": "B = μ₀(H + I) = μ₀H(1 + χₘ) से μ / μ₀ = μᵣ = 1 + χₘ प्राप्त होता है।",
+        "questionEn": "The correct relation between relative permeability (μᵣ) and magnetic susceptibility (χₘ) is:",
         "optionsEn": [
-          "μᵣ = 1 + χ_m",
-          "μᵣ = 1 - χ_m",
-          "χ_m = 1 + μᵣ",
-          "μᵣ = μ₀ · χ_m"
+          "μᵣ = 1 + χₘ",
+          "μᵣ = 1 - χₘ",
+          "χₘ = 1 + μᵣ",
+          "μᵣ = μ₀ · χₘ"
         ],
-        "explanationEn": "From B = μ₀(H + I) = μ₀H(1 + χ_m), we get μᵣ = 1 + χ_m.",
+        "explanationEn": "From B = μ₀(H + I) = μ₀H(1 + χₘ), we get μᵣ = 1 + χₘ.",
         "variants": [],
         "chapterId": 5,
         "chapterTitle": "चुंबकत्व एवं द्रव्य",
@@ -17762,10 +17762,10 @@
         "question": "वर्ण विक्षेपण (Dispersion of Light) तथा कोणीय विक्षेपण से आप क्या समझते हैं?",
         "questionEn": "What do you understand by dispersion of light and angular dispersion?",
         "answerPoints": [
-          "श्वेत प्रकाश के प्रिज्म से गुजरकर अपने सात अवयवी रंगों (VIBGYOR) में विभाजित होने की घटना वर्ण विक्षेपण कहलाती है। बैंगनी व लाल किरणों के विचलन कोणों का अंतर θ = δ_v - δ_r = (μ_v - μ_r)A कोणीय विक्षेपण है।"
+          "श्वेत प्रकाश के प्रिज्म से गुजरकर अपने सात अवयवी रंगों (VIBGYOR) में विभाजित होने की घटना वर्ण विक्षेपण कहलाती है। बैंगनी व लाल किरणों के विचलन कोणों का अंतर θ = δ_v - δ_r = (μᵥ - μᵣ)A कोणीय विक्षेपण है।"
         ],
         "answerPointsEn": [
-          "Splitting of white light into seven constituent colours (VIBGYOR) through a prism is dispersion. Difference in deviation of violet and red rays θ = δ_v - δ_r = (μ_v - μ_r)A is angular dispersion."
+          "Splitting of white light into seven constituent colours (VIBGYOR) through a prism is dispersion. Difference in deviation of violet and red rays θ = δ_v - δ_r = (μᵥ - μᵣ)A is angular dispersion."
         ],
         "chapterId": 9,
         "chapterTitle": "किरण प्रकाशिकी एवं प्रकाशिक यंत्र",
@@ -18131,7 +18131,7 @@
       {
         "id": "bseb-physics-2019-m2",
         "year": "BSEB 2014, 2018, 2022, 2025",
-        "question": "निम्नलिखित में से किस पदार्थ की चुम्बकीय प्रवृत्ति (χ_m) ऋणात्मक होती है?",
+        "question": "निम्नलिखित में से किस पदार्थ की चुम्बकीय प्रवृत्ति (χₘ) ऋणात्मक होती है?",
         "options": [
           "प्रतिचुम्बकीय पदार्थ (जैसे ताँबा, बिस्मथ, जल)",
           "अनुचुम्बकीय पदार्थ (जैसे ऐलुमिनियम)",
@@ -18139,15 +18139,15 @@
           "निर्वात"
         ],
         "correctIndex": 0,
-        "explanation": "प्रतिचुम्बकीय पदार्थ बाह्य चुम्बकीय क्षेत्र से प्रतिकर्षित होते हैं और इनकी चुम्बकीय प्रवृत्ति ऋणात्मक तथा μ_r < 1 होती है।",
-        "questionEn": "Which of the following materials has negative magnetic susceptibility (χ_m)?",
+        "explanation": "प्रतिचुम्बकीय पदार्थ बाह्य चुम्बकीय क्षेत्र से प्रतिकर्षित होते हैं और इनकी चुम्बकीय प्रवृत्ति ऋणात्मक तथा μᵣ < 1 होती है।",
+        "questionEn": "Which of the following materials has negative magnetic susceptibility (χₘ)?",
         "optionsEn": [
           "Diamagnetic (e.g., Cu, Bi, Water)",
           "Paramagnetic (e.g., Al)",
           "Ferromagnetic (e.g., Fe)",
           "Vacuum"
         ],
-        "explanationEn": "Diamagnetic substances are weakly repelled by magnetic fields and have negative χ_m and μᵣ < 1.",
+        "explanationEn": "Diamagnetic substances are weakly repelled by magnetic fields and have negative χₘ and μᵣ < 1.",
         "variants": [],
         "chapterId": 5,
         "chapterTitle": "चुंबकत्व एवं द्रव्य",
@@ -19097,8 +19097,8 @@
           "4 fₘ"
         ],
         "correctIndex": 0,
-        "explanation": "AM में ऊपरी व निचले पार्श्व बैंड (fc + fₘ तथा fc - fₘ) होते हैं, अतः बैंडविड्थ = 2f_m।",
-        "explanationEn": "AM has upper (fc + fₘ) and lower (fc - fₘ) sidebands, giving bandwidth = 2f_m.",
+        "explanation": "AM में ऊपरी व निचले पार्श्व बैंड (fc + fₘ तथा fc - fₘ) होते हैं, अतः बैंडविड्थ = 2fₘ।",
+        "explanationEn": "AM has upper (fc + fₘ) and lower (fc - fₘ) sidebands, giving bandwidth = 2fₘ.",
         "chapterId": 15,
         "chapterTitle": "संचार व्यवस्था",
         "chapterTitleEn": "Communication Systems"
@@ -19606,23 +19606,23 @@
       {
         "id": "bseb-physics-2019-m61",
         "year": "BSEB 2013, 2017, 2021, 2025",
-        "question": "आपेक्षिक चुम्बकशीलता (μ_r) तथा चुम्बकीय प्रवृत्ति (χ_m) के बीच सही संबंध है:",
+        "question": "आपेक्षिक चुम्बकशीलता (μᵣ) तथा चुम्बकीय प्रवृत्ति (χₘ) के बीच सही संबंध है:",
         "options": [
-          "μ_r = 1 + χ_m",
-          "μ_r = 1 - χ_m",
-          "χ_m = 1 + μ_r",
-          "μ_r = μ₀ · χ_m"
+          "μᵣ = 1 + χₘ",
+          "μᵣ = 1 - χₘ",
+          "χₘ = 1 + μᵣ",
+          "μᵣ = μ₀ · χₘ"
         ],
         "correctIndex": 0,
-        "explanation": "B = μ₀(H + I) = μ₀H(1 + χ_m) से μ / μ₀ = μ_r = 1 + χ_m प्राप्त होता है।",
-        "questionEn": "The correct relation between relative permeability (μᵣ) and magnetic susceptibility (χ_m) is:",
+        "explanation": "B = μ₀(H + I) = μ₀H(1 + χₘ) से μ / μ₀ = μᵣ = 1 + χₘ प्राप्त होता है।",
+        "questionEn": "The correct relation between relative permeability (μᵣ) and magnetic susceptibility (χₘ) is:",
         "optionsEn": [
-          "μᵣ = 1 + χ_m",
-          "μᵣ = 1 - χ_m",
-          "χ_m = 1 + μᵣ",
-          "μᵣ = μ₀ · χ_m"
+          "μᵣ = 1 + χₘ",
+          "μᵣ = 1 - χₘ",
+          "χₘ = 1 + μᵣ",
+          "μᵣ = μ₀ · χₘ"
         ],
-        "explanationEn": "From B = μ₀(H + I) = μ₀H(1 + χ_m), we get μᵣ = 1 + χ_m.",
+        "explanationEn": "From B = μ₀(H + I) = μ₀H(1 + χₘ), we get μᵣ = 1 + χₘ.",
         "variants": [],
         "chapterId": 5,
         "chapterTitle": "चुंबकत्व एवं द्रव्य",
@@ -20924,7 +20924,7 @@
       {
         "id": "bseb-physics-2018-m24",
         "year": "BSEB 2014, 2018, 2022, 2025",
-        "question": "निम्नलिखित में से किस पदार्थ की चुम्बकीय प्रवृत्ति (χ_m) ऋणात्मक होती है?",
+        "question": "निम्नलिखित में से किस पदार्थ की चुम्बकीय प्रवृत्ति (χₘ) ऋणात्मक होती है?",
         "options": [
           "प्रतिचुम्बकीय पदार्थ (जैसे ताँबा, बिस्मथ, जल)",
           "अनुचुम्बकीय पदार्थ (जैसे ऐलुमिनियम)",
@@ -20932,15 +20932,15 @@
           "निर्वात"
         ],
         "correctIndex": 0,
-        "explanation": "प्रतिचुम्बकीय पदार्थ बाह्य चुम्बकीय क्षेत्र से प्रतिकर्षित होते हैं और इनकी चुम्बकीय प्रवृत्ति ऋणात्मक तथा μ_r < 1 होती है।",
-        "questionEn": "Which of the following materials has negative magnetic susceptibility (χ_m)?",
+        "explanation": "प्रतिचुम्बकीय पदार्थ बाह्य चुम्बकीय क्षेत्र से प्रतिकर्षित होते हैं और इनकी चुम्बकीय प्रवृत्ति ऋणात्मक तथा μᵣ < 1 होती है।",
+        "questionEn": "Which of the following materials has negative magnetic susceptibility (χₘ)?",
         "optionsEn": [
           "Diamagnetic (e.g., Cu, Bi, Water)",
           "Paramagnetic (e.g., Al)",
           "Ferromagnetic (e.g., Fe)",
           "Vacuum"
         ],
-        "explanationEn": "Diamagnetic substances are weakly repelled by magnetic fields and have negative χ_m and μᵣ < 1.",
+        "explanationEn": "Diamagnetic substances are weakly repelled by magnetic fields and have negative χₘ and μᵣ < 1.",
         "variants": [],
         "chapterId": 5,
         "chapterTitle": "चुंबकत्व एवं द्रव्य",
@@ -20957,7 +20957,7 @@
           "4 : 1"
         ],
         "correctIndex": 1,
-        "explanation": "E_axial = 2p/(4πε₀r³) तथा E_equatorial = p/(4πε₀r³), अतः अनुपात 2 : 1 होता है।",
+        "explanation": "Eₐₓᵢₐₗ = 2p/(4πε₀r³) तथा E_equatorial = p/(4πε₀r³), अतः अनुपात 2 : 1 होता है।",
         "questionEn": "The ratio of electric field intensities due to a short electric dipole at axial and equatorial positions at equal distance r is:",
         "optionsEn": [
           "1 : 2",
@@ -20965,7 +20965,7 @@
           "1 : 4",
           "4 : 1"
         ],
-        "explanationEn": "E_axial = 2p/(4πε₀r³) and E_equatorial = p/(4πε₀r³), so the ratio is 2 : 1.",
+        "explanationEn": "Eₐₓᵢₐₗ = 2p/(4πε₀r³) and E_equatorial = p/(4πε₀r³), so the ratio is 2 : 1.",
         "variants": [],
         "chapterId": 1,
         "chapterTitle": "विद्युत आवेश तथा क्षेत्र",
@@ -21301,8 +21301,8 @@
         "year": "BSEB 2012, 2016, 2020, 2024",
         "question": "आइंस्टीन का प्रकाश-वैद्युत समीकरण (Photoelectric Equation) है:",
         "options": [
-          "(1/2)mv_max² = hν - Φ₀",
-          "(1/2)mv_max² = hν + Φ₀",
+          "(1/2)mvₘₐₓ² = hν - Φ₀",
+          "(1/2)mvₘₐₓ² = hν + Φ₀",
           "Φ₀ = hν + Kₘₐₓ",
           "E = mc²"
         ],
@@ -21310,8 +21310,8 @@
         "explanation": "फोटॉन की ऊर्जा hν कार्यफलन Φ₀ तथा अधिकतम गतिज ऊर्जा Kₘₐₓ के योग के बराबर होती है।",
         "questionEn": "Einstein's photoelectric equation is:",
         "optionsEn": [
-          "(1/2)mv_max² = hν - Φ₀",
-          "(1/2)mv_max² = hν + Φ₀",
+          "(1/2)mvₘₐₓ² = hν - Φ₀",
+          "(1/2)mvₘₐₓ² = hν + Φ₀",
           "Φ₀ = hν + Kₘₐₓ",
           "E = mc²"
         ],
@@ -21724,23 +21724,23 @@
       {
         "id": "bseb-physics-2018-m56",
         "year": "BSEB 2013, 2017, 2021, 2025",
-        "question": "आपेक्षिक चुम्बकशीलता (μ_r) तथा चुम्बकीय प्रवृत्ति (χ_m) के बीच सही संबंध है:",
+        "question": "आपेक्षिक चुम्बकशीलता (μᵣ) तथा चुम्बकीय प्रवृत्ति (χₘ) के बीच सही संबंध है:",
         "options": [
-          "μ_r = 1 + χ_m",
-          "μ_r = 1 - χ_m",
-          "χ_m = 1 + μ_r",
-          "μ_r = μ₀ · χ_m"
+          "μᵣ = 1 + χₘ",
+          "μᵣ = 1 - χₘ",
+          "χₘ = 1 + μᵣ",
+          "μᵣ = μ₀ · χₘ"
         ],
         "correctIndex": 0,
-        "explanation": "B = μ₀(H + I) = μ₀H(1 + χ_m) से μ / μ₀ = μ_r = 1 + χ_m प्राप्त होता है।",
-        "questionEn": "The correct relation between relative permeability (μᵣ) and magnetic susceptibility (χ_m) is:",
+        "explanation": "B = μ₀(H + I) = μ₀H(1 + χₘ) से μ / μ₀ = μᵣ = 1 + χₘ प्राप्त होता है।",
+        "questionEn": "The correct relation between relative permeability (μᵣ) and magnetic susceptibility (χₘ) is:",
         "optionsEn": [
-          "μᵣ = 1 + χ_m",
-          "μᵣ = 1 - χ_m",
-          "χ_m = 1 + μᵣ",
-          "μᵣ = μ₀ · χ_m"
+          "μᵣ = 1 + χₘ",
+          "μᵣ = 1 - χₘ",
+          "χₘ = 1 + μᵣ",
+          "μᵣ = μ₀ · χₘ"
         ],
-        "explanationEn": "From B = μ₀(H + I) = μ₀H(1 + χ_m), we get μᵣ = 1 + χ_m.",
+        "explanationEn": "From B = μ₀(H + I) = μ₀H(1 + χₘ), we get μᵣ = 1 + χₘ.",
         "variants": [],
         "chapterId": 5,
         "chapterTitle": "चुंबकत्व एवं द्रव्य",
@@ -21907,7 +21907,7 @@
           "K² गुना बढ़ जाता है"
         ],
         "correctIndex": 1,
-        "explanation": "F_medium = F_air / K, चूँकि परावैद्युत के लिए K > 1, इसलिए बल K गुना कम हो जाता है।",
+        "explanation": "F_medium = Fₐᵢᵣ / K, चूँकि परावैद्युत के लिए K > 1, इसलिए बल K गुना कम हो जाता है।",
         "questionEn": "If a medium of dielectric constant K replaces air between two point charges, the electrostatic force between them:",
         "optionsEn": [
           "Increases K times",
@@ -21915,7 +21915,7 @@
           "Remains unchanged",
           "Increases K² times"
         ],
-        "explanationEn": "F_medium = F_air/K; since K > 1 for dielectrics, the force decreases by a factor of K.",
+        "explanationEn": "F_medium = Fₐᵢᵣ/K; since K > 1 for dielectrics, the force decreases by a factor of K.",
         "variants": [],
         "chapterId": 1,
         "chapterTitle": "विद्युत आवेश तथा क्षेत्र",
@@ -22127,10 +22127,10 @@
         "question": "वर्ण विक्षेपण (Dispersion of Light) तथा कोणीय विक्षेपण से आप क्या समझते हैं?",
         "questionEn": "What do you understand by dispersion of light and angular dispersion?",
         "answerPoints": [
-          "श्वेत प्रकाश के प्रिज्म से गुजरकर अपने सात अवयवी रंगों (VIBGYOR) में विभाजित होने की घटना वर्ण विक्षेपण कहलाती है। बैंगनी व लाल किरणों के विचलन कोणों का अंतर θ = δ_v - δ_r = (μ_v - μ_r)A कोणीय विक्षेपण है।"
+          "श्वेत प्रकाश के प्रिज्म से गुजरकर अपने सात अवयवी रंगों (VIBGYOR) में विभाजित होने की घटना वर्ण विक्षेपण कहलाती है। बैंगनी व लाल किरणों के विचलन कोणों का अंतर θ = δ_v - δ_r = (μᵥ - μᵣ)A कोणीय विक्षेपण है।"
         ],
         "answerPointsEn": [
-          "Splitting of white light into seven constituent colours (VIBGYOR) through a prism is dispersion. Difference in deviation of violet and red rays θ = δ_v - δ_r = (μ_v - μ_r)A is angular dispersion."
+          "Splitting of white light into seven constituent colours (VIBGYOR) through a prism is dispersion. Difference in deviation of violet and red rays θ = δ_v - δ_r = (μᵥ - μᵣ)A is angular dispersion."
         ],
         "chapterId": 9,
         "chapterTitle": "किरण प्रकाशिकी एवं प्रकाशिक यंत्र",
@@ -22468,14 +22468,14 @@
         "question": "यंग के द्वि-स्लिट प्रयोग (YDSE) में दीप्त एवं अदीप्त फ्रिंजों की स्थितियाँ ज्ञात करें तथा फ्रिंज चौड़ाई (β = λD / d) का व्यंजक प्राप्त करें।",
         "answerPoints": [
           "माना दो कला-संबद्ध स्लिटों S₁ व S₂ के बीच की दूरी d तथा पर्दे की दूरी D है। पर्दे के केंद्र O से x दूरी पर बिंदु P पर पहुँचने वाली तरंगों के बीच पथान्तर Δx = S₂P - S₁P = x·d / D।",
-          "1. दीप्त फ्रिंज: Δx = mλ ⇒ x_m = mλD / d। दो क्रमागत दीप्त फ्रिंजों के बीच की दूरी (फ्रिंज चौड़ाई) β = x_{m+1} - x_m = λD / d।",
-          "2. अदीप्त फ्रिंज: Δx = (2m - 1)λ/2 ⇒ x_m = (2m - 1)λD / (2d); इसमें भी फ्रिंज चौड़ाई β = λD / d प्राप्त होती है।"
+          "1. दीप्त फ्रिंज: Δx = mλ ⇒ xₘ = mλD / d। दो क्रमागत दीप्त फ्रिंजों के बीच की दूरी (फ्रिंज चौड़ाई) β = x_{m+1} - xₘ = λD / d।",
+          "2. अदीप्त फ्रिंज: Δx = (2m - 1)λ/2 ⇒ xₘ = (2m - 1)λD / (2d); इसमें भी फ्रिंज चौड़ाई β = λD / d प्राप्त होती है।"
         ],
         "questionEn": "Find positions of bright and dark fringes in Young's double-slit experiment (YDSE) and derive fringe width β = λD/d.",
         "answerPointsEn": [
           "For coherent slits S₁, S₂ separated by d and screen at distance D, path difference at point P (distance x from center) is Δx = x·d/D.",
-          "1. Bright fringes: Δx = mλ ⇒ x_m = mλD/d. Fringe width β = x_{m+1} - x_m = λD/d.",
-          "2. Dark fringes: Δx = (2m-1)λ/2 ⇒ x_m = (2m-1)λD/(2d), giving the same fringe width β = λD/d."
+          "1. Bright fringes: Δx = mλ ⇒ xₘ = mλD/d. Fringe width β = x_{m+1} - xₘ = λD/d.",
+          "2. Dark fringes: Δx = (2m-1)λ/2 ⇒ xₘ = (2m-1)λD/(2d), giving the same fringe width β = λD/d."
         ],
         "variants": [],
         "chapterId": 10,
@@ -22486,12 +22486,12 @@
         "id": "bseb-physics-2018-l2",
         "year": "BSEB 2011, 2015, 2019, 2023, 2026",
         "marks": 5,
-        "question": "आइंस्टीन के प्रकाश-वैद्युत समीकरण (hν = Φ₀ + ½mv_max²) की स्थापना करें तथा इसकी सहायता से प्रकाश-वैद्युत प्रभाव के नियमों की व्याख्या करें।",
+        "question": "आइंस्टीन के प्रकाश-वैद्युत समीकरण (hν = Φ₀ + ½mvₘₐₓ²) की स्थापना करें तथा इसकी सहायता से प्रकाश-वैद्युत प्रभाव के नियमों की व्याख्या करें।",
         "answerPoints": [
-          "आइंस्टीन के अनुसार E = hν ऊर्जा का एक फोटॉन एक इलेक्ट्रॉन द्वारा पूर्णतः अवशोषित होता है: hν = Φ₀ + Kₘₐₓ। देहली आवृत्ति ν₀ पर Kₘₐₓ = 0 होने से Φ₀ = hν₀ ⇒ Kₘₐₓ = (1/2)mv_max² = h(ν - ν₀)।",
+          "आइंस्टीन के अनुसार E = hν ऊर्जा का एक फोटॉन एक इलेक्ट्रॉन द्वारा पूर्णतः अवशोषित होता है: hν = Φ₀ + Kₘₐₓ। देहली आवृत्ति ν₀ पर Kₘₐₓ = 0 होने से Φ₀ = hν₀ ⇒ Kₘₐₓ = (1/2)mvₘₐₓ² = h(ν - ν₀)।",
           "व्याख्या: (1) यदि ν < ν₀ तो Kₘₐₓ ऋणात्मक (असंभव), अतः उत्सर्जन नहीं होता। (2) Kₘₐₓ आवृत्ति ν के रैखिक रूप से समानुपाती है, तीव्रता से स्वतंत्र। (3) तीव्रता बढ़ाने पर फोटॉनों की संख्या बढ़ती है जिससे प्रकाश धारा बढ़ती है। (4) यह क्रिया तात्क्षणिक (~10⁻⁹ s) होती है।"
         ],
-        "questionEn": "Derive Einstein's photoelectric equation (hν = Φ₀ + ½mv_max²) and explain the laws of photoelectric emission.",
+        "questionEn": "Derive Einstein's photoelectric equation (hν = Φ₀ + ½mvₘₐₓ²) and explain the laws of photoelectric emission.",
         "answerPointsEn": [
           "Each photon of energy hν is completely absorbed by one electron: hν = Φ₀ + Kₘₐₓ. At threshold ν₀, Kₘₐₓ=0 ⇒ Φ₀ = hν₀ ⇒ Kₘₐₓ = h(ν - ν₀).",
           "Laws explained: (1) No emission if ν < ν₀. (2) Kₘₐₓ depends linearly on ν, independent of intensity. (3) Higher intensity means more photons ⇒ higher photocurrent. (4) Process is instantaneous (~10⁻⁹ s)."

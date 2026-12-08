@@ -136,7 +136,7 @@
       ],
       "correctIndex": 2,
       "explanation": "बल-आघूर्ण τ = pE sinθ होता है। θ = 90° पर sin90° = 1 होने से τ अधिकतम (= pE) होता है।",
-      "explanationEn": "Torque τ = pE sinθ. At θ = 90°, sin90° = 1, giving maximum torque τ_max = pE."
+      "explanationEn": "Torque τ = pE sinθ. At θ = 90°, sin90° = 1, giving maximum torque τₘₐₓ = pE."
     },
     {
       "id": "pb-physics-m1",
@@ -338,7 +338,7 @@
         "4 : 1"
       ],
       "correctIndex": 1,
-      "explanation": "E_axial = 2p/(4πε₀r³) तथा E_equatorial = p/(4πε₀r³), अतः अनुपात 2 : 1 होता है।",
+      "explanation": "Eₐₓᵢₐₗ = 2p/(4πε₀r³) तथा E_equatorial = p/(4πε₀r³), अतः अनुपात 2 : 1 होता है।",
       "questionEn": "The ratio of electric field intensities due to a short electric dipole at axial and equatorial positions at equal distance r is:",
       "optionsEn": [
         "1 : 2",
@@ -346,7 +346,7 @@
         "1 : 4",
         "4 : 1"
       ],
-      "explanationEn": "E_axial = 2p/(4πε₀r³) and E_equatorial = p/(4πε₀r³), so the ratio is 2 : 1.",
+      "explanationEn": "Eₐₓᵢₐₗ = 2p/(4πε₀r³) and E_equatorial = p/(4πε₀r³), so the ratio is 2 : 1.",
       "variants": [],
       "chapterId": 1,
       "chapterTitle": "विद्युत आवेश तथा क्षेत्र",
@@ -365,7 +365,7 @@
         "K² गुना बढ़ जाता है"
       ],
       "correctIndex": 1,
-      "explanation": "F_medium = F_air / K, चूँकि परावैद्युत के लिए K > 1, इसलिए बल K गुना कम हो जाता है।",
+      "explanation": "F_medium = Fₐᵢᵣ / K, चूँकि परावैद्युत के लिए K > 1, इसलिए बल K गुना कम हो जाता है।",
       "questionEn": "If a medium of dielectric constant K replaces air between two point charges, the electrostatic force between them:",
       "optionsEn": [
         "Increases K times",
@@ -373,7 +373,7 @@
         "Remains unchanged",
         "Increases K² times"
       ],
-      "explanationEn": "F_medium = F_air/K; since K > 1 for dielectrics, the force decreases by a factor of K.",
+      "explanationEn": "F_medium = Fₐᵢᵣ/K; since K > 1 for dielectrics, the force decreases by a factor of K.",
       "variants": [],
       "chapterId": 1,
       "chapterTitle": "विद्युत आवेश तथा क्षेत्र",
@@ -1139,11 +1139,11 @@
       "questionEn": "Define power factor and wattless current in an alternating current (AC) circuit.",
       "answerPoints": [
         "शक्ति गुणांक cosφ = R / Z (वास्तविक शक्ति एवं आभासी शक्ति का अनुपात) होता है।",
-        "शुद्ध प्रेरक या शुद्ध संधारित्र परिपथ में φ = 90° होने से औसत शक्ति P = V_rms·I_rms·cos90° = 0 होती है; इस स्थिति में प्रवाहित धारा को वाटहीन धारा कहते हैं।"
+        "शुद्ध प्रेरक या शुद्ध संधारित्र परिपथ में φ = 90° होने से औसत शक्ति P = Vᵣₘₛ·Iᵣₘₛ·cos90° = 0 होती है; इस स्थिति में प्रवाहित धारा को वाटहीन धारा कहते हैं।"
       ],
       "answerPointsEn": [
         "Power factor cosφ = R / Z is the ratio of true power to apparent power in an AC circuit.",
-        "In a purely inductive or capacitive circuit (φ = 90°), average power P = V_rms·I_rms·cos90° = 0; the current flowing without power dissipation is wattless current."
+        "In a purely inductive or capacitive circuit (φ = 90°), average power P = Vᵣₘₛ·Iᵣₘₛ·cos90° = 0; the current flowing without power dissipation is wattless current."
       ]
     },
     {
@@ -1422,12 +1422,12 @@
       "marks": 5,
       "question": "वैद्युत द्विध्रुव के कारण अक्षीय स्थिति (Axial Position) तथा निरक्षीय स्थिति (Equatorial Position) में किसी बिंदु पर वैद्युत क्षेत्र की तीव्रता का व्यंजक प्राप्त करें।",
       "answerPoints": [
-        "1. अक्षीय स्थिति: -q तथा +q आवेशों (दूरी 2l) के मध्य बिंदु O से अक्ष पर r दूरी पर बिंदु S लेने पर E₁ = q/[4πε₀(r-l)²] तथा E₂ = q/[4πε₀(r+l)²] विपरीत दिशा में हैं। परिणामी E = E₁ - E₂ = (1/4πε₀) · [2pr / (r² - l²)²]। यदि r >> l, तो E_axial = (1/4πε₀) · (2p / r³)।",
+        "1. अक्षीय स्थिति: -q तथा +q आवेशों (दूरी 2l) के मध्य बिंदु O से अक्ष पर r दूरी पर बिंदु S लेने पर E₁ = q/[4πε₀(r-l)²] तथा E₂ = q/[4πε₀(r+l)²] विपरीत दिशा में हैं। परिणामी E = E₁ - E₂ = (1/4πε₀) · [2pr / (r² - l²)²]। यदि r >> l, तो Eₐₓᵢₐₗ = (1/4πε₀) · (2p / r³)।",
         "2. निरक्षीय स्थिति: लंबअर्द्धक पर r दूरी पर बिंदु P लेने पर E₁ व E₂ के ऊर्ध्वाधर घटक (E sinθ) निरस्त हो जाते हैं तथा क्षैतिज घटक जुड़कर E = 2E₁ cosθ = (1/4πε₀) · [p / (r² + l²)^(3/2)] देते हैं। यदि r >> l, तो E_equatorial = (1/4πε₀) · (p / r³)।"
       ],
       "questionEn": "Derive expressions for electric field intensity due to an electric dipole at axial and equatorial positions.",
       "answerPointsEn": [
-        "1. Axial position: At distance r from center O of dipole (-q, +q of length 2l), E₁ = q/[4πε₀(r-l)²] and E₂ = q/[4πε₀(r+l)²] oppose each other. Net E = E₁ - E₂ = (1/4πε₀)·[2pr/(r²-l²)²]. For r >> l, E_axial = (1/4πε₀)·(2p/r³).",
+        "1. Axial position: At distance r from center O of dipole (-q, +q of length 2l), E₁ = q/[4πε₀(r-l)²] and E₂ = q/[4πε₀(r+l)²] oppose each other. Net E = E₁ - E₂ = (1/4πε₀)·[2pr/(r²-l²)²]. For r >> l, Eₐₓᵢₐₗ = (1/4πε₀)·(2p/r³).",
         "2. Equatorial position: At perpendicular bisector distance r, vertical components (E sinθ) cancel and horizontal components add: E = 2E₁ cosθ = (1/4πε₀)·[p/(r²+l²)^(3/2)]. For r >> l, E_equatorial = (1/4πε₀)·(p/r³)."
       ],
       "variants": [],

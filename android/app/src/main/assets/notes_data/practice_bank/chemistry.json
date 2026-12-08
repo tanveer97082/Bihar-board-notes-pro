@@ -523,20 +523,20 @@
       "question": "आदर्श विलयन का निम्न में से कौन-सा गुण है?",
       "questionEn": "Which property holds for an ideal solution?",
       "options": [
-        "यह राउल्ट के नियम का पालन करता है (ΔH_mix = 0)",
-        "ΔH_mix > 0",
+        "यह राउल्ट के नियम का पालन करता है (ΔHₘᵢₓ = 0)",
+        "ΔHₘᵢₓ > 0",
         "ΔVₘᵢₓ < 0",
         "राउल्ट नियम का पालन नहीं करता"
       ],
       "optionsEn": [
-        "It obeys Raoult's law (ΔH_mix = 0)",
-        "ΔH_mix > 0",
+        "It obeys Raoult's law (ΔHₘᵢₓ = 0)",
+        "ΔHₘᵢₓ > 0",
         "ΔVₘᵢₓ < 0",
         "Does not obey Raoult's law"
       ],
       "correctIndex": 0,
-      "explanation": "आदर्श विलयन राउल्ट नियम का पालन करते हैं तथा ΔH_mix = 0 व ΔVₘᵢₓ = 0 होता है।",
-      "explanationEn": "Ideal solutions obey Raoult's law with ΔH_mix = 0 and ΔVₘᵢₓ = 0.",
+      "explanation": "आदर्श विलयन राउल्ट नियम का पालन करते हैं तथा ΔHₘᵢₓ = 0 व ΔVₘᵢₓ = 0 होता है।",
+      "explanationEn": "Ideal solutions obey Raoult's law with ΔHₘᵢₓ = 0 and ΔVₘᵢₓ = 0.",
       "chapterId": 2,
       "chapterTitle": "विलयन",
       "chapterTitleEn": "Solutions",
@@ -736,8 +736,8 @@
       "id": "pb-chemistry-m23",
       "year": "BSEB 2014, 2018, 2022, 2026",
       "variants": [],
-      "question": "मोलर चालकता (Λ_m) का मात्रक है:",
-      "questionEn": "The unit of molar conductivity (Λ_m) is:",
+      "question": "मोलर चालकता (Λₘ) का मात्रक है:",
+      "questionEn": "The unit of molar conductivity (Λₘ) is:",
       "options": [
         "Ω⁻¹·cm²·mol⁻¹ (S·cm²·mol⁻¹)",
         "Ω⁻¹·cm⁻¹",
@@ -751,8 +751,8 @@
         "Ω·cm"
       ],
       "correctIndex": 0,
-      "explanation": "Λ_m = κ × 1000 / M का मात्रक S·cm²·mol⁻¹ होता है।",
-      "explanationEn": "Unit of molar conductivity Λ_m is S·cm²·mol⁻¹.",
+      "explanation": "Λₘ = κ × 1000 / M का मात्रक S·cm²·mol⁻¹ होता है।",
+      "explanationEn": "Unit of molar conductivity Λₘ is S·cm²·mol⁻¹.",
       "chapterId": 3,
       "chapterTitle": "वैद्युत रसायन",
       "chapterTitleEn": "Electrochemistry",
@@ -898,8 +898,8 @@
       "id": "pb-chemistry-m29",
       "year": "Expected 2027",
       "variants": [],
-      "question": "तनुता (Dilution) बढ़ाने पर विद्युत अपघट्य विलयन की विशिष्ट चालकता (κ) तथा मोलर चालकता (Λ_m) क्रमशः:",
-      "questionEn": "On increasing dilution, specific conductivity (κ) and molar conductivity (Λ_m) of an electrolyte respectively:",
+      "question": "तनुता (Dilution) बढ़ाने पर विद्युत अपघट्य विलयन की विशिष्ट चालकता (κ) तथा मोलर चालकता (Λₘ) क्रमशः:",
+      "questionEn": "On increasing dilution, specific conductivity (κ) and molar conductivity (Λₘ) of an electrolyte respectively:",
       "options": [
         "घटती है तथा बढ़ती है",
         "बढ़ती है तथा घटती है",
@@ -913,8 +913,8 @@
         "Both decrease"
       ],
       "correctIndex": 0,
-      "explanation": "तनुता पर प्रति एकांक आयतन आयन घटते हैं (κ घटती है), पर कुल आयतन बढ़ने से Λ_m बढ़ती है।",
-      "explanationEn": "Dilution lowers ions per unit volume (κ drops) while increasing total volume (Λ_m rises).",
+      "explanation": "तनुता पर प्रति एकांक आयतन आयन घटते हैं (κ घटती है), पर कुल आयतन बढ़ने से Λₘ बढ़ती है।",
+      "explanationEn": "Dilution lowers ions per unit volume (κ drops) while increasing total volume (Λₘ rises).",
       "chapterId": 3,
       "chapterTitle": "वैद्युत रसायन",
       "chapterTitleEn": "Electrochemistry",
@@ -1139,11 +1139,11 @@
       "questionEn": "State Raoult’s law and give two differences between ideal and non-ideal solutions.",
       "answerPoints": [
         "राउल्ट का नियम: वाष्पशील द्रवों के विलयन में प्रत्येक अवयव का आंशिक वाष्प दाब उसके मोल-अंश के समानुपाती होता है (p₁ = p₁°x₁)।",
-        "आदर्श विलयन में ΔH_mix = 0 तथा ΔV_mix = 0 होता है, जबकि अनादर्श विलयन में ΔH_mix ≠ 0 और ΔV_mix ≠ 0 होता है।"
+        "आदर्श विलयन में ΔHₘᵢₓ = 0 तथा ΔVₘᵢₓ = 0 होता है, जबकि अनादर्श विलयन में ΔHₘᵢₓ ≠ 0 और ΔVₘᵢₓ ≠ 0 होता है।"
       ],
       "answerPointsEn": [
         "Raoult’s law: For a solution of volatile liquids, the partial vapour pressure of each component is directly proportional to its mole fraction (p₁ = p₁°x₁).",
-        "Ideal solutions obey ΔH_mix = 0 and ΔV_mix = 0 across all concentrations, whereas non-ideal solutions show ΔH_mix ≠ 0 and ΔV_mix ≠ 0."
+        "Ideal solutions obey ΔHₘᵢₓ = 0 and ΔVₘᵢₓ = 0 across all concentrations, whereas non-ideal solutions show ΔHₘᵢₓ ≠ 0 and ΔVₘᵢₓ ≠ 0."
       ]
     },
     {
@@ -1361,12 +1361,12 @@
       "question": "कोलराउश का नियम (Kohlrausch's Law) लिखें तथा इसके दो अनुप्रयोग बताएँ।",
       "questionEn": "State Kohlrausch's law and write its two applications.",
       "answerPoints": [
-        "अनंत तनुता पर किसी विद्युत अपघट्य की सीमांत मोलर चालकता उसके धनायन व ऋणायन के योगदानों के योग के बराबर होती है (Λ°_m = ν₊λ°₊ + ν₋λ°₋)।",
-        "अनुप्रयोग: (1) दुर्बल अपघट्य की Λ°_m निकालना, (2) वियोजन की मात्रा (α = Λ_m/Λ°_m) ज्ञात करना।"
+        "अनंत तनुता पर किसी विद्युत अपघट्य की सीमांत मोलर चालकता उसके धनायन व ऋणायन के योगदानों के योग के बराबर होती है (Λ°ₘ = ν₊λ°₊ + ν₋λ°₋)।",
+        "अनुप्रयोग: (1) दुर्बल अपघट्य की Λ°ₘ निकालना, (2) वियोजन की मात्रा (α = Λₘ/Λ°ₘ) ज्ञात करना।"
       ],
       "answerPointsEn": [
-        "Limiting molar conductivity at infinite dilution equals sum of individual ionic conductivities (Λ°_m = ν₊λ°₊ + ν₋λ°₋).",
-        "Uses: (1) Finding Λ°_m of weak electrolytes, (2) Calculating degree of dissociation α = Λ_m/Λ°_m."
+        "Limiting molar conductivity at infinite dilution equals sum of individual ionic conductivities (Λ°ₘ = ν₊λ°₊ + ν₋λ°₋).",
+        "Uses: (1) Finding Λ°ₘ of weak electrolytes, (2) Calculating degree of dissociation α = Λₘ/Λ°ₘ."
       ],
       "chapterId": 3,
       "chapterTitle": "वैद्युत रसायन",
@@ -1484,10 +1484,10 @@
       "question": "आदर्श तथा अनादर्श विलयन क्या हैं? धनात्मक व ऋणात्मक विचलन दर्शाने वाले अनादर्श विलयनों की उदाहरण सहित तुलना करें।",
       "questionEn": "What are ideal and non-ideal solutions? Compare non-ideal solutions showing positive and negative deviations with examples.",
       "answerPoints": [
-        "आदर्श विलयन: राउल्ट नियम का पालन, ΔH_mix=0, ΔVₘᵢₓ=0 (बेंजीन+टॉलूईन)। धनात्मक विचलन: p > राउल्ट, ΔH > 0, ΔV > 0 (एथेनॉल+एसीटोन)। ऋणात्मक विचलन: p < राउल्ट, ΔH < 0, ΔV < 0 (क्लोरोफॉर्म+एसीटोन)।"
+        "आदर्श विलयन: राउल्ट नियम का पालन, ΔHₘᵢₓ=0, ΔVₘᵢₓ=0 (बेंजीन+टॉलूईन)। धनात्मक विचलन: p > राउल्ट, ΔH > 0, ΔV > 0 (एथेनॉल+एसीटोन)। ऋणात्मक विचलन: p < राउल्ट, ΔH < 0, ΔV < 0 (क्लोरोफॉर्म+एसीटोन)।"
       ],
       "answerPointsEn": [
-        "Ideal solutions obey Raoult's law with ΔH_mix=0, ΔVₘᵢₓ=0 (benzene+toluene). Positive deviation: p > Raoult, ΔH>0, ΔV>0 (ethanol+acetone). Negative deviation: p < Raoult, ΔH<0, ΔV<0 (chloroform+acetone)."
+        "Ideal solutions obey Raoult's law with ΔHₘᵢₓ=0, ΔVₘᵢₓ=0 (benzene+toluene). Positive deviation: p > Raoult, ΔH>0, ΔV>0 (ethanol+acetone). Negative deviation: p < Raoult, ΔH<0, ΔV<0 (chloroform+acetone)."
       ],
       "chapterId": 2,
       "chapterTitle": "विलयन",

@@ -58,8 +58,8 @@
           "Any real number"
         ],
         "correctIndex": 2,
-        "explanation": "विषम सममित आव्यूह में a_ij = −a_ji होता है; विकर्ण पर i = j रखने पर a_ii = −a_ii ⇒ 2a_ii = 0 ⇒ a_ii = 0।",
-        "explanationEn": "In a skew-symmetric matrix a_ij = −a_ji; for diagonal elements (i = j), a_ii = −a_ii ⇒ a_ii = 0.",
+        "explanation": "विषम सममित आव्यूह में aᵢⱼ = −aⱼᵢ होता है; विकर्ण पर i = j रखने पर aᵢᵢ = −aᵢᵢ ⇒ 2aᵢᵢ = 0 ⇒ aᵢᵢ = 0।",
+        "explanationEn": "In a skew-symmetric matrix aᵢⱼ = −aⱼᵢ; for diagonal elements (i = j), aᵢᵢ = −aᵢᵢ ⇒ aᵢᵢ = 0.",
         "id": "bseb-mathematics-2027-m2"
       },
       {
@@ -294,8 +294,8 @@
         "id": "bseb-mathematics-2027-m12",
         "year": "BSEB 2016, 2020, 2024",
         "variants": [],
-        "question": "यदि a * b = 2a + b द्वारा परिभाषित हो, तो (2 * 3) * 4 का मान होगा:",
-        "questionEn": "If a * b = 2a + b, then (2 * 3) * 4 equals:",
+        "question": "यदि a ∗ b = 2a + b द्वारा परिभाषित हो, तो (2 ∗ 3) ∗ 4 का मान होगा:",
+        "questionEn": "If a ∗ b = 2a + b, then (2 ∗ 3) ∗ 4 equals:",
         "options": [
           "18",
           "14",
@@ -309,8 +309,8 @@
           "21"
         ],
         "correctIndex": 0,
-        "explanation": "2 * 3 = 2(2)+3 = 7; फिर 7 * 4 = 2(7)+4 = 18।",
-        "explanationEn": "2 * 3 = 4 + 3 = 7; then 7 * 4 = 14 + 4 = 18.",
+        "explanation": "2 ∗ 3 = 2(2)+3 = 7; फिर 7 ∗ 4 = 2(7)+4 = 18।",
+        "explanationEn": "2 ∗ 3 = 4 + 3 = 7; then 7 ∗ 4 = 14 + 4 = 18.",
         "chapterId": 1,
         "chapterTitle": "संबंध एवं फलन",
         "chapterTitleEn": "Relations and Functions",
@@ -336,8 +336,8 @@
           "5"
         ],
         "correctIndex": 0,
-        "explanation": "कुल फलन = n(B)^n(A) = 2³ = 8।",
-        "explanationEn": "Total functions = n(B)^n(A) = 2³ = 8.",
+        "explanation": "कुल फलन = n(B)ⁿ(A) = 2³ = 8।",
+        "explanationEn": "Total functions = n(B)ⁿ(A) = 2³ = 8.",
         "chapterId": 1,
         "chapterTitle": "संबंध एवं फलन",
         "chapterTitleEn": "Relations and Functions",
@@ -768,8 +768,8 @@
           "Any real number"
         ],
         "correctIndex": 0,
-        "explanation": "aᵢᵢ = -aᵢᵢ ⇒ 2a_ii = 0 ⇒ aᵢᵢ = 0।",
-        "explanationEn": "aᵢᵢ = -aᵢᵢ ⇒ 2a_ii = 0 ⇒ aᵢᵢ = 0.",
+        "explanation": "aᵢᵢ = -aᵢᵢ ⇒ 2aᵢᵢ = 0 ⇒ aᵢᵢ = 0।",
+        "explanationEn": "aᵢᵢ = -aᵢᵢ ⇒ 2aᵢᵢ = 0 ⇒ aᵢᵢ = 0.",
         "chapterId": 3,
         "chapterTitle": "आव्यूह",
         "chapterTitleEn": "Matrices",
@@ -1360,20 +1360,20 @@
         "question": "अवकल समीकरण dy/dx = e^(x+y) का व्यापक हल है:",
         "questionEn": "The general solution of dy/dx = e^(x+y) is:",
         "options": [
-          "e^x + e^(−y) = C",
-          "e^x + e^y = C",
-          "e^(−x) + e^y = C",
-          "e^x − e^(−y) = C"
+          "eˣ + e^(−y) = C",
+          "eˣ + eʸ = C",
+          "e^(−x) + eʸ = C",
+          "eˣ − e^(−y) = C"
         ],
         "optionsEn": [
-          "e^x + e^(−y) = C",
-          "e^x + e^y = C",
-          "e^(−x) + e^y = C",
-          "e^x − e^(−y) = C"
+          "eˣ + e^(−y) = C",
+          "eˣ + eʸ = C",
+          "e^(−x) + eʸ = C",
+          "eˣ − e^(−y) = C"
         ],
         "correctIndex": 0,
-        "explanation": "e^(−y) dy = e^x dx ⇒ −e^(−y) = e^x − C ⇒ e^x + e^(−y) = C।",
-        "explanationEn": "e^(−y) dy = e^x dx ⇒ −e^(−y) = e^x − C ⇒ e^x + e^(−y) = C.",
+        "explanation": "e^(−y) dy = eˣ dx ⇒ −e^(−y) = eˣ − C ⇒ eˣ + e^(−y) = C।",
+        "explanationEn": "e^(−y) dy = eˣ dx ⇒ −e^(−y) = eˣ − C ⇒ eˣ + e^(−y) = C.",
         "variants": [],
         "chapterId": 9,
         "chapterTitle": "अवकल समीकरण",
@@ -1711,20 +1711,20 @@
         "question": "d/dx (aˣ) का मान होता है:",
         "questionEn": "The derivative d/dx (aˣ) is:",
         "options": [
-          "aˣ log_e a",
+          "aˣ logₑ a",
           "x a^(x-1)",
           "aˣ / log a",
           "aˣ"
         ],
         "optionsEn": [
-          "aˣ log_e a",
+          "aˣ logₑ a",
           "x a^(x-1)",
           "aˣ / log a",
           "aˣ"
         ],
         "correctIndex": 0,
-        "explanation": "चर घातांकी सूत्र: d(aˣ)/dx = aˣ log_e a।",
-        "explanationEn": "Exponential derivative formula: d(aˣ)/dx = aˣ log_e a.",
+        "explanation": "चर घातांकी सूत्र: d(aˣ)/dx = aˣ logₑ a।",
+        "explanationEn": "Exponential derivative formula: d(aˣ)/dx = aˣ logₑ a.",
         "chapterId": 5,
         "chapterTitle": "सांतत्य तथा अवकलनीयता",
         "chapterTitleEn": "Continuity and Differentiability"
@@ -2313,13 +2313,13 @@
           "y = Cx",
           "xy = C",
           "y = x + C",
-          "y = Ce^x"
+          "y = Ceˣ"
         ],
         "optionsEn": [
           "y = Cx",
           "xy = C",
           "y = x + C",
-          "y = Ce^x"
+          "y = Ceˣ"
         ],
         "correctIndex": 0,
         "explanation": "dy/y = dx/x ⇒ log|y| = log|x| + log|C| ⇒ y = Cx।",
@@ -2659,10 +2659,10 @@
         "id": "bseb-mathematics-2027-s5",
         "year": "BSEB 2015, 2019, 2023",
         "variants": [],
-        "question": "द्विआधारी संक्रिया a * b = ab / 4 (Q⁺ पर) का तत्समक अवयव (Identity) एवं 3 का प्रतिलोम ज्ञात करें।",
-        "questionEn": "Find the identity element and inverse of 3 for binary operation a * b = ab/4 on Q⁺.",
+        "question": "द्विआधारी संक्रिया a ∗ b = ab / 4 (Q⁺ पर) का तत्समक अवयव (Identity) एवं 3 का प्रतिलोम ज्ञात करें।",
+        "questionEn": "Find the identity element and inverse of 3 for binary operation a ∗ b = ab/4 on Q⁺.",
         "answerPoints": [
-          "तत्समक: a * e = a ⇒ ae/4 = a ⇒ e = 4। प्रतिलोम: 3 * x = 4 ⇒ 3x/4 = 4 ⇒ x = 16/3।"
+          "तत्समक: a ∗ e = a ⇒ ae/4 = a ⇒ e = 4। प्रतिलोम: 3 ∗ x = 4 ⇒ 3x/4 = 4 ⇒ x = 16/3।"
         ],
         "answerPointsEn": [
           "Identity: ae/4 = a ⇒ e = 4. Inverse of 3: 3x/4 = 4 ⇒ x = 16/3."
@@ -2695,10 +2695,10 @@
         "id": "bseb-mathematics-2027-s7",
         "year": "Expected 2027",
         "variants": [],
-        "question": "यदि a * b = a + b + ab (R - {-1} पर), तो तत्समक अवयव e ज्ञात करें।",
-        "questionEn": "Find the identity element e for a * b = a + b + ab on R - {-1}.",
+        "question": "यदि a ∗ b = a + b + ab (R - {-1} पर), तो तत्समक अवयव e ज्ञात करें।",
+        "questionEn": "Find the identity element e for a ∗ b = a + b + ab on R - {-1}.",
         "answerPoints": [
-          "a * e = a ⇒ a + e + ae = a ⇒ e(1 + a) = 0 ⇒ e = 0।"
+          "a ∗ e = a ⇒ a + e + ae = a ⇒ e(1 + a) = 0 ⇒ e = 0।"
         ],
         "answerPointsEn": [
           "a + e + ae = a ⇒ e(1 + a) = 0 ⇒ e = 0."
@@ -3633,20 +3633,20 @@
         "question": "अवकल समीकरण dy/dx = e^(x+y) का व्यापक हल है:",
         "questionEn": "The general solution of dy/dx = e^(x+y) is:",
         "options": [
-          "e^x + e^(−y) = C",
-          "e^x + e^y = C",
-          "e^(−x) + e^y = C",
-          "e^x − e^(−y) = C"
+          "eˣ + e^(−y) = C",
+          "eˣ + eʸ = C",
+          "e^(−x) + eʸ = C",
+          "eˣ − e^(−y) = C"
         ],
         "optionsEn": [
-          "e^x + e^(−y) = C",
-          "e^x + e^y = C",
-          "e^(−x) + e^y = C",
-          "e^x − e^(−y) = C"
+          "eˣ + e^(−y) = C",
+          "eˣ + eʸ = C",
+          "e^(−x) + eʸ = C",
+          "eˣ − e^(−y) = C"
         ],
         "correctIndex": 0,
-        "explanation": "e^(−y) dy = e^x dx ⇒ −e^(−y) = e^x − C ⇒ e^x + e^(−y) = C।",
-        "explanationEn": "e^(−y) dy = e^x dx ⇒ −e^(−y) = e^x − C ⇒ e^x + e^(−y) = C.",
+        "explanation": "e^(−y) dy = eˣ dx ⇒ −e^(−y) = eˣ − C ⇒ eˣ + e^(−y) = C।",
+        "explanationEn": "e^(−y) dy = eˣ dx ⇒ −e^(−y) = eˣ − C ⇒ eˣ + e^(−y) = C.",
         "variants": [],
         "chapterId": 9,
         "chapterTitle": "अवकल समीकरण",
@@ -4109,20 +4109,20 @@
         "question": "d/dx (aˣ) का मान होता है:",
         "questionEn": "The derivative d/dx (aˣ) is:",
         "options": [
-          "aˣ log_e a",
+          "aˣ logₑ a",
           "x a^(x-1)",
           "aˣ / log a",
           "aˣ"
         ],
         "optionsEn": [
-          "aˣ log_e a",
+          "aˣ logₑ a",
           "x a^(x-1)",
           "aˣ / log a",
           "aˣ"
         ],
         "correctIndex": 0,
-        "explanation": "चर घातांकी सूत्र: d(aˣ)/dx = aˣ log_e a।",
-        "explanationEn": "Exponential derivative formula: d(aˣ)/dx = aˣ log_e a.",
+        "explanation": "चर घातांकी सूत्र: d(aˣ)/dx = aˣ logₑ a।",
+        "explanationEn": "Exponential derivative formula: d(aˣ)/dx = aˣ logₑ a.",
         "chapterId": 5,
         "chapterTitle": "सांतत्य तथा अवकलनीयता",
         "chapterTitleEn": "Continuity and Differentiability"
@@ -4911,13 +4911,13 @@
           "y = Cx",
           "xy = C",
           "y = x + C",
-          "y = Ce^x"
+          "y = Ceˣ"
         ],
         "optionsEn": [
           "y = Cx",
           "xy = C",
           "y = x + C",
-          "y = Ce^x"
+          "y = Ceˣ"
         ],
         "correctIndex": 0,
         "explanation": "dy/y = dx/x ⇒ log|y| = log|x| + log|C| ⇒ y = Cx।",
@@ -5256,8 +5256,8 @@
         "id": "bseb-mathematics-2026-m80",
         "year": "BSEB 2016, 2020, 2024",
         "variants": [],
-        "question": "यदि a * b = 2a + b द्वारा परिभाषित हो, तो (2 * 3) * 4 का मान होगा:",
-        "questionEn": "If a * b = 2a + b, then (2 * 3) * 4 equals:",
+        "question": "यदि a ∗ b = 2a + b द्वारा परिभाषित हो, तो (2 ∗ 3) ∗ 4 का मान होगा:",
+        "questionEn": "If a ∗ b = 2a + b, then (2 ∗ 3) ∗ 4 equals:",
         "options": [
           "18",
           "14",
@@ -5271,8 +5271,8 @@
           "21"
         ],
         "correctIndex": 0,
-        "explanation": "2 * 3 = 2(2)+3 = 7; फिर 7 * 4 = 2(7)+4 = 18।",
-        "explanationEn": "2 * 3 = 4 + 3 = 7; then 7 * 4 = 14 + 4 = 18.",
+        "explanation": "2 ∗ 3 = 2(2)+3 = 7; फिर 7 ∗ 4 = 2(7)+4 = 18।",
+        "explanationEn": "2 ∗ 3 = 4 + 3 = 7; then 7 ∗ 4 = 14 + 4 = 18.",
         "chapterId": 1,
         "chapterTitle": "संबंध एवं फलन",
         "chapterTitleEn": "Relations and Functions"
@@ -5621,8 +5621,8 @@
           "Any real number"
         ],
         "correctIndex": 0,
-        "explanation": "aᵢᵢ = -aᵢᵢ ⇒ 2a_ii = 0 ⇒ aᵢᵢ = 0।",
-        "explanationEn": "aᵢᵢ = -aᵢᵢ ⇒ 2a_ii = 0 ⇒ aᵢᵢ = 0.",
+        "explanation": "aᵢᵢ = -aᵢᵢ ⇒ 2aᵢᵢ = 0 ⇒ aᵢᵢ = 0।",
+        "explanationEn": "aᵢᵢ = -aᵢᵢ ⇒ 2aᵢᵢ = 0 ⇒ aᵢᵢ = 0.",
         "chapterId": 3,
         "chapterTitle": "आव्यूह",
         "chapterTitleEn": "Matrices"
@@ -6271,10 +6271,10 @@
         "id": "bseb-mathematics-2026-s30",
         "year": "Expected 2027",
         "variants": [],
-        "question": "यदि a * b = a + b + ab (R - {-1} पर), तो तत्समक अवयव e ज्ञात करें।",
-        "questionEn": "Find the identity element e for a * b = a + b + ab on R - {-1}.",
+        "question": "यदि a ∗ b = a + b + ab (R - {-1} पर), तो तत्समक अवयव e ज्ञात करें।",
+        "questionEn": "Find the identity element e for a ∗ b = a + b + ab on R - {-1}.",
         "answerPoints": [
-          "a * e = a ⇒ a + e + ae = a ⇒ e(1 + a) = 0 ⇒ e = 0।"
+          "a ∗ e = a ⇒ a + e + ae = a ⇒ e(1 + a) = 0 ⇒ e = 0।"
         ],
         "answerPointsEn": [
           "a + e + ae = a ⇒ e(1 + a) = 0 ⇒ e = 0."
@@ -6580,20 +6580,20 @@
         "question": "d/dx (aˣ) का मान होता है:",
         "questionEn": "The derivative d/dx (aˣ) is:",
         "options": [
-          "aˣ log_e a",
+          "aˣ logₑ a",
           "x a^(x-1)",
           "aˣ / log a",
           "aˣ"
         ],
         "optionsEn": [
-          "aˣ log_e a",
+          "aˣ logₑ a",
           "x a^(x-1)",
           "aˣ / log a",
           "aˣ"
         ],
         "correctIndex": 0,
-        "explanation": "चर घातांकी सूत्र: d(aˣ)/dx = aˣ log_e a।",
-        "explanationEn": "Exponential derivative formula: d(aˣ)/dx = aˣ log_e a.",
+        "explanation": "चर घातांकी सूत्र: d(aˣ)/dx = aˣ logₑ a।",
+        "explanationEn": "Exponential derivative formula: d(aˣ)/dx = aˣ logₑ a.",
         "chapterId": 5,
         "chapterTitle": "सांतत्य तथा अवकलनीयता",
         "chapterTitleEn": "Continuity and Differentiability"
@@ -7217,8 +7217,8 @@
           "5"
         ],
         "correctIndex": 0,
-        "explanation": "कुल फलन = n(B)^n(A) = 2³ = 8।",
-        "explanationEn": "Total functions = n(B)^n(A) = 2³ = 8.",
+        "explanation": "कुल फलन = n(B)ⁿ(A) = 2³ = 8।",
+        "explanationEn": "Total functions = n(B)ⁿ(A) = 2³ = 8.",
         "chapterId": 1,
         "chapterTitle": "संबंध एवं फलन",
         "chapterTitleEn": "Relations and Functions"
@@ -7317,8 +7317,8 @@
           "Any real number"
         ],
         "correctIndex": 0,
-        "explanation": "aᵢᵢ = -aᵢᵢ ⇒ 2a_ii = 0 ⇒ aᵢᵢ = 0।",
-        "explanationEn": "aᵢᵢ = -aᵢᵢ ⇒ 2a_ii = 0 ⇒ aᵢᵢ = 0.",
+        "explanation": "aᵢᵢ = -aᵢᵢ ⇒ 2aᵢᵢ = 0 ⇒ aᵢᵢ = 0।",
+        "explanationEn": "aᵢᵢ = -aᵢᵢ ⇒ 2aᵢᵢ = 0 ⇒ aᵢᵢ = 0.",
         "chapterId": 3,
         "chapterTitle": "आव्यूह",
         "chapterTitleEn": "Matrices"
@@ -8304,20 +8304,20 @@
         "question": "अवकल समीकरण dy/dx = e^(x+y) का व्यापक हल है:",
         "questionEn": "The general solution of dy/dx = e^(x+y) is:",
         "options": [
-          "e^x + e^(−y) = C",
-          "e^x + e^y = C",
-          "e^(−x) + e^y = C",
-          "e^x − e^(−y) = C"
+          "eˣ + e^(−y) = C",
+          "eˣ + eʸ = C",
+          "e^(−x) + eʸ = C",
+          "eˣ − e^(−y) = C"
         ],
         "optionsEn": [
-          "e^x + e^(−y) = C",
-          "e^x + e^y = C",
-          "e^(−x) + e^y = C",
-          "e^x − e^(−y) = C"
+          "eˣ + e^(−y) = C",
+          "eˣ + eʸ = C",
+          "e^(−x) + eʸ = C",
+          "eˣ − e^(−y) = C"
         ],
         "correctIndex": 0,
-        "explanation": "e^(−y) dy = e^x dx ⇒ −e^(−y) = e^x − C ⇒ e^x + e^(−y) = C।",
-        "explanationEn": "e^(−y) dy = e^x dx ⇒ −e^(−y) = e^x − C ⇒ e^x + e^(−y) = C.",
+        "explanation": "e^(−y) dy = eˣ dx ⇒ −e^(−y) = eˣ − C ⇒ eˣ + e^(−y) = C।",
+        "explanationEn": "e^(−y) dy = eˣ dx ⇒ −e^(−y) = eˣ − C ⇒ eˣ + e^(−y) = C.",
         "variants": [],
         "chapterId": 9,
         "chapterTitle": "अवकल समीकरण",
@@ -8582,13 +8582,13 @@
           "y = Cx",
           "xy = C",
           "y = x + C",
-          "y = Ce^x"
+          "y = Ceˣ"
         ],
         "optionsEn": [
           "y = Cx",
           "xy = C",
           "y = x + C",
-          "y = Ce^x"
+          "y = Ceˣ"
         ],
         "correctIndex": 0,
         "explanation": "dy/y = dx/x ⇒ log|y| = log|x| + log|C| ⇒ y = Cx।",
@@ -8877,8 +8877,8 @@
         "id": "bseb-mathematics-2025-m99",
         "year": "BSEB 2016, 2020, 2024",
         "variants": [],
-        "question": "यदि a * b = 2a + b द्वारा परिभाषित हो, तो (2 * 3) * 4 का मान होगा:",
-        "questionEn": "If a * b = 2a + b, then (2 * 3) * 4 equals:",
+        "question": "यदि a ∗ b = 2a + b द्वारा परिभाषित हो, तो (2 ∗ 3) ∗ 4 का मान होगा:",
+        "questionEn": "If a ∗ b = 2a + b, then (2 ∗ 3) ∗ 4 equals:",
         "options": [
           "18",
           "14",
@@ -8892,8 +8892,8 @@
           "21"
         ],
         "correctIndex": 0,
-        "explanation": "2 * 3 = 2(2)+3 = 7; फिर 7 * 4 = 2(7)+4 = 18।",
-        "explanationEn": "2 * 3 = 4 + 3 = 7; then 7 * 4 = 14 + 4 = 18.",
+        "explanation": "2 ∗ 3 = 2(2)+3 = 7; फिर 7 ∗ 4 = 2(7)+4 = 18।",
+        "explanationEn": "2 ∗ 3 = 4 + 3 = 7; then 7 ∗ 4 = 14 + 4 = 18.",
         "chapterId": 1,
         "chapterTitle": "संबंध एवं फलन",
         "chapterTitleEn": "Relations and Functions"
@@ -9257,10 +9257,10 @@
         "id": "bseb-mathematics-2025-s21",
         "year": "Expected 2027",
         "variants": [],
-        "question": "यदि a * b = a + b + ab (R - {-1} पर), तो तत्समक अवयव e ज्ञात करें।",
-        "questionEn": "Find the identity element e for a * b = a + b + ab on R - {-1}.",
+        "question": "यदि a ∗ b = a + b + ab (R - {-1} पर), तो तत्समक अवयव e ज्ञात करें।",
+        "questionEn": "Find the identity element e for a ∗ b = a + b + ab on R - {-1}.",
         "answerPoints": [
-          "a * e = a ⇒ a + e + ae = a ⇒ e(1 + a) = 0 ⇒ e = 0।"
+          "a ∗ e = a ⇒ a + e + ae = a ⇒ e(1 + a) = 0 ⇒ e = 0।"
         ],
         "answerPointsEn": [
           "a + e + ae = a ⇒ e(1 + a) = 0 ⇒ e = 0."
@@ -9882,13 +9882,13 @@
           "y = Cx",
           "xy = C",
           "y = x + C",
-          "y = Ce^x"
+          "y = Ceˣ"
         ],
         "optionsEn": [
           "y = Cx",
           "xy = C",
           "y = x + C",
-          "y = Ce^x"
+          "y = Ceˣ"
         ],
         "correctIndex": 0,
         "explanation": "dy/y = dx/x ⇒ log|y| = log|x| + log|C| ⇒ y = Cx।",
@@ -10052,8 +10052,8 @@
         "id": "bseb-mathematics-2024-m20",
         "year": "BSEB 2016, 2020, 2024",
         "variants": [],
-        "question": "यदि a * b = 2a + b द्वारा परिभाषित हो, तो (2 * 3) * 4 का मान होगा:",
-        "questionEn": "If a * b = 2a + b, then (2 * 3) * 4 equals:",
+        "question": "यदि a ∗ b = 2a + b द्वारा परिभाषित हो, तो (2 ∗ 3) ∗ 4 का मान होगा:",
+        "questionEn": "If a ∗ b = 2a + b, then (2 ∗ 3) ∗ 4 equals:",
         "options": [
           "18",
           "14",
@@ -10067,8 +10067,8 @@
           "21"
         ],
         "correctIndex": 0,
-        "explanation": "2 * 3 = 2(2)+3 = 7; फिर 7 * 4 = 2(7)+4 = 18।",
-        "explanationEn": "2 * 3 = 4 + 3 = 7; then 7 * 4 = 14 + 4 = 18.",
+        "explanation": "2 ∗ 3 = 2(2)+3 = 7; फिर 7 ∗ 4 = 2(7)+4 = 18।",
+        "explanationEn": "2 ∗ 3 = 4 + 3 = 7; then 7 ∗ 4 = 14 + 4 = 18.",
         "chapterId": 1,
         "chapterTitle": "संबंध एवं फलन",
         "chapterTitleEn": "Relations and Functions"
@@ -10467,8 +10467,8 @@
           "Any real number"
         ],
         "correctIndex": 0,
-        "explanation": "aᵢᵢ = -aᵢᵢ ⇒ 2a_ii = 0 ⇒ aᵢᵢ = 0।",
-        "explanationEn": "aᵢᵢ = -aᵢᵢ ⇒ 2a_ii = 0 ⇒ aᵢᵢ = 0.",
+        "explanation": "aᵢᵢ = -aᵢᵢ ⇒ 2aᵢᵢ = 0 ⇒ aᵢᵢ = 0।",
+        "explanationEn": "aᵢᵢ = -aᵢᵢ ⇒ 2aᵢᵢ = 0 ⇒ aᵢᵢ = 0.",
         "chapterId": 3,
         "chapterTitle": "आव्यूह",
         "chapterTitleEn": "Matrices"
@@ -11292,8 +11292,8 @@
           "5"
         ],
         "correctIndex": 0,
-        "explanation": "कुल फलन = n(B)^n(A) = 2³ = 8।",
-        "explanationEn": "Total functions = n(B)^n(A) = 2³ = 8.",
+        "explanation": "कुल फलन = n(B)ⁿ(A) = 2³ = 8।",
+        "explanationEn": "Total functions = n(B)ⁿ(A) = 2³ = 8.",
         "chapterId": 1,
         "chapterTitle": "संबंध एवं फलन",
         "chapterTitleEn": "Relations and Functions"
@@ -11430,20 +11430,20 @@
         "question": "d/dx (aˣ) का मान होता है:",
         "questionEn": "The derivative d/dx (aˣ) is:",
         "options": [
-          "aˣ log_e a",
+          "aˣ logₑ a",
           "x a^(x-1)",
           "aˣ / log a",
           "aˣ"
         ],
         "optionsEn": [
-          "aˣ log_e a",
+          "aˣ logₑ a",
           "x a^(x-1)",
           "aˣ / log a",
           "aˣ"
         ],
         "correctIndex": 0,
-        "explanation": "चर घातांकी सूत्र: d(aˣ)/dx = aˣ log_e a।",
-        "explanationEn": "Exponential derivative formula: d(aˣ)/dx = aˣ log_e a.",
+        "explanation": "चर घातांकी सूत्र: d(aˣ)/dx = aˣ logₑ a।",
+        "explanationEn": "Exponential derivative formula: d(aˣ)/dx = aˣ logₑ a.",
         "chapterId": 5,
         "chapterTitle": "सांतत्य तथा अवकलनीयता",
         "chapterTitleEn": "Continuity and Differentiability"
@@ -12411,10 +12411,10 @@
         "id": "bseb-mathematics-2024-s21",
         "year": "BSEB 2015, 2019, 2023",
         "variants": [],
-        "question": "द्विआधारी संक्रिया a * b = ab / 4 (Q⁺ पर) का तत्समक अवयव (Identity) एवं 3 का प्रतिलोम ज्ञात करें।",
-        "questionEn": "Find the identity element and inverse of 3 for binary operation a * b = ab/4 on Q⁺.",
+        "question": "द्विआधारी संक्रिया a ∗ b = ab / 4 (Q⁺ पर) का तत्समक अवयव (Identity) एवं 3 का प्रतिलोम ज्ञात करें।",
+        "questionEn": "Find the identity element and inverse of 3 for binary operation a ∗ b = ab/4 on Q⁺.",
         "answerPoints": [
-          "तत्समक: a * e = a ⇒ ae/4 = a ⇒ e = 4। प्रतिलोम: 3 * x = 4 ⇒ 3x/4 = 4 ⇒ x = 16/3।"
+          "तत्समक: a ∗ e = a ⇒ ae/4 = a ⇒ e = 4। प्रतिलोम: 3 ∗ x = 4 ⇒ 3x/4 = 4 ⇒ x = 16/3।"
         ],
         "answerPointsEn": [
           "Identity: ae/4 = a ⇒ e = 4. Inverse of 3: 3x/4 = 4 ⇒ x = 16/3."
@@ -12740,8 +12740,8 @@
           "Any real number"
         ],
         "correctIndex": 0,
-        "explanation": "aᵢᵢ = -aᵢᵢ ⇒ 2a_ii = 0 ⇒ aᵢᵢ = 0।",
-        "explanationEn": "aᵢᵢ = -aᵢᵢ ⇒ 2a_ii = 0 ⇒ aᵢᵢ = 0.",
+        "explanation": "aᵢᵢ = -aᵢᵢ ⇒ 2aᵢᵢ = 0 ⇒ aᵢᵢ = 0।",
+        "explanationEn": "aᵢᵢ = -aᵢᵢ ⇒ 2aᵢᵢ = 0 ⇒ aᵢᵢ = 0.",
         "chapterId": 3,
         "chapterTitle": "आव्यूह",
         "chapterTitleEn": "Matrices"
@@ -13190,8 +13190,8 @@
           "5"
         ],
         "correctIndex": 0,
-        "explanation": "कुल फलन = n(B)^n(A) = 2³ = 8।",
-        "explanationEn": "Total functions = n(B)^n(A) = 2³ = 8.",
+        "explanation": "कुल फलन = n(B)ⁿ(A) = 2³ = 8।",
+        "explanationEn": "Total functions = n(B)ⁿ(A) = 2³ = 8.",
         "chapterId": 1,
         "chapterTitle": "संबंध एवं फलन",
         "chapterTitleEn": "Relations and Functions"
@@ -13275,8 +13275,8 @@
         "id": "bseb-mathematics-2023-m23",
         "year": "BSEB 2016, 2020, 2024",
         "variants": [],
-        "question": "यदि a * b = 2a + b द्वारा परिभाषित हो, तो (2 * 3) * 4 का मान होगा:",
-        "questionEn": "If a * b = 2a + b, then (2 * 3) * 4 equals:",
+        "question": "यदि a ∗ b = 2a + b द्वारा परिभाषित हो, तो (2 ∗ 3) ∗ 4 का मान होगा:",
+        "questionEn": "If a ∗ b = 2a + b, then (2 ∗ 3) ∗ 4 equals:",
         "options": [
           "18",
           "14",
@@ -13290,8 +13290,8 @@
           "21"
         ],
         "correctIndex": 0,
-        "explanation": "2 * 3 = 2(2)+3 = 7; फिर 7 * 4 = 2(7)+4 = 18।",
-        "explanationEn": "2 * 3 = 4 + 3 = 7; then 7 * 4 = 14 + 4 = 18.",
+        "explanation": "2 ∗ 3 = 2(2)+3 = 7; फिर 7 ∗ 4 = 2(7)+4 = 18।",
+        "explanationEn": "2 ∗ 3 = 4 + 3 = 7; then 7 ∗ 4 = 14 + 4 = 18.",
         "chapterId": 1,
         "chapterTitle": "संबंध एवं फलन",
         "chapterTitleEn": "Relations and Functions"
@@ -13953,20 +13953,20 @@
         "question": "d/dx (aˣ) का मान होता है:",
         "questionEn": "The derivative d/dx (aˣ) is:",
         "options": [
-          "aˣ log_e a",
+          "aˣ logₑ a",
           "x a^(x-1)",
           "aˣ / log a",
           "aˣ"
         ],
         "optionsEn": [
-          "aˣ log_e a",
+          "aˣ logₑ a",
           "x a^(x-1)",
           "aˣ / log a",
           "aˣ"
         ],
         "correctIndex": 0,
-        "explanation": "चर घातांकी सूत्र: d(aˣ)/dx = aˣ log_e a।",
-        "explanationEn": "Exponential derivative formula: d(aˣ)/dx = aˣ log_e a.",
+        "explanation": "चर घातांकी सूत्र: d(aˣ)/dx = aˣ logₑ a।",
+        "explanationEn": "Exponential derivative formula: d(aˣ)/dx = aˣ logₑ a.",
         "chapterId": 5,
         "chapterTitle": "सांतत्य तथा अवकलनीयता",
         "chapterTitleEn": "Continuity and Differentiability"
@@ -14052,20 +14052,20 @@
         "question": "अवकल समीकरण dy/dx = e^(x+y) का व्यापक हल है:",
         "questionEn": "The general solution of dy/dx = e^(x+y) is:",
         "options": [
-          "e^x + e^(−y) = C",
-          "e^x + e^y = C",
-          "e^(−x) + e^y = C",
-          "e^x − e^(−y) = C"
+          "eˣ + e^(−y) = C",
+          "eˣ + eʸ = C",
+          "e^(−x) + eʸ = C",
+          "eˣ − e^(−y) = C"
         ],
         "optionsEn": [
-          "e^x + e^(−y) = C",
-          "e^x + e^y = C",
-          "e^(−x) + e^y = C",
-          "e^x − e^(−y) = C"
+          "eˣ + e^(−y) = C",
+          "eˣ + eʸ = C",
+          "e^(−x) + eʸ = C",
+          "eˣ − e^(−y) = C"
         ],
         "correctIndex": 0,
-        "explanation": "e^(−y) dy = e^x dx ⇒ −e^(−y) = e^x − C ⇒ e^x + e^(−y) = C।",
-        "explanationEn": "e^(−y) dy = e^x dx ⇒ −e^(−y) = e^x − C ⇒ e^x + e^(−y) = C.",
+        "explanation": "e^(−y) dy = eˣ dx ⇒ −e^(−y) = eˣ − C ⇒ eˣ + e^(−y) = C।",
+        "explanationEn": "e^(−y) dy = eˣ dx ⇒ −e^(−y) = eˣ − C ⇒ eˣ + e^(−y) = C.",
         "variants": [],
         "chapterId": 9,
         "chapterTitle": "अवकल समीकरण",
@@ -15357,10 +15357,10 @@
         "id": "bseb-mathematics-2023-s9",
         "year": "Expected 2027",
         "variants": [],
-        "question": "यदि a * b = a + b + ab (R - {-1} पर), तो तत्समक अवयव e ज्ञात करें।",
-        "questionEn": "Find the identity element e for a * b = a + b + ab on R - {-1}.",
+        "question": "यदि a ∗ b = a + b + ab (R - {-1} पर), तो तत्समक अवयव e ज्ञात करें।",
+        "questionEn": "Find the identity element e for a ∗ b = a + b + ab on R - {-1}.",
         "answerPoints": [
-          "a * e = a ⇒ a + e + ae = a ⇒ e(1 + a) = 0 ⇒ e = 0।"
+          "a ∗ e = a ⇒ a + e + ae = a ⇒ e(1 + a) = 0 ⇒ e = 0।"
         ],
         "answerPointsEn": [
           "a + e + ae = a ⇒ e(1 + a) = 0 ⇒ e = 0."
@@ -16588,20 +16588,20 @@
         "question": "d/dx (aˣ) का मान होता है:",
         "questionEn": "The derivative d/dx (aˣ) is:",
         "options": [
-          "aˣ log_e a",
+          "aˣ logₑ a",
           "x a^(x-1)",
           "aˣ / log a",
           "aˣ"
         ],
         "optionsEn": [
-          "aˣ log_e a",
+          "aˣ logₑ a",
           "x a^(x-1)",
           "aˣ / log a",
           "aˣ"
         ],
         "correctIndex": 0,
-        "explanation": "चर घातांकी सूत्र: d(aˣ)/dx = aˣ log_e a।",
-        "explanationEn": "Exponential derivative formula: d(aˣ)/dx = aˣ log_e a.",
+        "explanation": "चर घातांकी सूत्र: d(aˣ)/dx = aˣ logₑ a।",
+        "explanationEn": "Exponential derivative formula: d(aˣ)/dx = aˣ logₑ a.",
         "chapterId": 5,
         "chapterTitle": "सांतत्य तथा अवकलनीयता",
         "chapterTitleEn": "Continuity and Differentiability"
@@ -16775,8 +16775,8 @@
           "Any real number"
         ],
         "correctIndex": 0,
-        "explanation": "aᵢᵢ = -aᵢᵢ ⇒ 2a_ii = 0 ⇒ aᵢᵢ = 0।",
-        "explanationEn": "aᵢᵢ = -aᵢᵢ ⇒ 2a_ii = 0 ⇒ aᵢᵢ = 0.",
+        "explanation": "aᵢᵢ = -aᵢᵢ ⇒ 2aᵢᵢ = 0 ⇒ aᵢᵢ = 0।",
+        "explanationEn": "aᵢᵢ = -aᵢᵢ ⇒ 2aᵢᵢ = 0 ⇒ aᵢᵢ = 0.",
         "chapterId": 3,
         "chapterTitle": "आव्यूह",
         "chapterTitleEn": "Matrices"
@@ -16875,8 +16875,8 @@
           "5"
         ],
         "correctIndex": 0,
-        "explanation": "कुल फलन = n(B)^n(A) = 2³ = 8।",
-        "explanationEn": "Total functions = n(B)^n(A) = 2³ = 8.",
+        "explanation": "कुल फलन = n(B)ⁿ(A) = 2³ = 8।",
+        "explanationEn": "Total functions = n(B)ⁿ(A) = 2³ = 8.",
         "chapterId": 1,
         "chapterTitle": "संबंध एवं फलन",
         "chapterTitleEn": "Relations and Functions"
@@ -18290,13 +18290,13 @@
           "y = Cx",
           "xy = C",
           "y = x + C",
-          "y = Ce^x"
+          "y = Ceˣ"
         ],
         "optionsEn": [
           "y = Cx",
           "xy = C",
           "y = x + C",
-          "y = Ce^x"
+          "y = Ceˣ"
         ],
         "correctIndex": 0,
         "explanation": "dy/y = dx/x ⇒ log|y| = log|x| + log|C| ⇒ y = Cx।",
@@ -18310,8 +18310,8 @@
         "id": "bseb-mathematics-2022-m98",
         "year": "BSEB 2016, 2020, 2024",
         "variants": [],
-        "question": "यदि a * b = 2a + b द्वारा परिभाषित हो, तो (2 * 3) * 4 का मान होगा:",
-        "questionEn": "If a * b = 2a + b, then (2 * 3) * 4 equals:",
+        "question": "यदि a ∗ b = 2a + b द्वारा परिभाषित हो, तो (2 ∗ 3) ∗ 4 का मान होगा:",
+        "questionEn": "If a ∗ b = 2a + b, then (2 ∗ 3) ∗ 4 equals:",
         "options": [
           "18",
           "14",
@@ -18325,8 +18325,8 @@
           "21"
         ],
         "correctIndex": 0,
-        "explanation": "2 * 3 = 2(2)+3 = 7; फिर 7 * 4 = 2(7)+4 = 18।",
-        "explanationEn": "2 * 3 = 4 + 3 = 7; then 7 * 4 = 14 + 4 = 18.",
+        "explanation": "2 ∗ 3 = 2(2)+3 = 7; फिर 7 ∗ 4 = 2(7)+4 = 18।",
+        "explanationEn": "2 ∗ 3 = 4 + 3 = 7; then 7 ∗ 4 = 14 + 4 = 18.",
         "chapterId": 1,
         "chapterTitle": "संबंध एवं फलन",
         "chapterTitleEn": "Relations and Functions"
@@ -18755,10 +18755,10 @@
         "id": "bseb-mathematics-2022-s23",
         "year": "BSEB 2015, 2019, 2023",
         "variants": [],
-        "question": "द्विआधारी संक्रिया a * b = ab / 4 (Q⁺ पर) का तत्समक अवयव (Identity) एवं 3 का प्रतिलोम ज्ञात करें।",
-        "questionEn": "Find the identity element and inverse of 3 for binary operation a * b = ab/4 on Q⁺.",
+        "question": "द्विआधारी संक्रिया a ∗ b = ab / 4 (Q⁺ पर) का तत्समक अवयव (Identity) एवं 3 का प्रतिलोम ज्ञात करें।",
+        "questionEn": "Find the identity element and inverse of 3 for binary operation a ∗ b = ab/4 on Q⁺.",
         "answerPoints": [
-          "तत्समक: a * e = a ⇒ ae/4 = a ⇒ e = 4। प्रतिलोम: 3 * x = 4 ⇒ 3x/4 = 4 ⇒ x = 16/3।"
+          "तत्समक: a ∗ e = a ⇒ ae/4 = a ⇒ e = 4। प्रतिलोम: 3 ∗ x = 4 ⇒ 3x/4 = 4 ⇒ x = 16/3।"
         ],
         "answerPointsEn": [
           "Identity: ae/4 = a ⇒ e = 4. Inverse of 3: 3x/4 = 4 ⇒ x = 16/3."
@@ -20059,20 +20059,20 @@
         "question": "d/dx (aˣ) का मान होता है:",
         "questionEn": "The derivative d/dx (aˣ) is:",
         "options": [
-          "aˣ log_e a",
+          "aˣ logₑ a",
           "x a^(x-1)",
           "aˣ / log a",
           "aˣ"
         ],
         "optionsEn": [
-          "aˣ log_e a",
+          "aˣ logₑ a",
           "x a^(x-1)",
           "aˣ / log a",
           "aˣ"
         ],
         "correctIndex": 0,
-        "explanation": "चर घातांकी सूत्र: d(aˣ)/dx = aˣ log_e a।",
-        "explanationEn": "Exponential derivative formula: d(aˣ)/dx = aˣ log_e a.",
+        "explanation": "चर घातांकी सूत्र: d(aˣ)/dx = aˣ logₑ a।",
+        "explanationEn": "Exponential derivative formula: d(aˣ)/dx = aˣ logₑ a.",
         "chapterId": 5,
         "chapterTitle": "सांतत्य तथा अवकलनीयता",
         "chapterTitleEn": "Continuity and Differentiability"
@@ -21036,13 +21036,13 @@
           "y = Cx",
           "xy = C",
           "y = x + C",
-          "y = Ce^x"
+          "y = Ceˣ"
         ],
         "optionsEn": [
           "y = Cx",
           "xy = C",
           "y = x + C",
-          "y = Ce^x"
+          "y = Ceˣ"
         ],
         "correctIndex": 0,
         "explanation": "dy/y = dx/x ⇒ log|y| = log|x| + log|C| ⇒ y = Cx।",
@@ -21308,20 +21308,20 @@
         "question": "अवकल समीकरण dy/dx = e^(x+y) का व्यापक हल है:",
         "questionEn": "The general solution of dy/dx = e^(x+y) is:",
         "options": [
-          "e^x + e^(−y) = C",
-          "e^x + e^y = C",
-          "e^(−x) + e^y = C",
-          "e^x − e^(−y) = C"
+          "eˣ + e^(−y) = C",
+          "eˣ + eʸ = C",
+          "e^(−x) + eʸ = C",
+          "eˣ − e^(−y) = C"
         ],
         "optionsEn": [
-          "e^x + e^(−y) = C",
-          "e^x + e^y = C",
-          "e^(−x) + e^y = C",
-          "e^x − e^(−y) = C"
+          "eˣ + e^(−y) = C",
+          "eˣ + eʸ = C",
+          "e^(−x) + eʸ = C",
+          "eˣ − e^(−y) = C"
         ],
         "correctIndex": 0,
-        "explanation": "e^(−y) dy = e^x dx ⇒ −e^(−y) = e^x − C ⇒ e^x + e^(−y) = C।",
-        "explanationEn": "e^(−y) dy = e^x dx ⇒ −e^(−y) = e^x − C ⇒ e^x + e^(−y) = C.",
+        "explanation": "e^(−y) dy = eˣ dx ⇒ −e^(−y) = eˣ − C ⇒ eˣ + e^(−y) = C।",
+        "explanationEn": "e^(−y) dy = eˣ dx ⇒ −e^(−y) = eˣ − C ⇒ eˣ + e^(−y) = C.",
         "variants": [],
         "chapterId": 9,
         "chapterTitle": "अवकल समीकरण",
@@ -21346,8 +21346,8 @@
           "Any real number"
         ],
         "correctIndex": 0,
-        "explanation": "aᵢᵢ = -aᵢᵢ ⇒ 2a_ii = 0 ⇒ aᵢᵢ = 0।",
-        "explanationEn": "aᵢᵢ = -aᵢᵢ ⇒ 2a_ii = 0 ⇒ aᵢᵢ = 0.",
+        "explanation": "aᵢᵢ = -aᵢᵢ ⇒ 2aᵢᵢ = 0 ⇒ aᵢᵢ = 0।",
+        "explanationEn": "aᵢᵢ = -aᵢᵢ ⇒ 2aᵢᵢ = 0 ⇒ aᵢᵢ = 0.",
         "chapterId": 3,
         "chapterTitle": "आव्यूह",
         "chapterTitleEn": "Matrices"
@@ -21521,8 +21521,8 @@
           "5"
         ],
         "correctIndex": 0,
-        "explanation": "कुल फलन = n(B)^n(A) = 2³ = 8।",
-        "explanationEn": "Total functions = n(B)^n(A) = 2³ = 8.",
+        "explanation": "कुल फलन = n(B)ⁿ(A) = 2³ = 8।",
+        "explanationEn": "Total functions = n(B)ⁿ(A) = 2³ = 8.",
         "chapterId": 1,
         "chapterTitle": "संबंध एवं फलन",
         "chapterTitleEn": "Relations and Functions"
@@ -21803,10 +21803,10 @@
         "id": "bseb-mathematics-2021-s17",
         "year": "Expected 2027",
         "variants": [],
-        "question": "यदि a * b = a + b + ab (R - {-1} पर), तो तत्समक अवयव e ज्ञात करें।",
-        "questionEn": "Find the identity element e for a * b = a + b + ab on R - {-1}.",
+        "question": "यदि a ∗ b = a + b + ab (R - {-1} पर), तो तत्समक अवयव e ज्ञात करें।",
+        "questionEn": "Find the identity element e for a ∗ b = a + b + ab on R - {-1}.",
         "answerPoints": [
-          "a * e = a ⇒ a + e + ae = a ⇒ e(1 + a) = 0 ⇒ e = 0।"
+          "a ∗ e = a ⇒ a + e + ae = a ⇒ e(1 + a) = 0 ⇒ e = 0।"
         ],
         "answerPointsEn": [
           "a + e + ae = a ⇒ e(1 + a) = 0 ⇒ e = 0."
@@ -22358,20 +22358,20 @@
         "question": "अवकल समीकरण dy/dx = e^(x+y) का व्यापक हल है:",
         "questionEn": "The general solution of dy/dx = e^(x+y) is:",
         "options": [
-          "e^x + e^(−y) = C",
-          "e^x + e^y = C",
-          "e^(−x) + e^y = C",
-          "e^x − e^(−y) = C"
+          "eˣ + e^(−y) = C",
+          "eˣ + eʸ = C",
+          "e^(−x) + eʸ = C",
+          "eˣ − e^(−y) = C"
         ],
         "optionsEn": [
-          "e^x + e^(−y) = C",
-          "e^x + e^y = C",
-          "e^(−x) + e^y = C",
-          "e^x − e^(−y) = C"
+          "eˣ + e^(−y) = C",
+          "eˣ + eʸ = C",
+          "e^(−x) + eʸ = C",
+          "eˣ − e^(−y) = C"
         ],
         "correctIndex": 0,
-        "explanation": "e^(−y) dy = e^x dx ⇒ −e^(−y) = e^x − C ⇒ e^x + e^(−y) = C।",
-        "explanationEn": "e^(−y) dy = e^x dx ⇒ −e^(−y) = e^x − C ⇒ e^x + e^(−y) = C.",
+        "explanation": "e^(−y) dy = eˣ dx ⇒ −e^(−y) = eˣ − C ⇒ eˣ + e^(−y) = C।",
+        "explanationEn": "e^(−y) dy = eˣ dx ⇒ −e^(−y) = eˣ − C ⇒ eˣ + e^(−y) = C.",
         "variants": [],
         "chapterId": 9,
         "chapterTitle": "अवकल समीकरण",
@@ -22721,8 +22721,8 @@
           "Any real number"
         ],
         "correctIndex": 0,
-        "explanation": "aᵢᵢ = -aᵢᵢ ⇒ 2a_ii = 0 ⇒ aᵢᵢ = 0।",
-        "explanationEn": "aᵢᵢ = -aᵢᵢ ⇒ 2a_ii = 0 ⇒ aᵢᵢ = 0.",
+        "explanation": "aᵢᵢ = -aᵢᵢ ⇒ 2aᵢᵢ = 0 ⇒ aᵢᵢ = 0।",
+        "explanationEn": "aᵢᵢ = -aᵢᵢ ⇒ 2aᵢᵢ = 0 ⇒ aᵢᵢ = 0.",
         "chapterId": 3,
         "chapterTitle": "आव्यूह",
         "chapterTitleEn": "Matrices"
@@ -23359,20 +23359,20 @@
         "question": "d/dx (aˣ) का मान होता है:",
         "questionEn": "The derivative d/dx (aˣ) is:",
         "options": [
-          "aˣ log_e a",
+          "aˣ logₑ a",
           "x a^(x-1)",
           "aˣ / log a",
           "aˣ"
         ],
         "optionsEn": [
-          "aˣ log_e a",
+          "aˣ logₑ a",
           "x a^(x-1)",
           "aˣ / log a",
           "aˣ"
         ],
         "correctIndex": 0,
-        "explanation": "चर घातांकी सूत्र: d(aˣ)/dx = aˣ log_e a।",
-        "explanationEn": "Exponential derivative formula: d(aˣ)/dx = aˣ log_e a.",
+        "explanation": "चर घातांकी सूत्र: d(aˣ)/dx = aˣ logₑ a।",
+        "explanationEn": "Exponential derivative formula: d(aˣ)/dx = aˣ logₑ a.",
         "chapterId": 5,
         "chapterTitle": "सांतत्य तथा अवकलनीयता",
         "chapterTitleEn": "Continuity and Differentiability"
@@ -24311,13 +24311,13 @@
           "y = Cx",
           "xy = C",
           "y = x + C",
-          "y = Ce^x"
+          "y = Ceˣ"
         ],
         "optionsEn": [
           "y = Cx",
           "xy = C",
           "y = x + C",
-          "y = Ce^x"
+          "y = Ceˣ"
         ],
         "correctIndex": 0,
         "explanation": "dy/y = dx/x ⇒ log|y| = log|x| + log|C| ⇒ y = Cx।",
@@ -24396,8 +24396,8 @@
           "5"
         ],
         "correctIndex": 0,
-        "explanation": "कुल फलन = n(B)^n(A) = 2³ = 8।",
-        "explanationEn": "Total functions = n(B)^n(A) = 2³ = 8.",
+        "explanation": "कुल फलन = n(B)ⁿ(A) = 2³ = 8।",
+        "explanationEn": "Total functions = n(B)ⁿ(A) = 2³ = 8.",
         "chapterId": 1,
         "chapterTitle": "संबंध एवं फलन",
         "chapterTitleEn": "Relations and Functions"
@@ -25738,8 +25738,8 @@
           "Any real number"
         ],
         "correctIndex": 0,
-        "explanation": "aᵢᵢ = -aᵢᵢ ⇒ 2a_ii = 0 ⇒ aᵢᵢ = 0।",
-        "explanationEn": "aᵢᵢ = -aᵢᵢ ⇒ 2a_ii = 0 ⇒ aᵢᵢ = 0.",
+        "explanation": "aᵢᵢ = -aᵢᵢ ⇒ 2aᵢᵢ = 0 ⇒ aᵢᵢ = 0।",
+        "explanationEn": "aᵢᵢ = -aᵢᵢ ⇒ 2aᵢᵢ = 0 ⇒ aᵢᵢ = 0.",
         "chapterId": 3,
         "chapterTitle": "आव्यूह",
         "chapterTitleEn": "Matrices"
@@ -25988,8 +25988,8 @@
           "5"
         ],
         "correctIndex": 0,
-        "explanation": "कुल फलन = n(B)^n(A) = 2³ = 8।",
-        "explanationEn": "Total functions = n(B)^n(A) = 2³ = 8.",
+        "explanation": "कुल फलन = n(B)ⁿ(A) = 2³ = 8।",
+        "explanationEn": "Total functions = n(B)ⁿ(A) = 2³ = 8.",
         "chapterId": 1,
         "chapterTitle": "संबंध एवं फलन",
         "chapterTitleEn": "Relations and Functions"
@@ -26301,20 +26301,20 @@
         "question": "d/dx (aˣ) का मान होता है:",
         "questionEn": "The derivative d/dx (aˣ) is:",
         "options": [
-          "aˣ log_e a",
+          "aˣ logₑ a",
           "x a^(x-1)",
           "aˣ / log a",
           "aˣ"
         ],
         "optionsEn": [
-          "aˣ log_e a",
+          "aˣ logₑ a",
           "x a^(x-1)",
           "aˣ / log a",
           "aˣ"
         ],
         "correctIndex": 0,
-        "explanation": "चर घातांकी सूत्र: d(aˣ)/dx = aˣ log_e a।",
-        "explanationEn": "Exponential derivative formula: d(aˣ)/dx = aˣ log_e a.",
+        "explanation": "चर घातांकी सूत्र: d(aˣ)/dx = aˣ logₑ a।",
+        "explanationEn": "Exponential derivative formula: d(aˣ)/dx = aˣ logₑ a.",
         "chapterId": 5,
         "chapterTitle": "सांतत्य तथा अवकलनीयता",
         "chapterTitleEn": "Continuity and Differentiability"
@@ -27200,20 +27200,20 @@
         "question": "अवकल समीकरण dy/dx = e^(x+y) का व्यापक हल है:",
         "questionEn": "The general solution of dy/dx = e^(x+y) is:",
         "options": [
-          "e^x + e^(−y) = C",
-          "e^x + e^y = C",
-          "e^(−x) + e^y = C",
-          "e^x − e^(−y) = C"
+          "eˣ + e^(−y) = C",
+          "eˣ + eʸ = C",
+          "e^(−x) + eʸ = C",
+          "eˣ − e^(−y) = C"
         ],
         "optionsEn": [
-          "e^x + e^(−y) = C",
-          "e^x + e^y = C",
-          "e^(−x) + e^y = C",
-          "e^x − e^(−y) = C"
+          "eˣ + e^(−y) = C",
+          "eˣ + eʸ = C",
+          "e^(−x) + eʸ = C",
+          "eˣ − e^(−y) = C"
         ],
         "correctIndex": 0,
-        "explanation": "e^(−y) dy = e^x dx ⇒ −e^(−y) = e^x − C ⇒ e^x + e^(−y) = C।",
-        "explanationEn": "e^(−y) dy = e^x dx ⇒ −e^(−y) = e^x − C ⇒ e^x + e^(−y) = C.",
+        "explanation": "e^(−y) dy = eˣ dx ⇒ −e^(−y) = eˣ − C ⇒ eˣ + e^(−y) = C।",
+        "explanationEn": "e^(−y) dy = eˣ dx ⇒ −e^(−y) = eˣ − C ⇒ eˣ + e^(−y) = C.",
         "variants": [],
         "chapterId": 9,
         "chapterTitle": "अवकल समीकरण",
@@ -28119,10 +28119,10 @@
         "id": "bseb-mathematics-2019-s18",
         "year": "BSEB 2015, 2019, 2023",
         "variants": [],
-        "question": "द्विआधारी संक्रिया a * b = ab / 4 (Q⁺ पर) का तत्समक अवयव (Identity) एवं 3 का प्रतिलोम ज्ञात करें।",
-        "questionEn": "Find the identity element and inverse of 3 for binary operation a * b = ab/4 on Q⁺.",
+        "question": "द्विआधारी संक्रिया a ∗ b = ab / 4 (Q⁺ पर) का तत्समक अवयव (Identity) एवं 3 का प्रतिलोम ज्ञात करें।",
+        "questionEn": "Find the identity element and inverse of 3 for binary operation a ∗ b = ab/4 on Q⁺.",
         "answerPoints": [
-          "तत्समक: a * e = a ⇒ ae/4 = a ⇒ e = 4। प्रतिलोम: 3 * x = 4 ⇒ 3x/4 = 4 ⇒ x = 16/3।"
+          "तत्समक: a ∗ e = a ⇒ ae/4 = a ⇒ e = 4। प्रतिलोम: 3 ∗ x = 4 ⇒ 3x/4 = 4 ⇒ x = 16/3।"
         ],
         "answerPointsEn": [
           "Identity: ae/4 = a ⇒ e = 4. Inverse of 3: 3x/4 = 4 ⇒ x = 16/3."
@@ -28601,13 +28601,13 @@
           "y = Cx",
           "xy = C",
           "y = x + C",
-          "y = Ce^x"
+          "y = Ceˣ"
         ],
         "optionsEn": [
           "y = Cx",
           "xy = C",
           "y = x + C",
-          "y = Ce^x"
+          "y = Ceˣ"
         ],
         "correctIndex": 0,
         "explanation": "dy/y = dx/x ⇒ log|y| = log|x| + log|C| ⇒ y = Cx।",
@@ -28771,8 +28771,8 @@
         "id": "bseb-mathematics-2018-m13",
         "year": "BSEB 2016, 2020, 2024",
         "variants": [],
-        "question": "यदि a * b = 2a + b द्वारा परिभाषित हो, तो (2 * 3) * 4 का मान होगा:",
-        "questionEn": "If a * b = 2a + b, then (2 * 3) * 4 equals:",
+        "question": "यदि a ∗ b = 2a + b द्वारा परिभाषित हो, तो (2 ∗ 3) ∗ 4 का मान होगा:",
+        "questionEn": "If a ∗ b = 2a + b, then (2 ∗ 3) ∗ 4 equals:",
         "options": [
           "18",
           "14",
@@ -28786,8 +28786,8 @@
           "21"
         ],
         "correctIndex": 0,
-        "explanation": "2 * 3 = 2(2)+3 = 7; फिर 7 * 4 = 2(7)+4 = 18।",
-        "explanationEn": "2 * 3 = 4 + 3 = 7; then 7 * 4 = 14 + 4 = 18.",
+        "explanation": "2 ∗ 3 = 2(2)+3 = 7; फिर 7 ∗ 4 = 2(7)+4 = 18।",
+        "explanationEn": "2 ∗ 3 = 4 + 3 = 7; then 7 ∗ 4 = 14 + 4 = 18.",
         "chapterId": 1,
         "chapterTitle": "संबंध एवं फलन",
         "chapterTitleEn": "Relations and Functions"
@@ -29086,8 +29086,8 @@
           "5"
         ],
         "correctIndex": 0,
-        "explanation": "कुल फलन = n(B)^n(A) = 2³ = 8।",
-        "explanationEn": "Total functions = n(B)^n(A) = 2³ = 8.",
+        "explanation": "कुल फलन = n(B)ⁿ(A) = 2³ = 8।",
+        "explanationEn": "Total functions = n(B)ⁿ(A) = 2³ = 8.",
         "chapterId": 1,
         "chapterTitle": "संबंध एवं फलन",
         "chapterTitleEn": "Relations and Functions"
@@ -29248,20 +29248,20 @@
         "question": "अवकल समीकरण dy/dx = e^(x+y) का व्यापक हल है:",
         "questionEn": "The general solution of dy/dx = e^(x+y) is:",
         "options": [
-          "e^x + e^(−y) = C",
-          "e^x + e^y = C",
-          "e^(−x) + e^y = C",
-          "e^x − e^(−y) = C"
+          "eˣ + e^(−y) = C",
+          "eˣ + eʸ = C",
+          "e^(−x) + eʸ = C",
+          "eˣ − e^(−y) = C"
         ],
         "optionsEn": [
-          "e^x + e^(−y) = C",
-          "e^x + e^y = C",
-          "e^(−x) + e^y = C",
-          "e^x − e^(−y) = C"
+          "eˣ + e^(−y) = C",
+          "eˣ + eʸ = C",
+          "e^(−x) + eʸ = C",
+          "eˣ − e^(−y) = C"
         ],
         "correctIndex": 0,
-        "explanation": "e^(−y) dy = e^x dx ⇒ −e^(−y) = e^x − C ⇒ e^x + e^(−y) = C।",
-        "explanationEn": "e^(−y) dy = e^x dx ⇒ −e^(−y) = e^x − C ⇒ e^x + e^(−y) = C.",
+        "explanation": "e^(−y) dy = eˣ dx ⇒ −e^(−y) = eˣ − C ⇒ eˣ + e^(−y) = C।",
+        "explanationEn": "e^(−y) dy = eˣ dx ⇒ −e^(−y) = eˣ − C ⇒ eˣ + e^(−y) = C.",
         "variants": [],
         "chapterId": 9,
         "chapterTitle": "अवकल समीकरण",
@@ -29386,8 +29386,8 @@
           "Any real number"
         ],
         "correctIndex": 0,
-        "explanation": "aᵢᵢ = -aᵢᵢ ⇒ 2a_ii = 0 ⇒ aᵢᵢ = 0।",
-        "explanationEn": "aᵢᵢ = -aᵢᵢ ⇒ 2a_ii = 0 ⇒ aᵢᵢ = 0.",
+        "explanation": "aᵢᵢ = -aᵢᵢ ⇒ 2aᵢᵢ = 0 ⇒ aᵢᵢ = 0।",
+        "explanationEn": "aᵢᵢ = -aᵢᵢ ⇒ 2aᵢᵢ = 0 ⇒ aᵢᵢ = 0.",
         "chapterId": 3,
         "chapterTitle": "आव्यूह",
         "chapterTitleEn": "Matrices"
@@ -29549,20 +29549,20 @@
         "question": "d/dx (aˣ) का मान होता है:",
         "questionEn": "The derivative d/dx (aˣ) is:",
         "options": [
-          "aˣ log_e a",
+          "aˣ logₑ a",
           "x a^(x-1)",
           "aˣ / log a",
           "aˣ"
         ],
         "optionsEn": [
-          "aˣ log_e a",
+          "aˣ logₑ a",
           "x a^(x-1)",
           "aˣ / log a",
           "aˣ"
         ],
         "correctIndex": 0,
-        "explanation": "चर घातांकी सूत्र: d(aˣ)/dx = aˣ log_e a।",
-        "explanationEn": "Exponential derivative formula: d(aˣ)/dx = aˣ log_e a.",
+        "explanation": "चर घातांकी सूत्र: d(aˣ)/dx = aˣ logₑ a।",
+        "explanationEn": "Exponential derivative formula: d(aˣ)/dx = aˣ logₑ a.",
         "chapterId": 5,
         "chapterTitle": "सांतत्य तथा अवकलनीयता",
         "chapterTitleEn": "Continuity and Differentiability"
@@ -31217,10 +31217,10 @@
         "id": "bseb-mathematics-2018-s15",
         "year": "Expected 2027",
         "variants": [],
-        "question": "यदि a * b = a + b + ab (R - {-1} पर), तो तत्समक अवयव e ज्ञात करें।",
-        "questionEn": "Find the identity element e for a * b = a + b + ab on R - {-1}.",
+        "question": "यदि a ∗ b = a + b + ab (R - {-1} पर), तो तत्समक अवयव e ज्ञात करें।",
+        "questionEn": "Find the identity element e for a ∗ b = a + b + ab on R - {-1}.",
         "answerPoints": [
-          "a * e = a ⇒ a + e + ae = a ⇒ e(1 + a) = 0 ⇒ e = 0।"
+          "a ∗ e = a ⇒ a + e + ae = a ⇒ e(1 + a) = 0 ⇒ e = 0।"
         ],
         "answerPointsEn": [
           "a + e + ae = a ⇒ e(1 + a) = 0 ⇒ e = 0."

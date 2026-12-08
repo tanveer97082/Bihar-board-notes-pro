@@ -135,8 +135,8 @@
         "Any real number"
       ],
       "correctIndex": 2,
-      "explanation": "विषम सममित आव्यूह में a_ij = −a_ji होता है; विकर्ण पर i = j रखने पर a_ii = −a_ii ⇒ 2a_ii = 0 ⇒ a_ii = 0।",
-      "explanationEn": "In a skew-symmetric matrix a_ij = −a_ji; for diagonal elements (i = j), a_ii = −a_ii ⇒ a_ii = 0."
+      "explanation": "विषम सममित आव्यूह में aᵢⱼ = −aⱼᵢ होता है; विकर्ण पर i = j रखने पर aᵢᵢ = −aᵢᵢ ⇒ 2aᵢᵢ = 0 ⇒ aᵢᵢ = 0।",
+      "explanationEn": "In a skew-symmetric matrix aᵢⱼ = −aⱼᵢ; for diagonal elements (i = j), aᵢᵢ = −aᵢᵢ ⇒ aᵢᵢ = 0."
     },
     {
       "chapterId": 2,
@@ -273,8 +273,8 @@
       "id": "pb-mathematics-m5",
       "year": "BSEB 2016, 2020, 2024",
       "variants": [],
-      "question": "यदि a * b = 2a + b द्वारा परिभाषित हो, तो (2 * 3) * 4 का मान होगा:",
-      "questionEn": "If a * b = 2a + b, then (2 * 3) * 4 equals:",
+      "question": "यदि a ∗ b = 2a + b द्वारा परिभाषित हो, तो (2 ∗ 3) ∗ 4 का मान होगा:",
+      "questionEn": "If a ∗ b = 2a + b, then (2 ∗ 3) ∗ 4 equals:",
       "options": [
         "18",
         "14",
@@ -288,8 +288,8 @@
         "21"
       ],
       "correctIndex": 0,
-      "explanation": "2 * 3 = 2(2)+3 = 7; फिर 7 * 4 = 2(7)+4 = 18।",
-      "explanationEn": "2 * 3 = 4 + 3 = 7; then 7 * 4 = 14 + 4 = 18.",
+      "explanation": "2 ∗ 3 = 2(2)+3 = 7; फिर 7 ∗ 4 = 2(7)+4 = 18।",
+      "explanationEn": "2 ∗ 3 = 4 + 3 = 7; then 7 ∗ 4 = 14 + 4 = 18.",
       "chapterId": 1,
       "chapterTitle": "संबंध एवं फलन",
       "chapterTitleEn": "Relations and Functions",
@@ -315,8 +315,8 @@
         "5"
       ],
       "correctIndex": 0,
-      "explanation": "कुल फलन = n(B)^n(A) = 2³ = 8।",
-      "explanationEn": "Total functions = n(B)^n(A) = 2³ = 8.",
+      "explanation": "कुल फलन = n(B)ⁿ(A) = 2³ = 8।",
+      "explanationEn": "Total functions = n(B)ⁿ(A) = 2³ = 8.",
       "chapterId": 1,
       "chapterTitle": "संबंध एवं फलन",
       "chapterTitleEn": "Relations and Functions",
@@ -747,8 +747,8 @@
         "Any real number"
       ],
       "correctIndex": 0,
-      "explanation": "aᵢᵢ = -aᵢᵢ ⇒ 2a_ii = 0 ⇒ aᵢᵢ = 0।",
-      "explanationEn": "aᵢᵢ = -aᵢᵢ ⇒ 2a_ii = 0 ⇒ aᵢᵢ = 0.",
+      "explanation": "aᵢᵢ = -aᵢᵢ ⇒ 2aᵢᵢ = 0 ⇒ aᵢᵢ = 0।",
+      "explanationEn": "aᵢᵢ = -aᵢᵢ ⇒ 2aᵢᵢ = 0 ⇒ aᵢᵢ = 0.",
       "chapterId": 3,
       "chapterTitle": "आव्यूह",
       "chapterTitleEn": "Matrices",
@@ -1211,10 +1211,10 @@
       "id": "pb-mathematics-s3",
       "year": "BSEB 2015, 2019, 2023",
       "variants": [],
-      "question": "द्विआधारी संक्रिया a * b = ab / 4 (Q⁺ पर) का तत्समक अवयव (Identity) एवं 3 का प्रतिलोम ज्ञात करें।",
-      "questionEn": "Find the identity element and inverse of 3 for binary operation a * b = ab/4 on Q⁺.",
+      "question": "द्विआधारी संक्रिया a ∗ b = ab / 4 (Q⁺ पर) का तत्समक अवयव (Identity) एवं 3 का प्रतिलोम ज्ञात करें।",
+      "questionEn": "Find the identity element and inverse of 3 for binary operation a ∗ b = ab/4 on Q⁺.",
       "answerPoints": [
-        "तत्समक: a * e = a ⇒ ae/4 = a ⇒ e = 4। प्रतिलोम: 3 * x = 4 ⇒ 3x/4 = 4 ⇒ x = 16/3।"
+        "तत्समक: a ∗ e = a ⇒ ae/4 = a ⇒ e = 4। प्रतिलोम: 3 ∗ x = 4 ⇒ 3x/4 = 4 ⇒ x = 16/3।"
       ],
       "answerPointsEn": [
         "Identity: ae/4 = a ⇒ e = 4. Inverse of 3: 3x/4 = 4 ⇒ x = 16/3."
@@ -1247,10 +1247,10 @@
       "id": "pb-mathematics-s5",
       "year": "Expected 2027",
       "variants": [],
-      "question": "यदि a * b = a + b + ab (R - {-1} पर), तो तत्समक अवयव e ज्ञात करें।",
-      "questionEn": "Find the identity element e for a * b = a + b + ab on R - {-1}.",
+      "question": "यदि a ∗ b = a + b + ab (R - {-1} पर), तो तत्समक अवयव e ज्ञात करें।",
+      "questionEn": "Find the identity element e for a ∗ b = a + b + ab on R - {-1}.",
       "answerPoints": [
-        "a * e = a ⇒ a + e + ae = a ⇒ e(1 + a) = 0 ⇒ e = 0।"
+        "a ∗ e = a ⇒ a + e + ae = a ⇒ e(1 + a) = 0 ⇒ e = 0।"
       ],
       "answerPointsEn": [
         "a + e + ae = a ⇒ e(1 + a) = 0 ⇒ e = 0."
