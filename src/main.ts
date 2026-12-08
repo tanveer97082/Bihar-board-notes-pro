@@ -12,6 +12,18 @@ import {
   getRollingSevenDayStreak,
   autoGradeSubjectiveAnswer,
 } from './data/bseb2027Data';
+import {
+  evaluateBsebChoiceRule,
+  scheduleSpacedCard,
+  isSpacedCardDue,
+  getNextReviewBadge,
+  getLocalDateKey,
+  extractChapterSvgDiagrams,
+  buildMaskedDiagramQuiz,
+  buildLastHourSubjectDigest,
+  buildLastHourA4PrintHtml,
+  type SpacedCardRecord,
+} from './data/examMasteryTools';
 
 interface UnitModel {
   id: string;
@@ -113,11 +125,17 @@ interface TopicMasteryStat {
 }
 
 interface QuickRevState {
-  cardMastery: Record<string, { status: 'known' | 'revise'; count: number; updatedAt: number }>;
+  cardMastery: Record<string, SpacedCardRecord>;
   mistakes: QuickRevMistake[];
   sprintBestScore: number;
   sprintsCompleted: number;
   topicStats: Record<string, TopicMasteryStat>;
+  dailyProgress?: {
+    date: string;
+    chaptersDone: string[];
+    cardsReviewed: number;
+    testsDone: number;
+  };
 }
 
 interface RapidSprintSession {
@@ -189,6 +207,7 @@ interface ChapterModel {
   shortQuestions?: SubjectiveItem[];
   longQuestions?: SubjectiveItem[];
   expected2027?: Expected2027Model;
+  diagram?: { title?: string; titleEn?: string; caption?: string; svgMarkup?: string } | null;
   fullNotesHtml?: string;
   fullNotesHtmlEn?: string;
 }
@@ -222,10 +241,14 @@ interface ModelPaper {
 interface TestResultSummary {
   mcqEarned: number;
   mcqMax: number;
+  mcqAttempted?: number;
+  mcqIgnoredExtra?: number;
   shortEarned: number;
   shortMax: number;
+  shortIgnoredExtra?: number;
   longEarned: number;
   longMax: number;
+  longIgnoredExtra?: number;
   totalEarned: number;
   totalMax: number;
   percentage: number;
@@ -323,7 +346,10 @@ type ThemeMode = 'amoled' | 'light' | 'sepia' | 'navy' | 'forest' | 'system';
 type PresetPref = 'pocket' | 'exam' | 'large';
 type QrMode =
   | 'flashcards'
+  | 'due_today'
   | 'weak_topics'
+  | 'diagram_quiz'
+  | 'last_hour'
   | 'rapid_sheet'
   | 'sprint'
   | 'true_false'
@@ -470,23 +496,34 @@ function saveDownloadedEbooks(map: Record<string, boolean>): void {
 }
 
 function loadQuickRevState(): QuickRevState {
+  const todayKey = getLocalDateKey();
   const defaults: QuickRevState = {
     cardMastery: {},
     mistakes: [],
     sprintBestScore: 0,
     sprintsCompleted: 0,
     topicStats: {},
+    dailyProgress: { date: todayKey, chaptersDone: [], cardsReviewed: 0, testsDone: 0 },
   };
   try {
     const raw = localStorage.getItem(QUICK_REV_KEY);
     if (!raw) return defaults;
     const parsed = JSON.parse(raw) as Partial<QuickRevState>;
+    const dp = parsed.dailyProgress && parsed.dailyProgress.date === todayKey
+      ? {
+          date: todayKey,
+          chaptersDone: Array.isArray(parsed.dailyProgress.chaptersDone) ? parsed.dailyProgress.chaptersDone : [],
+          cardsReviewed: Number(parsed.dailyProgress.cardsReviewed || 0),
+          testsDone: Number(parsed.dailyProgress.testsDone || 0),
+        }
+      : defaults.dailyProgress;
     return {
       cardMastery: parsed.cardMastery && typeof parsed.cardMastery === 'object' ? parsed.cardMastery : {},
       mistakes: Array.isArray(parsed.mistakes) ? parsed.mistakes : [],
       sprintBestScore: Number(parsed.sprintBestScore || 0),
       sprintsCompleted: Number(parsed.sprintsCompleted || 0),
       topicStats: parsed.topicStats && typeof parsed.topicStats === 'object' ? parsed.topicStats : {},
+      dailyProgress: dp,
     };
   } catch {
     return defaults;
@@ -675,10 +712,89 @@ function toggleChapterCompleted(subjectId: string, chapterId: number): boolean {
   } else {
     next[key] = Date.now();
     completed = true;
+    const todayKey = getLocalDateKey();
+    if (!state.quickRev.dailyProgress || state.quickRev.dailyProgress.date !== todayKey) {
+      state.quickRev.dailyProgress = { date: todayKey, chaptersDone: [], cardsReviewed: 0, testsDone: 0 };
+    }
+    if (!state.quickRev.dailyProgress.chaptersDone.includes(key)) {
+      state.quickRev.dailyProgress.chaptersDone.push(key);
+    }
+    saveQuickRevState(state.quickRev);
+    recordTodayStudyActivity();
   }
   state.completedChapters = next;
   saveCompletedChapters(next);
   return completed;
+}
+
+function getDailyProgressToday(): { chaptersDone: string[]; cardsReviewed: number; testsDone: number } {
+  const todayKey = getLocalDateKey();
+  if (!state.quickRev.dailyProgress || state.quickRev.dailyProgress.date !== todayKey) {
+    state.quickRev.dailyProgress = { date: todayKey, chaptersDone: [], cardsReviewed: 0, testsDone: 0 };
+  }
+  return state.quickRev.dailyProgress;
+}
+
+interface DueReviewItem {
+  id: string;
+  kind: 'card' | 'mistake';
+  subjectId: string;
+  chapterId: number;
+  tag: string;
+  front: string;
+  back: string;
+  topic?: string;
+  intervalDays: number;
+}
+
+function buildDueTodayQueue(): DueReviewItem[] {
+  const now = Date.now();
+  const out: DueReviewItem[] = [];
+  const seen = new Set<string>();
+
+  // 1. Cards due for spaced repetition (status === 'revise' OR nextReviewAt <= now)
+  Object.entries(state.quickRev.cardMastery || {}).forEach(([cid, entry]) => {
+    if (!isSpacedCardDue(entry, now)) return;
+    if (seen.has(cid)) return;
+    seen.add(cid);
+    if (entry.front && entry.back) {
+      out.push({
+        id: cid,
+        kind: 'card',
+        subjectId: entry.subjectId || state.qrSubjectId || 'biology',
+        chapterId: entry.chapterId || 1,
+        tag: entry.tag || `Spaced Recall (${entry.intervalDays || 1}d)`,
+        front: entry.front,
+        back: entry.back,
+        topic: entry.topic,
+        intervalDays: entry.intervalDays || 0,
+      });
+    }
+  });
+
+  // 2. Test mistakes automatically enter Due Today until mastered
+  (state.quickRev.mistakes || []).forEach((mk) => {
+    const id = `mk_${mk.id}`;
+    if (seen.has(id)) return;
+    seen.add(id);
+    const useEnM = useEnglishFor(mk.subjectId);
+    const opts = useEnM && mk.optionsEn?.length ? mk.optionsEn : mk.options;
+    const qTxt = useEnM && mk.questionEn ? mk.questionEn : mk.question;
+    const eTxt = useEnM && mk.explanationEn ? mk.explanationEn : mk.explanation || '';
+    const ansText = opts[mk.correctIndex] || '';
+    out.push({
+      id: mk.id,
+      kind: 'mistake',
+      subjectId: mk.subjectId,
+      chapterId: mk.chapterId || 1,
+      tag: ui(`Missed in Test · Ch ${mk.chapterId || 1}`, `टेस्ट में गलत · Ch ${mk.chapterId || 1}`),
+      front: qTxt,
+      back: `✓ ${ansText}${eTxt ? ` — ${eTxt}` : ''}`,
+      intervalDays: 0,
+    });
+  });
+
+  return out;
 }
 
 function getSubjectCompletedChaptersCount(subjectId: string): number {
@@ -913,6 +1029,11 @@ const state = {
   downloadedEbookIds: loadDownloadedEbooks(),
   downloadingEbookIds: new Set<string>(),
   omrDrawerOpen: false,
+  omrFilter: 'all' as 'all' | 'marked' | 'unmarked' | 'extra',
+  qrDiagramIdx: 0,
+  qrDiagramRevealed: {} as Record<string, Record<number, boolean>>,
+  qrDueIdx: 0,
+  qrDueFlipped: false,
   autoGradeFeedback: {} as Record<string, string>,
   subjectsIndex: [] as SubjectSummary[],
   subjectCache: new Map<string, SubjectFull>(),
@@ -2917,6 +3038,8 @@ function renderRevisionTabHtml(): string {
   const knownCount = cards.filter((c) => state.quickRev.cardMastery[c.id]?.status === 'known').length;
   const reviseCount = cards.filter((c) => state.quickRev.cardMastery[c.id]?.status === 'revise').length;
   const mistakeCount = state.quickRev.mistakes.length;
+  const dueQueue = buildDueTodayQueue();
+  const dueTodayCount = dueQueue.length;
 
   // Build scope trigger label (Single Ch / Unit / Multi-Chapter / Full Syllabus)
   let scopeTriggerLabel = ui('Select Unit / Chapters', 'इकाई / अध्याय चुनें');
@@ -3039,16 +3162,12 @@ function renderRevisionTabHtml(): string {
     } else {
       const card = cards[state.qrCardIdx] || cards[0];
       const st = state.quickRev.cardMastery[card.id];
-      const statusLbl = st
-        ? st.status === 'known'
-          ? ui('✓ Mastered', '✓ याद है')
-          : ui('↻ Revise Queue', '↻ दोहराएं')
-        : ui('New Card', 'नया कार्ड');
+      const statusLbl = getNextReviewBadge(st, state.settings.studyMedium === 'en');
       bodyHtml = `
         ${activeTopicBanner}
         <div class="qr-stat-strip">
-          <span>${ui('Card', 'कार्ड')} <strong>${state.qrCardIdx + 1}/${cards.length}</strong> · ${statusLbl}</span>
-          <span>${ui('Known', 'याद')}: <strong style="color:var(--ok);">${knownCount}</strong> · ${ui('Revise', 'दोहराएं')}: <strong style="color:var(--warn);">${reviseCount}</strong></span>
+          <span>${ui('Card', 'कार्ड')} <strong>${state.qrCardIdx + 1}/${cards.length}</strong> · <strong style="color:var(--brand);">${esc(statusLbl)}</strong></span>
+          <span>${ui('Known', 'याद')}: <strong style="color:var(--ok);">${knownCount}</strong> · ${ui('Due', 'बाकी')}: <strong style="color:var(--warn);">${dueTodayCount}</strong></span>
         </div>
         <div class="fc-scene ${isUrQr ? 'rtl-urdu' : ''}" ${isUrQr ? 'dir="rtl" lang="ur"' : ''}>
           <div class="fc-card ${state.qrCardFlipped ? 'flipped' : ''}" id="webQrFlipCard">
@@ -3060,7 +3179,7 @@ function renderRevisionTabHtml(): string {
             <div class="fc-face fc-back">
               <div class="fc-tag">${isUrQr ? 'درست جواب / وضاحت' : ui('Answer / Board Key', 'उत्तर / बोर्ड कुंजी')}</div>
               <div class="fc-body">${escMath(card.back)}</div>
-              <div class="fc-hint"><span>${isUrQr ? 'اپنی یادداشت منتخب کریں' : ui('Rate recall below for spaced repetition', 'स्पेस्ड रिवीज़न के लिए नीचे चुनें')}</span><span>✓</span></div>
+              <div class="fc-hint"><span>${isUrQr ? 'اپنی یادداشت منتخب کریں' : ui('Rate recall (1d → 3d → 7d Spaced Repetition)', 'स्पेस्ड रिवीज़न (1 दिन → 3 दिन → 7 दिन)')}</span><span>✓</span></div>
             </div>
           </div>
         </div>
@@ -3072,6 +3191,120 @@ function renderRevisionTabHtml(): string {
         </div>
       `;
     }
+  } else if (state.qrMode === 'due_today') {
+    if (dueQueue.length === 0) {
+      bodyHtml = `
+        <div class="rapid-sheet-box" style="text-align:center;padding:18px 12px;">
+          <div style="font-size:26px;margin-bottom:4px;">🎉</div>
+          <div style="font-weight:800;font-size:14px;color:var(--ok);margin-bottom:4px;">${ui('All Spaced Repetition Reviews Done for Today!', 'आज के सभी स्पेस्ड-रिविज़न कार्ड पूर्ण!')}</div>
+          <div style="font-size:12px;color:var(--muted);margin-bottom:10px;">
+            ${ui('Cards marked "Revise Again" or questions missed in tests automatically appear here using 1-day → 3-day → 7-day intervals.', '"फिर दोहराएं" चिह्नित कार्ड या टेस्ट में गलत प्रश्न 1-दिन → 3-दिन → 7-दिन अंतराल से यहाँ स्वतः जुड़ते हैं।')}
+          </div>
+          <button type="button" class="btn btn-primary btn-sm" data-web-qr-tab="flashcards">🃏 ${ui('Practice New Flashcards', 'नए फ्लैशकार्ड अभ्यास करें')}</button>
+        </div>
+      `;
+    } else {
+      if (state.qrDueIdx >= dueQueue.length) state.qrDueIdx = 0;
+      const item = dueQueue[state.qrDueIdx] || dueQueue[0];
+      const isUrDue = item.subjectId === 'urdu';
+      const nextStepDays = item.intervalDays < 1 ? 1 : item.intervalDays < 3 ? 3 : 7;
+      bodyHtml = `
+        <div class="qr-stat-strip">
+          <span>⏰ ${ui('Due Queue', 'आज देय')}: <strong>${state.qrDueIdx + 1}/${dueQueue.length}</strong> · ${esc(item.tag)}</span>
+          <span style="color:var(--brand);font-weight:800;">${ui(`Next: +${nextStepDays}d`, `अगला: +${nextStepDays} दिन`)}</span>
+        </div>
+        <div class="fc-scene ${isUrDue ? 'rtl-urdu' : ''}" ${isUrDue ? 'dir="rtl" lang="ur"' : ''}>
+          <div class="fc-card ${state.qrDueFlipped ? 'flipped' : ''}" id="webQrDueFlipCard">
+            <div class="fc-face fc-front">
+              <div class="fc-tag">⏰ ${esc(item.tag)}</div>
+              <div class="fc-body">${escMath(item.front)}</div>
+              <div class="fc-hint"><span>${ui('Tap card to reveal answer', 'उत्तर देखने के लिए टैप करें')}</span><span>↻</span></div>
+            </div>
+            <div class="fc-face fc-back">
+              <div class="fc-tag">${ui('Spaced Recall Key (1d · 3d · 7d)', 'स्पेस्ड रिकॉल उत्तर (1d · 3d · 7d)')}</div>
+              <div class="fc-body">${escMath(item.back)}</div>
+              <div class="fc-hint"><span>${ui(`Mark Known → scheduled in ${nextStepDays} day(s)`, `याद है → ${nextStepDays} दिन बाद पुनः दोहराव`)}</span><span>✓</span></div>
+            </div>
+          </div>
+        </div>
+        <div class="fc-actions">
+          <button type="button" class="btn btn-ok btn-sm" data-due-rate="known" data-due-kind="${esc(item.kind)}" data-due-id="${esc(item.id)}" data-due-sub="${esc(item.subjectId)}" data-due-ch="${item.chapterId}" data-due-topic="${esc(item.topic || '')}">✓ ${ui(`Known (+${nextStepDays}d)`, `याद है (+${nextStepDays}d)`)}</button>
+          <button type="button" class="btn btn-warn btn-sm" data-due-rate="revise" data-due-kind="${esc(item.kind)}" data-due-id="${esc(item.id)}" data-due-sub="${esc(item.subjectId)}" data-due-ch="${item.chapterId}" data-due-topic="${esc(item.topic || '')}">↻ ${ui('Revise Again', 'फिर दोहराएं')}</button>
+          <button type="button" class="btn btn-sm" data-due-nav="-1">◀</button>
+          <button type="button" class="btn btn-sm" data-due-nav="1">▶</button>
+        </div>
+      `;
+    }
+  } else if (state.qrMode === 'diagram_quiz') {
+    const diagrams = extractChapterSvgDiagrams(state.qrSubjectId, fullSub.chapters, useEnQr);
+    if (diagrams.length === 0) {
+      bodyHtml = `<div style="font-size:12.4px;color:var(--muted);">${ui('No SVG diagrams available for this subject. Switch to Biology, Physics, Chemistry or Maths!', 'इस विषय के लिए SVG आरेख उपलब्ध नहीं हैं। जीवविज्ञान, भौतिकी, रसायन या गणित चुनें!')}</div>`;
+    } else {
+      if (state.qrDiagramIdx >= diagrams.length) state.qrDiagramIdx = 0;
+      const diag = diagrams[state.qrDiagramIdx] || diagrams[0];
+      const revealedMap = state.qrDiagramRevealed[diag.id] || {};
+      const masked = buildMaskedDiagramQuiz(diag.svgRaw, revealedMap);
+      const revealedCount = masked.labels.filter((l) => revealedMap[l.num]).length;
+      bodyHtml = `
+        <div class="qr-stat-strip">
+          <span>🔬 <strong>${esc(useEnQr && diag.titleEn ? diag.titleEn : diag.title)}</strong></span>
+          <span>${ui('Recalled', 'पहचाने')}: <strong style="color:var(--ok);">${revealedCount}/${masked.labels.length}</strong></span>
+        </div>
+        <div class="diagram-picker-strip">
+          ${diagrams
+            .slice(0, 14)
+            .map(
+              (d, di) =>
+                `<button type="button" class="d3-filter-chip ${di === state.qrDiagramIdx ? 'active' : ''}" data-diag-select="${di}">${d.curated ? '⭐ ' : ''}${esc((useEnQr && d.titleEn ? d.titleEn : d.title).slice(0, 28))}</button>`,
+            )
+            .join('')}
+        </div>
+        <div class="diagram-quiz-stage" data-diag-id="${esc(diag.id)}">
+          ${masked.maskedSvg}
+        </div>
+        <div style="display:flex;justify-content:space-between;align-items:center;gap:6px;flex-wrap:wrap;margin:8px 0;">
+          <span style="font-size:11.2px;color:var(--muted);">${ui('Tap any numbered pin (1), (2), (3) on the diagram or below to test & reveal its NCERT label.', 'सही NCERT लेबल जाँचने के लिए आरेख या नीचे दिए गए नंबर पिन (1), (2), (3) पर टैप करें।')}</span>
+          <div style="display:flex;gap:6px;">
+            <button type="button" class="btn btn-sm" id="btnDiagRevealAll" data-diag-id="${esc(diag.id)}" data-diag-count="${masked.labels.length}">👁️ ${ui('Reveal All', 'सभी दिखाएं')}</button>
+            <button type="button" class="btn btn-sm" id="btnDiagReset" data-diag-id="${esc(diag.id)}">↻ ${ui('Hide & Retest', 'छुपाएं व पुनः जाँचें')}</button>
+          </div>
+        </div>
+        <div class="diagram-pins-grid">
+          ${masked.labels
+            .map((lbl) => {
+              const rev = !!revealedMap[lbl.num];
+              return `<button type="button" class="diag-pin-chip ${rev ? 'revealed' : ''}" data-diagram-pin="${lbl.num}" data-diag-id="${esc(diag.id)}"><span class="diag-pin-badge">${lbl.num}</span><span>${rev ? esc(lbl.text) : ui('Tap to reveal label', 'लेबल देखने के लिए टैप करें')}</span></button>`;
+            })
+            .join('')}
+        </div>
+      `;
+    }
+  } else if (state.qrMode === 'last_hour') {
+    const digests = buildLastHourSubjectDigest(fullSub.chapters, useEnQr);
+    const subLabel = qrSubSummary ? formatSubjectDisplayName(qrSubSummary) : state.qrSubjectId;
+    bodyHtml = `
+      <div class="qr-stat-strip" style="align-items:center;">
+        <div>
+          <strong style="font-size:13.2px;color:var(--brand-dark);">⚡ ${esc(subLabel)} — ${ui('1-Page Exam-Morning Last-Hour Sheet', '1-पेज परीक्षा-सुबह लास्ट-आवर शीट')}</strong>
+          <div style="font-size:11.2px;color:var(--muted);">${ui(`All ${digests.length} chapters condensed into 1 printable A4 pocket sheet for 10-minute final revision.`, `सभी ${digests.length} अध्यायों के सूत्र, नियम व प्रमुख बिंदु 1 प्रिंटेबल A4 पेज में।`)}</div>
+        </div>
+        <button type="button" class="btn btn-primary btn-sm" id="btnPrintLastHourSheet">🖨️ ${ui('Print / Save 1-Page A4 PDF', '1-पेज A4 PDF प्रिंट / सेव')}</button>
+      </div>
+      <div class="last-hour-grid ${isUrQr ? 'rtl-urdu' : ''}" ${isUrQr ? 'dir="rtl" lang="ur"' : ''}>
+        ${digests
+          .map(
+            (d) => `
+          <div class="last-hour-card">
+            <div class="last-hour-ch-title">Ch ${d.chapterId}. ${esc(d.title)}</div>
+            <ul class="last-hour-list">
+              ${d.items.map((it) => `<li>${escMath(it)}</li>`).join('')}
+            </ul>
+          </div>
+        `,
+          )
+          .join('')}
+      </div>
+    `;
   } else if (state.qrMode === 'true_false') {
     const tfList = buildWebTrueFalseItems(state.qrSubjectId, activeChapters, state.qrSelectedTopic);
     if (tfList.length === 0) {
@@ -3468,9 +3701,12 @@ function renderRevisionTabHtml(): string {
       </div>
 
       <div class="rev-mode-strip" role="tablist">
+        <button type="button" class="rev-mode-btn ${state.qrMode === 'due_today' ? 'active' : ''} ${dueTodayCount > 0 ? 'due-pulse' : ''}" data-web-qr-tab="due_today"><span>⏰</span><span>${ui('Due Today', 'आज देय')}${dueTodayCount ? ` (${dueTodayCount})` : ''}</span></button>
         <button type="button" class="rev-mode-btn ${state.qrMode === 'flashcards' ? 'active' : ''}" data-web-qr-tab="flashcards"><span>🃏</span><span>${ui('Flashcards', 'फ्लैशकार्ड')}</span></button>
+        <button type="button" class="rev-mode-btn ${state.qrMode === 'diagram_quiz' ? 'active' : ''}" data-web-qr-tab="diagram_quiz"><span>🔬</span><span>${ui('Diagram Quiz', 'आरेख क्विज़')}</span></button>
+        <button type="button" class="rev-mode-btn ${state.qrMode === 'last_hour' ? 'active' : ''}" data-web-qr-tab="last_hour"><span>⚡</span><span>${ui('Last-Hour Sheet', '1-पेज शीट')}</span></button>
         <button type="button" class="rev-mode-btn ${state.qrMode === 'weak_topics' ? 'active' : ''}" data-web-qr-tab="weak_topics"><span>🎯</span><span>${ui('Weak Topics', 'कमज़ोर टॉपिक')}${weakTopicCount ? ` (${weakTopicCount})` : ''}</span></button>
-        <button type="button" class="rev-mode-btn ${state.qrMode === 'rapid_sheet' ? 'active' : ''}" data-web-qr-tab="rapid_sheet"><span>⚡</span><span>${ui('5-Min Sheet', '5-मिनट शीट')}</span></button>
+        <button type="button" class="rev-mode-btn ${state.qrMode === 'rapid_sheet' ? 'active' : ''}" data-web-qr-tab="rapid_sheet"><span>📄</span><span>${ui('5-Min Sheet', '5-मिनट शीट')}</span></button>
         <button type="button" class="rev-mode-btn ${state.qrMode === 'sprint' ? 'active' : ''}" data-web-qr-tab="sprint"><span>🔥</span><span>${ui('10-Q Sprint', '10-Q स्प्रिंट')}</span></button>
         <button type="button" class="rev-mode-btn ${state.qrMode === 'true_false' ? 'active' : ''}" data-web-qr-tab="true_false"><span>✓/✕</span><span>${ui('True/False', 'सत्य/असत्य')}</span></button>
         <button type="button" class="rev-mode-btn ${state.qrMode === 'fill_blank' ? 'active' : ''}" data-web-qr-tab="fill_blank"><span>✎</span><span>${ui('Fill Blanks', 'रिक्त स्थान')}</span></button>
@@ -3534,6 +3770,66 @@ function renderDashboardTabHtml(): string {
             return `<button type="button" class="countdown-sub-btn ${slot.subjectId === activeSlot.subjectId ? 'active' : ''}" data-cd-sub="${esc(slot.subjectId)}">${esc(lbl)}</button>`;
           })
           .join('')}
+      </div>
+    </section>
+  `;
+
+  // 1b. Smart Daily Revision Planner ("Today's 3-Step Target" synced to 2027 Countdown)
+  const dp = getDailyProgressToday();
+  const dueTodayCnt = buildDueTodayQueue().length;
+  const cdSubObj = subs.find((s) => s.id === activeSlot.subjectId) || subs[0];
+  const nextUnreadCh =
+    cdSubObj?.chapterSummaries.find((c) => !isChapterCompleted(cdSubObj.id, c.id)) || cdSubObj?.chapterSummaries[0];
+  const remainingChForSub = cdSubObj
+    ? cdSubObj.chapterSummaries.filter((c) => !isChapterCompleted(cdSubObj.id, c.id)).length
+    : 0;
+  const step1Done = dp.chaptersDone.length >= 1;
+  const step2Done = dp.cardsReviewed >= 10;
+  const step3Done = dp.testsDone >= 1;
+  const stepsDoneCount = (step1Done ? 1 : 0) + (step2Done ? 1 : 0) + (step3Done ? 1 : 0);
+  const paceHint =
+    remainingChForSub > 0 && cd.days > 0
+      ? ui(
+          `${cd.days}d to ${activeSlot.labelEn} exam · ${remainingChForSub} ch left`,
+          `${activeSlot.labelHi} परीक्षा में ${cd.days} दिन · ${remainingChForSub} अध्याय शेष`,
+        )
+      : ui(`Daily consistency keeps you 90%+ ready`, `दैनिक अभ्यास 90%+ स्कोर की गारंटी`);
+
+  html += `
+    <section class="daily-target-card" aria-label="${ui("Today's 3-Step Target", 'आज का 3-चरणीय लक्ष्य')}">
+      <div class="daily-target-head">
+        <div>
+          <div style="font-size:13.2px;font-weight:900;color:var(--ink);">🎯 ${ui("Today's 3-Step Target", 'आज का 3-चरणीय लक्ष्य')}</div>
+          <div style="font-size:11px;color:var(--muted);margin-top:1px;">${esc(paceHint)}</div>
+        </div>
+        <span class="daily-target-pill ${stepsDoneCount === 3 ? 'done' : ''}">${stepsDoneCount}/3 ${ui('Done', 'पूर्ण')}</span>
+      </div>
+      <div class="bar-track" style="margin:6px 0 8px;"><div class="bar-fill ${stepsDoneCount === 3 ? 'high' : 'mid'}" style="width:${Math.round((stepsDoneCount / 3) * 100)}%;"></div></div>
+      <div class="daily-target-list">
+        <div class="daily-target-row ${step1Done ? 'done' : ''}">
+          <span class="dt-check">${step1Done ? '✓' : '1'}</span>
+          <div style="min-width:0;flex:1;">
+            <div class="dt-title">${ui('1 Unread Chapter', '1 अपठित अध्याय पढ़ें')}</div>
+            <div class="dt-sub">${esc(nextUnreadCh ? `${cdSubObj ? formatSubjectDisplayName(cdSubObj) : ''} · Ch ${nextUnreadCh.id}: ${useEnglishFor(cdSubObj?.id || 'biology') ? nextUnreadCh.titleEnglish : nextUnreadCh.titleHindi}` : ui('All chapters read!', 'सभी अध्याय पूर्ण!'))}</div>
+          </div>
+          <button type="button" class="btn btn-sm" id="btnDailyStep1" data-dt-sub="${esc(cdSubObj?.id || 'biology')}" data-dt-ch="${nextUnreadCh?.id || 1}">📖 ${step1Done ? ui('Review', 'देखें') : ui('Open', 'खोलें')}</button>
+        </div>
+        <div class="daily-target-row ${step2Done ? 'done' : ''}">
+          <span class="dt-check">${step2Done ? '✓' : '2'}</span>
+          <div style="min-width:0;flex:1;">
+            <div class="dt-title">${ui('10 Weak / Due Revision Cards', '10 कमजोर / देय रिवीज़न कार्ड')}</div>
+            <div class="dt-sub">${dp.cardsReviewed}/10 ${ui('today', 'आज')}${dueTodayCnt > 0 ? ` · ⏰ ${dueTodayCnt} ${ui('Due Today', 'आज देय')}` : ''}</div>
+          </div>
+          <button type="button" class="btn btn-sm ${dueTodayCnt > 0 && !step2Done ? 'btn-primary' : ''}" id="btnDailyStep2" data-dt-sub="${esc(cdSubObj?.id || 'biology')}" data-dt-due="${dueTodayCnt}">⚡ ${dueTodayCnt > 0 ? ui('Due', 'देय') : ui('Start', 'शुरू')}</button>
+        </div>
+        <div class="daily-target-row ${step3Done ? 'done' : ''}">
+          <span class="dt-check">${step3Done ? '✓' : '3'}</span>
+          <div style="min-width:0;flex:1;">
+            <div class="dt-title">${ui('1 Mini Practice Set', '1 मिनी प्रैक्टिस सेट')}</div>
+            <div class="dt-sub">${step3Done ? ui(`${dp.testsDone} test completed today`, `आज ${dp.testsDone} टेस्ट पूर्ण`) : ui('15-Q quick board check (10 min)', '15-प्रश्न त्वरित बोर्ड जाँच (10 मिनट)')}</div>
+          </div>
+          <button type="button" class="btn btn-sm" id="btnDailyStep3" data-dt-sub="${esc(cdSubObj?.id || 'biology')}">🎯 ${step3Done ? ui('More', 'और दें') : ui('Start', 'शुरू')}</button>
+        </div>
       </div>
     </section>
   `;
@@ -4405,7 +4701,7 @@ function submitActiveTest(): void {
   stopCbtTimer();
   t.submitted = true;
 
-  let mcqAttempted = 0;
+  const mcqEval = evaluateBsebChoiceRule(t.mcqAnswers, t.mcqChoiceCap);
   let mcqCorrect = 0;
   const chDelta: Record<
     string,
@@ -4415,9 +4711,9 @@ function submitActiveTest(): void {
   t.mcqs.forEach((m, idx) => {
     const picked = t.mcqAnswers[idx];
     if (picked !== undefined) {
-      mcqAttempted++;
       const ok = picked === m.correctIndex;
-      if (mcqAttempted <= t.mcqChoiceCap && ok) mcqCorrect++;
+      const isCountedByOmr = mcqEval.countedSet.has(idx);
+      if (isCountedByOmr && ok) mcqCorrect++;
       if (!ok) {
         recordQuickRevMistake(t.subjectId, m.chapterId || 1, m);
       } else {
@@ -4440,47 +4736,49 @@ function submitActiveTest(): void {
     }
   });
 
-  let shortEarned = 0;
-  let shortCounted = 0;
   const useEnSubj = getEffectiveCbtLang(t.subjectId) === 'en';
+  // First auto-grade any drafted but un-scored subjective responses
   t.shortQuestions.forEach((s, idx) => {
-    let sc = t.shortScores[idx];
-    if (sc === undefined && shortCounted < t.shortChoiceCap) {
+    if (t.shortScores[idx] === undefined) {
       const draft = (t.shortDrafts[idx] || '').trim();
       if (draft.length > 0) {
         const pts = resolveSubjPoints(s, useEnSubj);
         const graded = autoGradeSubjectiveAnswer(draft, pts, 2);
-        sc = graded.score;
-        t.shortScores[idx] = sc;
+        t.shortScores[idx] = graded.score;
         state.autoGradeFeedback[`short_${idx}`] = `${graded.score}/2 · ${graded.feedback}`;
       }
     }
-    if (sc !== undefined && shortCounted < t.shortChoiceCap) {
-      shortCounted++;
-      shortEarned += sc;
-    }
+  });
+  const shortEval = evaluateBsebChoiceRule(t.shortScores, t.shortChoiceCap);
+  let shortEarned = 0;
+  shortEval.countedSet.forEach((idx) => {
+    shortEarned += Number(t.shortScores[idx] || 0);
   });
 
-  let longEarned = 0;
-  let longCounted = 0;
   t.longQuestions.forEach((l, idx) => {
-    let sc = t.longScores[idx];
-    if (sc === undefined && longCounted < t.longChoiceCap) {
+    if (t.longScores[idx] === undefined) {
       const draft = (t.longDrafts[idx] || '').trim();
       if (draft.length > 0) {
         const pts = resolveSubjPoints(l, useEnSubj);
         const graded = autoGradeSubjectiveAnswer(draft, pts, 5);
-        sc = graded.score;
-        t.longScores[idx] = sc;
+        t.longScores[idx] = graded.score;
         state.autoGradeFeedback[`long_${idx}`] = `${graded.score}/5 · ${graded.feedback}`;
       }
     }
-    if (sc !== undefined && longCounted < t.longChoiceCap) {
-      longCounted++;
-      longEarned += sc;
-    }
   });
+  const longEval = evaluateBsebChoiceRule(t.longScores, t.longChoiceCap);
+  let longEarned = 0;
+  longEval.countedSet.forEach((idx) => {
+    longEarned += Number(t.longScores[idx] || 0);
+  });
+
   recordTodayStudyActivity();
+  const todayKey = getLocalDateKey();
+  if (!state.quickRev.dailyProgress || state.quickRev.dailyProgress.date !== todayKey) {
+    state.quickRev.dailyProgress = { date: todayKey, chaptersDone: [], cardsReviewed: 0, testsDone: 0 };
+  }
+  state.quickRev.dailyProgress.testsDone += 1;
+  saveQuickRevState(state.quickRev);
 
   const mcqMax = Math.min(t.mcqChoiceCap, t.mcqs.length);
   const shortMax = Math.min(t.shortChoiceCap, t.shortQuestions.length) * 2;
@@ -4492,10 +4790,14 @@ function submitActiveTest(): void {
   t.resultSummary = {
     mcqEarned: mcqCorrect,
     mcqMax,
+    mcqAttempted: mcqEval.attemptedCount,
+    mcqIgnoredExtra: mcqEval.excessCount,
     shortEarned,
     shortMax,
+    shortIgnoredExtra: shortEval.excessCount,
     longEarned,
     longMax,
+    longIgnoredExtra: longEval.excessCount,
     totalEarned,
     totalMax,
     percentage: pct,
@@ -4518,7 +4820,7 @@ function submitActiveTest(): void {
     subjEarned: shortEarned + longEarned,
     subjMax: shortMax + longMax,
     percentage: pct,
-    questionsAttempted: mcqAttempted + shortCounted + longCounted,
+    questionsAttempted: mcqEval.countedCount + shortEval.countedCount + longEval.countedCount,
     date: today,
   });
   state.analytics.history = state.analytics.history.slice(0, 40);
@@ -4951,6 +5253,16 @@ function renderLiveCbtHtml(t: ActiveTestSession): string {
           <div class="kpi-card"><div class="kpi-label">${ui('Accuracy', 'सटीकता')}</div><div class="kpi-val">${r.percentage}%</div></div>
         </div>
         ${
+          (r.mcqIgnoredExtra || 0) > 0 || (r.shortIgnoredExtra || 0) > 0 || (r.longIgnoredExtra || 0) > 0
+            ? `<div class="bseb-excess-alert" style="margin-bottom:10px;">
+                 <strong>📋 ${ui('BSEB 50% OMR Scanner Evaluation Applied:', 'BSEB 50% OMR स्कैनर नियम लागू:')}</strong>
+                 ${(r.mcqIgnoredExtra || 0) > 0 ? `<span>Sec A: ${ui(`Only first ${t.mcqChoiceCap} attempted MCQs evaluated · ${r.mcqIgnoredExtra} extra ignored`, `केवल प्रथम ${t.mcqChoiceCap} MCQ जाँचे गए · ${r.mcqIgnoredExtra} अतिरिक्त अमान्य`)}</span>` : ''}
+                 ${(r.shortIgnoredExtra || 0) > 0 ? `<span> · Sec B: ${r.shortIgnoredExtra} ${ui('extra ignored', 'अतिरिक्त अमान्य')}</span>` : ''}
+                 ${(r.longIgnoredExtra || 0) > 0 ? `<span> · Sec C: ${r.longIgnoredExtra} ${ui('extra ignored', 'अतिरिक्त अमान्य')}</span>` : ''}
+               </div>`
+            : ''
+        }
+        ${
           sortedChapters.length
             ? `
           <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;margin-top:4px;">
@@ -4996,18 +5308,29 @@ function renderLiveCbtHtml(t: ActiveTestSession): string {
     `;
   }
 
-  const mcqCapReached = !t.submitted && t.mcqChoiceCap < t.mcqs.length && mcqAnsCount >= t.mcqChoiceCap;
-  const shortCapReached = !t.submitted && t.shortChoiceCap < t.shortQuestions.length && shortScCount >= t.shortChoiceCap;
-  const longCapReached = !t.submitted && t.longChoiceCap < t.longQuestions.length && longScCount >= t.longChoiceCap;
+  const mcqEval = evaluateBsebChoiceRule(t.mcqAnswers, t.mcqChoiceCap);
+  const shortEval = evaluateBsebChoiceRule(t.shortScores, t.shortChoiceCap);
+  const longEval = evaluateBsebChoiceRule(t.longScores, t.longChoiceCap);
 
   html += `<div class="${isUrdu ? 'rtl-urdu' : ''}" ${isUrdu ? 'dir="rtl" lang="ur"' : ''}>`;
   if (state.activeSection === 'A') {
+    const mcqExcessBanner =
+      mcqEval.excessCount > 0
+        ? `<div class="bseb-excess-alert" role="alert">
+             <strong>⚠️ ${ui('BSEB OMR Scanner 50% Rule Alert:', 'BSEB OMR स्कैनर 50% नियम चेतावनी:')}</strong>
+             <span>${ui(
+               `You attempted ${mcqEval.attemptedCount}/${t.mcqChoiceCap}. Only your FIRST ${t.mcqChoiceCap} attempted answers will be evaluated; ${mcqEval.excessCount} extra answer(s) will be IGNORED! Tap any extra marked option or open OMR Sheet to unselect.`,
+               `आपने ${mcqEval.attemptedCount}/${t.mcqChoiceCap} प्रश्न हल किए हैं। आधिकारिक BSEB OMR स्कैनर केवल आपके प्रथम ${t.mcqChoiceCap} उत्तर ही जाँचेगा; ${mcqEval.excessCount} अतिरिक्त उत्तर अमान्य होंगे! हटाने के लिए विकल्प पर दोबारा टैप करें।`,
+             )}</span>
+           </div>`
+        : '';
     html += isUrdu
-      ? `<div class="panel-card rule-banner" style="padding:9px 11px;font-size:13.5px;"><strong>حصہ الف — معروضی سوالات (BSEB Choice Rule):</strong> حل شدہ: <strong>${mcqAnsCount} / ${t.mcqChoiceCap}</strong> (کل ${t.mcqs.length})۔ ${mcqCapReached ? 'حد مکمل! تبدیلی کے لیے کسی منتخب جواب پر دوبارہ ٹیپ کریں۔' : `کسی بھی ${t.mcqChoiceCap} سوالات کے جواب دیں (دوبارہ ٹیپ کر کے جواب ہٹایا جا سکتا ہے)۔`}</div>`
-      : `<div class="panel-card" style="padding:9px 11px;font-size:12px;"><strong>Section A — Objective MCQs (BSEB Choice Rule):</strong> <strong>Attempted: ${mcqAnsCount} / ${t.mcqChoiceCap} (Total ${t.mcqs.length})</strong>. ${mcqCapReached ? (useEnCbt ? 'Limit reached — tap any selected option again to unselect before answering another.' : 'सीमा पूर्ण — दूसरा प्रश्न चुनने के लिए पहले किसी चयनित उत्तर पर दोबारा टैप कर हटाएं।') : (useEnCbt ? `Attempt any ${t.mcqChoiceCap} out of ${t.mcqs.length} (tap a selected choice again to unselect).` : `कुल ${t.mcqs.length} में से किसी भी ${t.mcqChoiceCap} का उत्तर दें (हटाने के लिए चयनित विकल्प पर दोबारा टैप करें)।`)}</div>`;
+      ? `<div class="panel-card rule-banner" style="padding:9px 11px;font-size:13.5px;"><strong>حصہ الف — معروضی سوالات (BSEB 50% OMR Rule):</strong> حل شدہ: <strong>${mcqAnsCount} / ${t.mcqChoiceCap}</strong> (کل ${t.mcqs.length})۔ صرف پہلے <strong>${t.mcqChoiceCap}</strong> حل شدہ جوابات جانچے جائیں گے۔</div>${mcqExcessBanner}`
+      : `<div class="panel-card" style="padding:9px 11px;font-size:12px;"><strong>Section A — Objective MCQs (BSEB 50% Choice Rule):</strong> <strong>Attempted: ${mcqAnsCount} / ${t.mcqChoiceCap} (Total ${t.mcqs.length})</strong> · ${useEnCbt ? `Official OMR Scanner evaluates ONLY your first ${t.mcqChoiceCap} attempted answers. Tap a selected choice again to unselect.` : `आधिकारिक BSEB OMR स्कैनर केवल प्रथम ${t.mcqChoiceCap} हल किए गए उत्तर ही जाँचता है। हटाने के लिए चयनित विकल्प पर दोबारा टैप करें।`}</div>${mcqExcessBanner}`;
     t.mcqs.forEach((m, idx) => {
       const picked = t.mcqAnswers[idx];
-      const isLockedByCap = mcqCapReached && picked === undefined;
+      const isExtraIgnored = mcqEval.ignoredSet.has(idx);
+      const attemptRank = mcqEval.rankByIndex[idx];
       const revealAns = t.submitted || (isInstant && picked !== undefined);
       const qHi = m.question;
       const qEn = m.questionEn && m.questionEn !== qHi ? m.questionEn : '';
@@ -5022,11 +5345,16 @@ function renderLiveCbtHtml(t: ActiveTestSession): string {
       const explMain = showBoth ? (enPrimary && explEn ? explEn : explHi) : resolveMcqExplanation(m, useEnCbt);
       const explAlt = showBoth ? (enPrimary && explEn ? explHi : explEn) : '';
       const saved = isQuestionSaved(t.subjectId, 'mcq', m.question);
+      const omrRankTag = isExtraIgnored
+        ? `<span class="omr-tag-extra">⚠️ ${ui(`Extra #${attemptRank} · Ignored (> ${t.mcqChoiceCap})`, `अतिरिक्त #${attemptRank} · अमान्य (> ${t.mcqChoiceCap})`)}</span>`
+        : attemptRank && mcqEval.attemptedCount >= t.mcqChoiceCap
+          ? `<span class="omr-tag-counted">✓ #${attemptRank}/${t.mcqChoiceCap}</span>`
+          : '';
       html += `
-        <div class="q-card">
+        <div class="q-card ${isExtraIgnored ? 'q-card-extra' : ''}" id="cbt-mcq-${idx}">
           <div class="q-card-top">
             <div style="flex:1;min-width:0;">
-              <div class="q-head-web" style="font-weight:700;font-size:13.6px;">${isUrdu ? `سوال ${idx + 1}. ` : `Q${idx + 1}. `}${escMath(qMain)} ${m.year ? `<span class="yr-tag">[${esc(m.year)}]</span>` : ''}</div>
+              <div class="q-head-web" style="font-weight:700;font-size:13.6px;">${isUrdu ? `سوال ${idx + 1}. ` : `Q${idx + 1}. `}${escMath(qMain)} ${m.year ? `<span class="yr-tag">[${esc(m.year)}]</span>` : ''} ${omrRankTag}</div>
               ${qAlt && qAlt !== qMain ? `<div class="q-bilingual-sub">${escMath(qAlt)}</div>` : ''}
             </div>
             <button type="button" class="btn-save-q ${saved ? 'saved' : ''}" data-save-cbt-q="mcq" data-q-idx="${idx}">${saved ? '★ Saved' : '🔖 Save'}</button>
@@ -5040,9 +5368,7 @@ function renderLiveCbtHtml(t: ActiveTestSession): string {
                   if (oi === m.correctIndex) cls += ' correct';
                   else if (picked === oi) cls += ' wrong';
                 } else if (picked === oi) {
-                  cls += ' selected';
-                } else if (isLockedByCap) {
-                  cls += ' locked-cap';
+                  cls += isExtraIgnored ? ' selected extra-sel' : ' selected';
                 }
                 const altOpt = optsAlt && optsAlt[oi] && optsAlt[oi] !== opt ? optsAlt[oi] : '';
                 return `<button type="button" class="${cls}" data-mcq-q="${idx}" data-mcq-o="${oi}" ${t.submitted ? 'disabled' : ''}><strong>(${labels[oi] || oi})</strong><span>${escMath(opt)}${altOpt ? `<span class="opt-bilingual-sub">${escMath(altOpt)}</span>` : ''}</span></button>`;
@@ -5058,13 +5384,17 @@ function renderLiveCbtHtml(t: ActiveTestSession): string {
       `;
     });
   } else if (state.activeSection === 'B') {
+    const shortExcessBanner =
+      shortEval.excessCount > 0
+        ? `<div class="bseb-excess-alert" role="alert"><strong>⚠️ ${ui('Section B 50% Rule:', 'खंड B 50% नियम:')}</strong> <span>${ui(`You scored ${shortEval.attemptedCount}/${t.shortChoiceCap}. Only the FIRST ${t.shortChoiceCap} scored short answers count; ${shortEval.excessCount} extra ignored.`, `आपने ${shortEval.attemptedCount}/${t.shortChoiceCap} उत्तर अंकित किए हैं। केवल प्रथम ${t.shortChoiceCap} की गणना होगी; ${shortEval.excessCount} अतिरिक्त अमान्य।`)}</span></div>`
+        : '';
     html += isUrdu
-      ? `<div class="panel-card rule-banner" style="padding:9px 11px;font-size:13.5px;"><strong>حصہ ب — مختصر سوالات (۲ نمبر):</strong> خود تشخیصی مکمل: <strong>${shortScCount} / ${t.shortChoiceCap}</strong> (کل ${t.shortQuestions.length})۔</div>`
-      : `<div class="panel-card" style="padding:9px 11px;font-size:12px;"><strong>Section B — 2-Mark Short Subjective:</strong> <strong>Attempted: ${shortScCount} / ${t.shortChoiceCap} (Total ${t.shortQuestions.length})</strong>. ${shortCapReached ? 'Choice cap reached — tap a selected score again to clear it.' : 'Self-evaluate up to the choice cap using the 2-mark rubric.'}</div>`;
+      ? `<div class="panel-card rule-banner" style="padding:9px 11px;font-size:13.5px;"><strong>حصہ ب — مختصر سوالات (۲ نمبر):</strong> خود تشخیصی مکمل: <strong>${shortScCount} / ${t.shortChoiceCap}</strong> (کل ${t.shortQuestions.length})۔</div>${shortExcessBanner}`
+      : `<div class="panel-card" style="padding:9px 11px;font-size:12px;"><strong>Section B — 2-Mark Short Subjective (BSEB 50% Rule):</strong> <strong>Attempted: ${shortScCount} / ${t.shortChoiceCap} (Total ${t.shortQuestions.length})</strong> · ${useEnCbt ? `Only first ${t.shortChoiceCap} scored answers count toward total.` : `केवल प्रथम ${t.shortChoiceCap} लघु उत्तरों के अंक जोड़े जाएंगे।`}</div>${shortExcessBanner}`;
     t.shortQuestions.forEach((s, idx) => {
       const rev = !!t.shortRevealed[idx] || t.submitted;
       const sc = t.shortScores[idx];
-      const lockedShort = shortCapReached && sc === undefined;
+      const isExtraShort = shortEval.ignoredSet.has(idx);
       const qHi = s.question;
       const qEn = s.questionEn && s.questionEn !== qHi ? s.questionEn : '';
       const qMain = showBoth ? (enPrimary && qEn ? qEn : qHi) : resolveSubjQuestion(s, useEnCbt);
@@ -5075,10 +5405,10 @@ function renderLiveCbtHtml(t: ActiveTestSession): string {
       const ptsAlt = showBoth ? (enPrimary && ptsEn ? ptsHi : ptsEn) : null;
       const saved = isQuestionSaved(t.subjectId, 'short', s.question);
       html += `
-        <div class="q-card">
+        <div class="q-card ${isExtraShort ? 'q-card-extra' : ''}">
           <div class="q-card-top">
             <div style="flex:1;min-width:0;">
-              <div class="q-head-web" style="font-weight:700;font-size:13.6px;">${isUrdu ? `مختصر ${idx + 1}. ` : `S${idx + 1}. `}${escMath(qMain)} <span class="yr-tag">[2 Marks${s.year ? ` · ${esc(s.year)}` : ''}]</span></div>
+              <div class="q-head-web" style="font-weight:700;font-size:13.6px;">${isUrdu ? `مختصر ${idx + 1}. ` : `S${idx + 1}. `}${escMath(qMain)} <span class="yr-tag">[2 Marks${s.year ? ` · ${esc(s.year)}` : ''}]</span> ${isExtraShort ? `<span class="omr-tag-extra">⚠️ ${ui('Extra · Ignored', 'अतिरिक्त · अमान्य')}</span>` : ''}</div>
               ${qAlt && qAlt !== qMain ? `<div class="q-bilingual-sub">${escMath(qAlt)}</div>` : ''}
             </div>
             <button type="button" class="btn-save-q ${saved ? 'saved' : ''}" data-save-cbt-q="short" data-q-idx="${idx}">${saved ? '★ Saved' : '🔖 Save'}</button>
@@ -5102,7 +5432,7 @@ function renderLiveCbtHtml(t: ActiveTestSession): string {
                     ${[0, 1, 2]
                       .map(
                         (val) =>
-                          `<button type="button" class="score-btn ${sc === val ? 'picked' : ''} ${lockedShort ? 'locked-cap' : ''}" data-short-sc="${idx}" data-val="${val}">${val} ${val === 0 ? '(Skip)' : val === 1 ? 'Mark' : 'Marks'}</button>`,
+                          `<button type="button" class="score-btn ${sc === val ? 'picked' : ''}" data-short-sc="${idx}" data-val="${val}">${val} ${val === 0 ? '(Skip)' : val === 1 ? 'Mark' : 'Marks'}</button>`,
                       )
                       .join('')}
                   </div>
@@ -5113,13 +5443,17 @@ function renderLiveCbtHtml(t: ActiveTestSession): string {
       `;
     });
   } else {
+    const longExcessBanner =
+      longEval.excessCount > 0
+        ? `<div class="bseb-excess-alert" role="alert"><strong>⚠️ ${ui('Section C 50% Rule:', 'खंड C 50% नियम:')}</strong> <span>${ui(`You scored ${longEval.attemptedCount}/${t.longChoiceCap}. Only the FIRST ${t.longChoiceCap} scored long answers count; ${longEval.excessCount} extra ignored.`, `आपने ${longEval.attemptedCount}/${t.longChoiceCap} उत्तर अंकित किए हैं। केवल प्रथम ${t.longChoiceCap} की गणना होगी; ${longEval.excessCount} अतिरिक्त अमान्य।`)}</span></div>`
+        : '';
     html += isUrdu
-      ? `<div class="panel-card rule-banner" style="padding:9px 11px;font-size:13.5px;"><strong>حصہ ج — طویل سوالات (۵ نمبر):</strong> خود تشخیصی مکمل: <strong>${longScCount} / ${t.longChoiceCap}</strong> (کل ${t.longQuestions.length})۔</div>`
-      : `<div class="panel-card" style="padding:9px 11px;font-size:12px;"><strong>Section C — 5-Mark Long Subjective:</strong> <strong>Attempted: ${longScCount} / ${t.longChoiceCap} (Total ${t.longQuestions.length})</strong>. ${longCapReached ? 'Choice cap reached — tap a selected score again to clear it.' : 'Self-evaluate up to the choice cap using the 5-mark rubric.'}</div>`;
+      ? `<div class="panel-card rule-banner" style="padding:9px 11px;font-size:13.5px;"><strong>حصہ ج — طویل سوالات (۵ نمبر):</strong> خود تشخیصی مکمل: <strong>${longScCount} / ${t.longChoiceCap}</strong> (کل ${t.longQuestions.length})۔</div>${longExcessBanner}`
+      : `<div class="panel-card" style="padding:9px 11px;font-size:12px;"><strong>Section C — 5-Mark Long Subjective (BSEB 50% Rule):</strong> <strong>Attempted: ${longScCount} / ${t.longChoiceCap} (Total ${t.longQuestions.length})</strong> · ${useEnCbt ? `Only first ${t.longChoiceCap} scored long answers count toward total.` : `केवल प्रथम ${t.longChoiceCap} दीर्घ उत्तरों के अंक जोड़े जाएंगे।`}</div>${longExcessBanner}`;
     t.longQuestions.forEach((l, idx) => {
       const rev = !!t.longRevealed[idx] || t.submitted;
       const sc = t.longScores[idx];
-      const lockedLong = longCapReached && sc === undefined;
+      const isExtraLong = longEval.ignoredSet.has(idx);
       const qHi = l.question;
       const qEn = l.questionEn && l.questionEn !== qHi ? l.questionEn : '';
       const qMain = showBoth ? (enPrimary && qEn ? qEn : qHi) : resolveSubjQuestion(l, useEnCbt);
@@ -5130,10 +5464,10 @@ function renderLiveCbtHtml(t: ActiveTestSession): string {
       const ptsAlt = showBoth ? (enPrimary && ptsEn ? ptsHi : ptsEn) : null;
       const saved = isQuestionSaved(t.subjectId, 'long', l.question);
       html += `
-        <div class="q-card">
+        <div class="q-card ${isExtraLong ? 'q-card-extra' : ''}">
           <div class="q-card-top">
             <div style="flex:1;min-width:0;">
-              <div class="q-head-web" style="font-weight:700;font-size:13.6px;">${isUrdu ? `طویل ${idx + 1}. ` : `L${idx + 1}. `}${escMath(qMain)} <span class="yr-tag">[5 Marks${l.year ? ` · ${esc(l.year)}` : ''}]</span></div>
+              <div class="q-head-web" style="font-weight:700;font-size:13.6px;">${isUrdu ? `طویل ${idx + 1}. ` : `L${idx + 1}. `}${escMath(qMain)} <span class="yr-tag">[5 Marks${l.year ? ` · ${esc(l.year)}` : ''}]</span> ${isExtraLong ? `<span class="omr-tag-extra">⚠️ ${ui('Extra · Ignored', 'अतिरिक्त · अमान्य')}</span>` : ''}</div>
               ${qAlt && qAlt !== qMain ? `<div class="q-bilingual-sub">${escMath(qAlt)}</div>` : ''}
             </div>
             <button type="button" class="btn-save-q ${saved ? 'saved' : ''}" data-save-cbt-q="long" data-q-idx="${idx}">${saved ? '★ Saved' : '🔖 Save'}</button>
@@ -5157,7 +5491,7 @@ function renderLiveCbtHtml(t: ActiveTestSession): string {
                     ${[0, 1, 2, 3, 4, 5]
                       .map(
                         (val) =>
-                          `<button type="button" class="score-btn ${sc === val ? 'picked' : ''} ${lockedLong ? 'locked-cap' : ''}" data-long-sc="${idx}" data-val="${val}">${val} ${val === 1 ? 'Mark' : 'Marks'}</button>`,
+                          `<button type="button" class="score-btn ${sc === val ? 'picked' : ''}" data-long-sc="${idx}" data-val="${val}">${val} ${val === 1 ? 'Mark' : 'Marks'}</button>`,
                       )
                       .join('')}
                   </div>
@@ -5178,24 +5512,55 @@ function renderLiveCbtHtml(t: ActiveTestSession): string {
 }
 
 function renderOmrDrawerHtml(t: ActiveTestSession, labels: string[]): string {
-  const mcqAnsCount = Object.keys(t.mcqAnswers).length;
+  const mcqEval = evaluateBsebChoiceRule(t.mcqAnswers, t.mcqChoiceCap);
+  const unmarkedCount = Math.max(0, t.mcqs.length - mcqEval.attemptedCount);
+  const filteredIndices = t.mcqs
+    .map((_, qi) => qi)
+    .filter((qi) => {
+      const hasAns = t.mcqAnswers[qi] !== undefined;
+      if (state.omrFilter === 'marked') return hasAns;
+      if (state.omrFilter === 'unmarked') return !hasAns;
+      if (state.omrFilter === 'extra') return mcqEval.ignoredSet.has(qi);
+      return true;
+    });
+
   return `
     <div class="omr-drawer-backdrop no-print" id="omrDrawerBackdrop">
       <div class="omr-drawer-card" role="dialog" aria-label="OMR Bubble Sheet">
         <div class="notice-drawer-head">
           <div>
-            <div style="font-size:14px;font-weight:900;">📋 ${ui('BSEB OMR Bubble Sheet', 'BSEB OMR बबल शीट')}</div>
-            <div style="font-size:11.2px;color:var(--muted);">${ui('Marked', 'भरे गए')}: ${mcqAnsCount} / ${t.mcqChoiceCap} (${ui('Total', 'कुल')} ${t.mcqs.length})</div>
+            <div style="font-size:14px;font-weight:900;">📋 ${ui('Official BSEB OMR Sheet View', 'आधिकारिक BSEB OMR बबल शीट')}</div>
+            <div style="font-size:11px;color:var(--muted);">${ui('Tap Q# to jump · Tap filled bubble to erase', 'प्रश्न पर जाने के लिए Q# दबाएं · मिटाने के लिए बबल दोबारा दबाएं')}</div>
           </div>
           <button type="button" class="modal-close" id="btnCloseOmrDrawer">✕</button>
         </div>
+        <div class="omr-summary-bar">
+          <div class="omr-stat"><strong>${mcqEval.attemptedCount}</strong><span>${ui('Marked', 'भरे')}</span></div>
+          <div class="omr-stat ok"><strong>${mcqEval.countedCount}/${t.mcqChoiceCap}</strong><span>${ui('Counted', 'मान्य')}</span></div>
+          <div class="omr-stat ${mcqEval.excessCount > 0 ? 'warn' : ''}"><strong>${mcqEval.excessCount}</strong><span>${ui('Ignored', 'अतिरिक्त')}</span></div>
+          <div class="omr-stat"><strong>${unmarkedCount}</strong><span>${ui('Blank', 'खाली')}</span></div>
+        </div>
+        ${
+          mcqEval.excessCount > 0
+            ? `<div class="bseb-excess-alert" style="margin:6px 0 8px;font-size:11.2px;">⚠️ ${ui(`BSEB OMR Scanner evaluates ONLY first ${t.mcqChoiceCap} filled rows — ${mcqEval.excessCount} extra marked row(s) below are IGNORED.`, `BSEB OMR स्कैनर केवल प्रथम ${t.mcqChoiceCap} भरे उत्तर जाँचेगा — नीचे ${mcqEval.excessCount} अतिरिक्त उत्तर अमान्य हैं।`)}</div>`
+            : ''
+        }
+        <div class="omr-filter-row">
+          <button type="button" class="d3-filter-chip ${state.omrFilter === 'all' ? 'active' : ''}" data-omr-filter="all">${ui('All', 'सभी')} (${t.mcqs.length})</button>
+          <button type="button" class="d3-filter-chip ${state.omrFilter === 'marked' ? 'active' : ''}" data-omr-filter="marked">${ui('Marked', 'भरे')} (${mcqEval.attemptedCount})</button>
+          <button type="button" class="d3-filter-chip ${state.omrFilter === 'unmarked' ? 'active' : ''}" data-omr-filter="unmarked">${ui('Blank', 'खाली')} (${unmarkedCount})</button>
+          ${mcqEval.excessCount > 0 ? `<button type="button" class="d3-filter-chip ${state.omrFilter === 'extra' ? 'active' : ''}" data-omr-filter="extra">⚠️ ${ui('Extra', 'अतिरिक्त')} (${mcqEval.excessCount})</button>` : ''}
+        </div>
         <div class="omr-grid">
-          ${t.mcqs
-            .map((m, qi) => {
+          ${filteredIndices
+            .map((qi) => {
+              const m = t.mcqs[qi];
               const picked = t.mcqAnswers[qi];
+              const isExtra = mcqEval.ignoredSet.has(qi);
+              const rank = mcqEval.rankByIndex[qi];
               return `
-                <div class="omr-row">
-                  <span class="omr-qnum">Q${qi + 1}</span>
+                <div class="omr-row ${isExtra ? 'omr-row-extra' : ''}">
+                  <button type="button" class="omr-qnum-btn" data-omr-jump="${qi}" title="${ui('Jump to question', 'प्रश्न पर जाएं')}">Q${qi + 1}</button>
                   <span class="omr-bubbles">
                     ${[0, 1, 2, 3]
                       .map((oi) => {
@@ -5204,12 +5569,13 @@ function renderOmrDrawerHtml(t: ActiveTestSession, labels: string[]): string {
                           if (oi === m.correctIndex) cls += ' correct';
                           else if (picked === oi) cls += ' wrong';
                         } else if (picked === oi) {
-                          cls += ' picked';
+                          cls += isExtra ? ' picked extra' : ' picked';
                         }
                         return `<button type="button" class="${cls}" data-mcq-q="${qi}" data-mcq-o="${oi}" ${t.submitted ? 'disabled' : ''}>${labels[oi] || String.fromCharCode(65 + oi)}</button>`;
                       })
                       .join('')}
                   </span>
+                  <span class="omr-row-status ${isExtra ? 'extra' : rank ? 'counted' : ''}">${isExtra ? '!' : rank ? `#${rank}` : ''}</span>
                 </div>
               `;
             })
@@ -7985,6 +8351,39 @@ function bindEvents(): void {
     renderApp();
   });
 
+  // Today's 3-Step Target shortcuts
+  document.getElementById('btnDailyStep1')?.addEventListener('click', (e) => {
+    const el = e.currentTarget as HTMLButtonElement;
+    const subId = el.dataset.dtSub || state.activeSubjectId;
+    const chId = Number(el.dataset.dtCh || 1);
+    state.activeSubjectId = subId;
+    state.activeChapterId = chId;
+    state.notesTopMode = 'notes';
+    state.notesViewMode = 'reader';
+    state.tab = 'notes';
+    void ensureSubjectLoaded(subId).then(() => renderApp());
+    renderApp();
+  });
+  document.getElementById('btnDailyStep2')?.addEventListener('click', (e) => {
+    const el = e.currentTarget as HTMLButtonElement;
+    const subId = el.dataset.dtSub || state.qrSubjectId;
+    const dueCnt = Number(el.dataset.dtDue || 0);
+    state.qrSubjectId = subId;
+    state.qrMode = dueCnt > 0 ? 'due_today' : 'flashcards';
+    state.tab = 'revision';
+    void ensureSubjectLoaded(subId).then(() => renderApp());
+    renderApp();
+  });
+  document.getElementById('btnDailyStep3')?.addEventListener('click', (e) => {
+    const el = e.currentTarget as HTMLButtonElement;
+    const subId = el.dataset.dtSub || state.activeSubjectId;
+    state.testHubSubjectId = subId;
+    state.testHubPanel = 'practice';
+    state.tab = 'tests';
+    void ensureSubjectLoaded(subId).then(() => renderApp());
+    renderApp();
+  });
+
   document.querySelectorAll<HTMLButtonElement>('[data-dash-trend-sub]').forEach((btn) => {
     btn.addEventListener('click', () => {
       state.dashTrendSubject = btn.dataset.dashTrendSub || 'all';
@@ -8519,22 +8918,143 @@ function bindEvents(): void {
     state.qrCardFlipped = !state.qrCardFlipped;
     (e.currentTarget as HTMLElement).classList.toggle('flipped', state.qrCardFlipped);
   });
+  document.getElementById('webQrDueFlipCard')?.addEventListener('click', (e) => {
+    state.qrDueFlipped = !state.qrDueFlipped;
+    (e.currentTarget as HTMLElement).classList.toggle('flipped', state.qrDueFlipped);
+  });
   document.querySelectorAll<HTMLButtonElement>('[data-web-qr-rate]').forEach((btn) => {
     btn.addEventListener('click', () => {
       const status = btn.dataset.webQrRate === 'known' ? 'known' : 'revise';
       const cid = btn.dataset.webQrCard;
       const topic = btn.dataset.webQrTopic || '';
       const chId = Number(btn.dataset.webQrCh || state.qrChapterId);
+      const sub = state.subjectCache.get(state.qrSubjectId);
+      const cards = buildWebMultiChapterFlashcards(state.qrSubjectId, getQrActiveChapters(sub), state.qrSelectedTopic);
+      const curCard = cards.find((c) => c.id === cid) || cards[state.qrCardIdx];
       if (cid) {
-        const prev = state.quickRev.cardMastery[cid]?.count || 0;
-        state.quickRev.cardMastery[cid] = { status, count: prev + 1, updatedAt: Date.now() };
+        const prev = state.quickRev.cardMastery[cid];
+        state.quickRev.cardMastery[cid] = scheduleSpacedCard(prev, status, {
+          subjectId: state.qrSubjectId,
+          chapterId: chId,
+          front: curCard?.front,
+          back: curCard?.back,
+          tag: curCard?.tag,
+          topic,
+        });
+        const dp = getDailyProgressToday();
+        dp.cardsReviewed += 1;
         saveQuickRevState(state.quickRev);
+        recordTodayStudyActivity();
       }
       if (topic) recordTopicAttempt(state.qrSubjectId, chId, topic, status === 'known');
       state.qrCardFlipped = false;
       state.qrCardIdx++;
       renderApp();
     });
+  });
+  document.querySelectorAll<HTMLButtonElement>('[data-due-rate]').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      const status = btn.dataset.dueRate === 'known' ? 'known' : 'revise';
+      const kind = btn.dataset.dueKind || 'card';
+      const id = btn.dataset.dueId || '';
+      const subId = btn.dataset.dueSub || state.qrSubjectId;
+      const chId = Number(btn.dataset.dueCh || 1);
+      const topic = btn.dataset.dueTopic || '';
+      if (kind === 'mistake') {
+        if (status === 'known') {
+          clearQuickRevMistake(id);
+        }
+      } else if (id) {
+        state.quickRev.cardMastery[id] = scheduleSpacedCard(state.quickRev.cardMastery[id], status);
+      }
+      const dp = getDailyProgressToday();
+      dp.cardsReviewed += 1;
+      saveQuickRevState(state.quickRev);
+      recordTodayStudyActivity();
+      if (topic) recordTopicAttempt(subId, chId, topic, status === 'known');
+      state.qrDueFlipped = false;
+      if (status === 'revise') state.qrDueIdx++;
+      renderApp();
+    });
+  });
+  document.querySelectorAll<HTMLButtonElement>('[data-due-nav]').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      const delta = Number(btn.dataset.dueNav || 1);
+      const total = Math.max(1, buildDueTodayQueue().length);
+      state.qrDueIdx = (state.qrDueIdx + delta + total) % total;
+      state.qrDueFlipped = false;
+      renderApp();
+    });
+  });
+
+  // Diagram Label Quiz Events (SVG pins & numbered recall buttons)
+  document.querySelectorAll<HTMLButtonElement>('[data-diag-select]').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      state.qrDiagramIdx = Number(btn.dataset.diagSelect || 0);
+      renderApp();
+    });
+  });
+  document.querySelectorAll<Element>('[data-diagram-pin]').forEach((el) => {
+    el.addEventListener('click', () => {
+      const pinNum = Number(el.getAttribute('data-diagram-pin') || 0);
+      const host = el.closest('[data-diag-id]') as HTMLElement | null;
+      const diagId = el.getAttribute('data-diag-id') || host?.getAttribute('data-diag-id') || '';
+      if (!pinNum || !diagId) return;
+      if (!state.qrDiagramRevealed[diagId]) state.qrDiagramRevealed[diagId] = {};
+      state.qrDiagramRevealed[diagId][pinNum] = !state.qrDiagramRevealed[diagId][pinNum];
+      renderApp();
+    });
+  });
+  document.getElementById('btnDiagRevealAll')?.addEventListener('click', (e) => {
+    const el = e.currentTarget as HTMLButtonElement;
+    const diagId = el.dataset.diagId || '';
+    const cnt = Number(el.dataset.diagCount || 0);
+    if (!diagId) return;
+    const map: Record<number, boolean> = {};
+    for (let i = 1; i <= cnt; i++) map[i] = true;
+    state.qrDiagramRevealed[diagId] = map;
+    renderApp();
+  });
+  document.getElementById('btnDiagReset')?.addEventListener('click', (e) => {
+    const el = e.currentTarget as HTMLButtonElement;
+    const diagId = el.dataset.diagId || '';
+    if (!diagId) return;
+    state.qrDiagramRevealed[diagId] = {};
+    renderApp();
+  });
+
+  // 1-Page Exam-Morning Last-Hour Sheet A4 Print / PDF Export
+  document.getElementById('btnPrintLastHourSheet')?.addEventListener('click', () => {
+    const fullSub = state.subjectCache.get(state.qrSubjectId);
+    if (!fullSub) return;
+    const isUr = state.qrSubjectId === 'urdu';
+    const useEn = useEnglishFor(state.qrSubjectId);
+    const digests = buildLastHourSubjectDigest(fullSub.chapters, useEn);
+    const subLabel = formatSubjectDisplayName(fullSub);
+    const printableHtml = buildLastHourA4PrintHtml(subLabel, digests, state.settings.studyMedium === 'en', isUr);
+    const bridge = getNativeBridge();
+    if (bridge && typeof bridge.saveSilentPdf === 'function') {
+      try {
+        bridge.saveSilentPdf(printableHtml, `BSEB_2027_LastHour_${state.qrSubjectId}.pdf`);
+        return;
+      } catch {
+        // fall through to window.print
+      }
+    }
+    const host = document.getElementById('printPaperHost');
+    if (host) {
+      host.innerHTML = printableHtml.replace(/^[\s\S]*?<body[^>]*>/i, '').replace(/<\/body>[\s\S]*$/i, '');
+      document.body.classList.add('printing-test-paper');
+      const cleanup = () => {
+        document.body.classList.remove('printing-test-paper');
+        window.removeEventListener('afterprint', cleanup);
+      };
+      window.addEventListener('afterprint', cleanup);
+      window.setTimeout(() => {
+        window.print();
+        window.setTimeout(cleanup, 1200);
+      }, 80);
+    }
   });
   document.querySelectorAll<HTMLButtonElement>('[data-web-qr-nav]').forEach((btn) => {
     btn.addEventListener('click', () => {
@@ -9108,6 +9628,24 @@ function bindEvents(): void {
       renderApp();
     }
   });
+  document.querySelectorAll<HTMLButtonElement>('[data-omr-filter]').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      const f = btn.dataset.omrFilter as 'all' | 'marked' | 'unmarked' | 'extra';
+      state.omrFilter = f || 'all';
+      renderApp();
+    });
+  });
+  document.querySelectorAll<HTMLButtonElement>('[data-omr-jump]').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      const qi = Number(btn.dataset.omrJump || 0);
+      state.activeSection = 'A';
+      state.omrDrawerOpen = false;
+      renderApp();
+      window.setTimeout(() => {
+        document.getElementById(`cbt-mcq-${qi}`)?.scrollIntoView({ behavior: 'smooth', block: 'center' });
+      }, 40);
+    });
+  });
   document.querySelectorAll<HTMLButtonElement>('[data-ocr-subj]').forEach((btn) => {
     btn.addEventListener('click', () => {
       const cbId = btn.dataset.ocrSubj || '';
@@ -9196,14 +9734,8 @@ function bindEvents(): void {
       const alreadyPicked = t.mcqAnswers[qi];
       if (alreadyPicked === oi) {
         delete t.mcqAnswers[qi];
-        state.cbtChoiceNotice = '';
-      } else if (alreadyPicked === undefined && Object.keys(t.mcqAnswers).length >= t.mcqChoiceCap) {
-        state.cbtChoiceNotice = `BSEB Choice Limit: You have already attempted ${t.mcqChoiceCap} of ${t.mcqs.length} MCQs. Tap any selected option again to unselect it first.`;
-        renderApp();
-        return;
       } else {
         t.mcqAnswers[qi] = oi;
-        state.cbtChoiceNotice = '';
         if (t.practiceMode === 'instant') {
           const m = t.mcqs[qi];
           if (m) {
@@ -9214,6 +9746,15 @@ function bindEvents(): void {
             }
           }
         }
+      }
+      const nextCount = Object.keys(t.mcqAnswers).length;
+      if (nextCount > t.mcqChoiceCap) {
+        state.cbtChoiceNotice = ui(
+          `BSEB 50% OMR Rule: You attempted ${nextCount}/${t.mcqChoiceCap} MCQs. Only your FIRST ${t.mcqChoiceCap} attempted answers will be scored; ${nextCount - t.mcqChoiceCap} extra will be ignored!`,
+          `BSEB 50% OMR नियम: आपने ${nextCount}/${t.mcqChoiceCap} MCQ भरे हैं। केवल प्रथम ${t.mcqChoiceCap} उत्तरों की गणना होगी; ${nextCount - t.mcqChoiceCap} अतिरिक्त अमान्य रहेंगे!`,
+        );
+      } else {
+        state.cbtChoiceNotice = '';
       }
       state.analytics.resumableTest = t;
       persistAnalytics();
@@ -9257,15 +9798,17 @@ function bindEvents(): void {
       const val = Number(btn.dataset.val);
       if (t.shortScores[idx] === val) {
         delete t.shortScores[idx];
-        state.cbtChoiceNotice = '';
-      } else if (t.shortScores[idx] === undefined && Object.keys(t.shortScores).length >= t.shortChoiceCap) {
-        state.cbtChoiceNotice = `Section B Limit: You have already self-scored ${t.shortChoiceCap} of ${t.shortQuestions.length} Short Questions. Tap a selected score again to clear it first.`;
-        renderApp();
-        return;
       } else {
         t.shortScores[idx] = val;
-        state.cbtChoiceNotice = '';
       }
+      const nextCount = Object.keys(t.shortScores).length;
+      state.cbtChoiceNotice =
+        nextCount > t.shortChoiceCap
+          ? ui(
+              `Section B 50% Rule: ${nextCount}/${t.shortChoiceCap} scored — only the FIRST ${t.shortChoiceCap} will count.`,
+              `खंड B 50% नियम: ${nextCount}/${t.shortChoiceCap} अंकित — केवल प्रथम ${t.shortChoiceCap} की गणना होगी।`,
+            )
+          : '';
       state.analytics.resumableTest = t;
       persistAnalytics();
       renderApp();
@@ -9279,15 +9822,17 @@ function bindEvents(): void {
       const val = Number(btn.dataset.val);
       if (t.longScores[idx] === val) {
         delete t.longScores[idx];
-        state.cbtChoiceNotice = '';
-      } else if (t.longScores[idx] === undefined && Object.keys(t.longScores).length >= t.longChoiceCap) {
-        state.cbtChoiceNotice = `Section C Limit: You have already self-scored ${t.longChoiceCap} of ${t.longQuestions.length} Long Questions. Tap a selected score again to clear it first.`;
-        renderApp();
-        return;
       } else {
         t.longScores[idx] = val;
-        state.cbtChoiceNotice = '';
       }
+      const nextCount = Object.keys(t.longScores).length;
+      state.cbtChoiceNotice =
+        nextCount > t.longChoiceCap
+          ? ui(
+              `Section C 50% Rule: ${nextCount}/${t.longChoiceCap} scored — only the FIRST ${t.longChoiceCap} will count.`,
+              `खंड C 50% नियम: ${nextCount}/${t.longChoiceCap} अंकित — केवल प्रथम ${t.longChoiceCap} की गणना होगी।`,
+            )
+          : '';
       state.analytics.resumableTest = t;
       persistAnalytics();
       renderApp();
