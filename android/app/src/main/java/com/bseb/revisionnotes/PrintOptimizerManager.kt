@@ -127,7 +127,8 @@ object PrintOptimizerManager {
         state: PrintOptimizerState,
         cssPxPerMmX: Float = STD_PX_PER_MM,
         cssPxPerMmY: Float = STD_PX_PER_MM,
-        screenXdpi: Float = 96.0f
+        screenXdpi: Float = 96.0f,
+        focusedTopicsByChapter: Map<Int, List<String>> = emptyMap()
     ): String {
         val safePxPerMmX = cssPxPerMmX.coerceIn(1.5f, 12.0f)
         val safePxPerMmY = cssPxPerMmY.coerceIn(1.5f, 12.0f)
@@ -192,7 +193,8 @@ object PrintOptimizerManager {
         }
 
         for (chapter in chapters) {
-            sb.append(buildChapterSheetHtml(subject, chapter, sheetClasses, state, isUrdu, useEnglish))
+            val chTopics = focusedTopicsByChapter[chapter.id].orEmpty()
+            sb.append(buildChapterSheetHtml(subject, chapter, sheetClasses, state, isUrdu, useEnglish, chTopics))
         }
 
         sb.append("</div>")
@@ -401,22 +403,24 @@ object PrintOptimizerManager {
         sheetClasses: String,
         state: PrintOptimizerState,
         isUrdu: Boolean,
-        useEnglish: Boolean
+        useEnglish: Boolean,
+        focusedTopics: List<String> = emptyList()
     ): String {
         val rawTheory = if (useEnglish) {
             if (chapter.fullNotesHtmlEn.isNotBlank()) {
                 chapter.fullNotesHtmlEn
             } else {
-                buildStructuredChapterHtml(chapter, isUrdu = false, useEnglish = true)
+                buildStructuredChapterHtml(chapter, isUrdu = false, useEnglish = true, focusedTopics = focusedTopics)
             }
         } else {
             if (chapter.fullNotesHtml.isNotBlank()) {
                 chapter.fullNotesHtml
             } else {
-                buildStructuredChapterHtml(chapter, isUrdu = isUrdu, useEnglish = false)
+                buildStructuredChapterHtml(chapter, isUrdu = isUrdu, useEnglish = false, focusedTopics = focusedTopics)
             }
         }
         val theory = sanitizeMathHtml(rawTheory)
+        val topicFocusHtml = buildTopicFocusBannerAndSpotlightHtml(chapter, focusedTopics, isUrdu, useEnglish)
         val isPhysics = subject.id == "physics"
         val isMath = subject.id == "mathematics"
         val smartReferenceHtml = buildString {
@@ -427,7 +431,7 @@ object PrintOptimizerManager {
                 append(buildUnitsDimensionsHtml(chapter, isUrdu, useEnglish))
             }
         }
-        val notesHtml = "$smartReferenceHtml<div class=\"theory-content\">$theory</div>"
+        val notesHtml = "$topicFocusHtml$smartReferenceHtml<div class=\"theory-content\">$theory</div>"
 
         val pyqHtml = buildPyqHtml(chapter, isUrdu, useEnglish, state)
         val expected2027Html = buildExpected2027Html(chapter, isUrdu, useEnglish, state)
@@ -568,12 +572,89 @@ object PrintOptimizerManager {
         .replace(Regex("\\s+"), " ")
         .trim()
 
-    private fun buildStructuredChapterHtml(ch: ChapterModel, isUrdu: Boolean, useEnglish: Boolean): String {
+    private fun extractTopicKeywords(focusedTopics: List<String>): List<String> {
+        return focusedTopics
+            .flatMap { topic ->
+                topic.replace(Regex("^[0-9.]+\\s*"), "")
+                    .split(Regex("[\\s,;:()—–\\-/]+"))
+                    .map { it.trim().lowercase(Locale.ROOT) }
+            }
+            .filter { it.length >= 3 }
+            .distinct()
+    }
+
+    private fun textMatchesTopicKeywords(text: String, keywords: List<String>): Boolean {
+        if (keywords.isEmpty()) return false
+        val hay = text.lowercase(Locale.ROOT)
+        return keywords.any { hay.contains(it) }
+    }
+
+    private fun buildTopicFocusBannerAndSpotlightHtml(
+        ch: ChapterModel,
+        focusedTopics: List<String>,
+        isUrdu: Boolean,
+        useEnglish: Boolean
+    ): String {
+        if (focusedTopics.isEmpty()) return ""
+        val sb = StringBuilder()
+        val label = when {
+            isUrdu -> "🎯 منتخب NCERT موضوعات (Focused Topics): "
+            useEnglish -> "🎯 Focused NCERT Topics: "
+            else -> "🎯 चयनित NCERT टॉपिक (Focused Topics): "
+        }
+        sb.append("<div class=\"notes-topic-focus-box\" data-pdf-block><strong>")
+            .append(escapeHtml(label))
+            .append("</strong>")
+            .append(escapeHtml(focusedTopics.joinToString(" · ")))
+            .append("</div>")
+
+        val keywords = extractTopicKeywords(focusedTopics)
+        val groups = if (useEnglish && ch.keyPointGroupsEn.isNotEmpty()) ch.keyPointGroupsEn else ch.keyPointGroups
+        val matchedGroups = groups.filter { grp ->
+            textMatchesTopicKeywords(grp.heading, keywords) ||
+                grp.points.any { textMatchesTopicKeywords(it, keywords) }
+        }
+        if (matchedGroups.isNotEmpty() && ((useEnglish && ch.fullNotesHtmlEn.isNotBlank()) || (!useEnglish && ch.fullNotesHtml.isNotBlank()))) {
+            val spotlightTitle = when {
+                isUrdu -> "🎯 منتخب موضوعات کا خلاصہ"
+                useEnglish -> "🎯 Focused Topic Highlights"
+                else -> "🎯 चयनित टॉपिक मुख्य बिंदु"
+            }
+            sb.append("<div class=\"topic-focused-section\" data-pdf-block>")
+            sb.append("<h2 class=\"sec-banner theory-block\" data-pdf-block>").append(escapeHtml(spotlightTitle)).append("</h2>")
+            for (grp in matchedGroups) {
+                sb.append("<div class=\"box-flow\" data-pdf-block><strong>").append(escapeHtml(grp.heading)).append("</strong><ul class=\"note-list\">")
+                for (pt in grp.points.take(6)) {
+                    sb.append("<li>").append(escapeHtml(pt)).append("</li>")
+                }
+                sb.append("</ul></div>")
+            }
+            sb.append("</div>")
+        }
+        return sb.toString()
+    }
+
+    private fun buildStructuredChapterHtml(
+        ch: ChapterModel,
+        isUrdu: Boolean,
+        useEnglish: Boolean,
+        focusedTopics: List<String> = emptyList()
+    ): String {
         val sb = StringBuilder()
         val overview = if (useEnglish && ch.overviewEn.isNotBlank()) ch.overviewEn else ch.overview
         val groups = if (useEnglish && ch.keyPointGroupsEn.isNotEmpty()) ch.keyPointGroupsEn else ch.keyPointGroups
         val tbl = if (useEnglish && ch.tableEn != null) ch.tableEn else ch.table
         val facts = if (useEnglish && ch.importantFactsEn.isNotEmpty()) ch.importantFactsEn else ch.importantFacts
+        val keywords = extractTopicKeywords(focusedTopics)
+        val matchedGroupSet = if (keywords.isNotEmpty()) {
+            groups.filter { grp ->
+                textMatchesTopicKeywords(grp.heading, keywords) ||
+                    grp.points.any { textMatchesTopicKeywords(it, keywords) }
+            }
+        } else {
+            emptyList()
+        }
+        val activeGroups = if (matchedGroupSet.isNotEmpty()) matchedGroupSet else groups
 
         if (overview.isNotBlank()) {
             val overviewLbl = when {
@@ -584,7 +665,9 @@ object PrintOptimizerManager {
             sb.append("<div class=\"box-ncert theory-block\" data-section=\"theory\" data-pdf-block><strong>").append(overviewLbl).append("</strong>")
                 .append(escapeHtml(overview)).append("</div>")
         }
-        for ((idx, grp) in groups.withIndex()) {
+        for ((idx, grp) in activeGroups.withIndex()) {
+            val isFocused = matchedGroupSet.isNotEmpty()
+            if (isFocused) sb.append("<div class=\"topic-focused-section\" data-pdf-block>")
             sb.append("<h2 class=\"sec-banner theory-block\" data-section=\"theory\" data-pdf-block data-pdf-keep-with-next=\"true\">")
                 .append("${idx + 1}. ${escapeHtml(grp.heading)}</h2>")
             sb.append("<ul class=\"note-list theory-block\" data-section=\"theory\">")
@@ -592,6 +675,7 @@ object PrintOptimizerManager {
                 sb.append("<li data-pdf-block>").append(escapeHtml(pt)).append("</li>")
             }
             sb.append("</ul>")
+            if (isFocused) sb.append("</div>")
         }
         if (!useEnglish && ch.definitions.isNotEmpty()) {
             val defTitle = if (isUrdu) "اہم تعریفات اور ادبی اصطلاحات" else "प्रमुख परिभाषाएँ एवं सूत्र"
@@ -993,6 +1077,26 @@ object PrintOptimizerManager {
             mark.notes-search-mark.current {
               background: #f59e0b;
               color: #ffffff;
+            }
+            .notes-topic-focus-box {
+              background: #ecfeff;
+              border: 1px solid #99f6e4;
+              border-left: 3px solid #0f766e;
+              border-radius: 4px;
+              padding: 5px 8px;
+              margin: 0 0 8px 0;
+              color: #0f172a;
+              font-size: 0.9em;
+              line-height: 1.4;
+            }
+            .topic-focused-section {
+              border-left: 3px solid #0f766e;
+              background: #f0fdfa;
+              padding: 6px 8px;
+              margin: 0 0 8px 0;
+              border-radius: 0 4px 4px 0;
+              break-inside: avoid;
+              page-break-inside: avoid;
             }
             body.pdf-export-capture mark.notes-search-mark {
               background: transparent !important;

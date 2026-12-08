@@ -2002,7 +2002,7 @@
     .omr-qnum { font-size: 11.4px; font-weight: 800; color: var(--ink); min-width: 28px; font-variant-numeric: tabular-nums; }
     .omr-bubbles { display: inline-flex; gap: 5px; }
     .omr-bubble { width: 28px; height: 28px; border-radius: 50%; border: 1.5px solid var(--border); background: var(--card); color: var(--ink); font-size: 11px; font-weight: 800; cursor: pointer; display: inline-flex; align-items: center; justify-content: center; }
-    .omr-bubble.picked { background: var(--brand); border-color: var(--brand); color: #FFFFFF; }
+    .omr-bubble.picked { background: var(--brand); border-color: var(--brand); color: var(--brand-ink, #FFFFFF); }
     .omr-bubble.correct { background: var(--ok); border-color: var(--ok); color: #FFFFFF; }
     .omr-bubble.wrong { background: var(--danger); border-color: var(--danger); color: #FFFFFF; }
     .subj-ocr-row { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; margin-top: 7px; }
@@ -2115,6 +2115,120 @@
     .daily-target-row.done .dt-check { background: var(--ok); border-color: var(--ok); color: #fff; }
     .dt-title { font-size: 12px; font-weight: 800; color: var(--ink); }
     .dt-sub { font-size: 10.6px; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    @keyframes completionToastEnter {
+      0% { opacity: 0; transform: translate(-50%, -14px) scale(0.84); }
+      55% { opacity: 1; transform: translate(-50%, 2px) scale(1.04); }
+      100% { opacity: 1; transform: translate(-50%, 0) scale(1); }
+    }
+    @keyframes completionToastExit {
+      0% { opacity: 1; transform: translate(-50%, 0) scale(1); }
+      100% { opacity: 0; transform: translate(-50%, -10px) scale(0.94); }
+    }
+    @keyframes completionCirclePop {
+      0% { transform: scale(0.5); opacity: 0.2; }
+      60% { transform: scale(1.18); opacity: 1; }
+      100% { transform: scale(1); opacity: 1; }
+    }
+    @keyframes completionCheckDraw {
+      0% { stroke-dashoffset: 34; }
+      100% { stroke-dashoffset: 0; }
+    }
+    @keyframes completionRingBurst {
+      0% { transform: scale(0.75); opacity: 0.72; }
+      100% { transform: scale(1.85); opacity: 0; }
+    }
+    @keyframes inlineCheckPop {
+      0% { transform: scale(0.82); }
+      48% { transform: scale(1.16); }
+      78% { transform: scale(0.96); }
+      100% { transform: scale(1); }
+    }
+    .completion-pop-toast {
+      position: fixed;
+      top: 14px;
+      left: 50%;
+      transform: translate(-50%, 0);
+      z-index: 1600;
+      pointer-events: none;
+      display: inline-flex;
+      align-items: center;
+      gap: 9px;
+      padding: 8px 15px 8px 10px;
+      border-radius: 999px;
+      background: var(--card);
+      color: var(--ink);
+      border: 1.5px solid var(--ok, #059669);
+      box-shadow: 0 12px 28px rgba(5, 150, 105, 0.22), 0 4px 12px rgba(15, 23, 42, 0.16);
+      font-size: 12.6px;
+      font-weight: 800;
+      max-width: calc(100vw - 24px);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      animation: completionToastEnter 0.34s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+    }
+    .completion-pop-toast.exiting { animation: completionToastExit 0.22s ease-in forwards; }
+    .completion-pop-icon { position: relative; width: 24px; height: 24px; flex-shrink: 0; display: inline-flex; align-items: center; justify-content: center; }
+    .completion-pop-ring { position: absolute; inset: 0; border-radius: 50%; border: 2px solid var(--ok, #059669); animation: completionRingBurst 0.52s cubic-bezier(0.16, 1, 0.3, 1) forwards; }
+    .completion-pop-circle { width: 24px; height: 24px; border-radius: 50%; background: var(--ok, #059669); color: #fff; display: inline-flex; align-items: center; justify-content: center; animation: completionCirclePop 0.34s cubic-bezier(0.16, 1, 0.3, 1) forwards; }
+    .completion-pop-svg { width: 14px; height: 14px; display: block; }
+    .completion-pop-path { fill: none; stroke: #fff; stroke-width: 2.8; stroke-linecap: round; stroke-linejoin: round; stroke-dasharray: 34; stroke-dashoffset: 34; animation: completionCheckDraw 0.32s 0.09s cubic-bezier(0.16, 1, 0.3, 1) forwards; }
+    .daily-target-row.done .dt-check, .opt-choice.correct, .match-item.matched { animation: inlineCheckPop 0.34s cubic-bezier(0.16, 1, 0.3, 1); }
+    @media (prefers-reduced-motion: reduce) {
+      .completion-pop-toast, .completion-pop-toast.exiting, .completion-pop-ring, .completion-pop-circle, .completion-pop-path, .daily-target-row.done .dt-check, .opt-choice.correct, .match-item.matched { animation: none !important; }
+      .completion-pop-path { stroke-dashoffset: 0; }
+    }
+    .subhdr-sticky {
+      position: sticky;
+      top: 0;
+      z-index: 28;
+      background: var(--bg);
+      padding: 6px 0 8px;
+      margin: -4px 0 10px;
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+    .subhdr-title-wrap { min-width: 0; flex: 1; }
+    .subhdr-title { font-size: 15.2px; font-weight: 800; color: var(--ink); line-height: 1.25; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .subhdr-sub { font-size: 11px; color: var(--muted); margin-top: 1px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .subhdr-quick-actions { display: inline-flex; align-items: center; gap: 5px; flex-shrink: 0; }
+    .subhdr-icon-btn {
+      position: relative;
+      width: 34px;
+      height: 34px;
+      min-width: 34px;
+      border-radius: 9px;
+      border: 1px solid var(--border);
+      background: var(--card);
+      color: var(--ink);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 14.5px;
+      cursor: pointer;
+      padding: 0;
+    }
+    .subhdr-badge {
+      position: absolute;
+      top: -3px;
+      right: -3px;
+      min-width: 14px;
+      height: 14px;
+      padding: 0 3px;
+      border-radius: 999px;
+      background: #DC2626;
+      color: #fff;
+      font-size: 9px;
+      font-weight: 800;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-variant-numeric: tabular-nums;
+    }
+    .countdown-val, .kpi-tile-val { font-variant-numeric: tabular-nums; }
   </style>
 </head>
 <body>
@@ -3947,6 +4061,65 @@
         }
       }
 
+      let portalPopTimer = null;
+      let portalPopRemoveTimer = null;
+      function triggerCompletionPop(label) {
+        if (portalPopTimer) { clearTimeout(portalPopTimer); portalPopTimer = null; }
+        if (portalPopRemoveTimer) { clearTimeout(portalPopRemoveTimer); portalPopRemoveTimer = null; }
+        document.querySelectorAll('.completion-pop-toast').forEach(el => el.remove());
+        const toast = document.createElement('div');
+        toast.className = 'completion-pop-toast';
+        toast.setAttribute('role', 'status');
+        toast.innerHTML = `
+          <span class="completion-pop-icon" aria-hidden="true">
+            <span class="completion-pop-ring"></span>
+            <span class="completion-pop-circle">
+              <svg class="completion-pop-svg" viewBox="0 0 24 24"><path class="completion-pop-path" d="M5 13l4.2 4.2L19 7.5"></path></svg>
+            </span>
+          </span>
+          <span>${esc(label)}</span>`;
+        document.body.appendChild(toast);
+        portalPopTimer = setTimeout(() => {
+          toast.classList.add('exiting');
+          portalPopRemoveTimer = setTimeout(() => { toast.remove(); }, 230);
+        }, 1000);
+      }
+
+      function renderSubHeaderQuickActionsHtml() {
+        let unread = 0;
+        try {
+          if (window.AndroidBridge && typeof window.AndroidBridge.getUnreadNoticesCount === 'function') {
+            unread = Number(window.AndroidBridge.getUnreadNoticesCount()) || 0;
+          }
+        } catch (e) {}
+        return `
+          <div class="subhdr-quick-actions">
+            <button type="button" class="subhdr-icon-btn" data-quick-open-notices="1" aria-label="${t('Official BSEB 2027 Notices', 'आधिकारिक BSEB 2027 सूचनाएँ')}">
+              🔔${unread > 0 ? `<span class="subhdr-badge">${unread > 9 ? '9+' : unread}</span>` : ''}
+            </button>
+            <button type="button" class="subhdr-icon-btn" data-quick-open-settings="1" aria-label="${t('Settings', 'सेटिंग्स')}">⚙</button>
+          </div>`;
+      }
+
+      function bindSubHeaderQuickActions() {
+        document.querySelectorAll('[data-quick-open-notices]').forEach(btn => {
+          btn.onclick = function () {
+            if (window.AndroidBridge && typeof window.AndroidBridge.openNotices === 'function') {
+              window.AndroidBridge.openNotices();
+            }
+          };
+        });
+        document.querySelectorAll('[data-quick-open-settings]').forEach(btn => {
+          btn.onclick = function () {
+            if (window.AndroidBridge && typeof window.AndroidBridge.openSettings === 'function') {
+              window.AndroidBridge.openSettings();
+            } else if (window.AndroidBridge && typeof window.AndroidBridge.openSettingsFromWeb === 'function') {
+              window.AndroidBridge.openSettingsFromWeb();
+            }
+          };
+        });
+      }
+
       // ==================== DEDICATED 9-MODE QUICK REVISION STUDIO ====================
       function renderRevisionView() {
         const subs = loadSubjectsIndex();
@@ -4466,9 +4639,12 @@
         }
 
         const html = `
-          <div class="section-heading" style="margin-top:2px;">
-            <h2>⚡ ${t('Quick Revision Studio', 'क्विक रिवीज़न स्टूडियो')}</h2>
-            <span class="section-sub">${t('9 Active Recall Modes', '9 एक्टिव रिकॉल मोड')}</span>
+          <div class="subhdr-sticky">
+            <div class="subhdr-title-wrap">
+              <div class="subhdr-title">⚡ ${t('Quick Revision Studio', 'क्विक रिवीज़न स्टूडियो')}</div>
+              <div class="subhdr-sub">${activeChIds.length} ${t('Ch Scope', 'अध्याय')} · ${t('Active Recall Modes', 'एक्टिव रिकॉल मोड')}</div>
+            </div>
+            ${renderSubHeaderQuickActionsHtml()}
           </div>
           <div class="qr-controls-row" style="margin-bottom:10px;">
             <button type="button" class="picker-trigger" data-open-sheet="qrSubject">
@@ -4507,6 +4683,7 @@
       }
 
       function bindRevisionEvents() {
+        bindSubHeaderQuickActions();
         const subSummary = subjectSummaryById(qrSubjectId) || loadSubjectsIndex()[0];
         const activeChapters = getQrActiveChapters(qrSubjectId, subSummary);
 
@@ -4602,6 +4779,9 @@
               dp.cardsReviewed += 1;
               persistQuickRev();
               recordTodayStudyDatePortal();
+              if (status === 'known') {
+                triggerCompletionPop(dp.cardsReviewed === 10 ? t('Daily 10-Card Goal Done!', 'दैनिक 10 कार्ड लक्ष्य पूर्ण!') : t('Card Mastered!', 'कार्ड याद हो गया!'));
+              }
             }
             if (topic) recordTopicAttempt(qrSubjectId, chNum, topic, status === 'known');
             qrCardFlipped = false;
@@ -4626,6 +4806,7 @@
             dp.cardsReviewed += 1;
             persistQuickRev();
             recordTodayStudyDatePortal();
+            if (status === 'known') triggerCompletionPop(t('Review Complete!', 'रिवीज़न पूर्ण!'));
             if (topic) recordTopicAttempt(subId, chNum, topic, status === 'known');
             qrDueFlipped = false;
             if (status === 'revise') qrDueIdx++;
@@ -4714,6 +4895,7 @@
             const topic = this.getAttribute('data-tf-topic') || '';
             qrTfAnswers[id] = pick;
             if (topic) recordTopicAttempt(qrSubjectId, chNum, topic, pick === expected);
+            if (pick === expected) triggerCompletionPop(t('Correct Answer!', 'सही उत्तर!'));
             renderRevisionView();
           };
         });
@@ -4741,6 +4923,7 @@
             const topic = this.getAttribute('data-fb-topic') || '';
             qrFillGraded[id] = ok ? 'ok' : 'miss';
             if (topic) recordTopicAttempt(qrSubjectId, chNum, topic, ok);
+            if (ok) triggerCompletionPop(t('Spot On!', 'बिल्कुल सही!'));
             const total = Math.max(1, buildFillBlankItems(qrSubjectId, activeChapters, qrTopicFilter).length);
             qrFillIdx = (qrFillIdx + 1) % total;
             renderRevisionView();
@@ -4778,7 +4961,10 @@
               recordTopicAttempt(qrSprint.subjectId, chObj.id, tp, isCorrect);
             }
             if (!isCorrect) recordMistakeMcq(qrSprint.subjectId, curM.chapterId || qrSprint.chapterId, curM);
-            else clearMistakeById(`${qrSprint.subjectId}_${curM.chapterId || 1}_${hashStr(String(curM.question).slice(0, 80))}`);
+            else {
+              clearMistakeById(`${qrSprint.subjectId}_${curM.chapterId || 1}_${hashStr(String(curM.question).slice(0, 80))}`);
+              triggerCompletionPop(t('Correct!', 'सही उत्तर!'));
+            }
             renderRevisionView();
           };
         });
@@ -4792,6 +4978,7 @@
         document.querySelectorAll('[data-qr-master-mistake]').forEach(btn => {
           btn.onclick = function () {
             clearMistakeById(this.getAttribute('data-qr-master-mistake'));
+            triggerCompletionPop(t('Mistake Mastered!', 'त्रुटि सुधार पूर्ण!'));
             renderRevisionView();
           };
         });
@@ -4872,6 +5059,8 @@
               qrMatch.matchedIds.push(rid);
               qrMatch.selectedLeft = null;
               qrMatch.wrongPair = null;
+              const doneAll = qrMatch.matchedIds.length >= qrMatch.leftItems.length;
+              triggerCompletionPop(doneAll ? t('All Pairs Matched!', 'सभी जोड़े सही मिलान!') : t('Matched!', 'सही मिलान!'));
             } else {
               qrMatch.wrongPair = { left: qrMatch.selectedLeft, right: rid };
               qrMatch.selectedLeft = null;
@@ -5709,11 +5898,23 @@
           if (window.AndroidBridge && window.AndroidBridge.printCustomHtmlDocument) {
             window.AndroidBridge.printCustomHtmlDocument(html, safeName);
           } else {
-            const w = window.open('', '_blank');
-            if (w) {
-              w.document.write(html);
-              w.document.close();
-              setTimeout(() => w.print(), 250);
+            const iframe = document.createElement('iframe');
+            iframe.style.position = 'fixed';
+            iframe.style.right = '0';
+            iframe.style.bottom = '0';
+            iframe.style.width = '0';
+            iframe.style.height = '0';
+            iframe.style.border = '0';
+            document.body.appendChild(iframe);
+            const doc = iframe.contentDocument || (iframe.contentWindow && iframe.contentWindow.document);
+            if (doc) {
+              doc.open();
+              doc.write(html);
+              doc.close();
+              setTimeout(() => {
+                try { iframe.contentWindow && iframe.contentWindow.focus(); iframe.contentWindow && iframe.contentWindow.print(); } catch (e) {}
+                setTimeout(() => { try { iframe.remove(); } catch (e) {} }, 1500);
+              }, 250);
             }
           }
         } catch (error) {
@@ -6091,7 +6292,29 @@
 
         let html = '';
 
-        // 1. Live Subject-Wise BSEB Class 12 Board Exam 2027 Countdown
+        // 1. Compact 4-Metric Analytics Strip
+        html += `
+          <div class="kpi-strip-4">
+            <div class="kpi-tile">
+              <div class="kpi-tile-val" style="color:var(--brand);">${kpi.totalTests > 0 ? kpi.avgAccuracy + '%' : '0%'}</div>
+              <div class="kpi-tile-lbl">${t('Accuracy', 'सटीकता')}</div>
+            </div>
+            <div class="kpi-tile">
+              <div class="kpi-tile-val">${kpi.totalTests}</div>
+              <div class="kpi-tile-lbl">${t('Tests Taken', 'टेस्ट')}</div>
+            </div>
+            <div class="kpi-tile">
+              <div class="kpi-tile-val">${kpi.masteredQ}</div>
+              <div class="kpi-tile-lbl">${t('Solved', 'हल प्रश्न')}</div>
+            </div>
+            <div class="kpi-tile">
+              <div class="kpi-tile-val">${Math.max(1, kpi.streakDays)}d</div>
+              <div class="kpi-tile-lbl">${t('Streak', 'स्ट्रीक')}</div>
+            </div>
+          </div>
+        `;
+
+        // 2. Live Subject-Wise BSEB Class 12 Board Exam 2027 Countdown Card
         html += `
           <section class="countdown-card">
             <div class="countdown-head">
@@ -6123,7 +6346,113 @@
           </section>
         `;
 
-        // 1b. Smart Daily Revision Planner ("Today's 3-Step Target")
+        // 3. D3 Chapter Completion & Test Performance Charts
+        html += `
+          <div class="dash-d3-grid">
+            <section class="dash-d3-card">
+              <div class="dash-d3-head">
+                <div style="min-width:0;">
+                  <div class="dash-d3-title">✓ ${t('Chapter Completion', 'अध्याय पूर्णता प्रगति')}</div>
+                  <div class="dash-d3-sub">${chProg.completed} ${t('of', 'में से')} ${chProg.total} ${t('chapters completed · tap any bar to open notes', 'अध्याय पूर्ण · नोट्स खोलने के लिए टैप करें')}</div>
+                </div>
+                <button type="button" class="btn btn-sm" data-action="open-notes" data-sub="${esc(boardSubId || 'biology')}" data-ch="1">📖 ${t('Notes', 'नोट्स')}</button>
+              </div>
+              <div id="d3ChapterChartHost" class="d3-chart-host"></div>
+            </section>
+
+            <section class="dash-d3-card">
+              <div class="dash-d3-head">
+                <div style="min-width:0;">
+                  <div class="dash-d3-title">📈 ${t('Test Performance Trends', 'टेस्ट प्रदर्शन ट्रेंड')}</div>
+                  <div class="dash-d3-sub">${t('Score trajectory over time · 75% mastery benchmark', 'समय के साथ स्कोर प्रगति · 75% बोर्ड लक्ष्य')}</div>
+                </div>
+              </div>
+              ${(function () {
+                const histSubs = [];
+                (analytics.history || []).forEach(h => {
+                  if (h && isSubjectEnabled(h.subjectId) && histSubs.indexOf(h.subjectId) === -1) histSubs.push(h.subjectId);
+                });
+                if (histSubs.length <= 1) return '';
+                return '<div class="d3-trend-filters">' +
+                  `<button type="button" class="d3-filter-chip ${dashTrendSubject === 'all' ? 'active' : ''}" data-dash-trend-sub="all">${t('All', 'सभी')}</button>` +
+                  histSubs.map(sid => {
+                    const sObj = subs.find(x => x.id === sid);
+                    const lbl = sObj ? subjectShortLabel(sObj) : sid;
+                    return `<button type="button" class="d3-filter-chip ${dashTrendSubject === sid ? 'active' : ''}" data-dash-trend-sub="${esc(sid)}">${esc(lbl)}</button>`;
+                  }).join('') + '</div>';
+              })()}
+              <div id="d3TrendChartHost" class="d3-chart-host"></div>
+            </section>
+          </div>
+        `;
+
+        // Compact Resume Active Test Banner (ONLY when an unfinished test exists)
+        if (resumable && !resumable.submitted) {
+          const ansCount = Object.keys(resumable.mcqAnswers || {}).length + Object.keys(resumable.shortScores || {}).length + Object.keys(resumable.longScores || {}).length;
+          const minsLeft = Math.max(1, Math.ceil((resumable.remainingSec || 600) / 60));
+          html += `
+            <div class="resume-card">
+              <div style="min-width:0;flex:1;">
+                <div class="resume-title" style="white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${t('Resume:', 'जारी रखें:')} ${esc(resumable.title)}</div>
+                <div class="resume-meta">${esc(resumable.subjectHindi)} · ${ansCount} ${t('answered', 'हल')} · ${minsLeft}m ${t('left', 'शेष')}</div>
+              </div>
+              <div style="display:flex;gap:6px;flex-shrink:0;">
+                <button class="btn btn-primary btn-sm" data-action="resume-saved">▶ ${t('Resume', 'जारी रखें')}</button>
+                <button class="btn btn-sm" data-action="discard-saved">✕</button>
+              </div>
+            </div>`;
+        }
+
+        // 4. Saved Chapter Bookmarks + Quick Revision Launch Card
+        html += `
+          <button type="button" class="dash-rev-shortcut" id="btnDashJumpRevision">
+            <div style="min-width:0;flex:1;">
+              <div style="font-size:13.5px;font-weight:800;color:var(--ink);">⚡ ${t('Quick Revision Studio (9 Modes)', 'क्विक रिवीज़न स्टूडियो (9 मोड)')}</div>
+              <div style="font-size:11.2px;color:var(--muted);margin-top:2px;">${t('Flashcards, 5-Min Sheet, 10-Q Sprint, Weak Topics, Mistakes, Auto-Play, Match, Formula Drill & Fill-Blanks', 'फ्लैशकार्ड, 5-मिनट शीट, स्प्रिंट, कमज़ोर टॉपिक, मिस्टेक बुक, ऑटो-प्ले, मिलान, सूत्र व रिक्त स्थान')}</div>
+            </div>
+            <span style="font-size:12px;font-weight:800;color:var(--brand);flex-shrink:0;">${t('Open', 'खोलें')} →</span>
+          </button>
+        `;
+
+        let savedBookmarks = [];
+        try {
+          if (window.AndroidBridge && window.AndroidBridge.getBookmarksJson) {
+            const parsedBookmarks = JSON.parse(window.AndroidBridge.getBookmarksJson() || '[]');
+            savedBookmarks = Array.isArray(parsedBookmarks) ? parsedBookmarks.filter(bookmark => bookmark && typeof bookmark === 'object') : [];
+          }
+        } catch (e) {
+          console.error('Could not load saved bookmarks', e);
+        }
+        const validSubjectIds = new Set(subs.map(subject => subject.id));
+        savedBookmarks = savedBookmarks.filter(bookmark => validSubjectIds.has(bookmark.subjectId));
+        if (savedBookmarks.length > 0) {
+          html += `
+            <div class="section-heading">
+              <h2>🔖 ${t('Saved Chapter Bookmarks', 'बुकमार्क अध्याय')} (${savedBookmarks.length})</h2>
+            </div>
+            <div class="card">
+          `;
+          savedBookmarks.slice(0, 6).forEach(bm => {
+            const isUrBm = bm.subjectId === 'urdu';
+            const bmSub = subjectSummaryById(bm.subjectId);
+            const bmCh = bmSub && bmSub.chapterSummaries ? bmSub.chapterSummaries.find(c => c.id === bm.chapterId) : null;
+            const bmTitle = bmCh ? chapterDisplayTitle(bmCh, useEnglishFor(bm.subjectId)) : bm.chapterTitle;
+            html += `
+              <div class="weak-item">
+                <div ${isUrBm ? 'class="rtl-urdu" dir="rtl" lang="ur" style="flex:1;"' : 'style="flex:1;min-width:0;"'}>
+                  <div class="weak-title">${isUrBm ? `${esc(subjectShortLabel(bmSub) || 'उर्दू')} · سبق ${bm.chapterId}: ${esc(bm.chapterTitle)}` : `${esc(subjectShortLabel(bmSub) || bm.subjectHindi)} · Ch ${bm.chapterId}: ${esc(bmTitle)}`}</div>
+                </div>
+                <div style="display:flex;gap:5px;flex-shrink:0;">
+                  <button class="btn btn-sm" data-action="open-notes" data-sub="${esc(bm.subjectId)}" data-ch="${bm.chapterId}">📖</button>
+                  <button class="btn btn-sm btn-primary" data-action="practice-chapter" data-sub="${esc(bm.subjectId)}" data-ch="${bm.chapterId}">⚡</button>
+                  <button class="btn btn-sm" data-action="remove-bookmark" data-sub="${esc(bm.subjectId)}" data-ch="${bm.chapterId}">✕</button>
+                </div>
+              </div>`;
+          });
+          html += '</div>';
+        }
+
+        // Smart Daily Revision Planner ("Today's 3-Step Target") + 7-Day Study Streak
         const dpToday = getDailyProgressPortal();
         const dueTodayCnt = buildDueQueuePortal().length;
         const cdSubObj = subs.find(s => s.id === activeCd.subjectId) || subs[0];
@@ -6170,10 +6499,7 @@
               </div>
             </div>
           </section>
-        `;
 
-        // 2. 7-Day Study Streak Tracker
-        html += `
           <section class="streak-card">
             <div class="streak-head">
               <div>
@@ -6192,132 +6518,6 @@
             </div>
           </section>
         `;
-
-        // 3. Compact 4 Mini-Card Analytics Strip & D3 Visual Charts
-        html += `
-          <div class="kpi-strip-4">
-            <div class="kpi-tile">
-              <div class="kpi-tile-val" style="color:var(--brand);">${kpi.totalTests > 0 ? kpi.avgAccuracy + '%' : '0%'}</div>
-              <div class="kpi-tile-lbl">${t('Accuracy', 'सटीकता')}</div>
-            </div>
-            <div class="kpi-tile">
-              <div class="kpi-tile-val">${kpi.totalTests}</div>
-              <div class="kpi-tile-lbl">${t('Tests Taken', 'टेस्ट')}</div>
-            </div>
-            <div class="kpi-tile">
-              <div class="kpi-tile-val">${kpi.masteredQ}</div>
-              <div class="kpi-tile-lbl">${t('Solved', 'हल प्रश्न')}</div>
-            </div>
-            <div class="kpi-tile">
-              <div class="kpi-tile-val">${Math.max(1, kpi.streakDays)}d</div>
-              <div class="kpi-tile-lbl">${t('Streak', 'स्ट्रीक')}</div>
-            </div>
-          </div>
-
-          <div class="dash-d3-grid">
-            <section class="dash-d3-card">
-              <div class="dash-d3-head">
-                <div style="min-width:0;">
-                  <div class="dash-d3-title">✓ ${t('Chapter Completion', 'अध्याय पूर्णता प्रगति')}</div>
-                  <div class="dash-d3-sub">${chProg.completed} ${t('of', 'में से')} ${chProg.total} ${t('chapters completed · tap any bar to open notes', 'अध्याय पूर्ण · नोट्स खोलने के लिए टैप करें')}</div>
-                </div>
-                <button type="button" class="btn btn-sm" data-action="open-notes" data-sub="${esc(boardSubId || 'biology')}" data-ch="1">📖 ${t('Notes', 'नोट्स')}</button>
-              </div>
-              <div id="d3ChapterChartHost" class="d3-chart-host"></div>
-            </section>
-
-            <section class="dash-d3-card">
-              <div class="dash-d3-head">
-                <div style="min-width:0;">
-                  <div class="dash-d3-title">📈 ${t('Test Performance Trends', 'टेस्ट प्रदर्शन ट्रेंड')}</div>
-                  <div class="dash-d3-sub">${t('Score trajectory over time · 75% mastery benchmark', 'समय के साथ स्कोर प्रगति · 75% बोर्ड लक्ष्य')}</div>
-                </div>
-              </div>
-              ${(function () {
-                const histSubs = [];
-                (analytics.history || []).forEach(h => {
-                  if (h && isSubjectEnabled(h.subjectId) && histSubs.indexOf(h.subjectId) === -1) histSubs.push(h.subjectId);
-                });
-                if (histSubs.length <= 1) return '';
-                return '<div class="d3-trend-filters">' +
-                  `<button type="button" class="d3-filter-chip ${dashTrendSubject === 'all' ? 'active' : ''}" data-dash-trend-sub="all">${t('All', 'सभी')}</button>` +
-                  histSubs.map(sid => {
-                    const sObj = subs.find(x => x.id === sid);
-                    const lbl = sObj ? subjectShortLabel(sObj) : sid;
-                    return `<button type="button" class="d3-filter-chip ${dashTrendSubject === sid ? 'active' : ''}" data-dash-trend-sub="${esc(sid)}">${esc(lbl)}</button>`;
-                  }).join('') + '</div>';
-              })()}
-              <div id="d3TrendChartHost" class="d3-chart-host"></div>
-            </section>
-          </div>
-        `;
-
-        // 4. Compact Resume Active Test Banner (ONLY when an unfinished test exists)
-        if (resumable && !resumable.submitted) {
-          const ansCount = Object.keys(resumable.mcqAnswers || {}).length + Object.keys(resumable.shortScores || {}).length + Object.keys(resumable.longScores || {}).length;
-          const minsLeft = Math.max(1, Math.ceil((resumable.remainingSec || 600) / 60));
-          html += `
-            <div class="resume-card">
-              <div style="min-width:0;flex:1;">
-                <div class="resume-title" style="white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${t('Resume:', 'जारी रखें:')} ${esc(resumable.title)}</div>
-                <div class="resume-meta">${esc(resumable.subjectHindi)} · ${ansCount} ${t('answered', 'हल')} · ${minsLeft}m ${t('left', 'शेष')}</div>
-              </div>
-              <div style="display:flex;gap:6px;flex-shrink:0;">
-                <button class="btn btn-primary btn-sm" data-action="resume-saved">▶ ${t('Resume', 'जारी रखें')}</button>
-                <button class="btn btn-sm" data-action="discard-saved">✕</button>
-              </div>
-            </div>`;
-        }
-
-        // 5. Dedicated Quick Revision Tab Shortcut Card (9 Modes)
-        html += `
-          <button type="button" class="dash-rev-shortcut" id="btnDashJumpRevision">
-            <div style="min-width:0;flex:1;">
-              <div style="font-size:13.5px;font-weight:800;color:var(--ink);">⚡ ${t('Quick Revision Studio (9 Modes)', 'क्विक रिवीज़न स्टूडियो (9 मोड)')}</div>
-              <div style="font-size:11.2px;color:var(--muted);margin-top:2px;">${t('Flashcards, 5-Min Sheet, 10-Q Sprint, Weak Topics, Mistakes, Auto-Play, Match, Formula Drill & Fill-Blanks', 'फ्लैशकार्ड, 5-मिनट शीट, स्प्रिंट, कमज़ोर टॉपिक, मिस्टेक बुक, ऑटो-प्ले, मिलान, सूत्र व रिक्त स्थान')}</div>
-            </div>
-            <span style="font-size:12px;font-weight:800;color:var(--brand);flex-shrink:0;">${t('Open', 'खोलें')} →</span>
-          </button>
-        `;
-
-        // 6. Bookmarked Chapters
-        let savedBookmarks = [];
-        try {
-          if (window.AndroidBridge && window.AndroidBridge.getBookmarksJson) {
-            const parsedBookmarks = JSON.parse(window.AndroidBridge.getBookmarksJson() || '[]');
-            savedBookmarks = Array.isArray(parsedBookmarks) ? parsedBookmarks.filter(bookmark => bookmark && typeof bookmark === 'object') : [];
-          }
-        } catch (e) {
-          console.error('Could not load saved bookmarks', e);
-        }
-        const validSubjectIds = new Set(subs.map(subject => subject.id));
-        savedBookmarks = savedBookmarks.filter(bookmark => validSubjectIds.has(bookmark.subjectId));
-        if (savedBookmarks.length > 0) {
-          html += `
-            <div class="section-heading">
-              <h2>${t('Bookmarked Chapters', 'बुकमार्क अध्याय')} (${savedBookmarks.length})</h2>
-            </div>
-            <div class="card">
-          `;
-          savedBookmarks.slice(0, 6).forEach(bm => {
-            const isUrBm = bm.subjectId === 'urdu';
-            const bmSub = subjectSummaryById(bm.subjectId);
-            const bmCh = bmSub && bmSub.chapterSummaries ? bmSub.chapterSummaries.find(c => c.id === bm.chapterId) : null;
-            const bmTitle = bmCh ? chapterDisplayTitle(bmCh, useEnglishFor(bm.subjectId)) : bm.chapterTitle;
-            html += `
-              <div class="weak-item">
-                <div ${isUrBm ? 'class="rtl-urdu" dir="rtl" lang="ur" style="flex:1;"' : 'style="flex:1;min-width:0;"'}>
-                  <div class="weak-title">${isUrBm ? `${esc(subjectShortLabel(bmSub) || 'उर्दू')} · سبق ${bm.chapterId}: ${esc(bm.chapterTitle)}` : `${esc(subjectShortLabel(bmSub) || bm.subjectHindi)} · Ch ${bm.chapterId}: ${esc(bmTitle)}`}</div>
-                </div>
-                <div style="display:flex;gap:5px;flex-shrink:0;">
-                  <button class="btn btn-sm" data-action="open-notes" data-sub="${esc(bm.subjectId)}" data-ch="${bm.chapterId}">📖</button>
-                  <button class="btn btn-sm btn-primary" data-action="practice-chapter" data-sub="${esc(bm.subjectId)}" data-ch="${bm.chapterId}">⚡</button>
-                  <button class="btn btn-sm" data-action="remove-bookmark" data-sub="${esc(bm.subjectId)}" data-ch="${bm.chapterId}">✕</button>
-                </div>
-              </div>`;
-          });
-          html += '</div>';
-        }
 
         // 7. Recent Test History
         if (analytics.history && analytics.history.length > 0) {
@@ -6540,9 +6740,17 @@
         if (btnD3) {
           btnD3.onclick = function () {
             const sid = this.getAttribute('data-dt-sub') || 'biology';
-            if (window.AndroidBridge && window.AndroidBridge.launchTestFromDashboard) {
-              window.AndroidBridge.launchTestFromDashboard(sid, 'instant', 15, 4, 1);
-            }
+            launchInTestsTab({
+              type: 'custom',
+              subjectId: sid,
+              chapterIds: [],
+              mcqCount: 15,
+              shortCount: 4,
+              longCount: 1,
+              durationMin: 30,
+              difficulty: 'board',
+              practiceMode: 'instant'
+            });
           };
         }
 
@@ -7021,6 +7229,7 @@
 
         analytics.resumableTest = null;
         persistAnalytics();
+        triggerCompletionPop(t(`Test Completed · ${pct}%`, `टेस्ट पूर्ण · ${pct}%`));
         renderTestsView();
       }
 
@@ -7042,9 +7251,12 @@
         if (!testHubSubjectId || !isSubjectEnabled(testHubSubjectId)) {
           const savedTotal = savedQuestions.filter(q => isSubjectEnabled(q.subjectId)).length;
           let html = `
-            <div class="section-heading" style="margin-top:2px;">
-              <h2>${t('Live Test & 2027 Exam Sets', 'लाइव टेस्ट व 2027 परीक्षा सेट')}</h2>
-              <span class="section-sub">${t('Select a Subject to start', 'शुरू करने के लिए विषय चुनें')}</span>
+            <div class="subhdr-sticky">
+              <div class="subhdr-title-wrap">
+                <div class="subhdr-title">📝 ${t('Live Test & 2027 Exam Sets', 'लाइव टेस्ट व 2027 परीक्षा सेट')}</div>
+                <div class="subhdr-sub">${t('Select a Subject to start', 'शुरू करने के लिए विषय चुनें')}</div>
+              </div>
+              ${renderSubHeaderQuickActionsHtml()}
             </div>
             <div class="test-sub-grid">
           `;
@@ -7256,12 +7468,15 @@
 
         const html = `
           <div class="test-hub-header">
-            <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;">
-              <button type="button" class="btn btn-sm" id="btnTestBackSubjects">← ${t('All Subjects', 'सभी विषय')}</button>
-              <div>
-                <div style="font-size:15px;font-weight:800;color:var(--ink);">${esc(isUr ? subjectShortLabel(sub) : `${sub.nameHindi} (${sub.nameEnglish})`)}</div>
-                <div style="font-size:11.4px;color:var(--muted);">${bp.totalMarks} ${t('Marks', 'अंक')} · 3h 15m · ${bp.mcqTotal}→${bp.mcqCap} MCQ · ${bp.shortTotal}→${bp.shortCap} (2M) · ${bp.longTotal}→${bp.longCap} (5M)</div>
+            <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;width:100%;">
+              <div style="display:flex;align-items:center;gap:10px;min-width:0;flex:1;">
+                <button type="button" class="btn btn-sm" id="btnTestBackSubjects">← ${t('All Subjects', 'सभी विषय')}</button>
+                <div style="min-width:0;">
+                  <div style="font-size:15px;font-weight:800;color:var(--ink);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${esc(isUr ? subjectShortLabel(sub) : `${sub.nameHindi} (${sub.nameEnglish})`)}</div>
+                  <div style="font-size:11.4px;color:var(--muted);">${bp.totalMarks} ${t('Marks', 'अंक')} · 3h 15m · ${bp.mcqTotal}→${bp.mcqCap} MCQ · ${bp.shortTotal}→${bp.shortCap} (2M) · ${bp.longTotal}→${bp.longCap} (5M)</div>
+                </div>
               </div>
+              ${renderSubHeaderQuickActionsHtml()}
             </div>
             <button type="button" class="btn btn-sm" id="btnTestHubPrintScope">📄 ${t('Print Selected A4 Paper', 'चयनित A4 पेपर प्रिंट')}</button>
             <div class="sub-progress-wrap" style="margin-top:4px;">
@@ -7338,6 +7553,7 @@
       }
 
       function bindArchiveEvents() {
+        bindSubHeaderQuickActions();
         document.querySelectorAll('[data-open-test-sub]').forEach(btn => {
           btn.onclick = function () {
             testHubSubjectId = this.getAttribute('data-open-test-sub');
@@ -8007,6 +8223,8 @@
                 const curMcq = activeTest.mcqs[qi];
                 if (curMcq && Number(oi) !== Number(curMcq.correctIndex)) {
                   recordMistakeMcq(activeTest.subjectId, curMcq.chapterId || 1, curMcq);
+                } else if (curMcq) {
+                  triggerCompletionPop(t('Correct Answer!', 'सही उत्तर!'));
                 }
               }
             }
@@ -8172,9 +8390,12 @@
 
       function applyAppAppearance(themeMode, accentHex) {
         const root = document.documentElement;
+        const resolved = themeMode === 'system'
+          ? (window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches ? 'amoled' : 'light')
+          : themeMode;
         const validThemes = ['amoled', 'sepia', 'navy', 'forest'];
-        if (validThemes.includes(themeMode)) {
-          root.setAttribute('data-theme', themeMode);
+        if (validThemes.includes(resolved)) {
+          root.setAttribute('data-theme', resolved);
         } else {
           root.removeAttribute('data-theme');
         }
@@ -8182,9 +8403,15 @@
         if (/^#[0-9A-Fa-f]{6}$/.test(cleanHex)) {
           root.style.setProperty('--brand', cleanHex);
           root.style.setProperty('--brand-dark', cleanHex);
+          const r = parseInt(cleanHex.slice(1, 3), 16);
+          const g = parseInt(cleanHex.slice(3, 5), 16);
+          const b = parseInt(cleanHex.slice(5, 7), 16);
+          const lum = (0.299 * r + 0.587 * g + 0.114 * b);
+          root.style.setProperty('--brand-ink', lum > 165 ? '#0F172A' : '#FFFFFF');
         } else {
           root.style.removeProperty('--brand');
           root.style.removeProperty('--brand-dark');
+          root.style.removeProperty('--brand-ink');
         }
       }
 

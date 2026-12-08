@@ -35,8 +35,14 @@ export interface DashboardChartsOptions {
   onStartFirstTest?: () => void;
 }
 
+function readThemeVar(name: string, fallback: string): string {
+  if (typeof window === 'undefined' || !document.documentElement) return fallback;
+  const val = getComputedStyle(document.documentElement).getPropertyValue(name).trim();
+  return val || fallback;
+}
+
 function getPalette(isDark: boolean) {
-  return isDark
+  const base = isDark
     ? {
         ink: '#F8FAFC',
         muted: '#94A3B8',
@@ -65,6 +71,24 @@ function getPalette(isDark: boolean) {
         cardBg: '#FFFFFF',
         dotStroke: '#FFFFFF',
       };
+
+  const cardBg = readThemeVar('--bg-card', readThemeVar('--card', base.cardBg));
+  const bgElev = readThemeVar('--bg-elevated', readThemeVar('--bg', base.track));
+  const border = readThemeVar('--border-subtle', readThemeVar('--border', base.grid));
+  return {
+    ink: readThemeVar('--text-primary', readThemeVar('--ink', base.ink)),
+    muted: readThemeVar('--text-secondary', readThemeVar('--muted', base.muted)),
+    grid: border,
+    track: bgElev,
+    trackStroke: border,
+    brand: readThemeVar('--brand', base.brand),
+    brandDeep: readThemeVar('--brand-dark', base.brandDeep),
+    ok: readThemeVar('--ok', base.ok),
+    warn: readThemeVar('--warn', base.warn),
+    danger: readThemeVar('--danger', base.danger),
+    cardBg,
+    dotStroke: cardBg,
+  };
 }
 
 function scoreColor(pct: number, p: ReturnType<typeof getPalette>): string {

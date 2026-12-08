@@ -93,13 +93,16 @@ export const BSEB_2027_TIMETABLE: BsebExamSlot2027[] = [
 export interface BsebOfficialNotice {
   id: string;
   issuedDate: string;
+  categoryKey?: string;
   category: string;
   circularNo: string;
+  officialSource?: string;
   titleHi: string;
   titleEn: string;
   summaryHi: string;
   summaryEn: string;
   url: string;
+  pdfUrl?: string;
 }
 
 export interface OfficialEbookChapter {
@@ -123,8 +126,15 @@ export interface OfficialEbooksCatalog {
 }
 
 export function filterSep2026OnwardNotices(list: BsebOfficialNotice[]): BsebOfficialNotice[] {
+  const seen = new Set<string>();
   return list
-    .filter((n) => n && typeof n.issuedDate === 'string' && n.issuedDate >= '2026-09-01')
+    .filter((n) => {
+      if (!n || typeof n.issuedDate !== 'string' || n.issuedDate < '2026-09-01') return false;
+      const key = (n.id || n.circularNo || n.titleEn || n.titleHi).toLowerCase();
+      if (!key || seen.has(key)) return false;
+      seen.add(key);
+      return true;
+    })
     .sort((a, b) => b.issuedDate.localeCompare(a.issuedDate));
 }
 

@@ -7,11 +7,15 @@ import {
   BSEB_2027_TIMETABLE,
   type BsebOfficialNotice,
   type OfficialEbooksCatalog,
-  filterSep2026OnwardNotices,
   computeExamCountdown,
   getRollingSevenDayStreak,
   autoGradeSubjectiveAnswer,
 } from './data/bseb2027Data';
+import {
+  noticeSyncManager,
+  normalizeNoticeCategory,
+  type NoticeCategoryFilter,
+} from './data/noticeSyncManager';
 import {
   evaluateBsebChoiceRule,
   scheduleSpacedCard,
@@ -1048,11 +1052,13 @@ const state = {
   aiModelTotalMb: 350,
   countdownSubjectId: initialSettings.defaultSubjectId || 'biology',
   activeStudyDates: loadActiveStudyDates(),
-  notices: [] as BsebOfficialNotice[],
+  notices: noticeSyncManager.loadCachedNotices() as BsebOfficialNotice[],
   noticesDrawerOpen: false,
+  noticesCategoryFilter: 'all' as NoticeCategoryFilter,
   noticesSeenIds: loadSeenNoticeIds(),
   noticesLoading: false,
   noticesLastSynced: '',
+  noticesSyncSource: '' as string,
   notesTopMode: 'notes' as 'notes' | 'ebooks',
   ebooksCatalog: null as OfficialEbooksCatalog | null,
   ebookSelectedSubjectId: null as string | null,
@@ -1958,7 +1964,8 @@ function buildStructuredNotesHtml(chapter: ChapterModel, isUrdu = false, useEn =
     );
   }
   keyGroups.forEach((grp) => {
-    theoryChunks.push(`<h3>${esc(grp.heading)}</h3><ul>${grp.points.map((pt) => `<li>${esc(pt)}</li>`).join('')}</ul>`);
+    const grpHtml = `<h3>${esc(grp.heading)}</h3><ul>${grp.points.map((pt) => `<li>${esc(pt)}</li>`).join('')}</ul>`;
+    theoryChunks.push(chBadges.length > 0 ? `<div class="topic-focused-section">${grpHtml}</div>` : grpHtml);
   });
   if (!useEn && chapter.definitions && chapter.definitions.length > 0) {
     const filteredDefs =
@@ -2113,13 +2120,14 @@ function buildNotesReaderBarHtml(sub: SubjectFull): string {
 
   return `
     <section class="notes-control-strip no-print" aria-label="Notes Reader Controls">
-      <div class="notes-dropdown-row" style="grid-template-columns:auto 1fr auto;">
+      <div class="notes-dropdown-row" style="grid-template-columns:auto 1fr auto auto;">
         <button type="button" class="btn btn-sm" id="btnNotesBackToUnits" title="${ui('Back to Units', 'इकाइयों पर वापस जाएं')}">← ${ui('Units', 'इकाई')}</button>
         <button type="button" class="picker-trigger ${isUrdu ? 'rtl-urdu' : ''}" id="btnOpenNotesHierarchyPicker" ${isUrdu ? 'dir="rtl" lang="ur"' : ''}>
           <span class="picker-trigger-text">${esc(pickerLabel)}</span>
           <span class="picker-trigger-caret">▾</span>
         </button>
         <button type="button" class="btn btn-sm" id="btnToggleNotesFullScreen" title="${ui('Full-Screen Reading Mode', 'फुल-स्क्रीन रीडिंग मोड')}">⛶ ${ui('Read', 'फुल स्क्रीन')}</button>
+        ${renderSubHeaderQuickActionsHtml()}
       </div>
 
       <div class="notes-utility-row">
@@ -2186,6 +2194,58 @@ function isOfficialEbookAvailableOffline(ebookId: string): boolean {
   return false;
 }
 
+let completionPopTimer: number | null = null;
+let completionPopRemoveTimer: number | null = null;
+
+function triggerCompletionPop(label: string): void {
+  if (typeof document === 'undefined') return;
+  if (completionPopTimer !== null) {
+    window.clearTimeout(completionPopTimer);
+    completionPopTimer = null;
+  }
+  if (completionPopRemoveTimer !== null) {
+    window.clearTimeout(completionPopRemoveTimer);
+    completionPopRemoveTimer = null;
+  }
+  document.querySelectorAll('.completion-pop-toast').forEach((el) => el.remove());
+
+  const toast = document.createElement('div');
+  toast.className = 'completion-pop-toast no-print';
+  toast.setAttribute('role', 'status');
+  toast.setAttribute('aria-live', 'polite');
+  toast.innerHTML = `
+    <span class="completion-pop-icon" aria-hidden="true">
+      <span class="completion-pop-ring"></span>
+      <span class="completion-pop-circle">
+        <svg class="completion-pop-svg" viewBox="0 0 24 24">
+          <path class="completion-pop-path" d="M5 13l4.2 4.2L19 7.5"></path>
+        </svg>
+      </span>
+    </span>
+    <span>${esc(label)}</span>
+  `;
+  document.body.appendChild(toast);
+
+  completionPopTimer = window.setTimeout(() => {
+    toast.classList.add('exiting');
+    completionPopRemoveTimer = window.setTimeout(() => {
+      toast.remove();
+    }, 240);
+  }, 1050);
+}
+
+function renderSubHeaderQuickActionsHtml(): string {
+  const unread = getUnreadNoticesCount();
+  return `
+    <div class="subhdr-quick-actions no-print">
+      <button type="button" class="subhdr-icon-btn" data-quick-open-notices="1" aria-label="${ui('Official BSEB 2027 Notices', 'आधिकारिक BSEB 2027 सूचनाएँ')}" title="${ui('Official BSEB 2027 Notices', 'आधिकारिक BSEB 2027 सूचनाएँ')}">
+        🔔${unread > 0 ? `<span class="subhdr-badge">${unread > 9 ? '9+' : unread}</span>` : ''}
+      </button>
+      <button type="button" class="subhdr-icon-btn" data-quick-open-settings="1" aria-label="${ui('Settings', 'सेटिंग्स')}" title="${ui('Settings & Updates', 'सेटिंग्स एवं अपडेट')}">⚙</button>
+    </div>
+  `;
+}
+
 function renderEbooksSubpageHtml(subjectId: string): string {
   const subs = getVisibleSubjects();
   const sub = subs.find((s) => s.id === subjectId) || state.subjectsIndex.find((s) => s.id === subjectId);
@@ -2193,14 +2253,31 @@ function renderEbooksSubpageHtml(subjectId: string): string {
   const isEn = state.settings.studyMedium === 'en';
   const subjectTitle = sub ? formatSubjectDisplayName(sub) : subjectId;
   const chapters = catalogSub?.chapters || [];
+  const rationalizedCount = chapters.filter((c) => c.bsebRationalized).length;
+  const mediumText =
+    subjectId === 'english'
+      ? 'English Medium'
+      : subjectId === 'hindi'
+        ? 'हिंदी माध्यम'
+        : subjectId === 'urdu'
+          ? 'Urdu / BSEB'
+          : isEn
+            ? 'English Medium'
+            : 'हिंदी माध्यम';
 
-  // STRICT CLEAN FULL-SCREEN SUB-PAGE: ONLY minimal chevron-left (‹) beside subject title.
-  // Zero "All Subjects", zero arrow "←", zero top-right bell/settings, zero ZIP button, zero raw URLs / Portal buttons.
   return `
     <div class="portal-wrap">
-      <div class="ebook-subpage-head">
-        <button type="button" class="ebook-chevron-back" id="btnEbookSubpageBack" aria-label="${ui('Back', 'वापस')}">‹</button>
-        <div class="ebook-subpage-title">${esc(subjectTitle)}</div>
+      <div class="ebook-subpage-topbar">
+        <div class="ebook-subpage-nav-row">
+          <button type="button" class="ebook-back-btn" id="btnEbookSubpageBack" aria-label="${ui('All Subjects', 'सभी विषय')}">
+            ← ${ui('All Subjects (सभी विषय)', 'सभी विषय (All Subjects)')}
+          </button>
+          ${renderSubHeaderQuickActionsHtml()}
+        </div>
+        <div class="ebook-subpage-title-block">
+          <div class="ebook-subpage-title">${esc(subjectTitle)}</div>
+          <div class="ebook-subpage-meta">${esc(mediumText)} · ${chapters.length} ${ui('Chapters', 'अध्याय')}${rationalizedCount > 0 ? ` · +${rationalizedCount} BSEB Archive` : ''}</div>
+        </div>
       </div>
       ${
         chapters.length === 0
@@ -2220,13 +2297,13 @@ function renderEbooksSubpageHtml(subjectId: string): string {
                         <div class="ebook-chapter-name">${ui(`Ch ${ch.ch}`, `अध्याय ${ch.ch}`)}. ${esc(chTitle)}</div>
                         ${
                           ch.bsebRationalized
-                            ? `<span class="ebook-rationalized-tag">${ui('BSEB Syllabus · NCERT Deleted Chapter', 'BSEB पाठ्यक्रम · NCERT से हटाया अध्याय')}</span>`
+                            ? `<span class="ebook-rationalized-tag">${ui('BSEB Official Archive · NCERT Deleted Chapter', 'BSEB आधिकारिक अभिलेख · NCERT से हटाया अध्याय')}</span>`
                             : ''
                         }
                       </div>
                       ${
                         downloaded
-                          ? `<button type="button" class="btn btn-sm btn-view-pdf" data-ebook-view="${esc(ebookId)}" data-ebook-url="${esc(pdfUrl)}">👁️ ${ui('View PDF', 'View PDF')}</button>`
+                          ? `<button type="button" class="btn btn-sm btn-view-pdf" data-ebook-view="${esc(ebookId)}" data-ebook-url="${esc(pdfUrl)}">👁️ ${ui('Open PDF', 'Open PDF')}</button>`
                           : `<button type="button" class="btn btn-sm btn-primary" data-ebook-dl="${esc(ebookId)}" data-ebook-url="${esc(pdfUrl)}" data-ebook-title="${esc(chTitle)}" ${downloading ? 'disabled' : ''}>${downloading ? '⏳ ...' : `⬇️ ${ui('Download', 'डाउनलोड')}`}</button>`
                       }
                     </div>
@@ -2250,9 +2327,12 @@ function renderNotesTabHtml(): string {
   // LEVEL 1: NOTES & E-BOOKS MODE TOGGLE + SUBJECT CARDS
   if (state.notesViewMode === 'subjects') {
     const modeSwitchHtml = `
-      <div class="notes-mode-switch" role="tablist">
-        <button type="button" class="notes-mode-btn ${state.notesTopMode === 'notes' ? 'active' : ''}" data-notes-top-mode="notes">📝 ${ui('A4 Chapter Notes', 'A4 चैप्टर नोट्स')}</button>
-        <button type="button" class="notes-mode-btn ${state.notesTopMode === 'ebooks' ? 'active' : ''}" data-notes-top-mode="ebooks">📚 ${ui('NCERT / BSEB E-Books', 'NCERT / BSEB ई-बुक')}</button>
+      <div class="notes-mode-switch-row">
+        <div class="notes-mode-switch" role="tablist">
+          <button type="button" class="notes-mode-btn ${state.notesTopMode === 'notes' ? 'active' : ''}" data-notes-top-mode="notes">📝 ${ui('A4 Chapter Notes', 'A4 चैप्टर नोट्स')}</button>
+          <button type="button" class="notes-mode-btn ${state.notesTopMode === 'ebooks' ? 'active' : ''}" data-notes-top-mode="ebooks">📚 ${ui('NCERT / BSEB E-Books', 'NCERT / BSEB ई-बुक')}</button>
+        </div>
+        ${renderSubHeaderQuickActionsHtml()}
       </div>
     `;
 
@@ -2360,9 +2440,10 @@ function renderNotesTabHtml(): string {
             <button type="button" class="btn btn-sm" id="btnNotesBackToSubjects">← ${ui('Subjects', 'विषय')}</button>
             <strong style="font-size:15px;color:var(--ink);">${esc(subTitle)}</strong>
           </div>
-          <div style="display:flex;gap:6px;flex-wrap:wrap;">
+          <div style="display:flex;gap:6px;flex-wrap:wrap;align-items:center;">
             <button type="button" class="btn btn-sm" id="btnOpenNotesHierarchyPicker">☑ ${ui('Multi-Topic / Chapter', 'मल्टी-टॉपिक / अध्याय')}</button>
             <button type="button" class="btn btn-primary btn-sm" id="btnNotesOpenFullBook">📚 ${ui('Full Book', 'पूरी पुस्तक')}</button>
+            ${renderSubHeaderQuickActionsHtml()}
           </div>
         </div>
         <div style="font-size:11.6px;color:var(--muted);margin-bottom:10px;">
@@ -4019,9 +4100,12 @@ function renderRevisionTabHtml(): string {
 
   return `
     <div class="portal-wrap">
-      <div class="section-bar" style="margin-top:2px;">
-        <h2>⚡ ${ui('Quick Revision Studio', 'क्विक रिवीज़न स्टूडियो')}</h2>
-        <span style="font-size:11.4px;color:var(--muted);">${activeChapters.length} ${ui('Ch Scope', 'अध्याय')} · ${topicRows.length} ${ui('Topics', 'टॉपिक')}</span>
+      <div class="subhdr-sticky">
+        <div class="subhdr-title-wrap">
+          <div class="subhdr-title">⚡ ${ui('Quick Revision Studio', 'क्विक रिवीज़न स्टूडियो')}</div>
+          <div class="subhdr-sub">${activeChapters.length} ${ui('Ch Scope', 'अध्याय')} · ${topicRows.length} ${ui('Topics', 'टॉपिक')}</div>
+        </div>
+        ${renderSubHeaderQuickActionsHtml()}
       </div>
 
       <div class="qr-controls-row" style="margin-bottom:10px;">
@@ -4078,7 +4162,29 @@ function renderDashboardTabHtml(): string {
 
   let html = `<div class="portal-wrap">`;
 
-  // 1. Live Subject-Wise BSEB Class 12 Board Exam 2027 Countdown Timer
+  // 1. Compact 4-Metric Analytics Strip
+  html += `
+    <div class="kpi-strip-4">
+      <div class="kpi-tile">
+        <div class="kpi-tile-val brand">${kpi.totalTests > 0 ? `${kpi.avgAccuracy}%` : '0%'}</div>
+        <div class="kpi-tile-lbl">${ui('Accuracy', 'सटीकता')}</div>
+      </div>
+      <div class="kpi-tile">
+        <div class="kpi-tile-val">${kpi.totalTests}</div>
+        <div class="kpi-tile-lbl">${ui('Tests Taken', 'टेस्ट')}</div>
+      </div>
+      <div class="kpi-tile">
+        <div class="kpi-tile-val">${kpi.masteredQ}</div>
+        <div class="kpi-tile-lbl">${ui('Solved', 'हल प्रश्न')}</div>
+      </div>
+      <div class="kpi-tile">
+        <div class="kpi-tile-val">${kpi.streak}d</div>
+        <div class="kpi-tile-lbl">${ui('Streak', 'स्ट्रीक')}</div>
+      </div>
+    </div>
+  `;
+
+  // 2. Live Subject-Wise BSEB Class 12 Board Exam 2027 Countdown Card
   html += `
     <section class="countdown-card" aria-label="${ui('BSEB 2027 Board Exam Countdown', 'BSEB 2027 बोर्ड परीक्षा उल्टी गिनती')}">
       <div class="countdown-head">
@@ -4110,7 +4216,112 @@ function renderDashboardTabHtml(): string {
     </section>
   `;
 
-  // 1b. Smart Daily Revision Planner ("Today's 3-Step Target" synced to 2027 Countdown)
+  // 3. D3 Chapter Completion & Test Performance Charts
+  html += `
+    <div class="dash-d3-grid">
+      <section class="dash-d3-card" aria-label="${ui('Chapter Completion Progress', 'अध्याय पूर्णता प्रगति')}">
+        <div class="dash-d3-head">
+          <div style="min-width:0;">
+            <div class="dash-d3-title">✓ ${ui('Chapter Completion', 'अध्याय पूर्णता प्रगति')}</div>
+            <div class="dash-d3-sub">${chProg.completed} ${ui('of', 'में से')} ${chProg.total} ${ui('chapters completed · tap any bar to open notes', 'अध्याय पूर्ण · नोट्स खोलने के लिए किसी विषय पर टैप करें')}</div>
+          </div>
+          <button type="button" class="btn btn-sm" id="btnDashJumpNotes">📖 ${ui('Notes', 'नोट्स')}</button>
+        </div>
+        <div id="d3ChapterChartHost" class="d3-chart-host"></div>
+      </section>
+
+      <section class="dash-d3-card" aria-label="${ui('Test Performance Trends', 'टेस्ट प्रदर्शन रुझान')}">
+        <div class="dash-d3-head">
+          <div style="min-width:0;">
+            <div class="dash-d3-title">📈 ${ui('Test Performance Trends', 'टेस्ट प्रदर्शन ट्रेंड')}</div>
+            <div class="dash-d3-sub">${ui('Score trajectory over time · 75% mastery benchmark', 'समय के साथ स्कोर प्रगति · 75% बोर्ड लक्ष्य')}</div>
+          </div>
+        </div>
+        ${(() => {
+          const histSubs = Array.from(
+            new Set(state.analytics.history.filter((h) => isSubjectEnabled(h.subjectId)).map((h) => h.subjectId)),
+          );
+          if (histSubs.length <= 1) return '';
+          return `
+            <div class="d3-trend-filters" role="group" aria-label="Filter test trend by subject">
+              <button type="button" class="d3-filter-chip ${state.dashTrendSubject === 'all' ? 'active' : ''}" data-dash-trend-sub="all">${ui('All', 'सभी')}</button>
+              ${histSubs
+                .map((sid) => {
+                  const sObj = subs.find((x) => x.id === sid);
+                  const lbl = sObj ? formatSubjectDisplayName(sObj) : sid;
+                  return `<button type="button" class="d3-filter-chip ${state.dashTrendSubject === sid ? 'active' : ''}" data-dash-trend-sub="${esc(sid)}">${esc(lbl)}</button>`;
+                })
+                .join('')}
+            </div>
+          `;
+        })()}
+        <div id="d3TrendChartHost" class="d3-chart-host"></div>
+      </section>
+    </div>
+  `;
+
+  // Compact Resume Active Test Banner (only when an unfinished test exists)
+  if (resumable && !resumable.submitted) {
+    const savedAns =
+      Object.keys(resumable.mcqAnswers).length +
+      Object.keys(resumable.shortScores).length +
+      Object.keys(resumable.longScores).length;
+    const minsLeft = Math.max(1, Math.ceil(resumable.remainingSec / 60));
+    html += `
+      <div class="resume-banner">
+        <div style="min-width:0;flex:1;">
+          <div style="font-weight:800;font-size:13px;color:var(--brand-dark);">${ui('Resume Active Test:', 'जारी रखें:')} ${esc(resumable.title)}</div>
+          <div style="font-size:11.2px;color:var(--muted);margin-top:2px;">${esc(resumable.subjectHindi)} · ${savedAns} ${ui('saved', 'सहेजे')} · ${minsLeft} ${ui('min left', 'मिनट शेष')}</div>
+        </div>
+        <div style="display:flex;gap:6px;flex-shrink:0;">
+          <button type="button" class="btn btn-primary btn-sm" data-dash-act="resume-test">▶ ${ui('Resume', 'जारी रखें')}</button>
+          <button type="button" class="btn btn-sm" data-dash-act="discard-resume">✕</button>
+        </div>
+      </div>
+    `;
+  }
+
+  // 4. Saved Chapter Bookmarks + Quick Revision Launch Card
+  html += `
+    <button type="button" class="dash-rev-shortcut" id="btnDashJumpRevision">
+      <div style="min-width:0;">
+        <div style="font-size:13.2px;font-weight:800;color:var(--ink);">⚡ ${ui('Quick Revision Studio (9 Modes)', 'क्विक रिवीज़न स्टूडियो (9 मोड)')}</div>
+        <div style="font-size:11.2px;color:var(--muted);margin-top:2px;">${ui('Flashcards · Weak Topics · 5-Min Sheet · 10-Q Sprint · Auto-Play · Match · T/F · Fill', 'फ्लैशकार्ड · कमजोर टॉपिक · 5-मिनट शीट · 10-Q स्प्रिंट · ऑटो-प्ले · मिलान · T/F · सूत्र')}</div>
+      </div>
+      <span style="font-size:13px;font-weight:800;color:var(--brand);flex-shrink:0;">${ui('Open →', 'खोलें →')}</span>
+    </button>
+  `;
+
+  const visibleBookmarks = state.bookmarks.filter((bm) => isSubjectEnabled(bm.subjectId));
+  if (visibleBookmarks.length > 0) {
+    html += `
+      <div class="section-bar">
+        <h2>🔖 ${ui('Saved Chapter Bookmarks', 'बुकमार्क अध्याय')} (${visibleBookmarks.length})</h2>
+      </div>
+      <div class="panel-card">
+        ${visibleBookmarks
+          .slice(0, 6)
+          .map((bm) => {
+            const isUrBm = bm.subjectId === 'urdu';
+            return `
+            <div class="weak-row">
+              <div ${isUrBm ? 'class="rtl-urdu" dir="rtl" lang="ur" style="flex:1;min-width:0;"' : 'style="flex:1;min-width:0;"'}>
+                <div style="font-weight:700;font-size:12.6px;line-height:1.35;">${isUrBm ? `${esc(bm.subjectHindi)} · سبق ${bm.chapterId}: ${esc(bm.chapterTitle)}` : `${esc(bm.subjectHindi)} · Ch ${bm.chapterId}: ${esc(bm.chapterTitle)}`}</div>
+              </div>
+              <div style="display:flex;gap:5px;flex-shrink:0;">
+                <button type="button" class="btn btn-sm" data-open-notes-sub="${esc(bm.subjectId)}" data-open-notes-ch="${bm.chapterId}">📖</button>
+                <button type="button" class="btn btn-sm btn-primary" data-practice-sub="${esc(bm.subjectId)}" data-practice-ch="${bm.chapterId}">▶</button>
+                <button type="button" class="btn btn-sm" data-remove-bm-sub="${esc(bm.subjectId)}" data-remove-bm-ch="${bm.chapterId}">✕</button>
+              </div>
+            </div>
+          `;
+          })
+          .join('')}
+      </div>
+    `;
+  }
+
+  // Smart Daily Revision Planner ("Today's 3-Step Target") + 7-Day Study Streak
   const dp = getDailyProgressToday();
   const dueTodayCnt = buildDueTodayQueue().length;
   const cdSubObj = subs.find((s) => s.id === activeSlot.subjectId) || subs[0];
@@ -4168,10 +4379,7 @@ function renderDashboardTabHtml(): string {
         </div>
       </div>
     </section>
-  `;
 
-  // 2. 7-Day Study Streak Tracker
-  html += `
     <section class="streak-card" aria-label="${ui('7-Day Study Streak', '7-दिवसीय अध्ययन स्ट्रीक')}">
       <div class="streak-head">
         <div style="font-size:13px;font-weight:800;color:var(--ink);">🔥 ${ui('7-Day Study Streak', '7-दिवसीय अध्ययन स्ट्रीक')}</div>
@@ -4192,131 +4400,6 @@ function renderDashboardTabHtml(): string {
       </div>
     </section>
   `;
-
-  // 3. Sleek Compact 4-Mini-Card Analytics Strip
-  html += `
-    <div class="kpi-strip-4">
-      <div class="kpi-tile">
-        <div class="kpi-tile-val brand">${kpi.totalTests > 0 ? `${kpi.avgAccuracy}%` : '0%'}</div>
-        <div class="kpi-tile-lbl">${ui('Accuracy', 'सटीकता')}</div>
-      </div>
-      <div class="kpi-tile">
-        <div class="kpi-tile-val">${kpi.totalTests}</div>
-        <div class="kpi-tile-lbl">${ui('Tests Taken', 'टेस्ट')}</div>
-      </div>
-      <div class="kpi-tile">
-        <div class="kpi-tile-val">${kpi.masteredQ}</div>
-        <div class="kpi-tile-lbl">${ui('Solved', 'हल प्रश्न')}</div>
-      </div>
-      <div class="kpi-tile">
-        <div class="kpi-tile-val">${kpi.streak}d</div>
-        <div class="kpi-tile-lbl">${ui('Streak', 'स्ट्रीक')}</div>
-      </div>
-    </div>
-
-    <div class="dash-d3-grid">
-      <section class="dash-d3-card" aria-label="${ui('Chapter Completion Progress', 'अध्याय पूर्णता प्रगति')}">
-        <div class="dash-d3-head">
-          <div style="min-width:0;">
-            <div class="dash-d3-title">✓ ${ui('Chapter Completion', 'अध्याय पूर्णता प्रगति')}</div>
-            <div class="dash-d3-sub">${chProg.completed} ${ui('of', 'में से')} ${chProg.total} ${ui('chapters completed · tap any bar to open notes', 'अध्याय पूर्ण · नोट्स खोलने के लिए किसी विषय पर टैप करें')}</div>
-          </div>
-          <button type="button" class="btn btn-sm" id="btnDashJumpNotes">📖 ${ui('Notes', 'नोट्स')}</button>
-        </div>
-        <div id="d3ChapterChartHost" class="d3-chart-host"></div>
-      </section>
-
-      <section class="dash-d3-card" aria-label="${ui('Test Performance Trends', 'टेस्ट प्रदर्शन रुझान')}">
-        <div class="dash-d3-head">
-          <div style="min-width:0;">
-            <div class="dash-d3-title">📈 ${ui('Test Performance Trends', 'टेस्ट प्रदर्शन ट्रेंड')}</div>
-            <div class="dash-d3-sub">${ui('Score trajectory over time · 75% mastery benchmark', 'समय के साथ स्कोर प्रगति · 75% बोर्ड लक्ष्य')}</div>
-          </div>
-        </div>
-        ${(() => {
-          const histSubs = Array.from(
-            new Set(state.analytics.history.filter((h) => isSubjectEnabled(h.subjectId)).map((h) => h.subjectId)),
-          );
-          if (histSubs.length <= 1) return '';
-          return `
-            <div class="d3-trend-filters" role="group" aria-label="Filter test trend by subject">
-              <button type="button" class="d3-filter-chip ${state.dashTrendSubject === 'all' ? 'active' : ''}" data-dash-trend-sub="all">${ui('All', 'सभी')}</button>
-              ${histSubs
-                .map((sid) => {
-                  const sObj = subs.find((x) => x.id === sid);
-                  const lbl = sObj ? formatSubjectDisplayName(sObj) : sid;
-                  return `<button type="button" class="d3-filter-chip ${state.dashTrendSubject === sid ? 'active' : ''}" data-dash-trend-sub="${esc(sid)}">${esc(lbl)}</button>`;
-                })
-                .join('')}
-            </div>
-          `;
-        })()}
-        <div id="d3TrendChartHost" class="d3-chart-host"></div>
-      </section>
-    </div>
-  `;
-
-  // 4. Compact Resume Active Test Banner (only when an unfinished test exists)
-  if (resumable && !resumable.submitted) {
-    const savedAns =
-      Object.keys(resumable.mcqAnswers).length +
-      Object.keys(resumable.shortScores).length +
-      Object.keys(resumable.longScores).length;
-    const minsLeft = Math.max(1, Math.ceil(resumable.remainingSec / 60));
-    html += `
-      <div class="resume-banner">
-        <div style="min-width:0;flex:1;">
-          <div style="font-weight:800;font-size:13px;color:var(--brand-dark);">${ui('Resume Active Test:', 'जारी रखें:')} ${esc(resumable.title)}</div>
-          <div style="font-size:11.2px;color:var(--muted);margin-top:2px;">${esc(resumable.subjectHindi)} · ${savedAns} ${ui('saved', 'सहेजे')} · ${minsLeft} ${ui('min left', 'मिनट शेष')}</div>
-        </div>
-        <div style="display:flex;gap:6px;flex-shrink:0;">
-          <button type="button" class="btn btn-primary btn-sm" data-dash-act="resume-test">▶ ${ui('Resume', 'जारी रखें')}</button>
-          <button type="button" class="btn btn-sm" data-dash-act="discard-resume">✕</button>
-        </div>
-      </div>
-    `;
-  }
-
-  // 5. Quick Revision Studio (9 Modes) Shortcut
-  html += `
-    <button type="button" class="dash-rev-shortcut" id="btnDashJumpRevision">
-      <div style="min-width:0;">
-        <div style="font-size:13.2px;font-weight:800;color:var(--ink);">⚡ ${ui('Quick Revision Studio (9 Modes)', 'क्विक रिवीज़न स्टूडियो (9 मोड)')}</div>
-        <div style="font-size:11.2px;color:var(--muted);margin-top:2px;">${ui('Flashcards · Weak Topics · 5-Min Sheet · 10-Q Sprint · Auto-Play · Match · T/F · Fill', 'फ्लैशकार्ड · कमजोर टॉपिक · 5-मिनट शीट · 10-Q स्प्रिंट · ऑटो-प्ले · मिलान · T/F · सूत्र')}</div>
-      </div>
-      <span style="font-size:13px;font-weight:800;color:var(--brand);flex-shrink:0;">${ui('Open →', 'खोलें →')}</span>
-    </button>
-  `;
-
-  // Bookmarked Chapters
-  const visibleBookmarks = state.bookmarks.filter((bm) => isSubjectEnabled(bm.subjectId));
-  if (visibleBookmarks.length > 0) {
-    html += `
-      <div class="section-bar">
-        <h2>🔖 ${ui('Bookmarked Chapters', 'बुकमार्क अध्याय')} (${visibleBookmarks.length})</h2>
-      </div>
-      <div class="panel-card">
-        ${visibleBookmarks
-          .slice(0, 6)
-          .map((bm) => {
-            const isUrBm = bm.subjectId === 'urdu';
-            return `
-            <div class="weak-row">
-              <div ${isUrBm ? 'class="rtl-urdu" dir="rtl" lang="ur" style="flex:1;min-width:0;"' : 'style="flex:1;min-width:0;"'}>
-                <div style="font-weight:700;font-size:12.6px;line-height:1.35;">${isUrBm ? `${esc(bm.subjectHindi)} · سبق ${bm.chapterId}: ${esc(bm.chapterTitle)}` : `${esc(bm.subjectHindi)} · Ch ${bm.chapterId}: ${esc(bm.chapterTitle)}`}</div>
-              </div>
-              <div style="display:flex;gap:5px;flex-shrink:0;">
-                <button type="button" class="btn btn-sm" data-open-notes-sub="${esc(bm.subjectId)}" data-open-notes-ch="${bm.chapterId}">📖</button>
-                <button type="button" class="btn btn-sm btn-primary" data-practice-sub="${esc(bm.subjectId)}" data-practice-ch="${bm.chapterId}">▶</button>
-                <button type="button" class="btn btn-sm" data-remove-bm-sub="${esc(bm.subjectId)}" data-remove-bm-ch="${bm.chapterId}">✕</button>
-              </div>
-            </div>
-          `;
-          })
-          .join('')}
-      </div>
-    `;
-  }
 
   // Recent Test History
   if (state.analytics.history.length > 0) {
@@ -5242,6 +5325,7 @@ function submitActiveTest(): void {
 
   state.analytics.resumableTest = null;
   persistAnalytics();
+  triggerCompletionPop(ui(`Test Completed · ${pct}%`, `टेस्ट पूर्ण · ${pct}%`));
   renderApp();
 }
 
@@ -5283,9 +5367,12 @@ function renderTestsTabHtml(): string {
     const savedTotal = state.savedQuestions.filter((q) => isSubjectEnabled(q.subjectId)).length;
     return `
       <div class="portal-wrap">
-        <div class="section-bar" style="margin-top:2px;">
-          <h2>${ui('Live Test & 2027 Exam Sets', 'लाइव टेस्ट व 2027 परीक्षा सेट')}</h2>
-          <span style="font-size:11.6px;color:var(--muted);">${ui('Select a Subject to start', 'शुरू करने के लिए विषय चुनें')}</span>
+        <div class="subhdr-sticky">
+          <div class="subhdr-title-wrap">
+            <div class="subhdr-title">📝 ${ui('Live Test & 2027 Exam Sets', 'लाइव टेस्ट व 2027 परीक्षा सेट')}</div>
+            <div class="subhdr-sub">${ui('Select a Subject to start', 'शुरू करने के लिए विषय चुनें')}</div>
+          </div>
+          ${renderSubHeaderQuickActionsHtml()}
         </div>
 
         <div class="test-sub-grid">
@@ -5455,12 +5542,15 @@ function renderTestsTabHtml(): string {
   return `
     <div class="portal-wrap">
       <div class="test-hub-header">
-        <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;">
-          <button type="button" class="btn btn-sm" id="btnTestBackSubjects">← ${ui('All Subjects', 'सभी विषय')}</button>
-          <div>
-            <div style="font-size:15px;font-weight:800;color:var(--ink);">${esc(isUr ? 'اردو (Urdu)' : `${sub.nameHindi} (${sub.nameEnglish})`)}</div>
-            <div style="font-size:11.6px;color:var(--muted);font-variant-numeric:tabular-nums;">${bp.totalMarks} ${ui('Marks', 'अंक')} · 3h 15m (195m) · ${bp.mcqTotal}→${bp.mcqCap} MCQ · ${bp.shortTotal}→${bp.shortCap} (2M) · ${bp.longTotal}→${bp.longCap} (5M)</div>
+        <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;width:100%;">
+          <div style="display:flex;align-items:center;gap:10px;min-width:0;flex:1;">
+            <button type="button" class="btn btn-sm" id="btnTestBackSubjects">← ${ui('All Subjects', 'सभी विषय')}</button>
+            <div style="min-width:0;">
+              <div style="font-size:15px;font-weight:800;color:var(--ink);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${esc(isUr ? 'اردو (Urdu)' : `${sub.nameHindi} (${sub.nameEnglish})`)}</div>
+              <div style="font-size:11.6px;color:var(--muted);font-variant-numeric:tabular-nums;">${bp.totalMarks} ${ui('Marks', 'अंक')} · 3h 15m (195m) · ${bp.mcqTotal}→${bp.mcqCap} MCQ · ${bp.shortTotal}→${bp.shortCap} (2M) · ${bp.longTotal}→${bp.longCap} (5M)</div>
+            </div>
           </div>
+          ${renderSubHeaderQuickActionsHtml()}
         </div>
         <button type="button" class="btn btn-sm" id="btnTestHubPrintScope">📄 ${ui('Print Selected A4 Paper', 'चयनित A4 पेपर प्रिंट')}</button>
         <div class="sub-progress-wrap" style="margin-top:4px;">
@@ -7287,10 +7377,28 @@ function registerNativeAiCallbacks(): void {
     onNativeOcrResult?: (callbackId: string, recognizedText: string) => void;
     onAasanBhashaResult?: (requestId: string, answer: string) => void;
     onOfficialEbookStatus?: (ebookId: string, status: string, detail?: string) => void;
+    onNativeOtaResult?: (payload: string) => void;
   };
   const prevOcr = win.onNativeOcrResult;
   win.onOfflineAiModelStatus = (payload: string) => {
     applyAiModelStatusPayload(payload);
+    renderApp();
+  };
+  win.onNativeOtaResult = (payload: string) => {
+    try {
+      const data = (typeof payload === 'string' ? JSON.parse(payload) : payload) as {
+        status?: string;
+        message?: string;
+        bundleVersion?: string;
+        updatedFileCount?: number;
+      };
+      if (data?.bundleVersion) state.appVersion.otaBundleVersion = data.bundleVersion;
+      state.otaStatusText = data?.message || ui('✓ Live OTA check completed.', '✓ लाइव OTA जांच पूर्ण।');
+      state.otaProgress = 100;
+    } catch {
+      state.otaStatusText = ui('✓ Live OTA check completed.', '✓ लाइव OTA जांच पूर्ण।');
+    }
+    state.otaChecking = false;
     renderApp();
   };
   win.onOfficialEbookStatus = (ebookId: string, status: string) => {
@@ -7375,35 +7483,24 @@ function registerNativeAiCallbacks(): void {
 async function loadOfficialNotices(forceSync = false): Promise<void> {
   state.noticesLoading = true;
   if (forceSync) renderApp();
-  let collected: BsebOfficialNotice[] = [];
-  try {
-    const bridge = getNativeBridge();
-    if (bridge && typeof bridge.fetchOfficialBsebNotices === 'function') {
-      const raw = bridge.fetchOfficialBsebNotices();
-      if (raw) {
-        const parsed = JSON.parse(raw) as { notices?: BsebOfficialNotice[] } | BsebOfficialNotice[];
-        const arr = Array.isArray(parsed) ? parsed : Array.isArray(parsed?.notices) ? parsed.notices : [];
-        if (arr.length > 0) collected = arr;
-      }
-    }
-  } catch {
-    // fallback to verified offline bundle
-  }
-  if (collected.length === 0) {
-    try {
-      const data = await fetchJson<{ notices?: BsebOfficialNotice[]; lastUpdated?: string }>('./notes_data/bseb_2027_notices.json');
-      if (Array.isArray(data?.notices)) collected = data.notices;
-      if (data?.lastUpdated) state.noticesLastSynced = data.lastUpdated;
-    } catch {
-      // ignore offline error
-    }
-  }
-  state.notices = filterSep2026OnwardNotices(collected);
-  if (!state.noticesLastSynced && state.notices.length > 0) {
-    state.noticesLastSynced = state.notices[0].issuedDate;
-  }
+  const bridge = getNativeBridge();
+  const nativeFetcher =
+    bridge && typeof bridge.fetchOfficialBsebNotices === 'function'
+      ? () => bridge.fetchOfficialBsebNotices!()
+      : undefined;
+
+  const res = await noticeSyncManager.syncNotices({
+    forceRemote: forceSync,
+    nativeFetcher,
+  });
+
+  state.notices = res.notices;
+  state.noticesSyncSource = res.source;
+  state.noticesLastSynced = res.syncedAtIso;
   state.noticesLoading = false;
-  if (forceSync) renderApp();
+  if (forceSync || state.noticesDrawerOpen || state.tab === 'dashboard') {
+    renderApp();
+  }
 }
 
 async function loadOfficialEbooksCatalog(): Promise<void> {
@@ -7423,34 +7520,84 @@ function renderNoticeDrawerHtml(): string {
   if (!state.noticesDrawerOpen) return '';
   const isEn = state.settings.studyMedium === 'en';
   const seenSet = new Set(state.noticesSeenIds);
+  const unreadTotal = state.notices.filter((n) => !seenSet.has(n.id)).length;
+
+  const categories: Array<{ key: NoticeCategoryFilter; labelEn: string; labelHi: string }> = [
+    { key: 'all', labelEn: 'All Notices', labelHi: 'सभी सूचनाएँ' },
+    { key: 'exam_form', labelEn: 'Exam Form & Registration', labelHi: 'परीक्षा फॉर्म व पंजीयन' },
+    { key: 'admit_card', labelEn: 'Dummy Admit Card / Admit Card', labelHi: 'डमी / मुख्य एडमिट कार्ड' },
+    { key: 'sentup_practical', labelEn: 'Sent-Up & Practical', labelHi: 'सेंट-अप व प्रैक्टिकल' },
+    { key: 'model_datesheet', labelEn: 'Model Paper & Date Sheet', labelHi: 'मॉडल पेपर व डेट शीट' },
+  ];
+
+  const countForCat = (key: NoticeCategoryFilter): number =>
+    key === 'all'
+      ? state.notices.length
+      : state.notices.filter((n) => normalizeNoticeCategory(n) === key).length;
+
+  const visibleNotices =
+    state.noticesCategoryFilter === 'all'
+      ? state.notices
+      : state.notices.filter((n) => normalizeNoticeCategory(n) === state.noticesCategoryFilter);
+
+  const syncedLabel = state.noticesLastSynced
+    ? state.noticesLastSynced.slice(0, 10)
+    : '2026-12-08';
+
   return `
     <div class="notice-drawer-backdrop no-print" id="noticeDrawerBackdrop">
-      <div class="notice-drawer-card" role="dialog" aria-label="${ui('Official BSEB 2027 Notice Board', 'आधिकारिक BSEB 2027 सूचना पट्ट')}">
+      <div class="notice-drawer-card" role="dialog" aria-modal="true" aria-label="${ui('Official BSEB 2027 Notice Board', 'आधिकारिक BSEB 2027 सूचना पट्ट')}">
         <div class="notice-drawer-head">
-          <div style="min-width:0;">
-            <div style="font-size:14px;font-weight:900;">🔔 ${ui('Official BSEB 2027 Notice Board', 'आधिकारिक BSEB 2027 सूचना पट्ट')}</div>
-            <div style="font-size:11px;color:var(--muted);">${ui('Class 12 (2027 Batch) · Verified circulars from Sep 2026 onward', 'कक्षा 12 (2027 बैच) · सितंबर 2026 से आधिकारिक परिपत्र')}</div>
+          <div style="min-width:0;flex:1;">
+            <div class="notice-drawer-title">🔔 ${ui('Official BSEB 2027 Notice Board', 'आधिकारिक BSEB 2027 सूचना पट्ट')}</div>
+            <div class="notice-drawer-sub">${ui(
+              `Class 12 (2027 Batch) · Official circulars Sep 2026+ · Synced ${syncedLabel}`,
+              `कक्षा 12 (2027 बैच) · सितंबर 2026+ आधिकारिक परिपत्र · सिंक ${syncedLabel}`,
+            )}</div>
           </div>
-          <div style="display:flex;gap:6px;align-items:center;">
-            <button type="button" class="btn btn-sm" id="btnRefreshNotices" ${state.noticesLoading ? 'disabled' : ''}>${state.noticesLoading ? '⏳' : '🔄'}</button>
-            <button type="button" class="modal-close" id="btnCloseNoticeDrawer">✕</button>
+          <div class="notice-head-actions">
+            ${
+              unreadTotal > 0
+                ? `<button type="button" class="btn btn-sm" id="btnMarkAllNoticesRead">✓ ${ui('Mark All Read', 'सभी पढ़ा चिह्नित करें')}</button>`
+                : ''
+            }
+            <button type="button" class="btn btn-sm" id="btnRefreshNotices" title="${ui('Sync Official BSEB Circulars', 'आधिकारिक BSEB सूचना सिंक करें')}" ${state.noticesLoading ? 'disabled' : ''}>${state.noticesLoading ? '⏳' : '🔄'}</button>
+            <button type="button" class="modal-close" id="btnCloseNoticeDrawer" aria-label="${ui('Close', 'बंद करें')}">✕</button>
           </div>
+        </div>
+        <div class="notice-filter-bar" role="tablist" aria-label="${ui('Filter official notices by category', 'श्रेणी के अनुसार सूचनाएँ फ़िल्टर करें')}">
+          ${categories
+            .map((c) => {
+              const cnt = countForCat(c.key);
+              const active = state.noticesCategoryFilter === c.key;
+              return `<button type="button" role="tab" aria-selected="${active}" class="notice-filter-btn ${active ? 'active' : ''}" data-notice-cat="${c.key}">${esc(isEn ? c.labelEn : c.labelHi)} (${cnt})</button>`;
+            })
+            .join('')}
         </div>
         <div class="notice-drawer-body">
           ${
-            state.notices.length === 0
-              ? `<div class="panel-card" style="margin:0;">${ui('No circulars found yet. Tap refresh to sync.', 'कोई आधिकारिक सूचना नहीं मिली।')}</div>`
-              : state.notices
+            visibleNotices.length === 0
+              ? `<div class="notice-empty-state">${ui(
+                  'No official BSEB 2027 circulars in this category yet. Tap 🔄 to refresh.',
+                  'इस श्रेणी में अभी कोई आधिकारिक BSEB 2027 परिपत्र नहीं है। ताज़ा करने के लिए 🔄 दबाएँ।',
+                )}</div>`
+              : visibleNotices
                   .map((n) => {
                     const isUnread = !seenSet.has(n.id);
+                    const targetUrl = n.pdfUrl || n.url || 'https://biharboardonline.bihar.gov.in/';
+                    const sourceHost = n.officialSource || 'biharboardonline.bihar.gov.in';
                     return `
-                      <article class="notice-item ${isUnread ? 'unread' : ''}">
+                      <article class="notice-item ${isUnread ? 'unread' : ''}" data-notice-read="${esc(n.id)}">
                         <div class="notice-meta">
-                          <span>${esc(n.circularNo)} · ${esc(n.category)}</span>
-                          <span>📅 ${esc(n.issuedDate)}</span>
+                          <span>${esc(n.circularNo)} · ${esc(n.category)}${isUnread ? ` · ${ui('NEW', 'नया')}` : ''}</span>
+                          <span class="tabular-nums">${esc(n.issuedDate)}</span>
                         </div>
                         <div class="notice-title">${esc(isEn ? n.titleEn : n.titleHi)}</div>
                         <div class="notice-summary">${esc(isEn ? n.summaryEn : n.summaryHi)}</div>
+                        <div class="notice-actions-row">
+                          <span class="notice-source-text">${esc(sourceHost)}</span>
+                          <a href="${esc(targetUrl)}" target="_blank" rel="noopener noreferrer" class="btn btn-sm notice-open-link" data-notice-open-id="${esc(n.id)}">🔗 ${ui('Official Portal / PDF', 'आधिकारिक पोर्टल / PDF')}</a>
+                        </div>
                       </article>
                     `;
                   })
@@ -7784,9 +7931,13 @@ function applyWebChapterSearch(rawQuery: string, stepDir: number): void {
 }
 
 function triggerDirectNotesPdfDownload(): void {
-  const bridge = (window as unknown as { AndroidBridge?: { downloadA4PdfFromWeb?: () => void } }).AndroidBridge;
+  const bridge = getNativeBridge() as (NativeAndroidBridge & { downloadA4PdfFromWeb?: () => void }) | undefined;
   if (bridge && typeof bridge.downloadA4PdfFromWeb === 'function') {
     bridge.downloadA4PdfFromWeb();
+    return;
+  }
+  if (bridge && typeof bridge.saveSilentPdf === 'function') {
+    bridge.saveSilentPdf();
     return;
   }
   state.pdfStatusToast = ui(
@@ -7797,9 +7948,13 @@ function triggerDirectNotesPdfDownload(): void {
 }
 
 async function triggerShareNotesPdf(): Promise<void> {
-  const bridge = (window as unknown as { AndroidBridge?: { shareA4PdfFromWeb?: () => void } }).AndroidBridge;
+  const bridge = getNativeBridge() as (NativeAndroidBridge & { shareA4PdfFromWeb?: () => void }) | undefined;
   if (bridge && typeof bridge.shareA4PdfFromWeb === 'function') {
     bridge.shareA4PdfFromWeb();
+    return;
+  }
+  if (bridge && typeof bridge.sharePdfFile === 'function') {
+    bridge.sharePdfFile();
     return;
   }
   const sub = state.subjectCache.get(state.activeSubjectId);
@@ -7855,6 +8010,19 @@ function bindEvents(): void {
   document.getElementById('btnOpenSettings')?.addEventListener('click', () => {
     state.settingsModalOpen = true;
     renderApp();
+  });
+  document.querySelectorAll<HTMLButtonElement>('[data-quick-open-settings]').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      state.settingsModalOpen = true;
+      renderApp();
+    });
+  });
+  document.querySelectorAll<HTMLButtonElement>('[data-quick-open-notices]').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      state.noticesDrawerOpen = true;
+      renderApp();
+      void loadOfficialNotices(false);
+    });
   });
 
   // Share APK Modal Events
@@ -8081,10 +8249,8 @@ function bindEvents(): void {
 
   document.getElementById('btnOpenNoticeDrawer')?.addEventListener('click', () => {
     state.noticesDrawerOpen = true;
-    const allIds = Array.from(new Set([...state.noticesSeenIds, ...state.notices.map((n) => n.id)]));
-    state.noticesSeenIds = allIds;
-    saveSeenNoticeIds(allIds);
     renderApp();
+    void loadOfficialNotices(true);
   });
 
   document.getElementById('btnCloseNoticeDrawer')?.addEventListener('click', () => {
@@ -8101,6 +8267,34 @@ function bindEvents(): void {
 
   document.getElementById('btnRefreshNotices')?.addEventListener('click', () => {
     void loadOfficialNotices(true);
+  });
+
+  document.getElementById('btnMarkAllNoticesRead')?.addEventListener('click', () => {
+    const allIds = Array.from(new Set([...state.noticesSeenIds, ...state.notices.map((n) => n.id)]));
+    state.noticesSeenIds = allIds;
+    saveSeenNoticeIds(allIds);
+    renderApp();
+  });
+
+  document.querySelectorAll<HTMLButtonElement>('[data-notice-cat]').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      const cat = btn.dataset.noticeCat as NoticeCategoryFilter | undefined;
+      if (cat) {
+        state.noticesCategoryFilter = cat;
+        renderApp();
+      }
+    });
+  });
+
+  document.querySelectorAll<HTMLElement>('[data-notice-read]').forEach((card) => {
+    card.addEventListener('click', () => {
+      const id = card.dataset.noticeRead;
+      if (id && !state.noticesSeenIds.includes(id)) {
+        state.noticesSeenIds = [...state.noticesSeenIds, id];
+        saveSeenNoticeIds(state.noticesSeenIds);
+        renderApp();
+      }
+    });
   });
 
   document.querySelectorAll<HTMLButtonElement>('[data-cd-sub]').forEach((btn) => {
@@ -8413,6 +8607,15 @@ function bindEvents(): void {
     state.otaProgress = 25;
     state.otaStatusText = ui('Checking live OTA bundle manifest...', 'लाइव OTA बंडल जांचा जा रहा है...');
     renderApp();
+    const bridge = getNativeBridge();
+    if (bridge && typeof bridge.applyOtaUpdate === 'function') {
+      try {
+        bridge.applyOtaUpdate();
+        return;
+      } catch {
+        // fallback to web manifest fetch below
+      }
+    }
     try {
       const resp = await fetch(`./ota_manifest.json?ts=${Date.now()}`, { cache: 'no-store' });
       state.otaProgress = 70;
@@ -9106,6 +9309,9 @@ function bindEvents(): void {
     const ch = sub.chapters.find((c) => c.id === state.activeChapterId) || sub.chapters[0];
     if (!ch) return;
     const nowComplete = toggleChapterCompleted(sub.id, ch.id);
+    if (nowComplete) {
+      triggerCompletionPop(ui(`Chapter ${ch.id} Completed`, `अध्याय ${ch.id} पूर्ण`));
+    }
     state.pdfStatusToast = nowComplete
       ? ui(`✓ Chapter ${ch.id} marked Complete`, `✓ अध्याय ${ch.id} पूर्ण चिह्नित किया गया`)
       : ui(`Chapter ${ch.id} marked Incomplete`, `अध्याय ${ch.id} अपूर्ण चिह्नित`);
@@ -9124,6 +9330,9 @@ function bindEvents(): void {
       const chId = Number(btn.dataset.toggleChCompleteCh || 0);
       if (!subId || !chId) return;
       const nowComplete = toggleChapterCompleted(subId, chId);
+      if (nowComplete) {
+        triggerCompletionPop(ui(`Chapter ${chId} Completed`, `अध्याय ${chId} पूर्ण`));
+      }
       state.pdfStatusToast = nowComplete
         ? ui(`✓ Chapter ${chId} marked Complete`, `✓ अध्याय ${chId} पूर्ण चिह्नित किया गया`)
         : ui(`Chapter ${chId} marked Incomplete`, `अध्याय ${chId} अपूर्ण चिह्नित`);
@@ -9588,6 +9797,7 @@ function bindEvents(): void {
       if (!id || state.qrTfAnswers[id] !== undefined) return;
       state.qrTfAnswers[id] = pick;
       recordTopicAttempt(state.qrSubjectId, chId, topic, pick === ans);
+      if (pick === ans) triggerCompletionPop(ui('Correct Answer!', 'सही उत्तर!'));
       renderApp();
     });
   });
@@ -9617,6 +9827,7 @@ function bindEvents(): void {
       if (!id || state.qrFbAnswers[id] !== undefined) return;
       state.qrFbAnswers[id] = pick;
       recordTopicAttempt(state.qrSubjectId, chId, topic, pick === ans);
+      if (pick === ans) triggerCompletionPop(ui('Spot On!', 'बिल्कुल सही!'));
       renderApp();
     });
   });
@@ -9707,6 +9918,8 @@ function bindEvents(): void {
         round.matchedIds = [...round.matchedIds, rid];
         round.selectedLeft = null;
         round.wrongPair = null;
+        const allDone = round.matchedIds.length >= round.leftItems.length;
+        triggerCompletionPop(allDone ? ui('All Pairs Matched!', 'सभी जोड़े सही मिलान!') : ui('Matched!', 'सही मिलान!'));
       } else {
         round.wrongPair = { left: round.selectedLeft, right: rid };
         round.selectedLeft = null;
@@ -9745,6 +9958,13 @@ function bindEvents(): void {
         dp.cardsReviewed += 1;
         saveQuickRevState(state.quickRev);
         recordTodayStudyActivity();
+        if (status === 'known') {
+          triggerCompletionPop(
+            dp.cardsReviewed === 10
+              ? ui('Daily 10-Card Goal Complete!', 'दैनिक 10 कार्ड लक्ष्य पूर्ण!')
+              : ui('Card Mastered!', 'कार्ड याद हो गया!'),
+          );
+        }
       }
       if (topic) recordTopicAttempt(state.qrSubjectId, chId, topic, status === 'known');
       state.qrCardFlipped = false;
@@ -9771,6 +9991,9 @@ function bindEvents(): void {
       dp.cardsReviewed += 1;
       saveQuickRevState(state.quickRev);
       recordTodayStudyActivity();
+      if (status === 'known') {
+        triggerCompletionPop(ui('Review Complete!', 'रिवीज़न पूर्ण!'));
+      }
       if (topic) recordTopicAttempt(subId, chId, topic, status === 'known');
       state.qrDueFlipped = false;
       if (status === 'revise') state.qrDueIdx++;
@@ -9902,6 +10125,7 @@ function bindEvents(): void {
         recordQuickRevMistake(sp.subjectId, curM.chapterId || sp.chapterId, curM);
       } else {
         clearQuickRevMistake(`${sp.subjectId}_${curM.chapterId || 1}_${hashStr(curM.question.slice(0, 80))}`);
+        triggerCompletionPop(ui('Correct!', 'सही उत्तर!'));
       }
       renderApp();
     });
@@ -9916,6 +10140,7 @@ function bindEvents(): void {
   document.querySelectorAll<HTMLButtonElement>('[data-web-qr-master]').forEach((btn) => {
     btn.addEventListener('click', () => {
       clearQuickRevMistake(btn.dataset.webQrMaster || '');
+      triggerCompletionPop(ui('Mistake Mastered!', 'त्रुटि सुधार पूर्ण!'));
       renderApp();
     });
   });
@@ -10594,6 +10819,7 @@ function bindEvents(): void {
               recordQuickRevMistake(t.subjectId, m.chapterId || 1, m);
             } else {
               clearQuickRevMistake(`${t.subjectId}_${m.chapterId || 1}_${hashStr(m.question.slice(0, 80))}`);
+              triggerCompletionPop(ui('Correct Answer!', 'सही उत्तर!'));
             }
           }
         }
@@ -10768,6 +10994,19 @@ async function init(): Promise<void> {
     ]);
     recordTodayStudyActivity();
     registerNativeAiCallbacks();
+    const bridgeForPoll = getNativeBridge();
+    noticeSyncManager.startBackgroundPolling(
+      15 * 60 * 1000,
+      (res) => {
+        state.notices = res.notices;
+        state.noticesLastSynced = res.syncedAtIso;
+        state.noticesSyncSource = res.source;
+        if (state.tab === 'dashboard' || state.noticesDrawerOpen) renderApp();
+      },
+      bridgeForPoll && typeof bridgeForPoll.fetchOfficialBsebNotices === 'function'
+        ? () => bridgeForPoll.fetchOfficialBsebNotices!()
+        : undefined,
+    );
     renderApp();
     window.setInterval(() => {
       if (state.tab !== 'dashboard') return;

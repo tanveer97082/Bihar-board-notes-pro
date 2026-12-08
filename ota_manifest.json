@@ -1,6 +1,6 @@
 {
-  "bundleVersion": "2026.12.07-17",
-  "generatedAt": "2026-12-08T22:55:19Z",
+  "bundleVersion": "2026.12.07-19",
+  "generatedAt": "2026-12-08T23:22:05Z",
   "repo": "tanveer97082/Bihar-board-notes-pro",
   "branch": "main",
   "fileCount": 99,
@@ -8,8 +8,8 @@
     {
       "path": "exam_portal.html",
       "sourcePath": "android/app/src/main/assets/exam_portal.html",
-      "sha256": "02b268c7b00a874336367ea96d5fa7a616e02a5bc6146cc5d9f66472e4660c20",
-      "size": 461069
+      "sha256": "b3c7674cc732dc4ad6994c14f3c2c7c5fa4ccc285335b72a2a58a0376ec59358",
+      "size": 472277
     },
     {
       "path": "notes_data/biology/ch01.json",
@@ -110,8 +110,8 @@
     {
       "path": "notes_data/bseb_2027_notices.json",
       "sourcePath": "android/app/src/main/assets/notes_data/bseb_2027_notices.json",
-      "sha256": "b0a5891564fc27a054fabc4569ff4f9c69d804fedf14c6b8b4b4309aa5a2f8a3",
-      "size": 6975
+      "sha256": "d5d8d58b8921046d43d755ee04ee45b0b0710f000034c4ba3730e7e33c86d0b1",
+      "size": 9830
     },
     {
       "path": "notes_data/chemistry/ch01.json",
