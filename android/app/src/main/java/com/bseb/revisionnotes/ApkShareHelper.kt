@@ -16,7 +16,7 @@ import java.io.File
 object ApkShareHelper {
 
     private const val SHARED_APK_DIR = "shared_apk"
-    private const val SHARED_APK_NAME = "Bihar_Board_Notes_Pro.apk"
+    private const val SHARED_APK_NAME = "BSEB_Topper_Studio.apk"
 
     suspend fun prepareInstalledApk(context: Context): File = withContext(Dispatchers.IO) {
         val appInfo = context.packageManager.getApplicationInfo(context.packageName, 0)
@@ -49,16 +49,16 @@ object ApkShareHelper {
     fun launchApkShareChooser(context: Context, apkFile: File) {
         val authority = "${context.packageName}.fileprovider"
         val apkUri = FileProvider.getUriForFile(context, authority, apkFile)
-        val shareText = "BSEB Notes Studio (Class 12 Bihar Board Offline Notes, 2011–2026 PYQs, Model Sets & Quick Revision)"
+        val shareText = "BSEB Topper Studio — Class 12 Bihar Board Offline Notes, 2011–2026 PYQs, 2027 Model Sets & Quick Revision"
         val sendIntent = Intent(Intent.ACTION_SEND).apply {
             type = "application/vnd.android.package-archive"
             putExtra(Intent.EXTRA_STREAM, apkUri)
-            putExtra(Intent.EXTRA_SUBJECT, "Bihar Board Notes Pro APK")
+            putExtra(Intent.EXTRA_SUBJECT, "BSEB Topper Studio APK")
             putExtra(Intent.EXTRA_TEXT, shareText)
             clipData = ClipData.newRawUri(SHARED_APK_NAME, apkUri)
             addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
         }
-        val chooser = Intent.createChooser(sendIntent, "Share BSEB Notes Studio APK").apply {
+        val chooser = Intent.createChooser(sendIntent, "Share BSEB Topper Studio APK").apply {
             addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
         }
         context.startActivity(chooser)

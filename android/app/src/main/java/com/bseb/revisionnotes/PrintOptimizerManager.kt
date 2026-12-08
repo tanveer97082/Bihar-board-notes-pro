@@ -172,7 +172,7 @@ object PrintOptimizerManager {
             sb.append("<link rel=\"stylesheet\" href=\"https://fonts.googleapis.com/css2?family=Kalam:wght@400;700&amp;display=swap\"/>")
         }
         val docSubjectTitle = if (useEnglish) subject.nameEnglish else subject.nameHindi
-        sb.append("<title>").append(escapeHtml(docSubjectTitle)).append(" — BSEB Notes Studio</title>")
+        sb.append("<title>").append(escapeHtml(docSubjectTitle)).append(" — BSEB Topper Studio</title>")
         sb.append("<style>").append(buildCss(state, safePxPerMmX, safePxPerMmY, isUrdu, useHandwritten)).append("</style></head><body>")
 
         val modeClass = if (state.realPhysicalScale) "real-1to1" else "fit-width"
@@ -442,13 +442,13 @@ object PrintOptimizerManager {
             "${escapeHtml(subject.nameHindi)} · ${escapeHtml(chapter.unitLabel)} · ${escapeHtml(chapter.bsebMarksRange)}"
         }
         val footerLeft = when {
-            isUrdu -> "بہار بورڈ جماعت ۱۲ ${escapeHtml(subject.nameHindi)} · سبق ${chapter.id}"
-            useEnglish -> "BSEB Class 12 ${escapeHtml(subject.nameEnglish)} · Chapter ${chapter.id}"
-            else -> "BSEB कक्षा 12 ${escapeHtml(subject.nameHindi)} · अध्याय ${chapter.id}"
+            isUrdu -> "BSEB Topper Studio · ${escapeHtml(subject.nameHindi)} · سبق ${chapter.id}"
+            useEnglish -> "BSEB Topper Studio · Class 12 ${escapeHtml(subject.nameEnglish)} · Ch ${chapter.id}"
+            else -> "BSEB Topper Studio · कक्षा 12 ${escapeHtml(subject.nameHindi)} · अध्याय ${chapter.id}"
         }
         val footerRight = listOfNotNull(
             state.studentFooterLabel.takeIf { it.isNotBlank() }?.let(::escapeHtml),
-            if (isUrdu) "۲۰۱۱ تا ۲۰۲۶ سابقہ سوالات · آف لائن A4 پرنٹ" else "2011–2026 PYQs · Offline A4 Print Ready"
+            if (isUrdu) "۲۰۱۱ تا ۲۰۲۶ سابقہ سوالات · ۲۰۲۷ متوقع · آف لائن A4" else "2011–2026 PYQs · 2027 Expected · A4 Print"
         ).joinToString(" · ")
 
         return """

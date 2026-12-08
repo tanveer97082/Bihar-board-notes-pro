@@ -1,32 +1,393 @@
 package com.bseb.revisionnotes;
 
 import android.app.Activity;
+import android.content.ContentValues;
 import android.content.Context;
+import android.content.Intent;
+import android.graphics.Canvas;
+import android.graphics.Color;
+import android.graphics.pdf.PdfDocument;
+import android.net.Uri;
+import android.os.Build;
+import android.os.Environment;
+import android.os.Handler;
+import android.os.Looper;
 import android.print.PrintAttributes;
 import android.print.PrintDocumentAdapter;
 import android.print.PrintJob;
 import android.print.PrintManager;
+import android.provider.MediaStore;
 import android.util.Log;
 import android.webkit.WebView;
 import android.widget.Toast;
 
+import androidx.core.content.FileProvider;
+
+import org.json.JSONArray;
+import org.json.JSONObject;
+
+import java.io.ByteArrayOutputStream;
+import java.io.File;
+import java.io.FileOutputStream;
+import java.io.IOException;
+import java.io.OutputStream;
+import java.util.ArrayList;
+import java.util.List;
 import java.util.Map;
 import java.util.WeakHashMap;
+import java.util.concurrent.ExecutorService;
+import java.util.concurrent.Executors;
+import java.util.function.Consumer;
 import java.util.function.IntConsumer;
-import android.os.Handler;
-import android.os.Looper;
 
 /**
- * Sends the paginated Notes WebView to Android's native A4 print pipeline.
+ * Handles three A4 PDF pipelines for BSEB Topper Studio:
+ * 1. Silent direct A4 PDF download into Downloads/BSEB_Topper_Studio/ (NO system print dialog)
+ * 2. Silent A4 PDF generation + direct FileProvider share sheet (application/pdf)
+ * 3. Optional Android System Print dialog via PrintManager
  */
 public final class PdfExportHelper {
 
     private static final String TAG = "PdfExportHelper";
+    private static final String DOWNLOADS_SUBFOLDER = "BSEB_Topper_Studio";
     private static final long PRINT_JOB_POLL_INTERVAL_MS = 1000L;
+    private static final int A4_PORTRAIT_W_PT = 595;
+    private static final int A4_PORTRAIT_H_PT = 842;
     private static final Map<WebView, PrintRequest> ACTIVE_PRINTS = new WeakHashMap<>();
     private static final Handler MAIN_HANDLER = new Handler(Looper.getMainLooper());
+    private static final ExecutorService IO_EXECUTOR = Executors.newSingleThreadExecutor();
 
     private PdfExportHelper() {
+    }
+
+    public static void downloadWebViewPdfSilently(
+            Activity activity,
+            WebView webView,
+            String fileName,
+            boolean isLandscape,
+            Consumer<String> onSuccess,
+            Consumer<String> onError
+    ) {
+        String safeFile = sanitizePdfFileName(fileName);
+        renderWebViewToA4PdfBytes(activity, webView, isLandscape, pdfBytes -> {
+            IO_EXECUTOR.execute(() -> {
+                try {
+                    String savedDisplayPath = savePdfBytesToDownloads(activity, safeFile, pdfBytes);
+                    MAIN_HANDLER.post(() -> {
+                        if (!activity.isFinishing() && !activity.isDestroyed() && onSuccess != null) {
+                            onSuccess.accept(savedDisplayPath);
+                        }
+                    });
+                } catch (Exception ex) {
+                    Log.e(TAG, "Failed saving silent A4 PDF to Downloads", ex);
+                    MAIN_HANDLER.post(() -> {
+                        if (onError != null) {
+                            onError.accept(ex.getLocalizedMessage() != null ? ex.getLocalizedMessage() : "Could not save PDF to Downloads.");
+                        }
+                    });
+                }
+            });
+        }, onError);
+    }
+
+    public static void shareWebViewPdf(
+            Activity activity,
+            WebView webView,
+            String fileName,
+            boolean isLandscape,
+            Consumer<String> onError
+    ) {
+        String safeFile = sanitizePdfFileName(fileName);
+        renderWebViewToA4PdfBytes(activity, webView, isLandscape, pdfBytes -> {
+            IO_EXECUTOR.execute(() -> {
+                try {
+                    File sharedDir = new File(activity.getCacheDir(), "shared_pdfs");
+                    if (!sharedDir.exists() && !sharedDir.mkdirs()) {
+                        throw new IOException("Unable to create shared PDF folder.");
+                    }
+                    // Keep cache clean
+                    File[] existing = sharedDir.listFiles();
+                    if (existing != null) {
+                        for (File old : existing) {
+                            if (old.isFile() && old.getName().endsWith(".pdf")) {
+                                //noinspection ResultOfMethodCallIgnored
+                                old.delete();
+                            }
+                        }
+                    }
+                    File outFile = new File(sharedDir, safeFile);
+                    try (FileOutputStream fos = new FileOutputStream(outFile)) {
+                        fos.write(pdfBytes);
+                        fos.flush();
+                    }
+                    MAIN_HANDLER.post(() -> {
+                        if (activity.isFinishing() || activity.isDestroyed()) return;
+                        try {
+                            Uri uri = FileProvider.getUriForFile(
+                                    activity,
+                                    activity.getPackageName() + ".fileprovider",
+                                    outFile
+                            );
+                            Intent shareIntent = new Intent(Intent.ACTION_SEND);
+                            shareIntent.setType("application/pdf");
+                            shareIntent.putExtra(Intent.EXTRA_STREAM, uri);
+                            shareIntent.putExtra(Intent.EXTRA_SUBJECT, safeFile.replace(".pdf", "") + " — BSEB Topper Studio");
+                            shareIntent.putExtra(Intent.EXTRA_TEXT, "Bihar Board Class 12 A4 Study Notes PDF — generated with BSEB Topper Studio.");
+                            shareIntent.addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION);
+                            activity.startActivity(Intent.createChooser(shareIntent, "Share Notes PDF"));
+                        } catch (Exception ex) {
+                            Log.e(TAG, "Failed launching PDF share sheet", ex);
+                            if (onError != null) {
+                                onError.accept("Could not open share sheet for PDF.");
+                            }
+                        }
+                    });
+                } catch (Exception ex) {
+                    Log.e(TAG, "Failed preparing PDF for share", ex);
+                    MAIN_HANDLER.post(() -> {
+                        if (onError != null) {
+                            onError.accept(ex.getLocalizedMessage() != null ? ex.getLocalizedMessage() : "Could not prepare PDF for sharing.");
+                        }
+                    });
+                }
+            });
+        }, onError);
+    }
+
+    private static void renderWebViewToA4PdfBytes(
+            Activity activity,
+            WebView webView,
+            boolean isLandscape,
+            Consumer<byte[]> onPdfReady,
+            Consumer<String> onError
+    ) {
+        if (activity == null || webView == null || activity.isFinishing() || activity.isDestroyed()) {
+            if (onError != null) onError.accept("Notes view is unavailable. Please reopen the chapter and try again.");
+            return;
+        }
+
+        waitForPaginationReady(webView, 45, expectedPageCount -> {
+            if (activity.isFinishing() || activity.isDestroyed()) return;
+            collectPageRectsAndRender(activity, webView, isLandscape, onPdfReady, onError);
+        }, () -> {
+            // Even if pagination marker isn't present, fall back to measuring DOM height
+            if (activity.isFinishing() || activity.isDestroyed()) return;
+            collectPageRectsAndRender(activity, webView, isLandscape, onPdfReady, onError);
+        });
+    }
+
+    private static void collectPageRectsAndRender(
+            Activity activity,
+            WebView webView,
+            boolean isLandscape,
+            Consumer<byte[]> onPdfReady,
+            Consumer<String> onError
+    ) {
+        String measureJs =
+                "(function(){"
+                        + "var pages = Array.from(document.querySelectorAll('.preview-page'));"
+                        + "var docW = Math.max(document.documentElement.scrollWidth || 0, document.body ? document.body.scrollWidth : 0, window.innerWidth || 1);"
+                        + "var docH = Math.max(document.documentElement.scrollHeight || 0, document.body ? document.body.scrollHeight : 0, window.innerHeight || 1);"
+                        + "var rects = [];"
+                        + "if (pages.length > 0) {"
+                        + "  var sy = window.scrollY || document.documentElement.scrollTop || 0;"
+                        + "  var sx = window.scrollX || document.documentElement.scrollLeft || 0;"
+                        + "  for (var i = 0; i < pages.length; i++) {"
+                        + "    var r = pages[i].getBoundingClientRect();"
+                        + "    if (r.width > 10 && r.height > 10) {"
+                        + "      rects.push({left: Math.max(0, r.left + sx), top: Math.max(0, r.top + sy), width: r.width, height: r.height});"
+                        + "    }"
+                        + "  }"
+                        + "}"
+                        + "return JSON.stringify({docW: docW, docH: docH, rects: rects});"
+                        + "})()";
+
+        webView.evaluateJavascript(measureJs, rawResult -> {
+            if (activity.isFinishing() || activity.isDestroyed()) return;
+            try {
+                String jsonStr = unquoteJsString(rawResult);
+                JSONObject meta = new JSONObject(jsonStr);
+                double docW = Math.max(1.0, meta.optDouble("docW", webView.getWidth()));
+                double docH = Math.max(1.0, meta.optDouble("docH", webView.getContentHeight()));
+                JSONArray rectsJson = meta.optJSONArray("rects");
+
+                int pageW = isLandscape ? A4_PORTRAIT_H_PT : A4_PORTRAIT_W_PT;
+                int pageH = isLandscape ? A4_PORTRAIT_W_PT : A4_PORTRAIT_H_PT;
+
+                @SuppressWarnings("deprecation")
+                float webScale = webView.getScale();
+                if (webScale <= 0f) {
+                    webScale = activity.getResources().getDisplayMetrics().density;
+                }
+
+                List<PageSlice> slices = new ArrayList<>();
+                if (rectsJson != null && rectsJson.length() > 0) {
+                    for (int i = 0; i < rectsJson.length(); i++) {
+                        JSONObject r = rectsJson.optJSONObject(i);
+                        if (r == null) continue;
+                        int leftPx = Math.max(0, Math.round((float) r.optDouble("left", 0) * webScale));
+                        int topPx = Math.max(0, Math.round((float) r.optDouble("top", 0) * webScale));
+                        int widthPx = Math.max(1, Math.round((float) r.optDouble("width", docW) * webScale));
+                        int heightPx = Math.max(1, Math.round((float) r.optDouble("height", docH) * webScale));
+                        slices.add(new PageSlice(leftPx, topPx, widthPx, heightPx));
+                    }
+                } else {
+                    int totalW = Math.max(1, Math.round((float) docW * webScale));
+                    int totalH = Math.max(1, Math.round((float) docH * webScale));
+                    int sliceH = Math.max(1, Math.round(totalW * ((float) pageH / (float) pageW)));
+                    for (int y = 0; y < totalH; y += sliceH) {
+                        int h = Math.min(sliceH, totalH - y);
+                        slices.add(new PageSlice(0, y, totalW, h));
+                    }
+                }
+
+                if (slices.isEmpty()) {
+                    if (onError != null) onError.accept("No A4 pages found to export.");
+                    return;
+                }
+
+                int viewW = Math.max(1, webView.getWidth());
+                int viewH = Math.max(1, webView.getHeight());
+                int origScrollX = webView.getScrollX();
+                int origScrollY = webView.getScrollY();
+
+                PdfDocument pdfDocument = new PdfDocument();
+                try {
+                    for (int i = 0; i < slices.size(); i++) {
+                        PageSlice slice = slices.get(i);
+                        PdfDocument.PageInfo pageInfo = new PdfDocument.PageInfo.Builder(pageW, pageH, i + 1).create();
+                        PdfDocument.Page page = pdfDocument.startPage(pageInfo);
+                        Canvas canvas = page.getCanvas();
+                        // Strictly Pure White #FFFFFF page background regardless of AMOLED app theme
+                        canvas.drawColor(Color.WHITE);
+
+                        float fitScale = Math.min(
+                                (float) pageW / (float) Math.max(1, slice.widthPx),
+                                (float) pageH / (float) Math.max(1, slice.heightPx)
+                        );
+                        float offsetX = Math.max(0f, (pageW - slice.widthPx * fitScale) * 0.5f);
+
+                        // Render vertical viewport bands so tall A4 pages never clip against screen height
+                        for (int stripY = 0; stripY < slice.heightPx; stripY += viewH) {
+                            int stripH = Math.min(viewH, slice.heightPx - stripY);
+                            for (int stripX = 0; stripX < slice.widthPx; stripX += viewW) {
+                                int stripW = Math.min(viewW, slice.widthPx - stripX);
+                                webView.scrollTo(slice.leftPx + stripX, slice.topPx + stripY);
+
+                                int saveCount = canvas.save();
+                                float dstLeft = offsetX + stripX * fitScale;
+                                float dstTop = stripY * fitScale;
+                                float dstRight = offsetX + (stripX + stripW) * fitScale;
+                                float dstBottom = (stripY + stripH) * fitScale;
+                                canvas.clipRect(dstLeft, dstTop, dstRight, dstBottom);
+                                canvas.translate(dstLeft, dstTop);
+                                canvas.scale(fitScale, fitScale);
+                                webView.draw(canvas);
+                                canvas.restoreToCount(saveCount);
+                            }
+                        }
+
+                        pdfDocument.finishPage(page);
+                    }
+                } finally {
+                    webView.scrollTo(origScrollX, origScrollY);
+                }
+
+                ByteArrayOutputStream baos = new ByteArrayOutputStream();
+                pdfDocument.writeTo(baos);
+                pdfDocument.close();
+                onPdfReady.accept(baos.toByteArray());
+            } catch (Exception ex) {
+                Log.e(TAG, "Error rendering silent A4 PDF", ex);
+                if (onError != null) {
+                    onError.accept("Could not render A4 PDF: " + (ex.getLocalizedMessage() != null ? ex.getLocalizedMessage() : "Unknown error"));
+                }
+            }
+        });
+    }
+
+    private static String savePdfBytesToDownloads(Context context, String safeFileName, byte[] pdfBytes) throws IOException {
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
+            ContentValues values = new ContentValues();
+            values.put(MediaStore.Downloads.DISPLAY_NAME, safeFileName);
+            values.put(MediaStore.Downloads.MIME_TYPE, "application/pdf");
+            values.put(MediaStore.Downloads.RELATIVE_PATH, Environment.DIRECTORY_DOWNLOADS + File.separator + DOWNLOADS_SUBFOLDER);
+            values.put(MediaStore.Downloads.IS_PENDING, 1);
+
+            Uri uri = context.getContentResolver().insert(MediaStore.Downloads.EXTERNAL_CONTENT_URI, values);
+            if (uri == null) {
+                throw new IOException("Unable to create PDF file in Downloads.");
+            }
+            try {
+                try (OutputStream os = context.getContentResolver().openOutputStream(uri)) {
+                    if (os == null) {
+                        throw new IOException("Unable to open output stream for PDF.");
+                    }
+                    os.write(pdfBytes);
+                    os.flush();
+                }
+                ContentValues publish = new ContentValues();
+                publish.put(MediaStore.Downloads.IS_PENDING, 0);
+                context.getContentResolver().update(uri, publish, null, null);
+                return "Downloads/" + DOWNLOADS_SUBFOLDER + "/" + safeFileName;
+            } catch (Exception ex) {
+                context.getContentResolver().delete(uri, null, null);
+                throw (ex instanceof IOException) ? (IOException) ex : new IOException(ex);
+            }
+        } else {
+            File baseDir = Environment.getExternalStoragePublicDirectory(Environment.DIRECTORY_DOWNLOADS);
+            File targetDir = new File(baseDir, DOWNLOADS_SUBFOLDER);
+            if (!targetDir.exists() && !targetDir.mkdirs()) {
+                // Fallback to app-specific Downloads folder on legacy devices without storage permission
+                File appDownloads = context.getExternalFilesDir(Environment.DIRECTORY_DOWNLOADS);
+                targetDir = new File(appDownloads != null ? appDownloads : context.getFilesDir(), DOWNLOADS_SUBFOLDER);
+                if (!targetDir.exists() && !targetDir.mkdirs()) {
+                    throw new IOException("Unable to create Downloads folder.");
+                }
+            }
+            File outFile = new File(targetDir, safeFileName);
+            try (FileOutputStream fos = new FileOutputStream(outFile)) {
+                fos.write(pdfBytes);
+                fos.flush();
+            }
+            return "Downloads/" + DOWNLOADS_SUBFOLDER + "/" + outFile.getName();
+        }
+    }
+
+    private static String sanitizePdfFileName(String raw) {
+        String name = (raw == null || raw.trim().isEmpty()) ? "BSEB_Topper_Studio_Notes_A4.pdf" : raw.trim();
+        name = name.replaceAll("[^A-Za-z0-9._-]", "_");
+        if (!name.toLowerCase().endsWith(".pdf")) {
+            name = name + ".pdf";
+        }
+        return name;
+    }
+
+    private static String unquoteJsString(String raw) {
+        if (raw == null) return "{}";
+        String trimmed = raw.trim();
+        if (trimmed.length() >= 2 && trimmed.startsWith("\"") && trimmed.endsWith("\"")) {
+            try {
+                return new JSONArray("[" + trimmed + "]").getString(0);
+            } catch (Exception ignored) {
+                return trimmed.substring(1, trimmed.length() - 1).replace("\\\"", "\"");
+            }
+        }
+        return trimmed;
+    }
+
+    private static final class PageSlice {
+        final int leftPx;
+        final int topPx;
+        final int widthPx;
+        final int heightPx;
+
+        PageSlice(int leftPx, int topPx, int widthPx, int heightPx) {
+            this.leftPx = leftPx;
+            this.topPx = topPx;
+            this.widthPx = widthPx;
+            this.heightPx = heightPx;
+        }
     }
 
     public static void printWebView(
@@ -53,7 +414,7 @@ public final class PdfExportHelper {
             ACTIVE_PRINTS.put(webView, request);
         }
 
-        String safeJob = jobName == null || jobName.trim().isEmpty() ? "BSEB_Notes_A4" : jobName;
+        String safeJob = jobName == null || jobName.trim().isEmpty() ? "BSEB_Topper_Studio_A4" : jobName;
         waitForPaginationReady(webView, 60, expectedPageCount -> {
             if (activity.isFinishing() || activity.isDestroyed()) {
                 releasePrint(webView, request);

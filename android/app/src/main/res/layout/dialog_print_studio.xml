@@ -46,36 +46,64 @@
                 android:textSize="16sp" />
         </LinearLayout>
 
-        <!-- Primary Print & Save A4 PDF Actions Moved to Top Bar (Zero Cost Banner) -->
+        <!-- Primary Direct Silent Download A4 PDF, Share Notes PDF & System Print Actions -->
         <LinearLayout
             android:id="@+id/studioExportActions"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:layout_marginBottom="10dp"
-            android:orientation="horizontal">
+            android:orientation="vertical">
 
-            <com.google.android.material.button.MaterialButton
-                android:id="@+id/btnSilentA4Pdf"
-                android:layout_width="0dp"
-                android:layout_height="42dp"
-                android:layout_marginEnd="6dp"
-                android:layout_weight="1"
-                android:text="@string/btn_save_silent_pdf"
-                android:textColor="@color/pure_white"
-                android:textSize="12sp"
-                android:textStyle="bold"
-                app:backgroundTint="@color/brand_topbar"
-                app:cornerRadius="8dp" />
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:orientation="horizontal">
+
+                <com.google.android.material.button.MaterialButton
+                    android:id="@+id/btnSilentA4Pdf"
+                    android:layout_width="0dp"
+                    android:layout_height="44dp"
+                    android:layout_marginEnd="6dp"
+                    android:layout_weight="1"
+                    android:insetTop="0dp"
+                    android:insetBottom="0dp"
+                    android:paddingStart="6dp"
+                    android:paddingEnd="6dp"
+                    android:text="@string/btn_save_silent_pdf"
+                    android:textColor="@color/pure_white"
+                    android:textSize="11.5sp"
+                    android:textStyle="bold"
+                    app:backgroundTint="@color/brand_topbar"
+                    app:cornerRadius="8dp" />
+
+                <com.google.android.material.button.MaterialButton
+                    android:id="@+id/btnShareNotesPdf"
+                    android:layout_width="0dp"
+                    android:layout_height="44dp"
+                    android:layout_weight="1"
+                    android:insetTop="0dp"
+                    android:insetBottom="0dp"
+                    android:paddingStart="6dp"
+                    android:paddingEnd="6dp"
+                    android:text="@string/btn_share_notes_pdf"
+                    android:textColor="@color/pure_white"
+                    android:textSize="11.5sp"
+                    android:textStyle="bold"
+                    app:backgroundTint="#0F766E"
+                    app:cornerRadius="8dp" />
+            </LinearLayout>
 
             <com.google.android.material.button.MaterialButton
                 android:id="@+id/btnPrintManagerPdf"
                 style="@style/Widget.Material3.Button.OutlinedButton"
-                android:layout_width="0dp"
-                android:layout_height="42dp"
-                android:layout_weight="1"
+                android:layout_width="match_parent"
+                android:layout_height="38dp"
+                android:layout_marginTop="6dp"
+                android:insetTop="0dp"
+                android:insetBottom="0dp"
                 android:text="@string/btn_print_pdf"
                 android:textColor="@color/brand_topbar"
-                android:textSize="12sp"
+                android:textSize="11.5sp"
                 android:textStyle="bold"
                 app:cornerRadius="8dp"
                 app:strokeColor="@color/brand_topbar" />

@@ -88,6 +88,8 @@ object AppPreferences {
     private const val KEY_LAST_KNOWN_REMOTE_TAG = "last_known_remote_tag"
     private const val KEY_DISMISSED_APK_TAG = "dismissed_apk_tag"
     private const val KEY_LAST_APK_AUTO_CHECK_MS = "last_apk_auto_check_ms"
+    private const val KEY_READY_APK_PATH = "ready_apk_file_path"
+    private const val KEY_READY_APK_TAG = "ready_apk_tag"
     private const val KEY_OTA_BUNDLE_VERSION = "ota_bundle_version"
     private const val KEY_OTA_LAST_SYNCED_MS = "ota_last_synced_ms"
     private const val KEY_STUDY_MEDIUM = "study_medium"
@@ -290,6 +292,26 @@ object AppPreferences {
 
     fun setLastApkAutoCheckMs(context: Context, timestampMs: Long) {
         prefs(context).edit().putLong(KEY_LAST_APK_AUTO_CHECK_MS, timestampMs).apply()
+    }
+
+    fun getReadyApkPath(context: Context): String =
+        prefs(context).getString(KEY_READY_APK_PATH, "").orEmpty()
+
+    fun getReadyApkTag(context: Context): String =
+        prefs(context).getString(KEY_READY_APK_TAG, "").orEmpty()
+
+    fun setReadyApkInfo(context: Context, filePath: String, tag: String) {
+        prefs(context).edit()
+            .putString(KEY_READY_APK_PATH, filePath.trim())
+            .putString(KEY_READY_APK_TAG, tag.trim())
+            .apply()
+    }
+
+    fun clearReadyApkInfo(context: Context) {
+        prefs(context).edit()
+            .remove(KEY_READY_APK_PATH)
+            .remove(KEY_READY_APK_TAG)
+            .apply()
     }
 
     fun getThemeMode(context: Context): AppThemeMode {

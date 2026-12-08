@@ -145,7 +145,7 @@ class MainActivity : AppCompatActivity() {
                     is ApkInstallResult.NeedsUnknownSourcesPermission -> {
                         Toast.makeText(
                             this,
-                            "Please allow 'Install unknown apps' for Bihar Board Notes Pro to finish updating.",
+                            "Please allow 'Install unknown apps' for BSEB Topper Studio to finish updating.",
                             Toast.LENGTH_LONG
                         ).show()
                     }
@@ -199,8 +199,8 @@ class MainActivity : AppCompatActivity() {
                     activeUnitId = initialSummary.units.firstOrNull()?.id.orEmpty()
                 }
                 loadDashboardPortal()
-                runBackgroundOtaSync()
-                runStartupApkUpdateCheck()
+                refreshUpdateReadyBanner()
+                runUnifiedStartupUpdateCheck()
             } catch (ex: kotlinx.coroutines.CancellationException) {
                 throw ex
             } catch (ex: Exception) {
@@ -289,6 +289,7 @@ class MainActivity : AppCompatActivity() {
             } else if (dashboardWebViewReady) {
                 binding.dashboardWebView.evaluateJavascript("if (window.refreshDashboard) window.refreshDashboard();", null)
             }
+            refreshUpdateReadyBanner()
         }
     }
 
@@ -407,6 +408,8 @@ class MainActivity : AppCompatActivity() {
             btn.strokeColor = ColorStateList.valueOf(borderColor)
         }
         binding.btnOpenPrintStudio.backgroundTintList = ColorStateList.valueOf(brandSolid)
+        binding.btnQuickSharePdf.setTextColor(accentColor)
+        binding.btnQuickSharePdf.strokeColor = ColorStateList.valueOf(accentColor)
         binding.btnExitFullScreen.backgroundTintList = ColorStateList.valueOf(brandSolid)
 
         renderNotesSubjectsLanding()
@@ -699,6 +702,17 @@ class MainActivity : AppCompatActivity() {
         setSafeClickListener(binding.btnOpenSettings, "Open Settings") {
             openSettingsScreen()
         }
+        val installBannerClick: () -> Unit = {
+            val ready = GitHubUpdater.getDownloadedReadyApk(this)
+            if (ready != null) {
+                launchReadyApkInstall(ready.first)
+            } else {
+                refreshUpdateReadyBanner()
+            }
+        }
+        setSafeClickListener(binding.btnBannerInstallUpdate, "Install ready update", installBannerClick)
+        setSafeClickListener(binding.updateReadyBanner, "Install ready update", installBannerClick)
+        refreshUpdateReadyBanner()
     }
 
     private fun shareInstalledApkFromMain() {
@@ -742,6 +756,9 @@ class MainActivity : AppCompatActivity() {
         binding.btnOpenMultiChapterPicker.text = if (isEn) "☑ Multi" else "☑ कई अध्याय"
         binding.btnOpenFullBook.text = if (isEn) "Full Book" else "पूरी पुस्तक"
         binding.btnOpenPrintStudio.text = if (isEn) "🖨️ Print Studio" else "🖨️ प्रिंट स्टूडियो"
+        binding.btnQuickDownloadPdf.text = if (isEn) "📥 PDF" else "📥 PDF"
+        binding.btnQuickSharePdf.text = if (isEn) "📤 Share" else "📤 शेयर"
+        binding.btnBannerInstallUpdate.text = if (isEn) "Install" else "इंस्टॉल"
         binding.btnJumpTheory.text = if (isEn) "Theory" else "थ्योरी"
         binding.btnJumpTables.text = if (isEn) "Tables & SVGs" else "सारणी व चित्र"
         binding.btnJumpPyqs.text = if (isEn) "2011–2026 PYQs" else "2011–2026 PYQ"
@@ -1186,6 +1203,14 @@ class MainActivity : AppCompatActivity() {
 
         setSafeClickListener(binding.btnOpenPrintStudio, "Open Print Studio") {
             showPrintStudioModal()
+        }
+
+        setSafeClickListener(binding.btnQuickDownloadPdf, "Download A4 PDF") {
+            runWhenNotesReady { triggerA4SaveExport() }
+        }
+
+        setSafeClickListener(binding.btnQuickSharePdf, "Share Notes PDF") {
+            runWhenNotesReady { triggerA4ShareExport() }
         }
 
         setSafeClickListener(binding.btnJumpTheory, "Open theory") {
@@ -2282,10 +2307,16 @@ class MainActivity : AppCompatActivity() {
             runWhenNotesReady { triggerPrintManagerExport() }
         }
 
-        setSafeClickListener(modalBinding.btnSilentA4Pdf, "Export A4 PDF") {
+        setSafeClickListener(modalBinding.btnSilentA4Pdf, "Download A4 PDF") {
             AppPreferences.savePrintState(this, printState)
             dialog.dismiss()
             runWhenNotesReady { triggerA4SaveExport() }
+        }
+
+        setSafeClickListener(modalBinding.btnShareNotesPdf, "Share Notes PDF") {
+            AppPreferences.savePrintState(this, printState)
+            dialog.dismiss()
+            runWhenNotesReady { triggerA4ShareExport() }
         }
 
         dialog.setOnDismissListener {
@@ -2398,15 +2429,60 @@ class MainActivity : AppCompatActivity() {
 
     private fun triggerA4SaveExport() {
         if (!notesDocumentReady || activeSubject?.chapters.isNullOrEmpty()) {
-            showActionError("Select an available chapter before exporting.")
+            showActionError("Select an available chapter before downloading PDF.")
             return
         }
+        val fileName = buildExportFileName()
         Toast.makeText(
             this,
-            "Choose “Save as PDF” in the Android print dialog to save this A4 document.",
-            Toast.LENGTH_LONG
+            if (printState.studyMedium == StudyMedium.ENGLISH) {
+                "Saving A4 PDF to Downloads/BSEB_Topper_Studio/…"
+            } else {
+                "A4 PDF सीधे Downloads/BSEB_Topper_Studio/ में सेव हो रहा है…"
+            },
+            Toast.LENGTH_SHORT
         ).show()
-        triggerPrintManagerExport()
+        PdfExportHelper.downloadWebViewPdfSilently(
+            this,
+            binding.notesWebView,
+            fileName,
+            printState.isLandscape,
+            { savedPath ->
+                Toast.makeText(
+                    this,
+                    "✓ Saved: $savedPath",
+                    Toast.LENGTH_LONG
+                ).show()
+            },
+            { errorMsg ->
+                showActionError(errorMsg)
+            }
+        )
+    }
+
+    private fun triggerA4ShareExport() {
+        if (!notesDocumentReady || activeSubject?.chapters.isNullOrEmpty()) {
+            showActionError("Select an available chapter before sharing PDF.")
+            return
+        }
+        val fileName = buildExportFileName()
+        Toast.makeText(
+            this,
+            if (printState.studyMedium == StudyMedium.ENGLISH) {
+                "Preparing Notes PDF to share…"
+            } else {
+                "शेयर करने के लिए नोट्स PDF तैयार हो रहा है…"
+            },
+            Toast.LENGTH_SHORT
+        ).show()
+        PdfExportHelper.shareWebViewPdf(
+            this,
+            binding.notesWebView,
+            fileName,
+            printState.isLandscape
+        ) { errorMsg ->
+            showActionError(errorMsg)
+        }
     }
 
     private fun runWhenNotesReady(action: () -> Unit) {
@@ -2849,8 +2925,28 @@ class MainActivity : AppCompatActivity() {
         fun exportA4PdfFromWeb() {
             runOnUiThread {
                 if (isFinishing || isDestroyed) return@runOnUiThread
-                runUiSafely("Export A4 PDF") {
-                    runWhenNotesReady { triggerPrintManagerExport() }
+                runUiSafely("Download A4 PDF") {
+                    runWhenNotesReady { triggerA4SaveExport() }
+                }
+            }
+        }
+
+        @JavascriptInterface
+        fun downloadA4PdfFromWeb() {
+            runOnUiThread {
+                if (isFinishing || isDestroyed) return@runOnUiThread
+                runUiSafely("Download A4 PDF") {
+                    runWhenNotesReady { triggerA4SaveExport() }
+                }
+            }
+        }
+
+        @JavascriptInterface
+        fun shareA4PdfFromWeb() {
+            runOnUiThread {
+                if (isFinishing || isDestroyed) return@runOnUiThread
+                runUiSafely("Share Notes PDF") {
+                    runWhenNotesReady { triggerA4ShareExport() }
                 }
             }
         }
@@ -2893,36 +2989,77 @@ class MainActivity : AppCompatActivity() {
         }
     }
 
-    private fun runBackgroundOtaSync() {
-        lifecycleScope.launch(Dispatchers.IO) {
-            try {
-                val result = OtaBundleManager.checkAndSyncOtaBundle(this@MainActivity)
-                if (result.status == OtaSyncResult.Status.UPDATED) {
-                    withContext(Dispatchers.Main) {
-                        if (isFinishing || isDestroyed) return@withContext
-                        reloadAllPortalsAfterOtaUpdate(
-                            updatedBundleVersion = result.bundleVersion,
-                            toastMessage = "Updated notes & study UI (${result.updatedFileCount} files synced)."
-                        )
-                    }
-                }
-            } catch (ex: Exception) {
-                Log.d("MainActivity", "Silent OTA sync skipped: ${ex.message}")
+    private fun refreshUpdateReadyBanner() {
+        val ready = GitHubUpdater.getDownloadedReadyApk(this)
+        if (ready != null) {
+            val isEn = printState.studyMedium == StudyMedium.ENGLISH
+            binding.tvUpdateReadyLabel.text = if (isEn) {
+                "📦 Install Update Ready (${ready.second})"
+            } else {
+                "📦 नया अपडेट इंस्टॉल के लिए तैयार (${ready.second})"
+            }
+            binding.updateReadyBanner.visibility = View.VISIBLE
+        } else {
+            binding.updateReadyBanner.visibility = View.GONE
+        }
+    }
+
+    private fun launchReadyApkInstall(apkFile: File) {
+        pendingInstallApkFile = apkFile
+        when (val installRes = GitHubUpdater.installApk(this, apkFile)) {
+            ApkInstallResult.InstallerLaunched -> {
+                pendingInstallApkFile = null
+            }
+            is ApkInstallResult.NeedsUnknownSourcesPermission -> {
+                Toast.makeText(
+                    this,
+                    "Allow 'Install unknown apps' for BSEB Topper Studio to finish updating.",
+                    Toast.LENGTH_LONG
+                ).show()
+                unknownSourcesLauncher.launch(installRes.settingsIntent)
+            }
+            is ApkInstallResult.Error -> {
+                showActionError(installRes.message)
             }
         }
     }
 
-    private fun runStartupApkUpdateCheck() {
-        if (!GitHubUpdater.shouldRunStartupCheck(this)) return
+    private fun runUnifiedStartupUpdateCheck() {
         lifecycleScope.launch {
+            var otaSummary = "Notes & UI bundle checked"
+            try {
+                val otaResult = withContext(Dispatchers.IO) {
+                    OtaBundleManager.checkAndSyncOtaBundle(this@MainActivity)
+                }
+                if (otaResult.status == OtaSyncResult.Status.UPDATED) {
+                    otaSummary = "✓ Silent OTA updated (${otaResult.updatedFileCount} files synced to ${otaResult.bundleVersion})"
+                    if (!isFinishing && !isDestroyed) {
+                        reloadAllPortalsAfterOtaUpdate(
+                            updatedBundleVersion = otaResult.bundleVersion,
+                            toastMessage = "Silent OTA applied (${otaResult.updatedFileCount} files synced)."
+                        )
+                    }
+                } else if (otaResult.status == OtaSyncResult.Status.UP_TO_DATE) {
+                    otaSummary = "✓ Notes & UI bundle is up to date (${otaResult.bundleVersion})"
+                }
+            } catch (ex: Exception) {
+                Log.d("MainActivity", "Silent OTA sync skipped: ${ex.message}")
+            }
+
+            if (!GitHubUpdater.shouldRunStartupCheck(this@MainActivity)) return@launch
             try {
                 AppPreferences.setLastApkAutoCheckMs(this@MainActivity, System.currentTimeMillis())
-                val result = GitHubUpdater.checkLatestRelease(this@MainActivity)
+                val apkResult = GitHubUpdater.checkLatestRelease(this@MainActivity)
                 if (isFinishing || isDestroyed) return@launch
-                if (result is UpdateCheckResult.UpdateAvailable) {
+                if (apkResult is UpdateCheckResult.UpdateAvailable) {
+                    val readyExisting = GitHubUpdater.getDownloadedReadyApk(this@MainActivity)
+                    if (readyExisting != null && readyExisting.second.equals(apkResult.release.tagName, ignoreCase = true)) {
+                        refreshUpdateReadyBanner()
+                        return@launch
+                    }
                     val dismissedTag = AppPreferences.getDismissedApkTag(this@MainActivity)
-                    if (dismissedTag.equals(result.release.tagName, ignoreCase = true)) return@launch
-                    showStartupApkUpdateDialog(result.release)
+                    if (dismissedTag.equals(apkResult.release.tagName, ignoreCase = true)) return@launch
+                    showUnifiedUpdatePopup(apkResult.release, otaSummary)
                 }
             } catch (ex: Exception) {
                 Log.d("MainActivity", "Startup APK update check skipped: ${ex.message}")
@@ -2930,95 +3067,68 @@ class MainActivity : AppCompatActivity() {
         }
     }
 
-    private fun showStartupApkUpdateDialog(release: GitHubReleaseInfo) {
+    private fun showUnifiedUpdatePopup(release: GitHubReleaseInfo, otaSummary: String) {
         if (isFinishing || isDestroyed) return
         val sizeMb = if (release.apkSizeBytes > 0L) {
             String.format(java.util.Locale.US, "%.1f MB", release.apkSizeBytes / (1024.0 * 1024.0))
         } else {
             "APK"
         }
-        val notesPreview = release.releaseNotes.take(360)
+        val notesPreview = release.releaseNotes.take(320)
+        val message = buildString {
+            append("1. Silent OTA (Notes & UI):\n")
+            append(otaSummary)
+            append("\n\n2. App APK Update (${release.tagName} · $sizeMb):\n")
+            append(notesPreview)
+            append("\n\nDownload runs in the background so you can keep studying. Once ready, an “Install Update Ready” banner will appear across all screens.")
+        }
         MaterialAlertDialogBuilder(this)
-            .setTitle("Update Available (${release.tagName})")
-            .setMessage(
-                "A newer version of Bihar Board Notes Pro is ready ($sizeMb).\n\n" +
-                    notesPreview +
-                    "\n\nTap Update Now to download and install directly in-app."
-            )
-            .setNegativeButton("Later") { _, _ ->
+            .setTitle("BSEB Topper Studio — Update Available")
+            .setMessage(message)
+            .setNeutralButton("Hide") { dialog, _ ->
                 AppPreferences.setDismissedApkTag(this, release.tagName)
+                dialog.dismiss()
             }
-            .setPositiveButton("Update Now") { _, _ ->
-                startInAppApkDownloadAndInstall(release)
+            .setNegativeButton("Sync OTA") { _, _ ->
+                lifecycleScope.launch(Dispatchers.IO) {
+                    val res = OtaBundleManager.checkAndSyncOtaBundle(this@MainActivity)
+                    withContext(Dispatchers.Main) {
+                        if (isFinishing || isDestroyed) return@withContext
+                        if (res.status == OtaSyncResult.Status.UPDATED) {
+                            reloadAllPortalsAfterOtaUpdate(res.bundleVersion, "OTA synced (${res.updatedFileCount} files).")
+                        } else {
+                            Toast.makeText(this@MainActivity, res.message, Toast.LENGTH_SHORT).show()
+                        }
+                    }
+                }
+            }
+            .setPositiveButton("Download APK") { _, _ ->
+                startBackgroundApkDownload(release)
             }
             .show()
     }
 
-    private fun startInAppApkDownloadAndInstall(release: GitHubReleaseInfo) {
+    private fun startBackgroundApkDownload(release: GitHubReleaseInfo) {
         if (isFinishing || isDestroyed) return
-        val dp = resources.displayMetrics.density
-        val pad = (20 * dp).roundToInt()
-        val progressBar = ProgressBar(this, null, android.R.attr.progressBarStyleHorizontal).apply {
-            isIndeterminate = false
-            max = 100
-            progress = 0
-        }
-        val statusText = TextView(this).apply {
-            text = "Downloading ${release.apkName}…"
-            setPadding(0, 0, 0, (10 * dp).roundToInt())
-        }
-        val container = LinearLayout(this).apply {
-            orientation = LinearLayout.VERTICAL
-            setPadding(pad, pad, pad, pad)
-            addView(statusText)
-            addView(progressBar)
-        }
-
-        val progressDialog = MaterialAlertDialogBuilder(this)
-            .setTitle("Downloading Update (${release.tagName})")
-            .setView(container)
-            .setCancelable(false)
-            .create()
-        progressDialog.show()
+        Toast.makeText(
+            this,
+            "Downloading ${release.tagName} in background… Keep studying!",
+            Toast.LENGTH_SHORT
+        ).show()
 
         lifecycleScope.launch {
-            val result = GitHubUpdater.downloadApk(this@MainActivity, release) { percent, downloaded, total ->
-                runOnUiThread {
-                    if (isFinishing || isDestroyed) return@runOnUiThread
-                    if (percent >= 0) {
-                        progressBar.isIndeterminate = false
-                        progressBar.progress = percent
-                        val dlMb = String.format(java.util.Locale.US, "%.1f", downloaded / (1024.0 * 1024.0))
-                        val totMb = String.format(java.util.Locale.US, "%.1f", total / (1024.0 * 1024.0))
-                        statusText.text = "Downloading ${release.tagName}: $percent% ($dlMb / $totMb MB)"
-                    } else {
-                        progressBar.isIndeterminate = true
-                        val dlMb = String.format(java.util.Locale.US, "%.1f", downloaded / (1024.0 * 1024.0))
-                        statusText.text = "Downloading ${release.tagName}: $dlMb MB…"
-                    }
-                }
+            val result = GitHubUpdater.downloadApk(this@MainActivity, release) { _, _, _ ->
+                // Silent background download so study screen is never blocked
             }
             if (isFinishing || isDestroyed) return@launch
-            progressDialog.dismiss()
-
             result.onSuccess { apkFile ->
-                pendingInstallApkFile = apkFile
-                when (val installRes = GitHubUpdater.installApk(this@MainActivity, apkFile)) {
-                    ApkInstallResult.InstallerLaunched -> {
-                        pendingInstallApkFile = null
-                    }
-                    is ApkInstallResult.NeedsUnknownSourcesPermission -> {
-                        Toast.makeText(
-                            this@MainActivity,
-                            "Allow 'Install unknown apps' to finish updating.",
-                            Toast.LENGTH_LONG
-                        ).show()
-                        unknownSourcesLauncher.launch(installRes.settingsIntent)
-                    }
-                    is ApkInstallResult.Error -> {
-                        showActionError(installRes.message)
-                    }
-                }
+                AppPreferences.setReadyApkInfo(this@MainActivity, apkFile.absolutePath, release.tagName)
+                refreshUpdateReadyBanner()
+                Toast.makeText(
+                    this@MainActivity,
+                    "📦 Update ${release.tagName} downloaded! Tap the top banner to install anytime.",
+                    Toast.LENGTH_LONG
+                ).show()
             }.onFailure { err ->
                 showActionError(err.localizedMessage ?: "APK download failed. Please try again.")
             }

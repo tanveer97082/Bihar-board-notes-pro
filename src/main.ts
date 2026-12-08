@@ -568,6 +568,10 @@ const state = {
   otaProgress: 0,
   otaStatusText: '',
   latestRelease: null as WebReleaseInfo | null,
+  unifiedUpdateModalOpen: false,
+  updateReadyBannerTag: '',
+  updateReadyBannerUrl: '',
+  pdfStatusToast: '',
   subjectsIndex: [] as SubjectSummary[],
   subjectCache: new Map<string, SubjectFull>(),
   modelPapers: [] as ModelPaper[],
@@ -939,7 +943,11 @@ function readabilityLabel(fontPx: number): string {
 }
 
 function getActiveTabBarTitle(): string {
-  return ui('Bihar Board Notes Pro', 'बिहार बोर्ड नोट्स प्रो');
+  return 'BSEB Topper Studio';
+}
+
+function getBrandMiniLogoSvg(): string {
+  return `<svg width="24" height="24" viewBox="0 0 108 108" aria-hidden="true" style="flex-shrink:0;border-radius:6px;box-shadow:0 1px 3px rgba(0,0,0,0.22);"><rect width="108" height="108" rx="20" fill="#0B5D56"/><path d="M54,18 L79,28 L79,54 C79,71 67,83 54,90 C41,83 29,71 29,54 L29,28 Z" fill="#0F766E" stroke="#F8FAFC" stroke-width="3"/><path d="M54,48 C48,44 41,44 36,46 L36,68 C42,66 48,66 54,70 Z" fill="#FFFFFF"/><path d="M54,48 C60,44 67,44 72,46 L72,68 C66,66 60,66 54,70 Z" fill="#E6FFFA"/><path d="M54,23 L56.8,31 L65,31.2 L58.4,36 L60.8,43.8 L54,39.2 L47.2,43.8 L49.6,36 L43,31.2 L51.2,31 Z" fill="#F59E0B"/></svg>`;
 }
 
 // ==================== A4 NOTES RENDERER ====================
@@ -1330,12 +1338,15 @@ function buildNotesReaderBarHtml(sub: SubjectFull): string {
       </div>
 
       <div class="notes-utility-row">
-        <button type="button" class="utility-btn primary" id="btnNotesPrintStudio">🖨️ ${ui('Print Studio & PDF', 'प्रिंट स्टूडियो व PDF')}</button>
-        <button type="button" class="utility-btn" id="btnToggleInlinePrint">🎛️ ${ui('Quick Format', 'फ़ॉर्मेट')} ${state.inlinePrintBarOpen ? '▴' : '▾'}</button>
+        <button type="button" class="utility-btn primary" id="btnNotesPrintStudio">🖨️ ${ui('Print Studio', 'प्रिंट स्टूडियो')}</button>
+        <button type="button" class="utility-btn accent" id="btnQuickDownloadPdf">📥 ${ui('PDF', 'PDF')}</button>
+        <button type="button" class="utility-btn" id="btnQuickSharePdf">📤 ${ui('Share', 'शेयर')}</button>
+        <button type="button" class="utility-btn" id="btnToggleInlinePrint">🎛️ ${ui('Format', 'फ़ॉर्मेट')} ${state.inlinePrintBarOpen ? '▴' : '▾'}</button>
         <button type="button" class="utility-btn ${state.chapterSearchOpen ? 'accent' : ''}" id="btnToggleChapterSearch">🔍 ${ui('Search', 'खोजें')}</button>
         <button type="button" class="utility-btn ${isBookmarked ? 'bookmarked' : ''}" id="btnBookmarkChapter">${isBookmarked ? ui('★ Saved', '★ सहेजा') : ui('☆ Bookmark', '☆ बुकमार्क')}</button>
         <button type="button" class="utility-btn" data-notes-jump="pyqs">🎯 ${ui('PYQs', 'PYQ')}</button>
       </div>
+      ${state.pdfStatusToast ? `<div style="margin-top:6px;padding:6px 10px;border-radius:8px;background:var(--brand-soft);color:var(--brand-dark);font-size:11.6px;font-weight:700;">${esc(state.pdfStatusToast)}</div>` : ''}
 
       ${inlinePrintBarHtml}
 
@@ -2906,7 +2917,7 @@ async function buildQuestionPoolSession(
           state.modelPaperBanks.set(subjectId, arr);
           return arr;
         }));
-      for (const mp of papers) {
+      for (const mp of papers || []) {
         (mp.mcqs || []).forEach((m) => pushMcq(m, m.chapterId, m.chapterTitle, 'board', 'board'));
         (mp.shortQuestions || []).forEach((s) => pushShort(s, s.chapterId, s.chapterTitle));
         (mp.longQuestions || []).forEach((l) => pushLong(l, l.chapterId, l.chapterTitle));
@@ -3532,6 +3543,33 @@ function submitActiveTest(): void {
   renderApp();
 }
 
+function getSubjectChapterProgress(sub: SubjectSummary): {
+  completedCount: number;
+  totalChapters: number;
+  pct: number;
+  avgAccuracy: number;
+  byChapter: Record<number, { correct: number; total: number; pct: number }>;
+} {
+  const totalChapters = Math.max(1, sub.chapterSummaries.length);
+  const byChapter: Record<number, { correct: number; total: number; pct: number }> = {};
+  let sumCorrect = 0;
+  let sumTotal = 0;
+
+  Object.values(state.analytics.chapterStats || {}).forEach((st) => {
+    if (st.subjectId === sub.id && st.total > 0) {
+      const chPct = Math.round((st.correct / Math.max(1, st.total)) * 100);
+      byChapter[st.chapterId] = { correct: st.correct, total: st.total, pct: chPct };
+      sumCorrect += st.correct;
+      sumTotal += st.total;
+    }
+  });
+
+  const completedCount = sub.chapterSummaries.filter((c) => Boolean(byChapter[c.id])).length;
+  const pct = Math.min(100, Math.round((completedCount / totalChapters) * 100));
+  const avgAccuracy = sumTotal > 0 ? Math.round((sumCorrect / sumTotal) * 100) : 0;
+  return { completedCount, totalChapters, pct, avgAccuracy, byChapter };
+}
+
 function renderTestsTabHtml(): string {
   if (state.activeTest) return renderLiveCbtHtml(state.activeTest);
 
@@ -3555,6 +3593,7 @@ function renderTestsTabHtml(): string {
               const bp = getBoardBlueprint(sub.id);
               const subSetsCount = catalog.filter((c) => c.subjectId === sub.id).length;
               const subSavedCount = state.savedQuestions.filter((q) => q.subjectId === sub.id).length;
+              const prog = getSubjectChapterProgress(sub);
               const displayTitle = isUr
                 ? `اردو (Urdu)`
                 : `${sub.nameHindi} (${sub.nameEnglish})`;
@@ -3564,6 +3603,15 @@ function renderTestsTabHtml(): string {
                   <div class="test-sub-blueprint">${bp.totalMarks} ${ui('Marks', 'अंक')} · 3h 15m · ${bp.mcqTotal}→${bp.mcqCap} MCQ · ${bp.shortTotal}→${bp.shortCap} (2M) · ${bp.longTotal}→${bp.longCap} (5M)</div>
                   <div class="test-sub-meta">
                     ${sub.units.length} ${ui('Units', 'इकाइयाँ')} · ${sub.chapterSummaries.length} ${ui('Chapters', 'अध्याय')} · ${subSetsCount} ${ui('Offline Sets', 'ऑफ़लाइन सेट')}${subSavedCount ? ` · ★ ${subSavedCount} ${ui('Saved', 'सहेजे')}` : ''}
+                  </div>
+                  <div class="sub-progress-wrap" aria-label="${prog.completedCount} of ${prog.totalChapters} chapters tested">
+                    <div class="sub-progress-head">
+                      <span>${ui('Chapter Progress', 'अध्याय प्रगति')}: ${prog.completedCount} / ${prog.totalChapters} ${ui('Tested', 'पूर्ण')}${prog.avgAccuracy > 0 ? ` · ${prog.avgAccuracy}% ${ui('Acc', 'सटीकता')}` : ''}</span>
+                      <span class="sub-progress-pct">${prog.pct}%</span>
+                    </div>
+                    <div class="sub-progress-track">
+                      <div class="sub-progress-fill ${prog.pct >= 100 ? 'complete' : ''}" style="width:${prog.pct}%;"></div>
+                    </div>
                   </div>
                 </button>
               `;
@@ -3593,6 +3641,7 @@ function renderTestsTabHtml(): string {
   const isUr = sub.id === 'urdu';
   const useEn = useEnglishFor(sub.id);
   const bp = getBoardBlueprint(sub.id);
+  const prog = getSubjectChapterProgress(sub);
   const subCatalog = catalog.filter((c) => c.subjectId === sub.id);
   const subSaved = state.savedQuestions.filter((q) => q.subjectId === sub.id);
   const selectedChCount = state.testHubSelectedChapters.size;
@@ -3693,6 +3742,15 @@ function renderTestsTabHtml(): string {
           </div>
         </div>
         <button type="button" class="btn btn-sm" id="btnTestHubPrintScope">📄 ${ui('Print Selected A4 Paper', 'चयनित A4 पेपर प्रिंट')}</button>
+        <div class="sub-progress-wrap" style="margin-top:4px;">
+          <div class="sub-progress-head">
+            <span>${ui('Chapters Completed in Tests', 'टेस्ट में पूर्ण अध्याय')}: ${prog.completedCount} / ${prog.totalChapters}${prog.avgAccuracy > 0 ? ` · ${ui('Avg Accuracy', 'औसत सटीकता')}: ${prog.avgAccuracy}%` : ''}</span>
+            <span class="sub-progress-pct">${prog.pct}%</span>
+          </div>
+          <div class="sub-progress-track">
+            <div class="sub-progress-fill ${prog.pct >= 100 ? 'complete' : ''}" style="width:${prog.pct}%;"></div>
+          </div>
+        </div>
       </div>
 
       <div class="panel-card">
@@ -3713,6 +3771,7 @@ function renderTestsTabHtml(): string {
               const unitChapters = sub.chapterSummaries.filter((c) => unit.chapterIds.includes(c.id));
               const expanded = state.testHubExpandedUnits.has(unit.id);
               const selectedInUnit = unitChapters.filter((c) => state.testHubSelectedChapters.has(c.id)).length;
+              const testedInUnit = unitChapters.filter((c) => Boolean(prog.byChapter[c.id])).length;
               const allInUnitSelected = unitChapters.length > 0 && selectedInUnit === unitChapters.length;
               const unitTitle = isUr
                 ? `${unit.roman} — ${unit.titleHindi}`
@@ -3724,7 +3783,7 @@ function renderTestsTabHtml(): string {
                     <button type="button" class="unit-expand-btn" data-toggle-hub-unit="${esc(unit.id)}">
                       <div>
                         <div style="font-size:13px;font-weight:800;color:var(--ink);">${esc(unitTitle)}</div>
-                        <div style="font-size:11.2px;color:var(--muted);">${unitChapters.length} ${ui('Chapters', 'अध्याय')} · ${esc(unit.bsebWeightage)}${selectedInUnit > 0 ? ` · ${selectedInUnit} ${ui('selected', 'चयनित')}` : ''}</div>
+                        <div style="font-size:11.2px;color:var(--muted);">${unitChapters.length} ${ui('Chapters', 'अध्याय')} · ${testedInUnit}/${unitChapters.length} ${ui('Tested', 'पूर्ण')} · ${esc(unit.bsebWeightage)}${selectedInUnit > 0 ? ` · ${selectedInUnit} ${ui('selected', 'चयनित')}` : ''}</div>
                       </div>
                       <span style="font-size:12px;color:var(--muted);font-weight:800;">${expanded ? '▲' : '▼'}</span>
                     </button>
@@ -3735,13 +3794,24 @@ function renderTestsTabHtml(): string {
                           ${unitChapters
                             .map((ch) => {
                               const checked = state.testHubSelectedChapters.has(ch.id);
+                              const chProg = prog.byChapter[ch.id];
+                              const chTagCls = chProg
+                                ? chProg.pct >= 75
+                                  ? 'strong'
+                                  : chProg.pct >= 50
+                                    ? 'practice'
+                                    : 'weak'
+                                : '';
                               const chName = isUr
                                 ? `سبق ${ch.id}: ${ch.titleHindi}`
                                 : `Ch ${ch.id}: ${useEn && ch.titleEnglish ? ch.titleEnglish : ch.titleHindi}`;
                               return `
                                 <label class="ch-check-item">
-                                  <input type="checkbox" class="hub-ch-check" value="${ch.id}" ${checked ? 'checked' : ''} />
-                                  <span><strong>${esc(chName)}</strong> <span style="color:var(--muted);font-size:11.2px;">· ${esc(ch.bsebMarksRange)}</span></span>
+                                  <span class="ch-check-main">
+                                    <input type="checkbox" class="hub-ch-check" value="${ch.id}" ${checked ? 'checked' : ''} />
+                                    <span><strong>${esc(chName)}</strong> <span style="color:var(--muted);font-size:11.2px;">· ${esc(ch.bsebMarksRange)}</span></span>
+                                  </span>
+                                  ${chProg ? `<span class="ch-done-tag ${chTagCls}">✓ ${chProg.pct}%</span>` : ''}
                                 </label>
                               `;
                             })
@@ -4076,7 +4146,7 @@ function renderShareApkModalHtml(): string {
     <div class="modal-backdrop ${state.shareApkModalOpen ? 'open' : ''}" id="shareApkModalBackdrop">
       <div class="settings-modal" role="dialog" aria-label="${ui('Share App (APK)', 'ऐप शेयर करें (APK)')}">
         <div class="modal-head">
-          <div class="modal-title">📤 ${ui('Share BSEB Notes Studio (APK)', 'BSEB Notes Studio शेयर करें (APK)')}</div>
+          <div class="modal-title">📤 ${ui('Share BSEB Topper Studio (APK)', 'BSEB Topper Studio शेयर करें (APK)')}</div>
           <button type="button" class="modal-close" id="btnCloseShareApkModal">✕</button>
         </div>
         <div class="settings-card" style="margin-bottom:0;">
@@ -4164,7 +4234,7 @@ function renderSettingsModalHtml(): string {
             <span style="font-size:11px;font-weight:800;padding:3px 8px;border-radius:999px;background:var(--brand-soft);color:var(--brand-dark);">v${INSTALLED_VERSION_NAME} · Build ${INSTALLED_VERSION_CODE}</span>
           </div>
           <div style="font-size:11.5px;color:var(--muted);margin-top:5px;line-height:1.45;">
-            ${ui('Share the offline Bihar Board Notes Pro APK with classmates, sync live OTA notes & practice sets, or check GitHub Releases.', 'दोस्तों के साथ ऑफ़लाइन APK शेयर करें, लाइव OTA नोट्स सिंक करें या GitHub रिलीज़ जांचें।')}
+            ${ui('Share the offline BSEB Topper Studio APK with classmates, sync live OTA notes & practice sets, or check GitHub Releases.', 'दोस्तों के साथ ऑफ़लाइन BSEB Topper Studio APK शेयर करें, लाइव OTA नोट्स सिंक करें या GitHub रिलीज़ जांचें।')}
           </div>
 
           <div style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-top:10px;">
@@ -4181,9 +4251,14 @@ function renderSettingsModalHtml(): string {
           }
           ${state.otaStatusText ? `<div style="margin-top:6px;font-size:11.8px;font-weight:700;color:var(--brand);">${esc(state.otaStatusText)}</div>` : ''}
 
-          <button type="button" class="btn btn-sm" id="btnManualGitHubCheck" style="width:100%;margin-top:9px;" ${state.updateChecking ? 'disabled' : ''}>
-            ${state.updateChecking ? ui('Checking GitHub Releases...', 'GitHub पर जांच हो रही है...') : `🔄 ${ui('Check APK Releases on GitHub', 'GitHub पर APK अपडेट जांचें')}`}
-          </button>
+          <div style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-top:9px;">
+            <button type="button" class="btn btn-sm" id="btnManualGitHubCheck" ${state.updateChecking ? 'disabled' : ''}>
+              ${state.updateChecking ? ui('Checking...', 'जांच हो रही...') : `🔄 ${ui('Check Updates', 'अपडेट जांचें')}`}
+            </button>
+            <button type="button" class="btn btn-sm" id="btnOpenUnifiedUpdatePopup">
+              📦 ${ui('Update Center', 'अपडेट सेंटर')}
+            </button>
+          </div>
           ${state.updateStatusText ? `<div style="margin-top:7px;font-size:11.8px;color:var(--muted);">${esc(state.updateStatusText)}</div>` : ''}
           ${
             rel
@@ -4191,9 +4266,9 @@ function renderSettingsModalHtml(): string {
                   <div style="font-weight:800;font-size:12.8px;">${esc(rel.releaseName)} (${esc(rel.tagName)})${rel.publishedAt ? ` · ${esc(rel.publishedAt)}` : ''}</div>
                   <div style="font-size:11.4px;color:var(--brand);font-weight:700;margin-top:2px;">APK: ${esc(rel.apkName)} (${formatFileBytes(rel.apkSizeBytes)})</div>
                   <div style="font-size:11.6px;color:var(--muted);margin-top:5px;white-space:pre-wrap;">${esc(rel.releaseNotes)}</div>
-                  <a href="${esc(rel.apkDownloadUrl)}" download="${esc(rel.apkName)}" class="btn btn-ok btn-sm" style="width:100%;margin-top:9px;text-decoration:none;">
-                    ⬇ ${ui('Download & Install Update (.apk)', 'अपडेट डाउनलोड और इंस्टॉल करें (.apk)')}
-                  </a>
+                  <button type="button" class="btn btn-ok btn-sm" id="btnDownloadApkBgSettings" style="width:100%;margin-top:9px;">
+                    ⬇ ${ui('Prepare Update in Background (.apk)', 'बैकग्राउंड में अपडेट तैयार करें (.apk)')}
+                  </button>
                 </div>`
               : ''
           }
@@ -4215,9 +4290,10 @@ function renderPrintStudioModalHtml(): string {
             <div class="modal-title">🖨️ ${ui('Print & A4 PDF Studio', 'प्रिंट एवं A4 PDF स्टूडियो')}</div>
             <button type="button" class="modal-close" id="btnClosePrintModal">✕</button>
           </div>
-          <div class="print-topbar-actions" style="width:100%;">
-            <button type="button" class="btn btn-primary btn-sm" style="flex:1;" id="btnModalExportPdf">📄 ${ui('Save / Print A4 PDF', 'A4 PDF सेव / प्रिंट')}</button>
-            <button type="button" class="btn btn-sm" style="flex:1;" id="btnModalSystemPrint">🖨️ ${ui('System Print', 'सिस्टम प्रिंट')}</button>
+          <div class="print-topbar-actions" style="width:100%;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px;">
+            <button type="button" class="btn btn-primary btn-sm" id="btnModalExportPdf">📥 ${ui('Download A4 PDF', 'A4 PDF डाउनलोड')}</button>
+            <button type="button" class="btn btn-ok btn-sm" id="btnModalSharePdf">📤 ${ui('Share Notes PDF', 'नोट्स PDF शेयर')}</button>
+            <button type="button" class="btn btn-sm" style="grid-column:1/-1;" id="btnModalSystemPrint">🖨️ ${ui('System Print', 'सिस्टम प्रिंट')}</button>
           </div>
         </div>
 
@@ -4713,6 +4789,48 @@ function renderBottomSheetPickerHtml(): string {
   `;
 }
 
+function renderUnifiedUpdateModalHtml(): string {
+  const rel = state.latestRelease;
+  return `
+    <div class="modal-backdrop ${state.unifiedUpdateModalOpen ? 'open' : ''}" id="unifiedUpdateModalBackdrop">
+      <div class="settings-modal" role="dialog" aria-label="${ui('BSEB Topper Studio Update Center', 'BSEB Topper Studio अपडेट सेंटर')}">
+        <div class="modal-head">
+          <div class="modal-title">📦 ${ui('BSEB Topper Studio — Updates (OTA + APK)', 'BSEB Topper Studio — अपडेट (OTA + APK)')}</div>
+          <button type="button" class="modal-close" id="btnHideUnifiedUpdateModal" title="${ui('Hide', 'छिपाएँ')}">✕</button>
+        </div>
+
+        <div class="settings-card">
+          <h3 style="margin:0 0 5px;">⚡ ${ui('1. Silent OTA Sync (Notes & UI)', '1. साइलेंट OTA सिंक (नोट्स और UI)')}</h3>
+          <div style="font-size:12px;color:var(--muted);line-height:1.45;">
+            ${esc(state.otaStatusText || ui('Updates chapter notes, 2027 question sets, and UI silently without reinstalling the APK.', 'बिना APK रीइंस्टॉल किए नोट्स, 2027 प्रश्न सेट और UI को तुरंत अपडेट करता है।'))}
+          </div>
+          <button type="button" class="btn btn-primary btn-sm" id="btnPopupSyncOta" style="width:100%;margin-top:8px;" ${state.otaChecking ? 'disabled' : ''}>
+            ${state.otaChecking ? `⏳ ${ui('Syncing OTA...', 'OTA सिंक हो रहा...')}` : `⚡ ${ui('Sync OTA Silently Now', 'अभी OTA सिंक करें')}`}
+          </button>
+        </div>
+
+        <div class="settings-card" style="margin-bottom:0;">
+          <h3 style="margin:0 0 5px;">📲 ${ui('2. App APK Update (Background Download)', '2. ऐप APK अपडेट (बैकग्राउंड डाउनलोड)')}</h3>
+          ${
+            rel
+              ? `<div style="font-size:12.4px;font-weight:800;color:var(--ink);">${esc(rel.releaseName)} (${esc(rel.tagName)}) · ${formatFileBytes(rel.apkSizeBytes)}</div>
+                 <div style="font-size:11.6px;color:var(--muted);margin-top:4px;white-space:pre-wrap;line-height:1.45;">${esc(rel.releaseNotes.slice(0, 260))}</div>
+                 <div style="display:flex;gap:8px;margin-top:10px;">
+                   <button type="button" class="btn btn-ok btn-sm" style="flex:1;" id="btnPopupDownloadApkBg">⬇ ${ui('Download in Background', 'बैकग्राउंड में डाउनलोड करें')}</button>
+                   <button type="button" class="btn btn-sm" id="btnPopupHideBtn">${ui('Hide', 'छिपाएँ')}</button>
+                 </div>`
+              : `<div style="font-size:12px;color:var(--muted);line-height:1.45;">${esc(state.updateStatusText || ui('Installed version is up to date. Tap Check Releases to scan GitHub.', 'इंस्टॉल संस्करण अप-टू-डेट है। जांच के लिए नीचे टैप करें।'))}</div>
+                 <div style="display:flex;gap:8px;margin-top:10px;">
+                   <button type="button" class="btn btn-primary btn-sm" style="flex:1;" id="btnPopupCheckRelease">🔄 ${ui('Check Releases', 'रिलीज़ जांचें')}</button>
+                   <button type="button" class="btn btn-sm" id="btnPopupHideBtn">${ui('Hide', 'छिपाएँ')}</button>
+                 </div>`
+          }
+        </div>
+      </div>
+    </div>
+  `;
+}
+
 // ==================== MASTER RENDER & EVENT BINDING ====================
 function renderApp(): void {
   const root = document.getElementById('app');
@@ -4732,13 +4850,23 @@ function renderApp(): void {
   root.innerHTML = `
     <div class="app-shell${fullScreenCls}">
       <header class="top-bar no-print">
-        <div class="top-bar-left">
+        <div class="top-bar-left" style="display:flex;align-items:center;gap:8px;">
+          ${getBrandMiniLogoSvg()}
           <div class="top-bar-title">${esc(getActiveTabBarTitle())}</div>
         </div>
         <div class="top-bar-right">
           <button type="button" class="topbar-icon-btn" id="btnOpenSettings" aria-label="${ui('Settings', 'सेटिंग्स')}" title="${ui('Settings & Updates', 'सेटिंग्स एवं अपडेट')}">⚙</button>
         </div>
       </header>
+
+      ${
+        state.updateReadyBannerTag
+          ? `<div class="update-ready-banner no-print" id="updateReadyBanner">
+               <span>📦 ${ui(`Install Update Ready (${state.updateReadyBannerTag})`, `इंस्टॉल अपडेट तैयार (${state.updateReadyBannerTag})`)}</span>
+               <a href="${esc(state.updateReadyBannerUrl || GITHUB_RELEASES_WEB_URL)}" download class="btn btn-sm" style="background:#ffffff;color:#0f4c5c;border:none;font-weight:800;text-decoration:none;padding:4px 12px;">${ui('Install', 'इंस्टॉल')}</a>
+             </div>`
+          : ''
+      }
 
       <main class="main-viewport" id="mainViewport">
         ${viewportHtml}
@@ -4766,6 +4894,7 @@ function renderApp(): void {
       ${renderPrintStudioModalHtml()}
       ${renderSettingsModalHtml()}
       ${renderShareApkModalHtml()}
+      ${renderUnifiedUpdateModalHtml()}
       ${renderBottomSheetPickerHtml()}
       <input type="file" id="hiddenDiagramPicker" accept="image/*" style="display:none;" />
     </div>
@@ -4854,6 +4983,49 @@ function applyWebChapterSearch(rawQuery: string, stepDir: number): void {
   if (countEl) countEl.textContent = label;
 }
 
+function triggerDirectNotesPdfDownload(): void {
+  const bridge = (window as unknown as { AndroidBridge?: { downloadA4PdfFromWeb?: () => void } }).AndroidBridge;
+  if (bridge && typeof bridge.downloadA4PdfFromWeb === 'function') {
+    bridge.downloadA4PdfFromWeb();
+    return;
+  }
+  state.pdfStatusToast = ui(
+    'Preparing Pure-White A4 PDF… Select “Save as PDF” in your browser dialog (on Android APK this saves silently to Downloads/BSEB_Topper_Studio/).',
+    'शुद्ध सफेद A4 PDF तैयार हो रहा है… ब्राउज़र में “Save as PDF” चुनें (Android APK में यह सीधे Downloads/BSEB_Topper_Studio/ में सेव होता है)।',
+  );
+  triggerPrintExport();
+}
+
+async function triggerShareNotesPdf(): Promise<void> {
+  const bridge = (window as unknown as { AndroidBridge?: { shareA4PdfFromWeb?: () => void } }).AndroidBridge;
+  if (bridge && typeof bridge.shareA4PdfFromWeb === 'function') {
+    bridge.shareA4PdfFromWeb();
+    return;
+  }
+  const sub = state.subjectCache.get(state.activeSubjectId);
+  const ch = sub?.chapters.find((c) => c.id === state.activeChapterId) || sub?.chapters[0];
+  const title = ch ? `${sub?.nameEnglish || 'BSEB'} Ch ${ch.id} — ${ch.titleEnglish || ch.titleHindi}` : 'BSEB Topper Studio A4 Notes';
+  if (navigator.share) {
+    try {
+      await navigator.share({
+        title: `${title} — BSEB Topper Studio`,
+        text: `Study ${title} on BSEB Topper Studio (Class 12 NCERT Notes, PYQs & 2027 Expected Questions).`,
+        url: window.location.href,
+      });
+      state.pdfStatusToast = ui('✓ Share sheet opened!', '✓ शेयर शीट खुल गई!');
+      renderApp();
+      return;
+    } catch {
+      // user cancelled
+    }
+  }
+  state.pdfStatusToast = ui(
+    'Opening Pure-White A4 PDF sheet so you can save and share the PDF.',
+    'नोट्स PDF सेव व शेयर करने के लिए शुद्ध सफेद A4 PDF खुल रहा है।',
+  );
+  triggerPrintExport();
+}
+
 function triggerPrintExport(): void {
   const doPrint = () => {
     state.print.realPhysicalScale = false;
@@ -4905,8 +5077,8 @@ function bindEvents(): void {
     if (navigator.share) {
       try {
         await navigator.share({
-          title: 'BSEB Notes Studio — Class 12 Offline APK',
-          text: 'Download Bihar Board Class 12 Notes, 2011–2026 PYQs, 2027 Expected Questions & CBT Tests APK:',
+          title: 'BSEB Topper Studio — Class 12 Offline APK',
+          text: 'Download BSEB Topper Studio (Bihar Board Class 12 Notes, 2011–2026 PYQs, 2027 Expected Questions & CBT Tests APK):',
           url: shareUrl,
         });
         state.shareApkStatusText = ui('Share sheet opened!', 'शेयर शीट खुल गई!');
@@ -5062,14 +5234,16 @@ function bindEvents(): void {
           state.latestRelease = {
             tagName: tag,
             releaseName: (data.name || tag || 'Latest Release').trim(),
-            releaseNotes: (data.body || 'Latest BSEB Notes Studio release.').trim(),
+            releaseNotes: (data.body || 'Latest BSEB Topper Studio release.').trim(),
             publishedAt: (data.published_at || '').slice(0, 10),
-            apkName: apkAsset.name || 'bseb-notes-update.apk',
+            apkName: apkAsset.name || 'BSEB_Topper_Studio_Update.apk',
             apkDownloadUrl: apkAsset.browser_download_url,
             apkSizeBytes: apkAsset.size || 0,
             htmlUrl: data.html_url || '',
           };
           state.updateStatusText = `Release ${tag} found on GitHub Releases.`;
+          state.settingsModalOpen = false;
+          state.unifiedUpdateModalOpen = true;
         }
       }
     } catch (err) {
@@ -5079,6 +5253,39 @@ function bindEvents(): void {
       renderApp();
     }
   });
+
+  // Unified Update Popup (OTA + APK) with explicit Hide button + persistent Install Update Ready banner
+  const hideUnifiedPopup = () => {
+    state.unifiedUpdateModalOpen = false;
+    renderApp();
+  };
+  document.getElementById('btnOpenUnifiedUpdatePopup')?.addEventListener('click', () => {
+    state.settingsModalOpen = false;
+    state.unifiedUpdateModalOpen = true;
+    renderApp();
+  });
+  document.getElementById('btnHideUnifiedUpdateModal')?.addEventListener('click', hideUnifiedPopup);
+  document.getElementById('btnPopupHideBtn')?.addEventListener('click', hideUnifiedPopup);
+  document.getElementById('unifiedUpdateModalBackdrop')?.addEventListener('click', (e) => {
+    if (e.target === e.currentTarget) hideUnifiedPopup();
+  });
+  document.getElementById('btnPopupSyncOta')?.addEventListener('click', () => {
+    document.getElementById('btnWebOtaCheck')?.click();
+  });
+  document.getElementById('btnPopupCheckRelease')?.addEventListener('click', () => {
+    document.getElementById('btnManualGitHubCheck')?.click();
+  });
+  const activateBackgroundApkReady = () => {
+    const rel = state.latestRelease;
+    if (!rel) return;
+    state.unifiedUpdateModalOpen = false;
+    state.settingsModalOpen = false;
+    state.updateReadyBannerTag = rel.tagName;
+    state.updateReadyBannerUrl = rel.apkDownloadUrl;
+    renderApp();
+  };
+  document.getElementById('btnPopupDownloadApkBg')?.addEventListener('click', activateBackgroundApkReady);
+  document.getElementById('btnDownloadApkBgSettings')?.addEventListener('click', activateBackgroundApkReady);
 
   // 4-Tab Bottom Navigation
   document.querySelectorAll<HTMLButtonElement>('[data-tab]').forEach((btn) => {
@@ -5307,6 +5514,12 @@ function bindEvents(): void {
   document.getElementById('btnNotesPrintStudio')?.addEventListener('click', () => {
     state.printModalOpen = true;
     renderApp();
+  });
+  document.getElementById('btnQuickDownloadPdf')?.addEventListener('click', () => {
+    triggerDirectNotesPdfDownload();
+  });
+  document.getElementById('btnQuickSharePdf')?.addEventListener('click', () => {
+    void triggerShareNotesPdf();
   });
 
   // Inline Print Control Bar quick steppers & section toggles
@@ -5606,7 +5819,11 @@ function bindEvents(): void {
   });
   document.getElementById('btnModalExportPdf')?.addEventListener('click', () => {
     state.printModalOpen = false;
-    triggerPrintExport();
+    triggerDirectNotesPdfDownload();
+  });
+  document.getElementById('btnModalSharePdf')?.addEventListener('click', () => {
+    state.printModalOpen = false;
+    void triggerShareNotesPdf();
   });
   document.getElementById('btnModalSystemPrint')?.addEventListener('click', () => {
     state.printModalOpen = false;
@@ -6537,7 +6754,7 @@ async function init(): Promise<void> {
   } catch (err) {
     const root = document.getElementById('app');
     if (root) {
-      root.innerHTML = `<div style="padding:24px;font-family:sans-serif;"><h2>BSEB Notes Studio</h2><p>Unable to load offline notes assets: ${esc(err)}</p></div>`;
+      root.innerHTML = `<div style="padding:24px;font-family:sans-serif;"><h2>BSEB Topper Studio</h2><p>Unable to load offline notes assets: ${esc(err)}</p></div>`;
     }
   }
 }

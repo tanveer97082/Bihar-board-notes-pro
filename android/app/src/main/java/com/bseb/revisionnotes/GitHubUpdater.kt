@@ -89,7 +89,7 @@ object GitHubUpdater {
                 readTimeout = 12000
                 instanceFollowRedirects = true
                 setRequestProperty("Accept", "application/vnd.github+json")
-                setRequestProperty("User-Agent", "BSEB-Notes-Studio-Android/${installedVersion.name}")
+                setRequestProperty("User-Agent", "BSEB-Topper-Studio-Android/${installedVersion.name}")
                 setRequestProperty("Cache-Control", "no-cache")
                 setRequestProperty("Pragma", "no-cache")
             }
@@ -253,7 +253,7 @@ object GitHubUpdater {
                 instanceFollowRedirects = true
                 setRequestProperty(
                     "User-Agent",
-                    "BSEB-Notes-Studio-Android/${context.getInstalledAppVersion().name}"
+                    "BSEB-Topper-Studio-Android/${context.getInstalledAppVersion().name}"
                 )
             }
 
@@ -350,6 +350,23 @@ object GitHubUpdater {
         } catch (ex: Exception) {
             ApkInstallResult.Error(ex.localizedMessage ?: "Failed to launch Android package installer.")
         }
+    }
+
+    fun getDownloadedReadyApk(context: Context): Pair<File, String>? {
+        val path = AppPreferences.getReadyApkPath(context)
+        val tag = AppPreferences.getReadyApkTag(context)
+        if (path.isBlank() || tag.isBlank()) return null
+        val file = File(path)
+        if (!file.isFile || file.length() < 1024L) {
+            AppPreferences.clearReadyApkInfo(context)
+            return null
+        }
+        val installed = context.applicationContext.getInstalledAppVersion()
+        if (!isRemoteVersionNewer(tag, installed.name, installed.code)) {
+            AppPreferences.clearReadyApkInfo(context)
+            return null
+        }
+        return file to tag
     }
 
     fun formatBytes(bytes: Long): String {

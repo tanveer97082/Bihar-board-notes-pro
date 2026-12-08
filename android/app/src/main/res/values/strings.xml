@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="app_name">Bihar Board Notes Pro</string>
-    <string name="app_name_hi">बिहार बोर्ड नोट्स प्रो</string>
+    <string name="app_name">BSEB Topper Studio</string>
+    <string name="app_name_hi">BSEB Topper Studio</string>
     <string name="drawer_subtitle">Class 12 · 7 Subjects Offline</string>
     <string name="nav_dashboard">Dashboard</string>
     <string name="nav_notes">A4 Notes</string>
@@ -17,7 +17,9 @@
     <string name="search_chapters_hint">अध्याय या इकाई खोजें...</string>
     <string name="studio_modal_title">A4 Print Studio</string>
     <string name="btn_print_pdf">प्रिंट / System PDF</string>
-    <string name="btn_save_silent_pdf">सेव / प्रिंट A4 PDF</string>
+    <string name="btn_save_silent_pdf">📥 Download A4 PDF</string>
+    <string name="btn_share_notes_pdf">📤 Share Notes PDF</string>
+    <string name="banner_install_update_ready">📦 Install Update Ready</string>
     <string name="preset_pocket">Pocket</string>
     <string name="preset_exam">Exam Print</string>
     <string name="preset_large">Large Print</string>

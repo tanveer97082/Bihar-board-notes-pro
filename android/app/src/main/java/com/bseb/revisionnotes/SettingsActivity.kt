@@ -55,7 +55,7 @@ class SettingsActivity : AppCompatActivity() {
                     is ApkInstallResult.NeedsUnknownSourcesPermission -> {
                         Toast.makeText(
                             this,
-                            "Please allow 'Install unknown apps' for Bihar Board Notes Pro to complete the update.",
+                            "Please allow 'Install unknown apps' for BSEB Topper Studio to complete the update.",
                             Toast.LENGTH_LONG
                         ).show()
                     }
@@ -670,8 +670,9 @@ class SettingsActivity : AppCompatActivity() {
                 }
 
                 downloadResult.onSuccess { apkFile ->
+                    AppPreferences.setReadyApkInfo(this@SettingsActivity, apkFile.absolutePath, release.tagName)
                     binding.progressDownload.progress = 100
-                    binding.tvDownloadProgress.text = "Download complete. Opening Android installer..."
+                    binding.tvDownloadProgress.text = "Download complete. Ready to install!"
                     pendingInstallApkFile = apkFile
 
                     when (val installRes = GitHubUpdater.installApk(this@SettingsActivity, apkFile)) {
