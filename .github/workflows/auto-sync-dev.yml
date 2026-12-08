@@ -26,6 +26,7 @@ jobs:
           # Isi tanveer97082 ID ke saare private dev repos yahan add kar sakte hain
           DEV_REPOS=(
             "tanveer97082/bseb-topper-studio-dev"
+            "tanveer97082/bseb-topper-studio-dev2"
           )
 
           UPDATED=0
