@@ -918,5 +918,53 @@
         ]
       }
     ]
-  }
+  },
+  "ncertTopics": [
+    {
+      "id": "biology-1-t1",
+      "code": "1.1",
+      "titleEn": "Asexual Reproduction",
+      "titleHi": "अलैंगिक जनन",
+      "subTopics": [
+        {
+          "id": "biology-1-t1-s1",
+          "code": "1.1.1",
+          "titleEn": "Binary Fission, Budding & Zoospores",
+          "titleHi": "द्विखंडन, मुकुलन एवं चलबीजाणु"
+        },
+        {
+          "id": "biology-1-t1-s2",
+          "code": "1.1.2",
+          "titleEn": "Vegetative Propagules in Plants",
+          "titleHi": "पादपों में कायिक प्रवर्ध (प्रकंद, कंद, भूस्तारी)"
+        }
+      ]
+    },
+    {
+      "id": "biology-1-t2",
+      "code": "1.2",
+      "titleEn": "Sexual Reproduction",
+      "titleHi": "लैंगिक जनन",
+      "subTopics": [
+        {
+          "id": "biology-1-t2-s1",
+          "code": "1.2.1",
+          "titleEn": "Pre-fertilisation Events: Gametogenesis & Transfer",
+          "titleHi": "निषेचन-पूर्व घटनाएँ: युग्मकजनन एवं स्थानांतरण"
+        },
+        {
+          "id": "biology-1-t2-s2",
+          "code": "1.2.2",
+          "titleEn": "Fertilisation: Syngamy, External & Internal",
+          "titleHi": "निषेचन: युग्मकसंलयन, बाह्य एवं आंतरिक निषेचन"
+        },
+        {
+          "id": "biology-1-t2-s3",
+          "code": "1.2.3",
+          "titleEn": "Post-fertilisation Events: Zygote & Embryogenesis",
+          "titleHi": "निषेचन-पश्च घटनाएँ: युग्मनज एवं भ्रूणोद्भव"
+        }
+      ]
+    }
+  ]
 }

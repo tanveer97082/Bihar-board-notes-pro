@@ -704,5 +704,41 @@
         "Z, A unchanged"
       ]
     ]
-  }
+  },
+  "ncertTopics": [
+    {
+      "id": "physics-13-t1",
+      "code": "13.1",
+      "titleEn": "Nuclear Size, Mass Defect & Binding Energy",
+      "titleHi": "नाभिक का आकार, द्रव्यमान क्षति एवं बंधन ऊर्जा",
+      "subTopics": [
+        {
+          "id": "physics-13-t1-s1",
+          "code": "13.1.1",
+          "titleEn": "Nuclear Radius (R = R₀A^(1/3)), Density & Binding Energy Curve",
+          "titleHi": "नाभिकीय त्रिज्या, घनत्व एवं बंधन ऊर्जा वक्र"
+        }
+      ]
+    },
+    {
+      "id": "physics-13-t2",
+      "code": "13.2",
+      "titleEn": "Radioactivity, Decay Law & Nuclear Energy",
+      "titleHi": "रेडियोधर्मिता, क्षय नियम एवं नाभिकीय ऊर्जा",
+      "subTopics": [
+        {
+          "id": "physics-13-t2-s1",
+          "code": "13.2.1",
+          "titleEn": "Alpha, Beta, Gamma Decay, Half-Life (T_½ = 0.693/λ) & Mean Life",
+          "titleHi": "अल्फा-बीटा-गामा क्षय, अर्ध-आयु एवं औसत आयु"
+        },
+        {
+          "id": "physics-13-t2-s2",
+          "code": "13.2.2",
+          "titleEn": "Nuclear Fission (Reactor) & Nuclear Fusion (Sun)",
+          "titleHi": "नाभिकीय विखंडन (रिएक्टर) एवं नाभिकीय संलयन"
+        }
+      ]
+    }
+  ]
 }

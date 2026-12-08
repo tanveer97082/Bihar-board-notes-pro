@@ -745,5 +745,61 @@
         "variants": []
       }
     ]
-  }
+  },
+  "ncertTopics": [
+    {
+      "id": "biology-13-t1",
+      "code": "13.1",
+      "titleEn": "Organism and Its Environment",
+      "titleHi": "जीव और उसका पर्यावरण",
+      "subTopics": [
+        {
+          "id": "biology-13-t1-s1",
+          "code": "13.1.1",
+          "titleEn": "Abiotic Factors: Temperature, Water, Light & Soil",
+          "titleHi": "अजैविक कारक: तापमान, जल, प्रकाश एवं मृदा"
+        },
+        {
+          "id": "biology-13-t1-s2",
+          "code": "13.1.2",
+          "titleEn": "Responses (Regulate, Conform, Migrate, Suspend) & Adaptations",
+          "titleHi": "अनुक्रियाएँ एवं अनुकूलन (ऐलन नियम, CAM पादप)"
+        }
+      ]
+    },
+    {
+      "id": "biology-13-t2",
+      "code": "13.2",
+      "titleEn": "Populations & Growth Models",
+      "titleHi": "समष्टियाँ एवं वृद्धि मॉडल",
+      "subTopics": [
+        {
+          "id": "biology-13-t2-s1",
+          "code": "13.2.1",
+          "titleEn": "Age Pyramids, Natality, Mortality, Immigration & Emigration",
+          "titleHi": "आयु पिरामिड, जन्मदर, मृत्युदर एवं समष्टि घनत्व"
+        },
+        {
+          "id": "biology-13-t2-s2",
+          "code": "13.2.2",
+          "titleEn": "Exponential (J-shaped) vs Verhulst-Pearl Logistic Growth (S-shaped)",
+          "titleHi": "चरघातांकी (J) एवं लॉजिस्टिक वृद्धि (S वक्र)"
+        }
+      ]
+    },
+    {
+      "id": "biology-13-t3",
+      "code": "13.3",
+      "titleEn": "Population Interactions",
+      "titleHi": "समष्टि पारस्परिक क्रियाएँ",
+      "subTopics": [
+        {
+          "id": "biology-13-t3-s1",
+          "code": "13.3.1",
+          "titleEn": "Mutualism, Competition (Gause Principle), Predation, Parasitism & Commensalism",
+          "titleHi": "सहोपकारिता, स्पर्धा (गाउस नियम), परभक्षण, परजीविता एवं सहभोजिता"
+        }
+      ]
+    }
+  ]
 }

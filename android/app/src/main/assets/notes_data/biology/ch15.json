@@ -701,5 +701,61 @@
         "variants": []
       }
     ]
-  }
+  },
+  "ncertTopics": [
+    {
+      "id": "biology-15-t1",
+      "code": "15.1",
+      "titleEn": "Biodiversity Levels & Patterns",
+      "titleHi": "जैव विविधता के स्तर एवं प्रतिरूप",
+      "subTopics": [
+        {
+          "id": "biology-15-t1-s1",
+          "code": "15.1.1",
+          "titleEn": "Genetic, Species & Ecological Diversity; Latitudinal Gradients",
+          "titleHi": "आनुवंशिक, जातीय व पारिस्थितिक विविधता; अक्षांशीय प्रवणता"
+        },
+        {
+          "id": "biology-15-t1-s2",
+          "code": "15.1.2",
+          "titleEn": "Species-Area Relationship (log S = log C + Z log A) & Rivet Popper Hypothesis",
+          "titleHi": "जाति-क्षेत्र संबंध एवं रिवेट पॉपर परिकल्पना"
+        }
+      ]
+    },
+    {
+      "id": "biology-15-t2",
+      "code": "15.2",
+      "titleEn": "Loss of Biodiversity (The Evil Quartet)",
+      "titleHi": "जैव विविधता की क्षति (दुष्ट चतुष्टय)",
+      "subTopics": [
+        {
+          "id": "biology-15-t2-s1",
+          "code": "15.2.1",
+          "titleEn": "Habitat Loss, Over-exploitation, Alien Species & Co-extinctions",
+          "titleHi": "आवासीय क्षति, अतिदोहन, विदेशी जाति आक्रमण एवं सहविलुप्तता"
+        }
+      ]
+    },
+    {
+      "id": "biology-15-t3",
+      "code": "15.3",
+      "titleEn": "Biodiversity Conservation",
+      "titleHi": "जैव विविधता संरक्षण",
+      "subTopics": [
+        {
+          "id": "biology-15-t3-s1",
+          "code": "15.3.1",
+          "titleEn": "In-situ Conservation: Hotspots, National Parks, Biosphere Reserves & Sacred Groves",
+          "titleHi": "स्वस्थाने संरक्षण: तप्तस्थल, राष्ट्रीय उद्यान, पवित्र उपवन"
+        },
+        {
+          "id": "biology-15-t3-s2",
+          "code": "15.3.2",
+          "titleEn": "Ex-situ Conservation: Cryopreservation, Seed Banks & Earth Summit",
+          "titleHi": "बाह्यस्थाने संरक्षण: निम्नताप परिरक्षण, बीज बैंक एवं पृथ्वी सम्मेलन"
+        }
+      ]
+    }
+  ]
 }

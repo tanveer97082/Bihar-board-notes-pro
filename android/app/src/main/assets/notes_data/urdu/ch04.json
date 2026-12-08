@@ -585,5 +585,35 @@
         "بناوٹی اور نقلی شاعروں کی خودنمائی پر دلچسپ طنز"
       ]
     ]
-  }
+  },
+  "ncertTopics": [
+    {
+      "id": "urdu-4-t1",
+      "code": "4.1",
+      "titleEn": "Guftagu, Mera Safar (Ali Sardar Jafri) & Kheti (Ameeq Hanfi)",
+      "titleHi": "گفتگو، میرا سفر (علی سردار جعفری) اور کھیتی (عمیق حنفی)",
+      "subTopics": [
+        {
+          "id": "urdu-4-t1-s1",
+          "code": "4.1.1",
+          "titleEn": "Indo-Pak Peace Dialogue, Optimism & Time Allegory",
+          "titleHi": "امن کا پیغام، زندگی کا سفر اور وقت کی کھیتی"
+        }
+      ]
+    },
+    {
+      "id": "urdu-4-t2",
+      "code": "4.2",
+      "titleEn": "Barq-e-Kaleesa (Akbar Allahabadi) & Mutashair (Zafar Kamali)",
+      "titleHi": "برقِ کلیسا (اکبر الہ آبادی) اور متشاعر (ظفر کمالی)",
+      "subTopics": [
+        {
+          "id": "urdu-4-t2-s1",
+          "code": "4.2.1",
+          "titleEn": "Zareefana Nazm & Satire on Fake Poets",
+          "titleHi": "ظریفانہ نظم اور متشاعر پر طنز"
+        }
+      ]
+    }
+  ]
 }

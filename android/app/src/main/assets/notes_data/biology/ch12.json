@@ -705,5 +705,61 @@
         "variants": []
       }
     ]
-  }
+  },
+  "ncertTopics": [
+    {
+      "id": "biology-12-t1",
+      "code": "12.1",
+      "titleEn": "Biotechnological Applications in Agriculture",
+      "titleHi": "कृषि में जैव प्रौद्योगिकी के उपयोग",
+      "subTopics": [
+        {
+          "id": "biology-12-t1-s1",
+          "code": "12.1.1",
+          "titleEn": "GMO Crops, Bt Cotton (cryIAc, cryIIAb) & Golden Rice",
+          "titleHi": "GMO फसलें, Bt कपास (cry जीन) एवं गोल्डन राइस"
+        },
+        {
+          "id": "biology-12-t1-s2",
+          "code": "12.1.2",
+          "titleEn": "RNA Interference (RNAi) against Meloidegyne incognitia",
+          "titleHi": "RNA अंतःक्षेप (RNAi) द्वारा सूत्रकृमि प्रतिरोध"
+        }
+      ]
+    },
+    {
+      "id": "biology-12-t2",
+      "code": "12.2",
+      "titleEn": "Biotechnological Applications in Medicine",
+      "titleHi": "चिकित्सा में जैव प्रौद्योगिकी के उपयोग",
+      "subTopics": [
+        {
+          "id": "biology-12-t2-s1",
+          "code": "12.2.1",
+          "titleEn": "Genetically Engineered Insulin (Eli Lilly A & B Chains)",
+          "titleHi": "आनुवंशिकतः निर्मित इंसुलिन (A व B श्रृंखला)"
+        },
+        {
+          "id": "biology-12-t2-s2",
+          "code": "12.2.2",
+          "titleEn": "Gene Therapy (ADA Deficiency) & Molecular Diagnosis (PCR, ELISA)",
+          "titleHi": "जीन चिकित्सा (ADA न्यूनता) एवं आण्विक निदान"
+        }
+      ]
+    },
+    {
+      "id": "biology-12-t3",
+      "code": "12.3",
+      "titleEn": "Transgenic Animals & Ethical Issues",
+      "titleHi": "पारजीवी जंतु एवं नैतिक मुद्दे",
+      "subTopics": [
+        {
+          "id": "biology-12-t3-s1",
+          "code": "12.3.1",
+          "titleEn": "Rosie Cow (α-lactalbumin), GEAC, Biopiracy & Basmati Patent",
+          "titleHi": "रोजी गाय, GEAC, बायोपाइरेसी एवं बासमती पेटेंट"
+        }
+      ]
+    }
+  ]
 }

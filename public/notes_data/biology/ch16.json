@@ -737,5 +737,61 @@
         "variants": []
       }
     ]
-  }
+  },
+  "ncertTopics": [
+    {
+      "id": "biology-16-t1",
+      "code": "16.1",
+      "titleEn": "Air & Noise Pollution and Control",
+      "titleHi": "वायु एवं ध्वनि प्रदूषण तथा नियंत्रण",
+      "subTopics": [
+        {
+          "id": "biology-16-t1-s1",
+          "code": "16.1.1",
+          "titleEn": "Electrostatic Precipitator, Scrubber, Catalytic Converter & CNG",
+          "titleHi": "स्थिरवैद्युत अवक्षेपित्रा, मार्जक, उत्प्रेरक परिवर्तक एवं CNG"
+        }
+      ]
+    },
+    {
+      "id": "biology-16-t2",
+      "code": "16.2",
+      "titleEn": "Water Pollution & Solid Wastes",
+      "titleHi": "जल प्रदूषण एवं ठोस अपशिष्ट",
+      "subTopics": [
+        {
+          "id": "biology-16-t2-s1",
+          "code": "16.2.1",
+          "titleEn": "BOD, Algal Bloom, Biomagnification (DDT) & Eutrophication",
+          "titleHi": "BOD, शैवाल प्रस्फुटन, जैव आवर्धन (DDT) एवं सुपोषण"
+        },
+        {
+          "id": "biology-16-t2-s2",
+          "code": "16.2.2",
+          "titleEn": "E-waste, Polyblend & Radioactive Waste Management",
+          "titleHi": "ई-कचरा, पॉलीब्लेंड एवं रेडियोसक्रिय अपशिष्ट प्रबंधन"
+        }
+      ]
+    },
+    {
+      "id": "biology-16-t3",
+      "code": "16.3",
+      "titleEn": "Greenhouse Effect, Ozone Depletion & Deforestation",
+      "titleHi": "ग्रीनहाउस प्रभाव, ओजोन अवक्षय एवं वनोन्मूलन",
+      "subTopics": [
+        {
+          "id": "biology-16-t3-s1",
+          "code": "16.3.1",
+          "titleEn": "Global Warming Gases (CO₂, CH₄, CFCs, N₂O) & Kyoto Protocol",
+          "titleHi": "वैश्विक उष्णता गैसें एवं क्योटो प्रोटोकॉल"
+        },
+        {
+          "id": "biology-16-t3-s2",
+          "code": "16.3.2",
+          "titleEn": "Dobson Units, CFC Ozone Hole, Montreal Protocol & Chipko Movement",
+          "titleHi": "डॉबसन इकाई, ओजोन छिद्र, मॉन्ट्रियल प्रोटोकॉल एवं चिपको आंदोलन"
+        }
+      ]
+    }
+  ]
 }

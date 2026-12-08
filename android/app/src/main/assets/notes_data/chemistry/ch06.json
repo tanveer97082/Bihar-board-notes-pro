@@ -638,5 +638,47 @@
         "ZnCO₃ → ZnO + CO₂"
       ]
     ]
-  }
+  },
+  "ncertTopics": [
+    {
+      "id": "chemistry-6-t1",
+      "code": "6.1",
+      "titleEn": "Occurrence of Metals & Concentration of Ores",
+      "titleHi": "धातुओं की उपलब्धता एवं अयस्कों का सांद्रण",
+      "subTopics": [
+        {
+          "id": "chemistry-6-t1-s1",
+          "code": "6.1.1",
+          "titleEn": "Important Ores (Haematite, Bauxite, Copper Pyrites, Calamine)",
+          "titleHi": "प्रमुख अयस्क (हेमेटाइट, बॉक्साइट, कॉपर पाइराइट्स, कैलेमाइन)"
+        },
+        {
+          "id": "chemistry-6-t1-s2",
+          "code": "6.1.2",
+          "titleEn": "Froth Floatation, Magnetic Separation & Leaching (Bayer Process)",
+          "titleHi": "फेन प्लवन, चुंबकीय पृथक्करण एवं निक्षालन"
+        }
+      ]
+    },
+    {
+      "id": "chemistry-6-t2",
+      "code": "6.2",
+      "titleEn": "Extraction, Ellingham Diagram & Refining",
+      "titleHi": "धातु निष्कर्षण, एलिंघम आरेख एवं शोधन",
+      "subTopics": [
+        {
+          "id": "chemistry-6-t2-s1",
+          "code": "6.2.1",
+          "titleEn": "Calcination vs Roasting, Blast Furnace (Fe) & Hall-Heroult (Al)",
+          "titleHi": "निस्तापन बनाम भर्जन, वात्या भट्टी (लोहा) एवं हॉल-हेरॉल्ट (एल्युमिनियम)"
+        },
+        {
+          "id": "chemistry-6-t2-s2",
+          "code": "6.2.2",
+          "titleEn": "Zone Refining, Mond Process (Ni), van Arkel & Electrolytic Refining",
+          "titleHi": "मंडल परिष्करण, मॉन्ड प्रक्रम, वान आर्केल एवं वैद्युत शोधन"
+        }
+      ]
+    }
+  ]
 }

@@ -704,5 +704,67 @@
         "U/K (Decreases)"
       ]
     ]
-  }
+  },
+  "ncertTopics": [
+    {
+      "id": "physics-2-t1",
+      "code": "2.1",
+      "titleEn": "Electrostatic Potential & Equipotential Surfaces",
+      "titleHi": "स्थिरवैद्युत विभव एवं समविभव पृष्ठ",
+      "subTopics": [
+        {
+          "id": "physics-2-t1-s1",
+          "code": "2.1.1",
+          "titleEn": "Potential due to Point Charge & Electric Dipole (Axial/Equatorial)",
+          "titleHi": "बिंदु आवेश एवं द्विध्रुव के कारण विभव"
+        },
+        {
+          "id": "physics-2-t1-s2",
+          "code": "2.1.2",
+          "titleEn": "Relation E = −dV/dr & Equipotential Surface Properties",
+          "titleHi": "संबंध E = −dV/dr एवं समविभव पृष्ठ के गुण"
+        }
+      ]
+    },
+    {
+      "id": "physics-2-t2",
+      "code": "2.2",
+      "titleEn": "Electrostatic Potential Energy & Dielectrics",
+      "titleHi": "स्थिरवैद्युत स्थितिज ऊर्जा एवं परावैद्युत",
+      "subTopics": [
+        {
+          "id": "physics-2-t2-s1",
+          "code": "2.2.1",
+          "titleEn": "Potential Energy of Dipole & System of Charges",
+          "titleHi": "आवेश निकाय एवं द्विध्रुव की स्थितिज ऊर्जा"
+        },
+        {
+          "id": "physics-2-t2-s2",
+          "code": "2.2.2",
+          "titleEn": "Electrostatics of Conductors & Polar/Non-polar Dielectrics",
+          "titleHi": "चालक स्थिरवैद्युतिकी एवं परावैद्युत ध्रुवण"
+        }
+      ]
+    },
+    {
+      "id": "physics-2-t3",
+      "code": "2.3",
+      "titleEn": "Capacitors, Capacitance & Energy Stored",
+      "titleHi": "संधारित्र, धारिता एवं संचित ऊर्जा",
+      "subTopics": [
+        {
+          "id": "physics-2-t3-s1",
+          "code": "2.3.1",
+          "titleEn": "Parallel Plate Capacitor (With & Without Dielectric Slab)",
+          "titleHi": "समानांतर पट्टिका संधारित्र (परावैद्युत सहित व रहित)"
+        },
+        {
+          "id": "physics-2-t3-s2",
+          "code": "2.3.2",
+          "titleEn": "Series-Parallel Grouping, Energy (U = ½CV²) & Van de Graaff Generator",
+          "titleHi": "श्रेणी-समानांतर संयोजन, संचित ऊर्जा एवं वान डी ग्राफ जनित्र"
+        }
+      ]
+    }
+  ]
 }

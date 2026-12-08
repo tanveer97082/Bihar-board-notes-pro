@@ -677,5 +677,61 @@
         "Mg, Zn"
       ]
     ]
-  }
+  },
+  "ncertTopics": [
+    {
+      "id": "chemistry-1-t1",
+      "code": "1.1",
+      "titleEn": "Crystalline vs Amorphous Solids & Classification",
+      "titleHi": "क्रिस्टलीय व अक्रिस्टलीय ठोस एवं वर्गीकरण",
+      "subTopics": [
+        {
+          "id": "chemistry-1-t1-s1",
+          "code": "1.1.1",
+          "titleEn": "Anisotropy, Molecular, Ionic, Metallic & Covalent Solids",
+          "titleHi": "विषमदैशिकता एवं क्रिस्टलीय ठोसों के चार प्रकार"
+        }
+      ]
+    },
+    {
+      "id": "chemistry-1-t2",
+      "code": "1.2",
+      "titleEn": "Unit Cells, Packing Efficiency & Density",
+      "titleHi": "एकक कोष्ठिका, संकुलन क्षमता एवं घनत्व",
+      "subTopics": [
+        {
+          "id": "chemistry-1-t2-s1",
+          "code": "1.2.1",
+          "titleEn": "SCC (52.4%), BCC (68%), FCC/CCP (74%) & Coordination Number",
+          "titleHi": "SCC, BCC, FCC संकुलन दक्षता एवं समन्वय संख्या"
+        },
+        {
+          "id": "chemistry-1-t2-s2",
+          "code": "1.2.2",
+          "titleEn": "Density Formula (d = ZM / a³N_A) & Tetrahedral/Octahedral Voids",
+          "titleHi": "घनत्व सूत्र एवं चतुष्फलकीय/अष्टफलकीय रिक्तियाँ"
+        }
+      ]
+    },
+    {
+      "id": "chemistry-1-t3",
+      "code": "1.3",
+      "titleEn": "Imperfections in Solids & Magnetic Properties",
+      "titleHi": "ठोसों में अपूर्णताएँ (दोष) एवं चुंबकीय गुण",
+      "subTopics": [
+        {
+          "id": "chemistry-1-t3-s1",
+          "code": "1.3.1",
+          "titleEn": "Schottky Defect vs Frenkel Defect & F-Centres",
+          "titleHi": "शॉट्की दोष, फ्रेंकेल दोष एवं F-केंद्र"
+        },
+        {
+          "id": "chemistry-1-t3-s2",
+          "code": "1.3.2",
+          "titleEn": "n-type/p-type Semiconductors, Ferromagnetism & Ferrimagnetism",
+          "titleHi": "अर्धचालक डोपिंग एवं चुंबकीय गुण"
+        }
+      ]
+    }
+  ]
 }

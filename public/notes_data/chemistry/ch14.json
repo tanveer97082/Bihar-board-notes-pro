@@ -657,5 +657,61 @@
         "Rickets / Muscular weakness / Slow blood clotting"
       ]
     ]
-  }
+  },
+  "ncertTopics": [
+    {
+      "id": "chemistry-14-t1",
+      "code": "14.1",
+      "titleEn": "Carbohydrates",
+      "titleHi": "कार्बोहाइड्रेट",
+      "subTopics": [
+        {
+          "id": "chemistry-14-t1-s1",
+          "code": "14.1.1",
+          "titleEn": "Glucose Open & Haworth Structures, Reducing vs Non-Reducing Sugars",
+          "titleHi": "ग्लूकोज़ संरचना, अपचायी व अनपचायी शर्कराएँ"
+        },
+        {
+          "id": "chemistry-14-t1-s2",
+          "code": "14.1.2",
+          "titleEn": "Sucrose (Invert Sugar), Maltose, Lactose, Starch & Cellulose",
+          "titleHi": "सुक्रोज़, माल्टोज़, लैक्टोज़, स्टार्च एवं सेल्युलोज़"
+        }
+      ]
+    },
+    {
+      "id": "chemistry-14-t2",
+      "code": "14.2",
+      "titleEn": "Proteins, Enzymes & Vitamins",
+      "titleHi": "प्रोटीन, एंजाइम एवं विटामिन",
+      "subTopics": [
+        {
+          "id": "chemistry-14-t2-s1",
+          "code": "14.2.1",
+          "titleEn": "Zwitterion, Peptide Bond, Fibrous vs Globular & Denaturation",
+          "titleHi": "ज्विटरआयन, पेप्टाइड आबंध एवं प्रोटीन का विकृतीकरण"
+        },
+        {
+          "id": "chemistry-14-t2-s2",
+          "code": "14.2.2",
+          "titleEn": "Water-Soluble (B, C) & Fat-Soluble (A, D, E, K) Vitamins & Deficiencies",
+          "titleHi": "विटामिन (A, B, C, D, E, K) के स्रोत एवं कमी के रोग"
+        }
+      ]
+    },
+    {
+      "id": "chemistry-14-t3",
+      "code": "14.3",
+      "titleEn": "Nucleic Acids (DNA & RNA)",
+      "titleHi": "न्यूक्लिक अम्ल (DNA एवं RNA)",
+      "subTopics": [
+        {
+          "id": "chemistry-14-t3-s1",
+          "code": "14.3.1",
+          "titleEn": "Nucleosides, Nucleotides, Nitrogenous Bases & DNA vs RNA",
+          "titleHi": "न्यूक्लियोसाइड, न्यूक्लियोटाइड एवं DNA बनाम RNA"
+        }
+      ]
+    }
+  ]
 }

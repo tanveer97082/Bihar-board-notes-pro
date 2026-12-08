@@ -601,5 +601,47 @@
         "خوشخطی اور مناسب اشعار یا اقوال شامل کرنے سے اعلیٰ نمبر ملتے ہیں"
       ]
     ]
-  }
+  },
+  "ncertTopics": [
+    {
+      "id": "urdu-6-t1",
+      "code": "6.1",
+      "titleEn": "Urdu Qawaid (Grammar)",
+      "titleHi": "اردو قواعد (گرامر)",
+      "subTopics": [
+        {
+          "id": "urdu-6-t1-s1",
+          "code": "6.1.1",
+          "titleEn": "Ism, Zameer, Sifat, Fail & Zamane (Mazi, Haal, Mustaqbil)",
+          "titleHi": "اسم، ضمیر، صفت، فعل اور زمانے"
+        },
+        {
+          "id": "urdu-6-t1-s2",
+          "code": "6.1.2",
+          "titleEn": "Wahid-Jama, Tazkeer-o-Tanees, Azdad, Mutaradif & Muhaware",
+          "titleHi": "واحد جمع، تذکیر و تانیث، اضداد اور محاورے"
+        }
+      ]
+    },
+    {
+      "id": "urdu-6-t2",
+      "code": "6.2",
+      "titleEn": "Insha Pardazi (Composition)",
+      "titleHi": "انشاء پردازی (مضمون، درخواست اور خطوط)",
+      "subTopics": [
+        {
+          "id": "urdu-6-t2-s1",
+          "code": "6.2.1",
+          "titleEn": "Mazmoon (8M Essays), Darkhwast (Applications) & Khutoot",
+          "titleHi": "مضمون نگاری، درخواست اور خطوط نویسی"
+        },
+        {
+          "id": "urdu-6-t2-s2",
+          "code": "6.2.2",
+          "titleEn": "Talkhees Nigari (Precis) & Ashar ki Tashreeh",
+          "titleHi": "تلخیص نگاری اور اشعار کی تشریح"
+        }
+      ]
+    }
+  ]
 }

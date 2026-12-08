@@ -615,5 +615,61 @@
         ]
       }
     ]
-  }
+  },
+  "ncertTopics": [
+    {
+      "id": "physics-4-t1",
+      "code": "4.1",
+      "titleEn": "Magnetic Force & Motion in Magnetic Field",
+      "titleHi": "चुंबकीय बल एवं चुंबकीय क्षेत्र में आवेश की गति",
+      "subTopics": [
+        {
+          "id": "physics-4-t1-s1",
+          "code": "4.1.1",
+          "titleEn": "Lorentz Force (F = q(E + v×B)), Helical Path & Cyclotron",
+          "titleHi": "लॉरेंट्ज बल, वृत्तीय/कुंडलिनी पथ एवं साइक्लोट्रॉन"
+        }
+      ]
+    },
+    {
+      "id": "physics-4-t2",
+      "code": "4.2",
+      "titleEn": "Biot-Savart Law & Ampere's Circuital Law",
+      "titleHi": "बायो-सावर्त नियम एवं एम्पीयर का परिपथीय नियम",
+      "subTopics": [
+        {
+          "id": "physics-4-t2-s1",
+          "code": "4.2.1",
+          "titleEn": "Magnetic Field on Axis of Circular Current Loop",
+          "titleHi": "वृत्ताकार धारावाही लूप की अक्ष पर चुंबकीय क्षेत्र"
+        },
+        {
+          "id": "physics-4-t2-s2",
+          "code": "4.2.2",
+          "titleEn": "Solenoid & Toroid Magnetic Field (B = μ₀nI)",
+          "titleHi": "परिनालिका एवं टोरॉइड के भीतर चुंबकीय क्षेत्र"
+        }
+      ]
+    },
+    {
+      "id": "physics-4-t3",
+      "code": "4.3",
+      "titleEn": "Force Between Parallel Currents & Moving Coil Galvanometer",
+      "titleHi": "समानांतर धारावाही तारों के बीच बल एवं चल कुंडली गैल्वेनोमीटर",
+      "subTopics": [
+        {
+          "id": "physics-4-t3-s1",
+          "code": "4.3.1",
+          "titleEn": "Definition of 1 Ampere & Torque on Current Loop (τ = NIAB sinθ)",
+          "titleHi": "1 एम्पीयर की परिभाषा एवं धारा लूप पर बल-आघूर्ण"
+        },
+        {
+          "id": "physics-4-t3-s2",
+          "code": "4.3.2",
+          "titleEn": "Moving Coil Galvanometer: Conversion into Ammeter & Voltmeter",
+          "titleHi": "चल कुंडली गैल्वेनोमीटर का एमीटर व वोल्टमीटर में रूपांतरण"
+        }
+      ]
+    }
+  ]
 }

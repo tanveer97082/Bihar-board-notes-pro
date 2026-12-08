@@ -629,5 +629,55 @@
         "Elementary (single-step) reactions only"
       ]
     ]
-  }
+  },
+  "ncertTopics": [
+    {
+      "id": "chemistry-4-t1",
+      "code": "4.1",
+      "titleEn": "Rate of Reaction, Order & Molecularity",
+      "titleHi": "अभिक्रिया का वेग, कोटि एवं आण्विकता",
+      "subTopics": [
+        {
+          "id": "chemistry-4-t1-s1",
+          "code": "4.1.1",
+          "titleEn": "Rate Law, Units of Rate Constant k & Order vs Molecularity",
+          "titleHi": "वेग नियम, k के मात्रक एवं कोटि बनाम आण्विकता"
+        }
+      ]
+    },
+    {
+      "id": "chemistry-4-t2",
+      "code": "4.2",
+      "titleEn": "Integrated Rate Equations & Half-Life",
+      "titleHi": "समाकलित वेग समीकरण एवं अर्ध-आयु",
+      "subTopics": [
+        {
+          "id": "chemistry-4-t2-s1",
+          "code": "4.2.1",
+          "titleEn": "Zero Order (t_½ = [R]₀/2k) & First Order (t_½ = 0.693/k)",
+          "titleHi": "शून्य कोटि एवं प्रथम कोटि अभिक्रिया व्युत्पत्ति व अर्ध-आयु"
+        },
+        {
+          "id": "chemistry-4-t2-s2",
+          "code": "4.2.2",
+          "titleEn": "Pseudo First Order Reactions (Hydrolysis of Ester/Cane Sugar)",
+          "titleHi": "छद्म प्रथम कोटि अभिक्रियाएँ"
+        }
+      ]
+    },
+    {
+      "id": "chemistry-4-t3",
+      "code": "4.3",
+      "titleEn": "Arrhenius Equation & Collision Theory",
+      "titleHi": "आर्हीनियस समीकरण एवं संघट्ट सिद्धांत",
+      "subTopics": [
+        {
+          "id": "chemistry-4-t3-s1",
+          "code": "4.3.1",
+          "titleEn": "Activation Energy (E_a), Catalyst Effect & Temperature Coefficient",
+          "titleHi": "सक्रियण ऊर्जा, उत्प्रेरक प्रभाव एवं ताप गुणांक"
+        }
+      ]
+    }
+  ]
 }

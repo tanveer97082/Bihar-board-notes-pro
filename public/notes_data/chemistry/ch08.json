@@ -618,5 +618,41 @@
         "Greater tendency (less buried 5f)"
       ]
     ]
-  }
+  },
+  "ncertTopics": [
+    {
+      "id": "chemistry-8-t1",
+      "code": "8.1",
+      "titleEn": "Transition Elements (d-Block Properties)",
+      "titleHi": "संक्रमण तत्व (d-ब्लॉक के गुण)",
+      "subTopics": [
+        {
+          "id": "chemistry-8-t1-s1",
+          "code": "8.1.1",
+          "titleEn": "Variable Oxidation States, Colour, Magnetic Moment (√n(n+2) BM) & Alloys",
+          "titleHi": "परिवर्ती ऑक्सीकरण अवस्था, रंग, चुंबकीय आघूर्ण एवं उत्प्रेरक गुण"
+        },
+        {
+          "id": "chemistry-8-t1-s2",
+          "code": "8.1.2",
+          "titleEn": "Preparation & Oxidising Action of K₂Cr₂O₇ and KMnO₄",
+          "titleHi": "K₂Cr₂O₇ एवं KMnO₄ का विरचन तथा ऑक्सीकारक गुण"
+        }
+      ]
+    },
+    {
+      "id": "chemistry-8-t2",
+      "code": "8.2",
+      "titleEn": "Inner Transition Elements (f-Block)",
+      "titleHi": "अंतःसंक्रमण तत्व (f-ब्लॉक)",
+      "subTopics": [
+        {
+          "id": "chemistry-8-t2-s1",
+          "code": "8.2.1",
+          "titleEn": "Lanthanoid Contraction: Cause & Consequences vs Actinoids",
+          "titleHi": "लैंथेनॉयड आकुंचन के कारण व परिणाम तथा ऐक्टिनॉयड से तुलना"
+        }
+      ]
+    }
+  ]
 }

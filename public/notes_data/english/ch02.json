@@ -578,5 +578,47 @@
         "Press freedom is restricted by two chief forces: Advertisers & Newspaper Proprietors"
       ]
     ]
-  }
+  },
+  "ncertTopics": [
+    {
+      "id": "english-2-t1",
+      "code": "2.1",
+      "titleEn": "Ideas That Have Helped Mankind & The Artist",
+      "titleHi": "Ideas That Have Helped Mankind एवं The Artist",
+      "subTopics": [
+        {
+          "id": "english-2-t1-s1",
+          "code": "2.1.1",
+          "titleEn": "Bertrand Russell — Fire, Agriculture, Language & Writing",
+          "titleHi": "बर्ट्रेंड रसेल — मानव सभ्यता के सहायक विचार"
+        },
+        {
+          "id": "english-2-t1-s2",
+          "code": "2.1.2",
+          "titleEn": "Shiga Naoya — Seibei and His Gourds",
+          "titleHi": "शिगा नाओया — सेइबेई और लौकी की कला"
+        }
+      ]
+    },
+    {
+      "id": "english-2-t2",
+      "code": "2.2",
+      "titleEn": "A Child is Born & How Free is the Press",
+      "titleHi": "A Child is Born एवं How Free is the Press",
+      "subTopics": [
+        {
+          "id": "english-2-t2-s1",
+          "code": "2.2.1",
+          "titleEn": "Germaine Greer — Traditional vs Modern Childbirth",
+          "titleHi": "जर्मेन ग्रीयर — पारंपरिक बनाम आधुनिक प्रसव संस्कृति"
+        },
+        {
+          "id": "english-2-t2-s2",
+          "code": "2.2.2",
+          "titleEn": "Dorothy L. Sayers — Press Freedom, Advertisers & Owners",
+          "titleHi": "डोरोथी एल. सेयर्स — प्रेस की स्वतंत्रता की सीमाएँ"
+        }
+      ]
+    }
+  ]
 }

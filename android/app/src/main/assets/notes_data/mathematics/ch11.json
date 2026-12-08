@@ -545,5 +545,41 @@
     "title": "त्रिविमीय ज्यामिति — NCERT गणित ग्राफ",
     "caption": "आरेख 11.1: त्रिविमीय ज्यामिति",
     "svgMarkup": "<svg class=\"bio-svg\" viewBox=\"0 0 640 215\" xmlns=\"http://www.w3.org/2000/svg\"><defs><marker id=\"mArrB\" markerWidth=\"8\" markerHeight=\"8\" refX=\"6\" refY=\"3\" orient=\"auto\"><path d=\"M0,0 L7,3 L0,6 Z\" fill=\"#1d4ed8\"/></marker><marker id=\"mArrR\" markerWidth=\"8\" markerHeight=\"8\" refX=\"6\" refY=\"3\" orient=\"auto\"><path d=\"M0,0 L7,3 L0,6 Z\" fill=\"#dc2626\"/></marker><marker id=\"mArrG\" markerWidth=\"8\" markerHeight=\"8\" refX=\"6\" refY=\"3\" orient=\"auto\"><path d=\"M0,0 L7,3 L0,6 Z\" fill=\"#059669\"/></marker><marker id=\"mArrK\" markerWidth=\"8\" markerHeight=\"8\" refX=\"6\" refY=\"3\" orient=\"auto\"><path d=\"M0,0 L7,3 L0,6 Z\" fill=\"#0f172a\"/></marker></defs><rect width=\"640\" height=\"215\" fill=\"#f8fafc\" stroke=\"#cbd5e1\" stroke-width=\"1.2\" rx=\"6\"/><text x=\"320\" y=\"20\" text-anchor=\"middle\" font-size=\"13\" font-weight=\"700\" fill=\"#0f4c5c\">3D अक्ष एवं दिक-कोज्याएँ (l² + m² + n² = 1) तथा विषमतलीय रेखाओं की न्यूनतम दूरी</text><line x1=\"155\" y1=\"138\" x2=\"155\" y2=\"50\" stroke=\"#0f172a\" stroke-width=\"1.6\" marker-end=\"url(#mArrK)\"/><text x=\"162\" y=\"58\" font-size=\"11\" font-weight=\"700\">Z</text><line x1=\"155\" y1=\"138\" x2=\"265\" y2=\"138\" stroke=\"#0f172a\" stroke-width=\"1.6\" marker-end=\"url(#mArrK)\"/><text x=\"270\" y=\"142\" font-size=\"11\" font-weight=\"700\">Y</text><line x1=\"155\" y1=\"138\" x2=\"88\" y2=\"182\" stroke=\"#0f172a\" stroke-width=\"1.6\" marker-end=\"url(#mArrK)\"/><text x=\"74\" y=\"190\" font-size=\"11\" font-weight=\"700\">X</text><line x1=\"155\" y1=\"138\" x2=\"238\" y2=\"75\" stroke=\"#dc2626\" stroke-width=\"2.5\" marker-end=\"url(#mArrR)\"/><text x=\"242\" y=\"74\" font-size=\"10.5\" font-weight=\"700\" fill=\"#dc2626\">P(x,y,z)</text><text x=\"170\" y=\"198\" text-anchor=\"middle\" font-size=\"10.5\" font-weight=\"700\" fill=\"#1e3a8a\">cos²α + cos²β + cos²γ = 1</text><rect x=\"310\" y=\"48\" width=\"300\" height=\"142\" rx=\"6\" fill=\"#ecfdf5\" stroke=\"#059669\"/><text x=\"460\" y=\"72\" text-anchor=\"middle\" font-size=\"11\" font-weight=\"700\" fill=\"#065f46\">5-Mark VVI: Shortest Distance (SD)</text><text x=\"322\" y=\"98\" font-size=\"10.4\">Skew Lines: r = a₁+λb₁ &amp; r = a₂+μb₂</text><text x=\"322\" y=\"124\" font-size=\"10.8\" font-weight=\"700\" fill=\"#dc2626\">d = | (a₂ - a₁) · (b₁ × b₂) | / |b₁ × b₂|</text><text x=\"322\" y=\"150\" font-size=\"10.4\">Parallel Lines (b₁ = b₂ = b):</text><text x=\"322\" y=\"172\" font-size=\"10.8\" font-weight=\"700\" fill=\"#1e3a8a\">d = | b × (a₂ - a₁) | / |b|</text></svg>"
-  }
+  },
+  "ncertTopics": [
+    {
+      "id": "mathematics-11-t1",
+      "code": "11.1",
+      "titleEn": "Direction Cosines & Equation of a Line in Space",
+      "titleHi": "दिक-कोसाइन एवं अंतरिक्ष में रेखा का समीकरण",
+      "subTopics": [
+        {
+          "id": "mathematics-11-t1-s1",
+          "code": "11.1.1",
+          "titleEn": "Vector & Cartesian Equations of a Line, Angle Between Two Lines",
+          "titleHi": "रेखा का सदिश व कार्तीय समीकरण एवं दो रेखाओं के बीच कोण"
+        },
+        {
+          "id": "mathematics-11-t1-s2",
+          "code": "11.1.2",
+          "titleEn": "Shortest Distance Between Two Skew & Parallel Lines (5M VVI)",
+          "titleHi": "दो विषमतलीय रेखाओं के बीच न्यूनतम दूरी"
+        }
+      ]
+    },
+    {
+      "id": "mathematics-11-t2",
+      "code": "11.2",
+      "titleEn": "Equation of a Plane & Distance Formula",
+      "titleHi": "समतल का समीकरण एवं दूरी सूत्र",
+      "subTopics": [
+        {
+          "id": "mathematics-11-t2-s1",
+          "code": "11.2.1",
+          "titleEn": "Normal Form, Intercept Form, Coplanarity & Point-to-Plane Distance",
+          "titleHi": "अभिलंब रूप, अंतःखंड रूप एवं बिंदु से समतल की दूरी"
+        }
+      ]
+    }
+  ]
 }

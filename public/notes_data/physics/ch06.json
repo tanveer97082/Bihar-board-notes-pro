@@ -678,5 +678,55 @@
         "Joule (J)"
       ]
     ]
-  }
+  },
+  "ncertTopics": [
+    {
+      "id": "physics-6-t1",
+      "code": "6.1",
+      "titleEn": "Magnetic Flux, Faraday's & Lenz's Laws",
+      "titleHi": "चुंबकीय फ्लक्स, फैराडे एवं लेंज़ के नियम",
+      "subTopics": [
+        {
+          "id": "physics-6-t1-s1",
+          "code": "6.1.1",
+          "titleEn": "Faraday's Laws (e = −dΦ/dt) & Lenz's Law (Energy Conservation)",
+          "titleHi": "फैराडे के नियम एवं लेंज़ नियम (ऊर्जा संरक्षण)"
+        }
+      ]
+    },
+    {
+      "id": "physics-6-t2",
+      "code": "6.2",
+      "titleEn": "Motional EMF & Eddy Currents",
+      "titleHi": "गतिक विद्युत वाहक बल एवं भँवर धाराएँ",
+      "subTopics": [
+        {
+          "id": "physics-6-t2-s1",
+          "code": "6.2.1",
+          "titleEn": "Motional EMF (ε = Blv) & Eddy Current Applications",
+          "titleHi": "गतिक EMF (ε = Blv) एवं भँवर धाराओं के अनुप्रयोग"
+        }
+      ]
+    },
+    {
+      "id": "physics-6-t3",
+      "code": "6.3",
+      "titleEn": "Self Inductance, Mutual Inductance & AC Generator",
+      "titleHi": "स्वप्रेरण, अन्योन्य प्रेरण एवं AC जनित्र",
+      "subTopics": [
+        {
+          "id": "physics-6-t3-s1",
+          "code": "6.3.1",
+          "titleEn": "Self Inductance of Solenoid (L = μ₀n²Al) & Energy (½LI²)",
+          "titleHi": "परिनालिका का स्वप्रेरकत्व एवं संचित चुंबकीय ऊर्जा"
+        },
+        {
+          "id": "physics-6-t3-s2",
+          "code": "6.3.2",
+          "titleEn": "Mutual Inductance of Coaxial Solenoids & AC Dynamo Principle",
+          "titleHi": "अन्योन्य प्रेरकत्व एवं प्रत्यावर्ती धारा जनित्र का सिद्धांत"
+        }
+      ]
+    }
+  ]
 }

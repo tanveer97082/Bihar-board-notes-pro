@@ -550,5 +550,41 @@
     "title": "अवकल समीकरण — NCERT गणित ग्राफ",
     "caption": "आरेख 9.1: अवकल समीकरण",
     "svgMarkup": "<svg class=\"bio-svg\" viewBox=\"0 0 640 215\" xmlns=\"http://www.w3.org/2000/svg\"><defs><marker id=\"mArrB\" markerWidth=\"8\" markerHeight=\"8\" refX=\"6\" refY=\"3\" orient=\"auto\"><path d=\"M0,0 L7,3 L0,6 Z\" fill=\"#1d4ed8\"/></marker><marker id=\"mArrR\" markerWidth=\"8\" markerHeight=\"8\" refX=\"6\" refY=\"3\" orient=\"auto\"><path d=\"M0,0 L7,3 L0,6 Z\" fill=\"#dc2626\"/></marker><marker id=\"mArrG\" markerWidth=\"8\" markerHeight=\"8\" refX=\"6\" refY=\"3\" orient=\"auto\"><path d=\"M0,0 L7,3 L0,6 Z\" fill=\"#059669\"/></marker><marker id=\"mArrK\" markerWidth=\"8\" markerHeight=\"8\" refX=\"6\" refY=\"3\" orient=\"auto\"><path d=\"M0,0 L7,3 L0,6 Z\" fill=\"#0f172a\"/></marker></defs><rect width=\"640\" height=\"215\" fill=\"#f8fafc\" stroke=\"#cbd5e1\" stroke-width=\"1.2\" rx=\"6\"/><text x=\"320\" y=\"20\" text-anchor=\"middle\" font-size=\"13\" font-weight=\"700\" fill=\"#0f4c5c\">अवकल समीकरण हल करने की 3 मानक विधियाँ एवं समाकलन गुणक (IF)</text><rect x=\"30\" y=\"52\" width=\"185\" height=\"132\" rx=\"6\" fill=\"#dbeafe\" stroke=\"#1d4ed8\"/><text x=\"122\" y=\"76\" text-anchor=\"middle\" font-size=\"11\" font-weight=\"700\" fill=\"#1e3a8a\">1. Variable Separable</text><text x=\"122\" y=\"106\" text-anchor=\"middle\" font-size=\"10.5\">dy/dx = f(x)·g(y)</text><text x=\"122\" y=\"136\" text-anchor=\"middle\" font-size=\"10.5\" font-weight=\"700\">∫dy/g(y) = ∫f(x)dx + C</text><rect x=\"228\" y=\"52\" width=\"185\" height=\"132\" rx=\"6\" fill=\"#fef3c7\" stroke=\"#d97706\"/><text x=\"320\" y=\"76\" text-anchor=\"middle\" font-size=\"11\" font-weight=\"700\" fill=\"#92400e\">2. Homogeneous</text><text x=\"320\" y=\"106\" text-anchor=\"middle\" font-size=\"10.5\">dy/dx = F(y/x)</text><text x=\"320\" y=\"134\" text-anchor=\"middle\" font-size=\"10.5\" font-weight=\"700\">Put y = vx</text><text x=\"320\" y=\"158\" text-anchor=\"middle\" font-size=\"10\">dy/dx = v + x(dv/dx)</text><rect x=\"426\" y=\"52\" width=\"185\" height=\"132\" rx=\"6\" fill=\"#dcfce7\" stroke=\"#059669\"/><text x=\"518\" y=\"76\" text-anchor=\"middle\" font-size=\"11\" font-weight=\"700\" fill=\"#065f46\">3. Linear DE (5M VVI)</text><text x=\"518\" y=\"102\" text-anchor=\"middle\" font-size=\"10.5\">dy/dx + P(x)y = Q(x)</text><text x=\"518\" y=\"128\" text-anchor=\"middle\" font-size=\"10.5\" font-weight=\"700\" fill=\"#dc2626\">IF = e^(∫P dx)</text><text x=\"518\" y=\"156\" text-anchor=\"middle\" font-size=\"10\">y·(IF) = ∫Q·(IF)dx + C</text></svg>"
-  }
+  },
+  "ncertTopics": [
+    {
+      "id": "mathematics-9-t1",
+      "code": "9.1",
+      "titleEn": "Order, Degree & Formation of Differential Equations",
+      "titleHi": "अवकल समीकरण की कोटि, घात एवं निर्माण",
+      "subTopics": [
+        {
+          "id": "mathematics-9-t1-s1",
+          "code": "9.1.1",
+          "titleEn": "Finding Order & Degree (BSEB Guaranteed MCQ)",
+          "titleHi": "कोटि एवं घात ज्ञात करना"
+        }
+      ]
+    },
+    {
+      "id": "mathematics-9-t2",
+      "code": "9.2",
+      "titleEn": "Methods of Solving First Order DE",
+      "titleHi": "प्रथम कोटि अवकल समीकरण हल करने की विधियाँ",
+      "subTopics": [
+        {
+          "id": "mathematics-9-t2-s1",
+          "code": "9.2.1",
+          "titleEn": "Variable Separable & Homogeneous Differential Equations",
+          "titleHi": "चर पृथक्करणीय एवं समघातीय अवकल समीकरण"
+        },
+        {
+          "id": "mathematics-9-t2-s2",
+          "code": "9.2.2",
+          "titleEn": "Linear Differential Equation (dy/dx + Py = Q) & Integrating Factor",
+          "titleHi": "रैखिक अवकल समीकरण एवं समाकलन गुणांक (I.F. = e^∫Pdx)"
+        }
+      ]
+    }
+  ]
 }

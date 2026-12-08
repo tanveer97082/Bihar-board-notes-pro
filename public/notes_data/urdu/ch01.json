@@ -570,5 +570,41 @@
         "لفظ \"کورمہ\" اور \"قلیہ\" کی لسانی و تاریخی تحقیق (ندوۃ العلماء)"
       ]
     ]
-  }
+  },
+  "ncertTopics": [
+    {
+      "id": "urdu-1-t1",
+      "code": "1.1",
+      "titleEn": "Nazir Ahmad ki Kahani (Farhatullah Baig)",
+      "titleHi": "نذیر احمد کی کہانی (فرحت اللہ بیگ)",
+      "subTopics": [
+        {
+          "id": "urdu-1-t1-s1",
+          "code": "1.1.1",
+          "titleEn": "Khaka Nigari & Deputy Nazir Ahmad Character",
+          "titleHi": "خاکہ نگاری اور ڈپٹی نذیر احمد کی شخصیت"
+        }
+      ]
+    },
+    {
+      "id": "urdu-1-t2",
+      "code": "1.2",
+      "titleEn": "Mitti ka Tel & Baaz Purane Lafzon ki Nayi Tahqeeq",
+      "titleHi": "مٹی کا تیل اور بعض پرانے لفظوں کی نئی تحقیق",
+      "subTopics": [
+        {
+          "id": "urdu-1-t2-s1",
+          "code": "1.2.1",
+          "titleEn": "Khawaja Hasan Nizami — Mitti ka Tel Essay",
+          "titleHi": "خواجہ حسن نظامی — مٹی کا تیل مضمون کا خلاصہ"
+        },
+        {
+          "id": "urdu-1-t2-s2",
+          "code": "1.2.2",
+          "titleEn": "Syed Sulaiman Nadvi — Etymology (Qorma, Nahari, Qaliyah)",
+          "titleHi": "سید سلیمان ندوی — الفاظ کی نئی تحقیق"
+        }
+      ]
+    }
+  ]
 }

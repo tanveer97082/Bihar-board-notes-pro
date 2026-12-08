@@ -634,5 +634,55 @@
         "Ionic vs covalent bonding"
       ]
     ]
-  }
+  },
+  "ncertTopics": [
+    {
+      "id": "chemistry-10-t1",
+      "code": "10.1",
+      "titleEn": "Classification, Nomenclature & Preparation",
+      "titleHi": "वर्गीकरण, नामकरण एवं विरचन विधियाँ",
+      "subTopics": [
+        {
+          "id": "chemistry-10-t1-s1",
+          "code": "10.1.1",
+          "titleEn": "Finkelstein, Swarts, Sandmeyer & Free Radical Halogenation",
+          "titleHi": "फिंकेल्स्टाइन, स्वार्ट्स एवं सैंडमेयर अभिक्रियाएँ"
+        }
+      ]
+    },
+    {
+      "id": "chemistry-10-t2",
+      "code": "10.2",
+      "titleEn": "Nucleophilic Substitution (SN1 vs SN2) & Elimination",
+      "titleHi": "नाभिकरागी प्रतिस्थापन (SN1 बनाम SN2) एवं विलोपन",
+      "subTopics": [
+        {
+          "id": "chemistry-10-t2-s1",
+          "code": "10.2.1",
+          "titleEn": "SN1 vs SN2 Mechanism, Chirality, Optical Activity & Racemisation",
+          "titleHi": "SN1 बनाम SN2 क्रियाविधि, किरैलता एवं रेसिमीकरण"
+        },
+        {
+          "id": "chemistry-10-t2-s2",
+          "code": "10.2.2",
+          "titleEn": "Wurtz, Wurtz-Fittig, Fittig & Friedel-Crafts Reactions",
+          "titleHi": "वुर्ट्ज़, वुर्ट्ज़-फिटिग, फिटिग एवं फ्रीडल-क्राफ्ट्स अभिक्रियाएँ"
+        }
+      ]
+    },
+    {
+      "id": "chemistry-10-t3",
+      "code": "10.3",
+      "titleEn": "Polyhalogen Compounds",
+      "titleHi": "पॉलीहैलोजन यौगिक",
+      "subTopics": [
+        {
+          "id": "chemistry-10-t3-s1",
+          "code": "10.3.1",
+          "titleEn": "Chloroform (Phosgene), Iodoform, Freons & DDT",
+          "titleHi": "क्लोरोफॉर्म, आयोडोफॉर्म, फ्रीऑन एवं DDT"
+        }
+      ]
+    }
+  ]
 }

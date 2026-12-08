@@ -575,5 +575,41 @@
     "title": "समाकलन — NCERT गणित ग्राफ",
     "caption": "आरेख 7.1: समाकलन",
     "svgMarkup": "<svg class=\"bio-svg\" viewBox=\"0 0 640 215\" xmlns=\"http://www.w3.org/2000/svg\"><defs><marker id=\"mArrB\" markerWidth=\"8\" markerHeight=\"8\" refX=\"6\" refY=\"3\" orient=\"auto\"><path d=\"M0,0 L7,3 L0,6 Z\" fill=\"#1d4ed8\"/></marker><marker id=\"mArrR\" markerWidth=\"8\" markerHeight=\"8\" refX=\"6\" refY=\"3\" orient=\"auto\"><path d=\"M0,0 L7,3 L0,6 Z\" fill=\"#dc2626\"/></marker><marker id=\"mArrG\" markerWidth=\"8\" markerHeight=\"8\" refX=\"6\" refY=\"3\" orient=\"auto\"><path d=\"M0,0 L7,3 L0,6 Z\" fill=\"#059669\"/></marker><marker id=\"mArrK\" markerWidth=\"8\" markerHeight=\"8\" refX=\"6\" refY=\"3\" orient=\"auto\"><path d=\"M0,0 L7,3 L0,6 Z\" fill=\"#0f172a\"/></marker></defs><rect width=\"640\" height=\"215\" fill=\"#f8fafc\" stroke=\"#cbd5e1\" stroke-width=\"1.2\" rx=\"6\"/><text x=\"320\" y=\"20\" text-anchor=\"middle\" font-size=\"13\" font-weight=\"700\" fill=\"#0f4c5c\">निश्चित समाकलन ∫ₐᵇ f(x)dx (वक्र के नीचे का क्षेत्रफल) एवं किंग गुणधर्म P₄</text><line x1=\"55\" y1=\"168\" x2=\"305\" y2=\"168\" stroke=\"#0f172a\" stroke-width=\"1.5\" marker-end=\"url(#mArrK)\"/><line x1=\"75\" y1=\"180\" x2=\"75\" y2=\"48\" stroke=\"#0f172a\" stroke-width=\"1.5\" marker-end=\"url(#mArrK)\"/><path d=\"M115,168 L115,102 Q185,55 255,88 L255,168 Z\" fill=\"#dbeafe\" stroke=\"#1d4ed8\" stroke-width=\"2\"/><text x=\"115\" y=\"182\" text-anchor=\"middle\" font-size=\"10.5\" font-weight=\"700\">a</text><text x=\"255\" y=\"182\" text-anchor=\"middle\" font-size=\"10.5\" font-weight=\"700\">b</text><text x=\"185\" y=\"132\" text-anchor=\"middle\" font-size=\"11\" font-weight=\"700\" fill=\"#1e3a8a\">∫ₐᵇ f(x)dx</text><rect x=\"330\" y=\"50\" width=\"280\" height=\"136\" rx=\"6\" fill=\"#ecfdf5\" stroke=\"#059669\"/><text x=\"470\" y=\"74\" text-anchor=\"middle\" font-size=\"11\" font-weight=\"700\" fill=\"#065f46\">BSEB 5M &amp; MCQ Golden Rules</text><text x=\"342\" y=\"98\" font-size=\"10.5\" font-weight=\"700\" fill=\"#dc2626\">• King P₄: ∫₀ᵃ f(x)dx = ∫₀ᵃ f(a-x)dx</text><text x=\"342\" y=\"120\" font-size=\"10.5\">• Odd f(-x)=-f(x): ∫₋ₐᵃ f(x)dx = 0</text><text x=\"342\" y=\"142\" font-size=\"10.5\">• ∫eˣ[f(x)+f'(x)]dx = eˣf(x) + C</text><text x=\"342\" y=\"166\" font-size=\"10.5\" fill=\"#1e3a8a\">• By Parts Priority: I-L-A-T-E</text></svg>"
-  }
+  },
+  "ncertTopics": [
+    {
+      "id": "mathematics-7-t1",
+      "code": "7.1",
+      "titleEn": "Indefinite Integrals & Methods of Integration",
+      "titleHi": "अनिश्चित समाकलन एवं समाकलन की विधियाँ",
+      "subTopics": [
+        {
+          "id": "mathematics-7-t1-s1",
+          "code": "7.1.1",
+          "titleEn": "Standard Formulas, Substitution & Trigonometric Identities",
+          "titleHi": "मानक सूत्र एवं प्रतिस्थापन द्वारा समाकलन"
+        },
+        {
+          "id": "mathematics-7-t1-s2",
+          "code": "7.1.2",
+          "titleEn": "Partial Fractions, Integration by Parts (ILATE) & Special Forms",
+          "titleHi": "आंशिक भिन्न एवं खंडशः समाकलन (ILATE)"
+        }
+      ]
+    },
+    {
+      "id": "mathematics-7-t2",
+      "code": "7.2",
+      "titleEn": "Definite Integrals & Properties (P₀–P₇)",
+      "titleHi": "निश्चित समाकलन एवं गुणधर्म (P₀–P₇)",
+      "subTopics": [
+        {
+          "id": "mathematics-7-t2-s1",
+          "code": "7.2.1",
+          "titleEn": "Fundamental Theorem, King Property ∫f(a−x)dx & Even/Odd Rules",
+          "titleHi": "निश्चित समाकलन के गुणधर्म (सम/विषम फलन, 0 से π/2)"
+        }
+      ]
+    }
+  ]
 }

@@ -636,5 +636,55 @@
         "3 (Tribasic, 0 P-H bonds)"
       ]
     ]
-  }
+  },
+  "ncertTopics": [
+    {
+      "id": "chemistry-7-t1",
+      "code": "7.1",
+      "titleEn": "Group 15 Elements (Nitrogen Family)",
+      "titleHi": "वर्ग 15 के तत्व (नाइट्रोजन परिवार)",
+      "subTopics": [
+        {
+          "id": "chemistry-7-t1-s1",
+          "code": "7.1.1",
+          "titleEn": "Haber Process (NH₃), Ostwald Process (HNO₃) & Oxoacids of P",
+          "titleHi": "हैबर प्रक्रम (NH₃), ओस्टवाल्ड प्रक्रम (HNO₃) एवं फॉस्फोरस के ऑक्सोअम्ल"
+        }
+      ]
+    },
+    {
+      "id": "chemistry-7-t2",
+      "code": "7.2",
+      "titleEn": "Group 16 Elements (Oxygen Family)",
+      "titleHi": "वर्ग 16 के तत्व (ऑक्सीजन परिवार)",
+      "subTopics": [
+        {
+          "id": "chemistry-7-t2-s1",
+          "code": "7.2.1",
+          "titleEn": "Ozone, Contact Process (H₂SO₄) & Oxoacids of Sulphur",
+          "titleHi": "ओजोन, संपर्क प्रक्रम (H₂SO₄) एवं सल्फर के ऑक्सोअम्ल"
+        }
+      ]
+    },
+    {
+      "id": "chemistry-7-t3",
+      "code": "7.3",
+      "titleEn": "Group 17 (Halogens) & Group 18 (Noble Gases)",
+      "titleHi": "वर्ग 17 (हैलोजन) एवं वर्ग 18 (उत्कृष्ट गैसें)",
+      "subTopics": [
+        {
+          "id": "chemistry-7-t3-s1",
+          "code": "7.3.1",
+          "titleEn": "Interhalogen Compounds, Cl₂ Preparation & Bleaching Action",
+          "titleHi": "अंतरहैलोजन यौगिक, क्लोरीन एवं विरंजन गुण"
+        },
+        {
+          "id": "chemistry-7-t3-s2",
+          "code": "7.3.2",
+          "titleEn": "Xenon Fluorides (XeF₂, XeF₄, XeF₆) Structures & Hybridisation",
+          "titleHi": "जीनॉन फ्लोराइड की संरचना एवं संकरण"
+        }
+      ]
+    }
+  ]
 }

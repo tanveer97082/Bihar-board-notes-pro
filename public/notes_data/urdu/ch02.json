@@ -574,5 +574,35 @@
         "فورٹ ولیم کالج (۱۸۰۳ء)؛ سادہ دہلوی نثر اور اخلاقی قصہ گوئی"
       ]
     ]
-  }
+  },
+  "ncertTopics": [
+    {
+      "id": "urdu-2-t1",
+      "code": "2.1",
+      "titleEn": "Inshaiya Kya Hai (Wazir Agha) & Hijrat (Ahmad Jamal Pasha)",
+      "titleHi": "انشائیہ کیا ہے (وزیر آغا) اور ہجرت (احمد جمال پاشا)",
+      "subTopics": [
+        {
+          "id": "urdu-2-t1-s1",
+          "code": "2.1.1",
+          "titleEn": "Characteristics of Inshaiya & Migratory Birds Satire",
+          "titleHi": "انشائیہ کی خصوصیات اور ہجرت کا طنز و مزاح"
+        }
+      ]
+    },
+    {
+      "id": "urdu-2-t2",
+      "code": "2.2",
+      "titleEn": "Bagh-o-Bahar (Mir Amman Dehlavi)",
+      "titleHi": "باغ و بہار (میر امن دہلوی)",
+      "subTopics": [
+        {
+          "id": "urdu-2-t2-s1",
+          "code": "2.2.1",
+          "titleEn": "Dastan Tradition & Fort William College Prose",
+          "titleHi": "داستان گوئی اور فورٹ ولیم کالج کی نثر"
+        }
+      ]
+    }
+  ]
 }

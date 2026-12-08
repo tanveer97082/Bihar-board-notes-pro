@@ -2033,9 +2033,25 @@
     .tf-choice-btn.wrong { border-color: var(--danger); background: var(--danger-soft); color: var(--danger); }
     .bs-hier-unit { border: 1px solid var(--border); border-radius: 10px; margin-bottom: 8px; overflow: hidden; background: var(--surface-subtle); }
     .bs-hier-head { display: flex; align-items: center; gap: 8px; padding: 9px 10px; }
-    .bs-hier-chs { padding: 6px 10px 10px 28px; display: flex; flex-direction: column; gap: 6px; border-top: 1px solid var(--border); background: var(--card); }
+    .bs-hier-chs { padding: 6px 10px 10px 14px; display: flex; flex-direction: column; gap: 6px; border-top: 1px solid var(--border); background: var(--card); }
     .bs-hier-ch { display: flex; align-items: center; gap: 8px; font-size: 12.5px; color: var(--ink); cursor: pointer; }
-    .bs-footer-actions { display: flex; gap: 8px; padding: 10px 14px 14px; border-top: 1px solid var(--border); }
+    .bs-footer-actions { display: flex; gap: 8px; padding: 10px 14px 14px; border-top: 1px solid var(--border); background: var(--surface-subtle); }
+    .bs-scope-summary { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; padding: 8px 14px; border-bottom: 1px solid var(--border); background: var(--surface-subtle); }
+    .scope-count-badge { display: inline-flex; align-items: center; gap: 4px; padding: 3px 8px; border-radius: 6px; border: 1px solid var(--border); background: var(--card); color: var(--brand-dark); font-size: 10.8px; font-weight: 800; }
+    .bs-ch-wrap { border: 1px solid var(--border); border-radius: 9px; overflow: hidden; background: var(--surface-subtle); }
+    .bs-ch-head { display: flex; align-items: center; gap: 6px; padding: 6px 8px; }
+    .bs-ch-expand-btn { appearance: none; border: 1px solid var(--border); border-radius: 7px; background: var(--card); color: var(--brand-dark); font-size: 10.6px; font-weight: 800; padding: 4px 7px; cursor: pointer; font-family: inherit; white-space: nowrap; flex-shrink: 0; }
+    .bs-topic-list { display: flex; flex-direction: column; gap: 5px; padding: 6px 8px 8px 20px; border-top: 1px solid var(--border); background: var(--card); }
+    .bs-topic-wrap { border: 1px solid var(--border); border-radius: 8px; overflow: hidden; background: var(--surface-subtle); }
+    .bs-topic-head { display: flex; align-items: center; gap: 6px; padding: 6px 8px; }
+    .bs-topic-toggle { flex: 1; min-width: 0; appearance: none; border: 0; background: transparent; color: var(--ink); font-family: inherit; font-size: 11.8px; font-weight: 700; text-align: left; display: flex; align-items: center; justify-content: space-between; gap: 6px; cursor: pointer; padding: 0; }
+    .bs-topic-code { font-size: 10.4px; font-weight: 800; color: var(--brand-dark); background: var(--brand-soft); border-radius: 4px; padding: 1px 5px; flex-shrink: 0; }
+    .bs-subtopic-list { display: flex; flex-direction: column; gap: 4px; padding: 5px 8px 7px 22px; border-top: 1px solid var(--border); background: var(--card); }
+    .bs-subtopic-row { display: flex; align-items: center; gap: 7px; font-size: 11.4px; font-weight: 600; color: var(--muted); cursor: pointer; padding: 2px 0; }
+    .bs-subtopic-row input[type="checkbox"] { width: 15px; height: 15px; accent-color: var(--brand); flex-shrink: 0; }
+    .active-scope-banner { display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap; padding: 8px 10px; margin-bottom: 10px; border-radius: 10px; border: 1px solid var(--border); background: var(--surface-subtle); }
+    .active-scope-pills { display: flex; flex-wrap: wrap; gap: 5px; flex: 1; min-width: 0; }
+    .scope-chip-pill { display: inline-flex; align-items: center; gap: 4px; padding: 3px 7px; border-radius: 6px; border: 1px solid var(--border); background: var(--card); color: var(--ink); font-size: 10.6px; font-weight: 700; }
 
     /* Draggable Floating AI Explainer ("Aasan Bhasha Tutor") */
     .fai-bubble { position: fixed; right: 14px; bottom: 16px; z-index: 950; width: 48px; height: 48px; border-radius: 50%; border: 2px solid rgba(255,255,255,0.34); background: var(--brand); color: #fff; font-size: 21px; display: inline-flex; align-items: center; justify-content: center; box-shadow: 0 8px 20px rgba(0,0,0,0.24); cursor: grab; touch-action: none; user-select: none; }
@@ -2580,8 +2596,24 @@
       let qrSubjectId = 'biology';
       let qrChapterId = 1;
       let qrSelectedChapters = new Set();
+      let qrSelectedTopicIds = new Set();
+      let qrSelectedSubTopicIds = new Set();
       let qrExpandedUnits = new Set();
+      let qrExpandedChapters = new Set();
+      let qrExpandedTopics = new Set();
       let qrTopicFilter = '';
+      let portalTopicTaxonomy = {};
+      const portalChapterTopicsCache = new Map();
+      (function preloadPortalTaxonomy() {
+        try {
+          if (typeof fetch === 'function') {
+            fetch('./notes_data/topic_taxonomy.json')
+              .then(r => (r.ok ? r.json() : {}))
+              .then(data => { if (data && typeof data === 'object') portalTopicTaxonomy = data; })
+              .catch(() => {});
+          }
+        } catch (e) {}
+      })();
       let qrCardIdx = 0;
       let qrCardFlipped = false;
       let qrDrillRevealed = {};
@@ -2896,8 +2928,155 @@
         return (fullSub.chapters || []).slice(0, 1);
       }
 
+      function getChapterNcertTopicsPortal(subjectId, chapterId, chapterObj) {
+        if (chapterObj && Array.isArray(chapterObj.ncertTopics) && chapterObj.ncertTopics.length) {
+          portalChapterTopicsCache.set(subjectId + ':' + chapterId, chapterObj.ncertTopics);
+          return chapterObj.ncertTopics;
+        }
+        const cached = portalChapterTopicsCache.get(subjectId + ':' + chapterId);
+        if (cached && cached.length) return cached;
+        const fromTax = portalTopicTaxonomy && portalTopicTaxonomy[subjectId] && portalTopicTaxonomy[subjectId][String(chapterId)];
+        if (Array.isArray(fromTax) && fromTax.length) return fromTax;
+        try {
+          const chCached = subjectChapterCache.get(subjectId + ':' + chapterId);
+          if (chCached && Array.isArray(chCached.ncertTopics) && chCached.ncertTopics.length) {
+            portalChapterTopicsCache.set(subjectId + ':' + chapterId, chCached.ncertTopics);
+            return chCached.ncertTopics;
+          }
+        } catch (e) {}
+        return [];
+      }
+
+      function ensureChapterTopicsLoadedPortal(subjectId, chapterId) {
+        const existing = getChapterNcertTopicsPortal(subjectId, chapterId, null);
+        if (existing.length) return existing;
+        try {
+          const full = getSubjectFull(subjectId, [chapterId]);
+          const ch = full && full.chapters && full.chapters.find(c => Number(c.id) === Number(chapterId));
+          if (ch) return getChapterNcertTopicsPortal(subjectId, chapterId, ch);
+        } catch (e) {}
+        return [];
+      }
+
+      const PORTAL_STOP_WORDS = new Set(['the','and','for','with','from','into','that','this','their','about','between','based','basic','part','unit','chapter','ncert','bseb','class','एवं','और','के','का','की','में','पर','से','को','द्वारा','एक','तथा','व']);
+
+      function tokenizeTopicPortal(raw) {
+        return String(raw || '')
+          .toLowerCase()
+          .replace(/[()[\]{}.,;:!?—–\-/'"+=<>•·|]/g, ' ')
+          .split(/\s+/)
+          .map(w => w.trim())
+          .filter(w => w.length >= 3 && !PORTAL_STOP_WORDS.has(w));
+      }
+
+      function buildSelectedTopicBucketsPortal(subjectId, topicIdsSet, subTopicIdsSet) {
+        const buckets = new Map();
+        if ((!topicIdsSet || topicIdsSet.size === 0) && (!subTopicIdsSet || subTopicIdsSet.size === 0)) return buckets;
+        const sub = subjectSummaryById(subjectId);
+        const chIds = ((sub && sub.chapterSummaries) || []).map(c => c.id);
+        chIds.forEach(chId => {
+          const topics = getChapterNcertTopicsPortal(subjectId, chId, null);
+          const kws = new Set();
+          const phrases = [];
+          topics.forEach(t => {
+            const tSel = topicIdsSet && topicIdsSet.has(t.id);
+            const subs = Array.isArray(t.subTopics) ? t.subTopics : [];
+            const pickedSubs = subs.filter(st => subTopicIdsSet && subTopicIdsSet.has(st.id));
+            if (pickedSubs.length > 0) {
+              pickedSubs.forEach(st => {
+                if (st.titleEn) phrases.push(st.titleEn.toLowerCase());
+                if (st.titleHi) phrases.push(st.titleHi.toLowerCase());
+                tokenizeTopicPortal(`${st.titleEn || ''} ${st.titleHi || ''}`).forEach(w => kws.add(w));
+              });
+              tokenizeTopicPortal(`${t.titleEn || ''} ${t.titleHi || ''}`).forEach(w => kws.add(w));
+            } else if (tSel) {
+              if (t.titleEn) phrases.push(t.titleEn.toLowerCase());
+              if (t.titleHi) phrases.push(t.titleHi.toLowerCase());
+              tokenizeTopicPortal(`${t.titleEn || ''} ${t.titleHi || ''}`).forEach(w => kws.add(w));
+              subs.forEach(st => tokenizeTopicPortal(`${st.titleEn || ''} ${st.titleHi || ''}`).forEach(w => kws.add(w)));
+            }
+          });
+          if (kws.size > 0 || phrases.length > 0) {
+            buckets.set(chId, { keywords: Array.from(kws), phrases: phrases });
+          }
+        });
+        return buckets;
+      }
+
+      function scoreTextAgainstTopicBucketsPortal(text, chapterId, buckets) {
+        if (!buckets || buckets.size === 0) return 1;
+        const hay = String(text || '').toLowerCase();
+        if (!hay) return 0;
+        const targets = [];
+        if (chapterId !== undefined && chapterId !== null && buckets.has(Number(chapterId))) {
+          targets.push(buckets.get(Number(chapterId)));
+        } else if (chapterId === undefined || chapterId === null) {
+          buckets.forEach(b => targets.push(b));
+        } else {
+          return 1;
+        }
+        let best = 0;
+        targets.forEach(b => {
+          let sc = 0;
+          b.phrases.forEach(ph => { if (ph.length >= 4 && hay.includes(ph)) sc += 6; });
+          b.keywords.forEach(kw => { if (hay.includes(kw)) sc += kw.length >= 6 ? 2 : 1; });
+          if (sc > best) best = sc;
+        });
+        return best;
+      }
+
+      function filterItemsByTopicScopePortal(items, getText, getChId, subjectId, topicSet, subTopicSet, minFallback) {
+        const buckets = buildSelectedTopicBucketsPortal(subjectId, topicSet, subTopicSet);
+        if (buckets.size === 0) return items;
+        const scored = items.map((item, idx) => ({ item, idx, score: scoreTextAgainstTopicBucketsPortal(getText(item), getChId(item), buckets) }));
+        const matched = scored.filter(s => s.score > 0).sort((a, b) => b.score - a.score || a.idx - b.idx);
+        if (matched.length > 0 && matched.length >= (minFallback || 0)) return matched.map(m => m.item);
+        if (matched.length > 0 && minFallback > 0) {
+          const rest = scored.filter(s => s.score === 0).slice(0, Math.max(0, minFallback - matched.length));
+          return matched.concat(rest).map(m => m.item);
+        }
+        return minFallback > 0 ? items.slice(0, minFallback) : items;
+      }
+
+      function prioritizeItemsByTopicScopePortal(items, getText, getChId, subjectId, topicSet, subTopicSet) {
+        const buckets = buildSelectedTopicBucketsPortal(subjectId, topicSet, subTopicSet);
+        if (buckets.size === 0) return { matched: items, others: [] };
+        const matched = [];
+        const others = [];
+        items.forEach(item => {
+          const sc = scoreTextAgainstTopicBucketsPortal(getText(item), getChId(item), buckets);
+          if (sc > 0) matched.push({ item, sc });
+          else others.push(item);
+        });
+        matched.sort((a, b) => b.sc - a.sc);
+        return { matched: matched.map(m => m.item), others };
+      }
+
+      function getSelectedTopicBadgesPortal(subjectId, topicSet, subTopicSet, useEn) {
+        if ((!topicSet || topicSet.size === 0) && (!subTopicSet || subTopicSet.size === 0)) return [];
+        const sub = subjectSummaryById(subjectId);
+        const badges = [];
+        ((sub && sub.chapterSummaries) || []).forEach(c => {
+          const topics = getChapterNcertTopicsPortal(subjectId, c.id, null);
+          topics.forEach(tp => {
+            const subs = Array.isArray(tp.subTopics) ? tp.subTopics : [];
+            const pickedSubs = subs.filter(st => subTopicSet && subTopicSet.has(st.id));
+            if (pickedSubs.length > 0 && pickedSubs.length < subs.length) {
+              pickedSubs.forEach(st => badges.push({ id: st.id, code: st.code, chapterId: c.id, label: `${st.code} ${useEn ? st.titleEn : (st.titleHi || st.titleEn)}` }));
+            } else if ((topicSet && topicSet.has(tp.id)) || (subs.length > 0 && pickedSubs.length === subs.length)) {
+              badges.push({ id: tp.id, code: tp.code, chapterId: c.id, label: `${tp.code} ${useEn ? tp.titleEn : (tp.titleHi || tp.titleEn)}` });
+            }
+          });
+        });
+        return badges;
+      }
+
       function getChapterTopicList(chapter, useEn) {
         if (!chapter) return [];
+        const ncertList = getChapterNcertTopicsPortal(qrSubjectId, chapter.id, chapter);
+        if (ncertList.length > 0) {
+          return ncertList.map(tp => `${tp.code} ${useEn ? tp.titleEn : (tp.titleHi || tp.titleEn)}`).slice(0, 8);
+        }
         const groups = (useEn && Array.isArray(chapter.keyPointGroupsEn) && chapter.keyPointGroupsEn.length)
           ? chapter.keyPointGroupsEn
           : (Array.isArray(chapter.keyPointGroups) ? chapter.keyPointGroups : []);
@@ -2958,10 +3137,13 @@
             all.push(Object.assign({}, card, { chapterId: ch.id, topic: topic }));
           });
         });
-        const filtered = topicFilter
-          ? all.filter(c => String(c.topic || '').toLowerCase() === String(topicFilter).toLowerCase())
+        const scoped = (qrSelectedTopicIds.size > 0 || qrSelectedSubTopicIds.size > 0)
+          ? filterItemsByTopicScopePortal(all, c => `${c.tag || ''} ${c.front || ''} ${c.back || ''} ${c.topic || ''}`, c => c.chapterId, subjectId, qrSelectedTopicIds, qrSelectedSubTopicIds, 3)
           : all;
-        const result = filtered.length ? filtered : all;
+        const filtered = topicFilter
+          ? scoped.filter(c => String(c.topic || '').toLowerCase() === String(topicFilter).toLowerCase())
+          : scoped;
+        const result = filtered.length ? filtered : scoped;
         const priority = (card) => {
           const st = quickRev.cardMastery[card.id];
           if (st && st.status === 'revise') return 0;
@@ -2977,6 +3159,9 @@
           const list = buildOneLiners(subjectId, ch);
           list.forEach(item => out.push(item));
         });
+        if (qrSelectedTopicIds.size > 0 || qrSelectedSubTopicIds.size > 0) {
+          return filterItemsByTopicScopePortal(out, it => `${it.tag || ''} ${it.lead || ''} ${it.detail || ''}`, () => undefined, subjectId, qrSelectedTopicIds, qrSelectedSubTopicIds, 4);
+        }
         return out;
       }
 
@@ -3005,10 +3190,13 @@
             });
           });
         });
-        const filtered = topicFilter
-          ? items.filter(x => String(x.topic || '').toLowerCase() === String(topicFilter).toLowerCase())
+        const scoped = (qrSelectedTopicIds.size > 0 || qrSelectedSubTopicIds.size > 0)
+          ? filterItemsByTopicScopePortal(items, x => `${x.topic || ''} ${x.statement || ''} ${x.explanation || ''}`, x => x.chapterId, subjectId, qrSelectedTopicIds, qrSelectedSubTopicIds, 3)
           : items;
-        return filtered.length ? filtered : items;
+        const filtered = topicFilter
+          ? scoped.filter(x => String(x.topic || '').toLowerCase() === String(topicFilter).toLowerCase())
+          : scoped;
+        return filtered.length ? filtered : scoped;
       }
 
       function buildFillBlankItems(subjectId, chapters, topicFilter) {
@@ -3061,10 +3249,13 @@
             });
           });
         });
-        const filtered = topicFilter
-          ? items.filter(x => String(x.topic || '').toLowerCase() === String(topicFilter).toLowerCase())
+        const scoped = (qrSelectedTopicIds.size > 0 || qrSelectedSubTopicIds.size > 0)
+          ? filterItemsByTopicScopePortal(items, x => `${x.topic || ''} ${x.prompt || ''} ${x.answer || ''} ${x.fullText || ''}`, x => x.chapterId, subjectId, qrSelectedTopicIds, qrSelectedSubTopicIds, 3)
           : items;
-        return filtered.length ? filtered : items;
+        const filtered = topicFilter
+          ? scoped.filter(x => String(x.topic || '').toLowerCase() === String(topicFilter).toLowerCase())
+          : scoped;
+        return filtered.length ? filtered : scoped;
       }
 
       function startQrAutoPlay(totalItems, streamRef) {
@@ -3131,12 +3322,15 @@
             if (ans) addPair(`mcq_${chapter.id}_${i}`, mcqQuestionText(m, useEn), ans);
           });
         });
+        if (qrSelectedTopicIds.size > 0 || qrSelectedSubTopicIds.size > 0) {
+          return filterItemsByTopicScopePortal(pairs, p => `${p.left || ''} ${p.right || ''}`, () => undefined, subjectId, qrSelectedTopicIds, qrSelectedSubTopicIds, 5);
+        }
         return pairs;
       }
 
       function ensureMatchRound(subjectId, chaptersOrCh, forceNew) {
         const chapters = Array.isArray(chaptersOrCh) ? chaptersOrCh : (chaptersOrCh ? [chaptersOrCh] : []);
-        const idsKey = chapters.map(c => c.id).join(',');
+        const idsKey = chapters.map(c => c.id).join(',') + '_' + Array.from(qrSelectedTopicIds).sort().join('.') + '_' + Array.from(qrSelectedSubTopicIds).sort().join('.');
         const key = `${subjectId}_${idsKey}_${studyMedium}`;
         if (!forceNew && qrMatch && qrMatch.key === key) return qrMatch;
         const allPairs = buildMatchPairs(subjectId, chapters);
@@ -3187,16 +3381,43 @@
         } else if (target === 'qrChapter') {
           const sub = subjectSummaryById(qrSubjectId) || subs[0];
           const activeIds = getQrActiveChapterIds(sub);
-          if (qrExpandedUnits.size === 0 && sub && Array.isArray(sub.units) && sub.units[0]) {
-            qrExpandedUnits.add(sub.units[0].id);
+          const expUnits = new Set(qrExpandedUnits);
+          if (expUnits.size === 0 && sub && Array.isArray(sub.units) && sub.units[0]) {
+            expUnits.add(sub.units[0].id);
           }
           sheetPicker = {
             target: 'qrHierarchy',
             mode: 'hierarchy',
-            title: t('Select Units & Chapters', 'इकाई व अध्याय चुनें'),
-            searchable: false,
+            subjectId: sub ? sub.id : qrSubjectId,
+            title: t('Units · Chapters · Topics · Sub-Topics', 'इकाई · अध्याय · टॉपिक · सब-टॉपिक'),
+            searchable: true,
             searchQuery: '',
-            draftSelected: new Set(activeIds)
+            draftSelected: new Set(activeIds),
+            draftTopics: new Set(qrSelectedTopicIds),
+            draftSubTopics: new Set(qrSelectedSubTopicIds),
+            expandedUnits: expUnits,
+            expandedChapters: new Set(qrExpandedChapters),
+            expandedTopics: new Set(qrExpandedTopics)
+          };
+        } else if (target === 'testsHierarchy') {
+          const sub = subjectSummaryById(testHubSubjectId) || subs[0];
+          const expUnits = new Set(testHubExpandedUnits);
+          if (expUnits.size === 0 && sub && Array.isArray(sub.units) && sub.units[0]) {
+            expUnits.add(sub.units[0].id);
+          }
+          sheetPicker = {
+            target: 'testsHierarchy',
+            mode: 'hierarchy',
+            subjectId: sub ? sub.id : testHubSubjectId,
+            title: t('Units · Chapters · Topics · Sub-Topics', 'इकाई · अध्याय · टॉपिक · सब-टॉपिक'),
+            searchable: true,
+            searchQuery: '',
+            draftSelected: new Set(testHubSelectedChapters),
+            draftTopics: new Set(testHubSelectedTopicIds),
+            draftSubTopics: new Set(testHubSelectedSubTopicIds),
+            expandedUnits: expUnits,
+            expandedChapters: new Set(),
+            expandedTopics: new Set()
           };
         } else if (target === 'filterSubSel') {
           sheetPicker = {
@@ -3285,7 +3506,11 @@
           const sub = subjectSummaryById(qrSubjectId);
           qrChapterId = (sub && sub.chapterSummaries && sub.chapterSummaries[0]) ? sub.chapterSummaries[0].id : 1;
           qrSelectedChapters.clear();
+          qrSelectedTopicIds.clear();
+          qrSelectedSubTopicIds.clear();
           qrExpandedUnits.clear();
+          qrExpandedChapters.clear();
+          qrExpandedTopics.clear();
           qrTopicFilter = '';
           qrCardIdx = 0;
           qrCardFlipped = false;
@@ -3302,6 +3527,8 @@
           stopSpeechReadAloud();
           qrChapterId = Number(val || 1);
           qrSelectedChapters = new Set([qrChapterId]);
+          qrSelectedTopicIds.clear();
+          qrSelectedSubTopicIds.clear();
           qrTopicFilter = '';
           qrCardIdx = 0;
           qrCardFlipped = false;
@@ -3328,28 +3555,118 @@
 
       function renderBottomSheetHtml() {
         if (!sheetPicker) return '';
-        if (sheetPicker.mode === 'hierarchy' && sheetPicker.target === 'qrHierarchy') {
-          const sub = subjectSummaryById(qrSubjectId) || loadSubjectsIndex()[0];
-          const isUr = qrSubjectId === 'urdu';
-          const useEn = useEnglishFor(qrSubjectId);
-          const draft = sheetPicker.draftSelected || new Set([qrChapterId]);
+        if (sheetPicker.mode === 'hierarchy' && (sheetPicker.target === 'qrHierarchy' || sheetPicker.target === 'testsHierarchy')) {
+          const targetSubId = sheetPicker.subjectId || (sheetPicker.target === 'testsHierarchy' ? testHubSubjectId : qrSubjectId);
+          const sub = subjectSummaryById(targetSubId) || loadSubjectsIndex()[0];
+          const isUr = targetSubId === 'urdu';
+          const useEn = useEnglishFor(targetSubId);
+          const draft = sheetPicker.draftSelected || new Set();
+          const draftTopics = sheetPicker.draftTopics || new Set();
+          const draftSubs = sheetPicker.draftSubTopics || new Set();
+          const expUnits = sheetPicker.expandedUnits || qrExpandedUnits;
+          const expChs = sheetPicker.expandedChapters || new Set();
+          const expTopics = sheetPicker.expandedTopics || new Set();
           const units = (sub && sub.units) || [];
           const chSums = (sub && sub.chapterSummaries) || [];
+          const sq = (sheetPicker.searchQuery || '').trim().toLowerCase();
+
+          let selUnitCount = 0;
+          units.forEach(u => {
+            const uIds = u.chapterIds || [];
+            if (uIds.length && uIds.some(cid => draft.has(cid))) selUnitCount += 1;
+          });
+          const hasAnySel = draft.size > 0 || draftTopics.size > 0 || draftSubs.size > 0;
+          const applyCount = draftSubs.size > 0 ? draftSubs.size : (draftTopics.size > 0 ? draftTopics.size : draft.size);
+
           return `
             <div class="bs-backdrop" id="bsBackdrop">
               <div class="bs-sheet" role="dialog" aria-label="${esc(sheetPicker.title)}">
                 <div class="bs-handle"></div>
                 <div class="bs-header">
-                  <div class="bs-title">${esc(sheetPicker.title)} (${draft.size})</div>
+                  <div class="bs-title">${esc(sheetPicker.title)}</div>
                   <button type="button" class="btn btn-sm" id="btnCloseBs">✕</button>
+                </div>
+                <div class="bs-scope-summary">
+                  <span class="scope-count-badge">${selUnitCount} ${t('Units', 'इकाई')}</span>
+                  <span class="scope-count-badge">${draft.size} ${t('Ch', 'अध्याय')}</span>
+                  <span class="scope-count-badge">${draftTopics.size} ${t('Topics', 'टॉपिक')}</span>
+                  <span class="scope-count-badge">${draftSubs.size} ${t('Sub-Topics', 'सब-टॉपिक')}</span>
+                </div>
+                <div class="bs-search-wrap">
+                  <input type="text" class="bs-search-input" id="bsSearchInput" placeholder="${t('Search unit, chapter, topic or sub-topic...', 'इकाई, अध्याय, टॉपिक या सब-टॉपिक खोजें...')}" value="${esc(sheetPicker.searchQuery || '')}" />
                 </div>
                 <div class="bs-list ${isUr ? 'rtl-urdu' : ''}" ${isUr ? 'dir="rtl" lang="ur"' : ''}>
                   ${units.map(u => {
-                    const uChs = chSums.filter(c => (u.chapterIds || []).includes(c.id));
-                    const selCnt = uChs.filter(c => draft.has(c.id)).length;
-                    const allChecked = uChs.length > 0 && selCnt === uChs.length;
-                    const exp = qrExpandedUnits.has(u.id);
+                    const uChsAll = chSums.filter(c => (u.chapterIds || []).includes(c.id));
                     const uTitle = isUr ? `${u.roman} — ${u.titleHindi}` : `${u.roman} · ${useEn && u.titleEnglish ? u.titleEnglish : u.titleHindi}`;
+                    const unitMatchesSq = !sq || uTitle.toLowerCase().includes(sq) || String(u.titleEnglish || '').toLowerCase().includes(sq) || String(u.titleHindi || '').toLowerCase().includes(sq);
+
+                    const renderedChapters = uChsAll.map(ch => {
+                      const chLbl = isUr ? `سبق ${ch.id}: ${ch.titleHindi}` : `Ch ${ch.id}. ${chapterDisplayTitle(ch, useEn)}`;
+                      const chMatchesSq = !sq || unitMatchesSq || chLbl.toLowerCase().includes(sq) || String(ch.titleEnglish || '').toLowerCase().includes(sq) || String(ch.titleHindi || '').toLowerCase().includes(sq);
+                      const isChExp = expChs.has(ch.id) || Boolean(sq);
+                      const chTopics = (isChExp || sq) ? ensureChapterTopicsLoadedPortal(targetSubId, ch.id) : getChapterNcertTopicsPortal(targetSubId, ch.id, null);
+
+                      const matchingTopics = chTopics.filter(tp => {
+                        if (!sq || chMatchesSq) return true;
+                        const tpTxt = `${tp.code || ''} ${tp.titleEn || ''} ${tp.titleHi || ''}`.toLowerCase();
+                        if (tpTxt.includes(sq)) return true;
+                        return (tp.subTopics || []).some(st => `${st.code || ''} ${st.titleEn || ''} ${st.titleHi || ''}`.toLowerCase().includes(sq));
+                      });
+
+                      if (sq && !chMatchesSq && matchingTopics.length === 0) return '';
+
+                      const chTopicSelCount = chTopics.reduce((acc, tp) => {
+                        const subCnt = (tp.subTopics || []).filter(st => draftSubs.has(st.id)).length;
+                        return acc + (draftTopics.has(tp.id) ? 1 : 0) + subCnt;
+                      }, 0);
+
+                      return `
+                        <div class="bs-ch-wrap">
+                          <div class="bs-ch-head">
+                            <input type="checkbox" class="bs-hier-ch-chk" value="${ch.id}" ${draft.has(ch.id) ? 'checked' : ''} />
+                            <button type="button" class="bs-ch-expand-btn" data-bs-toggle-ch="${ch.id}" style="text-align:${isUr ? 'right' : 'left'};">
+                              <span style="min-width:0;flex:1;">${esc(chLbl)}${chTopicSelCount > 0 ? ` <span class="bs-topic-code">🎯 ${chTopicSelCount}</span>` : ''}</span>
+                              <span style="font-size:11px;color:var(--muted);flex-shrink:0;">${isChExp ? '▾' : '▸'}</span>
+                            </button>
+                          </div>
+                          ${isChExp ? `<div class="bs-topic-list">
+                            ${matchingTopics.length === 0
+                              ? `<div style="font-size:11px;color:var(--muted);padding:3px 6px;">${t('All core concepts of this chapter included.', 'इस अध्याय के सभी मुख्य टॉपिक शामिल हैं।')}</div>`
+                              : matchingTopics.map(tp => {
+                                  const tpSubs = Array.isArray(tp.subTopics) ? tp.subTopics : [];
+                                  const filteredSubs = sq && !chMatchesSq && !`${tp.code || ''} ${tp.titleEn || ''} ${tp.titleHi || ''}`.toLowerCase().includes(sq)
+                                    ? tpSubs.filter(st => `${st.code || ''} ${st.titleEn || ''} ${st.titleHi || ''}`.toLowerCase().includes(sq))
+                                    : tpSubs;
+                                  const isTpExp = expTopics.has(tp.id) || (Boolean(sq) && filteredSubs.length > 0);
+                                  const tpTitle = useEn ? (tp.titleEn || tp.titleHi) : (tp.titleHi || tp.titleEn);
+                                  const tpChecked = draftTopics.has(tp.id) || (tpSubs.length > 0 && tpSubs.every(st => draftSubs.has(st.id)));
+                                  return `
+                                    <div class="bs-topic-wrap">
+                                      <div class="bs-topic-head">
+                                        <input type="checkbox" class="bs-hier-topic-chk" data-ch-id="${ch.id}" value="${esc(tp.id)}" ${tpChecked ? 'checked' : ''} />
+                                        <button type="button" class="bs-topic-toggle" data-bs-toggle-topic="${esc(tp.id)}" style="text-align:${isUr ? 'right' : 'left'};">
+                                          <span><span class="bs-topic-code">${esc(tp.code || '')}</span> ${esc(tpTitle)}</span>
+                                          ${tpSubs.length > 0 ? `<span style="font-size:10.5px;color:var(--muted);flex-shrink:0;">${isTpExp ? '▾' : '▸'} (${tpSubs.length})</span>` : ''}
+                                        </button>
+                                      </div>
+                                      ${isTpExp && filteredSubs.length > 0 ? `<div class="bs-subtopic-list">
+                                        ${filteredSubs.map(st => {
+                                          const stTitle = useEn ? (st.titleEn || st.titleHi) : (st.titleHi || st.titleEn);
+                                          return `<label class="bs-subtopic-row"><input type="checkbox" class="bs-hier-subtopic-chk" data-ch-id="${ch.id}" data-topic-id="${esc(tp.id)}" value="${esc(st.id)}" ${draftSubs.has(st.id) ? 'checked' : ''} /><span><span class="bs-topic-code">${esc(st.code || '')}</span> ${esc(stTitle)}</span></label>`;
+                                        }).join('')}
+                                      </div>` : ''}
+                                    </div>`;
+                                }).join('')}
+                          </div>` : ''}
+                        </div>`;
+                    }).filter(Boolean);
+
+                    if (sq && !unitMatchesSq && renderedChapters.length === 0) return '';
+
+                    const selCnt = uChsAll.filter(c => draft.has(c.id)).length;
+                    const allChecked = uChsAll.length > 0 && selCnt === uChsAll.length;
+                    const exp = expUnits.has(u.id) || Boolean(sq);
                     return `
                       <div class="bs-hier-unit">
                         <div class="bs-hier-head">
@@ -3357,23 +3674,19 @@
                           <button type="button" class="unit-expand-btn" data-bs-toggle-unit="${esc(u.id)}" style="flex:1;text-align:${isUr ? 'right' : 'left'};">
                             <div>
                               <div style="font-size:12.8px;font-weight:800;color:var(--ink);">${esc(uTitle)}</div>
-                              <div style="font-size:11px;color:var(--muted);">${selCnt}/${uChs.length} ${t('selected', 'चयनित')}</div>
+                              <div style="font-size:11px;color:var(--muted);">${selCnt}/${uChsAll.length} ${t('chapters selected', 'अध्याय चयनित')}</div>
                             </div>
                             <span style="font-size:11.5px;color:var(--muted);">${exp ? '▲' : '▼'}</span>
                           </button>
                         </div>
-                        ${exp ? `<div class="bs-hier-chs">
-                          ${uChs.map(ch => {
-                            const chLbl = isUr ? `سبق ${ch.id}: ${ch.titleHindi}` : `Ch ${ch.id}. ${chapterDisplayTitle(ch, useEn)}`;
-                            return `<label class="bs-hier-ch"><input type="checkbox" class="bs-hier-ch-chk" value="${ch.id}" ${draft.has(ch.id) ? 'checked' : ''} /><span>${esc(chLbl)}</span></label>`;
-                          }).join('')}
-                        </div>` : ''}
+                        ${exp ? `<div class="bs-hier-chs">${renderedChapters.join('')}</div>` : ''}
                       </div>`;
                   }).join('')}
                 </div>
                 <div class="bs-footer-actions">
-                  <button type="button" class="btn btn-sm" id="btnBsSelectAllCh" style="flex:1;">${t('All Chapters', 'सभी अध्याय')}</button>
-                  <button type="button" class="btn btn-primary btn-sm" id="btnBsApplyHierarchy" style="flex:1.4;">✓ ${t('Apply', 'लागू करें')} (${draft.size})</button>
+                  <button type="button" class="btn btn-sm" id="btnBsSelectAllCh" style="flex:1;">${t('Select All', 'सभी चुनें')}</button>
+                  <button type="button" class="btn btn-sm" id="btnBsClearAllCh" style="flex:0.8;">${t('Clear', 'साफ करें')}</button>
+                  <button type="button" class="btn btn-primary btn-sm" id="btnBsApplyHierarchy" style="flex:1.4;">✓ ${t('Apply', 'लागू करें')}${hasAnySel ? ` (${applyCount})` : ''}</button>
                 </div>
               </div>
             </div>
@@ -3444,12 +3757,49 @@
             applySheetChoice(sheetPicker.target, this.getAttribute('data-bs-opt'));
           };
         });
-        // Hierarchy multi-chapter handlers
+        // 4-Level Hierarchy multi-unit / chapter / topic / sub-topic handlers
+        const pruneChapterTopicsFromDraft = (subId, cid) => {
+          if (!sheetPicker) return;
+          const topics = getChapterNcertTopicsPortal(subId, cid, null);
+          topics.forEach(tp => {
+            if (sheetPicker.draftTopics) sheetPicker.draftTopics.delete(tp.id);
+            (tp.subTopics || []).forEach(st => {
+              if (sheetPicker.draftSubTopics) sheetPicker.draftSubTopics.delete(st.id);
+            });
+          });
+        };
+
         document.querySelectorAll('[data-bs-toggle-unit]').forEach(btn => {
           btn.onclick = function () {
+            if (!sheetPicker) return;
             const uid = this.getAttribute('data-bs-toggle-unit');
-            if (qrExpandedUnits.has(uid)) qrExpandedUnits.delete(uid);
-            else qrExpandedUnits.add(uid);
+            const set = sheetPicker.expandedUnits || qrExpandedUnits;
+            if (set.has(uid)) set.delete(uid);
+            else set.add(uid);
+            renderActivePortalMode();
+          };
+        });
+        document.querySelectorAll('[data-bs-toggle-ch]').forEach(btn => {
+          btn.onclick = function () {
+            if (!sheetPicker) return;
+            const cid = Number(this.getAttribute('data-bs-toggle-ch'));
+            if (!sheetPicker.expandedChapters) sheetPicker.expandedChapters = new Set();
+            if (sheetPicker.expandedChapters.has(cid)) {
+              sheetPicker.expandedChapters.delete(cid);
+            } else {
+              sheetPicker.expandedChapters.add(cid);
+              ensureChapterTopicsLoadedPortal(sheetPicker.subjectId || qrSubjectId, cid);
+            }
+            renderActivePortalMode();
+          };
+        });
+        document.querySelectorAll('[data-bs-toggle-topic]').forEach(btn => {
+          btn.onclick = function () {
+            if (!sheetPicker) return;
+            const tid = this.getAttribute('data-bs-toggle-topic');
+            if (!sheetPicker.expandedTopics) sheetPicker.expandedTopics = new Set();
+            if (sheetPicker.expandedTopics.has(tid)) sheetPicker.expandedTopics.delete(tid);
+            else sheetPicker.expandedTopics.add(tid);
             renderActivePortalMode();
           };
         });
@@ -3457,12 +3807,17 @@
           chk.onchange = function () {
             if (!sheetPicker || !sheetPicker.draftSelected) return;
             const uid = this.getAttribute('data-bs-unit');
-            const sub = subjectSummaryById(qrSubjectId);
+            const targetSubId = sheetPicker.subjectId || qrSubjectId;
+            const sub = subjectSummaryById(targetSubId);
             const u = sub && (sub.units || []).find(x => x.id === uid);
             if (!u) return;
             (u.chapterIds || []).forEach(cid => {
-              if (this.checked) sheetPicker.draftSelected.add(cid);
-              else sheetPicker.draftSelected.delete(cid);
+              if (this.checked) {
+                sheetPicker.draftSelected.add(cid);
+              } else {
+                sheetPicker.draftSelected.delete(cid);
+                pruneChapterTopicsFromDraft(targetSubId, cid);
+              }
             });
             renderActivePortalMode();
           };
@@ -3471,8 +3826,62 @@
           chk.onchange = function () {
             if (!sheetPicker || !sheetPicker.draftSelected) return;
             const cid = Number(this.value);
-            if (this.checked) sheetPicker.draftSelected.add(cid);
-            else sheetPicker.draftSelected.delete(cid);
+            const targetSubId = sheetPicker.subjectId || qrSubjectId;
+            if (this.checked) {
+              sheetPicker.draftSelected.add(cid);
+            } else {
+              sheetPicker.draftSelected.delete(cid);
+              pruneChapterTopicsFromDraft(targetSubId, cid);
+            }
+            renderActivePortalMode();
+          };
+        });
+        document.querySelectorAll('.bs-hier-topic-chk').forEach(chk => {
+          chk.onchange = function () {
+            if (!sheetPicker || !sheetPicker.draftSelected) return;
+            const tid = this.value;
+            const cid = Number(this.getAttribute('data-ch-id') || 0);
+            const targetSubId = sheetPicker.subjectId || qrSubjectId;
+            if (!sheetPicker.draftTopics) sheetPicker.draftTopics = new Set();
+            if (!sheetPicker.draftSubTopics) sheetPicker.draftSubTopics = new Set();
+            const topics = ensureChapterTopicsLoadedPortal(targetSubId, cid);
+            const tp = topics.find(x => x.id === tid);
+            if (this.checked) {
+              if (cid) sheetPicker.draftSelected.add(cid);
+              sheetPicker.draftTopics.add(tid);
+              if (tp && Array.isArray(tp.subTopics)) {
+                tp.subTopics.forEach(st => sheetPicker.draftSubTopics.add(st.id));
+              }
+            } else {
+              sheetPicker.draftTopics.delete(tid);
+              if (tp && Array.isArray(tp.subTopics)) {
+                tp.subTopics.forEach(st => sheetPicker.draftSubTopics.delete(st.id));
+              }
+            }
+            renderActivePortalMode();
+          };
+        });
+        document.querySelectorAll('.bs-hier-subtopic-chk').forEach(chk => {
+          chk.onchange = function () {
+            if (!sheetPicker || !sheetPicker.draftSelected) return;
+            const stid = this.value;
+            const tid = this.getAttribute('data-topic-id');
+            const cid = Number(this.getAttribute('data-ch-id') || 0);
+            const targetSubId = sheetPicker.subjectId || qrSubjectId;
+            if (!sheetPicker.draftTopics) sheetPicker.draftTopics = new Set();
+            if (!sheetPicker.draftSubTopics) sheetPicker.draftSubTopics = new Set();
+            const topics = ensureChapterTopicsLoadedPortal(targetSubId, cid);
+            const tp = topics.find(x => x.id === tid);
+            if (this.checked) {
+              if (cid) sheetPicker.draftSelected.add(cid);
+              sheetPicker.draftSubTopics.add(stid);
+              if (tp && Array.isArray(tp.subTopics) && tp.subTopics.every(st => sheetPicker.draftSubTopics.has(st.id))) {
+                sheetPicker.draftTopics.add(tid);
+              }
+            } else {
+              sheetPicker.draftSubTopics.delete(stid);
+              sheetPicker.draftTopics.delete(tid);
+            }
             renderActivePortalMode();
           };
         });
@@ -3480,8 +3889,20 @@
         if (btnAllCh) {
           btnAllCh.onclick = function () {
             if (!sheetPicker || !sheetPicker.draftSelected) return;
-            const sub = subjectSummaryById(qrSubjectId);
+            const sub = subjectSummaryById(sheetPicker.subjectId || qrSubjectId);
             ((sub && sub.chapterSummaries) || []).forEach(c => sheetPicker.draftSelected.add(c.id));
+            if (sheetPicker.draftTopics) sheetPicker.draftTopics.clear();
+            if (sheetPicker.draftSubTopics) sheetPicker.draftSubTopics.clear();
+            renderActivePortalMode();
+          };
+        }
+        const btnClearAllCh = document.getElementById('btnBsClearAllCh');
+        if (btnClearAllCh) {
+          btnClearAllCh.onclick = function () {
+            if (!sheetPicker) return;
+            if (sheetPicker.draftSelected) sheetPicker.draftSelected.clear();
+            if (sheetPicker.draftTopics) sheetPicker.draftTopics.clear();
+            if (sheetPicker.draftSubTopics) sheetPicker.draftSubTopics.clear();
             renderActivePortalMode();
           };
         }
@@ -3490,10 +3911,26 @@
           btnApplyH.onclick = function () {
             if (!sheetPicker || !sheetPicker.draftSelected) return;
             const arr = Array.from(sheetPicker.draftSelected);
+            const tSet = new Set(sheetPicker.draftTopics || []);
+            const stSet = new Set(sheetPicker.draftSubTopics || []);
+            if (sheetPicker.target === 'testsHierarchy') {
+              testHubSelectedChapters = new Set(arr);
+              testHubSelectedTopicIds = tSet;
+              testHubSelectedSubTopicIds = stSet;
+              if (sheetPicker.expandedUnits) testHubExpandedUnits = new Set(sheetPicker.expandedUnits);
+              sheetPicker = null;
+              renderActivePortalMode();
+              return;
+            }
             stopQrAutoPlay();
             stopSpeechReadAloud();
             qrSelectedChapters = new Set(arr.length ? arr : [qrChapterId]);
             qrChapterId = arr[0] || qrChapterId;
+            qrSelectedTopicIds = tSet;
+            qrSelectedSubTopicIds = stSet;
+            if (sheetPicker.expandedUnits) qrExpandedUnits = new Set(sheetPicker.expandedUnits);
+            if (sheetPicker.expandedChapters) qrExpandedChapters = new Set(sheetPicker.expandedChapters);
+            if (sheetPicker.expandedTopics) qrExpandedTopics = new Set(sheetPicker.expandedTopics);
             qrTopicFilter = '';
             qrCardIdx = 0;
             qrCardFlipped = false;
@@ -3533,13 +3970,23 @@
         const dueTodayCount = dueQueue.length;
 
         const activeChSum = chSummaries.find(c => c.id === activeChIds[0]) || chSummaries[0];
-        const chTriggerLbl = activeChIds.length > 1
+        const qrScopeBadges = getSelectedTopicBadgesPortal(qrSubjectId, qrSelectedTopicIds, qrSelectedSubTopicIds, useEnQr);
+        const qrTopicCountTag = qrScopeBadges.length > 0 ? ` · 🎯 ${qrScopeBadges.length}` : '';
+        const chTriggerLbl = (activeChIds.length > 1
           ? (activeChIds.length >= chSummaries.length && chSummaries.length > 1
               ? t(`All ${chSummaries.length} Chapters`, `सभी ${chSummaries.length} अध्याय`)
               : t(`${activeChIds.length} Chapters Selected`, `${activeChIds.length} अध्याय चयनित`))
           : (activeChSum
               ? (isUrQr ? `سبق ${activeChSum.id}: ${activeChSum.titleHindi}` : `Ch ${activeChSum.id}. ${chapterDisplayTitle(activeChSum, useEnQr)}`)
-              : t('Select Unit / Chapter', 'इकाई / अध्याय चुनें'));
+              : t('Select Unit / Chapter', 'इकाई / अध्याय चुनें'))) + qrTopicCountTag;
+        const qrMultiScopeBannerHtml = qrScopeBadges.length > 0 ? `
+          <div class="active-scope-banner" style="margin-bottom:10px;">
+            <div class="active-scope-pills">
+              ${qrScopeBadges.slice(0, 6).map(b => `<span class="scope-chip-pill">🎯 ${esc(b.label)}</span>`).join('')}
+              ${qrScopeBadges.length > 6 ? `<span class="scope-chip-pill">+${qrScopeBadges.length - 6} ${t('more', 'और')}</span>` : ''}
+            </div>
+            <button type="button" class="btn btn-sm" id="btnClearQrMultiTopics">✕ ${t('All Topics', 'सभी टॉपिक')}</button>
+          </div>` : '';
 
         const topicBannerHtml = qrTopicFilter ? `
           <div class="topic-filter-banner">
@@ -4033,6 +4480,7 @@
               <span class="picker-trigger-caret">▾</span>
             </button>
           </div>
+          ${qrMultiScopeBannerHtml}
           <div class="rev-mode-strip" role="tablist">
             <button type="button" class="rev-mode-btn ${qrMode === 'due_today' ? 'active' : ''} ${dueTodayCount > 0 ? 'due-pulse' : ''}" data-qr-tab="due_today"><span>⏰</span><span>${t('Due Today', 'आज देय')}${dueTodayCount ? ` (${dueTodayCount})` : ''}</span></button>
             <button type="button" class="rev-mode-btn ${qrMode === 'flashcards' ? 'active' : ''}" data-qr-tab="flashcards"><span>🃏</span><span>${t('Flashcards', 'फ्लैशकार्ड')}</span></button>
@@ -4078,6 +4526,18 @@
             qrCardIdx = 0;
             qrTfIdx = 0;
             qrFillIdx = 0;
+            renderRevisionView();
+          };
+        }
+        const btnClearMultiTp = document.getElementById('btnClearQrMultiTopics');
+        if (btnClearMultiTp) {
+          btnClearMultiTp.onclick = function () {
+            qrSelectedTopicIds.clear();
+            qrSelectedSubTopicIds.clear();
+            qrCardIdx = 0;
+            qrTfIdx = 0;
+            qrFillIdx = 0;
+            qrMatch = null;
             renderRevisionView();
           };
         }
@@ -4445,6 +4905,8 @@
       let testHubSubTab = 'setup2027'; // setup2027 | models | sentup | ncert | vvi | saved
       let testHubExpandedUnits = new Set();
       let testHubSelectedChapters = new Set();
+      let testHubSelectedTopicIds = new Set();
+      let testHubSelectedSubTopicIds = new Set();
       let cbtLangMode = 'both'; // hi | en | both
       let activeCategory = 'all';
       let filterSubject = 'all';
@@ -5002,11 +5464,14 @@
         return { sub, mcqs: rankedMcqs, shorts: allShorts, longs: allLongs };
       }
 
-      function buildQuestionPool(subjectId, chapterIds, mcqLimit, shortLimit, longLimit, title, durationMin, officialPattern, difficultyFilter, practiceMode, seedVal) {
+      function buildQuestionPool(subjectId, chapterIds, mcqLimit, shortLimit, longLimit, title, durationMin, officialPattern, difficultyFilter, practiceMode, seedVal, selectedTopicIds, selectedSubTopicIds) {
         const pools = gatherSubjectPools(subjectId, chapterIds, difficultyFilter || 'board');
+        const tSet = new Set(Array.isArray(selectedTopicIds) ? selectedTopicIds : []);
+        const stSet = new Set(Array.isArray(selectedSubTopicIds) ? selectedSubTopicIds : []);
+        const hasTopicScope = tSet.size > 0 || stSet.size > 0;
 
         // Guarantee exact BSEB full board lengths (70/20/6 or 100/30/8) by topping up from official model papers if needed
-        if (officialPattern && (!chapterIds || chapterIds.length === 0)) {
+        if (officialPattern && (!chapterIds || chapterIds.length === 0) && !hasTopicScope) {
           const seenM = new Set(pools.mcqs.map(x => String(x.question || '').trim().toLowerCase().slice(0, 72)));
           const seenS = new Set(pools.shorts.map(x => String(x.question || '').trim().toLowerCase().slice(0, 72)));
           const seenL = new Set(pools.longs.map(x => String(x.question || '').trim().toLowerCase().slice(0, 72)));
@@ -5035,17 +5500,25 @@
           return list.slice(0, Math.min(limit, list.length));
         };
 
+        const pickScoped = (arr, limit, salt, textFn) => {
+          if (!hasTopicScope) return pick(arr, limit, salt);
+          const { matched, others } = prioritizeItemsByTopicScopePortal(arr, textFn, x => x.chapterId, subjectId, tSet, stSet);
+          if (matched.length >= limit) return pick(matched, limit, salt);
+          return matched.concat(pick(others, Math.max(0, limit - matched.length), salt + 7));
+        };
+
         let mcqs;
         if (difficultyFilter === 'ncert' || difficultyFilter === 'vvi') {
           const primary = pools.mcqs.filter(m => m._difficulty === difficultyFilter || m._source === difficultyFilter);
           const secondary = pools.mcqs.filter(m => !(m._difficulty === difficultyFilter || m._source === difficultyFilter));
-          const combined = pick(primary, mcqLimit, 11).concat(pick(secondary, Math.max(0, mcqLimit - primary.length), 23));
+          const combined = pickScoped(primary, mcqLimit, 11, m => `${m.question || ''} ${m.questionEn || ''} ${m.explanation || ''} ${m.explanationEn || ''}`)
+            .concat(pickScoped(secondary, Math.max(0, mcqLimit - primary.length), 23, m => `${m.question || ''} ${m.questionEn || ''} ${m.explanation || ''} ${m.explanationEn || ''}`));
           mcqs = combined.slice(0, Math.min(mcqLimit, pools.mcqs.length));
         } else {
-          mcqs = pick(pools.mcqs, mcqLimit, 17);
+          mcqs = pickScoped(pools.mcqs, mcqLimit, 17, m => `${m.question || ''} ${m.questionEn || ''} ${m.explanation || ''} ${m.explanationEn || ''}`);
         }
-        const shorts = pick(pools.shorts, shortLimit, 31);
-        const longs = pick(pools.longs, longLimit, 47);
+        const shorts = pickScoped(pools.shorts, shortLimit, 31, s => `${s.question || ''} ${s.questionEn || ''} ${(s.answerPoints || []).join(' ')} ${(s.answerPointsEn || []).join(' ')}`);
+        const longs = pickScoped(pools.longs, longLimit, 47, l => `${l.question || ''} ${l.questionEn || ''} ${(l.answerPoints || []).join(' ')} ${(l.answerPointsEn || []).join(' ')}`);
 
         const is100 = isHundredMarkSubject(subjectId);
         const mcqCap = officialPattern ? Math.min(mcqs.length, is100 ? 50 : 35) : mcqs.length;
@@ -6517,7 +6990,7 @@
           subjEarned: shortEarned + longEarned,
           subjMax: shortMax + longMax,
           percentage: pct,
-          questionsAttempted: mcqAttempted + shortCounted + longCounted,
+          questionsAttempted: mcqEval.attemptedCount + shortEval.countedSet.size + longEval.countedSet.size,
           date: today
         });
         analytics.history = analytics.history.slice(0, 40);
@@ -6626,9 +7099,11 @@
         const subCatalog = catalog.filter(c => c.subjectId === sub.id);
         const subSaved = savedQuestions.filter(q => q.subjectId === sub.id);
         const selectedChCount = testHubSelectedChapters.size;
-        const scopeLabel = selectedChCount === 0
+        const testScopeBadges = getSelectedTopicBadgesPortal(sub.id, testHubSelectedTopicIds, testHubSelectedSubTopicIds, useEn);
+        const scopeLabel = (selectedChCount === 0
           ? t(`Full Syllabus (${(sub.chapterSummaries || []).length} Chapters)`, `पूर्ण पाठ्यक्रम (${(sub.chapterSummaries || []).length} अध्याय)`)
-          : t(`${selectedChCount} Selected Chapter${selectedChCount > 1 ? 's' : ''}`, `${selectedChCount} चयनित अध्याय`);
+          : t(`${selectedChCount} Selected Chapter${selectedChCount > 1 ? 's' : ''}`, `${selectedChCount} चयनित अध्याय`))
+          + (testScopeBadges.length > 0 ? ` · 🎯 ${testScopeBadges.length} ${t('Topics/Sub-Topics', 'टॉपिक/सब-टॉपिक')}` : '');
 
         const subTabs = [
           { id: 'setup2027', label: t('2027 Board Setup', '2027 बोर्ड सेटअप') },
@@ -6696,14 +7171,24 @@
           <div class="card">
             <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:8px;">
               <div>
-                <div style="font-size:13.8px;font-weight:800;color:var(--brand-dark);">${t('Unit → Multi-Chapter Scope', 'इकाई → बहु-अध्याय चयन')}</div>
+                <div style="font-size:13.8px;font-weight:800;color:var(--brand-dark);">${t('Unit → Chapter → Topic → Sub-Topic Scope', 'इकाई → अध्याय → टॉपिक → सब-टॉपिक चयन')}</div>
                 <div style="font-size:11.6px;color:var(--muted);">${t('Scope:', 'दायरा:')} <strong>${esc(scopeLabel)}</strong></div>
               </div>
               <div style="display:flex;gap:6px;flex-wrap:wrap;">
+                <button type="button" class="btn btn-primary btn-sm" data-open-sheet="testsHierarchy">🎯 ${t('Topics & Sub-Topics', 'टॉपिक व सब-टॉपिक')}</button>
                 <button type="button" class="btn btn-sm" id="btnHubSelectAllCh">${t('Full Syllabus', 'पूर्ण पाठ्यक्रम')}</button>
-                ${selectedChCount > 0 ? `<button type="button" class="btn btn-sm" id="btnHubClearCh">${t('Clear', 'साफ करें')}</button>` : ''}
+                ${(selectedChCount > 0 || testScopeBadges.length > 0) ? `<button type="button" class="btn btn-sm" id="btnHubClearCh">${t('Clear', 'साफ करें')}</button>` : ''}
               </div>
             </div>
+            ${testScopeBadges.length > 0 ? `
+              <div class="active-scope-banner" style="margin-bottom:10px;">
+                <div class="active-scope-pills">
+                  ${testScopeBadges.slice(0, 6).map(b => `<span class="scope-chip-pill">🎯 ${esc(b.label)}</span>`).join('')}
+                  ${testScopeBadges.length > 6 ? `<span class="scope-chip-pill">+${testScopeBadges.length - 6} ${t('more', 'और')}</span>` : ''}
+                </div>
+                <button type="button" class="btn btn-sm" id="btnClearTestsMultiTopics">✕ ${t('All Topics', 'सभी टॉपिक')}</button>
+              </div>
+            ` : ''}
 
             <div class="${isUr ? 'rtl-urdu' : ''}" ${isUr ? 'dir="rtl" lang="ur"' : ''} style="display:flex;flex-direction:column;gap:8px;">
               ${(sub.units || []).map(unit => {
@@ -6858,6 +7343,8 @@
             testHubSubjectId = this.getAttribute('data-open-test-sub');
             testHubSubTab = 'setup2027';
             testHubSelectedChapters.clear();
+            testHubSelectedTopicIds.clear();
+            testHubSelectedSubTopicIds.clear();
             testHubExpandedUnits.clear();
             renderTestsView();
             window.scrollTo(0, 0);
@@ -6868,6 +7355,8 @@
           backSubBtn.onclick = function () {
             testHubSubjectId = null;
             testHubSelectedChapters.clear();
+            testHubSelectedTopicIds.clear();
+            testHubSelectedSubTopicIds.clear();
             renderTestsView();
           };
         }
@@ -6891,6 +7380,13 @@
             renderTestsView();
           };
         });
+        const pruneHubChapterTopics = (cid) => {
+          const topics = getChapterNcertTopicsPortal(testHubSubjectId, cid, null);
+          topics.forEach(tp => {
+            testHubSelectedTopicIds.delete(tp.id);
+            (tp.subTopics || []).forEach(st => testHubSelectedSubTopicIds.delete(st.id));
+          });
+        };
         document.querySelectorAll('.hub-unit-check').forEach(chk => {
           chk.onchange = function () {
             const uid = this.getAttribute('data-hub-unit');
@@ -6899,7 +7395,10 @@
             if (!unit) return;
             (unit.chapterIds || []).forEach(cid => {
               if (this.checked) testHubSelectedChapters.add(cid);
-              else testHubSelectedChapters.delete(cid);
+              else {
+                testHubSelectedChapters.delete(cid);
+                pruneHubChapterTopics(cid);
+              }
             });
             renderTestsView();
           };
@@ -6908,14 +7407,33 @@
           chk.onchange = function () {
             const cid = Number(this.value);
             if (this.checked) testHubSelectedChapters.add(cid);
-            else testHubSelectedChapters.delete(cid);
+            else {
+              testHubSelectedChapters.delete(cid);
+              pruneHubChapterTopics(cid);
+            }
             renderTestsView();
           };
         });
         const selAllBtn = document.getElementById('btnHubSelectAllCh');
-        if (selAllBtn) selAllBtn.onclick = function () { testHubSelectedChapters.clear(); renderTestsView(); };
+        if (selAllBtn) selAllBtn.onclick = function () {
+          testHubSelectedChapters.clear();
+          testHubSelectedTopicIds.clear();
+          testHubSelectedSubTopicIds.clear();
+          renderTestsView();
+        };
         const clearChBtn = document.getElementById('btnHubClearCh');
-        if (clearChBtn) clearChBtn.onclick = function () { testHubSelectedChapters.clear(); renderTestsView(); };
+        if (clearChBtn) clearChBtn.onclick = function () {
+          testHubSelectedChapters.clear();
+          testHubSelectedTopicIds.clear();
+          testHubSelectedSubTopicIds.clear();
+          renderTestsView();
+        };
+        const clearTestsMultiTopicsBtn = document.getElementById('btnClearTestsMultiTopics');
+        if (clearTestsMultiTopicsBtn) clearTestsMultiTopicsBtn.onclick = function () {
+          testHubSelectedTopicIds.clear();
+          testHubSelectedSubTopicIds.clear();
+          renderTestsView();
+        };
 
         const launchBoard = document.getElementById('btnHubLaunchBoard');
         if (launchBoard) {
@@ -6924,9 +7442,12 @@
             if (!sub) return;
             const bp = getBoardBlueprint(sub.id);
             const chIds = Array.from(testHubSelectedChapters);
-            const isFull = chIds.length === 0;
-            const title = (isFull ? 'BSEB 2027 Live Board Exam — ' : 'Selected Chapters Board Test — ') + sub.nameHindi + (isFull ? '' : ` (${chIds.length} Ch)`);
-            activeTest = buildQuestionPool(sub.id, chIds, isFull ? bp.mcqTotal : Math.min(bp.mcqTotal, Math.max(20, chIds.length * 12)), isFull ? bp.shortTotal : Math.min(bp.shortTotal, Math.max(6, chIds.length * 4)), isFull ? bp.longTotal : Math.min(bp.longTotal, Math.max(2, chIds.length * 2)), title, isFull ? bp.durationMin : Math.min(180, Math.max(30, chIds.length * 25)), isFull, 'board', 'timed');
+            const topicIds = Array.from(testHubSelectedTopicIds);
+            const subTopicIds = Array.from(testHubSelectedSubTopicIds);
+            const isFull = chIds.length === 0 && topicIds.length === 0 && subTopicIds.length === 0;
+            const topicSuffix = (topicIds.length + subTopicIds.length) > 0 ? ` · ${topicIds.length + subTopicIds.length} Topics` : '';
+            const title = (isFull ? 'BSEB 2027 Live Board Exam — ' : 'Selected Scope Board Test — ') + sub.nameHindi + (isFull ? '' : ` (${chIds.length || 'All'} Ch${topicSuffix})`);
+            activeTest = buildQuestionPool(sub.id, chIds, isFull ? bp.mcqTotal : Math.min(bp.mcqTotal, Math.max(20, (chIds.length || 2) * 12)), isFull ? bp.shortTotal : Math.min(bp.shortTotal, Math.max(6, (chIds.length || 2) * 4)), isFull ? bp.longTotal : Math.min(bp.longTotal, Math.max(2, (chIds.length || 1) * 2)), title, isFull ? bp.durationMin : Math.min(180, Math.max(30, (chIds.length || 2) * 25)), isFull, 'board', 'timed', null, topicIds, subTopicIds);
             cbtChoiceNotice = '';
             activeSection = activeTest.mcqs.length ? 'A' : (activeTest.shortQuestions.length ? 'B' : 'C');
             analytics.resumableTest = activeTest;
@@ -6948,8 +7469,11 @@
             const sub = subjectSummaryById(testHubSubjectId);
             if (!sub) return;
             const chIds = Array.from(testHubSelectedChapters);
-            const title = t('Question Practice — ', 'प्रश्न अभ्यास — ') + sub.nameHindi + (chIds.length ? ` (Ch ${chIds.join(', ')})` : ' (Full Syllabus)');
-            activeTest = buildQuestionPool(sub.id, chIds, chIds.length ? Math.max(15, chIds.length * 10) : 35, chIds.length ? Math.max(4, chIds.length * 2) : 8, chIds.length ? Math.max(1, chIds.length) : 2, title, 45, false, 'board', 'instant');
+            const topicIds = Array.from(testHubSelectedTopicIds);
+            const subTopicIds = Array.from(testHubSelectedSubTopicIds);
+            const topicSuffix = (topicIds.length + subTopicIds.length) > 0 ? ` · ${topicIds.length + subTopicIds.length} Topics` : '';
+            const title = t('Question Practice — ', 'प्रश्न अभ्यास — ') + sub.nameHindi + (chIds.length ? ` (Ch ${chIds.join(', ')}${topicSuffix})` : ` (Full Syllabus${topicSuffix})`);
+            activeTest = buildQuestionPool(sub.id, chIds, chIds.length ? Math.max(15, chIds.length * 10) : 35, chIds.length ? Math.max(4, chIds.length * 2) : 8, chIds.length ? Math.max(1, chIds.length) : 2, title, 45, false, 'board', 'instant', null, topicIds, subTopicIds);
             cbtChoiceNotice = '';
             activeSection = activeTest.mcqs.length ? 'A' : (activeTest.shortQuestions.length ? 'B' : 'C');
             analytics.resumableTest = activeTest;
@@ -6965,9 +7489,11 @@
             if (!sub) return;
             const bp = getBoardBlueprint(sub.id);
             const chIds = Array.from(testHubSelectedChapters);
-            const isFull = chIds.length === 0;
-            const title = `BSEB 2027 Question Paper — ${sub.nameHindi}` + (isFull ? ' (Full Board)' : ` (Ch ${chIds.join(', ')})`);
-            const sess = buildQuestionPool(sub.id, chIds, isFull ? bp.mcqTotal : Math.min(bp.mcqTotal, Math.max(20, chIds.length * 12)), isFull ? bp.shortTotal : Math.min(bp.shortTotal, Math.max(6, chIds.length * 3)), isFull ? bp.longTotal : Math.min(bp.longTotal, Math.max(2, chIds.length)), title, isFull ? bp.durationMin : 90, isFull, 'board', 'timed');
+            const topicIds = Array.from(testHubSelectedTopicIds);
+            const subTopicIds = Array.from(testHubSelectedSubTopicIds);
+            const isFull = chIds.length === 0 && topicIds.length === 0 && subTopicIds.length === 0;
+            const title = `BSEB 2027 Question Paper — ${sub.nameHindi}` + (isFull ? ' (Full Board)' : ` (Ch ${chIds.join(', ') || 'Scoped'})`);
+            const sess = buildQuestionPool(sub.id, chIds, isFull ? bp.mcqTotal : Math.min(bp.mcqTotal, Math.max(20, (chIds.length || 2) * 12)), isFull ? bp.shortTotal : Math.min(bp.shortTotal, Math.max(6, (chIds.length || 2) * 3)), isFull ? bp.longTotal : Math.min(bp.longTotal, Math.max(2, (chIds.length || 1))), title, isFull ? bp.durationMin : 90, isFull, 'board', 'timed', null, topicIds, subTopicIds);
             printSessionAsA4Pdf(sess);
           };
         }

@@ -653,5 +653,61 @@
         "CHCl₃ + Acetone"
       ]
     ]
-  }
+  },
+  "ncertTopics": [
+    {
+      "id": "chemistry-2-t1",
+      "code": "2.1",
+      "titleEn": "Concentration Terms & Henry's Law",
+      "titleHi": "सांद्रता पद एवं हेनरी का नियम",
+      "subTopics": [
+        {
+          "id": "chemistry-2-t1-s1",
+          "code": "2.1.1",
+          "titleEn": "Molarity (M), Molality (m), Mole Fraction (x) & Normality",
+          "titleHi": "मोलरता, मोललता, मोल-अंश एवं नॉर्मलता"
+        },
+        {
+          "id": "chemistry-2-t1-s2",
+          "code": "2.1.2",
+          "titleEn": "Henry's Law (p = K_H x) & Applications (Scuba Divers, Anoxia)",
+          "titleHi": "हेनरी का नियम एवं अनुप्रयोग"
+        }
+      ]
+    },
+    {
+      "id": "chemistry-2-t2",
+      "code": "2.2",
+      "titleEn": "Raoult's Law, Ideal & Non-Ideal Solutions",
+      "titleHi": "राउल्ट का नियम, आदर्श एवं अनादर्श विलयन",
+      "subTopics": [
+        {
+          "id": "chemistry-2-t2-s1",
+          "code": "2.2.1",
+          "titleEn": "Positive & Negative Deviations & Azeotropes",
+          "titleHi": "धनात्मक व ऋणात्मक विचलन एवं स्थिरक्वाथी मिश्रण"
+        }
+      ]
+    },
+    {
+      "id": "chemistry-2-t3",
+      "code": "2.3",
+      "titleEn": "Colligative Properties & van't Hoff Factor",
+      "titleHi": "अणुसंख्य गुणधर्म एवं वांट-हॉफ गुणांक",
+      "subTopics": [
+        {
+          "id": "chemistry-2-t3-s1",
+          "code": "2.3.1",
+          "titleEn": "RLVP, Elevation in Boiling Point (ΔT_b) & Depression in Freezing Point (ΔT_f)",
+          "titleHi": "वाष्पदाब अवनमन, क्वथनांक उन्नयन एवं हिमांक अवनमन"
+        },
+        {
+          "id": "chemistry-2-t3-s2",
+          "code": "2.3.2",
+          "titleEn": "Osmotic Pressure (π = CRT), Reverse Osmosis & van't Hoff Factor (i)",
+          "titleHi": "परासरण दाब, प्रतिलोम परासरण एवं वांट-हॉफ गुणांक (i)"
+        }
+      ]
+    }
+  ]
 }

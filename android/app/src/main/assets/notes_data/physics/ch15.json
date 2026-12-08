@@ -672,5 +672,49 @@
         "Total Internal Reflection (TIR)"
       ]
     ]
-  }
+  },
+  "ncertTopics": [
+    {
+      "id": "physics-15-t1",
+      "code": "15.1",
+      "titleEn": "Elements of Communication System & Bandwidth",
+      "titleHi": "संचार व्यवस्था के तत्व एवं बैंडचौड़ाई",
+      "subTopics": [
+        {
+          "id": "physics-15-t1-s1",
+          "code": "15.1.1",
+          "titleEn": "Transmitter, Channel, Receiver, Transducer & Signal Bandwidth",
+          "titleHi": "प्रेषी, चैनल, अभिग्राही एवं सिग्नल बैंडचौड़ाई"
+        }
+      ]
+    },
+    {
+      "id": "physics-15-t2",
+      "code": "15.2",
+      "titleEn": "Propagation of EM Waves & Antenna Range",
+      "titleHi": "विद्युतचुंबकीय तरंगों का संचरण एवं एंटीना परास",
+      "subTopics": [
+        {
+          "id": "physics-15-t2-s1",
+          "code": "15.2.1",
+          "titleEn": "Ground Wave, Sky Wave & Space Wave (d = √(2Rh))",
+          "titleHi": "भू-तरंग, व्योम तरंग एवं आकाश तरंग (d = √(2Rh))"
+        }
+      ]
+    },
+    {
+      "id": "physics-15-t3",
+      "code": "15.3",
+      "titleEn": "Modulation & Amplitude Modulation (AM)",
+      "titleHi": "मॉडुलन एवं आयाम मॉडुलन (AM)",
+      "subTopics": [
+        {
+          "id": "physics-15-t3-s1",
+          "code": "15.3.1",
+          "titleEn": "Need for Modulation, AM Modulation Index (μ = A_m/A_c) & Sidebands",
+          "titleHi": "मॉडुलन की आवश्यकता, मॉडुलन सूचकांक एवं साइडबैंड"
+        }
+      ]
+    }
+  ]
 }

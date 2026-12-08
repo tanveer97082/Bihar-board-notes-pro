@@ -632,5 +632,47 @@
         "Benzene diazonium chloride"
       ]
     ]
-  }
+  },
+  "ncertTopics": [
+    {
+      "id": "chemistry-13-t1",
+      "code": "13.1",
+      "titleEn": "Amines: Preparation & Basicity",
+      "titleHi": "ऐमीन: विरचन एवं क्षारकता",
+      "subTopics": [
+        {
+          "id": "chemistry-13-t1-s1",
+          "code": "13.1.1",
+          "titleEn": "Gabriel Phthalimide Synthesis & Hoffmann Bromamide Degradation",
+          "titleHi": "गैब्रियल थैलिमाइड एवं हॉफमान ब्रोमामाइड निम्नीकरण"
+        },
+        {
+          "id": "chemistry-13-t1-s2",
+          "code": "13.1.2",
+          "titleEn": "Basicity Order of 1°/2°/3° Amines in Gas & Aqueous Phase",
+          "titleHi": "गैसीय एवं जलीय अवस्था में 1°/2°/3° ऐमीन की क्षारकता क्रम"
+        }
+      ]
+    },
+    {
+      "id": "chemistry-13-t2",
+      "code": "13.2",
+      "titleEn": "Identification Tests & Diazonium Salts",
+      "titleHi": "पहचान परीक्षण एवं डाइऐज़ोनियम लवण",
+      "subTopics": [
+        {
+          "id": "chemistry-13-t2-s1",
+          "code": "13.2.1",
+          "titleEn": "Carbylamine Reaction & Hinsberg Reagent (1°/2°/3° Distinction)",
+          "titleHi": "कार्बिलऐमीन अभिक्रिया एवं हिन्सबर्ग परीक्षण"
+        },
+        {
+          "id": "chemistry-13-t2-s2",
+          "code": "13.2.2",
+          "titleEn": "Diazotisation, Sandmeyer, Gattermann & Azo Dye Coupling",
+          "titleHi": "डाइऐज़ोटीकरण, सैंडमेयर एवं युग्मन अभिक्रिया"
+        }
+      ]
+    }
+  ]
 }

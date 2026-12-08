@@ -802,5 +802,101 @@
         ]
       }
     ]
-  }
+  },
+  "ncertTopics": [
+    {
+      "id": "biology-3-t1",
+      "code": "3.1",
+      "titleEn": "The Male Reproductive System",
+      "titleHi": "नर जनन तंत्र",
+      "subTopics": [
+        {
+          "id": "biology-3-t1-s1",
+          "code": "3.1.1",
+          "titleEn": "Testes, Seminiferous Tubules & Leydig Cells",
+          "titleHi": "वृषण, शुक्रजनक नलिकाएँ एवं लीडिग कोशिकाएँ"
+        },
+        {
+          "id": "biology-3-t1-s2",
+          "code": "3.1.2",
+          "titleEn": "Accessory Ducts & Male Accessory Glands",
+          "titleHi": "सहायक नलिकाएँ एवं सहायक ग्रंथियाँ"
+        }
+      ]
+    },
+    {
+      "id": "biology-3-t2",
+      "code": "3.2",
+      "titleEn": "The Female Reproductive System",
+      "titleHi": "मादा जनन तंत्र",
+      "subTopics": [
+        {
+          "id": "biology-3-t2-s1",
+          "code": "3.2.1",
+          "titleEn": "Ovaries, Fallopian Tubes, Uterus & Mammary Glands",
+          "titleHi": "अंडाशय, डिंबवाहिनी, गर्भाशय एवं स्तन ग्रंथियाँ"
+        }
+      ]
+    },
+    {
+      "id": "biology-3-t3",
+      "code": "3.3",
+      "titleEn": "Gametogenesis",
+      "titleHi": "युग्मकजनन",
+      "subTopics": [
+        {
+          "id": "biology-3-t3-s1",
+          "code": "3.3.1",
+          "titleEn": "Spermatogenesis & Structure of Human Sperm",
+          "titleHi": "शुक्रजनन एवं मानव शुक्राणु की संरचना"
+        },
+        {
+          "id": "biology-3-t3-s2",
+          "code": "3.3.2",
+          "titleEn": "Oogenesis & Graafian Follicle",
+          "titleHi": "अंडजनन एवं ग्राफी पुटक"
+        }
+      ]
+    },
+    {
+      "id": "biology-3-t4",
+      "code": "3.4",
+      "titleEn": "Menstrual Cycle",
+      "titleHi": "आर्तव चक्र (मासिक धर्म)",
+      "subTopics": [
+        {
+          "id": "biology-3-t4-s1",
+          "code": "3.4.1",
+          "titleEn": "Menstrual, Follicular, Ovulatory & Luteal Phases",
+          "titleHi": "आर्तव, पुटकीय, अंडोत्सर्ग एवं पीतपिंड प्रावस्था"
+        },
+        {
+          "id": "biology-3-t4-s2",
+          "code": "3.4.2",
+          "titleEn": "Pituitary (LH, FSH) & Ovarian Hormones",
+          "titleHi": "पीयूष (LH, FSH) एवं अंडाशयी हार्मोन नियंत्रण"
+        }
+      ]
+    },
+    {
+      "id": "biology-3-t5",
+      "code": "3.5",
+      "titleEn": "Fertilisation, Implantation, Pregnancy & Parturition",
+      "titleHi": "निषेचन, अंतर्रोपण, सगर्भता एवं प्रसव",
+      "subTopics": [
+        {
+          "id": "biology-3-t5-s1",
+          "code": "3.5.1",
+          "titleEn": "Acrosomal Reaction, Cleavage & Blastocyst",
+          "titleHi": "एक्रोसोमल अभिक्रिया, विदलन एवं कोरकपुटी"
+        },
+        {
+          "id": "biology-3-t5-s2",
+          "code": "3.5.2",
+          "titleEn": "Placenta Hormones, Parturition & Lactation (Colostrum)",
+          "titleHi": "अपरा हार्मोन, प्रसव एवं दुग्धस्रवण (कोलोस्ट्रम)"
+        }
+      ]
+    }
+  ]
 }

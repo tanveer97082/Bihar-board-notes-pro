@@ -653,5 +653,35 @@
         "[0,π]-{π/2} / [-π/2,π/2]-{0}"
       ]
     ]
-  }
+  },
+  "ncertTopics": [
+    {
+      "id": "mathematics-2-t1",
+      "code": "2.1",
+      "titleEn": "Basic Concepts & Principal Value Branches",
+      "titleHi": "आधारभूत संकल्पनाएँ एवं मुख्य मान शाखाएँ",
+      "subTopics": [
+        {
+          "id": "mathematics-2-t1-s1",
+          "code": "2.1.1",
+          "titleEn": "Domain, Range & Principal Values of sin⁻¹, cos⁻¹, tan⁻¹",
+          "titleHi": "प्रांत, परिसर एवं मुख्य मान ज्ञात करना"
+        }
+      ]
+    },
+    {
+      "id": "mathematics-2-t2",
+      "code": "2.2",
+      "titleEn": "Properties of Inverse Trigonometric Functions",
+      "titleHi": "प्रतिलोम त्रिकोणमितीय फलनों के गुणधर्म",
+      "subTopics": [
+        {
+          "id": "mathematics-2-t2-s1",
+          "code": "2.2.1",
+          "titleEn": "tan⁻¹x + tan⁻¹y, 2tan⁻¹x Identities & Simplification Proofs",
+          "titleHi": "tan⁻¹x + tan⁻¹y, 2tan⁻¹x सर्वसमिकाएँ एवं सरलीकरण"
+        }
+      ]
+    }
+  ]
 }

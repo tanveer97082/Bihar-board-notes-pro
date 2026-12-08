@@ -717,5 +717,67 @@
         "variants": []
       }
     ]
-  }
+  },
+  "ncertTopics": [
+    {
+      "id": "biology-11-t1",
+      "code": "11.1",
+      "titleEn": "Principles of Biotechnology",
+      "titleHi": "जैव प्रौद्योगिकी के सिद्धांत",
+      "subTopics": [
+        {
+          "id": "biology-11-t1-s1",
+          "code": "11.1.1",
+          "titleEn": "Genetic Engineering & Bioprocess Engineering",
+          "titleHi": "आनुवंशिक इंजीनियरिंग एवं जैव प्रक्रम इंजीनियरिंग"
+        }
+      ]
+    },
+    {
+      "id": "biology-11-t2",
+      "code": "11.2",
+      "titleEn": "Tools of Recombinant DNA Technology",
+      "titleHi": "पुनर्योगज DNA तकनीक के साधन",
+      "subTopics": [
+        {
+          "id": "biology-11-t2-s1",
+          "code": "11.2.1",
+          "titleEn": "Restriction Enzymes (EcoRI), Palindromes & Gel Electrophoresis",
+          "titleHi": "प्रतिबंधन एंजाइम (EcoRI), पैलिंड्रोम एवं जेल इलेक्ट्रोफोरेसिस"
+        },
+        {
+          "id": "biology-11-t2-s2",
+          "code": "11.2.2",
+          "titleEn": "Cloning Vectors: pBR322, Ori, Selectable Markers & Ti Plasmid",
+          "titleHi": "क्लोनिंग संवाहक: pBR322, Ori, वरणयोग्य चिह्नक एवं Ti प्लाज्मिड"
+        },
+        {
+          "id": "biology-11-t2-s3",
+          "code": "11.2.3",
+          "titleEn": "Competent Host, Micro-injection & Biolistics (Gene Gun)",
+          "titleHi": "सक्षम परपोषी, सूक्ष्म अंतःक्षेपण एवं जीन गन"
+        }
+      ]
+    },
+    {
+      "id": "biology-11-t3",
+      "code": "11.3",
+      "titleEn": "Processes of Recombinant DNA Technology",
+      "titleHi": "पुनर्योगज DNA तकनीक के प्रक्रम",
+      "subTopics": [
+        {
+          "id": "biology-11-t3-s1",
+          "code": "11.3.1",
+          "titleEn": "DNA Isolation, PCR (Denaturation, Annealing, Extension)",
+          "titleHi": "DNA पृथक्करण एवं PCR के तीन चरण"
+        },
+        {
+          "id": "biology-11-t3-s2",
+          "code": "11.3.2",
+          "titleEn": "Bioreactors (Stirred-Tank) & Downstream Processing",
+          "titleHi": "बायोरिएक्टर एवं अनुप्रवाह संसाधन"
+        }
+      ]
+    }
+  ]
 }

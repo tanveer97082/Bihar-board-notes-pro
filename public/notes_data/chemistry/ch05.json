@@ -630,5 +630,47 @@
         "Readily coagulated by small electrolyte"
       ]
     ]
-  }
+  },
+  "ncertTopics": [
+    {
+      "id": "chemistry-5-t1",
+      "code": "5.1",
+      "titleEn": "Adsorption & Catalysis",
+      "titleHi": "अधिशोषण एवं उत्प्रेरण",
+      "subTopics": [
+        {
+          "id": "chemistry-5-t1-s1",
+          "code": "5.1.1",
+          "titleEn": "Physisorption vs Chemisorption & Freundlich Isotherm",
+          "titleHi": "भौतिक बनाम रासायनिक अधिशोषण एवं फ्रॉयंडलिक समतापी"
+        },
+        {
+          "id": "chemistry-5-t1-s2",
+          "code": "5.1.2",
+          "titleEn": "Homogeneous, Heterogeneous, Zeolite & Enzyme Catalysis",
+          "titleHi": "समांगी, विषमांगी एवं एंजाइम उत्प्रेरण"
+        }
+      ]
+    },
+    {
+      "id": "chemistry-5-t2",
+      "code": "5.2",
+      "titleEn": "Colloids & Emulsions",
+      "titleHi": "कोलॉइड एवं पायस",
+      "subTopics": [
+        {
+          "id": "chemistry-5-t2-s1",
+          "code": "5.2.1",
+          "titleEn": "Lyophilic vs Lyophobic, Micelles (CMC) & Peptisation",
+          "titleHi": "द्रवरागी बनाम द्रवविरागी, मिसेल एवं पेप्टीकरण"
+        },
+        {
+          "id": "chemistry-5-t2-s2",
+          "code": "5.2.2",
+          "titleEn": "Tyndall Effect, Brownian Motion, Electrophoresis & Hardy-Schulze Rule",
+          "titleHi": "टिंडल प्रभाव, ब्राउनी गति, वैद्युत कण संचलन एवं हार्डी-शुल्जे नियम"
+        }
+      ]
+    }
+  ]
 }

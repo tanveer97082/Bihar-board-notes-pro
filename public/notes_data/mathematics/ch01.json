@@ -634,5 +634,41 @@
         "3! = 6"
       ]
     ]
-  }
+  },
+  "ncertTopics": [
+    {
+      "id": "mathematics-1-t1",
+      "code": "1.1",
+      "titleEn": "Types of Relations",
+      "titleHi": "संबंधों के प्रकार",
+      "subTopics": [
+        {
+          "id": "mathematics-1-t1-s1",
+          "code": "1.1.1",
+          "titleEn": "Reflexive, Symmetric, Transitive & Equivalence Relations",
+          "titleHi": "स्वतुल्य, सममित, संक्रामक एवं तुल्यता संबंध"
+        }
+      ]
+    },
+    {
+      "id": "mathematics-1-t2",
+      "code": "1.2",
+      "titleEn": "Types of Functions, Composition & Invertibility",
+      "titleHi": "फलनों के प्रकार, संयोजन एवं व्युत्क्रमणीयता",
+      "subTopics": [
+        {
+          "id": "mathematics-1-t2-s1",
+          "code": "1.2.1",
+          "titleEn": "One-One (Injective), Onto (Surjective) & Bijective Proofs",
+          "titleHi": "एकैकी, आच्छादक एवं एकैकी-आच्छादी सिद्ध करना"
+        },
+        {
+          "id": "mathematics-1-t2-s2",
+          "code": "1.2.2",
+          "titleEn": "Composition (f∘g, g∘f), Inverse Function & Binary Operations",
+          "titleHi": "फलनों का संयोजन, व्युत्क्रम फलन एवं द्विआधारी संक्रियाएँ"
+        }
+      ]
+    }
+  ]
 }

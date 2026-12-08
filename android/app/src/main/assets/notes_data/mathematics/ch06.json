@@ -573,5 +573,41 @@
     "title": "अवकलज के अनुप्रयोग — NCERT गणित ग्राफ",
     "caption": "आरेख 6.1: अवकलज के अनुप्रयोग",
     "svgMarkup": "<svg class=\"bio-svg\" viewBox=\"0 0 640 215\" xmlns=\"http://www.w3.org/2000/svg\"><defs><marker id=\"mArrB\" markerWidth=\"8\" markerHeight=\"8\" refX=\"6\" refY=\"3\" orient=\"auto\"><path d=\"M0,0 L7,3 L0,6 Z\" fill=\"#1d4ed8\"/></marker><marker id=\"mArrR\" markerWidth=\"8\" markerHeight=\"8\" refX=\"6\" refY=\"3\" orient=\"auto\"><path d=\"M0,0 L7,3 L0,6 Z\" fill=\"#dc2626\"/></marker><marker id=\"mArrG\" markerWidth=\"8\" markerHeight=\"8\" refX=\"6\" refY=\"3\" orient=\"auto\"><path d=\"M0,0 L7,3 L0,6 Z\" fill=\"#059669\"/></marker><marker id=\"mArrK\" markerWidth=\"8\" markerHeight=\"8\" refX=\"6\" refY=\"3\" orient=\"auto\"><path d=\"M0,0 L7,3 L0,6 Z\" fill=\"#0f172a\"/></marker></defs><rect width=\"640\" height=\"215\" fill=\"#f8fafc\" stroke=\"#cbd5e1\" stroke-width=\"1.2\" rx=\"6\"/><text x=\"320\" y=\"20\" text-anchor=\"middle\" font-size=\"13\" font-weight=\"700\" fill=\"#0f4c5c\">वर्धमान/ह्रासमान फलन एवं स्थानीय उच्चतम (f''<0) बनाम निम्नतम (f''>0) वक्र</text><line x1=\"55\" y1=\"168\" x2=\"585\" y2=\"168\" stroke=\"#0f172a\" stroke-width=\"1.5\" marker-end=\"url(#mArrK)\"/><line x1=\"80\" y1=\"180\" x2=\"80\" y2=\"42\" stroke=\"#0f172a\" stroke-width=\"1.5\" marker-end=\"url(#mArrK)\"/><path d=\"M95,155 C155,48 225,48 285,112 C345,172 415,172 495,62\" fill=\"none\" stroke=\"#1d4ed8\" stroke-width=\"2.6\"/><circle cx=\"190\" cy=\"70\" r=\"5\" fill=\"#dc2626\"/><line x1=\"150\" y1=\"70\" x2=\"230\" y2=\"70\" stroke=\"#dc2626\" stroke-dasharray=\"4,2\"/><text x=\"190\" y=\"56\" text-anchor=\"middle\" font-size=\"10.5\" font-weight=\"700\" fill=\"#dc2626\">Local Max (f'=0, f''&lt;0)</text><circle cx=\"380\" cy=\"150\" r=\"5\" fill=\"#059669\"/><line x1=\"340\" y1=\"150\" x2=\"420\" y2=\"150\" stroke=\"#059669\" stroke-dasharray=\"4,2\"/><text x=\"380\" y=\"138\" text-anchor=\"middle\" font-size=\"10.5\" font-weight=\"700\" fill=\"#065f46\">Local Min (f'=0, f''&gt;0)</text><text x=\"122\" y=\"128\" font-size=\"10\" font-weight=\"700\" fill=\"#059669\">f'&gt;0 ↑</text><text x=\"292\" y=\"102\" font-size=\"10\" font-weight=\"700\" fill=\"#dc2626\">f'&lt;0 ↓</text><text x=\"485\" y=\"120\" font-size=\"10\" font-weight=\"700\" fill=\"#059669\">f'&gt;0 ↑</text></svg>"
-  }
+  },
+  "ncertTopics": [
+    {
+      "id": "mathematics-6-t1",
+      "code": "6.1",
+      "titleEn": "Rate of Change & Increasing/Decreasing Functions",
+      "titleHi": "राशियों के परिवर्तन की दर एवं वर्धमान/ह्रासमान फलन",
+      "subTopics": [
+        {
+          "id": "mathematics-6-t1-s1",
+          "code": "6.1.1",
+          "titleEn": "Rate of Change Word Problems & Intervals of Monotonicity",
+          "titleHi": "परिवर्तन दर एवं वर्धमान/ह्रासमान अंतराल"
+        }
+      ]
+    },
+    {
+      "id": "mathematics-6-t2",
+      "code": "6.2",
+      "titleEn": "Tangents, Normals & Maxima-Minima",
+      "titleHi": "स्पर्श रेखा, अभिलंब एवं उच्चतम-निम्नतम",
+      "subTopics": [
+        {
+          "id": "mathematics-6-t2-s1",
+          "code": "6.2.1",
+          "titleEn": "Equations of Tangent & Normal, Approximations",
+          "titleHi": "स्पर्श रेखा व अभिलंब के समीकरण एवं सन्निकटन"
+        },
+        {
+          "id": "mathematics-6-t2-s2",
+          "code": "6.2.2",
+          "titleEn": "First & Second Derivative Tests, Local & Absolute Maxima/Minima",
+          "titleHi": "द्वितीय अवकलज परीक्षण एवं अनुप्रयोग समस्याएँ"
+        }
+      ]
+    }
+  ]
 }

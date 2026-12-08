@@ -702,5 +702,41 @@
         "Far Infrared"
       ]
     ]
-  }
+  },
+  "ncertTopics": [
+    {
+      "id": "physics-12-t1",
+      "code": "12.1",
+      "titleEn": "Alpha-Particle Scattering & Rutherford Model",
+      "titleHi": "अल्फा-कण प्रकीर्णन एवं रदरफोर्ड मॉडल",
+      "subTopics": [
+        {
+          "id": "physics-12-t1-s1",
+          "code": "12.1.1",
+          "titleEn": "Distance of Closest Approach & Impact Parameter",
+          "titleHi": "निकटतम पहुँच की दूरी एवं संघट्ट प्राचल"
+        }
+      ]
+    },
+    {
+      "id": "physics-12-t2",
+      "code": "12.2",
+      "titleEn": "Bohr's Model of Hydrogen Atom & Line Spectra",
+      "titleHi": "हाइड्रोजन परमाणु का बोर मॉडल एवं रेखीय स्पेक्ट्रम",
+      "subTopics": [
+        {
+          "id": "physics-12-t2-s1",
+          "code": "12.2.1",
+          "titleEn": "Bohr's Postulates, Radius (r_n ∝ n²) & Energy (E_n = −13.6/n² eV)",
+          "titleHi": "बोर के अभिगृहीत, कक्षा त्रिज्या एवं ऊर्जा स्तर"
+        },
+        {
+          "id": "physics-12-t2-s2",
+          "code": "12.2.2",
+          "titleEn": "Lyman, Balmer, Paschen, Brackett & Pfund Spectral Series",
+          "titleHi": "लाइमन, बामर, पाश्चन, ब्रैकेट एवं फुंड श्रेणियाँ"
+        }
+      ]
+    }
+  ]
 }

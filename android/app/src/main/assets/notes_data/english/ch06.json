@@ -587,5 +587,53 @@
         "Hot 2027 Essay Topics: Digital India, Climate Change, Discipline, AI in Education"
       ]
     ]
-  }
+  },
+  "ncertTopics": [
+    {
+      "id": "english-6-t1",
+      "code": "6.1",
+      "titleEn": "Story of English (BSEB Textbook)",
+      "titleHi": "Story of English (अंग्रेजी का इतिहास)",
+      "subTopics": [
+        {
+          "id": "english-6-t1-s1",
+          "code": "6.1.1",
+          "titleEn": "Old, Middle & Modern English; Future of English in India",
+          "titleHi": "प्राचीन, मध्य व आधुनिक अंग्रेजी; भारत में अंग्रेजी का भविष्य"
+        },
+        {
+          "id": "english-6-t1-s2",
+          "code": "6.1.2",
+          "titleEn": "English Drama, Novel & Major Indian English Writers",
+          "titleHi": "अंग्रेजी नाटक, उपन्यास एवं प्रमुख भारतीय लेखक"
+        }
+      ]
+    },
+    {
+      "id": "english-6-t2",
+      "code": "6.2",
+      "titleEn": "Complete Board Grammar & Composition",
+      "titleHi": "संपूर्ण बोर्ड व्याकरण एवं लेखन",
+      "subTopics": [
+        {
+          "id": "english-6-t2-s1",
+          "code": "6.2.1",
+          "titleEn": "Tense, Time & Verb, Active-Passive Voice & Direct-Indirect Narration",
+          "titleHi": "काल, वाच्य (Voice) एवं कथन (Narration)"
+        },
+        {
+          "id": "english-6-t2-s2",
+          "code": "6.2.2",
+          "titleEn": "Prepositions, Articles, Modals, Synthesis & Correct Spelling",
+          "titleHi": "प्रीपोज़िशन, आर्टिकल्स, मॉडल्स एवं वाक्य संयोजन"
+        },
+        {
+          "id": "english-6-t2-s3",
+          "code": "6.2.3",
+          "titleEn": "Essays (8M), Letter/Application (5M), Precis & Translation",
+          "titleHi": "निबंध (8M), पत्र/आवेदन (5M), संक्षेपण एवं अनुवाद"
+        }
+      ]
+    }
+  ]
 }

@@ -670,5 +670,55 @@
         "Not completely dark"
       ]
     ]
-  }
+  },
+  "ncertTopics": [
+    {
+      "id": "physics-10-t1",
+      "code": "10.1",
+      "titleEn": "Huygens' Principle & Wavefront",
+      "titleHi": "हाइगेंस का सिद्धांत एवं तरंगाग्र",
+      "subTopics": [
+        {
+          "id": "physics-10-t1-s1",
+          "code": "10.1.1",
+          "titleEn": "Proof of Reflection & Refraction Laws Using Huygens' Principle",
+          "titleHi": "हाइगेंस सिद्धांत से परावर्तन एवं अपवर्तन नियमों की उत्पत्ति"
+        }
+      ]
+    },
+    {
+      "id": "physics-10-t2",
+      "code": "10.2",
+      "titleEn": "Coherent Sources & Interference (YDSE)",
+      "titleHi": "कला-संबद्ध स्रोत एवं व्यतिकरण (यंग का द्वि-स्लिट प्रयोग)",
+      "subTopics": [
+        {
+          "id": "physics-10-t2-s1",
+          "code": "10.2.1",
+          "titleEn": "Constructive/Destructive Conditions & Fringe Width (β = λD/d)",
+          "titleHi": "संपोषी व विनाशी व्यतिकरण तथा फ्रिंज चौड़ाई (β = λD/d)"
+        }
+      ]
+    },
+    {
+      "id": "physics-10-t3",
+      "code": "10.3",
+      "titleEn": "Diffraction & Polarisation of Light",
+      "titleHi": "प्रकाश का विवर्तन एवं ध्रुवण",
+      "subTopics": [
+        {
+          "id": "physics-10-t3-s1",
+          "code": "10.3.1",
+          "titleEn": "Single Slit Diffraction Central Maximum Width",
+          "titleHi": "एकल झिरी विवर्तन एवं केंद्रीय उच्चिष्ठ की चौड़ाई"
+        },
+        {
+          "id": "physics-10-t3-s2",
+          "code": "10.3.2",
+          "titleEn": "Brewster's Law (μ = tan i_p), Malus's Law & Polaroids",
+          "titleHi": "ब्रूस्टर का नियम, मैलस का नियम एवं पोलेरॉइड"
+        }
+      ]
+    }
+  ]
 }

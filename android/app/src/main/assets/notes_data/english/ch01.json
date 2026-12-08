@@ -583,5 +583,55 @@
         "Lincoln Memorial speech for racial equality & non-violent civil rights in USA"
       ]
     ]
-  }
+  },
+  "ncertTopics": [
+    {
+      "id": "english-1-t1",
+      "code": "1.1",
+      "titleEn": "Indian Civilization and Culture (Mahatma Gandhi)",
+      "titleHi": "Indian Civilization and Culture (महात्मा गांधी)",
+      "subTopics": [
+        {
+          "id": "english-1-t1-s1",
+          "code": "1.1.1",
+          "titleEn": "Western Materialism vs Indian Moral Civilization",
+          "titleHi": "भारतीय नैतिक सभ्यता बनाम पाश्चात्य भौतिकवाद"
+        }
+      ]
+    },
+    {
+      "id": "english-1-t2",
+      "code": "1.2",
+      "titleEn": "Bharat is My Home (Dr. Zakir Husain)",
+      "titleHi": "Bharat is My Home (डॉ. ज़ाकिर हुसैन)",
+      "subTopics": [
+        {
+          "id": "english-1-t2-s1",
+          "code": "1.2.1",
+          "titleEn": "1967 Presidential Oath, Education & Work on One’s Self",
+          "titleHi": "1967 राष्ट्रपति शपथ भाषण एवं शिक्षा का महत्व"
+        }
+      ]
+    },
+    {
+      "id": "english-1-t3",
+      "code": "1.3",
+      "titleEn": "A Pinch of Snuff & I Have a Dream",
+      "titleHi": "A Pinch of Snuff एवं I Have a Dream",
+      "subTopics": [
+        {
+          "id": "english-1-t3-s1",
+          "code": "1.3.1",
+          "titleEn": "Nanukaka’s Wit & Humour (Manohar Malgonkar)",
+          "titleHi": "नानूकाका की हास्य-कथा (मनोहर मालगांवकर)"
+        },
+        {
+          "id": "english-1-t3-s2",
+          "code": "1.3.2",
+          "titleEn": "Martin Luther King Jr. Civil Rights Speech (1963)",
+          "titleHi": "मार्टिन लूथर किंग जूनियर का ऐतिहासिक भाषण"
+        }
+      ]
+    }
+  ]
 }

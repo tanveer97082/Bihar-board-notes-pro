@@ -752,5 +752,113 @@
         "variants": []
       }
     ]
-  }
+  },
+  "ncertTopics": [
+    {
+      "id": "biology-6-t1",
+      "code": "6.1",
+      "titleEn": "The DNA & Packaging of DNA Helix",
+      "titleHi": "DNA एवं DNA कुंडलिनी की पैकेजिंग",
+      "subTopics": [
+        {
+          "id": "biology-6-t1-s1",
+          "code": "6.1.1",
+          "titleEn": "Polynucleotide Chain, Watson-Crick Model & Chargaff Rule",
+          "titleHi": "पॉलीन्यूक्लियोटाइड श्रृंखला, वॉटसन-क्रिक मॉडल एवं चारगाफ नियम"
+        },
+        {
+          "id": "biology-6-t1-s2",
+          "code": "6.1.2",
+          "titleEn": "Nucleosome, Histone Octamer, Euchromatin & Heterochromatin",
+          "titleHi": "न्यूक्लियोसोम, हिस्टोन अष्टक, यूक्रोमैटिन एवं हेटेरोक्रोमैटिन"
+        }
+      ]
+    },
+    {
+      "id": "biology-6-t2",
+      "code": "6.2",
+      "titleEn": "The Search for Genetic Material",
+      "titleHi": "आनुवंशिक पदार्थ की खोज",
+      "subTopics": [
+        {
+          "id": "biology-6-t2-s1",
+          "code": "6.2.1",
+          "titleEn": "Griffith Transformation & Avery-MacLeod-McCarty",
+          "titleHi": "ग्रिफिथ रूपांतरण एवं एवरी-मैकलियॉड-मैकार्टी प्रयोग"
+        },
+        {
+          "id": "biology-6-t2-s2",
+          "code": "6.2.2",
+          "titleEn": "Hershey-Chase Blender Experiment & RNA World",
+          "titleHi": "हर्षे-चेज़ प्रयोग एवं RNA संसार"
+        }
+      ]
+    },
+    {
+      "id": "biology-6-t3",
+      "code": "6.3",
+      "titleEn": "DNA Replication",
+      "titleHi": "DNA प्रतिकृति",
+      "subTopics": [
+        {
+          "id": "biology-6-t3-s1",
+          "code": "6.3.1",
+          "titleEn": "Meselson-Stahl Semi-Conservative Experiment",
+          "titleHi": "मेसेल्सन-स्टाहल अर्ध-संरक्षी प्रयोग"
+        },
+        {
+          "id": "biology-6-t3-s2",
+          "code": "6.3.2",
+          "titleEn": "Replication Fork, DNA Polymerase, Leading & Lagging Strands",
+          "titleHi": "प्रतिकृति द्विशाख, DNA पॉलीमरेज़ एवं ओकाज़ाकी खंड"
+        }
+      ]
+    },
+    {
+      "id": "biology-6-t4",
+      "code": "6.4",
+      "titleEn": "Transcription & Genetic Code",
+      "titleHi": "अनुलेखन एवं आनुवंशिक कूट",
+      "subTopics": [
+        {
+          "id": "biology-6-t4-s1",
+          "code": "6.4.1",
+          "titleEn": "Transcription Unit, Splicing, Capping & Tailing",
+          "titleHi": "अनुलेखन इकाई, स्प्लाइसिंग, कैपिंग एवं टेलिंग"
+        },
+        {
+          "id": "biology-6-t4-s2",
+          "code": "6.4.2",
+          "titleEn": "Salient Features of Genetic Code & Wobble/Degeneracy",
+          "titleHi": "आनुवंशिक कूट की विशेषताएँ (AUG, UAA, UAG, UGA)"
+        }
+      ]
+    },
+    {
+      "id": "biology-6-t5",
+      "code": "6.5",
+      "titleEn": "Translation, Lac Operon, HGP & DNA Fingerprinting",
+      "titleHi": "स्थानांतरण, लैक ओपेरॉन, HGP एवं DNA फिंगरप्रिंटिंग",
+      "subTopics": [
+        {
+          "id": "biology-6-t5-s1",
+          "code": "6.5.1",
+          "titleEn": "tRNA Adapter, Ribosome & Peptide Synthesis",
+          "titleHi": "tRNA अनुकूलक अणु, राइबोसोम एवं प्रोटीन संश्लेषण"
+        },
+        {
+          "id": "biology-6-t5-s2",
+          "code": "6.5.2",
+          "titleEn": "Lac Operon Regulation (Jacob & Monod)",
+          "titleHi": "लैक ओपेरॉन नियमन (जैकब एवं मोनोड)"
+        },
+        {
+          "id": "biology-6-t5-s3",
+          "code": "6.5.3",
+          "titleEn": "Human Genome Project (HGP) & VNTR DNA Fingerprinting",
+          "titleHi": "मानव जीनोम परियोजना एवं VNTR DNA फिंगरप्रिंटिंग"
+        }
+      ]
+    }
+  ]
 }

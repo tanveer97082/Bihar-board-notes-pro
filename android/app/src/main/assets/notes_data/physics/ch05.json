@@ -704,5 +704,55 @@
         "Fe, Co, Ni, Gd"
       ]
     ]
-  }
+  },
+  "ncertTopics": [
+    {
+      "id": "physics-5-t1",
+      "code": "5.1",
+      "titleEn": "Bar Magnet, Magnetic Dipole & Gauss Law",
+      "titleHi": "छड़ चुंबक, चुंबकीय द्विध्रुव एवं गॉस नियम",
+      "subTopics": [
+        {
+          "id": "physics-5-t1-s1",
+          "code": "5.1.1",
+          "titleEn": "Axial/Equatorial Field of Bar Magnet & Magnetism Gauss Law",
+          "titleHi": "छड़ चुंबक का अक्षीय/निरक्षीय क्षेत्र एवं चुंबकत्व का गॉस नियम"
+        }
+      ]
+    },
+    {
+      "id": "physics-5-t2",
+      "code": "5.2",
+      "titleEn": "Earth's Magnetism",
+      "titleHi": "भू-चुंबकत्व",
+      "subTopics": [
+        {
+          "id": "physics-5-t2-s1",
+          "code": "5.2.1",
+          "titleEn": "Declination (θ), Dip/Inclination (δ) & Horizontal Component (B_H)",
+          "titleHi": "दिक्पात कोण, नमन कोण एवं क्षैतिज घटक (tan δ = B_V/B_H)"
+        }
+      ]
+    },
+    {
+      "id": "physics-5-t3",
+      "code": "5.3",
+      "titleEn": "Magnetic Properties of Materials & Hysteresis",
+      "titleHi": "पदार्थों के चुंबकीय गुण एवं शैथिल्य",
+      "subTopics": [
+        {
+          "id": "physics-5-t3-s1",
+          "code": "5.3.1",
+          "titleEn": "Diamagnetic, Paramagnetic & Ferromagnetic Materials (Curie Law)",
+          "titleHi": "प्रतिचुंबकीय, अनुचुंबकीय एवं लौहचुंबकीय पदार्थ (क्यूरी नियम)"
+        },
+        {
+          "id": "physics-5-t3-s2",
+          "code": "5.3.2",
+          "titleEn": "Hysteresis Loop, Retentivity, Coercivity & Electromagnets",
+          "titleHi": "शैथिल्य वक्र, धारणशीलता, निग्राहिता एवं विद्युतचुंबक"
+        }
+      ]
+    }
+  ]
 }

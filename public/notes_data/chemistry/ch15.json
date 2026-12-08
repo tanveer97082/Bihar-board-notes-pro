@@ -657,5 +657,41 @@
         "Thermosetting · Electrical switches, combs"
       ]
     ]
-  }
+  },
+  "ncertTopics": [
+    {
+      "id": "chemistry-15-t1",
+      "code": "15.1",
+      "titleEn": "Classification & Types of Polymerisation",
+      "titleHi": "बहुलकों का वर्गीकरण एवं बहुलकन के प्रकार",
+      "subTopics": [
+        {
+          "id": "chemistry-15-t1-s1",
+          "code": "15.1.1",
+          "titleEn": "Addition vs Condensation, Thermoplastics vs Thermosetting",
+          "titleHi": "योगात्मक बनाम संघनन एवं तापसुघट्य बनाम तापदृढ़ बहुलक"
+        }
+      ]
+    },
+    {
+      "id": "chemistry-15-t2",
+      "code": "15.2",
+      "titleEn": "Important Commercial & Biodegradable Polymers",
+      "titleHi": "प्रमुख व्यावसायिक एवं जैवनिम्नीकरणीय बहुलक",
+      "subTopics": [
+        {
+          "id": "chemistry-15-t2-s1",
+          "code": "15.2.1",
+          "titleEn": "Nylon-6,6, Nylon-6, Terylene (Dacron), Bakelite, Teflon & PVC",
+          "titleHi": "नायलॉन-6,6, नायलॉन-6, टेरीलीन, बैकेलाइट, टेफ्लॉन एवं PVC"
+        },
+        {
+          "id": "chemistry-15-t2-s2",
+          "code": "15.2.2",
+          "titleEn": "Natural Rubber (Vulcanisation), Buna-S, Buna-N, Neoprene & PHBV",
+          "titleHi": "प्राकृतिक रबड़ का वल्कनीकरण, ब्यूना-S, निओप्रीन एवं PHBV"
+        }
+      ]
+    }
+  ]
 }

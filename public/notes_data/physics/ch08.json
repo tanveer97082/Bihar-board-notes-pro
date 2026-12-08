@@ -699,5 +699,35 @@
         "Medical radiography / Cancer therapy"
       ]
     ]
-  }
+  },
+  "ncertTopics": [
+    {
+      "id": "physics-8-t1",
+      "code": "8.1",
+      "titleEn": "Displacement Current & Maxwell's Equations",
+      "titleHi": "विस्थापन धारा एवं मैक्सवेल के समीकरण",
+      "subTopics": [
+        {
+          "id": "physics-8-t1-s1",
+          "code": "8.1.1",
+          "titleEn": "Ampere-Maxwell Law (I_d = ε₀ dΦ_E/dt) & Transverse Nature",
+          "titleHi": "एम्पीयर-मैक्सवेल नियम एवं अनुप्रस्थ प्रकृति (c = 1/√μ₀ε₀)"
+        }
+      ]
+    },
+    {
+      "id": "physics-8-t2",
+      "code": "8.2",
+      "titleEn": "Electromagnetic Spectrum",
+      "titleHi": "विद्युतचुंबकीय स्पेक्ट्रम",
+      "subTopics": [
+        {
+          "id": "physics-8-t2-s1",
+          "code": "8.2.1",
+          "titleEn": "Radio, Microwave, IR, Visible, UV, X-rays & Gamma Rays Uses",
+          "titleHi": "रेडियो, सूक्ष्म, अवरक्त, दृश्य, पराबैंगनी, X-किरणें एवं गामा किरणें"
+        }
+      ]
+    }
+  ]
 }

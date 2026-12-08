@@ -631,5 +631,67 @@
         ]
       }
     ]
-  }
+  },
+  "ncertTopics": [
+    {
+      "id": "physics-9-t1",
+      "code": "9.1",
+      "titleEn": "Reflection, Refraction & Total Internal Reflection",
+      "titleHi": "परावर्तन, अपवर्तन एवं पूर्ण आंतरिक परावर्तन",
+      "subTopics": [
+        {
+          "id": "physics-9-t1-s1",
+          "code": "9.1.1",
+          "titleEn": "Mirror Formula, Snell Law & Apparent Depth",
+          "titleHi": "दर्पण सूत्र, स्नेल का नियम एवं आभासी गहराई"
+        },
+        {
+          "id": "physics-9-t1-s2",
+          "code": "9.1.2",
+          "titleEn": "Critical Angle, TIR, Optical Fibres & Mirage",
+          "titleHi": "क्रांतिक कोण, पूर्ण आंतरिक परावर्तन एवं प्रकाशिक तंतु"
+        }
+      ]
+    },
+    {
+      "id": "physics-9-t2",
+      "code": "9.2",
+      "titleEn": "Spherical Refracting Surface & Lens Maker's Formula",
+      "titleHi": "गोलीय पृष्ठ पर अपवर्तन एवं लेंस निर्माता सूत्र",
+      "subTopics": [
+        {
+          "id": "physics-9-t2-s1",
+          "code": "9.2.1",
+          "titleEn": "Refraction at Spherical Surface & Lens Maker's Formula Derivation",
+          "titleHi": "गोलीय अपवर्तन सूत्र एवं लेंस निर्माता सूत्र (1/f = (μ−1)(1/R₁−1/R₂))"
+        },
+        {
+          "id": "physics-9-t2-s2",
+          "code": "9.2.2",
+          "titleEn": "Power of Lens (Dioptre) & Combination of Thin Lenses",
+          "titleHi": "लेंस की क्षमता एवं पतले लेंसों का संयोजन"
+        }
+      ]
+    },
+    {
+      "id": "physics-9-t3",
+      "code": "9.3",
+      "titleEn": "Prism Refraction & Optical Instruments",
+      "titleHi": "प्रिज्म द्वारा अपवर्तन एवं प्रकाशिक यंत्र",
+      "subTopics": [
+        {
+          "id": "physics-9-t3-s1",
+          "code": "9.3.1",
+          "titleEn": "Prism Formula μ = sin[(A+δ_m)/2] / sin(A/2) & Dispersion",
+          "titleHi": "प्रिज्म सूत्र एवं वर्ण-विक्षेपण"
+        },
+        {
+          "id": "physics-9-t3-s2",
+          "code": "9.3.2",
+          "titleEn": "Compound Microscope & Astronomical Telescope Magnifying Power",
+          "titleHi": "संयुक्त सूक्ष्मदर्शी एवं खगोलीय दूरदर्शी की आवर्धन क्षमता"
+        }
+      ]
+    }
+  ]
 }

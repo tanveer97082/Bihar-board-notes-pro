@@ -773,5 +773,87 @@
         "variants": []
       }
     ]
-  }
+  },
+  "ncertTopics": [
+    {
+      "id": "biology-5-t1",
+      "code": "5.1",
+      "titleEn": "Mendel's Laws of Inheritance",
+      "titleHi": "मेंडल के वंशागति के नियम",
+      "subTopics": [
+        {
+          "id": "biology-5-t1-s1",
+          "code": "5.1.1",
+          "titleEn": "Monohybrid Cross, Dominance & Segregation",
+          "titleHi": "एकसंकर संकरण, प्रभाविता एवं विसंयोजन का नियम"
+        },
+        {
+          "id": "biology-5-t1-s2",
+          "code": "5.1.2",
+          "titleEn": "Test Cross, Incomplete Dominance & Co-dominance (ABO)",
+          "titleHi": "परीक्षार्थ संकरण, अपूर्ण प्रभाविता एवं सहप्रभाविता"
+        },
+        {
+          "id": "biology-5-t1-s3",
+          "code": "5.1.3",
+          "titleEn": "Dihybrid Cross & Law of Independent Assortment",
+          "titleHi": "द्विसंकर संकरण एवं स्वतंत्र अपव्यूहन का नियम"
+        }
+      ]
+    },
+    {
+      "id": "biology-5-t2",
+      "code": "5.2",
+      "titleEn": "Chromosomal Theory, Linkage & Recombination",
+      "titleHi": "वंशागति का क्रोमोसोम सिद्धांत, सहलग्नता एवं पुनर्योजन",
+      "subTopics": [
+        {
+          "id": "biology-5-t2-s1",
+          "code": "5.2.1",
+          "titleEn": "Sutton-Boveri Theory & Morgan’s Drosophila Experiments",
+          "titleHi": "सटन-बोवेरी सिद्धांत एवं मॉर्गन का ड्रोसोफिला प्रयोग"
+        },
+        {
+          "id": "biology-5-t2-s2",
+          "code": "5.2.2",
+          "titleEn": "Polygenic Inheritance & Pleiotropy",
+          "titleHi": "बहुजीनी वंशागति एवं बहुप्रभाविता"
+        }
+      ]
+    },
+    {
+      "id": "biology-5-t3",
+      "code": "5.3",
+      "titleEn": "Sex Determination & Mutation",
+      "titleHi": "लिंग निर्धारण एवं उत्परिवर्तन",
+      "subTopics": [
+        {
+          "id": "biology-5-t3-s1",
+          "code": "5.3.1",
+          "titleEn": "XX-XY, XX-XO, ZZ-ZW & Haplodiploidy (Honey Bee)",
+          "titleHi": "XX-XY, ZZ-ZW एवं मधुमक्खी में अगुणित-द्विगुणित निर्धारण"
+        }
+      ]
+    },
+    {
+      "id": "biology-5-t4",
+      "code": "5.4",
+      "titleEn": "Genetic Disorders & Pedigree Analysis",
+      "titleHi": "आनुवंशिक विकार एवं वंशावली विश्लेषण",
+      "subTopics": [
+        {
+          "id": "biology-5-t4-s1",
+          "code": "5.4.1",
+          "titleEn": "Mendelian Disorders: Haemophilia, Colour Blindness, Sickle-Cell, Thalassemia",
+          "titleHi": "मेंडलीय विकार: हीमोफीलिया, वर्णांधता, सिकल-सेल, थैलेसीमिया"
+        },
+        {
+          "id": "biology-5-t4-s2",
+          "code": "5.4.2",
+          "titleEn": "Chromosomal Disorders: Down’s, Klinefelter’s & Turner’s Syndrome",
+          "titleHi": "गुणसूत्रीय विकार: डाउन, क्लाइनफेल्टर एवं टर्नर सिंड्रोम"
+        }
+      ]
+    }
+  ]
 }

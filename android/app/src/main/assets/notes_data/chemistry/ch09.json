@@ -640,5 +640,47 @@
         "Does NOT give free Fe²⁺ or CN⁻ test"
       ]
     ]
-  }
+  },
+  "ncertTopics": [
+    {
+      "id": "chemistry-9-t1",
+      "code": "9.1",
+      "titleEn": "Werner's Theory, Ligands & IUPAC Nomenclature",
+      "titleHi": "वर्नर सिद्धांत, लिगैंड एवं IUPAC नामकरण",
+      "subTopics": [
+        {
+          "id": "chemistry-9-t1-s1",
+          "code": "9.1.1",
+          "titleEn": "Double Salt vs Complex, Denticity, Chelate & Ambidentate Ligands",
+          "titleHi": "द्विक लवण बनाम संकुल, किलेट व उभयदंती लिगैंड"
+        },
+        {
+          "id": "chemistry-9-t1-s2",
+          "code": "9.1.2",
+          "titleEn": "IUPAC Naming & Oxidation State Calculation of Complexes",
+          "titleHi": "उपसहसंयोजन यौगिकों का IUPAC नामकरण"
+        }
+      ]
+    },
+    {
+      "id": "chemistry-9-t2",
+      "code": "9.2",
+      "titleEn": "Isomerism & Bonding Theories (VBT & CFT)",
+      "titleHi": "समावयवता एवं आबंधन सिद्धांत (VBT व CFT)",
+      "subTopics": [
+        {
+          "id": "chemistry-9-t2-s1",
+          "code": "9.2.1",
+          "titleEn": "Geometrical, Optical, Linkage & Ionisation Isomerism",
+          "titleHi": "ज्यामितीय, प्रकाशिक, बंधनी एवं आयनन समावयवता"
+        },
+        {
+          "id": "chemistry-9-t2-s2",
+          "code": "9.2.2",
+          "titleEn": "Valence Bond Theory (d²sp³ vs sp³d²) & Crystal Field Splitting (Δ_o)",
+          "titleHi": "संयोजकता आबंध सिद्धांत (VBT) एवं क्रिस्टल क्षेत्र सिद्धांत (CFT)"
+        }
+      ]
+    }
+  ]
 }

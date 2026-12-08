@@ -737,5 +737,81 @@
         "variants": []
       }
     ]
-  }
+  },
+  "ncertTopics": [
+    {
+      "id": "biology-8-t1",
+      "code": "8.1",
+      "titleEn": "Common Diseases in Humans",
+      "titleHi": "मानव में सामान्य रोग",
+      "subTopics": [
+        {
+          "id": "biology-8-t1-s1",
+          "code": "8.1.1",
+          "titleEn": "Bacterial & Viral: Typhoid, Pneumonia, Common Cold",
+          "titleHi": "जीवाणु व विषाणु रोग: टाइफाइड, निमोनिया, जुकाम"
+        },
+        {
+          "id": "biology-8-t1-s2",
+          "code": "8.1.2",
+          "titleEn": "Protozoan & Helminthic: Malaria (Plasmodium Cycle), Amoebiasis, Filariasis",
+          "titleHi": "मलेरिया (प्लाज्मोडियम जीवन-चक्र), अमीबता, फाइलेरिया"
+        }
+      ]
+    },
+    {
+      "id": "biology-8-t2",
+      "code": "8.2",
+      "titleEn": "Immunity, Vaccination & Allergies",
+      "titleHi": "प्रतिरक्षा, टीकाकरण एवं एलर्जी",
+      "subTopics": [
+        {
+          "id": "biology-8-t2-s1",
+          "code": "8.2.1",
+          "titleEn": "Innate vs Acquired Immunity, Active vs Passive",
+          "titleHi": "सहज व उपार्जित प्रतिरक्षा, सक्रिय एवं निष्क्रिय प्रतिरक्षा"
+        },
+        {
+          "id": "biology-8-t2-s2",
+          "code": "8.2.2",
+          "titleEn": "Antibody Structure (H₂L₂), B-cells, T-cells & Auto-immunity",
+          "titleHi": "प्रतिरक्षी संरचना (H₂L₂), B व T कोशिकाएँ, स्वप्रतिरक्षा"
+        }
+      ]
+    },
+    {
+      "id": "biology-8-t3",
+      "code": "8.3",
+      "titleEn": "AIDS & Cancer",
+      "titleHi": "एड्स (AIDS) एवं कैंसर",
+      "subTopics": [
+        {
+          "id": "biology-8-t3-s1",
+          "code": "8.3.1",
+          "titleEn": "HIV Retrovirus Replication, ELISA & Prevention",
+          "titleHi": "HIV रेट्रोवायरस प्रतिकृति, ELISA जाँच एवं रोकथाम"
+        },
+        {
+          "id": "biology-8-t3-s2",
+          "code": "8.3.2",
+          "titleEn": "Benign vs Malignant Tumours, Metastasis & Biopsy",
+          "titleHi": "सुदम व दुर्दम अर्बुद, मेटास्टैसिस एवं उपचार"
+        }
+      ]
+    },
+    {
+      "id": "biology-8-t4",
+      "code": "8.4",
+      "titleEn": "Drugs and Alcohol Abuse",
+      "titleHi": "ड्रग्स और ऐल्कोहॉल कुप्रयोग",
+      "subTopics": [
+        {
+          "id": "biology-8-t4-s1",
+          "code": "8.4.1",
+          "titleEn": "Opioids, Cannabinoids, Coca Alkaloids & Adolescence Addiction",
+          "titleHi": "ओपियोइड्स, कैनाबिनोइड्स, कोका ऐल्केलॉइड्स एवं व्यसन"
+        }
+      ]
+    }
+  ]
 }

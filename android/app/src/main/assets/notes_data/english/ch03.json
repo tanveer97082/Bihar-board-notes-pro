@@ -555,5 +555,41 @@
         "One-act farce satirising materialistic land-dispute (Ox Meadows) & dog rivalry (Guess vs Leap)"
       ]
     ]
-  }
+  },
+  "ncertTopics": [
+    {
+      "id": "english-3-t1",
+      "code": "3.1",
+      "titleEn": "The Earth (H.E. Bates)",
+      "titleHi": "The Earth (एच.ई. बेट्स)",
+      "subTopics": [
+        {
+          "id": "english-3-t1-s1",
+          "code": "3.1.1",
+          "titleEn": "Johnson, Benjy, Florence & Poultry Business",
+          "titleHi": "जॉनसन, बेंजी और फ्लोरेंस की कहानी"
+        }
+      ]
+    },
+    {
+      "id": "english-3-t2",
+      "code": "3.2",
+      "titleEn": "India Through a Traveller’s Eyes & A Marriage Proposal",
+      "titleHi": "India Through a Traveller’s Eyes एवं A Marriage Proposal",
+      "subTopics": [
+        {
+          "id": "english-3-t2-s1",
+          "code": "3.2.1",
+          "titleEn": "Pearl S. Buck — Indian Peasants & Spirituality",
+          "titleHi": "पर्ल एस. बक — भारतीय ग्राम जीवन व आध्यात्मिकता"
+        },
+        {
+          "id": "english-3-t2-s2",
+          "code": "3.2.2",
+          "titleEn": "Anton Chekhov — Lomov, Natalia & Chubukov Comedy",
+          "titleHi": "अंतोन चेखव — लोमोव, नतालिया एवं चुबुकोव नाटक"
+        }
+      ]
+    }
+  ]
 }

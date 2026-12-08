@@ -713,5 +713,55 @@
         "1 (Maximum)"
       ]
     ]
-  }
+  },
+  "ncertTopics": [
+    {
+      "id": "physics-7-t1",
+      "code": "7.1",
+      "titleEn": "AC Voltage, RMS Value & Pure Circuits (R, L, C)",
+      "titleHi": "प्रत्यावर्ती वोल्टता, RMS मान एवं शुद्ध परिपथ",
+      "subTopics": [
+        {
+          "id": "physics-7-t1-s1",
+          "code": "7.1.1",
+          "titleEn": "Mean & RMS Value (I_rms = I₀/√2), Reactance X_L & X_C",
+          "titleHi": "माध्य एवं वर्ग-माध्य-मूल मान, प्रेरकीय व धारितीय प्रतिघात"
+        }
+      ]
+    },
+    {
+      "id": "physics-7-t2",
+      "code": "7.2",
+      "titleEn": "Series LCR Circuit, Resonance & Power Factor",
+      "titleHi": "श्रेणी LCR परिपथ, अनुनाद एवं शक्ति गुणांक",
+      "subTopics": [
+        {
+          "id": "physics-7-t2-s1",
+          "code": "7.2.1",
+          "titleEn": "Impedance Z, Phase Angle, Resonance Frequency & Q-Factor",
+          "titleHi": "प्रतिबाधा Z, अनुनाद आवृत्ति (1/2π√LC) एवं Q-गुणांक"
+        },
+        {
+          "id": "physics-7-t2-s2",
+          "code": "7.2.2",
+          "titleEn": "Average Power (P = V_rms I_rms cosφ), Wattless Current & Choke Coil",
+          "titleHi": "औसत शक्ति, शक्ति गुणांक (cosφ) एवं वाटहीन धारा"
+        }
+      ]
+    },
+    {
+      "id": "physics-7-t3",
+      "code": "7.3",
+      "titleEn": "Transformer & LC Oscillations",
+      "titleHi": "ट्रांसफॉर्मर एवं LC दोलन",
+      "subTopics": [
+        {
+          "id": "physics-7-t3-s1",
+          "code": "7.3.1",
+          "titleEn": "Step-up/Step-down Transformer Principle, Ratio & Energy Losses",
+          "titleHi": "उच्चायी/अपचायी ट्रांसफॉर्मर सिद्धांत, परिणमन अनुपात एवं ऊर्जा हानियाँ"
+        }
+      ]
+    }
+  ]
 }

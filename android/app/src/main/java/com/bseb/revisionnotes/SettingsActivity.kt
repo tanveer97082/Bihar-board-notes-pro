@@ -293,6 +293,34 @@ class SettingsActivity : AppCompatActivity() {
         binding.btnSelectSubjects.setOnClickListener {
             runUiSafely("Select active subjects") { showActiveSubjectsPickerDialog() }
         }
+        binding.btnSelectEvaluator.setOnClickListener {
+            runUiSafely("Select 2M/5M evaluator") { showEvaluatorPickerDialog() }
+        }
+    }
+
+    private fun showEvaluatorPickerDialog() {
+        val isEn = AppPreferences.getStudyMedium(this) == StudyMedium.ENGLISH
+        val modelActive = OfflineAiTutorEngine.getStatus(this).state == AiModelState.SMALL_MODEL_ACTIVE
+        val items = arrayOf(
+            if (isEn) "NCERT Rubric (0 MB · Instant Offline)" else "NCERT रुब्रिक (0 MB · तुरंत ऑफ़लाइन)",
+            if (modelActive) {
+                if (isEn) "Small On-Device AI Model (~350 MB · Active)" else "स्मॉल ऑन-डिवाइस AI मॉडल (~350 MB · सक्रिय)"
+            } else {
+                if (isEn) "Small On-Device AI Model (~350 MB · Download Below)" else "स्मॉल ऑन-डिवाइस AI मॉडल (~350 MB · नीचे डाउनलोड करें)"
+            }
+        )
+        val currentIdx = if (AppPreferences.getSubjectiveEvaluator(this) == "small_ai") 1 else 0
+        MaterialAlertDialogBuilder(this)
+            .setTitle(if (isEn) "2M / 5M Answer Evaluator" else "2M / 5M उत्तर मूल्यांकन चुनें")
+            .setSingleChoiceItems(items, currentIdx) { dialog, which ->
+                val nextMode = if (which == 1) "small_ai" else "rubric"
+                AppPreferences.setSubjectiveEvaluator(this, nextMode)
+                applyMediumLocalization()
+                applyCurrentThemePalette()
+                dialog.dismiss()
+            }
+            .setNegativeButton(if (isEn) "Cancel" else "रद्द करें", null)
+            .show()
     }
 
     private fun showStudyMediumPickerDialog() {
@@ -768,6 +796,18 @@ class SettingsActivity : AppCompatActivity() {
         binding.btnSelectMedium.text = if (isEn) "English Medium ▾" else "हिंदी माध्यम (Hindi Medium) ▾"
         binding.tvActiveSubjectsLbl.text = if (isEn) "Active Subjects (Multi-Select)" else "सक्रिय विषय (मल्टी-सेलेक्ट)"
         binding.btnSelectSubjects.text = "$subjectsSummary ▾"
+        val evalMode = AppPreferences.getSubjectiveEvaluator(this)
+        val modelActive = OfflineAiTutorEngine.getStatus(this).state == AiModelState.SMALL_MODEL_ACTIVE
+        binding.tvEvaluatorLbl.text = if (isEn) "2M / 5M Evaluator" else "2M / 5M मूल्यांकन"
+        binding.btnSelectEvaluator.text = if (evalMode == "small_ai") {
+            if (modelActive) {
+                if (isEn) "Small On-Device AI (~350 MB) ▾" else "स्मॉल ऑन-डिवाइस AI (~350 MB) ▾"
+            } else {
+                if (isEn) "Small AI (Fallback: Rubric) ▾" else "स्मॉल AI (फ़ॉलबैक: रुब्रिक) ▾"
+            }
+        } else {
+            if (isEn) "NCERT Rubric (0 MB) ▾" else "NCERT रुब्रिक (0 MB) ▾"
+        }
 
         binding.tvReadingPrefsHeading.text = if (isEn) "Reading & Exam Experience" else "पठन और परीक्षा अनुभव"
         binding.tvAiModelHeading.text = if (isEn) "🧠 Offline AI Tutor Model" else "🧠 ऑफ़लाइन AI ट्यूटर मॉडल"
@@ -1158,6 +1198,7 @@ class SettingsActivity : AppCompatActivity() {
             binding.tvTextScaleLbl,
             binding.tvStudyMediumLbl,
             binding.tvActiveSubjectsLbl,
+            binding.tvEvaluatorLbl,
             binding.tvAiModelDesc,
             binding.tvStorageUsage,
             binding.tvOtaBundleVersion,
@@ -1193,6 +1234,7 @@ class SettingsActivity : AppCompatActivity() {
             binding.btnSelectAccent,
             binding.btnSelectMedium,
             binding.btnSelectSubjects,
+            binding.btnSelectEvaluator,
             binding.btnRestoreBackup,
             binding.btnClearPdfCache
         ).forEach { btn ->
@@ -1212,12 +1254,17 @@ class SettingsActivity : AppCompatActivity() {
         )
 
         binding.btnDownloadAiModel.backgroundTintList = ColorStateList.valueOf(accentSolidBg)
+        binding.btnLaunchFloatingTutor.backgroundTintList = ColorStateList.valueOf(releaseBoxBg)
         binding.btnLaunchFloatingTutor.setTextColor(accentText)
         binding.btnLaunchFloatingTutor.strokeColor = ColorStateList.valueOf(accentText)
         binding.btnExportBackup.backgroundTintList = ColorStateList.valueOf(accentSolidBg)
+        binding.btnResetAnalytics.backgroundTintList = ColorStateList.valueOf(releaseBoxBg)
+        binding.btnRemoveAiModel.backgroundTintList = ColorStateList.valueOf(releaseBoxBg)
         binding.btnCheckUpdates.backgroundTintList = ColorStateList.valueOf(accentSolidBg)
+        binding.btnCheckOtaUpdates.backgroundTintList = ColorStateList.valueOf(releaseBoxBg)
         binding.btnCheckOtaUpdates.setTextColor(accentText)
         binding.btnCheckOtaUpdates.strokeColor = ColorStateList.valueOf(accentText)
+        binding.btnViewCrashLog.backgroundTintList = ColorStateList.valueOf(releaseBoxBg)
         binding.btnViewCrashLog.setTextColor(accentText)
         binding.btnViewCrashLog.strokeColor = ColorStateList.valueOf(accentText)
         FloatingAiTutorService.refreshThemeIfRunning(this)

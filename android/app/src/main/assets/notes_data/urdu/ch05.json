@@ -590,5 +590,27 @@
         "کا کو (جہان آباد، بہار) سے تعلق"
       ]
     ]
-  }
+  },
+  "ncertTopics": [
+    {
+      "id": "urdu-5-t1",
+      "code": "5.1",
+      "titleEn": "Classical & Modern Ghazals (Ghalib, Yagana, Azmi)",
+      "titleHi": "غزلیات — مرزا غالب، یگانہ چنگیزی، خلیل الرحمٰن اعظمی",
+      "subTopics": [
+        {
+          "id": "urdu-5-t1-s1",
+          "code": "5.1.1",
+          "titleEn": "Mirza Ghalib & Yagana Changezi Couplets (Tashreeh)",
+          "titleHi": "غالب اور یگانہ چنگیزی کے اشعار کی تشریح"
+        },
+        {
+          "id": "urdu-5-t1-s2",
+          "code": "5.1.2",
+          "titleEn": "Khalil-ur-Rahman Azmi & Marsiya (Gham-e-Arshad by Ata Kakwi)",
+          "titleHi": "خلیل الرحمٰن اعظمی اور مرثیہ غمِ ارشد (عطا کاکوی)"
+        }
+      ]
+    }
+  ]
 }

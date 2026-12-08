@@ -636,5 +636,61 @@
         "No colour change"
       ]
     ]
-  }
+  },
+  "ncertTopics": [
+    {
+      "id": "chemistry-12-t1",
+      "code": "12.1",
+      "titleEn": "Aldehydes & Ketones: Preparation & Distinction Tests",
+      "titleHi": "ऐल्डिहाइड व कीटोन: विरचन एवं विभेद परीक्षण",
+      "subTopics": [
+        {
+          "id": "chemistry-12-t1-s1",
+          "code": "12.1.1",
+          "titleEn": "Rosenmund, Stephen, Etard & Gattermann-Koch Reactions",
+          "titleHi": "रोज़ेनमुंड, स्टीफन, इटार्ड एवं गाटरमान-कॉख अभिक्रियाएँ"
+        },
+        {
+          "id": "chemistry-12-t1-s2",
+          "code": "12.1.2",
+          "titleEn": "Tollens' Reagent, Fehling's Solution & Haloform/Iodoform Test",
+          "titleHi": "टॉलेन अभिकर्मक, फेलिंग विलयन एवं आयोडोफॉर्म परीक्षण"
+        }
+      ]
+    },
+    {
+      "id": "chemistry-12-t2",
+      "code": "12.2",
+      "titleEn": "Named Condensation & Reduction Reactions",
+      "titleHi": "संघनन एवं अपचयन नाम अभिक्रियाएँ",
+      "subTopics": [
+        {
+          "id": "chemistry-12-t2-s1",
+          "code": "12.2.1",
+          "titleEn": "Aldol Condensation, Cross-Aldol & Cannizzaro Reaction",
+          "titleHi": "ऐल्डॉल संघनन एवं कैनिज़ारो अभिक्रिया"
+        },
+        {
+          "id": "chemistry-12-t2-s2",
+          "code": "12.2.2",
+          "titleEn": "Clemmensen & Wolff-Kishner Reductions",
+          "titleHi": "क्लेमेंसन एवं वोल्फ-किश्नर अपचयन"
+        }
+      ]
+    },
+    {
+      "id": "chemistry-12-t3",
+      "code": "12.3",
+      "titleEn": "Carboxylic Acids",
+      "titleHi": "कार्बोक्सिलिक अम्ल",
+      "subTopics": [
+        {
+          "id": "chemistry-12-t3-s1",
+          "code": "12.3.1",
+          "titleEn": "Acidic Strength (Substituent Effect) & Hell-Volhard-Zelinsky (HVZ)",
+          "titleHi": "अम्लीय प्रबलता एवं हेल-वोल्हार्ड-ज़ेलिंस्की (HVZ) अभिक्रिया"
+        }
+      ]
+    }
+  ]
 }

@@ -786,5 +786,75 @@
         ]
       }
     ]
-  }
+  },
+  "ncertTopics": [
+    {
+      "id": "biology-4-t1",
+      "code": "4.1",
+      "titleEn": "Reproductive Health — Problems and Strategies",
+      "titleHi": "जनन स्वास्थ्य — समस्याएँ एवं कार्यनीतियाँ",
+      "subTopics": [
+        {
+          "id": "biology-4-t1-s1",
+          "code": "4.1.1",
+          "titleEn": "RCH Programmes & Amniocentesis Ban",
+          "titleHi": "RCH कार्यक्रम एवं उल्वबेधन (एम्नियोसेंटेसिस)"
+        }
+      ]
+    },
+    {
+      "id": "biology-4-t2",
+      "code": "4.2",
+      "titleEn": "Population Explosion and Birth Control",
+      "titleHi": "जनसंख्या विस्फोट एवं जन्म नियंत्रण",
+      "subTopics": [
+        {
+          "id": "biology-4-t2-s1",
+          "code": "4.2.1",
+          "titleEn": "Natural, Barrier & IUD Methods (Cu-T, LNG-20)",
+          "titleHi": "प्राकृतिक, रोधक एवं अंतःगर्भाशयी युक्तियाँ (IUDs)"
+        },
+        {
+          "id": "biology-4-t2-s2",
+          "code": "4.2.2",
+          "titleEn": "Oral Pills (Saheli), Implants & Surgical Sterilisation",
+          "titleHi": "मुखीय गोलियाँ (सहेली), अंतर्रोप एवं शल्यक्रिया (बंध्यकरण)"
+        }
+      ]
+    },
+    {
+      "id": "biology-4-t3",
+      "code": "4.3",
+      "titleEn": "MTP & Sexually Transmitted Infections (STIs)",
+      "titleHi": "सगर्भता का चिकित्सीय समापन एवं यौन संचारित रोग",
+      "subTopics": [
+        {
+          "id": "biology-4-t3-s1",
+          "code": "4.3.1",
+          "titleEn": "MTP Amendment Rules & Safe Period",
+          "titleHi": "MTP नियम एवं सुरक्षित अवधि"
+        },
+        {
+          "id": "biology-4-t3-s2",
+          "code": "4.3.2",
+          "titleEn": "STIs: HIV/AIDS, Hepatitis-B, Syphilis & Gonorrhoea",
+          "titleHi": "यौन संचारित संक्रमण: एड्स, हेपेटाइटिस-B, सिफलिस"
+        }
+      ]
+    },
+    {
+      "id": "biology-4-t4",
+      "code": "4.4",
+      "titleEn": "Infertility and Assisted Reproductive Technologies (ART)",
+      "titleHi": "बंध्यता एवं सहायक जनन प्रौद्योगिकियाँ (ART)",
+      "subTopics": [
+        {
+          "id": "biology-4-t4-s1",
+          "code": "4.4.1",
+          "titleEn": "IVF-ET, ZIFT, IUT, GIFT, ICSI & Artificial Insemination",
+          "titleHi": "IVF-ET, ZIFT, IUT, GIFT, ICSI एवं कृत्रिम वीर्यसेचन"
+        }
+      ]
+    }
+  ]
 }

@@ -729,5 +729,67 @@
         "variants": []
       }
     ]
-  }
+  },
+  "ncertTopics": [
+    {
+      "id": "biology-10-t1",
+      "code": "10.1",
+      "titleEn": "Microbes in Household & Industrial Products",
+      "titleHi": "घरेलू एवं औद्योगिक उत्पादों में सूक्ष्मजीव",
+      "subTopics": [
+        {
+          "id": "biology-10-t1-s1",
+          "code": "10.1.1",
+          "titleEn": "LAB Curd, Saccharomyces, Swiss Cheese & Roquefort",
+          "titleHi": "लैक्टिक एसिड बैक्टीरिया, यीस्ट एवं चीज़ उत्पादन"
+        },
+        {
+          "id": "biology-10-t1-s2",
+          "code": "10.1.2",
+          "titleEn": "Antibiotics (Penicillin), Organic Acids & Bioactive Molecules (Cyclosporin A, Statins)",
+          "titleHi": "प्रतिजैविक, कार्बनिक अम्ल, साइक्लोस्पोरिन-A एवं स्टैटिन"
+        }
+      ]
+    },
+    {
+      "id": "biology-10-t2",
+      "code": "10.2",
+      "titleEn": "Microbes in Sewage Treatment & Biogas",
+      "titleHi": "वाहित मल उपचार एवं बायोगैस उत्पादन में सूक्ष्मजीव",
+      "subTopics": [
+        {
+          "id": "biology-10-t2-s1",
+          "code": "10.2.1",
+          "titleEn": "Primary vs Secondary Treatment, Flocs, BOD & Activated Sludge",
+          "titleHi": "प्राथमिक व द्वितीयक उपचार, ऊर्णक, BOD एवं सक्रियित आपंक"
+        },
+        {
+          "id": "biology-10-t2-s2",
+          "code": "10.2.2",
+          "titleEn": "Methanogens (Methanobacterium) & Biogas Plant",
+          "titleHi": "मीथेनोजेन एवं गोबर गैस संयंत्र"
+        }
+      ]
+    },
+    {
+      "id": "biology-10-t3",
+      "code": "10.3",
+      "titleEn": "Microbes as Biocontrol Agents & Biofertilisers",
+      "titleHi": "जैव नियंत्रण कारक एवं जैव उर्वरक के रूप में सूक्ष्मजीव",
+      "subTopics": [
+        {
+          "id": "biology-10-t3-s1",
+          "code": "10.3.1",
+          "titleEn": "Bacillus thuringiensis (Bt), Trichoderma & Baculoviruses",
+          "titleHi": "Bt, ट्राइकोडर्मा एवं बैक्यूलोवायरस"
+        },
+        {
+          "id": "biology-10-t3-s2",
+          "code": "10.3.2",
+          "titleEn": "Rhizobium, Azospirillum, Mycorrhiza (Glomus) & Cyanobacteria",
+          "titleHi": "राइजोबियम, माइकोराइज़ा (ग्लोमस) एवं सायनोबैक्टीरिया"
+        }
+      ]
+    }
+  ]
 }

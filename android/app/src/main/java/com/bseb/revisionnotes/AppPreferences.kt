@@ -112,6 +112,7 @@ object AppPreferences {
     private const val KEY_CUSTOM_ACCENT_HEX = "custom_accent_hex"
     private const val KEY_UI_SCALE = "ui_scale_factor"
     private const val KEY_ENABLED_SUBJECTS_JSON = "enabled_subjects_v1"
+    private const val KEY_SUBJECTIVE_EVALUATOR = "subjective_evaluator_mode"
     private val CORE_SUBJECT_IDS = setOf("biology", "physics", "chemistry", "mathematics", "hindi", "english", "urdu")
     private val MEDIUM_SWITCHABLE_SUBJECTS = setOf("biology", "physics", "chemistry", "mathematics")
 
@@ -556,6 +557,13 @@ object AppPreferences {
         prefs(context).edit().putBoolean(KEY_HAPTIC_FEEDBACK, enabled).apply()
     }
 
+    fun getSubjectiveEvaluator(context: Context): String =
+        prefs(context).getString(KEY_SUBJECTIVE_EVALUATOR, "rubric")?.takeIf { it == "small_ai" } ?: "rubric"
+
+    fun setSubjectiveEvaluator(context: Context, mode: String) {
+        prefs(context).edit().putString(KEY_SUBJECTIVE_EVALUATOR, if (mode == "small_ai") "small_ai" else "rubric").apply()
+    }
+
     fun getAnalyticsJson(context: Context): String {
         return prefs(context).getString(KEY_ANALYTICS_JSON, "") ?: ""
     }
@@ -603,6 +611,7 @@ object AppPreferences {
             put("hapticFeedback", isHapticFeedbackEnabled(context))
             put("studyMedium", getStudyMedium(context).prefValue)
             put("activeLanguageSubject", getActiveLanguageSubject(context).prefValue)
+            put("subjectiveEvaluator", getSubjectiveEvaluator(context))
             put("useHandwrittenFont", isHandwrittenFontEnabled(context))
             put("pyqFilterMode", getPyqFilterMode(context).prefValue)
         })

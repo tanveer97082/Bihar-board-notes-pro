@@ -727,5 +727,55 @@
         "0"
       ]
     ]
-  }
+  },
+  "ncertTopics": [
+    {
+      "id": "physics-14-t1",
+      "code": "14.1",
+      "titleEn": "Energy Bands & Semiconductors",
+      "titleHi": "ऊर्जा बैंड एवं अर्धचालक",
+      "subTopics": [
+        {
+          "id": "physics-14-t1-s1",
+          "code": "14.1.1",
+          "titleEn": "Intrinsic vs Extrinsic (p-type & n-type) Semiconductors",
+          "titleHi": "नैज एवं बाह्य (p-प्रकार व n-प्रकार) अर्धचालक"
+        }
+      ]
+    },
+    {
+      "id": "physics-14-t2",
+      "code": "14.2",
+      "titleEn": "p-n Junction Diode & Applications",
+      "titleHi": "p-n संधि डायोड एवं अनुप्रयोग",
+      "subTopics": [
+        {
+          "id": "physics-14-t2-s1",
+          "code": "14.2.1",
+          "titleEn": "Forward & Reverse Bias I-V Characteristics, Depletion Layer",
+          "titleHi": "अग्र एवं पश्च अभिनति अभिलाक्षणिक वक्र"
+        },
+        {
+          "id": "physics-14-t2-s2",
+          "code": "14.2.2",
+          "titleEn": "Half-Wave & Full-Wave Rectifier, Zener Diode, LED & Solar Cell",
+          "titleHi": "अर्ध-तरंग व पूर्ण-तरंग दिष्टकारी, जेनर डायोड, LED एवं सौर सेल"
+        }
+      ]
+    },
+    {
+      "id": "physics-14-t3",
+      "code": "14.3",
+      "titleEn": "Digital Electronics & Logic Gates",
+      "titleHi": "डिजिटल इलेक्ट्रॉनिकी एवं लॉजिक गेट्स",
+      "subTopics": [
+        {
+          "id": "physics-14-t3-s1",
+          "code": "14.3.1",
+          "titleEn": "OR, AND, NOT, NAND & NOR Gates (Symbols & Truth Tables)",
+          "titleHi": "OR, AND, NOT, NAND एवं NOR गेट (प्रतीक व सत्यता सारणी)"
+        }
+      ]
+    }
+  ]
 }

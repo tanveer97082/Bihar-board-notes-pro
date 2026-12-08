@@ -707,5 +707,67 @@
         "Series: P ∝ R; Parallel: P ∝ 1/R"
       ]
     ]
-  }
+  },
+  "ncertTopics": [
+    {
+      "id": "physics-3-t1",
+      "code": "3.1",
+      "titleEn": "Electric Current, Drift Velocity & Ohm's Law",
+      "titleHi": "विद्युत धारा, अनुगमन वेग एवं ओम का नियम",
+      "subTopics": [
+        {
+          "id": "physics-3-t1-s1",
+          "code": "3.1.1",
+          "titleEn": "Drift Velocity (v_d), Current Density (J = σE) & Mobility",
+          "titleHi": "अनुगमन वेग, धारा घनत्व एवं गतिशीलता"
+        },
+        {
+          "id": "physics-3-t1-s2",
+          "code": "3.1.2",
+          "titleEn": "Temperature Dependence of Resistivity & Colour Code",
+          "titleHi": "प्रतिरोधकता की ताप निर्भरता एवं वर्ण कोड"
+        }
+      ]
+    },
+    {
+      "id": "physics-3-t2",
+      "code": "3.2",
+      "titleEn": "Cells, EMF, Internal Resistance & Grouping",
+      "titleHi": "सेल, विद्युत वाहक बल (EMF), आंतरिक प्रतिरोध एवं संयोजन",
+      "subTopics": [
+        {
+          "id": "physics-3-t2-s1",
+          "code": "3.2.1",
+          "titleEn": "Relation V = E − Ir, Series & Parallel Combination of Cells",
+          "titleHi": "संबंध V = E − Ir, सेलों का श्रेणी व समानांतर संयोजन"
+        }
+      ]
+    },
+    {
+      "id": "physics-3-t3",
+      "code": "3.3",
+      "titleEn": "Kirchhoff's Laws, Wheatstone Bridge & Potentiometer",
+      "titleHi": "किरचॉफ के नियम, व्हीटस्टोन सेतु एवं विभवमापी",
+      "subTopics": [
+        {
+          "id": "physics-3-t3-s1",
+          "code": "3.3.1",
+          "titleEn": "Kirchhoff's Junction (KCL) & Loop (KVL) Rules",
+          "titleHi": "किरचॉफ का संधि नियम व पाश नियम"
+        },
+        {
+          "id": "physics-3-t3-s2",
+          "code": "3.3.2",
+          "titleEn": "Balanced Wheatstone Bridge (P/Q = R/S) & Meter Bridge",
+          "titleHi": "व्हीटस्टोन सेतु संतुलन एवं मीटर सेतु"
+        },
+        {
+          "id": "physics-3-t3-s3",
+          "code": "3.3.3",
+          "titleEn": "Potentiometer: Comparing EMFs & Internal Resistance of a Cell",
+          "titleHi": "विभवमापी द्वारा EMF तुलना एवं आंतरिक प्रतिरोध ज्ञात करना"
+        }
+      ]
+    }
+  ]
 }

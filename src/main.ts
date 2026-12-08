@@ -24,6 +24,15 @@ import {
   buildLastHourA4PrintHtml,
   type SpacedCardRecord,
 } from './data/examMasteryTools';
+import {
+  type NcertTopic,
+  type TopicTaxonomyMap,
+  getChapterNcertTopics,
+  filterItemsByTopicScope,
+  prioritizeItemsByTopicScope,
+  getSelectedTopicBadges,
+  countSelectedHierarchy,
+} from './data/topicTaxonomyTools';
 
 interface UnitModel {
   id: string;
@@ -210,6 +219,7 @@ interface ChapterModel {
   diagram?: { title?: string; titleEn?: string; caption?: string; svgMarkup?: string } | null;
   fullNotesHtml?: string;
   fullNotesHtmlEn?: string;
+  ncertTopics?: NcertTopic[];
 }
 
 interface SubjectFull extends SubjectSummary {
@@ -373,10 +383,14 @@ interface BottomSheetState {
   searchQuery: string;
   selectedValue: string;
   options: BottomSheetOption[];
-  // For Subject -> Unit -> Multi-Chapter hierarchy picker
+  // For Subject -> Unit -> Multi-Chapter -> Multi-Topic -> Multi-Sub-Topic hierarchy picker
   subjectId?: string;
   selectedChapterIds?: number[];
   expandedUnitIds?: string[];
+  selectedTopicIds?: string[];
+  selectedSubTopicIds?: string[];
+  expandedChapterIds?: number[];
+  expandedTopicIds?: string[];
 }
 
 interface MatchPairItem {
@@ -827,6 +841,7 @@ interface StoredSettings {
   defaultPrintPreset: PresetPref;
   studyMedium: StudyMedium;
   activeLanguageSubject: ActiveLanguageSubject;
+  subjectiveEvaluator: 'rubric' | 'small_ai';
   useHandwrittenFont: boolean;
   pyqFilterMode: PyqFilterMode;
 }
@@ -853,6 +868,7 @@ function loadSettings(): StoredSettings {
     defaultPrintPreset: 'exam',
     studyMedium: 'hi',
     activeLanguageSubject: 'hindi',
+    subjectiveEvaluator: 'rubric',
     useHandwrittenFont: false,
     pyqFilterMode: 'all',
   };
@@ -866,6 +882,7 @@ function loadSettings(): StoredSettings {
     const scaleNum = Number(parsed.uiScale);
     const uiScale = [0.9, 1, 1.12, 1.25].includes(scaleNum) ? scaleNum : 1;
     const accent = typeof parsed.accentColor === 'string' && /^#[0-9a-fA-F]{6}$/.test(parsed.accentColor) ? parsed.accentColor : '';
+    const evalMode: 'rubric' | 'small_ai' = parsed.subjectiveEvaluator === 'small_ai' ? 'small_ai' : 'rubric';
     return {
       ...defaults,
       ...parsed,
@@ -873,6 +890,7 @@ function loadSettings(): StoredSettings {
       accentColor: accent,
       uiScale,
       activeLanguageSubject: lang,
+      subjectiveEvaluator: evalMode,
       enabledSubjects: sanitizeEnabledSubjects(parsed.enabledSubjects, lang),
     };
   } catch {
@@ -936,6 +954,16 @@ function hexToRgba(hex: string, alpha: number): string {
   return `rgba(${r}, ${g}, ${b}, ${alpha})`;
 }
 
+function pickContrastInkForHex(hex: string): string {
+  const clean = hex.replace('#', '');
+  if (clean.length !== 6) return '#FFFFFF';
+  const r = parseInt(clean.slice(0, 2), 16);
+  const g = parseInt(clean.slice(2, 4), 16);
+  const b = parseInt(clean.slice(4, 6), 16);
+  const luma = (0.299 * r + 0.587 * g + 0.114 * b) / 255;
+  return luma > 0.62 ? '#06131F' : '#FFFFFF';
+}
+
 function applyDocumentTheme(mode: ThemeMode, accentHex = '', uiScale = 1): void {
   const prefersDark = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches;
   const resolved = mode === 'system' ? (prefersDark ? 'amoled' : 'light') : mode;
@@ -950,10 +978,12 @@ function applyDocumentTheme(mode: ThemeMode, accentHex = '', uiScale = 1): void 
     root.style.setProperty('--brand', accentHex);
     root.style.setProperty('--brand-dark', accentHex);
     root.style.setProperty('--brand-soft', hexToRgba(accentHex, isDarkTheme ? 0.22 : 0.12));
+    root.style.setProperty('--brand-ink', pickContrastInkForHex(accentHex));
   } else {
     root.style.removeProperty('--brand');
     root.style.removeProperty('--brand-dark');
     root.style.removeProperty('--brand-soft');
+    root.style.removeProperty('--brand-ink');
   }
   const safeScale = [0.9, 1, 1.12, 1.25].includes(uiScale) ? uiScale : 1;
   root.style.setProperty('--ui-scale', String(safeScale));
@@ -968,7 +998,7 @@ const state = {
   printModalOpen: false,
   inlinePrintBarOpen: false,
   settingsModalOpen: false,
-  settingsDropdownOpen: null as null | 'theme' | 'medium' | 'subjects',
+  settingsDropdownOpen: null as null | 'theme' | 'medium' | 'subjects' | 'evaluator',
   settingsVersionTapCount: 0,
   settingsCrashLogUnlocked: false,
   settingsCrashLogOpen: false,
@@ -1046,6 +1076,9 @@ const state = {
   activeUnitId: 'unit-1',
   activeChapterId: 1,
   activeSelectedChapterIds: new Set<number>(),
+  activeSelectedTopicIds: new Set<string>(),
+  activeSelectedSubTopicIds: new Set<string>(),
+  topicTaxonomy: {} as TopicTaxonomyMap,
   notesViewMode: 'subjects' as NotesViewMode,
   notesExpandedUnits: new Set<string>(),
   notesFullScreen: false,
@@ -1067,6 +1100,8 @@ const state = {
   qrSubjectId: initialSettings.defaultSubjectId,
   qrChapterId: 1,
   qrSelectedChapters: new Set<number>(),
+  qrSelectedTopicIds: new Set<string>(),
+  qrSelectedSubTopicIds: new Set<string>(),
   qrSelectedTopic: '',
   qrCardIdx: 0,
   qrCardFlipped: false,
@@ -1101,6 +1136,8 @@ const state = {
   testHubSubTab: 'setup2027' as 'setup2027' | 'models' | 'sentup' | 'ncert' | 'vvi' | 'saved',
   testHubExpandedUnits: new Set<string>(),
   testHubSelectedChapters: new Set<number>(),
+  testHubSelectedTopicIds: new Set<string>(),
+  testHubSelectedSubTopicIds: new Set<string>(),
   testHubPracticeMode: 'instant' as PracticeMode,
   activeCategory: 'all' as PracticeCategory,
   filterSubject: 'all',
@@ -1592,7 +1629,26 @@ function buildChapterPyqFlowHtml(chapter: ChapterModel, isUrdu = false, useEn = 
         ? `No ${kindEn} repeated in 2+ distinct BSEB years in this chapter. Switch PYQ filter to All PYQs to view every question.`
         : `इस अध्याय में 2+ अलग वर्षों में दोहराए गए ${kindHi} नहीं हैं। सभी प्रश्न देखने के लिए All PYQs चुनें।`;
 
-  const rawMcqs = chapter.mcqs || [];
+  const hasNotesTopicFilter =
+    state.activeSelectedTopicIds.size > 0 || state.activeSelectedSubTopicIds.size > 0;
+  const filterNotesPyq = <T,>(arr: T[], getText: (item: T) => string): T[] =>
+    hasNotesTopicFilter
+      ? filterItemsByTopicScope(
+          arr,
+          getText,
+          () => chapter.id,
+          state.topicTaxonomy,
+          state.activeSubjectId,
+          state.activeSelectedTopicIds,
+          state.activeSelectedSubTopicIds,
+          0,
+        )
+      : arr;
+
+  const rawMcqs = filterNotesPyq(
+    chapter.mcqs || [],
+    (m) => `${m.question || ''} ${m.questionEn || ''} ${(m.options || []).join(' ')} ${m.explanation || ''} ${m.explanationEn || ''}`,
+  );
   const mcqs = rawMcqs.filter((m) => matchesPyqFilter(mode, m.year, m.variants));
   if (p.includeObjectivePyqs && rawMcqs.length > 0) {
     parts.push(
@@ -1642,7 +1698,10 @@ function buildChapterPyqFlowHtml(chapter: ChapterModel, isUrdu = false, useEn = 
     }
   }
 
-  const rawShorts = chapter.shortQuestions || [];
+  const rawShorts = filterNotesPyq(
+    chapter.shortQuestions || [],
+    (s) => `${s.question || ''} ${s.questionEn || ''} ${(s.answerPoints || []).join(' ')} ${(s.answerPointsEn || []).join(' ')}`,
+  );
   const shorts = rawShorts.filter((s) => matchesPyqFilter(mode, s.year, s.variants));
   if (p.includeShortPyqs && rawShorts.length > 0) {
     parts.push(
@@ -1682,7 +1741,10 @@ function buildChapterPyqFlowHtml(chapter: ChapterModel, isUrdu = false, useEn = 
     }
   }
 
-  const rawLongs = chapter.longQuestions || [];
+  const rawLongs = filterNotesPyq(
+    chapter.longQuestions || [],
+    (l) => `${l.question || ''} ${l.questionEn || ''} ${(l.answerPoints || []).join(' ')} ${(l.answerPointsEn || []).join(' ')}`,
+  );
   const longs = rawLongs.filter((l) => matchesPyqFilter(mode, l.year, l.variants));
   if (p.includeLongPyqs && rawLongs.length > 0) {
     parts.push(
@@ -1728,9 +1790,44 @@ function buildChapterPyqFlowHtml(chapter: ChapterModel, isUrdu = false, useEn = 
 function buildExpected2027Html(chapter: ChapterModel, isUrdu = false, useEn = false): string {
   const exp = chapter.expected2027;
   if (!state.print.includeExpected2027 || !exp) return '';
-  const expMcqs = exp.mcqs || [];
-  const expShorts = exp.shortQuestions || [];
-  const expLongs = exp.longQuestions || [];
+  const hasTopicFilter =
+    state.activeSelectedTopicIds.size > 0 || state.activeSelectedSubTopicIds.size > 0;
+  const expMcqs = hasTopicFilter
+    ? filterItemsByTopicScope(
+        exp.mcqs || [],
+        (m) => `${m.question || ''} ${m.questionEn || ''} ${(m.options || []).join(' ')} ${m.explanation || ''}`,
+        () => chapter.id,
+        state.topicTaxonomy,
+        state.activeSubjectId,
+        state.activeSelectedTopicIds,
+        state.activeSelectedSubTopicIds,
+        0,
+      )
+    : exp.mcqs || [];
+  const expShorts = hasTopicFilter
+    ? filterItemsByTopicScope(
+        exp.shortQuestions || [],
+        (s) => `${s.question || ''} ${s.questionEn || ''} ${(s.answerPoints || []).join(' ')}`,
+        () => chapter.id,
+        state.topicTaxonomy,
+        state.activeSubjectId,
+        state.activeSelectedTopicIds,
+        state.activeSelectedSubTopicIds,
+        0,
+      )
+    : exp.shortQuestions || [];
+  const expLongs = hasTopicFilter
+    ? filterItemsByTopicScope(
+        exp.longQuestions || [],
+        (l) => `${l.question || ''} ${l.questionEn || ''} ${(l.answerPoints || []).join(' ')}`,
+        () => chapter.id,
+        state.topicTaxonomy,
+        state.activeSubjectId,
+        state.activeSelectedTopicIds,
+        state.activeSelectedSubTopicIds,
+        0,
+      )
+    : exp.longQuestions || [];
   if (!expMcqs.length && !expShorts.length && !expLongs.length) return '';
 
   const labels = isUrdu ? ['الف', 'ب', 'ج', 'د'] : ['A', 'B', 'C', 'D'];
@@ -1774,6 +1871,28 @@ function buildExpected2027Html(chapter: ChapterModel, isUrdu = false, useEn = fa
 }
 
 function buildStructuredNotesHtml(chapter: ChapterModel, isUrdu = false, useEn = false): string {
+  const hasNotesTopicFilter =
+    state.activeSelectedTopicIds.size > 0 || state.activeSelectedSubTopicIds.size > 0;
+  const chBadges = hasNotesTopicFilter
+    ? getSelectedTopicBadges(
+        state.topicTaxonomy,
+        state.activeSubjectId,
+        state.activeSelectedTopicIds,
+        state.activeSelectedSubTopicIds,
+        useEn,
+      ).filter((b) => b.chapterId === chapter.id)
+    : [];
+  const focusBoxHtml =
+    chBadges.length > 0
+      ? `<div class="notes-topic-focus-box"><strong>🎯 ${
+          isUrdu
+            ? 'منتخب NCERT عنوانات / ذیلی عنوانات:'
+            : useEn
+              ? 'Focused NCERT Topics & Sub-Topics:'
+              : 'चयनित NCERT टॉपिक व उप-टॉपिक:'
+        }</strong> ${chBadges.map((b) => esc(b.label)).join(' · ')}</div>`
+      : '';
+
   const htmlSource =
     useEn && chapter.fullNotesHtmlEn && chapter.fullNotesHtmlEn.trim().length > 0
       ? chapter.fullNotesHtmlEn
@@ -1781,7 +1900,7 @@ function buildStructuredNotesHtml(chapter: ChapterModel, isUrdu = false, useEn =
         ? chapter.fullNotesHtml
         : '';
 
-  if (htmlSource) {
+  if (htmlSource && chBadges.length === 0) {
     let svgIdx = 0;
     return sanitizeMathHtml(htmlSource).replace(/<svg[\s\S]*?<\/svg>/gi, (svgBlock) => {
       const slotId = `${state.activeSubjectId}-ch${chapter.id}-svg-${svgIdx++}`;
@@ -1794,16 +1913,43 @@ function buildStructuredNotesHtml(chapter: ChapterModel, isUrdu = false, useEn =
   }
 
   const out: string[] = [];
+  if (focusBoxHtml) out.push(focusBoxHtml);
   const overview = useEn && chapter.overviewEn ? chapter.overviewEn : chapter.overview;
-  const keyGroups =
+  const rawKeyGroups =
     useEn && chapter.keyPointGroupsEn && chapter.keyPointGroupsEn.length > 0
       ? chapter.keyPointGroupsEn
       : chapter.keyPointGroups || [];
+  const keyGroups =
+    chBadges.length > 0
+      ? filterItemsByTopicScope(
+          rawKeyGroups,
+          (g) => `${g.heading} ${(g.points || []).join(' ')}`,
+          () => chapter.id,
+          state.topicTaxonomy,
+          state.activeSubjectId,
+          state.activeSelectedTopicIds,
+          state.activeSelectedSubTopicIds,
+          1,
+        )
+      : rawKeyGroups;
   const tbl = useEn && chapter.tableEn ? chapter.tableEn : chapter.table;
-  const facts =
+  const rawFacts =
     useEn && chapter.importantFactsEn && chapter.importantFactsEn.length > 0
       ? chapter.importantFactsEn
       : chapter.importantFacts || [];
+  const facts =
+    chBadges.length > 0
+      ? filterItemsByTopicScope(
+          rawFacts,
+          (f) => String(f || ''),
+          () => chapter.id,
+          state.topicTaxonomy,
+          state.activeSubjectId,
+          state.activeSelectedTopicIds,
+          state.activeSelectedSubTopicIds,
+          2,
+        )
+      : rawFacts;
 
   const theoryChunks: string[] = [];
   if (overview) {
@@ -1815,8 +1961,21 @@ function buildStructuredNotesHtml(chapter: ChapterModel, isUrdu = false, useEn =
     theoryChunks.push(`<h3>${esc(grp.heading)}</h3><ul>${grp.points.map((pt) => `<li>${esc(pt)}</li>`).join('')}</ul>`);
   });
   if (!useEn && chapter.definitions && chapter.definitions.length > 0) {
+    const filteredDefs =
+      chBadges.length > 0
+        ? filterItemsByTopicScope(
+            chapter.definitions,
+            (d) => `${d.term} ${d.englishTerm} ${d.definition}`,
+            () => chapter.id,
+            state.topicTaxonomy,
+            state.activeSubjectId,
+            state.activeSelectedTopicIds,
+            state.activeSelectedSubTopicIds,
+            1,
+          )
+        : chapter.definitions;
     theoryChunks.push(`<h3>${isUrdu ? 'اہم اصطلاحات و تعریفات' : 'प्रमुख परिभाषाएँ एवं शब्दावली'}</h3><ul>`);
-    chapter.definitions.forEach((d) => {
+    filteredDefs.forEach((d) => {
       theoryChunks.push(`<li><strong>${esc(d.term)} (${esc(d.englishTerm)}):</strong> ${esc(d.definition)}</li>`);
     });
     theoryChunks.push(`</ul>`);
@@ -1902,6 +2061,16 @@ function buildNotesReaderBarHtml(sub: SubjectFull): string {
         ? `Ch ${activeCh.id}. ${activeCh.titleEnglish || activeCh.titleHindi}`
         : `अध्याय ${activeCh.id}. ${activeCh.titleHindi}`;
   }
+  const notesTopicBadges = getSelectedTopicBadges(
+    state.topicTaxonomy,
+    sub.id,
+    state.activeSelectedTopicIds,
+    state.activeSelectedSubTopicIds,
+    useEn,
+  );
+  if (notesTopicBadges.length > 0) {
+    pickerLabel += ` · 🎯 ${notesTopicBadges.length} ${ui('Topics', 'टॉपिक')}`;
+  }
 
   const inlinePrintBarHtml = state.inlinePrintBarOpen
     ? `
@@ -1965,6 +2134,21 @@ function buildNotesReaderBarHtml(sub: SubjectFull): string {
         <button type="button" class="utility-btn" data-notes-jump="pyqs">🎯 ${ui('PYQs', 'PYQ')}</button>
       </div>
       ${state.pdfStatusToast ? `<div style="margin-top:6px;padding:6px 10px;border-radius:8px;background:var(--brand-soft);color:var(--brand-dark);font-size:11.6px;font-weight:700;">${esc(state.pdfStatusToast)}</div>` : ''}
+
+      ${
+        notesTopicBadges.length > 0
+          ? `<div class="active-scope-banner" style="margin-top:8px;margin-bottom:0;">
+              <div style="min-width:0;flex:1;">
+                <div style="font-size:11.2px;font-weight:800;color:var(--brand-dark);margin-bottom:4px;">🎯 ${ui('Active NCERT Topic / Sub-Topic Filter (Applies to Reading & A4 PDF Export)', 'सक्रिय NCERT टॉपिक / उप-टॉपिक फ़िल्टर (पठन व A4 PDF दोनों पर लागू)')}</div>
+                <div class="active-scope-pills">
+                  ${notesTopicBadges.slice(0, 8).map((b) => `<span class="scope-chip-pill">${esc(b.label)}</span>`).join('')}
+                  ${notesTopicBadges.length > 8 ? `<span class="scope-chip-pill">+${notesTopicBadges.length - 8}</span>` : ''}
+                </div>
+              </div>
+              <button type="button" class="btn btn-sm" id="btnClearNotesTopicFilter">✕ ${ui('Clear', 'साफ़')}</button>
+            </div>`
+          : ''
+      }
 
       ${inlinePrintBarHtml}
 
@@ -2177,7 +2361,7 @@ function renderNotesTabHtml(): string {
             <strong style="font-size:15px;color:var(--ink);">${esc(subTitle)}</strong>
           </div>
           <div style="display:flex;gap:6px;flex-wrap:wrap;">
-            <button type="button" class="btn btn-sm" id="btnOpenNotesHierarchyPicker">☑ ${ui('Multi-Chapter', 'एकाधिक अध्याय')}</button>
+            <button type="button" class="btn btn-sm" id="btnOpenNotesHierarchyPicker">☑ ${ui('Multi-Topic / Chapter', 'मल्टी-टॉपिक / अध्याय')}</button>
             <button type="button" class="btn btn-primary btn-sm" id="btnNotesOpenFullBook">📚 ${ui('Full Book', 'पूरी पुस्तक')}</button>
           </div>
         </div>
@@ -2473,12 +2657,17 @@ function getChapterTopicList(chapter: ChapterModel, useEn: boolean): string[] {
       .replace(/^\d+[\.)]\s*/, '')
       .trim();
     if (!clean || clean.length < 3) return;
-    const short = clean.length > 52 ? `${clean.slice(0, 49)}…` : clean;
+    const short = clean.length > 56 ? `${clean.slice(0, 53)}…` : clean;
     const key = short.toLowerCase();
     if (seen.has(key)) return;
     seen.add(key);
     out.push(short);
   };
+  const ncertTopics = getChapterNcertTopics(state.topicTaxonomy, state.qrSubjectId, chapter.id, chapter);
+  if (ncertTopics.length > 0) {
+    ncertTopics.forEach((t) => pushTopic(`${t.code} ${useEn ? t.titleEn : t.titleHi || t.titleEn}`));
+    if (out.length > 0) return out.slice(0, 8);
+  }
   const groups = useEn && chapter.keyPointGroupsEn?.length ? chapter.keyPointGroupsEn : chapter.keyPointGroups || [];
   groups.forEach((g) => pushTopic(g.heading));
   if (out.length < 3 && Array.isArray(chapter.definitions)) {
@@ -2624,10 +2813,23 @@ function buildWebMultiChapterFlashcards(subjectId: string, chapters: ChapterMode
     });
   });
 
+  let scopedCards = cards;
+  if (state.qrSelectedTopicIds.size > 0 || state.qrSelectedSubTopicIds.size > 0) {
+    scopedCards = filterItemsByTopicScope(
+      cards,
+      (c) => `${c.tag} ${c.front} ${c.back} ${c.topic || ''}`,
+      (c) => c.chapterId,
+      state.topicTaxonomy,
+      subjectId,
+      state.qrSelectedTopicIds,
+      state.qrSelectedSubTopicIds,
+      3,
+    );
+  }
   const filtered = topicFilter
-    ? cards.filter((c) => (c.topic || '').toLowerCase() === topicFilter.toLowerCase())
-    : cards;
-  const finalList = filtered.length > 0 ? filtered : cards;
+    ? scopedCards.filter((c) => (c.topic || '').toLowerCase() === topicFilter.toLowerCase())
+    : scopedCards;
+  const finalList = filtered.length > 0 ? filtered : scopedCards;
 
   const prio = (c: QrFlashcard) => {
     const st = state.quickRev.cardMastery[c.id];
@@ -2667,10 +2869,23 @@ function buildWebTrueFalseItems(subjectId: string, chapters: ChapterModel[], top
     });
   });
 
+  const scopedTf =
+    state.qrSelectedTopicIds.size > 0 || state.qrSelectedSubTopicIds.size > 0
+      ? filterItemsByTopicScope(
+          items,
+          (it) => `${it.topic} ${it.statement} ${it.explanation}`,
+          (it) => it.chapterId,
+          state.topicTaxonomy,
+          subjectId,
+          state.qrSelectedTopicIds,
+          state.qrSelectedSubTopicIds,
+          3,
+        )
+      : items;
   const filtered = topicFilter
-    ? items.filter((it) => it.topic.toLowerCase() === topicFilter.toLowerCase())
-    : items;
-  return filtered.length > 0 ? filtered : items;
+    ? scopedTf.filter((it) => it.topic.toLowerCase() === topicFilter.toLowerCase())
+    : scopedTf;
+  return filtered.length > 0 ? filtered : scopedTf;
 }
 
 function buildWebFillBlankItems(subjectId: string, chapters: ChapterModel[], topicFilter = ''): QrFillBlankItem[] {
@@ -2734,10 +2949,23 @@ function buildWebFillBlankItems(subjectId: string, chapters: ChapterModel[], top
     });
   });
 
+  const scopedFb =
+    state.qrSelectedTopicIds.size > 0 || state.qrSelectedSubTopicIds.size > 0
+      ? filterItemsByTopicScope(
+          items,
+          (it) => `${it.topic} ${it.prompt} ${it.answer} ${it.hint}`,
+          (it) => it.chapterId,
+          state.topicTaxonomy,
+          subjectId,
+          state.qrSelectedTopicIds,
+          state.qrSelectedSubTopicIds,
+          3,
+        )
+      : items;
   const filtered = topicFilter
-    ? items.filter((it) => it.topic.toLowerCase() === topicFilter.toLowerCase())
-    : items;
-  return filtered.length > 0 ? filtered : items;
+    ? scopedFb.filter((it) => it.topic.toLowerCase() === topicFilter.toLowerCase())
+    : scopedFb;
+  return filtered.length > 0 ? filtered : scopedFb;
 }
 
 async function startWebRapidFireSprint(subjectId: string, chapterIds: number[]): Promise<void> {
@@ -2784,7 +3012,22 @@ async function startWebRapidFireSprint(subjectId: string, chapterIds: number[]):
     (ch.mcqs || []).slice(0, 4).forEach((m) => pushQ(m, ch.id, `Ch ${ch.id}`));
   });
 
-  const chosen = seededShuffle(pool, Date.now()).slice(0, Math.min(10, pool.length));
+  const prioritizedPool =
+    state.qrSelectedTopicIds.size > 0 || state.qrSelectedSubTopicIds.size > 0
+      ? (() => {
+          const { matched, others } = prioritizeItemsByTopicScope(
+            pool,
+            (m) => `${m.question || ''} ${m.questionEn || ''} ${(m.options || []).join(' ')} ${m.explanation || ''}`,
+            (m) => m.chapterId,
+            state.topicTaxonomy,
+            subjectId,
+            state.qrSelectedTopicIds,
+            state.qrSelectedSubTopicIds,
+          );
+          return [...seededShuffle(matched, Date.now()), ...seededShuffle(others, Date.now() + 17)];
+        })()
+      : seededShuffle(pool, Date.now());
+  const chosen = prioritizedPool.slice(0, Math.min(10, prioritizedPool.length));
   state.qrSprint = {
     subjectId,
     chapterId: chosenChapters[0]?.id || state.qrChapterId,
@@ -2918,6 +3161,18 @@ function buildWebOneLiners(subjectId: string, chapters: ChapterModel[]): Array<{
     });
   });
 
+  if (state.qrSelectedTopicIds.size > 0 || state.qrSelectedSubTopicIds.size > 0) {
+    return filterItemsByTopicScope(
+      items,
+      (it) => `${it.tag} ${it.lead} ${it.detail}`,
+      () => undefined,
+      state.topicTaxonomy,
+      subjectId,
+      state.qrSelectedTopicIds,
+      state.qrSelectedSubTopicIds,
+      4,
+    );
+  }
   return items;
 }
 
@@ -2982,11 +3237,23 @@ function buildWebMatchPairs(subjectId: string, chapters: ChapterModel[]): MatchP
     });
   });
 
+  if (state.qrSelectedTopicIds.size > 0 || state.qrSelectedSubTopicIds.size > 0) {
+    return filterItemsByTopicScope(
+      pairs,
+      (p) => `${p.left} ${p.right}`,
+      () => undefined,
+      state.topicTaxonomy,
+      subjectId,
+      state.qrSelectedTopicIds,
+      state.qrSelectedSubTopicIds,
+      5,
+    );
+  }
   return pairs;
 }
 
 function ensureWebMatchRound(subjectId: string, chapters: ChapterModel[], forceNew = false): MatchRoundState | null {
-  const scopeSig = chapters.map((c) => c.id).join(',');
+  const scopeSig = `${chapters.map((c) => c.id).join(',')}_${Array.from(state.qrSelectedTopicIds).sort().join('.')}_${Array.from(state.qrSelectedSubTopicIds).sort().join('.')}`;
   const key = `${subjectId}_${scopeSig}_${state.settings.studyMedium}`;
   if (!forceNew && state.qrMatch && state.qrMatch.key === key) {
     return state.qrMatch;
@@ -3071,6 +3338,17 @@ function renderRevisionTabHtml(): string {
     }
   }
 
+  const qrTopicBadges = getSelectedTopicBadges(
+    state.topicTaxonomy,
+    state.qrSubjectId,
+    state.qrSelectedTopicIds,
+    state.qrSelectedSubTopicIds,
+    useEnQr,
+  );
+  if (qrTopicBadges.length > 0) {
+    scopeTriggerLabel += ` · 🎯 ${qrTopicBadges.length}`;
+  }
+
   // Compute Topic-Wise Mastery rows across activeChapters
   const topicRows: Array<{
     chapterId: number;
@@ -3084,6 +3362,17 @@ function renderRevisionTabHtml(): string {
   activeChapters.forEach((ch) => {
     const chTopics = getChapterTopicList(ch, useEnQr);
     chTopics.forEach((topic) => {
+      if (qrTopicBadges.length > 0) {
+        const chSelectedBadges = qrTopicBadges.filter((b) => b.chapterId === ch.id);
+        if (
+          chSelectedBadges.length > 0 &&
+          !chSelectedBadges.some(
+            (b) => topic.includes(b.code) || b.label.toLowerCase().includes(topic.toLowerCase().slice(0, 18)),
+          )
+        ) {
+          return;
+        }
+      }
       const st = state.quickRev.topicStats[topicStatKey(state.qrSubjectId, ch.id, topic)];
       const total = st?.total || 0;
       const correct = st?.correct || 0;
@@ -3106,6 +3395,20 @@ function renderRevisionTabHtml(): string {
     return (a.pct ?? 50) - (b.pct ?? 50);
   });
   const weakTopicCount = topicRows.filter((t) => t.status === 'weak').length;
+
+  const activeMultiTopicBanner =
+    qrTopicBadges.length > 0
+      ? `<div class="active-scope-banner">
+           <div style="min-width:0;flex:1;">
+             <div style="font-size:11.2px;font-weight:800;color:var(--brand-dark);margin-bottom:4px;">🎯 ${ui('Active Topic / Sub-Topic Focus', 'सक्रिय टॉपिक / उप-टॉपिक फोकस')} (${qrTopicBadges.length})</div>
+             <div class="active-scope-pills">
+               ${qrTopicBadges.slice(0, 8).map((b) => `<span class="scope-chip-pill">${esc(b.label)}</span>`).join('')}
+               ${qrTopicBadges.length > 8 ? `<span class="scope-chip-pill">+${qrTopicBadges.length - 8}</span>` : ''}
+             </div>
+           </div>
+           <button type="button" class="btn btn-sm" id="btnClearQrMultiTopics">✕ ${ui('Clear', 'साफ़')}</button>
+         </div>`
+      : '';
 
   const activeTopicBanner = state.qrSelectedTopic
     ? `<div class="topic-filter-banner">
@@ -3236,7 +3539,12 @@ function renderRevisionTabHtml(): string {
       `;
     }
   } else if (state.qrMode === 'diagram_quiz') {
-    const diagrams = extractChapterSvgDiagrams(state.qrSubjectId, fullSub.chapters, useEnQr);
+    const scopedDiagChapters = activeChapters.length > 0 ? activeChapters : fullSub.chapters;
+    const allDiagrams = extractChapterSvgDiagrams(state.qrSubjectId, scopedDiagChapters, useEnQr);
+    const diagrams =
+      allDiagrams.length > 0
+        ? allDiagrams
+        : extractChapterSvgDiagrams(state.qrSubjectId, fullSub.chapters, useEnQr);
     if (diagrams.length === 0) {
       bodyHtml = `<div style="font-size:12.4px;color:var(--muted);">${ui('No SVG diagrams available for this subject. Switch to Biology, Physics, Chemistry or Maths!', 'इस विषय के लिए SVG आरेख उपलब्ध नहीं हैं। जीवविज्ञान, भौतिकी, रसायन या गणित चुनें!')}</div>`;
     } else {
@@ -3280,7 +3588,8 @@ function renderRevisionTabHtml(): string {
       `;
     }
   } else if (state.qrMode === 'last_hour') {
-    const digests = buildLastHourSubjectDigest(fullSub.chapters, useEnQr);
+    const lhChapters = state.qrSelectedChapters.size > 0 ? activeChapters : fullSub.chapters;
+    const digests = buildLastHourSubjectDigest(lhChapters, useEnQr);
     const subLabel = qrSubSummary ? formatSubjectDisplayName(qrSubSummary) : state.qrSubjectId;
     bodyHtml = `
       <div class="qr-stat-strip" style="align-items:center;">
@@ -3392,14 +3701,40 @@ function renderRevisionTabHtml(): string {
   } else if (state.qrMode === 'rapid_sheet') {
     bodyHtml = activeChapters
       .map((chItem) => {
-        const facts =
+        const rawFacts =
           useEnQr && chItem.importantFactsEn?.length
             ? chItem.importantFactsEn
             : chItem.importantFacts || [];
-        const keyGroups =
+        const rawKeyGroups =
           useEnQr && chItem.keyPointGroupsEn?.length
             ? chItem.keyPointGroupsEn
             : chItem.keyPointGroups || [];
+        const facts =
+          qrTopicBadges.length > 0
+            ? filterItemsByTopicScope(
+                rawFacts,
+                (f) => String(f || ''),
+                () => chItem.id,
+                state.topicTaxonomy,
+                state.qrSubjectId,
+                state.qrSelectedTopicIds,
+                state.qrSelectedSubTopicIds,
+                2,
+              )
+            : rawFacts;
+        const keyGroups =
+          qrTopicBadges.length > 0
+            ? filterItemsByTopicScope(
+                rawKeyGroups,
+                (g) => `${g.heading} ${(g.points || []).join(' ')}`,
+                () => chItem.id,
+                state.topicTaxonomy,
+                state.qrSubjectId,
+                state.qrSelectedTopicIds,
+                state.qrSelectedSubTopicIds,
+                1,
+              )
+            : rawKeyGroups;
         const tbl = useEnQr && chItem.tableEn ? chItem.tableEn : chItem.table;
         const expMcqs = chItem.expected2027?.mcqs || [];
         const expShorts = chItem.expected2027?.shortQuestions || [];
@@ -3699,6 +4034,7 @@ function renderRevisionTabHtml(): string {
           <span class="picker-trigger-caret">▾</span>
         </button>
       </div>
+      ${activeMultiTopicBanner}
 
       <div class="rev-mode-strip" role="tablist">
         <button type="button" class="rev-mode-btn ${state.qrMode === 'due_today' ? 'active' : ''} ${dueTodayCount > 0 ? 'due-pulse' : ''}" data-web-qr-tab="due_today"><span>⏰</span><span>${ui('Due Today', 'आज देय')}${dueTodayCount ? ` (${dueTodayCount})` : ''}</span></button>
@@ -4077,6 +4413,8 @@ async function buildQuestionPoolSession(
   practiceMode: PracticeMode = 'timed',
   customTitle?: string,
   seedVal?: number,
+  selectedTopicIds: string[] = [],
+  selectedSubTopicIds: string[] = [],
 ): Promise<ActiveTestSession> {
   const [sub, extraBank] = await Promise.all([
     ensureSubjectLoaded(subjectId),
@@ -4198,8 +4536,27 @@ async function buildQuestionPoolSession(
     return list.slice(0, Math.min(limit, list.length));
   };
 
+  const hasTopicScope = selectedTopicIds.length > 0 || selectedSubTopicIds.length > 0;
+
   let mcqs: McqItem[];
-  if (difficultyFilter === 'ncert' || difficultyFilter === 'vvi') {
+  if (hasTopicScope) {
+    const { matched, others } = prioritizeItemsByTopicScope(
+      allMcqs,
+      (m) => `${m.question || ''} ${m.questionEn || ''} ${(m.options || []).join(' ')} ${m.explanation || ''}`,
+      (m) => m.chapterId,
+      state.topicTaxonomy,
+      subjectId,
+      selectedTopicIds,
+      selectedSubTopicIds,
+    );
+    const primaryPicked = pick(matched, mcqLimit, 11);
+    mcqs =
+      officialPattern && primaryPicked.length < mcqLimit
+        ? [...primaryPicked, ...pick(others, mcqLimit - primaryPicked.length, 23)]
+        : primaryPicked.length > 0
+          ? primaryPicked
+          : pick(allMcqs, mcqLimit, 17);
+  } else if (difficultyFilter === 'ncert' || difficultyFilter === 'vvi') {
     const primary = allMcqs.filter((m) => m._difficulty === difficultyFilter || m._source === difficultyFilter || m._source === 'expected2027');
     const secondary = allMcqs.filter((m) => !(m._difficulty === difficultyFilter || m._source === difficultyFilter || m._source === 'expected2027'));
     mcqs = [
@@ -4209,8 +4566,47 @@ async function buildQuestionPoolSession(
   } else {
     mcqs = pick(allMcqs, mcqLimit, 17);
   }
-  const shorts = pick(allShorts, shortLimit, 31);
-  const longs = pick(allLongs, longLimit, 47);
+
+  let shorts: SubjectiveItem[];
+  let longs: SubjectiveItem[];
+  if (hasTopicScope) {
+    const shortSplit = prioritizeItemsByTopicScope(
+      allShorts,
+      (s) => `${s.question || ''} ${s.questionEn || ''} ${(s.answerPoints || []).join(' ')}`,
+      (s) => s.chapterId,
+      state.topicTaxonomy,
+      subjectId,
+      selectedTopicIds,
+      selectedSubTopicIds,
+    );
+    const shortPrimary = pick(shortSplit.matched, shortLimit, 31);
+    shorts =
+      officialPattern && shortPrimary.length < shortLimit
+        ? [...shortPrimary, ...pick(shortSplit.others, shortLimit - shortPrimary.length, 37)]
+        : shortPrimary.length > 0
+          ? shortPrimary
+          : pick(allShorts, shortLimit, 31);
+
+    const longSplit = prioritizeItemsByTopicScope(
+      allLongs,
+      (l) => `${l.question || ''} ${l.questionEn || ''} ${(l.answerPoints || []).join(' ')}`,
+      (l) => l.chapterId,
+      state.topicTaxonomy,
+      subjectId,
+      selectedTopicIds,
+      selectedSubTopicIds,
+    );
+    const longPrimary = pick(longSplit.matched, longLimit, 47);
+    longs =
+      officialPattern && longPrimary.length < longLimit
+        ? [...longPrimary, ...pick(longSplit.others, longLimit - longPrimary.length, 53)]
+        : longPrimary.length > 0
+          ? longPrimary
+          : pick(allLongs, longLimit, 47);
+  } else {
+    shorts = pick(allShorts, shortLimit, 31);
+    longs = pick(allLongs, longLimit, 47);
+  }
   const bp = getBoardBlueprint(subjectId);
 
   return {
@@ -4263,6 +4659,8 @@ async function startCustomTest(
   customTitle?: string,
   difficultyFilter: DifficultyMode = 'board',
   practiceMode: PracticeMode = 'timed',
+  selectedTopicIds: string[] = [],
+  selectedSubTopicIds: string[] = [],
 ): Promise<void> {
   const session = await buildQuestionPoolSession(
     subjectId,
@@ -4275,6 +4673,9 @@ async function startCustomTest(
     difficultyFilter,
     practiceMode,
     customTitle,
+    undefined,
+    selectedTopicIds,
+    selectedSubTopicIds,
   );
   launchSession(session);
 }
@@ -4946,10 +5347,29 @@ function renderTestsTabHtml(): string {
   const subCatalog = catalog.filter((c) => c.subjectId === sub.id);
   const subSaved = state.savedQuestions.filter((q) => q.subjectId === sub.id);
   const selectedChCount = state.testHubSelectedChapters.size;
+  const testTopicBadges = getSelectedTopicBadges(
+    state.topicTaxonomy,
+    sub.id,
+    state.testHubSelectedTopicIds,
+    state.testHubSelectedSubTopicIds,
+    useEn,
+  );
+  const testHierarchyCounts = countSelectedHierarchy(
+    sub.units,
+    state.testHubSelectedChapters,
+    state.testHubSelectedTopicIds,
+    state.testHubSelectedSubTopicIds,
+  );
   const scopeLabel =
-    selectedChCount === 0
+    selectedChCount === 0 && testTopicBadges.length === 0
       ? ui(`Full Syllabus (${sub.chapterSummaries.length} Chapters)`, `पूर्ण पाठ्यक्रम (${sub.chapterSummaries.length} अध्याय)`)
-      : ui(`${selectedChCount} Selected Chapter${selectedChCount > 1 ? 's' : ''}`, `${selectedChCount} चयनित अध्याय`);
+      : [
+          selectedChCount > 0 ? ui(`${selectedChCount} Ch`, `${selectedChCount} अध्याय`) : '',
+          testHierarchyCounts.topicsCount > 0 ? ui(`${testHierarchyCounts.topicsCount} Topics`, `${testHierarchyCounts.topicsCount} टॉपिक`) : '',
+          testHierarchyCounts.subTopicsCount > 0 ? ui(`${testHierarchyCounts.subTopicsCount} Sub-Topics`, `${testHierarchyCounts.subTopicsCount} उप-टॉपिक`) : '',
+        ]
+          .filter(Boolean)
+          .join(' · ');
 
   const subTabs: Array<{ id: typeof state.testHubSubTab; label: string }> = [
     { id: 'setup2027', label: ui('2027 Board Setup', '2027 बोर्ड सेटअप') },
@@ -5069,14 +5489,29 @@ function renderTestsTabHtml(): string {
       <div class="panel-card">
         <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:8px;">
           <div>
-            <div style="font-size:13.8px;font-weight:800;color:var(--brand-dark);">${ui('Unit → Multi-Chapter Test Generator', 'इकाई → बहु-अध्याय टेस्ट जेनरेटर')}</div>
+            <div style="font-size:13.8px;font-weight:800;color:var(--brand-dark);">${ui('Unit → Chapter → Topic → Sub-Topic Test Builder', 'इकाई → अध्याय → टॉपिक → उप-टॉपिक टेस्ट बिल्डर')}</div>
             <div style="font-size:11.6px;color:var(--muted);">${ui('Scope:', 'दायरा:')} <strong>${esc(scopeLabel)}</strong></div>
           </div>
           <div style="display:flex;gap:6px;flex-wrap:wrap;">
+            <button type="button" class="btn btn-primary btn-sm" id="btnOpenTestsHierarchyPicker">🎯 ${ui('Multi-Topic & Sub-Topic Picker', 'मल्टी-टॉपिक व उप-टॉपिक चुनें')}</button>
             <button type="button" class="btn btn-sm" id="btnHubSelectAllCh">${ui('Full Syllabus', 'पूर्ण पाठ्यक्रम')}</button>
-            ${selectedChCount > 0 ? `<button type="button" class="btn btn-sm" id="btnHubClearCh">${ui('Clear', 'साफ करें')}</button>` : ''}
+            ${selectedChCount > 0 || testTopicBadges.length > 0 ? `<button type="button" class="btn btn-sm" id="btnHubClearCh">${ui('Clear', 'साफ करें')}</button>` : ''}
           </div>
         </div>
+        ${
+          testTopicBadges.length > 0
+            ? `<div class="active-scope-banner">
+                 <div style="min-width:0;flex:1;">
+                   <div style="font-size:11.2px;font-weight:800;color:var(--brand-dark);margin-bottom:4px;">🎯 ${ui('Selected NCERT Topics & Sub-Topics for Practice / Mock', 'अभ्यास व मॉक टेस्ट के लिए चयनित NCERT टॉपिक / उप-टॉपिक')} (${testTopicBadges.length})</div>
+                   <div class="active-scope-pills">
+                     ${testTopicBadges.slice(0, 8).map((b) => `<span class="scope-chip-pill">${esc(b.label)}</span>`).join('')}
+                     ${testTopicBadges.length > 8 ? `<span class="scope-chip-pill">+${testTopicBadges.length - 8}</span>` : ''}
+                   </div>
+                 </div>
+                 <button type="button" class="btn btn-sm" id="btnClearTestsMultiTopics">✕ ${ui('Clear Topics', 'टॉपिक साफ़')}</button>
+               </div>`
+            : ''
+        }
 
         <div class="${isUr ? 'rtl-urdu' : ''}" ${isUr ? 'dir="rtl" lang="ur"' : ''} style="display:flex;flex-direction:column;gap:8px;">
           ${sub.units
@@ -5795,6 +6230,48 @@ function renderSettingsModalHtml(): string {
                 </div>`
               : ''
           }
+
+          <button type="button" class="settings-dd-trigger" style="margin-top:6px;" data-toggle-settings-dd="evaluator">
+            <span class="settings-dd-left">
+              <span><strong>${ui('2M/5M Evaluator:', '2M/5M मूल्यांकन:')}</strong> ${esc(
+                s.subjectiveEvaluator === 'small_ai'
+                  ? ui(
+                      state.aiModelState === 'SMALL_MODEL_ACTIVE'
+                        ? 'Small On-Device AI Model (~350 MB)'
+                        : 'Small On-Device AI (Fallback: Rubric)',
+                      state.aiModelState === 'SMALL_MODEL_ACTIVE'
+                        ? 'स्मॉल ऑन-डिवाइस AI मॉडल (~350 MB)'
+                        : 'स्मॉल ऑन-डिवाइस AI (फ़ॉलबैक: रुब्रिक)',
+                    )
+                  : ui('NCERT Rubric (0 MB)', 'NCERT रुब्रिक (0 MB)'),
+              )}</span>
+            </span>
+            <span class="settings-dd-caret">${state.settingsDropdownOpen === 'evaluator' ? '▴' : '▾'}</span>
+          </button>
+          ${
+            state.settingsDropdownOpen === 'evaluator'
+              ? `<div class="settings-dd-panel">
+                  <button type="button" class="dd-choice-row ${s.subjectiveEvaluator !== 'small_ai' ? 'active' : ''}" data-def-evaluator="rubric">
+                    <span style="text-align:left;">
+                      ${ui('NCERT Rubric (0 MB)', 'NCERT रुब्रिक (0 MB)')}
+                      <span class="settings-eval-meta">${ui('Instant offline keyword & concept marking for 2M/5M', '2M/5M के लिए तुरंत ऑफ़लाइन NCERT कुंजी मूल्यांकन')}</span>
+                    </span>
+                    <span>${s.subjectiveEvaluator !== 'small_ai' ? '✓' : ''}</span>
+                  </button>
+                  <button type="button" class="dd-choice-row ${s.subjectiveEvaluator === 'small_ai' ? 'active' : ''}" data-def-evaluator="small_ai">
+                    <span style="text-align:left;">
+                      ${ui('Small On-Device AI Model (~350 MB)', 'स्मॉल ऑन-डिवाइस AI मॉडल (~350 MB)')}
+                      <span class="settings-eval-meta">${
+                        state.aiModelState === 'SMALL_MODEL_ACTIVE'
+                          ? ui('Active · Deep semantic feedback + rubric scoring', 'सक्रिय · गहरा AI मूल्यांकन + रुब्रिक अंकन')
+                          : ui('Download model below to enable (auto-falls back to Rubric)', 'नीचे मॉडल डाउनलोड करें (तब तक रुब्रिक सक्रिय)')
+                      }</span>
+                    </span>
+                    <span>${s.subjectiveEvaluator === 'small_ai' ? '✓' : ''}</span>
+                  </button>
+                </div>`
+              : ''
+          }
         </div>
 
         <!-- 2B. Compact Offline AI Tutor Model (Zero Base APK Bloat) -->
@@ -6167,14 +6644,18 @@ function openNotesHierarchySheet(): void {
   state.sheetPicker = {
     mode: 'hierarchy',
     target: 'notesHierarchy',
-    title: ui('Select Subject, Units & Chapters', 'विषय, इकाई और अध्याय चुनें'),
+    title: ui('Select Subject, Units, Chapters, Topics & Sub-Topics', 'विषय, इकाई, अध्याय, टॉपिक व उप-टॉपिक चुनें'),
     searchable: true,
     searchQuery: '',
     selectedValue: '',
     options: [],
     subjectId: subSummary.id,
     selectedChapterIds: initialIds,
+    selectedTopicIds: Array.from(state.activeSelectedTopicIds),
+    selectedSubTopicIds: Array.from(state.activeSelectedSubTopicIds),
     expandedUnitIds: subSummary.units.slice(0, 1).map((u) => u.id),
+    expandedChapterIds: initialIds.slice(0, 1),
+    expandedTopicIds: [],
   };
   renderApp();
 }
@@ -6191,14 +6672,46 @@ function openQrHierarchySheet(): void {
   state.sheetPicker = {
     mode: 'hierarchy',
     target: 'qrHierarchy',
-    title: ui('Select Revision Unit & Chapters', 'रिवीज़न इकाई और अध्याय चुनें'),
+    title: ui('Select Revision Units, Chapters, Topics & Sub-Topics', 'रिवीज़न इकाई, अध्याय, टॉपिक व उप-टॉपिक चुनें'),
     searchable: true,
     searchQuery: '',
     selectedValue: '',
     options: [],
     subjectId: subSummary.id,
     selectedChapterIds: initialIds,
+    selectedTopicIds: Array.from(state.qrSelectedTopicIds),
+    selectedSubTopicIds: Array.from(state.qrSelectedSubTopicIds),
     expandedUnitIds: subSummary.units.slice(0, 1).map((u) => u.id),
+    expandedChapterIds: initialIds.slice(0, 1),
+    expandedTopicIds: [],
+  };
+  renderApp();
+}
+
+function openTestsHierarchySheet(): void {
+  const subs = getVisibleSubjects();
+  const subSummary = subs.find((s) => s.id === (state.testHubSubjectId || state.activeSubjectId)) || subs[0];
+  if (!subSummary) return;
+  const initialIds =
+    state.testHubSelectedChapters.size > 0
+      ? Array.from(state.testHubSelectedChapters)
+      : [];
+
+  state.sheetPicker = {
+    mode: 'hierarchy',
+    target: 'testsHierarchy',
+    title: ui('Select Test Units, Chapters, Topics & Sub-Topics', 'टेस्ट इकाई, अध्याय, टॉपिक व उप-टॉपिक चुनें'),
+    searchable: true,
+    searchQuery: '',
+    selectedValue: '',
+    options: [],
+    subjectId: subSummary.id,
+    selectedChapterIds: initialIds,
+    selectedTopicIds: Array.from(state.testHubSelectedTopicIds),
+    selectedSubTopicIds: Array.from(state.testHubSelectedSubTopicIds),
+    expandedUnitIds: subSummary.units.slice(0, 1).map((u) => u.id),
+    expandedChapterIds: initialIds.slice(0, 1),
+    expandedTopicIds: [],
   };
   renderApp();
 }
@@ -6220,6 +6733,8 @@ async function applyBottomSheetSingleChoice(target: string, val: string): Promis
     const loaded = await ensureSubjectLoaded(val);
     state.qrChapterId = loaded.chapters[0]?.id || 1;
     state.qrSelectedChapters = new Set([state.qrChapterId]);
+    state.qrSelectedTopicIds.clear();
+    state.qrSelectedSubTopicIds.clear();
     state.qrSelectedTopic = '';
     state.qrCardIdx = 0;
     state.qrCardFlipped = false;
@@ -6232,6 +6747,8 @@ async function applyBottomSheetSingleChoice(target: string, val: string): Promis
     stopQrAutoPlay();
     state.qrChapterId = Number(val || 1);
     state.qrSelectedChapters = new Set([state.qrChapterId]);
+    state.qrSelectedTopicIds.clear();
+    state.qrSelectedSubTopicIds.clear();
     state.qrSelectedTopic = '';
     state.qrCardIdx = 0;
     state.qrCardFlipped = false;
@@ -6309,33 +6826,61 @@ function renderBottomSheetPickerHtml(): string {
     `;
   }
 
-  // HIERARCHICAL SUBJECT -> UNIT -> MULTI-CHAPTER PICKER
+  // 4-LEVEL HIERARCHICAL SUBJECT -> MULTI-UNIT -> MULTI-CHAPTER -> MULTI-TOPIC -> MULTI-SUB-TOPIC PICKER
   const subs = getVisibleSubjects();
   const activeSubId = sp.subjectId || state.activeSubjectId;
   const subSummary = subs.find((s) => s.id === activeSubId) || subs[0];
+  const loadedSub = state.subjectCache.get(activeSubId);
   const selectedSet = new Set<number>(sp.selectedChapterIds || []);
-  const expandedSet = new Set<string>(sp.expandedUnitIds || []);
+  const selectedTopicSet = new Set<string>(sp.selectedTopicIds || []);
+  const selectedSubTopicSet = new Set<string>(sp.selectedSubTopicIds || []);
+  const expandedUnitSet = new Set<string>(sp.expandedUnitIds || []);
+  const expandedChSet = new Set<number>(sp.expandedChapterIds || []);
+  const expandedTopicSet = new Set<string>(sp.expandedTopicIds || []);
   const isUr = subSummary?.id === 'urdu';
   const useEn = subSummary ? useEnglishFor(subSummary.id) : false;
+
+  const counts = countSelectedHierarchy(
+    subSummary?.units || [],
+    selectedSet,
+    selectedTopicSet,
+    selectedSubTopicSet,
+  );
 
   const unitsHtml = (subSummary?.units || [])
     .map((u) => {
       const unitChs = (subSummary?.chapterSummaries || []).filter((ch) => u.chapterIds.includes(ch.id));
       const matchedChs = q
-        ? unitChs.filter(
-            (ch) =>
+        ? unitChs.filter((ch) => {
+            const chFull = loadedSub?.chapters.find((c) => c.id === ch.id);
+            const chTopics = getChapterNcertTopics(state.topicTaxonomy, activeSubId, ch.id, chFull);
+            const topicMatches = chTopics.some(
+              (t) =>
+                t.code.toLowerCase().includes(q) ||
+                t.titleEn.toLowerCase().includes(q) ||
+                t.titleHi.toLowerCase().includes(q) ||
+                (t.subTopics || []).some(
+                  (st) =>
+                    st.code.toLowerCase().includes(q) ||
+                    st.titleEn.toLowerCase().includes(q) ||
+                    st.titleHi.toLowerCase().includes(q),
+                ),
+            );
+            return (
+              topicMatches ||
               ch.titleHindi.toLowerCase().includes(q) ||
               ch.titleEnglish.toLowerCase().includes(q) ||
               String(ch.id).includes(q) ||
               u.titleHindi.toLowerCase().includes(q) ||
-              u.titleEnglish.toLowerCase().includes(q),
-          )
+              u.titleEnglish.toLowerCase().includes(q)
+            );
+          })
         : unitChs;
       if (q && matchedChs.length === 0) return '';
 
       const allChecked = unitChs.length > 0 && unitChs.every((c) => selectedSet.has(c.id));
       const someChecked = unitChs.some((c) => selectedSet.has(c.id));
-      const isExpanded = q ? true : expandedSet.has(u.id);
+      const isExpanded = q ? true : expandedUnitSet.has(u.id);
       const unitLbl = isUr
         ? `${u.roman}: ${u.titleHindi}`
         : useEn
@@ -6358,16 +6903,87 @@ function renderBottomSheetPickerHtml(): string {
               ? `<div class="bs-ch-list">
                   ${matchedChs
                     .map((ch) => {
+                      const chFull = loadedSub?.chapters.find((c) => c.id === ch.id);
+                      const chTopics = getChapterNcertTopics(state.topicTaxonomy, activeSubId, ch.id, chFull);
+                      const chExpanded = q ? chTopics.length > 0 : expandedChSet.has(ch.id);
+                      const pickedTopicsInCh = chTopics.filter(
+                        (t) =>
+                          selectedTopicSet.has(t.id) ||
+                          (t.subTopics || []).some((st) => selectedSubTopicSet.has(st.id)),
+                      ).length;
                       const chLbl = isUr
                         ? `سبق ${ch.id}. ${ch.titleHindi}`
                         : useEn
                           ? `Ch ${ch.id}. ${ch.titleEnglish || ch.titleHindi}`
                           : `अध्याय ${ch.id}. ${ch.titleHindi}`;
+
+                      const topicsHtml =
+                        chExpanded && chTopics.length > 0
+                          ? `<div class="bs-topic-list">
+                              ${chTopics
+                                .map((t) => {
+                                  const subsList = t.subTopics || [];
+                                  const tExpanded = q ? subsList.length > 0 : expandedTopicSet.has(t.id);
+                                  const pickedSubsCount = subsList.filter((st) => selectedSubTopicSet.has(st.id)).length;
+                                  const tChecked =
+                                    selectedTopicSet.has(t.id) ||
+                                    (subsList.length > 0 && pickedSubsCount === subsList.length);
+                                  const tTitle = useEn ? t.titleEn : t.titleHi || t.titleEn;
+                                  return `
+                                    <div class="bs-topic-wrap">
+                                      <div class="bs-topic-head">
+                                        <input type="checkbox" data-bs-topic-check="${esc(t.id)}" data-bs-topic-ch="${ch.id}" ${tChecked ? 'checked' : ''} style="width:15px;height:15px;accent-color:var(--brand);flex-shrink:0;" />
+                                        <button type="button" class="bs-topic-toggle" data-bs-toggle-topic="${esc(t.id)}">
+                                          <span class="bs-topic-code">${esc(t.code)}</span>
+                                          <span style="flex:1;min-width:0;">${esc(tTitle)}</span>
+                                          ${
+                                            subsList.length > 0
+                                              ? `<span style="font-size:10.5px;color:${pickedSubsCount > 0 ? 'var(--brand)' : 'var(--muted)'};flex-shrink:0;">${pickedSubsCount > 0 ? `${pickedSubsCount}/${subsList.length}` : subsList.length} ${tExpanded ? '▴' : '▾'}</span>`
+                                              : ''
+                                          }
+                                        </button>
+                                      </div>
+                                      ${
+                                        tExpanded && subsList.length > 0
+                                          ? `<div class="bs-subtopic-list">
+                                              ${subsList
+                                                .map((st) => {
+                                                  const stTitle = useEn ? st.titleEn : st.titleHi || st.titleEn;
+                                                  const stChecked = selectedSubTopicSet.has(st.id);
+                                                  return `
+                                                    <label class="bs-subtopic-row">
+                                                      <input type="checkbox" data-bs-subtopic-check="${esc(st.id)}" data-bs-subtopic-topic="${esc(t.id)}" data-bs-subtopic-ch="${ch.id}" ${stChecked ? 'checked' : ''} />
+                                                      <span class="bs-topic-code">${esc(st.code)}</span>
+                                                      <span style="flex:1;min-width:0;">${esc(stTitle)}</span>
+                                                    </label>
+                                                  `;
+                                                })
+                                                .join('')}
+                                            </div>`
+                                          : ''
+                                      }
+                                    </div>
+                                  `;
+                                })
+                                .join('')}
+                            </div>`
+                          : '';
+
                       return `
-                        <label class="bs-ch-row">
-                          <input type="checkbox" data-bs-ch-check="${ch.id}" ${selectedSet.has(ch.id) ? 'checked' : ''} />
-                          <span style="flex:1;min-width:0;">${esc(chLbl)}</span>
-                        </label>
+                        <div class="bs-ch-wrap">
+                          <div class="bs-ch-head">
+                            <label class="bs-ch-row" style="flex:1;min-width:0;">
+                              <input type="checkbox" data-bs-ch-check="${ch.id}" ${selectedSet.has(ch.id) ? 'checked' : ''} />
+                              <span style="flex:1;min-width:0;">${esc(chLbl)}</span>
+                            </label>
+                            ${
+                              chTopics.length > 0
+                                ? `<button type="button" class="bs-ch-expand-btn" data-bs-toggle-ch="${ch.id}">${pickedTopicsInCh > 0 ? `🎯 ${pickedTopicsInCh}/${chTopics.length}` : `${ui('Topics', 'टॉपिक')} (${chTopics.length})`} ${chExpanded ? '▴' : '▾'}</button>`
+                                : ''
+                            }
+                          </div>
+                          ${topicsHtml}
+                        </div>
                       `;
                     })
                     .join('')}
@@ -6379,6 +6995,16 @@ function renderBottomSheetPickerHtml(): string {
     })
     .filter(Boolean)
     .join('');
+
+  const applyDisabled = sp.target === 'testsHierarchy' ? false : selectedSet.size === 0;
+  const applySummary =
+    counts.subTopicsCount > 0
+      ? `${counts.chaptersCount} Ch · ${counts.topicsCount}T · ${counts.subTopicsCount}S`
+      : counts.topicsCount > 0
+        ? `${counts.chaptersCount} Ch · ${counts.topicsCount} Topics`
+        : counts.chaptersCount > 0
+          ? `${counts.chaptersCount} Ch`
+          : ui('Full Syllabus', 'पूर्ण पाठ्यक्रम');
 
   return `
     <div class="bs-backdrop" id="bsBackdrop">
@@ -6397,18 +7023,24 @@ function renderBottomSheetPickerHtml(): string {
             .join('')}
         </div>
         <div class="bs-search-wrap">
-          <input type="text" class="bs-search-input" id="bsSearchInput" placeholder="${ui('Filter units or chapters...', 'इकाई या अध्याय खोजें...')}" value="${esc(sp.searchQuery)}" />
+          <input type="text" class="bs-search-input" id="bsSearchInput" placeholder="${ui('Search units, chapters, NCERT topics or sub-topics...', 'इकाई, अध्याय, NCERT टॉपिक या उप-टॉपिक खोजें...')}" value="${esc(sp.searchQuery)}" />
+        </div>
+        <div class="bs-scope-summary">
+          <span class="scope-count-badge">${counts.unitsCount} ${ui('Units', 'इकाई')}</span>
+          <span class="scope-count-badge">${counts.chaptersCount} ${ui('Ch', 'अध्याय')}</span>
+          <span class="scope-count-badge">${counts.topicsCount} ${ui('Topics', 'टॉपिक')}</span>
+          <span class="scope-count-badge">${counts.subTopicsCount} ${ui('Sub-Topics', 'उप-टॉपिक')}</span>
         </div>
         <div class="bs-list">
-          ${unitsHtml || `<div style="padding:18px;text-align:center;color:var(--muted);font-size:12.5px;">${ui('No matching chapters.', 'कोई अध्याय नहीं मिला।')}</div>`}
+          ${unitsHtml || `<div style="padding:18px;text-align:center;color:var(--muted);font-size:12.5px;">${ui('No matching chapters or topics.', 'कोई अध्याय या टॉपिक नहीं मिला।')}</div>`}
         </div>
         <div class="bs-footer">
           <div style="display:flex;gap:6px;">
-            <button type="button" class="btn btn-sm" id="btnBsHierarchyAll">${ui('Full Book', 'पूरी पुस्तक')}</button>
+            <button type="button" class="btn btn-sm" id="btnBsHierarchyAll">${ui('Select All', 'सभी चुनें')}</button>
             <button type="button" class="btn btn-sm" id="btnBsHierarchyClear">${ui('Clear', 'साफ')}</button>
           </div>
-          <button type="button" class="btn btn-primary btn-sm" id="btnBsHierarchyApply" ${selectedSet.size === 0 ? 'disabled' : ''}>
-            ✓ ${ui('Open', 'खोलें')} (${selectedSet.size})
+          <button type="button" class="btn btn-primary btn-sm" id="btnBsHierarchyApply" ${applyDisabled ? 'disabled' : ''}>
+            ✓ ${ui('Apply', 'लागू करें')} (${esc(applySummary)})
           </button>
         </div>
       </div>
@@ -7285,8 +7917,28 @@ function bindEvents(): void {
   });
   document.querySelectorAll<HTMLButtonElement>('[data-toggle-settings-dd]').forEach((btn) => {
     btn.addEventListener('click', () => {
-      const target = btn.dataset.toggleSettingsDd as 'theme' | 'medium' | 'subjects';
+      const target = btn.dataset.toggleSettingsDd as 'theme' | 'medium' | 'subjects' | 'evaluator';
       state.settingsDropdownOpen = state.settingsDropdownOpen === target ? null : target;
+      renderApp();
+    });
+  });
+  document.querySelectorAll<HTMLButtonElement>('[data-def-evaluator]').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      const nextEval = btn.dataset.defEvaluator === 'small_ai' ? 'small_ai' : 'rubric';
+      state.settings.subjectiveEvaluator = nextEval;
+      state.settingsDropdownOpen = null;
+      saveSettings(state.settings);
+      if (nextEval === 'small_ai' && state.aiModelState !== 'SMALL_MODEL_ACTIVE') {
+        state.settingsToastText = ui(
+          'Small AI Evaluator selected. Download the ~350 MB model below (NCERT Rubric used until ready).',
+          'स्मॉल AI मूल्यांकन चुना गया। नीचे ~350 MB मॉडल डाउनलोड करें (तब तक NCERT रुब्रिक सक्रिय रहेगा)।',
+        );
+      } else {
+        state.settingsToastText =
+          nextEval === 'small_ai'
+            ? ui('2M/5M Evaluator set to Small On-Device AI Model.', '2M/5M मूल्यांकन: स्मॉल ऑन-डिवाइस AI मॉडल सक्रिय।')
+            : ui('2M/5M Evaluator set to NCERT Rubric (0 MB).', '2M/5M मूल्यांकन: NCERT रुब्रिक (0 MB) सक्रिय।');
+      }
       renderApp();
     });
   });
@@ -8027,7 +8679,11 @@ function bindEvents(): void {
       const subSum = state.subjectsIndex.find((s) => s.id === nextSubId);
       state.sheetPicker.subjectId = nextSubId;
       state.sheetPicker.selectedChapterIds = [];
+      state.sheetPicker.selectedTopicIds = [];
+      state.sheetPicker.selectedSubTopicIds = [];
       state.sheetPicker.expandedUnitIds = subSum?.units.slice(0, 1).map((u) => u.id) || [];
+      state.sheetPicker.expandedChapterIds = [];
+      state.sheetPicker.expandedTopicIds = [];
       state.sheetPicker.searchQuery = '';
       renderApp();
     });
@@ -8043,17 +8699,53 @@ function bindEvents(): void {
       renderApp();
     });
   });
+  document.querySelectorAll<HTMLButtonElement>('[data-bs-toggle-ch]').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      if (!state.sheetPicker || state.sheetPicker.mode !== 'hierarchy') return;
+      const cid = Number(btn.dataset.bsToggleCh || 0);
+      const set = new Set<number>(state.sheetPicker.expandedChapterIds || []);
+      if (set.has(cid)) set.delete(cid);
+      else set.add(cid);
+      state.sheetPicker.expandedChapterIds = Array.from(set);
+      renderApp();
+    });
+  });
+  document.querySelectorAll<HTMLButtonElement>('[data-bs-toggle-topic]').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      if (!state.sheetPicker || state.sheetPicker.mode !== 'hierarchy') return;
+      const tid = btn.dataset.bsToggleTopic || '';
+      const set = new Set<string>(state.sheetPicker.expandedTopicIds || []);
+      if (set.has(tid)) set.delete(tid);
+      else set.add(tid);
+      state.sheetPicker.expandedTopicIds = Array.from(set);
+      renderApp();
+    });
+  });
   document.querySelectorAll<HTMLInputElement>('[data-bs-unit-check]').forEach((cb) => {
     cb.addEventListener('change', () => {
       if (!state.sheetPicker || state.sheetPicker.mode !== 'hierarchy') return;
       const uid = cb.dataset.bsUnitCheck || '';
-      const subSum = state.subjectsIndex.find((s) => s.id === state.sheetPicker?.subjectId);
+      const subId = state.sheetPicker.subjectId || state.activeSubjectId;
+      const subSum = state.subjectsIndex.find((s) => s.id === subId);
       const unit = subSum?.units.find((u) => u.id === uid);
       if (!unit) return;
-      const set = new Set<number>(state.sheetPicker.selectedChapterIds || []);
-      if (cb.checked) unit.chapterIds.forEach((id) => set.add(id));
-      else unit.chapterIds.forEach((id) => set.delete(id));
-      state.sheetPicker.selectedChapterIds = Array.from(set);
+      const chSet = new Set<number>(state.sheetPicker.selectedChapterIds || []);
+      const tSet = new Set<string>(state.sheetPicker.selectedTopicIds || []);
+      const sSet = new Set<string>(state.sheetPicker.selectedSubTopicIds || []);
+      if (cb.checked) {
+        unit.chapterIds.forEach((id) => chSet.add(id));
+      } else {
+        unit.chapterIds.forEach((id) => {
+          chSet.delete(id);
+          getChapterNcertTopics(state.topicTaxonomy, subId, id).forEach((t) => {
+            tSet.delete(t.id);
+            (t.subTopics || []).forEach((st) => sSet.delete(st.id));
+          });
+        });
+      }
+      state.sheetPicker.selectedChapterIds = Array.from(chSet);
+      state.sheetPicker.selectedTopicIds = Array.from(tSet);
+      state.sheetPicker.selectedSubTopicIds = Array.from(sSet);
       renderApp();
     });
   });
@@ -8061,10 +8753,72 @@ function bindEvents(): void {
     cb.addEventListener('change', () => {
       if (!state.sheetPicker || state.sheetPicker.mode !== 'hierarchy') return;
       const cid = Number(cb.dataset.bsChCheck || 0);
-      const set = new Set<number>(state.sheetPicker.selectedChapterIds || []);
-      if (cb.checked) set.add(cid);
-      else set.delete(cid);
-      state.sheetPicker.selectedChapterIds = Array.from(set);
+      const subId = state.sheetPicker.subjectId || state.activeSubjectId;
+      const chSet = new Set<number>(state.sheetPicker.selectedChapterIds || []);
+      const tSet = new Set<string>(state.sheetPicker.selectedTopicIds || []);
+      const sSet = new Set<string>(state.sheetPicker.selectedSubTopicIds || []);
+      if (cb.checked) {
+        chSet.add(cid);
+      } else {
+        chSet.delete(cid);
+        getChapterNcertTopics(state.topicTaxonomy, subId, cid).forEach((t) => {
+          tSet.delete(t.id);
+          (t.subTopics || []).forEach((st) => sSet.delete(st.id));
+        });
+      }
+      state.sheetPicker.selectedChapterIds = Array.from(chSet);
+      state.sheetPicker.selectedTopicIds = Array.from(tSet);
+      state.sheetPicker.selectedSubTopicIds = Array.from(sSet);
+      renderApp();
+    });
+  });
+  document.querySelectorAll<HTMLInputElement>('[data-bs-topic-check]').forEach((cb) => {
+    cb.addEventListener('change', () => {
+      if (!state.sheetPicker || state.sheetPicker.mode !== 'hierarchy') return;
+      const tid = cb.dataset.bsTopicCheck || '';
+      const cid = Number(cb.dataset.bsTopicCh || 0);
+      const subId = state.sheetPicker.subjectId || state.activeSubjectId;
+      const chSet = new Set<number>(state.sheetPicker.selectedChapterIds || []);
+      const tSet = new Set<string>(state.sheetPicker.selectedTopicIds || []);
+      const sSet = new Set<string>(state.sheetPicker.selectedSubTopicIds || []);
+      const topicObj = getChapterNcertTopics(state.topicTaxonomy, subId, cid).find((t) => t.id === tid);
+      if (cb.checked) {
+        if (cid > 0) chSet.add(cid);
+        tSet.add(tid);
+        (topicObj?.subTopics || []).forEach((st) => sSet.add(st.id));
+      } else {
+        tSet.delete(tid);
+        (topicObj?.subTopics || []).forEach((st) => sSet.delete(st.id));
+      }
+      state.sheetPicker.selectedChapterIds = Array.from(chSet);
+      state.sheetPicker.selectedTopicIds = Array.from(tSet);
+      state.sheetPicker.selectedSubTopicIds = Array.from(sSet);
+      renderApp();
+    });
+  });
+  document.querySelectorAll<HTMLInputElement>('[data-bs-subtopic-check]').forEach((cb) => {
+    cb.addEventListener('change', () => {
+      if (!state.sheetPicker || state.sheetPicker.mode !== 'hierarchy') return;
+      const sid = cb.dataset.bsSubtopicCheck || '';
+      const tid = cb.dataset.bsSubtopicTopic || '';
+      const cid = Number(cb.dataset.bsSubtopicCh || 0);
+      const subId = state.sheetPicker.subjectId || state.activeSubjectId;
+      const chSet = new Set<number>(state.sheetPicker.selectedChapterIds || []);
+      const tSet = new Set<string>(state.sheetPicker.selectedTopicIds || []);
+      const sSet = new Set<string>(state.sheetPicker.selectedSubTopicIds || []);
+      const topicObj = getChapterNcertTopics(state.topicTaxonomy, subId, cid).find((t) => t.id === tid);
+      if (cb.checked) {
+        if (cid > 0) chSet.add(cid);
+        sSet.add(sid);
+        const allSubsPicked = (topicObj?.subTopics || []).every((st) => sSet.has(st.id));
+        if (allSubsPicked && tid) tSet.add(tid);
+      } else {
+        sSet.delete(sid);
+        if (tid) tSet.delete(tid);
+      }
+      state.sheetPicker.selectedChapterIds = Array.from(chSet);
+      state.sheetPicker.selectedTopicIds = Array.from(tSet);
+      state.sheetPicker.selectedSubTopicIds = Array.from(sSet);
       renderApp();
     });
   });
@@ -8072,26 +8826,48 @@ function bindEvents(): void {
     if (!state.sheetPicker || state.sheetPicker.mode !== 'hierarchy') return;
     const subSum = state.subjectsIndex.find((s) => s.id === state.sheetPicker?.subjectId);
     state.sheetPicker.selectedChapterIds = (subSum?.chapterSummaries || []).map((c) => c.id);
+    state.sheetPicker.selectedTopicIds = [];
+    state.sheetPicker.selectedSubTopicIds = [];
     renderApp();
   });
   document.getElementById('btnBsHierarchyClear')?.addEventListener('click', () => {
     if (!state.sheetPicker || state.sheetPicker.mode !== 'hierarchy') return;
     state.sheetPicker.selectedChapterIds = [];
+    state.sheetPicker.selectedTopicIds = [];
+    state.sheetPicker.selectedSubTopicIds = [];
     renderApp();
   });
   document.getElementById('btnBsHierarchyApply')?.addEventListener('click', async () => {
     const sp = state.sheetPicker;
     if (!sp || sp.mode !== 'hierarchy') return;
-    const subId = sp.subjectId || (sp.target === 'qrHierarchy' ? state.qrSubjectId : state.activeSubjectId);
+    const subId =
+      sp.subjectId ||
+      (sp.target === 'qrHierarchy'
+        ? state.qrSubjectId
+        : sp.target === 'testsHierarchy'
+          ? state.testHubSubjectId || state.activeSubjectId
+          : state.activeSubjectId);
     const picked = Array.from(new Set(sp.selectedChapterIds || [])).sort((a, b) => a - b);
-    if (picked.length === 0) return;
+    const pickedTopics = Array.from(new Set(sp.selectedTopicIds || []));
+    const pickedSubTopics = Array.from(new Set(sp.selectedSubTopicIds || []));
+    if (picked.length === 0 && sp.target !== 'testsHierarchy') return;
     state.sheetPicker = null;
+    if (sp.target === 'testsHierarchy') {
+      state.testHubSubjectId = subId;
+      state.testHubSelectedChapters = new Set(picked);
+      state.testHubSelectedTopicIds = new Set(pickedTopics);
+      state.testHubSelectedSubTopicIds = new Set(pickedSubTopics);
+      renderApp();
+      return;
+    }
     if (sp.target === 'qrHierarchy') {
       stopQrAutoPlay();
       stopQrSprintTimer();
       state.qrSubjectId = subId;
       await ensureSubjectLoaded(subId);
       state.qrSelectedChapters = new Set(picked);
+      state.qrSelectedTopicIds = new Set(pickedTopics);
+      state.qrSelectedSubTopicIds = new Set(pickedSubTopics);
       state.qrChapterId = picked[0];
       state.qrSelectedTopic = '';
       state.qrCardIdx = 0;
@@ -8106,7 +8882,9 @@ function bindEvents(): void {
     }
     state.activeSubjectId = subId;
     const loaded = await ensureSubjectLoaded(subId);
-    if (picked.length === loaded.chapters.length) {
+    state.activeSelectedTopicIds = new Set(pickedTopics);
+    state.activeSelectedSubTopicIds = new Set(pickedSubTopics);
+    if (picked.length === loaded.chapters.length && pickedTopics.length === 0 && pickedSubTopics.length === 0) {
       state.activeScope = 'book';
       state.activeSelectedChapterIds = new Set(picked);
     } else if (picked.length === 1) {
@@ -8130,6 +8908,8 @@ function bindEvents(): void {
     btn.addEventListener('click', () => {
       const subId = btn.dataset.notesPickSubject || 'biology';
       state.activeSubjectId = subId;
+      state.activeSelectedTopicIds.clear();
+      state.activeSelectedSubTopicIds.clear();
       state.notesViewMode = 'units';
       state.notesExpandedUnits.clear();
       state.notesFullScreen = false;
@@ -8162,6 +8942,8 @@ function bindEvents(): void {
       const uid = btn.dataset.openNotesUnit || '';
       state.activeUnitId = uid;
       state.activeScope = 'unit';
+      state.activeSelectedTopicIds.clear();
+      state.activeSelectedSubTopicIds.clear();
       state.notesViewMode = 'reader';
       await ensureSubjectLoaded(state.activeSubjectId);
       renderApp();
@@ -8173,6 +8955,8 @@ function bindEvents(): void {
       state.activeChapterId = Number(btn.dataset.openNotesChapter || 1);
       state.activeUnitId = btn.dataset.openNotesChapterUnit || state.activeUnitId;
       state.activeScope = 'single';
+      state.activeSelectedTopicIds.clear();
+      state.activeSelectedSubTopicIds.clear();
       state.notesViewMode = 'reader';
       await ensureSubjectLoaded(state.activeSubjectId);
       renderApp();
@@ -8181,10 +8965,17 @@ function bindEvents(): void {
   });
   document.getElementById('btnNotesOpenFullBook')?.addEventListener('click', async () => {
     state.activeScope = 'book';
+    state.activeSelectedTopicIds.clear();
+    state.activeSelectedSubTopicIds.clear();
     state.notesViewMode = 'reader';
     await ensureSubjectLoaded(state.activeSubjectId);
     renderApp();
     document.getElementById('mainViewport')?.scrollTo(0, 0);
+  });
+  document.getElementById('btnClearNotesTopicFilter')?.addEventListener('click', () => {
+    state.activeSelectedTopicIds.clear();
+    state.activeSelectedSubTopicIds.clear();
+    renderApp();
   });
   document.getElementById('btnOpenNotesHierarchyPicker')?.addEventListener('click', openNotesHierarchySheet);
   document.getElementById('btnToggleNotesFullScreen')?.addEventListener('click', () => {
@@ -8744,8 +9535,17 @@ function bindEvents(): void {
     renderApp();
   });
 
-  // Dedicated Quick Revision Studio (9 Active-Recall Modes + Multi-Chapter + Topic-Wise Weakness Tracker)
+  // Dedicated Quick Revision Studio (9 Active-Recall Modes + Multi-Topic/Sub-Topic + Weakness Tracker)
   document.getElementById('btnOpenQrHierarchyPicker')?.addEventListener('click', openQrHierarchySheet);
+  document.getElementById('btnClearQrMultiTopics')?.addEventListener('click', () => {
+    state.qrSelectedTopicIds.clear();
+    state.qrSelectedSubTopicIds.clear();
+    state.qrCardIdx = 0;
+    state.qrTfIdx = 0;
+    state.qrFbIdx = 0;
+    state.qrMatch = null;
+    renderApp();
+  });
   document.getElementById('btnClearQrTopic')?.addEventListener('click', () => {
     state.qrSelectedTopic = '';
     state.qrCardIdx = 0;
@@ -9295,6 +10095,8 @@ function bindEvents(): void {
       state.testHubPanel = 'practice';
       state.testHubSubTab = 'setup2027';
       state.testHubSelectedChapters.clear();
+      state.testHubSelectedTopicIds.clear();
+      state.testHubSelectedSubTopicIds.clear();
       state.testHubExpandedUnits.clear();
       await ensureModelPapersLoaded();
       renderApp();
@@ -9312,6 +10114,8 @@ function bindEvents(): void {
   document.getElementById('btnTestBackSubjects')?.addEventListener('click', () => {
     state.testHubSubjectId = null;
     state.testHubSelectedChapters.clear();
+    state.testHubSelectedTopicIds.clear();
+    state.testHubSelectedSubTopicIds.clear();
     renderApp();
   });
 
@@ -9347,13 +10151,24 @@ function bindEvents(): void {
     });
   });
 
+  document.getElementById('btnOpenTestsHierarchyPicker')?.addEventListener('click', openTestsHierarchySheet);
+  document.getElementById('btnClearTestsMultiTopics')?.addEventListener('click', () => {
+    state.testHubSelectedTopicIds.clear();
+    state.testHubSelectedSubTopicIds.clear();
+    renderApp();
+  });
+
   document.getElementById('btnHubSelectAllCh')?.addEventListener('click', () => {
     state.testHubSelectedChapters.clear();
+    state.testHubSelectedTopicIds.clear();
+    state.testHubSelectedSubTopicIds.clear();
     renderApp();
   });
 
   document.getElementById('btnHubClearCh')?.addEventListener('click', () => {
     state.testHubSelectedChapters.clear();
+    state.testHubSelectedTopicIds.clear();
+    state.testHubSelectedSubTopicIds.clear();
     renderApp();
   });
 
@@ -9362,8 +10177,12 @@ function bindEvents(): void {
     const sub = state.subjectsIndex.find((s) => s.id === subId);
     const bp = getBoardBlueprint(subId);
     const chIds = Array.from(state.testHubSelectedChapters);
+    const topicIds = Array.from(state.testHubSelectedTopicIds);
+    const subTopicIds = Array.from(state.testHubSelectedSubTopicIds);
+    const topicSuffix =
+      topicIds.length + subTopicIds.length > 0 ? ` · ${topicIds.length + subTopicIds.length} Topics` : '';
     const title = chIds.length
-      ? `BSEB Board Pattern Mock — ${sub?.nameHindi || subId} (${chIds.length} Ch)`
+      ? `BSEB Board Pattern Mock — ${sub?.nameHindi || subId} (${chIds.length} Ch${topicSuffix})`
       : `BSEB 2027 Full Board Exam — ${sub?.nameHindi || subId} (${bp.totalMarks}M · 3h 15m)`;
     await startCustomTest(
       subId,
@@ -9376,6 +10195,8 @@ function bindEvents(): void {
       title,
       'board',
       'timed',
+      topicIds,
+      subTopicIds,
     );
   });
 
@@ -9383,8 +10204,25 @@ function bindEvents(): void {
     const subId = state.testHubSubjectId || 'biology';
     const sub = state.subjectsIndex.find((s) => s.id === subId);
     const chIds = Array.from(state.testHubSelectedChapters);
-    const title = `Question Practice — ${sub?.nameHindi || subId}${chIds.length ? ` (Ch ${chIds.join(', ')})` : ' (Full Syllabus)'}`;
-    await startCustomTest(subId, chIds, chIds.length ? 30 : 40, chIds.length ? 8 : 10, chIds.length ? 3 : 4, 45, false, title, 'vvi', 'instant');
+    const topicIds = Array.from(state.testHubSelectedTopicIds);
+    const subTopicIds = Array.from(state.testHubSelectedSubTopicIds);
+    const topicSuffix =
+      topicIds.length + subTopicIds.length > 0 ? ` · ${topicIds.length + subTopicIds.length} Topics` : '';
+    const title = `Question Practice — ${sub?.nameHindi || subId}${chIds.length ? ` (Ch ${chIds.join(', ')}${topicSuffix})` : ' (Full Syllabus)'}`;
+    await startCustomTest(
+      subId,
+      chIds,
+      chIds.length ? 30 : 40,
+      chIds.length ? 8 : 10,
+      chIds.length ? 3 : 4,
+      45,
+      false,
+      title,
+      'vvi',
+      'instant',
+      topicIds,
+      subTopicIds,
+    );
   });
 
   document.getElementById('btnTestHubPrintScope')?.addEventListener('click', async () => {
@@ -9392,6 +10230,8 @@ function bindEvents(): void {
     const sub = state.subjectsIndex.find((s) => s.id === subId);
     const bp = getBoardBlueprint(subId);
     const chIds = Array.from(state.testHubSelectedChapters);
+    const topicIds = Array.from(state.testHubSelectedTopicIds);
+    const subTopicIds = Array.from(state.testHubSelectedSubTopicIds);
     const title = `BSEB 2027 Practice Paper — ${sub?.nameHindi || subId}${chIds.length ? ` (Ch ${chIds.join(', ')})` : ''}`;
     const session = await buildQuestionPoolSession(
       subId,
@@ -9404,6 +10244,9 @@ function bindEvents(): void {
       'vvi',
       'timed',
       title,
+      undefined,
+      topicIds,
+      subTopicIds,
     );
     printTestSessionAsA4Paper(session);
   });
@@ -9676,11 +10519,15 @@ function bindEvents(): void {
       const useEnSubj = getEffectiveCbtLang(t.subjectId) === 'en';
       const pts = resolveSubjPoints(q, useEnSubj);
       const graded = autoGradeSubjectiveAnswer(t.shortDrafts[idx] || '', pts, 2);
+      const evalTag =
+        state.settings.subjectiveEvaluator === 'small_ai' && state.aiModelState === 'SMALL_MODEL_ACTIVE'
+          ? 'Small On-Device AI'
+          : 'NCERT Rubric';
       if (!t.submitted && (t.shortScores[idx] !== undefined || Object.keys(t.shortScores).length < t.shortChoiceCap)) {
         t.shortScores[idx] = graded.score;
       }
       t.shortRevealed[idx] = true;
-      state.autoGradeFeedback[`short_${idx}`] = `${graded.score}/2 · ${graded.feedback}`;
+      state.autoGradeFeedback[`short_${idx}`] = `[${evalTag}] ${graded.score}/2 · ${graded.feedback}`;
       state.analytics.resumableTest = t;
       persistAnalytics();
       renderApp();
@@ -9696,11 +10543,15 @@ function bindEvents(): void {
       const useEnSubj = getEffectiveCbtLang(t.subjectId) === 'en';
       const pts = resolveSubjPoints(q, useEnSubj);
       const graded = autoGradeSubjectiveAnswer(t.longDrafts[idx] || '', pts, 5);
+      const evalTag =
+        state.settings.subjectiveEvaluator === 'small_ai' && state.aiModelState === 'SMALL_MODEL_ACTIVE'
+          ? 'Small On-Device AI'
+          : 'NCERT Rubric';
       if (!t.submitted && (t.longScores[idx] !== undefined || Object.keys(t.longScores).length < t.longChoiceCap)) {
         t.longScores[idx] = graded.score;
       }
       t.longRevealed[idx] = true;
-      state.autoGradeFeedback[`long_${idx}`] = `${graded.score}/5 · ${graded.feedback}`;
+      state.autoGradeFeedback[`long_${idx}`] = `[${evalTag}] ${graded.score}/5 · ${graded.feedback}`;
       state.analytics.resumableTest = t;
       persistAnalytics();
       renderApp();
@@ -9907,6 +10758,13 @@ async function init(): Promise<void> {
       loadAppVersionInfo(),
       loadOfficialNotices(false),
       loadOfficialEbooksCatalog(),
+      fetchJson<TopicTaxonomyMap>('./notes_data/topic_taxonomy.json')
+        .then((tax) => {
+          state.topicTaxonomy = tax || {};
+        })
+        .catch(() => {
+          state.topicTaxonomy = {};
+        }),
     ]);
     recordTodayStudyActivity();
     registerNativeAiCallbacks();

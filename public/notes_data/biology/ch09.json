@@ -720,5 +720,61 @@
         "variants": []
       }
     ]
-  }
+  },
+  "ncertTopics": [
+    {
+      "id": "biology-9-t1",
+      "code": "9.1",
+      "titleEn": "Animal Husbandry",
+      "titleHi": "पशुपालन",
+      "subTopics": [
+        {
+          "id": "biology-9-t1-s1",
+          "code": "9.1.1",
+          "titleEn": "Dairy, Poultry, Apiculture & Fisheries",
+          "titleHi": "डेयरी, कुक्कुट, मधुमक्खी पालन एवं मत्स्यकी"
+        },
+        {
+          "id": "biology-9-t1-s2",
+          "code": "9.1.2",
+          "titleEn": "Inbreeding, Outbreeding, MOET & Hisardale",
+          "titleHi": "अंतःप्रजनन, बहिर्प्रजनन, MOET एवं हिसारडेल"
+        }
+      ]
+    },
+    {
+      "id": "biology-9-t2",
+      "code": "9.2",
+      "titleEn": "Plant Breeding",
+      "titleHi": "पादप प्रजनन",
+      "subTopics": [
+        {
+          "id": "biology-9-t2-s1",
+          "code": "9.2.1",
+          "titleEn": "Green Revolution Varieties (Sonalika, Kalyan Sona, Jaya, Ratna)",
+          "titleHi": "हरित क्रांति किस्में (सोनालिका, कल्याण सोना, जया, रत्ना)"
+        },
+        {
+          "id": "biology-9-t2-s2",
+          "code": "9.2.2",
+          "titleEn": "Disease Resistance, Insect Resistance & Biofortification",
+          "titleHi": "रोग प्रतिरोधकता, कीट प्रतिरोधकता एवं जैव प्रबलीकरण"
+        }
+      ]
+    },
+    {
+      "id": "biology-9-t3",
+      "code": "9.3",
+      "titleEn": "Single Cell Protein (SCP) & Tissue Culture",
+      "titleHi": "एकल कोशिका प्रोटीन (SCP) एवं ऊतक संवर्धन",
+      "subTopics": [
+        {
+          "id": "biology-9-t3-s1",
+          "code": "9.3.1",
+          "titleEn": "Spirulina, Methylophilus, Totipotency, Micropropagation & Somatic Hybridisation",
+          "titleHi": "स्पाइरुलिना, पूर्णशक्तता, सूक्ष्मप्रवर्धन एवं कायिक संकरण (पोमैटो)"
+        }
+      ]
+    }
+  ]
 }

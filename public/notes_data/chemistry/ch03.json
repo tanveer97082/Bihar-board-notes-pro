@@ -652,5 +652,61 @@
         "Pollution-free, ~70% efficient"
       ]
     ]
-  }
+  },
+  "ncertTopics": [
+    {
+      "id": "chemistry-3-t1",
+      "code": "3.1",
+      "titleEn": "Galvanic Cells & Nernst Equation",
+      "titleHi": "गैल्वैनी सेल एवं नेर्न्स्ट समीकरण",
+      "subTopics": [
+        {
+          "id": "chemistry-3-t1-s1",
+          "code": "3.1.1",
+          "titleEn": "Daniell Cell, SHE, Electrode Potential & Cell EMF",
+          "titleHi": "डेनियल सेल, मानक हाइड्रोजन इलेक्ट्रोड (SHE) एवं EMF"
+        },
+        {
+          "id": "chemistry-3-t1-s2",
+          "code": "3.1.2",
+          "titleEn": "Nernst Equation, Equilibrium Constant (K_c) & ΔG° = −nFE°",
+          "titleHi": "नेर्न्स्ट समीकरण, साम्य स्थिरांक एवं गिब्स ऊर्जा"
+        }
+      ]
+    },
+    {
+      "id": "chemistry-3-t2",
+      "code": "3.2",
+      "titleEn": "Conductance & Kohlrausch's Law",
+      "titleHi": "चालकता एवं कोलराउश का नियम",
+      "subTopics": [
+        {
+          "id": "chemistry-3-t2-s1",
+          "code": "3.2.1",
+          "titleEn": "Molar Conductivity (Λ_m), Dilution Effect & Kohlrausch Law",
+          "titleHi": "मोलर चालकता, तनुता का प्रभाव एवं कोलराउश नियम"
+        }
+      ]
+    },
+    {
+      "id": "chemistry-3-t3",
+      "code": "3.3",
+      "titleEn": "Electrolysis, Faraday's Laws, Batteries & Corrosion",
+      "titleHi": "वैद्युत अपघटन, फैराडे के नियम, बैटरियाँ एवं संक्षारण",
+      "subTopics": [
+        {
+          "id": "chemistry-3-t3-s1",
+          "code": "3.3.1",
+          "titleEn": "Faraday's First & Second Laws of Electrolysis (W = ZIt)",
+          "titleHi": "फैराडे के वैद्युत अपघटन के प्रथम व द्वितीय नियम"
+        },
+        {
+          "id": "chemistry-3-t3-s2",
+          "code": "3.3.2",
+          "titleEn": "Lead Storage Battery, H₂-O₂ Fuel Cell & Rusting Mechanism",
+          "titleHi": "सीसा संचायक बैटरी, ईंधन सेल एवं संक्षारण"
+        }
+      ]
+    }
+  ]
 }

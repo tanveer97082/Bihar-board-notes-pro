@@ -764,5 +764,75 @@
         "variants": []
       }
     ]
-  }
+  },
+  "ncertTopics": [
+    {
+      "id": "biology-7-t1",
+      "code": "7.1",
+      "titleEn": "Origin of Life & Evolution of Life Forms",
+      "titleHi": "जीवन की उत्पत्ति एवं जीवन स्वरूपों का विकास",
+      "subTopics": [
+        {
+          "id": "biology-7-t1-s1",
+          "code": "7.1.1",
+          "titleEn": "Oparin-Haldane Chemical Evolution & Miller-Urey Experiment",
+          "titleHi": "ओपैरिन-हाल्डेन सिद्धांत एवं मिलर-यूरे प्रयोग"
+        }
+      ]
+    },
+    {
+      "id": "biology-7-t2",
+      "code": "7.2",
+      "titleEn": "Evidences for Evolution & Adaptive Radiation",
+      "titleHi": "विकास के प्रमाण एवं अनुकूली विकिरण",
+      "subTopics": [
+        {
+          "id": "biology-7-t2-s1",
+          "code": "7.2.1",
+          "titleEn": "Homologous vs Analogous Organs (Divergent & Convergent)",
+          "titleHi": "समजात एवं समवृत्ति अंग (अपसारी व अभिसारी विकास)"
+        },
+        {
+          "id": "biology-7-t2-s2",
+          "code": "7.2.2",
+          "titleEn": "Darwin's Finches, Australian Marsupials & Industrial Melanism",
+          "titleHi": "डार्विन फिंच, ऑस्ट्रेलियाई मार्सुपियल एवं औद्योगिक मेलेनिज्म"
+        }
+      ]
+    },
+    {
+      "id": "biology-7-t3",
+      "code": "7.3",
+      "titleEn": "Theories & Mechanism of Evolution",
+      "titleHi": "विकास के सिद्धांत एवं क्रियाविधि",
+      "subTopics": [
+        {
+          "id": "biology-7-t3-s1",
+          "code": "7.3.1",
+          "titleEn": "Darwinian Natural Selection vs Hugo de Vries Mutation",
+          "titleHi": "डार्विन का प्राकृतिक वरण एवं ह्यूगो डी व्रीज़ का उत्परिवर्तन"
+        },
+        {
+          "id": "biology-7-t3-s2",
+          "code": "7.3.2",
+          "titleEn": "Hardy-Weinberg Principle (p² + 2pq + q² = 1) & 5 Factors",
+          "titleHi": "हार्डी-वाइनबर्ग सिद्धांत एवं इसे प्रभावित करने वाले 5 कारक"
+        }
+      ]
+    },
+    {
+      "id": "biology-7-t4",
+      "code": "7.4",
+      "titleEn": "Origin and Evolution of Man",
+      "titleHi": "मानव का उद्भव और विकास",
+      "subTopics": [
+        {
+          "id": "biology-7-t4-s1",
+          "code": "7.4.1",
+          "titleEn": "Dryopithecus to Homo sapiens Cranial Capacity Timeline",
+          "titleHi": "ड्रायोपिथेकस से होमो सैपियंस तक मानव विकास क्रम"
+        }
+      ]
+    }
+  ]
 }

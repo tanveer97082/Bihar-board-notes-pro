@@ -578,5 +578,35 @@
         "غریب مزدور کی خاموش محبت اور انسانی عظمت کی کہانی"
       ]
     ]
-  }
+  },
+  "ncertTopics": [
+    {
+      "id": "urdu-3-t1",
+      "code": "3.1",
+      "titleEn": "Toba Tek Singh (Manto) & Promise (Jilani Bano)",
+      "titleHi": "ٹوبہ ٹیک سنگھ (منٹو) اور پرومس (جیلانی بانو)",
+      "subTopics": [
+        {
+          "id": "urdu-3-t1-s1",
+          "code": "3.1.1",
+          "titleEn": "Bishan Singh & Partition Tragedy; Ammu’s Promise",
+          "titleHi": "بشن سنگھ اور تقسیمِ ہند کا المیہ؛ امو کا پرومس"
+        }
+      ]
+    },
+    {
+      "id": "urdu-3-t2",
+      "code": "3.2",
+      "titleEn": "Bhoole Bisre Geet (Shafi Javed) & Ibrahim Saqqa (Salam Bin Razzaq)",
+      "titleHi": "بھولے بسرے گیت اور ابراہیم سقا",
+      "subTopics": [
+        {
+          "id": "urdu-3-t2-s1",
+          "code": "3.2.1",
+          "titleEn": "Syed Aziz Ahmad & Ibrahim Saqqa Rural Story",
+          "titleHi": "سید عزیز احمد اور ابراہیم سقا کی کہانی"
+        }
+      ]
+    }
+  ]
 }

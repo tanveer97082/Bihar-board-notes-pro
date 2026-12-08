@@ -714,5 +714,61 @@
         "variants": []
       }
     ]
-  }
+  },
+  "ncertTopics": [
+    {
+      "id": "biology-14-t1",
+      "code": "14.1",
+      "titleEn": "Ecosystem Structure, Productivity & Decomposition",
+      "titleHi": "परितंत्र संरचना, उत्पादकता एवं अपघटन",
+      "subTopics": [
+        {
+          "id": "biology-14-t1-s1",
+          "code": "14.1.1",
+          "titleEn": "GPP, NPP (GPP − R = NPP) & Secondary Productivity",
+          "titleHi": "सकल व शुद्ध प्राथमिक उत्पादकता (GPP − R = NPP)"
+        },
+        {
+          "id": "biology-14-t1-s2",
+          "code": "14.1.2",
+          "titleEn": "Steps of Decomposition: Fragmentation, Leaching, Catabolism, Humification, Mineralisation",
+          "titleHi": "अपघटन के चरण: खंडन, निक्षालन, अपचयन, ह्यूमीभवन, खनिजीभवन"
+        }
+      ]
+    },
+    {
+      "id": "biology-14-t2",
+      "code": "14.2",
+      "titleEn": "Energy Flow & Ecological Pyramids",
+      "titleHi": "ऊर्जा प्रवाह एवं पारिस्थितिक पिरामिड",
+      "subTopics": [
+        {
+          "id": "biology-14-t2-s1",
+          "code": "14.2.1",
+          "titleEn": "PAR, Grazing & Detritus Food Chain, 10% Law (Lindeman)",
+          "titleHi": "PAR, चारण व अपरद खाद्य श्रृंखला, लिंडेमान का 10% नियम"
+        },
+        {
+          "id": "biology-14-t2-s2",
+          "code": "14.2.2",
+          "titleEn": "Pyramids of Number, Biomass (Inverted in Sea) & Energy (Always Upright)",
+          "titleHi": "संख्या, जैवभार एवं ऊर्जा के पिरामिड"
+        }
+      ]
+    },
+    {
+      "id": "biology-14-t3",
+      "code": "14.3",
+      "titleEn": "Ecological Succession & Nutrient Cycling",
+      "titleHi": "पारिस्थितिक अनुक्रमण एवं पोषक चक्रण",
+      "subTopics": [
+        {
+          "id": "biology-14-t3-s1",
+          "code": "14.3.1",
+          "titleEn": "Hydrarch vs Xerarch Succession, Carbon & Phosphorus Cycles",
+          "titleHi": "जलारंभी व शुष्कारंभी अनुक्रमण, कार्बन व फॉस्फोरस चक्र"
+        }
+      ]
+    }
+  ]
 }

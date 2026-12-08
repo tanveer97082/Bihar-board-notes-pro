@@ -642,5 +642,47 @@
         "Norethindrone, Ethynylestradiol (Novestrol)"
       ]
     ]
-  }
+  },
+  "ncertTopics": [
+    {
+      "id": "chemistry-16-t1",
+      "code": "16.1",
+      "titleEn": "Drugs & Therapeutic Action",
+      "titleHi": "औषधियाँ एवं चिकित्सीय प्रभाव",
+      "subTopics": [
+        {
+          "id": "chemistry-16-t1-s1",
+          "code": "16.1.1",
+          "titleEn": "Antacids, Antihistamines, Tranquilizers & Analgesics (Aspirin, Paracetamol)",
+          "titleHi": "प्रतिअम्ल, प्रशांतक एवं पीड़ाहारी (एस्पिरिन, पैरासिटामोल)"
+        },
+        {
+          "id": "chemistry-16-t1-s2",
+          "code": "16.1.2",
+          "titleEn": "Antimicrobials, Antibiotics (Broad/Narrow), Antiseptics (Dettol) & Disinfectants",
+          "titleHi": "प्रतिजैविक, पूतिरोधी (डेटॉल) एवं विसंक्रामी"
+        }
+      ]
+    },
+    {
+      "id": "chemistry-16-t2",
+      "code": "16.2",
+      "titleEn": "Chemicals in Food & Cleansing Agents",
+      "titleHi": "भोजन में रसायन एवं शोधन अभिकर्मक",
+      "subTopics": [
+        {
+          "id": "chemistry-16-t2-s1",
+          "code": "16.2.1",
+          "titleEn": "Artificial Sweeteners (Saccharin, Aspartame, Sucralose) & Preservatives",
+          "titleHi": "कृत्रिम मधुरक (सैकरीन, एस्पार्टेम) एवं खाद्य परिरक्षक"
+        },
+        {
+          "id": "chemistry-16-t2-s2",
+          "code": "16.2.2",
+          "titleEn": "Soaps vs Synthetic Detergents (Anionic, Cationic, Non-ionic)",
+          "titleHi": "साबुन बनाम संश्लेषित अपमार्जक"
+        }
+      ]
+    }
+  ]
 }

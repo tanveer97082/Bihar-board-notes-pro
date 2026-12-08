@@ -789,5 +789,87 @@
         ]
       }
     ]
-  }
+  },
+  "ncertTopics": [
+    {
+      "id": "biology-2-t1",
+      "code": "2.1",
+      "titleEn": "Flower — A Fascinating Organ of Angiosperms",
+      "titleHi": "पुष्प — आवृतबीजियों का आकर्षक अंग",
+      "subTopics": [
+        {
+          "id": "biology-2-t1-s1",
+          "code": "2.1.1",
+          "titleEn": "Floral Whorls & Pre-fertilisation Structure",
+          "titleHi": "पुष्पीय चक्र एवं संरचना"
+        }
+      ]
+    },
+    {
+      "id": "biology-2-t2",
+      "code": "2.2",
+      "titleEn": "Pre-fertilisation: Structures and Events",
+      "titleHi": "निषेचन-पूर्व: संरचनाएँ एवं घटनाएँ",
+      "subTopics": [
+        {
+          "id": "biology-2-t2-s1",
+          "code": "2.2.1",
+          "titleEn": "Stamen, Microsporangium & Pollen Grain",
+          "titleHi": "पुंकेसर, लघुबीजाणुधानी एवं परागकण"
+        },
+        {
+          "id": "biology-2-t2-s2",
+          "code": "2.2.2",
+          "titleEn": "Pistil, Megasporangium (Ovule) & Embryo Sac",
+          "titleHi": "स्त्रीकेसर, गुरुबीजाणुधानी (बीजांड) एवं भ्रूणकोष"
+        },
+        {
+          "id": "biology-2-t2-s3",
+          "code": "2.2.3",
+          "titleEn": "Pollination: Autogamy, Geitonogamy & Xenogamy",
+          "titleHi": "परागण: स्वयुग्मन, सजातपुष्पी एवं परनिषेचन"
+        },
+        {
+          "id": "biology-2-t2-s4",
+          "code": "2.2.4",
+          "titleEn": "Outbreeding Devices & Pollen-Pistil Interaction",
+          "titleHi": "बहिर्प्रजनन युक्तियाँ एवं पराग-स्त्रीकेसर संकर्षण"
+        }
+      ]
+    },
+    {
+      "id": "biology-2-t3",
+      "code": "2.3",
+      "titleEn": "Double Fertilisation",
+      "titleHi": "दोहरा निषेचन",
+      "subTopics": [
+        {
+          "id": "biology-2-t3-s1",
+          "code": "2.3.1",
+          "titleEn": "Syngamy & Triple Fusion (PEN)",
+          "titleHi": "संलयन एवं त्रिसंलयन (प्राथमिक भ्रूणपोष केंद्रक)"
+        }
+      ]
+    },
+    {
+      "id": "biology-2-t4",
+      "code": "2.4",
+      "titleEn": "Post-fertilisation: Structures and Events",
+      "titleHi": "निषेचन-पश्च: संरचनाएँ एवं घटनाएँ",
+      "subTopics": [
+        {
+          "id": "biology-2-t4-s1",
+          "code": "2.4.1",
+          "titleEn": "Endosperm & Embryo Development",
+          "titleHi": "भ्रूणपोष एवं भ्रूण विकास"
+        },
+        {
+          "id": "biology-2-t4-s2",
+          "code": "2.4.2",
+          "titleEn": "Seed, Fruit, Apomixis & Polyembryony",
+          "titleHi": "बीज, फल, असंगजनन एवं बहुभ्रूणता"
+        }
+      ]
+    }
+  ]
 }

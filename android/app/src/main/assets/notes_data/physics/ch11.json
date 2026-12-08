@@ -609,5 +609,41 @@
         ]
       }
     ]
-  }
+  },
+  "ncertTopics": [
+    {
+      "id": "physics-11-t1",
+      "code": "11.1",
+      "titleEn": "Photoelectric Effect & Einstein Equation",
+      "titleHi": "प्रकाश-विद्युत प्रभाव एवं आइंस्टीन समीकरण",
+      "subTopics": [
+        {
+          "id": "physics-11-t1-s1",
+          "code": "11.1.1",
+          "titleEn": "Work Function, Threshold Frequency & Stopping Potential",
+          "titleHi": "कार्य-फलन, देहली आवृत्ति एवं निरोधी विभव"
+        },
+        {
+          "id": "physics-11-t1-s2",
+          "code": "11.1.2",
+          "titleEn": "Einstein's Photoelectric Equation (K_max = hν − φ₀)",
+          "titleHi": "आइंस्टीन का प्रकाश-विद्युत समीकरण एवं ग्राफ"
+        }
+      ]
+    },
+    {
+      "id": "physics-11-t2",
+      "code": "11.2",
+      "titleEn": "Wave Nature of Matter (de Broglie)",
+      "titleHi": "द्रव्य की तरंग प्रकृति (डी-ब्रॉगली)",
+      "subTopics": [
+        {
+          "id": "physics-11-t2-s1",
+          "code": "11.2.1",
+          "titleEn": "de Broglie Wavelength (λ = h/p = 12.27/√V Å) & Davisson-Germer",
+          "titleHi": "डी-ब्रॉगली तरंगदैर्ध्य सूत्र एवं डेविसन-जर्मर प्रयोग"
+        }
+      ]
+    }
+  ]
 }

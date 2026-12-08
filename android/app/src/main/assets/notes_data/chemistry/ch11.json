@@ -631,5 +631,61 @@
         "Resists mild oxidation"
       ]
     ]
-  }
+  },
+  "ncertTopics": [
+    {
+      "id": "chemistry-11-t1",
+      "code": "11.1",
+      "titleEn": "Alcohols: Preparation, Lucas Test & Reactions",
+      "titleHi": "ऐल्कोहॉल: विरचन, ल्यूकास परीक्षण एवं अभिक्रियाएँ",
+      "subTopics": [
+        {
+          "id": "chemistry-11-t1-s1",
+          "code": "11.1.1",
+          "titleEn": "Hydroboration-Oxidation, Grignard Reagent & 1°/2°/3° Lucas Test",
+          "titleHi": "ग्रिग्नार्ड अभिकर्मक एवं 1°/2°/3° ल्यूकास व विक्टर मेयर परीक्षण"
+        },
+        {
+          "id": "chemistry-11-t1-s2",
+          "code": "11.1.2",
+          "titleEn": "Dehydration of Alcohols to Alkenes/Ethers & Esterification",
+          "titleHi": "निर्जलीकरण एवं एस्टरीकरण क्रियाविधि"
+        }
+      ]
+    },
+    {
+      "id": "chemistry-11-t2",
+      "code": "11.2",
+      "titleEn": "Phenols & Named Reactions",
+      "titleHi": "फीनॉल एवं प्रमुख नाम अभिक्रियाएँ",
+      "subTopics": [
+        {
+          "id": "chemistry-11-t2-s1",
+          "code": "11.2.1",
+          "titleEn": "Acidity of Phenol, Cumene Process & Electrophilic Substitution",
+          "titleHi": "फीनॉल की अम्लीयता, क्यूमीन प्रक्रम एवं इलेक्ट्रॉनरागी प्रतिस्थापन"
+        },
+        {
+          "id": "chemistry-11-t2-s2",
+          "code": "11.2.2",
+          "titleEn": "Kolbe's Reaction & Reimer-Tiemann Reaction",
+          "titleHi": "कोल्बे अभिक्रिया एवं राइमर-टीमान अभिक्रिया"
+        }
+      ]
+    },
+    {
+      "id": "chemistry-11-t3",
+      "code": "11.3",
+      "titleEn": "Ethers",
+      "titleHi": "ईथर",
+      "subTopics": [
+        {
+          "id": "chemistry-11-t3-s1",
+          "code": "11.3.1",
+          "titleEn": "Williamson Synthesis & Reaction with HI (Zeisel Cleavage)",
+          "titleHi": "विलियमसन संश्लेषण एवं HI के साथ अभिक्रिया"
+        }
+      ]
+    }
+  ]
 }
