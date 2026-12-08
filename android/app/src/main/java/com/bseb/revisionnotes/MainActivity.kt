@@ -2950,6 +2950,23 @@ class MainActivity : AppCompatActivity() {
                 }
             }
         }
+
+        @JavascriptInterface
+        fun getAppVersionInfo(): String {
+            return try {
+                val installed = getInstalledAppVersion()
+                org.json.JSONObject().apply {
+                    put("versionName", installed.name)
+                    put("versionCode", installed.code)
+                    put("otaBundleVersion", OtaBundleManager.getInstalledBundleVersion(this@MainActivity))
+                    put("otaLastSyncedMs", AppPreferences.getOtaLastSyncedMs(this@MainActivity))
+                    put("readyApkTag", AppPreferences.getReadyApkTag(this@MainActivity))
+                    put("isAndroidApp", true)
+                }.toString()
+            } catch (_: Exception) {
+                "{}"
+            }
+        }
     }
 
     private fun reloadAllPortalsAfterOtaUpdate(updatedBundleVersion: String, toastMessage: String?) {

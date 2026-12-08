@@ -346,12 +346,21 @@ interface WebReleaseInfo {
   htmlUrl: string;
 }
 
+interface AppVersionInfo {
+  versionName: string;
+  versionCode: number;
+  otaBundleVersion: string;
+  otaGeneratedAt: string;
+  otaFileCount: number;
+  otaLastSyncedMs: number;
+  readyApkTag: string;
+  isAndroidApp: boolean;
+}
+
 const ANALYTICS_KEY = 'bseb_notes_studio_analytics_v2';
 const PREFS_KEY = 'bseb_notes_studio_settings_v1';
 const BOOKMARKS_KEY = 'bseb_notes_studio_bookmarks_v1';
 const QUICK_REV_KEY = 'bseb_quick_revision_v1';
-const INSTALLED_VERSION_NAME = '1.0.0';
-const INSTALLED_VERSION_CODE = 1;
 const GITHUB_LATEST_API = 'https://api.github.com/repos/tanveer97082/Bihar-board-notes-pro/releases/latest';
 const GITHUB_RELEASES_WEB_URL = 'https://github.com/tanveer97082/Bihar-board-notes-pro/releases/latest';
 
@@ -571,6 +580,16 @@ const state = {
   unifiedUpdateModalOpen: false,
   updateReadyBannerTag: '',
   updateReadyBannerUrl: '',
+  appVersion: {
+    versionName: '',
+    versionCode: 0,
+    otaBundleVersion: '',
+    otaGeneratedAt: '',
+    otaFileCount: 0,
+    otaLastSyncedMs: 0,
+    readyApkTag: '',
+    isAndroidApp: false,
+  } as AppVersionInfo,
   pdfStatusToast: '',
   subjectsIndex: [] as SubjectSummary[],
   subjectCache: new Map<string, SubjectFull>(),
@@ -4229,18 +4248,24 @@ function renderSettingsModalHtml(): string {
         </div>
 
         <div class="settings-card" style="margin-bottom:0;">
-          <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;">
-            <h3 style="margin:0;">📦 ${ui('App Share & Live Updates', 'ऐप शेयर एवं लाइव अपडेट')}</h3>
-            <span style="font-size:11px;font-weight:800;padding:3px 8px;border-radius:999px;background:var(--brand-soft);color:var(--brand-dark);">v${INSTALLED_VERSION_NAME} · Build ${INSTALLED_VERSION_CODE}</span>
+          <h3 style="margin:0;">📦 ${ui('App Share & Live Updates', 'ऐप शेयर एवं लाइव अपडेट')}</h3>
+          <div style="font-size:11.6px;font-weight:700;color:var(--brand-dark);font-variant-numeric:tabular-nums;margin-top:4px;line-height:1.45;">
+            ${esc(formatVersionMetaLine())}
           </div>
           <div style="font-size:11.5px;color:var(--muted);margin-top:5px;line-height:1.45;">
-            ${ui('Share the offline BSEB Topper Studio APK with classmates, sync live OTA notes & practice sets, or check GitHub Releases.', 'दोस्तों के साथ ऑफ़लाइन BSEB Topper Studio APK शेयर करें, लाइव OTA नोट्स सिंक करें या GitHub रिलीज़ जांचें।')}
+            ${ui('Share the offline BSEB Topper Studio APK with classmates, sync live OTA notes & practice sets, or manage APK releases.', 'दोस्तों के साथ ऑफ़लाइन BSEB Topper Studio APK शेयर करें, लाइव OTA नोट्स सिंक करें या APK अपडेट प्रबंधित करें।')}
           </div>
 
-          <div style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-top:10px;">
-            <button type="button" class="btn btn-ok btn-sm" id="btnSettingsShareApk">📤 ${ui('Share App (APK)', 'ऐप शेयर (APK)')}</button>
+          <div style="margin-top:10px;">
+            <button type="button" class="btn btn-ok btn-sm" id="btnSettingsShareApk" style="width:100%;">📤 ${ui('Share App (APK)', 'ऐप शेयर करें (APK)')}</button>
+          </div>
+
+          <div style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-top:8px;">
             <button type="button" class="btn btn-primary btn-sm" id="btnWebOtaCheck" ${state.otaChecking ? 'disabled' : ''}>
-              ${state.otaChecking ? `⏳ ${ui('Syncing...', 'सिंक हो रहा...')}` : `⚡ ${ui('Check & Apply OTA', 'OTA अपडेट जांचें')}`}
+              ${state.otaChecking ? `⏳ ${ui('Syncing...', 'सिंक हो रहा...')}` : `⚡ ${ui('Apply Live OTA Sync', 'लाइव OTA सिंक लागू करें')}`}
+            </button>
+            <button type="button" class="btn btn-sm" id="btnOpenUnifiedUpdatePopup">
+              📦 ${ui('App Update Center (APK)', 'ऐप अपडेट सेंटर (APK)')}
             </button>
           </div>
 
@@ -4250,16 +4275,7 @@ function renderSettingsModalHtml(): string {
               : ''
           }
           ${state.otaStatusText ? `<div style="margin-top:6px;font-size:11.8px;font-weight:700;color:var(--brand);">${esc(state.otaStatusText)}</div>` : ''}
-
-          <div style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-top:9px;">
-            <button type="button" class="btn btn-sm" id="btnManualGitHubCheck" ${state.updateChecking ? 'disabled' : ''}>
-              ${state.updateChecking ? ui('Checking...', 'जांच हो रही...') : `🔄 ${ui('Check Updates', 'अपडेट जांचें')}`}
-            </button>
-            <button type="button" class="btn btn-sm" id="btnOpenUnifiedUpdatePopup">
-              📦 ${ui('Update Center', 'अपडेट सेंटर')}
-            </button>
-          </div>
-          ${state.updateStatusText ? `<div style="margin-top:7px;font-size:11.8px;color:var(--muted);">${esc(state.updateStatusText)}</div>` : ''}
+          ${state.updateStatusText ? `<div style="margin-top:6px;font-size:11.8px;color:var(--muted);">${esc(state.updateStatusText)}</div>` : ''}
           ${
             rel
               ? `<div style="margin-top:9px;padding:10px;border:1px solid var(--border);border-radius:9px;">
@@ -4789,28 +4805,55 @@ function renderBottomSheetPickerHtml(): string {
   `;
 }
 
+function formatVersionMetaLine(): string {
+  const v = state.appVersion;
+  const parts: string[] = [];
+  if (v.versionName) {
+    const cleanVer = v.versionName.replace(/^v/i, '');
+    parts.push(v.versionCode > 0 ? `v${cleanVer} (Build ${v.versionCode})` : `v${cleanVer}`);
+  }
+  if (v.otaBundleVersion) {
+    const cleanOta = v.otaBundleVersion.replace(/^v/i, '');
+    parts.push(`OTA v${cleanOta}`);
+  }
+  if (v.otaFileCount > 0) {
+    parts.push(`${v.otaFileCount} ${ui('offline files', 'ऑफ़लाइन फ़ाइलें')}`);
+  }
+  if (v.otaGeneratedAt) {
+    parts.push(v.otaGeneratedAt.slice(0, 10));
+  }
+  if (parts.length === 0) {
+    return ui('Offline Bundle Ready', 'ऑफ़लाइन बंडल तैयार');
+  }
+  return parts.join(' · ');
+}
+
 function renderUnifiedUpdateModalHtml(): string {
   const rel = state.latestRelease;
   return `
     <div class="modal-backdrop ${state.unifiedUpdateModalOpen ? 'open' : ''}" id="unifiedUpdateModalBackdrop">
       <div class="settings-modal" role="dialog" aria-label="${ui('BSEB Topper Studio Update Center', 'BSEB Topper Studio अपडेट सेंटर')}">
         <div class="modal-head">
-          <div class="modal-title">📦 ${ui('BSEB Topper Studio — Updates (OTA + APK)', 'BSEB Topper Studio — अपडेट (OTA + APK)')}</div>
+          <div class="modal-title">📦 ${ui('App Update Center (APK)', 'ऐप अपडेट सेंटर (APK)')}</div>
           <button type="button" class="modal-close" id="btnHideUnifiedUpdateModal" title="${ui('Hide', 'छिपाएँ')}">✕</button>
         </div>
 
+        <div style="font-size:11.6px;font-weight:700;color:var(--brand-dark);font-variant-numeric:tabular-nums;margin-bottom:10px;line-height:1.45;">
+          ${esc(formatVersionMetaLine())}
+        </div>
+
         <div class="settings-card">
-          <h3 style="margin:0 0 5px;">⚡ ${ui('1. Silent OTA Sync (Notes & UI)', '1. साइलेंट OTA सिंक (नोट्स और UI)')}</h3>
+          <h3 style="margin:0 0 5px;">⚡ ${ui('1. Live OTA Sync (Notes & UI)', '1. लाइव OTA सिंक (नोट्स और UI)')}</h3>
           <div style="font-size:12px;color:var(--muted);line-height:1.45;">
             ${esc(state.otaStatusText || ui('Updates chapter notes, 2027 question sets, and UI silently without reinstalling the APK.', 'बिना APK रीइंस्टॉल किए नोट्स, 2027 प्रश्न सेट और UI को तुरंत अपडेट करता है।'))}
           </div>
           <button type="button" class="btn btn-primary btn-sm" id="btnPopupSyncOta" style="width:100%;margin-top:8px;" ${state.otaChecking ? 'disabled' : ''}>
-            ${state.otaChecking ? `⏳ ${ui('Syncing OTA...', 'OTA सिंक हो रहा...')}` : `⚡ ${ui('Sync OTA Silently Now', 'अभी OTA सिंक करें')}`}
+            ${state.otaChecking ? `⏳ ${ui('Syncing OTA...', 'OTA सिंक हो रहा...')}` : `⚡ ${ui('Apply Live OTA Sync', 'लाइव OTA सिंक लागू करें')}`}
           </button>
         </div>
 
         <div class="settings-card" style="margin-bottom:0;">
-          <h3 style="margin:0 0 5px;">📲 ${ui('2. App APK Update (Background Download)', '2. ऐप APK अपडेट (बैकग्राउंड डाउनलोड)')}</h3>
+          <h3 style="margin:0 0 5px;">📲 ${ui('2. App APK Update (GitHub Releases)', '2. ऐप APK अपडेट (GitHub रिलीज़)')}</h3>
           ${
             rel
               ? `<div style="font-size:12.4px;font-weight:800;color:var(--ink);">${esc(rel.releaseName)} (${esc(rel.tagName)}) · ${formatFileBytes(rel.apkSizeBytes)}</div>
@@ -4819,9 +4862,9 @@ function renderUnifiedUpdateModalHtml(): string {
                    <button type="button" class="btn btn-ok btn-sm" style="flex:1;" id="btnPopupDownloadApkBg">⬇ ${ui('Download in Background', 'बैकग्राउंड में डाउनलोड करें')}</button>
                    <button type="button" class="btn btn-sm" id="btnPopupHideBtn">${ui('Hide', 'छिपाएँ')}</button>
                  </div>`
-              : `<div style="font-size:12px;color:var(--muted);line-height:1.45;">${esc(state.updateStatusText || ui('Installed version is up to date. Tap Check Releases to scan GitHub.', 'इंस्टॉल संस्करण अप-टू-डेट है। जांच के लिए नीचे टैप करें।'))}</div>
+              : `<div style="font-size:12px;color:var(--muted);line-height:1.45;">${esc(state.updateStatusText || ui('Check GitHub Releases for the latest signed BSEB Topper Studio APK.', 'नवीनतम BSEB Topper Studio APK के लिए GitHub रिलीज़ जांचें।'))}</div>
                  <div style="display:flex;gap:8px;margin-top:10px;">
-                   <button type="button" class="btn btn-primary btn-sm" style="flex:1;" id="btnPopupCheckRelease">🔄 ${ui('Check Releases', 'रिलीज़ जांचें')}</button>
+                   <button type="button" class="btn btn-primary btn-sm" style="flex:1;" id="btnPopupCheckRelease" ${state.updateChecking ? 'disabled' : ''}>${state.updateChecking ? ui('Checking...', 'जांच हो रही...') : `🔄 ${ui('Scan GitHub Releases', 'GitHub रिलीज़ जांचें')}`}</button>
                    <button type="button" class="btn btn-sm" id="btnPopupHideBtn">${ui('Hide', 'छिपाएँ')}</button>
                  </div>`
           }
@@ -5169,21 +5212,25 @@ function bindEvents(): void {
       renderApp();
     });
   });
-  document.getElementById('btnWebOtaCheck')?.addEventListener('click', async () => {
+  const triggerLiveOtaSync = async (): Promise<void> => {
+    if (state.otaChecking) return;
     state.otaChecking = true;
     state.otaProgress = 25;
     state.otaStatusText = ui('Checking live OTA bundle manifest...', 'लाइव OTA बंडल जांचा जा रहा है...');
     renderApp();
     try {
-      const resp = await fetch(`./notes_data/ota_manifest.json?ts=${Date.now()}`, { cache: 'no-store' });
+      const resp = await fetch(`./ota_manifest.json?ts=${Date.now()}`, { cache: 'no-store' });
       state.otaProgress = 70;
       if (!resp.ok) {
         state.otaStatusText = ui(`OTA check returned HTTP ${resp.status}.`, `OTA जांच में HTTP ${resp.status} त्रुटि।`);
       } else {
-        const manifest = (await resp.json()) as { bundleVersion?: string; fileCount?: number; generatedAt?: string };
+        const manifest = (await resp.json()) as { bundleVersion?: string; version?: string; fileCount?: number; generatedAt?: string };
         state.otaProgress = 100;
-        const ver = manifest.bundleVersion || 'latest';
+        const ver = manifest.bundleVersion || manifest.version || 'latest';
         const cnt = manifest.fileCount || 0;
+        state.appVersion.otaBundleVersion = ver;
+        if (cnt > 0) state.appVersion.otaFileCount = cnt;
+        if (manifest.generatedAt) state.appVersion.otaGeneratedAt = manifest.generatedAt;
         state.otaStatusText = ui(
           `✓ Live OTA synced (Bundle ${ver} · ${cnt} offline files ready).`,
           `✓ लाइव OTA सिंक पूर्ण (बंडल ${ver} · ${cnt} ऑफ़लाइन फ़ाइलें तैयार)।`,
@@ -5196,17 +5243,16 @@ function bindEvents(): void {
       state.otaChecking = false;
       renderApp();
     }
-  });
-  document.getElementById('btnSettingsResetAnalytics')?.addEventListener('click', () => {
-    state.analytics = defaultAnalytics();
-    persistAnalytics();
-    state.updateStatusText = ui('Test analytics and progress have been reset.', 'टेस्ट एनालिटिक्स व प्रगति रीसेट कर दी गई है।');
-    renderApp();
-  });
-  document.getElementById('btnManualGitHubCheck')?.addEventListener('click', async () => {
+  };
+
+  const triggerGitHubReleaseCheck = async (): Promise<void> => {
+    if (state.updateChecking) return;
     state.updateChecking = true;
     state.latestRelease = null;
-    state.updateStatusText = 'Checking github.com/tanveer97082/Bihar-board-notes-pro...';
+    state.updateStatusText = ui(
+      'Checking github.com/tanveer97082/Bihar-board-notes-pro...',
+      'GitHub रिलीज़ जांचा जा रहा है...',
+    );
     renderApp();
     try {
       const resp = await fetch(GITHUB_LATEST_API, {
@@ -5252,9 +5298,19 @@ function bindEvents(): void {
       state.updateChecking = false;
       renderApp();
     }
+  };
+
+  document.getElementById('btnWebOtaCheck')?.addEventListener('click', () => {
+    void triggerLiveOtaSync();
+  });
+  document.getElementById('btnSettingsResetAnalytics')?.addEventListener('click', () => {
+    state.analytics = defaultAnalytics();
+    persistAnalytics();
+    state.updateStatusText = ui('Test analytics and progress have been reset.', 'टेस्ट एनालिटिक्स व प्रगति रीसेट कर दी गई है।');
+    renderApp();
   });
 
-  // Unified Update Popup (OTA + APK) with explicit Hide button + persistent Install Update Ready banner
+  // Unified App Update Center (APK + Live OTA) with explicit Hide button + persistent Install Update Ready banner
   const hideUnifiedPopup = () => {
     state.unifiedUpdateModalOpen = false;
     renderApp();
@@ -5263,6 +5319,9 @@ function bindEvents(): void {
     state.settingsModalOpen = false;
     state.unifiedUpdateModalOpen = true;
     renderApp();
+    if (!state.latestRelease && !state.updateChecking) {
+      void triggerGitHubReleaseCheck();
+    }
   });
   document.getElementById('btnHideUnifiedUpdateModal')?.addEventListener('click', hideUnifiedPopup);
   document.getElementById('btnPopupHideBtn')?.addEventListener('click', hideUnifiedPopup);
@@ -5270,10 +5329,10 @@ function bindEvents(): void {
     if (e.target === e.currentTarget) hideUnifiedPopup();
   });
   document.getElementById('btnPopupSyncOta')?.addEventListener('click', () => {
-    document.getElementById('btnWebOtaCheck')?.click();
+    void triggerLiveOtaSync();
   });
   document.getElementById('btnPopupCheckRelease')?.addEventListener('click', () => {
-    document.getElementById('btnManualGitHubCheck')?.click();
+    void triggerGitHubReleaseCheck();
   });
   const activateBackgroundApkReady = () => {
     const rel = state.latestRelease;
@@ -6729,6 +6788,43 @@ function bindEvents(): void {
   });
 }
 
+async function loadAppVersionInfo(): Promise<void> {
+  try {
+    const bridge = (window as unknown as { AndroidBridge?: { getAppVersionInfo?: () => string } }).AndroidBridge;
+    if (bridge && typeof bridge.getAppVersionInfo === 'function') {
+      const parsed = JSON.parse(bridge.getAppVersionInfo() || '{}') as Partial<AppVersionInfo>;
+      if (parsed.versionName) state.appVersion.versionName = String(parsed.versionName);
+      if (typeof parsed.versionCode === 'number') state.appVersion.versionCode = parsed.versionCode;
+      if (parsed.otaBundleVersion) state.appVersion.otaBundleVersion = String(parsed.otaBundleVersion);
+      if (typeof parsed.otaLastSyncedMs === 'number') state.appVersion.otaLastSyncedMs = parsed.otaLastSyncedMs;
+      if (parsed.readyApkTag) {
+        state.appVersion.readyApkTag = String(parsed.readyApkTag);
+        if (!state.updateReadyBannerTag) state.updateReadyBannerTag = String(parsed.readyApkTag);
+      }
+      state.appVersion.isAndroidApp = Boolean(parsed.isAndroidApp);
+    }
+  } catch {
+    // ignore AndroidBridge errors on web preview
+  }
+  try {
+    const resp = await fetch('./ota_manifest.json', { cache: 'no-store' });
+    if (resp.ok) {
+      const manifest = (await resp.json()) as {
+        bundleVersion?: string;
+        version?: string;
+        generatedAt?: string;
+        fileCount?: number;
+      };
+      const ver = manifest.bundleVersion || manifest.version || '';
+      if (ver && !state.appVersion.otaBundleVersion) state.appVersion.otaBundleVersion = ver;
+      if (manifest.generatedAt) state.appVersion.otaGeneratedAt = manifest.generatedAt;
+      if (typeof manifest.fileCount === 'number') state.appVersion.otaFileCount = manifest.fileCount;
+    }
+  } catch {
+    // ignore offline manifest fetch failure
+  }
+}
+
 async function init(): Promise<void> {
   try {
     state.subjectsIndex = normalizeSubjectsIndex(
@@ -6749,7 +6845,7 @@ async function init(): Promise<void> {
         if (state.settings.themeMode === 'system') applyDocumentTheme('system');
       });
     }
-    await Promise.all([ensureSubjectLoaded(validSub), ensureModelPapersLoaded()]);
+    await Promise.all([ensureSubjectLoaded(validSub), ensureModelPapersLoaded(), loadAppVersionInfo()]);
     renderApp();
   } catch (err) {
     const root = document.getElementById('app');

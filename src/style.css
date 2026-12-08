@@ -2795,15 +2795,16 @@ html[data-theme="amoled"] .blueprint-bar {
 
 .bs-sheet {
   width: 100%;
-  max-width: 540px;
+  max-width: min(540px, 100vw);
   max-height: 82vh;
-  background: var(--card);
+  background: #FFFFFF;
   color: var(--ink);
   border: 1px solid var(--border);
   border-radius: 18px 18px 0 0;
   display: flex;
   flex-direction: column;
   overflow: hidden;
+  box-sizing: border-box;
   box-shadow: 0 -10px 40px rgba(0, 0, 0, 0.32);
 }
 
@@ -2829,12 +2830,15 @@ html[data-theme="amoled"] .blueprint-bar {
   gap: 8px;
   padding: 8px 14px 10px;
   border-bottom: 1px solid var(--border);
+  min-width: 0;
 }
 
 .bs-title {
   font-size: 14.5px;
   font-weight: 800;
   color: var(--ink);
+  min-width: 0;
+  overflow-wrap: anywhere;
 }
 
 .bs-search-wrap {
@@ -2844,7 +2848,7 @@ html[data-theme="amoled"] .blueprint-bar {
 
 .bs-search-input {
   width: 100%;
-  min-height: 38px;
+  min-height: 42px;
   border: 1px solid var(--border);
   border-radius: 9px;
   padding: 8px 11px;
@@ -2852,6 +2856,7 @@ html[data-theme="amoled"] .blueprint-bar {
   color: var(--ink);
   font-family: inherit;
   font-size: 13px;
+  box-sizing: border-box;
 }
 
 .bs-sub-strip {
@@ -2869,6 +2874,7 @@ html[data-theme="amoled"] .blueprint-bar {
 
 .bs-sub-chip {
   flex: 0 0 auto;
+  min-height: 36px;
   border: 1px solid var(--border);
   background: var(--bg);
   color: var(--ink);
@@ -2889,11 +2895,14 @@ html[data-theme="amoled"] .blueprint-bar {
 .bs-list {
   flex: 1;
   overflow-y: auto;
+  overflow-x: hidden;
   padding: 6px 10px 12px;
 }
 
 .bs-option {
   width: 100%;
+  max-width: 100%;
+  min-width: 0;
   min-height: 44px;
   display: flex;
   align-items: center;
@@ -2910,6 +2919,8 @@ html[data-theme="amoled"] .blueprint-bar {
   font-weight: 600;
   cursor: pointer;
   margin-bottom: 3px;
+  box-sizing: border-box;
+  overflow-wrap: anywhere;
 }
 
 .bs-option:hover {
@@ -2929,6 +2940,7 @@ html[data-theme="amoled"] .blueprint-bar {
   color: var(--muted);
   font-weight: 500;
   margin-top: 2px;
+  overflow-wrap: anywhere;
 }
 
 .bs-unit-group {
@@ -2944,12 +2956,15 @@ html[data-theme="amoled"] .blueprint-bar {
   align-items: center;
   justify-content: space-between;
   gap: 8px;
-  padding: 9px 11px;
-  background: var(--card);
+  padding: 6px 11px;
+  min-height: 44px;
+  background: #FFFFFF;
 }
 
 .bs-unit-toggle {
   flex: 1;
+  min-width: 0;
+  min-height: 44px;
   display: flex;
   align-items: center;
   gap: 8px;
@@ -2961,7 +2976,8 @@ html[data-theme="amoled"] .blueprint-bar {
   font-weight: 800;
   text-align: left;
   cursor: pointer;
-  padding: 0;
+  padding: 4px 0;
+  overflow-wrap: anywhere;
 }
 
 .bs-ch-list {
@@ -2973,13 +2989,16 @@ html[data-theme="amoled"] .blueprint-bar {
   display: flex;
   align-items: center;
   gap: 10px;
-  min-height: 40px;
-  padding: 6px 8px;
+  min-height: 44px;
+  min-width: 0;
+  padding: 8px 8px;
   border-radius: 8px;
   cursor: pointer;
   font-size: 12.6px;
   font-weight: 600;
   color: var(--ink);
+  overflow-wrap: anywhere;
+  box-sizing: border-box;
 }
 
 .bs-ch-row:hover {
@@ -2987,8 +3006,8 @@ html[data-theme="amoled"] .blueprint-bar {
 }
 
 .bs-ch-row input[type="checkbox"] {
-  width: 17px;
-  height: 17px;
+  width: 18px;
+  height: 18px;
   accent-color: var(--brand);
   flex-shrink: 0;
 }
@@ -3000,16 +3019,21 @@ html[data-theme="amoled"] .blueprint-bar {
   gap: 8px;
   padding: 10px 14px;
   border-top: 1px solid var(--border);
-  background: var(--card);
+  background: #FFFFFF;
 }
 
 html[data-theme="amoled"] .bs-sheet,
-html[data-theme="amoled"] .bs-footer,
+html[data-theme="amoled"] .bs-footer {
+  background: #000000;
+  border-color: #222222;
+  color: #F8FAFC;
+}
+
 html[data-theme="amoled"] .bs-unit-head,
 html[data-theme="amoled"] .picker-trigger,
 html[data-theme="amoled"] .dash-seg-tabs-2,
 html[data-theme="amoled"] .dash-rev-shortcut {
-  background: #0A0A0A;
+  background: #121417;
   border-color: #222222;
   color: #F8FAFC;
 }
@@ -3017,7 +3041,7 @@ html[data-theme="amoled"] .dash-rev-shortcut {
 html[data-theme="amoled"] .bs-search-input,
 html[data-theme="amoled"] .bs-sub-chip,
 html[data-theme="amoled"] .bs-unit-group {
-  background: #000000;
+  background: #0A0B0D;
   border-color: #222222;
   color: #F8FAFC;
 }

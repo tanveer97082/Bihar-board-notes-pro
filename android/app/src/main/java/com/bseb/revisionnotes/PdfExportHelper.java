@@ -357,7 +357,7 @@ public final class PdfExportHelper {
     private static String sanitizePdfFileName(String raw) {
         String name = (raw == null || raw.trim().isEmpty()) ? "BSEB_Topper_Studio_Notes_A4.pdf" : raw.trim();
         name = name.replaceAll("[^A-Za-z0-9._-]", "_");
-        if (!name.toLowerCase().endsWith(".pdf")) {
+        if (!name.toLowerCase(java.util.Locale.US).endsWith(".pdf")) {
             name = name + ".pdf";
         }
         return name;

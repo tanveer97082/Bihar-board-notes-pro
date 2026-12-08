@@ -469,7 +469,8 @@ class SettingsActivity : AppCompatActivity() {
         binding.tvBackupHeading.text = if (isEn) "Backup, Restore & Storage" else "बैकअप, रिस्टोर और स्टोरेज"
         binding.tvUpdatesHeading.text = if (isEn) "Share App & Live Updates" else "ऐप शेयर करें और अपडेट"
         binding.btnShareAppApk.text = if (isEn) "📤 Share App (APK)" else "📤 ऐप शेयर करें (APK)"
-        binding.btnCheckOtaUpdates.text = if (isEn) "Check & Apply OTA Update" else "OTA अपडेट जाँचें और लागू करें"
+        binding.btnCheckOtaUpdates.text = if (isEn) "⚡ Apply Live OTA Sync" else "⚡ लाइव OTA सिंक लागू करें"
+        binding.btnCheckUpdates.text = if (isEn) "📦 App Update Center (APK)" else "📦 ऐप अपडेट सेंटर (APK)"
     }
 
     private fun shareInstalledApk() {
@@ -564,7 +565,7 @@ class SettingsActivity : AppCompatActivity() {
                 if (!isFinishing && !isDestroyed) {
                     val isEn = AppPreferences.getStudyMedium(this@SettingsActivity) == StudyMedium.ENGLISH
                     binding.btnCheckOtaUpdates.isEnabled = true
-                    binding.btnCheckOtaUpdates.text = if (isEn) "Check & Apply OTA Update" else "OTA अपडेट जाँचें और लागू करें"
+                    binding.btnCheckOtaUpdates.text = if (isEn) "⚡ Apply Live OTA Sync" else "⚡ लाइव OTA सिंक लागू करें"
                 }
             }
         }
@@ -637,8 +638,9 @@ class SettingsActivity : AppCompatActivity() {
                 }
             } finally {
                 if (!isFinishing && !isDestroyed) {
+                    val isEn = AppPreferences.getStudyMedium(this@SettingsActivity) == StudyMedium.ENGLISH
                     binding.btnCheckUpdates.isEnabled = true
-                    binding.btnCheckUpdates.text = getString(R.string.btn_check_github_updates)
+                    binding.btnCheckUpdates.text = if (isEn) "📦 App Update Center (APK)" else "📦 ऐप अपडेट सेंटर (APK)"
                 }
             }
         }

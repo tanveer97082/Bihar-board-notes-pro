@@ -8,6 +8,7 @@ const ASSETS_DIR = path.join(ROOT, 'android', 'app', 'src', 'main', 'assets');
 const ANDROID_NOTES_DIR = path.join(ASSETS_DIR, 'notes_data');
 const PUBLIC_NOTES_DIR = path.join(ROOT, 'public', 'notes_data');
 const MANIFEST_PATH = path.join(ROOT, 'ota_manifest.json');
+const PUBLIC_MANIFEST_PATH = path.join(ROOT, 'public', 'ota_manifest.json');
 const CHECK_ONLY = process.argv.includes('--check');
 
 const SUBJECT_IDS = ['biology', 'physics', 'chemistry', 'mathematics', 'hindi', 'english', 'urdu'];
@@ -173,6 +174,9 @@ function syncOrCheckOtaManifest() {
         fail(`ota_manifest.json out of date for ${f.path}. Run: npm run sync:android`);
       }
     }
+    if (!fs.existsSync(PUBLIC_MANIFEST_PATH) || sha256File(PUBLIC_MANIFEST_PATH).sha256 !== sha256File(MANIFEST_PATH).sha256) {
+      fail('public/ota_manifest.json is missing or out of sync with ota_manifest.json. Run: npm run sync:android');
+    }
     return { bundleVersion: existing.bundleVersion, fileCount: freshFiles.length, changed: false };
   }
 
@@ -210,7 +214,10 @@ function syncOrCheckOtaManifest() {
     files: freshFiles,
   };
 
-  fs.writeFileSync(MANIFEST_PATH, `${JSON.stringify(manifest, null, 2)}\n`, 'utf8');
+  const serialized = `${JSON.stringify(manifest, null, 2)}\n`;
+  fs.writeFileSync(MANIFEST_PATH, serialized, 'utf8');
+  fs.mkdirSync(path.dirname(PUBLIC_MANIFEST_PATH), { recursive: true });
+  fs.writeFileSync(PUBLIC_MANIFEST_PATH, serialized, 'utf8');
   return { bundleVersion: nextVersion, fileCount: freshFiles.length, changed };
 }
 

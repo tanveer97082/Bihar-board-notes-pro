@@ -1509,15 +1509,16 @@
     }
     .bs-sheet {
       width: 100%;
-      max-width: 560px;
+      max-width: min(560px, 100vw);
       max-height: 82vh;
-      background: var(--card);
+      background: #FFFFFF;
       color: var(--ink);
       border: 1px solid var(--border);
       border-radius: 18px 18px 0 0;
       display: flex;
       flex-direction: column;
       overflow: hidden;
+      box-sizing: border-box;
       box-shadow: 0 -10px 36px rgba(0, 0, 0, 0.35);
     }
     .bs-handle {
@@ -1535,11 +1536,14 @@
       gap: 8px;
       padding: 8px 14px 10px;
       border-bottom: 1px solid var(--border);
+      min-width: 0;
     }
     .bs-title {
       font-size: 14.5px;
       font-weight: 800;
       color: var(--ink);
+      min-width: 0;
+      overflow-wrap: anywhere;
     }
     .bs-search-wrap {
       padding: 9px 14px;
@@ -1547,7 +1551,7 @@
     }
     .bs-search-input {
       width: 100%;
-      min-height: 38px;
+      min-height: 42px;
       border: 1px solid var(--border);
       border-radius: 9px;
       padding: 8px 11px;
@@ -1555,15 +1559,19 @@
       color: var(--ink);
       font-family: inherit;
       font-size: 13px;
+      box-sizing: border-box;
     }
     .bs-list {
       flex: 1;
       overflow-y: auto;
+      overflow-x: hidden;
       padding: 6px 10px 14px;
       -webkit-overflow-scrolling: touch;
     }
     .bs-option {
       width: 100%;
+      max-width: 100%;
+      min-width: 0;
       min-height: 44px;
       display: flex;
       align-items: center;
@@ -1580,6 +1588,8 @@
       font-weight: 600;
       cursor: pointer;
       margin-bottom: 3px;
+      box-sizing: border-box;
+      overflow-wrap: anywhere;
     }
     .bs-option.selected {
       background: var(--brand-soft);
@@ -1593,6 +1603,7 @@
       color: var(--muted);
       font-weight: 500;
       margin-top: 2px;
+      overflow-wrap: anywhere;
     }
     .rev-mode-strip {
       display: grid;
@@ -1696,21 +1707,30 @@
       background: var(--danger-soft);
       color: var(--danger);
     }
-    html[data-theme="amoled"] .bs-sheet,
+    html[data-theme="amoled"] .bs-sheet {
+      background: #000000;
+      border-color: #222222;
+      color: #F8FAFC;
+    }
     html[data-theme="amoled"] .picker-trigger,
     html[data-theme="amoled"] .dash-seg-tabs-2,
     html[data-theme="amoled"] .dash-rev-shortcut,
     html[data-theme="amoled"] .rev-mode-btn {
-      background: #0A0A0A;
+      background: #121417;
       border-color: #222222;
       color: #F8FAFC;
     }
     html[data-theme="amoled"] .bs-search-input,
     html[data-theme="amoled"] .autoplay-card,
     html[data-theme="amoled"] .match-item {
-      background: #000000;
+      background: #0A0B0D;
       border-color: #222222;
       color: #F8FAFC;
+    }
+    html[data-theme="amoled"] .bs-option.selected {
+      background: #0B2524;
+      border-color: #14B8A6;
+      color: #5EEAD4;
     }
     html[data-theme="amoled"] .rev-mode-btn.active {
       background: #14B8A6;

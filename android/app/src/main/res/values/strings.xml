@@ -37,7 +37,7 @@
     <string name="theme_amoled_short">AMOLED Black</string>
     <string name="theme_light_short">Pure White</string>
     <string name="theme_system_short">System</string>
-    <string name="btn_check_github_updates">Check GitHub Releases</string>
+    <string name="btn_check_github_updates">📦 App Update Center (APK)</string>
     <string name="btn_download_install_apk">Download &amp; Install APK</string>
     <string name="btn_reset_analytics">Reset Test Analytics &amp; Clear Cache</string>
 </resources>

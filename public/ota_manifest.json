@@ -1,0 +1,585 @@
+{
+  "bundleVersion": "2026.12.07-7",
+  "generatedAt": "2026-12-08T12:11:39Z",
+  "repo": "tanveer97082/Bihar-board-notes-pro",
+  "branch": "main",
+  "fileCount": 96,
+  "files": [
+    {
+      "path": "exam_portal.html",
+      "sourcePath": "android/app/src/main/assets/exam_portal.html",
+      "sha256": "2d57bbb4360225bfccb8c7343a0dab808cda0ebef69c1c468f475503ed32cd46",
+      "size": 278648
+    },
+    {
+      "path": "notes_data/biology/ch01.json",
+      "sourcePath": "android/app/src/main/assets/notes_data/biology/ch01.json",
+      "sha256": "8ec3dbde67b94707f477b5cb0e775e9c44a95f42d830f86615fe6cd4ef1f0837",
+      "size": 163285
+    },
+    {
+      "path": "notes_data/biology/ch02.json",
+      "sourcePath": "android/app/src/main/assets/notes_data/biology/ch02.json",
+      "sha256": "a06fe601bcbcb5c3bba9beb9940690e936bcfba2702c8f59d2a01602d449743c",
+      "size": 208935
+    },
+    {
+      "path": "notes_data/biology/ch03.json",
+      "sourcePath": "android/app/src/main/assets/notes_data/biology/ch03.json",
+      "sha256": "9eed5b8674158f708e62ce9627ffefd067dfc132077c208fd5258d8def945fc5",
+      "size": 175032
+    },
+    {
+      "path": "notes_data/biology/ch04.json",
+      "sourcePath": "android/app/src/main/assets/notes_data/biology/ch04.json",
+      "sha256": "2fd5ea1da09262d3e1649e414c181469fb43ac64c567dea6c4161effc21d0491",
+      "size": 146463
+    },
+    {
+      "path": "notes_data/biology/ch05.json",
+      "sourcePath": "android/app/src/main/assets/notes_data/biology/ch05.json",
+      "sha256": "5fd40d1d405520d22fb3e2c48c3ad6d464a5908f10f757cae3fb083b57b21ab1",
+      "size": 150570
+    },
+    {
+      "path": "notes_data/biology/ch06.json",
+      "sourcePath": "android/app/src/main/assets/notes_data/biology/ch06.json",
+      "sha256": "ee3b782e022209435e8bf74c9100d5dc0e3674c5a10b87d9b7b3d752440dbb78",
+      "size": 130579
+    },
+    {
+      "path": "notes_data/biology/ch07.json",
+      "sourcePath": "android/app/src/main/assets/notes_data/biology/ch07.json",
+      "sha256": "2848286641a77f7b9182ba1a0446c02fec93ec5fb2bc12b6687cbf1011c2c086",
+      "size": 118729
+    },
+    {
+      "path": "notes_data/biology/ch08.json",
+      "sourcePath": "android/app/src/main/assets/notes_data/biology/ch08.json",
+      "sha256": "f1ee81227c353f622c9f4aca67d9afab0ccf3102bccc39b305446262ae635a19",
+      "size": 146303
+    },
+    {
+      "path": "notes_data/biology/ch09.json",
+      "sourcePath": "android/app/src/main/assets/notes_data/biology/ch09.json",
+      "sha256": "77bfd857369ee9f5badc43bd62155f67349a29bbbdcdb17d7ceb5d9f94a005eb",
+      "size": 131435
+    },
+    {
+      "path": "notes_data/biology/ch10.json",
+      "sourcePath": "android/app/src/main/assets/notes_data/biology/ch10.json",
+      "sha256": "7d9c101aa2ea4332b4a000ed73844ffe18617ccb54db8fa38e92f7a5f93eed2a",
+      "size": 121446
+    },
+    {
+      "path": "notes_data/biology/ch11.json",
+      "sourcePath": "android/app/src/main/assets/notes_data/biology/ch11.json",
+      "sha256": "0fb942da517d5e9ff2e033a6963474fcb596f2ea294db98ecdce4bcf79c31e79",
+      "size": 135269
+    },
+    {
+      "path": "notes_data/biology/ch12.json",
+      "sourcePath": "android/app/src/main/assets/notes_data/biology/ch12.json",
+      "sha256": "24c9f933aaf491796e17cd06392ec09127322c3861b54d54dd77f146494b04e4",
+      "size": 128707
+    },
+    {
+      "path": "notes_data/biology/ch13.json",
+      "sourcePath": "android/app/src/main/assets/notes_data/biology/ch13.json",
+      "sha256": "03bc6133d8917092cf42cef71f68f56042cfc24c592ba8bd8441805c07d2a18f",
+      "size": 123876
+    },
+    {
+      "path": "notes_data/biology/ch14.json",
+      "sourcePath": "android/app/src/main/assets/notes_data/biology/ch14.json",
+      "sha256": "3fcea7fe9d53c0985fbf0403eabd3462a9b3b2ef388ae1c0dcc9b6f957d36dbd",
+      "size": 115226
+    },
+    {
+      "path": "notes_data/biology/ch15.json",
+      "sourcePath": "android/app/src/main/assets/notes_data/biology/ch15.json",
+      "sha256": "61e3c51979f7b87fd58252395602e96cc5866a4035e3b63554c60ec763d1e307",
+      "size": 117317
+    },
+    {
+      "path": "notes_data/biology/ch16.json",
+      "sourcePath": "android/app/src/main/assets/notes_data/biology/ch16.json",
+      "sha256": "f79fe8483e91bf82e1655a465c39b32f39ad89edd1de7093b41560b539241b69",
+      "size": 119347
+    },
+    {
+      "path": "notes_data/chemistry/ch01.json",
+      "sourcePath": "android/app/src/main/assets/notes_data/chemistry/ch01.json",
+      "sha256": "cb504a568097712b756fff448fd0014d057e38941532687035b548cc802ae771",
+      "size": 74255
+    },
+    {
+      "path": "notes_data/chemistry/ch02.json",
+      "sourcePath": "android/app/src/main/assets/notes_data/chemistry/ch02.json",
+      "sha256": "92ded68b4a51e67a3d91a106cc1ea7ccddb032e9bf2d0193316dfc6d2920bcac",
+      "size": 72595
+    },
+    {
+      "path": "notes_data/chemistry/ch03.json",
+      "sourcePath": "android/app/src/main/assets/notes_data/chemistry/ch03.json",
+      "sha256": "8ab09227bd0e7fcc74a8b3320feff7c011d6d4a4b985fe701ae866542ee7e416",
+      "size": 72154
+    },
+    {
+      "path": "notes_data/chemistry/ch04.json",
+      "sourcePath": "android/app/src/main/assets/notes_data/chemistry/ch04.json",
+      "sha256": "16b4250e436f621f35bdc415be29c1235daa9c7311cfff485f6151cbdfaa3fe7",
+      "size": 69366
+    },
+    {
+      "path": "notes_data/chemistry/ch05.json",
+      "sourcePath": "android/app/src/main/assets/notes_data/chemistry/ch05.json",
+      "sha256": "5fa255db390f24cfa27ee4ee8a9f7361c0f8e28cb644ba9546b88fef1dd54056",
+      "size": 70053
+    },
+    {
+      "path": "notes_data/chemistry/ch06.json",
+      "sourcePath": "android/app/src/main/assets/notes_data/chemistry/ch06.json",
+      "sha256": "aab6df01039dca0b62cf53572623522e46f2f7f820eea6123d21fc3111e66624",
+      "size": 71290
+    },
+    {
+      "path": "notes_data/chemistry/ch07.json",
+      "sourcePath": "android/app/src/main/assets/notes_data/chemistry/ch07.json",
+      "sha256": "292e1105c27f564d46d4e39238f48159b3bd699c4e5d7bad64c146c5ed995d93",
+      "size": 75171
+    },
+    {
+      "path": "notes_data/chemistry/ch08.json",
+      "sourcePath": "android/app/src/main/assets/notes_data/chemistry/ch08.json",
+      "sha256": "20e9c9dd9072420b233e456edbaeddff4d32e23da7be1ddaa888300dac5c9488",
+      "size": 70370
+    },
+    {
+      "path": "notes_data/chemistry/ch09.json",
+      "sourcePath": "android/app/src/main/assets/notes_data/chemistry/ch09.json",
+      "sha256": "7e266349b69fc01e925b07e4acfc8f2d27080c85eaa4e0d8b5c5d227da90d2f9",
+      "size": 72499
+    },
+    {
+      "path": "notes_data/chemistry/ch10.json",
+      "sourcePath": "android/app/src/main/assets/notes_data/chemistry/ch10.json",
+      "sha256": "9ccf9c599c6bb77eb743057e523da2226b4e991ce73cb21e88970b1ac2595629",
+      "size": 69862
+    },
+    {
+      "path": "notes_data/chemistry/ch11.json",
+      "sourcePath": "android/app/src/main/assets/notes_data/chemistry/ch11.json",
+      "sha256": "77160859fcedaf388f5a5d85a92d38a4fbc38fa78eeba186c633a576c3f72a58",
+      "size": 69184
+    },
+    {
+      "path": "notes_data/chemistry/ch12.json",
+      "sourcePath": "android/app/src/main/assets/notes_data/chemistry/ch12.json",
+      "sha256": "462faa56c8b564610d04e8c72d64530e6822e950c81e486f3ddfa4c6abeb9b50",
+      "size": 68507
+    },
+    {
+      "path": "notes_data/chemistry/ch13.json",
+      "sourcePath": "android/app/src/main/assets/notes_data/chemistry/ch13.json",
+      "sha256": "d98ae499efaa19eacf9f64fc52e436285fdcd70ded6466c969791de21f8c5eeb",
+      "size": 67791
+    },
+    {
+      "path": "notes_data/chemistry/ch14.json",
+      "sourcePath": "android/app/src/main/assets/notes_data/chemistry/ch14.json",
+      "sha256": "459629a18990d95c4db7c00b263082ffa3dac6fa3403a6c652d7099841ac067c",
+      "size": 69828
+    },
+    {
+      "path": "notes_data/chemistry/ch15.json",
+      "sourcePath": "android/app/src/main/assets/notes_data/chemistry/ch15.json",
+      "sha256": "6edd6ee911396fd512b3354e87c29c2634902ed1c3af37e2de68de6a5a29e368",
+      "size": 71026
+    },
+    {
+      "path": "notes_data/chemistry/ch16.json",
+      "sourcePath": "android/app/src/main/assets/notes_data/chemistry/ch16.json",
+      "sha256": "2dc9126ab0312d254430ceddd588da38cebd176012bb602cb5d20b26646ab565",
+      "size": 76966
+    },
+    {
+      "path": "notes_data/english/ch01.json",
+      "sourcePath": "android/app/src/main/assets/notes_data/english/ch01.json",
+      "sha256": "5f80b69010342879102a9255b9aaf326c93c693179d346f218abd46457755250",
+      "size": 51202
+    },
+    {
+      "path": "notes_data/english/ch02.json",
+      "sourcePath": "android/app/src/main/assets/notes_data/english/ch02.json",
+      "sha256": "511eec67892a34787ec67386b541c28e562a5ceb757a1941e4e1a20f963f7ea8",
+      "size": 51162
+    },
+    {
+      "path": "notes_data/english/ch03.json",
+      "sourcePath": "android/app/src/main/assets/notes_data/english/ch03.json",
+      "sha256": "b864075999be1dbc579a132e4f239edb0c6a3ad38be6db163de97f7a8e90e08a",
+      "size": 48808
+    },
+    {
+      "path": "notes_data/english/ch04.json",
+      "sourcePath": "android/app/src/main/assets/notes_data/english/ch04.json",
+      "sha256": "5a2734dd65843effd55d4a6cc04eec2a3cf37b69bc3cb050cfbd0ab6f241ca37",
+      "size": 52272
+    },
+    {
+      "path": "notes_data/english/ch05.json",
+      "sourcePath": "android/app/src/main/assets/notes_data/english/ch05.json",
+      "sha256": "206e3654756b26ea41f69af6ebaf038a6274195562bfbe32f96666281ee01ba2",
+      "size": 52716
+    },
+    {
+      "path": "notes_data/english/ch06.json",
+      "sourcePath": "android/app/src/main/assets/notes_data/english/ch06.json",
+      "sha256": "e0f2df75198530660047e39b5cf44d6b3569eea8928724a428f2b8d37bf844ab",
+      "size": 56249
+    },
+    {
+      "path": "notes_data/hindi/ch01.json",
+      "sourcePath": "android/app/src/main/assets/notes_data/hindi/ch01.json",
+      "sha256": "06f37dd06ba9c32a1f51f1cd3c927e1fc86254237353f73f90de4d72ae326923",
+      "size": 90694
+    },
+    {
+      "path": "notes_data/hindi/ch02.json",
+      "sourcePath": "android/app/src/main/assets/notes_data/hindi/ch02.json",
+      "sha256": "311daab15b1eae3b04ef820be5eab09834e0ba5a32f07bbff1b8f94bc6a05e1b",
+      "size": 84125
+    },
+    {
+      "path": "notes_data/hindi/ch03.json",
+      "sourcePath": "android/app/src/main/assets/notes_data/hindi/ch03.json",
+      "sha256": "c51ecf59d10399e4b9f4520001e34f5e37c3f9c5ae93d21cf98ec20d124822fd",
+      "size": 79423
+    },
+    {
+      "path": "notes_data/hindi/ch04.json",
+      "sourcePath": "android/app/src/main/assets/notes_data/hindi/ch04.json",
+      "sha256": "b375c94a092ef1980f7eaae7cbcf954c51d81727ea731e2f8495d207c9349e9f",
+      "size": 86815
+    },
+    {
+      "path": "notes_data/hindi/ch05.json",
+      "sourcePath": "android/app/src/main/assets/notes_data/hindi/ch05.json",
+      "sha256": "3cca99ed36a2d6046e9a000f3eec7c380238b42f5cc00e8c7bf60245f510d200",
+      "size": 68042
+    },
+    {
+      "path": "notes_data/hindi/ch06.json",
+      "sourcePath": "android/app/src/main/assets/notes_data/hindi/ch06.json",
+      "sha256": "f2dfff9113d99c95a3d84d22c7ae32bd961926daa2ff6957e4652c49f221ede5",
+      "size": 80796
+    },
+    {
+      "path": "notes_data/mathematics/ch01.json",
+      "sourcePath": "android/app/src/main/assets/notes_data/mathematics/ch01.json",
+      "sha256": "22f87f9b745c26f8a10281389bb15f9c530c9066d46ffd23abf2ffba086aa522",
+      "size": 63179
+    },
+    {
+      "path": "notes_data/mathematics/ch02.json",
+      "sourcePath": "android/app/src/main/assets/notes_data/mathematics/ch02.json",
+      "sha256": "e90e4ccb57b04ace1918494a1bbfdeab6603d0661c3527f1fef4d2ff9180b1bc",
+      "size": 54127
+    },
+    {
+      "path": "notes_data/mathematics/ch03.json",
+      "sourcePath": "android/app/src/main/assets/notes_data/mathematics/ch03.json",
+      "sha256": "baa373fff63bac80e63404c01376047e5d376ba7d1de7c254e064e8679270529",
+      "size": 56495
+    },
+    {
+      "path": "notes_data/mathematics/ch04.json",
+      "sourcePath": "android/app/src/main/assets/notes_data/mathematics/ch04.json",
+      "sha256": "cc0914b05ff668a9a3dd4d74bad0e7562f174d7bd66ae38212689b9ff91d8ef8",
+      "size": 54278
+    },
+    {
+      "path": "notes_data/mathematics/ch05.json",
+      "sourcePath": "android/app/src/main/assets/notes_data/mathematics/ch05.json",
+      "sha256": "49030e65c03a6efad15f6a978aa0f6a2b249f5c6adf1a54699972d0c14ce1ce3",
+      "size": 51785
+    },
+    {
+      "path": "notes_data/mathematics/ch06.json",
+      "sourcePath": "android/app/src/main/assets/notes_data/mathematics/ch06.json",
+      "sha256": "1651270b34114a3c26721a737f8408ef12bec0630c150eb7710fa4d1dfc86bef",
+      "size": 55950
+    },
+    {
+      "path": "notes_data/mathematics/ch07.json",
+      "sourcePath": "android/app/src/main/assets/notes_data/mathematics/ch07.json",
+      "sha256": "d230209d70b004877308b0b92afdc3715d3dd5cf7c0c38dc7b81aec51e818485",
+      "size": 54376
+    },
+    {
+      "path": "notes_data/mathematics/ch08.json",
+      "sourcePath": "android/app/src/main/assets/notes_data/mathematics/ch08.json",
+      "sha256": "fb69da64cf1e573809d188eede04eb267e171f4756975822b7519ecf90bde7a4",
+      "size": 56009
+    },
+    {
+      "path": "notes_data/mathematics/ch09.json",
+      "sourcePath": "android/app/src/main/assets/notes_data/mathematics/ch09.json",
+      "sha256": "930b49c60c6dd68ed5e1230cfb0692e02bd9a29482c718fb9db48ad630d35d29",
+      "size": 55911
+    },
+    {
+      "path": "notes_data/mathematics/ch10.json",
+      "sourcePath": "android/app/src/main/assets/notes_data/mathematics/ch10.json",
+      "sha256": "03cbd340e96281407ed82f7154b5968cfe728faf4cf8763387ed01bfc8464115",
+      "size": 55954
+    },
+    {
+      "path": "notes_data/mathematics/ch11.json",
+      "sourcePath": "android/app/src/main/assets/notes_data/mathematics/ch11.json",
+      "sha256": "9310a807cd9b719203493129eda5db11652a5f9ed44ed1aa2e6a53c2e522b8d9",
+      "size": 57629
+    },
+    {
+      "path": "notes_data/mathematics/ch12.json",
+      "sourcePath": "android/app/src/main/assets/notes_data/mathematics/ch12.json",
+      "sha256": "d28517795d809296dfcac06113156562335e0d21ed5478d16ec7ec6a45388c4b",
+      "size": 63201
+    },
+    {
+      "path": "notes_data/mathematics/ch13.json",
+      "sourcePath": "android/app/src/main/assets/notes_data/mathematics/ch13.json",
+      "sha256": "6712bf63debfb0230ef59d9a826f38d328738ef6cab8f12a95bd2f604cfd0cf0",
+      "size": 59098
+    },
+    {
+      "path": "notes_data/model_papers/biology.json",
+      "sourcePath": "android/app/src/main/assets/notes_data/model_papers/biology.json",
+      "sha256": "94dcc7a799a20ed0e1573466be3fc9f688ac2813dd3b86ffa9cdf0f16efe08f2",
+      "size": 1340556
+    },
+    {
+      "path": "notes_data/model_papers/chemistry.json",
+      "sourcePath": "android/app/src/main/assets/notes_data/model_papers/chemistry.json",
+      "sha256": "3f4301abcb6ee82254ecd74348407ffa1168df3fa8a2de7125d1836698dbcc03",
+      "size": 1038440
+    },
+    {
+      "path": "notes_data/model_papers/english.json",
+      "sourcePath": "android/app/src/main/assets/notes_data/model_papers/english.json",
+      "sha256": "f9daba6ccd61fbdaadc099fc622848ce6d8d5ea8a6b5161fba1d41babda006ea",
+      "size": 1259121
+    },
+    {
+      "path": "notes_data/model_papers/hindi.json",
+      "sourcePath": "android/app/src/main/assets/notes_data/model_papers/hindi.json",
+      "sha256": "f707f161fe6e70d5f05c8cf606d887608f631bbf3c232a14abff252f20da6f5d",
+      "size": 1314948
+    },
+    {
+      "path": "notes_data/model_papers/index.json",
+      "sourcePath": "android/app/src/main/assets/notes_data/model_papers/index.json",
+      "sha256": "b52584b144216cc74ff0a291500e3f213272759ab110c5dad5ac4d14326fab5d",
+      "size": 57982
+    },
+    {
+      "path": "notes_data/model_papers/mathematics.json",
+      "sourcePath": "android/app/src/main/assets/notes_data/model_papers/mathematics.json",
+      "sha256": "6a021693af325aa349fa2a7e22ec8d59b4902a7efbbee7aac9a6810c1f0c2ac9",
+      "size": 1156607
+    },
+    {
+      "path": "notes_data/model_papers/physics.json",
+      "sourcePath": "android/app/src/main/assets/notes_data/model_papers/physics.json",
+      "sha256": "2a24457fa9f3dad0d20f0f37b2bc7f060acc4f5fba072349befbf85c0da85c69",
+      "size": 1138393
+    },
+    {
+      "path": "notes_data/model_papers/urdu.json",
+      "sourcePath": "android/app/src/main/assets/notes_data/model_papers/urdu.json",
+      "sha256": "cede62b326d5ce7828cd5b16de47f3037528bda0b45e6b9f77572f5f44d5e8bd",
+      "size": 1527289
+    },
+    {
+      "path": "notes_data/physics/ch01.json",
+      "sourcePath": "android/app/src/main/assets/notes_data/physics/ch01.json",
+      "sha256": "d25333dfb2a08cce4656c2fdbca5041deb5dcf92ab7d5a9224663c88a3159a83",
+      "size": 123821
+    },
+    {
+      "path": "notes_data/physics/ch02.json",
+      "sourcePath": "android/app/src/main/assets/notes_data/physics/ch02.json",
+      "sha256": "58e02d7210af6260c56c0ffb9698879b328e193004a70f62813239198fa8eb90",
+      "size": 111132
+    },
+    {
+      "path": "notes_data/physics/ch03.json",
+      "sourcePath": "android/app/src/main/assets/notes_data/physics/ch03.json",
+      "sha256": "0e8b48e0da871852c1f88eed25b8838616effd17f81b76ee0346840b3a49c78a",
+      "size": 107072
+    },
+    {
+      "path": "notes_data/physics/ch04.json",
+      "sourcePath": "android/app/src/main/assets/notes_data/physics/ch04.json",
+      "sha256": "65851888007a387da092418fd678f96ae2c1c7529f5162592c94d0bc7476ddec",
+      "size": 93515
+    },
+    {
+      "path": "notes_data/physics/ch05.json",
+      "sourcePath": "android/app/src/main/assets/notes_data/physics/ch05.json",
+      "sha256": "6ccf7623d2196149ffeda4c4ff9bb5dae5f6e908df856d38395fd3edb9c68f26",
+      "size": 102414
+    },
+    {
+      "path": "notes_data/physics/ch06.json",
+      "sourcePath": "android/app/src/main/assets/notes_data/physics/ch06.json",
+      "sha256": "aab8cd73bd1cc30a27197a8f2ff9ee06efcd08c581925ea3d4757299406e6f24",
+      "size": 101652
+    },
+    {
+      "path": "notes_data/physics/ch07.json",
+      "sourcePath": "android/app/src/main/assets/notes_data/physics/ch07.json",
+      "sha256": "0be0ef1370a35943d80582ac5efa41086b2f2e6010942074fb2417c6cd67b3ac",
+      "size": 97682
+    },
+    {
+      "path": "notes_data/physics/ch08.json",
+      "sourcePath": "android/app/src/main/assets/notes_data/physics/ch08.json",
+      "sha256": "7f9ad8d0ffbf0f672979f32647d566eed77b76ab46ade40f25c823fe3d5a8a1a",
+      "size": 93774
+    },
+    {
+      "path": "notes_data/physics/ch09.json",
+      "sourcePath": "android/app/src/main/assets/notes_data/physics/ch09.json",
+      "sha256": "976258da50300ea3c328ff758bd163e42cd6fdc08a9bbe339e937559ba601190",
+      "size": 93397
+    },
+    {
+      "path": "notes_data/physics/ch10.json",
+      "sourcePath": "android/app/src/main/assets/notes_data/physics/ch10.json",
+      "sha256": "e73b27c35e2a785fa6106f308312437aa90d7b0b6888429a6efab5a2e271e6f7",
+      "size": 91293
+    },
+    {
+      "path": "notes_data/physics/ch11.json",
+      "sourcePath": "android/app/src/main/assets/notes_data/physics/ch11.json",
+      "sha256": "902c07243ec8caf58bfe2419c62e2d12b8971c06213c4f508cab78348973dd9b",
+      "size": 86963
+    },
+    {
+      "path": "notes_data/physics/ch12.json",
+      "sourcePath": "android/app/src/main/assets/notes_data/physics/ch12.json",
+      "sha256": "1d10d2c39c54c89519ec7276b247f4807e3affe3c3cc19d7f2b69728c488478a",
+      "size": 77716
+    },
+    {
+      "path": "notes_data/physics/ch13.json",
+      "sourcePath": "android/app/src/main/assets/notes_data/physics/ch13.json",
+      "sha256": "37bbd87fd00fd165fa988b02873611bae445ad3e019b160e9e10ca1dafa78a07",
+      "size": 78508
+    },
+    {
+      "path": "notes_data/physics/ch14.json",
+      "sourcePath": "android/app/src/main/assets/notes_data/physics/ch14.json",
+      "sha256": "8c7bf922929e62b9acaf0cd2b000f89fb570591d6f2c440aaab7d19c597ff403",
+      "size": 80769
+    },
+    {
+      "path": "notes_data/physics/ch15.json",
+      "sourcePath": "android/app/src/main/assets/notes_data/physics/ch15.json",
+      "sha256": "5f83b49f7d687f1c092869811d0da9025c890ae5fbaa932a86f5384513e16570",
+      "size": 77509
+    },
+    {
+      "path": "notes_data/practice_bank/biology.json",
+      "sourcePath": "android/app/src/main/assets/notes_data/practice_bank/biology.json",
+      "sha256": "441af3abdc331ca18ed3da2fb161c6d261f29c7a85560bb9ef31dc0853d2118e",
+      "size": 86174
+    },
+    {
+      "path": "notes_data/practice_bank/chemistry.json",
+      "sourcePath": "android/app/src/main/assets/notes_data/practice_bank/chemistry.json",
+      "sha256": "a6769e35e369a55ebcfd0e1983ce651cc17cc5da88fada5ebf35bd133affb07f",
+      "size": 65421
+    },
+    {
+      "path": "notes_data/practice_bank/english.json",
+      "sourcePath": "android/app/src/main/assets/notes_data/practice_bank/english.json",
+      "sha256": "6aca19541d1819223178df0552f4bdc4db63f23423720d02e7f7a025e56c9175",
+      "size": 119761
+    },
+    {
+      "path": "notes_data/practice_bank/hindi.json",
+      "sourcePath": "android/app/src/main/assets/notes_data/practice_bank/hindi.json",
+      "sha256": "38d1209349c09483f0ac4ae2c039625192812b4ce4fde59581a48cf5d1b7d660",
+      "size": 122996
+    },
+    {
+      "path": "notes_data/practice_bank/mathematics.json",
+      "sourcePath": "android/app/src/main/assets/notes_data/practice_bank/mathematics.json",
+      "sha256": "7706e7ee1a1d4c6a01b6cb668d5753e19cbf5dc6443f6eb82ea6adf4e99b237f",
+      "size": 51044
+    },
+    {
+      "path": "notes_data/practice_bank/physics.json",
+      "sourcePath": "android/app/src/main/assets/notes_data/practice_bank/physics.json",
+      "sha256": "de77b1b54774999d9bc7326ed5a213f86ecf27c1f80294a01f843fc56df7c1da",
+      "size": 74699
+    },
+    {
+      "path": "notes_data/practice_bank/urdu.json",
+      "sourcePath": "android/app/src/main/assets/notes_data/practice_bank/urdu.json",
+      "sha256": "2fa1b9960e71dfcb4b22bbb7c06d1f18d7b6eb816cef79e5f15641b0cc602759",
+      "size": 143606
+    },
+    {
+      "path": "notes_data/subject_physics.json",
+      "sourcePath": "android/app/src/main/assets/notes_data/subject_physics.json",
+      "sha256": "d3d3258fdede60679f8e3985dd52d6013e07a422888225dceadd4e642234778f",
+      "size": 480168
+    },
+    {
+      "path": "notes_data/subjects_index.json",
+      "sourcePath": "android/app/src/main/assets/notes_data/subjects_index.json",
+      "sha256": "f846b4ff17ca608c9198c99c703ca1028e5c856ff51189ba879380a7972f03c0",
+      "size": 26367
+    },
+    {
+      "path": "notes_data/urdu/ch01.json",
+      "sourcePath": "android/app/src/main/assets/notes_data/urdu/ch01.json",
+      "sha256": "90b36ebfcb6665b0e7ed884f69a51787cd2abb528e236714bf9c4cb1639141cf",
+      "size": 60992
+    },
+    {
+      "path": "notes_data/urdu/ch02.json",
+      "sourcePath": "android/app/src/main/assets/notes_data/urdu/ch02.json",
+      "sha256": "85823efca6d4ec56d38d93f2e3175e7827c2aec6405700a80ea863eb669b9962",
+      "size": 57980
+    },
+    {
+      "path": "notes_data/urdu/ch03.json",
+      "sourcePath": "android/app/src/main/assets/notes_data/urdu/ch03.json",
+      "sha256": "a7c5b429f6ae9e18ec5cc7821de752c4d06ef809810c9c4bb50be8105db86170",
+      "size": 62752
+    },
+    {
+      "path": "notes_data/urdu/ch04.json",
+      "sourcePath": "android/app/src/main/assets/notes_data/urdu/ch04.json",
+      "sha256": "67a36d8770afdd90598901aeb0f75d5aee835a6d2e6ab8e036a196a25c439d3f",
+      "size": 59706
+    },
+    {
+      "path": "notes_data/urdu/ch05.json",
+      "sourcePath": "android/app/src/main/assets/notes_data/urdu/ch05.json",
+      "sha256": "b515971519368c10863d90885ab8d4d12d1e69e2e8d1560e53224a327a8d2ccf",
+      "size": 61846
+    },
+    {
+      "path": "notes_data/urdu/ch06.json",
+      "sourcePath": "android/app/src/main/assets/notes_data/urdu/ch06.json",
+      "sha256": "d7ef00de128413ca9c194b3cb550be60e2644fa7c0bac2493a4f6f331b4f8927",
+      "size": 71988
+    }
+  ]
+}
