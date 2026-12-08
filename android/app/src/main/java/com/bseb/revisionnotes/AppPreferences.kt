@@ -8,6 +8,9 @@ import org.json.JSONObject
 enum class AppThemeMode(val prefValue: String) {
     AMOLED_DARK("amoled"),
     LIGHT("light"),
+    SEPIA("sepia"),
+    NAVY("navy"),
+    FOREST("forest"),
     SYSTEM("system");
 
     companion object {
@@ -106,6 +109,9 @@ object AppPreferences {
     private const val KEY_KEEP_SCREEN_AWAKE = "keep_screen_awake"
     private const val KEY_DEFAULT_PRACTICE_MODE = "default_practice_mode"
     private const val KEY_HAPTIC_FEEDBACK = "haptic_feedback"
+    private const val KEY_CUSTOM_ACCENT_HEX = "custom_accent_hex"
+    private const val KEY_UI_SCALE = "ui_scale_factor"
+    private const val KEY_ENABLED_SUBJECTS_JSON = "enabled_subjects_v1"
     private val CORE_SUBJECT_IDS = setOf("biology", "physics", "chemistry", "mathematics", "hindi", "english", "urdu")
     private val MEDIUM_SWITCHABLE_SUBJECTS = setOf("biology", "physics", "chemistry", "mathematics")
 
@@ -127,22 +133,98 @@ object AppPreferences {
         )
 
     fun setActiveLanguageSubject(context: Context, lang: ActiveLanguageSubject) {
-        val editor = prefs(context).edit().putString(KEY_ACTIVE_LANGUAGE_SUBJECT, lang.prefValue)
-        val currentDefault = prefs(context).getString(KEY_DEFAULT_SUBJECT, "biology") ?: "biology"
+        val currentEnabled = getEnabledSubjects(context).toMutableSet()
         val disabledId = if (lang == ActiveLanguageSubject.URDU) "hindi" else "urdu"
+        currentEnabled.remove(disabledId)
+        currentEnabled.add(lang.prefValue)
+        val arr = org.json.JSONArray()
+        currentEnabled.forEach { arr.put(it) }
+        val editor = prefs(context).edit()
+            .putString(KEY_ACTIVE_LANGUAGE_SUBJECT, lang.prefValue)
+            .putString(KEY_ENABLED_SUBJECTS_JSON, arr.toString())
+        val currentDefault = prefs(context).getString(KEY_DEFAULT_SUBJECT, "biology") ?: "biology"
         if (currentDefault == disabledId) {
             editor.putString(KEY_DEFAULT_SUBJECT, lang.prefValue)
         }
         editor.apply()
     }
 
-    fun isSubjectEnabled(context: Context, subjectId: String): Boolean {
-        val activeLang = getActiveLanguageSubject(context)
-        return when (subjectId) {
-            "hindi" -> activeLang == ActiveLanguageSubject.HINDI
-            "urdu" -> activeLang == ActiveLanguageSubject.URDU
-            else -> true
+    fun getEnabledSubjects(context: Context): Set<String> {
+        val raw = prefs(context).getString(KEY_ENABLED_SUBJECTS_JSON, "").orEmpty()
+        if (raw.isNotBlank()) {
+            try {
+                val arr = org.json.JSONArray(raw)
+                val set = LinkedHashSet<String>()
+                for (i in 0 until arr.length()) {
+                    val id = arr.optString(i)
+                    if (id in CORE_SUBJECT_IDS) set.add(id)
+                }
+                if (set.isNotEmpty()) return set
+            } catch (_: Exception) {
+                // Fall back to default set below
+            }
         }
+        val activeLang = getActiveLanguageSubject(context).prefValue
+        return linkedSetOf("biology", "physics", "chemistry", "mathematics", "english", activeLang)
+    }
+
+    fun getEnabledSubjectsJson(context: Context): String {
+        val arr = org.json.JSONArray()
+        getEnabledSubjects(context).forEach { arr.put(it) }
+        return arr.toString()
+    }
+
+    fun setEnabledSubjects(context: Context, subjects: Set<String>) {
+        val clean = subjects.filter { it in CORE_SUBJECT_IDS }.toMutableSet()
+        if (clean.isEmpty()) clean.add("biology")
+        val arr = org.json.JSONArray()
+        clean.forEach { arr.put(it) }
+        val editor = prefs(context).edit().putString(KEY_ENABLED_SUBJECTS_JSON, arr.toString())
+        if ("urdu" in clean && "hindi" !in clean) {
+            editor.putString(KEY_ACTIVE_LANGUAGE_SUBJECT, ActiveLanguageSubject.URDU.prefValue)
+        } else if ("hindi" in clean && "urdu" !in clean) {
+            editor.putString(KEY_ACTIVE_LANGUAGE_SUBJECT, ActiveLanguageSubject.HINDI.prefValue)
+        }
+        val currentDefault = prefs(context).getString(KEY_DEFAULT_SUBJECT, "biology") ?: "biology"
+        if (currentDefault !in clean) {
+            editor.putString(KEY_DEFAULT_SUBJECT, clean.first())
+        }
+        editor.apply()
+    }
+
+    fun isSubjectEnabled(context: Context, subjectId: String): Boolean {
+        return subjectId in getEnabledSubjects(context)
+    }
+
+    fun getCustomAccentHex(context: Context): String {
+        val raw = prefs(context).getString(KEY_CUSTOM_ACCENT_HEX, "").orEmpty().trim()
+        return if (Regex("^#[0-9A-Fa-f]{6}$").matches(raw)) raw else ""
+    }
+
+    fun setCustomAccentHex(context: Context, hex: String) {
+        val trimmed = hex.trim()
+        val clean = if (Regex("^#[0-9A-Fa-f]{6}$").matches(trimmed)) trimmed else ""
+        prefs(context).edit().putString(KEY_CUSTOM_ACCENT_HEX, clean).apply()
+    }
+
+    fun getUiScale(context: Context): Float {
+        val v = prefs(context).getFloat(KEY_UI_SCALE, 1.0f)
+        return when {
+            v <= 0.94f -> 0.9f
+            v >= 1.19f -> 1.25f
+            v >= 1.06f -> 1.12f
+            else -> 1.0f
+        }
+    }
+
+    fun setUiScale(context: Context, scale: Float) {
+        val snapped = when {
+            scale <= 0.94f -> 0.9f
+            scale >= 1.19f -> 1.25f
+            scale >= 1.06f -> 1.12f
+            else -> 1.0f
+        }
+        prefs(context).edit().putFloat(KEY_UI_SCALE, snapped).apply()
     }
 
     fun isHandwrittenFontEnabled(context: Context): Boolean =
@@ -327,8 +409,8 @@ object AppPreferences {
 
     fun applyNightMode(mode: AppThemeMode) {
         val delegateMode = when (mode) {
-            AppThemeMode.AMOLED_DARK -> AppCompatDelegate.MODE_NIGHT_YES
-            AppThemeMode.LIGHT -> AppCompatDelegate.MODE_NIGHT_NO
+            AppThemeMode.AMOLED_DARK, AppThemeMode.NAVY, AppThemeMode.FOREST -> AppCompatDelegate.MODE_NIGHT_YES
+            AppThemeMode.LIGHT, AppThemeMode.SEPIA -> AppCompatDelegate.MODE_NIGHT_NO
             AppThemeMode.SYSTEM -> AppCompatDelegate.MODE_NIGHT_FOLLOW_SYSTEM
         }
         if (AppCompatDelegate.getDefaultNightMode() != delegateMode) {
@@ -336,10 +418,20 @@ object AppPreferences {
         }
     }
 
+    fun getResolvedThemeKey(context: Context): String {
+        return when (val m = getThemeMode(context)) {
+            AppThemeMode.SYSTEM -> {
+                val nightFlags = context.resources.configuration.uiMode and Configuration.UI_MODE_NIGHT_MASK
+                if (nightFlags == Configuration.UI_MODE_NIGHT_YES) "amoled" else "light"
+            }
+            else -> m.prefValue
+        }
+    }
+
     fun isDarkThemeActive(context: Context): Boolean {
         return when (getThemeMode(context)) {
-            AppThemeMode.AMOLED_DARK -> true
-            AppThemeMode.LIGHT -> false
+            AppThemeMode.AMOLED_DARK, AppThemeMode.NAVY, AppThemeMode.FOREST -> true
+            AppThemeMode.LIGHT, AppThemeMode.SEPIA -> false
             AppThemeMode.SYSTEM -> {
                 val nightFlags = context.resources.configuration.uiMode and Configuration.UI_MODE_NIGHT_MASK
                 nightFlags == Configuration.UI_MODE_NIGHT_YES
@@ -497,6 +589,9 @@ object AppPreferences {
         put("completedChapters", JSONObject(getCompletedChaptersJson(context)))
         put("preferences", JSONObject().apply {
             put("theme", getThemeMode(context).prefValue)
+            put("accentColor", getCustomAccentHex(context))
+            put("uiScale", getUiScale(context).toDouble())
+            put("enabledSubjects", org.json.JSONArray(getEnabledSubjectsJson(context)))
             put("defaultSubject", getDefaultSubjectId(context))
             put("defaultPrintPreset", getDefaultPrintPreset(context).prefValue)
             put("pdfFooterLabel", getPdfFooterLabel(context))
@@ -551,9 +646,34 @@ object AppPreferences {
             .putString(KEY_STUDY_MEDIUM, StudyMedium.fromPref(saved.optString("studyMedium", "hi")).prefValue)
             .putBoolean(KEY_USE_HANDWRITTEN_FONT, saved.optBoolean("useHandwrittenFont", false))
             .putString(KEY_PYQ_FILTER_MODE, PyqFilterMode.fromPref(saved.optString("pyqFilterMode", "all")).prefValue)
-        when (saved.optString("theme")) {
-            AppThemeMode.AMOLED_DARK.prefValue, AppThemeMode.SYSTEM.prefValue, AppThemeMode.LIGHT.prefValue ->
-                editor.putString(KEY_THEME_MODE, saved.optString("theme"))
+        val restoredTheme = saved.optString("theme")
+        if (AppThemeMode.entries.any { it.prefValue == restoredTheme }) {
+            editor.putString(KEY_THEME_MODE, restoredTheme)
+        }
+        val restoredAccent = saved.optString("accentColor", "").trim()
+        if (restoredAccent.isEmpty() || Regex("^#[0-9A-Fa-f]{6}$").matches(restoredAccent)) {
+            editor.putString(KEY_CUSTOM_ACCENT_HEX, restoredAccent)
+        }
+        if (saved.has("uiScale")) {
+            val sc = saved.optDouble("uiScale", 1.0).toFloat()
+            val snapped = when {
+                sc <= 0.94f -> 0.9f
+                sc >= 1.19f -> 1.25f
+                sc >= 1.06f -> 1.12f
+                else -> 1.0f
+            }
+            editor.putFloat(KEY_UI_SCALE, snapped)
+        }
+        val restoredSubjects = saved.optJSONArray("enabledSubjects")
+        if (restoredSubjects != null && restoredSubjects.length() > 0) {
+            val clean = org.json.JSONArray()
+            for (i in 0 until restoredSubjects.length()) {
+                val id = restoredSubjects.optString(i)
+                if (id in CORE_SUBJECT_IDS) clean.put(id)
+            }
+            if (clean.length() > 0) {
+                editor.putString(KEY_ENABLED_SUBJECTS_JSON, clean.toString())
+            }
         }
         editor.apply()
     }

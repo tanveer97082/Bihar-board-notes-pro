@@ -49,6 +49,60 @@
       --danger-soft: #2E0B0B;
     }
 
+    html[data-theme="sepia"] {
+      --brand: #9A3412;
+      --brand-dark: #7C2D12;
+      --brand-soft: #EFE6D5;
+      --bg: #F5EFE2;
+      --card: #FCF8EE;
+      --surface-subtle: #F0E7D6;
+      --ink: #2C241B;
+      --muted: #6B5B4A;
+      --border: #DDD0B8;
+      --ok: #15803D;
+      --ok-soft: #E8F5E9;
+      --warn: #B45309;
+      --warn-soft: #FEF3C7;
+      --danger: #B91C1C;
+      --danger-soft: #FEE2E2;
+    }
+
+    html[data-theme="navy"] {
+      --brand: #38BDF8;
+      --brand-dark: #7DD3FC;
+      --brand-soft: #0F253D;
+      --bg: #0B1120;
+      --card: #111A2E;
+      --surface-subtle: #17233B;
+      --ink: #F1F5F9;
+      --muted: #94A3B8;
+      --border: #1E304F;
+      --ok: #34D399;
+      --ok-soft: #063529;
+      --warn: #FBBF24;
+      --warn-soft: #312307;
+      --danger: #F87171;
+      --danger-soft: #3B1219;
+    }
+
+    html[data-theme="forest"] {
+      --brand: #34D399;
+      --brand-dark: #6EE7B7;
+      --brand-soft: #0D2D22;
+      --bg: #0A1612;
+      --card: #10211B;
+      --surface-subtle: #162C24;
+      --ink: #ECFDF5;
+      --muted: #86EFAC;
+      --border: #1F3C32;
+      --ok: #34D399;
+      --ok-soft: #064E3B;
+      --warn: #FBBF24;
+      --warn-soft: #332506;
+      --danger: #F87171;
+      --danger-soft: #3B1219;
+    }
+
     * { box-sizing: border-box; }
     html, body {
       margin: 0;
@@ -1918,6 +1972,34 @@
     .math-frac .math-den { padding: 1px 3px 0; }
     html[data-theme="amoled"] .math-formula,
     html[data-theme="amoled"] .formula-pill { background: rgba(20, 184, 166, 0.14); border-color: rgba(20, 184, 166, 0.35); color: #5EEAD4; }
+
+    /* Tests 2-Panel Segmented Switcher & 2-Mode Grid */
+    .test-panel-seg { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 6px; background: var(--surface-subtle); border: 1px solid var(--border); border-radius: 12px; padding: 4px; margin: 10px 0 12px; }
+    .test-panel-btn { appearance: none; border: 0; border-radius: 9px; background: transparent; color: var(--muted); font-size: 12.2px; font-weight: 800; min-height: 40px; padding: 8px 10px; cursor: pointer; font-family: inherit; transition: background 0.16s ease, color 0.16s ease; }
+    .test-panel-btn.active { background: var(--brand); color: #FFFFFF; box-shadow: 0 2px 8px rgba(15, 76, 92, 0.18); }
+    html[data-theme="amoled"] .test-panel-btn.active,
+    html[data-theme="navy"] .test-panel-btn.active,
+    html[data-theme="forest"] .test-panel-btn.active { color: #041311; }
+    .test-mode-grid-2 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; margin-top: 12px; }
+    @media (max-width: 520px) { .test-mode-grid-2 { grid-template-columns: 1fr; } }
+
+    /* Quick Revision Weak Topics, True/False, Fill Blanks & Hierarchy Sheet */
+    .topic-filter-banner { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 8px 10px; margin-bottom: 10px; border-radius: 10px; background: var(--brand-soft); border: 1px solid var(--border); font-size: 12px; color: var(--brand-dark); }
+    .weak-topic-list { display: flex; flex-direction: column; gap: 8px; }
+    .weak-topic-row { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 10px 12px; border-radius: 11px; border: 1px solid var(--border); background: var(--surface-subtle); flex-wrap: wrap; }
+    .weak-topic-row.weak { border-color: rgba(185, 28, 28, 0.35); background: var(--danger-soft); }
+    .weak-topic-row.strong { border-color: rgba(13, 122, 95, 0.32); background: var(--ok-soft); }
+    .weak-topic-title { font-size: 13px; font-weight: 800; color: var(--ink); }
+    .weak-topic-meta { font-size: 11.4px; color: var(--muted); margin-top: 2px; }
+    .tf-btn-row { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; margin-top: 12px; }
+    .tf-choice-btn { min-height: 48px; border-radius: 12px; border: 1.5px solid var(--border); background: var(--surface-subtle); color: var(--ink); font-size: 14px; font-weight: 800; cursor: pointer; font-family: inherit; }
+    .tf-choice-btn.correct { border-color: var(--ok); background: var(--ok-soft); color: var(--ok); }
+    .tf-choice-btn.wrong { border-color: var(--danger); background: var(--danger-soft); color: var(--danger); }
+    .bs-hier-unit { border: 1px solid var(--border); border-radius: 10px; margin-bottom: 8px; overflow: hidden; background: var(--surface-subtle); }
+    .bs-hier-head { display: flex; align-items: center; gap: 8px; padding: 9px 10px; }
+    .bs-hier-chs { padding: 6px 10px 10px 28px; display: flex; flex-direction: column; gap: 6px; border-top: 1px solid var(--border); background: var(--card); }
+    .bs-hier-ch { display: flex; align-items: center; gap: 8px; font-size: 12.5px; color: var(--ink); cursor: pointer; }
+    .bs-footer-actions { display: flex; gap: 8px; padding: 10px 14px 14px; border-top: 1px solid var(--border); }
   </style>
 </head>
 <body>
@@ -1939,11 +2021,21 @@
       let analytics = loadAnalytics();
       let studyMedium = (window.AndroidBridge && window.AndroidBridge.getStudyMedium && window.AndroidBridge.getStudyMedium() === 'en') ? 'en' : 'hi';
       let activeLanguageSubject = (window.AndroidBridge && window.AndroidBridge.getActiveLanguageSubject && window.AndroidBridge.getActiveLanguageSubject() === 'urdu') ? 'urdu' : 'hindi';
+      let enabledSubjectsSet = null;
+      try {
+        if (window.AndroidBridge && window.AndroidBridge.getEnabledSubjectsJson) {
+          const parsedSubs = JSON.parse(window.AndroidBridge.getEnabledSubjectsJson() || '[]');
+          if (Array.isArray(parsedSubs) && parsedSubs.length > 0) enabledSubjectsSet = new Set(parsedSubs);
+        }
+      } catch (e) {}
       const configuredPracticeMode = window.AndroidBridge && window.AndroidBridge.getDefaultPracticeMode
         ? window.AndroidBridge.getDefaultPracticeMode()
         : 'timed';
 
       function isSubjectEnabled(subjectId) {
+        if (enabledSubjectsSet && enabledSubjectsSet.size > 0) {
+          return enabledSubjectsSet.has(subjectId);
+        }
         if (subjectId === 'hindi') return activeLanguageSubject === 'hindi';
         if (subjectId === 'urdu') return activeLanguageSubject === 'urdu';
         return true;
@@ -2018,6 +2110,7 @@
       function defaultQuickRev() {
         return {
           cardMastery: {},
+          topicStats: {},
           mistakes: [],
           sprintBestScore: 0,
           sprintsCompleted: 0
@@ -2036,6 +2129,7 @@
           if (!parsed || typeof parsed !== 'object' || Array.isArray(parsed)) return defaultQuickRev();
           return {
             cardMastery: parsed.cardMastery && typeof parsed.cardMastery === 'object' ? parsed.cardMastery : {},
+            topicStats: parsed.topicStats && typeof parsed.topicStats === 'object' ? parsed.topicStats : {},
             mistakes: Array.isArray(parsed.mistakes) ? parsed.mistakes.filter(x => x && typeof x === 'object') : [],
             sprintBestScore: Number(parsed.sprintBestScore || 0),
             sprintsCompleted: Number(parsed.sprintsCompleted || 0)
@@ -2057,9 +2151,12 @@
       }
 
       let quickRev = loadQuickRev();
-      let qrMode = 'flashcards'; // flashcards | rapid_sheet | sprint | mistakes | autoplay | match
+      let qrMode = 'flashcards'; // flashcards | weak_topics | rapid_sheet | sprint | true_false | fill_blank | autoplay | match | mistakes
       let qrSubjectId = 'biology';
       let qrChapterId = 1;
+      let qrSelectedChapters = new Set();
+      let qrExpandedUnits = new Set();
+      let qrTopicFilter = '';
       let qrCardIdx = 0;
       let qrCardFlipped = false;
       let qrDrillRevealed = {};
@@ -2067,9 +2164,15 @@
       let qrSprintTimer = null;
       let qrAutoPlayIdx = 0;
       let qrAutoPlayRunning = false;
+      let qrAutoPlayAudio = false;
       let qrAutoPlaySpeedMs = 4000;
       let qrAutoPlayTimer = null;
       let qrMatch = null;
+      let qrTfIdx = 0;
+      let qrTfAnswers = {};
+      let qrFillIdx = 0;
+      let qrFillRevealed = {};
+      let qrFillGraded = {};
       let sheetPicker = null;
 
       function renderActivePortalMode() {
@@ -2329,22 +2432,240 @@
         return items;
       }
 
-      function startQrAutoPlay(totalItems) {
+      function stopSpeechReadAloud() {
+        try {
+          if (typeof window !== 'undefined' && window.speechSynthesis && window.speechSynthesis.cancel) {
+            window.speechSynthesis.cancel();
+          }
+        } catch (e) {}
+      }
+
+      function speakAutoPlayItem(item, subjectId) {
+        if (!qrAutoPlayAudio || !item) return;
+        try {
+          if (typeof window === 'undefined' || !window.speechSynthesis || typeof SpeechSynthesisUtterance === 'undefined') return;
+          window.speechSynthesis.cancel();
+          const text = `${item.lead || ''}. ${item.detail || ''}`.replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ').trim();
+          if (!text) return;
+          const u = new SpeechSynthesisUtterance(text);
+          u.lang = subjectId === 'urdu' ? 'ur-PK' : (useEnglishFor(subjectId) ? 'en-IN' : 'hi-IN');
+          u.rate = 0.96;
+          window.speechSynthesis.speak(u);
+        } catch (e) {}
+      }
+
+      function getQrActiveChapterIds(subSummary) {
+        const chSums = (subSummary && subSummary.chapterSummaries) ? subSummary.chapterSummaries : [];
+        const validIds = new Set(chSums.map(c => c.id));
+        const chosen = Array.from(qrSelectedChapters).filter(id => validIds.has(id));
+        if (chosen.length > 0) return chosen.sort((a, b) => a - b);
+        const fallback = validIds.has(qrChapterId) ? qrChapterId : (chSums[0] ? chSums[0].id : 1);
+        return [fallback];
+      }
+
+      function getQrActiveChapters(subjectId, subSummary) {
+        const ids = getQrActiveChapterIds(subSummary);
+        const fullSub = getSubjectFull(subjectId, ids);
+        const chs = (fullSub.chapters || []).filter(c => ids.includes(c.id));
+        if (chs.length > 0) return chs;
+        return (fullSub.chapters || []).slice(0, 1);
+      }
+
+      function getChapterTopicList(chapter, useEn) {
+        if (!chapter) return [];
+        const groups = (useEn && Array.isArray(chapter.keyPointGroupsEn) && chapter.keyPointGroupsEn.length)
+          ? chapter.keyPointGroupsEn
+          : (Array.isArray(chapter.keyPointGroups) ? chapter.keyPointGroups : []);
+        const topics = [];
+        const seen = new Set();
+        groups.forEach(g => {
+          const h = String((g && g.heading) || '').trim();
+          if (h && !seen.has(h.toLowerCase())) {
+            seen.add(h.toLowerCase());
+            topics.push(h);
+          }
+        });
+        if (!topics.length) {
+          const title = chapterDisplayTitle(chapter, useEn);
+          if (title) topics.push(title);
+        }
+        return topics;
+      }
+
+      function inferTopicForText(chapter, text, useEn) {
+        const topics = getChapterTopicList(chapter, useEn);
+        if (!topics.length) return chapterDisplayTitle(chapter, useEn) || 'Core Concept';
+        const low = String(text || '').toLowerCase();
+        for (let i = 0; i < topics.length; i++) {
+          const words = topics[i].toLowerCase().split(/[\s,:/()\-]+/).filter(w => w.length > 3);
+          if (words.some(w => low.includes(w))) return topics[i];
+        }
+        return topics[0];
+      }
+
+      function recordTopicAttempt(subjectId, chapterId, topicTitle, isCorrect) {
+        const cleanTopic = String(topicTitle || '').trim();
+        if (!cleanTopic) return;
+        if (!quickRev.topicStats || typeof quickRev.topicStats !== 'object') quickRev.topicStats = {};
+        const key = `${subjectId}:${chapterId}:${cleanTopic.slice(0, 80)}`;
+        const prev = quickRev.topicStats[key] || {
+          subjectId: subjectId,
+          chapterId: chapterId,
+          topic: cleanTopic,
+          correct: 0,
+          total: 0,
+          updatedAt: 0
+        };
+        prev.total = (prev.total || 0) + 1;
+        if (isCorrect) prev.correct = (prev.correct || 0) + 1;
+        prev.updatedAt = Date.now();
+        quickRev.topicStats[key] = prev;
+        persistQuickRev();
+      }
+
+      function buildMultiChapterFlashcards(subjectId, chapters, topicFilter) {
+        const useEn = useEnglishFor(subjectId);
+        const all = [];
+        (chapters || []).forEach(ch => {
+          const list = buildChapterFlashcards(subjectId, ch);
+          list.forEach(card => {
+            const topic = inferTopicForText(ch, `${card.front} ${card.back}`, useEn);
+            all.push(Object.assign({}, card, { chapterId: ch.id, topic: topic }));
+          });
+        });
+        const filtered = topicFilter
+          ? all.filter(c => String(c.topic || '').toLowerCase() === String(topicFilter).toLowerCase())
+          : all;
+        const result = filtered.length ? filtered : all;
+        const priority = (card) => {
+          const st = quickRev.cardMastery[card.id];
+          if (st && st.status === 'revise') return 0;
+          if (!st) return 1;
+          return 2;
+        };
+        return result.sort((a, b) => priority(a) - priority(b));
+      }
+
+      function buildMultiChapterOneLiners(subjectId, chapters) {
+        const out = [];
+        (chapters || []).forEach(ch => {
+          const list = buildOneLiners(subjectId, ch);
+          list.forEach(item => out.push(item));
+        });
+        return out;
+      }
+
+      function buildTrueFalseItems(subjectId, chapters, topicFilter) {
+        const useEn = useEnglishFor(subjectId);
+        const items = [];
+        (chapters || []).forEach(ch => {
+          (ch.mcqs || []).slice(0, 10).forEach((m, i) => {
+            const q = mcqQuestionText(m, useEn);
+            const opts = mcqOptionsList(m, useEn);
+            const ci = Number(m.correctIndex) || 0;
+            const correctOpt = opts[ci] || '';
+            if (!q || !correctOpt) return;
+            const makeTrue = (i + ch.id) % 2 === 0;
+            const wrongOpt = opts.find((_, idx) => idx !== ci) || correctOpt;
+            const shownOpt = makeTrue ? correctOpt : wrongOpt;
+            const topic = inferTopicForText(ch, q, useEn);
+            items.push({
+              id: `tf_${subjectId}_${ch.id}_${i}`,
+              chapterId: ch.id,
+              topic: topic,
+              statement: `${q} → ${shownOpt}`,
+              isTrue: makeTrue || shownOpt === correctOpt,
+              answerText: correctOpt,
+              explanation: mcqExplanationText(m, useEn)
+            });
+          });
+        });
+        const filtered = topicFilter
+          ? items.filter(x => String(x.topic || '').toLowerCase() === String(topicFilter).toLowerCase())
+          : items;
+        return filtered.length ? filtered : items;
+      }
+
+      function buildFillBlankItems(subjectId, chapters, topicFilter) {
+        const useEn = useEnglishFor(subjectId);
+        const items = [];
+        (chapters || []).forEach(ch => {
+          const facts = (useEn && Array.isArray(ch.importantFactsEn) && ch.importantFactsEn.length)
+            ? ch.importantFactsEn
+            : (Array.isArray(ch.importantFacts) ? ch.importantFacts : []);
+          facts.slice(0, 8).forEach((f, i) => {
+            const raw = String(f || '').trim();
+            if (raw.length < 12) return;
+            const sep = raw.indexOf(':') > 2 && raw.indexOf(':') < 55 ? raw.indexOf(':') : (raw.indexOf('=') > 1 && raw.indexOf('=') < 45 ? raw.indexOf('=') : -1);
+            let prompt = '';
+            let blank = '';
+            if (sep > 0) {
+              prompt = raw.slice(0, sep + 1) + ' ________';
+              blank = raw.slice(sep + 1).trim();
+            } else {
+              const words = raw.split(/\s+/);
+              if (words.length < 4) return;
+              const targetIdx = Math.max(1, Math.min(words.length - 1, Math.floor(words.length * 0.6)));
+              blank = words[targetIdx];
+              const masked = words.slice();
+              masked[targetIdx] = '________';
+              prompt = masked.join(' ');
+            }
+            if (!blank) return;
+            items.push({
+              id: `fb_${subjectId}_${ch.id}_f${i}`,
+              chapterId: ch.id,
+              topic: inferTopicForText(ch, raw, useEn),
+              prompt: prompt,
+              answer: blank,
+              fullText: raw
+            });
+          });
+          (ch.mcqs || []).slice(0, 6).forEach((m, i) => {
+            const q = mcqQuestionText(m, useEn);
+            const opts = mcqOptionsList(m, useEn);
+            const ans = opts[Number(m.correctIndex) || 0] || '';
+            if (!q || !ans) return;
+            items.push({
+              id: `fb_${subjectId}_${ch.id}_m${i}`,
+              chapterId: ch.id,
+              topic: inferTopicForText(ch, q, useEn),
+              prompt: `${q} → ________`,
+              answer: ans,
+              fullText: `${q} → ${ans}`
+            });
+          });
+        });
+        const filtered = topicFilter
+          ? items.filter(x => String(x.topic || '').toLowerCase() === String(topicFilter).toLowerCase())
+          : items;
+        return filtered.length ? filtered : items;
+      }
+
+      function startQrAutoPlay(totalItems, streamRef) {
         stopQrAutoPlay();
         if (totalItems <= 1) return;
         qrAutoPlayRunning = true;
+        if (qrAutoPlayAudio && streamRef && streamRef[qrAutoPlayIdx]) {
+          speakAutoPlayItem(streamRef[qrAutoPlayIdx], qrSubjectId);
+        }
         qrAutoPlayTimer = setInterval(function () {
           if (!qrAutoPlayRunning || MODE !== 'revision' || qrMode !== 'autoplay') {
             stopQrAutoPlay();
+            stopSpeechReadAloud();
             return;
           }
           qrAutoPlayIdx = (qrAutoPlayIdx + 1) % totalItems;
           renderRevisionView();
+          if (qrAutoPlayAudio && streamRef && streamRef[qrAutoPlayIdx]) {
+            speakAutoPlayItem(streamRef[qrAutoPlayIdx], qrSubjectId);
+          }
         }, qrAutoPlaySpeedMs);
       }
 
-      function buildMatchPairs(subjectId, chapter) {
-        if (!chapter) return [];
+      function buildMatchPairs(subjectId, chaptersOrCh) {
+        const chapters = Array.isArray(chaptersOrCh) ? chaptersOrCh : (chaptersOrCh ? [chaptersOrCh] : []);
+        if (!chapters.length) return [];
         const useEn = useEnglishFor(subjectId);
         const pairs = [];
         const seen = new Set();
@@ -2359,37 +2680,41 @@
             right: r.length > 78 ? r.slice(0, 75) + '…' : r
           });
         };
-        if (!useEn && Array.isArray(chapter.definitions)) {
-          chapter.definitions.forEach((d, i) => {
-            if (d && d.term && d.definition) addPair('def_' + i, d.term, d.definition);
+        chapters.forEach(chapter => {
+          if (!useEn && Array.isArray(chapter.definitions)) {
+            chapter.definitions.forEach((d, i) => {
+              if (d && d.term && d.definition) addPair(`def_${chapter.id}_${i}`, d.term, d.definition);
+            });
+          }
+          const tbl = (useEn && chapter.tableEn) ? chapter.tableEn : chapter.table;
+          if (tbl && Array.isArray(tbl.rows)) {
+            tbl.rows.forEach((row, i) => {
+              if (row && row.length >= 2) addPair(`tbl_${chapter.id}_${i}`, row[0], row[1]);
+            });
+          }
+          const facts = (useEn && Array.isArray(chapter.importantFactsEn) && chapter.importantFactsEn.length)
+            ? chapter.importantFactsEn
+            : (Array.isArray(chapter.importantFacts) ? chapter.importantFacts : []);
+          facts.forEach((f, i) => {
+            const txt = String(f || '');
+            const sep = txt.indexOf(':') > 2 && txt.indexOf(':') < 55 ? txt.indexOf(':') : txt.indexOf('—');
+            if (sep > 2 && sep < 55) addPair(`fact_${chapter.id}_${i}`, txt.slice(0, sep), txt.slice(sep + 1));
           });
-        }
-        const tbl = (useEn && chapter.tableEn) ? chapter.tableEn : chapter.table;
-        if (tbl && Array.isArray(tbl.rows)) {
-          tbl.rows.forEach((row, i) => {
-            if (row && row.length >= 2) addPair('tbl_' + i, row[0], row[1]);
+          (chapter.mcqs || []).slice(0, 10).forEach((m, i) => {
+            const opts = mcqOptionsList(m, useEn);
+            const ans = opts[Number(m.correctIndex) || 0] || '';
+            if (ans) addPair(`mcq_${chapter.id}_${i}`, mcqQuestionText(m, useEn), ans);
           });
-        }
-        const facts = (useEn && Array.isArray(chapter.importantFactsEn) && chapter.importantFactsEn.length)
-          ? chapter.importantFactsEn
-          : (Array.isArray(chapter.importantFacts) ? chapter.importantFacts : []);
-        facts.forEach((f, i) => {
-          const txt = String(f || '');
-          const sep = txt.indexOf(':') > 2 && txt.indexOf(':') < 55 ? txt.indexOf(':') : txt.indexOf('—');
-          if (sep > 2 && sep < 55) addPair('fact_' + i, txt.slice(0, sep), txt.slice(sep + 1));
-        });
-        (chapter.mcqs || []).slice(0, 10).forEach((m, i) => {
-          const opts = mcqOptionsList(m, useEn);
-          const ans = opts[Number(m.correctIndex) || 0] || '';
-          if (ans) addPair('mcq_' + i, mcqQuestionText(m, useEn), ans);
         });
         return pairs;
       }
 
-      function ensureMatchRound(subjectId, chapter, forceNew) {
-        const key = `${subjectId}_${chapter ? chapter.id : 0}_${studyMedium}`;
+      function ensureMatchRound(subjectId, chaptersOrCh, forceNew) {
+        const chapters = Array.isArray(chaptersOrCh) ? chaptersOrCh : (chaptersOrCh ? [chaptersOrCh] : []);
+        const idsKey = chapters.map(c => c.id).join(',');
+        const key = `${subjectId}_${idsKey}_${studyMedium}`;
         if (!forceNew && qrMatch && qrMatch.key === key) return qrMatch;
-        const allPairs = buildMatchPairs(subjectId, chapter);
+        const allPairs = buildMatchPairs(subjectId, chapters);
         if (allPairs.length < 2) {
           qrMatch = null;
           return null;
@@ -2436,19 +2761,17 @@
           sheetPicker = { target, title: t('Revision Subject', 'रिवीज़न विषय'), searchable: false, searchQuery: '', selectedValue: qrSubjectId, options: subOpts };
         } else if (target === 'qrChapter') {
           const sub = subjectSummaryById(qrSubjectId) || subs[0];
-          const isUr = qrSubjectId === 'urdu';
-          const useEn = useEnglishFor(qrSubjectId);
+          const activeIds = getQrActiveChapterIds(sub);
+          if (qrExpandedUnits.size === 0 && sub && Array.isArray(sub.units) && sub.units[0]) {
+            qrExpandedUnits.add(sub.units[0].id);
+          }
           sheetPicker = {
-            target,
-            title: t('Select Revision Chapter', 'रिवीज़न अध्याय चुनें'),
-            searchable: true,
+            target: 'qrHierarchy',
+            mode: 'hierarchy',
+            title: t('Select Units & Chapters', 'इकाई व अध्याय चुनें'),
+            searchable: false,
             searchQuery: '',
-            selectedValue: String(qrChapterId),
-            options: ((sub && sub.chapterSummaries) || []).map(ch => ({
-              value: String(ch.id),
-              label: isUr ? `سبق ${ch.id}: ${ch.titleHindi}` : `Ch ${ch.id}. ${chapterDisplayTitle(ch, useEn)}`,
-              sublabel: ch.unitLabel || ch.bsebMarksRange || ''
-            }))
+            draftSelected: new Set(activeIds)
           };
         } else if (target === 'filterSubSel') {
           sheetPicker = {
@@ -2531,21 +2854,35 @@
           builderDurationMin = bp.durationMin;
         } else if (target === 'qrSubject') {
           stopQrAutoPlay();
+          stopSpeechReadAloud();
           stopQrSprintTimer();
           qrSubjectId = val;
           const sub = subjectSummaryById(qrSubjectId);
           qrChapterId = (sub && sub.chapterSummaries && sub.chapterSummaries[0]) ? sub.chapterSummaries[0].id : 1;
+          qrSelectedChapters.clear();
+          qrExpandedUnits.clear();
+          qrTopicFilter = '';
           qrCardIdx = 0;
           qrCardFlipped = false;
           qrAutoPlayIdx = 0;
+          qrTfIdx = 0;
+          qrTfAnswers = {};
+          qrFillIdx = 0;
+          qrFillRevealed = {};
+          qrFillGraded = {};
           qrSprint = null;
           qrMatch = null;
         } else if (target === 'qrChapter') {
           stopQrAutoPlay();
+          stopSpeechReadAloud();
           qrChapterId = Number(val || 1);
+          qrSelectedChapters = new Set([qrChapterId]);
+          qrTopicFilter = '';
           qrCardIdx = 0;
           qrCardFlipped = false;
           qrAutoPlayIdx = 0;
+          qrTfIdx = 0;
+          qrFillIdx = 0;
           qrMatch = null;
         } else if (target === 'filterSubSel') {
           filterSubject = val;
@@ -2566,6 +2903,57 @@
 
       function renderBottomSheetHtml() {
         if (!sheetPicker) return '';
+        if (sheetPicker.mode === 'hierarchy' && sheetPicker.target === 'qrHierarchy') {
+          const sub = subjectSummaryById(qrSubjectId) || loadSubjectsIndex()[0];
+          const isUr = qrSubjectId === 'urdu';
+          const useEn = useEnglishFor(qrSubjectId);
+          const draft = sheetPicker.draftSelected || new Set([qrChapterId]);
+          const units = (sub && sub.units) || [];
+          const chSums = (sub && sub.chapterSummaries) || [];
+          return `
+            <div class="bs-backdrop" id="bsBackdrop">
+              <div class="bs-sheet" role="dialog" aria-label="${esc(sheetPicker.title)}">
+                <div class="bs-handle"></div>
+                <div class="bs-header">
+                  <div class="bs-title">${esc(sheetPicker.title)} (${draft.size})</div>
+                  <button type="button" class="btn btn-sm" id="btnCloseBs">✕</button>
+                </div>
+                <div class="bs-list ${isUr ? 'rtl-urdu' : ''}" ${isUr ? 'dir="rtl" lang="ur"' : ''}>
+                  ${units.map(u => {
+                    const uChs = chSums.filter(c => (u.chapterIds || []).includes(c.id));
+                    const selCnt = uChs.filter(c => draft.has(c.id)).length;
+                    const allChecked = uChs.length > 0 && selCnt === uChs.length;
+                    const exp = qrExpandedUnits.has(u.id);
+                    const uTitle = isUr ? `${u.roman} — ${u.titleHindi}` : `${u.roman} · ${useEn && u.titleEnglish ? u.titleEnglish : u.titleHindi}`;
+                    return `
+                      <div class="bs-hier-unit">
+                        <div class="bs-hier-head">
+                          <input type="checkbox" class="bs-hier-unit-chk" data-bs-unit="${esc(u.id)}" ${allChecked ? 'checked' : ''} />
+                          <button type="button" class="unit-expand-btn" data-bs-toggle-unit="${esc(u.id)}" style="flex:1;text-align:${isUr ? 'right' : 'left'};">
+                            <div>
+                              <div style="font-size:12.8px;font-weight:800;color:var(--ink);">${esc(uTitle)}</div>
+                              <div style="font-size:11px;color:var(--muted);">${selCnt}/${uChs.length} ${t('selected', 'चयनित')}</div>
+                            </div>
+                            <span style="font-size:11.5px;color:var(--muted);">${exp ? '▲' : '▼'}</span>
+                          </button>
+                        </div>
+                        ${exp ? `<div class="bs-hier-chs">
+                          ${uChs.map(ch => {
+                            const chLbl = isUr ? `سبق ${ch.id}: ${ch.titleHindi}` : `Ch ${ch.id}. ${chapterDisplayTitle(ch, useEn)}`;
+                            return `<label class="bs-hier-ch"><input type="checkbox" class="bs-hier-ch-chk" value="${ch.id}" ${draft.has(ch.id) ? 'checked' : ''} /><span>${esc(chLbl)}</span></label>`;
+                          }).join('')}
+                        </div>` : ''}
+                      </div>`;
+                  }).join('')}
+                </div>
+                <div class="bs-footer-actions">
+                  <button type="button" class="btn btn-sm" id="btnBsSelectAllCh" style="flex:1;">${t('All Chapters', 'सभी अध्याय')}</button>
+                  <button type="button" class="btn btn-primary btn-sm" id="btnBsApplyHierarchy" style="flex:1.4;">✓ ${t('Apply', 'लागू करें')} (${draft.size})</button>
+                </div>
+              </div>
+            </div>
+          `;
+        }
         const q = (sheetPicker.searchQuery || '').trim().toLowerCase();
         const filtered = (sheetPicker.options || []).filter(o =>
           !q ||
@@ -2631,9 +3019,73 @@
             applySheetChoice(sheetPicker.target, this.getAttribute('data-bs-opt'));
           };
         });
+        // Hierarchy multi-chapter handlers
+        document.querySelectorAll('[data-bs-toggle-unit]').forEach(btn => {
+          btn.onclick = function () {
+            const uid = this.getAttribute('data-bs-toggle-unit');
+            if (qrExpandedUnits.has(uid)) qrExpandedUnits.delete(uid);
+            else qrExpandedUnits.add(uid);
+            renderActivePortalMode();
+          };
+        });
+        document.querySelectorAll('.bs-hier-unit-chk').forEach(chk => {
+          chk.onchange = function () {
+            if (!sheetPicker || !sheetPicker.draftSelected) return;
+            const uid = this.getAttribute('data-bs-unit');
+            const sub = subjectSummaryById(qrSubjectId);
+            const u = sub && (sub.units || []).find(x => x.id === uid);
+            if (!u) return;
+            (u.chapterIds || []).forEach(cid => {
+              if (this.checked) sheetPicker.draftSelected.add(cid);
+              else sheetPicker.draftSelected.delete(cid);
+            });
+            renderActivePortalMode();
+          };
+        });
+        document.querySelectorAll('.bs-hier-ch-chk').forEach(chk => {
+          chk.onchange = function () {
+            if (!sheetPicker || !sheetPicker.draftSelected) return;
+            const cid = Number(this.value);
+            if (this.checked) sheetPicker.draftSelected.add(cid);
+            else sheetPicker.draftSelected.delete(cid);
+            renderActivePortalMode();
+          };
+        });
+        const btnAllCh = document.getElementById('btnBsSelectAllCh');
+        if (btnAllCh) {
+          btnAllCh.onclick = function () {
+            if (!sheetPicker || !sheetPicker.draftSelected) return;
+            const sub = subjectSummaryById(qrSubjectId);
+            ((sub && sub.chapterSummaries) || []).forEach(c => sheetPicker.draftSelected.add(c.id));
+            renderActivePortalMode();
+          };
+        }
+        const btnApplyH = document.getElementById('btnBsApplyHierarchy');
+        if (btnApplyH) {
+          btnApplyH.onclick = function () {
+            if (!sheetPicker || !sheetPicker.draftSelected) return;
+            const arr = Array.from(sheetPicker.draftSelected);
+            stopQrAutoPlay();
+            stopSpeechReadAloud();
+            qrSelectedChapters = new Set(arr.length ? arr : [qrChapterId]);
+            qrChapterId = arr[0] || qrChapterId;
+            qrTopicFilter = '';
+            qrCardIdx = 0;
+            qrCardFlipped = false;
+            qrAutoPlayIdx = 0;
+            qrTfIdx = 0;
+            qrTfAnswers = {};
+            qrFillIdx = 0;
+            qrFillRevealed = {};
+            qrFillGraded = {};
+            qrMatch = null;
+            sheetPicker = null;
+            renderActivePortalMode();
+          };
+        }
       }
 
-      // ==================== DEDICATED 6-MODE QUICK REVISION TAB ====================
+      // ==================== DEDICATED 9-MODE QUICK REVISION STUDIO ====================
       function renderRevisionView() {
         const subs = loadSubjectsIndex();
         if ((!qrSubjectId || !isSubjectEnabled(qrSubjectId)) && subs[0]) qrSubjectId = subs[0].id;
@@ -2643,24 +3095,35 @@
 
         const isUrQr = qrSubjectId === 'urdu';
         const useEnQr = useEnglishFor(qrSubjectId);
-        const fullSub = getSubjectFull(qrSubjectId, [qrChapterId]);
-        const activeCh = (fullSub.chapters || []).find(c => c.id === qrChapterId) || (fullSub.chapters || [])[0];
-        const cards = buildChapterFlashcards(qrSubjectId, activeCh);
+        const activeChIds = getQrActiveChapterIds(qrSubSummary);
+        const activeChapters = getQrActiveChapters(qrSubjectId, qrSubSummary);
+        const activeCh = activeChapters[0];
+        const cards = buildMultiChapterFlashcards(qrSubjectId, activeChapters, qrTopicFilter);
         if (qrCardIdx >= cards.length) qrCardIdx = 0;
 
         const knownCount = cards.filter(c => quickRev.cardMastery[c.id] && quickRev.cardMastery[c.id].status === 'known').length;
         const reviseCount = cards.filter(c => quickRev.cardMastery[c.id] && quickRev.cardMastery[c.id].status === 'revise').length;
         const mistakeCount = quickRev.mistakes.length;
 
-        const activeChSum = chSummaries.find(c => c.id === qrChapterId) || chSummaries[0];
-        const chTriggerLbl = activeChSum
-          ? (isUrQr ? `سبق ${activeChSum.id}: ${activeChSum.titleHindi}` : `Ch ${activeChSum.id}. ${chapterDisplayTitle(activeChSum, useEnQr)}`)
-          : t('Select Chapter', 'अध्याय चुनें');
+        const activeChSum = chSummaries.find(c => c.id === activeChIds[0]) || chSummaries[0];
+        const chTriggerLbl = activeChIds.length > 1
+          ? (activeChIds.length >= chSummaries.length && chSummaries.length > 1
+              ? t(`All ${chSummaries.length} Chapters`, `सभी ${chSummaries.length} अध्याय`)
+              : t(`${activeChIds.length} Chapters Selected`, `${activeChIds.length} अध्याय चयनित`))
+          : (activeChSum
+              ? (isUrQr ? `سبق ${activeChSum.id}: ${activeChSum.titleHindi}` : `Ch ${activeChSum.id}. ${chapterDisplayTitle(activeChSum, useEnQr)}`)
+              : t('Select Unit / Chapter', 'इकाई / अध्याय चुनें'));
+
+        const topicBannerHtml = qrTopicFilter ? `
+          <div class="topic-filter-banner">
+            <span>🎯 <strong>${esc(qrTopicFilter)}</strong></span>
+            <button type="button" class="btn btn-sm" id="btnClearQrTopicFilter">✕ ${t('All Topics', 'सभी विषय')}</button>
+          </div>` : '';
 
         let bodyHtml = '';
         if (qrMode === 'flashcards') {
           if (cards.length === 0) {
-            bodyHtml = `<div class="weak-meta">${t('No flashcards available for this chapter yet.', 'इस अध्याय के लिए अभी फ्लैशकार्ड उपलब्ध नहीं हैं।')}</div>`;
+            bodyHtml = `${topicBannerHtml}<div class="weak-meta">${t('No flashcards available for this selection yet.', 'इस चयन के लिए अभी फ्लैशकार्ड उपलब्ध नहीं हैं।')}</div>`;
           } else {
             const card = cards[qrCardIdx] || cards[0];
             const mState = quickRev.cardMastery[card.id];
@@ -2668,6 +3131,7 @@
               ? (mState.status === 'known' ? t('✓ Mastered', '✓ याद है') : t('↻ Revise Queue', '↻ दोहराएं'))
               : t('New Card', 'नया कार्ड');
             bodyHtml = `
+              ${topicBannerHtml}
               <div class="qr-stat-strip">
                 <span>${t('Card', 'कार्ड')} <strong>${qrCardIdx + 1}/${cards.length}</strong> · ${statusLbl}</span>
                 <span>${t('Known', 'याद')}: <strong style="color:var(--ok);">${knownCount}</strong> · ${t('Revise', 'दोहराएं')}: <strong style="color:var(--warn);">${reviseCount}</strong></span>
@@ -2675,7 +3139,7 @@
               <div class="fc-scene ${isUrQr ? 'rtl-urdu' : ''}" ${isUrQr ? 'dir="rtl" lang="ur"' : ''}>
                 <div class="fc-card ${qrCardFlipped ? 'flipped' : ''}" id="qrFlipCard">
                   <div class="fc-face fc-front">
-                    <div class="fc-tag">${esc(card.tag)}</div>
+                    <div class="fc-tag">${esc(card.tag)}${card.topic ? ' · ' + esc(card.topic.slice(0, 32)) : ''}</div>
                     <div class="fc-body">${escMath(card.front)}</div>
                     <div class="fc-hint"><span>${isUrQr ? 'جواب دیکھنے کے لیے ٹیپ کریں' : t('Tap card to flip & reveal answer', 'उत्तर देखने के लिए कार्ड पर टैप करें')}</span><span>↻</span></div>
                   </div>
@@ -2687,54 +3151,101 @@
                 </div>
               </div>
               <div class="fc-actions">
-                <button type="button" class="btn btn-ok btn-sm" data-qr-rate="known" data-qr-card="${esc(card.id)}">✓ ${t('Know It', 'याद हो गया')}</button>
-                <button type="button" class="btn btn-warn btn-sm" data-qr-rate="revise" data-qr-card="${esc(card.id)}">↻ ${t('Revise Again', 'फिर दोहराएं')}</button>
+                <button type="button" class="btn btn-ok btn-sm" data-qr-rate="known" data-qr-card="${esc(card.id)}" data-qr-ch="${card.chapterId || qrChapterId}" data-qr-topic="${esc(card.topic || '')}">✓ ${t('Know It', 'याद हो गया')}</button>
+                <button type="button" class="btn btn-warn btn-sm" data-qr-rate="revise" data-qr-card="${esc(card.id)}" data-qr-ch="${card.chapterId || qrChapterId}" data-qr-topic="${esc(card.topic || '')}">↻ ${t('Revise Again', 'फिर दोहराएं')}</button>
                 <button type="button" class="btn btn-sm" data-qr-nav="-1">◀</button>
                 <button type="button" class="btn btn-sm" data-qr-nav="1">▶</button>
               </div>
             `;
           }
-        } else if (qrMode === 'rapid_sheet') {
-          const facts = activeCh ? ((useEnQr && Array.isArray(activeCh.importantFactsEn) && activeCh.importantFactsEn.length) ? activeCh.importantFactsEn : (activeCh.importantFacts || [])) : [];
-          const keyGroups = activeCh ? ((useEnQr && Array.isArray(activeCh.keyPointGroupsEn) && activeCh.keyPointGroupsEn.length) ? activeCh.keyPointGroupsEn : (activeCh.keyPointGroups || [])) : [];
-          const tbl = activeCh ? ((useEnQr && activeCh.tableEn) ? activeCh.tableEn : activeCh.table) : null;
-          const exp27 = activeCh && activeCh.expected2027 ? activeCh.expected2027 : null;
-          const expMcqs = exp27 && Array.isArray(exp27.mcqs) ? exp27.mcqs : [];
-          const expShorts = exp27 && Array.isArray(exp27.shortQuestions) ? exp27.shortQuestions : [];
+        } else if (qrMode === 'weak_topics') {
+          const rows = [];
+          activeChapters.forEach(ch => {
+            const topics = getChapterTopicList(ch, useEnQr);
+            topics.forEach(tp => {
+              const key = `${qrSubjectId}:${ch.id}:${tp.slice(0, 80)}`;
+              const stat = (quickRev.topicStats && quickRev.topicStats[key]) || null;
+              const total = stat ? (stat.total || 0) : 0;
+              const correct = stat ? (stat.correct || 0) : 0;
+              const pct = total > 0 ? Math.round((correct / total) * 100) : -1;
+              const status = pct < 0 ? 'unrevised' : (pct < 70 ? 'weak' : (pct >= 75 ? 'strong' : 'mid'));
+              rows.push({ chId: ch.id, topic: tp, total: total, correct: correct, pct: pct, status: status });
+            });
+          });
+          rows.sort((a, b) => {
+            const rank = (s) => s === 'weak' ? 0 : s === 'unrevised' ? 1 : s === 'mid' ? 2 : 3;
+            return rank(a.status) - rank(b.status) || a.pct - b.pct;
+          });
+          const weakCnt = rows.filter(r => r.status === 'weak').length;
+          const strongCnt = rows.filter(r => r.status === 'strong').length;
           bodyHtml = `
-            <div class="rapid-sheet-box ${isUrQr ? 'rtl-urdu' : ''}" ${isUrQr ? 'dir="rtl" lang="ur"' : ''}>
-              <div style="display:flex;justify-content:space-between;align-items:center;gap:6px;flex-wrap:wrap;margin-bottom:6px;">
-                <strong>⚡ ${esc(chapterDisplayTitle(activeCh, useEnQr))}</strong>
-                <button type="button" class="btn btn-sm" data-rev-open-notes="${esc(qrSubjectId)}" data-rev-ch="${qrChapterId}">📖 ${t('Full A4 Notes', 'पूर्ण A4 नोट्स')}</button>
-              </div>
-              ${facts.length ? `<h4>${isUrQr ? 'اہم فارمولے اور VVI نکات' : t('Key Formulas, Exceptions & VVI Facts', 'मुख्य सूत्र, अपवाद और VVI तथ्य')}</h4><ul>${facts.slice(0, 7).map(f => `<li>${escMath(f)}</li>`).join('')}</ul>` : ''}
-              ${keyGroups.length ? `<h4>${isUrQr ? 'فوری نظرثانی خلاصہ' : t('High-Yield Concept Summary', 'त्वरित अवधारणा सारांश')}</h4><ul>${keyGroups.slice(0, 4).map(g => `<li><strong>${escMath(g.heading)}:</strong> ${escMath((g.points || []).slice(0, 2).join(' · '))}</li>`).join('')}</ul>` : ''}
-              ${tbl && Array.isArray(tbl.headers) && tbl.headers.length ? `
-                <h4>${escMath(tbl.title || t('Quick Comparison Table', 'त्वरित तुलना तालिका'))}</h4>
-                <div style="overflow-x:auto;">
-                  <table class="rapid-sheet-table">
-                    <thead><tr>${tbl.headers.map(h => `<th>${escMath(h)}</th>`).join('')}</tr></thead>
-                    <tbody>${(tbl.rows || []).slice(0, 4).map(r => `<tr>${r.map(c => `<td>${escMath(c)}</td>`).join('')}</tr>`).join('')}</tbody>
-                  </table>
-                </div>` : ''}
-              ${(expMcqs.length || expShorts.length) ? `
-                <h4>🎯 ${isUrQr ? '2027 بورڈ متوقع نکات' : t('2027 Board Expected Pointers', '2027 बोर्ड संभावित बिंदु')}</h4>
-                <ul>
-                  ${expMcqs.slice(0, 3).map(m => {
-                    const opts = mcqOptionsList(m, useEnQr);
-                    return `<li><strong>${escMath(mcqQuestionText(m, useEnQr))}</strong> → ${escMath(opts[Number(m.correctIndex) || 0] || '')}</li>`;
-                  }).join('')}
-                  ${expShorts.slice(0, 2).map(s => `<li><strong>2M:</strong> ${escMath(subjQuestionText(s, useEnQr))}</li>`).join('')}
-                </ul>` : ''}
+            <div class="qr-stat-strip">
+              <span>🎯 <strong>${t('Topic Weakness Tracker', 'कमज़ोर टॉपिक ट्रैकर')}</strong></span>
+              <span>${t('Weak', 'कमज़ोर')}: <strong style="color:var(--danger);">${weakCnt}</strong> · ${t('Strong', 'मज़बूत')}: <strong style="color:var(--ok);">${strongCnt}</strong></span>
+            </div>
+            <div class="weak-topic-list ${isUrQr ? 'rtl-urdu' : ''}" ${isUrQr ? 'dir="rtl" lang="ur"' : ''}>
+              ${rows.slice(0, 18).map(r => {
+                const statusTxt = r.pct < 0
+                  ? t('Unrevised · Practice now', 'अपठित · अभी अभ्यास करें')
+                  : (r.status === 'weak'
+                      ? `${r.pct}% (${r.correct}/${r.total}) · ${t('Needs Focus', 'ध्यान दें')}`
+                      : (r.status === 'strong' ? `${r.pct}% (${r.correct}/${r.total}) · ${t('Strong', 'मज़बूत')}` : `${r.pct}% (${r.correct}/${r.total})`));
+                return `
+                  <div class="weak-topic-row ${r.status}">
+                    <div style="min-width:0;flex:1;">
+                      <div class="weak-topic-title">Ch ${r.chId} · ${esc(r.topic)}</div>
+                      <div class="weak-topic-meta">${esc(statusTxt)}</div>
+                    </div>
+                    <div style="display:flex;gap:6px;direction:ltr;">
+                      <button type="button" class="btn btn-sm" data-drill-topic-fc="${esc(r.topic)}">🃏 ${t('Cards', 'कार्ड')}</button>
+                      <button type="button" class="btn btn-primary btn-sm" data-drill-topic-tf="${esc(r.topic)}">✓/✕ ${t('Drill', 'ड्रिल')}</button>
+                    </div>
+                  </div>`;
+              }).join('')}
             </div>
           `;
+        } else if (qrMode === 'rapid_sheet') {
+          bodyHtml = activeChapters.slice(0, 4).map(chItem => {
+            const facts = (useEnQr && Array.isArray(chItem.importantFactsEn) && chItem.importantFactsEn.length) ? chItem.importantFactsEn : (chItem.importantFacts || []);
+            const keyGroups = (useEnQr && Array.isArray(chItem.keyPointGroupsEn) && chItem.keyPointGroupsEn.length) ? chItem.keyPointGroupsEn : (chItem.keyPointGroups || []);
+            const tbl = (useEnQr && chItem.tableEn) ? chItem.tableEn : chItem.table;
+            const exp27 = chItem.expected2027 || null;
+            const expMcqs = exp27 && Array.isArray(exp27.mcqs) ? exp27.mcqs : [];
+            const expShorts = exp27 && Array.isArray(exp27.shortQuestions) ? exp27.shortQuestions : [];
+            return `
+              <div class="rapid-sheet-box ${isUrQr ? 'rtl-urdu' : ''}" ${isUrQr ? 'dir="rtl" lang="ur"' : ''} style="margin-bottom:10px;">
+                <div style="display:flex;justify-content:space-between;align-items:center;gap:6px;flex-wrap:wrap;margin-bottom:6px;">
+                  <strong>⚡ Ch ${chItem.id}. ${esc(chapterDisplayTitle(chItem, useEnQr))}</strong>
+                  <button type="button" class="btn btn-sm" data-rev-open-notes="${esc(qrSubjectId)}" data-rev-ch="${chItem.id}">📖 ${t('Full A4 Notes', 'पूर्ण A4 नोट्स')}</button>
+                </div>
+                ${facts.length ? `<h4>${isUrQr ? 'اہم فارمولے اور VVI نکات' : t('Key Formulas, Exceptions & VVI Facts', 'मुख्य सूत्र, अपवाद और VVI तथ्य')}</h4><ul>${facts.slice(0, 6).map(f => `<li>${escMath(f)}</li>`).join('')}</ul>` : ''}
+                ${keyGroups.length ? `<h4>${isUrQr ? 'فوری نظرثانی خلاصہ' : t('High-Yield Concept Summary', 'त्वरित अवधारणा सारांश')}</h4><ul>${keyGroups.slice(0, 4).map(g => `<li><strong>${escMath(g.heading)}:</strong> ${escMath((g.points || []).slice(0, 2).join(' · '))}</li>`).join('')}</ul>` : ''}
+                ${tbl && Array.isArray(tbl.headers) && tbl.headers.length ? `
+                  <h4>${escMath(tbl.title || t('Quick Comparison Table', 'त्वरित तुलना तालिका'))}</h4>
+                  <div style="overflow-x:auto;">
+                    <table class="rapid-sheet-table">
+                      <thead><tr>${tbl.headers.map(h => `<th>${escMath(h)}</th>`).join('')}</tr></thead>
+                      <tbody>${(tbl.rows || []).slice(0, 4).map(r => `<tr>${r.map(c => `<td>${escMath(c)}</td>`).join('')}</tr>`).join('')}</tbody>
+                    </table>
+                  </div>` : ''}
+                ${(expMcqs.length || expShorts.length) ? `
+                  <h4>🎯 ${isUrQr ? '2027 بورڈ متوقع نکات' : t('2027 Board Expected Pointers', '2027 बोर्ड संभावित बिंदु')}</h4>
+                  <ul>
+                    ${expMcqs.slice(0, 3).map(m => {
+                      const opts = mcqOptionsList(m, useEnQr);
+                      return `<li><strong>${escMath(mcqQuestionText(m, useEnQr))}</strong> → ${escMath(opts[Number(m.correctIndex) || 0] || '')}</li>`;
+                    }).join('')}
+                    ${expShorts.slice(0, 2).map(s => `<li><strong>2M:</strong> ${escMath(subjQuestionText(s, useEnQr))}</li>`).join('')}
+                  </ul>` : ''}
+              </div>`;
+          }).join('');
         } else if (qrMode === 'sprint') {
           if (!qrSprint) {
             bodyHtml = `
               <div class="rapid-sheet-box">
                 <div style="font-weight:800;font-size:13.5px;color:var(--brand-dark);margin-bottom:4px;">🔥 ${t('10-Question Timed Active Recall Sprint', '10-प्रश्न टाइम्ड एक्टिव रिकॉल स्प्रिंट')}</div>
                 <div class="weak-meta" style="margin-bottom:10px;">
-                  ${t('5-minute timer · Prioritizes Mistake Book, 2027 Expected & Chapter VVI PYQs.', '5 मिनट टाइमर · मिस्टेक बुक, 2027 संभावित और VVI PYQ को प्राथमिकता।')}
+                  ${t('5-minute timer · Prioritizes Mistake Book, 2027 Expected & Selected Chapters VVI PYQs.', '5 मिनट टाइमर · मिस्टेक बुक, 2027 संभावित और चयनित अध्यायों के VVI PYQ को प्राथमिकता।')}
                 </div>
                 <div class="qr-stat-strip" style="padding-top:0;">
                   <span>${t('Sprints Done', 'पूर्ण स्प्रिंट')}: <strong>${quickRev.sprintsCompleted || 0}</strong></span>
@@ -2755,11 +3266,12 @@
                   <strong style="font-size:18px;color:${pct >= 70 ? 'var(--ok)' : 'var(--warn)'};">${score}/${total} (${pct}%)</strong>
                 </div>
                 <div class="weak-meta" style="margin-bottom:10px;">
-                  ${t('Missed questions were automatically added to your Mistake Book.', 'गलत हुए प्रश्न स्वतः आपकी मिस्टेक बुक में सहेज दिए गए हैं।')}
+                  ${t('Missed questions were automatically added to your Mistake Book & Topic Tracker.', 'गलत हुए प्रश्न स्वतः आपकी मिस्टेक बुक और टॉपिक ट्रैकर में अपडेट कर दिए गए हैं।')}
                 </div>
                 <div style="display:flex;gap:8px;flex-wrap:wrap;">
                   <button type="button" class="btn btn-primary btn-sm" id="btnStartQrSprint">↻ ${t('New 10Q Sprint', 'नया 10Q स्प्रिंट')}</button>
-                  <button type="button" class="btn btn-sm" data-qr-tab="mistakes">📕 ${t('Mistake Book', 'मिस्टेक बुक')} (${quickRev.mistakes.length})</button>
+                  <button type="button" class="btn btn-sm" data-qr-tab="weak_topics">🎯 ${t('Weak Topics', 'कमज़ोर टॉपिक')}</button>
+                  <button type="button" class="btn btn-sm" data-qr-tab="mistakes">📕 ${t('Mistakes', 'मिस्टेक')} (${quickRev.mistakes.length})</button>
                 </div>
               </div>
             `;
@@ -2780,7 +3292,7 @@
               </div>
               <div class="sprint-progress-track"><div class="sprint-progress-fill" style="width:${pctProg}%;"></div></div>
               <div class="${isUrSp ? 'rtl-urdu' : ''}" ${isUrSp ? 'dir="rtl" lang="ur"' : ''}>
-                <div class="q-head" style="margin-bottom:8px;">${esc(mcqQuestionText(m, useEnSp))}</div>
+                <div class="q-head" style="margin-bottom:8px;">${escMath(mcqQuestionText(m, useEnSp))}</div>
                 <div class="opt-list">
                   ${opts.map((opt, oi) => {
                     let cls = 'opt-btn';
@@ -2789,10 +3301,10 @@
                       if (oi === Number(m.correctIndex)) { cls += ' correct'; badge = ' ✓'; }
                       else if (oi === picked) { cls += ' wrong'; badge = ' ✗'; }
                     }
-                    return `<button type="button" class="${cls}" data-qr-sprint-opt="${oi}" ${answered ? 'disabled' : ''}><strong>(${labels[oi] || oi})</strong><span>${esc(opt)}${badge}</span></button>`;
+                    return `<button type="button" class="${cls}" data-qr-sprint-opt="${oi}" ${answered ? 'disabled' : ''}><strong>(${labels[oi] || oi})</strong><span>${escMath(opt)}${badge}</span></button>`;
                   }).join('')}
                 </div>
-                ${answered ? `<div class="explain-box"><strong>${isUrSp ? 'درست جواب:' : t('Correct:', 'सही उत्तर:')} (${labels[m.correctIndex] || 'A'}) ${esc(opts[m.correctIndex] || '')}</strong>${mcqExplanationText(m, useEnSp) ? ' — ' + esc(mcqExplanationText(m, useEnSp)) : ''}</div>` : ''}
+                ${answered ? `<div class="explain-box"><strong>${isUrSp ? 'درست جواب:' : t('Correct:', 'सही उत्तर:')} (${labels[m.correctIndex] || 'A'}) ${escMath(opts[m.correctIndex] || '')}</strong>${mcqExplanationText(m, useEnSp) ? ' — ' + escMath(mcqExplanationText(m, useEnSp)) : ''}</div>` : ''}
               </div>
               <div style="display:flex;justify-content:space-between;gap:8px;margin-top:10px;">
                 <button type="button" class="btn btn-sm" id="btnCancelQrSprint">${t('End Sprint', 'समाप्त करें')}</button>
@@ -2800,10 +3312,75 @@
               </div>
             `;
           }
+        } else if (qrMode === 'true_false') {
+          const tfItems = buildTrueFalseItems(qrSubjectId, activeChapters, qrTopicFilter);
+          if (!tfItems.length) {
+            bodyHtml = `${topicBannerHtml}<div class="weak-meta">${t('No True/False statements available for this selection.', 'इस चयन के लिए सत्य/असत्य कथन उपलब्ध नहीं हैं।')}</div>`;
+          } else {
+            if (qrTfIdx >= tfItems.length) qrTfIdx = 0;
+            const curTf = tfItems[qrTfIdx];
+            const picked = qrTfAnswers[curTf.id];
+            const answered = picked !== undefined;
+            const isRight = answered && (picked === curTf.isTrue);
+            const pct = Math.round(((qrTfIdx + 1) / tfItems.length) * 100);
+            bodyHtml = `
+              ${topicBannerHtml}
+              <div class="qr-stat-strip">
+                <span><strong>${qrTfIdx + 1}/${tfItems.length}</strong> · ${esc(curTf.topic || '')}</span>
+                <span>${t('Speed True/False', 'रैपिड सत्य / असत्य')}</span>
+              </div>
+              <div class="sprint-progress-track"><div class="sprint-progress-fill" style="width:${pct}%;"></div></div>
+              <div class="autoplay-card ${isUrQr ? 'rtl-urdu' : ''}" ${isUrQr ? 'dir="rtl" lang="ur"' : ''}>
+                <div class="autoplay-text">${escMath(curTf.statement)}</div>
+              </div>
+              <div class="tf-btn-row">
+                <button type="button" class="tf-choice-btn ${answered ? (curTf.isTrue ? 'correct' : (picked === true ? 'wrong' : '')) : ''}" data-tf-pick="true" data-tf-id="${esc(curTf.id)}" data-tf-ans="${curTf.isTrue}" data-tf-ch="${curTf.chapterId}" data-tf-topic="${esc(curTf.topic || '')}" ${answered ? 'disabled' : ''}>✓ ${t('TRUE', 'सत्य')}</button>
+                <button type="button" class="tf-choice-btn ${answered ? (!curTf.isTrue ? 'correct' : (picked === false ? 'wrong' : '')) : ''}" data-tf-pick="false" data-tf-id="${esc(curTf.id)}" data-tf-ans="${curTf.isTrue}" data-tf-ch="${curTf.chapterId}" data-tf-topic="${esc(curTf.topic || '')}" ${answered ? 'disabled' : ''}>✕ ${t('FALSE', 'असत्य')}</button>
+              </div>
+              ${answered ? `<div class="explain-box" style="margin-top:10px;"><strong>${isRight ? '✓ ' + t('Correct!', 'बिल्कुल सही!') : '✕ ' + t('Incorrect.', 'गलत।')}</strong> ${t('Correct answer:', 'सही उत्तर:')} <strong>${escMath(curTf.answerText)}</strong>${curTf.explanation ? ' — ' + escMath(curTf.explanation) : ''}</div>` : ''}
+              <div style="display:flex;justify-content:space-between;gap:8px;margin-top:10px;">
+                <button type="button" class="btn btn-sm" data-tf-nav="-1">◀ ${t('Prev', 'पिछला')}</button>
+                <button type="button" class="btn btn-primary btn-sm" data-tf-nav="1">${t('Next', 'अगला')} ▶</button>
+              </div>
+            `;
+          }
+        } else if (qrMode === 'fill_blank') {
+          const fbItems = buildFillBlankItems(qrSubjectId, activeChapters, qrTopicFilter);
+          if (!fbItems.length) {
+            bodyHtml = `${topicBannerHtml}<div class="weak-meta">${t('No Fill-in-the-Blank items available for this selection.', 'इस चयन के लिए रिक्त स्थान अभ्यास उपलब्ध नहीं हैं।')}</div>`;
+          } else {
+            if (qrFillIdx >= fbItems.length) qrFillIdx = 0;
+            const curFb = fbItems[qrFillIdx];
+            const revealed = !!qrFillRevealed[curFb.id];
+            const graded = qrFillGraded[curFb.id];
+            const pct = Math.round(((qrFillIdx + 1) / fbItems.length) * 100);
+            bodyHtml = `
+              ${topicBannerHtml}
+              <div class="qr-stat-strip">
+                <span><strong>${qrFillIdx + 1}/${fbItems.length}</strong> · ${esc(curFb.topic || '')}</span>
+                <span>${t('Formula & Key-Term Fill', 'सूत्र व शब्द पूर्ति')}</span>
+              </div>
+              <div class="sprint-progress-track"><div class="sprint-progress-fill" style="width:${pct}%;"></div></div>
+              <div class="autoplay-card ${isUrQr ? 'rtl-urdu' : ''}" ${isUrQr ? 'dir="rtl" lang="ur"' : ''}>
+                <div class="autoplay-text">${escMath(curFb.prompt)}</div>
+                ${revealed ? `<div class="autoplay-sub" style="margin-top:8px;color:var(--ok);font-weight:800;">✓ ${escMath(curFb.answer)}</div>` : ''}
+              </div>
+              <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:10px;justify-content:space-between;">
+                ${!revealed
+                  ? `<button type="button" class="btn btn-primary btn-sm" style="flex:1;" data-fb-reveal="${esc(curFb.id)}">👁 ${t('Reveal Answer', 'उत्तर देखें')}</button>`
+                  : `
+                    <button type="button" class="btn btn-ok btn-sm" style="flex:1;" data-fb-grade="1" data-fb-id="${esc(curFb.id)}" data-fb-ch="${curFb.chapterId}" data-fb-topic="${esc(curFb.topic || '')}" ${graded ? 'disabled' : ''}>✓ ${t('Got It', 'सही याद था')}</button>
+                    <button type="button" class="btn btn-warn btn-sm" style="flex:1;" data-fb-grade="0" data-fb-id="${esc(curFb.id)}" data-fb-ch="${curFb.chapterId}" data-fb-topic="${esc(curFb.topic || '')}" ${graded ? 'disabled' : ''}>↻ ${t('Missed', 'दोहराएं')}</button>
+                  `}
+                <button type="button" class="btn btn-sm" data-fb-nav="-1">◀</button>
+                <button type="button" class="btn btn-sm" data-fb-nav="1">▶</button>
+              </div>
+            `;
+          }
         } else if (qrMode === 'autoplay') {
-          const stream = buildOneLiners(qrSubjectId, activeCh);
+          const stream = buildMultiChapterOneLiners(qrSubjectId, activeChapters);
           if (stream.length === 0) {
-            bodyHtml = `<div class="weak-meta">${t('No one-liners available for this chapter.', 'इस अध्याय के लिए वन-लाइनर उपलब्ध नहीं हैं।')}</div>`;
+            bodyHtml = `<div class="weak-meta">${t('No one-liners available for this selection.', 'इस चयन के लिए वन-लाइनर उपलब्ध नहीं हैं।')}</div>`;
           } else {
             if (qrAutoPlayIdx >= stream.length) qrAutoPlayIdx = 0;
             const item = stream[qrAutoPlayIdx];
@@ -2815,14 +3392,15 @@
               </div>
               <div class="sprint-progress-track"><div class="sprint-progress-fill" style="width:${pct}%;"></div></div>
               <div class="autoplay-card ${isUrQr ? 'rtl-urdu' : ''}" ${isUrQr ? 'dir="rtl" lang="ur"' : ''}>
-                <div class="autoplay-text">${esc(item.lead)}</div>
-                <div class="autoplay-sub">${esc(item.detail)}</div>
+                <div class="autoplay-text">${escMath(item.lead)}</div>
+                <div class="autoplay-sub">${escMath(item.detail)}</div>
               </div>
               <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;margin-top:10px;">
-                <div style="display:flex;gap:6px;">
+                <div style="display:flex;gap:6px;flex-wrap:wrap;">
                   <button type="button" class="btn btn-sm" data-autoplay-nav="-1">◀</button>
                   <button type="button" class="btn btn-primary btn-sm" id="btnAutoPlayToggle">${qrAutoPlayRunning ? `⏸ ${t('Pause', 'रोकें')}` : `▶ ${t('Auto-Play', 'ऑटो-प्ले')}`}</button>
                   <button type="button" class="btn btn-sm" data-autoplay-nav="1">▶</button>
+                  <button type="button" class="btn btn-sm ${qrAutoPlayAudio ? 'btn-ok' : ''}" id="btnAutoPlayAudio">${qrAutoPlayAudio ? `🔊 ${t('Audio On', 'ऑडियो चालू')}` : `🔇 ${t('Read Aloud', 'सुनें')}`}</button>
                 </div>
                 <div class="seg-group" style="max-width:170px;">
                   <button type="button" class="seg-btn ${qrAutoPlaySpeedMs === 2500 ? 'active' : ''}" data-autoplay-speed="2500">2.5s</button>
@@ -2833,9 +3411,9 @@
             `;
           }
         } else if (qrMode === 'match') {
-          const round = ensureMatchRound(qrSubjectId, activeCh, false);
+          const round = ensureMatchRound(qrSubjectId, activeChapters, false);
           if (!round) {
-            bodyHtml = `<div class="weak-meta">${t('Not enough pairs in this chapter for Match-the-Following.', 'इस अध्याय में मिलान अभ्यास के लिए पर्याप्त जोड़े नहीं हैं।')}</div>`;
+            bodyHtml = `<div class="weak-meta">${t('Not enough pairs in this selection for Match-the-Following.', 'इस चयन में मिलान अभ्यास के लिए पर्याप्त जोड़े नहीं हैं।')}</div>`;
           } else {
             const doneAll = round.matchedIds.length >= round.leftItems.length;
             bodyHtml = `
@@ -2853,7 +3431,7 @@
                     const isSel = round.selectedLeft === li.id;
                     const isWrong = round.wrongPair && round.wrongPair.left === li.id;
                     const cls = `match-item ${isMatched ? 'matched' : isWrong ? 'wrong' : isSel ? 'selected' : ''}`;
-                    return `<button type="button" class="${cls}" data-match-left="${esc(li.id)}" ${isMatched ? 'disabled' : ''}>${isMatched ? '✓ ' : ''}${esc(li.text)}</button>`;
+                    return `<button type="button" class="${cls}" data-match-left="${esc(li.id)}" ${isMatched ? 'disabled' : ''}>${isMatched ? '✓ ' : ''}${escMath(li.text)}</button>`;
                   }).join('')}
                 </div>
                 <div class="match-col">
@@ -2861,7 +3439,7 @@
                     const isMatched = round.matchedIds.includes(ri.id);
                     const isWrong = round.wrongPair && round.wrongPair.right === ri.id;
                     const cls = `match-item ${isMatched ? 'matched' : isWrong ? 'wrong' : ''}`;
-                    return `<button type="button" class="${cls}" data-match-right="${esc(ri.id)}" ${isMatched ? 'disabled' : ''}>${isMatched ? '✓ ' : ''}${esc(ri.text)}</button>`;
+                    return `<button type="button" class="${cls}" data-match-right="${esc(ri.id)}" ${isMatched ? 'disabled' : ''}>${isMatched ? '✓ ' : ''}${escMath(ri.text)}</button>`;
                   }).join('')}
                 </div>
               </div>
@@ -2895,8 +3473,8 @@
                     const rev = !!qrDrillRevealed[mk.id];
                     return `
                       <div class="drill-item ${isUrM ? 'rtl-urdu' : ''}" ${isUrM ? 'dir="rtl" lang="ur"' : ''}>
-                        <div style="font-weight:700;font-size:12.6px;">${esc(mcqQuestionText(mk, useEnM))}</div>
-                        ${rev ? `<div class="drill-ans"><strong>✓ ${esc(opts[Number(mk.correctIndex) || 0] || '')}</strong>${mcqExplanationText(mk, useEnM) ? ' — ' + esc(mcqExplanationText(mk, useEnM)) : ''}</div>` : ''}
+                        <div style="font-weight:700;font-size:12.6px;">${escMath(mcqQuestionText(mk, useEnM))}</div>
+                        ${rev ? `<div class="drill-ans"><strong>✓ ${escMath(opts[Number(mk.correctIndex) || 0] || '')}</strong>${mcqExplanationText(mk, useEnM) ? ' — ' + escMath(mcqExplanationText(mk, useEnM)) : ''}</div>` : ''}
                         <div style="display:flex;gap:6px;margin-top:6px;direction:ltr;">
                           <button type="button" class="btn btn-sm" data-qr-reveal="${esc(mk.id)}">${rev ? t('Hide', 'छुपाएं') : t('Reveal Answer', 'उत्तर देखें')}</button>
                           <button type="button" class="btn btn-ok btn-sm" data-qr-master-mistake="${esc(mk.id)}">✓ ${t('Mastered', 'याद हो गया')}</button>
@@ -2910,8 +3488,8 @@
                 const rev = !!qrDrillRevealed[dr.id];
                 return `
                   <div class="drill-item ${isUrQr ? 'rtl-urdu' : ''}" ${isUrQr ? 'dir="rtl" lang="ur"' : ''}>
-                    <div style="font-weight:700;font-size:12.4px;">${esc(dr.prompt)}</div>
-                    ${rev ? `<div class="drill-ans">${esc(dr.answer)}</div>` : ''}
+                    <div style="font-weight:700;font-size:12.4px;">${escMath(dr.prompt)}</div>
+                    ${rev ? `<div class="drill-ans">${escMath(dr.answer)}</div>` : ''}
                     <div style="margin-top:6px;direction:ltr;">
                       <button type="button" class="btn btn-sm" data-qr-reveal="${esc(dr.id)}">${rev ? t('Hide Key', 'छुपाएं') : t('Check Answer', 'उत्तर जांचें')}</button>
                     </div>
@@ -2924,7 +3502,7 @@
         const html = `
           <div class="section-heading" style="margin-top:2px;">
             <h2>⚡ ${t('Quick Revision Studio', 'क्विक रिवीज़न स्टूडियो')}</h2>
-            <span class="section-sub">${t('6 Active Recall Modes', '6 एक्टिव रिकॉल मोड')}</span>
+            <span class="section-sub">${t('9 Active Recall Modes', '9 एक्टिव रिकॉल मोड')}</span>
           </div>
           <div class="qr-controls-row" style="margin-bottom:10px;">
             <button type="button" class="picker-trigger" data-open-sheet="qrSubject">
@@ -2938,11 +3516,14 @@
           </div>
           <div class="rev-mode-strip" role="tablist">
             <button type="button" class="rev-mode-btn ${qrMode === 'flashcards' ? 'active' : ''}" data-qr-tab="flashcards"><span>🃏</span><span>${t('Flashcards', 'फ्लैशकार्ड')}</span></button>
+            <button type="button" class="rev-mode-btn ${qrMode === 'weak_topics' ? 'active' : ''}" data-qr-tab="weak_topics"><span>🎯</span><span>${t('Weak Topics', 'कमज़ोर टॉपिक')}</span></button>
             <button type="button" class="rev-mode-btn ${qrMode === 'rapid_sheet' ? 'active' : ''}" data-qr-tab="rapid_sheet"><span>⚡</span><span>${t('5-Min Sheet', '5-मिनट शीट')}</span></button>
             <button type="button" class="rev-mode-btn ${qrMode === 'sprint' ? 'active' : ''}" data-qr-tab="sprint"><span>🔥</span><span>${t('10-Q Sprint', '10-Q स्प्रिंट')}</span></button>
-            <button type="button" class="rev-mode-btn ${qrMode === 'mistakes' ? 'active' : ''}" data-qr-tab="mistakes"><span>📕</span><span>${t('Mistakes', 'मिस्टेक')} (${mistakeCount})</span></button>
+            <button type="button" class="rev-mode-btn ${qrMode === 'true_false' ? 'active' : ''}" data-qr-tab="true_false"><span>✓/✕</span><span>${t('True/False', 'सत्य/असत्य')}</span></button>
+            <button type="button" class="rev-mode-btn ${qrMode === 'fill_blank' ? 'active' : ''}" data-qr-tab="fill_blank"><span>✎</span><span>${t('Fill Blanks', 'रिक्त स्थान')}</span></button>
             <button type="button" class="rev-mode-btn ${qrMode === 'autoplay' ? 'active' : ''}" data-qr-tab="autoplay"><span>▶</span><span>${t('Auto-Play', 'ऑटो-प्ले')}</span></button>
             <button type="button" class="rev-mode-btn ${qrMode === 'match' ? 'active' : ''}" data-qr-tab="match"><span>🔗</span><span>${t('Match Pairs', 'मिलान करें')}</span></button>
+            <button type="button" class="rev-mode-btn ${qrMode === 'mistakes' ? 'active' : ''}" data-qr-tab="mistakes"><span>📕</span><span>${t('Mistakes', 'मिस्टेक')} (${mistakeCount})</span></button>
           </div>
           <div class="card">
             ${bodyHtml}
@@ -2956,12 +3537,42 @@
       }
 
       function bindRevisionEvents() {
+        const subSummary = subjectSummaryById(qrSubjectId) || loadSubjectsIndex()[0];
+        const activeChapters = getQrActiveChapters(qrSubjectId, subSummary);
+
         document.querySelectorAll('[data-qr-tab]').forEach(btn => {
           btn.onclick = function () {
             const nextMode = this.getAttribute('data-qr-tab') || 'flashcards';
             if (qrMode === 'sprint' && nextMode !== 'sprint') stopQrSprintTimer();
-            if (qrMode === 'autoplay' && nextMode !== 'autoplay') stopQrAutoPlay();
+            if (qrMode === 'autoplay' && nextMode !== 'autoplay') { stopQrAutoPlay(); stopSpeechReadAloud(); }
             qrMode = nextMode;
+            renderRevisionView();
+          };
+        });
+        const btnClearTp = document.getElementById('btnClearQrTopicFilter');
+        if (btnClearTp) {
+          btnClearTp.onclick = function () {
+            qrTopicFilter = '';
+            qrCardIdx = 0;
+            qrTfIdx = 0;
+            qrFillIdx = 0;
+            renderRevisionView();
+          };
+        }
+        document.querySelectorAll('[data-drill-topic-fc]').forEach(btn => {
+          btn.onclick = function () {
+            qrTopicFilter = this.getAttribute('data-drill-topic-fc') || '';
+            qrCardIdx = 0;
+            qrCardFlipped = false;
+            qrMode = 'flashcards';
+            renderRevisionView();
+          };
+        });
+        document.querySelectorAll('[data-drill-topic-tf]').forEach(btn => {
+          btn.onclick = function () {
+            qrTopicFilter = this.getAttribute('data-drill-topic-tf') || '';
+            qrTfIdx = 0;
+            qrMode = 'true_false';
             renderRevisionView();
           };
         });
@@ -2985,11 +3596,14 @@
           btn.onclick = function () {
             const status = this.getAttribute('data-qr-rate');
             const cid = this.getAttribute('data-qr-card');
+            const chNum = Number(this.getAttribute('data-qr-ch') || qrChapterId);
+            const topic = this.getAttribute('data-qr-topic') || '';
             if (cid) {
               const prev = quickRev.cardMastery[cid] || { count: 0 };
               quickRev.cardMastery[cid] = { status: status, count: (prev.count || 0) + 1, updatedAt: Date.now() };
               persistQuickRev();
             }
+            if (topic) recordTopicAttempt(qrSubjectId, chNum, topic, status === 'known');
             qrCardFlipped = false;
             qrCardIdx++;
             renderRevisionView();
@@ -2998,11 +3612,59 @@
         document.querySelectorAll('[data-qr-nav]').forEach(btn => {
           btn.onclick = function () {
             const delta = Number(this.getAttribute('data-qr-nav') || 1);
-            const fullSub = getSubjectFull(qrSubjectId, [qrChapterId]);
-            const ch = (fullSub.chapters || []).find(c => c.id === qrChapterId) || (fullSub.chapters || [])[0];
-            const total = Math.max(1, buildChapterFlashcards(qrSubjectId, ch).length);
+            const total = Math.max(1, buildMultiChapterFlashcards(qrSubjectId, activeChapters, qrTopicFilter).length);
             qrCardIdx = (qrCardIdx + delta + total) % total;
             qrCardFlipped = false;
+            renderRevisionView();
+          };
+        });
+        // True/False events
+        document.querySelectorAll('[data-tf-pick]').forEach(btn => {
+          btn.onclick = function () {
+            const id = this.getAttribute('data-tf-id');
+            const pick = this.getAttribute('data-tf-pick') === 'true';
+            const expected = this.getAttribute('data-tf-ans') === 'true';
+            const chNum = Number(this.getAttribute('data-tf-ch') || qrChapterId);
+            const topic = this.getAttribute('data-tf-topic') || '';
+            qrTfAnswers[id] = pick;
+            if (topic) recordTopicAttempt(qrSubjectId, chNum, topic, pick === expected);
+            renderRevisionView();
+          };
+        });
+        document.querySelectorAll('[data-tf-nav]').forEach(btn => {
+          btn.onclick = function () {
+            const delta = Number(this.getAttribute('data-tf-nav') || 1);
+            const total = Math.max(1, buildTrueFalseItems(qrSubjectId, activeChapters, qrTopicFilter).length);
+            qrTfIdx = (qrTfIdx + delta + total) % total;
+            renderRevisionView();
+          };
+        });
+        // Fill Blanks events
+        document.querySelectorAll('[data-fb-reveal]').forEach(btn => {
+          btn.onclick = function () {
+            const id = this.getAttribute('data-fb-reveal');
+            qrFillRevealed[id] = true;
+            renderRevisionView();
+          };
+        });
+        document.querySelectorAll('[data-fb-grade]').forEach(btn => {
+          btn.onclick = function () {
+            const id = this.getAttribute('data-fb-id');
+            const ok = this.getAttribute('data-fb-grade') === '1';
+            const chNum = Number(this.getAttribute('data-fb-ch') || qrChapterId);
+            const topic = this.getAttribute('data-fb-topic') || '';
+            qrFillGraded[id] = ok ? 'ok' : 'miss';
+            if (topic) recordTopicAttempt(qrSubjectId, chNum, topic, ok);
+            const total = Math.max(1, buildFillBlankItems(qrSubjectId, activeChapters, qrTopicFilter).length);
+            qrFillIdx = (qrFillIdx + 1) % total;
+            renderRevisionView();
+          };
+        });
+        document.querySelectorAll('[data-fb-nav]').forEach(btn => {
+          btn.onclick = function () {
+            const delta = Number(this.getAttribute('data-fb-nav') || 1);
+            const total = Math.max(1, buildFillBlankItems(qrSubjectId, activeChapters, qrTopicFilter).length);
+            qrFillIdx = (qrFillIdx + delta + total) % total;
             renderRevisionView();
           };
         });
@@ -3023,7 +3685,13 @@
             if (qrSprint.answers[qrSprint.idx] !== undefined) return;
             qrSprint.answers[qrSprint.idx] = oi;
             const curM = qrSprint.mcqs[qrSprint.idx];
-            if (oi !== Number(curM.correctIndex)) recordMistakeMcq(qrSprint.subjectId, curM.chapterId || qrSprint.chapterId, curM);
+            const isCorrect = oi === Number(curM.correctIndex);
+            const chObj = activeChapters.find(c => c.id === (curM.chapterId || qrSprint.chapterId)) || activeChapters[0];
+            if (chObj) {
+              const tp = inferTopicForText(chObj, mcqQuestionText(curM, useEnglishFor(qrSprint.subjectId)), useEnglishFor(qrSprint.subjectId));
+              recordTopicAttempt(qrSprint.subjectId, chObj.id, tp, isCorrect);
+            }
+            if (!isCorrect) recordMistakeMcq(qrSprint.subjectId, curM.chapterId || qrSprint.chapterId, curM);
             else clearMistakeById(`${qrSprint.subjectId}_${curM.chapterId || 1}_${hashStr(String(curM.question).slice(0, 80))}`);
             renderRevisionView();
           };
@@ -3052,21 +3720,32 @@
         const btnAutoPlay = document.getElementById('btnAutoPlayToggle');
         if (btnAutoPlay) {
           btnAutoPlay.onclick = function () {
-            const fullSub = getSubjectFull(qrSubjectId, [qrChapterId]);
-            const ch = (fullSub.chapters || []).find(c => c.id === qrChapterId) || (fullSub.chapters || [])[0];
-            const total = buildOneLiners(qrSubjectId, ch).length;
-            if (qrAutoPlayRunning) stopQrAutoPlay();
-            else startQrAutoPlay(total);
+            const stream = buildMultiChapterOneLiners(qrSubjectId, activeChapters);
+            if (qrAutoPlayRunning) { stopQrAutoPlay(); stopSpeechReadAloud(); }
+            else startQrAutoPlay(stream.length, stream);
+            renderRevisionView();
+          };
+        }
+        const btnAutoPlayAudio = document.getElementById('btnAutoPlayAudio');
+        if (btnAutoPlayAudio) {
+          btnAutoPlayAudio.onclick = function () {
+            qrAutoPlayAudio = !qrAutoPlayAudio;
+            if (!qrAutoPlayAudio) {
+              stopSpeechReadAloud();
+            } else {
+              const stream = buildMultiChapterOneLiners(qrSubjectId, activeChapters);
+              if (stream[qrAutoPlayIdx]) speakAutoPlayItem(stream[qrAutoPlayIdx], qrSubjectId);
+            }
             renderRevisionView();
           };
         }
         document.querySelectorAll('[data-autoplay-nav]').forEach(btn => {
           btn.onclick = function () {
             const delta = Number(this.getAttribute('data-autoplay-nav') || 1);
-            const fullSub = getSubjectFull(qrSubjectId, [qrChapterId]);
-            const ch = (fullSub.chapters || []).find(c => c.id === qrChapterId) || (fullSub.chapters || [])[0];
-            const total = Math.max(1, buildOneLiners(qrSubjectId, ch).length);
+            const stream = buildMultiChapterOneLiners(qrSubjectId, activeChapters);
+            const total = Math.max(1, stream.length);
             qrAutoPlayIdx = (qrAutoPlayIdx + delta + total) % total;
+            if (qrAutoPlayAudio && stream[qrAutoPlayIdx]) speakAutoPlayItem(stream[qrAutoPlayIdx], qrSubjectId);
             renderRevisionView();
           };
         });
@@ -3074,9 +3753,8 @@
           btn.onclick = function () {
             qrAutoPlaySpeedMs = Number(this.getAttribute('data-autoplay-speed') || 4000);
             if (qrAutoPlayRunning) {
-              const fullSub = getSubjectFull(qrSubjectId, [qrChapterId]);
-              const ch = (fullSub.chapters || []).find(c => c.id === qrChapterId) || (fullSub.chapters || [])[0];
-              startQrAutoPlay(buildOneLiners(qrSubjectId, ch).length);
+              const stream = buildMultiChapterOneLiners(qrSubjectId, activeChapters);
+              startQrAutoPlay(stream.length, stream);
             }
             renderRevisionView();
           };
@@ -3084,9 +3762,7 @@
         const btnShuffle = document.getElementById('btnMatchShuffle');
         if (btnShuffle) {
           btnShuffle.onclick = function () {
-            const fullSub = getSubjectFull(qrSubjectId, [qrChapterId]);
-            const ch = (fullSub.chapters || []).find(c => c.id === qrChapterId) || (fullSub.chapters || [])[0];
-            ensureMatchRound(qrSubjectId, ch, true);
+            ensureMatchRound(qrSubjectId, activeChapters, true);
             renderRevisionView();
           };
         }
@@ -3137,8 +3813,9 @@
       let builderLongCount = 6;
       let builderDurationMin = 195;
 
-      // Live Test & Sets Subject-First Hub state
+      // Live Test & Sets Subject-First Hub state (2 Clean Sub-Panels)
       let testHubSubjectId = null;
+      let testHubPanel = 'practice'; // practice | series
       let testHubSubTab = 'setup2027'; // setup2027 | models | sentup | ncert | vvi | saved
       let testHubExpandedUnits = new Set();
       let testHubSelectedChapters = new Set();
@@ -5492,31 +6169,11 @@
           `).join('')}</div>`;
         }
 
-        const html = `
-          <div class="test-hub-header">
-            <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;">
-              <button type="button" class="btn btn-sm" id="btnTestBackSubjects">← ${t('All Subjects', 'सभी विषय')}</button>
-              <div>
-                <div style="font-size:15px;font-weight:800;color:var(--ink);">${esc(isUr ? 'اردو (Urdu)' : `${sub.nameHindi} (${sub.nameEnglish})`)}</div>
-                <div style="font-size:11.4px;color:var(--muted);">${bp.totalMarks} ${t('Marks', 'अंक')} · 3h 15m · ${bp.mcqTotal}→${bp.mcqCap} MCQ · ${bp.shortTotal}→${bp.shortCap} (2M) · ${bp.longTotal}→${bp.longCap} (5M)</div>
-              </div>
-            </div>
-            <button type="button" class="btn btn-sm" id="btnTestHubPrintScope">📄 ${t('Print Selected A4 Paper', 'चयनित A4 पेपर प्रिंट')}</button>
-            <div class="sub-progress-wrap" style="margin-top:4px;">
-              <div class="sub-progress-head">
-                <span>${t('Chapters Completed in Tests', 'टेस्ट में पूर्ण अध्याय')}: ${prog.completedCount} / ${prog.totalChapters}${prog.avgAccuracy > 0 ? ` · ${t('Avg Accuracy', 'औसत सटीकता')}: ${prog.avgAccuracy}%` : ''}</span>
-                <span class="sub-progress-pct">${prog.pct}%</span>
-              </div>
-              <div class="sub-progress-track">
-                <div class="sub-progress-fill ${prog.pct >= 100 ? 'complete' : ''}" style="width:${prog.pct}%;"></div>
-              </div>
-            </div>
-          </div>
-
+        const practicePanelHtml = `
           <div class="card">
             <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:8px;">
               <div>
-                <div style="font-size:13.8px;font-weight:800;color:var(--brand-dark);">${t('Unit → Multi-Chapter Test Generator', 'इकाई → बहु-अध्याय टेस्ट जेनरेटर')}</div>
+                <div style="font-size:13.8px;font-weight:800;color:var(--brand-dark);">${t('Unit → Multi-Chapter Scope', 'इकाई → बहु-अध्याय चयन')}</div>
                 <div style="font-size:11.6px;color:var(--muted);">${t('Scope:', 'दायरा:')} <strong>${esc(scopeLabel)}</strong></div>
               </div>
               <div style="display:flex;gap:6px;flex-wrap:wrap;">
@@ -5569,27 +6226,53 @@
               }).join('')}
             </div>
 
-            <div class="test-mode-grid">
+            <div class="test-mode-grid-2">
               <button type="button" class="test-mode-card primary-mode" id="btnHubLaunchBoard">
                 <span class="test-mode-title">🎯 ${t('Live Board Exam', 'लाइव बोर्ड परीक्षा')}</span>
                 <span class="test-mode-sub">${bp.totalMarks}M · 3h 15m · ${bp.mcqTotal}→${bp.mcqCap} MCQ · ${bp.shortTotal}→${bp.shortCap} (2M) · ${bp.longTotal}→${bp.longCap} (5M)</span>
               </button>
               <button type="button" class="test-mode-card" id="btnHubLaunchPractice">
-                <span class="test-mode-title">⚡ ${t('Chapter Practice', 'अध्याय अभ्यास')}</span>
+                <span class="test-mode-title">⚡ ${t('Question Practice', 'प्रश्न अभ्यास')}</span>
                 <span class="test-mode-sub">${t('Instant answer key & explanation for selected scope', 'चयनित अध्यायों का तुरंत उत्तर व व्याख्या अभ्यास')}</span>
-              </button>
-              <button type="button" class="test-mode-card" id="btnHubLaunchRevision">
-                <span class="test-mode-title">🧠 ${t('Quick Revision', 'क्विक रिवीज़न')}</span>
-                <span class="test-mode-sub">${t('Flashcards, 5-Min Sheet, 10-Q Sprint & Match Pairs', 'फ्लैशकार्ड, 5-मिनट शीट, स्प्रिंट और मिलान')}</span>
               </button>
             </div>
           </div>
+        `;
 
-          <div class="cat-strip" role="tablist" style="margin-top:4px;">
+        const seriesPanelHtml = `
+          <div class="cat-strip" role="tablist" style="margin-top:2px;">
             ${subTabs.map(st => `<button type="button" class="cat-chip ${testHubSubTab === st.id ? 'active' : ''}" data-hub-subtab="${st.id}">${esc(st.label)}</button>`).join('')}
           </div>
-
           ${listHtml}
+        `;
+
+        const html = `
+          <div class="test-hub-header">
+            <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;">
+              <button type="button" class="btn btn-sm" id="btnTestBackSubjects">← ${t('All Subjects', 'सभी विषय')}</button>
+              <div>
+                <div style="font-size:15px;font-weight:800;color:var(--ink);">${esc(isUr ? 'اردو (Urdu)' : `${sub.nameHindi} (${sub.nameEnglish})`)}</div>
+                <div style="font-size:11.4px;color:var(--muted);">${bp.totalMarks} ${t('Marks', 'अंक')} · 3h 15m · ${bp.mcqTotal}→${bp.mcqCap} MCQ · ${bp.shortTotal}→${bp.shortCap} (2M) · ${bp.longTotal}→${bp.longCap} (5M)</div>
+              </div>
+            </div>
+            <button type="button" class="btn btn-sm" id="btnTestHubPrintScope">📄 ${t('Print Selected A4 Paper', 'चयनित A4 पेपर प्रिंट')}</button>
+            <div class="sub-progress-wrap" style="margin-top:4px;">
+              <div class="sub-progress-head">
+                <span>${t('Chapters Completed in Tests', 'टेस्ट में पूर्ण अध्याय')}: ${prog.completedCount} / ${prog.totalChapters}${prog.avgAccuracy > 0 ? ` · ${t('Avg Accuracy', 'औसत सटीकता')}: ${prog.avgAccuracy}%` : ''}</span>
+                <span class="sub-progress-pct">${prog.pct}%</span>
+              </div>
+              <div class="sub-progress-track">
+                <div class="sub-progress-fill ${prog.pct >= 100 ? 'complete' : ''}" style="width:${prog.pct}%;"></div>
+              </div>
+            </div>
+          </div>
+
+          <div class="test-panel-seg" role="tablist">
+            <button type="button" class="test-panel-btn ${testHubPanel === 'practice' ? 'active' : ''}" data-test-hub-panel="practice">🎯 ${t('Question Practice & Live Exam', 'प्रश्न अभ्यास व लाइव परीक्षा')}</button>
+            <button type="button" class="test-panel-btn ${testHubPanel === 'series' ? 'active' : ''}" data-test-hub-panel="series">📚 ${t('Test Series & Papers', 'टेस्ट सीरीज़ व मॉडल पेपर')}</button>
+          </div>
+
+          ${testHubPanel === 'practice' ? practicePanelHtml : seriesPanelHtml}
           ${renderBottomSheetHtml()}
         `;
 
@@ -5729,13 +6412,20 @@
             renderTestsView();
           };
         }
+        document.querySelectorAll('[data-test-hub-panel]').forEach(btn => {
+          btn.onclick = function () {
+            const p = this.getAttribute('data-test-hub-panel');
+            testHubPanel = p === 'series' ? 'series' : 'practice';
+            renderTestsView();
+          };
+        });
         const launchPractice = document.getElementById('btnHubLaunchPractice');
         if (launchPractice) {
           launchPractice.onclick = function () {
             const sub = subjectSummaryById(testHubSubjectId);
             if (!sub) return;
             const chIds = Array.from(testHubSelectedChapters);
-            const title = t('Chapter Practice — ', 'अध्याय अभ्यास — ') + sub.nameHindi + (chIds.length ? ` (Ch ${chIds.join(', ')})` : ' (Full Syllabus)');
+            const title = t('Question Practice — ', 'प्रश्न अभ्यास — ') + sub.nameHindi + (chIds.length ? ` (Ch ${chIds.join(', ')})` : ' (Full Syllabus)');
             activeTest = buildQuestionPool(sub.id, chIds, chIds.length ? Math.max(15, chIds.length * 10) : 35, chIds.length ? Math.max(4, chIds.length * 2) : 8, chIds.length ? Math.max(1, chIds.length) : 2, title, 45, false, 'board', 'instant');
             cbtChoiceNotice = '';
             activeSection = activeTest.mcqs.length ? 'A' : (activeTest.shortQuestions.length ? 'B' : 'C');
@@ -5743,15 +6433,6 @@
             persistAnalytics();
             startTimer();
             renderTestsView();
-          };
-        }
-        const launchRev = document.getElementById('btnHubLaunchRevision');
-        if (launchRev) {
-          launchRev.onclick = function () {
-            const chId = Array.from(testHubSelectedChapters)[0] || 1;
-            if (window.AndroidBridge && window.AndroidBridge.openRevisionTab) {
-              window.AndroidBridge.openRevisionTab(testHubSubjectId, chId);
-            }
           };
         }
         const printScopeBtn = document.getElementById('btnTestHubPrintScope');
@@ -6304,12 +6985,26 @@
         }
       };
 
-      window.setAppTheme = function (isDark) {
-        if (isDark) {
-          document.documentElement.setAttribute('data-theme', 'amoled');
+      function applyAppAppearance(themeMode, accentHex) {
+        const root = document.documentElement;
+        const validThemes = ['amoled', 'sepia', 'navy', 'forest'];
+        if (validThemes.includes(themeMode)) {
+          root.setAttribute('data-theme', themeMode);
         } else {
-          document.documentElement.removeAttribute('data-theme');
+          root.removeAttribute('data-theme');
         }
+        const cleanHex = String(accentHex || '').trim();
+        if (/^#[0-9A-Fa-f]{6}$/.test(cleanHex)) {
+          root.style.setProperty('--brand', cleanHex);
+          root.style.setProperty('--brand-dark', cleanHex);
+        } else {
+          root.style.removeProperty('--brand');
+          root.style.removeProperty('--brand-dark');
+        }
+      }
+
+      window.setAppTheme = function (isDark) {
+        applyAppAppearance(isDark ? 'amoled' : 'light', '');
       };
 
       window.setStudyMedium = function (mediumCode) {
@@ -6333,6 +7028,7 @@
         if (qrSubjectId && !isSubjectEnabled(qrSubjectId)) {
           qrSubjectId = next;
           qrChapterId = 1;
+          qrSelectedChapters.clear();
           qrMatch = null;
         }
         if (boardSubId && !isSubjectEnabled(boardSubId)) {
@@ -6345,8 +7041,19 @@
       window.syncFromNative = function (payloadJson) {
         try {
           const data = typeof payloadJson === 'string' ? JSON.parse(payloadJson) : (payloadJson || {});
-          if (typeof data.dark === 'boolean') window.setAppTheme(data.dark);
+          const nextTheme = data.themeMode || (data.dark ? 'amoled' : 'light');
+          applyAppAppearance(nextTheme, data.accentColor || '');
           let changed = false;
+          if (Array.isArray(data.enabledSubjects) && data.enabledSubjects.length > 0) {
+            const nextKey = data.enabledSubjects.slice().sort().join(',');
+            const prevKey = enabledSubjectsSet ? Array.from(enabledSubjectsSet).sort().join(',') : '';
+            if (nextKey !== prevKey) {
+              enabledSubjectsSet = new Set(data.enabledSubjects);
+              modelPapers = [];
+              practiceSetsCatalogCache = null;
+              changed = true;
+            }
+          }
           if (data.studyMedium) {
             const nextMed = data.studyMedium === 'en' ? 'en' : 'hi';
             if (nextMed !== studyMedium) { studyMedium = nextMed; qrMatch = null; changed = true; }
@@ -6357,20 +7064,30 @@
               activeLanguageSubject = nextLang;
               modelPapers = [];
               practiceSetsCatalogCache = null;
-              if (builderSubjectId && !isSubjectEnabled(builderSubjectId)) {
-                builderSubjectId = nextLang;
-                builderSelectedChapters.clear();
-              }
-              if (qrSubjectId && !isSubjectEnabled(qrSubjectId)) {
-                qrSubjectId = nextLang;
-                qrChapterId = 1;
-                qrMatch = null;
-              }
-              if (boardSubId && !isSubjectEnabled(boardSubId)) {
-                boardSubId = nextLang;
-              }
               changed = true;
             }
+          }
+          const subs = loadSubjectsIndex();
+          const fallbackSub = (subs[0] && subs[0].id) || 'biology';
+          if (builderSubjectId && !isSubjectEnabled(builderSubjectId)) {
+            builderSubjectId = fallbackSub;
+            builderSelectedChapters.clear();
+            changed = true;
+          }
+          if (qrSubjectId && !isSubjectEnabled(qrSubjectId)) {
+            qrSubjectId = fallbackSub;
+            qrChapterId = 1;
+            qrSelectedChapters.clear();
+            qrMatch = null;
+            changed = true;
+          }
+          if (boardSubId && !isSubjectEnabled(boardSubId)) {
+            boardSubId = fallbackSub;
+            changed = true;
+          }
+          if (testHubSubjectId && !isSubjectEnabled(testHubSubjectId)) {
+            testHubSubjectId = null;
+            changed = true;
           }
           if (changed) {
             if (MODE === 'tests') loadModelPapers();
@@ -6382,8 +7099,12 @@
       };
 
       try {
-        if (window.AndroidBridge && window.AndroidBridge.isDarkThemeActive) {
-          window.setAppTheme(!!window.AndroidBridge.isDarkThemeActive());
+        if (window.AndroidBridge) {
+          const initialTheme = window.AndroidBridge.getThemeMode
+            ? window.AndroidBridge.getThemeMode()
+            : (window.AndroidBridge.isDarkThemeActive && window.AndroidBridge.isDarkThemeActive() ? 'amoled' : 'light');
+          const initialAccent = window.AndroidBridge.getCustomAccentHex ? window.AndroidBridge.getCustomAccentHex() : '';
+          applyAppAppearance(initialTheme, initialAccent);
         }
       } catch (e) {
         console.error('Could not apply saved app theme', e);

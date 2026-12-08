@@ -94,11 +94,21 @@ interface QuickRevMistake {
   missedAt: number;
 }
 
+interface TopicMasteryStat {
+  subjectId: string;
+  chapterId: number;
+  topic: string;
+  correct: number;
+  total: number;
+  lastSeenMs: number;
+}
+
 interface QuickRevState {
   cardMastery: Record<string, { status: 'known' | 'revise'; count: number; updatedAt: number }>;
   mistakes: QuickRevMistake[];
   sprintBestScore: number;
   sprintsCompleted: number;
+  topicStats: Record<string, TopicMasteryStat>;
 }
 
 interface RapidSprintSession {
@@ -300,9 +310,18 @@ interface PrintState {
 
 type ActiveTab = 'dashboard' | 'notes' | 'revision' | 'tests';
 type ExportScope = 'single' | 'unit' | 'custom' | 'book';
-type ThemeMode = 'amoled' | 'light' | 'system';
+type ThemeMode = 'amoled' | 'light' | 'sepia' | 'navy' | 'forest' | 'system';
 type PresetPref = 'pocket' | 'exam' | 'large';
-type QrMode = 'flashcards' | 'rapid_sheet' | 'sprint' | 'mistakes' | 'autoplay' | 'match';
+type QrMode =
+  | 'flashcards'
+  | 'weak_topics'
+  | 'rapid_sheet'
+  | 'sprint'
+  | 'true_false'
+  | 'fill_blank'
+  | 'autoplay'
+  | 'match'
+  | 'mistakes';
 type NotesViewMode = 'subjects' | 'units' | 'reader';
 
 interface BottomSheetOption {
@@ -377,6 +396,7 @@ function loadQuickRevState(): QuickRevState {
     mistakes: [],
     sprintBestScore: 0,
     sprintsCompleted: 0,
+    topicStats: {},
   };
   try {
     const raw = localStorage.getItem(QUICK_REV_KEY);
@@ -387,6 +407,7 @@ function loadQuickRevState(): QuickRevState {
       mistakes: Array.isArray(parsed.mistakes) ? parsed.mistakes : [],
       sprintBestScore: Number(parsed.sprintBestScore || 0),
       sprintsCompleted: Number(parsed.sprintsCompleted || 0),
+      topicStats: parsed.topicStats && typeof parsed.topicStats === 'object' ? parsed.topicStats : {},
     };
   } catch {
     return defaults;
@@ -599,8 +620,14 @@ function getOverallChapterCompletionProgress(): { completed: number; total: numb
   return { completed, total, pct };
 }
 
+const ALL_SUBJECT_IDS = ['biology', 'physics', 'chemistry', 'mathematics', 'english', 'hindi', 'urdu'] as const;
+const DEFAULT_ENABLED_SUBJECTS = ['biology', 'physics', 'chemistry', 'mathematics', 'english', 'hindi'];
+
 interface StoredSettings {
   themeMode: ThemeMode;
+  accentColor: string;
+  uiScale: number;
+  enabledSubjects: string[];
   defaultSubjectId: string;
   defaultPrintPreset: PresetPref;
   studyMedium: StudyMedium;
@@ -611,9 +638,22 @@ interface StoredSettings {
 
 const PRINT_PREFS_KEY = 'bseb_notes_studio_print_v1';
 
+function sanitizeEnabledSubjects(raw: unknown, fallbackLang: ActiveLanguageSubject): string[] {
+  if (!Array.isArray(raw)) {
+    return ['biology', 'physics', 'chemistry', 'mathematics', 'english', fallbackLang];
+  }
+  const clean = Array.from(
+    new Set(raw.map((x) => String(x || '')).filter((id) => (ALL_SUBJECT_IDS as readonly string[]).includes(id))),
+  );
+  return clean.length > 0 ? clean : ['biology', 'physics', 'chemistry', 'mathematics', 'english', fallbackLang];
+}
+
 function loadSettings(): StoredSettings {
   const defaults: StoredSettings = {
     themeMode: 'light',
+    accentColor: '',
+    uiScale: 1,
+    enabledSubjects: [...DEFAULT_ENABLED_SUBJECTS],
     defaultSubjectId: 'biology',
     defaultPrintPreset: 'exam',
     studyMedium: 'hi',
@@ -625,10 +665,20 @@ function loadSettings(): StoredSettings {
     const raw = localStorage.getItem(PREFS_KEY);
     if (!raw) return defaults;
     const parsed = JSON.parse(raw) as Partial<StoredSettings>;
+    const lang: ActiveLanguageSubject = parsed.activeLanguageSubject === 'urdu' ? 'urdu' : 'hindi';
+    const validModes: ThemeMode[] = ['amoled', 'light', 'sepia', 'navy', 'forest', 'system'];
+    const mode = validModes.includes(parsed.themeMode as ThemeMode) ? (parsed.themeMode as ThemeMode) : 'light';
+    const scaleNum = Number(parsed.uiScale);
+    const uiScale = [0.9, 1, 1.12, 1.25].includes(scaleNum) ? scaleNum : 1;
+    const accent = typeof parsed.accentColor === 'string' && /^#[0-9a-fA-F]{6}$/.test(parsed.accentColor) ? parsed.accentColor : '';
     return {
       ...defaults,
       ...parsed,
-      activeLanguageSubject: parsed.activeLanguageSubject === 'urdu' ? 'urdu' : 'hindi',
+      themeMode: mode,
+      accentColor: accent,
+      uiScale,
+      activeLanguageSubject: lang,
+      enabledSubjects: sanitizeEnabledSubjects(parsed.enabledSubjects, lang),
     };
   } catch {
     return defaults;
@@ -682,21 +732,52 @@ function savePrintState(p: PrintState): void {
   }
 }
 
-function applyDocumentTheme(mode: ThemeMode): void {
+function hexToRgba(hex: string, alpha: number): string {
+  const clean = hex.replace('#', '');
+  if (clean.length !== 6) return `rgba(15, 76, 92, ${alpha})`;
+  const r = parseInt(clean.slice(0, 2), 16);
+  const g = parseInt(clean.slice(2, 4), 16);
+  const b = parseInt(clean.slice(4, 6), 16);
+  return `rgba(${r}, ${g}, ${b}, ${alpha})`;
+}
+
+function applyDocumentTheme(mode: ThemeMode, accentHex = '', uiScale = 1): void {
   const prefersDark = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches;
-  const isDark = mode === 'amoled' || (mode === 'system' && prefersDark);
-  if (isDark) document.documentElement.setAttribute('data-theme', 'amoled');
-  else document.documentElement.removeAttribute('data-theme');
+  const resolved = mode === 'system' ? (prefersDark ? 'amoled' : 'light') : mode;
+  const root = document.documentElement;
+  if (resolved === 'light') {
+    root.removeAttribute('data-theme');
+  } else {
+    root.setAttribute('data-theme', resolved);
+  }
+  const isDarkTheme = resolved === 'amoled' || resolved === 'navy' || resolved === 'forest';
+  if (accentHex && /^#[0-9a-fA-F]{6}$/.test(accentHex)) {
+    root.style.setProperty('--brand', accentHex);
+    root.style.setProperty('--brand-dark', accentHex);
+    root.style.setProperty('--brand-soft', hexToRgba(accentHex, isDarkTheme ? 0.22 : 0.12));
+  } else {
+    root.style.removeProperty('--brand');
+    root.style.removeProperty('--brand-dark');
+    root.style.removeProperty('--brand-soft');
+  }
+  const safeScale = [0.9, 1, 1.12, 1.25].includes(uiScale) ? uiScale : 1;
+  root.style.setProperty('--ui-scale', String(safeScale));
+  root.style.fontSize = `${Math.round(16 * safeScale * 100) / 100}px`;
 }
 
 const initialSettings = loadSettings();
-applyDocumentTheme(initialSettings.themeMode);
+applyDocumentTheme(initialSettings.themeMode, initialSettings.accentColor, initialSettings.uiScale);
 
 const state = {
   tab: 'dashboard' as ActiveTab,
   printModalOpen: false,
   inlinePrintBarOpen: false,
   settingsModalOpen: false,
+  settingsDropdownOpen: null as null | 'theme' | 'medium' | 'subjects',
+  settingsVersionTapCount: 0,
+  settingsCrashLogUnlocked: false,
+  settingsCrashLogOpen: false,
+  settingsToastText: '',
   shareApkModalOpen: false,
   shareApkStatusText: '',
   chapterPickerOpen: false,
@@ -742,6 +823,7 @@ const state = {
   notesViewMode: 'subjects' as NotesViewMode,
   notesExpandedUnits: new Set<string>(),
   notesFullScreen: false,
+  notesPrintFriendly: false,
   customDiagramImages: new Map<string, string>(),
   sheetPicker: null as BottomSheetState | null,
 
@@ -758,13 +840,20 @@ const state = {
   qrMode: 'flashcards' as QrMode,
   qrSubjectId: initialSettings.defaultSubjectId,
   qrChapterId: 1,
+  qrSelectedChapters: new Set<number>(),
+  qrSelectedTopic: '',
   qrCardIdx: 0,
   qrCardFlipped: false,
   qrDrillRevealed: {} as Record<string, boolean>,
   qrSprint: null as RapidSprintSession | null,
   qrSprintHandle: null as number | null,
+  qrTfIdx: 0,
+  qrTfAnswers: {} as Record<string, boolean>,
+  qrFbIdx: 0,
+  qrFbAnswers: {} as Record<string, string>,
   qrAutoPlayIdx: 0,
   qrAutoPlayRunning: false,
+  qrAutoPlayVoice: false,
   qrAutoPlaySpeedMs: 4000,
   qrAutoPlayHandle: null as number | null,
   qrMatch: null as MatchRoundState | null,
@@ -782,6 +871,7 @@ const state = {
 
   // Subject-First Progressive Test Hub (mirroring Notes hierarchy)
   testHubSubjectId: null as string | null,
+  testHubPanel: 'practice' as 'practice' | 'series',
   testHubSubTab: 'setup2027' as 'setup2027' | 'models' | 'sentup' | 'ncert' | 'vvi' | 'saved',
   testHubExpandedUnits: new Set<string>(),
   testHubSelectedChapters: new Set<number>(),
@@ -1527,6 +1617,10 @@ function buildStructuredNotesHtml(chapter: ChapterModel, isUrdu = false, useEn =
 }
 
 function isSubjectEnabled(subjectId: string): boolean {
+  const enabled = state.settings.enabledSubjects;
+  if (Array.isArray(enabled) && enabled.length > 0) {
+    return enabled.includes(subjectId);
+  }
   if (subjectId === 'hindi') return state.settings.activeLanguageSubject === 'hindi';
   if (subjectId === 'urdu') return state.settings.activeLanguageSubject === 'urdu';
   return true;
@@ -1629,6 +1723,7 @@ function buildNotesReaderBarHtml(sub: SubjectFull): string {
 
       <div class="notes-utility-row">
         <button type="button" class="utility-btn primary" id="btnNotesPrintStudio">🖨️ ${ui('Print Studio', 'प्रिंट स्टूडियो')}</button>
+        <button type="button" class="utility-btn ${state.notesPrintFriendly ? 'primary' : 'accent'}" id="btnTogglePrintFriendly" aria-pressed="${state.notesPrintFriendly ? 'true' : 'false'}" title="${ui('Clean A4 Print-Friendly View', 'साफ़ A4 प्रिंट-फ्रेंडली व्यू')}">📄 ${ui('Print-Friendly View', 'प्रिंट-फ्रेंडली व्यू')}</button>
         <button type="button" class="utility-btn accent" id="btnQuickDownloadPdf">📥 ${ui('PDF', 'PDF')}</button>
         <button type="button" class="utility-btn" id="btnQuickSharePdf">📤 ${ui('Share', 'शेयर')}</button>
         <button type="button" class="utility-btn" id="btnToggleInlinePrint">🎛️ ${ui('Format', 'फ़ॉर्मेट')} ${state.inlinePrintBarOpen ? '▴' : '▾'}</button>
@@ -1868,12 +1963,22 @@ function renderNotesTabHtml(): string {
     .join('');
 
   const controlStripHtml = buildNotesReaderBarHtml(sub);
-  const exitFullBtn = state.notesFullScreen
+  const printFriendlyBar = state.notesPrintFriendly
+    ? `<div class="print-friendly-floatbar no-print" role="toolbar" aria-label="${ui('Print-Friendly Controls', 'प्रिंट-फ्रेंडली नियंत्रण')}">
+         <span class="pf-bar-label">📄 ${ui('A4 Print-Friendly Layout', 'A4 प्रिंट-फ्रेंडली लेआउट')}</span>
+         <div class="pf-bar-actions">
+           <button type="button" class="pf-btn primary" id="btnPrintFriendlyNow">🖨️ ${ui('Print / Save A4', 'प्रिंट / A4 PDF')}</button>
+           <button type="button" class="pf-btn" id="btnExitPrintFriendly">✕ ${ui('Exit', 'बाहर निकलें')}</button>
+         </div>
+       </div>`
+    : '';
+  const exitFullBtn = !state.notesPrintFriendly && state.notesFullScreen
     ? `<button type="button" class="fab-exit-fullscreen no-print" id="btnExitNotesFullScreen">✕ ${ui('Exit Full Screen', 'फुल स्क्रीन बंद करें')}</button>`
     : '';
 
   return `
     ${controlStripHtml}
+    ${printFriendlyBar}
     <div class="notes-stage-wrap">
       <div class="fit-stage-frame">${sheetsHtml}</div>
     </div>
@@ -1980,74 +2085,202 @@ interface QrFlashcard {
   tag: string;
   front: string;
   back: string;
+  chapterId?: number;
+  topic?: string;
 }
 
-function buildWebChapterFlashcards(subjectId: string, chapter?: ChapterModel): QrFlashcard[] {
-  if (!chapter) return [];
+interface QrTrueFalseItem {
+  id: string;
+  chapterId: number;
+  topic: string;
+  statement: string;
+  isTrue: boolean;
+  explanation: string;
+}
+
+interface QrFillBlankItem {
+  id: string;
+  chapterId: number;
+  topic: string;
+  prompt: string;
+  answer: string;
+  choices: string[];
+  hint: string;
+}
+
+function getQrActiveChapters(fullSub?: SubjectFull): ChapterModel[] {
+  if (!fullSub || !fullSub.chapters.length) return [];
+  if (state.qrSelectedChapters.size > 0) {
+    const list = fullSub.chapters.filter((c) => state.qrSelectedChapters.has(c.id));
+    if (list.length > 0) return list;
+  }
+  const single = fullSub.chapters.find((c) => c.id === state.qrChapterId) || fullSub.chapters[0];
+  return single ? [single] : [];
+}
+
+function getChapterTopicList(chapter: ChapterModel, useEn: boolean): string[] {
+  const seen = new Set<string>();
+  const out: string[] = [];
+  const pushTopic = (raw?: string) => {
+    const clean = sanitizeMathText(String(raw || ''), false)
+      .replace(/^\d+[\.)]\s*/, '')
+      .trim();
+    if (!clean || clean.length < 3) return;
+    const short = clean.length > 52 ? `${clean.slice(0, 49)}…` : clean;
+    const key = short.toLowerCase();
+    if (seen.has(key)) return;
+    seen.add(key);
+    out.push(short);
+  };
+  const groups = useEn && chapter.keyPointGroupsEn?.length ? chapter.keyPointGroupsEn : chapter.keyPointGroups || [];
+  groups.forEach((g) => pushTopic(g.heading));
+  if (out.length < 3 && Array.isArray(chapter.definitions)) {
+    chapter.definitions.slice(0, 4).forEach((d) => pushTopic(useEn && d.englishTerm ? d.englishTerm : d.term));
+  }
+  if (out.length === 0) {
+    pushTopic(useEn ? chapter.titleEnglish || chapter.titleHindi : chapter.titleHindi);
+  }
+  return out.slice(0, 6);
+}
+
+function inferTopicForText(chapter: ChapterModel, text: string, useEn: boolean, fallbackIdx = 0): string {
+  const topics = getChapterTopicList(chapter, useEn);
+  if (!topics.length) return useEn ? chapter.titleEnglish || chapter.titleHindi : chapter.titleHindi;
+  const hay = text.toLowerCase();
+  let best = '';
+  let bestScore = 0;
+  for (const t of topics) {
+    const words = t
+      .toLowerCase()
+      .split(/[\s,:;()\-–—/]+/)
+      .filter((w) => w.length >= 3);
+    let score = 0;
+    for (const w of words) {
+      if (hay.includes(w)) score++;
+    }
+    if (score > bestScore) {
+      bestScore = score;
+      best = t;
+    }
+  }
+  return best || topics[fallbackIdx % topics.length];
+}
+
+function topicStatKey(subjectId: string, chapterId: number, topic: string): string {
+  return `${subjectId}::${chapterId}::${topic.toLowerCase().trim()}`;
+}
+
+function recordTopicAttempt(subjectId: string, chapterId: number, topic: string, isCorrect: boolean): void {
+  const cleanTopic = (topic || '').trim();
+  if (!cleanTopic) return;
+  const key = topicStatKey(subjectId, chapterId, cleanTopic);
+  const prev = state.quickRev.topicStats[key] || {
+    subjectId,
+    chapterId,
+    topic: cleanTopic,
+    correct: 0,
+    total: 0,
+    lastSeenMs: 0,
+  };
+  prev.total += 1;
+  if (isCorrect) prev.correct += 1;
+  prev.lastSeenMs = Date.now();
+  state.quickRev.topicStats[key] = prev;
+  saveQuickRevState(state.quickRev);
+}
+
+function buildWebMultiChapterFlashcards(subjectId: string, chapters: ChapterModel[], topicFilter = ''): QrFlashcard[] {
   const isUrdu = subjectId === 'urdu';
   const useEn = useEnglishFor(subjectId);
   const cards: QrFlashcard[] = [];
+  const multi = chapters.length > 1;
+  const defLimit = multi ? 4 : 8;
+  const factLimit = multi ? 5 : 10;
+  const e27Limit = multi ? 3 : 5;
+  const mcqLimit = multi ? 6 : 12;
 
-  if (!useEn && Array.isArray(chapter.definitions)) {
-    chapter.definitions.slice(0, 8).forEach((d, i) => {
-      if (!d || !d.term || !d.definition) return;
+  chapters.forEach((chapter) => {
+    const chPrefix = multi ? `Ch ${chapter.id} · ` : '';
+    if (!useEn && Array.isArray(chapter.definitions)) {
+      chapter.definitions.slice(0, defLimit).forEach((d, i) => {
+        if (!d || !d.term || !d.definition) return;
+        const topic = inferTopicForText(chapter, `${d.term} ${d.definition}`, useEn, i);
+        cards.push({
+          id: `${subjectId}_c${chapter.id}_def_${i}`,
+          tag: `${chPrefix}${isUrdu ? 'اصطلاح' : 'परिभाषा'} · ${topic}`,
+          front: d.englishTerm ? `${d.term} (${d.englishTerm})` : d.term,
+          back: d.definition,
+          chapterId: chapter.id,
+          topic,
+        });
+      });
+    }
+
+    const facts =
+      useEn && chapter.importantFactsEn && chapter.importantFactsEn.length
+        ? chapter.importantFactsEn
+        : chapter.importantFacts || [];
+    facts.slice(0, factLimit).forEach((f, i) => {
+      const text = String(f || '').trim();
+      if (!text) return;
+      const colon = text.indexOf(':');
+      const dash = text.indexOf('—');
+      const sep = colon > 2 && colon < 65 ? colon : dash > 2 && dash < 65 ? dash : -1;
+      const topic = inferTopicForText(chapter, text, useEn, i);
       cards.push({
-        id: `${subjectId}_c${chapter.id}_def_${i}`,
-        tag: isUrdu ? 'اصطلاح' : 'परिभाषा (Definition)',
-        front: d.englishTerm ? `${d.term} (${d.englishTerm})` : d.term,
-        back: d.definition,
+        id: `${subjectId}_c${chapter.id}_fact_${i}`,
+        tag: `${chPrefix}${isUrdu ? 'اہم نکتہ' : useEn ? 'Formula / Fact' : 'सूत्र / तथ्य'} · ${topic}`,
+        front:
+          sep > 0
+            ? text.slice(0, sep).trim()
+            : useEn
+              ? `Key Concept #${i + 1} — ${chapter.titleEnglish || chapter.titleHindi}`
+              : `मुख्य तथ्य #${i + 1} — ${chapter.titleHindi}`,
+        back: sep > 0 ? text.slice(sep + 1).trim() : text,
+        chapterId: chapter.id,
+        topic,
       });
     });
-  }
 
-  const facts =
-    useEn && chapter.importantFactsEn && chapter.importantFactsEn.length
-      ? chapter.importantFactsEn
-      : chapter.importantFacts || [];
-  facts.slice(0, 10).forEach((f, i) => {
-    const text = String(f || '').trim();
-    if (!text) return;
-    const colon = text.indexOf(':');
-    const dash = text.indexOf('—');
-    const sep = colon > 2 && colon < 65 ? colon : dash > 2 && dash < 65 ? dash : -1;
-    cards.push({
-      id: `${subjectId}_c${chapter.id}_fact_${i}`,
-      tag: isUrdu ? 'اہم نکتہ' : useEn ? 'VVI Formula / Fact' : 'VVI सूत्र / तथ्य',
-      front:
-        sep > 0
-          ? text.slice(0, sep).trim()
-          : useEn
-            ? `Key Concept #${i + 1} — ${chapter.titleEnglish || chapter.titleHindi}`
-            : `मुख्य तथ्य #${i + 1} — ${chapter.titleHindi}`,
-      back: sep > 0 ? text.slice(sep + 1).trim() : text,
-    });
-  });
+    if (chapter.expected2027 && Array.isArray(chapter.expected2027.mcqs)) {
+      chapter.expected2027.mcqs.slice(0, e27Limit).forEach((m, i) => {
+        const opts = resolveMcqOptions(m, useEn);
+        const ans = opts[m.correctIndex] || '';
+        const expl = resolveMcqExplanation(m, useEn);
+        const q = resolveMcqQuestion(m, useEn);
+        const topic = inferTopicForText(chapter, `${q} ${ans}`, useEn, i);
+        cards.push({
+          id: `${subjectId}_c${chapter.id}_e27_${i}`,
+          tag: `${chPrefix}${isUrdu ? '🎯 2027 متوقع' : useEn ? '🎯 2027 Expected' : '🎯 2027 संभावित'} · ${topic}`,
+          front: q,
+          back: ans + (expl ? ` — ${expl}` : ''),
+          chapterId: chapter.id,
+          topic,
+        });
+      });
+    }
 
-  if (chapter.expected2027 && Array.isArray(chapter.expected2027.mcqs)) {
-    chapter.expected2027.mcqs.slice(0, 5).forEach((m, i) => {
+    (chapter.mcqs || []).slice(0, mcqLimit).forEach((m, i) => {
       const opts = resolveMcqOptions(m, useEn);
       const ans = opts[m.correctIndex] || '';
       const expl = resolveMcqExplanation(m, useEn);
+      const q = resolveMcqQuestion(m, useEn);
+      const topic = inferTopicForText(chapter, `${q} ${ans}`, useEn, i);
       cards.push({
-        id: `${subjectId}_c${chapter.id}_e27_${i}`,
-        tag: isUrdu ? '🎯 2027 متوقع' : useEn ? '🎯 2027 Expected' : '🎯 2027 संभावित',
-        front: resolveMcqQuestion(m, useEn),
+        id: `${subjectId}_c${chapter.id}_mcq_${i}`,
+        tag: `${chPrefix}${m.year ? `[${m.year}] ` : ''}${topic}`,
+        front: q,
         back: ans + (expl ? ` — ${expl}` : ''),
+        chapterId: chapter.id,
+        topic,
       });
     });
-  }
-
-  (chapter.mcqs || []).slice(0, 12).forEach((m, i) => {
-    const opts = resolveMcqOptions(m, useEn);
-    const ans = opts[m.correctIndex] || '';
-    const expl = resolveMcqExplanation(m, useEn);
-    cards.push({
-      id: `${subjectId}_c${chapter.id}_mcq_${i}`,
-      tag: `${m.year ? `[${m.year}] ` : ''}${isUrdu ? 'معروضی PYQ' : useEn ? 'PYQ Active Recall' : 'PYQ त्वरित अभ्यास'}`,
-      front: resolveMcqQuestion(m, useEn),
-      back: ans + (expl ? ` — ${expl}` : ''),
-    });
   });
+
+  const filtered = topicFilter
+    ? cards.filter((c) => (c.topic || '').toLowerCase() === topicFilter.toLowerCase())
+    : cards;
+  const finalList = filtered.length > 0 ? filtered : cards;
 
   const prio = (c: QrFlashcard) => {
     const st = state.quickRev.cardMastery[c.id];
@@ -2055,13 +2288,117 @@ function buildWebChapterFlashcards(subjectId: string, chapter?: ChapterModel): Q
     if (!st) return 1;
     return 2;
   };
-  return cards.sort((a, b) => prio(a) - prio(b));
+  return finalList.sort((a, b) => prio(a) - prio(b));
 }
 
-async function startWebRapidFireSprint(subjectId: string, chapterId: number): Promise<void> {
+function buildWebTrueFalseItems(subjectId: string, chapters: ChapterModel[], topicFilter = ''): QrTrueFalseItem[] {
+  const useEn = useEnglishFor(subjectId);
+  const items: QrTrueFalseItem[] = [];
+
+  chapters.forEach((ch) => {
+    const pool = [...(ch.expected2027?.mcqs || []), ...(ch.mcqs || [])];
+    pool.slice(0, chapters.length > 1 ? 6 : 12).forEach((m, idx) => {
+      const q = sanitizeMathText(resolveMcqQuestion(m, useEn), false).replace(/[?？]\s*$/, '').trim();
+      const opts = resolveMcqOptions(m, useEn).map((o) => sanitizeMathText(o, false).trim());
+      const correctAns = opts[m.correctIndex] || '';
+      if (!q || !correctAns) return;
+      const wrongIdx = opts.findIndex((o, oi) => oi !== m.correctIndex && o && o.toLowerCase() !== correctAns.toLowerCase());
+      const makeTrue = idx % 2 === 0 || wrongIdx < 0;
+      const shownAns = makeTrue ? correctAns : opts[wrongIdx];
+      const topic = inferTopicForText(ch, `${q} ${correctAns}`, useEn, idx);
+      const expl = resolveMcqExplanation(m, useEn);
+      items.push({
+        id: `tf_${subjectId}_c${ch.id}_${idx}`,
+        chapterId: ch.id,
+        topic,
+        statement: `${q} → ${shownAns}`,
+        isTrue: makeTrue,
+        explanation: makeTrue
+          ? `${useEn ? 'TRUE' : 'सत्य'}: ${correctAns}${expl ? ` — ${expl}` : ''}`
+          : `${useEn ? 'FALSE! Correct answer' : 'असत्य! सही उत्तर'}: ${correctAns}${expl ? ` — ${expl}` : ''}`,
+      });
+    });
+  });
+
+  const filtered = topicFilter
+    ? items.filter((it) => it.topic.toLowerCase() === topicFilter.toLowerCase())
+    : items;
+  return filtered.length > 0 ? filtered : items;
+}
+
+function buildWebFillBlankItems(subjectId: string, chapters: ChapterModel[], topicFilter = ''): QrFillBlankItem[] {
+  const useEn = useEnglishFor(subjectId);
+  const items: QrFillBlankItem[] = [];
+  const allDistractors: string[] = [];
+
+  chapters.forEach((ch) => {
+    (ch.mcqs || []).slice(0, 12).forEach((m) => {
+      resolveMcqOptions(m, useEn).forEach((o) => {
+        const clean = sanitizeMathText(o, false).trim();
+        if (clean && clean.length >= 2 && clean.length <= 42) allDistractors.push(clean);
+      });
+    });
+  });
+
+  chapters.forEach((ch) => {
+    const facts = useEn && ch.importantFactsEn?.length ? ch.importantFactsEn : ch.importantFacts || [];
+    facts.slice(0, chapters.length > 1 ? 4 : 8).forEach((f, idx) => {
+      const clean = sanitizeMathText(String(f || ''), false).trim();
+      const sep = clean.indexOf('=') > 2 ? clean.indexOf('=') : clean.indexOf(':') > 2 ? clean.indexOf(':') : -1;
+      if (sep <= 2 || sep >= clean.length - 3) return;
+      const lhs = clean.slice(0, sep + 1).trim();
+      const rhsRaw = clean.slice(sep + 1).trim();
+      const rhs = rhsRaw.length > 44 ? rhsRaw.split(/[.,;]/)[0].trim() : rhsRaw;
+      if (!rhs || rhs.length < 2) return;
+      const topic = inferTopicForText(ch, clean, useEn, idx);
+      const others = Array.from(new Set(allDistractors.filter((d) => d.toLowerCase() !== rhs.toLowerCase())));
+      const picks = seededShuffle(others, hashStr(`${subjectId}_${ch.id}_${idx}`)).slice(0, 3);
+      while (picks.length < 3) {
+        picks.push(useEn ? `Option ${picks.length + 1}` : `विकल्प ${picks.length + 1}`);
+      }
+      const choices = seededShuffle([rhs, ...picks], hashStr(`${rhs}_${idx}`));
+      items.push({
+        id: `fb_${subjectId}_c${ch.id}_f${idx}`,
+        chapterId: ch.id,
+        topic,
+        prompt: `${lhs} ________`,
+        answer: rhs,
+        choices,
+        hint: clean,
+      });
+    });
+
+    (ch.mcqs || []).slice(0, chapters.length > 1 ? 4 : 8).forEach((m, idx) => {
+      const q = sanitizeMathText(resolveMcqQuestion(m, useEn), false).trim();
+      const opts = resolveMcqOptions(m, useEn).map((o) => sanitizeMathText(o, false).trim());
+      const ans = opts[m.correctIndex] || '';
+      if (!q || !ans || opts.length < 2) return;
+      const topic = inferTopicForText(ch, `${q} ${ans}`, useEn, idx);
+      const choices = seededShuffle(Array.from(new Set(opts)), hashStr(`fbm_${ch.id}_${idx}`));
+      items.push({
+        id: `fb_${subjectId}_c${ch.id}_m${idx}`,
+        chapterId: ch.id,
+        topic,
+        prompt: `${q.replace(/[?？]\s*$/, '')} = ________`,
+        answer: ans,
+        choices,
+        hint: resolveMcqExplanation(m, useEn) || `${q} → ${ans}`,
+      });
+    });
+  });
+
+  const filtered = topicFilter
+    ? items.filter((it) => it.topic.toLowerCase() === topicFilter.toLowerCase())
+    : items;
+  return filtered.length > 0 ? filtered : items;
+}
+
+async function startWebRapidFireSprint(subjectId: string, chapterIds: number[]): Promise<void> {
   stopQrSprintTimer();
   const sub = await ensureSubjectLoaded(subjectId);
-  const selectedCh = sub.chapters.find((c) => c.id === chapterId) || sub.chapters[0];
+  const chosenChapters = chapterIds.length
+    ? sub.chapters.filter((c) => chapterIds.includes(c.id))
+    : [sub.chapters.find((c) => c.id === state.qrChapterId) || sub.chapters[0]].filter(Boolean);
   const pool: Array<McqItem & { _tag?: string }> = [];
   const seen = new Set<string>();
   const pushQ = (m: McqItem, cid: number, tag: string) => {
@@ -2091,10 +2428,10 @@ async function startWebRapidFireSprint(subjectId: string, chapterId: number): Pr
         'Mistake Retry',
       ),
     );
-  if (selectedCh) {
-    (selectedCh.expected2027?.mcqs || []).forEach((m) => pushQ(m, selectedCh.id, '2027 Expected'));
-    (selectedCh.mcqs || []).forEach((m) => pushQ(m, selectedCh.id, 'Chapter PYQ'));
-  }
+  chosenChapters.forEach((ch) => {
+    (ch.expected2027?.mcqs || []).forEach((m) => pushQ(m, ch.id, `Ch ${ch.id} · 2027`));
+    (ch.mcqs || []).forEach((m) => pushQ(m, ch.id, `Ch ${ch.id} PYQ`));
+  });
   sub.chapters.forEach((ch) => {
     if (pool.length >= 20) return;
     (ch.mcqs || []).slice(0, 4).forEach((m) => pushQ(m, ch.id, `Ch ${ch.id}`));
@@ -2103,7 +2440,7 @@ async function startWebRapidFireSprint(subjectId: string, chapterId: number): Pr
   const chosen = seededShuffle(pool, Date.now()).slice(0, Math.min(10, pool.length));
   state.qrSprint = {
     subjectId,
-    chapterId,
+    chapterId: chosenChapters[0]?.id || state.qrChapterId,
     mcqs: chosen,
     idx: 0,
     answers: {},
@@ -2148,82 +2485,113 @@ function finishWebRapidFireSprint(): void {
   renderApp();
 }
 
+function stopSpeechReadAloud(): void {
+  try {
+    if (typeof window !== 'undefined' && 'speechSynthesis' in window) {
+      window.speechSynthesis.cancel();
+    }
+  } catch {
+    // ignore WebView speech unavailability
+  }
+}
+
+function speakAutoPlayItem(item?: { lead: string; detail: string }): void {
+  if (!state.qrAutoPlayVoice || !item) return;
+  try {
+    if (typeof window === 'undefined' || !('speechSynthesis' in window)) return;
+    window.speechSynthesis.cancel();
+    const text = `${sanitizeMathText(item.lead, false)}. ${sanitizeMathText(item.detail, false)}`;
+    const utter = new SpeechSynthesisUtterance(text);
+    utter.lang = useEnglishFor(state.qrSubjectId) ? 'en-IN' : 'hi-IN';
+    utter.rate = 1.02;
+    window.speechSynthesis.speak(utter);
+  } catch {
+    // ignore speech errors
+  }
+}
+
 function stopQrAutoPlay(): void {
   if (state.qrAutoPlayHandle !== null) {
     window.clearInterval(state.qrAutoPlayHandle);
     state.qrAutoPlayHandle = null;
   }
   state.qrAutoPlayRunning = false;
+  stopSpeechReadAloud();
 }
 
-function buildWebOneLiners(subjectId: string, chapter?: ChapterModel): Array<{ tag: string; lead: string; detail: string }> {
-  if (!chapter) return [];
+function buildWebOneLiners(subjectId: string, chapters: ChapterModel[]): Array<{ tag: string; lead: string; detail: string }> {
   const isUrdu = subjectId === 'urdu';
   const useEn = useEnglishFor(subjectId);
   const items: Array<{ tag: string; lead: string; detail: string }> = [];
+  const multi = chapters.length > 1;
 
-  const facts =
-    useEn && chapter.importantFactsEn?.length ? chapter.importantFactsEn : chapter.importantFacts || [];
-  facts.forEach((f, idx) => {
-    const txt = String(f || '').trim();
-    if (!txt) return;
-    items.push({
-      tag: isUrdu ? `اہم نکتہ #${idx + 1}` : useEn ? `High-Yield Fact #${idx + 1}` : `महत्वपूर्ण तथ्य #${idx + 1}`,
-      lead: txt,
-      detail: useEn ? chapter.titleEnglish || chapter.titleHindi : chapter.titleHindi,
-    });
-  });
-
-  if (!useEn && Array.isArray(chapter.definitions)) {
-    chapter.definitions.slice(0, 8).forEach((d) => {
-      if (!d?.term || !d?.definition) return;
+  chapters.forEach((chapter) => {
+    const chTag = multi ? `Ch ${chapter.id} · ` : '';
+    const facts =
+      useEn && chapter.importantFactsEn?.length ? chapter.importantFactsEn : chapter.importantFacts || [];
+    facts.slice(0, multi ? 5 : 10).forEach((f, idx) => {
+      const txt = String(f || '').trim();
+      if (!txt) return;
       items.push({
-        tag: isUrdu ? 'اصطلاح' : 'परिभाषा',
-        lead: d.englishTerm ? `${d.term} (${d.englishTerm})` : d.term,
-        detail: d.definition,
+        tag: `${chTag}${isUrdu ? `اہم نکتہ #${idx + 1}` : useEn ? `Fact #${idx + 1}` : `तथ्य #${idx + 1}`}`,
+        lead: txt,
+        detail: useEn ? chapter.titleEnglish || chapter.titleHindi : chapter.titleHindi,
       });
     });
-  }
 
-  (chapter.expected2027?.mcqs || []).slice(0, 6).forEach((m) => {
-    const opts = resolveMcqOptions(m, useEn);
-    const ans = opts[m.correctIndex] || '';
-    items.push({
-      tag: isUrdu ? '🎯 2027 متوقع' : useEn ? '🎯 2027 Expected' : '🎯 2027 संभावित',
-      lead: resolveMcqQuestion(m, useEn),
-      detail: `✓ ${ans}`,
+    if (!useEn && Array.isArray(chapter.definitions)) {
+      chapter.definitions.slice(0, multi ? 3 : 8).forEach((d) => {
+        if (!d?.term || !d?.definition) return;
+        items.push({
+          tag: `${chTag}${isUrdu ? 'اصطلاح' : 'परिभाषा'}`,
+          lead: d.englishTerm ? `${d.term} (${d.englishTerm})` : d.term,
+          detail: d.definition,
+        });
+      });
+    }
+
+    (chapter.expected2027?.mcqs || []).slice(0, multi ? 3 : 6).forEach((m) => {
+      const opts = resolveMcqOptions(m, useEn);
+      const ans = opts[m.correctIndex] || '';
+      items.push({
+        tag: `${chTag}${isUrdu ? '🎯 2027 متوقع' : useEn ? '🎯 2027 Expected' : '🎯 2027 संभावित'}`,
+        lead: resolveMcqQuestion(m, useEn),
+        detail: `✓ ${ans}`,
+      });
     });
-  });
 
-  (chapter.mcqs || []).slice(0, 10).forEach((m) => {
-    const opts = resolveMcqOptions(m, useEn);
-    const ans = opts[m.correctIndex] || '';
-    items.push({
-      tag: m.year ? `PYQ [${m.year}]` : 'Board PYQ',
-      lead: resolveMcqQuestion(m, useEn),
-      detail: `✓ ${ans}`,
+    (chapter.mcqs || []).slice(0, multi ? 4 : 10).forEach((m) => {
+      const opts = resolveMcqOptions(m, useEn);
+      const ans = opts[m.correctIndex] || '';
+      items.push({
+        tag: `${chTag}${m.year ? `PYQ [${m.year}]` : 'Board PYQ'}`,
+        lead: resolveMcqQuestion(m, useEn),
+        detail: `✓ ${ans}`,
+      });
     });
   });
 
   return items;
 }
 
-function startQrAutoPlay(totalItems: number): void {
+function startQrAutoPlay(stream: Array<{ tag: string; lead: string; detail: string }>): void {
   stopQrAutoPlay();
+  const totalItems = stream.length;
   if (totalItems <= 1) return;
   state.qrAutoPlayRunning = true;
+  speakAutoPlayItem(stream[state.qrAutoPlayIdx % totalItems]);
   state.qrAutoPlayHandle = window.setInterval(() => {
     if (!state.qrAutoPlayRunning || state.tab !== 'revision' || state.qrMode !== 'autoplay') {
       stopQrAutoPlay();
       return;
     }
     state.qrAutoPlayIdx = (state.qrAutoPlayIdx + 1) % totalItems;
+    speakAutoPlayItem(stream[state.qrAutoPlayIdx]);
     renderApp();
   }, state.qrAutoPlaySpeedMs);
 }
 
-function buildWebMatchPairs(subjectId: string, chapter?: ChapterModel): MatchPairItem[] {
-  if (!chapter) return [];
+function buildWebMatchPairs(subjectId: string, chapters: ChapterModel[]): MatchPairItem[] {
   const useEn = useEnglishFor(subjectId);
   const pairs: MatchPairItem[] = [];
   const seen = new Set<string>();
@@ -2239,44 +2607,44 @@ function buildWebMatchPairs(subjectId: string, chapter?: ChapterModel): MatchPai
     });
   };
 
-  if (!useEn && Array.isArray(chapter.definitions)) {
-    chapter.definitions.forEach((d, i) => {
-      if (d?.term && d?.definition) addPair(`def_${i}`, d.term, d.definition);
-    });
-  }
-
-  const tbl = useEn && chapter.tableEn ? chapter.tableEn : chapter.table;
-  if (tbl && Array.isArray(tbl.rows)) {
-    tbl.rows.forEach((row, i) => {
-      if (row.length >= 2) addPair(`tbl_${i}`, String(row[0] || ''), String(row[1] || ''));
-    });
-  }
-
-  const facts =
-    useEn && chapter.importantFactsEn?.length ? chapter.importantFactsEn : chapter.importantFacts || [];
-  facts.forEach((f, i) => {
-    const txt = String(f || '');
-    const sep = txt.indexOf(':') > 2 && txt.indexOf(':') < 55 ? txt.indexOf(':') : txt.indexOf('—');
-    if (sep > 2 && sep < 55) {
-      addPair(`fact_${i}`, txt.slice(0, sep), txt.slice(sep + 1));
+  chapters.forEach((chapter) => {
+    if (!useEn && Array.isArray(chapter.definitions)) {
+      chapter.definitions.forEach((d, i) => {
+        if (d?.term && d?.definition) addPair(`c${chapter.id}_def_${i}`, d.term, d.definition);
+      });
     }
-  });
-
-  (chapter.mcqs || []).slice(0, 10).forEach((m, i) => {
-    const opts = resolveMcqOptions(m, useEn);
-    const ans = opts[m.correctIndex] || '';
-    if (ans) addPair(`mcq_${i}`, resolveMcqQuestion(m, useEn), ans);
+    const tbl = useEn && chapter.tableEn ? chapter.tableEn : chapter.table;
+    if (tbl && Array.isArray(tbl.rows)) {
+      tbl.rows.forEach((row, i) => {
+        if (row.length >= 2) addPair(`c${chapter.id}_tbl_${i}`, String(row[0] || ''), String(row[1] || ''));
+      });
+    }
+    const facts =
+      useEn && chapter.importantFactsEn?.length ? chapter.importantFactsEn : chapter.importantFacts || [];
+    facts.forEach((f, i) => {
+      const txt = String(f || '');
+      const sep = txt.indexOf(':') > 2 && txt.indexOf(':') < 55 ? txt.indexOf(':') : txt.indexOf('—');
+      if (sep > 2 && sep < 55) {
+        addPair(`c${chapter.id}_fact_${i}`, txt.slice(0, sep), txt.slice(sep + 1));
+      }
+    });
+    (chapter.mcqs || []).slice(0, 8).forEach((m, i) => {
+      const opts = resolveMcqOptions(m, useEn);
+      const ans = opts[m.correctIndex] || '';
+      if (ans) addPair(`c${chapter.id}_mcq_${i}`, resolveMcqQuestion(m, useEn), ans);
+    });
   });
 
   return pairs;
 }
 
-function ensureWebMatchRound(subjectId: string, chapter?: ChapterModel, forceNew = false): MatchRoundState | null {
-  const key = `${subjectId}_${chapter?.id || 0}_${state.settings.studyMedium}`;
+function ensureWebMatchRound(subjectId: string, chapters: ChapterModel[], forceNew = false): MatchRoundState | null {
+  const scopeSig = chapters.map((c) => c.id).join(',');
+  const key = `${subjectId}_${scopeSig}_${state.settings.studyMedium}`;
   if (!forceNew && state.qrMatch && state.qrMatch.key === key) {
     return state.qrMatch;
   }
-  const allPairs = buildWebMatchPairs(subjectId, chapter);
+  const allPairs = buildWebMatchPairs(subjectId, chapters);
   if (allPairs.length < 2) {
     state.qrMatch = null;
     return null;
@@ -2304,6 +2672,8 @@ function renderRevisionTabHtml(): string {
   const subs = getVisibleSubjects();
   if ((!state.qrSubjectId || !isSubjectEnabled(state.qrSubjectId)) && subs[0]) {
     state.qrSubjectId = subs[0].id;
+    state.qrSelectedChapters.clear();
+    state.qrSelectedTopic = '';
   }
   const qrSubSummary = subs.find((s) => s.id === state.qrSubjectId) || subs[0];
   const chSummaries = qrSubSummary?.chapterSummaries || [];
@@ -2313,27 +2683,133 @@ function renderRevisionTabHtml(): string {
   const isUrQr = state.qrSubjectId === 'urdu';
   const useEnQr = useEnglishFor(state.qrSubjectId);
   const fullSub = state.subjectCache.get(state.qrSubjectId);
-  const activeCh = fullSub?.chapters.find((c) => c.id === state.qrChapterId) || fullSub?.chapters[0];
-  const cards = buildWebChapterFlashcards(state.qrSubjectId, activeCh);
+  const activeChapters = getQrActiveChapters(fullSub);
+  const activeCh = activeChapters[0];
+  const cards = buildWebMultiChapterFlashcards(state.qrSubjectId, activeChapters, state.qrSelectedTopic);
   if (state.qrCardIdx >= cards.length) state.qrCardIdx = 0;
 
   const knownCount = cards.filter((c) => state.quickRev.cardMastery[c.id]?.status === 'known').length;
   const reviseCount = cards.filter((c) => state.quickRev.cardMastery[c.id]?.status === 'revise').length;
   const mistakeCount = state.quickRev.mistakes.length;
 
-  const activeChSummary = chSummaries.find((c) => c.id === state.qrChapterId) || chSummaries[0];
-  const chTriggerLabel = activeChSummary
-    ? isUrQr
-      ? `سبق ${activeChSummary.id}. ${activeChSummary.titleHindi}`
-      : `Ch ${activeChSummary.id}. ${useEnQr ? activeChSummary.titleEnglish || activeChSummary.titleHindi : activeChSummary.titleHindi}`
-    : ui('Select Chapter', 'अध्याय चुनें');
+  // Build scope trigger label (Single Ch / Unit / Multi-Chapter / Full Syllabus)
+  let scopeTriggerLabel = ui('Select Unit / Chapters', 'इकाई / अध्याय चुनें');
+  if (state.qrSelectedChapters.size > 1) {
+    if (chSummaries.length > 0 && state.qrSelectedChapters.size === chSummaries.length) {
+      scopeTriggerLabel = ui(`Full Syllabus (${chSummaries.length} Ch)`, `पूर्ण पाठ्यक्रम (${chSummaries.length} अध्याय)`);
+    } else {
+      const matchedUnit = qrSubSummary?.units.find(
+        (u) => u.chapterIds.length === state.qrSelectedChapters.size && u.chapterIds.every((id) => state.qrSelectedChapters.has(id)),
+      );
+      if (matchedUnit) {
+        scopeTriggerLabel = isUrQr
+          ? `${matchedUnit.roman}: ${matchedUnit.titleHindi}`
+          : `${matchedUnit.roman}: ${useEnQr ? matchedUnit.titleEnglish || matchedUnit.titleHindi : matchedUnit.titleHindi}`;
+      } else {
+        scopeTriggerLabel = ui(
+          `${state.qrSelectedChapters.size} Selected Chapters`,
+          `${state.qrSelectedChapters.size} चयनित अध्याय`,
+        );
+      }
+    }
+  } else {
+    const targetId = state.qrSelectedChapters.size === 1 ? Array.from(state.qrSelectedChapters)[0] : state.qrChapterId;
+    const activeChSummary = chSummaries.find((c) => c.id === targetId) || chSummaries[0];
+    if (activeChSummary) {
+      scopeTriggerLabel = isUrQr
+        ? `سبق ${activeChSummary.id}. ${activeChSummary.titleHindi}`
+        : `Ch ${activeChSummary.id}. ${useEnQr ? activeChSummary.titleEnglish || activeChSummary.titleHindi : activeChSummary.titleHindi}`;
+    }
+  }
+
+  // Compute Topic-Wise Mastery rows across activeChapters
+  const topicRows: Array<{
+    chapterId: number;
+    chapterLabel: string;
+    topic: string;
+    correct: number;
+    total: number;
+    pct: number | null;
+    status: 'weak' | 'unrevised' | 'strong';
+  }> = [];
+  activeChapters.forEach((ch) => {
+    const chTopics = getChapterTopicList(ch, useEnQr);
+    chTopics.forEach((topic) => {
+      const st = state.quickRev.topicStats[topicStatKey(state.qrSubjectId, ch.id, topic)];
+      const total = st?.total || 0;
+      const correct = st?.correct || 0;
+      const pct = total > 0 ? Math.round((correct / total) * 100) : null;
+      const status: 'weak' | 'unrevised' | 'strong' = pct === null ? 'unrevised' : pct < 70 ? 'weak' : 'strong';
+      topicRows.push({
+        chapterId: ch.id,
+        chapterLabel: `Ch ${ch.id}`,
+        topic,
+        correct,
+        total,
+        pct,
+        status,
+      });
+    });
+  });
+  topicRows.sort((a, b) => {
+    const rank = (s: 'weak' | 'unrevised' | 'strong') => (s === 'weak' ? 0 : s === 'unrevised' ? 1 : 2);
+    if (rank(a.status) !== rank(b.status)) return rank(a.status) - rank(b.status);
+    return (a.pct ?? 50) - (b.pct ?? 50);
+  });
+  const weakTopicCount = topicRows.filter((t) => t.status === 'weak').length;
+
+  const activeTopicBanner = state.qrSelectedTopic
+    ? `<div class="topic-filter-banner">
+         <span>🎯 ${ui('Topic Filter:', 'टॉपिक फ़िल्टर:')} <strong>${esc(state.qrSelectedTopic)}</strong></span>
+         <button type="button" class="btn btn-sm" id="btnClearQrTopic">✕ ${ui('All Topics', 'सभी टॉपिक')}</button>
+       </div>`
+    : '';
 
   let bodyHtml = '';
   if (!fullSub) {
     bodyHtml = `<div style="font-size:12.4px;color:var(--muted);padding:12px 0;">${ui('Loading chapter revision data...', 'अध्याय रिवीज़न डेटा लोड हो रहा है...')}</div>`;
+  } else if (state.qrMode === 'weak_topics') {
+    const unrevCount = topicRows.filter((t) => t.status === 'unrevised').length;
+    const strongCount = topicRows.filter((t) => t.status === 'strong').length;
+    bodyHtml = `
+      <div class="qr-stat-strip">
+        <span>${ui('Topics', 'टॉपिक')}: <strong>${topicRows.length}</strong> · ${ui('Weak', 'कमज़ोर')}: <strong style="color:var(--danger);">${weakTopicCount}</strong></span>
+        <span>${ui('Unrevised', 'बाकी')}: <strong style="color:var(--warn);">${unrevCount}</strong> · ${ui('Strong', 'मज़बूत')}: <strong style="color:var(--ok);">${strongCount}</strong></span>
+      </div>
+      <div style="font-size:11.6px;color:var(--muted);margin-bottom:8px;">
+        ${ui('Accuracy updates live from Flashcards, True/False, Fill Blanks & Sprints. Tap any topic to drill it immediately.', 'फ्लैशकार्ड, सत्य/असत्य, रिक्त स्थान और स्प्रिंट से हर टॉपिक की सटीकता स्वतः अपडेट होती है।')}
+      </div>
+      <div class="weak-topic-list">
+        ${topicRows
+          .map((row) => {
+            const stText =
+              row.status === 'weak'
+                ? `${ui('Weak', 'कमज़ोर')} · ${row.pct}% (${row.correct}/${row.total})`
+                : row.status === 'strong'
+                  ? `${ui('Strong', 'मज़बूत')} · ${row.pct}% (${row.correct}/${row.total})`
+                  : ui('Unrevised', 'अभी अभ्यास नहीं');
+            const stColor = row.status === 'weak' ? 'var(--danger)' : row.status === 'strong' ? 'var(--ok)' : 'var(--warn)';
+            return `
+              <div class="weak-topic-row">
+                <div style="min-width:0;flex:1;">
+                  <div class="weak-topic-name">${esc(row.topic)}</div>
+                  <div class="weak-topic-meta">
+                    <span>${esc(row.chapterLabel)}</span> · <span style="color:${stColor};font-weight:800;">${esc(stText)}</span>
+                  </div>
+                </div>
+                <div style="display:flex;gap:5px;flex-shrink:0;">
+                  <button type="button" class="btn btn-sm" data-drill-topic="${esc(row.topic)}" data-drill-mode="flashcards">🃏 ${ui('Cards', 'कार्ड')}</button>
+                  <button type="button" class="btn btn-primary btn-sm" data-drill-topic="${esc(row.topic)}" data-drill-mode="true_false">✓/✕ ${ui('Drill', 'अभ्यास')}</button>
+                </div>
+              </div>
+            `;
+          })
+          .join('')}
+      </div>
+    `;
   } else if (state.qrMode === 'flashcards') {
     if (cards.length === 0) {
-      bodyHtml = `<div style="font-size:12.4px;color:var(--muted);">${ui('No flashcards available for this chapter.', 'इस अध्याय के लिए अभी फ्लैशकार्ड उपलब्ध नहीं हैं।')}</div>`;
+      bodyHtml = `<div style="font-size:12.4px;color:var(--muted);">${ui('No flashcards available for this scope.', 'इस दायरे के लिए अभी फ्लैशकार्ड उपलब्ध नहीं हैं।')}</div>`;
     } else {
       const card = cards[state.qrCardIdx] || cards[0];
       const st = state.quickRev.cardMastery[card.id];
@@ -2343,6 +2819,7 @@ function renderRevisionTabHtml(): string {
           : ui('↻ Revise Queue', '↻ दोहराएं')
         : ui('New Card', 'नया कार्ड');
       bodyHtml = `
+        ${activeTopicBanner}
         <div class="qr-stat-strip">
           <span>${ui('Card', 'कार्ड')} <strong>${state.qrCardIdx + 1}/${cards.length}</strong> · ${statusLbl}</span>
           <span>${ui('Known', 'याद')}: <strong style="color:var(--ok);">${knownCount}</strong> · ${ui('Revise', 'दोहराएं')}: <strong style="color:var(--warn);">${reviseCount}</strong></span>
@@ -2362,69 +2839,158 @@ function renderRevisionTabHtml(): string {
           </div>
         </div>
         <div class="fc-actions">
-          <button type="button" class="btn btn-ok btn-sm" data-web-qr-rate="known" data-web-qr-card="${esc(card.id)}">✓ ${ui('Know It', 'याद हो गया')}</button>
-          <button type="button" class="btn btn-warn btn-sm" data-web-qr-rate="revise" data-web-qr-card="${esc(card.id)}">↻ ${ui('Revise Again', 'फिर दोहराएं')}</button>
+          <button type="button" class="btn btn-ok btn-sm" data-web-qr-rate="known" data-web-qr-card="${esc(card.id)}" data-web-qr-topic="${esc(card.topic || '')}" data-web-qr-ch="${card.chapterId || state.qrChapterId}">✓ ${ui('Know It', 'याद हो गया')}</button>
+          <button type="button" class="btn btn-warn btn-sm" data-web-qr-rate="revise" data-web-qr-card="${esc(card.id)}" data-web-qr-topic="${esc(card.topic || '')}" data-web-qr-ch="${card.chapterId || state.qrChapterId}">↻ ${ui('Revise Again', 'फिर दोहराएं')}</button>
           <button type="button" class="btn btn-sm" data-web-qr-nav="-1">◀</button>
           <button type="button" class="btn btn-sm" data-web-qr-nav="1">▶</button>
         </div>
       `;
     }
-  } else if (state.qrMode === 'rapid_sheet') {
-    const facts =
-      useEnQr && activeCh?.importantFactsEn?.length
-        ? activeCh.importantFactsEn
-        : activeCh?.importantFacts || [];
-    const keyGroups =
-      useEnQr && activeCh?.keyPointGroupsEn?.length
-        ? activeCh.keyPointGroupsEn
-        : activeCh?.keyPointGroups || [];
-    const tbl = useEnQr && activeCh?.tableEn ? activeCh.tableEn : activeCh?.table;
-    const expMcqs = activeCh?.expected2027?.mcqs || [];
-    const expShorts = activeCh?.expected2027?.shortQuestions || [];
-    const chLbl = useEnQr ? activeCh?.titleEnglish || activeCh?.titleHindi || '' : activeCh?.titleHindi || '';
-    bodyHtml = `
-      <div class="rapid-sheet-box ${isUrQr ? 'rtl-urdu' : ''}" ${isUrQr ? 'dir="rtl" lang="ur"' : ''}>
-        <div style="display:flex;justify-content:space-between;align-items:center;gap:6px;flex-wrap:wrap;margin-bottom:6px;">
-          <strong>⚡ ${esc(chLbl)}</strong>
-          <button type="button" class="btn btn-sm" data-open-notes-sub="${esc(state.qrSubjectId)}" data-open-notes-ch="${state.qrChapterId}">📖 ${ui('Full A4 Notes', 'पूर्ण A4 नोट्स')}</button>
+  } else if (state.qrMode === 'true_false') {
+    const tfList = buildWebTrueFalseItems(state.qrSubjectId, activeChapters, state.qrSelectedTopic);
+    if (tfList.length === 0) {
+      bodyHtml = `<div style="font-size:12.4px;color:var(--muted);">${ui('No True/False statements available for this scope.', 'इस दायरे के लिए सत्य/असत्य प्रश्न उपलब्ध नहीं हैं।')}</div>`;
+    } else {
+      if (state.qrTfIdx >= tfList.length) state.qrTfIdx = 0;
+      const item = tfList[state.qrTfIdx];
+      const userPick = state.qrTfAnswers[item.id];
+      const answered = userPick !== undefined;
+      const correctCount = tfList.filter((t) => state.qrTfAnswers[t.id] === t.isTrue).length;
+      const doneCount = tfList.filter((t) => state.qrTfAnswers[t.id] !== undefined).length;
+      const progPct = Math.round(((state.qrTfIdx + (answered ? 1 : 0)) / tfList.length) * 100);
+      bodyHtml = `
+        ${activeTopicBanner}
+        <div class="qr-stat-strip">
+          <span><strong>${state.qrTfIdx + 1}/${tfList.length}</strong> · Ch ${item.chapterId} · ${esc(item.topic)}</span>
+          <span>${ui('Score', 'स्कोर')}: <strong style="color:var(--ok);">${correctCount}/${doneCount}</strong></span>
         </div>
-        ${facts.length ? `<h4>${isUrQr ? 'اہم فارمولے اور VVI نکات' : ui('Key Formulas, Exceptions & VVI Facts', 'मुख्य सूत्र, अपवाद और VVI तथ्य')}</h4><ul>${facts.slice(0, 7).map((f) => `<li>${escMath(f)}</li>`).join('')}</ul>` : ''}
-        ${keyGroups.length ? `<h4>${isUrQr ? 'فوری نظرثانی خلاصہ' : ui('High-Yield Concept Summary', 'त्वरित अवधारणा सारांश')}</h4><ul>${keyGroups.slice(0, 4).map((g) => `<li><strong>${escMath(g.heading)}:</strong> ${escMath(g.points.slice(0, 2).join(' · '))}</li>`).join('')}</ul>` : ''}
-        ${
-          tbl && tbl.headers.length
-            ? `<h4>${escMath(tbl.title || ui('Quick Comparison Table', 'त्वरित तुलना तालिका'))}</h4>
-               <div style="overflow-x:auto;">
-                 <table class="rapid-sheet-table">
-                   <thead><tr>${tbl.headers.map((h) => `<th>${escMath(h)}</th>`).join('')}</tr></thead>
-                   <tbody>${tbl.rows.slice(0, 4).map((r) => `<tr>${r.map((c) => `<td>${escMath(c)}</td>`).join('')}</tr>`).join('')}</tbody>
-                 </table>
-               </div>`
-            : ''
-        }
-        ${
-          expMcqs.length || expShorts.length
-            ? `<h4>🎯 ${isUrQr ? '2027 بورڈ متوقع نکات' : ui('2027 Board Expected High-Probability Pointers', '2027 बोर्ड संभावित महत्वपूर्ण बिंदु')}</h4>
-               <ul>
-                 ${expMcqs
-                   .slice(0, 3)
-                   .map((m) => {
-                     const opts = resolveMcqOptions(m, useEnQr);
-                     return `<li><strong>${esc(resolveMcqQuestion(m, useEnQr))}</strong> → ${esc(opts[m.correctIndex] || '')}</li>`;
-                   })
-                   .join('')}
-                 ${expShorts.slice(0, 2).map((s) => `<li><strong>2M:</strong> ${esc(resolveSubjQuestion(s, useEnQr))}</li>`).join('')}
-               </ul>`
-            : ''
-        }
-      </div>
-    `;
+        <div class="sprint-progress-track"><div class="sprint-progress-fill" style="width:${progPct}%;"></div></div>
+        <div class="rapid-sheet-box ${isUrQr ? 'rtl-urdu' : ''}" ${isUrQr ? 'dir="rtl" lang="ur"' : ''}>
+          <div style="font-size:11px;font-weight:800;color:var(--brand);text-transform:uppercase;margin-bottom:6px;">${ui('True or False Speed Check', 'सत्य या असत्य त्वरित जाँच')}</div>
+          <div style="font-size:14.2px;font-weight:800;line-height:1.5;color:var(--ink);margin-bottom:12px;">${escMath(item.statement)}</div>
+          <div class="tf-btn-row">
+            <button type="button" class="tf-choice-btn ${answered && item.isTrue ? 'correct' : answered && userPick === true && !item.isTrue ? 'wrong' : ''}" data-tf-pick="true" data-tf-id="${esc(item.id)}" data-tf-ans="${item.isTrue ? 'true' : 'false'}" data-tf-topic="${esc(item.topic)}" data-tf-ch="${item.chapterId}" ${answered ? 'disabled' : ''}>✓ ${ui('TRUE', 'सत्य')}</button>
+            <button type="button" class="tf-choice-btn ${answered && !item.isTrue ? 'correct' : answered && userPick === false && item.isTrue ? 'wrong' : ''}" data-tf-pick="false" data-tf-id="${esc(item.id)}" data-tf-ans="${item.isTrue ? 'true' : 'false'}" data-tf-topic="${esc(item.topic)}" data-tf-ch="${item.chapterId}" ${answered ? 'disabled' : ''}>✕ ${ui('FALSE', 'असत्य')}</button>
+          </div>
+          ${answered ? `<div class="explain-box" style="margin-top:10px;">${escMath(item.explanation)}</div>` : ''}
+        </div>
+        <div style="display:flex;justify-content:space-between;gap:8px;margin-top:10px;">
+          <button type="button" class="btn btn-sm" data-tf-nav="-1">◀ ${ui('Prev', 'पिछला')}</button>
+          <button type="button" class="btn btn-sm" id="btnResetTfDrill">↻ ${ui('Reset', 'रीसेट')}</button>
+          <button type="button" class="btn btn-primary btn-sm" data-tf-nav="1">${ui('Next', 'अगला')} ▶</button>
+        </div>
+      `;
+    }
+  } else if (state.qrMode === 'fill_blank') {
+    const fbList = buildWebFillBlankItems(state.qrSubjectId, activeChapters, state.qrSelectedTopic);
+    if (fbList.length === 0) {
+      bodyHtml = `<div style="font-size:12.4px;color:var(--muted);">${ui('No formula/key-term blanks available for this scope.', 'इस दायरे के लिए सूत्र/रिक्त-स्थान प्रश्न उपलब्ध नहीं हैं।')}</div>`;
+    } else {
+      if (state.qrFbIdx >= fbList.length) state.qrFbIdx = 0;
+      const item = fbList[state.qrFbIdx];
+      const userPick = state.qrFbAnswers[item.id];
+      const answered = userPick !== undefined;
+      const correctCount = fbList.filter((f) => state.qrFbAnswers[f.id] === f.answer).length;
+      const doneCount = fbList.filter((f) => state.qrFbAnswers[f.id] !== undefined).length;
+      const progPct = Math.round(((state.qrFbIdx + (answered ? 1 : 0)) / fbList.length) * 100);
+      bodyHtml = `
+        ${activeTopicBanner}
+        <div class="qr-stat-strip">
+          <span><strong>${state.qrFbIdx + 1}/${fbList.length}</strong> · Ch ${item.chapterId} · ${esc(item.topic)}</span>
+          <span>${ui('Score', 'स्कोर')}: <strong style="color:var(--ok);">${correctCount}/${doneCount}</strong></span>
+        </div>
+        <div class="sprint-progress-track"><div class="sprint-progress-fill" style="width:${progPct}%;"></div></div>
+        <div class="rapid-sheet-box ${isUrQr ? 'rtl-urdu' : ''}" ${isUrQr ? 'dir="rtl" lang="ur"' : ''}>
+          <div style="font-size:11px;font-weight:800;color:var(--brand);text-transform:uppercase;margin-bottom:6px;">${ui('Complete Formula / Key Term', 'सूत्र / मुख्य पद पूरा करें')}</div>
+          <div style="font-size:14.2px;font-weight:800;line-height:1.5;color:var(--ink);margin-bottom:12px;">${escMath(item.prompt)}</div>
+          <div class="opt-grid">
+            ${item.choices
+              .map((chTxt) => {
+                let cls = 'opt-choice';
+                let mark = '';
+                if (answered) {
+                  if (chTxt === item.answer) {
+                    cls += ' correct';
+                    mark = ' ✓';
+                  } else if (chTxt === userPick) {
+                    cls += ' wrong';
+                    mark = ' ✗';
+                  }
+                }
+                return `<button type="button" class="${cls}" data-fb-pick="${esc(chTxt)}" data-fb-id="${esc(item.id)}" data-fb-ans="${esc(item.answer)}" data-fb-topic="${esc(item.topic)}" data-fb-ch="${item.chapterId}" ${answered ? 'disabled' : ''}><span>${escMath(chTxt)}${mark}</span></button>`;
+              })
+              .join('')}
+          </div>
+          ${answered ? `<div class="explain-box" style="margin-top:10px;"><strong>✓ ${escMath(item.answer)}</strong> — ${escMath(item.hint)}</div>` : ''}
+        </div>
+        <div style="display:flex;justify-content:space-between;gap:8px;margin-top:10px;">
+          <button type="button" class="btn btn-sm" data-fb-nav="-1">◀ ${ui('Prev', 'पिछला')}</button>
+          <button type="button" class="btn btn-sm" id="btnResetFbDrill">↻ ${ui('Reset', 'रीसेट')}</button>
+          <button type="button" class="btn btn-primary btn-sm" data-fb-nav="1">${ui('Next', 'अगला')} ▶</button>
+        </div>
+      `;
+    }
+  } else if (state.qrMode === 'rapid_sheet') {
+    bodyHtml = activeChapters
+      .map((chItem) => {
+        const facts =
+          useEnQr && chItem.importantFactsEn?.length
+            ? chItem.importantFactsEn
+            : chItem.importantFacts || [];
+        const keyGroups =
+          useEnQr && chItem.keyPointGroupsEn?.length
+            ? chItem.keyPointGroupsEn
+            : chItem.keyPointGroups || [];
+        const tbl = useEnQr && chItem.tableEn ? chItem.tableEn : chItem.table;
+        const expMcqs = chItem.expected2027?.mcqs || [];
+        const expShorts = chItem.expected2027?.shortQuestions || [];
+        const chLbl = useEnQr ? chItem.titleEnglish || chItem.titleHindi || '' : chItem.titleHindi || '';
+        const factCap = activeChapters.length > 1 ? 5 : 7;
+        return `
+          <div class="rapid-sheet-box ${isUrQr ? 'rtl-urdu' : ''}" style="margin-bottom:10px;" ${isUrQr ? 'dir="rtl" lang="ur"' : ''}>
+            <div style="display:flex;justify-content:space-between;align-items:center;gap:6px;flex-wrap:wrap;margin-bottom:6px;">
+              <strong>⚡ Ch ${chItem.id}: ${esc(chLbl)}</strong>
+              <button type="button" class="btn btn-sm" data-open-notes-sub="${esc(state.qrSubjectId)}" data-open-notes-ch="${chItem.id}">📖 ${ui('Full A4 Notes', 'पूर्ण A4 नोट्स')}</button>
+            </div>
+            ${facts.length ? `<h4>${isUrQr ? 'اہم فارمولے اور VVI نکات' : ui('Key Formulas, Exceptions & VVI Facts', 'मुख्य सूत्र, अपवाद और VVI तथ्य')}</h4><ul>${facts.slice(0, factCap).map((f) => `<li>${escMath(f)}</li>`).join('')}</ul>` : ''}
+            ${keyGroups.length ? `<h4>${isUrQr ? 'فوری نظرثانی خلاصہ' : ui('High-Yield Concept Summary', 'त्वरित अवधारणा सारांश')}</h4><ul>${keyGroups.slice(0, 4).map((g) => `<li><strong>${escMath(g.heading)}:</strong> ${escMath(g.points.slice(0, 2).join(' · '))}</li>`).join('')}</ul>` : ''}
+            ${
+              tbl && tbl.headers.length
+                ? `<h4>${escMath(tbl.title || ui('Quick Comparison Table', 'त्वरित तुलना तालिका'))}</h4>
+                   <div style="overflow-x:auto;">
+                     <table class="rapid-sheet-table">
+                       <thead><tr>${tbl.headers.map((h) => `<th>${escMath(h)}</th>`).join('')}</tr></thead>
+                       <tbody>${tbl.rows.slice(0, 4).map((r) => `<tr>${r.map((c) => `<td>${escMath(c)}</td>`).join('')}</tr>`).join('')}</tbody>
+                     </table>
+                   </div>`
+                : ''
+            }
+            ${
+              expMcqs.length || expShorts.length
+                ? `<h4>🎯 ${isUrQr ? '2027 بورڈ متوقع نکات' : ui('2027 Board Expected High-Probability Pointers', '2027 बोर्ड संभावित महत्वपूर्ण बिंदु')}</h4>
+                   <ul>
+                     ${expMcqs
+                       .slice(0, 3)
+                       .map((m) => {
+                         const opts = resolveMcqOptions(m, useEnQr);
+                         return `<li><strong>${esc(resolveMcqQuestion(m, useEnQr))}</strong> → ${esc(opts[m.correctIndex] || '')}</li>`;
+                       })
+                       .join('')}
+                     ${expShorts.slice(0, 2).map((s) => `<li><strong>2M:</strong> ${esc(resolveSubjQuestion(s, useEnQr))}</li>`).join('')}
+                   </ul>`
+                : ''
+            }
+          </div>
+        `;
+      })
+      .join('');
   } else if (state.qrMode === 'sprint') {
     if (!state.qrSprint) {
       bodyHtml = `
         <div class="rapid-sheet-box">
           <div style="font-weight:800;font-size:13.5px;color:var(--brand-dark);margin-bottom:4px;">🔥 ${ui('10-Question Timed Active Recall Sprint', '10-प्रश्न टाइम्ड एक्टिव रिकॉल स्प्रिंट')}</div>
           <div style="font-size:11.8px;color:var(--muted);margin-bottom:10px;">
-            ${ui('5-minute timer · Prioritizes your Mistake Book, 2027 Expected & Chapter VVI PYQs.', '5 मिनट टाइमर · आपकी मिस्टेक बुक, 2027 संभावित और VVI PYQ को प्राथमिकता।')}
+            ${ui('5-minute timer · Pulls from your selected Unit/Chapters, Mistake Book & 2027 Expected PYQs.', '5 मिनट टाइमर · चयनित इकाई/अध्यायों, मिस्टेक बुक और 2027 संभावित PYQ से प्रश्न।')}
           </div>
           <div class="qr-stat-strip" style="padding-top:0;">
             <span>${ui('Sprints Done', 'पूर्ण स्प्रिंट')}: <strong>${state.quickRev.sprintsCompleted}</strong></span>
@@ -2448,11 +3014,12 @@ function renderRevisionTabHtml(): string {
             <strong style="font-size:18px;color:${pct >= 70 ? 'var(--ok)' : 'var(--warn)'};">${score}/${total} (${pct}%)</strong>
           </div>
           <div style="font-size:11.8px;color:var(--muted);margin-bottom:10px;">
-            ${ui('Missed questions were automatically added to your Mistake Book.', 'गलत हुए प्रश्न स्वतः आपकी मिस्टेक बुक में सहेज दिए गए हैं।')}
+            ${ui('Missed questions were automatically logged to your Mistake Book & Weak Topics tracker.', 'गलत हुए प्रश्न स्वतः मिस्टेक बुक व कमज़ोर टॉपिक ट्रैकर में सहेज दिए गए हैं।')}
           </div>
           <div style="display:flex;gap:8px;flex-wrap:wrap;">
             <button type="button" class="btn btn-primary btn-sm" id="btnWebStartQrSprint">↻ ${ui('New 10Q Sprint', 'नया 10Q स्प्रिंट')}</button>
-            <button type="button" class="btn btn-sm" data-web-qr-tab="mistakes">📕 ${ui('Mistake Book', 'मिस्टेक बुक')} (${state.quickRev.mistakes.length})</button>
+            <button type="button" class="btn btn-sm" data-web-qr-tab="weak_topics">🎯 ${ui('Weak Topics', 'कमज़ोर टॉपिक')}</button>
+            <button type="button" class="btn btn-sm" data-web-qr-tab="mistakes">📕 ${ui('Mistakes', 'मिस्टेक')} (${state.quickRev.mistakes.length})</button>
           </div>
         </div>
       `;
@@ -2473,7 +3040,7 @@ function renderRevisionTabHtml(): string {
         </div>
         <div class="sprint-progress-track"><div class="sprint-progress-fill" style="width:${progPct}%;"></div></div>
         <div class="${isUrSp ? 'rtl-urdu' : ''}" ${isUrSp ? 'dir="rtl" lang="ur"' : ''}>
-          <div style="font-weight:700;font-size:13.8px;margin-bottom:8px;">${esc(resolveMcqQuestion(m, useEnSp))}</div>
+          <div style="font-weight:700;font-size:13.8px;margin-bottom:8px;">${escMath(resolveMcqQuestion(m, useEnSp))}</div>
           <div class="opt-grid">
             ${opts
               .map((opt, oi) => {
@@ -2488,13 +3055,13 @@ function renderRevisionTabHtml(): string {
                     mark = ' ✗';
                   }
                 }
-                return `<button type="button" class="${cls}" data-web-qr-sprint-opt="${oi}" ${answered ? 'disabled' : ''}><strong>(${labels[oi] || oi})</strong><span>${esc(opt)}${mark}</span></button>`;
+                return `<button type="button" class="${cls}" data-web-qr-sprint-opt="${oi}" ${answered ? 'disabled' : ''}><strong>(${labels[oi] || oi})</strong><span>${escMath(opt)}${mark}</span></button>`;
               })
               .join('')}
           </div>
           ${
             answered
-              ? `<div class="explain-box"><strong>${isUrSp ? 'درست جواب:' : ui('Correct:', 'सही उत्तर:')} (${labels[m.correctIndex] || 'A'}) ${esc(opts[m.correctIndex] || '')}</strong>${resolveMcqExplanation(m, useEnSp) ? ` — ${esc(resolveMcqExplanation(m, useEnSp))}` : ''}</div>`
+              ? `<div class="explain-box"><strong>${isUrSp ? 'درست جواب:' : ui('Correct:', 'सही उत्तर:')} (${labels[m.correctIndex] || 'A'}) ${escMath(opts[m.correctIndex] || '')}</strong>${resolveMcqExplanation(m, useEnSp) ? ` — ${escMath(resolveMcqExplanation(m, useEnSp))}` : ''}</div>`
               : ''
           }
         </div>
@@ -2505,13 +3072,14 @@ function renderRevisionTabHtml(): string {
       `;
     }
   } else if (state.qrMode === 'autoplay') {
-    const stream = buildWebOneLiners(state.qrSubjectId, activeCh);
+    const stream = buildWebOneLiners(state.qrSubjectId, activeChapters);
     if (stream.length === 0) {
-      bodyHtml = `<div style="font-size:12.4px;color:var(--muted);">${ui('No one-liners available for this chapter.', 'इस अध्याय के लिए वन-लाइनर उपलब्ध नहीं हैं।')}</div>`;
+      bodyHtml = `<div style="font-size:12.4px;color:var(--muted);">${ui('No one-liners available for this scope.', 'इस दायरे के लिए वन-लाइनर उपलब्ध नहीं हैं।')}</div>`;
     } else {
       if (state.qrAutoPlayIdx >= stream.length) state.qrAutoPlayIdx = 0;
       const item = stream[state.qrAutoPlayIdx];
       const pct = Math.round(((state.qrAutoPlayIdx + 1) / stream.length) * 100);
+      const speechSupported = typeof window !== 'undefined' && 'speechSynthesis' in window;
       bodyHtml = `
         <div class="qr-stat-strip">
           <span><strong>${state.qrAutoPlayIdx + 1} / ${stream.length}</strong> · ${esc(item.tag)}</span>
@@ -2519,14 +3087,19 @@ function renderRevisionTabHtml(): string {
         </div>
         <div class="sprint-progress-track"><div class="sprint-progress-fill" style="width:${pct}%;"></div></div>
         <div class="autoplay-card ${isUrQr ? 'rtl-urdu' : ''}" ${isUrQr ? 'dir="rtl" lang="ur"' : ''}>
-          <div class="autoplay-text">${esc(item.lead)}</div>
-          <div class="autoplay-sub">${esc(item.detail)}</div>
+          <div class="autoplay-text">${escMath(item.lead)}</div>
+          <div class="autoplay-sub">${escMath(item.detail)}</div>
         </div>
         <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;margin-top:10px;">
-          <div style="display:flex;gap:6px;">
+          <div style="display:flex;gap:6px;flex-wrap:wrap;">
             <button type="button" class="btn btn-sm" data-autoplay-nav="-1">◀</button>
             <button type="button" class="btn btn-primary btn-sm" id="btnAutoPlayToggle">${state.qrAutoPlayRunning ? `⏸ ${ui('Pause', 'रोकें')}` : `▶ ${ui('Auto-Play', 'ऑटो-प्ले')}`}</button>
             <button type="button" class="btn btn-sm" data-autoplay-nav="1">▶</button>
+            ${
+              speechSupported
+                ? `<button type="button" class="btn btn-sm ${state.qrAutoPlayVoice ? 'btn-primary' : ''}" id="btnAutoPlayVoice" title="${ui('Read Aloud Audio', 'बोलकर सुनाएं')}">${state.qrAutoPlayVoice ? `🔊 ${ui('Audio On', 'ऑडियो चालू')}` : `🔈 ${ui('Read Aloud', 'सुनें')}`}</button>`
+                : ''
+            }
           </div>
           <div class="seg-group" style="max-width:170px;">
             <button type="button" class="seg-btn ${state.qrAutoPlaySpeedMs === 2500 ? 'active' : ''}" data-autoplay-speed="2500">2.5s</button>
@@ -2537,9 +3110,9 @@ function renderRevisionTabHtml(): string {
       `;
     }
   } else if (state.qrMode === 'match') {
-    const round = ensureWebMatchRound(state.qrSubjectId, activeCh, false);
+    const round = ensureWebMatchRound(state.qrSubjectId, activeChapters, false);
     if (!round) {
-      bodyHtml = `<div style="font-size:12.4px;color:var(--muted);">${ui('Not enough pairs in this chapter for Match-the-Following.', 'इस अध्याय में मिलान अभ्यास के लिए पर्याप्त जोड़े नहीं हैं।')}</div>`;
+      bodyHtml = `<div style="font-size:12.4px;color:var(--muted);">${ui('Not enough pairs in this scope for Match-the-Following.', 'इस दायरे में मिलान अभ्यास के लिए पर्याप्त जोड़े नहीं हैं।')}</div>`;
     } else {
       const doneAll = round.matchedIds.length >= round.leftItems.length;
       bodyHtml = `
@@ -2560,7 +3133,7 @@ function renderRevisionTabHtml(): string {
                 const isSel = round.selectedLeft === li.id;
                 const isWrong = round.wrongPair?.left === li.id;
                 const cls = `match-item ${isMatched ? 'matched' : isWrong ? 'wrong' : isSel ? 'selected' : ''}`;
-                return `<button type="button" class="${cls}" data-match-left="${esc(li.id)}" ${isMatched ? 'disabled' : ''}>${isMatched ? '✓ ' : ''}${esc(li.text)}</button>`;
+                return `<button type="button" class="${cls}" data-match-left="${esc(li.id)}" ${isMatched ? 'disabled' : ''}>${isMatched ? '✓ ' : ''}${escMath(li.text)}</button>`;
               })
               .join('')}
           </div>
@@ -2570,7 +3143,7 @@ function renderRevisionTabHtml(): string {
                 const isMatched = round.matchedIds.includes(ri.id);
                 const isWrong = round.wrongPair?.right === ri.id;
                 const cls = `match-item ${isMatched ? 'matched' : isWrong ? 'wrong' : ''}`;
-                return `<button type="button" class="${cls}" data-match-right="${esc(ri.id)}" ${isMatched ? 'disabled' : ''}>${isMatched ? '✓ ' : ''}${esc(ri.text)}</button>`;
+                return `<button type="button" class="${cls}" data-match-right="${esc(ri.id)}" ${isMatched ? 'disabled' : ''}>${isMatched ? '✓ ' : ''}${escMath(ri.text)}</button>`;
               })
               .join('')}
           </div>
@@ -2583,7 +3156,7 @@ function renderRevisionTabHtml(): string {
     const drillRows =
       tbl && tbl.rows.length
         ? tbl.rows.slice(0, 4).map((r, ri) => ({
-            id: `tbl_${state.qrSubjectId}_${state.qrChapterId}_${ri}`,
+            id: `tbl_${state.qrSubjectId}_${activeCh?.id || 1}_${ri}`,
             prompt: `${tbl.headers[0] || ui('Topic', 'विषय')}: ${r[0] || ''}`,
             answer: tbl.headers
               .slice(1)
@@ -2593,7 +3166,7 @@ function renderRevisionTabHtml(): string {
         : ((useEnQr && activeCh?.importantFactsEn?.length ? activeCh.importantFactsEn : activeCh?.importantFacts) || [])
             .slice(0, 4)
             .map((f, fi) => ({
-              id: `fact_${state.qrSubjectId}_${state.qrChapterId}_${fi}`,
+              id: `fact_${state.qrSubjectId}_${activeCh?.id || 1}_${fi}`,
               prompt: ui(`Recall Key Formula / Board Fact #${fi + 1}`, `मुख्य सूत्र / बोर्ड तथ्य #${fi + 1} याद करें`),
               answer: f,
             }));
@@ -2618,8 +3191,8 @@ function renderRevisionTabHtml(): string {
                   const rev = !!state.qrDrillRevealed[mk.id];
                   return `
                     <div class="drill-item ${isUrM ? 'rtl-urdu' : ''}" ${isUrM ? 'dir="rtl" lang="ur"' : ''}>
-                      <div style="font-weight:700;font-size:12.6px;">${esc(qTxt)}</div>
-                      ${rev ? `<div class="drill-ans"><strong>✓ ${esc(opts[mk.correctIndex] || '')}</strong>${eTxt ? ` — ${esc(eTxt)}` : ''}</div>` : ''}
+                      <div style="font-weight:700;font-size:12.6px;">${escMath(qTxt)}</div>
+                      ${rev ? `<div class="drill-ans"><strong>✓ ${escMath(opts[mk.correctIndex] || '')}</strong>${eTxt ? ` — ${escMath(eTxt)}` : ''}</div>` : ''}
                       <div style="display:flex;gap:6px;margin-top:6px;direction:ltr;">
                         <button type="button" class="btn btn-sm" data-web-qr-reveal="${esc(mk.id)}">${rev ? ui('Hide', 'छुपाएं') : ui('Reveal Answer', 'उत्तर देखें')}</button>
                         <button type="button" class="btn btn-ok btn-sm" data-web-qr-master="${esc(mk.id)}">✓ ${ui('Mastered', 'याद हो गया')}</button>
@@ -2637,8 +3210,8 @@ function renderRevisionTabHtml(): string {
             const rev = !!state.qrDrillRevealed[dr.id];
             return `
               <div class="drill-item ${isUrQr ? 'rtl-urdu' : ''}" ${isUrQr ? 'dir="rtl" lang="ur"' : ''}>
-                <div style="font-weight:700;font-size:12.4px;">${esc(dr.prompt)}</div>
-                ${rev ? `<div class="drill-ans">${esc(dr.answer)}</div>` : ''}
+                <div style="font-weight:700;font-size:12.4px;">${escMath(dr.prompt)}</div>
+                ${rev ? `<div class="drill-ans">${escMath(dr.answer)}</div>` : ''}
                 <div style="margin-top:6px;direction:ltr;">
                   <button type="button" class="btn btn-sm" data-web-qr-reveal="${esc(dr.id)}">${rev ? ui('Hide Key', 'छुपाएं') : ui('Check Answer', 'उत्तर जांचें')}</button>
                 </div>
@@ -2654,7 +3227,7 @@ function renderRevisionTabHtml(): string {
     <div class="portal-wrap">
       <div class="section-bar" style="margin-top:2px;">
         <h2>⚡ ${ui('Quick Revision Studio', 'क्विक रिवीज़न स्टूडियो')}</h2>
-        <span style="font-size:11.4px;color:var(--muted);">${ui('6 Active Recall Modes', '6 एक्टिव रिकॉल मोड')}</span>
+        <span style="font-size:11.4px;color:var(--muted);">${activeChapters.length} ${ui('Ch Scope', 'अध्याय')} · ${topicRows.length} ${ui('Topics', 'टॉपिक')}</span>
       </div>
 
       <div class="qr-controls-row" style="margin-bottom:10px;">
@@ -2662,19 +3235,22 @@ function renderRevisionTabHtml(): string {
           <span class="picker-trigger-text">${esc(qrSubSummary ? formatSubjectOptionLabel(qrSubSummary) : '')}</span>
           <span class="picker-trigger-caret">▾</span>
         </button>
-        <button type="button" class="picker-trigger ${isUrQr ? 'rtl-urdu' : ''}" data-open-sheet="qrChapter" ${isUrQr ? 'dir="rtl" lang="ur"' : ''}>
-          <span class="picker-trigger-text">${esc(chTriggerLabel)}</span>
+        <button type="button" class="picker-trigger ${isUrQr ? 'rtl-urdu' : ''}" id="btnOpenQrHierarchyPicker" ${isUrQr ? 'dir="rtl" lang="ur"' : ''}>
+          <span class="picker-trigger-text">${esc(scopeTriggerLabel)}</span>
           <span class="picker-trigger-caret">▾</span>
         </button>
       </div>
 
       <div class="rev-mode-strip" role="tablist">
         <button type="button" class="rev-mode-btn ${state.qrMode === 'flashcards' ? 'active' : ''}" data-web-qr-tab="flashcards"><span>🃏</span><span>${ui('Flashcards', 'फ्लैशकार्ड')}</span></button>
+        <button type="button" class="rev-mode-btn ${state.qrMode === 'weak_topics' ? 'active' : ''}" data-web-qr-tab="weak_topics"><span>🎯</span><span>${ui('Weak Topics', 'कमज़ोर टॉपिक')}${weakTopicCount ? ` (${weakTopicCount})` : ''}</span></button>
         <button type="button" class="rev-mode-btn ${state.qrMode === 'rapid_sheet' ? 'active' : ''}" data-web-qr-tab="rapid_sheet"><span>⚡</span><span>${ui('5-Min Sheet', '5-मिनट शीट')}</span></button>
         <button type="button" class="rev-mode-btn ${state.qrMode === 'sprint' ? 'active' : ''}" data-web-qr-tab="sprint"><span>🔥</span><span>${ui('10-Q Sprint', '10-Q स्प्रिंट')}</span></button>
-        <button type="button" class="rev-mode-btn ${state.qrMode === 'mistakes' ? 'active' : ''}" data-web-qr-tab="mistakes"><span>📕</span><span>${ui('Mistakes', 'मिस्टेक')} (${mistakeCount})</span></button>
-        <button type="button" class="rev-mode-btn ${state.qrMode === 'autoplay' ? 'active' : ''}" data-web-qr-tab="autoplay"><span>▶</span><span>${ui('Auto-Play', 'ऑटो-प्ले')}</span></button>
+        <button type="button" class="rev-mode-btn ${state.qrMode === 'true_false' ? 'active' : ''}" data-web-qr-tab="true_false"><span>✓/✕</span><span>${ui('True/False', 'सत्य/असत्य')}</span></button>
+        <button type="button" class="rev-mode-btn ${state.qrMode === 'fill_blank' ? 'active' : ''}" data-web-qr-tab="fill_blank"><span>✎</span><span>${ui('Fill Blanks', 'रिक्त स्थान')}</span></button>
+        <button type="button" class="rev-mode-btn ${state.qrMode === 'autoplay' ? 'active' : ''}" data-web-qr-tab="autoplay"><span>▶</span><span>${ui('Auto / Audio', 'ऑटो / ऑडियो')}</span></button>
         <button type="button" class="rev-mode-btn ${state.qrMode === 'match' ? 'active' : ''}" data-web-qr-tab="match"><span>🔗</span><span>${ui('Match Pairs', 'मिलान करें')}</span></button>
+        <button type="button" class="rev-mode-btn ${state.qrMode === 'mistakes' ? 'active' : ''}" data-web-qr-tab="mistakes"><span>📕</span><span>${ui('Mistakes', 'मिस्टेक')} (${mistakeCount})</span></button>
       </div>
 
       <div class="panel-card">
@@ -4132,6 +4708,18 @@ function renderTestsTabHtml(): string {
         </div>
       </div>
 
+      <div class="test-panel-seg" role="tablist" aria-label="${ui('Test Sections', 'टेस्ट अनुभाग')}">
+        <button type="button" class="test-panel-seg-btn ${state.testHubPanel === 'practice' ? 'active' : ''}" data-test-hub-panel="practice">
+          🎯 ${ui('Question Practice & Live Exam', 'प्रश्न अभ्यास व लाइव परीक्षा')}
+        </button>
+        <button type="button" class="test-panel-seg-btn ${state.testHubPanel === 'series' ? 'active' : ''}" data-test-hub-panel="series">
+          📚 ${ui('Test Series & Papers', 'टेस्ट सीरीज़ व पेपर')} (${subCatalog.length})
+        </button>
+      </div>
+
+      ${
+        state.testHubPanel === 'practice'
+          ? `
       <div class="panel-card">
         <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:8px;">
           <div>
@@ -4204,23 +4792,20 @@ function renderTestsTabHtml(): string {
             .join('')}
         </div>
 
-        <div class="test-mode-grid">
+        <div class="test-mode-grid test-mode-grid-2">
           <button type="button" class="test-mode-card primary-mode" id="btnHubLaunchBoard">
             <span class="test-mode-title">🎯 ${ui('Live Board Exam', 'लाइव बोर्ड परीक्षा')}</span>
             <span class="test-mode-sub">${bp.totalMarks}M · 3h 15m · ${bp.mcqTotal}→${bp.mcqCap} MCQ · ${bp.shortTotal}→${bp.shortCap} (2M) · ${bp.longTotal}→${bp.longCap} (5M)</span>
           </button>
           <button type="button" class="test-mode-card" id="btnHubLaunchPractice">
-            <span class="test-mode-title">⚡ ${ui('Chapter Practice', 'अध्याय अभ्यास')}</span>
+            <span class="test-mode-title">⚡ ${ui('Question Practice', 'प्रश्न अभ्यास')}</span>
             <span class="test-mode-sub">${ui('Instant answer key & explanation for selected scope', 'चयनित अध्यायों का तुरंत उत्तर व व्याख्या अभ्यास')}</span>
-          </button>
-          <button type="button" class="test-mode-card" id="btnHubLaunchRevision">
-            <span class="test-mode-title">🧠 ${ui('Quick Revision', 'क्विक रिवीज़न')}</span>
-            <span class="test-mode-sub">${ui('Flashcards, 5-Min Sheet, 10-Q Sprint & Match Pairs', 'फ्लैशकार्ड, 5-मिनट शीट, स्प्रिंट और मिलान')}</span>
           </button>
         </div>
       </div>
-
-      <div class="cat-strip" role="tablist" style="margin-top:4px;">
+      `
+          : `
+      <div class="cat-strip" role="tablist" style="margin-top:2px;">
         ${subTabs
           .map(
             (st) =>
@@ -4230,6 +4815,8 @@ function renderTestsTabHtml(): string {
       </div>
 
       ${listHtml}
+      `
+      }
     </div>
   `;
 }
@@ -4570,95 +5157,212 @@ function renderShareApkModalHtml(): string {
 function renderSettingsModalHtml(): string {
   const s = state.settings;
   const rel = state.latestRelease;
-  const themeBadge =
-    s.themeMode === 'amoled'
-      ? ui('AMOLED Black', 'AMOLED ब्लैक')
-      : s.themeMode === 'light'
-        ? ui('Pure White', 'शुद्ध सफेद')
-        : ui('System Auto', 'सिस्टम ऑटो');
-  const otaBadge = state.otaChecking
-    ? ui('SYNCING', 'सिंक...')
+  const themeChoices: Array<{ id: ThemeMode; label: string; dot: string; bg: string }> = [
+    { id: 'amoled', label: ui('AMOLED Pitch Black', 'AMOLED पिच ब्लैक'), dot: '#14B8A6', bg: '#000000' },
+    { id: 'light', label: ui('Crisp Pure White', 'शुद्ध सफेद (White)'), dot: '#0F4C5C', bg: '#FFFFFF' },
+    { id: 'sepia', label: ui('Sepia Paper', 'सेपिया पेपर'), dot: '#9A6324', bg: '#FBF6EC' },
+    { id: 'navy', label: ui('Midnight Navy', 'मिडनाइट नेवी'), dot: '#38BDF8', bg: '#0B132B' },
+    { id: 'forest', label: ui('Forest Slate', 'फॉरेस्ट स्लेट'), dot: '#34D399', bg: '#0D1F1C' },
+    { id: 'system', label: ui('System Auto', 'सिस्टम ऑटो'), dot: '#64748B', bg: '#E2E8F0' },
+  ];
+  const activeThemeMeta = themeChoices.find((t) => t.id === s.themeMode) || themeChoices[1];
+  const accentPresets = [
+    { hex: '', label: ui('Default', 'डिफ़ॉल्ट'), swatch: activeThemeMeta.dot },
+    { hex: '#0F4C5C', label: 'Teal', swatch: '#0F4C5C' },
+    { hex: '#2563EB', label: 'Blue', swatch: '#2563EB' },
+    { hex: '#059669', label: 'Emerald', swatch: '#059669' },
+    { hex: '#7C3AED', label: 'Violet', swatch: '#7C3AED' },
+    { hex: '#D97706', label: 'Amber', swatch: '#D97706' },
+    { hex: '#E11D48', label: 'Rose', swatch: '#E11D48' },
+  ];
+  const scaleOptions = [
+    { val: 0.9, label: '90%' },
+    { val: 1, label: '100%' },
+    { val: 1.12, label: '112%' },
+    { val: 1.25, label: '125%' },
+  ];
+  const otaStatusLabel = state.otaChecking
+    ? ui('Syncing...', 'सिंक हो रहा...')
     : rel
-      ? ui('NEW APK', 'नया APK')
+      ? ui('New APK Available', 'नया APK उपलब्ध')
       : state.appVersion.otaLastSyncedMs > 0
-        ? ui('SYNCED', 'सिंक है')
-        : ui('READY', 'तैयार');
+        ? ui('Synced', 'सिंक है')
+        : ui('Offline Ready', 'ऑफ़लाइन तैयार');
   const appVerStr = state.appVersion.versionName
     ? `App APK: v${state.appVersion.versionName.replace(/^[vV]/, '')}${state.appVersion.versionCode ? ` (Build ${state.appVersion.versionCode})` : ''}`
     : formatVersionMetaLine();
   const bundleStr = state.appVersion.otaBundleVersion
-    ? `Notes & UI Bundle: ${state.appVersion.otaBundleVersion}${state.appVersion.otaFileCount ? ` (${state.appVersion.otaFileCount} files)` : ''}`
-    : ui('Notes & UI Bundle: Bundled (Offline Ready)', 'नोट्स व UI बंडल: बंडल्ड (ऑफ़लाइन तैयार)');
+    ? `OTA Bundle: ${state.appVersion.otaBundleVersion}${state.appVersion.otaFileCount ? ` · ${state.appVersion.otaFileCount} files` : ''}`
+    : ui('OTA Bundle: Offline Bundled', 'OTA बंडल: ऑफ़लाइन बंडल्ड');
+
+  const mediumLabel = s.studyMedium === 'en' ? 'English Medium' : 'हिंदी माध्यम (Hindi Medium)';
+  const enabledNames = state.subjectsIndex
+    .filter((sub) => s.enabledSubjects.includes(sub.id))
+    .map((sub) => (sub.id === 'urdu' ? 'اردو' : s.studyMedium === 'en' ? sub.nameEnglish : sub.nameHindi));
+  const subjectsSummary =
+    enabledNames.length <= 3
+      ? enabledNames.join(', ')
+      : `${enabledNames.length} ${ui('Subjects Active', 'सक्रिय विषय')} (${enabledNames.slice(0, 2).join(', ')}…)`;
 
   return `
     <div class="modal-backdrop ${state.settingsModalOpen ? 'open' : ''}" id="settingsModalBackdrop">
-      <div class="settings-modal" role="dialog" aria-label="${ui('Settings', 'सेटिंग्स')}">
-        <div class="modal-head">
+      <div class="settings-modal settings-compact" role="dialog" aria-label="${ui('Settings', 'सेटिंग्स')}">
+        <div class="modal-head" style="margin-bottom:8px;">
           <div class="modal-title">⚙ ${ui('Settings', 'सेटिंग्स')}</div>
           <button type="button" class="modal-close" id="btnCloseSettingsModal">✕</button>
         </div>
 
-        <!-- 1. Appearance & Theme -->
+        ${state.settingsToastText ? `<div class="settings-toast">${esc(state.settingsToastText)}</div>` : ''}
+
+        <!-- 1. Appearance, Multi-Theme & Global Text Scale -->
         <div class="settings-card">
           <div class="settings-card-head">
             <h3>${ui('Appearance & Theme', 'थीम और दिखावट')}</h3>
-            <span class="settings-badge">${esc(themeBadge)}</span>
           </div>
-          <div class="settings-helper">
-            ${ui('Switches instantly across UI & pickers. Exported A4 PDFs always remain strictly Pure White (#FFFFFF).', 'सभी स्क्रीन व पिकर पर तुरंत लागू होता है। A4 PDF हमेशा शुद्ध सफेद (#FFFFFF) रहता है।')}
-          </div>
-          <div class="theme-pill-group" role="radiogroup" aria-label="${ui('Theme Selector', 'थीम चयन')}">
-            <button type="button" class="theme-pill-btn ${s.themeMode === 'amoled' ? 'active' : ''}" data-theme-pill="amoled">🌙 ${ui('AMOLED Black', 'AMOLED ब्लैक')}</button>
-            <button type="button" class="theme-pill-btn ${s.themeMode === 'light' ? 'active' : ''}" data-theme-pill="light">☀️ ${ui('Pure White', 'शुद्ध सफेद')}</button>
-            <button type="button" class="theme-pill-btn ${s.themeMode === 'system' ? 'active' : ''}" data-theme-pill="system">📱 ${ui('System', 'सिस्टम')}</button>
+
+          <button type="button" class="settings-dd-trigger" data-toggle-settings-dd="theme">
+            <span class="settings-dd-left">
+              <span class="theme-dot-swatch" style="background:${activeThemeMeta.bg};border-color:${s.accentColor || activeThemeMeta.dot};"></span>
+              <span><strong>${ui('Theme:', 'थीम:')}</strong> ${esc(activeThemeMeta.label)}</span>
+            </span>
+            <span class="settings-dd-caret">${state.settingsDropdownOpen === 'theme' ? '▴' : '▾'}</span>
+          </button>
+
+          ${
+            state.settingsDropdownOpen === 'theme'
+              ? `<div class="settings-dd-panel">
+                  <div class="theme-palette-grid">
+                    ${themeChoices
+                      .map(
+                        (tc) => `
+                          <button type="button" class="theme-opt-btn ${s.themeMode === tc.id ? 'active' : ''}" data-theme-pill="${tc.id}">
+                            <span class="theme-dot-swatch" style="background:${tc.bg};border-color:${tc.dot};"></span>
+                            <span>${esc(tc.label)}</span>
+                          </button>
+                        `,
+                      )
+                      .join('')}
+                  </div>
+                  <div class="accent-picker-row">
+                    <span class="settings-field-label" style="margin:0;">${ui('Accent Color', 'एक्सेंट रंग')}</span>
+                    <div class="accent-swatches">
+                      ${accentPresets
+                        .map(
+                          (ap) => `
+                            <button type="button" class="accent-swatch-btn ${s.accentColor === ap.hex ? 'active' : ''}" data-accent-pick="${ap.hex}" title="${esc(ap.label)}" style="background:${ap.swatch};">${ap.hex === '' ? '↺' : ''}</button>
+                          `,
+                        )
+                        .join('')}
+                      <label class="accent-custom-label" title="${ui('Custom Color Picker', 'कस्टम रंग चुनें')}">
+                        <input type="color" id="inputCustomAccent" value="${esc(s.accentColor || activeThemeMeta.dot)}" />
+                        <span>🎨</span>
+                      </label>
+                    </div>
+                  </div>
+                </div>`
+              : ''
+          }
+
+          <div class="settings-scale-row">
+            <span class="settings-field-label" style="margin:0;">${ui('Text Size & Scale', 'टेक्स्ट साइज व स्केल')}</span>
+            <div class="scale-seg-4" role="radiogroup" aria-label="${ui('UI Scale', 'UI स्केल')}">
+              ${scaleOptions
+                .map(
+                  (opt) =>
+                    `<button type="button" class="scale-seg-btn ${s.uiScale === opt.val ? 'active' : ''}" data-ui-scale="${opt.val}">${opt.label}</button>`,
+                )
+                .join('')}
+            </div>
           </div>
         </div>
 
-        <!-- 2. Study Medium & Active Language -->
+        <!-- 2. Active Subjects & Study Medium (Clean Dropdown Selectors) -->
         <div class="settings-card">
           <div class="settings-card-head">
-            <h3>${ui('Study Medium & Active Language', 'अध्ययन माध्यम एवं सक्रिय भाषा')}</h3>
+            <h3>${ui('Active Subjects & Study Medium', 'सक्रिय विषय एवं अध्ययन माध्यम')}</h3>
           </div>
-          <div class="settings-field-block">
-            <span class="settings-field-label">${ui('Study Medium (Biology, Physics, Chemistry, Maths)', 'अध्ययन माध्यम (जीव विज्ञान, भौतिकी, रसायन, गणित)')}</span>
-            <div class="settings-seg-2" role="radiogroup">
-              <button type="button" class="settings-seg-btn ${s.studyMedium === 'hi' ? 'active' : ''}" data-def-medium="hi">हिंदी माध्यम</button>
-              <button type="button" class="settings-seg-btn ${s.studyMedium === 'en' ? 'active' : ''}" data-def-medium="en">English Medium</button>
-            </div>
-          </div>
-          <div class="settings-field-block">
-            <span class="settings-field-label">${ui('Language Subject (Choose One: Hindi or Urdu)', 'भाषा विषय चुनें (कोई एक: हिंदी या उर्दू)')}</span>
-            <div class="settings-seg-2" role="radiogroup">
-              <button type="button" class="settings-seg-btn ${s.activeLanguageSubject === 'hindi' ? 'active' : ''}" data-active-lang="hindi">हिंदी (Hindi)</button>
-              <button type="button" class="settings-seg-btn ${s.activeLanguageSubject === 'urdu' ? 'active' : ''}" data-active-lang="urdu">اردو (Urdu)</button>
-            </div>
-            <div class="settings-helper">
-              ${ui('Only the selected language appears in Notes, Dashboard, Quick Revision & Tests alongside English.', 'चयनित भाषा विषय ही नोट्स, डैशबोर्ड, क्विक रिवीज़न और टेस्ट में अंग्रेजी के साथ दिखेगा।')}
-            </div>
-          </div>
+
+          <button type="button" class="settings-dd-trigger" data-toggle-settings-dd="medium">
+            <span class="settings-dd-left">
+              <span><strong>${ui('Medium:', 'माध्यम:')}</strong> ${esc(mediumLabel)}</span>
+            </span>
+            <span class="settings-dd-caret">${state.settingsDropdownOpen === 'medium' ? '▴' : '▾'}</span>
+          </button>
+          ${
+            state.settingsDropdownOpen === 'medium'
+              ? `<div class="settings-dd-panel">
+                  <button type="button" class="dd-choice-row ${s.studyMedium === 'hi' ? 'active' : ''}" data-def-medium="hi">
+                    <span>हिंदी माध्यम (Hindi Medium)</span>
+                    <span>${s.studyMedium === 'hi' ? '✓' : ''}</span>
+                  </button>
+                  <button type="button" class="dd-choice-row ${s.studyMedium === 'en' ? 'active' : ''}" data-def-medium="en">
+                    <span>English Medium</span>
+                    <span>${s.studyMedium === 'en' ? '✓' : ''}</span>
+                  </button>
+                </div>`
+              : ''
+          }
+
+          <button type="button" class="settings-dd-trigger" style="margin-top:6px;" data-toggle-settings-dd="subjects">
+            <span class="settings-dd-left">
+              <span><strong>${ui('Subjects:', 'विषय:')}</strong> ${esc(subjectsSummary)}</span>
+            </span>
+            <span class="settings-dd-caret">${state.settingsDropdownOpen === 'subjects' ? '▴' : '▾'}</span>
+          </button>
+          ${
+            state.settingsDropdownOpen === 'subjects'
+              ? `<div class="settings-dd-panel">
+                  ${state.subjectsIndex
+                    .map((sub) => {
+                      const checked = s.enabledSubjects.includes(sub.id);
+                      const lbl = sub.id === 'urdu' ? 'اردو (Urdu)' : `${sub.nameHindi} (${sub.nameEnglish})`;
+                      return `
+                        <label class="dd-check-row">
+                          <input type="checkbox" class="settings-sub-check" value="${esc(sub.id)}" ${checked ? 'checked' : ''} />
+                          <span>${esc(lbl)}</span>
+                        </label>
+                      `;
+                    })
+                    .join('')}
+                </div>`
+              : ''
+          }
         </div>
 
-        <!-- 3. App Share & Live Updates (OTA + APK) -->
+        <!-- 3. Backup, Restore & Storage -->
+        <div class="settings-card">
+          <div class="settings-card-head">
+            <h3>🛡️ ${ui('Backup, Restore & Storage', 'बैकअप, रिस्टोर व स्टोरेज')}</h3>
+          </div>
+          <input type="file" id="hiddenWebRestoreInput" accept=".json,application/json" style="display:none;" />
+          <div class="settings-grid-2">
+            <button type="button" class="btn btn-primary btn-sm" id="btnWebExportBackup">💾 ${ui('Export JSON', 'बैकअप लें')}</button>
+            <button type="button" class="btn btn-sm" id="btnWebRestoreBackup">📂 ${ui('Restore Backup', 'रिस्टोर करें')}</button>
+            <button type="button" class="btn btn-sm" id="btnWebClearCache">🧹 ${ui('Clear Cache', 'कैश साफ़ करें')}</button>
+            <button type="button" class="btn btn-sm settings-danger-btn" id="btnSettingsResetAnalytics">🗑 ${ui('Reset Progress', 'प्रगति रीसेट')}</button>
+          </div>
+          ${state.backupStatusText ? `<div style="margin-top:6px;font-size:11.4px;font-weight:700;color:var(--ok);">${esc(state.backupStatusText)}</div>` : ''}
+        </div>
+
+        <!-- 4. Modernized App Share, Live OTA Sync & Update Center -->
         <div class="settings-card">
           <div class="settings-card-head">
             <h3>📦 ${ui('App Share & Live Updates', 'ऐप शेयर एवं लाइव अपडेट')}</h3>
-            <span class="settings-badge">${esc(otaBadge)}</span>
-          </div>
-          <div class="settings-version-box">
-            <div class="settings-version-main">${esc(appVerStr)}</div>
-            <div class="settings-version-sub">${esc(bundleStr)}</div>
-          </div>
-          <div class="settings-helper">
-            ${ui('Share the offline APK with classmates, sync instant OTA notes & PYQs, or install full APK releases.', 'दोस्तों के साथ ऑफ़लाइन APK शेयर करें, तुरंत OTA नोट्स सिंक करें या नया APK अपडेट इंस्टॉल करें।')}
+            <span class="settings-inline-status">${esc(otaStatusLabel)}</span>
           </div>
 
-          <div class="settings-action-stack">
-            <button type="button" class="btn btn-ok" id="btnSettingsShareApk">📤 ${ui('Share App (APK)', 'ऐप शेयर करें (APK)')}</button>
-            <button type="button" class="btn" id="btnWebOtaCheck" ${state.otaChecking ? 'disabled' : ''} style="color:var(--brand);border-color:var(--brand);">
-              ${state.otaChecking ? `⏳ ${ui('Applying Instant OTA Update...', 'OTA अपडेट लागू हो रहा है...')}` : `⚡ ${ui('Apply Instant OTA Update', 'तुरंत OTA अपडेट लागू करें')}`}
+          <button type="button" class="settings-version-box settings-version-tap" id="btnSettingsVersionTap" title="${ui('App Version Info', 'ऐप वर्ज़न जानकारी')}">
+            <div class="settings-version-main">${esc(appVerStr)}</div>
+            <div class="settings-version-sub">${esc(bundleStr)}</div>
+          </button>
+
+          <div class="settings-share-grid">
+            <button type="button" class="btn btn-ok btn-sm" style="grid-column:1/-1;" id="btnSettingsShareApk">📤 ${ui('Share App (APK)', 'ऐप शेयर करें (APK)')}</button>
+            <button type="button" class="btn btn-sm" id="btnWebOtaCheck" ${state.otaChecking ? 'disabled' : ''} style="color:var(--brand);border-color:var(--brand);">
+              ${state.otaChecking ? `⏳ ${ui('Syncing...', 'सिंक...')}` : `⚡ ${ui('Live OTA Sync', 'लाइव OTA सिंक')}`}
             </button>
-            <button type="button" class="btn btn-primary" id="btnOpenUnifiedUpdatePopup">
-              📦 ${ui('App Update Center (APK)', 'ऐप अपडेट सेंटर (APK)')}
+            <button type="button" class="btn btn-primary btn-sm" id="btnOpenUnifiedUpdatePopup">
+              📦 ${ui('Update Center', 'अपडेट सेंटर')}
             </button>
           </div>
 
@@ -4667,40 +5371,35 @@ function renderSettingsModalHtml(): string {
               ? `<div class="ota-progress-track"><div class="ota-progress-fill" style="width:${Math.min(100, Math.max(8, state.otaProgress))}%;"></div></div>`
               : ''
           }
-          ${state.otaStatusText ? `<div style="margin-top:8px;font-size:11.8px;font-weight:700;color:var(--brand);">${esc(state.otaStatusText)}</div>` : ''}
-          ${state.updateStatusText ? `<div style="margin-top:6px;font-size:11.8px;color:var(--muted);">${esc(state.updateStatusText)}</div>` : ''}
+          ${state.otaStatusText ? `<div style="margin-top:6px;font-size:11.4px;font-weight:700;color:var(--brand);">${esc(state.otaStatusText)}</div>` : ''}
+          ${state.updateStatusText ? `<div style="margin-top:4px;font-size:11.4px;color:var(--muted);">${esc(state.updateStatusText)}</div>` : ''}
+
           ${
             rel
-              ? `<div class="settings-version-box" style="margin-top:10px;">
-                  <div style="font-weight:800;font-size:12.8px;">${esc(rel.releaseName)} (${esc(rel.tagName)})${rel.publishedAt ? ` · ${esc(rel.publishedAt)}` : ''}</div>
-                  <div style="font-size:11.4px;color:var(--brand);font-weight:700;">APK: ${esc(rel.apkName)} (${formatFileBytes(rel.apkSizeBytes)})</div>
-                  <div style="font-size:11.6px;color:var(--muted);white-space:pre-wrap;">${esc(rel.releaseNotes)}</div>
-                  <button type="button" class="btn btn-ok" id="btnDownloadApkBgSettings" style="width:100%;min-height:42px;margin-top:6px;">
-                    ⬇ ${ui('Prepare Update in Background (.apk)', 'बैकग्राउंड में अपडेट तैयार करें (.apk)')}
+              ? `<div class="settings-version-box" style="margin-top:8px;">
+                  <div style="font-weight:800;font-size:12.4px;">${esc(rel.releaseName)} (${esc(rel.tagName)})${rel.publishedAt ? ` · ${esc(rel.publishedAt)}` : ''}</div>
+                  <div style="font-size:11.2px;color:var(--brand);font-weight:700;">APK: ${esc(rel.apkName)} (${formatFileBytes(rel.apkSizeBytes)})</div>
+                  <button type="button" class="btn btn-ok btn-sm" id="btnDownloadApkBgSettings" style="width:100%;margin-top:6px;">
+                    ⬇ ${ui('Prepare Update (.apk)', 'अपडेट डाउनलोड करें (.apk)')}
                   </button>
                 </div>`
               : ''
           }
-        </div>
 
-        <!-- 4. Backup & Reset -->
-        <div class="settings-card">
-          <div class="settings-card-head">
-            <h3>🛡️ ${ui('Backup & Reset', 'बैकअप और रीसेट')}</h3>
-          </div>
-          <div class="settings-helper">
-            ${ui('Save or restore your test analytics, chapter completion progress, and saved bookmarks as a portable JSON file.', 'अपना टेस्ट एनालिटिक्स, पूर्ण अध्याय प्रगति और बुकमार्क JSON फ़ाइल में सुरक्षित या रिस्टोर करें।')}
-          </div>
-          <input type="file" id="hiddenWebRestoreInput" accept=".json,application/json" style="display:none;" />
-          <div class="settings-action-stack">
-            <button type="button" class="btn btn-primary" id="btnWebExportBackup">💾 ${ui('Export Progress Backup (JSON)', 'प्रगति बैकअप एक्सपोर्ट करें (JSON)')}</button>
-            <button type="button" class="btn" id="btnWebRestoreBackup">📂 ${ui('Restore Progress Backup', 'बैकअप से प्रगति रिस्टोर करें')}</button>
-            <button type="button" class="btn" id="btnWebClearCache">🧹 ${ui('Clear Cache', 'कैश साफ़ करें')}</button>
-            <button type="button" class="btn settings-danger-btn" id="btnSettingsResetAnalytics">
-              🗑 ${ui('Reset Test Analytics & Progress', 'टेस्ट एनालिटिक्स व प्रगति रीसेट करें')}
-            </button>
-          </div>
-          ${state.backupStatusText ? `<div style="margin-top:8px;font-size:11.8px;font-weight:700;color:var(--ok);">${esc(state.backupStatusText)}</div>` : ''}
+          ${
+            state.settingsCrashLogUnlocked
+              ? `<div style="margin-top:8px;border-top:1px dashed var(--border);padding-top:8px;">
+                  <button type="button" class="btn btn-sm" id="btnToggleWebCrashLog" style="width:100%;">🛠 ${ui('View Crash Diagnostics Log', 'क्रैश डायग्नोस्टिक्स लॉग देखें')}</button>
+                  ${
+                    state.settingsCrashLogOpen
+                      ? `<pre class="crash-log-pre">${esc(
+                          `Runtime: ${navigator.userAgent}\nTheme: ${s.themeMode} (Accent: ${s.accentColor || 'default'}, Scale: ${Math.round(s.uiScale * 100)}%)\nEnabled Subjects: ${s.enabledSubjects.join(', ')}\nCompleted Chapters: ${Object.keys(state.completedChapters).length}\nTest History: ${(state.analytics.history || []).length}\nErrors Logged: 0`,
+                        )}</pre>`
+                      : ''
+                  }
+                </div>`
+              : ''
+          }
         </div>
       </div>
     </div>
@@ -5013,6 +5712,30 @@ function openNotesHierarchySheet(): void {
   renderApp();
 }
 
+function openQrHierarchySheet(): void {
+  const subs = getVisibleSubjects();
+  const subSummary = subs.find((s) => s.id === state.qrSubjectId) || subs[0];
+  if (!subSummary) return;
+  const initialIds =
+    state.qrSelectedChapters.size > 0
+      ? Array.from(state.qrSelectedChapters)
+      : [state.qrChapterId || subSummary.chapterSummaries[0]?.id || 1];
+
+  state.sheetPicker = {
+    mode: 'hierarchy',
+    target: 'qrHierarchy',
+    title: ui('Select Revision Unit & Chapters', 'रिवीज़न इकाई और अध्याय चुनें'),
+    searchable: true,
+    searchQuery: '',
+    selectedValue: '',
+    options: [],
+    subjectId: subSummary.id,
+    selectedChapterIds: initialIds,
+    expandedUnitIds: subSummary.units.slice(0, 1).map((u) => u.id),
+  };
+  renderApp();
+}
+
 async function applyBottomSheetSingleChoice(target: string, val: string): Promise<void> {
   state.sheetPicker = null;
   if (target === 'dashBoardSubject') {
@@ -5029,16 +5752,24 @@ async function applyBottomSheetSingleChoice(target: string, val: string): Promis
     state.qrSubjectId = val;
     const loaded = await ensureSubjectLoaded(val);
     state.qrChapterId = loaded.chapters[0]?.id || 1;
+    state.qrSelectedChapters = new Set([state.qrChapterId]);
+    state.qrSelectedTopic = '';
     state.qrCardIdx = 0;
     state.qrCardFlipped = false;
+    state.qrTfIdx = 0;
+    state.qrFbIdx = 0;
     state.qrAutoPlayIdx = 0;
     state.qrSprint = null;
     state.qrMatch = null;
   } else if (target === 'qrChapter') {
     stopQrAutoPlay();
     state.qrChapterId = Number(val || 1);
+    state.qrSelectedChapters = new Set([state.qrChapterId]);
+    state.qrSelectedTopic = '';
     state.qrCardIdx = 0;
     state.qrCardFlipped = false;
+    state.qrTfIdx = 0;
+    state.qrFbIdx = 0;
     state.qrAutoPlayIdx = 0;
     state.qrMatch = null;
   } else if (target === 'filterModelSub') {
@@ -5302,9 +6033,10 @@ function renderApp(): void {
           : renderTestsTabHtml();
 
   const fullScreenCls = state.tab === 'notes' && state.notesViewMode === 'reader' && state.notesFullScreen ? ' notes-fullscreen' : '';
+  const printFriendlyCls = state.tab === 'notes' && state.notesViewMode === 'reader' && state.notesPrintFriendly ? ' notes-print-friendly' : '';
 
   root.innerHTML = `
-    <div class="app-shell${fullScreenCls}">
+    <div class="app-shell${fullScreenCls}${printFriendlyCls}">
       <header class="top-bar no-print">
         <div class="top-bar-left" style="display:flex;align-items:center;gap:8px;">
           ${getBrandMiniLogoSvg()}
@@ -5674,59 +6406,124 @@ function bindEvents(): void {
   document.getElementById('settingsModalBackdrop')?.addEventListener('click', (e) => {
     if (e.target === e.currentTarget) closeSettings();
   });
+  document.querySelectorAll<HTMLButtonElement>('[data-toggle-settings-dd]').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      const target = btn.dataset.toggleSettingsDd as 'theme' | 'medium' | 'subjects';
+      state.settingsDropdownOpen = state.settingsDropdownOpen === target ? null : target;
+      renderApp();
+    });
+  });
   document.querySelectorAll<HTMLButtonElement>('[data-theme-pill]').forEach((btn) => {
     btn.addEventListener('click', () => {
       const nextMode = (btn.dataset.themePill as ThemeMode) || 'light';
       state.settings.themeMode = nextMode;
       saveSettings(state.settings);
-      applyDocumentTheme(nextMode);
+      applyDocumentTheme(nextMode, state.settings.accentColor, state.settings.uiScale);
+      renderApp();
+    });
+  });
+  document.querySelectorAll<HTMLButtonElement>('[data-accent-pick]').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      state.settings.accentColor = btn.dataset.accentPick || '';
+      saveSettings(state.settings);
+      applyDocumentTheme(state.settings.themeMode, state.settings.accentColor, state.settings.uiScale);
+      renderApp();
+    });
+  });
+  document.getElementById('inputCustomAccent')?.addEventListener('input', (e) => {
+    const val = (e.currentTarget as HTMLInputElement).value;
+    if (/^#[0-9a-fA-F]{6}$/.test(val)) {
+      state.settings.accentColor = val;
+      saveSettings(state.settings);
+      applyDocumentTheme(state.settings.themeMode, val, state.settings.uiScale);
+    }
+  });
+  document.getElementById('inputCustomAccent')?.addEventListener('change', () => {
+    renderApp();
+  });
+  document.querySelectorAll<HTMLButtonElement>('[data-ui-scale]').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      const nextScale = Number(btn.dataset.uiScale || 1);
+      state.settings.uiScale = [0.9, 1, 1.12, 1.25].includes(nextScale) ? nextScale : 1;
+      saveSettings(state.settings);
+      applyDocumentTheme(state.settings.themeMode, state.settings.accentColor, state.settings.uiScale);
       renderApp();
     });
   });
   document.querySelectorAll<HTMLButtonElement>('[data-def-medium]').forEach((btn) => {
     btn.addEventListener('click', () => {
       state.settings.studyMedium = btn.dataset.defMedium === 'en' ? 'en' : 'hi';
+      state.settingsDropdownOpen = null;
       saveSettings(state.settings);
       state.qrMatch = null;
       renderApp();
     });
   });
-  document.querySelectorAll<HTMLButtonElement>('[data-active-lang]').forEach((btn) => {
-    btn.addEventListener('click', async () => {
-      const nextLang: ActiveLanguageSubject = btn.dataset.activeLang === 'urdu' ? 'urdu' : 'hindi';
-      const disabledLang = nextLang === 'urdu' ? 'hindi' : 'urdu';
-      state.settings.activeLanguageSubject = nextLang;
-      if (state.settings.defaultSubjectId === disabledLang) {
-        state.settings.defaultSubjectId = nextLang;
+  document.querySelectorAll<HTMLInputElement>('.settings-sub-check').forEach((cb) => {
+    cb.addEventListener('change', async () => {
+      const subId = cb.value;
+      const current = new Set(state.settings.enabledSubjects);
+      if (cb.checked) {
+        current.add(subId);
+      } else {
+        if (current.size <= 1) {
+          cb.checked = true;
+          state.settingsToastText = ui('Keep at least 1 subject active.', 'कम से कम 1 विषय सक्रिय रखें।');
+          renderApp();
+          return;
+        }
+        current.delete(subId);
       }
-      saveSettings(state.settings);
-      state.practiceSetsCatalogCache = null;
-      if (state.builderSubjectId === disabledLang) {
-        state.builderSubjectId = nextLang;
+      state.settings.enabledSubjects = Array.from(current);
+      if (current.has('urdu') && !current.has('hindi')) {
+        state.settings.activeLanguageSubject = 'urdu';
+      } else if (current.has('hindi') && !current.has('urdu')) {
+        state.settings.activeLanguageSubject = 'hindi';
+      }
+      const fallbackSub = state.settings.enabledSubjects[0] || 'biology';
+      if (!current.has(state.settings.defaultSubjectId)) state.settings.defaultSubjectId = fallbackSub;
+      if (!current.has(state.builderSubjectId)) {
+        state.builderSubjectId = fallbackSub;
         state.builderSelectedChapters.clear();
       }
-      if (state.qrSubjectId === disabledLang) {
-        state.qrSubjectId = nextLang;
+      if (!current.has(state.qrSubjectId)) {
+        state.qrSubjectId = fallbackSub;
         state.qrChapterId = 1;
+        state.qrSelectedChapters.clear();
         state.qrMatch = null;
       }
-      if (state.boardSubId === disabledLang) {
-        state.boardSubId = nextLang;
-      }
-      if (state.pyqSubjectId === disabledLang) {
-        state.pyqSubjectId = nextLang;
-      }
-      if (state.filterSubject === disabledLang) {
-        state.filterSubject = 'all';
-      }
-      if (state.activeSubjectId === disabledLang) {
-        state.activeSubjectId = nextLang;
-        const loaded = await ensureSubjectLoaded(nextLang);
+      if (!current.has(state.boardSubId)) state.boardSubId = fallbackSub;
+      if (!current.has(state.pyqSubjectId)) state.pyqSubjectId = fallbackSub;
+      if (!current.has(state.activeSubjectId)) {
+        state.activeSubjectId = fallbackSub;
+        const loaded = await ensureSubjectLoaded(fallbackSub);
         state.activeChapterId = loaded.chapters[0]?.id || 1;
         state.activeUnitId = loaded.units[0]?.id || '';
       }
+      state.practiceSetsCatalogCache = null;
+      state.settingsToastText = '';
+      saveSettings(state.settings);
       renderApp();
     });
+  });
+  document.getElementById('btnSettingsVersionTap')?.addEventListener('click', () => {
+    if (state.settingsCrashLogUnlocked) return;
+    state.settingsVersionTapCount += 1;
+    const rem = 7 - state.settingsVersionTapCount;
+    if (rem <= 0) {
+      state.settingsCrashLogUnlocked = true;
+      state.settingsToastText = ui('Crash Diagnostics Log unlocked!', 'क्रैश डायग्नोस्टिक्स लॉग अनलॉक हो गया!');
+    } else if (rem <= 4) {
+      state.settingsToastText = ui(
+        `Tap ${rem} more time${rem > 1 ? 's' : ''} to unlock Crash Log`,
+        `क्रैश लॉग अनलॉक करने के लिए ${rem} बार और टैप करें`,
+      );
+    }
+    renderApp();
+  });
+  document.getElementById('btnToggleWebCrashLog')?.addEventListener('click', () => {
+    state.settingsCrashLogOpen = !state.settingsCrashLogOpen;
+    renderApp();
   });
   const triggerLiveOtaSync = async (): Promise<void> => {
     if (state.otaChecking) return;
@@ -6055,10 +6852,28 @@ function bindEvents(): void {
   document.getElementById('btnBsHierarchyApply')?.addEventListener('click', async () => {
     const sp = state.sheetPicker;
     if (!sp || sp.mode !== 'hierarchy') return;
-    const subId = sp.subjectId || state.activeSubjectId;
+    const subId = sp.subjectId || (sp.target === 'qrHierarchy' ? state.qrSubjectId : state.activeSubjectId);
     const picked = Array.from(new Set(sp.selectedChapterIds || [])).sort((a, b) => a - b);
     if (picked.length === 0) return;
     state.sheetPicker = null;
+    if (sp.target === 'qrHierarchy') {
+      stopQrAutoPlay();
+      stopQrSprintTimer();
+      state.qrSubjectId = subId;
+      await ensureSubjectLoaded(subId);
+      state.qrSelectedChapters = new Set(picked);
+      state.qrChapterId = picked[0];
+      state.qrSelectedTopic = '';
+      state.qrCardIdx = 0;
+      state.qrCardFlipped = false;
+      state.qrTfIdx = 0;
+      state.qrFbIdx = 0;
+      state.qrAutoPlayIdx = 0;
+      state.qrSprint = null;
+      state.qrMatch = null;
+      renderApp();
+      return;
+    }
     state.activeSubjectId = subId;
     const loaded = await ensureSubjectLoaded(subId);
     if (picked.length === loaded.chapters.length) {
@@ -6144,12 +6959,30 @@ function bindEvents(): void {
   document.getElementById('btnOpenNotesHierarchyPicker')?.addEventListener('click', openNotesHierarchySheet);
   document.getElementById('btnToggleNotesFullScreen')?.addEventListener('click', () => {
     state.notesFullScreen = !state.notesFullScreen;
+    if (state.notesFullScreen) state.notesPrintFriendly = false;
     state.inlinePrintBarOpen = false;
     renderApp();
   });
   document.getElementById('btnExitNotesFullScreen')?.addEventListener('click', () => {
     state.notesFullScreen = false;
     renderApp();
+  });
+  document.getElementById('btnTogglePrintFriendly')?.addEventListener('click', () => {
+    state.notesPrintFriendly = !state.notesPrintFriendly;
+    if (state.notesPrintFriendly) {
+      state.notesFullScreen = false;
+      state.inlinePrintBarOpen = false;
+      state.chapterSearchOpen = false;
+    }
+    renderApp();
+    document.getElementById('mainViewport')?.scrollTo(0, 0);
+  });
+  document.getElementById('btnExitPrintFriendly')?.addEventListener('click', () => {
+    state.notesPrintFriendly = false;
+    renderApp();
+  });
+  document.getElementById('btnPrintFriendlyNow')?.addEventListener('click', () => {
+    window.print();
   });
 
   document.getElementById('btnToggleInlinePrint')?.addEventListener('click', () => {
@@ -6645,7 +7478,29 @@ function bindEvents(): void {
     renderApp();
   });
 
-  // Dedicated Quick Revision Studio (6 Modes)
+  // Dedicated Quick Revision Studio (9 Active-Recall Modes + Multi-Chapter + Topic-Wise Weakness Tracker)
+  document.getElementById('btnOpenQrHierarchyPicker')?.addEventListener('click', openQrHierarchySheet);
+  document.getElementById('btnClearQrTopic')?.addEventListener('click', () => {
+    state.qrSelectedTopic = '';
+    state.qrCardIdx = 0;
+    state.qrTfIdx = 0;
+    state.qrFbIdx = 0;
+    renderApp();
+  });
+  document.querySelectorAll<HTMLButtonElement>('[data-drill-topic]').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      const topic = btn.dataset.drillTopic || '';
+      const mode = (btn.dataset.drillMode as QrMode) || 'flashcards';
+      state.qrSelectedTopic = topic;
+      state.qrMode = mode;
+      state.qrCardIdx = 0;
+      state.qrCardFlipped = false;
+      state.qrTfIdx = 0;
+      state.qrFbIdx = 0;
+      renderApp();
+    });
+  });
+
   document.querySelectorAll<HTMLButtonElement>('[data-web-qr-tab]').forEach((btn) => {
     btn.addEventListener('click', () => {
       const next = (btn.dataset.webQrTab as QrMode) || 'flashcards';
@@ -6656,15 +7511,83 @@ function bindEvents(): void {
     });
   });
 
-  // Auto-Play One-Liner Scroll Controls
+  // True/False Speed Drill Events
+  document.querySelectorAll<HTMLButtonElement>('[data-tf-pick]').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      const id = btn.dataset.tfId || '';
+      const pick = btn.dataset.tfPick === 'true';
+      const ans = btn.dataset.tfAns === 'true';
+      const topic = btn.dataset.tfTopic || '';
+      const chId = Number(btn.dataset.tfCh || state.qrChapterId);
+      if (!id || state.qrTfAnswers[id] !== undefined) return;
+      state.qrTfAnswers[id] = pick;
+      recordTopicAttempt(state.qrSubjectId, chId, topic, pick === ans);
+      renderApp();
+    });
+  });
+  document.querySelectorAll<HTMLButtonElement>('[data-tf-nav]').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      const delta = Number(btn.dataset.tfNav || 1);
+      const sub = state.subjectCache.get(state.qrSubjectId);
+      const total = Math.max(1, buildWebTrueFalseItems(state.qrSubjectId, getQrActiveChapters(sub), state.qrSelectedTopic).length);
+      state.qrTfIdx = (state.qrTfIdx + delta + total) % total;
+      renderApp();
+    });
+  });
+  document.getElementById('btnResetTfDrill')?.addEventListener('click', () => {
+    state.qrTfAnswers = {};
+    state.qrTfIdx = 0;
+    renderApp();
+  });
+
+  // Fill-in-the-Blank / Formula Completion Events
+  document.querySelectorAll<HTMLButtonElement>('[data-fb-pick]').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      const id = btn.dataset.fbId || '';
+      const pick = btn.dataset.fbPick || '';
+      const ans = btn.dataset.fbAns || '';
+      const topic = btn.dataset.fbTopic || '';
+      const chId = Number(btn.dataset.fbCh || state.qrChapterId);
+      if (!id || state.qrFbAnswers[id] !== undefined) return;
+      state.qrFbAnswers[id] = pick;
+      recordTopicAttempt(state.qrSubjectId, chId, topic, pick === ans);
+      renderApp();
+    });
+  });
+  document.querySelectorAll<HTMLButtonElement>('[data-fb-nav]').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      const delta = Number(btn.dataset.fbNav || 1);
+      const sub = state.subjectCache.get(state.qrSubjectId);
+      const total = Math.max(1, buildWebFillBlankItems(state.qrSubjectId, getQrActiveChapters(sub), state.qrSelectedTopic).length);
+      state.qrFbIdx = (state.qrFbIdx + delta + total) % total;
+      renderApp();
+    });
+  });
+  document.getElementById('btnResetFbDrill')?.addEventListener('click', () => {
+    state.qrFbAnswers = {};
+    state.qrFbIdx = 0;
+    renderApp();
+  });
+
+  // Auto-Play & Read-Aloud Controls
   document.getElementById('btnAutoPlayToggle')?.addEventListener('click', () => {
     const sub = state.subjectCache.get(state.qrSubjectId);
-    const ch = sub?.chapters.find((c) => c.id === state.qrChapterId) || sub?.chapters[0];
-    const total = buildWebOneLiners(state.qrSubjectId, ch).length;
+    const stream = buildWebOneLiners(state.qrSubjectId, getQrActiveChapters(sub));
     if (state.qrAutoPlayRunning) {
       stopQrAutoPlay();
     } else {
-      startQrAutoPlay(total);
+      startQrAutoPlay(stream);
+    }
+    renderApp();
+  });
+  document.getElementById('btnAutoPlayVoice')?.addEventListener('click', () => {
+    state.qrAutoPlayVoice = !state.qrAutoPlayVoice;
+    if (!state.qrAutoPlayVoice) {
+      stopSpeechReadAloud();
+    } else {
+      const sub = state.subjectCache.get(state.qrSubjectId);
+      const stream = buildWebOneLiners(state.qrSubjectId, getQrActiveChapters(sub));
+      speakAutoPlayItem(stream[state.qrAutoPlayIdx % Math.max(1, stream.length)]);
     }
     renderApp();
   });
@@ -6672,9 +7595,10 @@ function bindEvents(): void {
     btn.addEventListener('click', () => {
       const delta = Number(btn.dataset.autoplayNav || 1);
       const sub = state.subjectCache.get(state.qrSubjectId);
-      const ch = sub?.chapters.find((c) => c.id === state.qrChapterId) || sub?.chapters[0];
-      const total = Math.max(1, buildWebOneLiners(state.qrSubjectId, ch).length);
+      const stream = buildWebOneLiners(state.qrSubjectId, getQrActiveChapters(sub));
+      const total = Math.max(1, stream.length);
       state.qrAutoPlayIdx = (state.qrAutoPlayIdx + delta + total) % total;
+      if (state.qrAutoPlayVoice) speakAutoPlayItem(stream[state.qrAutoPlayIdx]);
       renderApp();
     });
   });
@@ -6683,8 +7607,7 @@ function bindEvents(): void {
       state.qrAutoPlaySpeedMs = Number(btn.dataset.autoplaySpeed || 4000);
       if (state.qrAutoPlayRunning) {
         const sub = state.subjectCache.get(state.qrSubjectId);
-        const ch = sub?.chapters.find((c) => c.id === state.qrChapterId) || sub?.chapters[0];
-        startQrAutoPlay(buildWebOneLiners(state.qrSubjectId, ch).length);
+        startQrAutoPlay(buildWebOneLiners(state.qrSubjectId, getQrActiveChapters(sub)));
       }
       renderApp();
     });
@@ -6693,8 +7616,7 @@ function bindEvents(): void {
   // Match-the-Following Active Recall Controls
   document.getElementById('btnMatchShuffle')?.addEventListener('click', () => {
     const sub = state.subjectCache.get(state.qrSubjectId);
-    const ch = sub?.chapters.find((c) => c.id === state.qrChapterId) || sub?.chapters[0];
-    ensureWebMatchRound(state.qrSubjectId, ch, true);
+    ensureWebMatchRound(state.qrSubjectId, getQrActiveChapters(sub), true);
     renderApp();
   });
   document.querySelectorAll<HTMLButtonElement>('[data-match-left]').forEach((btn) => {
@@ -6734,11 +7656,14 @@ function bindEvents(): void {
     btn.addEventListener('click', () => {
       const status = btn.dataset.webQrRate === 'known' ? 'known' : 'revise';
       const cid = btn.dataset.webQrCard;
+      const topic = btn.dataset.webQrTopic || '';
+      const chId = Number(btn.dataset.webQrCh || state.qrChapterId);
       if (cid) {
         const prev = state.quickRev.cardMastery[cid]?.count || 0;
         state.quickRev.cardMastery[cid] = { status, count: prev + 1, updatedAt: Date.now() };
         saveQuickRevState(state.quickRev);
       }
+      if (topic) recordTopicAttempt(state.qrSubjectId, chId, topic, status === 'known');
       state.qrCardFlipped = false;
       state.qrCardIdx++;
       renderApp();
@@ -6748,15 +7673,15 @@ function bindEvents(): void {
     btn.addEventListener('click', () => {
       const delta = Number(btn.dataset.webQrNav || 1);
       const sub = state.subjectCache.get(state.qrSubjectId);
-      const ch = sub?.chapters.find((c) => c.id === state.qrChapterId) || sub?.chapters[0];
-      const total = Math.max(1, buildWebChapterFlashcards(state.qrSubjectId, ch).length);
+      const total = Math.max(1, buildWebMultiChapterFlashcards(state.qrSubjectId, getQrActiveChapters(sub), state.qrSelectedTopic).length);
       state.qrCardIdx = (state.qrCardIdx + delta + total) % total;
       state.qrCardFlipped = false;
       renderApp();
     });
   });
   document.getElementById('btnWebStartQrSprint')?.addEventListener('click', () => {
-    void startWebRapidFireSprint(state.qrSubjectId, state.qrChapterId);
+    const chIds = state.qrSelectedChapters.size > 0 ? Array.from(state.qrSelectedChapters) : [state.qrChapterId];
+    void startWebRapidFireSprint(state.qrSubjectId, chIds);
   });
   document.getElementById('btnWebCancelQrSprint')?.addEventListener('click', () => {
     stopQrSprintTimer();
@@ -6779,6 +7704,13 @@ function bindEvents(): void {
       const oi = Number(btn.dataset.webQrSprintOpt);
       sp.answers[sp.idx] = oi;
       const curM = sp.mcqs[sp.idx];
+      const sub = state.subjectCache.get(sp.subjectId);
+      const chObj = sub?.chapters.find((c) => c.id === (curM.chapterId || sp.chapterId));
+      const useEnSp = useEnglishFor(sp.subjectId);
+      if (chObj) {
+        const inferred = inferTopicForText(chObj, resolveMcqQuestion(curM, useEnSp), useEnSp, sp.idx);
+        recordTopicAttempt(sp.subjectId, chObj.id, inferred, oi === curM.correctIndex);
+      }
       if (oi !== curM.correctIndex) {
         recordQuickRevMistake(sp.subjectId, curM.chapterId || sp.chapterId, curM);
       } else {
@@ -6950,6 +7882,7 @@ function bindEvents(): void {
     btn.addEventListener('click', async () => {
       const subId = btn.dataset.quickModelSub || 'biology';
       state.testHubSubjectId = subId;
+      state.testHubPanel = 'series';
       state.testHubSubTab = 'setup2027';
       state.testHubSelectedChapters.clear();
       state.activeTest = null;
@@ -6972,10 +7905,19 @@ function bindEvents(): void {
     btn.addEventListener('click', async () => {
       const subId = btn.dataset.openTestSub || 'biology';
       state.testHubSubjectId = subId;
+      state.testHubPanel = 'practice';
       state.testHubSubTab = 'setup2027';
       state.testHubSelectedChapters.clear();
       state.testHubExpandedUnits.clear();
       await ensureModelPapersLoaded();
+      renderApp();
+    });
+  });
+
+  document.querySelectorAll<HTMLButtonElement>('[data-test-hub-panel]').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      const nextPanel = btn.dataset.testHubPanel === 'series' ? 'series' : 'practice';
+      state.testHubPanel = nextPanel;
       renderApp();
     });
   });
@@ -7054,21 +7996,8 @@ function bindEvents(): void {
     const subId = state.testHubSubjectId || 'biology';
     const sub = state.subjectsIndex.find((s) => s.id === subId);
     const chIds = Array.from(state.testHubSelectedChapters);
-    const title = `Chapter Practice — ${sub?.nameHindi || subId}${chIds.length ? ` (Ch ${chIds.join(', ')})` : ' (Full Syllabus)'}`;
+    const title = `Question Practice — ${sub?.nameHindi || subId}${chIds.length ? ` (Ch ${chIds.join(', ')})` : ' (Full Syllabus)'}`;
     await startCustomTest(subId, chIds, chIds.length ? 30 : 40, chIds.length ? 8 : 10, chIds.length ? 3 : 4, 45, false, title, 'vvi', 'instant');
-  });
-
-  document.getElementById('btnHubLaunchRevision')?.addEventListener('click', async () => {
-    const subId = state.testHubSubjectId || 'biology';
-    const firstCh = Array.from(state.testHubSelectedChapters)[0] || 1;
-    state.qrSubjectId = subId;
-    state.qrChapterId = firstCh;
-    state.qrCardIdx = 0;
-    state.qrCardFlipped = false;
-    state.qrMatch = null;
-    await ensureSubjectLoaded(subId);
-    state.tab = 'revision';
-    renderApp();
   });
 
   document.getElementById('btnTestHubPrintScope')?.addEventListener('click', async () => {

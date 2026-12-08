@@ -260,17 +260,15 @@ class MainActivity : AppCompatActivity() {
             if (notesLevel == NotesLevel.UNITS) {
                 renderNotesUnitsBrowser()
             }
-            if (langSubjectChanged) {
-                val curSubId = activeSubjectSummary?.id
-                if (curSubId != null && !AppPreferences.isSubjectEnabled(this, curSubId)) {
-                    val replacement = visibleSubjectSummaries().firstOrNull { it.id == savedLangSubject.prefValue }
-                        ?: visibleSubjectSummaries().firstOrNull()
-                    if (replacement != null) {
-                        activeSubjectSummary = replacement
-                        activeSubject = replacement.toFullModel(emptyList())
-                        if (notesLevel != NotesLevel.SUBJECTS) {
-                            showNotesLevel(NotesLevel.SUBJECTS)
-                        }
+            val curSubId = activeSubjectSummary?.id
+            if (curSubId != null && !AppPreferences.isSubjectEnabled(this, curSubId)) {
+                val replacement = visibleSubjectSummaries().firstOrNull { it.id == savedLangSubject.prefValue }
+                    ?: visibleSubjectSummaries().firstOrNull()
+                if (replacement != null) {
+                    activeSubjectSummary = replacement
+                    activeSubject = replacement.toFullModel(emptyList())
+                    if (notesLevel != NotesLevel.SUBJECTS) {
+                        showNotesLevel(NotesLevel.SUBJECTS)
                     }
                 }
             }
@@ -341,18 +339,81 @@ class MainActivity : AppCompatActivity() {
         }
     }
 
-    private fun applyLiveThemeToUi() {
-        val dark = AppPreferences.isDarkThemeActive(this)
+    private fun resolveCustomAccentOrNull(): Int? {
+        val hex = AppPreferences.getCustomAccentHex(this)
+        if (hex.isBlank()) return null
+        return runCatching { Color.parseColor(hex) }.getOrNull()
+    }
 
-        val topBarBg = if (dark) Color.BLACK else ContextCompat.getColor(this, R.color.brand_topbar)
-        val surfaceBg = if (dark) Color.BLACK else ContextCompat.getColor(this, R.color.surface_light_alt)
-        val panelBg = if (dark) Color.BLACK else Color.WHITE
-        val inputBg = if (dark) Color.parseColor("#111315") else ContextCompat.getColor(this, R.color.surface_light_alt)
-        val borderColor = if (dark) Color.parseColor("#222222") else ContextCompat.getColor(this, R.color.border_light)
-        val primaryInk = if (dark) Color.WHITE else ContextCompat.getColor(this, R.color.text_primary_light)
-        val secondaryInk = if (dark) Color.parseColor("#9CA3AF") else ContextCompat.getColor(this, R.color.text_secondary_light)
-        val accentColor = if (dark) Color.parseColor("#5EEAD4") else ContextCompat.getColor(this, R.color.brand_topbar)
-        val brandSolid = if (dark) Color.parseColor("#0F4C5C") else ContextCompat.getColor(this, R.color.brand_topbar)
+    private fun applyLiveThemeToUi() {
+        val themeKey = AppPreferences.getResolvedThemeKey(this)
+        val dark = AppPreferences.isDarkThemeActive(this)
+        val customAccent = resolveCustomAccentOrNull()
+
+        val topBarBg = when (themeKey) {
+            "amoled" -> Color.BLACK
+            "navy" -> Color.parseColor("#0B1120")
+            "forest" -> Color.parseColor("#0A1612")
+            "sepia" -> customAccent ?: Color.parseColor("#78350F")
+            else -> customAccent ?: ContextCompat.getColor(this, R.color.brand_topbar)
+        }
+        val surfaceBg = when (themeKey) {
+            "amoled" -> Color.BLACK
+            "navy" -> Color.parseColor("#0B1120")
+            "forest" -> Color.parseColor("#0A1612")
+            "sepia" -> Color.parseColor("#F5EFE2")
+            else -> ContextCompat.getColor(this, R.color.surface_light_alt)
+        }
+        val panelBg = when (themeKey) {
+            "amoled" -> Color.BLACK
+            "navy" -> Color.parseColor("#111A2E")
+            "forest" -> Color.parseColor("#10211B")
+            "sepia" -> Color.parseColor("#FCF8EE")
+            else -> Color.WHITE
+        }
+        val inputBg = when (themeKey) {
+            "amoled" -> Color.parseColor("#111315")
+            "navy" -> Color.parseColor("#17233B")
+            "forest" -> Color.parseColor("#162C24")
+            "sepia" -> Color.parseColor("#EFE6D5")
+            else -> ContextCompat.getColor(this, R.color.surface_light_alt)
+        }
+        val borderColor = when (themeKey) {
+            "amoled" -> Color.parseColor("#222222")
+            "navy" -> Color.parseColor("#1E304F")
+            "forest" -> Color.parseColor("#1F3C32")
+            "sepia" -> Color.parseColor("#DDD0B8")
+            else -> ContextCompat.getColor(this, R.color.border_light)
+        }
+        val primaryInk = when (themeKey) {
+            "amoled" -> Color.WHITE
+            "navy" -> Color.parseColor("#F1F5F9")
+            "forest" -> Color.parseColor("#ECFDF5")
+            "sepia" -> Color.parseColor("#2C241B")
+            else -> ContextCompat.getColor(this, R.color.text_primary_light)
+        }
+        val secondaryInk = when (themeKey) {
+            "amoled" -> Color.parseColor("#9CA3AF")
+            "navy" -> Color.parseColor("#94A3B8")
+            "forest" -> Color.parseColor("#86EFAC")
+            "sepia" -> Color.parseColor("#6B5B4A")
+            else -> ContextCompat.getColor(this, R.color.text_secondary_light)
+        }
+        val defaultAccent = when (themeKey) {
+            "amoled" -> Color.parseColor("#5EEAD4")
+            "navy" -> Color.parseColor("#38BDF8")
+            "forest" -> Color.parseColor("#34D399")
+            "sepia" -> Color.parseColor("#9A3412")
+            else -> ContextCompat.getColor(this, R.color.brand_topbar)
+        }
+        val accentColor = customAccent ?: defaultAccent
+        val brandSolid = customAccent ?: when (themeKey) {
+            "amoled" -> Color.parseColor("#0F4C5C")
+            "navy" -> Color.parseColor("#0284C7")
+            "forest" -> Color.parseColor("#059669")
+            "sepia" -> Color.parseColor("#9A3412")
+            else -> ContextCompat.getColor(this, R.color.brand_topbar)
+        }
 
         WindowInsetsControllerCompat(window, binding.rootContainer).apply {
             isAppearanceLightStatusBars = false
@@ -428,10 +489,12 @@ class MainActivity : AppCompatActivity() {
         binding.bottomNav.itemIconTintList = navIconColors
         binding.bottomNav.itemTextColor = navIconColors
 
-        binding.dashboardWebView.setBackgroundColor(surfaceBg)
-        binding.revisionWebView.setBackgroundColor(surfaceBg)
-        binding.testsWebView.setBackgroundColor(surfaceBg)
-        // notesWebView ALWAYS stays pure white #FFFFFF for A4 print fidelity
+        val portalZoom = (AppPreferences.getUiScale(this) * 100f).toInt().coerceIn(85, 130)
+        listOf(binding.dashboardWebView, binding.revisionWebView, binding.testsWebView).forEach { wv ->
+            wv.setBackgroundColor(surfaceBg)
+            runCatching { wv.settings.textZoom = portalZoom }
+        }
+        // notesWebView ALWAYS stays pure white #FFFFFF and 100% zoom for A4 print fidelity
         binding.notesWebView.setBackgroundColor(Color.WHITE)
 
         pushNativeStateToWebViews()
@@ -1448,8 +1511,12 @@ class MainActivity : AppCompatActivity() {
     private fun buildNativeSyncPayloadJson(): String {
         val payload = JSONObject().apply {
             put("dark", AppPreferences.isDarkThemeActive(this@MainActivity))
+            put("themeMode", AppPreferences.getResolvedThemeKey(this@MainActivity))
+            put("accentColor", AppPreferences.getCustomAccentHex(this@MainActivity))
+            put("uiScale", AppPreferences.getUiScale(this@MainActivity).toDouble())
             put("studyMedium", printState.studyMedium.prefValue)
             put("activeLanguageSubject", AppPreferences.getActiveLanguageSubject(this@MainActivity).prefValue)
+            put("enabledSubjects", org.json.JSONArray(AppPreferences.getEnabledSubjectsJson(this@MainActivity)))
         }
         return payload.toString()
     }
@@ -2708,6 +2775,26 @@ class MainActivity : AppCompatActivity() {
         @JavascriptInterface
         fun isDarkThemeActive(): Boolean {
             return AppPreferences.isDarkThemeActive(this@MainActivity)
+        }
+
+        @JavascriptInterface
+        fun getThemeMode(): String {
+            return AppPreferences.getResolvedThemeKey(this@MainActivity)
+        }
+
+        @JavascriptInterface
+        fun getCustomAccentHex(): String {
+            return AppPreferences.getCustomAccentHex(this@MainActivity)
+        }
+
+        @JavascriptInterface
+        fun getUiScale(): Float {
+            return AppPreferences.getUiScale(this@MainActivity)
+        }
+
+        @JavascriptInterface
+        fun getEnabledSubjectsJson(): String {
+            return AppPreferences.getEnabledSubjectsJson(this@MainActivity)
         }
 
         @JavascriptInterface
