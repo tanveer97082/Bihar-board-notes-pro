@@ -1,6 +1,144 @@
 {
   "mcqs": [
     {
+      "chapterId": 14,
+      "chapterTitle": "अर्धचालक इलेक्ट्रॉनिकी",
+      "chapterTitleEn": "Semiconductor Electronics",
+      "year": "2027 High-Probability",
+      "question": "NAND गेट का बूलियन व्यंजक (Boolean Expression) क्या होता है?",
+      "questionEn": "What is the Boolean expression for a NAND gate?",
+      "options": [
+        "Y = A + B",
+        "Y = A · B",
+        "Y = (A · B)̅",
+        "Y = (A + B)̅"
+      ],
+      "optionsEn": [
+        "Y = A + B",
+        "Y = A · B",
+        "Y = NOT(A · B)",
+        "Y = NOT(A + B)"
+      ],
+      "correctIndex": 2,
+      "explanation": "NAND गेट = AND + NOT गेट होता है, अतः इसका बूलियन व्यंजक Y = (A · B)̅ है। यह एक सार्वत्रिक (Universal) गेट है।",
+      "explanationEn": "A NAND gate combines AND followed by NOT, giving Y = NOT(A · B). It is a universal logic gate."
+    },
+    {
+      "chapterId": 11,
+      "chapterTitle": "विकिरण तथा द्रव्य की द्वैत प्रकृति",
+      "chapterTitleEn": "Dual Nature of Radiation and Matter",
+      "year": "2027 High-Probability",
+      "question": "V वोल्ट विभवांतर से त्वरित इलेक्ट्रॉन की डी-ब्रॉगली तरंगदैर्घ्य (λ) का मान होता है:",
+      "questionEn": "The de Broglie wavelength (λ) of an electron accelerated through potential difference V volts is:",
+      "options": [
+        "12.27 / √V Å",
+        "1.227 × √V Å",
+        "6.626 / V Å",
+        "12.27 × V Å"
+      ],
+      "optionsEn": [
+        "12.27 / √V Å",
+        "1.227 × √V Å",
+        "6.626 / V Å",
+        "12.27 × V Å"
+      ],
+      "correctIndex": 0,
+      "explanation": "λ = h / √(2meV) = 12.27 / √V Å = 1.227 / √V nm होता है।",
+      "explanationEn": "Using λ = h / √(2meV), substituting electron constants gives λ = 12.27 / √V Å (or 1.227 / √V nm)."
+    },
+    {
+      "chapterId": 9,
+      "chapterTitle": "किरण प्रकाशिकी एवं प्रकाशिक यंत्र",
+      "chapterTitleEn": "Ray Optics and Optical Instruments",
+      "year": "2027 High-Probability",
+      "question": "प्रकाशिक तंतु (Optical Fibre) किस प्रकाशिक घटना के सिद्धांत पर कार्य करता है?",
+      "questionEn": "An optical fibre works on the principle of which optical phenomenon?",
+      "options": [
+        "विवर्तन (Diffraction)",
+        "व्यतिकरण (Interference)",
+        "पूर्ण आंतरिक परावर्तन (Total Internal Reflection)",
+        "ध्रुवण (Polarization)"
+      ],
+      "optionsEn": [
+        "Diffraction",
+        "Interference",
+        "Total Internal Reflection",
+        "Polarization"
+      ],
+      "correctIndex": 2,
+      "explanation": "प्रकाशिक तंतु में कोर का अपवर्तनांक क्लैडिंग से अधिक होता है जिससे प्रकाश बिना ऊर्जा ह्रास के पूर्ण आंतरिक परावर्तन द्वारा संचरित होता है।",
+      "explanationEn": "The core has a higher refractive index than cladding, transmitting light signals via repeated total internal reflection."
+    },
+    {
+      "chapterId": 6,
+      "chapterTitle": "वैद्युतचुंबकीय प्रेरण",
+      "chapterTitleEn": "Electromagnetic Induction",
+      "year": "2027 High-Probability",
+      "question": "लेंज़ का नियम (Lenz’s Law) किस संरक्षण सिद्धांत का प्रत्यक्ष परिणाम है?",
+      "questionEn": "Lenz’s law is a direct consequence of which conservation principle?",
+      "options": [
+        "आवेश संरक्षण",
+        "ऊर्जा संरक्षण",
+        "कोणीय संवेग संरक्षण",
+        "द्रव्यमान संरक्षण"
+      ],
+      "optionsEn": [
+        "Conservation of charge",
+        "Conservation of energy",
+        "Conservation of angular momentum",
+        "Conservation of mass"
+      ],
+      "correctIndex": 1,
+      "explanation": "प्रेरित धारा उस कारण का विरोध करती है जिससे वह उत्पन्न होती है; इस विरोध के विरुद्ध किया गया यांत्रिक कार्य विद्युत ऊर्जा में बदलता है।",
+      "explanationEn": "Induced current opposes its cause; mechanical work done against this opposition converts into electrical energy."
+    },
+    {
+      "chapterId": 3,
+      "chapterTitle": "विद्युत धारा",
+      "chapterTitleEn": "Current Electricity",
+      "year": "2027 High-Probability",
+      "question": "किरचॉफ का द्वितीय नियम (पाश नियम / Loop Rule) किस भौतिक राशि के संरक्षण पर आधारित है?",
+      "questionEn": "Kirchhoff’s second law (Loop Rule) is based on the conservation of which physical quantity?",
+      "options": [
+        "आवेश संरक्षण",
+        "ऊर्जा संरक्षण",
+        "संवेग संरक्षण",
+        "द्रव्यमान संरक्षण"
+      ],
+      "optionsEn": [
+        "Conservation of charge",
+        "Conservation of energy",
+        "Conservation of momentum",
+        "Conservation of mass"
+      ],
+      "correctIndex": 1,
+      "explanation": "किरचॉफ का प्रथम नियम आवेश संरक्षण पर तथा द्वितीय नियम (∑ΔV = 0) ऊर्जा संरक्षण पर आधारित है।",
+      "explanationEn": "Kirchhoff’s first law obeys conservation of charge, whereas the second law (∑ΔV = 0) obeys conservation of energy."
+    },
+    {
+      "chapterId": 1,
+      "chapterTitle": "वैद्युत आवेश तथा क्षेत्र",
+      "chapterTitleEn": "Electric Charges and Fields",
+      "year": "2027 High-Probability",
+      "question": "एक वैद्युत द्विध्रुव को समरूप वैद्युत क्षेत्र E में रखा गया है; अधिकतम बल-आघूर्ण (Torque) के लिए p और E के बीच कोण होगा:",
+      "questionEn": "An electric dipole is placed in a uniform electric field E; for maximum torque, the angle between p and E is:",
+      "options": [
+        "0°",
+        "45°",
+        "90°",
+        "180°"
+      ],
+      "optionsEn": [
+        "0°",
+        "45°",
+        "90°",
+        "180°"
+      ],
+      "correctIndex": 2,
+      "explanation": "बल-आघूर्ण τ = pE sinθ होता है। θ = 90° पर sin90° = 1 होने से τ अधिकतम (= pE) होता है।",
+      "explanationEn": "Torque τ = pE sinθ. At θ = 90°, sin90° = 1, giving maximum torque τ_max = pE."
+    },
+    {
       "id": "pb-physics-m1",
       "year": "BSEB 2012, 2016, 2020, 2024",
       "question": "निर्वात की वैद्युतशीलता (ε₀) का SI मात्रक तथा मान क्या होता है?",
@@ -605,7 +743,7 @@
         "1/3 μF"
       ],
       "correctIndex": 1,
-      "explanation": "श्रेणीक्रम में समान धारिता के लिए C_s = C / n = 3 / 3 = 1 μF।",
+      "explanation": "श्रेणीक्रम में समान धारिता के लिए Cₛ = C / n = 3 / 3 = 1 μF।",
       "questionEn": "Three capacitors each of capacitance 3 μF are connected in series. Their equivalent capacitance is:",
       "optionsEn": [
         "9 μF",
@@ -613,7 +751,7 @@
         "3 μF",
         "1/3 μF"
       ],
-      "explanationEn": "In series for n equal capacitors, C_s = C/n = 3/3 = 1 μF.",
+      "explanationEn": "In series for n equal capacitors, Cₛ = C/n = 3/3 = 1 μF.",
       "variants": [],
       "chapterId": 2,
       "chapterTitle": "स्थिरवैद्युत विभव तथा धारिता",
@@ -748,8 +886,8 @@
         "25 μF"
       ],
       "correctIndex": 0,
-      "explanation": "C_big = n^(1/3)·C = 64^(1/3) × 5 = 4 × 5 = 20 μF।",
-      "explanationEn": "C_big = n^(1/3)·C = 64^(1/3) × 5 = 4 × 5 = 20 μF.",
+      "explanation": "Cbᵢg = n^(1/3)·C = 64^(1/3) × 5 = 4 × 5 = 20 μF।",
+      "explanationEn": "Cbᵢg = n^(1/3)·C = 64^(1/3) × 5 = 4 × 5 = 20 μF.",
       "chapterId": 2,
       "chapterTitle": "स्थिरवैद्युत विभव तथा धारिता",
       "chapterTitleEn": "Electrostatic Potential and Capacitance",
@@ -760,8 +898,8 @@
       "id": "pb-physics-m29",
       "year": "Expected 2027",
       "variants": [],
-      "question": "यदि C धारिता के n संधारित्रों को पहले समानांतर तथा फिर श्रेणीक्रम में जोड़ा जाए, तो C_p / C_s का अनुपात होगा:",
-      "questionEn": "If n identical capacitors of capacitance C are connected first in parallel and then in series, the ratio C_p / C_s is:",
+      "question": "यदि C धारिता के n संधारित्रों को पहले समानांतर तथा फिर श्रेणीक्रम में जोड़ा जाए, तो Cₚ / Cₛ का अनुपात होगा:",
+      "questionEn": "If n identical capacitors of capacitance C are connected first in parallel and then in series, the ratio Cₚ / Cₛ is:",
       "options": [
         "n",
         "n²",
@@ -775,8 +913,8 @@
         "1/n²"
       ],
       "correctIndex": 1,
-      "explanation": "C_p = nC तथा C_s = C/n, अतः C_p / C_s = n²।",
-      "explanationEn": "C_p = nC and C_s = C/n, so C_p / C_s = n².",
+      "explanation": "Cₚ = nC तथा Cₛ = C/n, अतः Cₚ / Cₛ = n²।",
+      "explanationEn": "Cₚ = nC and Cₛ = C/n, so Cₚ / Cₛ = n².",
       "chapterId": 2,
       "chapterTitle": "स्थिरवैद्युत विभव तथा धारिता",
       "chapterTitleEn": "Electrostatic Potential and Capacitance",
@@ -974,6 +1112,40 @@
     }
   ],
   "shortQuestions": [
+    {
+      "chapterId": 10,
+      "chapterTitle": "तरंग प्रकाशिकी",
+      "chapterTitleEn": "Wave Optics",
+      "year": "2027 High-Probability",
+      "marks": 2,
+      "question": "प्रकाश के व्यतिकरण (Interference) और विवर्तन (Diffraction) में दो प्रमुख अंतर लिखें।",
+      "questionEn": "Write two major differences between interference and diffraction of light.",
+      "answerPoints": [
+        "व्यतिकरण दो कला-संबद्ध स्रोतों की तरंगों के अध्यारोपण से होता है, जबकि विवर्तन एक ही तरंगाग्र के द्वितीयक तरंगिकाओं के अध्यारोपण से होता है।",
+        "व्यतिकरण में सभी दीप्त फ्रिंजों की चौड़ाई और तीव्रता समान होती है, जबकि विवर्तन में केंद्रीय उच्चिष्ठ सबसे चौड़ा व तीव्र होता है।"
+      ],
+      "answerPointsEn": [
+        "Interference results from superposition of waves from two coherent sources, whereas diffraction arises from secondary wavelets of a single wavefront.",
+        "Interference fringes have equal width and uniform bright intensity, whereas in diffraction the central maximum is widest and brightest."
+      ]
+    },
+    {
+      "chapterId": 7,
+      "chapterTitle": "प्रत्यावर्ती धारा",
+      "chapterTitleEn": "Alternating Current",
+      "year": "2027 High-Probability",
+      "marks": 2,
+      "question": "प्रत्यावर्ती धारा (AC) परिपथ में शक्ति गुणांक (Power Factor) तथा वाटहीन धारा (Wattless Current) को परिभाषित करें।",
+      "questionEn": "Define power factor and wattless current in an alternating current (AC) circuit.",
+      "answerPoints": [
+        "शक्ति गुणांक cosφ = R / Z (वास्तविक शक्ति एवं आभासी शक्ति का अनुपात) होता है।",
+        "शुद्ध प्रेरक या शुद्ध संधारित्र परिपथ में φ = 90° होने से औसत शक्ति P = V_rms·I_rms·cos90° = 0 होती है; इस स्थिति में प्रवाहित धारा को वाटहीन धारा कहते हैं।"
+      ],
+      "answerPointsEn": [
+        "Power factor cosφ = R / Z is the ratio of true power to apparent power in an AC circuit.",
+        "In a purely inductive or capacitive circuit (φ = 90°), average power P = V_rms·I_rms·cos90° = 0; the current flowing without power dissipation is wattless current."
+      ]
+    },
     {
       "id": "pb-physics-s1",
       "year": "BSEB 2012, 2016, 2020, 2024",
@@ -1221,6 +1393,29 @@
     }
   ],
   "longQuestions": [
+    {
+      "chapterId": 9,
+      "chapterTitle": "किरण प्रकाशिकी एवं प्रकाशिक यंत्र",
+      "chapterTitleEn": "Ray Optics and Optical Instruments",
+      "year": "2027 High-Probability",
+      "marks": 5,
+      "question": "पतले लेंस के लिए लेंस निर्माता सूत्र (Lens Maker’s Formula) 1/f = (μ − 1)(1/R₁ − 1/R₂) व्युत्पन्न करें।",
+      "questionEn": "Derive the Lens Maker’s Formula 1/f = (μ − 1)(1/R₁ − 1/R₂) for a thin convex lens.",
+      "answerPoints": [
+        "वक्रता त्रिज्या R₁ व R₂ और अपवर्तनांक μ वाले पतले उत्तल लेंस के मुख्य अक्ष पर बिंदु वस्तु O (दूरी u) मानें।",
+        "प्रथम गोलीय पृष्ठ पर अपवर्तन के लिए: μ/v₁ − 1/u = (μ − 1)/R₁।",
+        "प्रथम पृष्ठ द्वारा बना प्रतिबिंब I₁ द्वितीय पृष्ठ के लिए आभासी वस्तु का कार्य करता है: 1/v − μ/v₁ = (1 − μ)/R₂।",
+        "दोनों समीकरणों को जोड़ने पर: 1/v − 1/u = (μ − 1)(1/R₁ − 1/R₂)।",
+        "जब u = ∞ हो तब प्रतिबिंब फोकस (v = f) पर बनता है, अतः 1/f = (μ − 1)(1/R₁ − 1/R₂) सिद्ध हुआ।"
+      ],
+      "answerPointsEn": [
+        "Consider a thin convex lens of refractive index μ with radii of curvature R₁ and R₂ and a point object O at distance u.",
+        "Refraction at first spherical surface gives: μ/v₁ − 1/u = (μ − 1)/R₁.",
+        "The image I₁ acts as a virtual object for the second surface: 1/v − μ/v₁ = (1 − μ)/R₂.",
+        "Adding both equations eliminates μ/v₁: 1/v − 1/u = (μ − 1)(1/R₁ − 1/R₂).",
+        "For an object at infinity (u = ∞), v = f, yielding 1/f = (μ − 1)(1/R₁ − 1/R₂)."
+      ]
+    },
     {
       "id": "pb-physics-l1",
       "year": "BSEB 2011, 2015, 2019, 2022, 2025",

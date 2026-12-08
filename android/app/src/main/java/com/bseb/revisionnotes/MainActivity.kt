@@ -402,6 +402,7 @@ class MainActivity : AppCompatActivity() {
             binding.btnJumpTables,
             binding.btnJumpPyqs,
             binding.btnToggleChapterSearch,
+            binding.btnCompleteChapter,
             binding.btnBookmarkChapter
         ).forEach { btn ->
             btn.setTextColor(primaryInk)
@@ -417,6 +418,7 @@ class MainActivity : AppCompatActivity() {
             renderNotesUnitsBrowser()
         }
         updateBookmarkButtonUi()
+        updateCompleteChapterButtonUi()
 
         binding.bottomNav.setBackgroundColor(panelBg)
         val navIconColors = ColorStateList(
@@ -782,6 +784,7 @@ class MainActivity : AppCompatActivity() {
             NotesLevel.READER -> {
                 updateChapterUnitPickerLabel()
                 updateBookmarkButtonUi()
+                updateCompleteChapterButtonUi()
             }
         }
     }
@@ -905,9 +908,26 @@ class MainActivity : AppCompatActivity() {
                     ).apply { topMargin = (4 * dp).roundToInt() }
                 }
 
+                val completedCount = AppPreferences.getCompletedChapterCountForSubject(
+                    this,
+                    sub.id,
+                    sub.chapterSummaries.map { it.id }.toSet()
+                )
                 val marksView = TextView(this).apply {
-                    text = sub.totalMarksLabel
-                    setTextColor(accentInk)
+                    val completeText = when {
+                        completedCount <= 0 -> sub.totalMarksLabel
+                        isUrdu -> "✓ $completedCount/${sub.chapterSummaries.size} مکمل"
+                        isEn -> "✓ $completedCount/${sub.chapterSummaries.size} Complete"
+                        else -> "✓ $completedCount/${sub.chapterSummaries.size} पूर्ण"
+                    }
+                    text = completeText
+                    setTextColor(
+                        if (completedCount > 0) {
+                            if (dark) Color.parseColor("#34D399") else Color.parseColor("#059669")
+                        } else {
+                            accentInk
+                        }
+                    )
                     setTextSize(TypedValue.COMPLEX_UNIT_SP, 11f)
                     setTypeface(null, Typeface.BOLD)
                     layoutParams = LinearLayout.LayoutParams(
@@ -1025,11 +1045,19 @@ class MainActivity : AppCompatActivity() {
                     setTypeface(null, Typeface.BOLD)
                 }
 
+                val unitDoneCount = unitChapters.count { AppPreferences.isChapterCompleted(this, summary.id, it.id) }
                 val unitMeta = TextView(this).apply {
+                    val doneSuffix = if (unitDoneCount > 0) {
+                        when {
+                            isUrdu -> " · ✓ $unitDoneCount/${unitChapters.size} مکمل"
+                            useEnglish -> " · ✓ $unitDoneCount/${unitChapters.size} Complete"
+                            else -> " · ✓ $unitDoneCount/${unitChapters.size} पूर्ण"
+                        }
+                    } else ""
                     text = if (useEnglish) {
-                        "${unitChapters.size} Chapters · ${unit.bsebWeightage}"
+                        "${unitChapters.size} Chapters · ${unit.bsebWeightage}$doneSuffix"
                     } else {
-                        "${unitChapters.size} अध्याय · ${unit.bsebWeightage}"
+                        "${unitChapters.size} अध्याय · ${unit.bsebWeightage}$doneSuffix"
                     }
                     setTextColor(secondaryInk)
                     setTextSize(TypedValue.COMPLEX_UNIT_SP, 11.5f)
@@ -1080,13 +1108,19 @@ class MainActivity : AppCompatActivity() {
                     }
                     cardBody.addView(divider)
 
+                    val completeInk = if (dark) Color.parseColor("#34D399") else Color.parseColor("#047857")
+                    val completeBadgeBg = if (dark) Color.parseColor("#064E3B") else Color.parseColor("#DCFCE7")
+                    val completeRowBg = if (dark) Color.parseColor("#041F17") else Color.parseColor("#F0FDF4")
+
                     for (ch in unitChapters) {
+                        val isChDone = AppPreferences.isChapterCompleted(this, summary.id, ch.id)
                         val chRow = LinearLayout(this).apply {
                             orientation = LinearLayout.HORIZONTAL
                             gravity = Gravity.CENTER_VERTICAL
                             val pH = (14 * dp).roundToInt()
                             val pV = (10 * dp).roundToInt()
                             setPadding(pH, pV, pH, pV)
+                            if (isChDone) setBackgroundColor(completeRowBg)
                             isClickable = true
                             isFocusable = true
                             setOnClickListener {
@@ -1100,25 +1134,48 @@ class MainActivity : AppCompatActivity() {
                         }
 
                         val chTitle = TextView(this).apply {
+                            val prefix = if (isChDone) "✓ " else ""
                             text = when {
-                                isUrdu -> "سبق ${ch.id}. ${ch.titleHindi}"
-                                useEnglish -> "Ch ${ch.id}. ${ch.titleEnglish.ifBlank { ch.titleHindi }}"
-                                else -> "Ch ${ch.id}. ${ch.titleHindi}"
+                                isUrdu -> "${prefix}سبق ${ch.id}. ${ch.titleHindi}"
+                                useEnglish -> "${prefix}Ch ${ch.id}. ${ch.titleEnglish.ifBlank { ch.titleHindi }}"
+                                else -> "${prefix}Ch ${ch.id}. ${ch.titleHindi}"
                             }
                             layoutDirection = if (isUrdu) View.LAYOUT_DIRECTION_RTL else View.LAYOUT_DIRECTION_LTR
-                            setTextColor(primaryInk)
+                            setTextColor(if (isChDone) completeInk else primaryInk)
+                            if (isChDone) setTypeface(null, Typeface.BOLD)
                             setTextSize(TypedValue.COMPLEX_UNIT_SP, 13f)
                             layoutParams = LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f)
                         }
 
+                        chRow.addView(chTitle)
+
+                        if (isChDone) {
+                            val badge = TextView(this).apply {
+                                text = when {
+                                    isUrdu -> "✓ مکمل"
+                                    useEnglish -> "✓ Complete"
+                                    else -> "✓ पूर्ण"
+                                }
+                                setTextColor(completeInk)
+                                setBackgroundColor(completeBadgeBg)
+                                setTextSize(TypedValue.COMPLEX_UNIT_SP, 10.5f)
+                                setTypeface(null, Typeface.BOLD)
+                                setPadding((7 * dp).roundToInt(), (2 * dp).roundToInt(), (7 * dp).roundToInt(), (2 * dp).roundToInt())
+                                layoutParams = LinearLayout.LayoutParams(
+                                    LinearLayout.LayoutParams.WRAP_CONTENT,
+                                    LinearLayout.LayoutParams.WRAP_CONTENT
+                                ).apply { marginStart = (6 * dp).roundToInt() }
+                            }
+                            chRow.addView(badge)
+                        }
+
                         val chArrow = TextView(this).apply {
                             text = "→"
-                            setTextColor(accentInk)
+                            setTextColor(if (isChDone) completeInk else accentInk)
                             setTextSize(TypedValue.COMPLEX_UNIT_SP, 13f)
                             setPadding((8 * dp).roundToInt(), 0, 0, 0)
                         }
 
-                        chRow.addView(chTitle)
                         chRow.addView(chArrow)
                         cardBody.addView(chRow)
                     }
@@ -1128,7 +1185,10 @@ class MainActivity : AppCompatActivity() {
                 container.addView(unitCard)
             }
         } else {
+            val completeInk = if (dark) Color.parseColor("#34D399") else Color.parseColor("#047857")
+            val completeRowBg = if (dark) Color.parseColor("#041F17") else Color.parseColor("#F0FDF4")
             for (ch in summary.chapterSummaries) {
+                val isChDone = AppPreferences.isChapterCompleted(this, summary.id, ch.id)
                 val card = MaterialCardView(this).apply {
                     layoutParams = LinearLayout.LayoutParams(
                         LinearLayout.LayoutParams.MATCH_PARENT,
@@ -1137,8 +1197,8 @@ class MainActivity : AppCompatActivity() {
                     radius = 10 * dp
                     cardElevation = 0f
                     strokeWidth = (1 * dp).roundToInt().coerceAtLeast(1)
-                    setCardBackgroundColor(cardBg)
-                    strokeColor = cardStroke
+                    setCardBackgroundColor(if (isChDone) completeRowBg else cardBg)
+                    strokeColor = if (isChDone) completeInk else cardStroke
                     setOnClickListener {
                         runUiSafely("Open chapter notes") {
                             activeScope = ExportScope.SINGLE
@@ -1149,12 +1209,20 @@ class MainActivity : AppCompatActivity() {
                     }
                 }
                 val tv = TextView(this).apply {
+                    val doneSuffix = if (isChDone) {
+                        when {
+                            isUrdu -> "  ✓ مکمل"
+                            useEnglish -> "  ✓ Complete"
+                            else -> "  ✓ पूर्ण"
+                        }
+                    } else ""
                     text = when {
-                        isUrdu -> "سبق ${ch.id}. ${ch.titleHindi}"
-                        useEnglish -> "Ch ${ch.id}. ${ch.titleEnglish.ifBlank { ch.titleHindi }}"
-                        else -> "Ch ${ch.id}. ${ch.titleHindi}"
+                        isUrdu -> "سبق ${ch.id}. ${ch.titleHindi}$doneSuffix"
+                        useEnglish -> "Ch ${ch.id}. ${ch.titleEnglish.ifBlank { ch.titleHindi }}$doneSuffix"
+                        else -> "Ch ${ch.id}. ${ch.titleHindi}$doneSuffix"
                     }
-                    setTextColor(primaryInk)
+                    setTextColor(if (isChDone) completeInk else primaryInk)
+                    if (isChDone) setTypeface(null, Typeface.BOLD)
                     setTextSize(TypedValue.COMPLEX_UNIT_SP, 13.5f)
                     val p = (12 * dp).roundToInt()
                     setPadding(p, p, p, p)
@@ -1249,6 +1317,30 @@ class MainActivity : AppCompatActivity() {
         }
         setSafeClickListener(binding.btnSearchClose, "Close chapter search") {
             closeChapterSearchBar()
+        }
+
+        binding.btnCompleteChapter.setOnClickListener {
+            runUiSafely("Toggle chapter complete") {
+                val sub = activeSubject ?: return@runUiSafely
+                val ch = sub.chapters.firstOrNull { it.id == activeChapterId }
+                    ?: sub.chapters.firstOrNull()
+                    ?: return@runUiSafely
+                val nowComplete = AppPreferences.toggleChapterCompleted(this, sub.id, ch.id)
+                updateCompleteChapterButtonUi()
+                if (dashboardWebViewReady) {
+                    binding.dashboardWebView.evaluateJavascript("if (window.refreshDashboard) window.refreshDashboard();", null)
+                }
+                val isEn = printState.studyMedium == StudyMedium.ENGLISH
+                Toast.makeText(
+                    this,
+                    if (nowComplete) {
+                        if (isEn) "✓ Marked Complete: Ch ${ch.id}" else "✓ पूर्ण चिह्नित: अध्याय ${ch.id}"
+                    } else {
+                        if (isEn) "Marked incomplete" else "अपूर्ण चिह्नित किया गया"
+                    },
+                    Toast.LENGTH_SHORT
+                ).show()
+            }
         }
 
         binding.btnBookmarkChapter.setOnClickListener {
@@ -1397,6 +1489,33 @@ class MainActivity : AppCompatActivity() {
         }
         binding.btnBookmarkChapter.setTextColor(if (bookmarked) accent else primaryInk)
         binding.btnBookmarkChapter.strokeColor = ColorStateList.valueOf(if (bookmarked) accent else border)
+    }
+
+    private fun updateCompleteChapterButtonUi() {
+        val summary = activeSubjectSummary ?: return
+        val completed = AppPreferences.isChapterCompleted(this, summary.id, activeChapterId)
+        val isUrdu = summary.id == "urdu"
+        val isEn = printState.studyMedium == StudyMedium.ENGLISH
+        val dark = AppPreferences.isDarkThemeActive(this)
+        val completeInk = if (dark) Color.parseColor("#6EE7B7") else Color.parseColor("#047857")
+        val completeStroke = Color.parseColor("#10B981")
+        val completeBg = if (dark) Color.parseColor("#064E3B") else Color.parseColor("#ECFDF5")
+        val primaryInk = if (dark) Color.WHITE else ContextCompat.getColor(this, R.color.text_primary_light)
+        val border = if (dark) Color.parseColor("#222222") else ContextCompat.getColor(this, R.color.border_light)
+
+        binding.btnCompleteChapter.text = when {
+            completed && isUrdu -> "✓ مکمل"
+            completed && isEn -> "✓ Complete"
+            completed -> "✓ पूर्ण"
+            isUrdu -> "○ مکمل کریں"
+            isEn -> "○ Mark Complete"
+            else -> "○ पूर्ण करें"
+        }
+        binding.btnCompleteChapter.setTextColor(if (completed) completeInk else primaryInk)
+        binding.btnCompleteChapter.strokeColor = ColorStateList.valueOf(if (completed) completeStroke else border)
+        binding.btnCompleteChapter.backgroundTintList = ColorStateList.valueOf(
+            if (completed) completeBg else Color.TRANSPARENT
+        )
     }
 
     private fun showSearchableChapterUnitPicker() {
@@ -1855,6 +1974,7 @@ class MainActivity : AppCompatActivity() {
 
         updateChapterUnitPickerLabel()
         updateBookmarkButtonUi()
+        updateCompleteChapterButtonUi()
 
         if (switchToNotes) {
             showNotesLevel(NotesLevel.READER)
@@ -1918,6 +2038,7 @@ class MainActivity : AppCompatActivity() {
                 activeSubject = loaded
                 updateChapterUnitPickerLabel()
                 updateBookmarkButtonUi()
+                updateCompleteChapterButtonUi()
                 renderNotesDocument()
             } catch (ex: kotlinx.coroutines.CancellationException) {
                 throw ex
@@ -2606,6 +2727,7 @@ class MainActivity : AppCompatActivity() {
                 if (notesLevel == NotesLevel.UNITS) renderNotesUnitsBrowser()
                 updateChapterUnitPickerLabel()
                 updateBookmarkButtonUi()
+                updateCompleteChapterButtonUi()
                 pushNativeStateToWebViews()
                 if (activeSubject != null && activeTabId == R.id.nav_notes && notesLevel == NotesLevel.READER) {
                     renderNotesDocument()
@@ -2859,6 +2981,38 @@ class MainActivity : AppCompatActivity() {
                     )
                 }
             }
+        }
+
+        @JavascriptInterface
+        fun getCompletedChaptersJson(): String {
+            return AppPreferences.getCompletedChaptersJson(this@MainActivity)
+        }
+
+        @JavascriptInterface
+        fun saveCompletedChaptersJson(json: String) {
+            AppPreferences.saveCompletedChaptersJson(this@MainActivity, json)
+            runOnUiThread {
+                if (isFinishing || isDestroyed) return@runOnUiThread
+                updateCompleteChapterButtonUi()
+                if (notesLevel == NotesLevel.SUBJECTS) renderNotesSubjectsLanding()
+                if (notesLevel == NotesLevel.UNITS) renderNotesUnitsBrowser()
+                if (dashboardWebViewReady) {
+                    binding.dashboardWebView.evaluateJavascript(
+                        "if (window.refreshDashboard) window.refreshDashboard();",
+                        null
+                    )
+                }
+            }
+        }
+
+        @JavascriptInterface
+        fun getSavedQuestionsJson(): String {
+            return AppPreferences.getSavedQuestionsJson(this@MainActivity)
+        }
+
+        @JavascriptInterface
+        fun saveSavedQuestionsJson(json: String) {
+            AppPreferences.saveSavedQuestionsJson(this@MainActivity, json)
         }
 
         @JavascriptInterface

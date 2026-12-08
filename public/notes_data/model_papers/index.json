@@ -1,5 +1,23 @@
 [
   {
+    "id": "bseb-biology-2027",
+    "subjectId": "biology",
+    "subjectHindi": "जीव विज्ञान",
+    "subjectEnglish": "Biology",
+    "year": 2027,
+    "title": "BSEB 2027 Board Exam Setup Model Set — जीव विज्ञान",
+    "patternLabel": "Official BSEB 2027 70-Mark Setup (3h 15m): 70 MCQs (Attempt 35) · 20 Short 2M (Attempt 10) · 6 Long 5M (Attempt 3)",
+    "totalMarks": 70,
+    "durationMinutes": 195,
+    "mcqChoiceCap": 35,
+    "shortChoiceCap": 10,
+    "longChoiceCap": 3,
+    "predictedTopics": [],
+    "mcqCount": 70,
+    "shortCount": 20,
+    "longCount": 6
+  },
+  {
     "id": "bseb-biology-2026",
     "subjectId": "biology",
     "subjectHindi": "जीव विज्ञान",
@@ -202,6 +220,24 @@
       "मानव जनन",
       "जनन स्वास्थ्य"
     ],
+    "mcqCount": 70,
+    "shortCount": 20,
+    "longCount": 6
+  },
+  {
+    "id": "bseb-physics-2027",
+    "subjectId": "physics",
+    "subjectHindi": "भौतिकी",
+    "subjectEnglish": "Physics",
+    "year": 2027,
+    "title": "BSEB 2027 Board Exam Setup Model Set — भौतिकी",
+    "patternLabel": "Official BSEB 2027 70-Mark Setup (3h 15m): 70 MCQs (Attempt 35) · 20 Short 2M (Attempt 10) · 6 Long 5M (Attempt 3)",
+    "totalMarks": 70,
+    "durationMinutes": 195,
+    "mcqChoiceCap": 35,
+    "shortChoiceCap": 10,
+    "longChoiceCap": 3,
+    "predictedTopics": [],
     "mcqCount": 70,
     "shortCount": 20,
     "longCount": 6
@@ -414,6 +450,24 @@
     "longCount": 6
   },
   {
+    "id": "bseb-chemistry-2027",
+    "subjectId": "chemistry",
+    "subjectHindi": "रसायन विज्ञान",
+    "subjectEnglish": "Chemistry",
+    "year": 2027,
+    "title": "BSEB 2027 Board Exam Setup Model Set — रसायन विज्ञान",
+    "patternLabel": "Official BSEB 2027 70-Mark Setup (3h 15m): 70 MCQs (Attempt 35) · 20 Short 2M (Attempt 10) · 6 Long 5M (Attempt 3)",
+    "totalMarks": 70,
+    "durationMinutes": 195,
+    "mcqChoiceCap": 35,
+    "shortChoiceCap": 10,
+    "longChoiceCap": 3,
+    "predictedTopics": [],
+    "mcqCount": 70,
+    "shortCount": 20,
+    "longCount": 6
+  },
+  {
     "id": "bseb-chemistry-2026",
     "subjectId": "chemistry",
     "subjectHindi": "रसायन विज्ञान",
@@ -621,6 +675,24 @@
     "longCount": 6
   },
   {
+    "id": "bseb-mathematics-2027",
+    "subjectId": "mathematics",
+    "subjectHindi": "गणित",
+    "subjectEnglish": "Mathematics",
+    "year": 2027,
+    "title": "BSEB 2027 Board Exam Setup Model Set — गणित",
+    "patternLabel": "Official BSEB 2027 100-Mark Setup (3h 15m): 100 MCQs (Attempt 50) · 30 Short 2M (Attempt 15) · 8 Long 5M (Attempt 4)",
+    "totalMarks": 100,
+    "durationMinutes": 195,
+    "mcqChoiceCap": 50,
+    "shortChoiceCap": 15,
+    "longChoiceCap": 4,
+    "predictedTopics": [],
+    "mcqCount": 100,
+    "shortCount": 30,
+    "longCount": 8
+  },
+  {
     "id": "bseb-mathematics-2026",
     "subjectId": "mathematics",
     "subjectHindi": "गणित",
@@ -823,6 +895,24 @@
       "अवकलज के अनुप्रयोग",
       "समाकलन"
     ],
+    "mcqCount": 100,
+    "shortCount": 30,
+    "longCount": 8
+  },
+  {
+    "id": "bseb-hindi-2027",
+    "subjectId": "hindi",
+    "subjectHindi": "हिंदी (100 अंक)",
+    "subjectEnglish": "Hindi (100 Marks)",
+    "year": 2027,
+    "title": "BSEB 2027 Board Exam Setup Model Set — हिंदी (100 अंक)",
+    "patternLabel": "Official BSEB 2027 100-Mark Setup (3h 15m): 100 MCQs (Attempt 50) · 30 Short 2M (Attempt 15) · 8 Long 5M (Attempt 4)",
+    "totalMarks": 100,
+    "durationMinutes": 195,
+    "mcqChoiceCap": 50,
+    "shortChoiceCap": 15,
+    "longChoiceCap": 4,
+    "predictedTopics": [],
     "mcqCount": 100,
     "shortCount": 30,
     "longCount": 8
@@ -1035,6 +1125,24 @@
     "longCount": 8
   },
   {
+    "id": "bseb-english-2027",
+    "subjectId": "english",
+    "subjectHindi": "अंग्रेजी",
+    "subjectEnglish": "English (100 Marks)",
+    "year": 2027,
+    "title": "BSEB 2027 Board Exam Setup Model Set — अंग्रेजी",
+    "patternLabel": "Official BSEB 2027 100-Mark Setup (3h 15m): 100 MCQs (Attempt 50) · 30 Short 2M (Attempt 15) · 8 Long 5M (Attempt 4)",
+    "totalMarks": 100,
+    "durationMinutes": 195,
+    "mcqChoiceCap": 50,
+    "shortChoiceCap": 15,
+    "longChoiceCap": 4,
+    "predictedTopics": [],
+    "mcqCount": 100,
+    "shortCount": 30,
+    "longCount": 8
+  },
+  {
     "id": "bseb-english-2026",
     "subjectId": "english",
     "subjectHindi": "अंग्रेजी",
@@ -1237,6 +1345,24 @@
       "Indian Civilization, Bharat is My Home, A Pinch of Snuff & I Have a Dream",
       "Ideas That Have Helped Mankind, The Artist, A Child is Born & How Free is the Press"
     ],
+    "mcqCount": 100,
+    "shortCount": 30,
+    "longCount": 8
+  },
+  {
+    "id": "bseb-urdu-2027",
+    "subjectId": "urdu",
+    "subjectHindi": "اردو (نستعلیق)",
+    "subjectEnglish": "Urdu (100 Marks)",
+    "year": 2027,
+    "title": "بہار بورڈ 2027 آفیشل سیٹ اپ ماڈل پیپر — اردو (نستعلیق)",
+    "patternLabel": "بہار بورڈ 2027 آفیشل پیٹرن (۳ گھنٹے ۱۵ منٹ): ۱۰۰ معروضی (۵۰ حل کریں) · ۳۰ مختصر ۲ نمبر (۱۵ حل کریں) · ۸ طویل ۵ نمبر (۴ حل کریں)",
+    "totalMarks": 100,
+    "durationMinutes": 195,
+    "mcqChoiceCap": 50,
+    "shortChoiceCap": 15,
+    "longChoiceCap": 4,
+    "predictedTopics": [],
     "mcqCount": 100,
     "shortCount": 30,
     "longCount": 8

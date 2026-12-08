@@ -936,11 +936,15 @@
       color: var(--ink);
       margin-top: 3px;
       line-height: 1.38;
+      word-break: break-word;
+      overflow-wrap: anywhere;
     }
     .paper-pattern {
       font-size: 12px;
       color: var(--muted);
       margin-top: 3px;
+      line-height: 1.38;
+      word-break: break-word;
     }
     .predicted-line {
       font-size: 11.5px;
@@ -1418,6 +1422,59 @@
     .kpi-tile-lbl {
       font-size: 9.8px !important;
     }
+    .dash-chapter-progress-card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 11px 13px;
+      margin-bottom: 10px;
+    }
+    .dash-ch-prog-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 8px;
+    }
+    .dash-ch-prog-title {
+      font-size: 13px;
+      font-weight: 800;
+      color: var(--ink);
+    }
+    .dash-ch-prog-sub {
+      font-size: 11.2px;
+      color: var(--muted);
+      margin-top: 2px;
+    }
+    .dash-ch-prog-pct {
+      font-size: 14px;
+      font-weight: 900;
+      color: #059669;
+      font-variant-numeric: tabular-nums;
+    }
+    .dash-ch-bar-track {
+      width: 100%;
+      height: 7px;
+      border-radius: 999px;
+      background: var(--border);
+      overflow: hidden;
+    }
+    .dash-ch-bar-fill {
+      height: 100%;
+      background: linear-gradient(90deg, #059669, #10B981);
+      border-radius: 999px;
+      transition: width 0.25s ease;
+    }
+    .ch-complete-inline {
+      color: #059669;
+      font-weight: 800;
+    }
+    html[data-theme="amoled"] .dash-ch-prog-pct,
+    html[data-theme="amoled"] .ch-complete-inline,
+    body.dark-theme .dash-ch-prog-pct,
+    body.dark-theme .ch-complete-inline {
+      color: #34D399;
+    }
     .dash-seg-tabs-2 {
       display: grid;
       grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -1764,9 +1821,9 @@
     }
     .test-sub-card:active { transform: scale(0.99); border-color: var(--brand); }
     .test-sub-card.rtl-urdu { text-align: right; }
-    .test-sub-title { font-size: 14.5px; font-weight: 800; color: var(--ink); line-height: 1.3; }
-    .test-sub-blueprint { font-size: 11.4px; font-weight: 700; color: var(--brand-dark); font-variant-numeric: tabular-nums; }
-    .test-sub-meta { font-size: 11.4px; color: var(--muted); font-variant-numeric: tabular-nums; }
+    .test-sub-title { font-size: 14.5px; font-weight: 800; color: var(--ink); line-height: 1.35; word-break: break-word; }
+    .test-sub-blueprint { font-size: 11.4px; font-weight: 700; color: var(--brand-dark); font-variant-numeric: tabular-nums; line-height: 1.38; }
+    .test-sub-meta { font-size: 11.4px; color: var(--muted); font-variant-numeric: tabular-nums; line-height: 1.35; }
     .sub-progress-wrap { margin-top: 6px; padding-top: 7px; border-top: 1px solid var(--border); width: 100%; direction: ltr; }
     .sub-progress-head { display: flex; justify-content: space-between; align-items: center; gap: 8px; font-size: 11px; font-weight: 700; color: var(--muted); margin-bottom: 5px; font-variant-numeric: tabular-nums; }
     .sub-progress-pct { color: var(--brand-dark); font-weight: 800; }
@@ -1793,10 +1850,10 @@
     .test-mode-title { font-size: 13.4px; font-weight: 800; }
     .test-mode-sub { font-size: 11.2px; opacity: 0.9; line-height: 1.35; }
     .cbt-lang-toggle { display: inline-flex; align-items: center; border: 1px solid var(--border); border-radius: 8px; overflow: hidden; background: var(--bg); }
-    .cbt-lang-btn { min-height: 36px; min-width: 38px; padding: 4px 8px; border: none; background: transparent; color: var(--muted); font-family: inherit; font-size: 11.2px; font-weight: 800; cursor: pointer; }
+    .cbt-lang-btn { min-height: 40px; min-width: 42px; padding: 5px 10px; border: none; background: transparent; color: var(--muted); font-family: inherit; font-size: 11.5px; font-weight: 800; cursor: pointer; }
     .cbt-lang-btn.active { background: var(--brand); color: #FFFFFF; }
     .q-card-top { display: flex; align-items: flex-start; justify-content: space-between; gap: 8px; }
-    .btn-save-q { min-height: 34px; padding: 4px 10px; border-radius: 8px; border: 1px solid var(--border); background: var(--bg); color: var(--muted); font-family: inherit; font-size: 11px; font-weight: 800; cursor: pointer; white-space: nowrap; flex-shrink: 0; }
+    .btn-save-q { min-height: 38px; padding: 5px 11px; border-radius: 8px; border: 1px solid var(--border); background: var(--bg); color: var(--muted); font-family: inherit; font-size: 11.3px; font-weight: 800; cursor: pointer; white-space: nowrap; flex-shrink: 0; }
     .btn-save-q.saved { border-color: #D97706; background: #FEF3C7; color: #92400E; }
     .q-bilingual-sub { margin-top: 4px; font-size: 12.4px; font-weight: 600; color: var(--muted); line-height: 1.4; }
     .opt-bilingual-sub { display: block; font-size: 11.2px; color: var(--muted); font-weight: 600; margin-top: 2px; }
@@ -1824,6 +1881,34 @@
     html[data-theme="amoled"] .btn-save-q.saved,
     html[data-theme="amoled"] .ch-done-tag.practice,
     html[data-theme="amoled"] .diag-status.needs-practice { background: #422006; border-color: #D97706; color: #FDE68A; }
+    .dash-d3-grid { display: grid; grid-template-columns: minmax(0, 1fr); gap: 10px; margin-bottom: 10px; }
+    @media (min-width: 740px) { .dash-d3-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+    .dash-d3-card { background: var(--card); border: 1px solid var(--border); border-radius: 12px; padding: 12px 13px; display: flex; flex-direction: column; gap: 8px; min-width: 0; }
+    .dash-d3-head { display: flex; align-items: flex-start; justify-content: space-between; gap: 8px; }
+    .dash-d3-title { font-size: 13.5px; font-weight: 800; color: var(--ink); line-height: 1.3; }
+    .dash-d3-sub { font-size: 11px; color: var(--muted); margin-top: 2px; line-height: 1.35; }
+    .d3-chart-host { width: 100%; min-width: 0; }
+    .d3-ch-layout { display: flex; align-items: center; gap: 12px; }
+    @media (max-width: 440px) { .d3-ch-layout { flex-direction: column; align-items: stretch; gap: 8px; } }
+    .d3-ring-wrap { display: flex; align-items: center; justify-content: center; flex-shrink: 0; }
+    .d3-bars-wrap { flex: 1; min-width: 0; }
+    .d3-trend-filters { display: flex; gap: 6px; flex-wrap: wrap; }
+    .d3-filter-chip { min-height: 30px; padding: 3px 10px; border-radius: 7px; border: 1px solid var(--border); background: var(--bg); color: var(--muted); font-family: inherit; font-size: 11px; font-weight: 700; cursor: pointer; }
+    .d3-filter-chip.active { background: var(--brand); border-color: var(--brand); color: #FFFFFF; }
+    .d3-trend-summary { display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap; font-size: 11.2px; color: var(--muted); font-variant-numeric: tabular-nums; margin-bottom: 4px; }
+    .d3-trend-summary strong { color: var(--ink); }
+    .d3-delta { font-size: 10.8px; font-weight: 800; padding: 2px 7px; border-radius: 6px; }
+    .d3-delta.up { background: var(--ok-soft); color: var(--ok); }
+    .d3-delta.down { background: var(--danger-soft); color: var(--danger); }
+    .d3-delta.flat { background: var(--bg); color: var(--muted); }
+    .d3-trend-detail { display: flex; align-items: center; justify-content: space-between; gap: 8px; background: var(--bg); border: 1px solid var(--border); border-radius: 8px; padding: 6px 9px; margin-bottom: 6px; font-size: 11.2px; }
+    .d3-detail-title { color: var(--ink); font-weight: 700; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .d3-detail-score { font-weight: 800; font-variant-numeric: tabular-nums; flex-shrink: 0; }
+    html[data-theme="amoled"] .dash-d3-card { background: #0A0A0A; border-color: #222222; }
+    html[data-theme="amoled"] .d3-filter-chip,
+    html[data-theme="amoled"] .d3-trend-detail,
+    html[data-theme="amoled"] .d3-delta.flat { background: #000000; border-color: #222222; color: #CBD5E1; }
+    html[data-theme="amoled"] .d3-filter-chip.active { background: #14B8A6; border-color: #14B8A6; color: #000000; }
   </style>
 </head>
 <body>
@@ -2327,7 +2412,7 @@
           sheetPicker = { target, title: t('Select Board Subject', 'बोर्ड विषय चुनें'), searchable: false, searchQuery: '', selectedValue: boardSubId, options: subOpts };
         } else if (target === 'dashBoardYear') {
           const allPapers = loadModelPapers().filter(p => isSubjectEnabled(p.subjectId) && p.subjectId === boardSubId);
-          const yrs = allPapers.length ? allPapers.map(p => p.year) : [2026, 2025, 2024, 2023, 2022, 2021, 2020, 2019, 2018];
+          const yrs = allPapers.length ? allPapers.map(p => p.year) : [2027, 2026, 2025, 2024, 2023, 2022, 2021, 2020, 2019, 2018];
           sheetPicker = {
             target,
             title: t('Official BSEB Year', 'आधिकारिक BSEB वर्ष'),
@@ -2372,8 +2457,8 @@
             searchable: false,
             searchQuery: '',
             selectedValue: String(filterYear),
-            options: [{ value: 'all', label: t('All Years (2018–2026)', 'सभी वर्ष (2018–2026)') }].concat(
-              [2026, 2025, 2024, 2023, 2022, 2021, 2020, 2019, 2018].map(y => ({ value: String(y), label: `BSEB ${y}` }))
+            options: [{ value: 'all', label: t('All Years (2018–2027)', 'सभी वर्ष (2018–2027)') }].concat(
+              [2027, 2026, 2025, 2024, 2023, 2022, 2021, 2020, 2019, 2018].map(y => ({ value: String(y), label: `BSEB ${y}` }))
             )
           };
         } else if (target === 'launchModeSel') {
@@ -3027,9 +3112,10 @@
 
       // Compact Mobile Dashboard & Custom Builder state
       let dashTab = 'board'; // board | custom
+      let dashTrendSubject = 'all';
       let builderExpanded = false;
       let boardSubId = 'biology';
-      let boardModelYear = '2026';
+      let boardModelYear = '2027';
       let cbtChoiceNotice = '';
 
       let builderSubjectId = 'biology';
@@ -3061,6 +3147,16 @@
       const SAVED_Q_STORAGE_KEY = 'bseb_saved_questions_v1';
       function loadSavedQuestions() {
         try {
+          if (window.AndroidBridge && window.AndroidBridge.getSavedQuestionsJson) {
+            const nativeRaw = window.AndroidBridge.getSavedQuestionsJson();
+            if (nativeRaw && String(nativeRaw).trim().startsWith('[')) {
+              const nativeArr = JSON.parse(nativeRaw);
+              if (Array.isArray(nativeArr)) {
+                try { localStorage.setItem(SAVED_Q_STORAGE_KEY, JSON.stringify(nativeArr)); } catch (e) {}
+                return nativeArr;
+              }
+            }
+          }
           const raw = localStorage.getItem(SAVED_Q_STORAGE_KEY);
           if (!raw) return [];
           const arr = JSON.parse(raw);
@@ -3068,7 +3164,13 @@
         } catch (e) { return []; }
       }
       function persistSavedQuestions() {
-        try { localStorage.setItem(SAVED_Q_STORAGE_KEY, JSON.stringify(savedQuestions)); } catch (e) {}
+        const payload = JSON.stringify(savedQuestions);
+        try { localStorage.setItem(SAVED_Q_STORAGE_KEY, payload); } catch (e) {}
+        try {
+          if (window.AndroidBridge && window.AndroidBridge.saveSavedQuestionsJson) {
+            window.AndroidBridge.saveSavedQuestionsJson(payload);
+          }
+        } catch (e) {}
       }
       let savedQuestions = loadSavedQuestions();
 
@@ -3398,8 +3500,46 @@
         }
       }
 
+      const _MATH_SUP = {'0':'⁰','1':'¹','2':'²','3':'³','4':'⁴','5':'⁵','6':'⁶','7':'⁷','8':'⁸','9':'⁹','+':'⁺','-':'⁻','n':'ⁿ','i':'ⁱ','T':'ᵀ','°':'°'};
+      const _MATH_SUB = {'0':'₀','1':'₁','2':'₂','3':'₃','4':'₄','5':'₅','6':'₆','7':'₇','8':'₈','9':'₉','+':'₊','-':'₋','a':'ₐ','e':'ₑ','h':'ₕ','i':'ᵢ','j':'ⱼ','k':'ₖ','l':'ₗ','m':'ₘ','n':'ₙ','o':'ₒ','p':'ₚ','r':'ᵣ','s':'ₛ','t':'ₜ','u':'ᵤ','v':'ᵥ','x':'ₓ'};
+      const _RAW_LATEX_RE = /\$[^$\n]{1,260}\$|\\(?:frac|vec|hat|bar|overline|sqrt|text|mathrm|mathbf|operatorname|mathbb|xrightarrow|varepsilon|epsilon|alpha|beta|gamma|Delta|delta|rho|sigma|omega|theta|phi|Phi|lambda|mu|nu|tau|pi|oint|int|sum|infty|times|cdot|pm|leq|le|geq|ge|neq|ne|approx|propto|Rightarrow|rightarrow|to|rightleftharpoons|circ|AA|sin|cos|tan|log|ln)\b/;
+      function sanitizeMathPlain(raw) {
+        if (!raw || !_RAW_LATEX_RE.test(raw)) return raw;
+        const conv = (expr) => expr
+          .replace(/\\(?:text|mathrm|mathbf|operatorname)\{([^{}]*)\}/g, '$1')
+          .replace(/\\mathbb\{([A-Z])\}/g, (_, c) => ({R:'ℝ',N:'ℕ',Z:'ℤ',Q:'ℚ',C:'ℂ'}[c] || c))
+          .replace(/\\xrightarrow\{([^{}]*)\}/g, (_, l) => l.trim() ? ' —(' + l.trim() + ')→ ' : ' → ')
+          .replace(/\\vec\{([^{}]+)\}/g, (_, v) => v.trim() + '\u20D7')
+          .replace(/\\hat\{([^{}]+)\}/g, (_, v) => ({i:'î',j:'ĵ',k:'k̂',n:'n̂',r:'r̂'}[v.trim()] || v.trim() + '\u0302'))
+          .replace(/\\(?:bar|overline)\{([^{}]+)\}/g, (_, v) => v.trim() + '\u0304')
+          .replace(/\\(?:d|t)?frac\{([^{}]+)\}\{([^{}]+)\}/g, (_, n, d) => {
+            const k = n.trim() + '/' + d.trim();
+            if (k === '1/2') return '½'; if (k === '1/4') return '¼'; if (k === '3/4') return '¾';
+            return (/[+\-\s]/.test(n.trim()) ? '(' + n.trim() + ')' : n.trim()) + '/' + (/[+\-\s/*·×]/.test(d.trim()) ? '(' + d.trim() + ')' : d.trim());
+          })
+          .replace(/\\sqrt\{([^{}]+)\}/g, (_, v) => /^[a-zA-Z0-9πλμ]+$/.test(v.trim()) ? '√' + v.trim() : '√(' + v.trim() + ')')
+          .replace(/\\rightleftharpoons\b/g, '⇌').replace(/\\Leftrightarrow\b|\\iff\b/g, '⇔').replace(/\\leftrightarrow\b/g, '↔')
+          .replace(/\\Rightarrow\b/g, '⇒').replace(/\\rightarrow\b|\\to\b/g, '→').replace(/\\varepsilon\b|\\epsilon\b/g, 'ε')
+          .replace(/\\alpha\b/g, 'α').replace(/\\beta\b/g, 'β').replace(/\\gamma\b/g, 'γ').replace(/\\Delta\b/g, 'Δ')
+          .replace(/\\delta\b/g, 'δ').replace(/\\rho\b/g, 'ρ').replace(/\\Sigma\b/g, 'Σ').replace(/\\sigma\b/g, 'σ')
+          .replace(/\\Omega\b/g, 'Ω').replace(/\\omega\b/g, 'ω').replace(/\\theta\b/g, 'θ').replace(/\\Phi\b/g, 'Φ')
+          .replace(/\\phi\b|\\varphi\b/g, 'φ').replace(/\\lambda\b/g, 'λ').replace(/\\mu\b/g, 'μ').replace(/\\nu\b/g, 'ν')
+          .replace(/\\tau\b/g, 'τ').replace(/\\eta\b/g, 'η').replace(/\\pi\b/g, 'π').replace(/\\chi\b/g, 'χ')
+          .replace(/\\oint\b/g, '∮').replace(/\\int\b/g, '∫').replace(/\\sum\b/g, '∑').replace(/\\infty\b/g, '∞')
+          .replace(/\\times\b/g, '×').replace(/\\cdot\b/g, '·').replace(/\\pm\b/g, '±').replace(/\\leq?\b/g, '≤')
+          .replace(/\\geq?\b/g, '≥').replace(/\\neq?\b/g, '≠').replace(/\\approx\b/g, '≈').replace(/\\propto\b/g, '∝')
+          .replace(/\\circ\b/g, '°').replace(/\\AA\b/g, 'Å').replace(/\\cap\b/g, '∩').replace(/\\cup\b/g, '∪')
+          .replace(/\\in\b/g, '∈').replace(/\\(sin|cos|tan|cot|sec|csc|log|ln|lim)\b/g, '$1')
+          .replace(/\\(?:left|right)\b/g, '').replace(/\\[,;: ]/g, ' ').replace(/\\!/g, '')
+          .replace(/\^\{([^{}]+)\}|\^([0-9+\-°a-zA-Z])/g, (_, g, c) => [...(g || c || '').trim()].map(ch => _MATH_SUP[ch] || ch).join(''))
+          .replace(/_\{([^{}]+)\}|_([0-9+\-a-zA-Z])/g, (_, g, c) => [...(g || c || '').trim()].map(ch => _MATH_SUB[ch] || ch).join(''))
+          .replace(/\\([{}])/g, '$1').replace(/\s{2,}/g, ' ').trim();
+        let out = raw.replace(/\$\$([\s\S]+?)\$\$/g, (_, e) => conv(e)).replace(/\$([^$\n]{1,260}?)\$/g, (_, e) => conv(e));
+        return _RAW_LATEX_RE.test(out) ? conv(out) : out;
+      }
+
       function esc(str) {
-        return String(str == null ? '' : str)
+        return sanitizeMathPlain(String(str == null ? '' : str))
           .replace(/&/g, '&amp;')
           .replace(/</g, '&lt;')
           .replace(/>/g, '&gt;')
@@ -3622,23 +3762,27 @@
         const printMode = isBilingualSub ? cbtLangMode : (useEnglishFor(session.subjectId) ? 'en' : 'hi');
         const useEn = printMode === 'en';
         const showBoth = isBilingualSub && printMode === 'both';
+        const enPrimary = useEnglishFor(session.subjectId);
         const labels = isUrdu ? ['الف', 'ب', 'ج', 'د'] : ['A', 'B', 'C', 'D'];
         const totalMarks = session.mcqChoiceCap + (session.shortChoiceCap * 2) + (session.longChoiceCap * 5);
 
         const mcqHtml = (session.mcqs || []).map((m, i) => {
           const qHi = m.question || '';
-          const qEn = m.questionEn || '';
-          const primaryQ = useEn && qEn ? qEn : qHi;
-          const secondaryQ = showBoth && qEn && qEn !== qHi ? `<div class="pq-q-en">${esc(qEn)}</div>` : '';
+          const qEn = m.questionEn && m.questionEn !== qHi ? m.questionEn : '';
+          const primaryQ = showBoth ? (enPrimary && qEn ? qEn : qHi) : (useEn && qEn ? qEn : qHi);
+          const altQ = showBoth ? (enPrimary && qEn ? qHi : qEn) : '';
+          const secondaryQ = altQ && altQ !== primaryQ ? `<div class="pq-q-en">${esc(altQ)}</div>` : '';
           const optsHi = mcqOptionsList(m, false);
           const optsEn = mcqOptionsList(m, true);
+          const primaryOpts = showBoth ? (enPrimary ? optsEn : optsHi) : (useEn ? optsEn : optsHi);
+          const altOpts = showBoth ? (enPrimary ? optsHi : optsEn) : null;
           return `
             <div class="pq-item">
               <div class="pq-q">${isUrdu ? `سوال ${i + 1}. ` : `Q${i + 1}. `}${esc(primaryQ)} ${m.year ? `<span class="pq-yr">[${esc(m.year)}]</span>` : ''}</div>
               ${secondaryQ}
               <div class="pq-opts">
-                ${(useEn ? optsEn : optsHi).map((o, oi) => {
-                  const subOpt = showBoth && optsEn[oi] && optsEn[oi] !== optsHi[oi] ? ` / ${esc(optsEn[oi])}` : '';
+                ${primaryOpts.map((o, oi) => {
+                  const subOpt = altOpts && altOpts[oi] && altOpts[oi] !== o ? ` / ${esc(altOpts[oi])}` : '';
                   return `<div><strong>(${labels[oi] || oi})</strong> ${esc(o)}${subOpt}</div>`;
                 }).join('')}
               </div>
@@ -3647,8 +3791,11 @@
         }).join('');
 
         const shortHtml = (session.shortQuestions || []).map((s, i) => {
-          const primaryQ = useEn && s.questionEn ? s.questionEn : s.question;
-          const secondaryQ = showBoth && s.questionEn && s.questionEn !== s.question ? `<div class="pq-q-en">${esc(s.questionEn)}</div>` : '';
+          const qHi = s.question || '';
+          const qEn = s.questionEn && s.questionEn !== qHi ? s.questionEn : '';
+          const primaryQ = showBoth ? (enPrimary && qEn ? qEn : qHi) : (useEn && qEn ? qEn : qHi);
+          const altQ = showBoth ? (enPrimary && qEn ? qHi : qEn) : '';
+          const secondaryQ = altQ && altQ !== primaryQ ? `<div class="pq-q-en">${esc(altQ)}</div>` : '';
           return `
             <div class="pq-item">
               <div class="pq-q">${isUrdu ? `مختصر ${i + 1}. ` : `S${i + 1}. `}${esc(primaryQ)} <span class="pq-yr">[2 Marks${s.year ? ' · ' + esc(s.year) : ''}]</span></div>
@@ -3658,8 +3805,11 @@
         }).join('');
 
         const longHtml = (session.longQuestions || []).map((l, i) => {
-          const primaryQ = useEn && l.questionEn ? l.questionEn : l.question;
-          const secondaryQ = showBoth && l.questionEn && l.questionEn !== l.question ? `<div class="pq-q-en">${esc(l.questionEn)}</div>` : '';
+          const qHi = l.question || '';
+          const qEn = l.questionEn && l.questionEn !== qHi ? l.questionEn : '';
+          const primaryQ = showBoth ? (enPrimary && qEn ? qEn : qHi) : (useEn && qEn ? qEn : qHi);
+          const altQ = showBoth ? (enPrimary && qEn ? qHi : qEn) : '';
+          const secondaryQ = altQ && altQ !== primaryQ ? `<div class="pq-q-en">${esc(altQ)}</div>` : '';
           return `
             <div class="pq-item">
               <div class="pq-q">${isUrdu ? `طویل ${i + 1}. ` : `L${i + 1}. `}${esc(primaryQ)} <span class="pq-yr">[5 Marks${l.year ? ' · ' + esc(l.year) : ''}]</span></div>
@@ -3672,11 +3822,12 @@
           `<span><strong>${i + 1}:</strong> (${labels[m.correctIndex] || labels[0]})</span>`
         ).join(' · ');
 
+        const keyUseEn = showBoth ? enPrimary : useEn;
         const subjKeyHtml = (session.shortQuestions || []).map((s, i) => {
-          const pts = subjPointsList(s, useEn);
+          const pts = subjPointsList(s, keyUseEn);
           return pts.length ? `<div class="ak-subj"><strong>S${i + 1}:</strong> ${esc(pts.join(' | '))}</div>` : '';
         }).join('') + (session.longQuestions || []).map((l, i) => {
-          const pts = subjPointsList(l, useEn);
+          const pts = subjPointsList(l, keyUseEn);
           return pts.length ? `<div class="ak-subj"><strong>L${i + 1}:</strong> ${esc(pts.join(' | '))}</div>` : '';
         }).join('');
 
@@ -4058,6 +4209,61 @@
         return count;
       }
 
+      const COMPLETED_CHAPTERS_STORAGE_KEY = 'bseb_notes_studio_completed_chapters_v1';
+
+      function loadCompletedChaptersMap() {
+        const result = {};
+        const absorb = (raw) => {
+          if (!raw) return;
+          try {
+            const parsed = JSON.parse(raw);
+            if (Array.isArray(parsed)) {
+              parsed.forEach(k => { if (typeof k === 'string' && k.includes(':')) result[k] = Date.now(); });
+            } else if (parsed && typeof parsed === 'object') {
+              Object.keys(parsed).forEach(k => {
+                if (k.includes(':') && parsed[k]) result[k] = Number(parsed[k]) || Date.now();
+              });
+            }
+          } catch (e) {}
+        };
+        if (window.AndroidBridge && window.AndroidBridge.getCompletedChaptersJson) {
+          try {
+            const nativeRaw = window.AndroidBridge.getCompletedChaptersJson() || '{}';
+            absorb(nativeRaw);
+            try { localStorage.setItem(COMPLETED_CHAPTERS_STORAGE_KEY, JSON.stringify(result)); } catch (e) {}
+            return result;
+          } catch (e) {}
+        }
+        try { absorb(localStorage.getItem(COMPLETED_CHAPTERS_STORAGE_KEY)); } catch (e) {}
+        return result;
+      }
+
+      function getSubjectCompletedNotesCount(completedMap, subjectSummary) {
+        if (!subjectSummary || !Array.isArray(subjectSummary.chapterSummaries)) return 0;
+        let count = 0;
+        subjectSummary.chapterSummaries.forEach(ch => {
+          if (completedMap[subjectSummary.id + ':' + ch.id]) count++;
+        });
+        return count;
+      }
+
+      function getOverallCompletedChaptersProgress(completedMap, subs) {
+        let total = 0;
+        let completed = 0;
+        (subs || []).forEach(s => {
+          const chs = s.chapterSummaries || [];
+          total += chs.length;
+          chs.forEach(ch => {
+            if (completedMap[s.id + ':' + ch.id]) completed++;
+          });
+        });
+        return {
+          completed,
+          total,
+          pct: total > 0 ? Math.round((completed / total) * 100) : 0
+        };
+      }
+
       function renderDashboard() {
         const subs = loadSubjectsIndex();
         if ((!builderSubjectId || !isSubjectEnabled(builderSubjectId)) && subs[0]) {
@@ -4085,6 +4291,9 @@
 
         let html = '';
 
+        const completedChaptersMap = loadCompletedChaptersMap();
+        const chProg = getOverallCompletedChaptersProgress(completedChaptersMap, subs);
+
         // 0. Sleek Compact 4 Mini-Card Analytics Strip
         html += `
           <div class="kpi-strip-4">
@@ -4104,6 +4313,43 @@
               <div class="kpi-tile-val">${kpi.streakDays}d</div>
               <div class="kpi-tile-lbl">${t('Streak', 'स्ट्रीक')}</div>
             </div>
+          </div>
+
+          <div class="dash-d3-grid">
+            <section class="dash-d3-card">
+              <div class="dash-d3-head">
+                <div style="min-width:0;">
+                  <div class="dash-d3-title">✓ ${t('Chapter Completion', 'अध्याय पूर्णता प्रगति')}</div>
+                  <div class="dash-d3-sub">${chProg.completed} ${t('of', 'में से')} ${chProg.total} ${t('chapters completed · tap any bar to open notes', 'अध्याय पूर्ण · नोट्स खोलने के लिए टैप करें')}</div>
+                </div>
+                <button type="button" class="btn btn-sm" data-action="open-notes" data-sub="${esc(boardSubId || 'biology')}" data-ch="1">📖 ${t('Notes', 'नोट्स')}</button>
+              </div>
+              <div id="d3ChapterChartHost" class="d3-chart-host"></div>
+            </section>
+
+            <section class="dash-d3-card">
+              <div class="dash-d3-head">
+                <div style="min-width:0;">
+                  <div class="dash-d3-title">📈 ${t('Test Performance Trends', 'टेस्ट प्रदर्शन ट्रेंड')}</div>
+                  <div class="dash-d3-sub">${t('Score trajectory over time · 75% mastery benchmark', 'समय के साथ स्कोर प्रगति · 75% बोर्ड लक्ष्य')}</div>
+                </div>
+              </div>
+              ${(function () {
+                const histSubs = [];
+                (analytics.history || []).forEach(h => {
+                  if (h && isSubjectEnabled(h.subjectId) && histSubs.indexOf(h.subjectId) === -1) histSubs.push(h.subjectId);
+                });
+                if (histSubs.length <= 1) return '';
+                return '<div class="d3-trend-filters">' +
+                  `<button type="button" class="d3-filter-chip ${dashTrendSubject === 'all' ? 'active' : ''}" data-dash-trend-sub="all">${t('All', 'सभी')}</button>` +
+                  histSubs.map(sid => {
+                    const sObj = subs.find(x => x.id === sid);
+                    const lbl = sObj ? (sObj.id === 'urdu' ? 'اردو' : (studyMedium === 'en' ? sObj.nameEnglish : sObj.nameHindi)) : sid;
+                    return `<button type="button" class="d3-filter-chip ${dashTrendSubject === sid ? 'active' : ''}" data-dash-trend-sub="${esc(sid)}">${esc(lbl)}</button>`;
+                  }).join('') + '</div>';
+              })()}
+              <div id="d3TrendChartHost" class="d3-chart-host"></div>
+            </section>
           </div>
         `;
 
@@ -4172,7 +4418,7 @@
             <div class="board-sets-grid">
               <div class="board-set-card">
                 <div>
-                  <div class="board-set-title">${t('Official Model Papers (2018–2026)', 'आधिकारिक मॉडल पेपर (2018–2026)')}</div>
+                  <div class="board-set-title">${t('Official Model Papers (2018–2027)', 'आधिकारिक मॉडल पेपर (2018–2027)')}</div>
                   <div class="board-set-meta">${bp.totalMarks} ${t('Marks', 'अंक')} · ${bp.mcqTotal} MCQs (${t('Attempt', 'हल करें')} ${bp.mcqCap}) · ${bp.shortTotal} (2M) · ${bp.longTotal} (5M) · 195m</div>
                 </div>
                 <div style="display:flex;gap:6px;align-items:center;flex-wrap:wrap;">
@@ -4180,7 +4426,7 @@
                     <span class="picker-trigger-text">BSEB ${selectedYearPaper ? selectedYearPaper.year : boardModelYear}</span>
                     <span class="picker-trigger-caret">▾</span>
                   </button>
-                  <button type="button" class="btn btn-primary btn-sm" style="flex:1;" data-action="launch-official-latest" data-paper-id="${esc(selectedYearPaper ? selectedYearPaper.id : 'bseb-biology-2026')}">▶ ${t('Start', 'शुरू करें')} ${selectedYearPaper ? selectedYearPaper.year : ''}</button>
+                  <button type="button" class="btn btn-primary btn-sm" style="flex:1;" data-action="launch-official-latest" data-paper-id="${esc(selectedYearPaper ? selectedYearPaper.id : 'bseb-biology-2027')}">▶ ${t('Start', 'शुरू करें')} ${selectedYearPaper ? selectedYearPaper.year : ''}</button>
                   <button type="button" class="btn btn-sm" data-action="browse-official-sets">${t('All', 'सभी')}</button>
                 </div>
               </div>
@@ -4332,19 +4578,24 @@
           `;
           subs.forEach(s => {
             const st = (analytics.subjectStats || {})[s.id] || { attempts: 0, avgPct: 0 };
-            const pct = st.attempts > 0 ? Math.round(st.avgPct) : 0;
+            const testPct = st.attempts > 0 ? Math.round(st.avgPct) : 0;
             const totalCh = s.chapterSummaries ? s.chapterSummaries.length : 0;
-            const doneCh = getSubjectMasteredChaptersCount(s.id);
-            const barClass = pct >= 75 ? 'high' : (pct >= 45 ? 'mid' : (st.attempts > 0 ? 'low' : ''));
+            const completedNotesCh = getSubjectCompletedNotesCount(completedChaptersMap, s);
+            const notesPct = totalCh > 0 ? Math.round((completedNotesCh / totalCh) * 100) : 0;
+            const barPct = st.attempts > 0 ? Math.max(testPct, notesPct) : notesPct;
+            const barClass = barPct >= 75 ? 'high' : (barPct >= 45 ? 'mid' : (barPct > 0 ? 'low' : ''));
+            const statusText = (completedNotesCh > 0 && st.attempts === 0)
+              ? ('✓ ' + notesPct + '%')
+              : (st.attempts > 0 ? (testPct + '%') : t('Ready', 'तैयार'));
             html += `
               <div class="mastery-tile">
                 <div class="mastery-top" style="align-items:flex-start;gap:6px;">
                   <span class="mastery-title-text">${esc(formatSubjectName(s))}</span>
-                  <span class="mastery-pct" style="font-size:12px;flex-shrink:0;">${st.attempts > 0 ? pct + '%' : t('Ready', 'तैयार')}</span>
+                  <span class="mastery-pct" style="font-size:12px;flex-shrink:0;${completedNotesCh > 0 ? 'color:#059669;' : ''}">${statusText}</span>
                 </div>
-                <div class="bar-track" style="margin:0;"><div class="bar-fill ${barClass}" style="width:${st.attempts > 0 ? Math.max(8, pct) : 0}%;"></div></div>
+                <div class="bar-track" style="margin:0;"><div class="bar-fill ${barClass}" style="width:${barPct > 0 ? Math.max(6, barPct) : 0}%;"></div></div>
                 <div style="display:flex;justify-content:space-between;align-items:center;gap:6px;">
-                  <span class="weak-meta" style="font-size:11px;">${doneCh}/${totalCh} ${t('Ch', 'अध्याय')} · ${st.attempts} ${t('Tests', 'टेस्ट')}</span>
+                  <span class="weak-meta" style="font-size:11px;">${completedNotesCh > 0 ? `<span class="ch-complete-inline">✓ ${completedNotesCh}/${totalCh}</span>` : `${completedNotesCh}/${totalCh}`} ${t('Ch', 'अध्याय')} · ${st.attempts} ${t('Tests', 'टेस्ट')}</span>
                   <div style="display:flex;gap:5px;">
                     <button class="btn btn-sm" data-action="open-notes" data-sub="${esc(s.id)}" data-ch="1">📖</button>
                     <button class="btn btn-sm btn-primary" data-action="practice-subject" data-sub="${esc(s.id)}">▶</button>
@@ -4451,9 +4702,158 @@
         document.getElementById('app').innerHTML = html;
         bindDashboardEvents();
         bindBottomSheetEvents();
+        mountOfflineDashboardCharts();
+      }
+
+      function mountOfflineDashboardCharts() {
+        const chHost = document.getElementById('d3ChapterChartHost');
+        const trendHost = document.getElementById('d3TrendChartHost');
+        if (!chHost && !trendHost) return;
+        const isDark = document.documentElement.getAttribute('data-theme') === 'amoled';
+        const pal = isDark
+          ? { ink: '#F8FAFC', muted: '#94A3B8', grid: '#1E293B', track: '#111827', trackStroke: '#27272A', brand: '#2DD4BF', ok: '#34D399', warn: '#FBBF24', danger: '#F87171', dotStroke: '#000000' }
+          : { ink: '#0F172A', muted: '#64748B', grid: '#E2E8F0', track: '#F1F5F9', trackStroke: '#E2E8F0', brand: '#0F766E', ok: '#059669', warn: '#D97706', danger: '#DC2626', dotStroke: '#FFFFFF' };
+        const scoreCol = (pct) => pct >= 75 ? pal.ok : pct >= 45 ? pal.brand : pct > 0 ? pal.warn : pal.muted;
+        const fmtDate = (raw) => {
+          if (!raw) return '';
+          const parts = String(raw).slice(0, 10).split('-');
+          if (parts.length !== 3) return String(raw).slice(0, 10);
+          const ms = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+          return (Number(parts[2]) || 1) + ' ' + ms[Math.max(0, Math.min(11, Number(parts[1]) - 1))];
+        };
+
+        const subs = loadSubjectsIndex();
+        const chProg = getOverallChapterCompletionProgress();
+
+        if (chHost) {
+          const ringSize = 118;
+          const r = 48;
+          const circ = 2 * Math.PI * r;
+          const dashOff = circ * (1 - Math.max(0, Math.min(100, chProg.pct)) / 100);
+          const rowH = 29;
+          const barW = 280;
+          const mLeft = 84;
+          const mRight = 48;
+          const innerW = barW - mLeft - mRight;
+          const svgH = Math.max(118, subs.length * rowH + 8);
+          const barsSvg = subs.map((s, idx) => {
+            const done = getSubjectCompletedChaptersCount(s.id);
+            const tot = (s.chapterSummaries || []).length;
+            const pct = tot > 0 ? Math.round((done / tot) * 100) : 0;
+            const y = 4 + idx * rowH;
+            const lbl = s.id === 'urdu' ? 'اردو' : (studyMedium === 'en' ? s.nameEnglish : s.nameHindi);
+            const shortLbl = lbl.length > 13 ? lbl.slice(0, 12) + '…' : lbl;
+            const fillW = pct > 0 ? Math.max(6, (Math.min(100, pct) / 100) * innerW) : 0;
+            return `<g class="d3-sub-row" data-chart-open-sub="${esc(s.id)}" style="cursor:pointer;" transform="translate(${mLeft},${y})">` +
+              `<text x="-8" y="14" text-anchor="end" fill="${pal.ink}" font-size="11.2" font-weight="700">${esc(shortLbl)}</text>` +
+              `<rect x="0" y="5" width="${innerW}" height="12" rx="6" fill="${pal.track}" stroke="${pal.trackStroke}" stroke-width="0.8" />` +
+              (fillW > 0 ? `<rect x="0" y="5" width="${fillW.toFixed(1)}" height="12" rx="6" fill="${scoreCol(pct)}" />` : '') +
+              `<text x="${innerW + 7}" y="14" text-anchor="start" fill="${done > 0 ? pal.ink : pal.muted}" font-size="10.8" font-weight="800">${done}/${tot}</text>` +
+              `</g>`;
+          }).join('');
+
+          chHost.innerHTML = `<div class="d3-ch-layout">` +
+            `<div class="d3-ring-wrap"><svg viewBox="0 0 ${ringSize} ${ringSize}" width="${ringSize}" height="${ringSize}">` +
+            `<circle cx="${ringSize / 2}" cy="${ringSize / 2}" r="${r}" fill="none" stroke="${pal.track}" stroke-width="11" />` +
+            (chProg.pct > 0 ? `<circle cx="${ringSize / 2}" cy="${ringSize / 2}" r="${r}" fill="none" stroke="${chProg.pct >= 75 ? pal.ok : pal.brand}" stroke-width="11" stroke-linecap="round" stroke-dasharray="${circ.toFixed(1)}" stroke-dashoffset="${dashOff.toFixed(1)}" transform="rotate(-90 ${ringSize / 2} ${ringSize / 2})" />` : '') +
+            `<text x="${ringSize / 2}" y="${ringSize / 2 - 2}" text-anchor="middle" fill="${pal.ink}" font-size="20" font-weight="800">${chProg.pct}%</text>` +
+            `<text x="${ringSize / 2}" y="${ringSize / 2 + 15}" text-anchor="middle" fill="${pal.muted}" font-size="10.5" font-weight="700">${chProg.completed}/${chProg.total} ${t('Ch', 'अध्याय')}</text>` +
+            `</svg></div>` +
+            `<div class="d3-bars-wrap"><svg viewBox="0 0 ${barW} ${svgH}" width="100%" height="${svgH}">${barsSvg}</svg></div>` +
+            `</div>`;
+
+          chHost.querySelectorAll('[data-chart-open-sub]').forEach(el => {
+            el.onclick = function () {
+              const sid = this.getAttribute('data-chart-open-sub');
+              if (sid && window.AndroidBridge && window.AndroidBridge.openChapterNotes) {
+                window.AndroidBridge.openChapterNotes(sid, 1);
+              }
+            };
+          });
+        }
+
+        if (trendHost) {
+          const hist = (analytics.history || []).filter(h => h && isSubjectEnabled(h.subjectId) && (dashTrendSubject === 'all' || h.subjectId === dashTrendSubject)).slice(0, 18).reverse();
+          const W = 340, H = 178, mL = 34, mR = 14, mT = 16, mB = 26;
+          const iW = W - mL - mR, iH = H - mT - mB;
+          if (!hist.length) {
+            const gridLines = [0, 50, 75, 100].map(v => {
+              const y = mT + iH * (1 - v / 100);
+              return `<line x1="${mL}" x2="${W - mR}" y1="${y.toFixed(1)}" y2="${y.toFixed(1)}" stroke="${v === 75 ? pal.ok : pal.grid}" stroke-dasharray="${v === 75 ? '4 4' : '2 3'}" />` +
+                `<text x="${mL - 6}" y="${(y + 3.5).toFixed(1)}" text-anchor="end" fill="${pal.muted}" font-size="9.5" font-weight="700">${v}%</text>`;
+            }).join('');
+            trendHost.innerHTML = `<svg viewBox="0 0 ${W} 130" width="100%" height="130">${gridLines}` +
+              `<text x="${mL + iW / 2}" y="68" text-anchor="middle" fill="${pal.muted}" font-size="11.5" font-weight="700">${t('Complete a test to plot your BSEB score trend', 'अपना स्कोर ट्रेंड देखने के लिए पहला टेस्ट दें')}</text></svg>`;
+            return;
+          }
+          const avg = Math.round(hist.reduce((a, x) => a + (Number(x.percentage) || 0), 0) / hist.length);
+          const best = Math.max.apply(null, hist.map(x => Number(x.percentage) || 0));
+          const last = hist[hist.length - 1];
+          const prev = hist.length >= 2 ? hist[hist.length - 2] : null;
+          const delta = prev ? (Number(last.percentage) || 0) - (Number(prev.percentage) || 0) : null;
+          const xAt = (i) => hist.length === 1 ? mL + iW / 2 : mL + (i / (hist.length - 1)) * iW;
+          const yAt = (pct) => mT + iH * (1 - Math.max(0, Math.min(100, Number(pct) || 0)) / 100);
+
+          const ptsCoords = hist.map((h, i) => ({ x: xAt(i), y: yAt(h.percentage), h, i }));
+          let pathD = '';
+          let areaD = '';
+          if (ptsCoords.length >= 2) {
+            pathD = 'M' + ptsCoords.map(p => `${p.x.toFixed(1)},${p.y.toFixed(1)}`).join(' L');
+            areaD = `${pathD} L${ptsCoords[ptsCoords.length - 1].x.toFixed(1)},${(mT + iH).toFixed(1)} L${ptsCoords[0].x.toFixed(1)},${(mT + iH).toFixed(1)} Z`;
+          }
+          const gridSvg = [0, 25, 50, 75, 100].map(v => {
+            const y = yAt(v);
+            return `<line x1="${mL}" x2="${W - mR}" y1="${y.toFixed(1)}" y2="${y.toFixed(1)}" stroke="${v === 75 ? pal.ok : pal.grid}" stroke-dasharray="${v === 75 ? '4 4' : v === 0 ? '' : '2 3'}" />` +
+              `<text x="${mL - 6}" y="${(y + 3.5).toFixed(1)}" text-anchor="end" fill="${v === 75 ? pal.ok : pal.muted}" font-size="9.5" font-weight="${v === 75 ? '800' : '600'}">${v}%</text>`;
+          }).join('');
+          const step = Math.max(1, Math.ceil((hist.length - 1) / 3));
+          const xLbls = ptsCoords.map((p, idx) => {
+            if (hist.length > 1 && idx !== 0 && idx !== hist.length - 1 && idx % step !== 0) return '';
+            const anc = hist.length === 1 ? 'middle' : idx === 0 ? 'start' : idx === hist.length - 1 ? 'end' : 'middle';
+            return `<text x="${p.x.toFixed(1)}" y="${H - 6}" text-anchor="${anc}" fill="${pal.muted}" font-size="9.2" font-weight="700">${esc(fmtDate(p.h.date) || ('#' + (idx + 1)))}</text>`;
+          }).join('');
+          const dotsSvg = ptsCoords.map(p =>
+            `<g data-trend-pt="${p.i}" style="cursor:pointer;"><circle cx="${p.x.toFixed(1)}" cy="${p.y.toFixed(1)}" r="4.5" fill="${scoreCol(p.h.percentage)}" stroke="${pal.dotStroke}" stroke-width="1.8" /><circle cx="${p.x.toFixed(1)}" cy="${p.y.toFixed(1)}" r="14" fill="transparent" /></g>`
+          ).join('');
+          const deltaHtml = delta !== null
+            ? `<span class="d3-delta ${delta > 0 ? 'up' : delta < 0 ? 'down' : 'flat'}">${delta > 0 ? '↗ +' : delta < 0 ? '↘ ' : '→ '}${delta}% ${t('vs prev', 'पिछले से')}</span>`
+            : `<span class="d3-delta flat">${t('Latest', 'नवीनतम')}: ${last.percentage}%</span>`;
+
+          trendHost.innerHTML = `<div class="d3-trend-summary"><span>${t('Avg', 'औसत')} <strong>${avg}%</strong> · ${t('Best', 'सर्वश्रेष्ठ')} <strong>${best}%</strong> · ${t('Tests', 'टेस्ट')} <strong>${hist.length}</strong></span>${deltaHtml}</div>` +
+            `<div class="d3-trend-detail" id="offlineTrendDetail"></div>` +
+            `<svg viewBox="0 0 ${W} ${H}" width="100%" height="${H}">` +
+            `<defs><linearGradient id="offTrendG" x1="0%" y1="0%" x2="0%" y2="100%"><stop offset="0%" stop-color="${pal.brand}" stop-opacity="0.32" /><stop offset="100%" stop-color="${pal.brand}" stop-opacity="0.02" /></linearGradient></defs>` +
+            gridSvg +
+            `<text x="${W - mR}" y="${(yAt(75) - 4).toFixed(1)}" text-anchor="end" fill="${pal.ok}" font-size="9" font-weight="800">${t('75% Mastery', '75% लक्ष्य')}</text>` +
+            (areaD ? `<path d="${areaD}" fill="url(#offTrendG)" /><path d="${pathD}" fill="none" stroke="${pal.brand}" stroke-width="2.3" stroke-linecap="round" />` : `<line x1="${ptsCoords[0].x.toFixed(1)}" x2="${ptsCoords[0].x.toFixed(1)}" y1="${ptsCoords[0].y.toFixed(1)}" y2="${(mT + iH).toFixed(1)}" stroke="${pal.brand}" stroke-width="2" stroke-dasharray="3 3" />`) +
+            `<circle id="offlineTrendFocus" cx="${ptsCoords[ptsCoords.length - 1].x.toFixed(1)}" cy="${ptsCoords[ptsCoords.length - 1].y.toFixed(1)}" r="9" fill="${pal.brand}" fill-opacity="0.18" pointer-events="none" />` +
+            dotsSvg + xLbls + `</svg>`;
+
+          const detailEl = document.getElementById('offlineTrendDetail');
+          const focusEl = document.getElementById('offlineTrendFocus');
+          const showPoint = (idx) => {
+            const p = ptsCoords[idx];
+            if (!p || !detailEl) return;
+            const sObj = subs.find(x => x.id === p.h.subjectId);
+            const sLbl = sObj ? (sObj.id === 'urdu' ? 'اردو' : (studyMedium === 'en' ? sObj.nameEnglish : sObj.nameHindi)) : (p.h.subjectHindi || p.h.subjectId);
+            detailEl.innerHTML = `<span class="d3-detail-title">#${idx + 1} · ${esc(sLbl)} · ${esc(fmtDate(p.h.date))}</span><strong class="d3-detail-score" style="color:${scoreCol(p.h.percentage)}">${p.h.percentage}%</strong>`;
+            if (focusEl) { focusEl.setAttribute('cx', p.x.toFixed(1)); focusEl.setAttribute('cy', p.y.toFixed(1)); }
+          };
+          showPoint(ptsCoords.length - 1);
+          trendHost.querySelectorAll('[data-trend-pt]').forEach(gEl => {
+            gEl.onclick = function () { showPoint(Number(this.getAttribute('data-trend-pt'))); };
+          });
+        }
       }
 
       function bindDashboardEvents() {
+        document.querySelectorAll('[data-dash-trend-sub]').forEach(btn => {
+          btn.onclick = function () {
+            dashTrendSubject = this.getAttribute('data-dash-trend-sub') || 'all';
+            renderDashboard();
+          };
+        });
+
         const btnJumpRev = document.getElementById('btnDashJumpRevision');
         if (btnJumpRev) {
           btnJumpRev.onclick = function () {
@@ -5372,6 +5772,7 @@
         const activeLangMode = isBilingualSub ? cbtLangMode : (useEnglishFor(cur.subjectId) ? 'en' : 'hi');
         const useEnCbt = activeLangMode === 'en';
         const showBothCbt = isBilingualSub && activeLangMode === 'both';
+        const enPrimary = useEnglishFor(cur.subjectId);
 
         const mcqAnsweredCount = Object.keys(cur.mcqAnswers || {}).length;
         const shortScoredCount = Object.keys(cur.shortScores || {}).length;
@@ -5472,13 +5873,21 @@
             const isPicked = picked !== undefined && picked !== null;
             const showNow = cur.submitted || (isInstant && isPicked);
             const labels = isUrdu ? ['الف', 'ب', 'ج', 'د'] : ['A', 'B', 'C', 'D'];
+            const qHi = m.question || '';
+            const qEn = m.questionEn && m.questionEn !== qHi ? m.questionEn : '';
+            const qMain = showBothCbt ? (enPrimary && qEn ? qEn : qHi) : mcqQuestionText(m, useEnCbt);
+            const qAlt = showBothCbt ? (enPrimary && qEn ? qHi : qEn) : '';
             const optsHi = mcqOptionsList(m, false);
             const optsEn = mcqOptionsList(m, true);
-            const opts = useEnCbt ? optsEn : optsHi;
-            const expl = mcqExplanationText(m, useEnCbt);
+            const opts = showBothCbt ? (enPrimary ? optsEn : optsHi) : (useEnCbt ? optsEn : optsHi);
+            const optsAlt = showBothCbt ? (enPrimary ? optsHi : optsEn) : null;
+            const explHi = mcqExplanationText(m, false);
+            const explEn = mcqExplanationText(m, true);
+            const explMain = showBothCbt ? (enPrimary && explEn ? explEn : explHi) : mcqExplanationText(m, useEnCbt);
+            const explAlt = showBothCbt ? (enPrimary && explEn ? explHi : explEn) : '';
             const saved = isQuestionSaved(cur.subjectId, 'mcq', m.question);
             html += `<div class="q-card">`;
-            html += `<div class="q-card-top"><div style="flex:1;"><div class="q-head">${isUrdu ? `سوال ${idx + 1}. ` : `Q${idx + 1}. `}${esc(mcqQuestionText(m, useEnCbt))} ${m.year ? `<span class="q-year">[${esc(m.year)}]</span>` : ''}</div>${showBothCbt && m.questionEn && m.questionEn !== m.question ? `<div class="q-bilingual-sub">${esc(m.questionEn)}</div>` : ''}</div><button type="button" class="btn-save-q ${saved ? 'saved' : ''}" data-save-mcq="${idx}">${saved ? '★ Saved' : '🔖 Save'}</button></div>`;
+            html += `<div class="q-card-top"><div style="flex:1;min-width:0;"><div class="q-head">${isUrdu ? `سوال ${idx + 1}. ` : `Q${idx + 1}. `}${esc(qMain)} ${m.year ? `<span class="q-year">[${esc(m.year)}]</span>` : ''}</div>${qAlt && qAlt !== qMain ? `<div class="q-bilingual-sub">${esc(qAlt)}</div>` : ''}</div><button type="button" class="btn-save-q ${saved ? 'saved' : ''}" data-save-mcq="${idx}">${saved ? '★ Saved' : '🔖 Save'}</button></div>`;
             html += `<div class="opt-list">`;
             opts.forEach((opt, oi) => {
               let cls = 'opt-btn';
@@ -5491,14 +5900,14 @@
                 cls += ' locked-cap';
               }
               const lockOpt = cur.submitted || (isInstant && isPicked);
-              const subOptHtml = showBothCbt && optsEn[oi] && optsEn[oi] !== optsHi[oi] ? `<span class="opt-bilingual-sub">${esc(optsEn[oi])}</span>` : '';
+              const subOptHtml = optsAlt && optsAlt[oi] && optsAlt[oi] !== opt ? `<span class="opt-bilingual-sub">${esc(optsAlt[oi])}</span>` : '';
               html += `<button class="${cls}" data-mcq-idx="${idx}" data-opt-idx="${oi}" ${lockOpt ? 'disabled' : ''}><strong>(${labels[oi] || oi})</strong><span>${esc(opt)}${subOptHtml}</span></button>`;
             });
             html += `</div>`;
             if (showNow) {
               const correctLbl = labels[m.correctIndex] || (isUrdu ? 'الف' : 'A');
               const correctText = opts[m.correctIndex] || '';
-              html += `<div class="explain-box"><strong>${isUrdu ? 'درست جواب:' : (useEnCbt ? 'Correct Answer:' : 'सही उत्तर:')} (${correctLbl}) ${esc(correctText)}</strong>${expl ? ' — ' + esc(expl) : ''}</div>`;
+              html += `<div class="explain-box"><strong>${isUrdu ? 'درست جواب:' : ((useEnCbt || (showBothCbt && enPrimary)) ? 'Correct Answer:' : 'सही उत्तर:')} (${correctLbl}) ${esc(correctText)}</strong>${explMain ? ' — ' + esc(explMain) : ''}${explAlt && explAlt !== explMain ? `<div class="q-bilingual-sub" style="margin-top:4px;">${esc(explAlt)}</div>` : ''}</div>`;
             }
             html += `</div>`;
           });
@@ -5509,15 +5918,24 @@
           cur.shortQuestions.forEach((s, idx) => {
             const revealed = !!cur.shortRevealed[idx] || cur.submitted;
             const sc = cur.shortScores[idx];
+            const qHi = s.question || '';
+            const qEn = s.questionEn && s.questionEn !== qHi ? s.questionEn : '';
+            const qMain = showBothCbt ? (enPrimary && qEn ? qEn : qHi) : subjQuestionText(s, useEnCbt);
+            const qAlt = showBothCbt ? (enPrimary && qEn ? qHi : qEn) : '';
+            const ptsHi = subjPointsList(s, false);
+            const ptsEn = subjPointsList(s, true);
+            const ptsMain = showBothCbt ? (enPrimary && ptsEn.length ? ptsEn : ptsHi) : subjPointsList(s, useEnCbt);
+            const ptsAlt = showBothCbt ? (enPrimary && ptsEn.length ? ptsHi : ptsEn) : [];
             const saved = isQuestionSaved(cur.subjectId, 'short', s.question);
             html += `<div class="q-card">`;
-            html += `<div class="q-card-top"><div style="flex:1;"><div class="q-head">${isUrdu ? `مختصر ${idx + 1}. ` : `S${idx + 1}. `}${esc(subjQuestionText(s, useEnCbt))} <span class="q-year">[2 Marks${s.year ? ' · ' + esc(s.year) : ''}]</span></div>${showBothCbt && s.questionEn && s.questionEn !== s.question ? `<div class="q-bilingual-sub">${esc(s.questionEn)}</div>` : ''}</div><button type="button" class="btn-save-q ${saved ? 'saved' : ''}" data-save-short="${idx}">${saved ? '★ Saved' : '🔖 Save'}</button></div>`;
-            html += `<div class="field" style="margin-top:7px;"><textarea rows="2" placeholder="${isUrdu ? 'اپنا مختصر جواب یہاں لکھیں...' : (useEnCbt ? 'Write your concise answer or key points...' : 'अपना संक्षिप्त उत्तर लिखें...')}" data-short-draft="${idx}">${esc(cur.shortDrafts[idx] || '')}</textarea></div>`;
+            html += `<div class="q-card-top"><div style="flex:1;min-width:0;"><div class="q-head">${isUrdu ? `مختصر ${idx + 1}. ` : `S${idx + 1}. `}${esc(qMain)} <span class="q-year">[2 Marks${s.year ? ' · ' + esc(s.year) : ''}]</span></div>${qAlt && qAlt !== qMain ? `<div class="q-bilingual-sub">${esc(qAlt)}</div>` : ''}</div><button type="button" class="btn-save-q ${saved ? 'saved' : ''}" data-save-short="${idx}">${saved ? '★ Saved' : '🔖 Save'}</button></div>`;
+            html += `<div class="field" style="margin-top:7px;"><textarea rows="2" placeholder="${isUrdu ? 'اپنا مختصر جواب یہاں لکھیں...' : ((useEnCbt || (showBothCbt && enPrimary)) ? 'Write your concise answer or key points...' : 'अपना संक्षिप्त उत्तर लिखें...')}" data-short-draft="${idx}">${esc(cur.shortDrafts[idx] || '')}</textarea></div>`;
             html += `<div style="margin-top:7px;"><button class="btn btn-sm" data-toggle-short="${idx}">${revealed ? (isUrdu ? 'ماڈل جواب چھپائیں' : 'Hide Model Answer') : (isUrdu ? 'ماڈل جواب دیکھیں' : 'Show Model Answer & 2M Rubric')}</button></div>`;
             if (revealed) {
               html += `<div class="rubric-box">
                 <div style="font-weight:800;font-size:12.5px;color:var(--brand-dark);">${isUrdu ? 'آفیشل ماڈل جواب (۲ نمبر):' : 'Official Model Answer (2 Marks):'}</div>
-                <ul class="rubric-points">${subjPointsList(s, useEnCbt).map(pt => `<li>${esc(pt)}</li>`).join('')}</ul>
+                <ul class="rubric-points">${ptsMain.map(pt => `<li>${esc(pt)}</li>`).join('')}</ul>
+                ${ptsAlt.length && ptsAlt.join('|') !== ptsMain.join('|') ? `<ul class="rubric-points" style="margin-top:4px;color:var(--muted);">${ptsAlt.map(pt => `<li>${esc(pt)}</li>`).join('')}</ul>` : ''}
                 <div class="score-btns" style="direction:ltr;">
                   <button class="score-btn ${sc === 0 ? 'picked' : ''}" data-short-score="${idx}" data-val="0">0 (Skip)</button>
                   <button class="score-btn ${sc === 1 ? 'picked' : ''}" data-short-score="${idx}" data-val="1">1 Mark</button>
@@ -5534,15 +5952,24 @@
           cur.longQuestions.forEach((l, idx) => {
             const revealed = !!cur.longRevealed[idx] || cur.submitted;
             const sc = cur.longScores[idx];
+            const qHi = l.question || '';
+            const qEn = l.questionEn && l.questionEn !== qHi ? l.questionEn : '';
+            const qMain = showBothCbt ? (enPrimary && qEn ? qEn : qHi) : subjQuestionText(l, useEnCbt);
+            const qAlt = showBothCbt ? (enPrimary && qEn ? qHi : qEn) : '';
+            const ptsHi = subjPointsList(l, false);
+            const ptsEn = subjPointsList(l, true);
+            const ptsMain = showBothCbt ? (enPrimary && ptsEn.length ? ptsEn : ptsHi) : subjPointsList(l, useEnCbt);
+            const ptsAlt = showBothCbt ? (enPrimary && ptsEn.length ? ptsHi : ptsEn) : [];
             const saved = isQuestionSaved(cur.subjectId, 'long', l.question);
             html += `<div class="q-card">`;
-            html += `<div class="q-card-top"><div style="flex:1;"><div class="q-head">${isUrdu ? `طویل ${idx + 1}. ` : `L${idx + 1}. `}${esc(subjQuestionText(l, useEnCbt))} <span class="q-year">[5 Marks${l.year ? ' · ' + esc(l.year) : ''}]</span></div>${showBothCbt && l.questionEn && l.questionEn !== l.question ? `<div class="q-bilingual-sub">${esc(l.questionEn)}</div>` : ''}</div><button type="button" class="btn-save-q ${saved ? 'saved' : ''}" data-save-long="${idx}">${saved ? '★ Saved' : '🔖 Save'}</button></div>`;
-            html += `<div class="field" style="margin-top:7px;"><textarea rows="3" placeholder="${isUrdu ? 'طویل جواب کے اہم نکات یہاں لکھیں...' : (useEnCbt ? 'Write key steps, equations, or diagram points...' : 'दीर्घ उत्तर के मुख्य बिंदु लिखें...')}" data-long-draft="${idx}">${esc(cur.longDrafts[idx] || '')}</textarea></div>`;
+            html += `<div class="q-card-top"><div style="flex:1;min-width:0;"><div class="q-head">${isUrdu ? `طویل ${idx + 1}. ` : `L${idx + 1}. `}${esc(qMain)} <span class="q-year">[5 Marks${l.year ? ' · ' + esc(l.year) : ''}]</span></div>${qAlt && qAlt !== qMain ? `<div class="q-bilingual-sub">${esc(qAlt)}</div>` : ''}</div><button type="button" class="btn-save-q ${saved ? 'saved' : ''}" data-save-long="${idx}">${saved ? '★ Saved' : '🔖 Save'}</button></div>`;
+            html += `<div class="field" style="margin-top:7px;"><textarea rows="3" placeholder="${isUrdu ? 'طویل جواب کے اہم نکات یہاں لکھیں...' : ((useEnCbt || (showBothCbt && enPrimary)) ? 'Write key steps, equations, or diagram points...' : 'दीर्घ उत्तर के मुख्य बिंदु लिखें...')}" data-long-draft="${idx}">${esc(cur.longDrafts[idx] || '')}</textarea></div>`;
             html += `<div style="margin-top:7px;"><button class="btn btn-sm" data-toggle-long="${idx}">${revealed ? (isUrdu ? 'ماڈل جواب چھپائیں' : 'Hide Model Answer') : (isUrdu ? 'ماڈل جواب دیکھیں' : 'Show Model Answer & 5M Rubric')}</button></div>`;
             if (revealed) {
               html += `<div class="rubric-box">
                 <div style="font-weight:800;font-size:12.5px;color:var(--brand-dark);">${isUrdu ? 'آفیشل ماڈل جواب (۵ نمبر):' : 'Official Model Answer (5 Marks):'}</div>
-                <ul class="rubric-points">${subjPointsList(l, useEnCbt).map(pt => `<li>${esc(pt)}</li>`).join('')}</ul>
+                <ul class="rubric-points">${ptsMain.map(pt => `<li>${esc(pt)}</li>`).join('')}</ul>
+                ${ptsAlt.length && ptsAlt.join('|') !== ptsMain.join('|') ? `<ul class="rubric-points" style="margin-top:4px;color:var(--muted);">${ptsAlt.map(pt => `<li>${esc(pt)}</li>`).join('')}</ul>` : ''}
                 <div class="score-btns" style="direction:ltr;">
                   ${[0, 1, 2, 3, 4, 5].map(v => `<button class="score-btn ${sc === v ? 'picked' : ''}" data-long-score="${idx}" data-val="${v}">${v} ${v === 1 ? 'Mark' : 'Marks'}</button>`).join('')}
                 </div>

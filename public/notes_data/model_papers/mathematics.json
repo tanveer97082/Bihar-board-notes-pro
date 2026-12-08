@@ -1,5 +1,3263 @@
 [
   {
+    "id": "bseb-mathematics-2027",
+    "subjectId": "mathematics",
+    "subjectHindi": "गणित",
+    "subjectEnglish": "Mathematics",
+    "year": 2027,
+    "title": "BSEB 2027 Board Exam Setup Model Set — गणित",
+    "patternLabel": "Official BSEB 2027 100-Mark Setup (3h 15m): 100 MCQs (Attempt 50) · 30 Short 2M (Attempt 15) · 8 Long 5M (Attempt 4)",
+    "totalMarks": 100,
+    "durationMinutes": 195,
+    "mcqChoiceCap": 50,
+    "shortChoiceCap": 15,
+    "longChoiceCap": 4,
+    "predictedTopics": [],
+    "mcqs": [
+      {
+        "chapterId": 2,
+        "chapterTitle": "प्रतिलोम त्रिकोणमितीय फलन",
+        "chapterTitleEn": "Inverse Trigonometric Functions",
+        "year": "2027 High-Probability",
+        "question": "sin⁻¹(x) + cos⁻¹(x) का मान (जहाँ x ∈ [−1, 1]) बराबर होता है:",
+        "questionEn": "The value of sin⁻¹(x) + cos⁻¹(x) for x ∈ [−1, 1] is equal to:",
+        "options": [
+          "π / 4",
+          "π / 2",
+          "π",
+          "0"
+        ],
+        "optionsEn": [
+          "π / 4",
+          "π / 2",
+          "π",
+          "0"
+        ],
+        "correctIndex": 1,
+        "explanation": "प्रत्येक x ∈ [−1, 1] के लिए प्रतिलोम त्रिकोणमितीय सर्वसमिका sin⁻¹(x) + cos⁻¹(x) = π/2 होती है।",
+        "explanationEn": "By standard inverse trigonometric identity, sin⁻¹(x) + cos⁻¹(x) = π/2 for all x ∈ [−1, 1].",
+        "id": "bseb-mathematics-2027-m1"
+      },
+      {
+        "chapterId": 3,
+        "chapterTitle": "आव्यूह",
+        "chapterTitleEn": "Matrices",
+        "year": "2027 High-Probability",
+        "question": "यदि A एक विषम सममित आव्यूह (Skew-Symmetric Matrix) है, तो इसके सभी मुख्य विकर्ण अवयव होते हैं:",
+        "questionEn": "If A is a skew-symmetric matrix, then all its principal diagonal elements are:",
+        "options": [
+          "1",
+          "−1",
+          "0",
+          "कोई भी वास्तविक संख्या"
+        ],
+        "optionsEn": [
+          "1",
+          "−1",
+          "0",
+          "Any real number"
+        ],
+        "correctIndex": 2,
+        "explanation": "विषम सममित आव्यूह में a_ij = −a_ji होता है; विकर्ण पर i = j रखने पर a_ii = −a_ii ⇒ 2a_ii = 0 ⇒ a_ii = 0।",
+        "explanationEn": "In a skew-symmetric matrix a_ij = −a_ji; for diagonal elements (i = j), a_ii = −a_ii ⇒ a_ii = 0.",
+        "id": "bseb-mathematics-2027-m2"
+      },
+      {
+        "chapterId": 5,
+        "chapterTitle": "सांतत्य तथा अवकलनीयता",
+        "chapterTitleEn": "Continuity and Differentiability",
+        "year": "2027 High-Probability",
+        "question": "d/dx [log(sec x + tan x)] का मान बराबर है:",
+        "questionEn": "The derivative d/dx [log(sec x + tan x)] is equal to:",
+        "options": [
+          "tan x",
+          "sec x",
+          "sec²x",
+          "cos x"
+        ],
+        "optionsEn": [
+          "tan x",
+          "sec x",
+          "sec²x",
+          "cos x"
+        ],
+        "correctIndex": 1,
+        "explanation": "[sec x·tan x + sec²x] / (sec x + tan x) = sec x (tan x + sec x) / (sec x + tan x) = sec x।",
+        "explanationEn": "[sec x·tan x + sec²x] / (sec x + tan x) = sec x (tan x + sec x) / (sec x + tan x) = sec x.",
+        "id": "bseb-mathematics-2027-m3"
+      },
+      {
+        "chapterId": 7,
+        "chapterTitle": "समाकलन",
+        "chapterTitleEn": "Integrals",
+        "year": "2027 High-Probability",
+        "question": "निश्चित समाकलन ∫₀^(π/2) [sin x / (sin x + cos x)] dx का मान होगा:",
+        "questionEn": "The value of the definite integral ∫₀^(π/2) [sin x / (sin x + cos x)] dx is:",
+        "options": [
+          "π / 2",
+          "π / 4",
+          "π",
+          "1"
+        ],
+        "optionsEn": [
+          "π / 2",
+          "π / 4",
+          "π",
+          "1"
+        ],
+        "correctIndex": 1,
+        "explanation": "King गुणधर्म (x → π/2 − x) लगाने पर 2I = ∫₀^(π/2) 1 dx = π/2 ⇒ I = π/4।",
+        "explanationEn": "Using the King property (x → π/2 − x), 2I = ∫₀^(π/2) 1 dx = π/2 ⇒ I = π/4.",
+        "id": "bseb-mathematics-2027-m4"
+      },
+      {
+        "chapterId": 9,
+        "chapterTitle": "अवकल समीकरण",
+        "chapterTitleEn": "Differential Equations",
+        "year": "2027 High-Probability",
+        "question": "अवकल समीकरण dy/dx + P(x)y = Q(x) का समाकलन गुणक (Integrating Factor) होता है:",
+        "questionEn": "The integrating factor (I.F.) of the linear differential equation dy/dx + P(x)y = Q(x) is:",
+        "options": [
+          "e^(∫Q dx)",
+          "e^(∫P dx)",
+          "∫P dx",
+          "log(∫P dx)"
+        ],
+        "optionsEn": [
+          "e^(∫Q dx)",
+          "e^(∫P dx)",
+          "∫P dx",
+          "log(∫P dx)"
+        ],
+        "correctIndex": 1,
+        "explanation": "रैखिक अवकल समीकरण dy/dx + Py = Q का समाकलन गुणक I.F. = e^(∫P dx) होता है।",
+        "explanationEn": "For dy/dx + Py = Q, the integrating factor is I.F. = e^(∫P dx).",
+        "id": "bseb-mathematics-2027-m5"
+      },
+      {
+        "chapterId": 10,
+        "chapterTitle": "सदिश बीजगणित",
+        "chapterTitleEn": "Vector Algebra",
+        "year": "2027 High-Probability",
+        "question": "यदि दो सदिश a⃗ तथा b⃗ परस्पर लंबवत (Perpendicular) हों, तो a⃗ · b⃗ का मान होगा:",
+        "questionEn": "If two vectors a⃗ and b⃗ are perpendicular to each other, then a⃗ · b⃗ equals:",
+        "options": [
+          "1",
+          "−1",
+          "0",
+          "|a⃗||b⃗|"
+        ],
+        "optionsEn": [
+          "1",
+          "−1",
+          "0",
+          "|a⃗||b⃗|"
+        ],
+        "correctIndex": 2,
+        "explanation": "a⃗ · b⃗ = |a⃗||b⃗| cos90° = 0।",
+        "explanationEn": "Since θ = 90°, a⃗ · b⃗ = |a⃗||b⃗| cos90° = 0.",
+        "id": "bseb-mathematics-2027-m6"
+      },
+      {
+        "chapterId": 13,
+        "chapterTitle": "प्रायिकता",
+        "chapterTitleEn": "Probability",
+        "year": "2027 High-Probability",
+        "question": "यदि A और B स्वतंत्र घटनाएं हों तथा P(A) = 0.3, P(B) = 0.4 हो, तो P(A ∩ B) का मान होगा:",
+        "questionEn": "If A and B are independent events with P(A) = 0.3 and P(B) = 0.4, then P(A ∩ B) equals:",
+        "options": [
+          "0.70",
+          "0.12",
+          "0.10",
+          "0.58"
+        ],
+        "optionsEn": [
+          "0.70",
+          "0.12",
+          "0.10",
+          "0.58"
+        ],
+        "correctIndex": 1,
+        "explanation": "स्वतंत्र घटनाओं के लिए P(A ∩ B) = P(A) × P(B) = 0.3 × 0.4 = 0.12।",
+        "explanationEn": "For independent events, P(A ∩ B) = P(A) × P(B) = 0.3 × 0.4 = 0.12.",
+        "id": "bseb-mathematics-2027-m7"
+      },
+      {
+        "id": "bseb-mathematics-2027-m8",
+        "year": "BSEB 2012, 2016, 2020, 2024",
+        "variants": [],
+        "question": "यदि समुच्चय A = {1, 2} हो, तो A पर कुल द्विआधारी संक्रियाओं (Binary Operations) की संख्या होगी:",
+        "questionEn": "If set A = {1, 2}, the total number of binary operations on A is:",
+        "options": [
+          "16",
+          "8",
+          "4",
+          "2"
+        ],
+        "optionsEn": [
+          "16",
+          "8",
+          "4",
+          "2"
+        ],
+        "correctIndex": 0,
+        "explanation": "सूत्र n^(n²) = 2^(2²) = 2⁴ = 16।",
+        "explanationEn": "Formula n^(n²) = 2^(2²) = 2⁴ = 16.",
+        "chapterId": 1,
+        "chapterTitle": "संबंध एवं फलन",
+        "chapterTitleEn": "Relations and Functions",
+        "source": "NCERT Exemplar",
+        "difficulty": "Easy"
+      },
+      {
+        "id": "bseb-mathematics-2027-m9",
+        "year": "BSEB 2013, 2017, 2021, 2025",
+        "variants": [],
+        "question": "यदि f : A → B व्युत्क्रमणीय (Invertible) फलन है, तो f अनिवार्यतः होगा:",
+        "questionEn": "If f : A → B is an invertible function, then f must be:",
+        "options": [
+          "एकैकी एवं आच्छादक दोनों (Bijective)",
+          "केवल एकैकी",
+          "केवल आच्छादक",
+          "बहु-एकैकी"
+        ],
+        "optionsEn": [
+          "Both one-one and onto (Bijective)",
+          "Only one-one",
+          "Only onto",
+          "Many-one"
+        ],
+        "correctIndex": 0,
+        "explanation": "केवल एकैकी-आच्छादक (Bijective) फलन का ही प्रतिलोम f⁻¹ अस्तित्व में होता है।",
+        "explanationEn": "Inverse f⁻¹ exists if and only if f is bijective.",
+        "chapterId": 1,
+        "chapterTitle": "संबंध एवं फलन",
+        "chapterTitleEn": "Relations and Functions",
+        "source": "BSEB PYQ Bank",
+        "difficulty": "Medium"
+      },
+      {
+        "id": "bseb-mathematics-2027-m10",
+        "year": "BSEB 2014, 2018, 2022, 2026",
+        "variants": [],
+        "question": "यदि समुच्चय A = {1, 2, 3} हो, तो A से A पर कुल एकैकी-आच्छादक फलनों की संख्या होगी:",
+        "questionEn": "If A = {1, 2, 3}, total number of bijective functions from A to A is:",
+        "options": [
+          "6",
+          "3",
+          "9",
+          "27"
+        ],
+        "optionsEn": [
+          "6",
+          "3",
+          "9",
+          "27"
+        ],
+        "correctIndex": 0,
+        "explanation": "n! = 3! = 3 × 2 × 1 = 6।",
+        "explanationEn": "n! = 3! = 6.",
+        "chapterId": 1,
+        "chapterTitle": "संबंध एवं फलन",
+        "chapterTitleEn": "Relations and Functions",
+        "source": "Board High-Yield",
+        "difficulty": "Hard"
+      },
+      {
+        "id": "bseb-mathematics-2027-m11",
+        "year": "BSEB 2015, 2019, 2023",
+        "variants": [],
+        "question": "यदि f(x) = 3x - 4 हो, तो इसका प्रतिलोम फलन f⁻¹(x) होगा:",
+        "questionEn": "If f(x) = 3x - 4, then its inverse f⁻¹(x) is:",
+        "options": [
+          "(x + 4) / 3",
+          "(x - 4) / 3",
+          "3x + 4",
+          "4x - 3"
+        ],
+        "optionsEn": [
+          "(x + 4) / 3",
+          "(x - 4) / 3",
+          "3x + 4",
+          "4x - 3"
+        ],
+        "correctIndex": 0,
+        "explanation": "y = 3x - 4 ⇒ x = (y + 4)/3 ⇒ f⁻¹(x) = (x + 4)/3।",
+        "explanationEn": "y = 3x - 4 ⇒ x = (y+4)/3 ⇒ f⁻¹(x) = (x+4)/3.",
+        "chapterId": 1,
+        "chapterTitle": "संबंध एवं फलन",
+        "chapterTitleEn": "Relations and Functions",
+        "source": "NCERT Exemplar",
+        "difficulty": "Easy"
+      },
+      {
+        "id": "bseb-mathematics-2027-m12",
+        "year": "BSEB 2016, 2020, 2024",
+        "variants": [],
+        "question": "यदि a * b = 2a + b द्वारा परिभाषित हो, तो (2 * 3) * 4 का मान होगा:",
+        "questionEn": "If a * b = 2a + b, then (2 * 3) * 4 equals:",
+        "options": [
+          "18",
+          "14",
+          "17",
+          "21"
+        ],
+        "optionsEn": [
+          "18",
+          "14",
+          "17",
+          "21"
+        ],
+        "correctIndex": 0,
+        "explanation": "2 * 3 = 2(2)+3 = 7; फिर 7 * 4 = 2(7)+4 = 18।",
+        "explanationEn": "2 * 3 = 4 + 3 = 7; then 7 * 4 = 14 + 4 = 18.",
+        "chapterId": 1,
+        "chapterTitle": "संबंध एवं फलन",
+        "chapterTitleEn": "Relations and Functions",
+        "source": "BSEB PYQ Bank",
+        "difficulty": "Medium"
+      },
+      {
+        "id": "bseb-mathematics-2027-m13",
+        "year": "BSEB 2021",
+        "variants": [],
+        "question": "यदि n(A) = 3 तथा n(B) = 2 हो, तो A से B में कुल फलनों की संख्या होगी:",
+        "questionEn": "If n(A) = 3 and n(B) = 2, total number of functions from A to B is:",
+        "options": [
+          "8",
+          "9",
+          "6",
+          "5"
+        ],
+        "optionsEn": [
+          "8",
+          "9",
+          "6",
+          "5"
+        ],
+        "correctIndex": 0,
+        "explanation": "कुल फलन = n(B)^n(A) = 2³ = 8।",
+        "explanationEn": "Total functions = n(B)^n(A) = 2³ = 8.",
+        "chapterId": 1,
+        "chapterTitle": "संबंध एवं फलन",
+        "chapterTitleEn": "Relations and Functions",
+        "source": "Board High-Yield",
+        "difficulty": "Hard"
+      },
+      {
+        "id": "bseb-mathematics-2027-m14",
+        "year": "BSEB 2023",
+        "variants": [],
+        "question": "यदि f(x) = 8x³ तथा g(x) = x^(1/3), तो (gof)(x) बराबर होगा:",
+        "questionEn": "If f(x) = 8x³ and g(x) = x^(1/3), then (gof)(x) equals:",
+        "options": [
+          "2x",
+          "8x",
+          "x",
+          "4x"
+        ],
+        "optionsEn": [
+          "2x",
+          "8x",
+          "x",
+          "4x"
+        ],
+        "correctIndex": 0,
+        "explanation": "g(f(x)) = (8x³)^(1/3) = 2x।",
+        "explanationEn": "g(f(x)) = (8x³)^(1/3) = 2x.",
+        "chapterId": 1,
+        "chapterTitle": "संबंध एवं फलन",
+        "chapterTitleEn": "Relations and Functions",
+        "source": "NCERT Exemplar",
+        "difficulty": "Easy"
+      },
+      {
+        "id": "bseb-mathematics-2027-m15",
+        "year": "BSEB 2025",
+        "variants": [],
+        "question": "समुच्चय {1, 2, 3} में संबंध R = {(1,1), (2,2), (3,3), (1,2), (2,3)} है:",
+        "questionEn": "In set {1, 2, 3}, the relation R = {(1,1), (2,2), (3,3), (1,2), (2,3)} is:",
+        "options": [
+          "केवल स्वतुल्य (Reflexive only)",
+          "सममित",
+          "संक्रामक",
+          "तुल्यता संबंध"
+        ],
+        "optionsEn": [
+          "Reflexive only",
+          "Symmetric",
+          "Transitive",
+          "Equivalence relation"
+        ],
+        "correctIndex": 0,
+        "explanation": "(1,1),(2,2),(3,3) हैं ⇒ स्वतुल्य; (2,1) नहीं ⇒ असममित; (1,3) नहीं ⇒ असंक्रामक।",
+        "explanationEn": "Contains (1,1),(2,2),(3,3) ⇒ reflexive; lacks (2,1) and (1,3) ⇒ neither symmetric nor transitive.",
+        "chapterId": 1,
+        "chapterTitle": "संबंध एवं फलन",
+        "chapterTitleEn": "Relations and Functions",
+        "source": "BSEB PYQ Bank",
+        "difficulty": "Medium"
+      },
+      {
+        "id": "bseb-mathematics-2027-m16",
+        "year": "Expected 2027",
+        "variants": [],
+        "question": "यदि f : R → R, f(x) = (3 - x³)^(1/3) हो, तो (fof)(x) बराबर होगा:",
+        "questionEn": "If f(x) = (3 - x³)^(1/3), then (fof)(x) equals:",
+        "options": [
+          "x",
+          "x³",
+          "3 - x³",
+          "x^(1/3)"
+        ],
+        "optionsEn": [
+          "x",
+          "x³",
+          "3 - x³",
+          "x^(1/3)"
+        ],
+        "correctIndex": 0,
+        "explanation": "f(f(x)) = [3 - {(3 - x³)^(1/3)}³]^(1/3) = [3 - 3 + x³]^(1/3) = x।",
+        "explanationEn": "f(f(x)) = [3 - (3 - x³)]^(1/3) = x.",
+        "chapterId": 1,
+        "chapterTitle": "संबंध एवं फलन",
+        "chapterTitleEn": "Relations and Functions",
+        "source": "Board High-Yield",
+        "difficulty": "Hard"
+      },
+      {
+        "id": "bseb-mathematics-2027-m17",
+        "year": "Expected 2027",
+        "variants": [],
+        "question": "समुच्चय {1, 2, 3} पर संबंध {(1,2), (2,1)} कैसा संबंध है?",
+        "questionEn": "The relation {(1,2), (2,1)} on {1, 2, 3} is:",
+        "options": [
+          "सममित (Symmetric)",
+          "स्वतुल्य",
+          "संक्रामक",
+          "तुल्यता"
+        ],
+        "optionsEn": [
+          "Symmetric",
+          "Reflexive",
+          "Transitive",
+          "Equivalence"
+        ],
+        "correctIndex": 0,
+        "explanation": "(1,2) व (2,1) दोनों हैं अतः सममित है, पर (1,1) नहीं होने से स्वतुल्य व संक्रामक नहीं।",
+        "explanationEn": "Both (1,2) & (2,1) exist ⇒ symmetric, but (1,1) missing ⇒ not reflexive/transitive.",
+        "chapterId": 1,
+        "chapterTitle": "संबंध एवं फलन",
+        "chapterTitleEn": "Relations and Functions",
+        "source": "NCERT Exemplar",
+        "difficulty": "Easy"
+      },
+      {
+        "id": "bseb-mathematics-2027-m18",
+        "year": "BSEB 2012, 2016, 2020, 2024",
+        "variants": [],
+        "question": "sin⁻¹ x + cos⁻¹ x का मान (x ∈ [-1, 1] के लिए) होता है:",
+        "questionEn": "The value of sin⁻¹ x + cos⁻¹ x for x ∈ [-1, 1] is:",
+        "options": [
+          "π / 2",
+          "π",
+          "0",
+          "π / 4"
+        ],
+        "optionsEn": [
+          "π / 2",
+          "π",
+          "0",
+          "π / 4"
+        ],
+        "correctIndex": 0,
+        "explanation": "पूरक प्रतिलोम सर्वसमिका से sin⁻¹x + cos⁻¹x = π/2।",
+        "explanationEn": "By complementary identity, sin⁻¹x + cos⁻¹x = π/2.",
+        "chapterId": 2,
+        "chapterTitle": "प्रतिलोम त्रिकोणमितीय फलन",
+        "chapterTitleEn": "Inverse Trigonometric Functions",
+        "source": "BSEB PYQ Bank",
+        "difficulty": "Medium"
+      },
+      {
+        "id": "bseb-mathematics-2027-m19",
+        "year": "BSEB 2013, 2017, 2021, 2025",
+        "variants": [],
+        "question": "cos⁻¹(-1/2) का मुख्य मान (Principal Value) है:",
+        "questionEn": "The principal value of cos⁻¹(-1/2) is:",
+        "options": [
+          "2π / 3",
+          "-π / 3",
+          "π / 3",
+          "5π / 6"
+        ],
+        "optionsEn": [
+          "2π / 3",
+          "-π / 3",
+          "π / 3",
+          "5π / 6"
+        ],
+        "correctIndex": 0,
+        "explanation": "cos⁻¹(-1/2) = π - cos⁻¹(1/2) = π - π/3 = 2π/3।",
+        "explanationEn": "cos⁻¹(-1/2) = π - π/3 = 2π/3.",
+        "chapterId": 2,
+        "chapterTitle": "प्रतिलोम त्रिकोणमितीय फलन",
+        "chapterTitleEn": "Inverse Trigonometric Functions",
+        "source": "Board High-Yield",
+        "difficulty": "Hard"
+      },
+      {
+        "id": "bseb-mathematics-2027-m20",
+        "year": "BSEB 2014, 2018, 2022, 2026",
+        "variants": [],
+        "question": "tan⁻¹(1) + cos⁻¹(-1/2) + sin⁻¹(-1/2) का मान होगा:",
+        "questionEn": "The value of tan⁻¹(1) + cos⁻¹(-1/2) + sin⁻¹(-1/2) is:",
+        "options": [
+          "3π / 4",
+          "π / 2",
+          "π",
+          "π / 4"
+        ],
+        "optionsEn": [
+          "3π / 4",
+          "π / 2",
+          "π",
+          "π / 4"
+        ],
+        "correctIndex": 0,
+        "explanation": "tan⁻¹(1) = π/4 तथा cos⁻¹(-1/2) + sin⁻¹(-1/2) = π/2 ⇒ π/4 + π/2 = 3π/4।",
+        "explanationEn": "π/4 + π/2 = 3π/4.",
+        "chapterId": 2,
+        "chapterTitle": "प्रतिलोम त्रिकोणमितीय फलन",
+        "chapterTitleEn": "Inverse Trigonometric Functions",
+        "source": "NCERT Exemplar",
+        "difficulty": "Easy"
+      },
+      {
+        "id": "bseb-mathematics-2027-m21",
+        "year": "BSEB 2015, 2019, 2023",
+        "variants": [],
+        "question": "2 tan⁻¹(1/3) बराबर है:",
+        "questionEn": "2 tan⁻¹(1/3) is equal to:",
+        "options": [
+          "tan⁻¹(3/4)",
+          "tan⁻¹(2/3)",
+          "tan⁻¹(4/3)",
+          "tan⁻¹(1/2)"
+        ],
+        "optionsEn": [
+          "tan⁻¹(3/4)",
+          "tan⁻¹(2/3)",
+          "tan⁻¹(4/3)",
+          "tan⁻¹(1/2)"
+        ],
+        "correctIndex": 0,
+        "explanation": "tan⁻¹[(2×1/3)/(1 - 1/9)] = tan⁻¹[(2/3)/(8/9)] = tan⁻¹(3/4)।",
+        "explanationEn": "tan⁻¹[(2/3)/(8/9)] = tan⁻¹(3/4).",
+        "chapterId": 2,
+        "chapterTitle": "प्रतिलोम त्रिकोणमितीय फलन",
+        "chapterTitleEn": "Inverse Trigonometric Functions",
+        "source": "BSEB PYQ Bank",
+        "difficulty": "Medium"
+      },
+      {
+        "id": "bseb-mathematics-2027-m22",
+        "year": "BSEB 2016, 2020, 2024",
+        "variants": [],
+        "question": "tan⁻¹ x + cot⁻¹ x का मान (x ∈ R) होता है:",
+        "questionEn": "The value of tan⁻¹ x + cot⁻¹ x for x ∈ R is:",
+        "options": [
+          "π / 2",
+          "π",
+          "0",
+          "1"
+        ],
+        "optionsEn": [
+          "π / 2",
+          "π",
+          "0",
+          "1"
+        ],
+        "correctIndex": 0,
+        "explanation": "प्रत्येक वास्तविक x के लिए tan⁻¹x + cot⁻¹x = π/2।",
+        "explanationEn": "tan⁻¹x + cot⁻¹x = π/2 for all real x.",
+        "chapterId": 2,
+        "chapterTitle": "प्रतिलोम त्रिकोणमितीय फलन",
+        "chapterTitleEn": "Inverse Trigonometric Functions",
+        "source": "Board High-Yield",
+        "difficulty": "Hard"
+      },
+      {
+        "id": "bseb-mathematics-2027-m23",
+        "year": "BSEB 2021",
+        "variants": [],
+        "question": "sin(sec⁻¹ x + cosec⁻¹ x) का मान होगा:",
+        "questionEn": "The value of sin(sec⁻¹ x + cosec⁻¹ x) is:",
+        "options": [
+          "1",
+          "0",
+          "-1",
+          "π / 2"
+        ],
+        "optionsEn": [
+          "1",
+          "0",
+          "-1",
+          "π / 2"
+        ],
+        "correctIndex": 0,
+        "explanation": "sec⁻¹x + cosec⁻¹x = π/2 ⇒ sin(π/2) = 1।",
+        "explanationEn": "sec⁻¹x + cosec⁻¹x = π/2 ⇒ sin(π/2) = 1.",
+        "chapterId": 2,
+        "chapterTitle": "प्रतिलोम त्रिकोणमितीय फलन",
+        "chapterTitleEn": "Inverse Trigonometric Functions",
+        "source": "NCERT Exemplar",
+        "difficulty": "Easy"
+      },
+      {
+        "id": "bseb-mathematics-2027-m24",
+        "year": "BSEB 2023",
+        "variants": [],
+        "question": "sin⁻¹(sin 2π/3) का मुख्य मान होगा:",
+        "questionEn": "The principal value of sin⁻¹(sin 2π/3) is:",
+        "options": [
+          "π / 3",
+          "2π / 3",
+          "-π / 3",
+          "π / 6"
+        ],
+        "optionsEn": [
+          "π / 3",
+          "2π / 3",
+          "-π / 3",
+          "π / 6"
+        ],
+        "correctIndex": 0,
+        "explanation": "sin(2π/3) = sin(π - π/3) = sin(π/3), अतः मुख्य मान = π/3 ∈ [-π/2, π/2]।",
+        "explanationEn": "sin(2π/3) = sin(π/3), so principal value = π/3 ∈ [-π/2, π/2].",
+        "chapterId": 2,
+        "chapterTitle": "प्रतिलोम त्रिकोणमितीय फलन",
+        "chapterTitleEn": "Inverse Trigonometric Functions",
+        "source": "BSEB PYQ Bank",
+        "difficulty": "Medium"
+      },
+      {
+        "id": "bseb-mathematics-2027-m25",
+        "year": "BSEB 2025",
+        "variants": [],
+        "question": "tan⁻¹(√3) - cot⁻¹(-√3) का मान है:",
+        "questionEn": "The value of tan⁻¹(√3) - cot⁻¹(-√3) is:",
+        "options": [
+          "-π / 2",
+          "π",
+          "0",
+          "2√3"
+        ],
+        "optionsEn": [
+          "-π / 2",
+          "π",
+          "0",
+          "2√3"
+        ],
+        "correctIndex": 0,
+        "explanation": "π/3 - (π - π/6) = π/3 - 5π/6 = -π/2।",
+        "explanationEn": "π/3 - (π - π/6) = π/3 - 5π/6 = -π/2.",
+        "chapterId": 2,
+        "chapterTitle": "प्रतिलोम त्रिकोणमितीय फलन",
+        "chapterTitleEn": "Inverse Trigonometric Functions",
+        "source": "Board High-Yield",
+        "difficulty": "Hard"
+      },
+      {
+        "id": "bseb-mathematics-2027-m26",
+        "year": "Expected 2027",
+        "variants": [],
+        "question": "cos⁻¹(cos 7π/6) का मुख्य मान होगा:",
+        "questionEn": "The principal value of cos⁻¹(cos 7π/6) is:",
+        "options": [
+          "5π / 6",
+          "7π / 6",
+          "π / 6",
+          "-π / 6"
+        ],
+        "optionsEn": [
+          "5π / 6",
+          "7π / 6",
+          "π / 6",
+          "-π / 6"
+        ],
+        "correctIndex": 0,
+        "explanation": "cos(7π/6) = cos(2π - 5π/6) = cos(5π/6), अतः मुख्य मान = 5π/6 ∈ [0, π]।",
+        "explanationEn": "cos(7π/6) = cos(5π/6), so principal value = 5π/6 ∈ [0, π].",
+        "chapterId": 2,
+        "chapterTitle": "प्रतिलोम त्रिकोणमितीय फलन",
+        "chapterTitleEn": "Inverse Trigonometric Functions",
+        "source": "NCERT Exemplar",
+        "difficulty": "Easy"
+      },
+      {
+        "id": "bseb-mathematics-2027-m27",
+        "year": "Expected 2027",
+        "variants": [],
+        "question": "tan⁻¹(x) + tan⁻¹(1/x) का मान (x > 0) होता है:",
+        "questionEn": "The value of tan⁻¹(x) + tan⁻¹(1/x) for x > 0 is:",
+        "options": [
+          "π / 2",
+          "π",
+          "0",
+          "1"
+        ],
+        "optionsEn": [
+          "π / 2",
+          "π",
+          "0",
+          "1"
+        ],
+        "correctIndex": 0,
+        "explanation": "tan⁻¹(1/x) = cot⁻¹(x) (x>0) ⇒ tan⁻¹x + cot⁻¹x = π/2।",
+        "explanationEn": "For x > 0, tan⁻¹(1/x) = cot⁻¹(x) ⇒ sum = π/2.",
+        "chapterId": 2,
+        "chapterTitle": "प्रतिलोम त्रिकोणमितीय फलन",
+        "chapterTitleEn": "Inverse Trigonometric Functions",
+        "source": "BSEB PYQ Bank",
+        "difficulty": "Medium"
+      },
+      {
+        "id": "bseb-mathematics-2027-m28",
+        "year": "BSEB 2012, 2016, 2020, 2024",
+        "variants": [],
+        "question": "3×3 कोटि के ऐसे आव्यूहों की कुल संख्या कितनी होगी जिनकी प्रत्येक प्रविष्टि 0 या 1 है?",
+        "questionEn": "The number of all possible 3×3 matrices with each entry 0 or 1 is:",
+        "options": [
+          "512",
+          "27",
+          "18",
+          "81"
+        ],
+        "optionsEn": [
+          "512",
+          "27",
+          "18",
+          "81"
+        ],
+        "correctIndex": 0,
+        "explanation": "कुल अवयव = 3×3 = 9; प्रत्येक के 2 विकल्प ⇒ 2⁹ = 512।",
+        "explanationEn": "9 entries with 2 choices each ⇒ 2⁹ = 512.",
+        "chapterId": 3,
+        "chapterTitle": "आव्यूह",
+        "chapterTitleEn": "Matrices",
+        "source": "Board High-Yield",
+        "difficulty": "Hard"
+      },
+      {
+        "id": "bseb-mathematics-2027-m29",
+        "year": "BSEB 2013, 2017, 2021, 2025",
+        "variants": [],
+        "question": "यदि A एक विषम-सममित आव्यूह (Skew-Symmetric Matrix) है, तो इसके मुख्य विकर्ण के सभी अवयव होते हैं:",
+        "questionEn": "All main diagonal elements of a skew-symmetric matrix are:",
+        "options": [
+          "शून्य (0)",
+          "1",
+          "-1",
+          "कोई भी वास्तविक संख्या"
+        ],
+        "optionsEn": [
+          "Zero (0)",
+          "1",
+          "-1",
+          "Any real number"
+        ],
+        "correctIndex": 0,
+        "explanation": "aᵢᵢ = -aᵢᵢ ⇒ 2a_ii = 0 ⇒ aᵢᵢ = 0।",
+        "explanationEn": "aᵢᵢ = -aᵢᵢ ⇒ 2a_ii = 0 ⇒ aᵢᵢ = 0.",
+        "chapterId": 3,
+        "chapterTitle": "आव्यूह",
+        "chapterTitleEn": "Matrices",
+        "source": "NCERT Exemplar",
+        "difficulty": "Easy"
+      },
+      {
+        "id": "bseb-mathematics-2027-m30",
+        "year": "BSEB 2014, 2018, 2022, 2026",
+        "variants": [],
+        "question": "यदि A तथा B दो आव्यूह गुणन के योग्य हों, तो (AB)' बराबर होता है:",
+        "questionEn": "If matrices A and B are conformable for multiplication, then (AB)' equals:",
+        "options": [
+          "B' A'",
+          "A' B'",
+          "AB",
+          "A' + B'"
+        ],
+        "optionsEn": [
+          "B' A'",
+          "A' B'",
+          "AB",
+          "A' + B'"
+        ],
+        "correctIndex": 0,
+        "explanation": "परिवर्त के उत्क्रमण नियम से (AB)' = B'A'।",
+        "explanationEn": "By reversal law of transpose, (AB)' = B'A'.",
+        "chapterId": 3,
+        "chapterTitle": "आव्यूह",
+        "chapterTitleEn": "Matrices",
+        "source": "BSEB PYQ Bank",
+        "difficulty": "Medium"
+      },
+      {
+        "id": "bseb-mathematics-2027-m31",
+        "year": "BSEB 2015, 2019, 2023",
+        "variants": [],
+        "question": "यदि A = [aᵢⱼ]_(m×n) एक वर्ग आव्यूह (Square Matrix) है, तो:",
+        "questionEn": "A matrix A = [aᵢⱼ]_(m×n) is a square matrix if:",
+        "options": [
+          "m = n",
+          "m < n",
+          "m > n",
+          "m = 0"
+        ],
+        "optionsEn": [
+          "m = n",
+          "m < n",
+          "m > n",
+          "m = 0"
+        ],
+        "correctIndex": 0,
+        "explanation": "वर्ग आव्यूह में पंक्तियों व स्तंभों की संख्या बराबर (m = n) होती है।",
+        "explanationEn": "Number of rows equals number of columns (m = n).",
+        "chapterId": 3,
+        "chapterTitle": "आव्यूह",
+        "chapterTitleEn": "Matrices",
+        "source": "Board High-Yield",
+        "difficulty": "Hard"
+      },
+      {
+        "id": "bseb-mathematics-2027-m32",
+        "year": "BSEB 2016, 2020, 2024",
+        "variants": [],
+        "question": "यदि A तथा B सममित आव्यूह हों, तो (AB - BA) एक होगा:",
+        "questionEn": "If A and B are symmetric matrices of same order, then (AB - BA) is a:",
+        "options": [
+          "विषम-सममित आव्यूह",
+          "सममित आव्यूह",
+          "शून्य आव्यूह",
+          "तत्समक आव्यूह"
+        ],
+        "optionsEn": [
+          "Skew-symmetric matrix",
+          "Symmetric matrix",
+          "Zero matrix",
+          "Identity matrix"
+        ],
+        "correctIndex": 0,
+        "explanation": "(AB - BA)' = B'A' - A'B' = BA - AB = -(AB - BA)।",
+        "explanationEn": "(AB - BA)' = BA - AB = -(AB - BA) ⇒ skew-symmetric.",
+        "chapterId": 3,
+        "chapterTitle": "आव्यूह",
+        "chapterTitleEn": "Matrices",
+        "source": "NCERT Exemplar",
+        "difficulty": "Easy"
+      },
+      {
+        "id": "bseb-mathematics-2027-m33",
+        "year": "BSEB 2021",
+        "variants": [],
+        "question": "यदि I एक तत्समक आव्यूह हो, तो I² बराबर होगा:",
+        "questionEn": "If I is an identity matrix, then I² equals:",
+        "options": [
+          "I",
+          "2I",
+          "0",
+          "-I"
+        ],
+        "optionsEn": [
+          "I",
+          "2I",
+          "0",
+          "-I"
+        ],
+        "correctIndex": 0,
+        "explanation": "तत्समक आव्यूह की कोई भी धनात्मक घात स्वयं I होती है (I² = I)।",
+        "explanationEn": "Any positive power of identity matrix equals I.",
+        "chapterId": 3,
+        "chapterTitle": "आव्यूह",
+        "chapterTitleEn": "Matrices",
+        "source": "BSEB PYQ Bank",
+        "difficulty": "Medium"
+      },
+      {
+        "id": "bseb-mathematics-2027-m34",
+        "year": "BSEB 2023",
+        "variants": [],
+        "question": "यदि A एक वर्ग आव्यूह इस प्रकार है कि A² = A, तो (I + A)³ - 7A बराबर है:",
+        "questionEn": "If A is a square matrix such that A² = A, then (I + A)³ - 7A equals:",
+        "options": [
+          "I",
+          "A",
+          "I - A",
+          "3A"
+        ],
+        "optionsEn": [
+          "I",
+          "A",
+          "I - A",
+          "3A"
+        ],
+        "correctIndex": 0,
+        "explanation": "(I+A)³ - 7A = I + 3A + 3A² + A³ - 7A = I + 7A - 7A = I।",
+        "explanationEn": "Since A² = A³ = A, (I+A)³ - 7A = I + 3A + 3A + A - 7A = I.",
+        "chapterId": 3,
+        "chapterTitle": "आव्यूह",
+        "chapterTitleEn": "Matrices",
+        "source": "Board High-Yield",
+        "difficulty": "Hard"
+      },
+      {
+        "id": "bseb-mathematics-2027-m35",
+        "year": "BSEB 2025",
+        "variants": [],
+        "question": "यदि A की कोटि 2×3 तथा B की कोटि 3×4 हो, तो गुणनफल आव्यूह AB की कोटि होगी:",
+        "questionEn": "If order of A is 2×3 and order of B is 3×4, the order of product AB is:",
+        "options": [
+          "2 × 4",
+          "3 × 3",
+          "4 × 2",
+          "2 × 3"
+        ],
+        "optionsEn": [
+          "2 × 4",
+          "3 × 3",
+          "4 × 2",
+          "2 × 3"
+        ],
+        "correctIndex": 0,
+        "explanation": "(2×3)·(3×4) ⇒ परिणामी कोटि 2×4।",
+        "explanationEn": "(2×3)·(3×4) yields a 2×4 matrix.",
+        "chapterId": 3,
+        "chapterTitle": "आव्यूह",
+        "chapterTitleEn": "Matrices",
+        "source": "NCERT Exemplar",
+        "difficulty": "Easy"
+      },
+      {
+        "id": "bseb-mathematics-2027-m36",
+        "year": "Expected 2027",
+        "variants": [],
+        "question": "यदि A = [[cos α, -sin α], [sin α, cos α]] तथा A + A' = I हो, तो α का मान होगा:",
+        "questionEn": "If A = [[cos α, -sin α], [sin α, cos α]] and A + A' = I, then α equals:",
+        "options": [
+          "π / 3",
+          "π / 6",
+          "π",
+          "π / 2"
+        ],
+        "optionsEn": [
+          "π / 3",
+          "π / 6",
+          "π",
+          "π / 2"
+        ],
+        "correctIndex": 0,
+        "explanation": "2 cos α = 1 ⇒ cos α = 1/2 ⇒ α = π/3।",
+        "explanationEn": "2 cos α = 1 ⇒ cos α = 1/2 ⇒ α = π/3.",
+        "chapterId": 3,
+        "chapterTitle": "आव्यूह",
+        "chapterTitleEn": "Matrices",
+        "source": "BSEB PYQ Bank",
+        "difficulty": "Medium"
+      },
+      {
+        "id": "bseb-mathematics-2027-m37",
+        "year": "Expected 2027",
+        "variants": [],
+        "question": "आव्यूह A = [[0, -5, 8], [5, 0, 12], [-8, -12, 0]] है:",
+        "questionEn": "The matrix A = [[0, -5, 8], [5, 0, 12], [-8, -12, 0]] is:",
+        "options": [
+          "विषम-सममित आव्यूह",
+          "सममित आव्यूह",
+          "विकर्ण आव्यूह",
+          "तत्समक आव्यूह"
+        ],
+        "optionsEn": [
+          "Skew-symmetric matrix",
+          "Symmetric matrix",
+          "Diagonal matrix",
+          "Identity matrix"
+        ],
+        "correctIndex": 0,
+        "explanation": "A' = -A तथा मुख्य विकर्ण शून्य है, अतः विषम-सममित आव्यूह है।",
+        "explanationEn": "A' = -A with zero diagonal ⇒ skew-symmetric matrix.",
+        "chapterId": 3,
+        "chapterTitle": "आव्यूह",
+        "chapterTitleEn": "Matrices",
+        "source": "Board High-Yield",
+        "difficulty": "Hard"
+      },
+      {
+        "id": "bseb-mathematics-2027-m38",
+        "year": "BSEB 2012, 2016, 2020, 2024",
+        "variants": [],
+        "question": "यदि A एक 3×3 कोटि का वर्ग आव्यूह है, तो |kA| बराबर होगा:",
+        "questionEn": "If A is a square matrix of order 3×3, then |kA| equals:",
+        "options": [
+          "k³ |A|",
+          "k |A|",
+          "k² |A|",
+          "3k |A|"
+        ],
+        "optionsEn": [
+          "k³ |A|",
+          "k |A|",
+          "k² |A|",
+          "3k |A|"
+        ],
+        "correctIndex": 0,
+        "explanation": "n×n आव्यूह के लिए |kA| = kⁿ|A|, अतः 3×3 हेतु k³|A|।",
+        "explanationEn": "For n×n matrix |kA| = kⁿ|A|, so k³|A| for 3×3.",
+        "chapterId": 4,
+        "chapterTitle": "सारणिक",
+        "chapterTitleEn": "Determinants",
+        "source": "NCERT Exemplar",
+        "difficulty": "Easy"
+      },
+      {
+        "id": "bseb-mathematics-2027-m39",
+        "year": "BSEB 2013, 2017, 2021, 2025",
+        "variants": [],
+        "question": "यदि A कोटि 3×3 का व्युत्क्रमणीय आव्यूह है, तो |adj A| बराबर होता है:",
+        "questionEn": "If A is a non-singular matrix of order 3×3, then |adj A| equals:",
+        "options": [
+          "|A|²",
+          "|A|",
+          "|A|³",
+          "3|A|"
+        ],
+        "optionsEn": [
+          "|A|²",
+          "|A|",
+          "|A|³",
+          "3|A|"
+        ],
+        "correctIndex": 0,
+        "explanation": "|adj A| = |A|^(n-1) = |A|^(3-1) = |A|²।",
+        "explanationEn": "|adj A| = |A|^(n-1) = |A|².",
+        "chapterId": 4,
+        "chapterTitle": "सारणिक",
+        "chapterTitleEn": "Determinants",
+        "source": "BSEB PYQ Bank",
+        "difficulty": "Medium"
+      },
+      {
+        "id": "bseb-mathematics-2027-m40",
+        "year": "BSEB 2014, 2018, 2022, 2026",
+        "variants": [],
+        "question": "यदि |x, 2; 18, x| = |6, 2; 18, 6| हो, तो x बराबर है:",
+        "questionEn": "If det[[x, 2], [18, x]] = det[[6, 2], [18, 6]], then x equals:",
+        "options": [
+          "±6",
+          "6",
+          "-6",
+          "0"
+        ],
+        "optionsEn": [
+          "±6",
+          "6",
+          "-6",
+          "0"
+        ],
+        "correctIndex": 0,
+        "explanation": "x² - 36 = 36 - 36 = 0 ⇒ x² = 36 ⇒ x = ±6।",
+        "explanationEn": "x² - 36 = 0 ⇒ x = ±6.",
+        "chapterId": 4,
+        "chapterTitle": "सारणिक",
+        "chapterTitleEn": "Determinants",
+        "source": "Board High-Yield",
+        "difficulty": "Hard"
+      },
+      {
+        "id": "bseb-mathematics-2027-m41",
+        "year": "BSEB 2015, 2019, 2023",
+        "variants": [],
+        "question": "यदि किसी सारणिक की कोई दो पंक्तियाँ या स्तंभ सर्वसम (समान) हों, तो सारणिक का मान होता है:",
+        "questionEn": "If any two rows or columns of a determinant are identical, its value is:",
+        "options": [
+          "0 (शून्य)",
+          "1",
+          "-1",
+          "2"
+        ],
+        "optionsEn": [
+          "0 (Zero)",
+          "1",
+          "-1",
+          "2"
+        ],
+        "correctIndex": 0,
+        "explanation": "दो समान पंक्तियों या स्तंभों वाले सारणिक का मान सदैव शून्य होता है।",
+        "explanationEn": "Identical rows or columns always make determinant zero.",
+        "chapterId": 4,
+        "chapterTitle": "सारणिक",
+        "chapterTitleEn": "Determinants",
+        "source": "NCERT Exemplar",
+        "difficulty": "Easy"
+      },
+      {
+        "id": "bseb-mathematics-2027-m42",
+        "year": "BSEB 2016, 2020, 2024",
+        "variants": [],
+        "question": "यदि A एक व्युत्क्रमणीय आव्यूह (2×2) है, तो det(A⁻¹) बराबर है:",
+        "questionEn": "If A is an invertible matrix of order 2, then det(A⁻¹) equals:",
+        "options": [
+          "1 / det(A)",
+          "det(A)",
+          "1",
+          "0"
+        ],
+        "optionsEn": [
+          "1 / det(A)",
+          "det(A)",
+          "1",
+          "0"
+        ],
+        "correctIndex": 0,
+        "explanation": "AA⁻¹ = I ⇒ |A|·|A⁻¹| = 1 ⇒ |A⁻¹| = 1/|A|।",
+        "explanationEn": "|A|·|A⁻¹| = 1 ⇒ det(A⁻¹) = 1/det(A).",
+        "chapterId": 4,
+        "chapterTitle": "सारणिक",
+        "chapterTitleEn": "Determinants",
+        "source": "BSEB PYQ Bank",
+        "difficulty": "Medium"
+      },
+      {
+        "id": "bseb-mathematics-2027-m43",
+        "year": "BSEB 2021",
+        "variants": [],
+        "question": "सारणिक |1, a, b+c; 1, b, c+a; 1, c, a+b| का मान है:",
+        "questionEn": "The value of determinant |1, a, b+c; 1, b, c+a; 1, c, a+b| is:",
+        "options": [
+          "0",
+          "a + b + c",
+          "1",
+          "abc"
+        ],
+        "optionsEn": [
+          "0",
+          "a + b + c",
+          "1",
+          "abc"
+        ],
+        "correctIndex": 0,
+        "explanation": "C₃ → C₃ + C₂ करने पर C₃ में (a+b+c) उभयनिष्ठ आ जाता है और C₁ = C₃ ⇒ मान = 0।",
+        "explanationEn": "C₃ → C₃ + C₂ makes C₃ proportional to C₁ ⇒ value = 0.",
+        "chapterId": 4,
+        "chapterTitle": "सारणिक",
+        "chapterTitleEn": "Determinants",
+        "source": "Board High-Yield",
+        "difficulty": "Hard"
+      },
+      {
+        "id": "bseb-mathematics-2027-m44",
+        "year": "BSEB 2023",
+        "variants": [],
+        "question": "आव्यूह A = [[2, k], [4, 6]] अव्युत्क्रमणीय (Singular) होगा यदि k का मान हो:",
+        "questionEn": "Matrix A = [[2, k], [4, 6]] is singular if k equals:",
+        "options": [
+          "3",
+          "2",
+          "6",
+          "12"
+        ],
+        "optionsEn": [
+          "3",
+          "2",
+          "6",
+          "12"
+        ],
+        "correctIndex": 0,
+        "explanation": "|A| = 12 - 4k = 0 ⇒ k = 3।",
+        "explanationEn": "12 - 4k = 0 ⇒ k = 3.",
+        "chapterId": 4,
+        "chapterTitle": "सारणिक",
+        "chapterTitleEn": "Determinants"
+      },
+      {
+        "id": "bseb-mathematics-2027-m45",
+        "year": "BSEB 2014, 2018, 2022, 2026",
+        "variants": [],
+        "question": "d/dx (e^(cos x)) बराबर है:",
+        "questionEn": "d/dx (e^(cos x)) equals:",
+        "options": [
+          "-sin x · e^(cos x)",
+          "cos x · e^(cos x)",
+          "sin x · e^(cos x)",
+          "e^(-sin x)"
+        ],
+        "optionsEn": [
+          "-sin x · e^(cos x)",
+          "cos x · e^(cos x)",
+          "sin x · e^(cos x)",
+          "e^(-sin x)"
+        ],
+        "correctIndex": 0,
+        "explanation": "श्रृंखला नियम से e^(cos x) · d(cos x)/dx = -sin x · e^(cos x)।",
+        "explanationEn": "By chain rule, e^(cos x)·(-sin x) = -sin x·e^(cos x).",
+        "chapterId": 5,
+        "chapterTitle": "सांतत्य तथा अवकलनीयता",
+        "chapterTitleEn": "Continuity and Differentiability"
+      },
+      {
+        "id": "bseb-mathematics-2027-m46",
+        "year": "Expected 2027",
+        "variants": [],
+        "question": "d²/dx² (x³ + 5x² + 2) का मान होगा:",
+        "questionEn": "The second derivative d²/dx² (x³ + 5x² + 2) is:",
+        "options": [
+          "6x + 10",
+          "3x² + 10x",
+          "6",
+          "6x"
+        ],
+        "optionsEn": [
+          "6x + 10",
+          "3x² + 10x",
+          "6",
+          "6x"
+        ],
+        "correctIndex": 0,
+        "explanation": "प्रथम अवकलज 3x² + 10x; द्वितीय अवकलज 6x + 10।",
+        "explanationEn": "First derivative = 3x² + 10x; second derivative = 6x + 10.",
+        "chapterId": 5,
+        "chapterTitle": "सांतत्य तथा अवकलनीयता",
+        "chapterTitleEn": "Continuity and Differentiability"
+      },
+      {
+        "id": "bseb-mathematics-2027-m47",
+        "year": "BSEB 2016, 2020, 2024",
+        "variants": [],
+        "question": "वक्र y = x³ - x के x = 2 पर स्पर्श रेखा (Tangent) की प्रवणता है:",
+        "questionEn": "The slope of tangent to the curve y = x³ - x at x = 2 is:",
+        "options": [
+          "11",
+          "12",
+          "7",
+          "5"
+        ],
+        "optionsEn": [
+          "11",
+          "12",
+          "7",
+          "5"
+        ],
+        "correctIndex": 0,
+        "explanation": "dy/dx = 3x² - 1; x = 2 पर 3(4) - 1 = 11।",
+        "explanationEn": "dy/dx = 3(2)² - 1 = 11.",
+        "chapterId": 6,
+        "chapterTitle": "अवकलज के अनुप्रयोग",
+        "chapterTitleEn": "Applications of Derivatives"
+      },
+      {
+        "id": "bseb-mathematics-2027-m48",
+        "year": "BSEB 2012, 2016, 2020, 2024",
+        "variants": [],
+        "question": "∫ eˣ (tan⁻¹ x + 1/(1 + x²)) dx बराबर है:",
+        "questionEn": "∫ eˣ (tan⁻¹ x + 1/(1 + x²)) dx equals:",
+        "options": [
+          "eˣ tan⁻¹ x + C",
+          "eˣ / (1 + x²) + C",
+          "tan⁻¹ x + C",
+          "eˣ cot⁻¹ x + C"
+        ],
+        "optionsEn": [
+          "eˣ tan⁻¹ x + C",
+          "eˣ / (1 + x²) + C",
+          "tan⁻¹ x + C",
+          "eˣ cot⁻¹ x + C"
+        ],
+        "correctIndex": 0,
+        "explanation": "सूत्र ∫eˣ[f(x)+f'(x)]dx = eˣf(x)+C जहाँ f(x) = tan⁻¹x।",
+        "explanationEn": "Using ∫eˣ[f(x)+f'(x)]dx = eˣf(x)+C with f(x)=tan⁻¹x.",
+        "chapterId": 7,
+        "chapterTitle": "समाकलन",
+        "chapterTitleEn": "Integrals"
+      },
+      {
+        "id": "bseb-mathematics-2027-m49",
+        "year": "BSEB 2023",
+        "variants": [],
+        "question": "∫₀¹ x(1 - x)ⁿ dx या ∫₁² (dx / x) का मान क्रमशः ∫₁² (1/x) dx है:",
+        "questionEn": "The value of ∫₁² (1/x) dx is:",
+        "options": [
+          "log 2",
+          "log 3",
+          "1",
+          "0"
+        ],
+        "optionsEn": [
+          "log 2",
+          "log 3",
+          "1",
+          "0"
+        ],
+        "correctIndex": 0,
+        "explanation": "[log x]₁² = log 2 - log 1 = log 2।",
+        "explanationEn": "[log x]₁² = log 2 - 0 = log 2.",
+        "chapterId": 7,
+        "chapterTitle": "समाकलन",
+        "chapterTitleEn": "Integrals"
+      },
+      {
+        "id": "bseb-mathematics-2027-m50",
+        "year": "BSEB 2014, 2018, 2022, 2026",
+        "question": "वक्र y = x², x-अक्ष तथा रेखाओं x = 0 और x = 3 से घिरे क्षेत्र का क्षेत्रफल है:",
+        "questionEn": "Area bounded by y = x², x-axis, and lines x = 0 and x = 3 is:",
+        "options": [
+          "9 वर्ग इकाई",
+          "3 वर्ग इकाई",
+          "27 वर्ग इकाई",
+          "9/2 वर्ग इकाई"
+        ],
+        "optionsEn": [
+          "9 sq. units",
+          "3 sq. units",
+          "27 sq. units",
+          "9/2 sq. units"
+        ],
+        "correctIndex": 0,
+        "explanation": "∫₀³ x² dx = [x³/3]₀³ = 27/3 = 9 वर्ग इकाई।",
+        "explanationEn": "∫₀³ x² dx = [x³/3]₀³ = 27/3 = 9 sq. units.",
+        "variants": [],
+        "chapterId": 8,
+        "chapterTitle": "समाकलनों के अनुप्रयोग",
+        "chapterTitleEn": "Application of Integrals"
+      },
+      {
+        "id": "bseb-mathematics-2027-m51",
+        "year": "2027 Expected",
+        "question": "वृत्त x² + y² = 9 का क्षेत्रफल है:",
+        "questionEn": "The area of the circle x² + y² = 9 is:",
+        "options": [
+          "9π वर्ग इकाई",
+          "3π वर्ग इकाई",
+          "6π वर्ग इकाई",
+          "18π वर्ग इकाई"
+        ],
+        "optionsEn": [
+          "9π sq. units",
+          "3π sq. units",
+          "6π sq. units",
+          "18π sq. units"
+        ],
+        "correctIndex": 0,
+        "explanation": "a = 3 ⇒ πa² = 9π।",
+        "explanationEn": "a = 3 ⇒ πa² = 9π.",
+        "variants": [],
+        "chapterId": 8,
+        "chapterTitle": "समाकलनों के अनुप्रयोग",
+        "chapterTitleEn": "Application of Integrals"
+      },
+      {
+        "id": "bseb-mathematics-2027-m52",
+        "year": "BSEB 2021",
+        "question": "अवकल समीकरण dy/dx = e^(x+y) का व्यापक हल है:",
+        "questionEn": "The general solution of dy/dx = e^(x+y) is:",
+        "options": [
+          "e^x + e^(−y) = C",
+          "e^x + e^y = C",
+          "e^(−x) + e^y = C",
+          "e^x − e^(−y) = C"
+        ],
+        "optionsEn": [
+          "e^x + e^(−y) = C",
+          "e^x + e^y = C",
+          "e^(−x) + e^y = C",
+          "e^x − e^(−y) = C"
+        ],
+        "correctIndex": 0,
+        "explanation": "e^(−y) dy = e^x dx ⇒ −e^(−y) = e^x − C ⇒ e^x + e^(−y) = C।",
+        "explanationEn": "e^(−y) dy = e^x dx ⇒ −e^(−y) = e^x − C ⇒ e^x + e^(−y) = C.",
+        "variants": [],
+        "chapterId": 9,
+        "chapterTitle": "अवकल समीकरण",
+        "chapterTitleEn": "Differential Equations"
+      },
+      {
+        "id": "bseb-mathematics-2027-m53",
+        "year": "BSEB 2013, 2017, 2021, 2025",
+        "question": "सदिश 2î − 3ĵ + 6k̂ का परिमाण (Magnitude) है:",
+        "questionEn": "The magnitude of the vector 2î − 3ĵ + 6k̂ is:",
+        "options": [
+          "7",
+          "11",
+          "√49 = 49",
+          "5"
+        ],
+        "optionsEn": [
+          "7",
+          "11",
+          "49",
+          "5"
+        ],
+        "correctIndex": 0,
+        "explanation": "√(2² + (−3)² + 6²) = √(4 + 9 + 36) = √49 = 7।",
+        "explanationEn": "√(2² + (−3)² + 6²) = √49 = 7.",
+        "variants": [],
+        "chapterId": 10,
+        "chapterTitle": "सदिश बीजगणित",
+        "chapterTitleEn": "Vector Algebra"
+      },
+      {
+        "id": "bseb-mathematics-2027-m54",
+        "year": "2027 Expected",
+        "question": "यदि |a⃗| = 2, |b⃗| = 3 और a⃗ · b⃗ = 3 हो, तो a⃗ और b⃗ के बीच कोण है:",
+        "questionEn": "If |a⃗| = 2, |b⃗| = 3 and a⃗ · b⃗ = 3, the angle between a⃗ and b⃗ is:",
+        "options": [
+          "π/3 (60°)",
+          "π/6 (30°)",
+          "π/4 (45°)",
+          "π/2 (90°)"
+        ],
+        "optionsEn": [
+          "π/3 (60°)",
+          "π/6 (30°)",
+          "π/4 (45°)",
+          "π/2 (90°)"
+        ],
+        "correctIndex": 0,
+        "explanation": "cos θ = 3/(2×3) = 1/2 ⇒ θ = 60°।",
+        "explanationEn": "cos θ = 3/6 = 1/2 ⇒ θ = 60°.",
+        "variants": [],
+        "chapterId": 10,
+        "chapterTitle": "सदिश बीजगणित",
+        "chapterTitleEn": "Vector Algebra"
+      },
+      {
+        "id": "bseb-mathematics-2027-m55",
+        "year": "BSEB 2021",
+        "question": "समतलों 2x + y − 2z = 5 और 3x − 6y − 2z = 7 के बीच कोण का cos θ है:",
+        "questionEn": "cos θ between planes 2x + y − 2z = 5 and 3x − 6y − 2z = 7 is:",
+        "options": [
+          "4/21",
+          "16/21",
+          "2/21",
+          "0"
+        ],
+        "optionsEn": [
+          "4/21",
+          "16/21",
+          "2/21",
+          "0"
+        ],
+        "correctIndex": 0,
+        "explanation": "|6 − 6 + 4| / (3 × 7) = 4/21।",
+        "explanationEn": "|6 − 6 + 4| / (3 × 7) = 4/21.",
+        "variants": [],
+        "chapterId": 11,
+        "chapterTitle": "त्रिविमीय ज्यामिति",
+        "chapterTitleEn": "Three Dimensional Geometry"
+      },
+      {
+        "id": "bseb-mathematics-2027-m56",
+        "year": "BSEB 2014, 2018, 2022, 2026",
+        "question": "रैखिक प्रोग्रामन समस्या का इष्टतम मान सदैव प्राप्त होता है:",
+        "questionEn": "The optimal value of an LPP is always attained at:",
+        "options": [
+          "सुसंगत क्षेत्र के कोनीय बिंदुओं पर",
+          "केवल मूल बिंदु पर",
+          "अक्षों के बाहर",
+          "क्षेत्र के केंद्र में"
+        ],
+        "optionsEn": [
+          "Corner points of the feasible region",
+          "Only at the origin",
+          "Outside the axes",
+          "At the center of the region"
+        ],
+        "correctIndex": 0,
+        "explanation": "मूलभूत प्रमेय के अनुसार इष्टतम मान कोनीय बिंदु पर ही होता है।",
+        "explanationEn": "By fundamental theorem of LPP, optimum occurs at a corner point.",
+        "variants": [],
+        "chapterId": 12,
+        "chapterTitle": "रैखिक प्रोग्रामन",
+        "chapterTitleEn": "Linear Programming"
+      },
+      {
+        "id": "bseb-mathematics-2027-m57",
+        "year": "2027 Expected",
+        "question": "व्यवरोध x + y ≤ 10, x ≥ 0, y ≥ 0 के अंतर्गत Z = 6x + 5y का अधिकतम मान है:",
+        "questionEn": "Maximum of Z = 6x + 5y subject to x + y ≤ 10, x ≥ 0, y ≥ 0 is:",
+        "options": [
+          "60",
+          "50",
+          "110",
+          "0"
+        ],
+        "optionsEn": [
+          "60",
+          "50",
+          "110",
+          "0"
+        ],
+        "correctIndex": 0,
+        "explanation": "(10,0) पर Z = 60।",
+        "explanationEn": "At (10,0), Z = 60.",
+        "variants": [],
+        "chapterId": 12,
+        "chapterTitle": "रैखिक प्रोग्रामन",
+        "chapterTitleEn": "Linear Programming"
+      },
+      {
+        "id": "bseb-mathematics-2027-m58",
+        "year": "BSEB 2012, 2016, 2020, 2024",
+        "question": "यदि a⃗ ⊥ b⃗ हो, तो a⃗ · b⃗ का मान होगा:",
+        "questionEn": "If a⃗ ⊥ b⃗, then a⃗ · b⃗ equals:",
+        "options": [
+          "0",
+          "1",
+          "|a⃗||b⃗|",
+          "−1"
+        ],
+        "optionsEn": [
+          "0",
+          "1",
+          "|a⃗||b⃗|",
+          "−1"
+        ],
+        "correctIndex": 0,
+        "explanation": "cos 90° = 0 ⇒ a⃗ · b⃗ = 0।",
+        "explanationEn": "cos 90° = 0 ⇒ a⃗ · b⃗ = 0.",
+        "variants": [],
+        "chapterId": 10,
+        "chapterTitle": "सदिश बीजगणित",
+        "chapterTitleEn": "Vector Algebra"
+      },
+      {
+        "id": "bseb-mathematics-2027-m59",
+        "year": "Expected 2027",
+        "variants": [],
+        "question": "सारणिक |cos θ, -sin θ; sin θ, cos θ| का मान होता है:",
+        "questionEn": "The value of det[[cos θ, -sin θ], [sin θ, cos θ]] is:",
+        "options": [
+          "1",
+          "0",
+          "cos 2θ",
+          "sin 2θ"
+        ],
+        "optionsEn": [
+          "1",
+          "0",
+          "cos 2θ",
+          "sin 2θ"
+        ],
+        "correctIndex": 0,
+        "explanation": "cos²θ - (-sin²θ) = cos²θ + sin²θ = 1।",
+        "explanationEn": "cos²θ + sin²θ = 1.",
+        "chapterId": 4,
+        "chapterTitle": "सारणिक",
+        "chapterTitleEn": "Determinants"
+      },
+      {
+        "id": "bseb-mathematics-2027-m60",
+        "year": "BSEB 2023",
+        "question": "वक्र y = |x|, x-अक्ष और x = −2 से x = 2 तक घिरा क्षेत्रफल है:",
+        "questionEn": "Area bounded by y = |x|, x-axis from x = −2 to x = 2 is:",
+        "options": [
+          "4 वर्ग इकाई",
+          "2 वर्ग इकाई",
+          "0 वर्ग इकाई",
+          "8 वर्ग इकाई"
+        ],
+        "optionsEn": [
+          "4 sq. units",
+          "2 sq. units",
+          "0 sq. units",
+          "8 sq. units"
+        ],
+        "correctIndex": 0,
+        "explanation": "2 ∫₀² x dx = 2[x²/2]₀² = 4 वर्ग इकाई।",
+        "explanationEn": "2 ∫₀² x dx = 2[x²/2]₀² = 4 sq. units.",
+        "variants": [],
+        "chapterId": 8,
+        "chapterTitle": "समाकलनों के अनुप्रयोग",
+        "chapterTitleEn": "Application of Integrals"
+      },
+      {
+        "id": "bseb-mathematics-2027-m61",
+        "year": "BSEB 2025",
+        "question": "रेखा y = 2x, x-अक्ष और x = 1 से x = 3 के बीच घिरा क्षेत्रफल है:",
+        "questionEn": "Area bounded by y = 2x, x-axis between x = 1 and x = 3 is:",
+        "options": [
+          "8 वर्ग इकाई",
+          "4 वर्ग इकाई",
+          "6 वर्ग इकाई",
+          "9 वर्ग इकाई"
+        ],
+        "optionsEn": [
+          "8 sq. units",
+          "4 sq. units",
+          "6 sq. units",
+          "9 sq. units"
+        ],
+        "correctIndex": 0,
+        "explanation": "∫₁³ 2x dx = [x²]₁³ = 9 − 1 = 8 वर्ग इकाई।",
+        "explanationEn": "∫₁³ 2x dx = [x²]₁³ = 9 − 1 = 8 sq. units.",
+        "variants": [],
+        "chapterId": 8,
+        "chapterTitle": "समाकलनों के अनुप्रयोग",
+        "chapterTitleEn": "Application of Integrals"
+      },
+      {
+        "id": "bseb-mathematics-2027-m62",
+        "year": "BSEB 2025",
+        "question": "किसी परिबद्ध सुसंगत क्षेत्र के कोनीय बिंदु (0,0), (3,0), (2,3), (0,4) हों तो Z = 4x + 5y का अधिकतम मान है:",
+        "questionEn": "For corner points (0,0), (3,0), (2,3), (0,4), maximum of Z = 4x + 5y is:",
+        "options": [
+          "23",
+          "20",
+          "12",
+          "19"
+        ],
+        "optionsEn": [
+          "23",
+          "20",
+          "12",
+          "19"
+        ],
+        "correctIndex": 0,
+        "explanation": "(2,3) पर Z = 8 + 15 = 23 (अधिकतम)।",
+        "explanationEn": "At (2,3), Z = 8 + 15 = 23 (maximum).",
+        "variants": [],
+        "chapterId": 12,
+        "chapterTitle": "रैखिक प्रोग्रामन",
+        "chapterTitleEn": "Linear Programming"
+      },
+      {
+        "id": "bseb-mathematics-2027-m63",
+        "year": "BSEB 2014, 2018, 2022, 2026",
+        "question": "अवकल समीकरण dy/dx + y tan x = sec x का समाकलन गुणांक (I.F.) है:",
+        "questionEn": "The integrating factor (I.F.) of dy/dx + y tan x = sec x is:",
+        "options": [
+          "sec x",
+          "cos x",
+          "tan x",
+          "log sec x"
+        ],
+        "optionsEn": [
+          "sec x",
+          "cos x",
+          "tan x",
+          "log sec x"
+        ],
+        "correctIndex": 0,
+        "explanation": "I.F. = e^(∫tan x dx) = e^(log sec x) = sec x।",
+        "explanationEn": "I.F. = e^(∫tan x dx) = e^(log sec x) = sec x.",
+        "variants": [],
+        "chapterId": 9,
+        "chapterTitle": "अवकल समीकरण",
+        "chapterTitleEn": "Differential Equations"
+      },
+      {
+        "id": "bseb-mathematics-2027-m64",
+        "year": "BSEB 2021",
+        "question": "सदिश î + ĵ का सदिश î − ĵ पर प्रक्षेप (Projection) है:",
+        "questionEn": "The projection of î + ĵ on î − ĵ is:",
+        "options": [
+          "0",
+          "1",
+          "√2",
+          "2"
+        ],
+        "optionsEn": [
+          "0",
+          "1",
+          "√2",
+          "2"
+        ],
+        "correctIndex": 0,
+        "explanation": "(1·1 + 1·(−1))/√2 = 0/√2 = 0।",
+        "explanationEn": "(1 − 1)/√2 = 0.",
+        "variants": [],
+        "chapterId": 10,
+        "chapterTitle": "सदिश बीजगणित",
+        "chapterTitleEn": "Vector Algebra"
+      },
+      {
+        "id": "bseb-mathematics-2027-m65",
+        "year": "BSEB 2015, 2019, 2023",
+        "question": "अवकल समीकरण x(dy/dx) − y = 2x² का समाकलन गुणांक (I.F.) है:",
+        "questionEn": "The integrating factor of x(dy/dx) − y = 2x² is:",
+        "options": [
+          "1/x",
+          "x",
+          "−x",
+          "e^(−x)"
+        ],
+        "optionsEn": [
+          "1/x",
+          "x",
+          "−x",
+          "e^(−x)"
+        ],
+        "correctIndex": 0,
+        "explanation": "dy/dx − (1/x)y = 2x ⇒ P = −1/x ⇒ I.F. = e^(−log x) = 1/x।",
+        "explanationEn": "dy/dx − (1/x)y = 2x ⇒ P = −1/x ⇒ I.F. = e^(−log x) = 1/x.",
+        "variants": [],
+        "chapterId": 9,
+        "chapterTitle": "अवकल समीकरण",
+        "chapterTitleEn": "Differential Equations"
+      },
+      {
+        "id": "bseb-mathematics-2027-m66",
+        "year": "BSEB 2015, 2019, 2023",
+        "variants": [],
+        "question": "d/dx (aˣ) का मान होता है:",
+        "questionEn": "The derivative d/dx (aˣ) is:",
+        "options": [
+          "aˣ log_e a",
+          "x a^(x-1)",
+          "aˣ / log a",
+          "aˣ"
+        ],
+        "optionsEn": [
+          "aˣ log_e a",
+          "x a^(x-1)",
+          "aˣ / log a",
+          "aˣ"
+        ],
+        "correctIndex": 0,
+        "explanation": "चर घातांकी सूत्र: d(aˣ)/dx = aˣ log_e a।",
+        "explanationEn": "Exponential derivative formula: d(aˣ)/dx = aˣ log_e a.",
+        "chapterId": 5,
+        "chapterTitle": "सांतत्य तथा अवकलनीयता",
+        "chapterTitleEn": "Continuity and Differentiability"
+      },
+      {
+        "id": "bseb-mathematics-2027-m67",
+        "year": "BSEB 2025",
+        "question": "द्विपद बंटन में n = 10 और p = 1/5 हो, तो माध्य (Mean) होगा:",
+        "questionEn": "In a binomial distribution with n = 10 and p = 1/5, the mean is:",
+        "options": [
+          "2",
+          "8",
+          "1.6",
+          "5"
+        ],
+        "optionsEn": [
+          "2",
+          "8",
+          "1.6",
+          "5"
+        ],
+        "correctIndex": 0,
+        "explanation": "माध्य = np = 10 × (1/5) = 2।",
+        "explanationEn": "Mean = np = 10 × (1/5) = 2.",
+        "variants": [],
+        "chapterId": 13,
+        "chapterTitle": "प्रायिकता",
+        "chapterTitleEn": "Probability"
+      },
+      {
+        "id": "bseb-mathematics-2027-m68",
+        "year": "BSEB 2025",
+        "variants": [],
+        "question": "रेखा y = x + 1 वक्र y² = 4x की स्पर्श रेखा है, स्पर्श बिंदु होगा:",
+        "questionEn": "The line y = x + 1 is a tangent to the curve y² = 4x at the point:",
+        "options": [
+          "(1, 2)",
+          "(2, 1)",
+          "(1, -2)",
+          "(-1, 2)"
+        ],
+        "optionsEn": [
+          "(1, 2)",
+          "(2, 1)",
+          "(1, -2)",
+          "(-1, 2)"
+        ],
+        "correctIndex": 0,
+        "explanation": "2y(dy/dx) = 4 ⇒ dy/dx = 2/y = 1 ⇒ y = 2 ⇒ x = y²/4 = 1 ⇒ (1, 2)।",
+        "explanationEn": "dy/dx = 2/y = 1 ⇒ y = 2, x = 1 ⇒ (1, 2).",
+        "chapterId": 6,
+        "chapterTitle": "अवकलज के अनुप्रयोग",
+        "chapterTitleEn": "Applications of Derivatives"
+      },
+      {
+        "id": "bseb-mathematics-2027-m69",
+        "year": "Expected 2027",
+        "variants": [],
+        "question": "∫₀¹ [dx / (1 + x²)] का मान होगा:",
+        "questionEn": "The value of ∫₀¹ [dx / (1 + x²)] is:",
+        "options": [
+          "π / 4",
+          "π / 2",
+          "1",
+          "0"
+        ],
+        "optionsEn": [
+          "π / 4",
+          "π / 2",
+          "1",
+          "0"
+        ],
+        "correctIndex": 0,
+        "explanation": "[tan⁻¹x]₀¹ = tan⁻¹(1) - tan⁻¹(0) = π/4।",
+        "explanationEn": "[tan⁻¹x]₀¹ = π/4 - 0 = π/4.",
+        "chapterId": 7,
+        "chapterTitle": "समाकलन",
+        "chapterTitleEn": "Integrals"
+      },
+      {
+        "id": "bseb-mathematics-2027-m70",
+        "year": "BSEB 2025",
+        "variants": [],
+        "question": "यदि A = [[1, 2], [4, 2]], तो |2A| बराबर होगा:",
+        "questionEn": "If A = [[1, 2], [4, 2]], then |2A| equals:",
+        "options": [
+          "4 |A| (= -24)",
+          "2 |A|",
+          "8 |A|",
+          "|A|"
+        ],
+        "optionsEn": [
+          "4 |A| (= -24)",
+          "2 |A|",
+          "8 |A|",
+          "|A|"
+        ],
+        "correctIndex": 0,
+        "explanation": "2×2 हेतु |2A| = 2²|A| = 4|A| = 4(2-8) = -24।",
+        "explanationEn": "|2A| = 2²|A| = 4(-6) = -24.",
+        "chapterId": 4,
+        "chapterTitle": "सारणिक",
+        "chapterTitleEn": "Determinants"
+      },
+      {
+        "id": "bseb-mathematics-2027-m71",
+        "year": "BSEB 2023",
+        "variants": [],
+        "question": "d/dx (tan ax) का मान होगा:",
+        "questionEn": "The value of d/dx (tan ax) is:",
+        "options": [
+          "a sec²(ax)",
+          "sec²(ax)",
+          "(1/a) sec²(ax)",
+          "a tan(ax)"
+        ],
+        "optionsEn": [
+          "a sec²(ax)",
+          "sec²(ax)",
+          "(1/a) sec²(ax)",
+          "a tan(ax)"
+        ],
+        "correctIndex": 0,
+        "explanation": "श्रृंखला नियम से sec²(ax) × a = a sec²(ax)।",
+        "explanationEn": "Chain rule gives a sec²(ax).",
+        "chapterId": 5,
+        "chapterTitle": "सांतत्य तथा अवकलनीयता",
+        "chapterTitleEn": "Continuity and Differentiability"
+      },
+      {
+        "id": "bseb-mathematics-2027-m72",
+        "year": "BSEB 2021",
+        "question": "व्यवरोध x + y ≥ 6, x ≥ 0, y ≥ 0 के अंतर्गत Z = 2x + 5y का न्यूनतम मान है:",
+        "questionEn": "Minimum value of Z = 2x + 5y subject to x + y ≥ 6, x ≥ 0, y ≥ 0 is:",
+        "options": [
+          "12",
+          "30",
+          "0",
+          "6"
+        ],
+        "optionsEn": [
+          "12",
+          "30",
+          "0",
+          "6"
+        ],
+        "correctIndex": 0,
+        "explanation": "कोनीय बिंदु (6,0) पर Z = 12 व (0,6) पर Z = 30 ⇒ न्यूनतम = 12।",
+        "explanationEn": "At (6,0), Z = 12; at (0,6), Z = 30 ⇒ min = 12.",
+        "variants": [],
+        "chapterId": 12,
+        "chapterTitle": "रैखिक प्रोग्रामन",
+        "chapterTitleEn": "Linear Programming"
+      },
+      {
+        "id": "bseb-mathematics-2027-m73",
+        "year": "BSEB 2012, 2016, 2020, 2024",
+        "question": "x-अक्ष की दिक-कोज्याएँ (Direction Cosines) होती हैं:",
+        "questionEn": "The direction cosines of the x-axis are:",
+        "options": [
+          "(1, 0, 0)",
+          "(0, 1, 0)",
+          "(0, 0, 1)",
+          "(1, 1, 1)"
+        ],
+        "optionsEn": [
+          "(1, 0, 0)",
+          "(0, 1, 0)",
+          "(0, 0, 1)",
+          "(1, 1, 1)"
+        ],
+        "correctIndex": 0,
+        "explanation": "x-अक्ष के कोण α=0°, β=90°, γ=90° ⇒ (1, 0, 0)।",
+        "explanationEn": "Angles with axes are 0°, 90°, 90° ⇒ (1, 0, 0).",
+        "variants": [],
+        "chapterId": 11,
+        "chapterTitle": "त्रिविमीय ज्यामिति",
+        "chapterTitleEn": "Three Dimensional Geometry"
+      },
+      {
+        "id": "bseb-mathematics-2027-m74",
+        "year": "BSEB 2014, 2018, 2022, 2026",
+        "question": "यदि रेखाएँ (x−1)/2 = (y−2)/k = (z−3)/4 और (x−1)/3 = (y−2)/2 = (z−3)/(−2) लंबवत हों, तो k =",
+        "questionEn": "If lines with DRs (2, k, 4) and (3, 2, −2) are perpendicular, then k =",
+        "options": [
+          "1",
+          "−1",
+          "7",
+          "−7"
+        ],
+        "optionsEn": [
+          "1",
+          "−1",
+          "7",
+          "−7"
+        ],
+        "correctIndex": 0,
+        "explanation": "2(3) + 2k + 4(−2) = 0 ⇒ 2k − 2 = 0 ⇒ k = 1।",
+        "explanationEn": "2(3) + 2k − 8 = 0 ⇒ 2k = 2 ⇒ k = 1.",
+        "variants": [],
+        "chapterId": 11,
+        "chapterTitle": "त्रिविमीय ज्यामिति",
+        "chapterTitleEn": "Three Dimensional Geometry"
+      },
+      {
+        "id": "bseb-mathematics-2027-m75",
+        "year": "2027 Expected",
+        "question": "यदि किसी रेखा के दिक-कोसाइन (1/c, 1/c, 1/c) हों, तो c का मान होगा:",
+        "questionEn": "If direction cosines of a line are (1/c, 1/c, 1/c), then c =",
+        "options": [
+          "±√3",
+          "3",
+          "±3",
+          "1/√3"
+        ],
+        "optionsEn": [
+          "±√3",
+          "3",
+          "±3",
+          "1/√3"
+        ],
+        "correctIndex": 0,
+        "explanation": "3/c² = 1 ⇒ c = ±√3।",
+        "explanationEn": "3/c² = 1 ⇒ c = ±√3.",
+        "variants": [],
+        "chapterId": 11,
+        "chapterTitle": "त्रिविमीय ज्यामिति",
+        "chapterTitleEn": "Three Dimensional Geometry"
+      },
+      {
+        "id": "bseb-mathematics-2027-m76",
+        "year": "2027 Expected",
+        "question": "यदि P(A) = 1/3, P(B) = 1/4 और A, B स्वतंत्र हों, तो P(A ∩ B) =",
+        "questionEn": "If P(A) = 1/3, P(B) = 1/4 and A, B are independent, then P(A ∩ B) =",
+        "options": [
+          "1/12",
+          "7/12",
+          "1/7",
+          "0"
+        ],
+        "optionsEn": [
+          "1/12",
+          "7/12",
+          "1/7",
+          "0"
+        ],
+        "correctIndex": 0,
+        "explanation": "(1/3) × (1/4) = 1/12।",
+        "explanationEn": "(1/3) × (1/4) = 1/12.",
+        "variants": [],
+        "chapterId": 13,
+        "chapterTitle": "प्रायिकता",
+        "chapterTitleEn": "Probability"
+      },
+      {
+        "id": "bseb-mathematics-2027-m77",
+        "year": "BSEB 2023",
+        "question": "किसी घटना E के लिए P(E) + P(E') का मान होता है:",
+        "questionEn": "For any event E, P(E) + P(E') equals:",
+        "options": [
+          "1",
+          "0",
+          "−1",
+          "1/2"
+        ],
+        "optionsEn": [
+          "1",
+          "0",
+          "−1",
+          "1/2"
+        ],
+        "correctIndex": 0,
+        "explanation": "घटना होने व न होने की प्रायिकताओं का योग 1 होता है।",
+        "explanationEn": "Sum of probabilities of an event and its complement is 1.",
+        "variants": [],
+        "chapterId": 13,
+        "chapterTitle": "प्रायिकता",
+        "chapterTitleEn": "Probability"
+      },
+      {
+        "id": "bseb-mathematics-2027-m78",
+        "year": "BSEB 2015, 2019, 2023",
+        "variants": [],
+        "question": "∫ dx / (1 + x²) बराबर होता है:",
+        "questionEn": "∫ dx / (1 + x²) is equal to:",
+        "options": [
+          "tan⁻¹ x + C",
+          "sin⁻¹ x + C",
+          "log(1 + x²) + C",
+          "sec⁻¹ x + C"
+        ],
+        "optionsEn": [
+          "tan⁻¹ x + C",
+          "sin⁻¹ x + C",
+          "log(1 + x²) + C",
+          "sec⁻¹ x + C"
+        ],
+        "correctIndex": 0,
+        "explanation": "मानक समाकलन सूत्र: ∫dx/(1+x²) = tan⁻¹x + C।",
+        "explanationEn": "Standard integral formula: ∫dx/(1+x²) = tan⁻¹x + C.",
+        "chapterId": 7,
+        "chapterTitle": "समाकलन",
+        "chapterTitleEn": "Integrals"
+      },
+      {
+        "id": "bseb-mathematics-2027-m79",
+        "year": "BSEB 2021",
+        "variants": [],
+        "question": "∫ eˣ (cos x - sin x) dx बराबर है:",
+        "questionEn": "∫ eˣ (cos x - sin x) dx equals:",
+        "options": [
+          "eˣ cos x + C",
+          "eˣ sin x + C",
+          "-eˣ cos x + C",
+          "eˣ (cos x + sin x) + C"
+        ],
+        "optionsEn": [
+          "eˣ cos x + C",
+          "eˣ sin x + C",
+          "-eˣ cos x + C",
+          "eˣ (cos x + sin x) + C"
+        ],
+        "correctIndex": 0,
+        "explanation": "यहाँ f(x) = cos x तथा f'(x) = -sin x, अतः उत्तर eˣ cos x + C।",
+        "explanationEn": "Here f(x) = cos x and f'(x) = -sin x ⇒ eˣ cos x + C.",
+        "chapterId": 7,
+        "chapterTitle": "समाकलन",
+        "chapterTitleEn": "Integrals"
+      },
+      {
+        "id": "bseb-mathematics-2027-m80",
+        "year": "Expected 2027",
+        "variants": [],
+        "question": "यदि A = [[3, 0, 0], [0, 3, 0], [0, 0, 3]], तो |A| होगा:",
+        "questionEn": "If A = diag(3, 3, 3), then |A| is:",
+        "options": [
+          "27",
+          "9",
+          "3",
+          "0"
+        ],
+        "optionsEn": [
+          "27",
+          "9",
+          "3",
+          "0"
+        ],
+        "correctIndex": 0,
+        "explanation": "विकर्ण आव्यूह का सारणिक = विकर्ण अवयवों का गुणनफल = 3×3×3 = 27।",
+        "explanationEn": "Determinant of diagonal matrix = product of diagonal entries = 27.",
+        "chapterId": 4,
+        "chapterTitle": "सारणिक",
+        "chapterTitleEn": "Determinants"
+      },
+      {
+        "id": "bseb-mathematics-2027-m81",
+        "year": "BSEB 2016, 2020, 2024",
+        "question": "दीर्घवृत्त x²/16 + y²/9 = 1 का क्षेत्रफल है:",
+        "questionEn": "The area of the ellipse x²/16 + y²/9 = 1 is:",
+        "options": [
+          "12π वर्ग इकाई",
+          "144π वर्ग इकाई",
+          "7π वर्ग इकाई",
+          "25π वर्ग इकाई"
+        ],
+        "optionsEn": [
+          "12π sq. units",
+          "144π sq. units",
+          "7π sq. units",
+          "25π sq. units"
+        ],
+        "correctIndex": 0,
+        "explanation": "a = 4, b = 3 ⇒ क्षेत्रफल = πab = 12π।",
+        "explanationEn": "a = 4, b = 3 ⇒ Area = πab = 12π.",
+        "variants": [],
+        "chapterId": 8,
+        "chapterTitle": "समाकलनों के अनुप्रयोग",
+        "chapterTitleEn": "Application of Integrals"
+      },
+      {
+        "id": "bseb-mathematics-2027-m82",
+        "year": "BSEB 2013, 2017, 2021, 2025",
+        "variants": [],
+        "question": "d/dx (sin⁻¹ x + cos⁻¹ x) का मान होता है:",
+        "questionEn": "The value of d/dx (sin⁻¹ x + cos⁻¹ x) is:",
+        "options": [
+          "0",
+          "1",
+          "π / 2",
+          "2 / √(1 - x²)"
+        ],
+        "optionsEn": [
+          "0",
+          "1",
+          "π / 2",
+          "2 / √(1 - x²)"
+        ],
+        "correctIndex": 0,
+        "explanation": "sin⁻¹x + cos⁻¹x = π/2 (अचर), और अचर का अवकलज शून्य होता है।",
+        "explanationEn": "sin⁻¹x + cos⁻¹x = π/2 (constant), whose derivative is 0.",
+        "chapterId": 5,
+        "chapterTitle": "सांतत्य तथा अवकलनीयता",
+        "chapterTitleEn": "Continuity and Differentiability"
+      },
+      {
+        "id": "bseb-mathematics-2027-m83",
+        "year": "BSEB 2023",
+        "question": "अवकल समीकरण dy/dx + (2/x)y = x² का I.F. है:",
+        "questionEn": "The integrating factor of dy/dx + (2/x)y = x² is:",
+        "options": [
+          "x²",
+          "2x",
+          "1/x²",
+          "e^(2x)"
+        ],
+        "optionsEn": [
+          "x²",
+          "2x",
+          "1/x²",
+          "e^(2x)"
+        ],
+        "correctIndex": 0,
+        "explanation": "I.F. = e^(∫(2/x)dx) = e^(2 log x) = x²।",
+        "explanationEn": "I.F. = e^(∫(2/x)dx) = e^(2 log x) = x².",
+        "variants": [],
+        "chapterId": 9,
+        "chapterTitle": "अवकल समीकरण",
+        "chapterTitleEn": "Differential Equations"
+      },
+      {
+        "id": "bseb-mathematics-2027-m84",
+        "year": "2027 Expected",
+        "question": "अवकल समीकरण (d³y/dx³)² + (d²y/dx²)³ + dy/dx = 0 की कोटि व घात हैं:",
+        "questionEn": "Order and degree of (d³y/dx³)² + (d²y/dx²)³ + dy/dx = 0 are:",
+        "options": [
+          "कोटि = 3, घात = 2",
+          "कोटि = 2, घात = 3",
+          "कोटि = 3, घात = 3",
+          "कोटि = 3, घात = 1"
+        ],
+        "optionsEn": [
+          "Order = 3, Degree = 2",
+          "Order = 2, Degree = 3",
+          "Order = 3, Degree = 3",
+          "Order = 3, Degree = 1"
+        ],
+        "correctIndex": 0,
+        "explanation": "उच्चतम अवकलज d³y/dx³ की कोटि 3 व घातांक 2 है।",
+        "explanationEn": "Highest derivative is d³y/dx³ with order 3 and power 2.",
+        "variants": [],
+        "chapterId": 9,
+        "chapterTitle": "अवकल समीकरण",
+        "chapterTitleEn": "Differential Equations"
+      },
+      {
+        "id": "bseb-mathematics-2027-m85",
+        "year": "Expected 2027",
+        "variants": [],
+        "question": "d/dx (2 tan⁻¹ x) बराबर होता है:",
+        "questionEn": "d/dx (2 tan⁻¹ x) equals:",
+        "options": [
+          "2 / (1 + x²)",
+          "1 / (1 + x²)",
+          "2 / √(1 - x²)",
+          "-2 / (1 + x²)"
+        ],
+        "optionsEn": [
+          "2 / (1 + x²)",
+          "1 / (1 + x²)",
+          "2 / √(1 - x²)",
+          "-2 / (1 + x²)"
+        ],
+        "correctIndex": 0,
+        "explanation": "2 × 1/(1 + x²) = 2/(1 + x²) (तथा sin⁻¹[2x/(1+x²)] का भी यही अवकलज होता है)।",
+        "explanationEn": "2 × 1/(1+x²) = 2/(1+x²).",
+        "chapterId": 5,
+        "chapterTitle": "सांतत्य तथा अवकलनीयता",
+        "chapterTitleEn": "Continuity and Differentiability"
+      },
+      {
+        "id": "bseb-mathematics-2027-m86",
+        "year": "BSEB 2015, 2019, 2023",
+        "variants": [],
+        "question": "फलन f(x) = sin x + cos x का अधिकतम (उच्चिष्ठ) मान होता है:",
+        "questionEn": "The maximum value of f(x) = sin x + cos x is:",
+        "options": [
+          "√2",
+          "1",
+          "2",
+          "1 / √2"
+        ],
+        "optionsEn": [
+          "√2",
+          "1",
+          "2",
+          "1 / √2"
+        ],
+        "correctIndex": 0,
+        "explanation": "a sin x + b cos x का अधिकतम मान = √(a² + b²) = √(1² + 1²) = √2।",
+        "explanationEn": "Max value of a sin x + b cos x = √(a²+b²) = √2.",
+        "chapterId": 6,
+        "chapterTitle": "अवकलज के अनुप्रयोग",
+        "chapterTitleEn": "Applications of Derivatives"
+      },
+      {
+        "id": "bseb-mathematics-2027-m87",
+        "year": "BSEB 2015, 2019, 2023",
+        "question": "समतल 2x − 3y + 6z + 7 = 0 के अभिलंब के दिक-अनुपात हैं:",
+        "questionEn": "Direction ratios of the normal to plane 2x − 3y + 6z + 7 = 0 are:",
+        "options": [
+          "2, −3, 6",
+          "2, 3, 6",
+          "−2, −3, 6",
+          "2, −3, 7"
+        ],
+        "optionsEn": [
+          "2, −3, 6",
+          "2, 3, 6",
+          "−2, −3, 6",
+          "2, −3, 7"
+        ],
+        "correctIndex": 0,
+        "explanation": "x, y, z के गुणांक ही अभिलंब के दिक-अनुपात होते हैं।",
+        "explanationEn": "Coefficients of x, y, z are the direction ratios of the normal.",
+        "variants": [],
+        "chapterId": 11,
+        "chapterTitle": "त्रिविमीय ज्यामिति",
+        "chapterTitleEn": "Three Dimensional Geometry"
+      },
+      {
+        "id": "bseb-mathematics-2027-m88",
+        "year": "BSEB 2025",
+        "question": "î · (ĵ × k̂) + ĵ · (k̂ × î) + k̂ · (î × ĵ) का मान है:",
+        "questionEn": "The value of î · (ĵ × k̂) + ĵ · (k̂ × î) + k̂ · (î × ĵ) is:",
+        "options": [
+          "3",
+          "0",
+          "1",
+          "−1"
+        ],
+        "optionsEn": [
+          "3",
+          "0",
+          "1",
+          "−1"
+        ],
+        "correctIndex": 0,
+        "explanation": "î·î + ĵ·ĵ + k̂·k̂ = 1 + 1 + 1 = 3।",
+        "explanationEn": "î·î + ĵ·ĵ + k̂·k̂ = 1 + 1 + 1 = 3.",
+        "variants": [],
+        "chapterId": 10,
+        "chapterTitle": "सदिश बीजगणित",
+        "chapterTitleEn": "Vector Algebra"
+      },
+      {
+        "id": "bseb-mathematics-2027-m89",
+        "year": "BSEB 2021",
+        "variants": [],
+        "question": "दो संख्याएँ जिनका योग 24 है और गुणनफल अधिकतम हो, होंगी:",
+        "questionEn": "Two positive numbers whose sum is 24 and product is maximum are:",
+        "options": [
+          "12, 12",
+          "10, 14",
+          "8, 16",
+          "20, 4"
+        ],
+        "optionsEn": [
+          "12, 12",
+          "10, 14",
+          "8, 16",
+          "20, 4"
+        ],
+        "correctIndex": 0,
+        "explanation": "P = x(24 - x) ⇒ P' = 24 - 2x = 0 ⇒ x = 12, y = 12।",
+        "explanationEn": "P = x(24-x) is maximum at x = 12, y = 12.",
+        "chapterId": 6,
+        "chapterTitle": "अवकलज के अनुप्रयोग",
+        "chapterTitleEn": "Applications of Derivatives"
+      },
+      {
+        "id": "bseb-mathematics-2027-m90",
+        "year": "BSEB 2025",
+        "question": "अवकल समीकरण dy/dx = y/x का व्यापक हल है:",
+        "questionEn": "The general solution of dy/dx = y/x is:",
+        "options": [
+          "y = Cx",
+          "xy = C",
+          "y = x + C",
+          "y = Ce^x"
+        ],
+        "optionsEn": [
+          "y = Cx",
+          "xy = C",
+          "y = x + C",
+          "y = Ce^x"
+        ],
+        "correctIndex": 0,
+        "explanation": "dy/y = dx/x ⇒ log|y| = log|x| + log|C| ⇒ y = Cx।",
+        "explanationEn": "dy/y = dx/x ⇒ log|y| = log|x| + log|C| ⇒ y = Cx.",
+        "variants": [],
+        "chapterId": 9,
+        "chapterTitle": "अवकल समीकरण",
+        "chapterTitleEn": "Differential Equations"
+      },
+      {
+        "id": "bseb-mathematics-2027-m91",
+        "year": "BSEB 2025",
+        "question": "अक्षों से समान कोण बनाने वाली रेखा की दिक-कोज्याएँ होती हैं:",
+        "questionEn": "Direction cosines of a line equally inclined to all coordinate axes are:",
+        "options": [
+          "±1/√3, ±1/√3, ±1/√3",
+          "1/3, 1/3, 1/3",
+          "1, 1, 1",
+          "1/√2, 1/√2, 0"
+        ],
+        "optionsEn": [
+          "±1/√3, ±1/√3, ±1/√3",
+          "1/3, 1/3, 1/3",
+          "1, 1, 1",
+          "1/√2, 1/√2, 0"
+        ],
+        "correctIndex": 0,
+        "explanation": "l² + l² + l² = 1 ⇒ 3l² = 1 ⇒ l = ±1/√3।",
+        "explanationEn": "3l² = 1 ⇒ l = ±1/√3.",
+        "variants": [],
+        "chapterId": 11,
+        "chapterTitle": "त्रिविमीय ज्यामिति",
+        "chapterTitleEn": "Three Dimensional Geometry"
+      },
+      {
+        "id": "bseb-mathematics-2027-m92",
+        "year": "BSEB 2016, 2020, 2024",
+        "question": "असमिका x ≥ 0, y ≥ 0 द्वारा निरूपित क्षेत्र है:",
+        "questionEn": "The region represented by x ≥ 0, y ≥ 0 is:",
+        "options": [
+          "प्रथम चतुर्थांश",
+          "द्वितीय चतुर्थांश",
+          "तृतीय चतुर्थांश",
+          "चतुर्थ चतुर्थांश"
+        ],
+        "optionsEn": [
+          "First quadrant",
+          "Second quadrant",
+          "Third quadrant",
+          "Fourth quadrant"
+        ],
+        "correctIndex": 0,
+        "explanation": "दोनों धनात्मक होने पर प्रथम चतुर्थांश।",
+        "explanationEn": "Both x and y non-negative gives the first quadrant.",
+        "variants": [],
+        "chapterId": 12,
+        "chapterTitle": "रैखिक प्रोग्रामन",
+        "chapterTitleEn": "Linear Programming"
+      },
+      {
+        "id": "bseb-mathematics-2027-m93",
+        "year": "BSEB 2013, 2017, 2021, 2025",
+        "question": "यदि किसी रेखा के दिक-अनुपात 2, −1, −2 हों, तो उसकी दिक-कोज्याएँ हैं:",
+        "questionEn": "If direction ratios of a line are 2, −1, −2, its direction cosines are:",
+        "options": [
+          "2/3, −1/3, −2/3",
+          "2, −1, −2",
+          "2/9, −1/9, −2/9",
+          "1/3, 1/3, 1/3"
+        ],
+        "optionsEn": [
+          "2/3, −1/3, −2/3",
+          "2, −1, −2",
+          "2/9, −1/9, −2/9",
+          "1/3, 1/3, 1/3"
+        ],
+        "correctIndex": 0,
+        "explanation": "√(4 + 1 + 4) = 3 से भाग देने पर 2/3, −1/3, −2/3।",
+        "explanationEn": "Dividing by √(4 + 1 + 4) = 3 gives 2/3, −1/3, −2/3.",
+        "variants": [],
+        "chapterId": 11,
+        "chapterTitle": "त्रिविमीय ज्यामिति",
+        "chapterTitleEn": "Three Dimensional Geometry"
+      },
+      {
+        "id": "bseb-mathematics-2027-m94",
+        "year": "BSEB 2013, 2017, 2021, 2025",
+        "question": "वृत्त x² + y² = 16 से घिरे क्षेत्र का क्षेत्रफल है:",
+        "questionEn": "The area enclosed by the circle x² + y² = 16 is:",
+        "options": [
+          "16π वर्ग इकाई",
+          "4π वर्ग इकाई",
+          "8π वर्ग इकाई",
+          "32π वर्ग इकाई"
+        ],
+        "optionsEn": [
+          "16π sq. units",
+          "4π sq. units",
+          "8π sq. units",
+          "32π sq. units"
+        ],
+        "correctIndex": 0,
+        "explanation": "यहाँ a² = 16 ⇒ क्षेत्रफल = πa² = 16π वर्ग इकाई।",
+        "explanationEn": "Here a² = 16 ⇒ Area = πa² = 16π sq. units.",
+        "variants": [],
+        "chapterId": 8,
+        "chapterTitle": "समाकलनों के अनुप्रयोग",
+        "chapterTitleEn": "Application of Integrals"
+      },
+      {
+        "id": "bseb-mathematics-2027-m95",
+        "year": "BSEB 2015, 2019, 2023",
+        "question": "प्रथम चतुर्थांश में वक्र y = sin x और x-अक्ष (x = 0 से x = π तक) से घिरा क्षेत्रफल है:",
+        "questionEn": "Area bounded by y = sin x and x-axis from x = 0 to x = π is:",
+        "options": [
+          "2 वर्ग इकाई",
+          "1 वर्ग इकाई",
+          "0 वर्ग इकाई",
+          "π वर्ग इकाई"
+        ],
+        "optionsEn": [
+          "2 sq. units",
+          "1 sq. units",
+          "0 sq. units",
+          "π sq. units"
+        ],
+        "correctIndex": 0,
+        "explanation": "∫₀^π sin x dx = [−cos x]₀^π = −(−1 − 1) = 2।",
+        "explanationEn": "∫₀^π sin x dx = [−cos x]₀^π = −(−1 − 1) = 2.",
+        "variants": [],
+        "chapterId": 8,
+        "chapterTitle": "समाकलनों के अनुप्रयोग",
+        "chapterTitleEn": "Application of Integrals"
+      },
+      {
+        "id": "bseb-mathematics-2027-m96",
+        "year": "BSEB 2015, 2019, 2023",
+        "question": "व्यवरोधों x + 2y ≤ 8, x ≥ 0, y ≥ 0 के अंतर्गत Z = 5x + 7y का अधिकतम मान है:",
+        "questionEn": "Maximize Z = 5x + 7y subject to x + 2y ≤ 8, x ≥ 0, y ≥ 0:",
+        "options": [
+          "40",
+          "28",
+          "56",
+          "0"
+        ],
+        "optionsEn": [
+          "40",
+          "28",
+          "56",
+          "0"
+        ],
+        "correctIndex": 0,
+        "explanation": "कोनीय बिंदु (8,0) पर Z = 40 और (0,4) पर Z = 28 ⇒ अधिकतम = 40।",
+        "explanationEn": "At (8,0), Z = 40; at (0,4), Z = 28 ⇒ max = 40.",
+        "variants": [],
+        "chapterId": 12,
+        "chapterTitle": "रैखिक प्रोग्रामन",
+        "chapterTitleEn": "Linear Programming"
+      },
+      {
+        "id": "bseb-mathematics-2027-m97",
+        "year": "BSEB 2014, 2018, 2022, 2026",
+        "variants": [],
+        "question": "फलन f(x) = x² - 4x + 6 किस अंतराल में निरंतर वर्धमान (Strictly Increasing) है?",
+        "questionEn": "The function f(x) = x² - 4x + 6 is strictly increasing on:",
+        "options": [
+          "(2, ∞)",
+          "(-∞, 2)",
+          "(-∞, ∞)",
+          "(0, 2)"
+        ],
+        "optionsEn": [
+          "(2, ∞)",
+          "(-∞, 2)",
+          "(-∞, ∞)",
+          "(0, 2)"
+        ],
+        "correctIndex": 0,
+        "explanation": "f'(x) = 2x - 4 > 0 ⇒ x > 2, अर्थात् (2, ∞)।",
+        "explanationEn": "f'(x) = 2x - 4 > 0 ⇒ x > 2, i.e., (2, ∞).",
+        "chapterId": 6,
+        "chapterTitle": "अवकलज के अनुप्रयोग",
+        "chapterTitleEn": "Applications of Derivatives"
+      },
+      {
+        "id": "bseb-mathematics-2027-m98",
+        "year": "BSEB 2025",
+        "variants": [],
+        "question": "∫ sec x dx बराबर होता है:",
+        "questionEn": "∫ sec x dx is equal to:",
+        "options": [
+          "log |sec x + tan x| + C",
+          "sec x tan x + C",
+          "log |sin x| + C",
+          "tan x + C"
+        ],
+        "optionsEn": [
+          "log |sec x + tan x| + C",
+          "sec x tan x + C",
+          "log |sin x| + C",
+          "tan x + C"
+        ],
+        "correctIndex": 0,
+        "explanation": "मानक सूत्र: ∫ sec x dx = log|sec x + tan x| + C।",
+        "explanationEn": "Standard formula: ∫ sec x dx = log|sec x + tan x| + C.",
+        "chapterId": 7,
+        "chapterTitle": "समाकलन",
+        "chapterTitleEn": "Integrals"
+      },
+      {
+        "id": "bseb-mathematics-2027-m99",
+        "year": "BSEB 2021",
+        "question": "परवलय y² = 4x और x² = 4y के बीच घिरे क्षेत्र का क्षेत्रफल है:",
+        "questionEn": "The area bounded between parabolas y² = 4x and x² = 4y is:",
+        "options": [
+          "16/3 वर्ग इकाई",
+          "8/3 वर्ग इकाई",
+          "4/3 वर्ग इकाई",
+          "32/3 वर्ग इकाई"
+        ],
+        "optionsEn": [
+          "16/3 sq. units",
+          "8/3 sq. units",
+          "4/3 sq. units",
+          "32/3 sq. units"
+        ],
+        "correctIndex": 0,
+        "explanation": "सूत्र 16a²/3 में a = 1 रखने पर 16/3 वर्ग इकाई।",
+        "explanationEn": "Putting a = 1 in 16a²/3 gives 16/3 sq. units.",
+        "variants": [],
+        "chapterId": 8,
+        "chapterTitle": "समाकलनों के अनुप्रयोग",
+        "chapterTitleEn": "Application of Integrals"
+      },
+      {
+        "id": "bseb-mathematics-2027-m100",
+        "year": "BSEB 2021",
+        "variants": [],
+        "question": "यदि y = xˣ हो, तो dy/dx बराबर है:",
+        "questionEn": "If y = xˣ, then dy/dx equals:",
+        "options": [
+          "xˣ (1 + log x)",
+          "x · x^(x-1)",
+          "xˣ log x",
+          "xˣ (1 - log x)"
+        ],
+        "optionsEn": [
+          "xˣ (1 + log x)",
+          "x · x^(x-1)",
+          "xˣ log x",
+          "xˣ (1 - log x)"
+        ],
+        "correctIndex": 0,
+        "explanation": "log y = x log x ⇒ (1/y)dy/dx = 1 + log x ⇒ dy/dx = xˣ(1 + log x)।",
+        "explanationEn": "Logarithmic differentiation yields xˣ(1 + log x).",
+        "chapterId": 5,
+        "chapterTitle": "सांतत्य तथा अवकलनीयता",
+        "chapterTitleEn": "Continuity and Differentiability"
+      }
+    ],
+    "shortQuestions": [
+      {
+        "chapterId": 7,
+        "chapterTitle": "समाकलन",
+        "chapterTitleEn": "Integrals",
+        "year": "2027 High-Probability",
+        "marks": 2,
+        "question": "मान ज्ञात करें: ∫ eˣ (tan⁻¹x + 1/(1 + x²)) dx",
+        "questionEn": "Evaluate: ∫ eˣ (tan⁻¹x + 1/(1 + x²)) dx",
+        "answerPoints": [
+          "मानक सूत्र ∫ eˣ [f(x) + f′(x)] dx = eˣ·f(x) + C का प्रयोग करें।",
+          "यहाँ f(x) = tan⁻¹x ⇒ f′(x) = 1/(1 + x²), अतः उत्तर = eˣ·tan⁻¹x + C।"
+        ],
+        "answerPointsEn": [
+          "Use the standard formula ∫ eˣ [f(x) + f′(x)] dx = eˣ·f(x) + C.",
+          "Here f(x) = tan⁻¹x and f′(x) = 1/(1 + x²), hence the answer is eˣ·tan⁻¹x + C."
+        ],
+        "id": "bseb-mathematics-2027-s1"
+      },
+      {
+        "chapterId": 10,
+        "chapterTitle": "सदिश बीजगणित",
+        "chapterTitleEn": "Vector Algebra",
+        "year": "2027 High-Probability",
+        "marks": 2,
+        "question": "सदिश a⃗ = 2î + 3ĵ + 2k̂ का सदिश b⃗ = î + 2ĵ + k̂ पर प्रक्षेप (Projection) ज्ञात करें।",
+        "questionEn": "Find the projection of vector a⃗ = 2î + 3ĵ + 2k̂ on vector b⃗ = î + 2ĵ + k̂.",
+        "answerPoints": [
+          "प्रक्षेप = (a⃗ · b⃗) / |b⃗| = (2×1 + 3×2 + 2×1) / √(1² + 2² + 1²)।",
+          "अतः प्रक्षेप = (2 + 6 + 2) / √6 = 10 / √6 = (5√6) / 3।"
+        ],
+        "answerPointsEn": [
+          "Projection = (a⃗ · b⃗) / |b⃗| = (2×1 + 3×2 + 2×1) / √(1² + 2² + 1²).",
+          "Thus Projection = 10 / √6 = (5√6) / 3."
+        ],
+        "id": "bseb-mathematics-2027-s2"
+      },
+      {
+        "id": "bseb-mathematics-2027-s3",
+        "year": "BSEB 2012, 2016, 2020, 2024",
+        "variants": [],
+        "question": "यदि f(x) = cos x तथा g(x) = 3x² हो, तो सिद्ध करें कि gof ≠ fog।",
+        "questionEn": "If f(x) = cos x and g(x) = 3x², prove that gof ≠ fog.",
+        "answerPoints": [
+          "(gof)(x) = g(f(x)) = g(cos x) = 3 cos²x।",
+          "(fog)(x) = f(g(x)) = f(3x²) = cos(3x²)। चूँकि 3 cos²x ≠ cos(3x²), अतः gof ≠ fog।"
+        ],
+        "answerPointsEn": [
+          "(gof)(x) = g(cos x) = 3 cos²x.",
+          "(fog)(x) = f(3x²) = cos(3x²). Since 3 cos²x ≠ cos(3x²), gof ≠ fog."
+        ],
+        "chapterId": 1,
+        "chapterTitle": "संबंध एवं फलन",
+        "chapterTitleEn": "Relations and Functions",
+        "source": "NCERT Exemplar",
+        "difficulty": "Easy"
+      },
+      {
+        "id": "bseb-mathematics-2027-s4",
+        "year": "BSEB 2014, 2018, 2022, 2025",
+        "variants": [],
+        "question": "सिद्ध करें कि पूर्णांकों के समुच्चय Z पर संबंध R = {(a, b) : 2, (a - b) को विभाजित करता है} एक तुल्यता संबंध है।",
+        "questionEn": "Prove that relation R = {(a, b) : 2 divides (a - b)} on Z is an equivalence relation.",
+        "answerPoints": [
+          "स्वतुल्य: a - a = 0 जो 2 से विभाज्य है। सममित: यदि 2|(a-b) तो 2|(b-a)। संक्रामक: 2|(a-b) व 2|(b-c) ⇒ 2|[(a-b)+(b-c)] = 2|(a-c)। अतः तुल्यता संबंध है।"
+        ],
+        "answerPointsEn": [
+          "Reflexive: 2 divides a-a=0. Symmetric: 2|(a-b) ⇒ 2|(b-a). Transitive: 2|(a-b) & 2|(b-c) ⇒ 2|(a-c). Hence equivalence relation."
+        ],
+        "chapterId": 1,
+        "chapterTitle": "संबंध एवं फलन",
+        "chapterTitleEn": "Relations and Functions",
+        "source": "BSEB PYQ Bank",
+        "difficulty": "Medium"
+      },
+      {
+        "id": "bseb-mathematics-2027-s5",
+        "year": "BSEB 2015, 2019, 2023",
+        "variants": [],
+        "question": "द्विआधारी संक्रिया a * b = ab / 4 (Q⁺ पर) का तत्समक अवयव (Identity) एवं 3 का प्रतिलोम ज्ञात करें।",
+        "questionEn": "Find the identity element and inverse of 3 for binary operation a * b = ab/4 on Q⁺.",
+        "answerPoints": [
+          "तत्समक: a * e = a ⇒ ae/4 = a ⇒ e = 4। प्रतिलोम: 3 * x = 4 ⇒ 3x/4 = 4 ⇒ x = 16/3।"
+        ],
+        "answerPointsEn": [
+          "Identity: ae/4 = a ⇒ e = 4. Inverse of 3: 3x/4 = 4 ⇒ x = 16/3."
+        ],
+        "chapterId": 1,
+        "chapterTitle": "संबंध एवं फलन",
+        "chapterTitleEn": "Relations and Functions",
+        "source": "Board High-Yield",
+        "difficulty": "Hard"
+      },
+      {
+        "id": "bseb-mathematics-2027-s6",
+        "year": "BSEB 2022",
+        "variants": [],
+        "question": "जाँच करें कि फलन f : R → R, f(x) = x² एकैकी है या नहीं।",
+        "questionEn": "Check whether f : R → R defined by f(x) = x² is one-one.",
+        "answerPoints": [
+          "यहाँ f(2) = 4 तथा f(-2) = 4, परंतु 2 ≠ -2। अतः f(x) = x² एकैकी (One-one) नहीं है (यह बहु-एकैकी है)।"
+        ],
+        "answerPointsEn": [
+          "Here f(2) = 4 and f(-2) = 4 while 2 ≠ -2; therefore f(x) = x² is NOT one-one."
+        ],
+        "chapterId": 1,
+        "chapterTitle": "संबंध एवं फलन",
+        "chapterTitleEn": "Relations and Functions",
+        "source": "NCERT Exemplar",
+        "difficulty": "Easy"
+      },
+      {
+        "id": "bseb-mathematics-2027-s7",
+        "year": "Expected 2027",
+        "variants": [],
+        "question": "यदि a * b = a + b + ab (R - {-1} पर), तो तत्समक अवयव e ज्ञात करें।",
+        "questionEn": "Find the identity element e for a * b = a + b + ab on R - {-1}.",
+        "answerPoints": [
+          "a * e = a ⇒ a + e + ae = a ⇒ e(1 + a) = 0 ⇒ e = 0।"
+        ],
+        "answerPointsEn": [
+          "a + e + ae = a ⇒ e(1 + a) = 0 ⇒ e = 0."
+        ],
+        "chapterId": 1,
+        "chapterTitle": "संबंध एवं फलन",
+        "chapterTitleEn": "Relations and Functions",
+        "source": "BSEB PYQ Bank",
+        "difficulty": "Medium"
+      },
+      {
+        "id": "bseb-mathematics-2027-s8",
+        "year": "BSEB 2012, 2016, 2020, 2024",
+        "variants": [],
+        "question": "सिद्ध करें कि tan⁻¹(1/2) + tan⁻¹(1/3) = π / 4।",
+        "questionEn": "Prove that tan⁻¹(1/2) + tan⁻¹(1/3) = π/4.",
+        "answerPoints": [
+          "LHS = tan⁻¹[(1/2 + 1/3) / (1 - 1/6)] = tan⁻¹[(5/6) / (5/6)] = tan⁻¹(1) = π/4 = RHS।"
+        ],
+        "answerPointsEn": [
+          "LHS = tan⁻¹[(1/2 + 1/3)/(1 - 1/6)] = tan⁻¹(1) = π/4 = RHS."
+        ],
+        "chapterId": 2,
+        "chapterTitle": "प्रतिलोम त्रिकोणमितीय फलन",
+        "chapterTitleEn": "Inverse Trigonometric Functions",
+        "source": "Board High-Yield",
+        "difficulty": "Hard"
+      },
+      {
+        "id": "bseb-mathematics-2027-s9",
+        "year": "BSEB 2014, 2018, 2022, 2025",
+        "variants": [],
+        "question": "सिद्ध करें कि 2 tan⁻¹(1/2) + tan⁻¹(1/7) = tan⁻¹(31/17)।",
+        "questionEn": "Prove that 2 tan⁻¹(1/2) + tan⁻¹(1/7) = tan⁻¹(31/17).",
+        "answerPoints": [
+          "2 tan⁻¹(1/2) = tan⁻¹[(2×1/2)/(1-1/4)] = tan⁻¹(4/3)। अब tan⁻¹(4/3) + tan⁻¹(1/7) = tan⁻¹[(4/3 + 1/7)/(1 - 4/21)] = tan⁻¹(31/17)।"
+        ],
+        "answerPointsEn": [
+          "2 tan⁻¹(1/2) = tan⁻¹(4/3). Then tan⁻¹(4/3) + tan⁻¹(1/7) = tan⁻¹[(31/21)/(17/21)] = tan⁻¹(31/17)."
+        ],
+        "chapterId": 2,
+        "chapterTitle": "प्रतिलोम त्रिकोणमितीय फलन",
+        "chapterTitleEn": "Inverse Trigonometric Functions",
+        "source": "NCERT Exemplar",
+        "difficulty": "Easy"
+      },
+      {
+        "id": "bseb-mathematics-2027-s10",
+        "year": "BSEB 2015, 2019, 2023",
+        "variants": [],
+        "question": "tan⁻¹[√((1 - cos x)/(1 + cos x))] को सरलतम रूप में लिखें।",
+        "questionEn": "Write tan⁻¹[√((1 - cos x)/(1 + cos x))] in simplest form.",
+        "answerPoints": [
+          "1 - cos x = 2 sin²(x/2) तथा 1 + cos x = 2 cos²(x/2) ⇒ √(tan²(x/2)) = tan(x/2) ⇒ tan⁻¹(tan(x/2)) = x / 2।"
+        ],
+        "answerPointsEn": [
+          "1 - cos x = 2 sin²(x/2) and 1 + cos x = 2 cos²(x/2) ⇒ tan⁻¹(tan(x/2)) = x/2."
+        ],
+        "chapterId": 2,
+        "chapterTitle": "प्रतिलोम त्रिकोणमितीय फलन",
+        "chapterTitleEn": "Inverse Trigonometric Functions",
+        "source": "BSEB PYQ Bank",
+        "difficulty": "Medium"
+      },
+      {
+        "id": "bseb-mathematics-2027-s11",
+        "year": "BSEB 2022",
+        "variants": [],
+        "question": "सिद्ध करें कि sin⁻¹(3/5) - sin⁻¹(8/17) = cos⁻¹(84/85)।",
+        "questionEn": "Prove that sin⁻¹(3/5) - sin⁻¹(8/17) = cos⁻¹(84/85).",
+        "answerPoints": [
+          "माना A = sin⁻¹(3/5) ⇒ cos A = 4/5; B = sin⁻¹(8/17) ⇒ cos B = 15/17। cos(A-B) = cos A cos B + sin A sin B = (4/5)(15/17) + (3/5)(8/17) = 84/85 ⇒ A - B = cos⁻¹(84/85)।"
+        ],
+        "answerPointsEn": [
+          "Let A = sin⁻¹(3/5) ⇒ cos A = 4/5; B = sin⁻¹(8/17) ⇒ cos B = 15/17. cos(A-B) = (60+24)/85 = 84/85 ⇒ A - B = cos⁻¹(84/85)."
+        ],
+        "chapterId": 2,
+        "chapterTitle": "प्रतिलोम त्रिकोणमितीय फलन",
+        "chapterTitleEn": "Inverse Trigonometric Functions",
+        "source": "Board High-Yield",
+        "difficulty": "Hard"
+      },
+      {
+        "id": "bseb-mathematics-2027-s12",
+        "year": "Expected 2027",
+        "variants": [],
+        "question": "सिद्ध करें कि 3 sin⁻¹ x = sin⁻¹(3x - 4x³)।",
+        "questionEn": "Prove that 3 sin⁻¹ x = sin⁻¹(3x - 4x³).",
+        "answerPoints": [
+          "माना sin⁻¹x = θ ⇒ x = sin θ। sin 3θ = 3 sin θ - 4 sin³θ = 3x - 4x³ ⇒ 3θ = sin⁻¹(3x - 4x³) ⇒ 3 sin⁻¹x = sin⁻¹(3x - 4x³)।"
+        ],
+        "answerPointsEn": [
+          "Let θ = sin⁻¹x ⇒ x = sin θ. sin 3θ = 3x - 4x³ ⇒ 3 sin⁻¹x = sin⁻¹(3x - 4x³)."
+        ],
+        "chapterId": 2,
+        "chapterTitle": "प्रतिलोम त्रिकोणमितीय फलन",
+        "chapterTitleEn": "Inverse Trigonometric Functions",
+        "source": "NCERT Exemplar",
+        "difficulty": "Easy"
+      },
+      {
+        "id": "bseb-mathematics-2027-s13",
+        "year": "BSEB 2012, 2016, 2020, 2024",
+        "variants": [],
+        "question": "यदि A = [[2, 4], [3, 2]] तथा B = [[1, 3], [-2, 5]], तो AB एवं BA ज्ञात करें।",
+        "questionEn": "If A = [[2, 4], [3, 2]] and B = [[1, 3], [-2, 5]], find AB and BA.",
+        "answerPoints": [
+          "AB = [[2-8, 6+20], [3-4, 9+10]] = [[-6, 26], [-1, 19]]।",
+          "BA = [[2+9, 4+6], [-4+15, -8+10]] = [[11, 10], [11, 2]] (अतः AB ≠ BA)।"
+        ],
+        "answerPointsEn": [
+          "AB = [[-6, 26], [-1, 19]].",
+          "BA = [[11, 10], [11, 2]] (showing AB ≠ BA)."
+        ],
+        "chapterId": 3,
+        "chapterTitle": "आव्यूह",
+        "chapterTitleEn": "Matrices",
+        "source": "BSEB PYQ Bank",
+        "difficulty": "Medium"
+      },
+      {
+        "id": "bseb-mathematics-2027-s14",
+        "year": "BSEB 2014, 2018, 2022, 2025",
+        "variants": [],
+        "question": "यदि X + Y = [[7, 0], [2, 5]] तथा X - Y = [[3, 0], [0, 3]], तो X और Y ज्ञात करें।",
+        "questionEn": "If X + Y = [[7, 0], [2, 5]] and X - Y = [[3, 0], [0, 3]], find X and Y.",
+        "answerPoints": [
+          "जोड़ने पर 2X = [[10, 0], [2, 8]] ⇒ X = [[5, 0], [1, 4]]। घटाने पर 2Y = [[4, 0], [2, 2]] ⇒ Y = [[2, 0], [1, 1]]।"
+        ],
+        "answerPointsEn": [
+          "Adding: 2X = [[10,0],[2,8]] ⇒ X = [[5,0],[1,4]]. Subtracting: 2Y = [[4,0],[2,2]] ⇒ Y = [[2,0],[1,1]]."
+        ],
+        "chapterId": 3,
+        "chapterTitle": "आव्यूह",
+        "chapterTitleEn": "Matrices",
+        "source": "Board High-Yield",
+        "difficulty": "Hard"
+      },
+      {
+        "id": "bseb-mathematics-2027-s15",
+        "year": "BSEB 2015, 2019, 2023",
+        "variants": [],
+        "question": "सिद्ध करें कि प्रत्येक वर्ग आव्यूह A के लिए (A + A') सममित तथा (A - A') विषम-सममित होता है।",
+        "questionEn": "Prove that for any square matrix A, (A + A') is symmetric and (A - A') is skew-symmetric.",
+        "answerPoints": [
+          "(A + A')' = A' + (A')' = A' + A = A + A' (सममित)। (A - A')' = A' - A = -(A - A') (विषम-सममित)।"
+        ],
+        "answerPointsEn": [
+          "(A + A')' = A' + A = (A + A') (symmetric). (A - A')' = A' - A = -(A - A') (skew-symmetric)."
+        ],
+        "chapterId": 3,
+        "chapterTitle": "आव्यूह",
+        "chapterTitleEn": "Matrices"
+      },
+      {
+        "id": "bseb-mathematics-2027-s16",
+        "year": "BSEB 2012, 2016, 2020, 2024",
+        "variants": [],
+        "question": "शीर्षों (1, 0), (6, 0) तथा (4, 3) वाले त्रिभुज का क्षेत्रफल सारणिक विधि से ज्ञात करें।",
+        "questionEn": "Find the area of the triangle with vertices (1, 0), (6, 0), and (4, 3) using determinants.",
+        "answerPoints": [
+          "Δ = ½ |1(0-3) - 0 + 1(18-0)| = ½ |-3 + 18| = 15/2 वर्ग इकाई।"
+        ],
+        "answerPointsEn": [
+          "Δ = ½ |1(0-3) + 1(18-0)| = 15/2 sq. units."
+        ],
+        "chapterId": 4,
+        "chapterTitle": "सारणिक",
+        "chapterTitleEn": "Determinants"
+      },
+      {
+        "id": "bseb-mathematics-2027-s17",
+        "year": "BSEB 2023",
+        "question": "सदिश a⃗ = î − 2ĵ + 2k̂ की दिशा में परिमाण 9 वाला सदिश ज्ञात करें।",
+        "questionEn": "Find a vector in the direction of a⃗ = î − 2ĵ + 2k̂ having magnitude 9.",
+        "answerPoints": [
+          "|a⃗| = √(1 + 4 + 4) = 3 ⇒ â = (î − 2ĵ + 2k̂)/3।",
+          "अभीष्ट सदिश = 9â = 3î − 6ĵ + 6k̂।"
+        ],
+        "answerPointsEn": [
+          "|a⃗| = √(1 + 4 + 4) = 3 ⇒ â = (î − 2ĵ + 2k̂)/3.",
+          "Required vector = 9â = 3î − 6ĵ + 6k̂."
+        ],
+        "variants": [],
+        "chapterId": 10,
+        "chapterTitle": "सदिश बीजगणित",
+        "chapterTitleEn": "Vector Algebra"
+      },
+      {
+        "id": "bseb-mathematics-2027-s18",
+        "year": "BSEB 2015, 2020, 2025",
+        "question": "यदि a⃗ + b⃗ + c⃗ = 0⃗ तथा |a⃗|=3, |b⃗|=5, |c⃗|=7 हों, तो a⃗ और b⃗ के बीच कोण ज्ञात करें।",
+        "questionEn": "If a⃗ + b⃗ + c⃗ = 0⃗ and |a⃗|=3, |b⃗|=5, |c⃗|=7, find the angle between a⃗ and b⃗.",
+        "answerPoints": [
+          "a⃗ + b⃗ = −c⃗ ⇒ दोनों ओर वर्ग करने पर: |a⃗|² + |b⃗|² + 2|a⃗||b⃗| cos θ = |c⃗|²।",
+          "9 + 25 + 30 cos θ = 49 ⇒ 30 cos θ = 15 ⇒ cos θ = 1/2 ⇒ θ = 60° (π/3)।"
+        ],
+        "answerPointsEn": [
+          "a⃗ + b⃗ = −c⃗ ⇒ squaring: |a⃗|² + |b⃗|² + 2|a⃗||b⃗| cos θ = |c⃗|².",
+          "9 + 25 + 30 cos θ = 49 ⇒ cos θ = 1/2 ⇒ θ = 60° (π/3)."
+        ],
+        "variants": [],
+        "chapterId": 10,
+        "chapterTitle": "सदिश बीजगणित",
+        "chapterTitleEn": "Vector Algebra"
+      },
+      {
+        "id": "bseb-mathematics-2027-s19",
+        "year": "BSEB 2017, 2022",
+        "question": "अवकल समीकरण sec²x tan y dx + sec²y tan x dy = 0 को हल करें।",
+        "questionEn": "Solve sec²x tan y dx + sec²y tan x dy = 0.",
+        "answerPoints": [
+          "tan x tan y से भाग देने पर: (sec²x / tan x) dx + (sec²y / tan y) dy = 0।",
+          "समाकलन पर: log|tan x| + log|tan y| = log C ⇒ tan x · tan y = C।"
+        ],
+        "answerPointsEn": [
+          "Dividing by tan x tan y: (sec²x / tan x) dx + (sec²y / tan y) dy = 0.",
+          "Integrating: log|tan x| + log|tan y| = log C ⇒ tan x · tan y = C."
+        ],
+        "variants": [],
+        "chapterId": 9,
+        "chapterTitle": "अवकल समीकरण",
+        "chapterTitleEn": "Differential Equations"
+      },
+      {
+        "id": "bseb-mathematics-2027-s20",
+        "year": "2027 Expected",
+        "question": "बिंदु (2, 5, −3) की समतल r⃗ · (6î − 3ĵ + 2k̂) = 4 से दूरी ज्ञात करें।",
+        "questionEn": "Find the distance of point (2, 5, −3) from plane r⃗ · (6î − 3ĵ + 2k̂) = 4.",
+        "answerPoints": [
+          "समतल: 6x − 3y + 2z − 4 = 0।",
+          "दूरी = |12 − 15 − 6 − 4| / √(36+9+4) = 13/7 इकाई।"
+        ],
+        "answerPointsEn": [
+          "Plane: 6x − 3y + 2z − 4 = 0.",
+          "Distance = |12 − 15 − 6 − 4| / 7 = 13/7 units."
+        ],
+        "variants": [],
+        "chapterId": 11,
+        "chapterTitle": "त्रिविमीय ज्यामिति",
+        "chapterTitleEn": "Three Dimensional Geometry"
+      },
+      {
+        "id": "bseb-mathematics-2027-s21",
+        "year": "BSEB 2022",
+        "variants": [],
+        "question": "वक्र y = x⁴ - 6x³ + 13x² - 10x + 5 के बिंदु (0, 5) पर स्पर्श रेखा का समीकरण ज्ञात करें।",
+        "questionEn": "Find equation of tangent to y = x⁴ - 6x³ + 13x² - 10x + 5 at (0, 5).",
+        "answerPoints": [
+          "dy/dx = 4x³ - 18x² + 26x - 10; (0,5) पर m = -10। समीकरण: y - 5 = -10(x - 0) ⇒ 10x + y = 5।"
+        ],
+        "answerPointsEn": [
+          "Slope at (0,5) is m = -10. Tangent: y - 5 = -10x ⇒ 10x + y = 5."
+        ],
+        "chapterId": 6,
+        "chapterTitle": "अवकलज के अनुप्रयोग",
+        "chapterTitleEn": "Applications of Derivatives"
+      },
+      {
+        "id": "bseb-mathematics-2027-s22",
+        "year": "BSEB 2015, 2019, 2023",
+        "variants": [],
+        "question": "अंतराल ज्ञात करें जिसमें f(x) = 2x³ - 3x² - 36x + 7 वर्धमान एवं ह्रासमान है।",
+        "questionEn": "Find intervals in which f(x) = 2x³ - 3x² - 36x + 7 is increasing or decreasing.",
+        "answerPoints": [
+          "f'(x) = 6(x² - x - 6) = 6(x - 3)(x + 2)। वर्धमान: (-∞, -2) ∪ (3, ∞); ह्रासमान: (-2, 3)।"
+        ],
+        "answerPointsEn": [
+          "f'(x) = 6(x-3)(x+2). Strictly increasing on (-∞, -2) ∪ (3, ∞); decreasing on (-2, 3)."
+        ],
+        "chapterId": 6,
+        "chapterTitle": "अवकलज के अनुप्रयोग",
+        "chapterTitleEn": "Applications of Derivatives"
+      },
+      {
+        "id": "bseb-mathematics-2027-s23",
+        "year": "BSEB 2014, 2019, 2024",
+        "question": "दो समतलों 2x + 3y + 4z = 4 और 4x + 6y + 8z = 12 के बीच की दूरी ज्ञात करें।",
+        "questionEn": "Find the distance between parallel planes 2x + 3y + 4z = 4 and 4x + 6y + 8z = 12.",
+        "answerPoints": [
+          "दूसरे समतल को 2 से भाग देने पर: 2x + 3y + 4z = 6।",
+          "समांतर समतलों के बीच दूरी = |d₂ − d₁| / √(a² + b² + c²) = |6 − 4| / √(4 + 9 + 16) = 2/√29।"
+        ],
+        "answerPointsEn": [
+          "Dividing second plane by 2: 2x + 3y + 4z = 6.",
+          "Distance = |6 − 4| / √(4 + 9 + 16) = 2/√29."
+        ],
+        "variants": [],
+        "chapterId": 11,
+        "chapterTitle": "त्रिविमीय ज्यामिति",
+        "chapterTitleEn": "Three Dimensional Geometry"
+      },
+      {
+        "id": "bseb-mathematics-2027-s24",
+        "year": "Expected 2027",
+        "variants": [],
+        "question": "सिद्ध करें कि |x, y, z; x², y², z²; yz, zx, xy| = (x-y)(y-z)(z-x)(xy+yz+zx)।",
+        "questionEn": "Prove det[[x, y, z], [x², y², z²], [yz, zx, xy]] = (x-y)(y-z)(z-x)(xy+yz+zx).",
+        "answerPoints": [
+          "C₁→C₁-C₂ व C₂→C₂-C₃ से (x-y)(y-z) बाहर निकालकर सरल करने पर अभीष्ट मान सिद्ध होता है।"
+        ],
+        "answerPointsEn": [
+          "Applying C₁→C₁-C₂ and C₂→C₂-C₃ factors (x-y)(y-z) and simplifies to (x-y)(y-z)(z-x)(xy+yz+zx)."
+        ],
+        "chapterId": 4,
+        "chapterTitle": "सारणिक",
+        "chapterTitleEn": "Determinants"
+      },
+      {
+        "id": "bseb-mathematics-2027-s25",
+        "year": "BSEB 2017, 2022",
+        "question": "वक्र y = cos x तथा x-अक्ष के बीच x = 0 से x = π तक घिरा क्षेत्रफल निकालें।",
+        "questionEn": "Find the area bounded by y = cos x and x-axis from x = 0 to x = π.",
+        "answerPoints": [
+          "[0, π/2] में cos x ≥ 0 तथा [π/2, π] में cos x ≤ 0।",
+          "A = ∫₀^(π/2) cos x dx + |∫_(π/2)^π cos x dx| = 1 + 1 = 2 वर्ग इकाई।"
+        ],
+        "answerPointsEn": [
+          "cos x ≥ 0 on [0, π/2] and cos x ≤ 0 on [π/2, π].",
+          "A = ∫₀^(π/2) cos x dx + |∫_(π/2)^π cos x dx| = 1 + 1 = 2 sq. units."
+        ],
+        "variants": [],
+        "chapterId": 8,
+        "chapterTitle": "समाकलनों के अनुप्रयोग",
+        "chapterTitleEn": "Application of Integrals"
+      },
+      {
+        "id": "bseb-mathematics-2027-s26",
+        "year": "BSEB 2022",
+        "variants": [],
+        "question": "k का मान ज्ञात करें यदि बिंदु (k, 2-2k), (-k+1, 2k) और (-4-k, 6-2k) संरेख हैं।",
+        "questionEn": "Find k if triangle area with vertices (k, 0), (4, 0), (0, 2) is 4 sq. units.",
+        "answerPoints": [
+          "½ |k(0-2) + 4(2-0) + 0| = 4 ⇒ |-2k + 8| = 8 ⇒ -2k + 8 = ±8 ⇒ k = 0 या k = 8।"
+        ],
+        "answerPointsEn": [
+          "½ |-2k + 8| = 4 ⇒ |-2k + 8| = 8 ⇒ k = 0 or k = 8."
+        ],
+        "chapterId": 4,
+        "chapterTitle": "सारणिक",
+        "chapterTitleEn": "Determinants"
+      },
+      {
+        "id": "bseb-mathematics-2027-s27",
+        "year": "2027 Expected",
+        "question": "प्रथम चतुर्थांश में वक्र y = x², x = 1, x = 2 व x-अक्ष से घिरा क्षेत्रफल निकालें।",
+        "questionEn": "Find the area in first quadrant bounded by y = x², x = 1, x = 2 and x-axis.",
+        "answerPoints": [
+          "A = ∫₁² x² dx = [x³/3]₁² = (8 − 1)/3 = 7/3 वर्ग इकाई।"
+        ],
+        "answerPointsEn": [
+          "A = ∫₁² x² dx = [x³/3]₁² = (8 − 1)/3 = 7/3 sq. units."
+        ],
+        "variants": [],
+        "chapterId": 8,
+        "chapterTitle": "समाकलनों के अनुप्रयोग",
+        "chapterTitleEn": "Application of Integrals"
+      },
+      {
+        "id": "bseb-mathematics-2027-s28",
+        "year": "BSEB 2014, 2019, 2024",
+        "question": "वक्र y² = 4x, y-अक्ष एवं रेखा y = 3 से घिरे क्षेत्र का क्षेत्रफल ज्ञात करें।",
+        "questionEn": "Find the area bounded by the curve y² = 4x, y-axis and the line y = 3.",
+        "answerPoints": [
+          "x = y²/4।",
+          "अभीष्ट क्षेत्रफल A = ∫₀³ x dy = (1/4) ∫₀³ y² dy।",
+          "A = (1/4) [y³/3]₀³ = 27/12 = 9/4 वर्ग इकाई।"
+        ],
+        "answerPointsEn": [
+          "x = y²/4.",
+          "Required area A = ∫₀³ x dy = (1/4) ∫₀³ y² dy.",
+          "A = (1/4) [y³/3]₀³ = 27/12 = 9/4 sq. units."
+        ],
+        "variants": [],
+        "chapterId": 8,
+        "chapterTitle": "समाकलनों के अनुप्रयोग",
+        "chapterTitleEn": "Application of Integrals"
+      },
+      {
+        "id": "bseb-mathematics-2027-s29",
+        "year": "BSEB 2014, 2018, 2022, 2025",
+        "variants": [],
+        "question": "अवकल का प्रयोग कर √25.3 का सन्निकट मान ज्ञात करें।",
+        "questionEn": "Using differentials, find the approximate value of √25.3.",
+        "answerPoints": [
+          "f(x) = √x, x = 25, Δx = 0.3। √25.3 ≈ √25 + [1/(2√25)] × 0.3 = 5 + 0.3/10 = 5.03।"
+        ],
+        "answerPointsEn": [
+          "With f(x)=√x, x=25, Δx=0.3: √25.3 ≈ 5 + 0.3/(2×5) = 5.03."
+        ],
+        "chapterId": 6,
+        "chapterTitle": "अवकलज के अनुप्रयोग",
+        "chapterTitleEn": "Applications of Derivatives"
+      },
+      {
+        "id": "bseb-mathematics-2027-s30",
+        "year": "Expected 2027",
+        "variants": [],
+        "question": "दो धनात्मक संख्याएँ ज्ञात करें जिनका योग 15 है और जिनके वर्गों का योग न्यूनतम हो।",
+        "questionEn": "Find two positive numbers whose sum is 15 and sum of squares is minimum.",
+        "answerPoints": [
+          "S = x² + (15-x)² ⇒ S' = 4x - 30 = 0 ⇒ x = 15/2, y = 15/2 (S'' = 4 > 0 न्यूनतम)।"
+        ],
+        "answerPointsEn": [
+          "S = x² + (15-x)² ⇒ S' = 4x - 30 = 0 ⇒ x = y = 15/2 (S'' = 4 > 0 minimum)."
+        ],
+        "chapterId": 6,
+        "chapterTitle": "अवकलज के अनुप्रयोग",
+        "chapterTitleEn": "Applications of Derivatives"
+      }
+    ],
+    "longQuestions": [
+      {
+        "chapterId": 12,
+        "chapterTitle": "रैखिक प्रोग्रामन",
+        "chapterTitleEn": "Linear Programming",
+        "year": "2027 High-Probability",
+        "marks": 5,
+        "question": "आलेखीय विधि से उद्देश्य फलन Z = 3x + 4y का अधिकतम मान ज्ञात करें, जबकि व्यवरोध x + y ≤ 4, x ≥ 0, y ≥ 0 हैं।",
+        "questionEn": "Maximize Z = 3x + 4y graphically subject to constraints x + y ≤ 4, x ≥ 0, y ≥ 0.",
+        "answerPoints": [
+          "रेखा x + y = 4 अक्षों को A(4, 0) तथा B(0, 4) पर काटती है।",
+          "मूल बिंदु (0, 0) पर 0 + 0 ≤ 4 सत्य है, अतः सुसंगत क्षेत्र (Feasible Region) प्रथम चतुर्थांश में त्रिभुज OAB है।",
+          "कोनीय बिंदु: O(0, 0), A(4, 0), B(0, 4)।",
+          "Z के मान: O(0, 0) पर Z = 0; A(4, 0) पर Z = 12; B(0, 4) पर Z = 16।",
+          "निष्कर्ष: Z का अधिकतम मान 16 बिंदु B(0, 4) पर प्राप्त होता है।"
+        ],
+        "answerPointsEn": [
+          "The line x + y = 4 intersects axes at A(4, 0) and B(0, 4).",
+          "Origin (0, 0) satisfies 0 + 0 ≤ 4, so the bounded feasible region is triangle OAB in the first quadrant.",
+          "Corner points: O(0, 0), A(4, 0), B(0, 4).",
+          "Objective values: Z(0,0) = 0, Z(4,0) = 12, Z(0,4) = 16.",
+          "Conclusion: Maximum value of Z is 16 at point (0, 4)."
+        ],
+        "id": "bseb-mathematics-2027-l1"
+      },
+      {
+        "id": "bseb-mathematics-2027-l2",
+        "year": "BSEB 2013, 2017, 2021, 2025",
+        "variants": [],
+        "question": "सिद्ध करें कि फलन f : R - {3} → R - {1}, f(x) = (x - 2)/(x - 3) एकैकी एवं आच्छादक है तथा इसका प्रतिलोम f⁻¹(x) ज्ञात करें।",
+        "questionEn": "Prove that f : R - {3} → R - {1} given by f(x) = (x - 2)/(x - 3) is bijective and find f⁻¹(x).",
+        "answerPoints": [
+          "एकैकी: (x₁-2)/(x₁-3) = (x₂-2)/(x₂-3) हल करने पर x₁ = x₂। आच्छादक: y = (x-2)/(x-3) ⇒ x = (3y-2)/(y-1) (y ≠ 1 के लिए सदैव परिभाषित)। अतः f⁻¹(x) = (3x - 2)/(x - 1)।"
+        ],
+        "answerPointsEn": [
+          "One-one: (x₁-2)/(x₁-3) = (x₂-2)/(x₂-3) simplifies to x₁ = x₂. Onto: y = (x-2)/(x-3) ⇒ x = (3y-2)/(y-1) ∈ R-{3} for all y ≠ 1. Thus f⁻¹(x) = (3x-2)/(x-1)."
+        ],
+        "chapterId": 1,
+        "chapterTitle": "संबंध एवं फलन",
+        "chapterTitleEn": "Relations and Functions",
+        "source": "NCERT Exemplar",
+        "difficulty": "Easy"
+      },
+      {
+        "id": "bseb-mathematics-2027-l3",
+        "year": "BSEB 2015, 2019, 2024",
+        "variants": [],
+        "question": "यदि f : R → R, f(x) = 4x + 3 द्वारा परिभाषित हो, तो सिद्ध करें कि f व्युत्क्रमणीय है और f⁻¹ ज्ञात करें।",
+        "questionEn": "If f : R → R is defined by f(x) = 4x + 3, prove that f is invertible and find f⁻¹.",
+        "answerPoints": [
+          "एकैकी: 4x₁+3 = 4x₂+3 ⇒ x₁ = x₂। आच्छादक: प्रत्येक y ∈ R हेतु x = (y-3)/4 ∈ R का अस्तित्व है ताकि f(x) = y। अतः f व्युत्क्रमणीय है व f⁻¹(y) = (y - 3)/4।"
+        ],
+        "answerPointsEn": [
+          "One-one: 4x₁+3 = 4x₂+3 ⇒ x₁ = x₂. Onto: For every y ∈ R, x = (y-3)/4 ∈ R satisfies f(x)=y. Hence invertible with f⁻¹(y) = (y-3)/4."
+        ],
+        "chapterId": 1,
+        "chapterTitle": "संबंध एवं फलन",
+        "chapterTitleEn": "Relations and Functions",
+        "source": "BSEB PYQ Bank",
+        "difficulty": "Medium"
+      },
+      {
+        "id": "bseb-mathematics-2027-l4",
+        "year": "Expected 2027",
+        "variants": [],
+        "question": "सिद्ध करें कि त्रिभुजों के समुच्चय T में सर्वांगसमता (Congruence) संबंध एक तुल्यता संबंध है।",
+        "questionEn": "Prove that the relation of congruence on the set T of all triangles is an equivalence relation.",
+        "answerPoints": [
+          "प्रत्येक त्रिभुज स्वयं के सर्वांगसम है (स्वतुल्य); यदि T₁ ≅ T₂ तो T₂ ≅ T₁ (सममित); यदि T₁ ≅ T₂ व T₂ ≅ T₃ तो T₁ ≅ T₃ (संक्रामक)। अतः यह तुल्यता संबंध है।"
+        ],
+        "answerPointsEn": [
+          "Every triangle is congruent to itself (reflexive); T₁≅T₂ ⇒ T₂≅T₁ (symmetric); T₁≅T₂ & T₂≅T₃ ⇒ T₁≅T₃ (transitive). Hence equivalence relation."
+        ],
+        "chapterId": 1,
+        "chapterTitle": "संबंध एवं फलन",
+        "chapterTitleEn": "Relations and Functions",
+        "source": "Board High-Yield",
+        "difficulty": "Hard"
+      },
+      {
+        "id": "bseb-mathematics-2027-l5",
+        "year": "BSEB 2013, 2017, 2021, 2025",
+        "variants": [],
+        "question": "सिद्ध करें कि tan⁻¹(1/5) + tan⁻¹(1/7) + tan⁻¹(1/3) + tan⁻¹(1/8) = π / 4।",
+        "questionEn": "Prove that tan⁻¹(1/5) + tan⁻¹(1/7) + tan⁻¹(1/3) + tan⁻¹(1/8) = π/4.",
+        "answerPoints": [
+          "पहला युग्म: tan⁻¹(1/5)+tan⁻¹(1/7) = tan⁻¹(12/34) = tan⁻¹(6/17)। दूसरा युग्म: tan⁻¹(1/3)+tan⁻¹(1/8) = tan⁻¹(11/23)। योग: tan⁻¹[(6/17 + 11/23)/(1 - 66/391)] = tan⁻¹(325/325) = tan⁻¹(1) = π/4।"
+        ],
+        "answerPointsEn": [
+          "Pair 1: tan⁻¹(6/17); Pair 2: tan⁻¹(11/23). Sum: tan⁻¹[(138+187)/(391-66)] = tan⁻¹(325/325) = tan⁻¹(1) = π/4."
+        ],
+        "chapterId": 2,
+        "chapterTitle": "प्रतिलोम त्रिकोणमितीय फलन",
+        "chapterTitleEn": "Inverse Trigonometric Functions",
+        "source": "NCERT Exemplar",
+        "difficulty": "Easy"
+      },
+      {
+        "id": "bseb-mathematics-2027-l6",
+        "year": "BSEB 2015, 2019, 2024",
+        "variants": [],
+        "question": "हल करें: tan⁻¹(2x) + tan⁻¹(3x) = π / 4 (x > 0)।",
+        "questionEn": "Solve for x > 0: tan⁻¹(2x) + tan⁻¹(3x) = π/4.",
+        "answerPoints": [
+          "tan⁻¹[(2x+3x)/(1-6x²)] = π/4 ⇒ 5x/(1-6x²) = 1 ⇒ 6x² + 5x - 1 = 0 ⇒ (6x-1)(x+1) = 0 ⇒ x = 1/6 (चूँकि x > 0)।"
+        ],
+        "answerPointsEn": [
+          "5x/(1-6x²) = tan(π/4) = 1 ⇒ 6x² + 5x - 1 = 0 ⇒ (6x-1)(x+1) = 0 ⇒ x = 1/6 (since x > 0)."
+        ],
+        "chapterId": 2,
+        "chapterTitle": "प्रतिलोम त्रिकोणमितीय फलन",
+        "chapterTitleEn": "Inverse Trigonometric Functions",
+        "source": "BSEB PYQ Bank",
+        "difficulty": "Medium"
+      },
+      {
+        "id": "bseb-mathematics-2027-l7",
+        "year": "Expected 2027",
+        "variants": [],
+        "question": "सिद्ध करें कि cot⁻¹[(√(1+sin x) + √(1-sin x)) / (√(1+sin x) - √(1-sin x))] = x / 2।",
+        "questionEn": "Prove that cot⁻¹[(√(1+sin x) + √(1-sin x)) / (√(1+sin x) - √(1-sin x))] = x/2.",
+        "answerPoints": [
+          "1 + sin x = (cos x/2 + sin x/2)² तथा 1 - sin x = (cos x/2 - sin x/2)²। मान रखने पर अंश = 2 cos(x/2), हर = 2 sin(x/2) ⇒ cot⁻¹(cot(x/2)) = x/2।"
+        ],
+        "answerPointsEn": [
+          "Writing 1±sin x = (cos x/2 ± sin x/2)² simplifies fraction to cot(x/2), yielding cot⁻¹(cot(x/2)) = x/2."
+        ],
+        "chapterId": 2,
+        "chapterTitle": "प्रतिलोम त्रिकोणमितीय फलन",
+        "chapterTitleEn": "Inverse Trigonometric Functions",
+        "source": "Board High-Yield",
+        "difficulty": "Hard"
+      },
+      {
+        "id": "bseb-mathematics-2027-l8",
+        "year": "BSEB 2015, 2019, 2025",
+        "question": "आलेखी विधि से न्यूनतमीकरण व अधिकतमीकरण करें: Z = 5x + 10y जबकि x + 2y ≤ 120, x + y ≥ 60, x − 2y ≥ 0, x ≥ 0, y ≥ 0।",
+        "questionEn": "Minimize and Maximize Z = 5x + 10y subject to x + 2y ≤ 120, x + y ≥ 60, x − 2y ≥ 0, x ≥ 0, y ≥ 0.",
+        "answer": "कोनीय बिंदु: A(60,0), B(120,0), C(60,30), D(40,20)।\n• A(60,0) पर Z = 300 (न्यूनतम)\n• B(120,0) पर Z = 600 (अधिकतम)\n• C(60,30) पर Z = 600 (अधिकतम)\n• D(40,20) पर Z = 400\nअतः न्यूनतम मान = 300 बिंदु (60,0) पर; अधिकतम मान = 600 रेखाखंड BC के सभी बिंदुओं पर।",
+        "answerEn": "Corner points: A(60,0), B(120,0), C(60,30), D(40,20).\n• A(60,0) → 300 (Minimum)\n• B(120,0) → 600 (Maximum)\n• C(60,30) → 600 (Maximum)\n• D(40,20) → 400\nMinimum Z = 300 at (60,0); Maximum Z = 600 at all points on segment joining (120,0) and (60,30).",
+        "variants": [],
+        "chapterId": 12,
+        "chapterTitle": "रैखिक प्रोग्रामन",
+        "chapterTitleEn": "Linear Programming"
+      }
+    ]
+  },
+  {
     "id": "bseb-mathematics-2026",
     "subjectId": "mathematics",
     "subjectHindi": "गणित",
@@ -1023,8 +4281,8 @@
         "id": "bseb-mathematics-2026-m41",
         "year": "BSEB 2015, 2019, 2023",
         "variants": [],
-        "question": "यदि A = [a_ij]_(m×n) एक वर्ग आव्यूह (Square Matrix) है, तो:",
-        "questionEn": "A matrix A = [a_ij]_(m×n) is a square matrix if:",
+        "question": "यदि A = [aᵢⱼ]_(m×n) एक वर्ग आव्यूह (Square Matrix) है, तो:",
+        "questionEn": "A matrix A = [aᵢⱼ]_(m×n) is a square matrix if:",
         "options": [
           "m = n",
           "m < n",
@@ -2363,8 +5621,8 @@
           "Any real number"
         ],
         "correctIndex": 0,
-        "explanation": "a_ii = -a_ii ⇒ 2a_ii = 0 ⇒ a_ii = 0।",
-        "explanationEn": "a_ii = -a_ii ⇒ 2a_ii = 0 ⇒ a_ii = 0.",
+        "explanation": "aᵢᵢ = -aᵢᵢ ⇒ 2a_ii = 0 ⇒ aᵢᵢ = 0।",
+        "explanationEn": "aᵢᵢ = -aᵢᵢ ⇒ 2a_ii = 0 ⇒ aᵢᵢ = 0.",
         "chapterId": 3,
         "chapterTitle": "आव्यूह",
         "chapterTitleEn": "Matrices"
@@ -4059,8 +7317,8 @@
           "Any real number"
         ],
         "correctIndex": 0,
-        "explanation": "a_ii = -a_ii ⇒ 2a_ii = 0 ⇒ a_ii = 0।",
-        "explanationEn": "a_ii = -a_ii ⇒ 2a_ii = 0 ⇒ a_ii = 0.",
+        "explanation": "aᵢᵢ = -aᵢᵢ ⇒ 2a_ii = 0 ⇒ aᵢᵢ = 0।",
+        "explanationEn": "aᵢᵢ = -aᵢᵢ ⇒ 2a_ii = 0 ⇒ aᵢᵢ = 0.",
         "chapterId": 3,
         "chapterTitle": "आव्यूह",
         "chapterTitleEn": "Matrices"
@@ -4334,8 +7592,8 @@
           "-3"
         ],
         "correctIndex": 0,
-        "explanation": "dy/dx = 4x + 3 cos x; x=0 पर m_T = 3 ⇒ अभिलंब प्रवणता = -1/3।",
-        "explanationEn": "m_T = 4(0) + 3(1) = 3 ⇒ slope of normal = -1/3.",
+        "explanation": "dy/dx = 4x + 3 cos x; x=0 पर mT = 3 ⇒ अभिलंब प्रवणता = -1/3।",
+        "explanationEn": "mT = 4(0) + 3(1) = 3 ⇒ slope of normal = -1/3.",
         "chapterId": 6,
         "chapterTitle": "अवकलज के अनुप्रयोग",
         "chapterTitleEn": "Applications of Derivatives"
@@ -7209,8 +10467,8 @@
           "Any real number"
         ],
         "correctIndex": 0,
-        "explanation": "a_ii = -a_ii ⇒ 2a_ii = 0 ⇒ a_ii = 0।",
-        "explanationEn": "a_ii = -a_ii ⇒ 2a_ii = 0 ⇒ a_ii = 0.",
+        "explanation": "aᵢᵢ = -aᵢᵢ ⇒ 2a_ii = 0 ⇒ aᵢᵢ = 0।",
+        "explanationEn": "aᵢᵢ = -aᵢᵢ ⇒ 2a_ii = 0 ⇒ aᵢᵢ = 0.",
         "chapterId": 3,
         "chapterTitle": "आव्यूह",
         "chapterTitleEn": "Matrices"
@@ -7344,8 +10602,8 @@
         "id": "bseb-mathematics-2024-m42",
         "year": "BSEB 2015, 2019, 2023",
         "variants": [],
-        "question": "यदि A = [a_ij]_(m×n) एक वर्ग आव्यूह (Square Matrix) है, तो:",
-        "questionEn": "A matrix A = [a_ij]_(m×n) is a square matrix if:",
+        "question": "यदि A = [aᵢⱼ]_(m×n) एक वर्ग आव्यूह (Square Matrix) है, तो:",
+        "questionEn": "A matrix A = [aᵢⱼ]_(m×n) is a square matrix if:",
         "options": [
           "m = n",
           "m < n",
@@ -7959,8 +11217,8 @@
           "-3"
         ],
         "correctIndex": 0,
-        "explanation": "dy/dx = 4x + 3 cos x; x=0 पर m_T = 3 ⇒ अभिलंब प्रवणता = -1/3।",
-        "explanationEn": "m_T = 4(0) + 3(1) = 3 ⇒ slope of normal = -1/3.",
+        "explanation": "dy/dx = 4x + 3 cos x; x=0 पर mT = 3 ⇒ अभिलंब प्रवणता = -1/3।",
+        "explanationEn": "mT = 4(0) + 3(1) = 3 ⇒ slope of normal = -1/3.",
         "chapterId": 6,
         "chapterTitle": "अवकलज के अनुप्रयोग",
         "chapterTitleEn": "Applications of Derivatives"
@@ -9482,8 +12740,8 @@
           "Any real number"
         ],
         "correctIndex": 0,
-        "explanation": "a_ii = -a_ii ⇒ 2a_ii = 0 ⇒ a_ii = 0।",
-        "explanationEn": "a_ii = -a_ii ⇒ 2a_ii = 0 ⇒ a_ii = 0.",
+        "explanation": "aᵢᵢ = -aᵢᵢ ⇒ 2a_ii = 0 ⇒ aᵢᵢ = 0।",
+        "explanationEn": "aᵢᵢ = -aᵢᵢ ⇒ 2a_ii = 0 ⇒ aᵢᵢ = 0.",
         "chapterId": 3,
         "chapterTitle": "आव्यूह",
         "chapterTitleEn": "Matrices"
@@ -9607,8 +12865,8 @@
           "-3"
         ],
         "correctIndex": 0,
-        "explanation": "dy/dx = 4x + 3 cos x; x=0 पर m_T = 3 ⇒ अभिलंब प्रवणता = -1/3।",
-        "explanationEn": "m_T = 4(0) + 3(1) = 3 ⇒ slope of normal = -1/3.",
+        "explanation": "dy/dx = 4x + 3 cos x; x=0 पर mT = 3 ⇒ अभिलंब प्रवणता = -1/3।",
+        "explanationEn": "mT = 4(0) + 3(1) = 3 ⇒ slope of normal = -1/3.",
         "chapterId": 6,
         "chapterTitle": "अवकलज के अनुप्रयोग",
         "chapterTitleEn": "Applications of Derivatives"
@@ -10292,8 +13550,8 @@
         "id": "bseb-mathematics-2023-m34",
         "year": "BSEB 2015, 2019, 2023",
         "variants": [],
-        "question": "यदि A = [a_ij]_(m×n) एक वर्ग आव्यूह (Square Matrix) है, तो:",
-        "questionEn": "A matrix A = [a_ij]_(m×n) is a square matrix if:",
+        "question": "यदि A = [aᵢⱼ]_(m×n) एक वर्ग आव्यूह (Square Matrix) है, तो:",
+        "questionEn": "A matrix A = [aᵢⱼ]_(m×n) is a square matrix if:",
         "options": [
           "m = n",
           "m < n",
@@ -13517,8 +16775,8 @@
           "Any real number"
         ],
         "correctIndex": 0,
-        "explanation": "a_ii = -a_ii ⇒ 2a_ii = 0 ⇒ a_ii = 0।",
-        "explanationEn": "a_ii = -a_ii ⇒ 2a_ii = 0 ⇒ a_ii = 0.",
+        "explanation": "aᵢᵢ = -aᵢᵢ ⇒ 2a_ii = 0 ⇒ aᵢᵢ = 0।",
+        "explanationEn": "aᵢᵢ = -aᵢᵢ ⇒ 2a_ii = 0 ⇒ aᵢᵢ = 0.",
         "chapterId": 3,
         "chapterTitle": "आव्यूह",
         "chapterTitleEn": "Matrices"
@@ -14067,8 +17325,8 @@
           "-3"
         ],
         "correctIndex": 0,
-        "explanation": "dy/dx = 4x + 3 cos x; x=0 पर m_T = 3 ⇒ अभिलंब प्रवणता = -1/3।",
-        "explanationEn": "m_T = 4(0) + 3(1) = 3 ⇒ slope of normal = -1/3.",
+        "explanation": "dy/dx = 4x + 3 cos x; x=0 पर mT = 3 ⇒ अभिलंब प्रवणता = -1/3।",
+        "explanationEn": "mT = 4(0) + 3(1) = 3 ⇒ slope of normal = -1/3.",
         "chapterId": 6,
         "chapterTitle": "अवकलज के अनुप्रयोग",
         "chapterTitleEn": "Applications of Derivatives"
@@ -16598,8 +19856,8 @@
         "id": "bseb-mathematics-2021-m34",
         "year": "BSEB 2015, 2019, 2023",
         "variants": [],
-        "question": "यदि A = [a_ij]_(m×n) एक वर्ग आव्यूह (Square Matrix) है, तो:",
-        "questionEn": "A matrix A = [a_ij]_(m×n) is a square matrix if:",
+        "question": "यदि A = [aᵢⱼ]_(m×n) एक वर्ग आव्यूह (Square Matrix) है, तो:",
+        "questionEn": "A matrix A = [aᵢⱼ]_(m×n) is a square matrix if:",
         "options": [
           "m = n",
           "m < n",
@@ -16863,8 +20121,8 @@
           "-3"
         ],
         "correctIndex": 0,
-        "explanation": "dy/dx = 4x + 3 cos x; x=0 पर m_T = 3 ⇒ अभिलंब प्रवणता = -1/3।",
-        "explanationEn": "m_T = 4(0) + 3(1) = 3 ⇒ slope of normal = -1/3.",
+        "explanation": "dy/dx = 4x + 3 cos x; x=0 पर mT = 3 ⇒ अभिलंब प्रवणता = -1/3।",
+        "explanationEn": "mT = 4(0) + 3(1) = 3 ⇒ slope of normal = -1/3.",
         "chapterId": 6,
         "chapterTitle": "अवकलज के अनुप्रयोग",
         "chapterTitleEn": "Applications of Derivatives"
@@ -18088,8 +21346,8 @@
           "Any real number"
         ],
         "correctIndex": 0,
-        "explanation": "a_ii = -a_ii ⇒ 2a_ii = 0 ⇒ a_ii = 0।",
-        "explanationEn": "a_ii = -a_ii ⇒ 2a_ii = 0 ⇒ a_ii = 0.",
+        "explanation": "aᵢᵢ = -aᵢᵢ ⇒ 2a_ii = 0 ⇒ aᵢᵢ = 0।",
+        "explanationEn": "aᵢᵢ = -aᵢᵢ ⇒ 2a_ii = 0 ⇒ aᵢᵢ = 0.",
         "chapterId": 3,
         "chapterTitle": "आव्यूह",
         "chapterTitleEn": "Matrices"
@@ -19463,8 +22721,8 @@
           "Any real number"
         ],
         "correctIndex": 0,
-        "explanation": "a_ii = -a_ii ⇒ 2a_ii = 0 ⇒ a_ii = 0।",
-        "explanationEn": "a_ii = -a_ii ⇒ 2a_ii = 0 ⇒ a_ii = 0.",
+        "explanation": "aᵢᵢ = -aᵢᵢ ⇒ 2a_ii = 0 ⇒ aᵢᵢ = 0।",
+        "explanationEn": "aᵢᵢ = -aᵢᵢ ⇒ 2a_ii = 0 ⇒ aᵢᵢ = 0.",
         "chapterId": 3,
         "chapterTitle": "आव्यूह",
         "chapterTitleEn": "Matrices"
@@ -20188,8 +23446,8 @@
           "-3"
         ],
         "correctIndex": 0,
-        "explanation": "dy/dx = 4x + 3 cos x; x=0 पर m_T = 3 ⇒ अभिलंब प्रवणता = -1/3।",
-        "explanationEn": "m_T = 4(0) + 3(1) = 3 ⇒ slope of normal = -1/3.",
+        "explanation": "dy/dx = 4x + 3 cos x; x=0 पर mT = 3 ⇒ अभिलंब प्रवणता = -1/3।",
+        "explanationEn": "mT = 4(0) + 3(1) = 3 ⇒ slope of normal = -1/3.",
         "chapterId": 6,
         "chapterTitle": "अवकलज के अनुप्रयोग",
         "chapterTitleEn": "Applications of Derivatives"
@@ -20798,8 +24056,8 @@
         "id": "bseb-mathematics-2020-m76",
         "year": "BSEB 2015, 2019, 2023",
         "variants": [],
-        "question": "यदि A = [a_ij]_(m×n) एक वर्ग आव्यूह (Square Matrix) है, तो:",
-        "questionEn": "A matrix A = [a_ij]_(m×n) is a square matrix if:",
+        "question": "यदि A = [aᵢⱼ]_(m×n) एक वर्ग आव्यूह (Square Matrix) है, तो:",
+        "questionEn": "A matrix A = [aᵢⱼ]_(m×n) is a square matrix if:",
         "options": [
           "m = n",
           "m < n",
@@ -22480,8 +25738,8 @@
           "Any real number"
         ],
         "correctIndex": 0,
-        "explanation": "a_ii = -a_ii ⇒ 2a_ii = 0 ⇒ a_ii = 0।",
-        "explanationEn": "a_ii = -a_ii ⇒ 2a_ii = 0 ⇒ a_ii = 0.",
+        "explanation": "aᵢᵢ = -aᵢᵢ ⇒ 2a_ii = 0 ⇒ aᵢᵢ = 0।",
+        "explanationEn": "aᵢᵢ = -aᵢᵢ ⇒ 2a_ii = 0 ⇒ aᵢᵢ = 0.",
         "chapterId": 3,
         "chapterTitle": "आव्यूह",
         "chapterTitleEn": "Matrices"
@@ -22740,8 +25998,8 @@
         "id": "bseb-mathematics-2019-m28",
         "year": "BSEB 2015, 2019, 2023",
         "variants": [],
-        "question": "यदि A = [a_ij]_(m×n) एक वर्ग आव्यूह (Square Matrix) है, तो:",
-        "questionEn": "A matrix A = [a_ij]_(m×n) is a square matrix if:",
+        "question": "यदि A = [aᵢⱼ]_(m×n) एक वर्ग आव्यूह (Square Matrix) है, तो:",
+        "questionEn": "A matrix A = [aᵢⱼ]_(m×n) is a square matrix if:",
         "options": [
           "m = n",
           "m < n",
@@ -26088,8 +29346,8 @@
         "id": "bseb-mathematics-2018-m36",
         "year": "BSEB 2015, 2019, 2023",
         "variants": [],
-        "question": "यदि A = [a_ij]_(m×n) एक वर्ग आव्यूह (Square Matrix) है, तो:",
-        "questionEn": "A matrix A = [a_ij]_(m×n) is a square matrix if:",
+        "question": "यदि A = [aᵢⱼ]_(m×n) एक वर्ग आव्यूह (Square Matrix) है, तो:",
+        "questionEn": "A matrix A = [aᵢⱼ]_(m×n) is a square matrix if:",
         "options": [
           "m = n",
           "m < n",
@@ -26128,8 +29386,8 @@
           "Any real number"
         ],
         "correctIndex": 0,
-        "explanation": "a_ii = -a_ii ⇒ 2a_ii = 0 ⇒ a_ii = 0।",
-        "explanationEn": "a_ii = -a_ii ⇒ 2a_ii = 0 ⇒ a_ii = 0.",
+        "explanation": "aᵢᵢ = -aᵢᵢ ⇒ 2a_ii = 0 ⇒ aᵢᵢ = 0।",
+        "explanationEn": "aᵢᵢ = -aᵢᵢ ⇒ 2a_ii = 0 ⇒ aᵢᵢ = 0.",
         "chapterId": 3,
         "chapterTitle": "आव्यूह",
         "chapterTitleEn": "Matrices"
@@ -26428,8 +29686,8 @@
           "-3"
         ],
         "correctIndex": 0,
-        "explanation": "dy/dx = 4x + 3 cos x; x=0 पर m_T = 3 ⇒ अभिलंब प्रवणता = -1/3।",
-        "explanationEn": "m_T = 4(0) + 3(1) = 3 ⇒ slope of normal = -1/3.",
+        "explanation": "dy/dx = 4x + 3 cos x; x=0 पर mT = 3 ⇒ अभिलंब प्रवणता = -1/3।",
+        "explanationEn": "mT = 4(0) + 3(1) = 3 ⇒ slope of normal = -1/3.",
         "chapterId": 6,
         "chapterTitle": "अवकलज के अनुप्रयोग",
         "chapterTitleEn": "Applications of Derivatives"

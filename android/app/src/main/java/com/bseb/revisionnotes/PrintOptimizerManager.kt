@@ -403,7 +403,7 @@ object PrintOptimizerManager {
         isUrdu: Boolean,
         useEnglish: Boolean
     ): String {
-        val theory = if (useEnglish) {
+        val rawTheory = if (useEnglish) {
             if (chapter.fullNotesHtmlEn.isNotBlank()) {
                 chapter.fullNotesHtmlEn
             } else {
@@ -416,6 +416,7 @@ object PrintOptimizerManager {
                 buildStructuredChapterHtml(chapter, isUrdu = isUrdu, useEnglish = false)
             }
         }
+        val theory = sanitizeMathHtml(rawTheory)
         val isPhysics = subject.id == "physics"
         val isMath = subject.id == "mathematics"
         val smartReferenceHtml = buildString {
@@ -2210,8 +2211,137 @@ object PrintOptimizerManager {
         """.trimIndent()
     }
 
+    private val rawLatexDetectRegex = Regex(
+        """\$[^$\n]{1,260}\$|\\(?:frac|vec|hat|bar|overline|sqrt|text|mathrm|mathbf|operatorname|mathbb|xrightarrow|varepsilon|epsilon|alpha|beta|gamma|Delta|delta|rho|sigma|omega|theta|phi|Phi|lambda|mu|nu|tau|pi|oint|int|sum|infty|times|cdot|pm|leq|le|geq|ge|neq|ne|approx|propto|Rightarrow|rightarrow|to|rightleftharpoons|circ|AA|sin|cos|tan|log|ln)\b"""
+    )
+
+    private fun convertLatexSnippet(expr: String): String {
+        val supMap = mapOf(
+            '0' to '⁰', '1' to '¹', '2' to '²', '3' to '³', '4' to '⁴',
+            '5' to '⁵', '6' to '⁶', '7' to '⁷', '8' to '⁸', '9' to '⁹',
+            '+' to '⁺', '-' to '⁻', 'n' to 'ⁿ', 'i' to 'ⁱ', 'T' to 'ᵀ', '°' to '°'
+        )
+        val subMap = mapOf(
+            '0' to '₀', '1' to '₁', '2' to '₂', '3' to '₃', '4' to '₄',
+            '5' to '₅', '6' to '₆', '7' to '₇', '8' to '₈', '9' to '₉',
+            '+' to '₊', '-' to '₋', 'a' to 'ₐ', 'e' to 'ₑ', 'h' to 'ₕ',
+            'i' to 'ᵢ', 'j' to 'ⱼ', 'k' to 'ₖ', 'l' to 'ₗ', 'm' to 'ₘ',
+            'n' to 'ₙ', 'o' to 'ₒ', 'p' to 'ₚ', 'r' to 'ᵣ', 's' to 'ₛ',
+            't' to 'ₜ', 'u' to 'ᵤ', 'v' to 'ᵥ', 'x' to 'ₓ'
+        )
+        var s = expr
+            .replace(Regex("""\\(?:text|mathrm|mathbf|operatorname)\{([^{}]*)\}"""), "$1")
+            .replace(Regex("""\\xrightarrow\{([^{}]*)\}""")) { m ->
+                val lbl = m.groupValues[1].trim()
+                if (lbl.isNotEmpty()) " —($lbl)→ " else " → "
+            }
+            .replace(Regex("""\\vec\{([^{}]+)\}""")) { m -> "${m.groupValues[1].trim()}\u20D7" }
+            .replace(Regex("""\\hat\{([^{}]+)\}""")) { m -> "${m.groupValues[1].trim()}\u0302" }
+            .replace(Regex("""\\(?:bar|overline)\{([^{}]+)\}""")) { m -> "${m.groupValues[1].trim()}\u0304" }
+            .replace(Regex("""\\(?:d|t)?frac\{([^{}]+)\}\{([^{}]+)\}""")) { m ->
+                val n = m.groupValues[1].trim()
+                val d = m.groupValues[2].trim()
+                when ("$n/$d") {
+                    "1/2" -> "½"
+                    "1/4" -> "¼"
+                    "3/4" -> "¾"
+                    else -> {
+                        val ns = if (n.any { it == '+' || it == '-' || it == ' ' }) "($n)" else n
+                        val ds = if (d.any { it == '+' || it == '-' || it == ' ' || it == '/' || it == '*' }) "($d)" else d
+                        "$ns/$ds"
+                    }
+                }
+            }
+            .replace(Regex("""\\sqrt\{([^{}]+)\}""")) { m -> "√(${m.groupValues[1].trim()})" }
+            .replace(Regex("""\\rightleftharpoons\b"""), "⇌")
+            .replace(Regex("""\\Leftrightarrow\b|\\iff\b"""), "⇔")
+            .replace(Regex("""\\leftrightarrow\b"""), "↔")
+            .replace(Regex("""\\Rightarrow\b"""), "⇒")
+            .replace(Regex("""\\rightarrow\b|\\to\b"""), "→")
+            .replace(Regex("""\\varepsilon\b|\\epsilon\b"""), "ε")
+            .replace(Regex("""\\alpha\b"""), "α")
+            .replace(Regex("""\\beta\b"""), "β")
+            .replace(Regex("""\\gamma\b"""), "γ")
+            .replace(Regex("""\\Delta\b"""), "Δ")
+            .replace(Regex("""\\delta\b"""), "δ")
+            .replace(Regex("""\\rho\b"""), "ρ")
+            .replace(Regex("""\\Sigma\b"""), "Σ")
+            .replace(Regex("""\\sigma\b"""), "σ")
+            .replace(Regex("""\\Omega\b"""), "Ω")
+            .replace(Regex("""\\omega\b"""), "ω")
+            .replace(Regex("""\\theta\b"""), "θ")
+            .replace(Regex("""\\Phi\b"""), "Φ")
+            .replace(Regex("""\\phi\b|\\varphi\b"""), "φ")
+            .replace(Regex("""\\lambda\b"""), "λ")
+            .replace(Regex("""\\mu\b"""), "μ")
+            .replace(Regex("""\\nu\b"""), "ν")
+            .replace(Regex("""\\tau\b"""), "τ")
+            .replace(Regex("""\\eta\b"""), "η")
+            .replace(Regex("""\\pi\b"""), "π")
+            .replace(Regex("""\\chi\b"""), "χ")
+            .replace(Regex("""\\oint\b"""), "∮")
+            .replace(Regex("""\\int\b"""), "∫")
+            .replace(Regex("""\\sum\b"""), "∑")
+            .replace(Regex("""\\infty\b"""), "∞")
+            .replace(Regex("""\\times\b"""), "×")
+            .replace(Regex("""\\cdot\b"""), "·")
+            .replace(Regex("""\\pm\b"""), "±")
+            .replace(Regex("""\\leq?\b"""), "≤")
+            .replace(Regex("""\\geq?\b"""), "≥")
+            .replace(Regex("""\\neq?\b"""), "≠")
+            .replace(Regex("""\\approx\b"""), "≈")
+            .replace(Regex("""\\propto\b"""), "∝")
+            .replace(Regex("""\\circ\b"""), "°")
+            .replace(Regex("""\\AA\b"""), "Å")
+            .replace(Regex("""\\(sin|cos|tan|cot|sec|csc|log|ln|lim)\b"""), "$1")
+            .replace(Regex("""\\(?:left|right)\b"""), "")
+            .replace(Regex("""\\[,;: ]"""), " ")
+            .replace("\\!", "")
+        s = s.replace(Regex("""\^\{([^{}]+)\}|\^([0-9+\-°a-zA-Z])""")) { m ->
+            val v = (m.groupValues[1].ifEmpty { m.groupValues[2] }).trim()
+            v.map { ch -> supMap[ch] ?: ch }.joinToString("")
+        }
+        s = s.replace(Regex("""_\{([^{}]+)\}|_([0-9+\-a-zA-Z])""")) { m ->
+            val v = (m.groupValues[1].ifEmpty { m.groupValues[2] }).trim()
+            v.map { ch -> subMap[ch] ?: ch }.joinToString("")
+        }
+        return s.replace(Regex("""\\([{}])"""), "$1").replace(Regex("""\s{2,}"""), " ").trim()
+    }
+
+    private fun sanitizeMathPlain(text: String): String {
+        if (!rawLatexDetectRegex.containsMatchIn(text)) return text
+        var out = text
+            .replace(Regex("""\$\$([\s\S]+?)\$\$""")) { m -> convertLatexSnippet(m.groupValues[1]) }
+            .replace(Regex("""\$([^$\n]{1,260}?)\$""")) { m -> convertLatexSnippet(m.groupValues[1]) }
+        if (rawLatexDetectRegex.containsMatchIn(out)) {
+            out = convertLatexSnippet(out)
+        }
+        return out
+    }
+
+    private fun sanitizeMathHtml(html: String): String {
+        var cleaned = html
+            .replace(Regex("""<div class="diagram-(?:tools|controls)[^"]*"[^>]*>[\s\S]*?</div>""", RegexOption.IGNORE_CASE), "")
+            .replace(Regex("""<button\b[^>]*>[^<]*(?:Replace with NCERT Photo|Restore SVG)[^<]*</button>""", RegexOption.IGNORE_CASE), "")
+        if (!rawLatexDetectRegex.containsMatchIn(cleaned)) return cleaned
+        val tagRegex = Regex("""</?[a-zA-Z][a-zA-Z0-9-]*(?:\s+(?:[^"'<>]|"[^"]*"|'[^']*')*)?\s*/?>""")
+        val out = StringBuilder(cleaned.length)
+        var last = 0
+        for (match in tagRegex.findAll(cleaned)) {
+            if (match.range.first > last) {
+                out.append(sanitizeMathPlain(cleaned.substring(last, match.range.first)))
+            }
+            out.append(match.value)
+            last = match.range.last + 1
+        }
+        if (last < cleaned.length) {
+            out.append(sanitizeMathPlain(cleaned.substring(last)))
+        }
+        return out.toString()
+    }
+
     private fun escapeHtml(text: String): String {
-        return text
+        return sanitizeMathPlain(text)
             .replace("&", "&amp;")
             .replace("<", "&lt;")
             .replace(">", "&gt;")

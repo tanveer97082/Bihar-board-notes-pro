@@ -1,6 +1,144 @@
 {
   "mcqs": [
     {
+      "chapterId": 14,
+      "chapterTitle": "जैव-अणु",
+      "chapterTitleEn": "Biomolecules",
+      "year": "2027 High-Probability",
+      "question": "प्रोटीन में दो अमीनो अम्लों को जोड़ने वाला आबंध कहलाता है:",
+      "questionEn": "The linkage connecting two amino acids in a protein is called:",
+      "options": [
+        "ग्लाइकोसिडिक आबंध",
+        "पेप्टाइड आबंध (−CO−NH−)",
+        "फॉस्फोडाइएस्टर आबंध",
+        "ईथर आबंध"
+      ],
+      "optionsEn": [
+        "Glycosidic linkage",
+        "Peptide bond (−CO−NH−)",
+        "Phosphodiester bond",
+        "Ether linkage"
+      ],
+      "correctIndex": 1,
+      "explanation": "एक अमीनो अम्ल के −COOH समूह और दूसरे के −NH₂ समूह से जल निष्कासन द्वारा पेप्टाइड आबंध (−CO−NH−) बनता है।",
+      "explanationEn": "Condensation between −COOH of one amino acid and −NH₂ of another forms a peptide bond (−CO−NH−)."
+    },
+    {
+      "chapterId": 12,
+      "chapterTitle": "ऐल्डिहाइड, कीटोन एवं कार्बोक्सिलिक अम्ल",
+      "chapterTitleEn": "Aldehydes, Ketones and Carboxylic Acids",
+      "year": "2027 High-Probability",
+      "question": "निम्नलिखित में से कौन-सा यौगिक कैनिज़ारो (Cannizzaro) अभिक्रिया देता है?",
+      "questionEn": "Which of the following compounds undergoes the Cannizzaro reaction?",
+      "options": [
+        "ऐसीटैल्डिहाइड (CH₃CHO)",
+        "फॉर्मेल्डिहाइड (HCHO)",
+        "ऐसीटोन (CH₃COCH₃)",
+        "प्रोपेनल (CH₃CH₂CHO)"
+      ],
+      "optionsEn": [
+        "Acetaldehyde (CH₃CHO)",
+        "Formaldehyde (HCHO)",
+        "Acetone (CH₃COCH₃)",
+        "Propanal (CH₃CH₂CHO)"
+      ],
+      "correctIndex": 1,
+      "explanation": "वे ऐल्डिहाइड जिनमें α-हाइड्रोजन नहीं होता (जैसे HCHO, C₆H₅CHO), सांद्र NaOH के साथ कैनिज़ारो अभिक्रिया देते हैं।",
+      "explanationEn": "Aldehydes lacking an α-hydrogen (such as HCHO and benzaldehyde) give the Cannizzaro reaction with conc. NaOH."
+    },
+    {
+      "chapterId": 9,
+      "chapterTitle": "उपसहसंयोजन यौगिक",
+      "chapterTitleEn": "Coordination Compounds",
+      "year": "2027 High-Probability",
+      "question": "K₄[Fe(CN)₆] संकुल यौगिक में आयरन (Fe) की ऑक्सीकरण संख्या क्या है?",
+      "questionEn": "What is the oxidation number of iron (Fe) in K₄[Fe(CN)₆]?",
+      "options": [
+        "+2",
+        "+3",
+        "+4",
+        "0"
+      ],
+      "optionsEn": [
+        "+2",
+        "+3",
+        "+4",
+        "0"
+      ],
+      "correctIndex": 0,
+      "explanation": "4(+1) + x + 6(−1) = 0 ⇒ x = +2। इसका IUPAC नाम पोटैशियम हेक्सासायनोफेरेट(II) है।",
+      "explanationEn": "4(+1) + x + 6(−1) = 0 ⇒ x = +2. IUPAC name: Potassium hexacyanoferrate(II)."
+    },
+    {
+      "chapterId": 4,
+      "chapterTitle": "रासायनिक बलगतिकी",
+      "chapterTitleEn": "Chemical Kinetics",
+      "year": "2027 High-Probability",
+      "question": "प्रथम कोटि की अभिक्रिया के लिए अर्ध-आयु काल (t₁/₂) का सूत्र है:",
+      "questionEn": "The formula for half-life period (t₁/₂) of a first-order reaction is:",
+      "options": [
+        "t₁/₂ = [R]₀ / 2k",
+        "t₁/₂ = 0.693 / k",
+        "t₁/₂ = 1 / (k[R]₀)",
+        "t₁/₂ = 2.303 k"
+      ],
+      "optionsEn": [
+        "t₁/₂ = [R]₀ / 2k",
+        "t₁/₂ = 0.693 / k",
+        "t₁/₂ = 1 / (k[R]₀)",
+        "t₁/₂ = 2.303 k"
+      ],
+      "correctIndex": 1,
+      "explanation": "प्रथम कोटि अभिक्रिया का अर्ध-आयु काल t₁/₂ = 0.693 / k प्रारंभिक सांद्रता [R]₀ से पूर्णतः स्वतंत्र होता है।",
+      "explanationEn": "For a first-order reaction, t₁/₂ = 0.693 / k, which is independent of initial reactant concentration."
+    },
+    {
+      "chapterId": 3,
+      "chapterTitle": "वैद्युतरसायन",
+      "chapterTitleEn": "Electrochemistry",
+      "year": "2027 High-Probability",
+      "question": "1 फैराडे (1 Faraday) विद्युत आवेश का मान लगभग कितना होता है?",
+      "questionEn": "The value of 1 Faraday of electric charge is approximately:",
+      "options": [
+        "9650 C",
+        "96500 C",
+        "1.6 × 10⁻¹⁹ C",
+        "6.022 × 10²³ C"
+      ],
+      "optionsEn": [
+        "9650 C",
+        "96500 C",
+        "1.6 × 10⁻¹⁹ C",
+        "6.022 × 10²³ C"
+      ],
+      "correctIndex": 1,
+      "explanation": "1 F = N_A × e = 6.022 × 10²³ × 1.602 × 10⁻¹⁹ ≈ 96487 C ≈ 96500 C·mol⁻¹।",
+      "explanationEn": "1 F = N_A × e ≈ 96487 C ≈ 96500 C·mol⁻¹ (charge on 1 mole of electrons)."
+    },
+    {
+      "chapterId": 2,
+      "chapterTitle": "विलयन",
+      "chapterTitleEn": "Solutions",
+      "year": "2027 High-Probability",
+      "question": "निम्नलिखित में से कौन-सा अणुसंख्य गुणधर्म (Colligative Property) नहीं है?",
+      "questionEn": "Which of the following is NOT a colligative property?",
+      "options": [
+        "परासरण दाब (Osmotic Pressure)",
+        "क्वथनांक में उन्नयन",
+        "हिमांक में अवनमन",
+        "प्रकाशिक सक्रियता (Optical Activity)"
+      ],
+      "optionsEn": [
+        "Osmotic pressure",
+        "Elevation of boiling point",
+        "Depression of freezing point",
+        "Optical activity"
+      ],
+      "correctIndex": 3,
+      "explanation": "अणुसंख्य गुणधर्म विलेय कणों की संख्या पर निर्भर करते हैं; प्रकाशिक सक्रियता अणु की असममित संरचना पर निर्भर करती है।",
+      "explanationEn": "Colligative properties depend only on solute particle count, whereas optical activity depends on molecular chirality."
+    },
+    {
       "id": "pb-chemistry-m1",
       "year": "BSEB 2012, 2016, 2020, 2024",
       "variants": [],
@@ -290,7 +428,7 @@
       ],
       "correctIndex": 0,
       "explanation": "वाष्प दाब अवनमन, क्वथनांक उन्नयन, हिमांक अवनमन व परासरण दाब चारों अणुसंख्यक गुणधर्म हैं।",
-      "explanationEn": "Relative lowering of VP, ΔT_b, ΔT_f, and osmotic pressure are the four colligative properties.",
+      "explanationEn": "Relative lowering of VP, ΔTb, ΔTf, and osmotic pressure are the four colligative properties.",
       "chapterId": 2,
       "chapterTitle": "विलयन",
       "chapterTitleEn": "Solutions",
@@ -387,18 +525,18 @@
       "options": [
         "यह राउल्ट के नियम का पालन करता है (ΔH_mix = 0)",
         "ΔH_mix > 0",
-        "ΔV_mix < 0",
+        "ΔVₘᵢₓ < 0",
         "राउल्ट नियम का पालन नहीं करता"
       ],
       "optionsEn": [
         "It obeys Raoult's law (ΔH_mix = 0)",
         "ΔH_mix > 0",
-        "ΔV_mix < 0",
+        "ΔVₘᵢₓ < 0",
         "Does not obey Raoult's law"
       ],
       "correctIndex": 0,
-      "explanation": "आदर्श विलयन राउल्ट नियम का पालन करते हैं तथा ΔH_mix = 0 व ΔV_mix = 0 होता है।",
-      "explanationEn": "Ideal solutions obey Raoult's law with ΔH_mix = 0 and ΔV_mix = 0.",
+      "explanation": "आदर्श विलयन राउल्ट नियम का पालन करते हैं तथा ΔH_mix = 0 व ΔVₘᵢₓ = 0 होता है।",
+      "explanationEn": "Ideal solutions obey Raoult's law with ΔH_mix = 0 and ΔVₘᵢₓ = 0.",
       "chapterId": 2,
       "chapterTitle": "विलयन",
       "chapterTitleEn": "Solutions",
@@ -505,8 +643,8 @@
         "Glucose (i = 1)"
       ],
       "correctIndex": 0,
-      "explanation": "Al₂(SO₄)₃ सर्वाधिक 5 आयन देता है (i=5), अतः ΔT_f और ΔT_b सर्वाधिक होंगे।",
-      "explanationEn": "Al₂(SO₄)₃ yields 5 ions (i=5), causing largest ΔT_f and ΔT_b.",
+      "explanation": "Al₂(SO₄)₃ सर्वाधिक 5 आयन देता है (i=5), अतः ΔTf और ΔTb सर्वाधिक होंगे।",
+      "explanationEn": "Al₂(SO₄)₃ yields 5 ions (i=5), causing largest ΔTf and ΔTb.",
       "chapterId": 2,
       "chapterTitle": "विलयन",
       "chapterTitleEn": "Solutions",
@@ -559,8 +697,8 @@
         "6.022 × 10²³ Coulombs"
       ],
       "correctIndex": 0,
-      "explanation": "1 मोल इलेक्ट्रॉन का आवेश = N_A × e ≈ 96,500 C = 1 फैराडे।",
-      "explanationEn": "Charge on 1 mole of electrons = N_A × e ≈ 96,500 C = 1 Faraday.",
+      "explanation": "1 मोल इलेक्ट्रॉन का आवेश = NA × e ≈ 96,500 C = 1 फैराडे।",
+      "explanationEn": "Charge on 1 mole of electrons = NA × e ≈ 96,500 C = 1 Faraday.",
       "chapterId": 3,
       "chapterTitle": "वैद्युत रसायन",
       "chapterTitleEn": "Electrochemistry",
@@ -925,20 +1063,20 @@
       "question": "आर्हीनियस का समीकरण है:",
       "questionEn": "The Arrhenius equation is:",
       "options": [
-        "k = A · e^(-E_a / RT)",
-        "k = A · e^(E_a / RT)",
-        "k = A · E_a / RT",
-        "k = e^(-RT / E_a)"
+        "k = A · e^(-Eₐ / RT)",
+        "k = A · e^(Eₐ / RT)",
+        "k = A · Eₐ / RT",
+        "k = e^(-RT / Eₐ)"
       ],
       "optionsEn": [
-        "k = A · e^(-E_a / RT)",
-        "k = A · e^(E_a / RT)",
-        "k = A · E_a / RT",
-        "k = e^(-RT / E_a)"
+        "k = A · e^(-Eₐ / RT)",
+        "k = A · e^(Eₐ / RT)",
+        "k = A · Eₐ / RT",
+        "k = e^(-RT / Eₐ)"
       ],
       "correctIndex": 0,
-      "explanation": "आर्हीनियस समीकरण वेग स्थिरांक व ताप का संबंध k = A·e^(-E_a/RT) दर्शाता है।",
-      "explanationEn": "Arrhenius equation relates rate constant and temperature: k = A·e^(-E_a/RT).",
+      "explanation": "आर्हीनियस समीकरण वेग स्थिरांक व ताप का संबंध k = A·e^(-Eₐ/RT) दर्शाता है।",
+      "explanationEn": "Arrhenius equation relates rate constant and temperature: k = A·e^(-Eₐ/RT).",
       "chapterId": 4,
       "chapterTitle": "रासायनिक बलगतिकी",
       "chapterTitleEn": "Chemical Kinetics",
@@ -974,6 +1112,40 @@
     }
   ],
   "shortQuestions": [
+    {
+      "chapterId": 13,
+      "chapterTitle": "ऐमीन",
+      "chapterTitleEn": "Amines",
+      "year": "2027 High-Probability",
+      "marks": 2,
+      "question": "कार्बिलऐमीन अभिक्रिया (Carbylamine Reaction) का रासायनिक समीकरण लिखें। यह किस ऐमीन की पहचान करता है?",
+      "questionEn": "Write the chemical equation for the Carbylamine reaction. Which class of amines does it test?",
+      "answerPoints": [
+        "प्राथमिक ऐमीन (1° ऐलिफैटिक या ऐरोमैटिक) को क्लोरोफॉर्म (CHCl₃) व ऐल्कोहॉलिक KOH के साथ गर्म करने पर दुर्गंधयुक्त आइसोसायनाइड (R−NC) बनता है।",
+        "समीकरण: R−NH₂ + CHCl₃ + 3KOH (गर्म) → R−NC + 3KCl + 3H₂O। यह केवल 1° ऐमीन की पहचान का परीक्षण है।"
+      ],
+      "answerPointsEn": [
+        "Primary (1°) aliphatic or aromatic amines heated with CHCl₃ and alcoholic KOH form foul-smelling isocyanides (carbylamines).",
+        "Equation: R−NH₂ + CHCl₃ + 3KOH (heat) → R−NC + 3KCl + 3H₂O. It is a specific test for primary amines only."
+      ]
+    },
+    {
+      "chapterId": 2,
+      "chapterTitle": "विलयन",
+      "chapterTitleEn": "Solutions",
+      "year": "2027 High-Probability",
+      "marks": 2,
+      "question": "राउल्ट का नियम (Raoult’s Law) लिखें तथा आदर्श व अनादर्श विलयन में दो अंतर बताएं।",
+      "questionEn": "State Raoult’s law and give two differences between ideal and non-ideal solutions.",
+      "answerPoints": [
+        "राउल्ट का नियम: वाष्पशील द्रवों के विलयन में प्रत्येक अवयव का आंशिक वाष्प दाब उसके मोल-अंश के समानुपाती होता है (p₁ = p₁°x₁)।",
+        "आदर्श विलयन में ΔH_mix = 0 तथा ΔV_mix = 0 होता है, जबकि अनादर्श विलयन में ΔH_mix ≠ 0 और ΔV_mix ≠ 0 होता है।"
+      ],
+      "answerPointsEn": [
+        "Raoult’s law: For a solution of volatile liquids, the partial vapour pressure of each component is directly proportional to its mole fraction (p₁ = p₁°x₁).",
+        "Ideal solutions obey ΔH_mix = 0 and ΔV_mix = 0 across all concentrations, whereas non-ideal solutions show ΔH_mix ≠ 0 and ΔV_mix ≠ 0."
+      ]
+    },
     {
       "id": "pb-chemistry-s1",
       "year": "BSEB 2012, 2016, 2020, 2024",
@@ -1057,10 +1229,10 @@
       "question": "एकक कोष्ठिका के घनत्व का सूत्र लिखें तथा प्रत्येक पद को स्पष्ट करें।",
       "questionEn": "Write the formula for density of a unit cell and explain each term.",
       "answerPoints": [
-        "घनत्व d = (Z × M) / (a³ × N_A), जहाँ Z = प्रति कोष्ठिका परमाणु, M = मोलर द्रव्यमान, a = कोर की लंबाई तथा N_A = आवोगाद्रो संख्या (6.022×10²³)।"
+        "घनत्व d = (Z × M) / (a³ × NA), जहाँ Z = प्रति कोष्ठिका परमाणु, M = मोलर द्रव्यमान, a = कोर की लंबाई तथा NA = आवोगाद्रो संख्या (6.022×10²³)।"
       ],
       "answerPointsEn": [
-        "Density d = (Z × M)/(a³ × N_A), where Z = atoms per unit cell, M = molar mass, a = edge length, and N_A = Avogadro constant (6.022×10²³)."
+        "Density d = (Z × M)/(a³ × NA), where Z = atoms per unit cell, M = molar mass, a = edge length, and NA = Avogadro constant (6.022×10²³)."
       ],
       "chapterId": 1,
       "chapterTitle": "ठोस अवस्था",
@@ -1075,10 +1247,10 @@
       "question": "राउल्ट का नियम (Raoult's Law) लिखें तथा इसका गणितीय व्यंजक दें।",
       "questionEn": "State Raoult's law and write its mathematical expression.",
       "answerPoints": [
-        "अवाष्पशील विलेय युक्त विलयन में वाष्प दाब का आपेक्षिक अवनमन विलेय के मोल अंश के बराबर होता है: (p° - p_s)/p° = χ_B।"
+        "अवाष्पशील विलेय युक्त विलयन में वाष्प दाब का आपेक्षिक अवनमन विलेय के मोल अंश के बराबर होता है: (p° - pₛ)/p° = χ_B।"
       ],
       "answerPointsEn": [
-        "For a solution containing non-volatile solute, relative lowering of vapour pressure equals mole fraction of solute: (p° - p_s)/p° = χ_B."
+        "For a solution containing non-volatile solute, relative lowering of vapour pressure equals mole fraction of solute: (p° - pₛ)/p° = χ_B."
       ],
       "chapterId": 2,
       "chapterTitle": "विलयन",
@@ -1133,10 +1305,10 @@
       "question": "हेनरी का नियम (Henry's Law) लिखें तथा इसके दो उपयोग बताएँ।",
       "questionEn": "State Henry's law and mention its two applications.",
       "answerPoints": [
-        "स्थिर ताप पर किसी द्रव में गैस की विलेयता उसके आंशिक दाब के समानुपाती होती है (p = K_H·χ)। उपयोग: (1) शीतल पेय में CO₂ घोलने में, (2) गोताखोरों के सिलेंडर में He मिलाने में।"
+        "स्थिर ताप पर किसी द्रव में गैस की विलेयता उसके आंशिक दाब के समानुपाती होती है (p = KH·χ)। उपयोग: (1) शीतल पेय में CO₂ घोलने में, (2) गोताखोरों के सिलेंडर में He मिलाने में।"
       ],
       "answerPointsEn": [
-        "At constant T, gas solubility in a liquid is proportional to its partial pressure (p = K_H·χ). Uses: (1) Carbonating soft drinks, (2) He-diluted air tanks for scuba divers."
+        "At constant T, gas solubility in a liquid is proportional to its partial pressure (p = KH·χ). Uses: (1) Carbonating soft drinks, (2) He-diluted air tanks for scuba divers."
       ],
       "chapterId": 2,
       "chapterTitle": "विलयन",
@@ -1205,6 +1377,29 @@
   ],
   "longQuestions": [
     {
+      "chapterId": 3,
+      "chapterTitle": "वैद्युतरसायन",
+      "chapterTitleEn": "Electrochemistry",
+      "year": "2027 High-Probability",
+      "marks": 5,
+      "question": "कोलराउश का नियम (Kohlrausch’s Law) लिखें तथा इसके दो अनुप्रयोग समझाएं। साथ ही फैराडे के विद्युत अपघटन के दोनों नियम लिखें।",
+      "questionEn": "State Kohlrausch’s law with two applications, and state both Faraday’s laws of electrolysis.",
+      "answerPoints": [
+        "कोलराउश का नियम: अनंत तनुता पर किसी विद्युत अपघट्य की सीमांत मोलर चालकता (Λ°m) उसके धनायनों व ऋणायनों की सीमांत आयनिक चालकताओं के योग के बराबर होती है।",
+        "अनुप्रयोग 1: दुर्बल विद्युत अपघट्यों (जैसे CH₃COOH) की Λ°m ज्ञात करना।",
+        "अनुप्रयोग 2: दुर्बल विद्युत अपघट्य की वियोजन मात्रा α = Λm / Λ°m तथा वियोजन स्थिरांक Ka ज्ञात करना।",
+        "फैराडे का प्रथम नियम: इलेक्ट्रोड पर निक्षेपित पदार्थ का द्रव्यमान प्रवाहित आवेश के समानुपाती होता है (w = Z·I·t)।",
+        "फैराडे का द्वितीय नियम: श्रेणीक्रम में समान आवेश प्रवाहित करने पर निक्षेपित द्रव्यमान उनके तुल्यांकी भार के समानुपाती होते हैं (w₁/w₂ = E₁/E₂)।"
+      ],
+      "answerPointsEn": [
+        "Kohlrausch’s law: Limiting molar conductivity (Λ°m) of an electrolyte at infinite dilution equals the sum of limiting ionic conductivities of its cations and anions.",
+        "Application 1: Calculating Λ°m of weak electrolytes like CH₃COOH from strong electrolytes.",
+        "Application 2: Determining degree of dissociation (α = Λm / Λ°m) and dissociation constant (Ka).",
+        "Faraday’s First Law: Mass deposited at an electrode is proportional to charge passed (w = Z·I·t).",
+        "Faraday’s Second Law: When the same charge passes through electrolytes in series, masses deposited are proportional to their equivalent weights (w₁/w₂ = E₁/E₂)."
+      ]
+    },
+    {
       "id": "pb-chemistry-l1",
       "year": "BSEB 2013, 2018, 2022, 2026",
       "variants": [],
@@ -1270,11 +1465,11 @@
       "questionEn": "What are colligative properties? Name all four and derive the formula for solute molar mass from boiling point elevation.",
       "answerPoints": [
         "विलयन के वे गुण जो केवल विलेय के कणों की संख्या पर निर्भर करते हैं: (1) वाष्प दाब आपेक्षिक अवनमन, (2) क्वथनांक उन्नयन, (3) हिमांक अवनमन, (4) परासरण दाब।",
-        "क्वथनांक उन्नयन ΔT_b = K_b × m = K_b × (w_B × 1000)/(M_B × w_A) ⇒ M_B = (1000 × K_b × w_B) / (ΔT_b × w_A)।"
+        "क्वथनांक उन्नयन ΔTb = Kb × m = Kb × (w_B × 1000)/(M_B × w_A) ⇒ M_B = (1000 × Kb × w_B) / (ΔTb × w_A)।"
       ],
       "answerPointsEn": [
-        "Properties depending solely on solute particle count: (1) RLVP, (2) ΔT_b, (3) ΔT_f, (4) Osmotic pressure.",
-        "Since ΔT_b = K_b·m = K_b·(1000 w_B)/(M_B w_A), we get M_B = (1000·K_b·w_B)/(ΔT_b·w_A)."
+        "Properties depending solely on solute particle count: (1) RLVP, (2) ΔTb, (3) ΔTf, (4) Osmotic pressure.",
+        "Since ΔTb = Kb·m = Kb·(1000 w_B)/(M_B w_A), we get M_B = (1000·Kb·w_B)/(ΔTb·w_A)."
       ],
       "chapterId": 2,
       "chapterTitle": "विलयन",
@@ -1289,10 +1484,10 @@
       "question": "आदर्श तथा अनादर्श विलयन क्या हैं? धनात्मक व ऋणात्मक विचलन दर्शाने वाले अनादर्श विलयनों की उदाहरण सहित तुलना करें।",
       "questionEn": "What are ideal and non-ideal solutions? Compare non-ideal solutions showing positive and negative deviations with examples.",
       "answerPoints": [
-        "आदर्श विलयन: राउल्ट नियम का पालन, ΔH_mix=0, ΔV_mix=0 (बेंजीन+टॉलूईन)। धनात्मक विचलन: p > राउल्ट, ΔH > 0, ΔV > 0 (एथेनॉल+एसीटोन)। ऋणात्मक विचलन: p < राउल्ट, ΔH < 0, ΔV < 0 (क्लोरोफॉर्म+एसीटोन)।"
+        "आदर्श विलयन: राउल्ट नियम का पालन, ΔH_mix=0, ΔVₘᵢₓ=0 (बेंजीन+टॉलूईन)। धनात्मक विचलन: p > राउल्ट, ΔH > 0, ΔV > 0 (एथेनॉल+एसीटोन)। ऋणात्मक विचलन: p < राउल्ट, ΔH < 0, ΔV < 0 (क्लोरोफॉर्म+एसीटोन)।"
       ],
       "answerPointsEn": [
-        "Ideal solutions obey Raoult's law with ΔH_mix=0, ΔV_mix=0 (benzene+toluene). Positive deviation: p > Raoult, ΔH>0, ΔV>0 (ethanol+acetone). Negative deviation: p < Raoult, ΔH<0, ΔV<0 (chloroform+acetone)."
+        "Ideal solutions obey Raoult's law with ΔH_mix=0, ΔVₘᵢₓ=0 (benzene+toluene). Positive deviation: p > Raoult, ΔH>0, ΔV>0 (ethanol+acetone). Negative deviation: p < Raoult, ΔH<0, ΔV<0 (chloroform+acetone)."
       ],
       "chapterId": 2,
       "chapterTitle": "विलयन",

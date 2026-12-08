@@ -85,6 +85,8 @@ object AppPreferences {
     private const val KEY_ANALYTICS_JSON = "exam_analytics_v2"
     private const val KEY_QUICK_REVISION_JSON = "quick_revision_v1"
     private const val KEY_BOOKMARKS_JSON = "bookmarked_chapters_v1"
+    private const val KEY_SAVED_QUESTIONS_JSON = "saved_questions_v1"
+    private const val KEY_COMPLETED_CHAPTERS_JSON = "completed_chapters_v1"
     private const val KEY_LAST_KNOWN_REMOTE_TAG = "last_known_remote_tag"
     private const val KEY_DISMISSED_APK_TAG = "dismissed_apk_tag"
     private const val KEY_LAST_APK_AUTO_CHECK_MS = "last_apk_auto_check_ms"
@@ -491,6 +493,8 @@ object AppPreferences {
         put("analytics", JSONObject(getAnalyticsJson(context).ifBlank { "{}" }))
         put("quickRevision", JSONObject(getQuickRevisionJson(context).ifBlank { "{}" }))
         put("bookmarks", org.json.JSONArray(getBookmarksJson(context)))
+        put("savedQuestions", org.json.JSONArray(getSavedQuestionsJson(context)))
+        put("completedChapters", JSONObject(getCompletedChaptersJson(context)))
         put("preferences", JSONObject().apply {
             put("theme", getThemeMode(context).prefValue)
             put("defaultSubject", getDefaultSubjectId(context))
@@ -523,12 +527,16 @@ object AppPreferences {
             .takeIf { value -> DefaultPrintPreset.entries.any { it.prefValue == value } }
             ?: DefaultPrintPreset.EXAM.prefValue
         val quickRevision = root.optJSONObject("quickRevision")
+        val savedQuestions = root.optJSONArray("savedQuestions")
+        val completedChapters = root.optJSONObject("completedChapters")
         val restoredLang = ActiveLanguageSubject.fromPref(saved.optString("activeLanguageSubject", "hindi"))
         val editor = prefs(context).edit()
             .putString(KEY_ANALYTICS_JSON, analytics.toString())
             .putString(KEY_BOOKMARKS_JSON, bookmarks.toString())
             .apply {
                 if (quickRevision != null) putString(KEY_QUICK_REVISION_JSON, quickRevision.toString())
+                if (savedQuestions != null) putString(KEY_SAVED_QUESTIONS_JSON, savedQuestions.toString())
+                if (completedChapters != null) putString(KEY_COMPLETED_CHAPTERS_JSON, completedChapters.toString())
             }
             .putString(KEY_ACTIVE_LANGUAGE_SUBJECT, restoredLang.prefValue)
             .putString(KEY_DEFAULT_SUBJECT, saved.optString("defaultSubject", "biology").takeIf { it in CORE_SUBJECT_IDS } ?: "biology")
@@ -558,6 +566,20 @@ object AppPreferences {
         try {
             val arr = org.json.JSONArray(json)
             prefs(context).edit().putString(KEY_BOOKMARKS_JSON, arr.toString()).apply()
+        } catch (_: Exception) {
+            // Ignore malformed JSON array
+        }
+    }
+
+    fun getSavedQuestionsJson(context: Context): String {
+        val raw = prefs(context).getString(KEY_SAVED_QUESTIONS_JSON, "[]")
+        return if (raw.isNullOrBlank()) "[]" else raw
+    }
+
+    fun saveSavedQuestionsJson(context: Context, json: String) {
+        try {
+            val arr = org.json.JSONArray(json)
+            prefs(context).edit().putString(KEY_SAVED_QUESTIONS_JSON, arr.toString()).apply()
         } catch (_: Exception) {
             // Ignore malformed JSON array
         }
@@ -632,6 +654,62 @@ object AppPreferences {
             prefs(context).edit().putString(KEY_BOOKMARKS_JSON, next.toString()).apply()
         } catch (_: Exception) {
             // Ignore malformed json
+        }
+    }
+
+    fun getCompletedChaptersJson(context: Context): String {
+        val raw = prefs(context).getString(KEY_COMPLETED_CHAPTERS_JSON, "{}")
+        return if (raw.isNullOrBlank()) "{}" else raw
+    }
+
+    fun saveCompletedChaptersJson(context: Context, json: String) {
+        try {
+            val obj = JSONObject(json)
+            prefs(context).edit().putString(KEY_COMPLETED_CHAPTERS_JSON, obj.toString()).apply()
+        } catch (_: Exception) {
+            // Ignore malformed JSON object
+        }
+    }
+
+    fun isChapterCompleted(context: Context, subjectId: String, chapterId: Int): Boolean {
+        return try {
+            val obj = JSONObject(getCompletedChaptersJson(context))
+            val key = "$subjectId:$chapterId"
+            obj.has(key) && obj.optLong(key, 0L) > 0L
+        } catch (_: Exception) {
+            false
+        }
+    }
+
+    fun toggleChapterCompleted(context: Context, subjectId: String, chapterId: Int): Boolean {
+        return try {
+            val obj = JSONObject(getCompletedChaptersJson(context))
+            val key = "$subjectId:$chapterId"
+            val nowCompleted = if (obj.has(key)) {
+                obj.remove(key)
+                false
+            } else {
+                obj.put(key, System.currentTimeMillis())
+                true
+            }
+            prefs(context).edit().putString(KEY_COMPLETED_CHAPTERS_JSON, obj.toString()).apply()
+            nowCompleted
+        } catch (_: Exception) {
+            false
+        }
+    }
+
+    fun getCompletedChapterCountForSubject(context: Context, subjectId: String, validChapterIds: Set<Int>): Int {
+        return try {
+            val obj = JSONObject(getCompletedChaptersJson(context))
+            var count = 0
+            for (chId in validChapterIds) {
+                val key = "$subjectId:$chId"
+                if (obj.has(key) && obj.optLong(key, 0L) > 0L) count++
+            }
+            count
+        } catch (_: Exception) {
+            0
         }
     }
 

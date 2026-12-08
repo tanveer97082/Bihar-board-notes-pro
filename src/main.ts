@@ -1,3 +1,9 @@
+import {
+  renderD3ChapterCompletionChart,
+  renderD3PerformanceTrendChart,
+  type DashboardChartsOptions,
+} from './charts/dashboardCharts';
+
 interface UnitModel {
   id: string;
   roman: string;
@@ -360,6 +366,7 @@ interface AppVersionInfo {
 const ANALYTICS_KEY = 'bseb_notes_studio_analytics_v2';
 const PREFS_KEY = 'bseb_notes_studio_settings_v1';
 const BOOKMARKS_KEY = 'bseb_notes_studio_bookmarks_v1';
+const COMPLETED_CHAPTERS_KEY = 'bseb_notes_studio_completed_chapters_v1';
 const QUICK_REV_KEY = 'bseb_quick_revision_v1';
 const GITHUB_LATEST_API = 'https://api.github.com/repos/tanveer97082/Bihar-board-notes-pro/releases/latest';
 const GITHUB_RELEASES_WEB_URL = 'https://github.com/tanveer97082/Bihar-board-notes-pro/releases/latest';
@@ -418,6 +425,21 @@ interface SavedQuestionBookmark {
 
 function loadSavedQuestions(): SavedQuestionBookmark[] {
   try {
+    const bridge = (
+      window as unknown as { AndroidBridge?: { getSavedQuestionsJson?: () => string } }
+    ).AndroidBridge;
+    const nativeRaw = bridge?.getSavedQuestionsJson?.();
+    if (nativeRaw && nativeRaw.trim().startsWith('[')) {
+      const parsed = JSON.parse(nativeRaw);
+      if (Array.isArray(parsed)) {
+        try {
+          localStorage.setItem(SAVED_QUESTIONS_KEY, JSON.stringify(parsed.slice(0, 200)));
+        } catch {
+          // ignore localStorage mirror errors
+        }
+        return parsed as SavedQuestionBookmark[];
+      }
+    }
     const raw = localStorage.getItem(SAVED_QUESTIONS_KEY);
     if (!raw) return [];
     const parsed = JSON.parse(raw);
@@ -428,10 +450,19 @@ function loadSavedQuestions(): SavedQuestionBookmark[] {
 }
 
 function saveSavedQuestions(list: SavedQuestionBookmark[]): void {
+  const payload = JSON.stringify(list.slice(0, 200));
   try {
-    localStorage.setItem(SAVED_QUESTIONS_KEY, JSON.stringify(list.slice(0, 200)));
+    localStorage.setItem(SAVED_QUESTIONS_KEY, payload);
   } catch {
     // ignore storage errors
+  }
+  try {
+    const bridge = (
+      window as unknown as { AndroidBridge?: { saveSavedQuestionsJson?: (json: string) => void } }
+    ).AndroidBridge;
+    bridge?.saveSavedQuestionsJson?.(payload);
+  } catch {
+    // ignore bridge errors on web preview
   }
 }
 
@@ -462,6 +493,110 @@ function saveBookmarks(list: ChapterBookmark[]): void {
   } catch {
     // ignore storage errors
   }
+}
+
+function chapterCompletionKey(subjectId: string, chapterId: number): string {
+  return `${subjectId}:${chapterId}`;
+}
+
+function loadCompletedChapters(): Record<string, number> {
+  const result: Record<string, number> = {};
+  const absorb = (raw: string | null | undefined) => {
+    if (!raw) return;
+    try {
+      const parsed = JSON.parse(raw) as unknown;
+      if (Array.isArray(parsed)) {
+        parsed.forEach((k) => {
+          if (typeof k === 'string' && k.includes(':')) result[k] = Date.now();
+        });
+      } else if (parsed && typeof parsed === 'object') {
+        Object.entries(parsed as Record<string, unknown>).forEach(([k, v]) => {
+          if (k.includes(':') && v) {
+            result[k] = typeof v === 'number' ? v : Date.now();
+          }
+        });
+      }
+    } catch {
+      // ignore malformed JSON
+    }
+  };
+  try {
+    const bridge = (
+      window as unknown as { AndroidBridge?: { getCompletedChaptersJson?: () => string } }
+    ).AndroidBridge;
+    if (bridge?.getCompletedChaptersJson) {
+      absorb(bridge.getCompletedChaptersJson());
+      try {
+        localStorage.setItem(COMPLETED_CHAPTERS_KEY, JSON.stringify(result));
+      } catch {
+        // ignore storage errors
+      }
+      return result;
+    }
+  } catch {
+    // ignore bridge errors on web
+  }
+  try {
+    absorb(localStorage.getItem(COMPLETED_CHAPTERS_KEY));
+  } catch {
+    // ignore storage errors
+  }
+  return result;
+}
+
+function saveCompletedChapters(map: Record<string, number>): void {
+  const serialized = JSON.stringify(map);
+  try {
+    localStorage.setItem(COMPLETED_CHAPTERS_KEY, serialized);
+  } catch {
+    // ignore storage errors
+  }
+  try {
+    const bridge = (
+      window as unknown as { AndroidBridge?: { saveCompletedChaptersJson?: (json: string) => void } }
+    ).AndroidBridge;
+    bridge?.saveCompletedChaptersJson?.(serialized);
+  } catch {
+    // ignore bridge errors on web
+  }
+}
+
+function isChapterCompleted(subjectId: string, chapterId: number): boolean {
+  return Boolean(state.completedChapters[chapterCompletionKey(subjectId, chapterId)]);
+}
+
+function toggleChapterCompleted(subjectId: string, chapterId: number): boolean {
+  const key = chapterCompletionKey(subjectId, chapterId);
+  const next = { ...state.completedChapters };
+  let completed = false;
+  if (next[key]) {
+    delete next[key];
+    completed = false;
+  } else {
+    next[key] = Date.now();
+    completed = true;
+  }
+  state.completedChapters = next;
+  saveCompletedChapters(next);
+  return completed;
+}
+
+function getSubjectCompletedChaptersCount(subjectId: string): number {
+  const summary = state.subjectsIndex.find((s) => s.id === subjectId);
+  if (!summary) return 0;
+  return summary.chapterSummaries.filter((ch) => isChapterCompleted(subjectId, ch.id)).length;
+}
+
+function getOverallChapterCompletionProgress(): { completed: number; total: number; pct: number } {
+  const subs = getVisibleSubjects();
+  let total = 0;
+  let completed = 0;
+  subs.forEach((s) => {
+    total += s.chapterSummaries.length;
+    completed += s.chapterSummaries.filter((ch) => isChapterCompleted(s.id, ch.id)).length;
+  });
+  const pct = total > 0 ? Math.round((completed / total) * 100) : 0;
+  return { completed, total, pct };
 }
 
 interface StoredSettings {
@@ -570,6 +705,7 @@ const state = {
   chapterSearchQuery: '',
   chapterSearchMatchLabel: '',
   bookmarks: loadBookmarks(),
+  completedChapters: loadCompletedChapters(),
   settings: initialSettings,
   updateChecking: false,
   updateStatusText: '',
@@ -612,6 +748,7 @@ const state = {
 
   // Dedicated Quick Revision Studio (6 modes) & Compact Dashboard UI state
   dashTab: 'board' as 'board' | 'custom',
+  dashTrendSubject: 'all',
   qrModalOpen: false,
   builderExpanded: false,
   boardSubId: initialSettings.defaultSubjectId,
@@ -660,7 +797,7 @@ const state = {
   // Live CBT + Bilingual Display Mode + Offline Question Bookmarks
   activeTest: null as ActiveTestSession | null,
   activeSection: 'A' as 'A' | 'B' | 'C',
-  cbtLangMode: 'auto' as 'auto' | 'hi' | 'en' | 'both',
+  cbtLangMode: 'both' as 'auto' | 'hi' | 'en' | 'both',
   cbtChoiceNotice: '',
   timerHandle: null as number | null,
   savedQuestions: loadSavedQuestions(),
@@ -697,8 +834,107 @@ function persistAnalytics(): void {
   }
 }
 
+const MATH_SUP_MAP: Record<string, string> = {
+  '0': '⁰', '1': '¹', '2': '²', '3': '³', '4': '⁴', '5': '⁵', '6': '⁶', '7': '⁷', '8': '⁸', '9': '⁹',
+  '+': '⁺', '-': '⁻', '=': '⁼', '(': '⁽', ')': '⁾', 'n': 'ⁿ', 'i': 'ⁱ', 'T': 'ᵀ', '°': '°',
+};
+const MATH_SUB_MAP: Record<string, string> = {
+  '0': '₀', '1': '₁', '2': '₂', '3': '₃', '4': '₄', '5': '₅', '6': '₆', '7': '₇', '8': '₈', '9': '₉',
+  '+': '₊', '-': '₋', '=': '₌', '(': '₍', ')': '₎',
+  'a': 'ₐ', 'e': 'ₑ', 'h': 'ₕ', 'i': 'ᵢ', 'j': 'ⱼ', 'k': 'ₖ', 'l': 'ₗ', 'm': 'ₘ',
+  'n': 'ₙ', 'o': 'ₒ', 'p': 'ₚ', 'r': 'ᵣ', 's': 'ₛ', 't': 'ₜ', 'u': 'ᵤ', 'v': 'ᵥ', 'x': 'ₓ',
+};
+const MATH_CMD_MAP: ReadonlyArray<readonly [RegExp, string]> = [
+  [/\\rightleftharpoons\b/g, '⇌'], [/\\Leftrightarrow\b|\\iff\b/g, '⇔'], [/\\leftrightarrow\b/g, '↔'],
+  [/\\Rightarrow\b/g, '⇒'], [/\\Leftarrow\b/g, '⇐'], [/\\rightarrow\b|\\to\b/g, '→'], [/\\leftarrow\b/g, '←'],
+  [/\\varepsilon\b|\\epsilon\b/g, 'ε'], [/\\alpha\b/g, 'α'], [/\\beta\b/g, 'β'], [/\\gamma\b/g, 'γ'],
+  [/\\Delta\b/g, 'Δ'], [/\\delta\b/g, 'δ'], [/\\rho\b/g, 'ρ'], [/\\Sigma\b/g, 'Σ'], [/\\sigma\b/g, 'σ'],
+  [/\\Omega\b/g, 'Ω'], [/\\omega\b/g, 'ω'], [/\\Theta\b/g, 'Θ'], [/\\theta\b/g, 'θ'], [/\\Phi\b/g, 'Φ'],
+  [/\\phi\b|\\varphi\b/g, 'φ'], [/\\lambda\b/g, 'λ'], [/\\Lambda\b/g, 'Λ'], [/\\mu\b/g, 'μ'], [/\\nu\b/g, 'ν'],
+  [/\\tau\b/g, 'τ'], [/\\eta\b/g, 'η'], [/\\pi\b/g, 'π'], [/\\chi\b/g, 'χ'], [/\\kappa\b/g, 'κ'],
+  [/\\oint\b/g, '∮'], [/\\int\b/g, '∫'], [/\\sum\b/g, '∑'], [/\\infty\b/g, '∞'], [/\\times\b/g, '×'],
+  [/\\cdot\b/g, '·'], [/\\pm\b/g, '±'], [/\\leq?\b/g, '≤'], [/\\geq?\b/g, '≥'], [/\\neq?\b/g, '≠'],
+  [/\\approx\b/g, '≈'], [/\\propto\b/g, '∝'], [/\\circ\b/g, '°'], [/\\AA\b/g, 'Å'], [/\\cap\b/g, '∩'],
+  [/\\cup\b/g, '∪'], [/\\in\b/g, '∈'], [/\\notin\b/g, '∉'], [/\\forall\b/g, '∀'], [/\\exists\b/g, '∃'],
+  [/\\dots\b|\\ldots\b/g, '…'], [/\\uparrow\b/g, '↑'], [/\\downarrow\b/g, '↓'], [/\\gg\b/g, '≫'],
+  [/\\(sin|cos|tan|cot|sec|csc|log|ln|lim|exp)\b/g, '$1'],
+  [/\\(?:left|right)\b/g, ''], [/\\[,;: ]/g, ' '], [/\\!/g, ''],
+];
+const HAS_RAW_LATEX_RE = /\$[^$\n]{1,260}\$|\\(?:frac|dfrac|tfrac|vec|hat|bar|overline|sqrt|text|mathrm|mathbf|operatorname|mathbb|xrightarrow|varepsilon|epsilon|alpha|beta|gamma|Delta|delta|rho|sigma|omega|theta|phi|Phi|lambda|mu|nu|tau|pi|oint|int|sum|infty|times|cdot|pm|leq|le|geq|ge|neq|ne|approx|propto|Rightarrow|rightarrow|to|rightleftharpoons|circ|AA|sin|cos|tan|log|ln)\b/;
+
+function convertLatexInline(expr: string, allowHtml: boolean): string {
+  let s = expr
+    .replace(/\\(?:text|mathrm|mathbf|operatorname)\{([^{}]*)\}/g, '$1')
+    .replace(/\\mathbb\{([A-Z])\}/g, (_, c: string) => ({ R: 'ℝ', N: 'ℕ', Z: 'ℤ', Q: 'ℚ', C: 'ℂ' }[c] || c))
+    .replace(/\\xrightarrow\{([^{}]*)\}/g, (_, l: string) => (l.trim() ? ` —(${l.trim()})→ ` : ' → '))
+    .replace(/\\vec\{([^{}]+)\}/g, (_, v: string) => `${v.trim()}\u20D7`)
+    .replace(/\\hat\{([^{}]+)\}/g, (_, v: string) => ({ i: 'î', j: 'ĵ', k: 'k̂', n: 'n̂', r: 'r̂' }[v.trim()] || `${v.trim()}\u0302`))
+    .replace(/\\(?:bar|overline)\{([^{}]+)\}/g, (_, v: string) => `${v.trim()}\u0304`)
+    .replace(/\\(?:d|t)?frac\{([^{}]+)\}\{([^{}]+)\}/g, (_, n: string, d: string) => {
+      const k = `${n.trim()}/${d.trim()}`;
+      if (k === '1/2') return '½';
+      if (k === '1/4') return '¼';
+      if (k === '3/4') return '¾';
+      const ns = /[+\-\s]/.test(n.trim()) ? `(${n.trim()})` : n.trim();
+      const ds = /[+\-\s/*·×]/.test(d.trim()) ? `(${d.trim()})` : d.trim();
+      return `${ns}/${ds}`;
+    })
+    .replace(/\\sqrt\{([^{}]+)\}/g, (_, v: string) => (/^[a-zA-Z0-9πλμ]+$/.test(v.trim()) ? `√${v.trim()}` : `√(${v.trim()})`));
+  for (const [re, sym] of MATH_CMD_MAP) s = s.replace(re, sym);
+  s = s.replace(/\^\{([^{}]+)\}|\^([0-9+\-°a-zA-Z])/g, (_, grp?: string, ch?: string) => {
+    const val = (grp ?? ch ?? '').trim();
+    if (val === '°') return '°';
+    const chars = [...val];
+    if (chars.every((c) => MATH_SUP_MAP[c])) return chars.map((c) => MATH_SUP_MAP[c]).join('');
+    return allowHtml ? `<sup>${val}</sup>` : chars.map((c) => MATH_SUP_MAP[c] || c).join('');
+  });
+  s = s.replace(/_\{([^{}]+)\}|_([0-9+\-a-zA-Z])/g, (_, grp?: string, ch?: string) => {
+    const val = (grp ?? ch ?? '').trim();
+    const chars = [...val];
+    if (chars.every((c) => MATH_SUB_MAP[c])) return chars.map((c) => MATH_SUB_MAP[c]).join('');
+    return allowHtml ? `<sub>${val}</sub>` : chars.map((c) => MATH_SUB_MAP[c] || c).join('');
+  });
+  return s.replace(/\\([{}])/g, '$1').replace(/\s{2,}/g, ' ').trim();
+}
+
+function sanitizeMathText(raw: string, allowHtml = false): string {
+  if (!raw || !HAS_RAW_LATEX_RE.test(raw)) return raw;
+  let out = raw
+    .replace(/\$\$([\s\S]+?)\$\$/g, (_, e: string) => convertLatexInline(e, allowHtml))
+    .replace(/\$([^$\n]{1,260}?)\$/g, (_, e: string) => convertLatexInline(e, allowHtml));
+  if (HAS_RAW_LATEX_RE.test(out)) {
+    out = convertLatexInline(out, allowHtml);
+  }
+  return out;
+}
+
+function sanitizeMathHtml(html: string): string {
+  if (!html) return html;
+  let cleaned = html.replace(/<div class="diagram-(?:tools|controls)[^"]*"[^>]*>[\s\S]*?<\/div>/gi, '');
+  if (!HAS_RAW_LATEX_RE.test(cleaned)) return cleaned;
+  const tagRe = /<\/?[a-zA-Z][a-zA-Z0-9-]*(?:\s+(?:[^"'<>]|"[^"]*"|'[^']*')*)?\s*\/?>/g;
+  return cleaned
+    .split(/(<svg\b[\s\S]*?<\/svg>)/gi)
+    .map((part) => {
+      const allowHtml = !/^<svg\b/i.test(part);
+      let res = '';
+      let last = 0;
+      tagRe.lastIndex = 0;
+      let m: RegExpExecArray | null;
+      while ((m = tagRe.exec(part)) !== null) {
+        if (m.index > last) res += sanitizeMathText(part.slice(last, m.index), allowHtml);
+        res += m[0];
+        last = tagRe.lastIndex;
+      }
+      if (last < part.length) res += sanitizeMathText(part.slice(last), allowHtml);
+      return res;
+    })
+    .join('');
+}
+
 function esc(value: unknown): string {
-  return String(value ?? '')
+  const clean = sanitizeMathText(String(value ?? ''), false);
+  return clean
     .replace(/&/g, '&amp;')
     .replace(/</g, '&lt;')
     .replace(/>/g, '&gt;')
@@ -1191,13 +1427,13 @@ function buildStructuredNotesHtml(chapter: ChapterModel, isUrdu = false, useEn =
 
   if (htmlSource) {
     let svgIdx = 0;
-    return htmlSource.replace(/<svg[\s\S]*?<\/svg>/gi, (svgBlock) => {
+    return sanitizeMathHtml(htmlSource).replace(/<svg[\s\S]*?<\/svg>/gi, (svgBlock) => {
       const slotId = `${state.activeSubjectId}-ch${chapter.id}-svg-${svgIdx++}`;
       const customImg = state.customDiagramImages.get(slotId);
       const visual = customImg
         ? `<img class="ncert-photo" src="${customImg}" alt="NCERT Diagram" />`
         : svgBlock;
-      return `<div class="diagram-slot" data-section="diagrams" data-slot="${slotId}">${visual}<button type="button" class="diagram-replace-btn no-print" data-replace-slot="${slotId}">📷 Replace with NCERT Photo</button></div>`;
+      return `<div class="diagram-slot" data-section="diagrams" data-slot="${slotId}">${visual}</div>`;
     });
   }
 
@@ -1272,9 +1508,11 @@ function buildNotesReaderBarHtml(sub: SubjectFull): string {
   const useEn = useEnglishFor(sub.id);
   const activeCh = sub.chapters.find((c) => c.id === state.activeChapterId) || sub.chapters[0];
   const activeUnit = sub.units.find((u) => u.id === state.activeUnitId) || sub.units[0];
+  const activeChapterNum = activeCh?.id || state.activeChapterId;
   const isBookmarked = state.bookmarks.some(
-    (b) => b.subjectId === sub.id && b.chapterId === (activeCh?.id || state.activeChapterId),
+    (b) => b.subjectId === sub.id && b.chapterId === activeChapterNum,
   );
+  const isCompleted = isChapterCompleted(sub.id, activeChapterNum);
   const p = state.print;
   const pyqsOn = p.includeObjectivePyqs || p.includeShortPyqs || p.includeLongPyqs;
 
@@ -1362,6 +1600,7 @@ function buildNotesReaderBarHtml(sub: SubjectFull): string {
         <button type="button" class="utility-btn" id="btnQuickSharePdf">📤 ${ui('Share', 'शेयर')}</button>
         <button type="button" class="utility-btn" id="btnToggleInlinePrint">🎛️ ${ui('Format', 'फ़ॉर्मेट')} ${state.inlinePrintBarOpen ? '▴' : '▾'}</button>
         <button type="button" class="utility-btn ${state.chapterSearchOpen ? 'accent' : ''}" id="btnToggleChapterSearch">🔍 ${ui('Search', 'खोजें')}</button>
+        <button type="button" class="utility-btn ${isCompleted ? 'completed' : ''}" id="btnToggleChapterComplete" aria-pressed="${isCompleted ? 'true' : 'false'}">${isCompleted ? (isUrdu ? '✓ مکمل' : ui('✓ Complete', '✓ पूर्ण')) : (isUrdu ? '○ مکمل کریں' : ui('○ Mark Complete', '○ पूर्ण करें'))}</button>
         <button type="button" class="utility-btn ${isBookmarked ? 'bookmarked' : ''}" id="btnBookmarkChapter">${isBookmarked ? ui('★ Saved', '★ सहेजा') : ui('☆ Bookmark', '☆ बुकमार्क')}</button>
         <button type="button" class="utility-btn" data-notes-jump="pyqs">🎯 ${ui('PYQs', 'PYQ')}</button>
       </div>
@@ -1409,6 +1648,9 @@ function renderNotesTabHtml(): string {
                 : useEnglishFor(s.id)
                   ? s.nameHindi
                   : s.nameEnglish;
+              const doneCh = getSubjectCompletedChaptersCount(s.id);
+              const totalCh = s.chapterSummaries.length;
+              const donePct = totalCh > 0 ? Math.round((doneCh / totalCh) * 100) : 0;
               return `
                 <button type="button" class="notes-sub-card ${isUr ? 'rtl-urdu' : ''}" data-notes-pick-subject="${esc(s.id)}" ${isUr ? 'dir="rtl" lang="ur"' : ''}>
                   <div>
@@ -1416,9 +1658,18 @@ function renderNotesTabHtml(): string {
                     <div class="notes-sub-name">${esc(title)}</div>
                     <div style="font-size:11.2px;color:var(--muted);margin-top:2px;">${esc(subTitle)}</div>
                   </div>
-                  <div class="notes-sub-meta">
-                    <span>${s.units.length} ${ui('Units', 'इकाई')} · ${s.chapterSummaries.length} ${ui('Chapters', 'अध्याय')}</span>
-                    <span style="color:var(--brand);font-weight:800;">→</span>
+                  <div class="notes-sub-progress-wrap">
+                    <div class="notes-sub-meta">
+                      <span>${s.units.length} ${ui('Units', 'इकाई')} · ${totalCh} ${ui('Chapters', 'अध्याय')}</span>
+                      ${
+                        doneCh > 0
+                          ? `<span class="ch-complete-inline">✓ ${doneCh}/${totalCh} ${isUr ? 'مکمل' : ui('Complete', 'पूर्ण')}</span>`
+                          : `<span style="color:var(--brand);font-weight:800;">→</span>`
+                      }
+                    </div>
+                    <div class="notes-sub-progress-track">
+                      <div class="notes-sub-progress-fill" style="width:${donePct}%;"></div>
+                    </div>
                   </div>
                 </button>
               `;
@@ -1462,6 +1713,7 @@ function renderNotesTabHtml(): string {
           .map((u) => {
             const expanded = state.notesExpandedUnits.has(u.id);
             const unitChapters = subSummary.chapterSummaries.filter((ch) => u.chapterIds.includes(ch.id));
+            const unitDoneCount = unitChapters.filter((ch) => isChapterCompleted(subSummary.id, ch.id)).length;
             const unitTitle = isUrdu
               ? `${u.roman}: ${u.titleHindi}`
               : useEn
@@ -1472,7 +1724,7 @@ function renderNotesTabHtml(): string {
                 <button type="button" class="unit-acc-head" data-toggle-notes-unit="${esc(u.id)}" aria-expanded="${expanded ? 'true' : 'false'}">
                   <div style="min-width:0;flex:1;">
                     <div class="unit-acc-title">${esc(unitTitle)}</div>
-                    <div class="unit-acc-meta">${unitChapters.length} ${ui('Chapters', 'अध्याय')}${u.bsebWeightage ? ` · ${esc(u.bsebWeightage)}` : ''}</div>
+                    <div class="unit-acc-meta">${unitChapters.length} ${ui('Chapters', 'अध्याय')}${u.bsebWeightage ? ` · ${esc(u.bsebWeightage)}` : ''}${unitDoneCount > 0 ? ` · <span class="ch-complete-inline">✓ ${unitDoneCount}/${unitChapters.length} ${isUrdu ? 'مکمل' : ui('Complete', 'पूर्ण')}</span>` : ''}</div>
                   </div>
                   <span style="font-size:13px;font-weight:800;color:var(--brand);flex-shrink:0;">${expanded ? '▴' : '▾'}</span>
                 </button>
@@ -1484,15 +1736,19 @@ function renderNotesTabHtml(): string {
                         </div>
                         ${unitChapters
                           .map((ch) => {
+                            const chDone = isChapterCompleted(subSummary.id, ch.id);
                             const chLabel = isUrdu
                               ? `سبق ${ch.id}. ${ch.titleHindi}`
                               : useEn
                                 ? `Ch ${ch.id}. ${ch.titleEnglish || ch.titleHindi}`
                                 : `अध्याय ${ch.id}. ${ch.titleHindi}`;
                             return `
-                              <button type="button" class="unit-ch-item" data-open-notes-chapter="${ch.id}" data-open-notes-chapter-unit="${esc(u.id)}">
-                                <span>${esc(chLabel)}</span>
-                                <span style="font-size:11px;color:var(--muted);flex-shrink:0;">${esc(ch.bsebMarksRange || '')} →</span>
+                              <button type="button" class="unit-ch-item ${chDone ? 'completed' : ''}" data-open-notes-chapter="${ch.id}" data-open-notes-chapter-unit="${esc(u.id)}">
+                                <span class="unit-ch-label">${chDone ? '<span class="ch-check-icon" aria-hidden="true">✓</span> ' : ''}${esc(chLabel)}</span>
+                                <span class="unit-ch-right">
+                                  ${chDone ? `<span class="ch-complete-badge">✓ ${isUrdu ? 'مکمل' : ui('Complete', 'पूर्ण')}</span>` : ''}
+                                  <span style="font-size:11px;color:var(--muted);flex-shrink:0;">${esc(ch.bsebMarksRange || '')} →</span>
+                                </span>
                               </button>
                             `;
                           })
@@ -1550,6 +1806,7 @@ function renderNotesTabHtml(): string {
           ? `Chapter ${ch.id}: ${esc(ch.titleEnglish || ch.titleHindi)}`
           : `अध्याय ${ch.id}: ${esc(ch.titleHindi)}`;
       const subHeading = useEn ? ch.titleHindi : ch.titleEnglish;
+      const chDone = isChapterCompleted(sub.id, ch.id);
       return `
         <article class="${sheetClasses}" ${isUrdu ? 'dir="rtl" lang="ur"' : ''} style="${sheetStyle}">
           <header class="ch-banner">
@@ -1557,8 +1814,15 @@ function renderNotesTabHtml(): string {
               <span>${useEn ? esc(sub.nameEnglish) : `${esc(sub.nameHindi)} (${esc(sub.nameEnglish)})`} · ${esc(unitLbl)}</span>
               <span>BSEB Class 12${useEn ? ' (English Medium)' : ''} · ${esc(ch.bsebMarksRange || sub.totalMarksLabel)}</span>
             </div>
-            <h1>${headingText}</h1>
-            <div class="ch-banner-en">${esc(subHeading)}</div>
+            <div class="ch-banner-head-row">
+              <div style="min-width:0;flex:1;">
+                <h1>${headingText}</h1>
+                <div class="ch-banner-en">${esc(subHeading)}</div>
+              </div>
+              <button type="button" class="ch-banner-complete-btn no-print ${chDone ? 'completed' : ''}" data-toggle-ch-complete-sub="${esc(sub.id)}" data-toggle-ch-complete-ch="${ch.id}" aria-pressed="${chDone ? 'true' : 'false'}">
+                ${chDone ? (isUrdu ? '✓ مکمل' : ui('✓ Complete', '✓ पूर्ण')) : (isUrdu ? '○ مکمل کریں' : ui('○ Mark Complete', '○ पूर्ण करें'))}
+              </button>
+            </div>
           </header>
           <div class="notes-body-source">
             ${notesHtml}
@@ -2409,10 +2673,12 @@ function renderDashboardTabHtml(): string {
   const activeSubCount = subs.length;
 
   const bp = getBoardBlueprint(boardSub?.id || 'biology');
-  const selectedYear = Number(state.boardModelYear || 2026);
+  const selectedYear = Number(state.boardModelYear || 2027);
   const selectedModelPaperId = `bseb-${boardSub?.id || 'biology'}-${selectedYear}`;
 
   let html = `<div class="portal-wrap">`;
+
+  const chProg = getOverallChapterCompletionProgress();
 
   // 1. Sleek Compact 4-Mini-Card Analytics Strip
   html += `
@@ -2433,6 +2699,51 @@ function renderDashboardTabHtml(): string {
         <div class="kpi-tile-val">${kpi.streak}d</div>
         <div class="kpi-tile-lbl">${ui('Streak', 'स्ट्रीक')}</div>
       </div>
+    </div>
+
+    <div class="dash-d3-grid">
+      <section class="dash-d3-card" aria-label="${ui('Chapter Completion Progress', 'अध्याय पूर्णता प्रगति')}">
+        <div class="dash-d3-head">
+          <div style="min-width:0;">
+            <div class="dash-d3-title">✓ ${ui('Chapter Completion', 'अध्याय पूर्णता प्रगति')}</div>
+            <div class="dash-d3-sub">${chProg.completed} ${ui('of', 'में से')} ${chProg.total} ${ui('chapters completed · tap any bar to open notes', 'अध्याय पूर्ण · नोट्स खोलने के लिए किसी विषय पर टैप करें')}</div>
+          </div>
+          <button type="button" class="btn btn-sm" id="btnDashJumpNotes">📖 ${ui('Notes', 'नोट्स')}</button>
+        </div>
+        <div id="d3ChapterChartHost" class="d3-chart-host"></div>
+      </section>
+
+      <section class="dash-d3-card" aria-label="${ui('Test Performance Trends', 'टेस्ट प्रदर्शन रुझान')}">
+        <div class="dash-d3-head">
+          <div style="min-width:0;">
+            <div class="dash-d3-title">📈 ${ui('Test Performance Trends', 'टेस्ट प्रदर्शन ट्रेंड')}</div>
+            <div class="dash-d3-sub">${ui('Score trajectory over time · 75% mastery benchmark', 'समय के साथ स्कोर प्रगति · 75% बोर्ड लक्ष्य')}</div>
+          </div>
+        </div>
+        ${(() => {
+          const histSubs = Array.from(
+            new Set(state.analytics.history.filter((h) => isSubjectEnabled(h.subjectId)).map((h) => h.subjectId)),
+          );
+          if (histSubs.length <= 1) return '';
+          return `
+            <div class="d3-trend-filters" role="group" aria-label="Filter test trend by subject">
+              <button type="button" class="d3-filter-chip ${state.dashTrendSubject === 'all' ? 'active' : ''}" data-dash-trend-sub="all">${ui('All', 'सभी')}</button>
+              ${histSubs
+                .map((sid) => {
+                  const sObj = subs.find((x) => x.id === sid);
+                  const lbl = sObj
+                    ? state.settings.studyMedium === 'en' && sObj.id !== 'urdu'
+                      ? sObj.nameEnglish
+                      : sObj.nameHindi
+                    : sid;
+                  return `<button type="button" class="d3-filter-chip ${state.dashTrendSubject === sid ? 'active' : ''}" data-dash-trend-sub="${esc(sid)}">${esc(lbl)}</button>`;
+                })
+                .join('')}
+            </div>
+          `;
+        })()}
+        <div id="d3TrendChartHost" class="d3-chart-host"></div>
+      </section>
     </div>
   `;
 
@@ -2503,7 +2814,7 @@ function renderDashboardTabHtml(): string {
             </div>
             <div class="board-set-actions">
               <button type="button" class="btn btn-primary btn-sm" data-dash-act="launch-official-latest" data-paper-id="${esc(selectedModelPaperId)}">▶ ${ui(`Start ${selectedYear} Set`, `${selectedYear} सेट शुरू करें`)}</button>
-              <button type="button" class="btn btn-sm" data-dash-act="browse-official-sets">${ui('All 2018–2026', 'सभी वर्ष')}</button>
+              <button type="button" class="btn btn-sm" data-dash-act="browse-official-sets">${ui('All 2018–2027', 'सभी वर्ष (2018–2027)')}</button>
             </div>
           </div>
           <div class="board-set-card">
@@ -2652,19 +2963,27 @@ function renderDashboardTabHtml(): string {
     `;
     subs.forEach((s) => {
       const st = state.analytics.subjectStats[s.id] || { attempts: 0, avgPct: 0 };
-      const pct = st.attempts > 0 ? Math.round(st.avgPct) : 0;
-      const cls = pct >= 75 ? 'high' : pct >= 45 ? 'mid' : st.attempts > 0 ? 'low' : '';
-      const doneCh = getSubjectMasteredChaptersCount(s.id);
+      const testPct = st.attempts > 0 ? Math.round(st.avgPct) : 0;
+      const completedNotesCh = getSubjectCompletedChaptersCount(s.id);
       const totalCh = s.chapterSummaries.length;
+      const notesPct = totalCh > 0 ? Math.round((completedNotesCh / totalCh) * 100) : 0;
+      const barPct = st.attempts > 0 ? Math.max(testPct, notesPct) : notesPct;
+      const cls = barPct >= 75 ? 'high' : barPct >= 45 ? 'mid' : barPct > 0 ? 'low' : '';
+      const statusBadge =
+        completedNotesCh > 0 && st.attempts === 0
+          ? `✓ ${notesPct}%`
+          : st.attempts > 0
+            ? `${testPct}%`
+            : ui('Ready', 'तैयार');
       html += `
         <div class="mastery-tile">
           <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:8px;">
             <strong class="mastery-title-text">${esc(formatSubjectOptionLabel(s))}</strong>
-            <strong style="font-size:12px;color:var(--brand);font-variant-numeric:tabular-nums;flex-shrink:0;">${st.attempts > 0 ? `${pct}%` : ui('Ready', 'तैयार')}</strong>
+            <strong style="font-size:12px;color:${completedNotesCh > 0 ? '#059669' : 'var(--brand)'};font-variant-numeric:tabular-nums;flex-shrink:0;">${statusBadge}</strong>
           </div>
-          <div class="bar-track"><div class="bar-fill ${cls}" style="width:${st.attempts > 0 ? Math.max(8, pct) : 0}%;"></div></div>
+          <div class="bar-track"><div class="bar-fill ${cls}" style="width:${barPct > 0 ? Math.max(6, barPct) : 0}%;"></div></div>
           <div style="display:flex;justify-content:space-between;align-items:center;gap:6px;">
-            <span style="font-size:11px;color:var(--muted);font-variant-numeric:tabular-nums;">${doneCh}/${totalCh} ${ui('Ch', 'अध्याय')} · ${st.attempts} ${ui('Tests', 'टेस्ट')}</span>
+            <span style="font-size:11px;color:var(--muted);font-variant-numeric:tabular-nums;">${completedNotesCh > 0 ? `<span class="ch-complete-inline">✓ ${completedNotesCh}/${totalCh}</span>` : `${completedNotesCh}/${totalCh}`} ${ui('Ch', 'अध्याय')} · ${st.attempts} ${ui('Tests', 'टेस्ट')}</span>
             <div style="display:flex;gap:5px;">
               <button type="button" class="btn btn-sm" data-open-notes-sub="${esc(s.id)}" data-open-notes-ch="1">📖</button>
               <button type="button" class="btn btn-sm btn-primary" data-quick-model-sub="${esc(s.id)}">▶</button>
@@ -3268,9 +3587,8 @@ async function startModelPaper(paperId: string): Promise<void> {
 }
 
 function getEffectiveCbtLang(subjectId: string): 'hi' | 'en' | 'both' {
-  if (subjectId === 'urdu') return 'hi';
-  if (subjectId === 'hindi') return state.cbtLangMode === 'both' ? 'both' : 'hi';
-  if (subjectId === 'english') return state.cbtLangMode === 'both' ? 'both' : 'en';
+  if (subjectId === 'urdu' || subjectId === 'hindi') return 'hi';
+  if (subjectId === 'english') return 'en';
   if (state.cbtLangMode === 'auto') return useEnglishFor(subjectId) ? 'en' : 'hi';
   return state.cbtLangMode;
 }
@@ -3297,22 +3615,27 @@ function printTestSessionAsA4Paper(session: ActiveTestSession): void {
   const langMode = getEffectiveCbtLang(session.subjectId);
   const useEn = langMode === 'en';
   const showBoth = langMode === 'both';
+  const enPrimary = useEnglishFor(session.subjectId);
   const labels = isUrdu ? ['الف', 'ب', 'ج', 'د'] : ['A', 'B', 'C', 'D'];
   const totalMarks = session.mcqChoiceCap + session.shortChoiceCap * 2 + session.longChoiceCap * 5;
   const durationLabel = session.durationMinutes === 195 ? '3 Hours 15 Minutes (195 Min)' : `${session.durationMinutes} Min`;
 
   const mcqHtml = session.mcqs
     .map((m, i) => {
-      const qMain = showBoth ? m.question : resolveMcqQuestion(m, useEn);
-      const qAlt = showBoth && m.questionEn && m.questionEn !== m.question ? m.questionEn : '';
-      const optsMain = showBoth ? m.options || [] : resolveMcqOptions(m, useEn);
-      const optsAlt = showBoth && m.optionsEn && m.optionsEn.length === 4 ? m.optionsEn : null;
+      const qHi = m.question;
+      const qEn = m.questionEn && m.questionEn !== qHi ? m.questionEn : '';
+      const qMain = showBoth ? (enPrimary && qEn ? qEn : qHi) : resolveMcqQuestion(m, useEn);
+      const qAlt = showBoth ? (enPrimary && qEn ? qHi : qEn) : '';
+      const optsHi = m.options || [];
+      const optsEn = m.optionsEn && m.optionsEn.length === 4 ? m.optionsEn : null;
+      const optsMain = showBoth ? (enPrimary && optsEn ? optsEn : optsHi) : resolveMcqOptions(m, useEn);
+      const optsAlt = showBoth ? (enPrimary && optsEn ? optsHi : optsEn) : null;
       return `
       <div style="padding:4px 0;border-bottom:0.5px dotted #CBD5E1;break-inside:avoid;">
         <div style="font-weight:700;">${isUrdu ? `سوال ${i + 1}. ` : `Q${i + 1}. `}${esc(qMain)} ${
           m.year ? `<span style="font-size:0.84em;color:#475569;direction:ltr;unicode-bidi:embed;">[${esc(m.year)}]</span>` : ''
         }</div>
-        ${qAlt ? `<div style="font-size:0.92em;color:#334155;margin-top:1px;">${esc(qAlt)}</div>` : ''}
+        ${qAlt && qAlt !== qMain ? `<div style="font-size:0.92em;color:#334155;margin-top:1px;">${esc(qAlt)}</div>` : ''}
         <div style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:2px 8px;margin-top:3px;font-weight:600;">
           ${optsMain
             .map(
@@ -3327,22 +3650,26 @@ function printTestSessionAsA4Paper(session: ActiveTestSession): void {
 
   const shortHtml = session.shortQuestions
     .map((s, i) => {
-      const qMain = showBoth ? s.question : resolveSubjQuestion(s, useEn);
-      const qAlt = showBoth && s.questionEn && s.questionEn !== s.question ? s.questionEn : '';
+      const qHi = s.question;
+      const qEn = s.questionEn && s.questionEn !== qHi ? s.questionEn : '';
+      const qMain = showBoth ? (enPrimary && qEn ? qEn : qHi) : resolveSubjQuestion(s, useEn);
+      const qAlt = showBoth ? (enPrimary && qEn ? qHi : qEn) : '';
       return `<div style="padding:5px 0;border-bottom:0.5px dotted #CBD5E1;break-inside:avoid;">
         <div style="font-weight:700;">${isUrdu ? `مختصر ${i + 1}. ` : `S${i + 1}. `}${esc(qMain)} <span style="font-size:0.86em;color:#475569;">[2 Marks]</span></div>
-        ${qAlt ? `<div style="font-size:0.92em;color:#334155;margin-top:1px;">${esc(qAlt)}</div>` : ''}
+        ${qAlt && qAlt !== qMain ? `<div style="font-size:0.92em;color:#334155;margin-top:1px;">${esc(qAlt)}</div>` : ''}
       </div>`;
     })
     .join('');
 
   const longHtml = session.longQuestions
     .map((l, i) => {
-      const qMain = showBoth ? l.question : resolveSubjQuestion(l, useEn);
-      const qAlt = showBoth && l.questionEn && l.questionEn !== l.question ? l.questionEn : '';
+      const qHi = l.question;
+      const qEn = l.questionEn && l.questionEn !== qHi ? l.questionEn : '';
+      const qMain = showBoth ? (enPrimary && qEn ? qEn : qHi) : resolveSubjQuestion(l, useEn);
+      const qAlt = showBoth ? (enPrimary && qEn ? qHi : qEn) : '';
       return `<div style="padding:5px 0;border-bottom:0.5px dotted #CBD5E1;break-inside:avoid;">
         <div style="font-weight:700;">${isUrdu ? `طویل ${i + 1}. ` : `L${i + 1}. `}${esc(qMain)} <span style="font-size:0.86em;color:#475569;">[5 Marks]</span></div>
-        ${qAlt ? `<div style="font-size:0.92em;color:#334155;margin-top:1px;">${esc(qAlt)}</div>` : ''}
+        ${qAlt && qAlt !== qMain ? `<div style="font-size:0.92em;color:#334155;margin-top:1px;">${esc(qAlt)}</div>` : ''}
       </div>`;
     })
     .join('');
@@ -3356,14 +3683,14 @@ function printTestSessionAsA4Paper(session: ActiveTestSession): void {
 
   const shortKeyHtml = session.shortQuestions
     .map((s, i) => {
-      const pts = resolveSubjPoints(s, useEn);
+      const pts = resolveSubjPoints(s, showBoth ? enPrimary : useEn);
       return `<div style="padding:3px 0;border-bottom:0.5px dotted #CBD5E1;break-inside:avoid;font-size:10.5px;"><strong>S${i + 1}.</strong> ${pts.map((p) => esc(p)).join(' • ')}</div>`;
     })
     .join('');
 
   const longKeyHtml = session.longQuestions
     .map((l, i) => {
-      const pts = resolveSubjPoints(l, useEn);
+      const pts = resolveSubjPoints(l, showBoth ? enPrimary : useEn);
       return `<div style="padding:3px 0;border-bottom:0.5px dotted #CBD5E1;break-inside:avoid;font-size:10.5px;"><strong>L${i + 1}.</strong> ${pts.map((p) => esc(p)).join(' • ')}</div>`;
     })
     .join('');
@@ -3884,7 +4211,8 @@ function renderLiveCbtHtml(t: ActiveTestSession): string {
   const langMode = getEffectiveCbtLang(t.subjectId);
   const useEnCbt = langMode === 'en';
   const showBoth = langMode === 'both';
-  const supportsBilingual = !isUrdu;
+  const enPrimary = useEnglishFor(t.subjectId);
+  const supportsBilingual = !isUrdu && t.subjectId !== 'hindi' && t.subjectId !== 'english';
 
   let html = `
     <div class="portal-wrap">
@@ -3973,11 +4301,11 @@ function renderLiveCbtHtml(t: ActiveTestSession): string {
               .map((cb) => {
                 const pct = Math.round((cb.correct / Math.max(1, cb.total)) * 100);
                 const missed = Math.max(0, cb.total - cb.correct);
-                const tier = pct < 50 ? 'weak' : pct < 75 ? 'mid' : 'strong';
+                const tier = pct < 50 ? 'critical' : pct < 75 ? 'needs-practice' : 'strong';
                 const tierLabel =
-                  tier === 'weak'
+                  tier === 'critical'
                     ? ui('Critical Weak', 'अति कमजोर')
-                    : tier === 'mid'
+                    : tier === 'needs-practice'
                       ? ui('Needs Practice', 'अभ्यास आवश्यक')
                       : ui('Strong', 'मज़बूत');
                 return `
@@ -3986,7 +4314,7 @@ function renderLiveCbtHtml(t: ActiveTestSession): string {
                       <span style="font-size:12.6px;font-weight:800;color:var(--ink);">${isUrdu ? `سبق ${cb.chapterId}` : `Ch ${cb.chapterId}`}: ${esc(cb.chapterTitle)}</span>
                       <span class="diag-status ${tier}">${tierLabel} · ${pct}% (${cb.correct}/${cb.total}${missed ? ` · ${missed} ${ui('missed', 'गलत')}` : ''})</span>
                     </div>
-                    <div class="bar-track" style="margin:2px 0;"><div class="bar-fill ${tier === 'weak' ? 'low' : tier === 'mid' ? 'mid' : 'high'}" style="width:${pct}%;"></div></div>
+                    <div class="bar-track" style="margin:2px 0;"><div class="bar-fill ${tier === 'critical' ? 'low' : tier === 'needs-practice' ? 'mid' : 'high'}" style="width:${pct}%;"></div></div>
                     <div style="display:flex;gap:6px;flex-wrap:wrap;">
                       <button type="button" class="btn btn-sm" data-open-notes-sub="${esc(cb.subjectId)}" data-open-notes-ch="${cb.chapterId}">📖 ${ui('Revise Notes', 'नोट्स पढ़ें')}</button>
                       <button type="button" class="btn btn-sm" data-open-rev-sub="${esc(cb.subjectId)}" data-open-rev-ch="${cb.chapterId}">⚡ ${ui('5-Min Revision', '5-मिनट रिवीज़न')}</button>
@@ -4016,19 +4344,25 @@ function renderLiveCbtHtml(t: ActiveTestSession): string {
       const picked = t.mcqAnswers[idx];
       const isLockedByCap = mcqCapReached && picked === undefined;
       const revealAns = t.submitted || (isInstant && picked !== undefined);
-      const qMain = showBoth ? m.question : resolveMcqQuestion(m, useEnCbt);
-      const qAlt = showBoth && m.questionEn && m.questionEn !== m.question ? m.questionEn : '';
-      const optsMain = showBoth ? m.options || [] : resolveMcqOptions(m, useEnCbt);
-      const optsAlt = showBoth && m.optionsEn && m.optionsEn.length === 4 ? m.optionsEn : null;
-      const explMain = showBoth ? m.explanation || '' : resolveMcqExplanation(m, useEnCbt);
-      const explAlt = showBoth && m.explanationEn && m.explanationEn !== m.explanation ? m.explanationEn : '';
+      const qHi = m.question;
+      const qEn = m.questionEn && m.questionEn !== qHi ? m.questionEn : '';
+      const qMain = showBoth ? (enPrimary && qEn ? qEn : qHi) : resolveMcqQuestion(m, useEnCbt);
+      const qAlt = showBoth ? (enPrimary && qEn ? qHi : qEn) : '';
+      const optsHi = m.options || [];
+      const optsEn = m.optionsEn && m.optionsEn.length === 4 ? m.optionsEn : null;
+      const optsMain = showBoth ? (enPrimary && optsEn ? optsEn : optsHi) : resolveMcqOptions(m, useEnCbt);
+      const optsAlt = showBoth ? (enPrimary && optsEn ? optsHi : optsEn) : null;
+      const explHi = m.explanation || '';
+      const explEn = m.explanationEn && m.explanationEn !== explHi ? m.explanationEn : '';
+      const explMain = showBoth ? (enPrimary && explEn ? explEn : explHi) : resolveMcqExplanation(m, useEnCbt);
+      const explAlt = showBoth ? (enPrimary && explEn ? explHi : explEn) : '';
       const saved = isQuestionSaved(t.subjectId, 'mcq', m.question);
       html += `
         <div class="q-card">
           <div class="q-card-top">
             <div style="flex:1;min-width:0;">
               <div class="q-head-web" style="font-weight:700;font-size:13.6px;">${isUrdu ? `سوال ${idx + 1}. ` : `Q${idx + 1}. `}${esc(qMain)} ${m.year ? `<span class="yr-tag">[${esc(m.year)}]</span>` : ''}</div>
-              ${qAlt ? `<div class="q-bilingual-sub">${esc(qAlt)}</div>` : ''}
+              ${qAlt && qAlt !== qMain ? `<div class="q-bilingual-sub">${esc(qAlt)}</div>` : ''}
             </div>
             <button type="button" class="btn-save-q ${saved ? 'saved' : ''}" data-save-cbt-q="mcq" data-q-idx="${idx}">${saved ? '★ Saved' : '🔖 Save'}</button>
           </div>
@@ -4052,7 +4386,7 @@ function renderLiveCbtHtml(t: ActiveTestSession): string {
           </div>
           ${
             revealAns
-              ? `<div class="explain-box"><strong>${isUrdu ? 'درست جواب:' : useEnCbt ? 'Correct Answer:' : 'सही उत्तर:'} (${labels[m.correctIndex] || (isUrdu ? 'الف' : 'A')}) ${esc(optsMain[m.correctIndex] || '')}</strong>${explMain ? ` — ${esc(explMain)}` : ''}${explAlt ? `<div class="q-bilingual-sub" style="margin-top:4px;">${esc(explAlt)}</div>` : ''}</div>`
+              ? `<div class="explain-box"><strong>${isUrdu ? 'درست جواب:' : useEnCbt || (showBoth && enPrimary) ? 'Correct Answer:' : 'सही उत्तर:'} (${labels[m.correctIndex] || (isUrdu ? 'الف' : 'A')}) ${esc(optsMain[m.correctIndex] || '')}</strong>${explMain ? ` — ${esc(explMain)}` : ''}${explAlt && explAlt !== explMain ? `<div class="q-bilingual-sub" style="margin-top:4px;">${esc(explAlt)}</div>` : ''}</div>`
               : ''
           }
         </div>
@@ -4066,27 +4400,33 @@ function renderLiveCbtHtml(t: ActiveTestSession): string {
       const rev = !!t.shortRevealed[idx] || t.submitted;
       const sc = t.shortScores[idx];
       const lockedShort = shortCapReached && sc === undefined;
-      const qMain = showBoth ? s.question : resolveSubjQuestion(s, useEnCbt);
-      const qAlt = showBoth && s.questionEn && s.questionEn !== s.question ? s.questionEn : '';
+      const qHi = s.question;
+      const qEn = s.questionEn && s.questionEn !== qHi ? s.questionEn : '';
+      const qMain = showBoth ? (enPrimary && qEn ? qEn : qHi) : resolveSubjQuestion(s, useEnCbt);
+      const qAlt = showBoth ? (enPrimary && qEn ? qHi : qEn) : '';
+      const ptsHi = s.answerPoints || [];
+      const ptsEn = s.answerPointsEn?.length ? s.answerPointsEn : null;
+      const ptsMain = showBoth ? (enPrimary && ptsEn ? ptsEn : ptsHi) : resolveSubjPoints(s, useEnCbt);
+      const ptsAlt = showBoth ? (enPrimary && ptsEn ? ptsHi : ptsEn) : null;
       const saved = isQuestionSaved(t.subjectId, 'short', s.question);
       html += `
         <div class="q-card">
           <div class="q-card-top">
             <div style="flex:1;min-width:0;">
               <div class="q-head-web" style="font-weight:700;font-size:13.6px;">${isUrdu ? `مختصر ${idx + 1}. ` : `S${idx + 1}. `}${esc(qMain)} <span class="yr-tag">[2 Marks${s.year ? ` · ${esc(s.year)}` : ''}]</span></div>
-              ${qAlt ? `<div class="q-bilingual-sub">${esc(qAlt)}</div>` : ''}
+              ${qAlt && qAlt !== qMain ? `<div class="q-bilingual-sub">${esc(qAlt)}</div>` : ''}
             </div>
             <button type="button" class="btn-save-q ${saved ? 'saved' : ''}" data-save-cbt-q="short" data-q-idx="${idx}">${saved ? '★ Saved' : '🔖 Save'}</button>
           </div>
           ${useEnCbt ? '' : (s.variants || []).map((v) => `<div class="q-alt">${isUrdu ? '↳ یا: ' : '↳ या: '}${esc(v.question)} ${v.year ? `<span class="yr-tag">[${esc(v.year)}]</span>` : ''}</div>`).join('')}
-          <div class="field" style="margin-top:8px;"><textarea rows="2" placeholder="${isUrdu ? 'اپنا مختصر جواب یا اہم نکات یہاں لکھیں...' : useEnCbt ? 'Write your concise answer or key points...' : 'अपना उत्तर या मुख्य बिंदु लिखें...'}" data-short-draft="${idx}">${esc(t.shortDrafts[idx] || '')}</textarea></div>
+          <div class="field" style="margin-top:8px;"><textarea rows="2" placeholder="${isUrdu ? 'اپنا مختصر جواب یا اہم نکات یہاں لکھیں...' : useEnCbt || (showBoth && enPrimary) ? 'Write your concise answer or key points...' : 'अपना उत्तर या मुख्य बिंदु लिखें...'}" data-short-draft="${idx}">${esc(t.shortDrafts[idx] || '')}</textarea></div>
           <div style="margin-top:7px;"><button type="button" class="btn btn-sm" data-rev-short="${idx}">${rev ? (isUrdu ? 'ماڈل جواب چھپائیں' : 'Hide Model Answer') : (isUrdu ? '👁️ آفیشل ماڈل جواب اور ۲ نمبر روبرک دیکھیں' : '👁️ Show Model Answer &amp; 2-Mark Rubric')}</button></div>
           ${
             rev
               ? `<div class="rubric-box">
                   <div style="font-weight:800;font-size:12px;color:var(--brand-dark);">${isUrdu ? 'آفیشل ماڈل جواب (۲ نمبر بورڈ کلید):' : 'Official 2-Mark Model Answer:'}</div>
-                  <ul class="rubric-points" style="margin:4px 0 8px;font-size:12.4px;">${resolveSubjPoints(s, useEnCbt).map((pt) => `<li>${esc(pt)}</li>`).join('')}</ul>
-                  ${showBoth && s.answerPointsEn?.length ? `<ul class="rubric-points" style="margin:4px 0 8px;font-size:12px;color:var(--muted);">${s.answerPointsEn.map((pt) => `<li>${esc(pt)}</li>`).join('')}</ul>` : ''}
+                  <ul class="rubric-points" style="margin:4px 0 8px;font-size:12.4px;">${ptsMain.map((pt) => `<li>${esc(pt)}</li>`).join('')}</ul>
+                  ${ptsAlt && ptsAlt.length && ptsAlt !== ptsMain ? `<ul class="rubric-points" style="margin:4px 0 8px;font-size:12px;color:var(--muted);">${ptsAlt.map((pt) => `<li>${esc(pt)}</li>`).join('')}</ul>` : ''}
                   <div style="display:flex;gap:6px;flex-wrap:wrap;align-items:center;direction:ltr;">
                     <span style="font-size:11.5px;font-weight:700;color:var(--muted);">Self-Score:</span>
                     ${[0, 1, 2]
@@ -4110,27 +4450,33 @@ function renderLiveCbtHtml(t: ActiveTestSession): string {
       const rev = !!t.longRevealed[idx] || t.submitted;
       const sc = t.longScores[idx];
       const lockedLong = longCapReached && sc === undefined;
-      const qMain = showBoth ? l.question : resolveSubjQuestion(l, useEnCbt);
-      const qAlt = showBoth && l.questionEn && l.questionEn !== l.question ? l.questionEn : '';
+      const qHi = l.question;
+      const qEn = l.questionEn && l.questionEn !== qHi ? l.questionEn : '';
+      const qMain = showBoth ? (enPrimary && qEn ? qEn : qHi) : resolveSubjQuestion(l, useEnCbt);
+      const qAlt = showBoth ? (enPrimary && qEn ? qHi : qEn) : '';
+      const ptsHi = l.answerPoints || [];
+      const ptsEn = l.answerPointsEn?.length ? l.answerPointsEn : null;
+      const ptsMain = showBoth ? (enPrimary && ptsEn ? ptsEn : ptsHi) : resolveSubjPoints(l, useEnCbt);
+      const ptsAlt = showBoth ? (enPrimary && ptsEn ? ptsHi : ptsEn) : null;
       const saved = isQuestionSaved(t.subjectId, 'long', l.question);
       html += `
         <div class="q-card">
           <div class="q-card-top">
             <div style="flex:1;min-width:0;">
               <div class="q-head-web" style="font-weight:700;font-size:13.6px;">${isUrdu ? `طویل ${idx + 1}. ` : `L${idx + 1}. `}${esc(qMain)} <span class="yr-tag">[5 Marks${l.year ? ` · ${esc(l.year)}` : ''}]</span></div>
-              ${qAlt ? `<div class="q-bilingual-sub">${esc(qAlt)}</div>` : ''}
+              ${qAlt && qAlt !== qMain ? `<div class="q-bilingual-sub">${esc(qAlt)}</div>` : ''}
             </div>
             <button type="button" class="btn-save-q ${saved ? 'saved' : ''}" data-save-cbt-q="long" data-q-idx="${idx}">${saved ? '★ Saved' : '🔖 Save'}</button>
           </div>
           ${useEnCbt ? '' : (l.variants || []).map((v) => `<div class="q-alt">${isUrdu ? '↳ یا: ' : '↳ या: '}${esc(v.question)} ${v.year ? `<span class="yr-tag">[${esc(v.year)}]</span>` : ''}</div>`).join('')}
-          <div class="field" style="margin-top:8px;"><textarea rows="3" placeholder="${isUrdu ? 'طویل جواب کے اہم نکات / خلاصہ / اشعار یہاں نوٹ کریں...' : useEnCbt ? 'Write key steps, derivations, formulas, or diagram points...' : 'दीर्घ उत्तर के मुख्य चरण / सूत्र / चित्र संकेत लिखें...'}" data-long-draft="${idx}">${esc(t.longDrafts[idx] || '')}</textarea></div>
+          <div class="field" style="margin-top:8px;"><textarea rows="3" placeholder="${isUrdu ? 'طویل جواب کے اہم نکات / خلاصہ / اشعار یہاں نوٹ کریں...' : useEnCbt || (showBoth && enPrimary) ? 'Write key steps, derivations, formulas, or diagram points...' : 'दीर्घ उत्तर के मुख्य चरण / सूत्र / चित्र संकेत लिखें...'}" data-long-draft="${idx}">${esc(t.longDrafts[idx] || '')}</textarea></div>
           <div style="margin-top:7px;"><button type="button" class="btn btn-sm" data-rev-long="${idx}">${rev ? (isUrdu ? 'ماڈل جواب چھپائیں' : 'Hide Model Answer') : (isUrdu ? '👁️ آفیشل ماڈل جواب اور ۵ نمبر روبرک دیکھیں' : '👁️ Show Model Answer &amp; 5-Mark Rubric')}</button></div>
           ${
             rev
               ? `<div class="rubric-box">
                   <div style="font-weight:800;font-size:12px;color:var(--brand-dark);">${isUrdu ? 'آفیشل ماڈل جواب (۵ نمبر مرحلہ وار کلید):' : 'Official 5-Mark Model Answer (Step-Wise Rubric):'}</div>
-                  <ul class="rubric-points" style="margin:4px 0 8px;font-size:12.4px;">${resolveSubjPoints(l, useEnCbt).map((pt) => `<li>${esc(pt)}</li>`).join('')}</ul>
-                  ${showBoth && l.answerPointsEn?.length ? `<ul class="rubric-points" style="margin:4px 0 8px;font-size:12px;color:var(--muted);">${l.answerPointsEn.map((pt) => `<li>${esc(pt)}</li>`).join('')}</ul>` : ''}
+                  <ul class="rubric-points" style="margin:4px 0 8px;font-size:12.4px;">${ptsMain.map((pt) => `<li>${esc(pt)}</li>`).join('')}</ul>
+                  ${ptsAlt && ptsAlt.length && ptsAlt !== ptsMain ? `<ul class="rubric-points" style="margin:4px 0 8px;font-size:12px;color:var(--muted);">${ptsAlt.map((pt) => `<li>${esc(pt)}</li>`).join('')}</ul>` : ''}
                   <div style="display:flex;gap:6px;flex-wrap:wrap;align-items:center;direction:ltr;">
                     <span style="font-size:11.5px;font-weight:700;color:var(--muted);">Self-Score (0–5):</span>
                     ${[0, 1, 2, 3, 4, 5]
@@ -4432,7 +4778,7 @@ function openBottomSheet(target: string): void {
       searchable: false,
       searchQuery: '',
       selectedValue: state.boardModelYear,
-      options: [2026, 2025, 2024, 2023, 2022, 2021, 2020, 2019, 2018].map((y) => ({
+      options: [2027, 2026, 2025, 2024, 2023, 2022, 2021, 2020, 2019, 2018].map((y) => ({
         value: String(y),
         label: ui(`BSEB ${y} Model Set`, `BSEB ${y} मॉडल सेट`),
       })),
@@ -4945,8 +5291,111 @@ function renderApp(): void {
   `;
 
   bindEvents();
+  if (state.tab === 'dashboard') {
+    mountDashboardD3Charts();
+  }
   if (state.tab === 'notes' && state.chapterSearchOpen && state.chapterSearchQuery.trim()) {
     applyWebChapterSearch(state.chapterSearchQuery, 0);
+  }
+}
+
+let dashChartsResizeBound = false;
+
+function mountDashboardD3Charts(): void {
+  const chHost = document.getElementById('d3ChapterChartHost');
+  const trendHost = document.getElementById('d3TrendChartHost');
+  if (!chHost && !trendHost) return;
+
+  const subs = getVisibleSubjects();
+  const isDark = document.documentElement.getAttribute('data-theme') === 'amoled';
+  const isEnglishUi = state.settings.studyMedium === 'en';
+  const chProg = getOverallChapterCompletionProgress();
+
+  const subjectData = subs.map((s) => {
+    const completed = getSubjectCompletedChaptersCount(s.id);
+    const total = s.chapterSummaries.length;
+    const pct = total > 0 ? Math.round((completed / total) * 100) : 0;
+    const label = s.id === 'urdu' ? 'اردو' : isEnglishUi ? s.nameEnglish : s.nameHindi;
+    return {
+      subjectId: s.id,
+      label,
+      completed,
+      total,
+      pct,
+      isRtl: s.id === 'urdu',
+    };
+  });
+
+  const enabledHistory = state.analytics.history
+    .filter((h) => isSubjectEnabled(h.subjectId))
+    .map((h) => {
+      const sObj = subs.find((x) => x.id === h.subjectId);
+      const subjectLabel = sObj
+        ? sObj.id === 'urdu'
+          ? 'اردو'
+          : isEnglishUi
+            ? sObj.nameEnglish
+            : sObj.nameHindi
+        : h.subjectHindi || h.subjectId;
+      return {
+        id: h.id,
+        title: h.title,
+        subjectId: h.subjectId,
+        subjectLabel,
+        percentage: Math.max(0, Math.min(100, Math.round(h.percentage || 0))),
+        mcqEarned: h.mcqEarned || 0,
+        mcqMax: h.mcqMax || 0,
+        subjEarned: h.subjEarned || 0,
+        subjMax: h.subjMax || 0,
+        date: h.date || '',
+      };
+    });
+
+  const activeFilter =
+    state.dashTrendSubject === 'all' ||
+    enabledHistory.some((h) => h.subjectId === state.dashTrendSubject)
+      ? state.dashTrendSubject
+      : 'all';
+
+  const chartOpts: DashboardChartsOptions = {
+    isDark,
+    isEnglishUi,
+    overallCompleted: chProg.completed,
+    overallTotal: chProg.total,
+    overallPct: chProg.pct,
+    subjects: subjectData,
+    history: enabledHistory,
+    selectedTrendSubject: activeFilter,
+    onSelectSubject: (subjectId: string) => {
+      state.activeSubjectId = subjectId;
+      state.activeScope = 'single';
+      state.notesViewMode = 'units';
+      state.notesFullScreen = false;
+      state.tab = 'notes';
+      void ensureSubjectLoaded(subjectId).then(() => {
+        renderApp();
+      });
+    },
+    onStartFirstTest: () => {
+      state.tab = 'tests';
+      state.testHubSubjectId = null;
+      renderApp();
+    },
+  };
+
+  if (chHost) renderD3ChapterCompletionChart(chHost, chartOpts);
+  if (trendHost) renderD3PerformanceTrendChart(trendHost, chartOpts);
+
+  if (!dashChartsResizeBound) {
+    dashChartsResizeBound = true;
+    let timer: number | null = null;
+    window.addEventListener('resize', () => {
+      if (state.tab !== 'dashboard') return;
+      if (timer) window.clearTimeout(timer);
+      timer = window.setTimeout(() => {
+        if (state.tab === 'dashboard') mountDashboardD3Charts();
+      }, 160);
+    });
   }
 }
 
@@ -5655,6 +6104,55 @@ function bindEvents(): void {
     state.chapterSearchMatchLabel = '';
     clearWebChapterSearchMarks();
     renderApp();
+  });
+
+  document.getElementById('btnToggleChapterComplete')?.addEventListener('click', () => {
+    const sub = state.subjectCache.get(state.activeSubjectId);
+    if (!sub) return;
+    const ch = sub.chapters.find((c) => c.id === state.activeChapterId) || sub.chapters[0];
+    if (!ch) return;
+    const nowComplete = toggleChapterCompleted(sub.id, ch.id);
+    state.pdfStatusToast = nowComplete
+      ? ui(`✓ Chapter ${ch.id} marked Complete`, `✓ अध्याय ${ch.id} पूर्ण चिह्नित किया गया`)
+      : ui(`Chapter ${ch.id} marked Incomplete`, `अध्याय ${ch.id} अपूर्ण चिह्नित`);
+    renderApp();
+    window.setTimeout(() => {
+      if (state.pdfStatusToast) {
+        state.pdfStatusToast = '';
+        renderApp();
+      }
+    }, 2200);
+  });
+
+  document.querySelectorAll<HTMLButtonElement>('[data-toggle-ch-complete-sub]').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      const subId = btn.dataset.toggleChCompleteSub || '';
+      const chId = Number(btn.dataset.toggleChCompleteCh || 0);
+      if (!subId || !chId) return;
+      const nowComplete = toggleChapterCompleted(subId, chId);
+      state.pdfStatusToast = nowComplete
+        ? ui(`✓ Chapter ${chId} marked Complete`, `✓ अध्याय ${chId} पूर्ण चिह्नित किया गया`)
+        : ui(`Chapter ${chId} marked Incomplete`, `अध्याय ${chId} अपूर्ण चिह्नित`);
+      renderApp();
+      window.setTimeout(() => {
+        if (state.pdfStatusToast) {
+          state.pdfStatusToast = '';
+          renderApp();
+        }
+      }, 2200);
+    });
+  });
+
+  document.getElementById('btnDashJumpNotes')?.addEventListener('click', () => {
+    state.tab = 'notes';
+    renderApp();
+  });
+
+  document.querySelectorAll<HTMLButtonElement>('[data-dash-trend-sub]').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      state.dashTrendSubject = btn.dataset.dashTrendSub || 'all';
+      renderApp();
+    });
   });
 
   document.getElementById('btnBookmarkChapter')?.addEventListener('click', () => {

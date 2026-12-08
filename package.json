@@ -21,6 +21,8 @@
     "@capacitor/core": "^9.1.0",
     "@capacitor/filesystem": "^9.0.0",
     "@capacitor/share": "^9.0.2",
+    "@types/d3": "^7.4.3",
+    "d3": "^7.9.2",
     "html2canvas-pro": "^2.6.6",
     "jspdf": "^4.2.1",
     "lucide-react": "^1.88.0",

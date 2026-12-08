@@ -1,6 +1,167 @@
 {
   "mcqs": [
     {
+      "chapterId": 13,
+      "chapterTitle": "प्रायिकता",
+      "chapterTitleEn": "Probability",
+      "year": "2027 High-Probability",
+      "question": "यदि A और B स्वतंत्र घटनाएं हों तथा P(A) = 0.3, P(B) = 0.4 हो, तो P(A ∩ B) का मान होगा:",
+      "questionEn": "If A and B are independent events with P(A) = 0.3 and P(B) = 0.4, then P(A ∩ B) equals:",
+      "options": [
+        "0.70",
+        "0.12",
+        "0.10",
+        "0.58"
+      ],
+      "optionsEn": [
+        "0.70",
+        "0.12",
+        "0.10",
+        "0.58"
+      ],
+      "correctIndex": 1,
+      "explanation": "स्वतंत्र घटनाओं के लिए P(A ∩ B) = P(A) × P(B) = 0.3 × 0.4 = 0.12।",
+      "explanationEn": "For independent events, P(A ∩ B) = P(A) × P(B) = 0.3 × 0.4 = 0.12."
+    },
+    {
+      "chapterId": 10,
+      "chapterTitle": "सदिश बीजगणित",
+      "chapterTitleEn": "Vector Algebra",
+      "year": "2027 High-Probability",
+      "question": "यदि दो सदिश a⃗ तथा b⃗ परस्पर लंबवत (Perpendicular) हों, तो a⃗ · b⃗ का मान होगा:",
+      "questionEn": "If two vectors a⃗ and b⃗ are perpendicular to each other, then a⃗ · b⃗ equals:",
+      "options": [
+        "1",
+        "−1",
+        "0",
+        "|a⃗||b⃗|"
+      ],
+      "optionsEn": [
+        "1",
+        "−1",
+        "0",
+        "|a⃗||b⃗|"
+      ],
+      "correctIndex": 2,
+      "explanation": "a⃗ · b⃗ = |a⃗||b⃗| cos90° = 0।",
+      "explanationEn": "Since θ = 90°, a⃗ · b⃗ = |a⃗||b⃗| cos90° = 0."
+    },
+    {
+      "chapterId": 9,
+      "chapterTitle": "अवकल समीकरण",
+      "chapterTitleEn": "Differential Equations",
+      "year": "2027 High-Probability",
+      "question": "अवकल समीकरण dy/dx + P(x)y = Q(x) का समाकलन गुणक (Integrating Factor) होता है:",
+      "questionEn": "The integrating factor (I.F.) of the linear differential equation dy/dx + P(x)y = Q(x) is:",
+      "options": [
+        "e^(∫Q dx)",
+        "e^(∫P dx)",
+        "∫P dx",
+        "log(∫P dx)"
+      ],
+      "optionsEn": [
+        "e^(∫Q dx)",
+        "e^(∫P dx)",
+        "∫P dx",
+        "log(∫P dx)"
+      ],
+      "correctIndex": 1,
+      "explanation": "रैखिक अवकल समीकरण dy/dx + Py = Q का समाकलन गुणक I.F. = e^(∫P dx) होता है।",
+      "explanationEn": "For dy/dx + Py = Q, the integrating factor is I.F. = e^(∫P dx)."
+    },
+    {
+      "chapterId": 7,
+      "chapterTitle": "समाकलन",
+      "chapterTitleEn": "Integrals",
+      "year": "2027 High-Probability",
+      "question": "निश्चित समाकलन ∫₀^(π/2) [sin x / (sin x + cos x)] dx का मान होगा:",
+      "questionEn": "The value of the definite integral ∫₀^(π/2) [sin x / (sin x + cos x)] dx is:",
+      "options": [
+        "π / 2",
+        "π / 4",
+        "π",
+        "1"
+      ],
+      "optionsEn": [
+        "π / 2",
+        "π / 4",
+        "π",
+        "1"
+      ],
+      "correctIndex": 1,
+      "explanation": "King गुणधर्म (x → π/2 − x) लगाने पर 2I = ∫₀^(π/2) 1 dx = π/2 ⇒ I = π/4।",
+      "explanationEn": "Using the King property (x → π/2 − x), 2I = ∫₀^(π/2) 1 dx = π/2 ⇒ I = π/4."
+    },
+    {
+      "chapterId": 5,
+      "chapterTitle": "सांतत्य तथा अवकलनीयता",
+      "chapterTitleEn": "Continuity and Differentiability",
+      "year": "2027 High-Probability",
+      "question": "d/dx [log(sec x + tan x)] का मान बराबर है:",
+      "questionEn": "The derivative d/dx [log(sec x + tan x)] is equal to:",
+      "options": [
+        "tan x",
+        "sec x",
+        "sec²x",
+        "cos x"
+      ],
+      "optionsEn": [
+        "tan x",
+        "sec x",
+        "sec²x",
+        "cos x"
+      ],
+      "correctIndex": 1,
+      "explanation": "[sec x·tan x + sec²x] / (sec x + tan x) = sec x (tan x + sec x) / (sec x + tan x) = sec x।",
+      "explanationEn": "[sec x·tan x + sec²x] / (sec x + tan x) = sec x (tan x + sec x) / (sec x + tan x) = sec x."
+    },
+    {
+      "chapterId": 3,
+      "chapterTitle": "आव्यूह",
+      "chapterTitleEn": "Matrices",
+      "year": "2027 High-Probability",
+      "question": "यदि A एक विषम सममित आव्यूह (Skew-Symmetric Matrix) है, तो इसके सभी मुख्य विकर्ण अवयव होते हैं:",
+      "questionEn": "If A is a skew-symmetric matrix, then all its principal diagonal elements are:",
+      "options": [
+        "1",
+        "−1",
+        "0",
+        "कोई भी वास्तविक संख्या"
+      ],
+      "optionsEn": [
+        "1",
+        "−1",
+        "0",
+        "Any real number"
+      ],
+      "correctIndex": 2,
+      "explanation": "विषम सममित आव्यूह में a_ij = −a_ji होता है; विकर्ण पर i = j रखने पर a_ii = −a_ii ⇒ 2a_ii = 0 ⇒ a_ii = 0।",
+      "explanationEn": "In a skew-symmetric matrix a_ij = −a_ji; for diagonal elements (i = j), a_ii = −a_ii ⇒ a_ii = 0."
+    },
+    {
+      "chapterId": 2,
+      "chapterTitle": "प्रतिलोम त्रिकोणमितीय फलन",
+      "chapterTitleEn": "Inverse Trigonometric Functions",
+      "year": "2027 High-Probability",
+      "question": "sin⁻¹(x) + cos⁻¹(x) का मान (जहाँ x ∈ [−1, 1]) बराबर होता है:",
+      "questionEn": "The value of sin⁻¹(x) + cos⁻¹(x) for x ∈ [−1, 1] is equal to:",
+      "options": [
+        "π / 4",
+        "π / 2",
+        "π",
+        "0"
+      ],
+      "optionsEn": [
+        "π / 4",
+        "π / 2",
+        "π",
+        "0"
+      ],
+      "correctIndex": 1,
+      "explanation": "प्रत्येक x ∈ [−1, 1] के लिए प्रतिलोम त्रिकोणमितीय सर्वसमिका sin⁻¹(x) + cos⁻¹(x) = π/2 होती है।",
+      "explanationEn": "By standard inverse trigonometric identity, sin⁻¹(x) + cos⁻¹(x) = π/2 for all x ∈ [−1, 1]."
+    },
+    {
       "id": "pb-mathematics-m1",
       "year": "BSEB 2012, 2016, 2020, 2024",
       "variants": [],
@@ -586,8 +747,8 @@
         "Any real number"
       ],
       "correctIndex": 0,
-      "explanation": "a_ii = -a_ii ⇒ 2a_ii = 0 ⇒ a_ii = 0।",
-      "explanationEn": "a_ii = -a_ii ⇒ 2a_ii = 0 ⇒ a_ii = 0.",
+      "explanation": "aᵢᵢ = -aᵢᵢ ⇒ 2a_ii = 0 ⇒ aᵢᵢ = 0।",
+      "explanationEn": "aᵢᵢ = -aᵢᵢ ⇒ 2a_ii = 0 ⇒ aᵢᵢ = 0.",
       "chapterId": 3,
       "chapterTitle": "आव्यूह",
       "chapterTitleEn": "Matrices",
@@ -625,8 +786,8 @@
       "id": "pb-mathematics-m24",
       "year": "BSEB 2015, 2019, 2023",
       "variants": [],
-      "question": "यदि A = [a_ij]_(m×n) एक वर्ग आव्यूह (Square Matrix) है, तो:",
-      "questionEn": "A matrix A = [a_ij]_(m×n) is a square matrix if:",
+      "question": "यदि A = [aᵢⱼ]_(m×n) एक वर्ग आव्यूह (Square Matrix) है, तो:",
+      "questionEn": "A matrix A = [aᵢⱼ]_(m×n) is a square matrix if:",
       "options": [
         "m = n",
         "m < n",
@@ -975,6 +1136,40 @@
   ],
   "shortQuestions": [
     {
+      "chapterId": 10,
+      "chapterTitle": "सदिश बीजगणित",
+      "chapterTitleEn": "Vector Algebra",
+      "year": "2027 High-Probability",
+      "marks": 2,
+      "question": "सदिश a⃗ = 2î + 3ĵ + 2k̂ का सदिश b⃗ = î + 2ĵ + k̂ पर प्रक्षेप (Projection) ज्ञात करें।",
+      "questionEn": "Find the projection of vector a⃗ = 2î + 3ĵ + 2k̂ on vector b⃗ = î + 2ĵ + k̂.",
+      "answerPoints": [
+        "प्रक्षेप = (a⃗ · b⃗) / |b⃗| = (2×1 + 3×2 + 2×1) / √(1² + 2² + 1²)।",
+        "अतः प्रक्षेप = (2 + 6 + 2) / √6 = 10 / √6 = (5√6) / 3।"
+      ],
+      "answerPointsEn": [
+        "Projection = (a⃗ · b⃗) / |b⃗| = (2×1 + 3×2 + 2×1) / √(1² + 2² + 1²).",
+        "Thus Projection = 10 / √6 = (5√6) / 3."
+      ]
+    },
+    {
+      "chapterId": 7,
+      "chapterTitle": "समाकलन",
+      "chapterTitleEn": "Integrals",
+      "year": "2027 High-Probability",
+      "marks": 2,
+      "question": "मान ज्ञात करें: ∫ eˣ (tan⁻¹x + 1/(1 + x²)) dx",
+      "questionEn": "Evaluate: ∫ eˣ (tan⁻¹x + 1/(1 + x²)) dx",
+      "answerPoints": [
+        "मानक सूत्र ∫ eˣ [f(x) + f′(x)] dx = eˣ·f(x) + C का प्रयोग करें।",
+        "यहाँ f(x) = tan⁻¹x ⇒ f′(x) = 1/(1 + x²), अतः उत्तर = eˣ·tan⁻¹x + C।"
+      ],
+      "answerPointsEn": [
+        "Use the standard formula ∫ eˣ [f(x) + f′(x)] dx = eˣ·f(x) + C.",
+        "Here f(x) = tan⁻¹x and f′(x) = 1/(1 + x²), hence the answer is eˣ·tan⁻¹x + C."
+      ]
+    },
+    {
       "id": "pb-mathematics-s1",
       "year": "BSEB 2012, 2016, 2020, 2024",
       "variants": [],
@@ -1196,6 +1391,29 @@
     }
   ],
   "longQuestions": [
+    {
+      "chapterId": 12,
+      "chapterTitle": "रैखिक प्रोग्रामन",
+      "chapterTitleEn": "Linear Programming",
+      "year": "2027 High-Probability",
+      "marks": 5,
+      "question": "आलेखीय विधि से उद्देश्य फलन Z = 3x + 4y का अधिकतम मान ज्ञात करें, जबकि व्यवरोध x + y ≤ 4, x ≥ 0, y ≥ 0 हैं।",
+      "questionEn": "Maximize Z = 3x + 4y graphically subject to constraints x + y ≤ 4, x ≥ 0, y ≥ 0.",
+      "answerPoints": [
+        "रेखा x + y = 4 अक्षों को A(4, 0) तथा B(0, 4) पर काटती है।",
+        "मूल बिंदु (0, 0) पर 0 + 0 ≤ 4 सत्य है, अतः सुसंगत क्षेत्र (Feasible Region) प्रथम चतुर्थांश में त्रिभुज OAB है।",
+        "कोनीय बिंदु: O(0, 0), A(4, 0), B(0, 4)।",
+        "Z के मान: O(0, 0) पर Z = 0; A(4, 0) पर Z = 12; B(0, 4) पर Z = 16।",
+        "निष्कर्ष: Z का अधिकतम मान 16 बिंदु B(0, 4) पर प्राप्त होता है।"
+      ],
+      "answerPointsEn": [
+        "The line x + y = 4 intersects axes at A(4, 0) and B(0, 4).",
+        "Origin (0, 0) satisfies 0 + 0 ≤ 4, so the bounded feasible region is triangle OAB in the first quadrant.",
+        "Corner points: O(0, 0), A(4, 0), B(0, 4).",
+        "Objective values: Z(0,0) = 0, Z(4,0) = 12, Z(0,4) = 16.",
+        "Conclusion: Maximum value of Z is 16 at point (0, 4)."
+      ]
+    },
     {
       "id": "pb-mathematics-l1",
       "year": "BSEB 2013, 2017, 2021, 2025",

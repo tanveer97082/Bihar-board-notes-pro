@@ -1,6 +1,144 @@
 {
   "mcqs": [
     {
+      "chapterId": 15,
+      "chapterTitle": "जैव विविधता एवं संरक्षण",
+      "chapterTitleEn": "Biodiversity and Conservation",
+      "year": "2027 High-Probability",
+      "question": "भारत में कुल कितने जैव विविधता तप्त स्थल (Biodiversity Hotspots) स्थित हैं?",
+      "questionEn": "How many biodiversity hotspots are found in India?",
+      "options": [
+        "2",
+        "3",
+        "4",
+        "6"
+      ],
+      "optionsEn": [
+        "2",
+        "3",
+        "4",
+        "6"
+      ],
+      "correctIndex": 2,
+      "explanation": "भारत में 4 जैव विविधता हॉटस्पॉट हैं: पश्चिमी घाट, हिमालय, इंडो-बर्मा तथा सुंडालैंड।",
+      "explanationEn": "India hosts 4 biodiversity hotspots: Western Ghats, Himalayas, Indo-Burma, and Sundaland."
+    },
+    {
+      "chapterId": 11,
+      "chapterTitle": "जैव प्रौद्योगिकी: सिद्धांत व प्रक्रम",
+      "chapterTitleEn": "Biotechnology: Principles and Processes",
+      "year": "2027 High-Probability",
+      "question": "PCR (पॉलीमरेज़ शृंखला अभिक्रिया) में प्रयुक्त तापस्थायी DNA पॉलीमरेज़ (Taq Polymerase) किस जीवाणु से प्राप्त होता है?",
+      "questionEn": "Thermostable Taq DNA polymerase used in PCR is isolated from which bacterium?",
+      "options": [
+        "Escherichia coli",
+        "Thermus aquaticus",
+        "Bacillus thuringiensis",
+        "Agrobacterium tumefaciens"
+      ],
+      "optionsEn": [
+        "Escherichia coli",
+        "Thermus aquaticus",
+        "Bacillus thuringiensis",
+        "Agrobacterium tumefaciens"
+      ],
+      "correctIndex": 1,
+      "explanation": "Taq पॉलीमरेज़ गर्म झरनों के जीवाणु Thermus aquaticus से प्राप्त होता है और 94°C पर भी सक्रिय रहता है।",
+      "explanationEn": "Taq polymerase is isolated from the thermophilic bacterium Thermus aquaticus and remains active even at 94°C."
+    },
+    {
+      "chapterId": 6,
+      "chapterTitle": "वंशागति का आण्विक आधार",
+      "chapterTitleEn": "Molecular Basis of Inheritance",
+      "year": "2027 High-Probability",
+      "question": "लैक ओपेरॉन (Lac Operon) में प्रेरक (Inducer) का कार्य कौन-सा अणु करता है?",
+      "questionEn": "Which molecule acts as the inducer in the Lac Operon?",
+      "options": [
+        "ग्लूकोज़",
+        "लैक्टोज़ / ऐलोलैक्टोज़",
+        "सुक्रोज़",
+        "गैलेक्टोज़"
+      ],
+      "optionsEn": [
+        "Glucose",
+        "Lactose / Allolactose",
+        "Sucrose",
+        "Galactose"
+      ],
+      "correctIndex": 1,
+      "explanation": "लैक्टोज़ (या ऐलोलैक्टोज़) दमनकारी प्रोटीन से जुड़कर उसे निष्क्रिय करता है और संरचनात्मक जीनों का अनुलेखन शुरू कराता है।",
+      "explanationEn": "Lactose (or allolactose) binds to the repressor protein, inactivating it so transcription of structural genes proceeds."
+    },
+    {
+      "chapterId": 5,
+      "chapterTitle": "वंशागति तथा विविधता के सिद्धांत",
+      "chapterTitleEn": "Principles of Inheritance and Variation",
+      "year": "2027 High-Probability",
+      "question": "सिकल सेल एनीमिया (Sickle Cell Anaemia) में β-ग्लोबिन शृंखला के छठे स्थान पर ग्लूटामिक अम्ल का स्थान कौन लेता है?",
+      "questionEn": "In sickle cell anaemia, glutamic acid at the 6th position of the β-globin chain is substituted by:",
+      "options": [
+        "ग्लाइसिन (Glycine)",
+        "वैलीन (Valine)",
+        "ऐलेनीन (Alanine)",
+        "लाइसीन (Lysine)"
+      ],
+      "optionsEn": [
+        "Glycine",
+        "Valine",
+        "Alanine",
+        "Lysine"
+      ],
+      "correctIndex": 1,
+      "explanation": "बिंदु उत्परिवर्तन (GAG → GUG) के कारण 6ठे स्थान पर ग्लूटामिक अम्ल की जगह वैलीन आ जाता है।",
+      "explanationEn": "Due to a point mutation (GAG → GUG), glutamic acid is replaced by valine at the 6th position."
+    },
+    {
+      "chapterId": 3,
+      "chapterTitle": "मानव जनन",
+      "chapterTitleEn": "Human Reproduction",
+      "year": "2027 High-Probability",
+      "question": "मानव शुक्राणु के मध्य भाग (Middle Piece) में पाए जाने वाले माइटोकॉन्ड्रिया क्या प्रदान करते हैं?",
+      "questionEn": "What do the mitochondria present in the middle piece of human sperm provide?",
+      "options": [
+        "अंडाणु भेदन हेतु एंजाइम",
+        "पूंछ की गतिशीलता हेतु ऊर्जा (ATP)",
+        "आनुवंशिक पदार्थ (DNA)",
+        "शुक्राणुजनन हार्मोन"
+      ],
+      "optionsEn": [
+        "Enzymes for egg penetration",
+        "Energy (ATP) for tail motility",
+        "Genetic material (DNA)",
+        "Spermatogenic hormone"
+      ],
+      "correctIndex": 1,
+      "explanation": "मध्य भाग में सर्पिलाकार माइटोकॉन्ड्रिया शुक्राणु की पूंछ के तैरने के लिए आवश्यक ATP ऊर्जा उत्पन्न करते हैं।",
+      "explanationEn": "Spirally arranged mitochondria in the middle piece produce ATP energy required for sperm tail motility."
+    },
+    {
+      "chapterId": 2,
+      "chapterTitle": "पुष्पी पादपों में लैंगिक जनन",
+      "chapterTitleEn": "Sexual Reproduction in Flowering Plants",
+      "year": "2027 High-Probability",
+      "question": "आवृतबीजी (Angiosperms) में त्रिसंलयन (Triple Fusion) के परिणामस्वरूप क्या बनता है?",
+      "questionEn": "What is formed as a result of triple fusion in angiosperms?",
+      "options": [
+        "द्विगुणित युग्मनज (2n)",
+        "त्रिगुणित प्राथमिक भ्रूणपोष केंद्रक (PEN, 3n)",
+        "अगुणित भ्रूणकोष (n)",
+        "बीजांडकाय (Nucellus)"
+      ],
+      "optionsEn": [
+        "Diploid zygote (2n)",
+        "Triploid primary endosperm nucleus (PEN, 3n)",
+        "Haploid embryo sac (n)",
+        "Nucellus"
+      ],
+      "correctIndex": 1,
+      "explanation": "एक नर युग्मक (n) दो ध्रुवीय केंद्रकों (n + n) से संलयित होकर त्रिगुणित PEN (3n) बनाता है जो भ्रूणपोष में विकसित होता है।",
+      "explanationEn": "One male gamete (n) fuses with two polar nuclei (n + n) to form the triploid PEN (3n), which develops into endosperm."
+    },
+    {
       "id": "pb-biology-m1",
       "year": "BSEB 2011, 2016, 2021, 2025",
       "question": "इनमें से किस पादप को \"बंगाल का आतंक (Terror of Bengal)\" कहा जाता है?",
@@ -1015,6 +1153,40 @@
   ],
   "shortQuestions": [
     {
+      "chapterId": 12,
+      "chapterTitle": "जैव प्रौद्योगिकी एवं उसके उपयोग",
+      "chapterTitleEn": "Biotechnology and its Applications",
+      "year": "2027 High-Probability",
+      "marks": 2,
+      "question": "Bt-कपास (Bt-Cotton) में Cry जीन की भूमिका स्पष्ट करें।",
+      "questionEn": "Explain the role of the Cry gene in Bt-Cotton.",
+      "answerPoints": [
+        "Bacillus thuringiensis से प्राप्त cryIAc व cryIIAb जीन कपास में कीटनाशी प्रोटीन (प्रोटॉक्सिन) बनाते हैं।",
+        "बॉलवर्म कीट की क्षारीय आंत में यह निष्क्रिय प्रोटॉक्सिन सक्रिय होकर आंत में छिद्र बना देता है, जिससे कीट नष्ट हो जाता है।"
+      ],
+      "answerPointsEn": [
+        "cryIAc and cryIIAb genes from Bacillus thuringiensis express insecticidal protoxin crystals in Bt-Cotton.",
+        "In the alkaline gut pH of bollworms, the protoxin becomes active and creates pores in midgut cells, killing the pest."
+      ]
+    },
+    {
+      "chapterId": 6,
+      "chapterTitle": "वंशागति का आण्विक आधार",
+      "chapterTitleEn": "Molecular Basis of Inheritance",
+      "year": "2027 High-Probability",
+      "marks": 2,
+      "question": "DNA फिंगरप्रिंटिंग (DNA Fingerprinting) क्या है? इसके दो प्रमुख उपयोग लिखें।",
+      "questionEn": "What is DNA fingerprinting? Write two major applications of it.",
+      "answerPoints": [
+        "VNTR (Variable Number of Tandem Repeats) अनुक्रमों के आधार पर दो व्यक्तियों के DNA की तुलना करने की तकनीक DNA फिंगरप्रिंटिंग कहलाती है (जनक: एलेक जेफ्रीज)।",
+        "उपयोग: (1) अपराध विज्ञान (फोरेंसिक जाँच) में अपराधी की पहचान, (2) पितृत्व विवादों के निस्तारण में।"
+      ],
+      "answerPointsEn": [
+        "DNA fingerprinting compares DNA sequences between individuals using VNTR (Variable Number of Tandem Repeats) markers (developed by Alec Jeffreys).",
+        "Applications: (1) Forensic identification in criminal investigations, (2) Resolving paternity disputes."
+      ]
+    },
+    {
       "id": "pb-biology-s1",
       "year": "BSEB 2012, 2016, 2019, 2023, 2026",
       "marks": 2,
@@ -1293,6 +1465,29 @@
     }
   ],
   "longQuestions": [
+    {
+      "chapterId": 6,
+      "chapterTitle": "वंशागति का आण्विक आधार",
+      "chapterTitleEn": "Molecular Basis of Inheritance",
+      "year": "2027 High-Probability",
+      "marks": 5,
+      "question": "DNA की अर्धसंरक्षी प्रतिकृति (Semiconservative Replication) को मेसेल्सन एवं स्टाल के प्रयोग द्वारा सचित्र सिद्ध करें।",
+      "questionEn": "Prove the semiconservative replication of DNA with the help of the Meselson and Stahl experiment.",
+      "answerPoints": [
+        "मेसेल्सन व स्टाल (1958) ने E. coli को अनेक पीढ़ियों तक भारी नाइट्रोजन ¹⁵NH₄Cl माध्यम में उगाया जिससे DNA भारी (¹⁵N/¹⁵N) हो गया।",
+        "इसके बाद जीवाणुओं को सामान्य ¹⁴NH₄Cl माध्यम में स्थानांतरित किया गया और CsCl घनत्व प्रवणता अपकेंद्रण द्वारा DNA पृथक किया गया।",
+        "प्रथम पीढ़ी (20 मिनट) के बाद सभी DNA संकर (¹⁵N/¹⁴N) मध्यवर्ती घनत्व के मिले।",
+        "द्वितीय पीढ़ी (40 मिनट) में 50% संकर (¹⁵N/¹⁴N) तथा 50% हल्के (¹⁴N/¹⁴N) DNA प्राप्त हुए।",
+        "निष्कर्ष: प्रत्येक नया DNA अणु एक पैतृक रज्जुक और एक नवनिर्मित रज्जुक से बनता है (अर्धसंरक्षी प्रतिकृति)।"
+      ],
+      "answerPointsEn": [
+        "Meselson and Stahl (1958) grew E. coli for several generations in heavy ¹⁵NH₄Cl medium so all DNA became heavy (¹⁵N/¹⁵N).",
+        "Cells were then transferred to normal ¹⁴NH₄Cl medium and DNA bands were separated by CsCl density gradient centrifugation.",
+        "After Generation I (20 min), 100% DNA showed intermediate hybrid density (¹⁵N/¹⁴N).",
+        "After Generation II (40 min), 50% hybrid (¹⁵N/¹⁴N) and 50% light (¹⁴N/¹⁴N) DNA bands appeared.",
+        "Conclusion: Each daughter DNA molecule retains one parental strand and one newly synthesized strand (semiconservative)."
+      ]
+    },
     {
       "id": "pb-biology-l1",
       "year": "BSEB 2012, 2016, 2020, 2024",

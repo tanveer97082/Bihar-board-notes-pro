@@ -1,6 +1,90 @@
 {
   "mcqs": [
     {
+      "chapterId": 6,
+      "chapterTitle": "English Grammar & Composition",
+      "year": "2027 High-Probability",
+      "question": "Choose the correct passive voice: \"He has written a letter.\"",
+      "options": [
+        "A letter was written by him.",
+        "A letter has been written by him.",
+        "A letter is written by him.",
+        "A letter had been written by him."
+      ],
+      "correctIndex": 1,
+      "explanation": "Present Perfect Active (has + V3) converts to Present Perfect Passive (has been + V3)."
+    },
+    {
+      "chapterId": 5,
+      "chapterTitle": "Story of English & Literary Forms",
+      "year": "2027 High-Probability",
+      "question": "The Great Vowel Shift took place during which period of the English language?",
+      "options": [
+        "Old English",
+        "Middle English",
+        "Modern English",
+        "Post-Modern English"
+      ],
+      "correctIndex": 1,
+      "explanation": "The Great Vowel Shift began in the late Middle English period (~1400–1700) and reshaped long vowel pronunciation."
+    },
+    {
+      "chapterId": 4,
+      "chapterTitle": "Poetry Part II (Poems 6–10)",
+      "year": "2027 High-Probability",
+      "question": "In \"Macavity: The Mystery Cat\", T. S. Eliot calls Macavity the:",
+      "options": [
+        "King of Beasts",
+        "Hidden Paw",
+        "Silent Shadow",
+        "Red Phantom"
+      ],
+      "correctIndex": 1,
+      "explanation": "T. S. Eliot describes Macavity as \"the Hidden Paw\", a master criminal who defies Scotland Yard."
+    },
+    {
+      "chapterId": 3,
+      "chapterTitle": "Poetry Part I (Poems 1–5)",
+      "year": "2027 High-Probability",
+      "question": "In Rupert Brooke’s sonnet \"The Soldier\", the poet expresses his deep love for:",
+      "options": [
+        "America",
+        "England",
+        "France",
+        "Ireland"
+      ],
+      "correctIndex": 1,
+      "explanation": "Rupert Brooke’s war sonnet \"The Soldier\" celebrates his patriotic devotion to England."
+    },
+    {
+      "chapterId": 2,
+      "chapterTitle": "Prose Part II (Ch 6–11)",
+      "year": "2027 High-Probability",
+      "question": "Who is the author of the short story \"The Artist\" in Rainbow Part-II?",
+      "options": [
+        "H. E. Bates",
+        "Shiga Naoya",
+        "Anton Chekhov",
+        "Pearl S. Buck"
+      ],
+      "correctIndex": 1,
+      "explanation": "\"The Artist\" is a famous Japanese short story written by Shiga Naoya about the boy Seibei and his passion for gourds."
+    },
+    {
+      "chapterId": 1,
+      "chapterTitle": "Prose Part I (Ch 1–5)",
+      "year": "2027 High-Probability",
+      "question": "According to Dr. Zakir Husain in \"Bharat is My Home\", what is the prime instrument of national purpose?",
+      "options": [
+        "Military power",
+        "Education",
+        "Foreign trade",
+        "Industrialization"
+      ],
+      "correctIndex": 1,
+      "explanation": "Dr. Zakir Husain declares in his 1967 presidential speech that education is the prime instrument of national purpose."
+    },
+    {
       "id": "pb-english-m1",
       "year": "BSEB 2012, 2016, 2020, 2024",
       "question": "'Indian Civilization and Culture' has been written by:",
@@ -2568,6 +2652,17 @@
   ],
   "shortQuestions": [
     {
+      "chapterId": 1,
+      "chapterTitle": "Prose Part I (Ch 1–5)",
+      "year": "2027 High-Probability",
+      "marks": 2,
+      "question": "How does Mahatma Gandhi distinguish between Indian civilization and Western civilization?",
+      "answerPoints": [
+        "Gandhi states that Indian civilization elevates moral being and restricts wants voluntarily.",
+        "Western civilization tends to propagate materialism and indefinite multiplication of human wants."
+      ]
+    },
+    {
       "id": "pb-english-s1",
       "year": "BSEB 2015, 2020, 2024",
       "question": "How is Indian civilization different from European civilization?",
@@ -2919,6 +3014,20 @@
     }
   ],
   "longQuestions": [
+    {
+      "chapterId": 3,
+      "chapterTitle": "Poetry Part I (Poems 1–5)",
+      "year": "2027 High-Probability",
+      "marks": 5,
+      "question": "Write a critical summary of John Keats’s poem \"Ode to Autumn\".",
+      "answerPoints": [
+        "John Keats celebrates autumn as a season of \"mists and mellow fruitfulness\", not decay.",
+        "Stanza 1 depicts rich ripeness of grapes, apples, gourds, and late flowers.",
+        "Stanza 2 personifies Autumn as a harvester, reaper, gleaner, and cider-presser.",
+        "Stanza 3 praises autumn’s own gentle music of gnats, lambs, crickets, robins, and swallows.",
+        "Message: Every season in nature possesses unique beauty and harmony."
+      ]
+    },
     {
       "id": "pb-english-l1",
       "year": "BSEB 2014, 2018, 2022, 2025",
