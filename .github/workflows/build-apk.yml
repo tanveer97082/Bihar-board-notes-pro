@@ -1,0 +1,111 @@
+name: Build Native Android APK (BSEB Notes Studio)
+
+on:
+  push:
+    branches:
+      - main
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  build-native-android-apk:
+    name: Build Native Kotlin + Java Android APK
+    runs-on: ubuntu-latest
+    env:
+      ANDROID_BUILD_NUMBER: ${{ github.run_number }}
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set release version (IST)
+        run: |
+          VERSION_NAME="$(TZ=Asia/Kolkata date +'%Y.%m.%d.%H%M%S')"
+          echo "ANDROID_VERSION_NAME=$VERSION_NAME" >> "$GITHUB_ENV"
+
+      - name: Set up Node.js 20
+        uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+
+      - name: Build Web Preview & Verify Android Asset + OTA Parity
+        run: |
+          if [ -f package-lock.json ]; then
+            npm ci
+          else
+            npm install --no-audit --no-fund
+          fi
+          npm run lint
+          npm run build
+          node scripts/sync-and-manifest.mjs --check
+
+      - name: Set up Java 21 (Temurin)
+        uses: actions/setup-java@v4
+        with:
+          distribution: 'temurin'
+          java-version: '21'
+
+      - name: Set up Android SDK
+        uses: android-actions/setup-android@v3
+        with:
+          packages: platform-tools build-tools;35.0.0 platforms;android-35
+
+      - name: Accept Android SDK Licenses
+        run: |
+          yes | sdkmanager --licenses || true
+
+      - name: Set up Gradle 8.11.1
+        uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: '8.11.1'
+
+      - name: Ensure Gradle Wrapper
+        working-directory: android
+        run: |
+          gradle --version
+          if [ ! -f gradle/wrapper/gradle-wrapper.jar ]; then
+            gradle wrapper --gradle-version 8.11.1 --distribution-type bin --validate-url --no-daemon
+          fi
+          chmod +x gradlew
+
+      - name: Build Signed Native Release APK
+        working-directory: android
+        env:
+          ANDROID_KEYSTORE_BASE64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
+          KEYSTORE_FILE: ${{ github.workspace }}/android/app/release.jks
+          ANDROID_KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
+          ANDROID_KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
+          ANDROID_KEY_PASSWORD: ${{ secrets.ANDROID_KEY_PASSWORD }}
+        run: |
+          set -euo pipefail
+          if [ -z "$ANDROID_KEYSTORE_BASE64" ] || [ -z "$ANDROID_KEYSTORE_PASSWORD" ] || [ -z "$ANDROID_KEY_ALIAS" ] || [ -z "$ANDROID_KEY_PASSWORD" ]; then
+            echo "::error::Configure ANDROID_KEYSTORE_BASE64, ANDROID_KEYSTORE_PASSWORD, ANDROID_KEY_ALIAS, and ANDROID_KEY_PASSWORD repository secrets."
+            exit 1
+          fi
+          printf '%s' "$ANDROID_KEYSTORE_BASE64" | base64 --decode > "$KEYSTORE_FILE"
+          chmod 600 "$KEYSTORE_FILE"
+          test -s "$KEYSTORE_FILE"
+          ./gradlew assembleRelease --no-daemon --stacktrace
+          test -f app/build/outputs/apk/release/app-release.apk
+          "$ANDROID_HOME/build-tools/35.0.0/apksigner" verify --verbose app/build/outputs/apk/release/app-release.apk
+
+      - name: Upload APK to GitHub Actions Artifacts
+        uses: actions/upload-artifact@v4
+        with:
+          name: bseb-notes-studio-release-apk
+          path: android/app/build/outputs/apk/release/app-release.apk
+          retention-days: 30
+
+      - name: Publish GitHub Release with Downloadable APK
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: 'v${{ env.ANDROID_VERSION_NAME }}-${{ github.run_number }}'
+          name: 'BSEB Notes Studio Native APK ${{ env.ANDROID_VERSION_NAME }} IST (Build #${{ github.run_number }})'
+          body: |
+            100% Native Android (Kotlin + Java + XML + Gradle) offline APK build for **BSEB Notes Studio**.
+            - All 7 Class 12 Bihar Board subjects (Biology, Physics, Chemistry, Mathematics, Hindi, English, and authentic Nastaliq RTL Urdu) with Hindi/English study medium, Hindi/Urdu toggle, 2011–2026 PYQs, and 63 full-length 70M/100M BSEB Model Sets (strict 35/70 & 50/100 choice rules).
+            - Compact mobile-first Test Dashboard, Quick Revision Studio, Pure-White Print Optimizer Studio, Direct APK Sharing, and Live OTA Push Updates with instant reload.
+          files: 'android/app/build/outputs/apk/release/app-release.apk'
+          make_latest: true

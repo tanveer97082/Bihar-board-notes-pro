@@ -1,0 +1,1165 @@
+[
+  {
+    "i": "biology",
+    "h": "जीव विज्ञान",
+    "e": "Biology",
+    "s": "Bio",
+    "t": "इकाई VI से X · कुल 70 अंक सिद्धांत",
+    "u": "सभी 16 NCERT अध्याय",
+    "r": [
+      [
+        "unit-6",
+        "इकाई VI",
+        "जनन",
+        "Reproduction",
+        "14 अंक",
+        [
+          1,
+          2,
+          3,
+          4
+        ]
+      ],
+      [
+        "unit-7",
+        "इकाई VII",
+        "आनुवंशिकी तथा विकास",
+        "Genetics & Evolution",
+        "18 अंक",
+        [
+          5,
+          6,
+          7
+        ]
+      ],
+      [
+        "unit-8",
+        "इकाई VIII",
+        "मानव कल्याण में जीव विज्ञान",
+        "Biology in Human Welfare",
+        "14 अंक",
+        [
+          8,
+          9,
+          10
+        ]
+      ],
+      [
+        "unit-9",
+        "इकाई IX",
+        "जैव प्रौद्योगिकी",
+        "Biotechnology",
+        "10 अंक",
+        [
+          11,
+          12
+        ]
+      ],
+      [
+        "unit-10",
+        "इकाई X",
+        "पारिस्थितिकी",
+        "Ecology",
+        "14 अंक",
+        [
+          13,
+          14,
+          15,
+          16
+        ]
+      ]
+    ],
+    "c": [
+      {
+        "i": 1,
+        "u": "unit-6",
+        "l": "इकाई VI · जनन",
+        "h": "जीवों में जनन",
+        "e": "Reproduction in Organisms",
+        "m": "3–5 अंक",
+        "f": "biology/ch01.json"
+      },
+      {
+        "i": 2,
+        "u": "unit-6",
+        "l": "इकाई VI · जनन",
+        "h": "पुष्पी पादपों में लैंगिक जनन",
+        "e": "Sexual Reproduction in Flowering Plants",
+        "m": "5–7 अंक",
+        "f": "biology/ch02.json"
+      },
+      {
+        "i": 3,
+        "u": "unit-6",
+        "l": "इकाई VI · जनन",
+        "h": "मानव जनन",
+        "e": "Human Reproduction",
+        "m": "5–8 अंक",
+        "f": "biology/ch03.json"
+      },
+      {
+        "i": 4,
+        "u": "unit-6",
+        "l": "इकाई VI · जनन",
+        "h": "जनन स्वास्थ्य",
+        "e": "Reproductive Health",
+        "m": "3–5 अंक",
+        "f": "biology/ch04.json"
+      },
+      {
+        "i": 5,
+        "u": "unit-7",
+        "l": "इकाई VII · आनुवंशिकी तथा विकास",
+        "h": "वंशागति तथा विविधता के सिद्धांत",
+        "e": "Principles of Inheritance and Variation",
+        "m": "6–9 अंक",
+        "f": "biology/ch05.json"
+      },
+      {
+        "i": 6,
+        "u": "unit-7",
+        "l": "इकाई VII · आनुवंशिकी तथा विकास",
+        "h": "वंशागति का आण्विक आधार",
+        "e": "Molecular Basis of Inheritance",
+        "m": "7–10 अंक",
+        "f": "biology/ch06.json"
+      },
+      {
+        "i": 7,
+        "u": "unit-7",
+        "l": "इकाई VII · आनुवंशिकी तथा विकास",
+        "h": "विकास",
+        "e": "Evolution",
+        "m": "4–6 अंक",
+        "f": "biology/ch07.json"
+      },
+      {
+        "i": 8,
+        "u": "unit-8",
+        "l": "इकाई VIII · मानव कल्याण में जीव विज्ञान",
+        "h": "मानव स्वास्थ्य और रोग",
+        "e": "Human Health and Disease",
+        "m": "6–8 अंक",
+        "f": "biology/ch08.json"
+      },
+      {
+        "i": 9,
+        "u": "unit-8",
+        "l": "इकाई VIII · मानव कल्याण में जीव विज्ञान",
+        "h": "खाद्य उत्पादन में वृद्धि की कार्यनीति",
+        "e": "Strategies for Enhancement in Food Production",
+        "m": "3–5 अंक",
+        "f": "biology/ch09.json"
+      },
+      {
+        "i": 10,
+        "u": "unit-8",
+        "l": "इकाई VIII · मानव कल्याण में जीव विज्ञान",
+        "h": "मानव कल्याण में सूक्ष्मजीव",
+        "e": "Microbes in Human Welfare",
+        "m": "4–6 अंक",
+        "f": "biology/ch10.json"
+      },
+      {
+        "i": 11,
+        "u": "unit-9",
+        "l": "इकाई IX · जैव प्रौद्योगिकी",
+        "h": "जैव प्रौद्योगिकी - सिद्धांत एवं प्रक्रम",
+        "e": "Biotechnology: Principles and Processes",
+        "m": "5–8 अंक",
+        "f": "biology/ch11.json"
+      },
+      {
+        "i": 12,
+        "u": "unit-9",
+        "l": "इकाई IX · जैव प्रौद्योगिकी",
+        "h": "जैव प्रौद्योगिकी और उसके उपयोग",
+        "e": "Biotechnology and its Applications",
+        "m": "4–6 अंक",
+        "f": "biology/ch12.json"
+      },
+      {
+        "i": 13,
+        "u": "unit-10",
+        "l": "इकाई X · पारिस्थितिकी",
+        "h": "जीव और समष्टियाँ",
+        "e": "Organisms and Populations",
+        "m": "4–6 अंक",
+        "f": "biology/ch13.json"
+      },
+      {
+        "i": 14,
+        "u": "unit-10",
+        "l": "इकाई X · पारिस्थितिकी",
+        "h": "परितंत्र",
+        "e": "Ecosystem",
+        "m": "4–6 अंक",
+        "f": "biology/ch14.json"
+      },
+      {
+        "i": 15,
+        "u": "unit-10",
+        "l": "इकाई X · पारिस्थितिकी",
+        "h": "जैव विविधता एवं संरक्षण",
+        "e": "Biodiversity and Conservation",
+        "m": "4–6 अंक",
+        "f": "biology/ch15.json"
+      },
+      {
+        "i": 16,
+        "u": "unit-10",
+        "l": "इकाई X · पारिस्थितिकी",
+        "h": "पर्यावरणीय मुद्दे",
+        "e": "Environmental Issues",
+        "m": "4–6 अंक",
+        "f": "biology/ch16.json"
+      }
+    ]
+  },
+  {
+    "i": "physics",
+    "h": "भौतिकी",
+    "e": "Physics",
+    "s": "Phy",
+    "t": "इकाई I से IX · कुल 70 अंक सिद्धांत",
+    "u": "सभी 15 NCERT अध्याय",
+    "r": [
+      [
+        "phy-u1",
+        "इकाई I",
+        "स्थिरवैद्युतिकी",
+        "Electrostatics",
+        "8 अंक",
+        [
+          1,
+          2
+        ]
+      ],
+      [
+        "phy-u2",
+        "इकाई II",
+        "विद्युत धारा",
+        "Current Electricity",
+        "7 अंक",
+        [
+          3
+        ]
+      ],
+      [
+        "phy-u3",
+        "इकाई III",
+        "धारा के चुंबकीय प्रभाव एवं चुंबकत्व",
+        "Magnetic Effects & Magnetism",
+        "8 अंक",
+        [
+          4,
+          5
+        ]
+      ],
+      [
+        "phy-u4",
+        "इकाई IV",
+        "विद्युतचुंबकीय प्रेरण एवं प्रत्यावर्ती धारा",
+        "EMI & Alternating Current",
+        "8 अंक",
+        [
+          6,
+          7
+        ]
+      ],
+      [
+        "phy-u5",
+        "इकाई V",
+        "विद्युतचुंबकीय तरंगें",
+        "Electromagnetic Waves",
+        "3 अंक",
+        [
+          8
+        ]
+      ],
+      [
+        "phy-u6",
+        "इकाई VI",
+        "प्रकाशिकी (किरण एवं तरंग)",
+        "Optics",
+        "14 अंक",
+        [
+          9,
+          10
+        ]
+      ],
+      [
+        "phy-u7",
+        "इकाई VII",
+        "द्रव्य व विकिरण की द्वैत प्रकृति",
+        "Dual Nature of Radiation & Matter",
+        "4 अंक",
+        [
+          11
+        ]
+      ],
+      [
+        "phy-u8",
+        "इकाई VIII",
+        "परमाणु तथा नाभिक",
+        "Atoms and Nuclei",
+        "6 अंक",
+        [
+          12,
+          13
+        ]
+      ],
+      [
+        "phy-u9",
+        "इकाई IX",
+        "इलेक्ट्रॉनिक युक्तियाँ एवं संचार",
+        "Electronic Devices & Communication",
+        "12 अंक",
+        [
+          14,
+          15
+        ]
+      ]
+    ],
+    "c": [
+      {
+        "i": 1,
+        "u": "phy-u1",
+        "l": "इकाई I — स्थिरवैद्युतिकी (Electrostatics)",
+        "h": "विद्युत आवेश तथा क्षेत्र",
+        "e": "Electric Charges and Fields",
+        "m": "4–5 अंक",
+        "f": "physics/ch01.json"
+      },
+      {
+        "i": 2,
+        "u": "phy-u1",
+        "l": "इकाई I — स्थिरवैद्युतिकी (Electrostatics)",
+        "h": "स्थिरवैद्युत विभव तथा धारिता",
+        "e": "Electrostatic Potential and Capacitance",
+        "m": "4–5 अंक",
+        "f": "physics/ch02.json"
+      },
+      {
+        "i": 3,
+        "u": "phy-u2",
+        "l": "इकाई II — विद्युत धारा (Current Electricity)",
+        "h": "विद्युत धारा",
+        "e": "Current Electricity",
+        "m": "7 अंक",
+        "f": "physics/ch03.json"
+      },
+      {
+        "i": 4,
+        "u": "phy-u3",
+        "l": "इकाई III — धारा के चुंबकीय प्रभाव एवं चुंबकत्व",
+        "h": "गतिमान आवेश और चुंबकत्व",
+        "e": "Moving Charges and Magnetism",
+        "m": "5 अंक",
+        "f": "physics/ch04.json"
+      },
+      {
+        "i": 5,
+        "u": "phy-u3",
+        "l": "इकाई III — धारा के चुंबकीय प्रभाव एवं चुंबकत्व",
+        "h": "चुंबकत्व एवं द्रव्य",
+        "e": "Magnetism and Matter",
+        "m": "3 अंक",
+        "f": "physics/ch05.json"
+      },
+      {
+        "i": 6,
+        "u": "phy-u4",
+        "l": "इकाई IV — विद्युतचुंबकीय प्रेरण एवं प्रत्यावर्ती धारा",
+        "h": "विद्युतचुंबकीय प्रेरण",
+        "e": "Electromagnetic Induction",
+        "m": "4 अंक",
+        "f": "physics/ch06.json"
+      },
+      {
+        "i": 7,
+        "u": "phy-u4",
+        "l": "इकाई IV — विद्युतचुंबकीय प्रेरण एवं प्रत्यावर्ती धारा",
+        "h": "प्रत्यावर्ती धारा",
+        "e": "Alternating Current",
+        "m": "4 अंक",
+        "f": "physics/ch07.json"
+      },
+      {
+        "i": 8,
+        "u": "phy-u5",
+        "l": "इकाई V — विद्युतचुंबकीय तरंगें (EM Waves)",
+        "h": "विद्युतचुंबकीय तरंगें",
+        "e": "Electromagnetic Waves",
+        "m": "3 अंक",
+        "f": "physics/ch08.json"
+      },
+      {
+        "i": 9,
+        "u": "phy-u6",
+        "l": "इकाई VI — प्रकाशिकी (Optics)",
+        "h": "किरण प्रकाशिकी एवं प्रकाशिक यंत्र",
+        "e": "Ray Optics and Optical Instruments",
+        "m": "8 अंक",
+        "f": "physics/ch09.json"
+      },
+      {
+        "i": 10,
+        "u": "phy-u6",
+        "l": "इकाई VI — प्रकाशिकी (Optics)",
+        "h": "तरंग प्रकाशिकी",
+        "e": "Wave Optics",
+        "m": "6 अंक",
+        "f": "physics/ch10.json"
+      },
+      {
+        "i": 11,
+        "u": "phy-u7",
+        "l": "इकाई VII — द्रव्य व विकिरण की द्वैत प्रकृति",
+        "h": "विकिरण तथा द्रव्य की द्वैत प्रकृति",
+        "e": "Dual Nature of Radiation and Matter",
+        "m": "4 अंक",
+        "f": "physics/ch11.json"
+      },
+      {
+        "i": 12,
+        "u": "phy-u8",
+        "l": "इकाई VIII — परमाणु तथा नाभिक",
+        "h": "परमाणु",
+        "e": "Atoms",
+        "m": "3 अंक",
+        "f": "physics/ch12.json"
+      },
+      {
+        "i": 13,
+        "u": "phy-u8",
+        "l": "इकाई VIII — परमाणु तथा नाभिक",
+        "h": "नाभिक",
+        "e": "Nuclei",
+        "m": "3 अंक",
+        "f": "physics/ch13.json"
+      },
+      {
+        "i": 14,
+        "u": "phy-u9",
+        "l": "इकाई IX — इलेक्ट्रॉनिक युक्तियाँ एवं संचार",
+        "h": "अर्धचालक इलेक्ट्रॉनिकी",
+        "e": "Semiconductor Electronics",
+        "m": "7 अंक",
+        "f": "physics/ch14.json"
+      },
+      {
+        "i": 15,
+        "u": "phy-u9",
+        "l": "इकाई IX — इलेक्ट्रॉनिक युक्तियाँ एवं संचार",
+        "h": "संचार व्यवस्था",
+        "e": "Communication Systems",
+        "m": "5 अंक",
+        "f": "physics/ch15.json"
+      }
+    ]
+  },
+  {
+    "i": "chemistry",
+    "h": "रसायन विज्ञान",
+    "e": "Chemistry",
+    "s": "Chem",
+    "t": "भौतिक, अकार्बनिक, कार्बनिक · 70 अंक",
+    "u": "सभी 16 NCERT अध्याय",
+    "r": [
+      [
+        "chem-u1",
+        "भाग I (भौतिक)",
+        "भौतिक रसायन",
+        "Physical Chemistry",
+        "23 अंक",
+        [
+          1,
+          2,
+          3,
+          4,
+          5
+        ]
+      ],
+      [
+        "chem-u2",
+        "भाग II (अकार्बनिक)",
+        "अकार्बनिक रसायन",
+        "Inorganic Chemistry",
+        "19 अंक",
+        [
+          6,
+          7,
+          8,
+          9
+        ]
+      ],
+      [
+        "chem-u3",
+        "भाग III (कार्बनिक)",
+        "कार्बनिक रसायन",
+        "Organic Chemistry",
+        "28 अंक",
+        [
+          10,
+          11,
+          12,
+          13,
+          14,
+          15,
+          16
+        ]
+      ]
+    ],
+    "c": [
+      {
+        "i": 1,
+        "u": "chem-u1",
+        "l": "भौतिक रसायन — अध्याय 1",
+        "h": "ठोस अवस्था",
+        "e": "The Solid State",
+        "m": "4 अंक",
+        "f": "chemistry/ch01.json"
+      },
+      {
+        "i": 2,
+        "u": "chem-u1",
+        "l": "भौतिक रसायन — अध्याय 2",
+        "h": "विलयन",
+        "e": "Solutions",
+        "m": "5 अंक",
+        "f": "chemistry/ch02.json"
+      },
+      {
+        "i": 3,
+        "u": "chem-u1",
+        "l": "भौतिक रसायन — अध्याय 3",
+        "h": "वैद्युत रसायन",
+        "e": "Electrochemistry",
+        "m": "5 अंक",
+        "f": "chemistry/ch03.json"
+      },
+      {
+        "i": 4,
+        "u": "chem-u1",
+        "l": "भौतिक रसायन — अध्याय 4",
+        "h": "रासायनिक बलगतिकी",
+        "e": "Chemical Kinetics",
+        "m": "5 अंक",
+        "f": "chemistry/ch04.json"
+      },
+      {
+        "i": 5,
+        "u": "chem-u1",
+        "l": "भौतिक रसायन — अध्याय 5",
+        "h": "पृष्ठ रसायन",
+        "e": "Surface Chemistry",
+        "m": "4 अंक",
+        "f": "chemistry/ch05.json"
+      },
+      {
+        "i": 6,
+        "u": "chem-u2",
+        "l": "अकार्बनिक रसायन — अध्याय 6",
+        "h": "तत्वों के निष्कर्षण के सिद्धांत एवं प्रक्रम",
+        "e": "General Principles and Processes of Isolation of Elements",
+        "m": "4 अंक",
+        "f": "chemistry/ch06.json"
+      },
+      {
+        "i": 7,
+        "u": "chem-u2",
+        "l": "अकार्बनिक रसायन — अध्याय 7",
+        "h": "p-ब्लॉक के तत्व",
+        "e": "The p-Block Elements",
+        "m": "7 अंक",
+        "f": "chemistry/ch07.json"
+      },
+      {
+        "i": 8,
+        "u": "chem-u2",
+        "l": "अकार्बनिक रसायन — अध्याय 8",
+        "h": "d एवं f-ब्लॉक के तत्व",
+        "e": "The d- and f-Block Elements",
+        "m": "4 अंक",
+        "f": "chemistry/ch08.json"
+      },
+      {
+        "i": 9,
+        "u": "chem-u2",
+        "l": "अकार्बनिक रसायन — अध्याय 9",
+        "h": "उपसहसंयोजन यौगिक",
+        "e": "Coordination Compounds",
+        "m": "4 अंक",
+        "f": "chemistry/ch09.json"
+      },
+      {
+        "i": 10,
+        "u": "chem-u3",
+        "l": "कार्बनिक रसायन — अध्याय 10",
+        "h": "हैलोऐल्केन तथा हैलोऐरीन",
+        "e": "Haloalkanes and Haloarenes",
+        "m": "4 अंक",
+        "f": "chemistry/ch10.json"
+      },
+      {
+        "i": 11,
+        "u": "chem-u3",
+        "l": "कार्बनिक रसायन — अध्याय 11",
+        "h": "ऐल्कोहॉल, फीनॉल एवं ईथर",
+        "e": "Alcohols, Phenols and Ethers",
+        "m": "4 अंक",
+        "f": "chemistry/ch11.json"
+      },
+      {
+        "i": 12,
+        "u": "chem-u3",
+        "l": "कार्बनिक रसायन — अध्याय 12",
+        "h": "ऐल्डिहाइड, कीटोन एवं कार्बोक्सिलिक अम्ल",
+        "e": "Aldehydes, Ketones and Carboxylic Acids",
+        "m": "6 अंक",
+        "f": "chemistry/ch12.json"
+      },
+      {
+        "i": 13,
+        "u": "chem-u3",
+        "l": "कार्बनिक रसायन — अध्याय 13",
+        "h": "ऐमीन",
+        "e": "Amines",
+        "m": "4 अंक",
+        "f": "chemistry/ch13.json"
+      },
+      {
+        "i": 14,
+        "u": "chem-u3",
+        "l": "कार्बनिक रसायन — अध्याय 14",
+        "h": "जैव अणु",
+        "e": "Biomolecules",
+        "m": "4 अंक",
+        "f": "chemistry/ch14.json"
+      },
+      {
+        "i": 15,
+        "u": "chem-u3",
+        "l": "कार्बनिक रसायन — अध्याय 15",
+        "h": "बहुलक",
+        "e": "Polymers",
+        "m": "3 अंक",
+        "f": "chemistry/ch15.json"
+      },
+      {
+        "i": 16,
+        "u": "chem-u3",
+        "l": "कार्बनिक रसायन — अध्याय 16",
+        "h": "दैनिक जीवन में रसायन",
+        "e": "Chemistry in Everyday Life",
+        "m": "3 अंक",
+        "f": "chemistry/ch16.json"
+      }
+    ]
+  },
+  {
+    "i": "mathematics",
+    "h": "गणित",
+    "e": "Mathematics",
+    "s": "Math",
+    "t": "इकाई I से VI · कुल 100 अंक सिद्धांत",
+    "u": "सभी 13 NCERT अध्याय",
+    "r": [
+      [
+        "math-u1",
+        "इकाई I",
+        "संबंध एवं फलन",
+        "Relations & Functions",
+        "10 अंक",
+        [
+          1,
+          2
+        ]
+      ],
+      [
+        "math-u2",
+        "इकाई II",
+        "बीजगणित (आव्यूह एवं सारणिक)",
+        "Algebra (Matrices & Determinants)",
+        "13 अंक",
+        [
+          3,
+          4
+        ]
+      ],
+      [
+        "math-u3",
+        "इकाई III",
+        "कलन (Calculus)",
+        "Calculus",
+        "44 अंक",
+        [
+          5,
+          6,
+          7,
+          8,
+          9
+        ]
+      ],
+      [
+        "math-u4",
+        "इकाई IV",
+        "सदिश एवं त्रिविमीय ज्यामिति",
+        "Vectors & 3D Geometry",
+        "17 अंक",
+        [
+          10,
+          11
+        ]
+      ],
+      [
+        "math-u5",
+        "इकाई V",
+        "रैखिक प्रोग्रामन",
+        "Linear Programming",
+        "6 अंक",
+        [
+          12
+        ]
+      ],
+      [
+        "math-u6",
+        "इकाई VI",
+        "प्रायिकता",
+        "Probability",
+        "10 अंक",
+        [
+          13
+        ]
+      ]
+    ],
+    "c": [
+      {
+        "i": 1,
+        "u": "math-u1",
+        "l": "इकाई I · संबंध एवं फलन",
+        "h": "संबंध एवं फलन",
+        "e": "Relations and Functions",
+        "m": "5 अंक",
+        "f": "mathematics/ch01.json"
+      },
+      {
+        "i": 2,
+        "u": "math-u1",
+        "l": "इकाई I · संबंध एवं फलन",
+        "h": "प्रतिलोम त्रिकोणमितीय फलन",
+        "e": "Inverse Trigonometric Functions",
+        "m": "5 अंक",
+        "f": "mathematics/ch02.json"
+      },
+      {
+        "i": 3,
+        "u": "math-u2",
+        "l": "इकाई II · बीजगणित",
+        "h": "आव्यूह",
+        "e": "Matrices",
+        "m": "6 अंक",
+        "f": "mathematics/ch03.json"
+      },
+      {
+        "i": 4,
+        "u": "math-u2",
+        "l": "इकाई II · बीजगणित",
+        "h": "सारणिक",
+        "e": "Determinants",
+        "m": "7 अंक",
+        "f": "mathematics/ch04.json"
+      },
+      {
+        "i": 5,
+        "u": "math-u3",
+        "l": "इकाई III · कलन (Calculus)",
+        "h": "सांतत्य तथा अवकलनीयता",
+        "e": "Continuity and Differentiability",
+        "m": "9 अंक",
+        "f": "mathematics/ch05.json"
+      },
+      {
+        "i": 6,
+        "u": "math-u3",
+        "l": "इकाई III · कलन (Calculus)",
+        "h": "अवकलज के अनुप्रयोग",
+        "e": "Applications of Derivatives",
+        "m": "7 अंक",
+        "f": "mathematics/ch06.json"
+      },
+      {
+        "i": 7,
+        "u": "math-u3",
+        "l": "इकाई III · कलन (Calculus)",
+        "h": "समाकलन",
+        "e": "Integrals",
+        "m": "14 अंक",
+        "f": "mathematics/ch07.json"
+      },
+      {
+        "i": 8,
+        "u": "math-u3",
+        "l": "इकाई III · कलन (Calculus)",
+        "h": "समाकलनों के अनुप्रयोग",
+        "e": "Application of Integrals",
+        "m": "6 अंक",
+        "f": "mathematics/ch08.json"
+      },
+      {
+        "i": 9,
+        "u": "math-u3",
+        "l": "इकाई III · कलन (Calculus)",
+        "h": "अवकल समीकरण",
+        "e": "Differential Equations",
+        "m": "8 अंक",
+        "f": "mathematics/ch09.json"
+      },
+      {
+        "i": 10,
+        "u": "math-u4",
+        "l": "इकाई IV · सदिश एवं 3D",
+        "h": "सदिश बीजगणित",
+        "e": "Vector Algebra",
+        "m": "9 अंक",
+        "f": "mathematics/ch10.json"
+      },
+      {
+        "i": 11,
+        "u": "math-u4",
+        "l": "इकाई IV · सदिश एवं 3D",
+        "h": "त्रिविमीय ज्यामिति",
+        "e": "Three Dimensional Geometry",
+        "m": "8 अंक",
+        "f": "mathematics/ch11.json"
+      },
+      {
+        "i": 12,
+        "u": "math-u5",
+        "l": "इकाई V · रैखिक प्रोग्रामन",
+        "h": "रैखिक प्रोग्रामन",
+        "e": "Linear Programming",
+        "m": "6 अंक",
+        "f": "mathematics/ch12.json"
+      },
+      {
+        "i": 13,
+        "u": "math-u6",
+        "l": "इकाई VI · प्रायिकता",
+        "h": "प्रायिकता",
+        "e": "Probability",
+        "m": "10 अंक",
+        "f": "mathematics/ch13.json"
+      }
+    ]
+  },
+  {
+    "i": "hindi",
+    "h": "हिंदी",
+    "e": "Hindi",
+    "s": "Hin",
+    "t": "दिगंत भाग-2 + व्याकरण · 100 अंक",
+    "u": "गद्य, पद्य, प्रतिपूर्ति एवं व्याकरण (6 मॉड्यूल)",
+    "r": [
+      [
+        "hin-u1",
+        "खंड I",
+        "गद्यखंड (दिगंत भाग-2)",
+        "गद्य — अध्याय 1 से 13",
+        "35 अंक",
+        [
+          1,
+          2
+        ]
+      ],
+      [
+        "hin-u2",
+        "खंड II",
+        "पद्यखंड (दिगंत भाग-2)",
+        "पद्य — अध्याय 1 से 13",
+        "30 अंक",
+        [
+          3,
+          4
+        ]
+      ],
+      [
+        "hin-u3",
+        "खंड III",
+        "प्रतिपूर्ति (विश्व साहित्य)",
+        "कहानी-संग्रह (3 पाठ)",
+        "10 अंक",
+        [
+          5
+        ]
+      ],
+      [
+        "hin-u4",
+        "खंड IV",
+        "व्याकरण, पत्र एवं निबंध",
+        "संपूर्ण व्याकरण व रचना",
+        "25 अंक",
+        [
+          6
+        ]
+      ]
+    ],
+    "c": [
+      {
+        "i": 1,
+        "u": "hin-u1",
+        "l": "खंड I · गद्यखंड (दिगंत भाग-2)",
+        "h": "गद्यखंड भाग-1: बातचीत से एक लेख और एक पत्र (अध्याय 1–6)",
+        "e": "Prose Part-1: Baatcheet to Ek Lekh Aur Ek Patra (Ch 1–6)",
+        "m": "18-22 अंक",
+        "f": "hindi/ch01.json"
+      },
+      {
+        "i": 2,
+        "u": "hin-u1",
+        "l": "खंड I · गद्यखंड (दिगंत भाग-2)",
+        "h": "गद्यखंड भाग-2: ओ सदानीरा से शिक्षा (अध्याय 7–13)",
+        "e": "Prose Part-2: O Sadanira to Shiksha (Ch 7–13)",
+        "m": "18-22 अंक",
+        "f": "hindi/ch02.json"
+      },
+      {
+        "i": 3,
+        "u": "hin-u2",
+        "l": "खंड II · पद्यखंड (दिगंत भाग-2)",
+        "h": "पद्यखंड भाग-1: कड़बक से कवित्त (अध्याय 1–6)",
+        "e": "Poetry Part-1: Kadbak to Kavitt (Ch 1–6)",
+        "m": "15-18 अंक",
+        "f": "hindi/ch03.json"
+      },
+      {
+        "i": 4,
+        "u": "hin-u2",
+        "l": "खंड II · पद्यखंड (दिगंत भाग-2)",
+        "h": "पद्यखंड भाग-2: तुमुल कोलाहल कलह में से गाँव का घर (अध्याय 7–13)",
+        "e": "Poetry Part-2: Tumul Kolahal Kalah Mein to Gaon Ka Ghar (Ch 7–13)",
+        "m": "15-18 अंक",
+        "f": "hindi/ch04.json"
+      },
+      {
+        "i": 5,
+        "u": "hin-u3",
+        "l": "खंड III · प्रतिपूर्ति (विश्व साहित्य)",
+        "h": "प्रतिपूर्ति: रस्सी का टुकड़ा, क्लर्क की मौत एवं पेशगी",
+        "e": "Pratipoorti: Rassi Ka Tukda, Clerk Ki Maut & Peshgi",
+        "m": "8-10 अंक",
+        "f": "hindi/ch05.json"
+      },
+      {
+        "i": 6,
+        "u": "hin-u4",
+        "l": "खंड IV · हिंदी व्याकरण एवं रचना (100 अंक मास्टर पैक)",
+        "h": "संपूर्ण हिंदी व्याकरण, संक्षेपण, पत्र-लेखन एवं निबंध",
+        "e": "Complete Hindi Grammar, Precis, Letter & Essay Writing",
+        "m": "40-45 अंक",
+        "f": "hindi/ch06.json"
+      }
+    ]
+  },
+  {
+    "i": "english",
+    "h": "अंग्रेजी",
+    "e": "English",
+    "s": "Eng",
+    "t": "Rainbow Part-II + Grammar · 100 Marks",
+    "u": "Prose, Poetry & Grammar (6 Modules)",
+    "r": [
+      [
+        "eng-u1",
+        "Section I",
+        "Prose (Rainbow Part-II)",
+        "Prose — Ch 1 to 11",
+        "35 अंक",
+        [
+          1,
+          2,
+          3
+        ]
+      ],
+      [
+        "eng-u2",
+        "Section II",
+        "Poetry (Rainbow Part-II)",
+        "Poetry — Ch 1 to 10",
+        "30 अंक",
+        [
+          4,
+          5
+        ]
+      ],
+      [
+        "eng-u3",
+        "Section III",
+        "Story of English & Grammar",
+        "Grammar, Essay & Story of English",
+        "35 अंक",
+        [
+          6
+        ]
+      ]
+    ],
+    "c": [
+      {
+        "i": 1,
+        "u": "eng-u1",
+        "l": "Prose Part-1 (Ch 1–4 — Rainbow Part-II)",
+        "h": "Indian Civilization, Bharat is My Home, A Pinch of Snuff & I Have a Dream",
+        "e": "Prose Chapters 1–4 Summary & Writers",
+        "m": "12 अंक",
+        "f": "english/ch01.json"
+      },
+      {
+        "i": 2,
+        "u": "eng-u1",
+        "l": "Prose Part-2 (Ch 5–8 — Rainbow Part-II)",
+        "h": "Ideas That Have Helped Mankind, The Artist, A Child is Born & How Free is the Press",
+        "e": "Prose Chapters 5–8 Summary & Writers",
+        "m": "12 अंक",
+        "f": "english/ch02.json"
+      },
+      {
+        "i": 3,
+        "u": "eng-u1",
+        "l": "Prose Part-3 (Ch 9–11 — Rainbow Part-II)",
+        "h": "The Earth, India Through a Traveller’s Eyes & A Marriage Proposal",
+        "e": "Prose Chapters 9–11 Summary & Writers",
+        "m": "11 अंक",
+        "f": "english/ch03.json"
+      },
+      {
+        "i": 4,
+        "u": "eng-u2",
+        "l": "Poetry Part-1 (Poems 1–5 — Rainbow Part-II)",
+        "h": "Sweetest Love, Song of Myself, Now the Leaves, Ode to Autumn & An Epitaph",
+        "e": "Poetry Chapters 1–5 Summary & Poets",
+        "m": "15 अंक",
+        "f": "english/ch04.json"
+      },
+      {
+        "i": 5,
+        "u": "eng-u2",
+        "l": "Poetry Part-2 (Poems 6–10 — Rainbow Part-II)",
+        "h": "The Soldier, Macavity, Fire-Hymn, Snake & My Grandmother’s House",
+        "e": "Poetry Chapters 6–10 Summary & Poets",
+        "m": "15 अंक",
+        "f": "english/ch05.json"
+      },
+      {
+        "i": 6,
+        "u": "eng-u3",
+        "l": "Story of English & English Grammar (35 Marks)",
+        "h": "Story of English, Tense, Voice, Narration, Preposition & Essay",
+        "e": "Story of English & Complete Board Grammar",
+        "m": "35 अंक",
+        "f": "english/ch06.json"
+      }
+    ]
+  },
+  {
+    "i": "urdu",
+    "h": "اردو",
+    "e": "Urdu",
+    "s": "اردو",
+    "t": "کہکشاں حصہ دوم + اردو قواعد · کل ۱۰۰ نمبر",
+    "u": "حصہ نثر، افسانہ، نظم، غزل اور اردو قواعد (۶ ابواب)",
+    "r": [
+      [
+        "urd-u1",
+        "حصہ اول",
+        "کہکشاں حصہ دوم : حصہ نثر (خاکہ، مضمون، انشائیہ، داستان)",
+        "Kahkashan Part-2: Prose (Sketches, Essays & Dastan)",
+        "۳۰ نمبر",
+        [
+          1,
+          2
+        ]
+      ],
+      [
+        "urd-u2",
+        "حصہ دوم",
+        "افسانہ، حصہ نظم اور حصہ غزل",
+        "Short Stories, Nazm & Ghazal",
+        "۴۰ نمبر",
+        [
+          3,
+          4,
+          5
+        ]
+      ],
+      [
+        "urd-u3",
+        "حصہ سوم",
+        "اردو قواعد، مضمون نگاری، خطوط نویسی اور تلخیص",
+        "Urdu Grammar, Essays, Letters & Precis",
+        "۳۰ نمبر",
+        [
+          6
+        ]
+      ]
+    ],
+    "c": [
+      {
+        "i": 1,
+        "u": "urd-u1",
+        "l": "حصہ نثر · اسباق ۱ تا ۳",
+        "h": "نذیر احمد کی کہانی، مٹی کا تیل اور بعض پرانے لفظوں کی نئی تحقیق",
+        "e": "Nazir Ahmad ki Kahani, Mitti ka Tel & Baaz Purane Lafzon ki Nayi Tahqeeq",
+        "m": "۱۵ نمبر",
+        "f": "urdu/ch01.json"
+      },
+      {
+        "i": 2,
+        "u": "urd-u1",
+        "l": "حصہ نثر · اسباق ۴ تا ۶",
+        "h": "انشائیہ کیا ہے، ہجرت اور باغ و بہار",
+        "e": "Inshaiya Kya Hai, Hijrat & Bagh-o-Bahar",
+        "m": "۱۵ نمبر",
+        "f": "urdu/ch02.json"
+      },
+      {
+        "i": 3,
+        "u": "urd-u2",
+        "l": "حصہ افسانہ · افسانے",
+        "h": "ٹوبہ ٹیک سنگھ، پرومس، بھولے بسرے گیت اور ابراہیم سقا",
+        "e": "Toba Tek Singh, Promise, Bhoole Bisre Geet & Ibrahim Saqqa",
+        "m": "۱۵ نمبر",
+        "f": "urdu/ch03.json"
+      },
+      {
+        "i": 4,
+        "u": "urd-u2",
+        "l": "حصہ نظم · جدید و طنزیہ نظمیں",
+        "h": "گفتگو، میرا سفر، کھیتی، برقِ کلیسا اور متشاعر",
+        "e": "Guftagu, Mera Safar, Kheti, Barq-e-Kaleesa & Mutashair",
+        "m": "۱۲ نمبر",
+        "f": "urdu/ch04.json"
+      },
+      {
+        "i": 5,
+        "u": "urd-u2",
+        "l": "حصہ غزل اور قطعہ تاریخ",
+        "h": "مرزا غالب، یگانہ چنگیزی، خلیل الرحمٰن اعظمی اور عطا کاکوی",
+        "e": "Ghazals — Ghalib, Yagana Changezi, Khalil-ur-Rahman Azmi & Ata Kakwi",
+        "m": "۱۳ نمبر",
+        "f": "urdu/ch05.json"
+      },
+      {
+        "i": 6,
+        "u": "urd-u3",
+        "l": "اردو قواعد اور انشا پردازی",
+        "h": "اردو قواعد (اسم، ضمیر، صفت، زمانے، واحد جمع، اضداد، محاورے، مضمون اور خطوط)",
+        "e": "Complete Urdu Grammar, Essays, Applications & Letters",
+        "m": "۳۰ نمبر",
+        "f": "urdu/ch06.json"
+      }
+    ],
+    "d": "rtl",
+    "l": "ur"
+  }
+]

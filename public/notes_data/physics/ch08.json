@@ -1,0 +1,703 @@
+{
+  "id": 8,
+  "unitId": "phy-u5",
+  "unitLabel": "इकाई V: वैद्युत चुम्बकीय तरंगें (Electromagnetic Waves)",
+  "titleHindi": "विद्युतचुंबकीय तरंगें",
+  "titleEnglish": "Electromagnetic Waves",
+  "bsebMarksRange": "3 अंक",
+  "overview": "विस्थापन धारा (Displacement Current, Id): मैक्सवेल के अनुसार, समय के साथ परिवर्ती वैद्युत क्षेत्र (या वैद्युत फ्लक्स परिवर्तन dΦE / dt) के कारण उत्पन्न धारा विस्थापन धारा कहलाती है: Id = ε₀ · (dΦE / dt)। ऐम्पियर-मैक्सवेल नियम: ∮ B⃗ · dl⃗ = μ₀(Ic + Id) = μ₀Ic + μ₀ε₀(dΦE / dt)। तरंगदैर्ध्य (λ) के बढ़ते क्रम (तथा आवृत्ति f के घटते क्रम) में वैद्युत चुम्बकीय स्पेक्ट्रम के 7 मुख्य भाग: गामा किरणें (γ-rays) < X-किर",
+  "keyPointGroups": [
+    {
+      "heading": "1. विस्थापन धारा (Displacement Current), मैक्सवेल के 4 समीकरण एवं EM तरंगों के गुण",
+      "points": [
+        "विस्थापन धारा (Displacement Current, Id): मैक्सवेल के अनुसार, समय के साथ परिवर्ती वैद्युत क्षेत्र (या वैद्युत फ्लक्स परिवर्तन dΦE / dt) के कारण उत्पन्न धारा विस्थापन धारा कहलाती है: Id = ε₀ · (dΦE / dt)। ऐम्पियर-मैक्सवेल नियम: ∮ B⃗ · dl⃗ = μ₀(Ic + Id) = μ₀Ic + μ₀ε₀(dΦE / dt)।",
+        "मैक्सवेल के 4 मूलभूत समीकरण: (1) स्थिरवैद्युत का गाउस नियम: ∮ E⃗ · dA⃗ = q / ε₀। (2) चुम्बकत्व का गाउस नियम: ∮ B⃗ · dA⃗ = 0। (3) फैराडे का वैद्युत चुम्बकीय प्रेरण नियम: ∮ E⃗ · dl⃗ = -dΦB / dt। (4) ऐम्पियर-मैक्सवेल नियम: ∮ B⃗ · dl⃗ = μ₀Ic + μ₀ε₀(dΦE / dt)।",
+        "वैद्युत चुम्बकीय तरंगों के 6 प्रमुख गुण (2/5-अंक VVI): (1) ये त्वरित आवेशित कणों (Accelerated Charges) द्वारा उत्पन्न होती हैं। (2) इनके संचरण के लिए किसी भौतिक माध्यम की आवश्यकता नहीं होती, ये निर्वात में भी चल सकती हैं। (3) इनकी प्रकृति अनुप्रस्थ (Transverse) होती है — इसमें वैद्युत क्षेत्र E⃗, चुम्बकीय क्षेत्र B⃗ तथा तरंग संचरण की दिशा परस्पर लंबवत् होते हैं (संचरण दिशा = E⃗ × B⃗)। (4) निर्वात में इनकी चाल प्रकाश की चाल के बराबर होती है: c = 1 / √(μ₀ε₀) = E₀ / B₀ = 3 × 10⁸ m/s। (5) ये तरंगें आवेशरहित (उदासीन) होती हैं, अतः वैद्युत या चुम्बकीय क्षेत्र से विक्षेपित नहीं होतीं। (6) इनमें ऊर्जा वैद्युत क्षेत्र (u_E = ½ε₀E²) तथा चुम्बकीय क्षेत्र (u_B = B² / 2μ₀) में समान रूप से विभाजित होती है (कुल औसत ऊर्जा घनत्व u = ½ε₀E₀² = B₀² / 2μ₀)।",
+        "वैद्युत चुम्बकीय तरंगों में वैद्युत क्षेत्र सदिश (E⃗) तथा चुम्बकीय क्षेत्र सदिश (B⃗) समान कला (Same Phase) में कंपन करते हैं तथा E₀ / B₀ = c होता है।"
+      ]
+    },
+    {
+      "heading": "2. वैद्युत चुम्बकीय स्पेक्ट्रम (Electromagnetic Spectrum): तरंगदैर्ध्य, आवृत्ति, स्रोत एवं उपयोग",
+      "points": [
+        "तरंगदैर्ध्य (λ) के बढ़ते क्रम (तथा आवृत्ति f के घटते क्रम) में वैद्युत चुम्बकीय स्पेक्ट्रम के 7 मुख्य भाग: गामा किरणें (γ-rays) < X-किरणें < पराबैंगनी (UV) < दृश्य प्रकाश (4000 Å – 7800 Å) < अवरक्त (Infrared) < सूक्ष्म तरंगें (Microwaves) < रेडियो तरंगें (Radio Waves)।",
+        "दृश्य प्रकाश स्पेक्ट्रम (4000 Å से 7800 Å) के ठीक मध्य स्थित पीला-हरा रंग (~5500 Å) के प्रति मानव नेत्र सर्वाधिक संवेदनशील होता है।"
+      ]
+    }
+  ],
+  "definitions": [],
+  "table": {
+    "title": "वैद्युत चुम्बकीय स्पेक्ट्रम की संपूर्ण तुलनात्मक सारणी (BSEB VVI Objective + 2-Mark)",
+    "headers": [
+      "तरंग का नाम",
+      "तरंगदैर्ध्य परास (λ)",
+      "आवृत्ति परास (Hz)",
+      "उत्पादन व प्रमुख उपयोग"
+    ],
+    "rows": [
+      [
+        "1. गामा किरणें (γ-rays)",
+        "< 10⁻¹⁰ m (10⁻¹⁴ – 10⁻¹⁰ m)",
+        "> 3 × 10¹⁸ Hz",
+        "रेडियोएक्टिव नाभिकों के क्षय से; कैंसर कोशिकाओं को नष्ट करने में (सर्वाधिक भेदन क्षमता)"
+      ],
+      [
+        "2. X-किरणें (X-rays)",
+        "10⁻¹⁰ m – 10⁻⁸ m",
+        "10¹⁶ – 10²⁰ Hz",
+        "उच्च ऊर्जा इलेक्ट्रॉनों की धातु लक्ष्य पर बमबारी से; चिकित्सा (हड्डी फ्रैक्चर) व क्रिस्टल संरचना"
+      ],
+      [
+        "3. पराबैंगनी (UV Rays)",
+        "10⁻⁸ m – 4 × 10⁻⁷ m",
+        "7.5 × 10¹⁴ – 10¹⁶ Hz",
+        "सूर्य, आर्क लैंप; जल शोधक (RO) में जीवाणु नाशक, LASIK नेत्र शल्य क्रिया (ओजोन परत द्वारा अवशोषित)"
+      ],
+      [
+        "4. दृश्य प्रकाश (Visible)",
+        "4 × 10⁻⁷ m – 7.8 × 10⁻⁷ m (4000–7800 Å)",
+        "4 × 10¹⁴ – 7.5 × 10¹⁴ Hz",
+        "उत्तेजित परमाणुओं से; वस्तुओं को देखने में सहायक"
+      ],
+      [
+        "5. अवरक्त (Infrared)",
+        "7.8 × 10⁻⁷ m – 10⁻³ m",
+        "10¹¹ – 4 × 10¹⁴ Hz",
+        "गर्म पिंडों व अणुओं के कंपन से; ऊष्मा तरंगें, TV रिमोट, कोहरे में फोटोग्राफी, ग्रीनहाउस प्रभाव"
+      ],
+      [
+        "6. सूक्ष्म तरंगें (Microwaves)",
+        "10⁻³ m – 0.1 m",
+        "10⁹ – 10¹¹ Hz",
+        "क्लिस्ट्रॉन व मैग्नेट्रॉन वाल्व; रडार (RADAR) प्रणाली, विमान संचालन, माइक्रोवेव ओवन"
+      ],
+      [
+        "7. रेडियो तरंगें (Radio)",
+        "> 0.1 m (10⁻¹ m – 10⁴ m)",
+        "< 10⁹ Hz (500 kHz – 1000 MHz)",
+        "LC दोलित्र परिपथों से; रेडियो, TV एवं मोबाइल संचार प्रणाली"
+      ]
+    ]
+  },
+  "importantFacts": [
+    "वैद्युत चुम्बकीय तरंगों में वैद्युत क्षेत्र सदिश (E⃗) तथा चुम्बकीय क्षेत्र सदिश (B⃗) समान कला (Same Phase) में कंपन करते हैं तथा E₀ / B₀ = c होता है।",
+    "दृश्य प्रकाश स्पेक्ट्रम (4000 Å से 7800 Å) के ठीक मध्य स्थित पीला-हरा रंग (~5500 Å) के प्रति मानव नेत्र सर्वाधिक संवेदनशील होता है।",
+    "VVI बोर्ड प्रश्न (2 अंक): विस्थापन धारा (Displacement Current) क्या है? इसका सूत्र लिखें।: किसी संधारित्र की प्लेटों के बीच या निर्वात में समय के साथ परिवर्ती वैद्युत क्षेत्र (वैद्युत फ्लक्स परिवर्तन) के कारण उत्पन्न होने वाली धारा को विस्थापन धारा कहते हैं: Id = ε₀ · (dΦE / dt)।"
+  ],
+  "diagram": {
+    "title": "विद्युतचुंबकीय तरंगें — NCERT SVG आरेख",
+    "caption": "चित्र 8.1: विद्युतचुंबकीय तरंगें",
+    "svgMarkup": "<svg class=\"bio-svg\" viewBox=\"0 0 640 215\" xmlns=\"http://www.w3.org/2000/svg\"><defs><marker id=\"arrB\" markerWidth=\"8\" markerHeight=\"8\" refX=\"6\" refY=\"3\" orient=\"auto\"><path d=\"M0,0 L7,3 L0,6 Z\" fill=\"#1d4ed8\"/></marker><marker id=\"arrR\" markerWidth=\"8\" markerHeight=\"8\" refX=\"6\" refY=\"3\" orient=\"auto\"><path d=\"M0,0 L7,3 L0,6 Z\" fill=\"#dc2626\"/></marker><marker id=\"arrG\" markerWidth=\"8\" markerHeight=\"8\" refX=\"6\" refY=\"3\" orient=\"auto\"><path d=\"M0,0 L7,3 L0,6 Z\" fill=\"#059669\"/></marker><marker id=\"arrK\" markerWidth=\"8\" markerHeight=\"8\" refX=\"6\" refY=\"3\" orient=\"auto\"><path d=\"M0,0 L7,3 L0,6 Z\" fill=\"#0f172a\"/></marker></defs><rect width=\"640\" height=\"215\" fill=\"#f8fafc\" stroke=\"#cbd5e1\" stroke-width=\"1.2\" rx=\"6\"/><text x=\"320\" y=\"20\" text-anchor=\"middle\" font-size=\"13\" font-weight=\"700\" fill=\"#0f4c5c\">अनुप्रस्थ विद्युत चुंबकीय तरंग (E ⊥ B ⊥ संचरण दिशा c)</text><line x1=\"65\" y1=\"115\" x2=\"580\" y2=\"115\" stroke=\"#0f172a\" stroke-width=\"1.6\" marker-end=\"url(#arrK)\"/><text x=\"586\" y=\"119\" font-size=\"11\" font-weight=\"700\">X (c)</text><line x1=\"85\" y1=\"185\" x2=\"85\" y2=\"42\" stroke=\"#dc2626\" stroke-width=\"1.5\" marker-end=\"url(#arrR)\"/><text x=\"92\" y=\"52\" font-size=\"11\" font-weight=\"700\" fill=\"#dc2626\">Y (E)</text><line x1=\"85\" y1=\"115\" x2=\"45\" y2=\"155\" stroke=\"#1d4ed8\" stroke-width=\"1.5\" marker-end=\"url(#arrB)\"/><text x=\"34\" y=\"168\" font-size=\"11\" font-weight=\"700\" fill=\"#1d4ed8\">Z (B)</text><path d=\"M85,115 Q145,35 205,115 T325,115 T445,115 T565,115\" fill=\"none\" stroke=\"#dc2626\" stroke-width=\"2.4\"/><path d=\"M85,115 Q145,152 205,115 T325,115 T445,115 T565,115\" fill=\"none\" stroke=\"#1d4ed8\" stroke-width=\"2.2\" stroke-dasharray=\"5,3\"/><text x=\"320\" y=\"196\" text-anchor=\"middle\" font-size=\"11\" font-weight=\"700\" fill=\"#0f4c5c\">c = 1/√(μ₀ε₀) = E₀/B₀ = 3×10⁸ m/s | u<tspan baseline-shift=\"sub\" font-size=\"72%\">E</tspan> = u<tspan baseline-shift=\"sub\" font-size=\"72%\">B</tspan></text></svg>"
+  },
+  "mcqs": [
+    {
+      "id": "phy8-m1",
+      "year": "BSEB 2012, 2016, 2020, 2024",
+      "question": "विस्थापन धारा (Displacement Current, Id) का सही व्यंजक है:",
+      "options": [
+        "Id = ε₀ · (dΦE / dt)",
+        "Id = μ₀ · (dΦB / dt)",
+        "Id = ε₀ · (dΦB / dt)",
+        "Id = dq / dt"
+      ],
+      "correctIndex": 0,
+      "explanation": "मैक्सवेल के अनुसार परिवर्ती वैद्युत फ्लक्स के कारण उत्पन्न विस्थापन धारा Id = ε₀(dΦE/dt) होती है।",
+      "questionEn": "The correct expression for displacement current (Id) is:",
+      "optionsEn": [
+        "Id = ε₀ · (dΦE / dt)",
+        "Id = μ₀ · (dΦB / dt)",
+        "Id = ε₀ · (dΦB / dt)",
+        "Id = dq / dt"
+      ],
+      "explanationEn": "According to Maxwell, displacement current due to changing electric flux is Id = ε₀(dΦE/dt).",
+      "variants": []
+    },
+    {
+      "id": "phy8-m2",
+      "year": "BSEB 2011, 2015, 2019, 2023, 2026",
+      "question": "वैद्युत चुम्बकीय तरंगों की प्रकृति (Nature) होती है:",
+      "options": [
+        "केवल अनुप्रस्थ (Transverse)",
+        "केवल अनुदैर्ध्य",
+        "अनुप्रस्थ और अनुदैर्ध्य दोनों",
+        "यांत्रिक तरंग"
+      ],
+      "correctIndex": 0,
+      "explanation": "वैद्युत चुम्बकीय तरंगों में E⃗ तथा B⃗ दोनों तरंग संचरण की दिशा के लंबवत् कंपन करते हैं, अतः ये अनुप्रस्थ होती हैं।",
+      "questionEn": "The nature of electromagnetic waves is:",
+      "optionsEn": [
+        "Purely transverse",
+        "Purely longitudinal",
+        "Both transverse and longitudinal",
+        "Mechanical wave"
+      ],
+      "explanationEn": "Both E⃗ and B⃗ oscillate perpendicular to propagation direction, so EM waves are purely transverse.",
+      "variants": []
+    },
+    {
+      "id": "phy8-m3",
+      "year": "BSEB 2013, 2017, 2021, 2025",
+      "question": "निम्नलिखित में से किस वैद्युत चुम्बकीय तरंग की तरंगदैर्ध्य सबसे कम (तथा आवृत्ति व भेदन क्षमता सर्वाधिक) होती है?",
+      "options": [
+        "गामा किरणें (γ-rays)",
+        "X-किरणें",
+        "अवरक्त किरणें",
+        "रेडियो तरंगें"
+      ],
+      "correctIndex": 0,
+      "explanation": "गामा किरणों की आवृत्ति (> 3×10¹⁸ Hz) व ऊर्जा सर्वाधिक तथा तरंगदैर्ध्य (< 10⁻¹⁰ m) सबसे कम होती है।",
+      "questionEn": "Which electromagnetic wave has the shortest wavelength (and highest frequency & penetrating power)?",
+      "optionsEn": [
+        "Gamma rays (γ-rays)",
+        "X-rays",
+        "Infrared rays",
+        "Radio waves"
+      ],
+      "explanationEn": "Gamma rays have the highest frequency (>3×10¹⁸ Hz) and shortest wavelength (<10⁻¹⁰ m).",
+      "variants": []
+    },
+    {
+      "id": "phy8-m4",
+      "year": "BSEB 2014, 2018, 2022, 2026",
+      "question": "वैद्युत चुम्बकीय तरंग के संचरण की दिशा होती है:",
+      "options": [
+        "E⃗ × B⃗ के समानांतर",
+        "B⃗ × E⃗ के समानांतर",
+        "E⃗ के समानांतर",
+        "B⃗ के समानांतर"
+      ],
+      "correctIndex": 0,
+      "explanation": "पॉइंटिंग सदिश S⃗ = (1/μ₀)(E⃗ × B⃗) के अनुसार तरंग संचरण की दिशा E⃗ × B⃗ के अनुदिश होती है।",
+      "questionEn": "The direction of propagation of an electromagnetic wave is:",
+      "optionsEn": [
+        "Parallel to E⃗ × B⃗",
+        "Parallel to B⃗ × E⃗",
+        "Parallel to E⃗",
+        "Parallel to B⃗"
+      ],
+      "explanationEn": "By Poynting vector S⃗ = (1/μ₀)(E⃗ × B⃗), propagation is along E⃗ × B⃗.",
+      "variants": []
+    },
+    {
+      "id": "phy8-m5",
+      "year": "BSEB 2015, 2019, 2023",
+      "question": "कोहरे एवं धुंध के आर-पार फोटोग्राफी करने तथा TV रिमोट में किन तरंगों का उपयोग होता है?",
+      "options": [
+        "अवरक्त तरंगें (Infrared Rays)",
+        "पराबैंगनी किरणें",
+        "गामा किरणें",
+        "एक्स-किरणें"
+      ],
+      "correctIndex": 0,
+      "explanation": "अवरक्त तरंगों की तरंगदैर्ध्य अधिक होने के कारण कोहरे में प्रकीर्णन कम होता है, अतः ये आर-पार जा सकती हैं।",
+      "questionEn": "Which waves are used for photography through fog/mist and in TV remote controls?",
+      "optionsEn": [
+        "Infrared rays",
+        "Ultraviolet rays",
+        "Gamma rays",
+        "X-rays"
+      ],
+      "explanationEn": "Infrared rays suffer less scattering in fog due to longer wavelength and are used in remotes.",
+      "variants": []
+    },
+    {
+      "id": "phy8-u1",
+      "year": "BSEB 2021",
+      "variants": [],
+      "question": "निम्नलिखित में से कौन विद्युतचुंबकीय तरंग नहीं है?",
+      "questionEn": "Which of the following is NOT an electromagnetic wave?",
+      "options": [
+        "ध्वनि तरंगें (Sound Waves)",
+        "प्रकाश तरंगें",
+        "X-किरणें",
+        "अवरक्त किरणें"
+      ],
+      "optionsEn": [
+        "Sound waves",
+        "Light waves",
+        "X-rays",
+        "Infrared rays"
+      ],
+      "correctIndex": 0,
+      "explanation": "ध्वनि तरंगें यांत्रिक अनुदैर्ध्य तरंगें हैं जिन्हें माध्यम की आवश्यकता होती है।",
+      "explanationEn": "Sound waves are mechanical longitudinal waves requiring a material medium."
+    },
+    {
+      "id": "phy8-u2",
+      "year": "BSEB 2023",
+      "variants": [],
+      "question": "निर्वात में विद्युतचुंबकीय तरंग में E₀ तथा B₀ का अनुपात (E₀ / B₀) होता है:",
+      "questionEn": "In vacuum, the ratio E₀ / B₀ for an electromagnetic wave equals:",
+      "options": [
+        "प्रकाश की चाल c (3 × 10⁸ m/s)",
+        "1 / c",
+        "c²",
+        "μ₀ε₀"
+      ],
+      "optionsEn": [
+        "Speed of light c (3 × 10⁸ m/s)",
+        "1 / c",
+        "c²",
+        "μ₀ε₀"
+      ],
+      "correctIndex": 0,
+      "explanation": "विद्युतचुंबकीय तरंग में E₀ / B₀ = c = 3 × 10⁸ m/s।",
+      "explanationEn": "In an EM wave, E₀/B₀ = c = 3 × 10⁸ m/s."
+    },
+    {
+      "id": "phy8-u3",
+      "year": "BSEB 2025",
+      "variants": [],
+      "question": "ओजोन परत (Ozone Layer) सूर्य की किन हानिकारक किरणों को अवशोषित करती है?",
+      "questionEn": "Which harmful solar radiation is absorbed by the ozone layer?",
+      "options": [
+        "पराबैंगनी किरणें (UV Rays)",
+        "अवरक्त किरणें",
+        "रेडियो तरंगें",
+        "सूक्ष्म तरंगें"
+      ],
+      "optionsEn": [
+        "Ultraviolet (UV) rays",
+        "Infrared rays",
+        "Radio waves",
+        "Microwaves"
+      ],
+      "correctIndex": 0,
+      "explanation": "समतापमंडल की ओजोन परत हानिकारक UV किरणों को पृथ्वी पर आने से रोकती है।",
+      "explanationEn": "Stratospheric ozone layer absorbs harmful UV rays from the Sun."
+    },
+    {
+      "id": "phy8-m9",
+      "year": "BSEB 2015, 2020, 2024",
+      "variants": [],
+      "question": "विद्युत चुंबकीय तरंगों के संचरण की दिशा होती है:",
+      "questionEn": "Direction of propagation of electromagnetic waves is parallel to:",
+      "options": [
+        "B के समानांतर",
+        "E के समानांतर",
+        "B × E के समानांतर",
+        "E × B के समानांतर"
+      ],
+      "optionsEn": [
+        "Parallel to B",
+        "Parallel to E",
+        "Parallel to B × E",
+        "Parallel to E × B"
+      ],
+      "correctIndex": 3,
+      "explanation": "EM तरंग सदैव E × B की दिशा में संचरित होती है।",
+      "explanationEn": "EM waves always propagate along E × B."
+    },
+    {
+      "id": "phy8-m10",
+      "year": "BSEB 2016, 2021",
+      "variants": [],
+      "question": "निम्नलिखित में से किसकी तरंगदैर्ध्य सबसे कम (और आवृत्ति सबसे अधिक) होती है?",
+      "questionEn": "Which of the following has the shortest wavelength (and highest frequency)?",
+      "options": [
+        "X-किरणें",
+        "गामा (γ) किरणें",
+        "पराबैंगनी किरणें",
+        "माइक्रोवेव"
+      ],
+      "optionsEn": [
+        "X-rays",
+        "Gamma (γ) rays",
+        "Ultraviolet rays",
+        "Microwaves"
+      ],
+      "correctIndex": 1,
+      "explanation": "गामा किरणों की आवृत्ति अधिकतम और तरंगदैर्ध्य न्यूनतम (<10⁻¹² m) होती है।",
+      "explanationEn": "Gamma rays have the highest frequency and shortest wavelength."
+    },
+    {
+      "id": "phy8-m11",
+      "year": "BSEB 2018, 2023",
+      "variants": [],
+      "question": "ओजोन परत सूर्य की किन हानिकारक किरणों को अवशोषित करती है?",
+      "questionEn": "Ozone layer absorbs which harmful solar radiations?",
+      "options": [
+        "अवरक्त",
+        "पराबैंगनी (UV)",
+        "रेडियो",
+        "दृश्य प्रकाश"
+      ],
+      "optionsEn": [
+        "Infrared",
+        "Ultraviolet (UV)",
+        "Radio",
+        "Visible light"
+      ],
+      "correctIndex": 1,
+      "explanation": "समतापमंडल की ओजोन परत हानिकारक UV किरणों को रोकती है।",
+      "explanationEn": "Stratospheric ozone absorbs harmful UV radiation."
+    },
+    {
+      "id": "phy8-m12",
+      "year": "BSEB 2019, 2025",
+      "variants": [],
+      "question": "विस्थापन धारा (Displacement Current) का सूत्र है:",
+      "questionEn": "Formula for displacement current is:",
+      "options": [
+        "Id = ε₀ dΦE/dt",
+        "Id = μ₀ dΦB/dt",
+        "Id = dQ/dt · R",
+        "Id = E/B"
+      ],
+      "optionsEn": [
+        "Id = ε₀ dΦE/dt",
+        "Id = μ₀ dΦB/dt",
+        "Id = dQ/dt · R",
+        "Id = E/B"
+      ],
+      "correctIndex": 0,
+      "explanation": "मैक्सवेल के अनुसार विस्थापन धारा Id = ε₀ (dΦE/dt) है।",
+      "explanationEn": "According to Maxwell, displacement current Id = ε₀ (dΦE/dt)."
+    }
+  ],
+  "shortQuestions": [
+    {
+      "id": "phy8-s1",
+      "year": "BSEB 2012, 2016, 2020, 2024",
+      "marks": 2,
+      "question": "वैद्युत चुम्बकीय तरंगों के किन्हीं चार प्रमुख गुणों को लिखें।",
+      "answerPoints": [
+        "1. ये त्वरित आवेशित कणों द्वारा उत्पन्न होती हैं और इनके संचरण के लिए माध्यम की आवश्यकता नहीं होती।",
+        "2. इनकी प्रकृति अनुप्रस्थ होती है (E⃗, B⃗ तथा संचरण दिशा परस्पर लंबवत्)।",
+        "3. निर्वात में इनकी चाल c = 1 / √(μ₀ε₀) = 3 × 10⁸ m/s होती है।",
+        "4. ये विद्युत उदासीन होती हैं और वैद्युत या चुम्बकीय क्षेत्र से विक्षेपित नहीं होतीं।"
+      ],
+      "questionEn": "Write any four important properties of electromagnetic waves.",
+      "answerPointsEn": [
+        "1. Produced by accelerated charges and require no medium.",
+        "2. Strictly transverse (E⃗, B⃗, and propagation mutually perpendicular).",
+        "3. Travel in vacuum at speed c = 1/√(μ₀ε₀) = 3×10⁸ m/s.",
+        "4. Electrically neutral; undeflected by electric or magnetic fields."
+      ],
+      "variants": []
+    },
+    {
+      "id": "phy8-s2",
+      "year": "BSEB 2013, 2018, 2022, 2025",
+      "marks": 2,
+      "question": "X-किरणों एवं गामा किरणों के दो-दो प्रमुख उपयोग लिखें।",
+      "answerPoints": [
+        "X-किरणों के उपयोग: (1) चिकित्सा में टूटी हड्डियों व शरीर में बाहरी वस्तुओं का पता लगाने में, (2) क्रिस्टल संरचना के अध्ययन में।",
+        "गामा किरणों के उपयोग: (1) कैंसर के इलाज (रेडियोथेरेपी) में, (2) नाभिकीय अभिक्रियाओं एवं संरचना के अध्ययन में।"
+      ],
+      "questionEn": "Write two main uses each of X-rays and Gamma rays.",
+      "answerPointsEn": [
+        "X-rays: (1) Detecting bone fractures in medical diagnosis, (2) Studying crystal structure.",
+        "Gamma rays: (1) Radiotherapy for cancer treatment, (2) Studying nuclear reactions and structure."
+      ],
+      "variants": []
+    },
+    {
+      "id": "phy8-su1",
+      "year": "BSEB 2022",
+      "variants": [],
+      "question": "विस्थापन धारा (Displacement Current) क्या है? इसका सूत्र लिखें।",
+      "questionEn": "What is displacement current? Write its formula.",
+      "answerPoints": [
+        "संधारित्र की प्लेटों के बीच परिवर्ती वैद्युत क्षेत्र (वैद्युत फ्लक्स परिवर्तन) के कारण उत्पन्न धारा को विस्थापन धारा कहते हैं: Id = ε₀·(dΦE / dt)।"
+      ],
+      "answerPointsEn": [
+        "Current arising due to time-varying electric flux (e.g., between capacitor plates) is displacement current: Id = ε₀·(dΦE / dt)."
+      ]
+    },
+    {
+      "id": "phy8-s4",
+      "year": "BSEB 2015, 2020, 2024",
+      "marks": 2,
+      "question": "विस्थापन धारा (Displacement Current) क्या है? इसका सूत्र लिखें।",
+      "questionEn": "What is displacement current? Write its formula.",
+      "answerPoints": [
+        "समय के साथ परिवर्ती वैद्युत क्षेत्र (वैद्युत फ्लक्स) के कारण उत्पन्न होने वाली धारा को विस्थापन धारा कहते हैं। सूत्र: Id = ε₀ (dΦE/dt)।"
+      ],
+      "answerPointsEn": [
+        "Current arising due to time-varying electric field (changing electric flux): Id = ε₀ (dΦE/dt)."
+      ],
+      "variants": []
+    },
+    {
+      "id": "phy8-s5",
+      "year": "BSEB 2017, 2022",
+      "marks": 2,
+      "question": "विद्युत चुंबकीय तरंगों के चार प्रमुख गुण लिखें।",
+      "questionEn": "Write four main properties of electromagnetic waves.",
+      "answerPoints": [
+        "1. अनुप्रस्थ प्रकृति (E ⊥ B ⊥ संचरण दिशा)। 2. संचरण हेतु माध्यम की आवश्यकता नहीं (निर्वात में चाल 3×10⁸ m/s)। 3. E व B समान कला में होते हैं (E₀/B₀ = c)। 4. आवेशरहित होती हैं अतः विद्युत/चुंबकीय क्षेत्र में विक्षेपित नहीं होतीं।"
+      ],
+      "answerPointsEn": [
+        "1. Transverse nature (E ⊥ B ⊥ velocity). 2. Require no material medium (c = 3×10⁸ m/s in vacuum). 3. E and B oscillate in same phase (E₀/B₀ = c). 4. Uncharged, undeflected by electric/magnetic fields."
+      ],
+      "variants": []
+    },
+    {
+      "id": "phy8-s6",
+      "year": "BSEB 2019, 2025",
+      "marks": 2,
+      "question": "X-किरणों एवं अवरक्त (IR) किरणों के दो-दो उपयोग लिखें।",
+      "questionEn": "Write two uses each of X-rays and Infrared rays.",
+      "answerPoints": [
+        "X-किरणें: (1) टूटी हड्डियों की जाँच (रेडियोग्राफी), (2) क्रिस्टल संरचना अध्ययन। अवरक्त किरणें: (1) TV रिमोट व कोहरे में फोटोग्राफी, (2) मांसपेशी दर्द हेतु फिजियोथेरेपी।"
+      ],
+      "answerPointsEn": [
+        "X-rays: (1) Detecting bone fractures, (2) Studying crystal structure. IR rays: (1) Remote controls & fog photography, (2) Physiotherapy."
+      ],
+      "variants": []
+    }
+  ],
+  "longQuestions": [
+    {
+      "id": "phy8-l1",
+      "year": "BSEB 2014, 2019, 2024",
+      "marks": 5,
+      "question": "वैद्युत चुम्बकीय स्पेक्ट्रम के विभिन्न भागों (गामा किरणों से रेडियो तरंगों तक) का तरंगदैर्ध्य परास, उत्पादन स्रोत तथा उपयोग लिखें।",
+      "answerPoints": [
+        "1. गामा किरणें (<10⁻¹⁰ m): रेडियोएक्टिव नाभिकों से उत्पन्न; कैंसर उपचार में।",
+        "2. X-किरणें (10⁻¹⁰–10⁻⁸ m): एक्स-रे नलिका में तीव्र इलेक्ट्रॉनों की बमबारी से; चिकित्सा निदान में।",
+        "3. पराबैंगनी किरणें (10⁻⁸–4×10⁻⁷ m): सूर्य व आर्क लैंप से; जल शुद्धिकरण व LASIK सर्जरी में।",
+        "4. दृश्य प्रकाश (4000–7800 Å): उत्तेजित परमाणुओं से; दृष्टि संवेदन में।",
+        "5. अवरक्त तरंगें (7.8×10⁻⁷–10⁻³ m): गर्म वस्तुओं से; रिमोट कंट्रोल व कोहरे में फोटोग्राफी में।",
+        "6. सूक्ष्म तरंगें (10⁻³–0.1 m): मैग्नेट्रॉन वाल्व से; रडार व माइक्रोवेव ओवन में।",
+        "7. रेडियो तरंगें (>0.1 m): LC दोलित्र से; रेडियो, TV एवं मोबाइल संचार में।"
+      ],
+      "questionEn": "Describe the wavelength range, production source, and applications of all parts of the electromagnetic spectrum (gamma to radio waves).",
+      "answerPointsEn": [
+        "1. Gamma (<10⁻¹⁰ m): Radioactive nuclei; cancer radiotherapy.",
+        "2. X-rays (10⁻¹⁰–10⁻⁸ m): Fast electrons hitting metal target; medical imaging.",
+        "3. UV (10⁻⁸–4×10⁻⁷ m): Sun/arc lamps; water sterilization & LASIK.",
+        "4. Visible (4000–7800 Å): Excited atoms; human vision.",
+        "5. Infrared (7.8×10⁻⁷–10⁻³ m): Hot bodies; TV remotes & fog photography.",
+        "6. Microwaves (10⁻³–0.1 m): Magnetron valve; RADAR & microwave ovens.",
+        "7. Radio waves (>0.1 m): LC oscillators; radio, TV & mobile communication."
+      ],
+      "variants": []
+    },
+    {
+      "id": "phy8-l2",
+      "year": "BSEB 2016, 2021, 2024",
+      "marks": 5,
+      "question": "मैक्सवेल के चारों समीकरणों को लिखें तथा संधारित्र के आवेशन में विस्थापन धारा की आवश्यकता स्पष्ट करें।",
+      "questionEn": "Write Maxwell's four equations and explain the necessity of displacement current during charging of a capacitor.",
+      "answerPoints": [
+        "1. स्थिरवैद्युत गॉस नियम: ∮E·dS = q/ε₀। 2. चुंबकीय गॉस नियम: ∮B·dS = 0। 3. फैराडे नियम: ∮E·dl = -dΦB/dt। 4. ऐम्पियर-मैक्सवेल नियम: ∮B·dl = μ₀(Ic + ε₀ dΦE/dt)।",
+        "5. संधारित्र में: प्लेटों के बाहर Ic ≠ 0, Id = 0; प्लेटों के बीच Ic = 0 पर वैद्युत क्षेत्र बदलता है जिससे Id = ε₀ dΦE/dt = Ic होकर धारा की निरंतरता बनी रहती है।"
+      ],
+      "answerPointsEn": [
+        "1. Gauss (E): ∮E·dS = q/ε₀. 2. Gauss (B): ∮B·dS = 0. 3. Faraday: ∮E·dl = -dΦB/dt. 4. Ampere-Maxwell: ∮B·dl = μ₀(Ic + ε₀ dΦE/dt).",
+        "5. Between capacitor plates Ic=0, but changing electric flux creates Id = Ic restoring continuity of current."
+      ],
+      "variants": []
+    },
+    {
+      "id": "phy8-l3",
+      "year": "BSEB 2018, 2023",
+      "marks": 5,
+      "question": "विद्युत चुंबकीय स्पेक्ट्रम के सभी सात भागों को घटती तरंगदैर्ध्य के क्रम में लिखें तथा प्रत्येक का स्रोत व एक उपयोग बताएँ।",
+      "questionEn": "Arrange all seven regions of the EM spectrum in order of decreasing wavelength and state one source and one use of each.",
+      "answerPoints": [
+        "क्रम (λ घटती, ν बढ़ती): रेडियो → माइक्रोवेव → अवरक्त → दृश्य → पराबैंगनी → X-किरणें → गामा किरणें।",
+        "स्रोत व उपयोग: रेडियो (LC दोलित्र — प्रसारण), माइक्रो (मैग्नेट्रॉन — रडार), अवरक्त (गर्म पिंड — रिमोट), दृश्य (परमाणु संक्रमण — दृष्टि), UV (आर्क — जल शोधन), X-किरणें (कूलिज नली — रेडियोग्राफी), गामा (नाभिक — कैंसर उपचार)।"
+      ],
+      "answerPointsEn": [
+        "Order (λ↓, ν↑): Radio → Microwave → Infrared → Visible → UV → X-rays → Gamma rays.",
+        "Sources & uses: Radio (LC oscillator—broadcast), Micro (magnetron—RADAR), IR (hot bodies—remote), Visible (atomic transitions—vision), UV (arc—water purification), X-ray (Coolidge tube—radiography), Gamma (nuclei—cancer therapy)."
+      ],
+      "variants": []
+    }
+  ],
+  "fullNotesHtml": "<div class=\"notes-section\" data-section=\"theory\">\n<h3>1. विस्थापन धारा (Displacement Current), मैक्सवेल के 4 समीकरण एवं EM तरंगों के गुण</h3>\n<ul><li>विस्थापन धारा (Displacement Current, I<sub>d</sub>): मैक्सवेल के अनुसार, समय के साथ परिवर्ती वैद्युत क्षेत्र (या वैद्युत फ्लक्स परिवर्तन dΦ<sub>E</sub> / dt) के कारण उत्पन्न धारा विस्थापन धारा कहलाती है: I<sub>d</sub> = ε₀ · (dΦ<sub>E</sub> / dt)। ऐम्पियर-मैक्सवेल नियम: ∮ B⃗ · dl⃗ = μ₀(I<sub>c</sub> + I<sub>d</sub>) = μ₀I<sub>c</sub> + μ₀ε₀(dΦ<sub>E</sub> / dt)।</li><li>मैक्सवेल के 4 मूलभूत समीकरण: (1) स्थिरवैद्युत का गाउस नियम: ∮ E⃗ · dA⃗ = q / ε₀। (2) चुम्बकत्व का गाउस नियम: ∮ B⃗ · dA⃗ = 0। (3) फैराडे का वैद्युत चुम्बकीय प्रेरण नियम: ∮ E⃗ · dl⃗ = -dΦ<sub>B</sub> / dt। (4) ऐम्पियर-मैक्सवेल नियम: ∮ B⃗ · dl⃗ = μ₀I<sub>c</sub> + μ₀ε₀(dΦ<sub>E</sub> / dt)।</li><li>वैद्युत चुम्बकीय तरंगों के 6 प्रमुख गुण (2/5-अंक VVI): (1) ये त्वरित आवेशित कणों (Accelerated Charges) द्वारा उत्पन्न होती हैं। (2) इनके संचरण के लिए किसी भौतिक माध्यम की आवश्यकता नहीं होती, ये निर्वात में भी चल सकती हैं। (3) इनकी प्रकृति अनुप्रस्थ (Transverse) होती है — इसमें वैद्युत क्षेत्र E⃗, चुम्बकीय क्षेत्र B⃗ तथा तरंग संचरण की दिशा परस्पर लंबवत् होते हैं (संचरण दिशा = E⃗ × B⃗)। (4) निर्वात में इनकी चाल प्रकाश की चाल के बराबर होती है: c = 1 / √(μ₀ε₀) = E₀ / B₀ = 3 × 10⁸ m/s। (5) ये तरंगें आवेशरहित (उदासीन) होती हैं, अतः वैद्युत या चुम्बकीय क्षेत्र से विक्षेपित नहीं होतीं। (6) इनमें ऊर्जा वैद्युत क्षेत्र (u<sub>E</sub> = ½ε₀E²) तथा चुम्बकीय क्षेत्र (u<sub>B</sub> = B² / 2μ₀) में समान रूप से विभाजित होती है (कुल औसत ऊर्जा घनत्व u = ½ε₀E₀² = B₀² / 2μ₀)।</li></ul>\n<div class=\"ncert-box\"><strong>NCERT प्रमुख तथ्य:</strong><ul><li>वैद्युत चुम्बकीय तरंगों में वैद्युत क्षेत्र सदिश (E⃗) तथा चुम्बकीय क्षेत्र सदिश (B⃗) समान कला (Same Phase) में कंपन करते हैं तथा E₀ / B₀ = c होता है।</li></ul></div>\n</div>\n<div class=\"diagram-card\" data-section=\"diagrams\"><div class=\"svg-box\"><svg viewBox='0 0 360 120' width='100%' xmlns='http://www.w3.org/2000/svg'><rect width='360' height='120' fill='#ffffff'/><line x1='35' y1='60' x2='215' y2='60' stroke='#0f172a' stroke-width='1.5'/><polygon points='215,60 207,56 207,64' fill='#0f172a'/><text x='195' y='74' font-size='9.5' font-weight='bold'>संचरण (x)</text><line x1='35' y1='15' x2='35' y2='105' stroke='#0f172a' stroke-width='1.5'/><text x='18' y='24' font-size='9.5' font-weight='bold' fill='#dc2626'>E (y)</text><path d='M 35 60 Q 75 12 115 60 T 195 60' fill='none' stroke='#dc2626' stroke-width='2'/><path d='M 35 60 Q 75 86 115 60 T 195 60' fill='none' stroke='#0284c7' stroke-width='1.8' stroke-dasharray='3,2'/><text x='85' y='88' font-size='9.5' font-weight='bold' fill='#0369a1'>B (z)</text><text x='228' y='34' font-size='10' font-weight='bold'>c = 1 / √(μ₀ε₀) = 3×10⁸ m/s</text><text x='228' y='54' font-size='10' font-weight='bold'>E₀ / B₀ = c</text><text x='228' y='74' font-size='9.5'>प्रकृति: अनुप्रस्थ (Transverse)</text><text x='228' y='92' font-size='9.5' fill='#15803d'>ऊर्जा घनत्व: u = ½ε₀E₀²</text></svg></div><div class=\"diagram-caption\">चित्र 8.1: अनुप्रस्थ वैद्युत चुम्बकीय तरंग (E⃗ ⊥ B⃗ ⊥ संचरण दिशा c, E₀ / B₀ = c = 1/√(μ₀ε₀))</div></div>\n<div class=\"notes-section\" data-section=\"theory\">\n<h3>2. वैद्युत चुम्बकीय स्पेक्ट्रम (Electromagnetic Spectrum): तरंगदैर्ध्य, आवृत्ति, स्रोत एवं उपयोग</h3>\n<ul><li>तरंगदैर्ध्य (λ) के बढ़ते क्रम (तथा आवृत्ति f के घटते क्रम) में वैद्युत चुम्बकीय स्पेक्ट्रम के 7 मुख्य भाग: गामा किरणें (γ-rays) &lt; X-किरणें &lt; पराबैंगनी (UV) &lt; दृश्य प्रकाश (4000 Å – 7800 Å) &lt; अवरक्त (Infrared) &lt; सूक्ष्म तरंगें (Microwaves) &lt; रेडियो तरंगें (Radio Waves)।</li></ul>\n<div class=\"ncert-box\"><strong>NCERT प्रमुख तथ्य:</strong><ul><li>दृश्य प्रकाश स्पेक्ट्रम (4000 Å से 7800 Å) के ठीक मध्य स्थित पीला-हरा रंग (~5500 Å) के प्रति मानव नेत्र सर्वाधिक संवेदनशील होता है।</li></ul></div>\n</div>\n<div class=\"table-wrap\" data-section=\"tables\">\n<div class=\"table-title\">वैद्युत चुम्बकीय स्पेक्ट्रम की संपूर्ण तुलनात्मक सारणी (BSEB VVI Objective + 2-Mark)</div>\n<table><thead><tr><th>तरंग का नाम</th><th>तरंगदैर्ध्य परास (λ)</th><th>आवृत्ति परास (Hz)</th><th>उत्पादन व प्रमुख उपयोग</th></tr></thead><tbody>\n<tr><td>1. गामा किरणें (γ-rays)</td><td>&lt; 10⁻¹⁰ m (10⁻¹⁴ – 10⁻¹⁰ m)</td><td>&gt; 3 × 10¹⁸ Hz</td><td>रेडियोएक्टिव नाभिकों के क्षय से; कैंसर कोशिकाओं को नष्ट करने में (सर्वाधिक भेदन क्षमता)</td></tr>\n<tr><td>2. X-किरणें (X-rays)</td><td>10⁻¹⁰ m – 10⁻⁸ m</td><td>10¹⁶ – 10²⁰ Hz</td><td>उच्च ऊर्जा इलेक्ट्रॉनों की धातु लक्ष्य पर बमबारी से; चिकित्सा (हड्डी फ्रैक्चर) व क्रिस्टल संरचना</td></tr>\n<tr><td>3. पराबैंगनी (UV Rays)</td><td>10⁻⁸ m – 4 × 10⁻⁷ m</td><td>7.5 × 10¹⁴ – 10¹⁶ Hz</td><td>सूर्य, आर्क लैंप; जल शोधक (RO) में जीवाणु नाशक, LASIK नेत्र शल्य क्रिया (ओजोन परत द्वारा अवशोषित)</td></tr>\n<tr><td>4. दृश्य प्रकाश (Visible)</td><td>4 × 10⁻⁷ m – 7.8 × 10⁻⁷ m (4000–7800 Å)</td><td>4 × 10¹⁴ – 7.5 × 10¹⁴ Hz</td><td>उत्तेजित परमाणुओं से; वस्तुओं को देखने में सहायक</td></tr>\n<tr><td>5. अवरक्त (Infrared)</td><td>7.8 × 10⁻⁷ m – 10⁻³ m</td><td>10¹¹ – 4 × 10¹⁴ Hz</td><td>गर्म पिंडों व अणुओं के कंपन से; ऊष्मा तरंगें, TV रिमोट, कोहरे में फोटोग्राफी, ग्रीनहाउस प्रभाव</td></tr>\n<tr><td>6. सूक्ष्म तरंगें (Microwaves)</td><td>10⁻³ m – 0.1 m</td><td>10⁹ – 10¹¹ Hz</td><td>क्लिस्ट्रॉन व मैग्नेट्रॉन वाल्व; रडार (RADAR) प्रणाली, विमान संचालन, माइक्रोवेव ओवन</td></tr>\n<tr><td>7. रेडियो तरंगें (Radio)</td><td>&gt; 0.1 m (10⁻¹ m – 10⁴ m)</td><td>&lt; 10⁹ Hz (500 kHz – 1000 MHz)</td><td>LC दोलित्र परिपथों से; रेडियो, TV एवं मोबाइल संचार प्रणाली</td></tr>\n</tbody></table></div>\n<div class=\"vvi-alert\" data-section=\"vvi\"><strong>VVI बोर्ड प्रश्न (2 अंक): विस्थापन धारा (Displacement Current) क्या है? इसका सूत्र लिखें।</strong><div>किसी संधारित्र की प्लेटों के बीच या निर्वात में समय के साथ परिवर्ती वैद्युत क्षेत्र (वैद्युत फ्लक्स परिवर्तन) के कारण उत्पन्न होने वाली धारा को विस्थापन धारा कहते हैं: I<sub>d</sub> = ε₀ · (dΦ<sub>E</sub> / dt)।</div></div>\n<div class=\"vvi-alert\" data-section=\"vvi\"><b>👨‍🏫 टीचर का गोल्डन ट्रिक (Ch-08):</b> EM स्पेक्ट्रम का बढ़ता तरंगदैर्ध्य क्रम याद रखें — <b>\"ग एक्स प दृ अ सू रे\" (Gamma, X-ray, UV, Visible, IR, Micro, Radio)</b>! बाएँ से दाएँ λ बढ़ता है और आवृत्ति/ऊर्जा घटती है। संचरण दिशा = <b>E⃗ × B⃗</b>!</div>\n<div data-ncert-enriched=\"true\"><div class=\"box-ncert print-avoid-break\" data-section=\"theory\"><span class=\"box-title\">⭐ NCERT मानक नियतांक, सूत्र एवं व्युत्पत्ति</span><p><b>प्रमुख मान व सूत्र:</b> विस्थापन धारा I<sub>d</sub> = ε₀(dΦ<sub>E</sub>/dt) | निर्वात में चाल c = 1/√(μ₀ε₀) = 3×10⁸ m/s | माध्यम में v = 1/√(με) = c/√(μrεr) | विकिरण दाब P = I/c (अवशोषण) या 2I/c (परावर्तन) | E₀ = cB₀</p><p><b>बोर्ड व्युत्पत्ति:</b> मैक्सवेल के 4 समीकरण: (1) ∮E·dS = q/ε₀, (2) ∮B·dS = 0, (3) ∮E·dl = -dΦ<sub>B</sub>/dt, (4) ∮B·dl = μ₀(I<sub>c</sub> + ε₀ dΦ<sub>E</sub>/dt)। विद्युत व चुंबकीय ऊर्जा घनत्व सदैव बराबर होते हैं: ½ε₀E² = B²/(2μ₀)।</p></div><div data-section=\"tables\" class=\"overflow-x-auto my-2\"><h3 class=\"sub-heading print-heading\">📊 विद्युत चुंबकीय तरंगों के उत्पादन स्रोत व मुख्य उपयोग</h3><table class=\"bio-table\"><thead><tr><th>तरंग</th><th>उत्पादन स्रोत</th><th>मुख्य बोर्ड उपयोग</th></tr></thead><tbody><tr><td>सूक्ष्म तरंगें (Microwaves)</td><td>क्लाइस्ट्रॉन / मैग्नेट्रॉन वाल्व</td><td>राडार (RADAR), माइक्रोवेव ओवन</td></tr><tr><td>अवरक्त (Infrared)</td><td>गर्म पिंड एवं अणु कंपन</td><td>ग्रीनहाउस प्रभाव, टीवी रिमोट, फिजियोथेरेपी</td></tr><tr><td>पराबैंगनी (UV)</td><td>आर्क लैंप, सूर्य (ओज़ोन द्वारा अवशोषित)</td><td>जल शोधन, LASIK नेत्र शल्य चिकित्सा</td></tr><tr><td>X-किरणें / γ-किरणें</td><td>तेज इलेक्ट्रॉन लक्ष्य / रेडियोधर्मी नाभिक</td><td>अस्थि चित्रण / कैंसर रेडियोथेरेपी</td></tr></tbody></table></div><div class=\"diagram-figure\" data-section=\"diagrams\"><svg class=\"bio-svg\" viewBox=\"0 0 640 215\" xmlns=\"http://www.w3.org/2000/svg\"><defs><marker id=\"arrB\" markerWidth=\"8\" markerHeight=\"8\" refX=\"6\" refY=\"3\" orient=\"auto\"><path d=\"M0,0 L7,3 L0,6 Z\" fill=\"#1d4ed8\"/></marker><marker id=\"arrR\" markerWidth=\"8\" markerHeight=\"8\" refX=\"6\" refY=\"3\" orient=\"auto\"><path d=\"M0,0 L7,3 L0,6 Z\" fill=\"#dc2626\"/></marker><marker id=\"arrG\" markerWidth=\"8\" markerHeight=\"8\" refX=\"6\" refY=\"3\" orient=\"auto\"><path d=\"M0,0 L7,3 L0,6 Z\" fill=\"#059669\"/></marker><marker id=\"arrK\" markerWidth=\"8\" markerHeight=\"8\" refX=\"6\" refY=\"3\" orient=\"auto\"><path d=\"M0,0 L7,3 L0,6 Z\" fill=\"#0f172a\"/></marker></defs><rect width=\"640\" height=\"215\" fill=\"#f8fafc\" stroke=\"#cbd5e1\" stroke-width=\"1.2\" rx=\"6\"/><text x=\"320\" y=\"20\" text-anchor=\"middle\" font-size=\"13\" font-weight=\"700\" fill=\"#0f4c5c\">विद्युत चुंबकीय स्पेक्ट्रम (बढ़ती आवृत्ति ν / घटती तरंगदैर्घ्य λ)</text><rect x=\"30\" y=\"75\" width=\"82\" height=\"58\" fill=\"#fee2e2\" stroke=\"#dc2626\"/><text x=\"71\" y=\"102\" text-anchor=\"middle\" font-size=\"10.5\" font-weight=\"700\">Radio</text><text x=\"71\" y=\"118\" text-anchor=\"middle\" font-size=\"9.5\">&gt;0.1m</text><rect x=\"114\" y=\"75\" width=\"82\" height=\"58\" fill=\"#ffedd5\" stroke=\"#ea580c\"/><text x=\"155\" y=\"102\" text-anchor=\"middle\" font-size=\"10.5\" font-weight=\"700\">Micro</text><text x=\"155\" y=\"118\" text-anchor=\"middle\" font-size=\"9.5\">1mm–0.1m</text><rect x=\"198\" y=\"75\" width=\"82\" height=\"58\" fill=\"#fef3c7\" stroke=\"#d97706\"/><text x=\"239\" y=\"102\" text-anchor=\"middle\" font-size=\"10.5\" font-weight=\"700\">Infrared</text><text x=\"239\" y=\"118\" text-anchor=\"middle\" font-size=\"9.5\">700nm–1mm</text><rect x=\"282\" y=\"75\" width=\"82\" height=\"58\" fill=\"#dcfce7\" stroke=\"#059669\"/><text x=\"323\" y=\"102\" text-anchor=\"middle\" font-size=\"10.5\" font-weight=\"700\">Visible</text><text x=\"323\" y=\"118\" text-anchor=\"middle\" font-size=\"9.5\">400–700nm</text><rect x=\"366\" y=\"75\" width=\"82\" height=\"58\" fill=\"#dbeafe\" stroke=\"#1d4ed8\"/><text x=\"407\" y=\"102\" text-anchor=\"middle\" font-size=\"10.5\" font-weight=\"700\">UV</text><text x=\"407\" y=\"118\" text-anchor=\"middle\" font-size=\"9.5\">1–400nm</text><rect x=\"450\" y=\"75\" width=\"80\" height=\"58\" fill=\"#ede9fe\" stroke=\"#7c3aed\"/><text x=\"490\" y=\"102\" text-anchor=\"middle\" font-size=\"10.5\" font-weight=\"700\">X-Rays</text><text x=\"490\" y=\"118\" text-anchor=\"middle\" font-size=\"9.5\">10⁻³–1nm</text><rect x=\"532\" y=\"75\" width=\"78\" height=\"58\" fill=\"#fce7f3\" stroke=\"#be185d\"/><text x=\"571\" y=\"102\" text-anchor=\"middle\" font-size=\"10.5\" font-weight=\"700\">Gamma</text><text x=\"571\" y=\"118\" text-anchor=\"middle\" font-size=\"9.5\">&lt;10⁻³nm</text><line x1=\"40\" y1=\"158\" x2=\"600\" y2=\"158\" stroke=\"#0f4c5c\" stroke-width=\"2\" marker-end=\"url(#arrK)\"/><text x=\"320\" y=\"182\" text-anchor=\"middle\" font-size=\"11\" font-weight=\"700\" fill=\"#0f4c5c\">आवृत्ति (ν) और ऊर्जा (E = hν) बढ़ती है → | तरंगदैर्घ्य (λ) घटती है →</text></svg><div class=\"diagram-caption\">चित्र 8.2: विद्युत चुंबकीय स्पेक्ट्रम (बढ़ती आवृत्ति ν / घटती तरंगदैर्घ्य λ)</div></div><div class=\"box-vvi print-avoid-break\" data-section=\"vvi\"><span class=\"box-title\">🔥 BSEB बोर्ड परीक्षा लेखन टिप एवं अपवाद</span><p>याद रखने की ट्रिक (बढ़ती आवृत्ति क्रम): \"R-M-I-V-U-X-G\" (Radio → Micro → Infrared → Visible → UV → X-ray → Gamma)। EM तरंगें आवेशित नहीं होतीं, अतः E या B क्षेत्र से विक्षेपित नहीं होतीं।</p></div></div><div class=\"notes-section\" data-section=\"theory\"><h4>शिक्षक शैली NCERT व्याख्या: विस्थापन धारा, मैक्सवेल समीकरण एवं विद्युत चुंबकीय तरंगें</h4><p><b>मैक्सवेल की ऐतिहासिक खोज:</b> आवेशित होते संधारित्र की प्लेटों के बीच चालन धारा शून्य होती है, फिर भी चुंबकीय क्षेत्र पाया जाता है। मैक्सवेल ने <b>विस्थापन धारा</b> I<sub>d</sub> = ε₀ dΦ<sub>E</sub>/dt की संकल्पना दी जिससे ऐम्पियर-मैक्सवेल नियम ∮ B⃗· dl⃗ = μ₀ (I<sub>c</sub> + ε₀ dΦ<sub>E</sub>/dt) पूर्ण हुआ। त्वरित आवेश (Accelerated charge) ही विद्युत चुंबकीय तरंगें उत्पन्न करता है।</p><div class=\"box-ncert print-avoid-break\"><span class=\"box-title\">📐 EM तरंगों के प्रमुख गुण एवं सूत्र</span><ul><li><b>निर्वात में चाल:</b> c = 1/√(μ₀ε₀) = 3× 10⁸ m/s; माध्यम में v = 1/√(με) = c/√(μᵣεᵣ)।</li><li><b>क्षेत्र आयाम अनुपात:</b> E₀/B₀ = c; संचरण दिशा सदैव E⃗ × B⃗ के अनुदिश (अनुप्रस्थ प्रकृति)।</li><li><b>औसत ऊर्जा घनत्व:</b> u = u<sub>E</sub> + u<sub>B</sub> = ½ε₀ Eᵣₘₛ² + Bᵣₘₛ²/2μ₀ (दोनों बराबर u<sub>E</sub> = u<sub>B</sub>)।</li><li><b>संवेग एवं विकिरण दाब:</b> पूर्ण अवशोषण पर p = U/c, पूर्ण परावर्तन पर p = 2U/c।</li></ul></div></div><div class=\"notes-section\" data-section=\"tables\"><h3>विद्युत चुंबकीय स्पेक्ट्रम के स्रोत, संसूचक एवं उपयोग (VVI BSEB तालिका)</h3><table class=\"bio-table\"><thead><tr><th>तरंग</th><th>उत्पादन स्रोत</th><th>मुख्य उपयोग</th></tr></thead><tbody><tr><td>रेडियो तरंगें</td><td>दोलन परिपथ (LC)</td><td>रेडियो, TV एवं मोबाइल प्रसारण</td></tr><tr><td>सूक्ष्म तरंगें (Micro)</td><td>क्लाइस्ट्रॉन / मैग्नेट्रॉन वाल्व</td><td>रडार (RADAR), माइक्रोवेव ओवन</td></tr><tr><td>अवरक्त (IR)</td><td>गर्म पिंड एवं अणु कंपन</td><td>रिमोट कंट्रोल, रात्रि दृष्टि, फिजियोथेरेपी, ग्रीनहाउस प्रभाव</td></tr><tr><td>पराबैंगनी (UV)</td><td>विद्युत आर्क, सूर्य</td><td>जल शोधन (RO), LASIK नेत्र शल्य, वेल्डिंग में ओजोन अवशोषण</td></tr><tr><td>X-किरणें</td><td>उच्च ऊर्जा इलेक्ट्रॉन की भारी लक्ष्य से टक्कर</td><td>चिकित्सा रेडियोग्राफी, क्रिस्टल संरचना अध्ययन</td></tr><tr><td>गामा (γ) किरणें</td><td>रेडियोधर्मी नाभिकीय क्षय</td><td>कैंसर कोशिका नष्ट करने (रेडियोथेरेपी)</td></tr></tbody></table></div><div class=\"box-vvi print-avoid-break\" data-section=\"vvi\"><span class=\"box-title\">⚡ BSEB टॉपर NCERT अपवाद एवं स्कोरिंग मंत्र</span><p>BSEB का सबसे प्रसिद्ध प्रश्न: विद्युत चुंबकीय तरंग के संचरण की दिशा E⃗ × B⃗ के समानांतर होती है (ध्यान दें: B⃗ × E⃗ नहीं!)। साथ ही 1/√(μ₀ε₀) की विमा वेग [LT⁻¹] होती है।</p></div>",
+  "unitLabelEn": "Unit V: Electromagnetic Waves",
+  "overviewEn": "Displacement current, Maxwell's four equations, transverse nature and properties of electromagnetic waves, Poynting vector, and complete EM spectrum (gamma to radio waves) with uses.",
+  "keyPointGroupsEn": [
+    {
+      "heading": "1. Maxwell's Displacement Current & Properties",
+      "points": [
+        "Displacement current Id = ε₀ (dΦE / dt). Speed of EM waves in vacuum: c = 1 / √(μ₀ε₀) = E₀ / B₀ = 3 × 10⁸ m/s.",
+        "EM waves are transverse: E, B, and direction of propagation (E × B) are mutually perpendicular; they carry energy & momentum (p = U/c) and are uncharged."
+      ]
+    },
+    {
+      "heading": "2. Electromagnetic Spectrum (Decreasing Wavelength / Increasing Frequency)",
+      "points": [
+        "Radio waves (communication) > Microwaves (RADAR, ovens) > Infrared (heat, night vision) > Visible (400–700 nm) > UV (sterilization, ozone absorbed) > X-rays (medical imaging) > Gamma rays (cancer radiotherapy, highest frequency/energy)."
+      ]
+    }
+  ],
+  "tableEn": {
+    "title": "EM Spectrum Uses (BSEB VVI)",
+    "headers": [
+      "EM Wave",
+      "Key Application"
+    ],
+    "rows": [
+      [
+        "Microwaves",
+        "RADAR navigation, microwave ovens"
+      ],
+      [
+        "Infrared (IR)",
+        "Remote controls, night-vision, greenhouse"
+      ],
+      [
+        "Ultraviolet (UV)",
+        "Water purification, LASIK eye surgery"
+      ],
+      [
+        "X-rays & Gamma rays",
+        "Bone diagnostics (X-rays); Cancer therapy (γ-rays)"
+      ]
+    ]
+  },
+  "importantFactsEn": [
+    "Direction of propagation of EM waves is parallel to E × B.",
+    "Speed of EM waves in vacuum is c = 1/√(μ₀ε₀) = 3 × 10⁸ m/s.",
+    "Gamma rays have the shortest wavelength and highest frequency; Radio waves have the longest wavelength."
+  ],
+  "fullNotesHtmlEn": "<div class=\"notes-section\" data-section=\"theory\"><h3>1. Displacement Current, Maxwell's Equations & Properties of EM Waves</h3>\n<ul>\n<li><b>Displacement Current (I<sub>d</sub>):</b> Produced by time-varying electric flux: <b>I<sub>d</sub> = ε₀·(dΦ<sub>E</sub> / dt)</b>. Modified Ampere-Maxwell Law: ∮ B⃗·dl⃗ = μ₀(I<sub>c</sub> + ε₀ dΦ<sub>E</sub>/dt).</li>\n<li><b>Source & Nature:</b> Produced by <b>accelerated charges</b>; strictly <b>transverse</b> in nature (E⃗ ⊥ B⃗ ⊥ direction of propagation).</li>\n<li><b>Direction of Propagation:</b> Parallel to Poynting vector <b>E⃗ × B⃗</b>.</li>\n<li><b>Speed in Vacuum:</b> <b>c = 1/√(μ₀ε₀) = E₀/B₀ = 3 × 10⁸ m/s</b>. In medium: v = 1/√(με) = c/n.</li>\n<li><b>Energy & Momentum:</b> Average energy density u = ½ε₀E₀² = B₀²/(2μ₀) (equally shared between E and B). Momentum p = U/c; EM waves are electrically neutral (undeflected by E or B fields).</li>\n</ul></div>\n<div class=\"notes-section\" data-section=\"theory\"><h3>2. Complete Electromagnetic Spectrum (Mnemonic: GXUV-IMR)</h3>\n<ul>\n<li><b>Order of Increasing Wavelength (Decreasing Frequency & Energy):</b> <b>Gamma Rays &lt; X-Rays &lt; UV &lt; Visible (4000–7800 Å) &lt; Infrared &lt; Microwaves &lt; Radio Waves</b>.</li>\n</ul></div>\n<div class=\"table-wrap\" data-section=\"tables\"><div class=\"table-title\">Electromagnetic Spectrum Master Table (BSEB VVI)</div>\n<table class=\"bio-table\"><thead><tr><th>EM Wave</th><th>Wavelength Range</th><th>Source</th><th>Key Applications</th></tr></thead><tbody>\n<tr><td>Gamma (γ) Rays</td><td>&lt; 10⁻¹⁰ m (min λ, max f)</td><td>Radioactive nuclei</td><td>Cancer radiotherapy, nuclear study</td></tr>\n<tr><td>X-Rays</td><td>10⁻¹⁰ – 10⁻⁸ m</td><td>X-ray tube (fast e⁻)</td><td>Medical fracture imaging, crystal structure</td></tr>\n<tr><td>Ultraviolet (UV)</td><td>10⁻⁸ – 4×10⁻⁷ m</td><td>Sun, arc lamp</td><td>Water purification, LASIK eye surgery</td></tr>\n<tr><td>Visible Light</td><td>4000 – 7800 Å</td><td>Excited atoms</td><td>Human vision, photography</td></tr>\n<tr><td>Infrared (IR)</td><td>7.8×10⁻⁷ – 10⁻³ m</td><td>Hot bodies</td><td>TV remote, fog photography, greenhouse</td></tr>\n<tr><td>Microwaves</td><td>10⁻³ – 0.1 m</td><td>Magnetron / Klystron</td><td>RADAR, microwave ovens, satellites</td></tr>\n<tr><td>Radio Waves</td><td>&gt; 0.1 m (max λ)</td><td>LC oscillator</td><td>Radio, TV &amp; mobile communication</td></tr>\n</tbody></table></div>\n<div class=\"vvi-alert\" data-section=\"vvi\"><b>👨‍🏫 Teacher's Golden Board Trick (Ch-08):</b> Remember <b>\"GXUV-IMR\"</b> (Gamma → X → UV → Visible → IR → Micro → Radio): Wavelength increases left-to-right; Frequency/Energy decreases. Direction is <b>E⃗ × B⃗</b>, Nature is <b>Transverse</b>!</div>\n<div class=\"diagram-card\" data-section=\"diagrams\"><div class=\"svg-box\"><svg viewBox='0 0 360 120' width='100%' xmlns='http://www.w3.org/2000/svg'><rect width='360' height='120' fill='#ffffff'/><line x1='35' y1='60' x2='215' y2='60' stroke='#0f172a' stroke-width='1.5'/><polygon points='215,60 207,56 207,64' fill='#0f172a'/><text x='195' y='74' font-size='9.5' font-weight='bold'>Propagation (x)</text><line x1='35' y1='15' x2='35' y2='105' stroke='#0f172a' stroke-width='1.5'/><text x='18' y='24' font-size='9.5' font-weight='bold' fill='#dc2626'>E (y)</text><path d='M 35 60 Q 75 12 115 60 T 195 60' fill='none' stroke='#dc2626' stroke-width='2'/><path d='M 35 60 Q 75 86 115 60 T 195 60' fill='none' stroke='#0284c7' stroke-width='1.8' stroke-dasharray='3,2'/><text x='85' y='88' font-size='9.5' font-weight='bold' fill='#0369a1'>B (z)</text><text x='228' y='34' font-size='10' font-weight='bold'>c = 1 / √(μ₀ε₀) = 3×10⁸ m/s</text><text x='228' y='54' font-size='10' font-weight='bold'>E₀ / B₀ = c</text><text x='228' y='74' font-size='9.5'>Nature: Transverse (Transverse)</text><text x='228' y='92' font-size='9.5' fill='#15803d'>Energy Density: u = ½ε₀E₀²</text></svg></div><div class=\"diagram-caption\">Figure 8.1: Transverse Electromagnetic Wave (E⃗ ⊥ B⃗ ⊥ Direction of Propagation c, E₀/B₀ = c = 1/√(μ₀ε₀))</div></div>\n<div data-ncert-enriched=\"true\"><div class=\"box-ncert print-avoid-break\" data-section=\"theory\"><span class=\"box-title\">⭐ NCERT Exact Constants, Formulas & Step-by-Step Derivation</span><p><b>Key Constants & Formulas:</b> Displacement current I<sub>d</sub> = ε₀(dΦ<sub>E</sub>/dt) | Speed in vacuum c = 1/√(μ₀ε₀) = 3×10⁸ m/s | In medium v = c/√(μrεr) | Radiation pressure P = I/c (absorbed) or 2I/c (reflected) | E₀ = cB₀</p><p><b>Board Derivation Steps:</b> Maxwell 4 Equations: (1) ∮E·dS = q/ε₀, (2) ∮B·dS = 0, (3) ∮E·dl = -dΦ<sub>B</sub>/dt, (4) ∮B·dl = μ₀(I<sub>c</sub> + ε₀ dΦ<sub>E</sub>/dt). Electric and magnetic energy densities are always equal: ½ε₀E² = B²/(2μ₀).</p></div><div data-section=\"tables\" class=\"overflow-x-auto my-2\"><h3 class=\"sub-heading print-heading\">📊 EM Waves Production Sources & Board Applications</h3><table class=\"bio-table\"><thead><tr><th>Wave</th><th>Production Source</th><th>Key Board Applications</th></tr></thead><tbody><tr><td>Microwaves</td><td>Klystron / Magnetron valve</td><td>RADAR navigation, Microwave oven</td></tr><tr><td>Infrared (IR)</td><td>Hot bodies & molecular vibrations</td><td>Greenhouse effect, TV remote, Physiotherapy</td></tr><tr><td>Ultraviolet (UV)</td><td>Arc lamps, Sun (blocked by Ozone)</td><td>Water sterilization, LASIK eye surgery</td></tr><tr><td>X-rays / γ-rays</td><td>Fast electrons on metal / Nuclear decay</td><td>Medical radiography / Cancer therapy</td></tr></tbody></table></div><div class=\"diagram-figure\" data-section=\"diagrams\"><svg class=\"bio-svg\" viewBox=\"0 0 640 215\" xmlns=\"http://www.w3.org/2000/svg\"><defs><marker id=\"arrB\" markerWidth=\"8\" markerHeight=\"8\" refX=\"6\" refY=\"3\" orient=\"auto\"><path d=\"M0,0 L7,3 L0,6 Z\" fill=\"#1d4ed8\"/></marker><marker id=\"arrR\" markerWidth=\"8\" markerHeight=\"8\" refX=\"6\" refY=\"3\" orient=\"auto\"><path d=\"M0,0 L7,3 L0,6 Z\" fill=\"#dc2626\"/></marker><marker id=\"arrG\" markerWidth=\"8\" markerHeight=\"8\" refX=\"6\" refY=\"3\" orient=\"auto\"><path d=\"M0,0 L7,3 L0,6 Z\" fill=\"#059669\"/></marker><marker id=\"arrK\" markerWidth=\"8\" markerHeight=\"8\" refX=\"6\" refY=\"3\" orient=\"auto\"><path d=\"M0,0 L7,3 L0,6 Z\" fill=\"#0f172a\"/></marker></defs><rect width=\"640\" height=\"215\" fill=\"#f8fafc\" stroke=\"#cbd5e1\" stroke-width=\"1.2\" rx=\"6\"/><text x=\"320\" y=\"20\" text-anchor=\"middle\" font-size=\"13\" font-weight=\"700\" fill=\"#0f4c5c\">Electromagnetic Spectrum (Increasing Frequency ν / Decreasing Wavelength λ)</text><rect x=\"30\" y=\"75\" width=\"82\" height=\"58\" fill=\"#fee2e2\" stroke=\"#dc2626\"/><text x=\"71\" y=\"102\" text-anchor=\"middle\" font-size=\"10.5\" font-weight=\"700\">Radio</text><text x=\"71\" y=\"118\" text-anchor=\"middle\" font-size=\"9.5\">&gt;0.1m</text><rect x=\"114\" y=\"75\" width=\"82\" height=\"58\" fill=\"#ffedd5\" stroke=\"#ea580c\"/><text x=\"155\" y=\"102\" text-anchor=\"middle\" font-size=\"10.5\" font-weight=\"700\">Micro</text><text x=\"155\" y=\"118\" text-anchor=\"middle\" font-size=\"9.5\">1mm–0.1m</text><rect x=\"198\" y=\"75\" width=\"82\" height=\"58\" fill=\"#fef3c7\" stroke=\"#d97706\"/><text x=\"239\" y=\"102\" text-anchor=\"middle\" font-size=\"10.5\" font-weight=\"700\">Infrared</text><text x=\"239\" y=\"118\" text-anchor=\"middle\" font-size=\"9.5\">700nm–1mm</text><rect x=\"282\" y=\"75\" width=\"82\" height=\"58\" fill=\"#dcfce7\" stroke=\"#059669\"/><text x=\"323\" y=\"102\" text-anchor=\"middle\" font-size=\"10.5\" font-weight=\"700\">Visible</text><text x=\"323\" y=\"118\" text-anchor=\"middle\" font-size=\"9.5\">400–700nm</text><rect x=\"366\" y=\"75\" width=\"82\" height=\"58\" fill=\"#dbeafe\" stroke=\"#1d4ed8\"/><text x=\"407\" y=\"102\" text-anchor=\"middle\" font-size=\"10.5\" font-weight=\"700\">UV</text><text x=\"407\" y=\"118\" text-anchor=\"middle\" font-size=\"9.5\">1–400nm</text><rect x=\"450\" y=\"75\" width=\"80\" height=\"58\" fill=\"#ede9fe\" stroke=\"#7c3aed\"/><text x=\"490\" y=\"102\" text-anchor=\"middle\" font-size=\"10.5\" font-weight=\"700\">X-Rays</text><text x=\"490\" y=\"118\" text-anchor=\"middle\" font-size=\"9.5\">10⁻³–1nm</text><rect x=\"532\" y=\"75\" width=\"78\" height=\"58\" fill=\"#fce7f3\" stroke=\"#be185d\"/><text x=\"571\" y=\"102\" text-anchor=\"middle\" font-size=\"10.5\" font-weight=\"700\">Gamma</text><text x=\"571\" y=\"118\" text-anchor=\"middle\" font-size=\"9.5\">&lt;10⁻³nm</text><line x1=\"40\" y1=\"158\" x2=\"600\" y2=\"158\" stroke=\"#0f4c5c\" stroke-width=\"2\" marker-end=\"url(#arrK)\"/><text x=\"320\" y=\"182\" text-anchor=\"middle\" font-size=\"11\" font-weight=\"700\" fill=\"#0f4c5c\">Frequency (ν) & Photon Energy (E = hν) Increase → | Wavelength (λ) Decreases →</text></svg><div class=\"diagram-caption\">Figure 8.2: Electromagnetic Spectrum (Increasing Frequency ν / Decreasing Wavelength λ)</div></div><div class=\"box-vvi print-avoid-break\" data-section=\"vvi\"><span class=\"box-title\">🔥 BSEB Board Exam Writing Tip & Key Exceptions</span><p>Memory Mnemonic (Increasing frequency): \"R-M-I-V-U-X-G\" (Radio → Micro → IR → Visible → UV → X-ray → Gamma). EM waves are uncharged, hence undeflected by electric/magnetic fields.</p></div></div><div class=\"notes-section\" data-section=\"theory\"><h4>Teacher-Style NCERT Analysis: Displacement Current, Maxwell's Equations &amp; EM Waves</h4><p><b>Maxwell's Breakthrough:</b> Between plates of a charging capacitor, conduction current is zero yet a magnetic field exists. Maxwell introduced <b>Displacement Current</b> I<sub>d</sub> = ε₀ dΦ<sub>E</sub>/dt, completing Ampere-Maxwell law ∮ B⃗· dl⃗ = μ₀(I<sub>c</sub> + I<sub>d</sub>). Only an <b>accelerated charge</b> radiates electromagnetic waves.</p><div class=\"box-ncert print-avoid-break\"><span class=\"box-title\">📐 Key EM Wave Formulas &amp; Properties</span><ul><li><b>Speed in Vacuum:</b> c = 1/√(μ₀ε₀) = 3× 10⁸ m/s; in medium v = c/√(μᵣεᵣ).</li><li><b>Field Ratio &amp; Direction:</b> E₀/B₀ = c; wave propagates along E⃗ × B⃗ (transverse wave).</li><li><b>Energy Density:</b> Equal electric and magnetic shares (u<sub>E</sub> = u<sub>B</sub>), total u = ε₀ Eᵣₘₛ² = Bᵣₘₛ²/μ₀.</li><li><b>Momentum Delivered:</b> p = U/c (total absorption), p = 2U/c (total reflection).</li></ul></div></div><div class=\"notes-section\" data-section=\"tables\"><h3>EM Spectrum Sources, Detectors &amp; Uses (VVI BSEB Table)</h3><table class=\"bio-table\"><thead><tr><th>Wave</th><th>Production Source</th><th>Key Applications</th></tr></thead><tbody><tr><td>Radio waves</td><td>Oscillating LC circuits</td><td>Radio, TV, cellular communication</td></tr><tr><td>Microwaves</td><td>Klystron / Magnetron valve</td><td>RADAR, satellite link, microwave ovens</td></tr><tr><td>Infrared (IR)</td><td>Hot bodies &amp; molecular vibration</td><td>TV remotes, night vision, physiotherapy, greenhouse effect</td></tr><tr><td>Ultraviolet (UV)</td><td>Electric arcs, Sun</td><td>Water purifiers, LASIK eye surgery (absorbed by Ozone)</td></tr><tr><td>X-rays</td><td>Fast electrons hitting heavy metal target</td><td>Medical radiography, crystal structure analysis</td></tr><tr><td>Gamma (γ) rays</td><td>Radioactive nuclear decay</td><td>Radiotherapy (destroying cancer cells)</td></tr></tbody></table></div><div class=\"box-vvi print-avoid-break\" data-section=\"vvi\"><span class=\"box-title\">⚡ BSEB Topper NCERT Exception &amp; Scoring Tip</span><p>Most repeated BSEB MCQ: Direction of propagation of an EM wave is parallel to E⃗ × B⃗ (NOT B⃗ × E⃗!). Also 1/√(μ₀ε₀) has dimensions of velocity [LT⁻¹].</p></div>",
+  "expected2027": {
+    "mcqs": [
+      {
+        "id": "phy8-27m1",
+        "year": "Expected 2027",
+        "variants": [],
+        "question": "रडार (RADAR) एवं माइक्रोवेव ओवन में किन विद्युतचुंबकीय तरंगों का उपयोग होता है?",
+        "questionEn": "Which electromagnetic waves are used in RADAR and microwave ovens?",
+        "options": [
+          "सूक्ष्म तरंगें (Microwaves)",
+          "गामा किरणें",
+          "पराबैंगनी किरणें",
+          "X-किरणें"
+        ],
+        "optionsEn": [
+          "Microwaves",
+          "Gamma rays",
+          "UV rays",
+          "X-rays"
+        ],
+        "correctIndex": 0,
+        "explanation": "सूक्ष्म तरंगें (1 mm – 10 cm) दिशात्मक होने से रडार व जल अणुओं के कंपन से ओवन में प्रयुक्त होती हैं।",
+        "explanationEn": "Microwaves are directional for RADAR and resonate with water molecules in ovens."
+      },
+      {
+        "id": "phy8-27m2",
+        "year": "Expected 2027",
+        "variants": [],
+        "question": "त्वरित आवेशित कण (Accelerated Charge) उत्पन्न करता है:",
+        "questionEn": "An accelerated charged particle produces:",
+        "options": [
+          "विद्युतचुंबकीय तरंगें",
+          "केवल स्थिर वैद्युत क्षेत्र",
+          "केवल स्थिर चुंबकीय क्षेत्र",
+          "केवल ध्वनि तरंगें"
+        ],
+        "optionsEn": [
+          "Electromagnetic waves",
+          "Only static electric field",
+          "Only static magnetic field",
+          "Only sound waves"
+        ],
+        "correctIndex": 0,
+        "explanation": "मैक्सवेल सिद्धांत के अनुसार त्वरित आवेश विद्युतचुंबकीय तरंगें विकिरित करता है।",
+        "explanationEn": "By Maxwell's theory, an accelerating charge radiates electromagnetic waves."
+      }
+    ],
+    "shortQuestions": [
+      {
+        "id": "phy8-27s1",
+        "year": "Expected 2027",
+        "variants": [],
+        "question": "मैक्सवेल के चारों विद्युतचुंबकीय समीकरणों को लिखें।",
+        "questionEn": "Write Maxwell's four electromagnetic equations.",
+        "answerPoints": [
+          "1. ∮ E⃗·dA⃗ = q/ε₀ (गाउस का वैद्युत नियम)",
+          "2. ∮ B⃗·dA⃗ = 0 (गाउस का चुंबकीय नियम)",
+          "3. ∮ E⃗·dl⃗ = -dΦB/dt (फैराडे नियम)",
+          "4. ∮ B⃗·dl⃗ = μ₀(Ic + ε₀ dΦE/dt) (ऐम्पियर-मैक्सवेल नियम)"
+        ],
+        "answerPointsEn": [
+          "1. ∮ E⃗·dA⃗ = q/ε₀ (Gauss's law in electrostatics)",
+          "2. ∮ B⃗·dA⃗ = 0 (Gauss's law in magnetism)",
+          "3. ∮ E⃗·dl⃗ = -dΦB/dt (Faraday's law)",
+          "4. ∮ B⃗·dl⃗ = μ₀(Ic + ε₀ dΦE/dt) (Ampere-Maxwell law)"
+        ]
+      }
+    ],
+    "longQuestions": [
+      {
+        "id": "phy8-27l1",
+        "year": "Expected 2027",
+        "variants": [],
+        "question": "विस्थापन धारा की आवश्यकता समझाएँ तथा सिद्ध करें कि आवेशित होते संधारित्र में चालन धारा Ic तथा विस्थापन धारा Id बराबर होती हैं।",
+        "questionEn": "Explain the need for displacement current and prove that Ic = Id inside a charging parallel plate capacitor.",
+        "answerPoints": [
+          "संधारित्र की प्लेटों के बीच चालन धारा शून्य होने पर भी चुंबकीय क्षेत्र पाया जाता है, जिसे मैक्सवेल ने विस्थापन धारा Id = ε₀ dΦE/dt से समझाया। चूँकि प्लेटों के बीच Φ_E = EA = (q/Aε₀)·A = q/ε₀, अतः Id = ε₀ d(q/ε₀)/dt = dq/dt = Ic।"
+        ],
+        "answerPointsEn": [
+          "Even though conduction current is zero between capacitor plates, a magnetic field exists; Maxwell introduced Id = ε₀ dΦE/dt. Since Φ_E = EA = (q/Aε₀)·A = q/ε₀, Id = ε₀ d(q/ε₀)/dt = dq/dt = Ic."
+        ]
+      }
+    ]
+  },
+  "secondaryTable": {
+    "title": "विद्युत चुंबकीय तरंगों के उत्पादन स्रोत व मुख्य उपयोग",
+    "headers": [
+      "तरंग",
+      "उत्पादन स्रोत",
+      "मुख्य बोर्ड उपयोग"
+    ],
+    "rows": [
+      [
+        "सूक्ष्म तरंगें (Microwaves)",
+        "क्लाइस्ट्रॉन / मैग्नेट्रॉन वाल्व",
+        "राडार (RADAR), माइक्रोवेव ओवन"
+      ],
+      [
+        "अवरक्त (Infrared)",
+        "गर्म पिंड एवं अणु कंपन",
+        "ग्रीनहाउस प्रभाव, टीवी रिमोट, फिजियोथेरेपी"
+      ],
+      [
+        "पराबैंगनी (UV)",
+        "आर्क लैंप, सूर्य (ओज़ोन द्वारा अवशोषित)",
+        "जल शोधन, LASIK नेत्र शल्य चिकित्सा"
+      ],
+      [
+        "X-किरणें / γ-किरणें",
+        "तेज इलेक्ट्रॉन लक्ष्य / रेडियोधर्मी नाभिक",
+        "अस्थि चित्रण / कैंसर रेडियोथेरेपी"
+      ]
+    ]
+  },
+  "secondaryTableEn": {
+    "title": "EM Waves Production Sources & Board Applications",
+    "headers": [
+      "Wave",
+      "Production Source",
+      "Key Board Applications"
+    ],
+    "rows": [
+      [
+        "Microwaves",
+        "Klystron / Magnetron valve",
+        "RADAR navigation, Microwave oven"
+      ],
+      [
+        "Infrared (IR)",
+        "Hot bodies & molecular vibrations",
+        "Greenhouse effect, TV remote, Physiotherapy"
+      ],
+      [
+        "Ultraviolet (UV)",
+        "Arc lamps, Sun (blocked by Ozone)",
+        "Water sterilization, LASIK eye surgery"
+      ],
+      [
+        "X-rays / γ-rays",
+        "Fast electrons on metal / Nuclear decay",
+        "Medical radiography / Cancer therapy"
+      ]
+    ]
+  }
+}

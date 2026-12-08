@@ -1,0 +1,8 @@
+{
+  "name": "Bihar Topper Studio 2",
+  "description": "Generate print-ready Hindi revision notes, diagrams, and PYQs for BSEB Class 12 Biology across all 16 NCERT chapters.",
+  "requestFramePermissions": [],
+  "majorCapabilities": [
+    "MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"
+  ]
+}

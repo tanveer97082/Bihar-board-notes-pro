@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="utf-8"?>
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp"
+    android:height="108dp"
+    android:viewportWidth="108"
+    android:viewportHeight="108">
+    <!-- Deep academic teal-emerald background for BSEB Topper Studio -->
+    <path
+        android:fillColor="#0B5D56"
+        android:pathData="M0,0h108v108h-108z" />
+    <path
+        android:fillColor="#0F766E"
+        android:pathData="M0,0L108,0L108,68Q54,88 0,68Z" />
+    <path
+        android:fillColor="#115E59"
+        android:fillAlpha="0.45"
+        android:pathData="M54,10a44,44 0 1,0 0,88a44,44 0 1,0 0,-88z" />
+</vector>

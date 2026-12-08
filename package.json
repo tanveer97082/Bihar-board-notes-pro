@@ -1,0 +1,32 @@
+{
+  "name": "bseb-notes-studio-native-preview",
+  "private": true,
+  "version": "1.0.0",
+  "type": "module",
+  "scripts": {
+    "dev": "vite --port=3000 --host=0.0.0.0",
+    "build": "vite build",
+    "sync:android": "node scripts/sync-and-manifest.mjs",
+    "build:all": "npm run build && npm run sync:android",
+    "lint": "tsc --noEmit",
+    "preview": "vite preview --port=3000 --host=0.0.0.0"
+  },
+  "devDependencies": {
+    "@types/react": "^19.3.3",
+    "@types/react-dom": "^19.3.0",
+    "typescript": "^5.7.2",
+    "vite": "^6.2.0"
+  },
+  "dependencies": {
+    "@capacitor/core": "^9.1.0",
+    "@capacitor/filesystem": "^9.0.0",
+    "@capacitor/share": "^9.0.2",
+    "@types/d3": "^7.4.3",
+    "d3": "^7.9.2",
+    "html2canvas-pro": "^2.6.6",
+    "jspdf": "^4.2.1",
+    "lucide-react": "^1.88.0",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1"
+  }
+}

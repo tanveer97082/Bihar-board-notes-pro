@@ -1,0 +1,581 @@
+{
+  "id": 3,
+  "unitId": "math-u2",
+  "unitLabel": "इकाई II · बीजगणित",
+  "titleHindi": "आव्यूह",
+  "titleEnglish": "Matrices",
+  "bsebMarksRange": "6 अंक",
+  "overview": "आव्यूह के प्रकार (वर्ग, विकर्ण, अदिश, तत्समक), आव्यूह योग व गुणन, परिवर्त (Transpose), सममित व विषम-सममित आव्यूह, तथा प्रारंभिक संक्रियाओं द्वारा व्युत्क्रम (A⁻¹)।",
+  "keyPointGroups": [
+    {
+      "heading": "प्रमुख नियम एवं गुणधर्म",
+      "points": [
+        "यदि A का क्रम m×n और B का क्रम n×p हो, तो गुणनफल AB परिभाषित होगा और क्रम m×p होगा।",
+        "परिवर्त नियम: (A')' = A, (A + B)' = A' + B', तथा (AB)' = B'A' (उत्क्रम नियम)।",
+        "सममित आव्यूह: A' = A ; विषम सममित आव्यूह: A' = -A (इसके मुख्य विकर्ण के सभी अवयव शून्य होते हैं)।",
+        "किसी भी वर्ग आव्यूह A को सममित (1/2)(A + A') तथा विषम सममित (1/2)(A - A') के योग के रूप में लिखा जा सकता है।"
+      ]
+    }
+  ],
+  "definitions": [
+    {
+      "term": "विषम सममित आव्यूह",
+      "englishTerm": "Skew-Symmetric Matrix",
+      "definition": "ऐसा वर्ग आव्यूह जिसके लिए A' = -A (अर्थात् aᵢⱼ = -aⱼᵢ) तथा सभी विकर्ण अवयव 0 होते हैं।"
+    }
+  ],
+  "table": {
+    "title": "आव्यूह के प्रमुख प्रकार व पहचान शर्तें",
+    "headers": [
+      "आव्यूह प्रकार",
+      "शर्त",
+      "विशेष गुण"
+    ],
+    "rows": [
+      [
+        "सममित (Symmetric)",
+        "A' = A (aᵢⱼ = aⱼᵢ)",
+        "A + A' सदैव सममित"
+      ],
+      [
+        "विषम-सममित (Skew)",
+        "A' = -A (aᵢⱼ = -aⱼᵢ)",
+        "सभी विकर्ण अवयव = 0"
+      ],
+      [
+        "लांबिक (Orthogonal)",
+        "A·A' = I",
+        "|A| = ±1"
+      ]
+    ]
+  },
+  "importantFacts": [
+    "यदि A एक वर्ग आव्यूह है तो A + A' सदैव सममित और A - A' सदैव विषम सममित होता है।",
+    "इकाई आव्यूह I के लिए I² = I³ = Iⁿ = I होता है।"
+  ],
+  "mcqs": [
+    {
+      "id": "math3-m1",
+      "year": "BSEB 2012, 2016, 2020, 2024",
+      "variants": [],
+      "question": "3×3 कोटि के ऐसे आव्यूहों की कुल संख्या कितनी होगी जिनकी प्रत्येक प्रविष्टि 0 या 1 है?",
+      "questionEn": "The number of all possible 3×3 matrices with each entry 0 or 1 is:",
+      "options": [
+        "512",
+        "27",
+        "18",
+        "81"
+      ],
+      "optionsEn": [
+        "512",
+        "27",
+        "18",
+        "81"
+      ],
+      "correctIndex": 0,
+      "explanation": "कुल अवयव = 3×3 = 9; प्रत्येक के 2 विकल्प ⇒ 2⁹ = 512।",
+      "explanationEn": "9 entries with 2 choices each ⇒ 2⁹ = 512."
+    },
+    {
+      "id": "math3-m2",
+      "year": "BSEB 2013, 2017, 2021, 2025",
+      "variants": [],
+      "question": "यदि A एक विषम-सममित आव्यूह (Skew-Symmetric Matrix) है, तो इसके मुख्य विकर्ण के सभी अवयव होते हैं:",
+      "questionEn": "All main diagonal elements of a skew-symmetric matrix are:",
+      "options": [
+        "शून्य (0)",
+        "1",
+        "-1",
+        "कोई भी वास्तविक संख्या"
+      ],
+      "optionsEn": [
+        "Zero (0)",
+        "1",
+        "-1",
+        "Any real number"
+      ],
+      "correctIndex": 0,
+      "explanation": "aᵢᵢ = -aᵢᵢ ⇒ 2aᵢᵢ = 0 ⇒ aᵢᵢ = 0।",
+      "explanationEn": "aᵢᵢ = -aᵢᵢ ⇒ 2aᵢᵢ = 0 ⇒ aᵢᵢ = 0."
+    },
+    {
+      "id": "math3-m3",
+      "year": "BSEB 2014, 2018, 2022, 2026",
+      "variants": [],
+      "question": "यदि A तथा B दो आव्यूह गुणन के योग्य हों, तो (AB)' बराबर होता है:",
+      "questionEn": "If matrices A and B are conformable for multiplication, then (AB)' equals:",
+      "options": [
+        "B' A'",
+        "A' B'",
+        "AB",
+        "A' + B'"
+      ],
+      "optionsEn": [
+        "B' A'",
+        "A' B'",
+        "AB",
+        "A' + B'"
+      ],
+      "correctIndex": 0,
+      "explanation": "परिवर्त के उत्क्रमण नियम से (AB)' = B'A'।",
+      "explanationEn": "By reversal law of transpose, (AB)' = B'A'."
+    },
+    {
+      "id": "math3-m4",
+      "year": "BSEB 2015, 2019, 2023",
+      "variants": [],
+      "question": "यदि A = [aᵢⱼ]_(m×n) एक वर्ग आव्यूह (Square Matrix) है, तो:",
+      "questionEn": "A matrix A = [aᵢⱼ]_(m×n) is a square matrix if:",
+      "options": [
+        "m = n",
+        "m < n",
+        "m > n",
+        "m = 0"
+      ],
+      "optionsEn": [
+        "m = n",
+        "m < n",
+        "m > n",
+        "m = 0"
+      ],
+      "correctIndex": 0,
+      "explanation": "वर्ग आव्यूह में पंक्तियों व स्तंभों की संख्या बराबर (m = n) होती है।",
+      "explanationEn": "Number of rows equals number of columns (m = n)."
+    },
+    {
+      "id": "math3-m5",
+      "year": "BSEB 2016, 2020, 2024",
+      "variants": [],
+      "question": "यदि A तथा B सममित आव्यूह हों, तो (AB - BA) एक होगा:",
+      "questionEn": "If A and B are symmetric matrices of same order, then (AB - BA) is a:",
+      "options": [
+        "विषम-सममित आव्यूह",
+        "सममित आव्यूह",
+        "शून्य आव्यूह",
+        "तत्समक आव्यूह"
+      ],
+      "optionsEn": [
+        "Skew-symmetric matrix",
+        "Symmetric matrix",
+        "Zero matrix",
+        "Identity matrix"
+      ],
+      "correctIndex": 0,
+      "explanation": "(AB - BA)' = B'A' - A'B' = BA - AB = -(AB - BA)।",
+      "explanationEn": "(AB - BA)' = BA - AB = -(AB - BA) ⇒ skew-symmetric."
+    },
+    {
+      "id": "math3-u1",
+      "year": "BSEB 2021",
+      "variants": [],
+      "question": "यदि I एक तत्समक आव्यूह हो, तो I² बराबर होगा:",
+      "questionEn": "If I is an identity matrix, then I² equals:",
+      "options": [
+        "I",
+        "2I",
+        "0",
+        "-I"
+      ],
+      "optionsEn": [
+        "I",
+        "2I",
+        "0",
+        "-I"
+      ],
+      "correctIndex": 0,
+      "explanation": "तत्समक आव्यूह की कोई भी धनात्मक घात स्वयं I होती है (I² = I)।",
+      "explanationEn": "Any positive power of identity matrix equals I."
+    },
+    {
+      "id": "math3-u2",
+      "year": "BSEB 2023",
+      "variants": [],
+      "question": "यदि A एक वर्ग आव्यूह इस प्रकार है कि A² = A, तो (I + A)³ - 7A बराबर है:",
+      "questionEn": "If A is a square matrix such that A² = A, then (I + A)³ - 7A equals:",
+      "options": [
+        "I",
+        "A",
+        "I - A",
+        "3A"
+      ],
+      "optionsEn": [
+        "I",
+        "A",
+        "I - A",
+        "3A"
+      ],
+      "correctIndex": 0,
+      "explanation": "(I+A)³ - 7A = I + 3A + 3A² + A³ - 7A = I + 7A - 7A = I।",
+      "explanationEn": "Since A² = A³ = A, (I+A)³ - 7A = I + 3A + 3A + A - 7A = I."
+    },
+    {
+      "id": "math3-u3",
+      "year": "BSEB 2025",
+      "variants": [],
+      "question": "यदि A की कोटि 2×3 तथा B की कोटि 3×4 हो, तो गुणनफल आव्यूह AB की कोटि होगी:",
+      "questionEn": "If order of A is 2×3 and order of B is 3×4, the order of product AB is:",
+      "options": [
+        "2 × 4",
+        "3 × 3",
+        "4 × 2",
+        "2 × 3"
+      ],
+      "optionsEn": [
+        "2 × 4",
+        "3 × 3",
+        "4 × 2",
+        "2 × 3"
+      ],
+      "correctIndex": 0,
+      "explanation": "(2×3)·(3×4) ⇒ परिणामी कोटि 2×4।",
+      "explanationEn": "(2×3)·(3×4) yields a 2×4 matrix."
+    },
+    {
+      "id": "math3-m9",
+      "year": "BSEB 2015, 2020, 2024",
+      "variants": [],
+      "question": "3×3 कोटि के ऐसे आव्यूहों की कुल संख्या क्या होगी जिनकी प्रत्येक प्रविष्टि 0 या 1 है?",
+      "questionEn": "Number of all possible 3×3 matrices with each entry 0 or 1 is:",
+      "options": [
+        "27",
+        "18",
+        "81",
+        "512"
+      ],
+      "optionsEn": [
+        "27",
+        "18",
+        "81",
+        "512"
+      ],
+      "correctIndex": 3,
+      "explanation": "9 स्थानों पर 2 विकल्प ⇒ 2⁹ = 512।",
+      "explanationEn": "2⁹ = 512 possible matrices."
+    },
+    {
+      "id": "math3-m10",
+      "year": "BSEB 2016, 2021, 2025",
+      "variants": [],
+      "question": "यदि A और B समान कोटि के सममित आव्यूह हों, तो (AB - BA) एक:",
+      "questionEn": "If A and B are symmetric matrices of same order, then (AB - BA) is a:",
+      "options": [
+        "विषम सममित आव्यूह",
+        "सममित आव्यूह",
+        "शून्य आव्यूह",
+        "तत्समक आव्यूह"
+      ],
+      "optionsEn": [
+        "Skew-symmetric matrix",
+        "Symmetric matrix",
+        "Zero matrix",
+        "Identity matrix"
+      ],
+      "correctIndex": 0,
+      "explanation": "(AB-BA)ᵀ = BᵀAᵀ - AᵀBᵀ = BA - AB = -(AB - BA) ⇒ विषम सममित।",
+      "explanationEn": "(AB-BA)ᵀ = -(AB-BA), hence skew-symmetric."
+    },
+    {
+      "id": "math3-m11",
+      "year": "BSEB 2018, 2023",
+      "variants": [],
+      "question": "विषम सममित आव्यूह (Skew-symmetric matrix) के मुख्य विकर्ण के सभी अवयव होते हैं:",
+      "questionEn": "All diagonal elements of a skew-symmetric matrix are:",
+      "options": [
+        "1",
+        "-1",
+        "शून्य (0)",
+        "कोई भी वास्तविक संख्या"
+      ],
+      "optionsEn": [
+        "1",
+        "-1",
+        "Zero (0)",
+        "Any real number"
+      ],
+      "correctIndex": 2,
+      "explanation": "aᵢᵢ = -aᵢᵢ ⇒ 2aᵢᵢ = 0 ⇒ aᵢᵢ = 0।",
+      "explanationEn": "aᵢᵢ = -aᵢᵢ forces aᵢᵢ = 0."
+    },
+    {
+      "id": "math3-m12",
+      "year": "BSEB 2019, 2024",
+      "variants": [],
+      "question": "यदि A = [[cos α, -sin α], [sin α, cos α]] तथा A + Aᵀ = I हो, तो α का मान है:",
+      "questionEn": "If A = [[cos α, -sin α], [sin α, cos α]] and A + Aᵀ = I, then α equals:",
+      "options": [
+        "π/6",
+        "π/3",
+        "π",
+        "3π/2"
+      ],
+      "optionsEn": [
+        "π/6",
+        "π/3",
+        "π",
+        "3π/2"
+      ],
+      "correctIndex": 1,
+      "explanation": "2 cos α = 1 ⇒ cos α = 1/2 ⇒ α = π/3।",
+      "explanationEn": "2 cos α = 1 ⇒ α = π/3."
+    }
+  ],
+  "shortQuestions": [
+    {
+      "id": "math3-s1",
+      "year": "BSEB 2012, 2016, 2020, 2024",
+      "variants": [],
+      "question": "यदि A = [[2, 4], [3, 2]] तथा B = [[1, 3], [-2, 5]], तो AB एवं BA ज्ञात करें।",
+      "questionEn": "If A = [[2, 4], [3, 2]] and B = [[1, 3], [-2, 5]], find AB and BA.",
+      "answerPoints": [
+        "AB = [[2-8, 6+20], [3-4, 9+10]] = [[-6, 26], [-1, 19]]।",
+        "BA = [[2+9, 4+6], [-4+15, -8+10]] = [[11, 10], [11, 2]] (अतः AB ≠ BA)।"
+      ],
+      "answerPointsEn": [
+        "AB = [[-6, 26], [-1, 19]].",
+        "BA = [[11, 10], [11, 2]] (showing AB ≠ BA)."
+      ]
+    },
+    {
+      "id": "math3-s2",
+      "year": "BSEB 2014, 2018, 2022, 2025",
+      "variants": [],
+      "question": "यदि X + Y = [[7, 0], [2, 5]] तथा X - Y = [[3, 0], [0, 3]], तो X और Y ज्ञात करें।",
+      "questionEn": "If X + Y = [[7, 0], [2, 5]] and X - Y = [[3, 0], [0, 3]], find X and Y.",
+      "answerPoints": [
+        "जोड़ने पर 2X = [[10, 0], [2, 8]] ⇒ X = [[5, 0], [1, 4]]। घटाने पर 2Y = [[4, 0], [2, 2]] ⇒ Y = [[2, 0], [1, 1]]।"
+      ],
+      "answerPointsEn": [
+        "Adding: 2X = [[10,0],[2,8]] ⇒ X = [[5,0],[1,4]]. Subtracting: 2Y = [[4,0],[2,2]] ⇒ Y = [[2,0],[1,1]]."
+      ]
+    },
+    {
+      "id": "math3-s3",
+      "year": "BSEB 2015, 2019, 2023",
+      "variants": [],
+      "question": "सिद्ध करें कि प्रत्येक वर्ग आव्यूह A के लिए (A + A') सममित तथा (A - A') विषम-सममित होता है।",
+      "questionEn": "Prove that for any square matrix A, (A + A') is symmetric and (A - A') is skew-symmetric.",
+      "answerPoints": [
+        "(A + A')' = A' + (A')' = A' + A = A + A' (सममित)। (A - A')' = A' - A = -(A - A') (विषम-सममित)।"
+      ],
+      "answerPointsEn": [
+        "(A + A')' = A' + A = (A + A') (symmetric). (A - A')' = A' - A = -(A - A') (skew-symmetric)."
+      ]
+    },
+    {
+      "id": "math3-su1",
+      "year": "BSEB 2022",
+      "variants": [],
+      "question": "यदि [[x+y, 2], [5+z, xy]] = [[6, 2], [5, 8]], तो x, y, z के मान ज्ञात करें।",
+      "questionEn": "If [[x+y, 2], [5+z, xy]] = [[6, 2], [5, 8]], find x, y, z.",
+      "answerPoints": [
+        "5 + z = 5 ⇒ z = 0। x + y = 6 तथा xy = 8 हल करने पर (x, y) = (4, 2) या (2, 4)।"
+      ],
+      "answerPointsEn": [
+        "5 + z = 5 ⇒ z = 0. Solving x + y = 6, xy = 8 gives (x, y) = (4, 2) or (2, 4)."
+      ]
+    },
+    {
+      "id": "math3-s5",
+      "year": "BSEB 2016, 2021",
+      "marks": 2,
+      "question": "यदि A = [[2, 3], [1, 2]] हो, तो सिद्ध करें कि A² - 4A + I = O।",
+      "questionEn": "If A = [[2, 3], [1, 2]], prove that A² - 4A + I = O.",
+      "answerPoints": [
+        "A² = [[7, 12], [4, 7]]; 4A = [[8, 12], [4, 8]]; I = [[1, 0], [0, 1]]। मान रखने पर A² - 4A + I = [[7-8+1, 12-12+0], [4-4+0, 7-8+1]] = [[0,0],[0,0]] = O।"
+      ],
+      "answerPointsEn": [
+        "A²=[[7,12],[4,7]]; A²-4A+I = [[0,0],[0,0]] = O."
+      ],
+      "variants": []
+    },
+    {
+      "id": "math3-s6",
+      "year": "BSEB 2019, 2025",
+      "marks": 2,
+      "question": "आव्यूह A = [[3, 5], [1, -1]] को सममित तथा विषम सममित आव्यूह के योगफल के रूप में व्यक्त करें।",
+      "questionEn": "Express A = [[3, 5], [1, -1]] as the sum of a symmetric and a skew-symmetric matrix.",
+      "answerPoints": [
+        "P = ½(A+Aᵀ) = [[3, 3], [3, -1]] (सममित); Q = ½(A-Aᵀ) = [[0, 2], [-2, 0]] (विषम सममित)। जाँच: P + Q = [[3, 5], [1, -1]] = A।"
+      ],
+      "answerPointsEn": [
+        "P = ½(A+Aᵀ) = [[3,3],[3,-1]], Q = ½(A-Aᵀ) = [[0,2],[-2,0]]; P+Q = A."
+      ],
+      "variants": []
+    }
+  ],
+  "longQuestions": [
+    {
+      "id": "math3-l1",
+      "year": "BSEB 2013, 2017, 2021, 2025",
+      "variants": [],
+      "question": "यदि A = [[3, 1], [-1, 2]], तो सिद्ध करें कि A² - 5A + 7I = O तथा इसकी सहायता से A⁻¹ ज्ञात करें।",
+      "questionEn": "If A = [[3, 1], [-1, 2]], show A² - 5A + 7I = O and hence find A⁻¹.",
+      "answerPoints": [
+        "A² = [[8, 5], [-5, 3]]; 5A = [[15, 5], [-5, 10]]; 7I = [[7, 0], [0, 7]] ⇒ A² - 5A + 7I = [[0,0],[0,0]] = O।",
+        "दोनों ओर A⁻¹ से गुणा करने पर A - 5I + 7A⁻¹ = O ⇒ A⁻¹ = (1/7)(5I - A) = (1/7)[[2, -1], [1, 3]]।"
+      ],
+      "answerPointsEn": [
+        "A² - 5A + 7I = [[8-15+7, 5-5+0], [-5+5+0, 3-10+7]] = O.",
+        "Multiplying by A⁻¹: A⁻¹ = (1/7)(5I - A) = (1/7)[[2, -1], [1, 3]]."
+      ]
+    },
+    {
+      "id": "math3-l2",
+      "year": "BSEB 2015, 2019, 2024",
+      "variants": [],
+      "question": "आव्यूह A = [[3, 5], [1, -1]] को एक सममित तथा एक विषम-सममित आव्यूह के योगफल के रूप में व्यक्त करें।",
+      "questionEn": "Express matrix A = [[3, 5], [1, -1]] as the sum of a symmetric and a skew-symmetric matrix.",
+      "answerPoints": [
+        "P = ½(A + A') = [[3, 3], [3, -1]] (सममित); Q = ½(A - A') = [[0, 2], [-2, 0]] (विषम-सममित)। जाँच: P + Q = [[3, 5], [1, -1]] = A।"
+      ],
+      "answerPointsEn": [
+        "P = ½(A + A') = [[3, 3], [3, -1]] (symmetric); Q = ½(A - A') = [[0, 2], [-2, 0]] (skew-symmetric). Sum P + Q = A."
+      ]
+    },
+    {
+      "id": "math3-l3",
+      "year": "BSEB 2015, 2020, 2025",
+      "marks": 5,
+      "question": "यदि A = [[1, 0, 2], [0, 2, 1], [2, 0, 3]] हो, तो सिद्ध करें कि A³ - 6A² + 7A + 2I = O तथा इसकी सहायता से A⁻¹ ज्ञात करें।",
+      "questionEn": "If A = [[1, 0, 2], [0, 2, 1], [2, 0, 3]], prove that A³ - 6A² + 7A + 2I = O and hence find A⁻¹.",
+      "answerPoints": [
+        "1. A² = [[5,0,8],[2,4,5],[8,0,13]]; A³ = [[21,0,34],[12,8,23],[34,0,55]]।",
+        "2. मान रखने पर A³ - 6A² + 7A + 2I = O सिद्ध।",
+        "3. दोनों ओर A⁻¹ से गुणा: 2A⁻¹ = -A² + 6A - 7I ⇒ A⁻¹ = ½[[-6,0,4],[2,-2,-1],[4,0,-2]]।"
+      ],
+      "answerPointsEn": [
+        "1. Compute A² and A³ by row-column multiplication.",
+        "2. Verify A³ - 6A² + 7A + 2I = O.",
+        "3. Multiply by A⁻¹: A⁻¹ = ½(-A² + 6A - 7I)."
+      ],
+      "variants": []
+    }
+  ],
+  "fullNotesHtml": "<div class=\"notes-section\" data-section=\"theory\"><h3>1. आव्यूह के प्रकार, गुणन नियम एवं परिवर्त (Transpose)</h3><ul><li><b>वर्ग आव्यूह:</b> m = n। <b>तत्समक आव्यूह (I):</b> मुख्य विकर्ण अवयव 1 व शेष 0 (AI = IA = A)।</li><li><b>आव्यूह गुणन (AB):</b> तभी परिभाषित है जब A के स्तंभों की संख्या = B की पंक्तियों की संख्या; सामान्यतः <b>AB ≠ BA</b>।</li><li><b>परिवर्त (A'):</b> पंक्तियों को स्तंभों में बदलना। गुण: (A')' = A, (A+B)' = A'+B', <b>(AB)' = B'A' (उल्टा क्रम ⭐ VVI)</b>।</li></ul></div>\n<div class=\"notes-section\" data-section=\"theory\"><h3>2. सममित एवं विषम-सममित आव्यूह ⭐ 100% VVI</h3><ul><li><b>सममित आव्यूह (Symmetric):</b> <b>A' = A</b> (aᵢⱼ = aⱼᵢ)।</li><li><b>विषम-सममित आव्यूह (Skew-Symmetric):</b> <b>A' = -A</b> (aᵢⱼ = -aⱼᵢ); इसके <b>सभी मुख्य विकर्ण अवयव सदैव शून्य (0)</b> होते हैं!</li><li><b>अद्वितीय विघटन प्रमेय:</b> किसी भी वर्ग आव्यूह A को सममित + विषम-सममित के योग रूप में लिखा जा सकता है: <b>A = ½(A + A') + ½(A - A')</b>।</li><li><b>व्युत्क्रम गुण:</b> AA⁻¹ = I तथा <b>(AB)⁻¹ = B⁻¹A⁻¹</b>।</li></ul></div>\n<div class=\"table-wrap\" data-section=\"tables\"><div class=\"table-title\">आव्यूह के प्रमुख गुण एवं बोर्ड शॉर्टकट</div><table class=\"bio-table\"><thead><tr><th>संकल्पना</th><th>गणितीय शर्त / सूत्र</th><th>बोर्ड टिप</th></tr></thead><tbody><tr><td>वर्ग आव्यूह</td><td>m = n</td><td>विकर्ण केवल वर्ग आव्यूह में</td></tr><tr><td>सममित / विषम-सममित</td><td>A' = A / A' = -A</td><td>विषम-सममित के विकर्ण = 0</td></tr><tr><td>गुणन परिवर्त व व्युत्क्रम</td><td>(AB)' = B'A', (AB)⁻¹ = B⁻¹A⁻¹</td><td>सदैव उल्टा क्रम (Reversal)</td></tr><tr><td>3×3 आव्यूह (प्रविष्टियाँ 0 या 1)</td><td>2⁹ = 512</td><td>कुल 9 अवयव ⇒ 2⁹ आव्यूह</td></tr></tbody></table></div>\n<div class=\"vvi-alert\" data-section=\"vvi\"><b>👨‍🏫 टीचर ट्रिक (Math Ch-03):</b> <b>विषम-सममित के विकर्ण अवयव = 0</b>; <b>(AB)' = B'A'</b>; <b>3×3 आव्यूह (0 या 1 प्रविष्टि) = 2⁹ = 512</b>; और <b>A + A' सदैव सममित</b> होता है!</div>\n<div data-ncert-enriched=\"true\"><div class=\"box-ncert print-avoid-break\" data-section=\"theory\"><span class=\"box-title\">⭐ NCERT मानक सूत्र, प्रमेय एवं हल करने के चरण</span><p>आव्यूह के प्रकार: तत्समक आव्यूह I (विकर्ण = 1), अदिश आव्यूह (विकर्ण समान = k), सममित (A' = A), विषम-सममित (A' = -A), लांबिक आव्यूह (AA' = I)। प्रारंभिक रूपांतरण में पंक्ति रूपांतरण हेतु A = IA लिखें।</p></div><div data-section=\"tables\" class=\"overflow-x-auto my-2\"><h3 class=\"sub-heading print-heading\">📊 आव्यूह के प्रमुख प्रकार व पहचान शर्तें</h3><table class=\"bio-table\"><thead><tr><th>आव्यूह प्रकार</th><th>शर्त</th><th>विशेष गुण</th></tr></thead><tbody><tr><td>सममित (Symmetric)</td><td>A' = A (aᵢⱼ = aⱼᵢ)</td><td>A + A' सदैव सममित</td></tr><tr><td>विषम-सममित (Skew)</td><td>A' = -A (aᵢⱼ = -aⱼᵢ)</td><td>सभी विकर्ण अवयव = 0</td></tr><tr><td>लांबिक (Orthogonal)</td><td>A·A' = I</td><td>|A| = ±1</td></tr></tbody></table></div><div class=\"diagram-figure\" data-section=\"diagrams\"><svg class=\"bio-svg\" viewBox=\"0 0 640 215\" xmlns=\"http://www.w3.org/2000/svg\"><defs><marker id=\"mArrB\" markerWidth=\"8\" markerHeight=\"8\" refX=\"6\" refY=\"3\" orient=\"auto\"><path d=\"M0,0 L7,3 L0,6 Z\" fill=\"#1d4ed8\"/></marker><marker id=\"mArrR\" markerWidth=\"8\" markerHeight=\"8\" refX=\"6\" refY=\"3\" orient=\"auto\"><path d=\"M0,0 L7,3 L0,6 Z\" fill=\"#dc2626\"/></marker><marker id=\"mArrG\" markerWidth=\"8\" markerHeight=\"8\" refX=\"6\" refY=\"3\" orient=\"auto\"><path d=\"M0,0 L7,3 L0,6 Z\" fill=\"#059669\"/></marker><marker id=\"mArrK\" markerWidth=\"8\" markerHeight=\"8\" refX=\"6\" refY=\"3\" orient=\"auto\"><path d=\"M0,0 L7,3 L0,6 Z\" fill=\"#0f172a\"/></marker></defs><rect width=\"640\" height=\"215\" fill=\"#f8fafc\" stroke=\"#cbd5e1\" stroke-width=\"1.2\" rx=\"6\"/><text x=\"320\" y=\"20\" text-anchor=\"middle\" font-size=\"13\" font-weight=\"700\" fill=\"#0f4c5c\">आव्यूह गुणन संगतता नियम: A_(m×n) · B_(n×p) = C_(m×p)</text><rect x=\"55\" y=\"68\" width=\"115\" height=\"72\" rx=\"6\" fill=\"#dbeafe\" stroke=\"#1d4ed8\" stroke-width=\"2\"/><text x=\"112\" y=\"100\" text-anchor=\"middle\" font-size=\"13\" font-weight=\"700\" fill=\"#1e3a8a\">A</text><text x=\"112\" y=\"122\" text-anchor=\"middle\" font-size=\"11.5\" font-weight=\"700\">m × <tspan fill=\"#dc2626\">n</tspan></text><text x=\"195\" y=\"110\" text-anchor=\"middle\" font-size=\"16\" font-weight=\"700\">×</text><rect x=\"220\" y=\"68\" width=\"115\" height=\"72\" rx=\"6\" fill=\"#fef3c7\" stroke=\"#d97706\" stroke-width=\"2\"/><text x=\"277\" y=\"100\" text-anchor=\"middle\" font-size=\"13\" font-weight=\"700\" fill=\"#92400e\">B</text><text x=\"277\" y=\"122\" text-anchor=\"middle\" font-size=\"11.5\" font-weight=\"700\"><tspan fill=\"#dc2626\">n</tspan> × p</text><text x=\"362\" y=\"110\" text-anchor=\"middle\" font-size=\"16\" font-weight=\"700\">=</text><rect x=\"390\" y=\"68\" width=\"190\" height=\"72\" rx=\"6\" fill=\"#dcfce7\" stroke=\"#059669\" stroke-width=\"2\"/><text x=\"485\" y=\"100\" text-anchor=\"middle\" font-size=\"13\" font-weight=\"700\" fill=\"#065f46\">C = AB</text><text x=\"485\" y=\"122\" text-anchor=\"middle\" font-size=\"11.5\" font-weight=\"700\">Order: m × p</text><text x=\"320\" y=\"176\" text-anchor=\"middle\" font-size=\"11\" font-weight=\"700\" fill=\"#dc2626\">Note: Generally AB ≠ BA | (AB)' = B'A' | (AB)⁻¹ = B⁻¹A⁻¹</text></svg><div class=\"diagram-caption\">चित्र 3.1: आव्यूह गुणन संगतता नियम: A_(m×n) · B_(n×p) = C_(m×p)</div></div><div class=\"diagram-figure\" data-section=\"diagrams\"><svg class=\"bio-svg\" viewBox=\"0 0 640 215\" xmlns=\"http://www.w3.org/2000/svg\"><defs><marker id=\"mArrB\" markerWidth=\"8\" markerHeight=\"8\" refX=\"6\" refY=\"3\" orient=\"auto\"><path d=\"M0,0 L7,3 L0,6 Z\" fill=\"#1d4ed8\"/></marker><marker id=\"mArrR\" markerWidth=\"8\" markerHeight=\"8\" refX=\"6\" refY=\"3\" orient=\"auto\"><path d=\"M0,0 L7,3 L0,6 Z\" fill=\"#dc2626\"/></marker><marker id=\"mArrG\" markerWidth=\"8\" markerHeight=\"8\" refX=\"6\" refY=\"3\" orient=\"auto\"><path d=\"M0,0 L7,3 L0,6 Z\" fill=\"#059669\"/></marker><marker id=\"mArrK\" markerWidth=\"8\" markerHeight=\"8\" refX=\"6\" refY=\"3\" orient=\"auto\"><path d=\"M0,0 L7,3 L0,6 Z\" fill=\"#0f172a\"/></marker></defs><rect width=\"640\" height=\"215\" fill=\"#f8fafc\" stroke=\"#cbd5e1\" stroke-width=\"1.2\" rx=\"6\"/><text x=\"320\" y=\"20\" text-anchor=\"middle\" font-size=\"13\" font-weight=\"700\" fill=\"#0f4c5c\">सममित (A' = A) एवं विषम-सममित (A' = -A) आव्यूह वियोजन प्रमेय</text><rect x=\"40\" y=\"65\" width=\"560\" height=\"115\" rx=\"8\" fill=\"#eff6ff\" stroke=\"#1d4ed8\"/><text x=\"320\" y=\"96\" text-anchor=\"middle\" font-size=\"13\" font-weight=\"700\" fill=\"#0f4c5c\">A = ½(A + A')  +  ½(A - A')</text><text x=\"195\" y=\"128\" text-anchor=\"middle\" font-size=\"11\" font-weight=\"700\" fill=\"#065f46\">↑ Symmetric (P' = P)</text><text x=\"445\" y=\"128\" text-anchor=\"middle\" font-size=\"11\" font-weight=\"700\" fill=\"#dc2626\">↑ Skew-Symmetric (Q' = -Q)</text><text x=\"320\" y=\"160\" text-anchor=\"middle\" font-size=\"10.8\" fill=\"#334155\">विषम-सममित आव्यूह के सभी मुख्य विकर्ण अवयव शून्य (aᵢᵢ = 0) होते हैं!</text></svg><div class=\"diagram-caption\">चित्र 3.2: सममित (A' = A) एवं विषम-सममित (A' = -A) आव्यूह वियोजन प्रमेय</div></div><div class=\"box-vvi print-avoid-break\" data-section=\"vvi\"><span class=\"box-title\">🔥 BSEB बोर्ड परीक्षा लेखन टिप एवं सामान्य गलतियाँ</span><p>2×2 व्युत्क्रम शॉर्टकट: यदि A = [[a,b],[c,d]], तो adj(A) = [[d,-b],[-c,a]] (मुख्य विकर्ण बदलें, दूसरे विकर्ण का चिह्न बदलें) तथा A⁻¹ = adj(A)/(ad-bc)।</p></div></div><div class=\"notes-section\" data-section=\"theory\"><h4>शिक्षक शैली NCERT प्रमेय व 5M बोर्ड हल: आव्यूह बीजगणित, परिवर्त एवं व्युत्क्रम</h4><p><b>वर्ग आव्यूह का अद्वितीय अपघटन (हर साल 2M/5M में!):</b> किसी भी वर्ग आव्यूह A को एक <b>सममित आव्यूह P = ½(A + Aᵀ)</b> तथा एक <b>विषम सममित आव्यूह Q = ½(A - Aᵀ)</b> के योग (A = P + Q) के रूप में अद्वितीयतः व्यक्त किया जा सकता है। ध्यान दें कि विषम सममित आव्यूह (Aᵀ = -A) के मुख्य विकर्ण के सभी अवयव सदैव <b>शून्य</b> होते हैं (aᵢᵢ = -aᵢᵢ ⇒ aᵢᵢ = 0)!</p><div class=\"box-ncert print-avoid-break\"><span class=\"box-title\">📐 आव्यूह के अनिवार्य नियम एवं गुणधर्म</span><ul><li><b>क्रमविनिमेयता नहीं:</b> सामान्यतः AB ≠ BA; और AB = O होने पर भी A=O या B=O आवश्यक नहीं!</li><li><b>परिवर्त गुणधर्म:</b> (Aᵀ)ᵀ = A, (kA)ᵀ = kAᵀ, (AB)ᵀ = Bᵀ Aᵀ।</li><li><b>प्रारंभिक पंक्ति संक्रिया से A⁻¹:</b> A = IA लिखकर पंक्ति संक्रियाओं से बाएँ A को I बनाएँ; दायाँ I स्वतः A⁻¹ बन जाएगा।</li></ul></div></div><div class=\"notes-section\" data-section=\"tables\"><h3>विशेष वर्ग आव्यूहों के प्रकार एवं पहचान शर्त (VVI तालिका)</h3><table class=\"bio-table\"><thead><tr><th>आव्यूह प्रकार</th><th>शर्त</th><th>बोर्ड टिप्पणी</th></tr></thead><tbody><tr><td>सममित (Symmetric)</td><td>Aᵀ = A (aᵢⱼ = aⱼᵢ)</td><td>AAᵀ तथा A+Aᵀ सदैव सममित</td></tr><tr><td>विषम सममित (Skew-Symmetric)</td><td>Aᵀ = -A (aᵢⱼ = -aⱼᵢ)</td><td>विकर्ण अवयव 0; विषम कोटि पर |A|=0</td></tr><tr><td>लांबिक (Orthogonal)</td><td>A Aᵀ = I (A⁻¹ = Aᵀ)</td><td>|A| = ± 1</td></tr><tr><td>वर्गसम (Idempotent)</td><td>A² = A</td><td>इकाई आव्यूह I वर्गसम है</td></tr></tbody></table></div><div class=\"box-vvi print-avoid-break\" data-section=\"vvi\"><span class=\"box-title\">⚡ BSEB टॉपर गणित अपवाद एवं 1-सेकंड शॉर्टकट</span><p>प्रविष्टियों 0 या 1 वाले 3× 3 कोटि के कुल आव्यूहों की संख्या = 2<sup>3× 3</sup> = 2⁹ = 512 होती है! यह BSEB Objective का सर्वाधिक दोहराया गया प्रश्न है।</p></div>",
+  "unitLabelEn": "Unit II: Algebra (Matrices & Determinants)",
+  "overviewEn": "Types of matrices (square, diagonal, scalar, identity), matrix addition & multiplication, transpose, symmetric & skew-symmetric matrices, and inverse (A⁻¹) via elementary operations.",
+  "keyPointGroupsEn": [
+    {
+      "heading": "1. Matrix Algebra & Special Matrices",
+      "points": [
+        "Matrix multiplication AB is defined iff columns of A = rows of B; in general AB ≠ BA. Transpose property: (AB)' = B'A'.",
+        "Symmetric matrix: A' = A. Skew-symmetric matrix: A' = -A (all principal diagonal elements are ALWAYS ZERO).",
+        "Every square matrix A can be uniquely expressed as sum of a symmetric and skew-symmetric matrix: A = ½(A + A') + ½(A - A')."
+      ]
+    }
+  ],
+  "tableEn": {
+    "title": "Matrix Types & Key Properties",
+    "headers": [
+      "Matrix Type",
+      "Condition",
+      "Special Property"
+    ],
+    "rows": [
+      [
+        "Symmetric",
+        "A' = A (aᵢⱼ = aⱼᵢ)",
+        "A + A' is always symmetric"
+      ],
+      [
+        "Skew-Symmetric",
+        "A' = -A (aᵢⱼ = -aⱼᵢ)",
+        "All diagonal entries = 0"
+      ],
+      [
+        "Orthogonal",
+        "A·A' = I",
+        "|A| = ±1"
+      ]
+    ]
+  },
+  "importantFactsEn": [
+    "For any invertible matrices A and B, (AB)⁻¹ = B⁻¹A⁻¹.",
+    "Diagonal elements of a skew-symmetric matrix are always ZERO.",
+    "Total 3×3 matrices with entries 0 or 1 = 2⁹ = 512."
+  ],
+  "fullNotesHtmlEn": "<div class=\"notes-section\" data-section=\"theory\"><h3>1. Types of Matrices, Multiplication & Transpose</h3><ul><li><b>Square Matrix:</b> m = n. <b>Identity Matrix (I):</b> Main diagonal 1, others 0 (AI = IA = A).</li><li><b>Matrix Multiplication (AB):</b> Defined only when columns of A = rows of B; in general <b>AB ≠ BA</b>.</li><li><b>Transpose (A'):</b> Interchanging rows and columns. Properties: (A')' = A, <b>(AB)' = B'A' (reversal law ⭐ VVI)</b>.</li></ul></div>\n<div class=\"notes-section\" data-section=\"theory\"><h3>2. Symmetric & Skew-Symmetric Matrices ⭐ 100% VVI</h3><ul><li><b>Symmetric Matrix:</b> <b>A' = A</b> (aᵢⱼ = aⱼᵢ).</li><li><b>Skew-Symmetric Matrix:</b> <b>A' = -A</b> (aᵢⱼ = -aⱼᵢ); all <b>main diagonal elements are ALWAYS zero (0)</b>!</li><li><b>Unique Decomposition:</b> Any square matrix A = <b>½(A + A') [symmetric] + ½(A - A') [skew-symmetric]</b>.</li><li><b>Inverse Property:</b> AA⁻¹ = I and <b>(AB)⁻¹ = B⁻¹A⁻¹</b>.</li></ul></div>\n<div class=\"table-wrap\" data-section=\"tables\"><div class=\"table-title\">Key Matrix Properties & Board Exam Shortcuts</div><table class=\"bio-table\"><thead><tr><th>Concept</th><th>Condition / Formula</th><th>Board Tip</th></tr></thead><tbody><tr><td>Square Matrix</td><td>m = n</td><td>Diagonal defined for square only</td></tr><tr><td>Symmetric / Skew-Sym</td><td>A' = A / A' = -A</td><td>Skew-sym diagonal = 0</td></tr><tr><td>Reversal Law</td><td>(AB)' = B'A', (AB)⁻¹ = B⁻¹A⁻¹</td><td>Order reverses!</td></tr><tr><td>3×3 Matrix (entries 0 or 1)</td><td>2⁹ = 512</td><td>9 entries ⇒ 2⁹ matrices</td></tr></tbody></table></div>\n<div class=\"vvi-alert\" data-section=\"vvi\"><b>👨‍🏫 Teacher Trick (Math Ch-03):</b> <b>Skew-symmetric diagonal = 0</b>; <b>(AB)' = B'A'</b>; <b>3×3 matrix with 0/1 entries = 2⁹ = 512</b>; <b>A + A' is always symmetric</b>!</div>\n<div data-ncert-enriched=\"true\"><div class=\"box-ncert print-avoid-break\" data-section=\"theory\"><span class=\"box-title\">⭐ NCERT Exact Formulas, Theorems & Solving Method</span><p>Matrix Types: Identity I (diagonal 1), Scalar (equal diagonal k), Symmetric (A'=A), Skew-Symmetric (A'=-A), Orthogonal (AA'=I). For elementary row operations, start with A = IA.</p></div><div data-section=\"tables\" class=\"overflow-x-auto my-2\"><h3 class=\"sub-heading print-heading\">📊 Matrix Types & Key Properties</h3><table class=\"bio-table\"><thead><tr><th>Matrix Type</th><th>Condition</th><th>Special Property</th></tr></thead><tbody><tr><td>Symmetric</td><td>A' = A (aᵢⱼ = aⱼᵢ)</td><td>A + A' is always symmetric</td></tr><tr><td>Skew-Symmetric</td><td>A' = -A (aᵢⱼ = -aⱼᵢ)</td><td>All diagonal entries = 0</td></tr><tr><td>Orthogonal</td><td>A·A' = I</td><td>|A| = ±1</td></tr></tbody></table></div><div class=\"diagram-figure\" data-section=\"diagrams\"><svg class=\"bio-svg\" viewBox=\"0 0 640 215\" xmlns=\"http://www.w3.org/2000/svg\"><defs><marker id=\"mArrB\" markerWidth=\"8\" markerHeight=\"8\" refX=\"6\" refY=\"3\" orient=\"auto\"><path d=\"M0,0 L7,3 L0,6 Z\" fill=\"#1d4ed8\"/></marker><marker id=\"mArrR\" markerWidth=\"8\" markerHeight=\"8\" refX=\"6\" refY=\"3\" orient=\"auto\"><path d=\"M0,0 L7,3 L0,6 Z\" fill=\"#dc2626\"/></marker><marker id=\"mArrG\" markerWidth=\"8\" markerHeight=\"8\" refX=\"6\" refY=\"3\" orient=\"auto\"><path d=\"M0,0 L7,3 L0,6 Z\" fill=\"#059669\"/></marker><marker id=\"mArrK\" markerWidth=\"8\" markerHeight=\"8\" refX=\"6\" refY=\"3\" orient=\"auto\"><path d=\"M0,0 L7,3 L0,6 Z\" fill=\"#0f172a\"/></marker></defs><rect width=\"640\" height=\"215\" fill=\"#f8fafc\" stroke=\"#cbd5e1\" stroke-width=\"1.2\" rx=\"6\"/><text x=\"320\" y=\"20\" text-anchor=\"middle\" font-size=\"13\" font-weight=\"700\" fill=\"#0f4c5c\">Matrix Multiplication Compatibility Rule: A_(m×n) · B_(n×p) = C_(m×p)</text><rect x=\"55\" y=\"68\" width=\"115\" height=\"72\" rx=\"6\" fill=\"#dbeafe\" stroke=\"#1d4ed8\" stroke-width=\"2\"/><text x=\"112\" y=\"100\" text-anchor=\"middle\" font-size=\"13\" font-weight=\"700\" fill=\"#1e3a8a\">A</text><text x=\"112\" y=\"122\" text-anchor=\"middle\" font-size=\"11.5\" font-weight=\"700\">m × <tspan fill=\"#dc2626\">n</tspan></text><text x=\"195\" y=\"110\" text-anchor=\"middle\" font-size=\"16\" font-weight=\"700\">×</text><rect x=\"220\" y=\"68\" width=\"115\" height=\"72\" rx=\"6\" fill=\"#fef3c7\" stroke=\"#d97706\" stroke-width=\"2\"/><text x=\"277\" y=\"100\" text-anchor=\"middle\" font-size=\"13\" font-weight=\"700\" fill=\"#92400e\">B</text><text x=\"277\" y=\"122\" text-anchor=\"middle\" font-size=\"11.5\" font-weight=\"700\"><tspan fill=\"#dc2626\">n</tspan> × p</text><text x=\"362\" y=\"110\" text-anchor=\"middle\" font-size=\"16\" font-weight=\"700\">=</text><rect x=\"390\" y=\"68\" width=\"190\" height=\"72\" rx=\"6\" fill=\"#dcfce7\" stroke=\"#059669\" stroke-width=\"2\"/><text x=\"485\" y=\"100\" text-anchor=\"middle\" font-size=\"13\" font-weight=\"700\" fill=\"#065f46\">C = AB</text><text x=\"485\" y=\"122\" text-anchor=\"middle\" font-size=\"11.5\" font-weight=\"700\">Order: m × p</text><text x=\"320\" y=\"176\" text-anchor=\"middle\" font-size=\"11\" font-weight=\"700\" fill=\"#dc2626\">Note: Generally AB ≠ BA | (AB)' = B'A' | (AB)⁻¹ = B⁻¹A⁻¹</text></svg><div class=\"diagram-caption\">Figure 3.1: Matrix Multiplication Compatibility Rule: A_(m×n) · B_(n×p) = C_(m×p)</div></div><div class=\"diagram-figure\" data-section=\"diagrams\"><svg class=\"bio-svg\" viewBox=\"0 0 640 215\" xmlns=\"http://www.w3.org/2000/svg\"><defs><marker id=\"mArrB\" markerWidth=\"8\" markerHeight=\"8\" refX=\"6\" refY=\"3\" orient=\"auto\"><path d=\"M0,0 L7,3 L0,6 Z\" fill=\"#1d4ed8\"/></marker><marker id=\"mArrR\" markerWidth=\"8\" markerHeight=\"8\" refX=\"6\" refY=\"3\" orient=\"auto\"><path d=\"M0,0 L7,3 L0,6 Z\" fill=\"#dc2626\"/></marker><marker id=\"mArrG\" markerWidth=\"8\" markerHeight=\"8\" refX=\"6\" refY=\"3\" orient=\"auto\"><path d=\"M0,0 L7,3 L0,6 Z\" fill=\"#059669\"/></marker><marker id=\"mArrK\" markerWidth=\"8\" markerHeight=\"8\" refX=\"6\" refY=\"3\" orient=\"auto\"><path d=\"M0,0 L7,3 L0,6 Z\" fill=\"#0f172a\"/></marker></defs><rect width=\"640\" height=\"215\" fill=\"#f8fafc\" stroke=\"#cbd5e1\" stroke-width=\"1.2\" rx=\"6\"/><text x=\"320\" y=\"20\" text-anchor=\"middle\" font-size=\"13\" font-weight=\"700\" fill=\"#0f4c5c\">Symmetric (A' = A) & Skew-Symmetric (A' = -A) Decomposition Theorem</text><rect x=\"40\" y=\"65\" width=\"560\" height=\"115\" rx=\"8\" fill=\"#eff6ff\" stroke=\"#1d4ed8\"/><text x=\"320\" y=\"96\" text-anchor=\"middle\" font-size=\"13\" font-weight=\"700\" fill=\"#0f4c5c\">A = ½(A + A')  +  ½(A - A')</text><text x=\"195\" y=\"128\" text-anchor=\"middle\" font-size=\"11\" font-weight=\"700\" fill=\"#065f46\">↑ Symmetric (P' = P)</text><text x=\"445\" y=\"128\" text-anchor=\"middle\" font-size=\"11\" font-weight=\"700\" fill=\"#dc2626\">↑ Skew-Symmetric (Q' = -Q)</text><text x=\"320\" y=\"160\" text-anchor=\"middle\" font-size=\"10.8\" fill=\"#334155\">All principal diagonal elements of a Skew-Symmetric matrix are ALWAYS ZERO (aᵢᵢ = 0)!</text></svg><div class=\"diagram-caption\">Figure 3.2: Symmetric (A' = A) & Skew-Symmetric (A' = -A) Decomposition Theorem</div></div><div class=\"box-vvi print-avoid-break\" data-section=\"vvi\"><span class=\"box-title\">🔥 BSEB Board Exam Tip & Common Mistakes to Avoid</span><p>2×2 Inverse Shortcut: For A = [[a,b],[c,d]], swap main diagonal and negate off-diagonal to get adj(A) = [[d,-b],[-c,a]], then divide by (ad-bc).</p></div></div><div class=\"notes-section\" data-section=\"theory\"><h4>Teacher-Style NCERT Proofs &amp; 5M Guide: Matrix Algebra, Transpose &amp; Inverse</h4><p><b>Unique Decomposition Theorem (Board Favourite):</b> Every square matrix A can be uniquely written as A = P + Q where P = ½(A+Aᵀ) is <b>symmetric</b> and Q = ½(A-Aᵀ) is <b>skew-symmetric</b>. All principal diagonal elements of a skew-symmetric matrix are strictly <b>zero</b>!</p><div class=\"box-ncert print-avoid-break\"><span class=\"box-title\">📐 Essential Matrix Laws</span><ul><li><b>Non-Commutativity:</b> Generally AB ≠ BA; AB=O does not imply A=O or B=O.</li><li><b>Transpose Rules:</b> (Aᵀ)ᵀ=A, (kA)ᵀ=kAᵀ, (AB)ᵀ=BᵀAᵀ.</li><li><b>Elementary Row Inverse:</b> Start with A=IA and apply row operations until I = BA, yielding A⁻¹=B.</li></ul></div></div><div class=\"notes-section\" data-section=\"tables\"><h3>Special Square Matrices &amp; Conditions (VVI Table)</h3><table class=\"bio-table\"><thead><tr><th>Matrix Type</th><th>Condition</th><th>Board Note</th></tr></thead><tbody><tr><td>Symmetric</td><td>Aᵀ = A</td><td>AAᵀ and A+Aᵀ are always symmetric</td></tr><tr><td>Skew-Symmetric</td><td>Aᵀ = -A</td><td>Diagonal entries 0; odd order has |A|=0</td></tr><tr><td>Orthogonal</td><td>AAᵀ = I (A⁻¹=Aᵀ)</td><td>|A| = ± 1</td></tr><tr><td>Idempotent</td><td>A² = A</td><td>Identity matrix I is idempotent</td></tr></tbody></table></div><div class=\"box-vvi print-avoid-break\" data-section=\"vvi\"><span class=\"box-title\">⚡ BSEB Topper Maths Exception &amp; 1-Second Shortcut</span><p>Total number of 3× 3 matrices with each entry 0 or 1 is 2⁹ = 512 — one of BSEB's most repeated MCQs!</p></div>",
+  "expected2027": {
+    "mcqs": [
+      {
+        "id": "math3-27m1",
+        "year": "Expected 2027",
+        "variants": [],
+        "question": "यदि A = [[cos α, -sin α], [sin α, cos α]] तथा A + A' = I हो, तो α का मान होगा:",
+        "questionEn": "If A = [[cos α, -sin α], [sin α, cos α]] and A + A' = I, then α equals:",
+        "options": [
+          "π / 3",
+          "π / 6",
+          "π",
+          "π / 2"
+        ],
+        "optionsEn": [
+          "π / 3",
+          "π / 6",
+          "π",
+          "π / 2"
+        ],
+        "correctIndex": 0,
+        "explanation": "2 cos α = 1 ⇒ cos α = 1/2 ⇒ α = π/3।",
+        "explanationEn": "2 cos α = 1 ⇒ cos α = 1/2 ⇒ α = π/3."
+      },
+      {
+        "id": "math3-27m2",
+        "year": "Expected 2027",
+        "variants": [],
+        "question": "आव्यूह A = [[0, -5, 8], [5, 0, 12], [-8, -12, 0]] है:",
+        "questionEn": "The matrix A = [[0, -5, 8], [5, 0, 12], [-8, -12, 0]] is:",
+        "options": [
+          "विषम-सममित आव्यूह",
+          "सममित आव्यूह",
+          "विकर्ण आव्यूह",
+          "तत्समक आव्यूह"
+        ],
+        "optionsEn": [
+          "Skew-symmetric matrix",
+          "Symmetric matrix",
+          "Diagonal matrix",
+          "Identity matrix"
+        ],
+        "correctIndex": 0,
+        "explanation": "A' = -A तथा मुख्य विकर्ण शून्य है, अतः विषम-सममित आव्यूह है।",
+        "explanationEn": "A' = -A with zero diagonal ⇒ skew-symmetric matrix."
+      }
+    ],
+    "shortQuestions": [
+      {
+        "id": "math3-27s1",
+        "year": "Expected 2027",
+        "variants": [],
+        "question": "प्रारंभिक पंक्ति संक्रिया द्वारा A = [[1, 2], [2, -1]] का व्युत्क्रम A⁻¹ ज्ञात करें।",
+        "questionEn": "Find A⁻¹ of A = [[1, 2], [2, -1]] using elementary row operations.",
+        "answerPoints": [
+          "A = IA से R₂ → R₂ - 2R₁, फिर R₂ → -R₂/5 व R₁ → R₁ - 2R₂ करने पर A⁻¹ = (1/5)[[1, 2], [2, -1]]।"
+        ],
+        "answerPointsEn": [
+          "Applying R₂→R₂-2R₁, R₂→-R₂/5, R₁→R₁-2R₂ on A=IA gives A⁻¹ = (1/5)[[1, 2], [2, -1]]."
+        ]
+      }
+    ],
+    "longQuestions": [
+      {
+        "id": "math3-27l1",
+        "year": "Expected 2027",
+        "variants": [],
+        "question": "यदि F(x) = [[cos x, -sin x, 0], [sin x, cos x, 0], [0, 0, 1]], तो सिद्ध करें कि F(x)·F(y) = F(x + y)।",
+        "questionEn": "If F(x) = [[cos x, -sin x, 0], [sin x, cos x, 0], [0, 0, 1]], prove F(x)·F(y) = F(x + y).",
+        "answerPoints": [
+          "आव्यूह गुणन करने पर प्रथम पंक्ति-प्रथम स्तंभ = cos x cos y - sin x sin y = cos(x+y), इसी प्रकार -sin(x+y) व sin(x+y) प्राप्त होकर F(x+y) सिद्ध होता है।"
+        ],
+        "answerPointsEn": [
+          "Matrix multiplication gives cos x cos y - sin x sin y = cos(x+y), -(sin x cos y + cos x sin y) = -sin(x+y), matching F(x+y) exactly."
+        ]
+      }
+    ]
+  },
+  "diagram": {
+    "title": "आव्यूह — NCERT गणित ग्राफ",
+    "caption": "आरेख 3.1: आव्यूह",
+    "svgMarkup": "<svg class=\"bio-svg\" viewBox=\"0 0 640 215\" xmlns=\"http://www.w3.org/2000/svg\"><defs><marker id=\"mArrB\" markerWidth=\"8\" markerHeight=\"8\" refX=\"6\" refY=\"3\" orient=\"auto\"><path d=\"M0,0 L7,3 L0,6 Z\" fill=\"#1d4ed8\"/></marker><marker id=\"mArrR\" markerWidth=\"8\" markerHeight=\"8\" refX=\"6\" refY=\"3\" orient=\"auto\"><path d=\"M0,0 L7,3 L0,6 Z\" fill=\"#dc2626\"/></marker><marker id=\"mArrG\" markerWidth=\"8\" markerHeight=\"8\" refX=\"6\" refY=\"3\" orient=\"auto\"><path d=\"M0,0 L7,3 L0,6 Z\" fill=\"#059669\"/></marker><marker id=\"mArrK\" markerWidth=\"8\" markerHeight=\"8\" refX=\"6\" refY=\"3\" orient=\"auto\"><path d=\"M0,0 L7,3 L0,6 Z\" fill=\"#0f172a\"/></marker></defs><rect width=\"640\" height=\"215\" fill=\"#f8fafc\" stroke=\"#cbd5e1\" stroke-width=\"1.2\" rx=\"6\"/><text x=\"320\" y=\"20\" text-anchor=\"middle\" font-size=\"13\" font-weight=\"700\" fill=\"#0f4c5c\">आव्यूह गुणन संगतता नियम: A_(m×n) · B_(n×p) = C_(m×p)</text><rect x=\"55\" y=\"68\" width=\"115\" height=\"72\" rx=\"6\" fill=\"#dbeafe\" stroke=\"#1d4ed8\" stroke-width=\"2\"/><text x=\"112\" y=\"100\" text-anchor=\"middle\" font-size=\"13\" font-weight=\"700\" fill=\"#1e3a8a\">A</text><text x=\"112\" y=\"122\" text-anchor=\"middle\" font-size=\"11.5\" font-weight=\"700\">m × <tspan fill=\"#dc2626\">n</tspan></text><text x=\"195\" y=\"110\" text-anchor=\"middle\" font-size=\"16\" font-weight=\"700\">×</text><rect x=\"220\" y=\"68\" width=\"115\" height=\"72\" rx=\"6\" fill=\"#fef3c7\" stroke=\"#d97706\" stroke-width=\"2\"/><text x=\"277\" y=\"100\" text-anchor=\"middle\" font-size=\"13\" font-weight=\"700\" fill=\"#92400e\">B</text><text x=\"277\" y=\"122\" text-anchor=\"middle\" font-size=\"11.5\" font-weight=\"700\"><tspan fill=\"#dc2626\">n</tspan> × p</text><text x=\"362\" y=\"110\" text-anchor=\"middle\" font-size=\"16\" font-weight=\"700\">=</text><rect x=\"390\" y=\"68\" width=\"190\" height=\"72\" rx=\"6\" fill=\"#dcfce7\" stroke=\"#059669\" stroke-width=\"2\"/><text x=\"485\" y=\"100\" text-anchor=\"middle\" font-size=\"13\" font-weight=\"700\" fill=\"#065f46\">C = AB</text><text x=\"485\" y=\"122\" text-anchor=\"middle\" font-size=\"11.5\" font-weight=\"700\">Order: m × p</text><text x=\"320\" y=\"176\" text-anchor=\"middle\" font-size=\"11\" font-weight=\"700\" fill=\"#dc2626\">Note: Generally AB ≠ BA | (AB)' = B'A' | (AB)⁻¹ = B⁻¹A⁻¹</text></svg>"
+  }
+}

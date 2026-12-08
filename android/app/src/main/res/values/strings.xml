@@ -1,0 +1,43 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">BSEB Topper Studio</string>
+    <string name="app_name_hi">BSEB Topper Studio</string>
+    <string name="drawer_subtitle">Class 12 · 7 Subjects Offline</string>
+    <string name="nav_dashboard">Dashboard</string>
+    <string name="nav_notes">Notes &amp; E-Books</string>
+    <string name="nav_revision">Revision</string>
+    <string name="nav_tests">Tests &amp; Sets</string>
+    <string name="btn_print_studio">Print Studio</string>
+    <string name="btn_a4_pdf">A4 PDF</string>
+    <string name="btn_settings_label">Settings</string>
+    <string name="settings_title">Settings</string>
+    <string name="scope_single">अध्याय</string>
+    <string name="scope_unit">इकाई</string>
+    <string name="scope_book">पूरी पुस्तक</string>
+    <string name="search_chapters_hint">अध्याय या इकाई खोजें...</string>
+    <string name="studio_modal_title">A4 Print Studio</string>
+    <string name="btn_print_pdf">प्रिंट / System PDF</string>
+    <string name="btn_save_silent_pdf">📥 Download A4 PDF</string>
+    <string name="btn_share_notes_pdf">📤 Share Notes PDF</string>
+    <string name="banner_install_update_ready">📦 Install Update Ready</string>
+    <string name="preset_pocket">Pocket</string>
+    <string name="preset_exam">Exam Print</string>
+    <string name="preset_large">Large Print</string>
+    <string name="col_one">1-Column</string>
+    <string name="col_two">2-Column</string>
+    <string name="col_three">3-Col (Land.)</string>
+    <string name="orient_portrait">Portrait (A4)</string>
+    <string name="orient_landscape">Landscape (A4)</string>
+    <string name="ink_full">Full Color</string>
+    <string name="ink_eco">Eco-Color</string>
+    <string name="ink_bw">Pure B&amp;W</string>
+    <string name="toggle_hide_answers">Hide Answers (Practice Worksheet Mode)</string>
+    <string name="toggle_diagrams">SVG आरेख</string>
+    <string name="toggle_tables">सारणियाँ</string>
+    <string name="theme_amoled_short">AMOLED Black</string>
+    <string name="theme_light_short">Pure White</string>
+    <string name="theme_system_short">System</string>
+    <string name="btn_check_github_updates">📦 App Update Center (APK)</string>
+    <string name="btn_download_install_apk">Download &amp; Install APK</string>
+    <string name="btn_reset_analytics">Reset Test Analytics &amp; Clear Cache</string>
+</resources>

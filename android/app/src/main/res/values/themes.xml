@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <style name="Theme.BSEBNotesStudio" parent="Theme.Material3.DayNight.NoActionBar">
+        <item name="colorPrimary">@color/brand_topbar</item>
+        <item name="colorOnPrimary">@color/pure_white</item>
+        <item name="colorSecondary">@color/brand_teal</item>
+        <item name="android:windowBackground">@color/surface_light_alt</item>
+        <item name="android:statusBarColor">@color/brand_topbar</item>
+        <item name="android:navigationBarColor">@color/pure_white</item>
+    </style>
+</resources>

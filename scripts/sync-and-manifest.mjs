@@ -1,0 +1,230 @@
+#!/usr/bin/env node
+import crypto from 'node:crypto';
+import fs from 'node:fs';
+import path from 'node:path';
+
+const ROOT = process.cwd();
+const ASSETS_DIR = path.join(ROOT, 'android', 'app', 'src', 'main', 'assets');
+const ANDROID_NOTES_DIR = path.join(ASSETS_DIR, 'notes_data');
+const PUBLIC_NOTES_DIR = path.join(ROOT, 'public', 'notes_data');
+const MANIFEST_PATH = path.join(ROOT, 'ota_manifest.json');
+const PUBLIC_MANIFEST_PATH = path.join(ROOT, 'public', 'ota_manifest.json');
+const CHECK_ONLY = process.argv.includes('--check');
+
+const SUBJECT_IDS = ['biology', 'physics', 'chemistry', 'mathematics', 'hindi', 'english', 'urdu'];
+const HUNDRED_MARK_SUBJECTS = new Set(['mathematics', 'hindi', 'english', 'urdu']);
+const OTA_ALLOWED_EXT = new Set(['.json', '.html', '.js', '.css', '.woff2', '.ttf']);
+
+function sha256File(filePath) {
+  const buf = fs.readFileSync(filePath);
+  return {
+    sha256: crypto.createHash('sha256').update(buf).digest('hex'),
+    size: buf.length,
+  };
+}
+
+function walkFiles(dir, baseDir = dir, out = []) {
+  if (!fs.existsSync(dir)) return out;
+  for (const entry of fs.readdirSync(dir, { withFileTypes: true })) {
+    const full = path.join(dir, entry.name);
+    if (entry.isDirectory()) {
+      walkFiles(full, baseDir, out);
+    } else if (entry.isFile()) {
+      out.push(path.relative(baseDir, full).replace(/\\/g, '/'));
+    }
+  }
+  return out.sort();
+}
+
+function fail(msg) {
+  console.error(`[sync-and-manifest] ERROR: ${msg}`);
+  process.exit(1);
+}
+
+function verifyCoreAssets() {
+  const portalPath = path.join(ASSETS_DIR, 'exam_portal.html');
+  if (!fs.existsSync(portalPath) || fs.statSync(portalPath).size < 1024) {
+    fail('Missing or empty android/app/src/main/assets/exam_portal.html');
+  }
+  const urduFontPath = path.join(ASSETS_DIR, 'fonts', 'NotoNastaliqUrdu.ttf');
+  if (!fs.existsSync(urduFontPath) || fs.statSync(urduFontPath).size < 1024) {
+    fail('Missing or empty android/app/src/main/assets/fonts/NotoNastaliqUrdu.ttf');
+  }
+  const subjectsIndexPath = path.join(ANDROID_NOTES_DIR, 'subjects_index.json');
+  if (!fs.existsSync(subjectsIndexPath)) {
+    fail('Missing notes_data/subjects_index.json');
+  }
+  const idx = JSON.parse(fs.readFileSync(subjectsIndexPath, 'utf8'));
+  const subjectsArr = Array.isArray(idx) ? idx : idx.subjects || [];
+  const foundIds = new Set(subjectsArr.map((s) => s.id || s.i));
+  for (const sid of SUBJECT_IDS) {
+    if (!foundIds.has(sid)) fail(`Subject '${sid}' missing from subjects_index.json`);
+    const bankPath = path.join(ANDROID_NOTES_DIR, 'practice_bank', `${sid}.json`);
+    if (!fs.existsSync(bankPath)) fail(`Missing practice_bank/${sid}.json`);
+    const modelPath = path.join(ANDROID_NOTES_DIR, 'model_papers', `${sid}.json`);
+    if (!fs.existsSync(modelPath)) fail(`Missing model_papers/${sid}.json`);
+
+    const papers = JSON.parse(fs.readFileSync(modelPath, 'utf8'));
+    if (!Array.isArray(papers) || papers.length < 9) {
+      fail(`model_papers/${sid}.json expected >= 9 papers, found ${Array.isArray(papers) ? papers.length : 0}`);
+    }
+    const is100 = HUNDRED_MARK_SUBJECTS.has(sid);
+    const expMcq = is100 ? 100 : 70;
+    const expShort = is100 ? 30 : 20;
+    const expLong = is100 ? 8 : 6;
+    const expCap = is100 ? 50 : 35;
+    for (const p of papers) {
+      if ((p.mcqs || []).length !== expMcq) {
+        fail(`${p.id}: expected ${expMcq} MCQs, found ${(p.mcqs || []).length}`);
+      }
+      if ((p.shortQuestions || []).length !== expShort) {
+        fail(`${p.id}: expected ${expShort} 2M shorts, found ${(p.shortQuestions || []).length}`);
+      }
+      if ((p.longQuestions || []).length !== expLong) {
+        fail(`${p.id}: expected ${expLong} 5M longs, found ${(p.longQuestions || []).length}`);
+      }
+      if (p.mcqChoiceCap !== expCap || p.durationMinutes !== 195) {
+        fail(`${p.id}: invalid choice cap (${p.mcqChoiceCap}) or duration (${p.durationMinutes})`);
+      }
+    }
+  }
+}
+
+function syncOrCheckPublicNotes() {
+  const androidFiles = walkFiles(ANDROID_NOTES_DIR);
+  const androidSet = new Set(androidFiles);
+  let copied = 0;
+  let removed = 0;
+
+  if (!CHECK_ONLY && !fs.existsSync(PUBLIC_NOTES_DIR)) {
+    fs.mkdirSync(PUBLIC_NOTES_DIR, { recursive: true });
+  }
+
+  for (const rel of androidFiles) {
+    const src = path.join(ANDROID_NOTES_DIR, rel);
+    const dst = path.join(PUBLIC_NOTES_DIR, rel);
+    const srcInfo = sha256File(src);
+    if (!fs.existsSync(dst) || sha256File(dst).sha256 !== srcInfo.sha256) {
+      if (CHECK_ONLY) {
+        fail(`public/notes_data/${rel} is out of sync with android assets. Run: npm run sync:android`);
+      }
+      fs.mkdirSync(path.dirname(dst), { recursive: true });
+      fs.copyFileSync(src, dst);
+      copied++;
+    }
+  }
+
+  const publicFiles = walkFiles(PUBLIC_NOTES_DIR);
+  for (const rel of publicFiles) {
+    if (!androidSet.has(rel)) {
+      if (CHECK_ONLY) {
+        fail(`Stale file public/notes_data/${rel} not present in android assets. Run: npm run sync:android`);
+      }
+      fs.unlinkSync(path.join(PUBLIC_NOTES_DIR, rel));
+      removed++;
+    }
+  }
+
+  return { total: androidFiles.length, copied, removed };
+}
+
+function buildManifestFiles() {
+  const candidates = ['exam_portal.html'];
+  for (const rel of walkFiles(ANDROID_NOTES_DIR)) {
+    candidates.push(`notes_data/${rel}`);
+  }
+  const files = [];
+  for (const relPath of candidates.sort()) {
+    const ext = path.extname(relPath).toLowerCase();
+    if (!OTA_ALLOWED_EXT.has(ext)) continue;
+    const full = path.join(ASSETS_DIR, relPath);
+    const { sha256, size } = sha256File(full);
+    files.push({
+      path: relPath,
+      sourcePath: `android/app/src/main/assets/${relPath}`,
+      sha256,
+      size,
+    });
+  }
+  return files;
+}
+
+function syncOrCheckOtaManifest() {
+  const freshFiles = buildManifestFiles();
+  let existing = null;
+  if (fs.existsSync(MANIFEST_PATH)) {
+    try {
+      existing = JSON.parse(fs.readFileSync(MANIFEST_PATH, 'utf8'));
+    } catch {
+      existing = null;
+    }
+  }
+
+  if (CHECK_ONLY) {
+    if (!existing || !Array.isArray(existing.files)) {
+      fail('ota_manifest.json is missing or invalid. Run: npm run sync:android');
+    }
+    if (existing.files.length !== freshFiles.length) {
+      fail(`ota_manifest.json fileCount mismatch (${existing.files.length} vs ${freshFiles.length}). Run: npm run sync:android`);
+    }
+    const existingByPath = new Map(existing.files.map((f) => [f.path, f]));
+    for (const f of freshFiles) {
+      const prev = existingByPath.get(f.path);
+      if (!prev || prev.sha256 !== f.sha256 || prev.size !== f.size) {
+        fail(`ota_manifest.json out of date for ${f.path}. Run: npm run sync:android`);
+      }
+    }
+    if (!fs.existsSync(PUBLIC_MANIFEST_PATH) || sha256File(PUBLIC_MANIFEST_PATH).sha256 !== sha256File(MANIFEST_PATH).sha256) {
+      fail('public/ota_manifest.json is missing or out of sync with ota_manifest.json. Run: npm run sync:android');
+    }
+    return { bundleVersion: existing.bundleVersion, fileCount: freshFiles.length, changed: false };
+  }
+
+  // Determine whether file hashes changed relative to existing manifest
+  let changed = !existing || !Array.isArray(existing.files) || existing.files.length !== freshFiles.length;
+  if (!changed) {
+    const prevMap = new Map(existing.files.map((f) => [f.path, f.sha256]));
+    for (const f of freshFiles) {
+      if (prevMap.get(f.path) !== f.sha256) {
+        changed = true;
+        break;
+      }
+    }
+  }
+
+  let nextVersion = existing?.bundleVersion || '2026.12.07-1';
+  if (changed) {
+    const m = /^(\d{4}\.\d{2}\.\d{2})-(\d+)$/.exec(String(existing?.bundleVersion || ''));
+    const today = new Date().toISOString().slice(0, 10).replace(/-/g, '.');
+    if (m && m[1] === today) {
+      nextVersion = `${today}-${Number(m[2]) + 1}`;
+    } else if (m) {
+      nextVersion = `${m[1]}-${Number(m[2]) + 1}`;
+    } else {
+      nextVersion = `${today}-1`;
+    }
+  }
+
+  const manifest = {
+    bundleVersion: nextVersion,
+    generatedAt: new Date().toISOString().replace(/\.\d{3}Z$/, 'Z'),
+    repo: 'tanveer97082/Bihar-board-notes-pro',
+    branch: 'main',
+    fileCount: freshFiles.length,
+    files: freshFiles,
+  };
+
+  const serialized = `${JSON.stringify(manifest, null, 2)}\n`;
+  fs.writeFileSync(MANIFEST_PATH, serialized, 'utf8');
+  fs.mkdirSync(path.dirname(PUBLIC_MANIFEST_PATH), { recursive: true });
+  fs.writeFileSync(PUBLIC_MANIFEST_PATH, serialized, 'utf8');
+  return { bundleVersion: nextVersion, fileCount: freshFiles.length, changed };
+}
+
+verifyCoreAssets();
+const syncStats = syncOrCheckPublicNotes();
+const manifestStats = syncOrCheckOtaManifest();
+
+console.log(
+  `[sync-and-manifest] ${CHECK_ONLY ? 'CHECK PASSED' : 'SYNC COMPLETE'} | notes_data=${syncStats.total} files (copied=${syncStats.copied}, removed=${syncStats.removed}) | ota_manifest v${manifestStats.bundleVersion} (${manifestStats.fileCount} entries)`
+);

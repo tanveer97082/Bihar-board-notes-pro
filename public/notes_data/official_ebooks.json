@@ -1,0 +1,126 @@
+{
+  "version": "2027.1",
+  "subjects": {
+    "biology": {
+      "bookTitleHi": "NCERT जीव विज्ञान (कक्षा 12) + BSEB पाठ्यक्रम",
+      "bookTitleEn": "NCERT Biology (Class 12) + BSEB Syllabus",
+      "chapters": [
+        { "ch": 1, "titleHi": "जीवों में जनन", "titleEn": "Reproduction in Organisms", "bsebRationalized": true, "urlHi": "https://ncert.nic.in/textbook/pdf/lhbo101.pdf", "urlEn": "https://ncert.nic.in/textbook/pdf/lebo101.pdf" },
+        { "ch": 2, "titleHi": "पुष्पी पादपों में लैंगिक जनन", "titleEn": "Sexual Reproduction in Flowering Plants", "bsebRationalized": false, "urlHi": "https://ncert.nic.in/textbook/pdf/lhbo101.pdf", "urlEn": "https://ncert.nic.in/textbook/pdf/lebo101.pdf" },
+        { "ch": 3, "titleHi": "मानव जनन", "titleEn": "Human Reproduction", "bsebRationalized": false, "urlHi": "https://ncert.nic.in/textbook/pdf/lhbo102.pdf", "urlEn": "https://ncert.nic.in/textbook/pdf/lebo102.pdf" },
+        { "ch": 4, "titleHi": "जनन स्वास्थ्य", "titleEn": "Reproductive Health", "bsebRationalized": false, "urlHi": "https://ncert.nic.in/textbook/pdf/lhbo103.pdf", "urlEn": "https://ncert.nic.in/textbook/pdf/lebo103.pdf" },
+        { "ch": 5, "titleHi": "वंशागति तथा विविधता के सिद्धांत", "titleEn": "Principles of Inheritance and Variation", "bsebRationalized": false, "urlHi": "https://ncert.nic.in/textbook/pdf/lhbo104.pdf", "urlEn": "https://ncert.nic.in/textbook/pdf/lebo104.pdf" },
+        { "ch": 6, "titleHi": "वंशागति के आणविक आधार", "titleEn": "Molecular Basis of Inheritance", "bsebRationalized": false, "urlHi": "https://ncert.nic.in/textbook/pdf/lhbo105.pdf", "urlEn": "https://ncert.nic.in/textbook/pdf/lebo105.pdf" },
+        { "ch": 7, "titleHi": "विकास", "titleEn": "Evolution", "bsebRationalized": false, "urlHi": "https://ncert.nic.in/textbook/pdf/lhbo106.pdf", "urlEn": "https://ncert.nic.in/textbook/pdf/lebo106.pdf" },
+        { "ch": 8, "titleHi": "मानव स्वास्थ्य तथा रोग", "titleEn": "Human Health and Disease", "bsebRationalized": false, "urlHi": "https://ncert.nic.in/textbook/pdf/lhbo107.pdf", "urlEn": "https://ncert.nic.in/textbook/pdf/lebo107.pdf" },
+        { "ch": 9, "titleHi": "खाद्य उत्पादन में वृद्धि की कार्यनीति", "titleEn": "Strategies for Enhancement in Food Production", "bsebRationalized": true, "urlHi": "https://ncert.nic.in/textbook/pdf/lhbo108.pdf", "urlEn": "https://ncert.nic.in/textbook/pdf/lebo108.pdf" },
+        { "ch": 10, "titleHi": "मानव कल्याण में सूक्ष्मजीव", "titleEn": "Microbes in Human Welfare", "bsebRationalized": false, "urlHi": "https://ncert.nic.in/textbook/pdf/lhbo108.pdf", "urlEn": "https://ncert.nic.in/textbook/pdf/lebo108.pdf" },
+        { "ch": 11, "titleHi": "जैव प्रौद्योगिकी — सिद्धांत व प्रक्रम", "titleEn": "Biotechnology: Principles and Processes", "bsebRationalized": false, "urlHi": "https://ncert.nic.in/textbook/pdf/lhbo109.pdf", "urlEn": "https://ncert.nic.in/textbook/pdf/lebo109.pdf" },
+        { "ch": 12, "titleHi": "जैव प्रौद्योगिकी एवं उसके उपयोग", "titleEn": "Biotechnology and Its Applications", "bsebRationalized": false, "urlHi": "https://ncert.nic.in/textbook/pdf/lhbo110.pdf", "urlEn": "https://ncert.nic.in/textbook/pdf/lebo110.pdf" },
+        { "ch": 13, "titleHi": "जीव और समष्टियाँ", "titleEn": "Organisms and Populations", "bsebRationalized": false, "urlHi": "https://ncert.nic.in/textbook/pdf/lhbo111.pdf", "urlEn": "https://ncert.nic.in/textbook/pdf/lebo111.pdf" },
+        { "ch": 14, "titleHi": "पारितंत्र", "titleEn": "Ecosystem", "bsebRationalized": false, "urlHi": "https://ncert.nic.in/textbook/pdf/lhbo112.pdf", "urlEn": "https://ncert.nic.in/textbook/pdf/lebo112.pdf" },
+        { "ch": 15, "titleHi": "जैव-विविधता एवं संरक्षण", "titleEn": "Biodiversity and Conservation", "bsebRationalized": false, "urlHi": "https://ncert.nic.in/textbook/pdf/lhbo113.pdf", "urlEn": "https://ncert.nic.in/textbook/pdf/lebo113.pdf" },
+        { "ch": 16, "titleHi": "पर्यावरण के मुद्दे", "titleEn": "Environmental Issues", "bsebRationalized": true, "urlHi": "https://ncert.nic.in/textbook/pdf/lhbo113.pdf", "urlEn": "https://ncert.nic.in/textbook/pdf/lebo113.pdf" }
+      ]
+    },
+    "physics": {
+      "bookTitleHi": "NCERT भौतिकी भाग 1 व 2 (कक्षा 12) + BSEB पाठ्यक्रम",
+      "bookTitleEn": "NCERT Physics Part 1 & 2 (Class 12) + BSEB Syllabus",
+      "chapters": [
+        { "ch": 1, "titleHi": "वैद्युत आवेश तथा क्षेत्र", "titleEn": "Electric Charges and Fields", "bsebRationalized": false, "urlHi": "https://ncert.nic.in/textbook/pdf/lhph101.pdf", "urlEn": "https://ncert.nic.in/textbook/pdf/leph101.pdf" },
+        { "ch": 2, "titleHi": "स्थिरवैद्युत विभव तथा धारिता", "titleEn": "Electrostatic Potential and Capacitance", "bsebRationalized": false, "urlHi": "https://ncert.nic.in/textbook/pdf/lhph102.pdf", "urlEn": "https://ncert.nic.in/textbook/pdf/leph102.pdf" },
+        { "ch": 3, "titleHi": "विद्युत धारा", "titleEn": "Current Electricity", "bsebRationalized": false, "urlHi": "https://ncert.nic.in/textbook/pdf/lhph103.pdf", "urlEn": "https://ncert.nic.in/textbook/pdf/leph103.pdf" },
+        { "ch": 4, "titleHi": "गतिमान आवेश और चुंबकत्व", "titleEn": "Moving Charges and Magnetism", "bsebRationalized": false, "urlHi": "https://ncert.nic.in/textbook/pdf/lhph104.pdf", "urlEn": "https://ncert.nic.in/textbook/pdf/leph104.pdf" },
+        { "ch": 5, "titleHi": "चुंबकत्व एवं द्रव्य", "titleEn": "Magnetism and Matter", "bsebRationalized": false, "urlHi": "https://ncert.nic.in/textbook/pdf/lhph105.pdf", "urlEn": "https://ncert.nic.in/textbook/pdf/leph105.pdf" },
+        { "ch": 6, "titleHi": "वैद्युतचुंबकीय प्रेरण", "titleEn": "Electromagnetic Induction", "bsebRationalized": false, "urlHi": "https://ncert.nic.in/textbook/pdf/lhph106.pdf", "urlEn": "https://ncert.nic.in/textbook/pdf/leph106.pdf" },
+        { "ch": 7, "titleHi": "प्रत्यावर्ती धारा", "titleEn": "Alternating Current", "bsebRationalized": false, "urlHi": "https://ncert.nic.in/textbook/pdf/lhph107.pdf", "urlEn": "https://ncert.nic.in/textbook/pdf/leph107.pdf" },
+        { "ch": 8, "titleHi": "वैद्युतचुंबकीय तरंगें", "titleEn": "Electromagnetic Waves", "bsebRationalized": false, "urlHi": "https://ncert.nic.in/textbook/pdf/lhph108.pdf", "urlEn": "https://ncert.nic.in/textbook/pdf/leph108.pdf" },
+        { "ch": 9, "titleHi": "किरण प्रकाशिकी एवं प्रकाशिक यंत्र", "titleEn": "Ray Optics and Optical Instruments", "bsebRationalized": false, "urlHi": "https://ncert.nic.in/textbook/pdf/lhph201.pdf", "urlEn": "https://ncert.nic.in/textbook/pdf/leph201.pdf" },
+        { "ch": 10, "titleHi": "तरंग-प्रकाशिकी", "titleEn": "Wave Optics", "bsebRationalized": false, "urlHi": "https://ncert.nic.in/textbook/pdf/lhph202.pdf", "urlEn": "https://ncert.nic.in/textbook/pdf/leph202.pdf" },
+        { "ch": 11, "titleHi": "विकिरण तथा द्रव्य की द्वैत प्रकृति", "titleEn": "Dual Nature of Radiation and Matter", "bsebRationalized": false, "urlHi": "https://ncert.nic.in/textbook/pdf/lhph203.pdf", "urlEn": "https://ncert.nic.in/textbook/pdf/leph203.pdf" },
+        { "ch": 12, "titleHi": "परमाणु", "titleEn": "Atoms", "bsebRationalized": false, "urlHi": "https://ncert.nic.in/textbook/pdf/lhph204.pdf", "urlEn": "https://ncert.nic.in/textbook/pdf/leph204.pdf" },
+        { "ch": 13, "titleHi": "नाभिक", "titleEn": "Nuclei", "bsebRationalized": false, "urlHi": "https://ncert.nic.in/textbook/pdf/lhph205.pdf", "urlEn": "https://ncert.nic.in/textbook/pdf/leph205.pdf" },
+        { "ch": 14, "titleHi": "अर्धचालक इलेक्ट्रॉनिकी — पदार्थ, युक्तियाँ तथा सरल परिपथ", "titleEn": "Semiconductor Electronics: Materials, Devices & Simple Circuits", "bsebRationalized": false, "urlHi": "https://ncert.nic.in/textbook/pdf/lhph206.pdf", "urlEn": "https://ncert.nic.in/textbook/pdf/leph206.pdf" },
+        { "ch": 15, "titleHi": "संचार व्यवस्था", "titleEn": "Communication Systems", "bsebRationalized": true, "urlHi": "https://ncert.nic.in/textbook/pdf/lhph206.pdf", "urlEn": "https://ncert.nic.in/textbook/pdf/leph206.pdf" }
+      ]
+    },
+    "chemistry": {
+      "bookTitleHi": "NCERT रसायन विज्ञान भाग 1 व 2 (कक्षा 12) + BSEB पाठ्यक्रम",
+      "bookTitleEn": "NCERT Chemistry Part 1 & 2 (Class 12) + BSEB Syllabus",
+      "chapters": [
+        { "ch": 1, "titleHi": "ठोस अवस्था", "titleEn": "The Solid State", "bsebRationalized": true, "urlHi": "https://ncert.nic.in/textbook/pdf/lhch101.pdf", "urlEn": "https://ncert.nic.in/textbook/pdf/lech101.pdf" },
+        { "ch": 2, "titleHi": "विलयन", "titleEn": "Solutions", "bsebRationalized": false, "urlHi": "https://ncert.nic.in/textbook/pdf/lhch101.pdf", "urlEn": "https://ncert.nic.in/textbook/pdf/lech101.pdf" },
+        { "ch": 3, "titleHi": "वैद्युतरसायन", "titleEn": "Electrochemistry", "bsebRationalized": false, "urlHi": "https://ncert.nic.in/textbook/pdf/lhch102.pdf", "urlEn": "https://ncert.nic.in/textbook/pdf/lech102.pdf" },
+        { "ch": 4, "titleHi": "रासायनिक बलगतिकी", "titleEn": "Chemical Kinetics", "bsebRationalized": false, "urlHi": "https://ncert.nic.in/textbook/pdf/lhch103.pdf", "urlEn": "https://ncert.nic.in/textbook/pdf/lech103.pdf" },
+        { "ch": 5, "titleHi": "पृष्ठ रसायन", "titleEn": "Surface Chemistry", "bsebRationalized": true, "urlHi": "https://ncert.nic.in/textbook/pdf/lhch103.pdf", "urlEn": "https://ncert.nic.in/textbook/pdf/lech103.pdf" },
+        { "ch": 6, "titleHi": "तत्वों के निष्कर्षण के सिद्धांत एवं प्रक्रम", "titleEn": "General Principles and Processes of Isolation of Elements", "bsebRationalized": true, "urlHi": "https://ncert.nic.in/textbook/pdf/lhch104.pdf", "urlEn": "https://ncert.nic.in/textbook/pdf/lech104.pdf" },
+        { "ch": 7, "titleHi": "p-ब्लॉक के तत्व", "titleEn": "The p-Block Elements", "bsebRationalized": true, "urlHi": "https://ncert.nic.in/textbook/pdf/lhch104.pdf", "urlEn": "https://ncert.nic.in/textbook/pdf/lech104.pdf" },
+        { "ch": 8, "titleHi": "d एवं f ब्लॉक के तत्व", "titleEn": "The d- and f-Block Elements", "bsebRationalized": false, "urlHi": "https://ncert.nic.in/textbook/pdf/lhch104.pdf", "urlEn": "https://ncert.nic.in/textbook/pdf/lech104.pdf" },
+        { "ch": 9, "titleHi": "उपसहसंयोजन यौगिक", "titleEn": "Coordination Compounds", "bsebRationalized": false, "urlHi": "https://ncert.nic.in/textbook/pdf/lhch105.pdf", "urlEn": "https://ncert.nic.in/textbook/pdf/lech105.pdf" },
+        { "ch": 10, "titleHi": "हैलोऐल्केन तथा हैलोऐरीन", "titleEn": "Haloalkanes and Haloarenes", "bsebRationalized": false, "urlHi": "https://ncert.nic.in/textbook/pdf/lhch201.pdf", "urlEn": "https://ncert.nic.in/textbook/pdf/lech201.pdf" },
+        { "ch": 11, "titleHi": "ऐल्कोहॉल, फ़ीनॉल एवं ईथर", "titleEn": "Alcohols, Phenols and Ethers", "bsebRationalized": false, "urlHi": "https://ncert.nic.in/textbook/pdf/lhch202.pdf", "urlEn": "https://ncert.nic.in/textbook/pdf/lech202.pdf" },
+        { "ch": 12, "titleHi": "ऐल्डिहाइड, कीटोन एवं कार्बोक्सिलिक अम्ल", "titleEn": "Aldehydes, Ketones and Carboxylic Acids", "bsebRationalized": false, "urlHi": "https://ncert.nic.in/textbook/pdf/lhch203.pdf", "urlEn": "https://ncert.nic.in/textbook/pdf/lech203.pdf" },
+        { "ch": 13, "titleHi": "ऐमीन", "titleEn": "Amines", "bsebRationalized": false, "urlHi": "https://ncert.nic.in/textbook/pdf/lhch204.pdf", "urlEn": "https://ncert.nic.in/textbook/pdf/lech204.pdf" },
+        { "ch": 14, "titleHi": "जैव-अणु", "titleEn": "Biomolecules", "bsebRationalized": false, "urlHi": "https://ncert.nic.in/textbook/pdf/lhch205.pdf", "urlEn": "https://ncert.nic.in/textbook/pdf/lech205.pdf" },
+        { "ch": 15, "titleHi": "बहुलक", "titleEn": "Polymers", "bsebRationalized": true, "urlHi": "https://ncert.nic.in/textbook/pdf/lhch205.pdf", "urlEn": "https://ncert.nic.in/textbook/pdf/lech205.pdf" },
+        { "ch": 16, "titleHi": "दैनिक जीवन में रसायन", "titleEn": "Chemistry in Everyday Life", "bsebRationalized": true, "urlHi": "https://ncert.nic.in/textbook/pdf/lhch205.pdf", "urlEn": "https://ncert.nic.in/textbook/pdf/lech205.pdf" }
+      ]
+    },
+    "mathematics": {
+      "bookTitleHi": "NCERT गणित भाग 1 व 2 (कक्षा 12) + BSEB पाठ्यक्रम",
+      "bookTitleEn": "NCERT Mathematics Part 1 & 2 (Class 12) + BSEB Syllabus",
+      "chapters": [
+        { "ch": 1, "titleHi": "संबंध एवं फलन", "titleEn": "Relations and Functions", "bsebRationalized": false, "urlHi": "https://ncert.nic.in/textbook/pdf/lhmh101.pdf", "urlEn": "https://ncert.nic.in/textbook/pdf/lemh101.pdf" },
+        { "ch": 2, "titleHi": "प्रतिलोम त्रिकोणमितीय फलन", "titleEn": "Inverse Trigonometric Functions", "bsebRationalized": false, "urlHi": "https://ncert.nic.in/textbook/pdf/lhmh102.pdf", "urlEn": "https://ncert.nic.in/textbook/pdf/lemh102.pdf" },
+        { "ch": 3, "titleHi": "आव्यूह", "titleEn": "Matrices", "bsebRationalized": false, "urlHi": "https://ncert.nic.in/textbook/pdf/lhmh103.pdf", "urlEn": "https://ncert.nic.in/textbook/pdf/lemh103.pdf" },
+        { "ch": 4, "titleHi": "सारणिक", "titleEn": "Determinants", "bsebRationalized": false, "urlHi": "https://ncert.nic.in/textbook/pdf/lhmh104.pdf", "urlEn": "https://ncert.nic.in/textbook/pdf/lemh104.pdf" },
+        { "ch": 5, "titleHi": "सांतत्य तथा अवकलनीयता", "titleEn": "Continuity and Differentiability", "bsebRationalized": false, "urlHi": "https://ncert.nic.in/textbook/pdf/lhmh105.pdf", "urlEn": "https://ncert.nic.in/textbook/pdf/lemh105.pdf" },
+        { "ch": 6, "titleHi": "अवकलज के अनुप्रयोग", "titleEn": "Application of Derivatives", "bsebRationalized": false, "urlHi": "https://ncert.nic.in/textbook/pdf/lhmh106.pdf", "urlEn": "https://ncert.nic.in/textbook/pdf/lemh106.pdf" },
+        { "ch": 7, "titleHi": "समाकलन", "titleEn": "Integrals", "bsebRationalized": false, "urlHi": "https://ncert.nic.in/textbook/pdf/lhmh201.pdf", "urlEn": "https://ncert.nic.in/textbook/pdf/lemh201.pdf" },
+        { "ch": 8, "titleHi": "समाकलनों के अनुप्रयोग", "titleEn": "Application of Integrals", "bsebRationalized": false, "urlHi": "https://ncert.nic.in/textbook/pdf/lhmh202.pdf", "urlEn": "https://ncert.nic.in/textbook/pdf/lemh202.pdf" },
+        { "ch": 9, "titleHi": "अवकल समीकरण", "titleEn": "Differential Equations", "bsebRationalized": false, "urlHi": "https://ncert.nic.in/textbook/pdf/lhmh203.pdf", "urlEn": "https://ncert.nic.in/textbook/pdf/lemh203.pdf" },
+        { "ch": 10, "titleHi": "सदिश बीजगणित", "titleEn": "Vector Algebra", "bsebRationalized": false, "urlHi": "https://ncert.nic.in/textbook/pdf/lhmh204.pdf", "urlEn": "https://ncert.nic.in/textbook/pdf/lemh204.pdf" },
+        { "ch": 11, "titleHi": "त्रि-विमीय ज्यामिति", "titleEn": "Three Dimensional Geometry", "bsebRationalized": false, "urlHi": "https://ncert.nic.in/textbook/pdf/lhmh205.pdf", "urlEn": "https://ncert.nic.in/textbook/pdf/lemh205.pdf" },
+        { "ch": 12, "titleHi": "रैखिक प्रोग्रामन", "titleEn": "Linear Programming", "bsebRationalized": false, "urlHi": "https://ncert.nic.in/textbook/pdf/lhmh206.pdf", "urlEn": "https://ncert.nic.in/textbook/pdf/lemh206.pdf" },
+        { "ch": 13, "titleHi": "प्रायिकता", "titleEn": "Probability", "bsebRationalized": false, "urlHi": "https://ncert.nic.in/textbook/pdf/lhmh207.pdf", "urlEn": "https://ncert.nic.in/textbook/pdf/lemh207.pdf" },
+        { "ch": 14, "titleHi": "द्वि-आधारी संक्रियाएँ एवं समतल (BSEB विशेष)", "titleEn": "Binary Operations & Planes (BSEB Syllabus)", "bsebRationalized": true, "urlHi": "https://ncert.nic.in/textbook/pdf/lhmh101.pdf", "urlEn": "https://ncert.nic.in/textbook/pdf/lemh101.pdf" }
+      ]
+    },
+    "hindi": {
+      "bookTitleHi": "BSEB दिगंत भाग-2 (कक्षा 12 हिंदी)",
+      "bookTitleEn": "BSEB Digant Bhag-2 (Class 12 Hindi)",
+      "chapters": [
+        { "ch": 1, "titleHi": "गद्य खंड — बातचीत से अर्धनारीश्वर", "titleEn": "Prose Section I (Batchit to Ardhanarishwar)", "bsebRationalized": false, "urlHi": "https://ncert.nic.in/textbook/pdf/lhah101.pdf", "urlEn": "https://ncert.nic.in/textbook/pdf/lhah101.pdf" },
+        { "ch": 2, "titleHi": "गद्य खंड — रोज़ से शिक्षा", "titleEn": "Prose Section II (Roz to Shiksha)", "bsebRationalized": false, "urlHi": "https://ncert.nic.in/textbook/pdf/lhah102.pdf", "urlEn": "https://ncert.nic.in/textbook/pdf/lhah102.pdf" },
+        { "ch": 3, "titleHi": "काव्य खंड — कड़बक से छप्पय", "titleEn": "Poetry Section I (Karbak to Chhappay)", "bsebRationalized": false, "urlHi": "https://ncert.nic.in/textbook/pdf/lhah103.pdf", "urlEn": "https://ncert.nic.in/textbook/pdf/lhah103.pdf" },
+        { "ch": 4, "titleHi": "काव्य खंड — कवित्त से गाँव का घर", "titleEn": "Poetry Section II (Kavitt to Gaon Ka Ghar)", "bsebRationalized": false, "urlHi": "https://ncert.nic.in/textbook/pdf/lhah104.pdf", "urlEn": "https://ncert.nic.in/textbook/pdf/lhah104.pdf" },
+        { "ch": 5, "titleHi": "प्रतिपूर्ति — रस्सी का टुकड़ा, क्लर्क की मौत, पेशगी", "titleEn": "Supplementary Reader (Pratipurti)", "bsebRationalized": true, "urlHi": "https://ncert.nic.in/textbook/pdf/lhah105.pdf", "urlEn": "https://ncert.nic.in/textbook/pdf/lhah105.pdf" },
+        { "ch": 6, "titleHi": "हिंदी व्याकरण, निबंध एवं पत्र लेखन", "titleEn": "Hindi Grammar, Essay & Letter Writing", "bsebRationalized": false, "urlHi": "https://ncert.nic.in/textbook/pdf/lhah106.pdf", "urlEn": "https://ncert.nic.in/textbook/pdf/lhah106.pdf" }
+      ]
+    },
+    "english": {
+      "bookTitleHi": "BSEB Rainbow Part-2 & Story of English (कक्षा 12)",
+      "bookTitleEn": "BSEB Rainbow Part-2 & Story of English (Class 12)",
+      "chapters": [
+        { "ch": 1, "titleHi": "Prose Part I — Indian Civilization to Ideas That Have Helped Mankind", "titleEn": "Prose Part I — Indian Civilization to Ideas That Have Helped Mankind", "bsebRationalized": false, "urlHi": "https://ncert.nic.in/textbook/pdf/lefl101.pdf", "urlEn": "https://ncert.nic.in/textbook/pdf/lefl101.pdf" },
+        { "ch": 2, "titleHi": "Prose Part II — The Artist to A Marriage Proposal", "titleEn": "Prose Part II — The Artist to A Marriage Proposal", "bsebRationalized": false, "urlHi": "https://ncert.nic.in/textbook/pdf/lefl102.pdf", "urlEn": "https://ncert.nic.in/textbook/pdf/lefl102.pdf" },
+        { "ch": 3, "titleHi": "Poetry Part I — Sweetest Love to Ode to Autumn", "titleEn": "Poetry Part I — Sweetest Love to Ode to Autumn", "bsebRationalized": false, "urlHi": "https://ncert.nic.in/textbook/pdf/lefl111.pdf", "urlEn": "https://ncert.nic.in/textbook/pdf/lefl111.pdf" },
+        { "ch": 4, "titleHi": "Poetry Part II — An Epitaph to My Grandmother's House", "titleEn": "Poetry Part II — An Epitaph to My Grandmother's House", "bsebRationalized": false, "urlHi": "https://ncert.nic.in/textbook/pdf/lefl112.pdf", "urlEn": "https://ncert.nic.in/textbook/pdf/lefl112.pdf" },
+        { "ch": 5, "titleHi": "Story of English — Old, Middle & Modern English", "titleEn": "Story of English — Old, Middle & Modern English", "bsebRationalized": true, "urlHi": "https://ncert.nic.in/textbook/pdf/lefl103.pdf", "urlEn": "https://ncert.nic.in/textbook/pdf/lefl103.pdf" },
+        { "ch": 6, "titleHi": "English Grammar, Precis & Composition", "titleEn": "English Grammar, Precis & Composition", "bsebRationalized": false, "urlHi": "https://ncert.nic.in/textbook/pdf/lefl104.pdf", "urlEn": "https://ncert.nic.in/textbook/pdf/lefl104.pdf" }
+      ]
+    },
+    "urdu": {
+      "bookTitleHi": "BSEB कहकशाँ भाग-2 (कक्षा 12 उर्दू)",
+      "bookTitleEn": "BSEB Kahkashan Part-2 (Class 12 Urdu)",
+      "chapters": [
+        { "ch": 1, "titleHi": "نثر حصہ اوّل — نظیر احمد کی کہانی تا مٹی کا تیل", "titleEn": "Prose Part I — Nazir Ahmad Ki Kahani to Mitti Ka Tel", "bsebRationalized": false, "urlHi": "https://ncert.nic.in/textbook/pdf/lugr101.pdf", "urlEn": "https://ncert.nic.in/textbook/pdf/lugr101.pdf" },
+        { "ch": 2, "titleHi": "نثر حصہ دوم — افسانے، خاکے اور خطوط", "titleEn": "Prose Part II — Afsane, Khake & Khutoot", "bsebRationalized": false, "urlHi": "https://ncert.nic.in/textbook/pdf/lugr102.pdf", "urlEn": "https://ncert.nic.in/textbook/pdf/lugr102.pdf" },
+        { "ch": 3, "titleHi": "نظمیں — گفتگو، میرا سفر اور برک کلیسا", "titleEn": "Nazms — Guftagu, Mera Safar & Barq-e-Kalisa", "bsebRationalized": false, "urlHi": "https://ncert.nic.in/textbook/pdf/lugr103.pdf", "urlEn": "https://ncert.nic.in/textbook/pdf/lugr103.pdf" },
+        { "ch": 4, "titleHi": "غزلیات — غالب، یگانہ اور خلیل الرحمن", "titleEn": "Ghazals — Ghalib, Yagana & Khalil-ur-Rahman", "bsebRationalized": false, "urlHi": "https://ncert.nic.in/textbook/pdf/lugr104.pdf", "urlEn": "https://ncert.nic.in/textbook/pdf/lugr104.pdf" },
+        { "ch": 5, "titleHi": "قصیدہ، مرثیہ و رباعیات (BSEB نصاب)", "titleEn": "Qasida, Marsiya & Rubaiyat (BSEB Syllabus)", "bsebRationalized": true, "urlHi": "https://ncert.nic.in/textbook/pdf/lugr105.pdf", "urlEn": "https://ncert.nic.in/textbook/pdf/lugr105.pdf" },
+        { "ch": 6, "titleHi": "اردو قواعد، مضمون نگاری اور تلخیص", "titleEn": "Urdu Qawaid, Essay & Precis Writing", "bsebRationalized": false, "urlHi": "https://ncert.nic.in/textbook/pdf/lugr106.pdf", "urlEn": "https://ncert.nic.in/textbook/pdf/lugr106.pdf" }
+      ]
+    }
+  }
+}
