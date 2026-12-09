@@ -47,6 +47,12 @@ import {
   toggleHierarchyNodeSelection,
   compactHierarchySelectionForApply,
 } from './data/topicTaxonomyTools';
+import {
+  CURATED_FORMULA_BANK,
+  FORMULA_SUBJECT_TABS,
+  splitFormulaExpression,
+  type FormulaPocketEntry,
+} from './data/formulaPocketSheet';
 
 interface UnitModel {
   id: string;
@@ -562,10 +568,15 @@ interface MatchRoundState {
   leftItems: Array<{ id: string; text: string }>;
   rightItems: Array<{ id: string; text: string }>;
   selectedLeft: string | null;
+  selectedRight?: string | null;
   matchedIds: string[];
   wrongPair: { left: string; right: string } | null;
   attempts: number;
 }
+
+let qrDelegatedClickBound = false;
+let qrDiagWrongResetTimer: number | null = null;
+let qrMatchWrongResetTimer: number | null = null;
 
 interface WebReleaseInfo {
   tagName: string;
@@ -1733,8 +1744,12 @@ const state = {
   snapFlashcardBack: '',
   snapFlashcardStatus: '',
   formulaSheetModalOpen: false,
-  formulaSheetSubjectId: initialSettings.defaultSubjectId || 'biology',
+  formulaSheetSubjectId: ['physics', 'chemistry', 'biology', 'mathematics'].includes(initialSettings.defaultSubjectId)
+    ? initialSettings.defaultSubjectId
+    : 'physics',
   formulaSheetUnitId: 'all',
+  formulaSheetHideRhs: false,
+  formulaSheetRevealed: {} as Record<string, boolean>,
   chapterFlashcardsOpen: false,
   chapterFlashcardsIdx: 0,
   chapterFlashcardsFlipped: false,
@@ -2124,7 +2139,8 @@ function esc(value: unknown): string {
     .replace(/&/g, '&amp;')
     .replace(/</g, '&lt;')
     .replace(/>/g, '&gt;')
-    .replace(/"/g, '&quot;');
+    .replace(/"/g, '&quot;')
+    .replace(/'/g, '&#39;');
 }
 
 function escMath(value: unknown): string {
@@ -2132,8 +2148,53 @@ function escMath(value: unknown): string {
     .replace(/&/g, '&amp;')
     .replace(/</g, '&lt;')
     .replace(/>/g, '&gt;')
-    .replace(/"/g, '&quot;');
+    .replace(/"/g, '&quot;')
+    .replace(/'/g, '&#39;');
   return sanitizeMathText(escaped, true);
+}
+
+/**
+ * Validates dynamic URLs before rendering into href/src attributes,
+ * rejecting javascript:, data:, vbscript:, and malformed schemes.
+ */
+function sanitizeHttpUrl(raw: unknown, fallback = 'https://biharboardonline.bihar.gov.in/'): string {
+  const txt = String(raw ?? '').trim();
+  if (!txt) return fallback;
+  try {
+    const parsed = new URL(txt, window.location.origin);
+    if (parsed.protocol === 'https:' || parsed.protocol === 'http:') {
+      return parsed.href;
+    }
+    return fallback;
+  } catch {
+    return fallback;
+  }
+}
+
+function safeStorageGet(key: string): string | null {
+  try {
+    return window.localStorage.getItem(key);
+  } catch {
+    return null;
+  }
+}
+
+function safeStorageSet(key: string, value: string): void {
+  try {
+    window.localStorage.setItem(key, value);
+  } catch {
+    // Ignore storage quota or private browsing errors
+  }
+}
+
+function safeJsonParse<T>(raw: string | null | undefined, fallback: T): T {
+  if (!raw || typeof raw !== 'string') return fallback;
+  try {
+    const parsed = JSON.parse(raw) as T;
+    return parsed == null ? fallback : parsed;
+  } catch {
+    return fallback;
+  }
 }
 
 function isHundredMarkSubject(subjectId: string): boolean {
@@ -2285,11 +2346,13 @@ function seededShuffle<T>(items: T[], seedInput: number): T[] {
 async function fetchJson<T>(url: string): Promise<T> {
   const res = await fetch(url);
   if (!res.ok) throw new Error(`HTTP ${res.status} for ${url}`);
-  const contentType = res.headers.get('content-type') || '';
-  if (!contentType.includes('json')) {
-    throw new Error(`Expected JSON at ${url}, received ${contentType || 'an unknown content type'}`);
+  const text = await res.text();
+  try {
+    return JSON.parse(text) as T;
+  } catch {
+    const contentType = res.headers.get('content-type') || '';
+    throw new Error(`Invalid JSON payload at ${url} (${contentType || 'unknown'})`);
   }
-  return (await res.json()) as T;
 }
 
 function normalizeSubjectsIndex(raw: unknown): SubjectSummary[] {
@@ -5421,6 +5484,7 @@ function ensureWebMatchRound(subjectId: string, chapters: ChapterModel[], forceN
     leftItems,
     rightItems,
     selectedLeft: null,
+    selectedRight: null,
     matchedIds: [],
     wrongPair: null,
     attempts: 0,
@@ -5792,14 +5856,26 @@ function renderRevisionTabHtml(): string {
         ? allDiagrams
         : extractChapterSvgDiagrams(state.qrSubjectId, fullSub.chapters, useEnQr);
     if (diagrams.length === 0) {
-      bodyHtml = `<div style="font-size:12.4px;color:var(--muted);">${ui('No SVG diagrams available for this subject. Switch to Biology, Physics, Chemistry or Maths!', 'इस विषय के लिए SVG आरेख उपलब्ध नहीं हैं। जीवविज्ञान, भौतिकी, रसायन या गणित चुनें!')}</div>`;
+      bodyHtml = `
+        <div class="rapid-sheet-box" style="text-align:center;padding:16px 12px;">
+          <div style="font-size:22px;margin-bottom:4px;">🔬</div>
+          <div style="font-weight:800;font-size:13.5px;color:var(--ink);margin-bottom:4px;">${ui('Interactive NCERT Diagrams Available in Science & Maths', 'इंटरैक्टिव NCERT आरेख विज्ञान व गणित में उपलब्ध हैं')}</div>
+          <div style="font-size:12px;color:var(--muted);margin-bottom:10px;">${ui('Switch instantly to practice labeled board diagrams:', 'नामांकित बोर्ड आरेख अभ्यास के लिए तुरंत विषय चुनें:')}</div>
+          <div style="display:flex;flex-wrap:wrap;justify-content:center;gap:8px;">
+            <button type="button" class="btn btn-primary btn-sm" data-diag-switch-sub="biology">🧬 ${ui('Biology', 'जीव विज्ञान')}</button>
+            <button type="button" class="btn btn-sm" data-diag-switch-sub="physics">⚡ ${ui('Physics', 'भौतिकी')}</button>
+            <button type="button" class="btn btn-sm" data-diag-switch-sub="chemistry">🧪 ${ui('Chemistry', 'रसायन विज्ञान')}</button>
+            <button type="button" class="btn btn-sm" data-diag-switch-sub="mathematics">📐 ${ui('Mathematics', 'गणित')}</button>
+          </div>
+        </div>
+      `;
     } else {
       if (state.qrDiagramIdx >= diagrams.length) state.qrDiagramIdx = 0;
       const diag = diagrams[state.qrDiagramIdx] || diagrams[0];
       const diagMode: DiagramLabMode = state.qrDiagramMode || 'explore';
 
       // Extract labels cleanly via initial probe
-      const baseLabels = buildInteractiveDiagramSvg(diag.svgRaw, { mode: 'explore' }).labels;
+      const baseLabels = buildInteractiveDiagramSvg(diag.svgRaw, { mode: 'explore', diagId: diag.id }).labels;
       const totalParts = baseLabels.length;
 
       // Initialize per-diagram state cleanly on demand
@@ -5840,6 +5916,7 @@ function renderRevisionTabHtml(): string {
 
       const rendered = buildInteractiveDiagramSvg(diag.svgRaw, {
         mode: diagMode,
+        diagId: diag.id,
         activePin:
           diagMode === 'explore'
             ? state.qrDiagramActivePin[diag.id] || null
@@ -6110,7 +6187,11 @@ function renderRevisionTabHtml(): string {
       </div>
     `;
   } else if (state.qrMode === 'true_false') {
-    const tfList = buildWebTrueFalseItems(state.qrSubjectId, activeChapters, state.qrSelectedTopic);
+    const scopedTf = buildWebTrueFalseItems(state.qrSubjectId, activeChapters, state.qrSelectedTopic);
+    const tfList =
+      scopedTf.length > 0
+        ? scopedTf
+        : buildWebTrueFalseItems(state.qrSubjectId, fullSub.chapters, '');
     if (tfList.length === 0) {
       bodyHtml = `<div style="font-size:12.4px;color:var(--muted);">${ui('No True/False statements available for this scope.', 'इस दायरे के लिए सत्य/असत्य प्रश्न उपलब्ध नहीं हैं।')}</div>`;
     } else {
@@ -6145,7 +6226,11 @@ function renderRevisionTabHtml(): string {
       `;
     }
   } else if (state.qrMode === 'fill_blank') {
-    const fbList = buildWebFillBlankItems(state.qrSubjectId, activeChapters, state.qrSelectedTopic);
+    const scopedFb = buildWebFillBlankItems(state.qrSubjectId, activeChapters, state.qrSelectedTopic);
+    const fbList =
+      scopedFb.length > 0
+        ? scopedFb
+        : buildWebFillBlankItems(state.qrSubjectId, fullSub.chapters, '');
     if (fbList.length === 0) {
       bodyHtml = `<div style="font-size:12.4px;color:var(--muted);">${ui('No formula/key-term blanks available for this scope.', 'इस दायरे के लिए सूत्र/रिक्त-स्थान प्रश्न उपलब्ध नहीं हैं।')}</div>`;
     } else {
@@ -6194,7 +6279,8 @@ function renderRevisionTabHtml(): string {
       `;
     }
   } else if (state.qrMode === 'rapid_sheet') {
-    bodyHtml = activeChapters
+    const rapidChapters = activeChapters.length > 0 ? activeChapters : fullSub.chapters.slice(0, 2);
+    bodyHtml = rapidChapters
       .map((chItem) => {
         const rawFacts =
           useEnQr && chItem.importantFactsEn?.length
@@ -6361,7 +6447,8 @@ function renderRevisionTabHtml(): string {
       `;
     }
   } else if (state.qrMode === 'autoplay') {
-    const stream = buildWebOneLiners(state.qrSubjectId, activeChapters);
+    const scopedStream = buildWebOneLiners(state.qrSubjectId, activeChapters);
+    const stream = scopedStream.length > 0 ? scopedStream : buildWebOneLiners(state.qrSubjectId, fullSub.chapters);
     if (stream.length === 0) {
       bodyHtml = `<div style="font-size:12.4px;color:var(--muted);">${ui('No one-liners available for this scope.', 'इस दायरे के लिए वन-लाइनर उपलब्ध नहीं हैं।')}</div>`;
     } else {
@@ -6399,7 +6486,9 @@ function renderRevisionTabHtml(): string {
       `;
     }
   } else if (state.qrMode === 'match') {
-    const round = ensureWebMatchRound(state.qrSubjectId, activeChapters, false);
+    const round =
+      ensureWebMatchRound(state.qrSubjectId, activeChapters, false) ||
+      ensureWebMatchRound(state.qrSubjectId, fullSub.chapters, false);
     if (!round) {
       bodyHtml = `<div style="font-size:12.4px;color:var(--muted);">${ui('Not enough pairs in this scope for Match-the-Following.', 'इस दायरे में मिलान अभ्यास के लिए पर्याप्त जोड़े नहीं हैं।')}</div>`;
     } else {
@@ -6412,7 +6501,7 @@ function renderRevisionTabHtml(): string {
         ${
           doneAll
             ? `<div class="explain-box" style="margin-bottom:10px;border-color:var(--ok);background:var(--ok-soft);color:var(--ok);"><strong>🎉 ${ui('All pairs matched accurately!', 'सभी जोड़े सही मिलान हो गए!')}</strong></div>`
-            : `<div style="font-size:11.5px;color:var(--muted);margin-bottom:8px;">${ui('Tap a term on the left, then tap its matching definition/answer on the right.', 'बाईं ओर एक विषय चुनें, फिर दाईं ओर उसका सही उत्तर टैप करें।')}</div>`
+            : `<div style="font-size:11.5px;color:var(--muted);margin-bottom:8px;">${ui('Tap any term on the left, then tap its matching answer on the right (either side works first).', 'बाईं ओर एक विषय चुनें, फिर दाईं ओर उसका सही उत्तर टैप करें।')}</div>`
         }
         <div class="match-grid ${isUrQr ? 'rtl-urdu' : ''}" ${isUrQr ? 'dir="rtl" lang="ur"' : ''}>
           <div class="match-col">
@@ -6430,8 +6519,9 @@ function renderRevisionTabHtml(): string {
             ${round.rightItems
               .map((ri) => {
                 const isMatched = round.matchedIds.includes(ri.id);
+                const isSel = round.selectedRight === ri.id;
                 const isWrong = round.wrongPair?.right === ri.id;
-                const cls = `match-item ${isMatched ? 'matched' : isWrong ? 'wrong' : ''}`;
+                const cls = `match-item ${isMatched ? 'matched' : isWrong ? 'wrong' : isSel ? 'selected' : ''}`;
                 return `<button type="button" class="${cls}" data-match-right="${esc(ri.id)}" ${isMatched ? 'disabled' : ''}>${isMatched ? '✓ ' : ''}${escMath(ri.text)}</button>`;
               })
               .join('')}
@@ -9385,7 +9475,7 @@ function renderShareApkModalHtml(): string {
           <div style="display:flex;flex-direction:column;gap:8px;">
             <button type="button" class="btn btn-primary" id="btnWebNativeShareApk">📤 ${ui('Share APK Link', 'APK लिंक शेयर करें')}</button>
             <button type="button" class="btn" id="btnWebCopyApkLink">📋 ${ui('Copy Official APK Release Link', 'आधिकारिक APK लिंक कॉपी करें')}</button>
-            <a href="${esc(apkUrl)}" target="_blank" rel="noopener noreferrer" class="btn btn-ok" style="text-decoration:none;">⬇ ${ui('Download Latest Android APK', 'नवीनतम Android APK डाउनलोड करें')}</a>
+            <a href="${esc(sanitizeHttpUrl(apkUrl, GITHUB_RELEASES_WEB_URL))}" target="_blank" rel="noopener noreferrer" class="btn btn-ok" style="text-decoration:none;">⬇ ${ui('Download Latest Android APK', 'नवीनतम Android APK डाउनलोड करें')}</a>
           </div>
           ${state.shareApkStatusText ? `<div style="margin-top:8px;font-size:12px;font-weight:700;color:var(--ok);">${esc(state.shareApkStatusText)}</div>` : ''}
         </div>
@@ -11785,7 +11875,7 @@ function renderNoticeDrawerHtml(): string {
                               <div class="notice-summary">${esc(isEn ? n.summaryEn : n.summaryHi)}</div>
                               <div class="notice-actions-row">
                                 <span class="notice-source-text">${esc(sourceHost)}</span>
-                                <a href="${esc(targetUrl)}" target="_blank" rel="noopener noreferrer" class="btn btn-sm notice-open-link" data-notice-open-id="${esc(n.id)}">🔗 ${ui('Official Portal / PDF', 'आधिकारिक पोर्टल / PDF')}</a>
+                                <a href="${esc(sanitizeHttpUrl(targetUrl, 'https://biharboardonline.bihar.gov.in/'))}" target="_blank" rel="noopener noreferrer" class="btn btn-sm notice-open-link" data-notice-open-id="${esc(n.id)}">🔗 ${ui('Official Portal / PDF', 'आधिकारिक पोर्टल / PDF')}</a>
                               </div>
                             </article>
                           `;
@@ -12378,39 +12468,69 @@ function buildFormulaPocketSections(subject: SubjectFull, unitIdFilter: string, 
   }).filter((s) => s.formulas.length > 0 || Boolean(s.diagramCaption));
 }
 
-function buildFormulaPocketA4PrintHtml(subjectTitle: string, unitLabel: string, sections: FormulaPocketSection[], isUrdu: boolean): string {
-  const cardsHtml = sections
+function buildFormulaPocketA4PrintHtml(
+  subjectTitle: string,
+  unitLabel: string,
+  curatedEntries: FormulaPocketEntry[],
+  sections: FormulaPocketSection[],
+  isUrdu: boolean,
+  useEn: boolean,
+): string {
+  const curatedCardsHtml = curatedEntries
+    .map(
+      (item) => `
+      <div class="fp-card">
+        <div class="fp-head"><span>${esc(useEn ? item.nameEn : item.nameHi)}</span><span class="fp-tag">${esc(item.chapterTag)}</span></div>
+        <div class="fp-eq"><strong>${item.lhsHtml}</strong> <span class="fp-op">${esc(item.op)}</span> <span>${item.rhsHtml}</span></div>
+        <div class="fp-si"><strong>SI / Key:</strong> ${escMath(item.siUnit)}</div>
+        <div class="fp-tip"><strong>VVI Tip:</strong> ${escMath(useEn ? item.vviTipEn : item.vviTipHi)}</div>
+      </div>`,
+    )
+    .join('');
+
+  const chapterCardsHtml = sections
+    .slice(0, curatedEntries.length ? 8 : 16)
     .map(
       (s) => `
       <div class="fp-card">
-        <div class="fp-head">Ch ${s.chapterId}. ${esc(s.title)}</div>
-        <ul>${s.formulas.map((f) => `<li>${escMath(f)}</li>`).join('')}</ul>
+        <div class="fp-head"><span>Ch ${s.chapterId}. ${esc(s.title)}</span></div>
+        <ul>${s.formulas.slice(0, curatedEntries.length ? 4 : 6).map((f) => `<li>${escMath(f)}</li>`).join('')}</ul>
         ${s.diagramCaption ? `<div class="fp-diag">🔬 Diagram: ${esc(s.diagramCaption)}</div>` : ''}
       </div>`,
     )
     .join('');
 
-  return `<!DOCTYPE html><html lang="${isUrdu ? 'ur' : 'hi'}"><head><meta charset="utf-8" />
-    <title>${esc(subjectTitle)} — 1-Page All-Formula Pocket Sheet</title>
-    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Nastaliq+Urdu:wght@400;600;700&family=Noto+Naskh+Arabic:wght@400;600;700&display=swap" />
+  return `<!DOCTYPE html><html lang="${isUrdu ? 'ur' : useEn ? 'en' : 'hi'}"><head><meta charset="utf-8" />
+    <title>${esc(subjectTitle)} — 1-Page Exam-Day Formula Pocket Sheet</title>
     <style>
-      @page { size: A4 portrait; margin: 7mm; }
-      body { margin: 0; padding: 6mm; background: #FFFFFF !important; color: #111111 !important; font-family: ${isUrdu ? "'Noto Nastaliq Urdu', 'Noto Naskh Arabic', 'Nafees Web Naskh', serif" : "'Noto Sans Devanagari', 'Segoe UI', Arial, sans-serif"}; font-size: ${isUrdu ? '13.5pt' : '9.2pt'}; line-height: ${isUrdu ? '2.2' : '1.32'}; ${isUrdu ? 'word-spacing: 2px;' : ''} }
-      .fp-banner { border-bottom: 2px solid #0F4C5C; padding-bottom: 4px; margin-bottom: 7px; display: flex; justify-content: space-between; align-items: baseline; direction: ltr; }
-      .fp-banner h1 { margin: 0; font-size: 13pt; color: #0F4C5C; }
-      .fp-banner span { font-size: 8.5pt; color: #334155; font-weight: 700; }
+      @page { size: A4 portrait; margin: 6.5mm; }
+      * { box-sizing: border-box; }
+      body { margin: 0; padding: 5mm; background: #FFFFFF !important; color: #0F172A !important; font-family: ${isUrdu ? "'Noto Nastaliq Urdu', 'Noto Naskh Arabic', serif" : "'Noto Sans Devanagari', 'Segoe UI', Arial, sans-serif"}; font-size: ${isUrdu ? '12.5pt' : '8.6pt'}; line-height: ${isUrdu ? '2.05' : '1.3'}; }
+      .fp-banner { border-bottom: 2px solid #0F4C5C; padding-bottom: 4px; margin-bottom: 6px; display: flex; justify-content: space-between; align-items: baseline; direction: ltr; }
+      .fp-banner h1 { margin: 0; font-size: 12pt; color: #0F4C5C; }
+      .fp-banner span { font-size: 8pt; color: #334155; font-weight: 700; }
       .fp-grid { column-count: ${isUrdu ? '1' : '2'}; column-gap: 7px; ${isUrdu ? 'direction: rtl; text-align: right;' : ''} }
-      .fp-card { break-inside: avoid; border: 1px solid #CBD5E1; border-radius: 5px; padding: ${isUrdu ? '12px 14px' : '5px 7px'}; margin-bottom: 8px; background: #FFFFFF; }
-      .fp-head { font-weight: 800; font-size: ${isUrdu ? '13.5pt' : '9.4pt'}; color: #0F4C5C; border-bottom: 1px solid #E2E8F0; padding-bottom: 2px; margin-bottom: 4px; }
-      ul { margin: ${isUrdu ? '0 18px 0 0' : '0 0 0 13px'}; padding: 0; }
-      li { margin-bottom: ${isUrdu ? '10px' : '2px'}; }
-      .fp-diag { margin-top: 3px; font-size: 8.4pt; font-weight: 700; color: #0369A1; }
+      .fp-card { break-inside: avoid; border: 1px solid #CBD5E1; border-radius: 5px; padding: ${isUrdu ? '10px 12px' : '5px 7px'}; margin-bottom: 6px; background: #FFFFFF; }
+      .fp-head { display: flex; justify-content: space-between; align-items: baseline; gap: 4px; font-weight: 800; font-size: ${isUrdu ? '12.5pt' : '8.9pt'}; color: #0F4C5C; border-bottom: 1px solid #E2E8F0; padding-bottom: 2px; margin-bottom: 3px; }
+      .fp-tag { font-size: 7.4pt; color: #475569; background: #F1F5F9; padding: 1px 4px; border-radius: 4px; }
+      .fp-eq { background: #F8FAFC; border: 1px solid #E2E8F0; border-radius: 4px; padding: 3px 5px; margin-bottom: 3px; font-size: 9pt; line-height: 1.4; }
+      .fp-op { color: #0F4C5C; font-weight: 900; }
+      .fp-si { font-size: 7.9pt; color: #334155; margin-bottom: 2px; }
+      .fp-tip { font-size: 7.9pt; color: #92400E; background: #FFFBEB; border-left: 2.5px solid #F59E0B; padding: 2px 5px; border-radius: 3px; }
+      .math-vec { display: inline-flex; flex-direction: column; align-items: center; justify-content: flex-end; font-style: italic; font-weight: 700; padding: 0 0.08em; line-height: 1; vertical-align: baseline; }
+      .math-vec::before { content: "→"; display: block; font-style: normal; font-size: 0.62em; line-height: 0.55; margin-bottom: 0.05em; }
+      .math-frac { display: inline-flex; flex-direction: column; align-items: center; vertical-align: middle; margin: 0 0.14em; line-height: 1.06; font-size: 0.86em; }
+      .math-frac .math-num { border-bottom: 1px solid currentColor; padding: 0 0.18em 0.05em; }
+      .math-frac .math-den { padding: 0.05em 0.18em 0; }
+      ul { margin: ${isUrdu ? '0 16px 0 0' : '0 0 0 13px'}; padding: 0; }
+      li { margin-bottom: 2px; }
+      .fp-diag { margin-top: 3px; font-size: 7.9pt; font-weight: 700; color: #0369A1; }
     </style></head><body>
       <div class="fp-banner">
-        <h1>📐 ${esc(subjectTitle)} — Exam-Day All-Formula Pocket Sheet</h1>
+        <h1>📐 ${esc(subjectTitle)} — 1-Page Exam-Day Formula Pocket Sheet</h1>
         <span>${esc(unitLabel)} · BSEB Class 12 (2027)</span>
       </div>
-      <div class="fp-grid"${isUrdu ? ' dir="rtl" lang="ur"' : ''}>${cardsHtml}</div>
+      <div class="fp-grid"${isUrdu ? ' dir="rtl" lang="ur"' : ''}>${curatedCardsHtml}${chapterCardsHtml}</div>
     </body></html>`;
 }
 
@@ -12701,60 +12821,203 @@ function renderChapterFlashcardsModalHtml(): string {
   `;
 }
 
+function getActiveFormulaSheetData(): {
+  subjectId: string;
+  useEn: boolean;
+  isUrdu: boolean;
+  units: Array<{ id: string; label: string }>;
+  curated: FormulaPocketEntry[];
+  chapterSections: FormulaPocketSection[];
+} {
+  const visibleSubs = getVisibleSubjects();
+  const activeSubId = state.formulaSheetSubjectId || 'physics';
+  const fullSub = state.subjectCache.get(activeSubId);
+  const isUrdu = activeSubId === 'urdu';
+  const useEn = useEnglishFor(activeSubId);
+  const curatedAll = CURATED_FORMULA_BANK[activeSubId] || [];
+
+  const unitMap = new Map<string, string>();
+  if (curatedAll.length) {
+    curatedAll.forEach((item) => {
+      if (!unitMap.has(item.unitId)) {
+        unitMap.set(item.unitId, useEn ? item.unitLabelEn : item.unitLabelHi);
+      }
+    });
+  } else {
+    const summary = visibleSubs.find((s) => s.id === activeSubId);
+    (fullSub?.chapters || []).forEach((ch) => {
+      if (!unitMap.has(ch.unitId)) unitMap.set(ch.unitId, useEn && ch.unitLabelEn ? ch.unitLabelEn : ch.unitLabel);
+    });
+    if (unitMap.size === 0 && summary) {
+      summary.units.forEach((u) => {
+        unitMap.set(u.id, useEn ? u.titleEnglish : u.titleHindi);
+      });
+    }
+  }
+
+  const unitFilter = state.formulaSheetUnitId === 'all' || unitMap.has(state.formulaSheetUnitId)
+    ? state.formulaSheetUnitId
+    : 'all';
+
+  const curated = unitFilter === 'all'
+    ? curatedAll
+    : curatedAll.filter((item) => item.unitId === unitFilter);
+
+  const chapterSections = fullSub
+    ? buildFormulaPocketSections(
+        fullSub,
+        curatedAll.length ? 'all' : unitFilter,
+        useEn,
+      )
+    : [];
+
+  return {
+    subjectId: activeSubId,
+    useEn,
+    isUrdu,
+    units: Array.from(unitMap.entries()).map(([id, label]) => ({ id, label })),
+    curated,
+    chapterSections,
+  };
+}
+
 function renderFormulaPocketSheetModalHtml(): string {
   if (!state.formulaSheetModalOpen) return '';
-  const visibleSubs = getVisibleSubjects();
-  const subSummary = visibleSubs.find((s) => s.id === state.formulaSheetSubjectId) || visibleSubs[0];
-  const fullSub = subSummary ? state.subjectCache.get(subSummary.id) : undefined;
-  const isUrdu = (subSummary?.id || '') === 'urdu';
-  const useEn = useEnglishFor(subSummary?.id || 'biology');
-  const unitsMap = new Map<string, string>();
-  (fullSub?.chapters || []).forEach((ch) => {
-    if (!unitsMap.has(ch.unitId)) unitsMap.set(ch.unitId, useEn && ch.unitLabelEn ? ch.unitLabelEn : ch.unitLabel);
-  });
-  const sections = fullSub ? buildFormulaPocketSections(fullSub, state.formulaSheetUnitId, useEn) : [];
+  const { subjectId, useEn, isUrdu, units, curated, chapterSections } = getActiveFormulaSheetData();
   const isReadingFormulas = state.ttsPlaying && state.ttsActiveSource === 'formula_sheet';
+  const hideRhs = state.formulaSheetHideRhs;
+
+  const totalRecallable =
+    curated.length +
+    chapterSections.slice(0, curated.length ? 6 : 16).reduce((acc, s) => acc + s.formulas.length, 0);
+  const revealedCount = Object.values(state.formulaSheetRevealed).filter(Boolean).length;
+
+  const renderRecallableRow = (key: string, lhsHtml: string, op: string, rhsHtml: string) => {
+    const isRevealed = !hideRhs || Boolean(state.formulaSheetRevealed[key]);
+    if (!hideRhs) {
+      return `
+        <div class="fp-formula-row">
+          <span class="fp-lhs">${lhsHtml}</span>
+          <span class="fp-op">${esc(op)}</span>
+          <span class="fp-rhs">${rhsHtml}</span>
+        </div>`;
+    }
+    return `
+      <button type="button" class="fp-formula-row recall-clickable ${isRevealed ? 'recall-revealed' : ''}" data-fp-reveal-id="${esc(key)}" aria-pressed="${isRevealed ? 'true' : 'false'}">
+        <span class="fp-lhs">${lhsHtml}</span>
+        <span class="fp-op">${esc(op)}</span>
+        ${
+          isRevealed
+            ? `<span class="fp-rhs">${rhsHtml}</span>`
+            : `<span class="fp-rhs-hidden-wrap"><span class="fp-rhs">${rhsHtml}</span><span class="fp-rhs-tap-hint">👁 ${ui('Tap to Reveal', 'देखने हेतु टैप')}</span></span>`
+        }
+      </button>`;
+  };
 
   return `
     <div class="modal-backdrop no-print" id="formulaSheetBackdrop">
-      <div class="modal-panel" style="max-width:780px;max-height:88vh;display:flex;flex-direction:column;">
+      <div class="modal-panel formula-pocket-modal-panel" role="dialog" aria-modal="true" aria-label="${ui('All-Formula Pocket Sheet', 'ऑल-फ़ॉर्मूला पॉकेट शीट')}">
         <div class="modal-head">
-          <div style="font-weight:800;font-size:14.2px;">📐 ${ui('1-Page Exam-Day Formula & Diagram Pocket Sheet', '1-पेज परीक्षा-दिन ऑल-फ़ॉर्मूला व आरेख पॉकेट शीट')}</div>
-          <button type="button" class="btn btn-sm" id="btnCloseFormulaSheet">✕</button>
+          <div>
+            <div style="font-weight:900;font-size:14.4px;">📐 ${ui('All-Formula Pocket Sheet', 'ऑल-फ़ॉर्मूला पॉकेट शीट')}</div>
+            <div style="font-size:11.2px;color:var(--text-secondary);margin-top:2px;">${ui('1-Page Exam-Day Cheat Sheet · Formulas, SI Units, Constants & Board VVI Tips', '1-पेज परीक्षा-दिन चीट शीट · सूत्र, SI मात्रक, नियतांक व बोर्ड VVI टिप्स')}</div>
+          </div>
+          <button type="button" class="btn btn-sm" id="btnCloseFormulaSheet" aria-label="${ui('Close', 'बंद करें')}">✕</button>
         </div>
+
         <div class="modal-body" style="padding:12px 14px;overflow-y:auto;flex:1;">
-          <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;justify-content:space-between;margin-bottom:10px;">
-            <div style="display:flex;gap:6px;flex-wrap:wrap;flex:1;">
-              <select id="formulaSheetSubjectSelect" style="padding:6px 8px;border-radius:8px;border:1px solid var(--border-subtle);background:var(--bg-card);color:var(--text-primary);font-size:12px;font-weight:700;">
-                ${visibleSubs.map((s) => `<option value="${esc(s.id)}" ${s.id === (subSummary?.id || '') ? 'selected' : ''}>${esc(formatSubjectOptionLabel(s))}</option>`).join('')}
-              </select>
-              <select id="formulaSheetUnitSelect" style="padding:6px 8px;border-radius:8px;border:1px solid var(--border-subtle);background:var(--bg-card);color:var(--text-primary);font-size:12px;font-weight:700;max-width:240px;">
-                <option value="all" ${state.formulaSheetUnitId === 'all' ? 'selected' : ''}>${ui('All Units (Full Subject)', 'सभी इकाइयाँ (पूर्ण विषय)')}</option>
-                ${Array.from(unitsMap.entries())
-                  .map(([uid, ulbl]) => `<option value="${esc(uid)}" ${state.formulaSheetUnitId === uid ? 'selected' : ''}>${esc(ulbl.slice(0, 40))}</option>`)
+          <div class="fp-subject-pills" role="tablist" aria-label="${ui('Formula Sheet Subjects', 'फ़ॉर्मूला शीट विषय')}">
+            ${FORMULA_SUBJECT_TABS.map(
+              (tab) => `
+              <button type="button" role="tab" aria-selected="${subjectId === tab.id ? 'true' : 'false'}" class="fp-subject-pill ${subjectId === tab.id ? 'active' : ''}" data-fp-sub="${tab.id}">
+                <span>${tab.icon}</span>
+                <span>${useEn ? tab.labelEn : tab.labelHi}</span>
+              </button>`,
+            ).join('')}
+          </div>
+
+          <div class="fp-toolbar-row">
+            <div style="display:flex;gap:6px;flex-wrap:wrap;align-items:center;flex:1;min-width:170px;">
+              <select id="formulaSheetUnitSelect" style="flex:1;min-width:155px;padding:6px 8px;border-radius:8px;border:1px solid var(--border-subtle);background:var(--bg-card);color:var(--text-primary);font-size:12px;font-weight:700;">
+                <option value="all" ${state.formulaSheetUnitId === 'all' ? 'selected' : ''}>${ui('All Units (Complete Sheet)', 'सभी इकाइयाँ (पूर्ण शीट)')}</option>
+                ${units
+                  .map((u) => `<option value="${esc(u.id)}" ${state.formulaSheetUnitId === u.id ? 'selected' : ''}>${esc(u.label)}</option>`)
                   .join('')}
               </select>
             </div>
-            <div style="display:flex;gap:6px;flex-wrap:wrap;">
+            <div style="display:flex;gap:6px;flex-wrap:wrap;align-items:center;">
+              <button type="button" class="btn btn-sm fp-recall-btn ${hideRhs ? 'active' : ''}" id="btnToggleFormulaHideRhs">
+                ${hideRhs ? `👁 ${ui('Show All RHS', 'सभी सूत्र दिखाएँ')}` : `👁 ${ui('Hide RHS to Test Memory', 'याददाश्त टेस्ट (RHS छिपाएँ)')}`}
+              </button>
               <button type="button" class="btn btn-sm" id="btnListenFormulaSheet">${isReadingFormulas ? `⏹ ${ui('Stop', 'रोकें')}` : `🔊 ${ui('Listen', 'सुनें')}`}</button>
-              <button type="button" class="btn btn-primary btn-sm" id="btnPrintFormulaPocketSheet">🖨️ ${ui('Print / 1-Page PDF', '1-पेज PDF प्रिंट')}</button>
+              <button type="button" class="btn btn-primary btn-sm" id="btnPrintFormulaPocketSheet">📥 ${ui('Save 1-Page A4 PDF', '1-पेज A4 PDF सेव')}</button>
             </div>
           </div>
+
           ${
-            !fullSub
-              ? `<div style="padding:20px;text-align:center;color:var(--muted);font-size:12.5px;">⏳ ${ui('Loading subject formulas...', 'विषय के सूत्र लोड हो रहे हैं...')}</div>`
-              : `<div class="formula-pocket-grid ${isUrdu ? 'rtl-urdu' : ''}" ${isUrdu ? 'dir="rtl" lang="ur"' : ''}>
-                  ${sections
+            hideRhs
+              ? `<div class="fp-recall-banner">
+                   <span>🧠 ${ui(`Memory Test Active · Tap any blurred formula to reveal (${revealedCount}/${totalRecallable} revealed)`, `मेमोरी टेस्ट चालू · किसी भी छिपे सूत्र पर टैप करें (${revealedCount}/${totalRecallable} जाँचे)`)}</span>
+                   <div style="display:flex;gap:6px;">
+                     <button type="button" class="btn btn-sm" id="btnFormulaHideAll">↺ ${ui('Hide All', 'सब छिपाएँ')}</button>
+                     <button type="button" class="btn btn-sm" id="btnFormulaRevealAll">✓ ${ui('Reveal All', 'सब दिखाएँ')}</button>
+                   </div>
+                 </div>`
+              : ''
+          }
+
+          ${
+            curated.length > 0
+              ? `<div class="formula-pocket-grid">
+                  ${curated
                     .map(
-                      (s) => `
-                    <div class="formula-pocket-card">
-                      <div class="formula-pocket-head">Ch ${s.chapterId}. ${esc(s.title)}</div>
-                      <ul class="formula-pocket-list">${s.formulas.map((f) => `<li>${escMath(f)}</li>`).join('')}</ul>
-                      ${s.diagramCaption ? `<div style="margin-top:5px;font-size:11px;font-weight:700;color:var(--brand);">🔬 ${ui('Key Diagram:', 'मुख्य आरेख:')} ${esc(s.diagramCaption)}</div>` : ''}
-                    </div>`,
+                      (entry) => `
+                    <article class="formula-pocket-card">
+                      <div class="formula-pocket-head">
+                        <span>${esc(useEn ? entry.nameEn : entry.nameHi)}</span>
+                        <span class="fp-ch-badge">${esc(entry.chapterTag)}</span>
+                      </div>
+                      ${renderRecallableRow(entry.id, entry.lhsHtml, entry.op, entry.rhsHtml)}
+                      <div class="fp-si-meta"><strong>${ui('SI Unit & Constants:', 'SI मात्रक व नियतांक:')}</strong> ${escMath(entry.siUnit)}</div>
+                      <div class="fp-vvi-tip"><strong>⚡ ${ui('Board VVI Tip:', 'बोर्ड VVI टिप:')}</strong> ${escMath(useEn ? entry.vviTipEn : entry.vviTipHi)}</div>
+                    </article>`,
                     )
                     .join('')}
                 </div>`
+              : ''
+          }
+
+          ${
+            chapterSections.length > 0 && (state.formulaSheetUnitId === 'all' || curated.length === 0)
+              ? `
+                ${curated.length > 0 ? `<div class="fp-section-divider"><span>📚 ${ui('NCERT Chapter Quick-Facts & Key Laws', 'NCERT अध्याय मुख्य सूत्र व नियम')}</span><span>${chapterSections.length} ${ui('Chapters', 'अध्याय')}</span></div>` : ''}
+                <div class="formula-pocket-grid ${isUrdu ? 'rtl-urdu' : ''}" ${isUrdu ? 'dir="rtl" lang="ur"' : ''}>
+                  ${chapterSections
+                    .slice(0, curated.length ? 6 : 16)
+                    .map(
+                      (s) => `
+                    <article class="formula-pocket-card">
+                      <div class="formula-pocket-head">
+                        <span>Ch ${s.chapterId}. ${esc(s.title)}</span>
+                        <span class="fp-ch-badge">NCERT</span>
+                      </div>
+                      <ul class="formula-pocket-list">
+                        ${s.formulas
+                          .slice(0, curated.length ? 3 : 6)
+                          .map((f, idx) => {
+                            const sp = splitFormulaExpression(f);
+                            return `<li>${renderRecallableRow(`ch-${subjectId}-${s.chapterId}-${idx}`, escMath(sp.lhs), sp.op, escMath(sp.rhs))}</li>`;
+                          })
+                          .join('')}
+                      </ul>
+                      ${s.diagramCaption ? `<div style="margin-top:3px;font-size:11px;font-weight:700;color:var(--brand);">🔬 ${ui('Key Diagram:', 'मुख्य आरेख:')} ${esc(s.diagramCaption)}</div>` : ''}
+                    </article>`,
+                    )
+                    .join('')}
+                </div>`
+              : curated.length === 0
+                ? `<div style="padding:20px;text-align:center;color:var(--text-secondary);font-size:12.5px;">⏳ ${ui('Loading subject formulas...', 'विषय के सूत्र लोड हो रहे हैं...')}</div>`
+                : ''
           }
         </div>
       </div>
@@ -14210,7 +14473,7 @@ function renderApp(): void {
         state.updateReadyBannerTag
           ? `<div class="update-ready-banner no-print" id="updateReadyBanner">
                <span>📦 ${ui(`Install Update Ready (${state.updateReadyBannerTag})`, `इंस्टॉल अपडेट तैयार (${state.updateReadyBannerTag})`)}</span>
-               <a href="${esc(state.updateReadyBannerUrl || GITHUB_RELEASES_WEB_URL)}" download class="btn btn-sm" style="background:#ffffff;color:#0f4c5c;border:none;font-weight:800;text-decoration:none;padding:4px 12px;">${ui('Install', 'इंस्टॉल')}</a>
+               <a href="${esc(sanitizeHttpUrl(state.updateReadyBannerUrl, GITHUB_RELEASES_WEB_URL))}" download class="btn btn-sm" style="background:#ffffff;color:#0f4c5c;border:none;font-weight:800;text-decoration:none;padding:4px 12px;">${ui('Install', 'इंस्टॉल')}</a>
              </div>`
           : ''
       }
@@ -14582,7 +14845,9 @@ function bindEvents(): void {
   });
   document.getElementById('btnNavDrawerFormulaSheet')?.addEventListener('click', () => {
     state.navDrawerOpen = false;
-    void openFormulaPocketSheet(state.activeSubjectId || state.qrSubjectId || 'biology', state.activeUnitId || 'all');
+    const candidate = state.tab === 'revision' ? state.qrSubjectId : state.activeSubjectId;
+    const targetSub = ['physics', 'chemistry', 'biology', 'mathematics'].includes(candidate) ? candidate : 'physics';
+    void openFormulaPocketSheet(targetSub, 'all');
   });
   document.getElementById('btnNavDrawerToggleBookmarks')?.addEventListener('click', () => {
     state.navDrawerBookmarksOpen = !state.navDrawerBookmarksOpen;
@@ -15836,23 +16101,40 @@ function bindEvents(): void {
   document.querySelectorAll<HTMLButtonElement>('[data-tab]').forEach((btn) => {
     btn.addEventListener('click', async () => {
       const target = btn.dataset.tab as ActiveTab;
-      if (state.tab === 'revision' && target !== 'revision') {
+      if (state.tab !== target) {
         stopQrAutoPlay();
         stopQrSprintTimer();
+        stopSpeechReadAloud(true);
+        if (state.topicRecallTimerHandle !== null) {
+          window.clearInterval(state.topicRecallTimerHandle);
+          state.topicRecallTimerHandle = null;
+        }
+        if (qrDiagWrongResetTimer !== null) {
+          window.clearTimeout(qrDiagWrongResetTimer);
+          qrDiagWrongResetTimer = null;
+        }
+        if (qrMatchWrongResetTimer !== null) {
+          window.clearTimeout(qrMatchWrongResetTimer);
+          qrMatchWrongResetTimer = null;
+        }
       }
       if (target !== 'notes') {
         state.notesFullScreen = false;
       }
       state.tab = target;
       state.sheetPicker = null;
-      if (target === 'notes' && state.notesViewMode === 'reader') {
-        await ensureSubjectLoaded(state.activeSubjectId);
-      }
-      if (target === 'revision') {
-        await ensureSubjectLoaded(state.qrSubjectId);
-      }
-      if (target === 'tests') {
-        await ensureModelPapersLoaded();
+      try {
+        if (target === 'notes' && state.notesViewMode === 'reader') {
+          await ensureSubjectLoaded(state.activeSubjectId);
+        }
+        if (target === 'revision') {
+          await ensureSubjectLoaded(state.qrSubjectId);
+        }
+        if (target === 'tests') {
+          await ensureModelPapersLoaded();
+        }
+      } catch {
+        // Gracefully keep UI responsive even if offline asset failed to load
       }
       renderApp();
     });
@@ -16717,13 +16999,21 @@ function bindEvents(): void {
   });
 
   const openFormulaPocketSheet = async (subjectId: string, unitId = 'all') => {
-    state.formulaSheetSubjectId = subjectId;
-    state.formulaSheetUnitId = unitId;
+    const resolvedSub = ['physics', 'chemistry', 'biology', 'mathematics'].includes(subjectId)
+      ? subjectId
+      : 'physics';
+    state.formulaSheetSubjectId = resolvedSub;
+    state.formulaSheetUnitId = unitId || 'all';
+    state.formulaSheetRevealed = {};
     state.formulaSheetModalOpen = true;
     renderApp();
-    if (!state.subjectCache.has(subjectId)) {
-      await ensureSubjectLoaded(subjectId);
-      renderApp();
+    if (!state.subjectCache.has(resolvedSub)) {
+      try {
+        await ensureSubjectLoaded(resolvedSub);
+        renderApp();
+      } catch {
+        // Curated formulas remain fully available even offline
+      }
     }
   };
   const openChapterQuiz = async (subjectId: string, chapterId: number, asModal: boolean) => {
@@ -16908,11 +17198,12 @@ function bindEvents(): void {
   });
 
   document.getElementById('btnOpenFormulaSheetNotes')?.addEventListener('click', () => {
-    void openFormulaPocketSheet(state.activeSubjectId, state.activeUnitId || 'all');
+    const candidate = ['physics', 'chemistry', 'biology', 'mathematics'].includes(state.activeSubjectId)
+      ? state.activeSubjectId
+      : 'physics';
+    void openFormulaPocketSheet(candidate, 'all');
   });
-  document.getElementById('btnOpenFormulaSheetQr')?.addEventListener('click', () => {
-    void openFormulaPocketSheet(state.qrSubjectId, 'all');
-  });
+  // btnOpenFormulaSheetQr is handled via the resilient delegated #app click listener below.
   document.getElementById('btnCloseFormulaSheet')?.addEventListener('click', () => {
     state.formulaSheetModalOpen = false;
     if (state.ttsActiveSource === 'formula_sheet') stopSpeechReadAloud(true);
@@ -16925,42 +17216,85 @@ function bindEvents(): void {
       renderApp();
     }
   });
-  document.getElementById('formulaSheetSubjectSelect')?.addEventListener('change', (e) => {
-    const nextSub = (e.currentTarget as HTMLSelectElement).value;
-    void openFormulaPocketSheet(nextSub, 'all');
+  document.querySelectorAll<HTMLButtonElement>('[data-fp-sub]').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      const nextSub = btn.dataset.fpSub || 'physics';
+      void openFormulaPocketSheet(nextSub, 'all');
+    });
   });
   document.getElementById('formulaSheetUnitSelect')?.addEventListener('change', (e) => {
-    state.formulaSheetUnitId = (e.currentTarget as HTMLSelectElement).value;
+    state.formulaSheetUnitId = (e.currentTarget as HTMLSelectElement).value || 'all';
+    state.formulaSheetRevealed = {};
     renderApp();
+  });
+  document.getElementById('btnToggleFormulaHideRhs')?.addEventListener('click', () => {
+    state.formulaSheetHideRhs = !state.formulaSheetHideRhs;
+    state.formulaSheetRevealed = {};
+    renderApp();
+  });
+  document.getElementById('btnFormulaHideAll')?.addEventListener('click', () => {
+    state.formulaSheetRevealed = {};
+    renderApp();
+  });
+  document.getElementById('btnFormulaRevealAll')?.addEventListener('click', () => {
+    const data = getActiveFormulaSheetData();
+    const allKeys: Record<string, boolean> = {};
+    data.curated.forEach((c) => { allKeys[c.id] = true; });
+    data.chapterSections.slice(0, data.curated.length ? 6 : 16).forEach((s) => {
+      s.formulas.slice(0, data.curated.length ? 3 : 6).forEach((_, idx) => {
+        allKeys[`ch-${data.subjectId}-${s.chapterId}-${idx}`] = true;
+      });
+    });
+    state.formulaSheetRevealed = allKeys;
+    renderApp();
+  });
+  document.querySelectorAll<HTMLButtonElement>('[data-fp-reveal-id]').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      const key = btn.dataset.fpRevealId || '';
+      if (!key) return;
+      state.formulaSheetRevealed[key] = !state.formulaSheetRevealed[key];
+      renderApp();
+    });
   });
   document.getElementById('btnListenFormulaSheet')?.addEventListener('click', () => {
     if (state.ttsPlaying && state.ttsActiveSource === 'formula_sheet') {
       stopSpeechReadAloud();
       return;
     }
-    const fullSub = state.subjectCache.get(state.formulaSheetSubjectId);
-    if (!fullSub) return;
-    const useEn = useEnglishFor(fullSub.id);
-    const secs = buildFormulaPocketSections(fullSub, state.formulaSheetUnitId, useEn);
-    const speech = secs.map((s) => `${s.title}. ${s.formulas.join('. ')}`).join('. ');
-    const lang = fullSub.id === 'urdu' ? 'ur-PK' : useEn ? 'en-IN' : 'hi-IN';
+    const data = getActiveFormulaSheetData();
+    const curatedSpeech = data.curated.map((c) => `${data.useEn ? c.nameEn : c.nameHi}. ${c.speechText}`).join(' ');
+    const extraSpeech = !curatedSpeech
+      ? data.chapterSections.map((s) => `${s.title}. ${s.formulas.join('. ')}`).join('. ')
+      : '';
+    const speech = curatedSpeech || extraSpeech;
+    const lang = data.subjectId === 'urdu' ? 'ur-PK' : data.useEn ? 'en-IN' : 'hi-IN';
     if (speech) speakTextOffline(speech, lang, 'formula_sheet');
   });
   document.getElementById('btnPrintFormulaPocketSheet')?.addEventListener('click', () => {
-    const fullSub = state.subjectCache.get(state.formulaSheetSubjectId);
-    if (!fullSub) return;
-    const isUr = fullSub.id === 'urdu';
-    const useEn = useEnglishFor(fullSub.id);
-    const secs = buildFormulaPocketSections(fullSub, state.formulaSheetUnitId, useEn);
+    const data = getActiveFormulaSheetData();
+    const tabMeta = FORMULA_SUBJECT_TABS.find((t) => t.id === data.subjectId);
+    const fullSub = state.subjectCache.get(data.subjectId);
+    const subjectTitle = tabMeta
+      ? (data.useEn ? tabMeta.labelEn : tabMeta.labelHi)
+      : fullSub
+        ? formatSubjectDisplayName(fullSub)
+        : data.subjectId;
     const unitLbl =
       state.formulaSheetUnitId === 'all'
         ? ui('All Units', 'सभी इकाइयाँ')
-        : secs[0]?.unitLabel || state.formulaSheetUnitId;
-    const html = buildFormulaPocketA4PrintHtml(formatSubjectDisplayName(fullSub), unitLbl, secs, isUr);
+        : data.units.find((u) => u.id === state.formulaSheetUnitId)?.label || state.formulaSheetUnitId;
+    const html = buildFormulaPocketA4PrintHtml(
+      subjectTitle,
+      unitLbl,
+      data.curated,
+      data.chapterSections,
+      data.isUrdu,
+      data.useEn,
+    );
     const bridge = getNativeBridge();
     if (bridge && typeof bridge.saveSilentPdf === 'function') {
       try {
-        bridge.saveSilentPdf(html, `BSEB_Formula_Sheet_${fullSub.id}.pdf`);
+        bridge.saveSilentPdf(html, `BSEB_Formula_Sheet_${data.subjectId}.pdf`);
         return;
       } catch {
         // fallback to window.print
@@ -16993,12 +17327,7 @@ function bindEvents(): void {
   document.getElementById('btnOpenSnapFlashcardNotes')?.addEventListener('click', () => {
     openSnapFlashcardModal(state.activeSubjectId, state.activeChapterId);
   });
-  document.getElementById('btnOpenSnapFlashcardQr')?.addEventListener('click', () => {
-    openSnapFlashcardModal(state.qrSubjectId, state.qrChapterId);
-  });
-  document.getElementById('btnOpenSnapFlashcardQrTop')?.addEventListener('click', () => {
-    openSnapFlashcardModal(state.qrSubjectId, state.qrChapterId);
-  });
+  // btnOpenSnapFlashcardQr & btnOpenSnapFlashcardQrTop are handled via the resilient delegated #app click listener below.
   const closeSnapFc = () => {
     state.snapFlashcardModalOpen = false;
     renderApp();
@@ -17848,15 +18177,269 @@ function bindEvents(): void {
     });
   });
 
-  document.querySelectorAll<HTMLButtonElement>('[data-web-qr-tab]').forEach((btn) => {
-    btn.addEventListener('click', () => {
-      const next = (btn.dataset.webQrTab as QrMode) || 'flashcards';
-      if (state.qrMode === 'sprint' && next !== 'sprint') stopQrSprintTimer();
-      if (state.qrMode === 'autoplay' && next !== 'autoplay') stopQrAutoPlay();
-      state.qrMode = next;
+  // Resilient single delegated click listener on #app for Quick Revision modes, Diagram Quiz (incl. SVG pins), Match Pairs, Formula Sheet & Snap-to-Flashcard
+  const appRootEl = document.getElementById('app');
+  if (appRootEl && !qrDelegatedClickBound) {
+    qrDelegatedClickBound = true;
+    const resetDiagramById = (diagId: string) => {
+      if (!diagId) return;
+      if (qrDiagWrongResetTimer) {
+        window.clearTimeout(qrDiagWrongResetTimer);
+        qrDiagWrongResetTimer = null;
+      }
+      state.qrDiagramRevealed[diagId] = {};
+      state.qrDiagramMatchMatched[diagId] = {};
+      state.qrDiagramMatchSelectedPin[diagId] = null;
+      state.qrDiagramMatchWrong[diagId] = null;
+      state.qrDiagramMatchMistakes[diagId] = 0;
+      delete state.qrDiagramQuizState[diagId];
       renderApp();
+    };
+
+    const evaluateWebMatchAttempt = (round: MatchRoundState, leftId: string, rightId: string) => {
+      if (qrMatchWrongResetTimer) {
+        window.clearTimeout(qrMatchWrongResetTimer);
+        qrMatchWrongResetTimer = null;
+      }
+      round.attempts += 1;
+      if (leftId === rightId) {
+        round.matchedIds = [...round.matchedIds, leftId];
+        round.selectedLeft = null;
+        round.selectedRight = null;
+        round.wrongPair = null;
+        recordTodayStudyActivity();
+        const allDone = round.matchedIds.length >= round.leftItems.length;
+        triggerCompletionPop(allDone ? ui('All Pairs Matched!', 'सभी जोड़े सही मिलान!') : ui('Matched!', 'सही मिलान!'));
+        renderApp();
+      } else {
+        round.wrongPair = { left: leftId, right: rightId };
+        round.selectedLeft = null;
+        round.selectedRight = null;
+        renderApp();
+        qrMatchWrongResetTimer = window.setTimeout(() => {
+          qrMatchWrongResetTimer = null;
+          if (state.qrMatch && state.qrMatch.wrongPair?.left === leftId && state.qrMatch.wrongPair?.right === rightId) {
+            state.qrMatch.wrongPair = null;
+            renderApp();
+          }
+        }, 650);
+      }
+    };
+
+    appRootEl.addEventListener('click', (ev) => {
+      const rawTarget = ev.target as Element | null;
+      if (!rawTarget || typeof rawTarget.closest !== 'function') return;
+
+      // 1. All-Formula Pocket Sheet & Snap-to-Flashcard Quick Revision top triggers
+      if (rawTarget.closest('#btnOpenFormulaSheetQr')) {
+        const targetSub = ['physics', 'chemistry', 'biology', 'mathematics'].includes(state.qrSubjectId)
+          ? state.qrSubjectId
+          : 'physics';
+        state.formulaSheetSubjectId = targetSub;
+        state.formulaSheetUnitId = 'all';
+        state.formulaSheetRevealed = {};
+        state.formulaSheetModalOpen = true;
+        renderApp();
+        if (!state.subjectCache.has(targetSub)) {
+          void ensureSubjectLoaded(targetSub).then(() => renderApp()).catch(() => undefined);
+        }
+        return;
+      }
+      if (rawTarget.closest('#btnOpenSnapFlashcardQrTop') || rawTarget.closest('#btnOpenSnapFlashcardQr')) {
+        state.snapFlashcardSubjectId = state.qrSubjectId;
+        state.snapFlashcardChapterId = state.qrChapterId || 1;
+        state.snapFlashcardStatus = '';
+        state.snapFlashcardModalOpen = true;
+        renderApp();
+        return;
+      }
+
+      // 2. All 13 Quick Revision Mode Tabs
+      const qrTabBtn = rawTarget.closest('[data-web-qr-tab]') as HTMLElement | null;
+      if (qrTabBtn) {
+        const next = (qrTabBtn.getAttribute('data-web-qr-tab') as QrMode) || 'flashcards';
+        if (state.qrMode === 'sprint' && next !== 'sprint') stopQrSprintTimer();
+        if (state.qrMode === 'autoplay' && next !== 'autoplay') stopQrAutoPlay();
+        state.qrMode = next;
+        renderApp();
+        if (!state.subjectCache.has(state.qrSubjectId)) {
+          void ensureSubjectLoaded(state.qrSubjectId).then(() => renderApp());
+        }
+        return;
+      }
+
+      // 3. Diagram Quiz Subject Quick Switch (from empty language subject)
+      const diagSubBtn = rawTarget.closest('[data-diag-switch-sub]') as HTMLElement | null;
+      if (diagSubBtn) {
+        const nextSub = diagSubBtn.getAttribute('data-diag-switch-sub') || 'biology';
+        state.qrSubjectId = nextSub;
+        state.qrDiagramIdx = 0;
+        state.qrSelectedChapters.clear();
+        state.qrSelectedTopic = '';
+        renderApp();
+        if (!state.subjectCache.has(nextSub)) {
+          void ensureSubjectLoaded(nextSub).then(() => renderApp());
+        }
+        return;
+      }
+
+      // 4. Diagram Quiz Selector, Mode Switcher, SVG/Button Pin Taps, Match Labels, Quiz Options, Reset & Next
+      const diagSelectBtn = rawTarget.closest('[data-diag-select]') as HTMLElement | null;
+      if (diagSelectBtn) {
+        state.qrDiagramIdx = Number(diagSelectBtn.getAttribute('data-diag-select') || 0);
+        renderApp();
+        return;
+      }
+      const diagModeBtn = rawTarget.closest('[data-diag-mode]') as HTMLElement | null;
+      if (diagModeBtn) {
+        const m = diagModeBtn.getAttribute('data-diag-mode') as DiagramLabMode;
+        if (m === 'explore' || m === 'match' || m === 'quiz') {
+          state.qrDiagramMode = m;
+          renderApp();
+        }
+        return;
+      }
+      const diagPinEl = rawTarget.closest('[data-diagram-pin]');
+      if (diagPinEl) {
+        const pinNum = Number(diagPinEl.getAttribute('data-diagram-pin') || 0);
+        const host = diagPinEl.closest('[data-diag-id]');
+        const diagId = diagPinEl.getAttribute('data-diag-id') || host?.getAttribute('data-diag-id') || '';
+        if (!pinNum || !diagId) return;
+        if (state.qrDiagramMode === 'explore') {
+          state.qrDiagramActivePin[diagId] = pinNum;
+          renderApp();
+        } else if (state.qrDiagramMode === 'match') {
+          const matchedMap = state.qrDiagramMatchMatched[diagId] || {};
+          if (!matchedMap[pinNum]) {
+            state.qrDiagramMatchSelectedPin[diagId] = pinNum;
+            state.qrDiagramMatchWrong[diagId] = null;
+            renderApp();
+          }
+        }
+        return;
+      }
+      const diagLabelBtn = rawTarget.closest('[data-diag-match-label]') as HTMLElement | null;
+      if (diagLabelBtn) {
+        const labelNum = Number(diagLabelBtn.getAttribute('data-diag-match-label') || 0);
+        const diagId = diagLabelBtn.getAttribute('data-diag-id') || '';
+        if (!labelNum || !diagId) return;
+        if (!state.qrDiagramMatchMatched[diagId]) state.qrDiagramMatchMatched[diagId] = {};
+        const matchedMap = state.qrDiagramMatchMatched[diagId];
+        if (matchedMap[labelNum]) return;
+        if (qrDiagWrongResetTimer) {
+          window.clearTimeout(qrDiagWrongResetTimer);
+          qrDiagWrongResetTimer = null;
+        }
+        const targetPin = state.qrDiagramMatchSelectedPin[diagId];
+        if (!targetPin) return;
+        if (targetPin === labelNum) {
+          matchedMap[labelNum] = true;
+          state.qrDiagramMatchWrong[diagId] = null;
+          state.qrDiagramMatchSelectedPin[diagId] = null;
+          recordTodayStudyActivity();
+          triggerCompletionPop(ui('Pin Matched!', 'पिन सही मिलान!'));
+          renderApp();
+        } else {
+          state.qrDiagramMatchWrong[diagId] = { pin: targetPin, labelNum };
+          state.qrDiagramMatchMistakes[diagId] = (state.qrDiagramMatchMistakes[diagId] || 0) + 1;
+          renderApp();
+          qrDiagWrongResetTimer = window.setTimeout(() => {
+            qrDiagWrongResetTimer = null;
+            const curW = state.qrDiagramMatchWrong[diagId];
+            if (curW && curW.pin === targetPin && curW.labelNum === labelNum) {
+              state.qrDiagramMatchWrong[diagId] = null;
+              renderApp();
+            }
+          }, 650);
+        }
+        return;
+      }
+      const diagQuizOpt = rawTarget.closest('[data-diag-quiz-opt]') as HTMLElement | null;
+      if (diagQuizOpt) {
+        const optNum = Number(diagQuizOpt.getAttribute('data-diag-quiz-opt') || 0);
+        const targetNum = Number(diagQuizOpt.getAttribute('data-diag-quiz-target') || 0);
+        const diagId = diagQuizOpt.getAttribute('data-diag-id') || '';
+        const chId = Number(diagQuizOpt.getAttribute('data-diag-ch') || 1);
+        const targetText = diagQuizOpt.getAttribute('data-diag-target-text') || `Diagram Part ${targetNum}`;
+        const qz = state.qrDiagramQuizState[diagId];
+        if (!qz || qz.results[targetNum]) return;
+        const isCorrect = optNum === targetNum;
+        qz.chosenOpt = optNum;
+        qz.results[targetNum] = isCorrect ? 'correct' : 'wrong';
+        if (isCorrect) {
+          qz.score += 1;
+          triggerCompletionPop(ui('Correct Part!', 'सही भाग!'));
+        }
+        recordTopicAttempt(state.qrSubjectId, chId, `Diagram: ${targetText}`, isCorrect, { lastSource: 'rev' });
+        recordTodayStudyActivity();
+        renderApp();
+        return;
+      }
+      const btnDiagQuizNext = rawTarget.closest('#btnDiagQuizNext') as HTMLElement | null;
+      if (btnDiagQuizNext) {
+        const diagId = btnDiagQuizNext.getAttribute('data-diag-id') || '';
+        const qz = state.qrDiagramQuizState[diagId];
+        if (!qz) return;
+        qz.idx += 1;
+        qz.chosenOpt = null;
+        renderApp();
+        return;
+      }
+      const btnDiagReset = rawTarget.closest('#btnDiagReset, #btnDiagResetTop') as HTMLElement | null;
+      if (btnDiagReset) {
+        resetDiagramById(btnDiagReset.getAttribute('data-diag-id') || '');
+        return;
+      }
+      const btnDiagNext = rawTarget.closest('#btnDiagNext') as HTMLElement | null;
+      if (btnDiagNext) {
+        const total = Number(btnDiagNext.getAttribute('data-diag-total') || 1);
+        state.qrDiagramIdx = (state.qrDiagramIdx + 1) % Math.max(1, total);
+        renderApp();
+        return;
+      }
+
+      // 5. Match Pairs (Left-first OR Right-first selection + auto-clearing wrong flash)
+      if (rawTarget.closest('#btnMatchShuffle')) {
+        const sub = state.subjectCache.get(state.qrSubjectId);
+        const chs = getQrActiveChapters(sub);
+        if (!ensureWebMatchRound(state.qrSubjectId, chs, true) && sub) {
+          ensureWebMatchRound(state.qrSubjectId, sub.chapters, true);
+        }
+        renderApp();
+        return;
+      }
+      const matchLeftBtn = rawTarget.closest('[data-match-left]') as HTMLElement | null;
+      if (matchLeftBtn) {
+        const round = state.qrMatch;
+        if (!round) return;
+        const lid = matchLeftBtn.getAttribute('data-match-left') || '';
+        if (!lid || round.matchedIds.includes(lid)) return;
+        if (round.selectedRight) {
+          evaluateWebMatchAttempt(round, lid, round.selectedRight);
+        } else {
+          round.selectedLeft = round.selectedLeft === lid ? null : lid;
+          round.wrongPair = null;
+          renderApp();
+        }
+        return;
+      }
+      const matchRightBtn = rawTarget.closest('[data-match-right]') as HTMLElement | null;
+      if (matchRightBtn) {
+        const round = state.qrMatch;
+        if (!round) return;
+        const rid = matchRightBtn.getAttribute('data-match-right') || '';
+        if (!rid || round.matchedIds.includes(rid)) return;
+        if (round.selectedLeft) {
+          evaluateWebMatchAttempt(round, round.selectedLeft, rid);
+        } else {
+          round.selectedRight = round.selectedRight === rid ? null : rid;
+          round.wrongPair = null;
+          renderApp();
+        }
+        return;
+      }
     });
-  });
+  }
 
   // True/False Speed Drill Events
   document.querySelectorAll<HTMLButtonElement>('[data-tf-pick]').forEach((btn) => {
@@ -17877,7 +18460,9 @@ function bindEvents(): void {
     btn.addEventListener('click', () => {
       const delta = Number(btn.dataset.tfNav || 1);
       const sub = state.subjectCache.get(state.qrSubjectId);
-      const total = Math.max(1, buildWebTrueFalseItems(state.qrSubjectId, getQrActiveChapters(sub), state.qrSelectedTopic).length);
+      const scoped = buildWebTrueFalseItems(state.qrSubjectId, getQrActiveChapters(sub), state.qrSelectedTopic);
+      const pool = scoped.length > 0 ? scoped : sub ? buildWebTrueFalseItems(state.qrSubjectId, sub.chapters, '') : [];
+      const total = Math.max(1, pool.length);
       state.qrTfIdx = (state.qrTfIdx + delta + total) % total;
       renderApp();
     });
@@ -17907,7 +18492,9 @@ function bindEvents(): void {
     btn.addEventListener('click', () => {
       const delta = Number(btn.dataset.fbNav || 1);
       const sub = state.subjectCache.get(state.qrSubjectId);
-      const total = Math.max(1, buildWebFillBlankItems(state.qrSubjectId, getQrActiveChapters(sub), state.qrSelectedTopic).length);
+      const scoped = buildWebFillBlankItems(state.qrSubjectId, getQrActiveChapters(sub), state.qrSelectedTopic);
+      const pool = scoped.length > 0 ? scoped : sub ? buildWebFillBlankItems(state.qrSubjectId, sub.chapters, '') : [];
+      const total = Math.max(1, pool.length);
       state.qrFbIdx = (state.qrFbIdx + delta + total) % total;
       renderApp();
     });
@@ -17919,9 +18506,13 @@ function bindEvents(): void {
   });
 
   // Auto-Play & Read-Aloud Controls
-  document.getElementById('btnAutoPlayToggle')?.addEventListener('click', () => {
+  const getQrAutoPlayStream = () => {
     const sub = state.subjectCache.get(state.qrSubjectId);
-    const stream = buildWebOneLiners(state.qrSubjectId, getQrActiveChapters(sub));
+    const scoped = buildWebOneLiners(state.qrSubjectId, getQrActiveChapters(sub));
+    return scoped.length > 0 ? scoped : sub ? buildWebOneLiners(state.qrSubjectId, sub.chapters) : [];
+  };
+  document.getElementById('btnAutoPlayToggle')?.addEventListener('click', () => {
+    const stream = getQrAutoPlayStream();
     if (state.qrAutoPlayRunning) {
       stopQrAutoPlay();
     } else {
@@ -17934,8 +18525,7 @@ function bindEvents(): void {
     if (!state.qrAutoPlayVoice) {
       stopSpeechReadAloud();
     } else {
-      const sub = state.subjectCache.get(state.qrSubjectId);
-      const stream = buildWebOneLiners(state.qrSubjectId, getQrActiveChapters(sub));
+      const stream = getQrAutoPlayStream();
       speakAutoPlayItem(stream[state.qrAutoPlayIdx % Math.max(1, stream.length)]);
     }
     renderApp();
@@ -17943,8 +18533,7 @@ function bindEvents(): void {
   document.querySelectorAll<HTMLButtonElement>('[data-autoplay-nav]').forEach((btn) => {
     btn.addEventListener('click', () => {
       const delta = Number(btn.dataset.autoplayNav || 1);
-      const sub = state.subjectCache.get(state.qrSubjectId);
-      const stream = buildWebOneLiners(state.qrSubjectId, getQrActiveChapters(sub));
+      const stream = getQrAutoPlayStream();
       const total = Math.max(1, stream.length);
       state.qrAutoPlayIdx = (state.qrAutoPlayIdx + delta + total) % total;
       if (state.qrAutoPlayVoice) speakAutoPlayItem(stream[state.qrAutoPlayIdx]);
@@ -17955,50 +18544,13 @@ function bindEvents(): void {
     btn.addEventListener('click', () => {
       state.qrAutoPlaySpeedMs = Number(btn.dataset.autoplaySpeed || 4000);
       if (state.qrAutoPlayRunning) {
-        const sub = state.subjectCache.get(state.qrSubjectId);
-        startQrAutoPlay(buildWebOneLiners(state.qrSubjectId, getQrActiveChapters(sub)));
+        startQrAutoPlay(getQrAutoPlayStream());
       }
       renderApp();
     });
   });
 
-  // Match-the-Following Active Recall Controls
-  document.getElementById('btnMatchShuffle')?.addEventListener('click', () => {
-    const sub = state.subjectCache.get(state.qrSubjectId);
-    ensureWebMatchRound(state.qrSubjectId, getQrActiveChapters(sub), true);
-    renderApp();
-  });
-  document.querySelectorAll<HTMLButtonElement>('[data-match-left]').forEach((btn) => {
-    btn.addEventListener('click', () => {
-      const round = state.qrMatch;
-      if (!round) return;
-      const id = btn.dataset.matchLeft || '';
-      if (round.matchedIds.includes(id)) return;
-      round.selectedLeft = round.selectedLeft === id ? null : id;
-      round.wrongPair = null;
-      renderApp();
-    });
-  });
-  document.querySelectorAll<HTMLButtonElement>('[data-match-right]').forEach((btn) => {
-    btn.addEventListener('click', () => {
-      const round = state.qrMatch;
-      if (!round || !round.selectedLeft) return;
-      const rid = btn.dataset.matchRight || '';
-      if (round.matchedIds.includes(rid)) return;
-      round.attempts += 1;
-      if (round.selectedLeft === rid) {
-        round.matchedIds = [...round.matchedIds, rid];
-        round.selectedLeft = null;
-        round.wrongPair = null;
-        const allDone = round.matchedIds.length >= round.leftItems.length;
-        triggerCompletionPop(allDone ? ui('All Pairs Matched!', 'सभी जोड़े सही मिलान!') : ui('Matched!', 'सही मिलान!'));
-      } else {
-        round.wrongPair = { left: round.selectedLeft, right: rid };
-        round.selectedLeft = null;
-      }
-      renderApp();
-    });
-  });
+  // Match-the-Following controls (#btnMatchShuffle, [data-match-left], [data-match-right]) are handled via the single delegated #app click listener above.
   // Click-to-flip is handled seamlessly inside attachSwipeableFlashcard above so drags never accidentally flip the card.
   document.querySelectorAll<HTMLButtonElement>('[data-qr-deck-mode]').forEach((btn) => {
     btn.addEventListener('click', () => {
@@ -18118,119 +18670,7 @@ function bindEvents(): void {
     });
   });
 
-  // Interactive NCERT Diagram Lab Events (Explore Parts / Match Labels / Diagram Quiz / Reset / Next)
-  const resetDiagramById = (diagId: string) => {
-    if (!diagId) return;
-    state.qrDiagramRevealed[diagId] = {};
-    state.qrDiagramMatchMatched[diagId] = {};
-    state.qrDiagramMatchSelectedPin[diagId] = null;
-    state.qrDiagramMatchWrong[diagId] = null;
-    state.qrDiagramMatchMistakes[diagId] = 0;
-    delete state.qrDiagramQuizState[diagId];
-    renderApp();
-  };
-
-  document.querySelectorAll<HTMLButtonElement>('[data-diag-select]').forEach((btn) => {
-    btn.addEventListener('click', () => {
-      state.qrDiagramIdx = Number(btn.dataset.diagSelect || 0);
-      renderApp();
-    });
-  });
-
-  document.querySelectorAll<HTMLButtonElement>('[data-diag-mode]').forEach((btn) => {
-    btn.addEventListener('click', () => {
-      const m = btn.dataset.diagMode as DiagramLabMode;
-      if (m === 'explore' || m === 'match' || m === 'quiz') {
-        state.qrDiagramMode = m;
-        renderApp();
-      }
-    });
-  });
-
-  document.querySelectorAll<Element>('[data-diagram-pin]').forEach((el) => {
-    el.addEventListener('click', () => {
-      const pinNum = Number(el.getAttribute('data-diagram-pin') || 0);
-      const host = el.closest('[data-diag-id]') as HTMLElement | null;
-      const diagId = el.getAttribute('data-diag-id') || host?.getAttribute('data-diag-id') || '';
-      if (!pinNum || !diagId) return;
-      if (state.qrDiagramMode === 'explore') {
-        state.qrDiagramActivePin[diagId] = pinNum;
-        renderApp();
-      } else if (state.qrDiagramMode === 'match') {
-        const matchedMap = state.qrDiagramMatchMatched[diagId] || {};
-        if (!matchedMap[pinNum]) {
-          state.qrDiagramMatchSelectedPin[diagId] = pinNum;
-          state.qrDiagramMatchWrong[diagId] = null;
-          renderApp();
-        }
-      }
-    });
-  });
-
-  document.querySelectorAll<HTMLButtonElement>('[data-diag-match-label]').forEach((btn) => {
-    btn.addEventListener('click', () => {
-      const labelNum = Number(btn.dataset.diagMatchLabel || 0);
-      const diagId = btn.dataset.diagId || '';
-      if (!labelNum || !diagId) return;
-      if (!state.qrDiagramMatchMatched[diagId]) state.qrDiagramMatchMatched[diagId] = {};
-      const matchedMap = state.qrDiagramMatchMatched[diagId];
-      if (matchedMap[labelNum]) return;
-      const targetPin = state.qrDiagramMatchSelectedPin[diagId];
-      if (!targetPin) return;
-      if (targetPin === labelNum) {
-        matchedMap[labelNum] = true;
-        state.qrDiagramMatchWrong[diagId] = null;
-        state.qrDiagramMatchSelectedPin[diagId] = null;
-        recordTodayStudyActivity();
-      } else {
-        state.qrDiagramMatchWrong[diagId] = { pin: targetPin, labelNum };
-        state.qrDiagramMatchMistakes[diagId] = (state.qrDiagramMatchMistakes[diagId] || 0) + 1;
-      }
-      renderApp();
-    });
-  });
-
-  document.querySelectorAll<HTMLButtonElement>('[data-diag-quiz-opt]').forEach((btn) => {
-    btn.addEventListener('click', () => {
-      const optNum = Number(btn.dataset.diagQuizOpt || 0);
-      const targetNum = Number(btn.dataset.diagQuizTarget || 0);
-      const diagId = btn.dataset.diagId || '';
-      const chId = Number(btn.dataset.diagCh || 1);
-      const targetText = btn.dataset.diagTargetText || `Diagram Part ${targetNum}`;
-      const qz = state.qrDiagramQuizState[diagId];
-      if (!qz || qz.results[targetNum]) return;
-      const isCorrect = optNum === targetNum;
-      qz.chosenOpt = optNum;
-      qz.results[targetNum] = isCorrect ? 'correct' : 'wrong';
-      if (isCorrect) qz.score += 1;
-      recordTopicAttempt(state.qrSubjectId, chId, `Diagram: ${targetText}`, isCorrect, {
-        lastSource: 'rev',
-      });
-      recordTodayStudyActivity();
-      renderApp();
-    });
-  });
-
-  document.getElementById('btnDiagQuizNext')?.addEventListener('click', (e) => {
-    const diagId = (e.currentTarget as HTMLButtonElement).dataset.diagId || '';
-    const qz = state.qrDiagramQuizState[diagId];
-    if (!qz) return;
-    qz.idx += 1;
-    qz.chosenOpt = null;
-    renderApp();
-  });
-
-  document.getElementById('btnDiagReset')?.addEventListener('click', (e) => {
-    resetDiagramById((e.currentTarget as HTMLButtonElement).dataset.diagId || '');
-  });
-  document.getElementById('btnDiagResetTop')?.addEventListener('click', (e) => {
-    resetDiagramById((e.currentTarget as HTMLButtonElement).dataset.diagId || '');
-  });
-  document.getElementById('btnDiagNext')?.addEventListener('click', (e) => {
-    const total = Number((e.currentTarget as HTMLButtonElement).dataset.diagTotal || 1);
-    state.qrDiagramIdx = (state.qrDiagramIdx + 1) % Math.max(1, total);
-    renderApp();
-  });
+  // Interactive NCERT Diagram Lab Events (Explore / Match / Quiz / SVG Pins / Reset / Next) are handled via the single delegated #app click listener above.
 
   // 1-Page Exam-Morning Last-Hour Sheet A4 Print / PDF Export
   document.getElementById('btnPrintLastHourSheet')?.addEventListener('click', () => {
@@ -19739,7 +20179,7 @@ async function init(): Promise<void> {
         : undefined,
     );
     renderApp();
-    window.setInterval(() => {
+    const examCountdownHandle = window.setInterval(() => {
       if (state.tab !== 'dashboard') return;
       const slot = BSEB_2027_TIMETABLE.find((x) => x.subjectId === state.countdownSubjectId) || BSEB_2027_TIMETABLE[0];
       if (!slot) return;
@@ -19751,6 +20191,21 @@ async function init(): Promise<void> {
       if (hEl) hEl.textContent = String(cd.hours).padStart(2, '0');
       if (mEl) mEl.textContent = String(cd.mins).padStart(2, '0');
     }, 30000);
+    window.addEventListener('pagehide', () => {
+      window.clearInterval(examCountdownHandle);
+      stopQrAutoPlay();
+      stopQrSprintTimer();
+      stopFocusTimerInterval();
+      stopSpeechReadAloud(true);
+      if (state.topicRecallTimerHandle !== null) {
+        window.clearInterval(state.topicRecallTimerHandle);
+        state.topicRecallTimerHandle = null;
+      }
+      if (state.timerHandle !== null) {
+        window.clearInterval(state.timerHandle);
+        state.timerHandle = null;
+      }
+    });
   } catch (err) {
     const root = document.getElementById('app');
     if (root) {

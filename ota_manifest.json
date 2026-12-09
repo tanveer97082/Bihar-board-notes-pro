@@ -1,6 +1,6 @@
 {
-  "bundleVersion": "2026.12.07-41",
-  "generatedAt": "2026-12-09T17:05:35Z",
+  "bundleVersion": "2026.12.07-43",
+  "generatedAt": "2026-12-09T17:56:48Z",
   "repo": "tanveer97082/Bihar-board-notes-pro",
   "branch": "main",
   "fileCount": 99,
@@ -8,8 +8,8 @@
     {
       "path": "exam_portal.html",
       "sourcePath": "android/app/src/main/assets/exam_portal.html",
-      "sha256": "4c89edebcf5803c2a222e74d0e5b3c53f19e3a9a5ab1ba5df529b0efa07a7de3",
-      "size": 816102
+      "sha256": "c02db868c959ee08662843298b20e14c40976c4bdf72274ebea3e93f905f0585",
+      "size": 870476
     },
     {
       "path": "notes_data/biology/ch01.json",

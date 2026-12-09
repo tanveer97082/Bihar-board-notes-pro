@@ -440,7 +440,7 @@ export const CURATED_NCERT_DIAGRAMS: DiagramQuizEntry[] = [
   },
   {
     id: 'cur_math_3d_vector',
-    subjectId: 'maths',
+    subjectId: 'mathematics',
     chapterId: 10,
     title: '3D सदिश एवं दिक-कोज्याएँ (3D Vector & Direction Cosines)',
     titleEn: '3D Position Vector & Direction Cosines (l, m, n)',
@@ -474,7 +474,7 @@ export const CURATED_NCERT_DIAGRAMS: DiagramQuizEntry[] = [
   },
   {
     id: 'cur_math_lpp',
-    subjectId: 'maths',
+    subjectId: 'mathematics',
     chapterId: 12,
     title: 'रैखिक प्रोग्रामन सुसंगत क्षेत्र (LPP Feasible Region)',
     titleEn: 'Linear Programming Feasible Region & Corner Points',
@@ -703,7 +703,8 @@ export function getDiagramPartNote(labelText: string, subjectId: string, useEn: 
       tipHi: 'बोर्ड टिप: मूलबिंदु O, अक्षों के नाम व छायांकित भाग स्पष्ट दिखाएँ।',
     },
   };
-  const fb = subFallback[subjectId] || subFallback.biology;
+  const fbKey = subjectId === 'mathematics' ? 'maths' : subjectId;
+  const fb = subFallback[fbKey] || subFallback.biology;
   return {
     title: clean,
     fn: useEn ? fb.en : fb.hi,
@@ -736,7 +737,8 @@ export function extractChapterSvgDiagrams(
   const seenSvgSig = new Set<string>();
 
   // 1. Add curated high-yield NCERT board diagrams first for Bio / Phy / Chem / Maths
-  CURATED_NCERT_DIAGRAMS.filter((d) => d.subjectId === subjectId).forEach((d) => {
+  const normSub = subjectId === 'maths' ? 'mathematics' : subjectId;
+  CURATED_NCERT_DIAGRAMS.filter((d) => d.subjectId === normSub).forEach((d) => {
     out.push(d);
     seenSvgSig.add(d.id);
   });
@@ -795,6 +797,7 @@ export type DiagramLabMode = 'explore' | 'match' | 'quiz';
 
 export interface InteractiveDiagramSvgOptions {
   mode: DiagramLabMode;
+  diagId?: string;
   activePin?: number | null;
   matchedPins?: Record<number, boolean>;
   wrongPin?: number | null;
@@ -852,22 +855,23 @@ export function buildInteractiveDiagramSvg(
       const g = doc.createElementNS(svgNS, 'g');
       g.setAttribute(
         'class',
-        `diag-pin-group${isActive ? ' is-active' : ''}${isMatched || quizRes === 'correct' ? ' is-correct' : ''}${isWrong || quizRes === 'wrong' ? ' is-wrong' : ''}${isQuizTarget ? ' is-target' : ''}`,
+        `diag-pin-group${isActive ? ' is-selected is-active' : ''}${isMatched || quizRes === 'correct' ? ' is-matched is-correct' : ''}${isWrong || quizRes === 'wrong' ? ' is-wrong is-wrong-shake' : ''}${isQuizTarget ? ' is-target' : ''}`,
       );
       g.setAttribute('data-diagram-pin', String(currentPin));
+      if (opts.diagId) g.setAttribute('data-diag-id', opts.diagId);
       g.setAttribute('style', 'cursor:pointer;pointer-events:all;');
 
       // Large transparent hit area for reliable finger taps on mobile
       const hit = doc.createElementNS(svgNS, 'circle');
       hit.setAttribute('cx', String(pinX));
       hit.setAttribute('cy', String(pinY));
-      hit.setAttribute('r', '21');
+      hit.setAttribute('r', '22');
       hit.setAttribute('fill', 'transparent');
       hit.setAttribute('pointer-events', 'all');
       g.appendChild(hit);
 
       if (opts.mode === 'explore') {
-        // Explore mode: keep label crisp + clickable numbered badge; highlight selected part
+        // Explore mode: keep label crisp + clickable numbered badge; highlight selected part in Indigo/Blue
         const badgeX = anchor === 'end' ? xAttr + 14 : Math.max(16, xAttr - 14);
         const badgeY = pinY;
 
@@ -876,8 +880,8 @@ export function buildInteractiveDiagramSvg(
           halo.setAttribute('cx', String(badgeX));
           halo.setAttribute('cy', String(badgeY));
           halo.setAttribute('r', '16');
-          halo.setAttribute('fill', 'rgba(16,185,129,0.22)');
-          halo.setAttribute('stroke', '#10b981');
+          halo.setAttribute('fill', 'rgba(59,130,246,0.22)');
+          halo.setAttribute('stroke', '#3b82f6');
           halo.setAttribute('stroke-width', '2');
           halo.setAttribute('class', 'diag-pulse-ring');
           g.appendChild(halo);
@@ -887,7 +891,7 @@ export function buildInteractiveDiagramSvg(
         circle.setAttribute('cx', String(badgeX));
         circle.setAttribute('cy', String(badgeY));
         circle.setAttribute('r', '10.5');
-        circle.setAttribute('fill', isActive ? '#10b981' : '#0f4c5c');
+        circle.setAttribute('fill', isActive ? '#3b82f6' : '#0f4c5c');
         circle.setAttribute('stroke', '#ffffff');
         circle.setAttribute('stroke-width', '1.8');
         g.appendChild(circle);
@@ -904,7 +908,7 @@ export function buildInteractiveDiagramSvg(
         g.appendChild(numTxt);
 
         const lblClone = node.cloneNode(true) as Element;
-        lblClone.setAttribute('fill', isActive ? '#047857' : node.getAttribute('fill') || '#0f172a');
+        lblClone.setAttribute('fill', isActive ? '#1d4ed8' : node.getAttribute('fill') || '#0f172a');
         lblClone.setAttribute('font-weight', isActive ? '800' : '600');
         lblClone.setAttribute('style', 'cursor:pointer;pointer-events:all;');
         if (isActive) {
@@ -914,20 +918,30 @@ export function buildInteractiveDiagramSvg(
         node.parentNode?.replaceChild(g, node);
       } else if (opts.mode === 'match') {
         if (isMatched) {
+          const badgeX = Math.max(15, xAttr - 13);
+          const halo = doc.createElementNS(svgNS, 'circle');
+          halo.setAttribute('cx', String(badgeX));
+          halo.setAttribute('cy', String(pinY));
+          halo.setAttribute('r', '13.5');
+          halo.setAttribute('fill', 'rgba(16,185,129,0.22)');
+          halo.setAttribute('stroke', '#059669');
+          halo.setAttribute('stroke-width', '1.5');
+          g.appendChild(halo);
+
           const badge = doc.createElementNS(svgNS, 'circle');
-          badge.setAttribute('cx', String(Math.max(15, xAttr - 13)));
+          badge.setAttribute('cx', String(badgeX));
           badge.setAttribute('cy', String(pinY));
-          badge.setAttribute('r', '10');
+          badge.setAttribute('r', '10.5');
           badge.setAttribute('fill', '#10b981');
           badge.setAttribute('stroke', '#ffffff');
-          badge.setAttribute('stroke-width', '1.8');
+          badge.setAttribute('stroke-width', '2');
           g.appendChild(badge);
 
           const chk = doc.createElementNS(svgNS, 'text');
-          chk.setAttribute('x', String(Math.max(15, xAttr - 13)));
+          chk.setAttribute('x', String(badgeX));
           chk.setAttribute('y', String(pinY + 3.5));
           chk.setAttribute('text-anchor', 'middle');
-          chk.setAttribute('font-size', '10');
+          chk.setAttribute('font-size', '10.5');
           chk.setAttribute('font-weight', '900');
           chk.setAttribute('fill', '#ffffff');
           chk.textContent = '✓';
@@ -942,10 +956,10 @@ export function buildInteractiveDiagramSvg(
             const ring = doc.createElementNS(svgNS, 'circle');
             ring.setAttribute('cx', String(pinX));
             ring.setAttribute('cy', String(pinY));
-            ring.setAttribute('r', '18');
-            ring.setAttribute('fill', isWrong ? 'rgba(239,68,68,0.22)' : 'rgba(245,158,11,0.25)');
-            ring.setAttribute('stroke', isWrong ? '#ef4444' : '#f59e0b');
-            ring.setAttribute('stroke-width', '2.2');
+            ring.setAttribute('r', '18.5');
+            ring.setAttribute('fill', isWrong ? 'rgba(239,68,68,0.26)' : 'rgba(59,130,246,0.24)');
+            ring.setAttribute('stroke', isWrong ? '#ef4444' : '#3b82f6');
+            ring.setAttribute('stroke-width', '2.4');
             ring.setAttribute('class', 'diag-pulse-ring');
             g.appendChild(ring);
           }
@@ -954,7 +968,7 @@ export function buildInteractiveDiagramSvg(
           circle.setAttribute('cx', String(pinX));
           circle.setAttribute('cy', String(pinY));
           circle.setAttribute('r', '13.5');
-          circle.setAttribute('fill', isWrong ? '#ef4444' : isActive ? '#f59e0b' : '#0f4c5c');
+          circle.setAttribute('fill', isWrong ? '#ef4444' : isActive ? '#3b82f6' : '#0f4c5c');
           circle.setAttribute('stroke', '#ffffff');
           circle.setAttribute('stroke-width', '2.2');
           g.appendChild(circle);

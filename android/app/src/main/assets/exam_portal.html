@@ -1958,22 +1958,43 @@
       line-height: 1.35;
       cursor: pointer;
     }
-    .match-item.selected {
-      border-color: var(--brand);
-      background: var(--brand-soft);
-      color: var(--brand-dark);
+    .match-item.selected,
+    html[data-theme="amoled"] .match-item.selected,
+    html[data-theme="navy"] .match-item.selected,
+    html[data-theme="forest"] .match-item.selected,
+    html[data-theme="sepia"] .match-item.selected {
+      border: 2px solid #3b82f6 !important;
+      background: rgba(59, 130, 246, 0.16) !important;
+      color: #1d4ed8 !important;
+      box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.22) !important;
     }
-    .match-item.matched {
-      border-color: var(--ok);
-      background: var(--ok-soft);
-      color: var(--ok);
-      opacity: 0.8;
+    html[data-theme="amoled"] .match-item.selected,
+    html[data-theme="navy"] .match-item.selected,
+    html[data-theme="forest"] .match-item.selected {
+      color: #93c5fd !important;
+    }
+    .match-item.matched,
+    html[data-theme="amoled"] .match-item.matched,
+    html[data-theme="navy"] .match-item.matched,
+    html[data-theme="forest"] .match-item.matched,
+    html[data-theme="sepia"] .match-item.matched {
+      background: #10b981 !important;
+      color: #ffffff !important;
+      border-color: #059669 !important;
+      opacity: 1 !important;
       cursor: default;
+      box-shadow: 0 2px 8px rgba(16, 185, 129, 0.28) !important;
     }
-    .match-item.wrong {
-      border-color: var(--danger);
-      background: var(--danger-soft);
-      color: var(--danger);
+    .match-item.wrong,
+    html[data-theme="amoled"] .match-item.wrong,
+    html[data-theme="navy"] .match-item.wrong,
+    html[data-theme="forest"] .match-item.wrong,
+    html[data-theme="sepia"] .match-item.wrong {
+      background: #ef4444 !important;
+      color: #ffffff !important;
+      border-color: #dc2626 !important;
+      animation: diagWrongShake 0.42s ease !important;
+      box-shadow: 0 2px 8px rgba(239, 68, 68, 0.3) !important;
     }
     html[data-theme="amoled"] .bs-sheet {
       background: #000000;
@@ -2435,11 +2456,31 @@
     .portal-modal-card { width: 100%; max-width: 680px; max-height: 86vh; overflow-y: auto; background: var(--card); color: var(--ink); border: 1px solid var(--border); border-radius: 14px; padding: 14px; box-shadow: 0 18px 42px rgba(0,0,0,0.32); }
     .portal-modal-head { display: flex; justify-content: space-between; align-items: center; gap: 8px; margin-bottom: 10px; padding-bottom: 8px; border-bottom: 1px solid var(--border); }
     .snap-fc-textarea { width: 100%; min-height: 68px; border: 1px solid var(--border); border-radius: 9px; padding: 8px 10px; font: inherit; font-size: 12.6px; background: var(--bg-soft, #f8fafc); color: var(--ink); resize: vertical; }
-    .formula-pocket-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); gap: 9px; margin-top: 8px; }
-    .formula-pocket-card { border: 1px solid var(--border); border-radius: 10px; padding: 9px 11px; background: var(--bg-soft, #f8fafc); }
-    .formula-pocket-ch { font-size: 12px; font-weight: 800; color: var(--brand-dark); border-bottom: 1px dashed var(--border); padding-bottom: 4px; margin-bottom: 5px; }
-    .formula-pocket-card ul { margin: 0; padding-left: 16px; font-size: 11.8px; line-height: 1.45; }
-    .formula-pocket-card li { margin: 3px 0; }
+    .fp-subject-pills { display: flex; gap: 6px; flex-wrap: wrap; margin-bottom: 9px; }
+    .fp-subject-pill { display: inline-flex; align-items: center; gap: 5px; padding: 6px 10px; border-radius: 9px; border: 1.5px solid var(--border); background: var(--card); color: var(--ink); font-size: 11.8px; font-weight: 800; cursor: pointer; }
+    .fp-subject-pill.active { background: var(--brand); border-color: var(--brand); color: #ffffff; }
+    .fp-toolbar-row { display: flex; gap: 7px; flex-wrap: wrap; align-items: center; justify-content: space-between; margin-bottom: 9px; padding: 8px 9px; border-radius: 10px; border: 1px solid var(--border); background: var(--bg-soft, #f8fafc); }
+    .fp-recall-btn { border: 1.5px solid var(--border); background: var(--card); color: var(--ink); font-weight: 800; }
+    .fp-recall-btn.active { background: #3b82f6 !important; border-color: #2563eb !important; color: #ffffff !important; }
+    .fp-recall-banner { display: flex; align-items: center; justify-content: space-between; gap: 7px; flex-wrap: wrap; margin-bottom: 9px; padding: 7px 9px; border-radius: 9px; border: 1.5px solid rgba(59,130,246,0.45); background: rgba(59,130,246,0.12); color: var(--ink); font-size: 11.4px; font-weight: 700; }
+    .formula-pocket-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); gap: 9px; margin-top: 6px; }
+    .formula-pocket-card { border: 1px solid var(--border); border-radius: 10px; padding: 9px 11px; background: var(--card); display: flex; flex-direction: column; gap: 6px; }
+    .formula-pocket-ch { display: flex; justify-content: space-between; align-items: baseline; gap: 6px; font-size: 12px; font-weight: 800; color: var(--brand); border-bottom: 1px solid var(--border); padding-bottom: 4px; }
+    .fp-ch-badge { font-size: 10px; font-weight: 800; padding: 2px 6px; border-radius: 6px; background: var(--bg-soft, #f8fafc); color: var(--muted); border: 1px solid var(--border); flex-shrink: 0; }
+    .fp-formula-row { display: flex; align-items: center; flex-wrap: wrap; gap: 5px; padding: 6px 8px; border-radius: 8px; border: 1px solid var(--border); background: var(--bg-soft, #f8fafc); color: var(--ink); font-size: 12.2px; font-weight: 700; line-height: 1.5; text-align: left; width: 100%; }
+    .fp-formula-row.recall-clickable { cursor: pointer; }
+    .fp-formula-row.recall-revealed { border-color: #10b981 !important; background: rgba(16,185,129,0.12) !important; }
+    .fp-lhs { font-weight: 800; color: var(--ink); }
+    .fp-op { font-weight: 900; color: var(--brand); margin: 0 2px; }
+    .fp-rhs { font-weight: 700; color: var(--ink); transition: filter 0.18s ease, opacity 0.18s ease; }
+    .fp-rhs-hidden-wrap { position: relative; display: inline-flex; align-items: center; padding: 1px 7px; border-radius: 6px; background: rgba(59,130,246,0.16); border: 1px dashed #3b82f6; }
+    .fp-rhs-hidden-wrap .fp-rhs { filter: blur(6px); opacity: 0.24; user-select: none; pointer-events: none; }
+    .fp-rhs-tap-hint { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; font-size: 10.2px; font-weight: 800; color: var(--ink); white-space: nowrap; }
+    .fp-si-meta { font-size: 11px; line-height: 1.4; color: var(--muted); padding: 4px 7px; border-radius: 7px; background: var(--bg-soft, #f8fafc); border-left: 3px solid var(--brand); }
+    .fp-vvi-tip { font-size: 11px; line-height: 1.4; color: var(--ink); padding: 4px 7px; border-radius: 7px; background: rgba(245,158,11,0.12); border-left: 3px solid #f59e0b; }
+    .fp-section-divider { margin: 11px 0 7px; padding-top: 7px; border-top: 1px dashed var(--border); font-size: 11.4px; font-weight: 800; color: var(--muted); display: flex; justify-content: space-between; align-items: center; }
+    .formula-pocket-card ul { margin: 0; padding: 0; list-style: none; display: flex; flex-direction: column; gap: 4px; font-size: 11.6px; line-height: 1.45; }
+    .formula-pocket-card li { margin: 0; }
     .cq-header { display: flex; align-items: flex-start; justify-content: space-between; gap: 10px; padding-bottom: 10px; border-bottom: 1px solid var(--border); }
     .cq-title { margin: 0; font-size: 15px; font-weight: 800; line-height: 1.3; color: var(--ink); }
     .cq-meta-line { margin-top: 3px; font-size: 11.6px; color: var(--muted); font-variant-numeric: tabular-nums; display: flex; flex-wrap: wrap; gap: 5px; }
@@ -3047,18 +3088,46 @@
     .diag-inspect-fn { margin:0 0 5px; font-size:12.4px; line-height:1.48; color:var(--ink); }
     .diag-inspect-tip { font-size:11.2px; font-weight:700; color:#047857; }
     .diag-part-pills { display:flex; flex-wrap:wrap; gap:6px; }
-    .diag-pin-chip.active-inspect { border-color:#10b981; background:rgba(16,185,129,.15); color:var(--ink); }
-    .diag-pin-chip.active-inspect .diag-pin-badge { background:#10b981; color:#fff; }
+    .diag-pin-chip.active-inspect,
+    html[data-theme="amoled"] .diag-pin-chip.active-inspect,
+    html[data-theme="navy"] .diag-pin-chip.active-inspect,
+    html[data-theme="forest"] .diag-pin-chip.active-inspect,
+    html[data-theme="sepia"] .diag-pin-chip.active-inspect { border:2px solid #3b82f6 !important; background:rgba(59,130,246,.16) !important; color:var(--ink) !important; box-shadow:0 0 0 3px rgba(59,130,246,.2) !important; }
+    .diag-pin-chip.active-inspect .diag-pin-badge { background:#3b82f6 !important; color:#fff !important; }
+    .diag-pin-group.is-wrong { animation:diagWrongShake 0.42s ease; transform-box:fill-box; transform-origin:center; }
     .diag-match-instruction { display:flex; align-items:center; justify-content:space-between; gap:8px; font-size:11.8px; font-weight:700; color:var(--muted); margin-bottom:8px; }
     .diag-progress-pill { padding:3px 9px; border-radius:999px; background:rgba(16,185,129,.14); color:#047857; font-size:11px; font-weight:900; white-space:nowrap; }
     .diag-pin-slot-row { display:flex; flex-wrap:wrap; gap:6px; margin-bottom:8px; }
     .diag-slot-btn { min-height:36px; padding:5px 10px; border-radius:8px; border:1.5px solid var(--border); background:var(--card); color:var(--ink); font-size:11.5px; font-weight:800; cursor:pointer; font-family:inherit; }
-    .diag-slot-btn.is-selected { border-color:#f59e0b; background:rgba(245,158,11,.16); color:#b45309; }
-    .diag-slot-btn.is-matched { border-color:#10b981; background:rgba(16,185,129,.16); color:#047857; }
-    .diag-slot-btn.is-wrong-shake { border-color:#ef4444; background:rgba(239,68,68,.16); color:#dc2626; }
+    .diag-slot-btn.is-selected,
+    html[data-theme="amoled"] .diag-slot-btn.is-selected,
+    html[data-theme="navy"] .diag-slot-btn.is-selected,
+    html[data-theme="forest"] .diag-slot-btn.is-selected,
+    html[data-theme="sepia"] .diag-slot-btn.is-selected { border:2px solid #3b82f6 !important; background:rgba(59,130,246,.16) !important; color:#1d4ed8 !important; box-shadow:0 0 0 3px rgba(59,130,246,.24) !important; }
+    html[data-theme="amoled"] .diag-slot-btn.is-selected,
+    html[data-theme="navy"] .diag-slot-btn.is-selected,
+    html[data-theme="forest"] .diag-slot-btn.is-selected { color:#93c5fd !important; }
+    .diag-slot-btn.is-matched,
+    html[data-theme="amoled"] .diag-slot-btn.is-matched,
+    html[data-theme="navy"] .diag-slot-btn.is-matched,
+    html[data-theme="forest"] .diag-slot-btn.is-matched,
+    html[data-theme="sepia"] .diag-slot-btn.is-matched { background:#10b981 !important; color:#ffffff !important; border-color:#059669 !important; box-shadow:0 2px 8px rgba(16,185,129,.28) !important; }
+    .diag-slot-btn.is-wrong-shake,
+    html[data-theme="amoled"] .diag-slot-btn.is-wrong-shake,
+    html[data-theme="navy"] .diag-slot-btn.is-wrong-shake,
+    html[data-theme="forest"] .diag-slot-btn.is-wrong-shake,
+    html[data-theme="sepia"] .diag-slot-btn.is-wrong-shake { background:#ef4444 !important; color:#ffffff !important; border-color:#dc2626 !important; animation:diagWrongShake 0.42s ease !important; box-shadow:0 2px 8px rgba(239,68,68,.3) !important; }
     .diag-match-pill { min-height:42px; padding:8px 10px; border-radius:10px; border:1.5px solid var(--border); background:var(--card); color:var(--ink); font-size:12px; font-weight:700; display:flex; align-items:center; gap:7px; text-align:left; cursor:pointer; font-family:inherit; }
-    .diag-match-pill.is-matched { border-color:#10b981; background:rgba(16,185,129,.16); color:#047857; }
-    .diag-match-pill.is-wrong-shake { border-color:#ef4444; background:rgba(239,68,68,.16); color:#dc2626; }
+    .diag-match-pill.is-matched,
+    html[data-theme="amoled"] .diag-match-pill.is-matched,
+    html[data-theme="navy"] .diag-match-pill.is-matched,
+    html[data-theme="forest"] .diag-match-pill.is-matched,
+    html[data-theme="sepia"] .diag-match-pill.is-matched { background:#10b981 !important; color:#ffffff !important; border-color:#059669 !important; box-shadow:0 2px 8px rgba(16,185,129,.28) !important; }
+    .diag-match-pill.is-wrong-shake,
+    html[data-theme="amoled"] .diag-match-pill.is-wrong-shake,
+    html[data-theme="navy"] .diag-match-pill.is-wrong-shake,
+    html[data-theme="forest"] .diag-match-pill.is-wrong-shake,
+    html[data-theme="sepia"] .diag-match-pill.is-wrong-shake { background:#ef4444 !important; color:#ffffff !important; border-color:#dc2626 !important; animation:diagWrongShake 0.42s ease !important; box-shadow:0 2px 8px rgba(239,68,68,.3) !important; }
     .diag-complete-banner { border-radius:12px; padding:12px 13px; border:1.5px solid #10b981; background:rgba(16,185,129,.1); }
     .diag-complete-banner.review { border-color:#f59e0b; background:rgba(245,158,11,.1); }
     .diag-complete-head { display:flex; align-items:center; justify-content:space-between; gap:8px; margin-bottom:9px; }
@@ -3077,8 +3146,16 @@
     .diag-quiz-opts { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:7px; }
     @media (max-width:520px) { .diag-quiz-opts { grid-template-columns:1fr; } }
     .diag-quiz-opt { min-height:42px; padding:8px 11px; border-radius:10px; border:1.5px solid var(--border); background:var(--bg); color:var(--ink); font-size:12.4px; font-weight:700; cursor:pointer; font-family:inherit; display:flex; align-items:center; justify-content:space-between; gap:8px; text-align:left; }
-    .diag-quiz-opt.is-correct { border-color:#10b981; background:rgba(16,185,129,.18); color:#047857; }
-    .diag-quiz-opt.is-wrong { border-color:#ef4444; background:rgba(239,68,68,.16); color:#dc2626; }
+    .diag-quiz-opt.is-correct,
+    html[data-theme="amoled"] .diag-quiz-opt.is-correct,
+    html[data-theme="navy"] .diag-quiz-opt.is-correct,
+    html[data-theme="forest"] .diag-quiz-opt.is-correct,
+    html[data-theme="sepia"] .diag-quiz-opt.is-correct { background:#10b981 !important; color:#ffffff !important; border-color:#059669 !important; }
+    .diag-quiz-opt.is-wrong,
+    html[data-theme="amoled"] .diag-quiz-opt.is-wrong,
+    html[data-theme="navy"] .diag-quiz-opt.is-wrong,
+    html[data-theme="forest"] .diag-quiz-opt.is-wrong,
+    html[data-theme="sepia"] .diag-quiz-opt.is-wrong { background:#ef4444 !important; color:#ffffff !important; border-color:#dc2626 !important; animation:diagWrongShake 0.42s ease !important; }
     .diag-quiz-feedback { margin-top:9px; padding:9px 11px; border-radius:10px; font-size:12px; }
     .diag-quiz-feedback.is-correct { background:rgba(16,185,129,.12); border:1px solid rgba(16,185,129,.45); color:var(--ink); }
     .diag-quiz-feedback.is-wrong { background:rgba(239,68,68,.11); border:1px solid rgba(239,68,68,.45); color:var(--ink); }
@@ -3216,6 +3293,9 @@
       const qrDiagramMatchWrong = {};
       const qrDiagramMatchMistakes = {};
       const qrDiagramQuizState = {};
+      let portalQrDelegatedBound = false;
+      let portalDiagWrongTimer = null;
+      let portalMatchWrongTimer = null;
       let qrDueIdx = 0;
       let qrDueFlipped = false;
       const autoGradeFeedback = {};
@@ -3336,8 +3416,8 @@
         { id: 'cur_phy_galv', subjectId: 'physics', chapterId: 4, title: 'चल कुंडली गैल्वेनोमीटर (Galvanometer)', titleEn: 'Moving Coil Galvanometer', curated: true, svgRaw: '<svg viewBox="0 0 600 250" xmlns="http://www.w3.org/2000/svg"><rect width="600" height="250" fill="#f8fafc" rx="10"/><text x="300" y="22" text-anchor="middle" font-size="13" font-weight="700" fill="#0f4c5c">Moving Coil Galvanometer</text><path d="M120,80 L195,80 A55,55 0 0,0 195,180 L120,180 Z" fill="#fee2e2" stroke="#dc2626" stroke-width="2"/><path d="M480,80 L405,80 A55,55 0 0,1 405,180 L480,180 Z" fill="#dbeafe" stroke="#2563eb" stroke-width="2"/><circle cx="300" cy="130" r="34" fill="#cbd5e1" stroke="#334155" stroke-width="2"/><rect x="258" y="92" width="84" height="76" rx="6" fill="none" stroke="#b45309" stroke-width="3"/><text x="148" y="135" text-anchor="middle" font-size="12" font-weight="600" fill="#991b1b">Concave N-Pole</text><text x="452" y="135" text-anchor="middle" font-size="12" font-weight="600" fill="#1e40af">Concave S-Pole</text><text x="300" y="54" text-anchor="middle" font-size="12" font-weight="600" fill="#0f766e">Pointer &amp; Scale</text><text x="300" y="226" text-anchor="middle" font-size="12" font-weight="600" fill="#0f172a">Soft Iron Core (Radial B)</text><text x="115" y="226" font-size="12" font-weight="600" fill="#92400e">Copper Coil (N turns)</text></svg>' },
         { id: 'cur_chem_daniell', subjectId: 'chemistry', chapterId: 3, title: 'डेनियल सेल (Electrochemical Cell)', titleEn: 'Daniell Electrochemical Cell', curated: true, svgRaw: '<svg viewBox="0 0 600 255" xmlns="http://www.w3.org/2000/svg"><rect width="600" height="255" fill="#f8fafc" rx="10"/><text x="300" y="22" text-anchor="middle" font-size="13" font-weight="700" fill="#0f4c5c">Daniell Cell (E° = 1.10 V)</text><rect x="75" y="110" width="155" height="105" rx="6" fill="#e0f2fe" stroke="#0284c7" stroke-width="2"/><rect x="118" y="75" width="24" height="110" fill="#94a3b8" stroke="#334155" stroke-width="1.8"/><rect x="370" y="110" width="155" height="105" rx="6" fill="#dbeafe" stroke="#1d4ed8" stroke-width="2"/><rect x="458" y="75" width="24" height="110" fill="#f97316" stroke="#9a3412" stroke-width="1.8"/><path d="M195,155 L195,88 Q300,66 405,88 L405,155" fill="none" stroke="#fbbf24" stroke-width="14" stroke-linecap="round"/><text x="300" y="92" text-anchor="middle" font-size="12" font-weight="600" fill="#92400e">Salt Bridge (KCl)</text><text x="112" y="66" text-anchor="middle" font-size="12" font-weight="600" fill="#334155">Zinc Anode (-)</text><text x="488" y="66" text-anchor="middle" font-size="12" font-weight="600" fill="#9a3412">Copper Cathode (+)</text><text x="152" y="234" text-anchor="middle" font-size="12" font-weight="600" fill="#0369a1">ZnSO4 (Oxidation)</text><text x="448" y="234" text-anchor="middle" font-size="12" font-weight="600" fill="#1d4ed8">CuSO4 (Reduction)</text></svg>' },
         { id: 'cur_bio_flower', subjectId: 'biology', chapterId: 2, title: 'आवृतबीजी पुष्प की काट (L.S. of Flower)', titleEn: 'L.S. of a Typical Angiosperm Flower', curated: true, svgRaw: '<svg viewBox="0 0 600 270" xmlns="http://www.w3.org/2000/svg"><rect width="600" height="270" fill="#f8fafc" rx="10"/><text x="300" y="22" text-anchor="middle" font-size="13" font-weight="700" fill="#0f4c5c">L.S. of a Typical Angiosperm Flower</text><rect x="292" y="218" width="16" height="36" fill="#15803d" rx="4"/><ellipse cx="300" cy="212" rx="46" ry="16" fill="#86efac" stroke="#15803d" stroke-width="2"/><path d="M268,202 Q180,150 205,72 Q256,105 280,192 Z" fill="#fbcfe8" stroke="#be185d" stroke-width="1.8"/><path d="M332,202 Q420,150 395,72 Q344,105 320,192 Z" fill="#fbcfe8" stroke="#be185d" stroke-width="1.8"/><ellipse cx="300" cy="182" rx="28" ry="26" fill="#fef08a" stroke="#a16207" stroke-width="2"/><rect x="293" y="88" width="14" height="72" fill="#fef08a" stroke="#a16207" stroke-width="1.8"/><ellipse cx="300" cy="82" rx="20" ry="9" fill="#facc15" stroke="#a16207" stroke-width="1.8"/><line x1="274" y1="196" x2="248" y2="106" stroke="#b45309" stroke-width="2.5"/><ellipse cx="246" cy="98" rx="11" ry="14" fill="#fb923c" stroke="#9a3412" stroke-width="1.8"/><line x1="326" y1="196" x2="352" y2="106" stroke="#b45309" stroke-width="2.5"/><ellipse cx="354" cy="98" rx="11" ry="14" fill="#fb923c" stroke="#9a3412" stroke-width="1.8"/><text x="300" y="44" text-anchor="middle" font-size="12" font-weight="600" fill="#0f172a">Stigma (Pollen Landing)</text><text x="48" y="84" font-size="12" font-weight="600" fill="#9a3412">Anther (Pollen Sacs)</text><text x="444" y="86" font-size="12" font-weight="600" fill="#be185d">Petal (Corolla)</text><text x="58" y="150" font-size="12" font-weight="600" fill="#0f172a">Filament (Stamen)</text><text x="444" y="180" font-size="12" font-weight="600" fill="#854d0e">Ovary &amp; Ovule</text><text x="444" y="236" font-size="12" font-weight="600" fill="#166534">Sepal (Calyx)</text></svg>' },
-        { id: 'cur_math_3d_vector', subjectId: 'maths', chapterId: 10, title: '3D सदिश एवं दिक-कोज्याएँ (3D Vector)', titleEn: '3D Position Vector & Direction Cosines', curated: true, svgRaw: '<svg viewBox="0 0 600 265" xmlns="http://www.w3.org/2000/svg"><rect width="600" height="265" fill="#f8fafc" rx="10"/><text x="300" y="22" text-anchor="middle" font-size="13" font-weight="700" fill="#0f4c5c">3D Position Vector (l² + m² + n² = 1)</text><line x1="220" y1="195" x2="470" y2="195" stroke="#334155" stroke-width="2"/><line x1="220" y1="195" x2="220" y2="48" stroke="#334155" stroke-width="2"/><line x1="220" y1="195" x2="115" y2="245" stroke="#334155" stroke-width="2"/><line x1="220" y1="195" x2="375" y2="90" stroke="#0f766e" stroke-width="3.2"/><circle cx="375" cy="90" r="6" fill="#dc2626"/><text x="390" y="84" font-size="12" font-weight="600" fill="#dc2626">Point P(x, y, z)</text><text x="278" y="130" font-size="12" font-weight="600" fill="#0f766e">Position Vector |r|</text><text x="274" y="184" font-size="12" font-weight="600" fill="#2563eb">Direction Angle α (cos α = l)</text><text x="90" y="128" font-size="12" font-weight="600" fill="#d97706">Direction Angle β (cos β = m)</text><text x="435" y="216" font-size="12" font-weight="600" fill="#0f172a">X-Axis (î)</text></svg>' },
-        { id: 'cur_math_lpp', subjectId: 'maths', chapterId: 12, title: 'रैखिक प्रोग्रामन सुसंगत क्षेत्र (LPP Region)', titleEn: 'LPP Feasible Region & Corner Points', curated: true, svgRaw: '<svg viewBox="0 0 600 265" xmlns="http://www.w3.org/2000/svg"><rect width="600" height="265" fill="#f8fafc" rx="10"/><text x="300" y="22" text-anchor="middle" font-size="13" font-weight="700" fill="#0f4c5c">Linear Programming (Maximize Z = ax + by)</text><line x1="110" y1="225" x2="500" y2="225" stroke="#0f172a" stroke-width="2"/><line x1="110" y1="225" x2="110" y2="45" stroke="#0f172a" stroke-width="2"/><polygon points="110,225 110,115 240,145 340,225" fill="#d1fae5" stroke="#047857" stroke-width="2.2"/><circle cx="240" cy="145" r="6.5" fill="#dc2626"/><text x="195" y="195" text-anchor="middle" font-size="12" font-weight="700" fill="#065f46">Feasible Region</text><text x="262" y="134" font-size="12" font-weight="600" fill="#dc2626">Optimal Corner Point B</text><text x="25" y="118" font-size="12" font-weight="600" fill="#0f766e">Corner A(0, y)</text><text x="352" y="246" font-size="12" font-weight="600" fill="#0f766e">Corner C(x, 0)</text><text x="368" y="156" font-size="12" font-weight="600" fill="#2563eb">Constraint Line L1</text></svg>' }
+        { id: 'cur_math_3d_vector', subjectId: 'mathematics', chapterId: 10, title: '3D सदिश एवं दिक-कोज्याएँ (3D Vector)', titleEn: '3D Position Vector & Direction Cosines', curated: true, svgRaw: '<svg viewBox="0 0 600 265" xmlns="http://www.w3.org/2000/svg"><rect width="600" height="265" fill="#f8fafc" rx="10"/><text x="300" y="22" text-anchor="middle" font-size="13" font-weight="700" fill="#0f4c5c">3D Position Vector (l² + m² + n² = 1)</text><line x1="220" y1="195" x2="470" y2="195" stroke="#334155" stroke-width="2"/><line x1="220" y1="195" x2="220" y2="48" stroke="#334155" stroke-width="2"/><line x1="220" y1="195" x2="115" y2="245" stroke="#334155" stroke-width="2"/><line x1="220" y1="195" x2="375" y2="90" stroke="#0f766e" stroke-width="3.2"/><circle cx="375" cy="90" r="6" fill="#dc2626"/><text x="390" y="84" font-size="12" font-weight="600" fill="#dc2626">Point P(x, y, z)</text><text x="278" y="130" font-size="12" font-weight="600" fill="#0f766e">Position Vector |r|</text><text x="274" y="184" font-size="12" font-weight="600" fill="#2563eb">Direction Angle α (cos α = l)</text><text x="90" y="128" font-size="12" font-weight="600" fill="#d97706">Direction Angle β (cos β = m)</text><text x="435" y="216" font-size="12" font-weight="600" fill="#0f172a">X-Axis (î)</text></svg>' },
+        { id: 'cur_math_lpp', subjectId: 'mathematics', chapterId: 12, title: 'रैखिक प्रोग्रामन सुसंगत क्षेत्र (LPP Region)', titleEn: 'LPP Feasible Region & Corner Points', curated: true, svgRaw: '<svg viewBox="0 0 600 265" xmlns="http://www.w3.org/2000/svg"><rect width="600" height="265" fill="#f8fafc" rx="10"/><text x="300" y="22" text-anchor="middle" font-size="13" font-weight="700" fill="#0f4c5c">Linear Programming (Maximize Z = ax + by)</text><line x1="110" y1="225" x2="500" y2="225" stroke="#0f172a" stroke-width="2"/><line x1="110" y1="225" x2="110" y2="45" stroke="#0f172a" stroke-width="2"/><polygon points="110,225 110,115 240,145 340,225" fill="#d1fae5" stroke="#047857" stroke-width="2.2"/><circle cx="240" cy="145" r="6.5" fill="#dc2626"/><text x="195" y="195" text-anchor="middle" font-size="12" font-weight="700" fill="#065f46">Feasible Region</text><text x="262" y="134" font-size="12" font-weight="600" fill="#dc2626">Optimal Corner Point B</text><text x="25" y="118" font-size="12" font-weight="600" fill="#0f766e">Corner A(0, y)</text><text x="352" y="246" font-size="12" font-weight="600" fill="#0f766e">Corner C(x, 0)</text><text x="368" y="156" font-size="12" font-weight="600" fill="#2563eb">Constraint Line L1</text></svg>' }
       ];
 
       function getDiagramPartNotePortal(labelText, subId, useEn) {
@@ -3372,7 +3452,8 @@
       function extractDiagramsPortal(subId, chapters, useEn) {
         const out = [];
         const seen = new Set();
-        CURATED_DIAGRAMS_PORTAL.filter(d => d.subjectId === subId).forEach(d => { out.push(d); seen.add(d.id); });
+        const normSub = subId === 'maths' ? 'mathematics' : subId;
+        CURATED_DIAGRAMS_PORTAL.filter(d => d.subjectId === normSub).forEach(d => { out.push(d); seen.add(d.id); });
         (chapters || []).forEach(ch => {
           const chTitle = chapterDisplayTitle(ch, useEn);
           if (ch.diagram && typeof ch.diagram.svgMarkup === 'string' && ch.diagram.svgMarkup.indexOf('<svg') !== -1) {
@@ -3433,11 +3514,12 @@
             const isTarget = o.mode === 'quiz' && o.quizTargetPin === curPin;
 
             const g = doc.createElementNS(ns, 'g');
-            g.setAttribute('class', 'diag-pin-group');
+            g.setAttribute('class', `diag-pin-group${isAct ? ' is-selected is-active' : ''}${isM || qRes === 'correct' ? ' is-matched is-correct' : ''}${isW || qRes === 'wrong' ? ' is-wrong is-wrong-shake' : ''}${isTarget ? ' is-target' : ''}`);
             g.setAttribute('data-diagram-pin', String(curPin));
+            if (o.diagId) g.setAttribute('data-diag-id', o.diagId);
             g.setAttribute('style', 'cursor:pointer;pointer-events:all;');
             const hit = doc.createElementNS(ns, 'circle');
-            hit.setAttribute('cx', String(px)); hit.setAttribute('cy', String(py)); hit.setAttribute('r', '21');
+            hit.setAttribute('cx', String(px)); hit.setAttribute('cy', String(py)); hit.setAttribute('r', '22');
             hit.setAttribute('fill', 'transparent'); hit.setAttribute('pointer-events', 'all');
             g.appendChild(hit);
 
@@ -3446,12 +3528,12 @@
               if (isAct) {
                 const halo = doc.createElementNS(ns, 'circle');
                 halo.setAttribute('cx', String(bx)); halo.setAttribute('cy', String(py)); halo.setAttribute('r', '16');
-                halo.setAttribute('fill', 'rgba(16,185,129,0.22)'); halo.setAttribute('stroke', '#10b981'); halo.setAttribute('stroke-width', '2'); halo.setAttribute('class', 'diag-pulse-ring');
+                halo.setAttribute('fill', 'rgba(59,130,246,0.22)'); halo.setAttribute('stroke', '#3b82f6'); halo.setAttribute('stroke-width', '2'); halo.setAttribute('class', 'diag-pulse-ring');
                 g.appendChild(halo);
               }
               const c = doc.createElementNS(ns, 'circle');
               c.setAttribute('cx', String(bx)); c.setAttribute('cy', String(py)); c.setAttribute('r', '10.5');
-              c.setAttribute('fill', isAct ? '#10b981' : '#0f4c5c'); c.setAttribute('stroke', '#fff'); c.setAttribute('stroke-width', '1.8');
+              c.setAttribute('fill', isAct ? '#3b82f6' : '#0f4c5c'); c.setAttribute('stroke', '#fff'); c.setAttribute('stroke-width', '1.8');
               g.appendChild(c);
               const nt = doc.createElementNS(ns, 'text');
               nt.setAttribute('x', String(bx)); nt.setAttribute('y', String(py + 3.5)); nt.setAttribute('text-anchor', 'middle');
@@ -3459,20 +3541,24 @@
               nt.textContent = String(curPin);
               g.appendChild(nt);
               const cl = node.cloneNode(true);
-              cl.setAttribute('fill', isAct ? '#047857' : (node.getAttribute('fill') || '#0f172a'));
+              cl.setAttribute('fill', isAct ? '#1d4ed8' : (node.getAttribute('fill') || '#0f172a'));
               cl.setAttribute('font-weight', isAct ? '800' : '600');
               cl.setAttribute('style', 'cursor:pointer;pointer-events:all;');
               g.appendChild(cl);
             } else if (o.mode === 'match') {
               if (isM) {
                 const bx = Math.max(15, x - 13);
+                const halo = doc.createElementNS(ns, 'circle');
+                halo.setAttribute('cx', String(bx)); halo.setAttribute('cy', String(py)); halo.setAttribute('r', '13.5');
+                halo.setAttribute('fill', 'rgba(16,185,129,0.22)'); halo.setAttribute('stroke', '#059669'); halo.setAttribute('stroke-width', '1.5');
+                g.appendChild(halo);
                 const c = doc.createElementNS(ns, 'circle');
-                c.setAttribute('cx', String(bx)); c.setAttribute('cy', String(py)); c.setAttribute('r', '10');
-                c.setAttribute('fill', '#10b981'); c.setAttribute('stroke', '#fff'); c.setAttribute('stroke-width', '1.8');
+                c.setAttribute('cx', String(bx)); c.setAttribute('cy', String(py)); c.setAttribute('r', '10.5');
+                c.setAttribute('fill', '#10b981'); c.setAttribute('stroke', '#fff'); c.setAttribute('stroke-width', '2');
                 g.appendChild(c);
                 const chk = doc.createElementNS(ns, 'text');
                 chk.setAttribute('x', String(bx)); chk.setAttribute('y', String(py + 3.5)); chk.setAttribute('text-anchor', 'middle');
-                chk.setAttribute('font-size', '10'); chk.setAttribute('font-weight', '900'); chk.setAttribute('fill', '#fff');
+                chk.setAttribute('font-size', '10.5'); chk.setAttribute('font-weight', '900'); chk.setAttribute('fill', '#fff');
                 chk.textContent = '✓';
                 g.appendChild(chk);
                 const cl = node.cloneNode(true);
@@ -3481,14 +3567,14 @@
               } else {
                 if (isAct || isW) {
                   const r = doc.createElementNS(ns, 'circle');
-                  r.setAttribute('cx', String(px)); r.setAttribute('cy', String(py)); r.setAttribute('r', '18');
-                  r.setAttribute('fill', isW ? 'rgba(239,68,68,0.22)' : 'rgba(245,158,11,0.25)');
-                  r.setAttribute('stroke', isW ? '#ef4444' : '#f59e0b'); r.setAttribute('stroke-width', '2.2'); r.setAttribute('class', 'diag-pulse-ring');
+                  r.setAttribute('cx', String(px)); r.setAttribute('cy', String(py)); r.setAttribute('r', '18.5');
+                  r.setAttribute('fill', isW ? 'rgba(239,68,68,0.26)' : 'rgba(59,130,246,0.24)');
+                  r.setAttribute('stroke', isW ? '#ef4444' : '#3b82f6'); r.setAttribute('stroke-width', '2.4'); r.setAttribute('class', 'diag-pulse-ring');
                   g.appendChild(r);
                 }
                 const c = doc.createElementNS(ns, 'circle');
                 c.setAttribute('cx', String(px)); c.setAttribute('cy', String(py)); c.setAttribute('r', '13.5');
-                c.setAttribute('fill', isW ? '#ef4444' : (isAct ? '#f59e0b' : '#0f4c5c')); c.setAttribute('stroke', '#fff'); c.setAttribute('stroke-width', '2.2');
+                c.setAttribute('fill', isW ? '#ef4444' : (isAct ? '#3b82f6' : '#0f4c5c')); c.setAttribute('stroke', '#fff'); c.setAttribute('stroke-width', '2.2');
                 g.appendChild(c);
                 const nt = doc.createElementNS(ns, 'text');
                 nt.setAttribute('x', String(px)); nt.setAttribute('y', String(py + 4)); nt.setAttribute('text-anchor', 'middle');
@@ -4263,8 +4349,74 @@
       let snapStatus = '';
 
       let formulaSheetOpen = false;
-      let formulaSheetSubjectId = '';
+      let formulaSheetSubjectId = 'physics';
       let formulaSheetUnitKey = 'ALL';
+      let formulaSheetHideRhs = false;
+      let formulaSheetRevealed = {};
+
+      const PORTAL_FP_TABS = [
+        { id: 'physics', icon: '⚛️', en: 'Physics', hi: 'भौतिकी' },
+        { id: 'chemistry', icon: '🧪', en: 'Chemistry', hi: 'रसायन' },
+        { id: 'biology', icon: '🧬', en: 'Biology', hi: 'जीव विज्ञान' },
+        { id: 'mathematics', icon: '📐', en: 'Mathematics', hi: 'गणित' }
+      ];
+      const _fpV = (s) => `<span class="math-vec">${s}</span>`;
+      const _fpF = (n, d) => `<span class="math-frac"><span class="math-num">${n}</span><span class="math-den">${d}</span></span>`;
+      const PORTAL_CURATED_FORMULAS = {
+        physics: [
+          { id: 'phy-coulomb', unitId: 'u1', unitEn: 'Unit 1: Electrostatics', unitHi: 'इकाई 1: स्थिरवैद्युतिकी', ch: 'Ch 1', nameEn: "Coulomb's Law & Force", nameHi: 'कूलॉम का नियम', lhs: _fpV('F'), op: '=', rhs: `${_fpF('1', '4πε<sub>0</sub>')} · ${_fpF('q<sub>1</sub>q<sub>2</sub>', 'r<sup>2</sup>')} r̂`, speech: 'Coulomb law F equals 1 over 4 pi epsilon naught q1 q2 by r squared.', si: 'SI: N · 1/(4πε₀) = 9×10⁹ N·m²C⁻² · ε₀ = 8.854×10⁻¹² C²N⁻¹m⁻²', tipEn: 'BSEB VVI: Dimension of ε₀ is [M⁻¹L⁻³T⁴A²]; unit is F·m⁻¹.', tipHi: 'BSEB VVI: ε₀ का विमीय सूत्र [M⁻¹L⁻³T⁴A²] और मात्रक F·m⁻¹ बार-बार पूछा जाता है।' },
+          { id: 'phy-dipole', unitId: 'u1', unitEn: 'Unit 1: Electrostatics', unitHi: 'इकाई 1: स्थिरवैद्युतिकी', ch: 'Ch 1', nameEn: 'Dipole Torque & Axial Field', nameHi: 'द्विध्रुव बल-आघूर्ण व अक्षीय क्षेत्र', lhs: `${_fpV('τ')} ; E<sub>axial</sub>`, op: '=', rhs: `${_fpV('p')} × ${_fpV('E')} (pE sinθ) ; ${_fpF('2kp', 'r<sup>3</sup>')}`, speech: 'Dipole torque tau equals p cross E. Axial field equals 2 k p by r cubed.', si: 'p = q·2a (SI: C·m) · E_axial = 2 E_equatorial', tipEn: 'Max torque at θ = 90°; stable equilibrium at θ = 0° (U = −pE cosθ).', tipHi: 'θ = 90° पर बल-आघूर्ण अधिकतम तथा θ = 0° पर स्थायी संतुलन (U = −pE cosθ)।' },
+          { id: 'phy-gauss', unitId: 'u1', unitEn: 'Unit 1: Electrostatics', unitHi: 'इकाई 1: स्थिरवैद्युतिकी', ch: 'Ch 1', nameEn: "Gauss's Theorem (Electric Flux)", nameHi: 'गॉस का प्रमेय (विद्युत फ्लक्स)', lhs: `Φ<sub>E</sub> = ∮ ${_fpV('E')} · d${_fpV('S')}`, op: '=', rhs: _fpF('q<sub>in</sub>', 'ε<sub>0</sub>'), speech: 'Gauss theorem: electric flux phi E equals q enclosed divided by epsilon naught.', si: 'SI: N·m²C⁻¹ or V·m (Scalar quantity)', tipEn: 'Inside a hollow charged conductor, E = 0 and V = constant.', tipHi: 'खोखले आवेशित चालक के भीतर E = 0 तथा विभव V नियत रहता है।' },
+          { id: 'phy-capacitor', unitId: 'u1', unitEn: 'Unit 1: Electrostatics', unitHi: 'इकाई 1: स्थिरवैद्युतिकी', ch: 'Ch 2', nameEn: 'Parallel Plate Capacitor & Energy', nameHi: 'समांतर प्लेट संधारित्र व ऊर्जा', lhs: 'C ; U', op: '=', rhs: `${_fpF('Kε<sub>0</sub>A', 'd')} ; ½CV<sup>2</sup> = ${_fpF('Q<sup>2</sup>', '2C')}`, speech: 'Capacitance C equals K epsilon naught A by d. Energy U equals half C V squared.', si: 'SI: Farad (F) · Energy density u = ½ε₀E² (J·m⁻³)', tipEn: 'Series: 1/Cₛ = Σ(1/Cᵢ) · Parallel: Cₚ = ΣCᵢ (opposite of resistors!).', tipHi: 'श्रेणीक्रम में 1/Cₛ = Σ(1/Cᵢ) तथा समांतर में Cₚ = ΣCᵢ।' },
+          { id: 'phy-drift', unitId: 'u2', unitEn: 'Unit 2: Current Electricity', unitHi: 'इकाई 2: विद्युत धारा', ch: 'Ch 3', nameEn: 'Drift Velocity & Current', nameHi: 'अनुगमन वेग व विद्युत धारा', lhs: 'v<sub>d</sub> ; I', op: '=', rhs: `${_fpF('eEτ', 'm')} ; n e A v<sub>d</sub>`, speech: 'Drift velocity v d equals e E tau by m, current I equals n e A v d.', si: 'Mobility μ = v_d / E · 1 kWh = 3.6×10⁶ J (Energy unit!)', tipEn: 'Kirchhoff 1st Law = Charge conservation · 2nd Law = Energy conservation.', tipHi: 'किरचॉफ प्रथम नियम = आवेश संरक्षण · द्वितीय नियम = ऊर्जा संरक्षण।' },
+          { id: 'phy-wheatstone', unitId: 'u2', unitEn: 'Unit 2: Current Electricity', unitHi: 'इकाई 2: विद्युत धारा', ch: 'Ch 3', nameEn: 'Wheatstone Bridge & Cell EMF', nameHi: 'व्हीटस्टोन सेतु व सेल वि.वा.ब.', lhs: 'Balanced Bridge ; V', op: '=', rhs: `${_fpF('P', 'Q')} = ${_fpF('R', 'S')} ; ε − I r`, speech: 'Balanced Wheatstone bridge P by Q equals R by S. Terminal voltage V equals emf minus I r.', si: 'Power P = VI = I²R = V²/R (Watt)', tipEn: '1 kWh is a unit of Electrical Energy (NOT power) — top BSEB MCQ trap!', tipHi: '1 kWh विद्युत ऊर्जा का मात्रक है (शक्ति का नहीं) — BSEB VVI प्रश्न।' },
+          { id: 'phy-lorentz', unitId: 'u3', unitEn: 'Unit 3: Magnetism & Matter', unitHi: 'इकाई 3: चुंबकत्व', ch: 'Ch 4', nameEn: 'Lorentz Force & Biot-Savart Law', nameHi: 'लॉरेंट्ज़ बल व बायो-सावर्त नियम', lhs: `${_fpV('F')} ; d${_fpV('B')}`, op: '=', rhs: `q(${_fpV('E')} + ${_fpV('v')} × ${_fpV('B')}) ; ${_fpF('μ<sub>0</sub>', '4π')}·${_fpF('I d' + _fpV('l') + ' × r̂', 'r<sup>2</sup>')}`, speech: 'Lorentz force F equals q times E plus v cross B. Biot Savart law dB equals mu naught by 4 pi I dl cross r hat by r squared.', si: 'SI of B: Tesla (T) = 10⁴ Gauss · μ₀ = 4π×10⁻⁷ T·mA⁻¹', tipEn: 'Solenoid inside field B = μ₀nI · Coil center B = μ₀NI/(2R).', tipHi: 'परिनालिका के भीतर B = μ₀nI · कुंडली केंद्र पर B = μ₀NI/(2R)।' },
+          { id: 'phy-emi-ac', unitId: 'u4', unitEn: 'Unit 4: EMI & AC', unitHi: 'इकाई 4: विद्युतचुंबकीय प्रेरण व AC', ch: 'Ch 6–7', nameEn: 'Faraday Law, LCR Impedance & Resonance', nameHi: 'फैराडे नियम, LCR प्रतिबाधा व अनुनाद', lhs: 'ε ; Z ; f<sub>r</sub>', op: '=', rhs: `−N ${_fpF('dΦ<sub>B</sub>', 'dt')} ; √(R<sup>2</sup> + (X<sub>L</sub> − X<sub>C</sub>)<sup>2</sup>) ; ${_fpF('1', '2π√(LC)')}`, speech: 'Faraday emf equals minus N d phi by dt. LCR resonance frequency equals 1 over 2 pi root L C.', si: 'X_L = ωL · X_C = 1/(ωC) · cosφ = R/Z · I_rms = I₀/√2', tipEn: 'Lenz Law obeys Energy Conservation; Transformer works ONLY on AC.', tipHi: 'लेंज नियम ऊर्जा संरक्षण पर आधारित है; ट्रांसफॉर्मर केवल AC पर चलता है।' },
+          { id: 'phy-optics', unitId: 'u6', unitEn: 'Unit 6: Ray & Wave Optics', unitHi: 'इकाई 6: प्रकाशिकी', ch: 'Ch 9–10', nameEn: 'Lens Maker & YDSE Fringe Width', nameHi: 'लेंस मेकर सूत्र व YDSE फ्रिंज चौड़ाई', lhs: `${_fpF('1', 'f')} ; β`, op: '=', rhs: `(μ − 1)(${_fpF('1', 'R<sub>1</sub>')} − ${_fpF('1', 'R<sub>2</sub>')}) ; ${_fpF('λD', 'd')}`, speech: 'Lens maker formula 1 by f equals mu minus 1 times 1 by R1 minus 1 by R2. Fringe width beta equals lambda D by d.', si: 'Power P = 1/f(m) Dioptre (D) · Brewster Law: μ = tan i_p', tipEn: 'TIR requires: Denser → Rarer medium & i > i_c (sin i_c = 1/μ).', tipHi: 'पूर्ण आंतरिक परावर्तन: सघन से विरल माध्यम व i > i_c (sin i_c = 1/μ)।' },
+          { id: 'phy-modern', unitId: 'u7', unitEn: 'Unit 7–9: Modern Physics & Gates', unitHi: 'इकाई 7–9: आधुनिक भौतिकी व लॉजिक गेट', ch: 'Ch 11–14', nameEn: 'Photoelectric, de Broglie & Half-Life', nameHi: 'प्रकाश-विद्युत, डी-ब्रॉग्ली व अर्द्ध-आयु', lhs: 'K<sub>max</sub> ; λ ; T<sub>1/2</sub>', op: '=', rhs: `hν − φ<sub>0</sub> ; ${_fpF('h', 'mv')} = ${_fpF('12.27', '√V')} Å ; ${_fpF('0.693', 'λ')}`, speech: 'Photoelectric K max equals h nu minus phi naught. de Broglie lambda equals h by m v. Half life equals 0.693 by lambda.', si: 'h = 6.626×10⁻³⁴ J·s · 1 eV = 1.6×10⁻¹⁹ J · Eₙ = −13.6/n² eV', tipEn: 'Universal Gates: NAND & NOR · Truth tables are guaranteed BSEB VVI.', tipHi: 'सार्वत्रिक गेट: NAND व NOR · लॉजिक गेट की सत्यता सारणी VVI है।' }
+        ],
+        chemistry: [
+          { id: 'chem-solutions', unitId: 'u1', unitEn: 'Unit 1: Solutions', unitHi: 'इकाई 1: विलयन', ch: 'Ch 1', nameEn: "Raoult's Law & Colligative Properties", nameHi: 'राउल्ट का नियम व अणुसंख्य गुणधर्म', lhs: 'ΔT<sub>b</sub> ; ΔT<sub>f</sub> ; π', op: '=', rhs: 'i·K<sub>b</sub>·m ; i·K<sub>f</sub>·m ; i·C·R·T', speech: 'Delta T b equals i K b m, Delta T f equals i K f m, osmotic pressure pi equals i C R T.', si: 'R = 0.0821 L·atm·K⁻¹mol⁻¹ · RLVP: (P°−Pₛ)/P° = x_B', tipEn: 'Molality (m) & Mole fraction (x) are temperature-independent.', tipHi: 'मोललता (m) व मोल प्रभाज (x) ताप पर निर्भर नहीं करते।' },
+          { id: 'chem-nernst', unitId: 'u2', unitEn: 'Unit 2: Electrochemistry', unitHi: 'इकाई 2: वैद्युत रसायन', ch: 'Ch 2', nameEn: 'Nernst Equation & Faraday Laws', nameHi: 'नर्न्स्ट समीकरण व फैराडे नियम', lhs: 'E<sub>cell</sub> ; ΔG°', op: '=', rhs: `E°<sub>cell</sub> − ${_fpF('0.0591', 'n')} log Q ; −nFE°<sub>cell</sub>`, speech: 'Nernst equation E cell equals E naught minus 0.0591 by n log Q. Delta G naught equals minus n F E naught.', si: '1 Faraday = 96500 C·mol⁻¹ · Λₘ = (κ×1000)/M', tipEn: 'Kohlrausch Law: Λ°ₘ = xλ°₊ + yλ°₋ · Faraday 1st Law: w = Z·I·t.', tipHi: 'कोलराउश नियम: Λ°ₘ = xλ°₊ + yλ°₋ · फैराडे प्रथम नियम: w = Z·I·t।' },
+          { id: 'chem-kinetics', unitId: 'u3', unitEn: 'Unit 3: Chemical Kinetics', unitHi: 'इकाई 3: रासायनिक बलगतिकी', ch: 'Ch 3', nameEn: 'First-Order Rate Constant & Half-Life', nameHi: 'प्रथम कोटि वेग स्थिरांक व अर्द्ध-आयु', lhs: 'k<sub>1</sub> ; t<sub>1/2</sub>(1st) ; k', op: '=', rhs: `${_fpF('2.303', 't')} log ${_fpF('[R]<sub>0</sub>', '[R]')} ; ${_fpF('0.693', 'k<sub>1</sub>')} ; A e<sup>−E<sub>a</sub>/RT</sup>`, speech: 'First order k equals 2.303 by t log R naught by R. Half life equals 0.693 by k.', si: 'Unit of k: Zero = mol·L⁻¹s⁻¹ · 1st = s⁻¹ · 2nd = L·mol⁻¹s⁻¹', tipEn: 'First-order t₁/₂ is independent of initial concentration [R]₀!', tipHi: 'प्रथम कोटि की अर्द्ध-आयु t₁/₂ प्रारंभिक सांद्रता [R]₀ पर निर्भर नहीं करती।' },
+          { id: 'chem-dblock', unitId: 'u4', unitEn: 'Unit 4: d & f-Block + Coordination', unitHi: 'इकाई 4: d, f-ब्लॉक व उपसहसंयोजन', ch: 'Ch 4–5', nameEn: 'Spin-Only Magnetic Moment & CFSE', nameHi: 'चुंबकीय आघूर्ण (μ) व क्रिस्टल क्षेत्र', lhs: 'μ ; Δ<sub>t</sub>', op: '=', rhs: `√(n(n + 2)) BM ; ${_fpF('4', '9')} Δ<sub>o</sub>`, speech: 'Magnetic moment mu equals root n times n plus 2 Bohr Magneton.', si: 'n = unpaired e⁻ · Strong ligands: CN⁻, CO, en', tipEn: 'Zn, Cd, Hg (d¹⁰) are not true transition metals; Cu²⁺ (n=1) → 1.73 BM.', tipHi: 'Zn, Cd, Hg (d¹⁰) संक्रमण तत्व नहीं हैं; Cu²⁺ (n=1) → 1.73 BM।' },
+          { id: 'chem-named-1', unitId: 'u6', unitEn: 'Unit 6–8: Organic Named Reactions', unitHi: 'इकाई 6–8: प्रमुख कार्बनिक अभिक्रियाएँ', ch: 'Ch 6–7', nameEn: 'Sandmeyer & Williamson Synthesis', nameHi: 'सैंडमायर व विलियमसन संश्लेषण', lhs: `ArN<sub>2</sub><sup>+</sup>Cl<sup>−</sup> + CuCl ; R–X + R'ONa`, op: '→', rhs: `Ar–Cl + N<sub>2</sub> ; R–O–R' + NaX (Ether)`, speech: 'Sandmeyer converts diazonium chloride to chlorobenzene. Williamson forms ether.', si: 'Reimer-Tiemann: Phenol + CHCl₃ + NaOH → Salicylaldehyde', tipEn: 'Kolbe Reaction: Phenol + NaOH + CO₂ → Salicylic acid.', tipHi: 'कोल्बे अभिक्रिया: फिनॉल + NaOH + CO₂ → सैलिसिलिक अम्ल।' },
+          { id: 'chem-named-2', unitId: 'u6', unitEn: 'Unit 6–8: Organic Named Reactions', unitHi: 'इकाई 6–8: प्रमुख कार्बनिक अभिक्रियाएँ', ch: 'Ch 8', nameEn: 'Aldol, Cannizzaro & Rosenmund', nameHi: 'एल्डोल, कैनिज़ारो व रोज़ेनमुंड', lhs: 'Aldol (α-H) ; Cannizzaro (no α-H)', op: '→', rhs: 'β-hydroxy aldehyde (dil. NaOH) ; Alcohol + Acid salt (conc. NaOH)', speech: 'Aldol needs alpha hydrogen with dilute NaOH. Cannizzaro needs no alpha hydrogen with concentrated NaOH.', si: 'Rosenmund: RCOCl + H₂/(Pd-BaSO₄) → RCHO · Clemmensen: Zn-Hg/HCl', tipEn: 'Tollen (Ag mirror) & Fehling tests distinguish aldehydes from ketones.', tipHi: 'टॉलेन व फेहलिंग परीक्षण एल्डिहाइड व कीटोन में विभेद करते हैं।' },
+          { id: 'chem-amines', unitId: 'u9', unitEn: 'Unit 9–10: Amines & Biomolecules', unitHi: 'इकाई 9–10: ऐमीन व जैव-अणु', ch: 'Ch 9–10', nameEn: 'Hofmann Bromamide & Carbylamine', nameHi: 'हॉफमैन ब्रोमामाइड व कार्बिलऐमीन', lhs: 'RCONH<sub>2</sub> + Br<sub>2</sub> + 4NaOH ; RNH<sub>2</sub> + CHCl<sub>3</sub> + 3KOH', op: '→', rhs: 'R–NH<sub>2</sub> (1 C less) ; R–NC (isocyanide)', speech: 'Hofmann bromamide produces primary amine with one less carbon. Carbylamine test is only for primary amines.', si: 'Hinsberg Reagent: C₆H₅SO₂Cl (distinguishes 1°, 2°, 3° amines)', tipEn: 'Aqueous basicity (ethyl): 2° > 3° > 1° > NH₃ · DNA pairing: A=T, G≡C.', tipHi: 'जलीय क्षारीयता (एथिल): 2° > 3° > 1° > NH₃ · कार्बिलऐमीन केवल 1° ऐमीन देते हैं।' }
+        ],
+        biology: [
+          { id: 'bio-repro', unitId: 'u1', unitEn: 'Unit 6: Reproduction', unitHi: 'इकाई 6: जनन', ch: 'Ch 1–3', nameEn: 'Embryo Sac & Double Fertilisation', nameHi: 'भ्रूणकोष व दोहरा निषेचन', lhs: 'Embryo Sac ; Endosperm (PEN)', op: ':', rhs: '7-celled, 8-nucleate (Polygonum) ; Triploid (3n)', speech: 'Embryo sac is 7 celled and 8 nucleate. Endosperm is triploid 3n.', si: 'Ovulation = Day 14 (LH surge) · Gestation ≈ 280 days (9 months)', tipEn: 'Leydig cells secrete Testosterone · Sertoli cells nourish sperms.', tipHi: 'लेडिग कोशिकाएँ टेस्टोस्टेरोन स्रावित करती हैं; सर्टोली शुक्राणुओं को पोषण देती हैं।' },
+          { id: 'bio-genetics', unitId: 'u2', unitEn: 'Unit 7: Genetics & Evolution', unitHi: 'इकाई 7: आनुवंशिकी व विकास', ch: 'Ch 4', nameEn: 'Mendelian & Incomplete Dom. Ratios', nameHi: 'मेंडल व अपूर्ण प्रभाविता अनुपात', lhs: 'Monohybrid ; Dihybrid ; Incomplete Dom.', op: ':', rhs: '3:1 (1:2:1) ; 9:3:3:1 ; 1:2:1 (Pheno = Geno)', speech: 'Monohybrid 3 is to 1, Dihybrid 9 is to 3 is to 3 is to 1, Incomplete dominance 1 is to 2 is to 1.', si: 'Down: Trisomy 21 (47) · Klinefelter: XXY (47) · Turner: XO (45)', tipEn: 'Test cross (F₁ × recessive): 1:1 (monohybrid), 1:1:1:1 (dihybrid).', tipHi: 'परीक्षार्थ संकरण अनुपात: एकसंकर 1:1 तथा द्विसंकर 1:1:1:1।' },
+          { id: 'bio-dna', unitId: 'u2', unitEn: 'Unit 7: Genetics & Evolution', unitHi: 'इकाई 7: आनुवंशिकी व विकास', ch: 'Ch 5', nameEn: 'B-DNA Pitch, Codons & HGP', nameHi: 'DNA माप, कूट व HGP आँकड़े', lhs: 'DNA Pitch ; Codons ; HGP', op: ':', rhs: '3.4 nm (10 bp, 0.34 nm/bp) ; 64 (3 Stop: UAA, UAG, UGA) ; 3164.7 M bp', speech: 'DNA pitch is 3.4 nanometer, 10 base pairs per turn. 64 codons with 3 stop codons UAA, UAG, UGA.', si: 'Start Codon: AUG (Met) · Chargaff Rule: [A]=[T], [G]=[C]', tipEn: 'DNA replication is semiconservative (5′→3′); DNA Ligase joins Okazaki fragments.', tipHi: 'DNA प्रतिकृति अर्द्ध-संरक्षी (5′→3′) होती है; DNA लाइगेज ओकाज़ाकी खंड जोड़ता है।' },
+          { id: 'bio-evolution', unitId: 'u2', unitEn: 'Unit 7: Genetics & Evolution', unitHi: 'इकाई 7: आनुवंशिकी व विकास', ch: 'Ch 6', nameEn: 'Hardy-Weinberg & Miller-Urey', nameHi: 'हार्डी-वीनबर्ग व मिलर-यूरे प्रयोग', lhs: 'Hardy-Weinberg ; Miller Gases', op: ':', rhs: 'p<sup>2</sup> + 2pq + q<sup>2</sup> = 1 ; CH<sub>4</sub>, H<sub>2</sub>, NH<sub>3</sub>, H<sub>2</sub>O (800°C)', speech: 'Hardy Weinberg: p squared plus 2 p q plus q squared equals 1.', si: 'H. habilis: 650–800 cc · H. erectus: 900 cc · Neanderthal: 1400 cc', tipEn: 'Homologous → Divergent evolution · Analogous → Convergent evolution.', tipHi: 'समजात अंग → अपसारी विकास · समवृत्ति अंग → अभिसारी विकास।' },
+          { id: 'bio-health', unitId: 'u3', unitEn: 'Unit 8: Health & Microbes', unitHi: 'इकाई 8: मानव स्वास्थ्य व सूक्ष्मजीव', ch: 'Ch 7–8', nameEn: 'Diagnostic Tests & Bioactive Microbes', nameHi: 'रोग परीक्षण व उपयोगी सूक्ष्मजीव', lhs: 'Typhoid / AIDS ; Statins / Cyclosporin-A', op: ':', rhs: 'Widal / ELISA ; Monascus purpureus / Trichoderma polysporum', speech: 'Widal for typhoid, ELISA for AIDS. Statins from Monascus purpureus.', si: 'Antibody: H₂L₂ · Colostrum: IgA · Allergy: IgE · Clot buster: Streptokinase', tipEn: 'Malaria infective stage for human = Sporozoite (female Anopheles).', tipHi: 'मलेरिया की संक्रामक अवस्था स्पोरोज़ोइट है (मादा एनोफिलीज द्वारा)।' },
+          { id: 'bio-biotech', unitId: 'u4', unitEn: 'Unit 9: Biotechnology', unitHi: 'इकाई 9: जैव प्रौद्योगिकी', ch: 'Ch 9–10', nameEn: 'EcoRI Site, PCR & Bt Cotton', nameHi: 'EcoRI स्थल, PCR व Bt कॉटन', lhs: 'EcoRI Site ; PCR Steps', op: ':', rhs: '5′-G↓AATTC-3′ ; Denaturation (94°C) → Annealing (55°C) → Extension (72°C)', speech: 'EcoRI cuts 5 prime G A A T T C 3 prime. PCR steps: Denaturation, Annealing, Extension with Taq polymerase.', si: 'Taq pol: Thermus aquaticus · Vector: pBR322 (ampᴿ, tetᴿ)', tipEn: 'cryIAc & cryIIAb control cotton bollworm; 1st transgenic cow: Rosie.', tipHi: 'cryIAc व cryIIAb कपास के मुकुल कृमि को नियंत्रित करते हैं; प्रथम ट्रांसजेनिक गाय: रोज़ी।' },
+          { id: 'bio-ecology', unitId: 'u5', unitEn: 'Unit 10: Ecology & Biodiversity', unitHi: 'इकाई 10: पारिस्थितिकी व जैव विविधता', ch: 'Ch 11–13', nameEn: 'Logistic Growth & Species-Area', nameHi: 'समष्टि वृद्धि व जाति-क्षेत्र संबंध', lhs: 'Logistic ; Species-Area', op: ':', rhs: `${_fpF('dN', 'dt')} = rN(${_fpF('K − N', 'K')}) ; log S = log C + Z log A`, speech: 'Logistic growth dN by dt equals r N times K minus N by K. Species area log S equals log C plus Z log A.', si: '10% Law (Lindeman) · Z = 0.1–0.2 · India: 8.1% global biodiversity', tipEn: 'Years: Chipko (1974), EPA (1986), Montreal (1987), Rio Earth Summit (1992).', tipHi: 'प्रमुख वर्ष: चिपको (1974), EPA (1986), मॉन्ट्रियल (1987), रियो सम्मेलन (1992)।' }
+        ],
+        mathematics: [
+          { id: 'math-itf', unitId: 'u1', unitEn: 'Unit 1: Relations & ITF', unitHi: 'इकाई 1: संबंध, फलन व प्रतिलोम त्रिकोणमिति', ch: 'Ch 1–2', nameEn: 'Inverse Trigonometric Identities', nameHi: 'प्रतिलोम त्रिकोणमितीय सर्वसमिकाएँ', lhs: 'sin<sup>−1</sup>x + cos<sup>−1</sup>x ; tan<sup>−1</sup>x + tan<sup>−1</sup>y', op: '=', rhs: `${_fpF('π', '2')} ; tan<sup>−1</sup>(${_fpF('x + y', '1 − xy')})`, speech: 'sin inverse x plus cos inverse x equals pi by 2. tan inverse x plus tan inverse y equals tan inverse x plus y over 1 minus xy.', si: 'Principal branches: sin⁻¹x ∈ [−π/2, π/2], cos⁻¹x ∈ [0, π]', tipEn: '2tan⁻¹x = sin⁻¹(2x/(1+x²)) = cos⁻¹((1−x²)/(1+x²)) — 100% BSEB MCQ!', tipHi: 'sin⁻¹x का मुख्य मान [−π/2, π/2] तथा cos⁻¹x का [0, π] बार-बार पूछा जाता है।' },
+          { id: 'math-det', unitId: 'u2', unitEn: 'Unit 2: Matrices & Determinants', unitHi: 'इकाई 2: आव्यूह व सारणिक', ch: 'Ch 3–4', nameEn: 'Inverse, Adjoint & Determinant', nameHi: 'व्युत्क्रम, सहखंडज व सारणिक', lhs: 'A<sup>−1</sup> ; |adj A| ; |kA|', op: '=', rhs: `${_fpF('1', '|A|')} adj(A) ; |A|<sup>n−1</sup> ; k<sup>n</sup>|A|`, speech: 'A inverse equals 1 by determinant A times adjoint A. Determinant of adjoint A equals determinant A power n minus 1.', si: 'A·adj(A) = |A|Iₙ · (AB)⁻¹ = B⁻¹A⁻¹ · (AB)ᵀ = BᵀAᵀ', tipEn: 'Singular matrix iff |A| = 0; Skew-symmetric diagonal entries are 0.', tipHi: 'अव्युत्क्रमणीय आव्यूह में |A| = 0; विषम सममित के विकर्ण अवयव 0 होते हैं।' },
+          { id: 'math-diff', unitId: 'u3', unitEn: 'Unit 3: Calculus (Diff. & Int.)', unitHi: 'इकाई 3: कलन (अवकलन व समाकलन)', ch: 'Ch 5–6', nameEn: 'Key Derivatives & Parametric Rule', nameHi: 'मुख्य अवकलज व प्राचलिक नियम', lhs: `${_fpF('d', 'dx')}(tan<sup>−1</sup>x) ; ${_fpF('d', 'dx')}(a<sup>x</sup>)`, op: '=', rhs: `${_fpF('1', '1 + x<sup>2</sup>')} ; a<sup>x</sup> log<sub>e</sub>a`, speech: 'Derivative of tan inverse x is 1 over 1 plus x squared. Derivative of a power x is a power x log a.', si: 'd/dx(sin⁻¹x) = 1/√(1−x²) · dy/dx = (dy/dt)/(dx/dt)', tipEn: 'Maxima: f′(c)=0 & f″(c)<0 · Minima: f′(c)=0 & f″(c)>0.', tipHi: 'उच्चिष्ठ: f′(c)=0, f″(c)<0 · निम्निष्ठ: f′(c)=0, f″(c)>0।' },
+          { id: 'math-int', unitId: 'u3', unitEn: 'Unit 3: Calculus (Diff. & Int.)', unitHi: 'इकाई 3: कलन (अवकलन व समाकलन)', ch: 'Ch 7', nameEn: 'Standard Integrals & King Property', nameHi: 'मानक समाकल व निश्चित समाकलन गुण', lhs: '∫ e<sup>x</sup>[f(x)+f′(x)]dx ; ∫<sub>0</sub><sup>a</sup> f(x)dx', op: '=', rhs: 'e<sup>x</sup>f(x) + C ; ∫<sub>0</sub><sup>a</sup> f(a − x)dx', speech: 'Integral e to the x times f x plus f prime x equals e to the x f x plus C.', si: '∫ dx/(x²+a²) = (1/a)tan⁻¹(x/a)+C · ILATE rule for By Parts', tipEn: 'Odd function: ∫₋ₐᵃ f(x)dx = 0; Even function: 2∫₀ᵃ f(x)dx (5M VVI!).', tipHi: 'विषम फलन में ∫₋ₐᵃ f(x)dx = 0 तथा सम में 2∫₀ᵃ f(x)dx (5 अंक VVI)।' },
+          { id: 'math-de', unitId: 'u3', unitEn: 'Unit 3: Calculus (Diff. & Int.)', unitHi: 'इकाई 3: कलन (अवकलन व समाकलन)', ch: 'Ch 9', nameEn: 'Linear Differential Equation & IF', nameHi: 'रैखिक अवकल समीकरण व IF', lhs: `${_fpF('dy', 'dx')} + Py = Q ⇒ IF`, op: '=', rhs: 'e<sup>∫P dx</sup> ; y·(IF) = ∫ Q·(IF) dx + C', speech: 'Integrating factor equals e to the integral P dx, solution y times IF equals integral Q times IF dx plus C.', si: 'Order = highest derivative · Degree = power of highest derivative', tipEn: 'Degree is undefined if derivative is inside sin(), log(), or e^().', tipHi: 'sin(dy/dx) या e^(dy/dx) होने पर घात (Degree) परिभाषित नहीं होती।' },
+          { id: 'math-vec', unitId: 'u4', unitEn: 'Unit 4: Vectors & 3D Geometry', unitHi: 'इकाई 4: सदिश व त्रिविमीय ज्यामिति', ch: 'Ch 10', nameEn: 'Dot Product, Cross Product & Proj.', nameHi: 'अदिश, सदिश गुणनफल व प्रक्षेप', lhs: `${_fpV('a')}·${_fpV('b')} ; |${_fpV('a')}×${_fpV('b')}| ; Proj<sub>b</sub>(${_fpV('a')})`, op: '=', rhs: `|${_fpV('a')}||${_fpV('b')}|cosθ ; |${_fpV('a')}||${_fpV('b')}|sinθ ; ${_fpF(_fpV('a') + '·' + _fpV('b'), '|' + _fpV('b') + '|')}`, speech: 'a dot b equals mod a mod b cos theta. Mod a cross b equals mod a mod b sin theta.', si: 'î·î = 1 · î×ĵ = k̂ · Area of △ = ½|a×b|', tipEn: 'Perpendicular: a·b = 0 · Parallel/Collinear: a×b = 0.', tipHi: 'लंबवत सदिश: a·b = 0 · समांतर/संरेख सदिश: a×b = 0।' },
+          { id: 'math-3d', unitId: 'u4', unitEn: 'Unit 4: Vectors & 3D Geometry', unitHi: 'इकाई 4: सदिश व त्रिविमीय ज्यामिति', ch: 'Ch 11', nameEn: 'Direction Cosines & Skew Lines', nameHi: 'दिक्-कोसाइन व विषमतलीय रेखाएँ', lhs: 'l<sup>2</sup> + m<sup>2</sup> + n<sup>2</sup> ; d', op: '=', rhs: `1 ; ${_fpF('|(' + _fpV('b') + '<sub>1</sub>×' + _fpV('b') + '<sub>2</sub>)·(' + _fpV('a') + '<sub>2</sub>−' + _fpV('a') + '<sub>1</sub>)|', '|' + _fpV('b') + '<sub>1</sub>×' + _fpV('b') + '<sub>2</sub>|')}`, speech: 'l squared plus m squared plus n squared equals 1. Shortest distance between skew lines.', si: 'cosθ = |a₁a₂ + b₁b₂ + c₁c₂| / (√Σa₁²·√Σa₂²)', tipEn: 'Shortest distance between skew lines is a guaranteed 5M BSEB question!', tipHi: 'विषमतलीय रेखाओं की न्यूनतम दूरी BSEB गणित का 5 अंक का VVI प्रश्न है।' },
+          { id: 'math-prob', unitId: 'u6', unitEn: 'Unit 6: Probability', unitHi: 'इकाई 6: प्रायिकता', ch: 'Ch 13', nameEn: "Conditional Prob. & Bayes' Theorem", nameHi: 'सप्रतिबंध प्रायिकता व बेज़ प्रमेय', lhs: 'P(A|B) ; P(E<sub>i</sub>|A)', op: '=', rhs: `${_fpF('P(A ∩ B)', 'P(B)')} ; ${_fpF('P(E<sub>i</sub>)·P(A|E<sub>i</sub>)', 'Σ P(E<sub>k</sub>)·P(A|E<sub>k</sub>)')}`, speech: 'Conditional probability P of A given B equals P of A intersection B divided by P of B.', si: 'Independent: P(A∩B) = P(A)·P(B) · Binomial: Mean=np, Var=npq', tipEn: 'Always verify P(A∪B) = P(A) + P(B) − P(A∩B) and ΣP(Xᵢ) = 1.', tipHi: 'स्वतंत्र घटना: P(A∩B) = P(A)·P(B) तथा ΣP(Xᵢ) = 1 अवश्य जाँचें।' }
+        ]
+      };
+
+      function splitFormulaExprPortal(raw) {
+        const clean = String(raw || '').replace(/\s+/g, ' ').trim();
+        const am = clean.match(/^(.{2,90}?)\s*(→|⇒|⇌|⟶)\s*(.+)$/);
+        if (am) return { lhs: am[1].trim(), op: am[2], rhs: am[3].trim() };
+        const em = clean.match(/^(.{1,80}?)\s*(=|∝|≈)\s*(.+)$/);
+        if (em) return { lhs: em[1].trim(), op: em[2], rhs: em[3].trim() };
+        const cm = clean.match(/^(.{2,80}?)\s*[:：–—-]\s*(.+)$/);
+        if (cm) return { lhs: cm[1].trim(), op: ':', rhs: cm[2].trim() };
+        const words = clean.split(' ');
+        if (words.length > 4) return { lhs: words.slice(0, 3).join(' '), op: '→', rhs: words.slice(3).join(' ') };
+        return { lhs: 'Key Fact', op: ':', rhs: clean };
+      }
 
       function extractFormulaItemsForChapterPortal(ch, useEn) {
         const out = [];
@@ -4286,7 +4438,7 @@
           : (Array.isArray(ch.keyPointGroups) ? ch.keyPointGroups : []);
         groups.forEach(g => {
           (g.points || []).forEach(p => {
-            if (/[=∝→λμεπΩ∆°²³]|SI|unit|মাত্রक|मात्रक|सूत्र|नियम|Law|Formula|Constant|नियतांक|فرمولا/i.test(String(p || ''))) {
+            if (/[=∝→λμεπΩ∆°²³]|SI|unit|मात्रक|सूत्र|नियम|Law|Formula|Constant|नियतांक|فرمولا/i.test(String(p || ''))) {
               push(`${g.heading ? g.heading + ': ' : ''}${p}`);
             }
           });
@@ -4297,31 +4449,48 @@
             if (Array.isArray(r) && r.length >= 2) push(`${r[0]} → ${r.slice(1).join(' | ')}`);
           });
         }
-        return out.slice(0, 8);
+        return out.slice(0, 6);
       }
 
       function buildFormulaPocketDataPortal(subjectId, unitKey) {
-        const useEn = useEnglishFor(subjectId);
-        const subSummary = subjectSummaryById(subjectId);
-        const chSums = (subSummary && Array.isArray(subSummary.chapterSummaries)) ? subSummary.chapterSummaries : [];
-        const unitLabels = [];
-        const unitSet = new Set();
-        chSums.forEach(cs => {
-          const u = String(cs.unitLabel || '').trim();
-          if (u && !unitSet.has(u)) { unitSet.add(u); unitLabels.push(u); }
+        const safeSub = ['physics', 'chemistry', 'biology', 'mathematics'].includes(subjectId) ? subjectId : 'physics';
+        const useEn = useEnglishFor(safeSub);
+        const curatedAll = PORTAL_CURATED_FORMULAS[safeSub] || [];
+        const units = [];
+        const uSet = new Set();
+        curatedAll.forEach(item => {
+          if (!uSet.has(item.unitId)) {
+            uSet.add(item.unitId);
+            units.push({ id: item.unitId, label: useEn ? item.unitEn : item.unitHi });
+          }
         });
-        const targetIds = unitKey && unitKey !== 'ALL'
-          ? chSums.filter(cs => String(cs.unitLabel || '').trim() === unitKey).map(cs => cs.id)
-          : chSums.map(cs => cs.id);
-        const fullSub = getSubjectFull(subjectId, targetIds) || loadSubjectFull(subjectId) || { chapters: [] };
-        const chapters = (fullSub.chapters || []).filter(c => !targetIds.length || targetIds.includes(c.id));
-        const cards = chapters.map(ch => ({
-          chapterId: ch.id,
-          title: chapterDisplayTitle(ch, useEn),
-          items: extractFormulaItemsForChapterPortal(ch, useEn)
-        })).filter(x => x.items.length > 0);
-        return { unitLabels: unitLabels, cards: cards };
+        const activeUnit = (unitKey && unitKey !== 'ALL' && uSet.has(unitKey)) ? unitKey : 'ALL';
+        const curated = activeUnit === 'ALL' ? curatedAll : curatedAll.filter(x => x.unitId === activeUnit);
+
+        let cards = [];
+        try {
+          const subSummary = subjectSummaryById(safeSub);
+          const chSums = (subSummary && Array.isArray(subSummary.chapterSummaries)) ? subSummary.chapterSummaries : [];
+          const fullSub = getSubjectFull(safeSub, chSums.map(cs => cs.id)) || loadSubjectFull(safeSub) || { chapters: [] };
+          cards = (fullSub.chapters || []).map(ch => ({
+            chapterId: ch.id,
+            title: chapterDisplayTitle(ch, useEn),
+            items: extractFormulaItemsForChapterPortal(ch, useEn)
+          })).filter(x => x.items.length > 0);
+        } catch (_e) {
+          cards = [];
+        }
+        return { subjectId: safeSub, useEn: useEn, units: units, curated: curated, cards: cards };
       }
+
+      window.openFormulaPocketSheet = function (subjectId, unitKey) {
+        const candidate = subjectId || qrSubjectId || 'physics';
+        formulaSheetSubjectId = ['physics', 'chemistry', 'biology', 'mathematics'].includes(candidate) ? candidate : 'physics';
+        formulaSheetUnitKey = unitKey || 'ALL';
+        formulaSheetRevealed = {};
+        formulaSheetOpen = true;
+        renderActivePortalMode();
+      };
 
       function renderPortalExtraModalsHtml() {
         let out = '';
@@ -4385,38 +4554,82 @@
             </div>`;
         }
         if (formulaSheetOpen) {
-          const subId = formulaSheetSubjectId || qrSubjectId || 'physics';
-          const subObj = subjectSummaryById(subId) || loadSubjectsIndex()[0];
-          const isUr = subId === 'urdu';
-          const data = buildFormulaPocketDataPortal(subId, formulaSheetUnitKey);
+          const data = buildFormulaPocketDataPortal(formulaSheetSubjectId || qrSubjectId || 'physics', formulaSheetUnitKey);
           const isReadingSheet = portalTtsPlaying && portalTtsSource === 'formula_sheet';
+          const hideRhs = formulaSheetHideRhs;
+          const extraCards = formulaSheetUnitKey === 'ALL' ? data.cards.slice(0, 6) : [];
+          const totalRecallable = data.curated.length + extraCards.reduce((a, c) => a + Math.min(3, c.items.length), 0);
+          const revealedCount = Object.keys(formulaSheetRevealed).filter(k => formulaSheetRevealed[k]).length;
+
+          const renderFpRow = (key, lhsHtml, op, rhsHtml) => {
+            const isRev = !hideRhs || Boolean(formulaSheetRevealed[key]);
+            if (!hideRhs) {
+              return `<div class="fp-formula-row"><span class="fp-lhs">${lhsHtml}</span><span class="fp-op">${esc(op)}</span><span class="fp-rhs">${rhsHtml}</span></div>`;
+            }
+            return `<button type="button" class="fp-formula-row recall-clickable ${isRev ? 'recall-revealed' : ''}" data-fp-reveal-id="${esc(key)}">
+              <span class="fp-lhs">${lhsHtml}</span>
+              <span class="fp-op">${esc(op)}</span>
+              ${isRev ? `<span class="fp-rhs">${rhsHtml}</span>` : `<span class="fp-rhs-hidden-wrap"><span class="fp-rhs">${rhsHtml}</span><span class="fp-rhs-tap-hint">👁 ${t('Tap to Reveal', 'देखने हेतु टैप')}</span></span>`}
+            </button>`;
+          };
+
           out += `
             <div class="portal-modal-backdrop" id="portalFormulaBackdrop">
-              <div class="portal-modal-card" style="max-width:760px;">
+              <div class="portal-modal-card" style="max-width:780px;">
                 <div class="portal-modal-head">
                   <div>
-                    <div style="font-weight:800;font-size:14.4px;color:var(--brand-dark);">📐 ${esc(subObj ? formatSubjectName(subObj) : subId)} — ${t('All-Formula Pocket Sheet', 'ऑल-फ़ॉर्मूला पॉकेट शीट')}</div>
-                    <div style="font-size:11.2px;color:var(--muted);">${t('All key formulas, SI units, constants & laws on 1 scrollable / printable A4 sheet.', 'सभी मुख्य सूत्र, SI मात्रक, नियतांक व नियम एक स्क्रॉल/प्रिंटेबल A4 शीट में।')}</div>
+                    <div style="font-weight:900;font-size:14.4px;color:var(--brand-dark);">📐 ${t('All-Formula Pocket Sheet', 'ऑल-फ़ॉर्मूला पॉकेट शीट')}</div>
+                    <div style="font-size:11.1px;color:var(--muted);">${t('1-Page Exam-Day Cheat Sheet · Formulas, SI Units, Constants & Board VVI Tips', '1-पेज परीक्षा-दिन चीट शीट · सूत्र, SI मात्रक, नियतांक व बोर्ड VVI टिप्स')}</div>
                   </div>
                   <button type="button" class="btn btn-sm" id="btnCloseFormulaSheet">✕</button>
                 </div>
-                <div style="display:flex;gap:7px;flex-wrap:wrap;align-items:center;margin-bottom:8px;">
-                  ${data.unitLabels.length > 1 ? `
-                    <select id="portalFormulaUnitSel" style="flex:1;min-width:160px;padding:6px 8px;border-radius:8px;border:1px solid var(--border);background:var(--bg-soft,#f8fafc);color:var(--ink);">
-                      <option value="ALL" ${formulaSheetUnitKey === 'ALL' ? 'selected' : ''}>${t('All Units & Chapters', 'सभी इकाइयाँ व अध्याय')}</option>
-                      ${data.unitLabels.map(u => `<option value="${esc(u)}" ${formulaSheetUnitKey === u ? 'selected' : ''}>${esc(u)}</option>`).join('')}
-                    </select>` : ''}
-                  <button type="button" class="btn btn-sm" id="btnFormulaSheetListen">${isReadingSheet ? `⏹ ${t('Stop', 'रोकें')}` : `🔊 ${t('Listen / सुनें', 'सुनें')}`}</button>
-                  <button type="button" class="tts-speed-btn active" id="btnFormulaSheetSpeed">⚡ ${portalTtsRate}x</button>
-                  <button type="button" class="btn btn-primary btn-sm" id="btnPrintFormulaPocket">🖨️ ${t('Print 1-Page A4', '1-पेज A4 प्रिंट')}</button>
+                <div class="fp-subject-pills">
+                  ${PORTAL_FP_TABS.map(tab => `
+                    <button type="button" class="fp-subject-pill ${data.subjectId === tab.id ? 'active' : ''}" data-portal-fp-sub="${tab.id}">
+                      <span>${tab.icon}</span><span>${data.useEn ? tab.en : tab.hi}</span>
+                    </button>`).join('')}
                 </div>
-                <div class="formula-pocket-grid ${isUr ? 'rtl-urdu' : ''}" ${isUr ? 'dir="rtl" lang="ur"' : ''}>
-                  ${data.cards.length ? data.cards.map(c => `
+                <div class="fp-toolbar-row">
+                  <select id="portalFormulaUnitSel" style="flex:1;min-width:155px;padding:6px 8px;border-radius:8px;border:1px solid var(--border);background:var(--card);color:var(--ink);font-size:11.8px;font-weight:700;">
+                    <option value="ALL" ${formulaSheetUnitKey === 'ALL' ? 'selected' : ''}>${t('All Units (Complete Sheet)', 'सभी इकाइयाँ (पूर्ण शीट)')}</option>
+                    ${data.units.map(u => `<option value="${esc(u.id)}" ${formulaSheetUnitKey === u.id ? 'selected' : ''}>${esc(u.label)}</option>`).join('')}
+                  </select>
+                  <div style="display:flex;gap:6px;flex-wrap:wrap;align-items:center;">
+                    <button type="button" class="btn btn-sm fp-recall-btn ${hideRhs ? 'active' : ''}" id="btnPortalToggleHideRhs">${hideRhs ? `👁 ${t('Show All RHS', 'सभी सूत्र दिखाएँ')}` : `👁 ${t('Hide RHS to Test Memory', 'याददाश्त टेस्ट (RHS छिपाएँ)')}`}</button>
+                    <button type="button" class="btn btn-sm" id="btnFormulaSheetListen">${isReadingSheet ? `⏹ ${t('Stop', 'रोकें')}` : `🔊 ${t('Listen', 'सुनें')}`}</button>
+                    <button type="button" class="tts-speed-btn active" id="btnFormulaSheetSpeed">⚡ ${portalTtsRate}x</button>
+                    <button type="button" class="btn btn-primary btn-sm" id="btnPrintFormulaPocket">📥 ${t('Save 1-Page A4 PDF', '1-पेज A4 PDF सेव')}</button>
+                  </div>
+                </div>
+                ${hideRhs ? `
+                  <div class="fp-recall-banner">
+                    <span>🧠 ${t(`Memory Test Active · Tap blurred formula to reveal (${revealedCount}/${totalRecallable})`, `मेमोरी टेस्ट चालू · छिपे सूत्र पर टैप करें (${revealedCount}/${totalRecallable})`)}</span>
+                    <div style="display:flex;gap:6px;">
+                      <button type="button" class="btn btn-sm" id="btnPortalFpHideAll">↺ ${t('Hide All', 'सब छिपाएँ')}</button>
+                      <button type="button" class="btn btn-sm" id="btnPortalFpRevealAll">✓ ${t('Reveal All', 'सब दिखाएँ')}</button>
+                    </div>
+                  </div>` : ''}
+                <div class="formula-pocket-grid">
+                  ${data.curated.map(item => `
                     <div class="formula-pocket-card">
-                      <div class="formula-pocket-ch">Ch ${c.chapterId}. ${esc(c.title)}</div>
-                      <ul>${c.items.map(it => `<li>${escMath(it)}</li>`).join('')}</ul>
-                    </div>`).join('') : `<div class="weak-meta">${t('No formulas compiled for this selection.', 'इस चयन के लिए सूत्र उपलब्ध नहीं हैं।')}</div>`}
+                      <div class="formula-pocket-ch"><span>${esc(data.useEn ? item.nameEn : item.nameHi)}</span><span class="fp-ch-badge">${esc(item.ch)}</span></div>
+                      ${renderFpRow(item.id, item.lhs, item.op, item.rhs)}
+                      <div class="fp-si-meta"><strong>${t('SI Unit & Constants:', 'SI मात्रक व नियतांक:')}</strong> ${escMath(item.si)}</div>
+                      <div class="fp-vvi-tip"><strong>⚡ ${t('Board VVI Tip:', 'बोर्ड VVI टिप:')}</strong> ${escMath(data.useEn ? item.tipEn : item.tipHi)}</div>
+                    </div>`).join('')}
                 </div>
+                ${extraCards.length ? `
+                  <div class="fp-section-divider"><span>📚 ${t('NCERT Chapter Quick-Facts & Laws', 'NCERT अध्याय मुख्य सूत्र व नियम')}</span><span>${extraCards.length} ${t('Chapters', 'अध्याय')}</span></div>
+                  <div class="formula-pocket-grid">
+                    ${extraCards.map(c => `
+                      <div class="formula-pocket-card">
+                        <div class="formula-pocket-ch"><span>Ch ${c.chapterId}. ${esc(c.title)}</span><span class="fp-ch-badge">NCERT</span></div>
+                        <ul>${c.items.slice(0, 3).map((it, idx) => {
+                          const sp = splitFormulaExprPortal(it);
+                          return `<li>${renderFpRow('pch-' + data.subjectId + '-' + c.chapterId + '-' + idx, escMath(sp.lhs), sp.op, escMath(sp.rhs))}</li>`;
+                        }).join('')}</ul>
+                      </div>`).join('')}
+                  </div>` : ''}
               </div>
             </div>`;
         }
@@ -4539,8 +4752,43 @@
         }
         const btnCloseForm = document.getElementById('btnCloseFormulaSheet');
         if (btnCloseForm) btnCloseForm.onclick = function () { formulaSheetOpen = false; stopSpeechReadAloud(); renderActivePortalMode(); };
+        document.querySelectorAll('[data-portal-fp-sub]').forEach(btn => {
+          btn.onclick = function () {
+            formulaSheetSubjectId = btn.getAttribute('data-portal-fp-sub') || 'physics';
+            formulaSheetUnitKey = 'ALL';
+            formulaSheetRevealed = {};
+            renderActivePortalMode();
+          };
+        });
         const unitSel = document.getElementById('portalFormulaUnitSel');
-        if (unitSel) unitSel.onchange = function () { formulaSheetUnitKey = unitSel.value || 'ALL'; renderActivePortalMode(); };
+        if (unitSel) unitSel.onchange = function () { formulaSheetUnitKey = unitSel.value || 'ALL'; formulaSheetRevealed = {}; renderActivePortalMode(); };
+        const btnHideRhs = document.getElementById('btnPortalToggleHideRhs');
+        if (btnHideRhs) btnHideRhs.onclick = function () { formulaSheetHideRhs = !formulaSheetHideRhs; formulaSheetRevealed = {}; renderActivePortalMode(); };
+        const btnFpHideAll = document.getElementById('btnPortalFpHideAll');
+        if (btnFpHideAll) btnFpHideAll.onclick = function () { formulaSheetRevealed = {}; renderActivePortalMode(); };
+        const btnFpRevAll = document.getElementById('btnPortalFpRevealAll');
+        if (btnFpRevAll) {
+          btnFpRevAll.onclick = function () {
+            const d = buildFormulaPocketDataPortal(formulaSheetSubjectId || qrSubjectId || 'physics', formulaSheetUnitKey);
+            const next = {};
+            d.curated.forEach(item => { next[item.id] = true; });
+            if (formulaSheetUnitKey === 'ALL') {
+              d.cards.slice(0, 6).forEach(c => {
+                c.items.slice(0, 3).forEach((_, idx) => { next['pch-' + d.subjectId + '-' + c.chapterId + '-' + idx] = true; });
+              });
+            }
+            formulaSheetRevealed = next;
+            renderActivePortalMode();
+          };
+        }
+        document.querySelectorAll('[data-fp-reveal-id]').forEach(btn => {
+          btn.onclick = function () {
+            const k = btn.getAttribute('data-fp-reveal-id');
+            if (!k) return;
+            formulaSheetRevealed[k] = !formulaSheetRevealed[k];
+            renderActivePortalMode();
+          };
+        });
         const btnFormListen = document.getElementById('btnFormulaSheetListen');
         if (btnFormListen) {
           btnFormListen.onclick = function () {
@@ -4549,11 +4797,10 @@
               renderActivePortalMode();
               return;
             }
-            const subId = formulaSheetSubjectId || qrSubjectId || 'physics';
-            const data = buildFormulaPocketDataPortal(subId, formulaSheetUnitKey);
-            const speechTxt = data.cards.map(c => `Chapter ${c.chapterId}, ${c.title}. ${c.items.join('. ')}`).join(' ');
-            const lang = subId === 'urdu' ? 'ur' : (useEnglishFor(subId) ? 'en' : 'hi');
-            speakPortalOffline(speechTxt, lang, 'formula_sheet');
+            const data = buildFormulaPocketDataPortal(formulaSheetSubjectId || qrSubjectId || 'physics', formulaSheetUnitKey);
+            const speechTxt = data.curated.map(c => `${data.useEn ? c.nameEn : c.nameHi}. ${c.speech}`).join(' ');
+            const lang = data.useEn ? 'en' : 'hi';
+            if (speechTxt) speakPortalOffline(speechTxt, lang, 'formula_sheet');
             renderActivePortalMode();
           };
         }
@@ -4567,15 +4814,25 @@
         const btnPrintForm = document.getElementById('btnPrintFormulaPocket');
         if (btnPrintForm) {
           btnPrintForm.onclick = function () {
-            const subId = formulaSheetSubjectId || qrSubjectId || 'physics';
-            const isUr = subId === 'urdu';
-            const subObj = subjectSummaryById(subId);
-            const subName = subObj ? formatSubjectName(subObj) : subId;
-            const data = buildFormulaPocketDataPortal(subId, formulaSheetUnitKey);
-            const scopeTitle = formulaSheetUnitKey && formulaSheetUnitKey !== 'ALL' ? ` · ${formulaSheetUnitKey}` : '';
-            const docHtml = `<!DOCTYPE html><html lang="${isUr ? 'ur' : 'hi'}" dir="${isUr ? 'rtl' : 'ltr'}"><head><meta charset="utf-8"/><style>@page{size:A4 portrait;margin:7mm;}*{box-sizing:border-box;}body{background:#FFFFFF;color:#0f172a;font-family:sans-serif;font-size:8.6pt;line-height:1.28;margin:0;}.h{border-bottom:2px solid #0f4c5c;padding-bottom:4px;margin-bottom:6px;font-weight:800;font-size:11pt;color:#0f4c5c;}.c{column-count:2;column-gap:8px;}.b{break-inside:avoid;border:1px solid #cbd5e1;border-radius:5px;padding:4px 6px;margin-bottom:5px;background:#FFFFFF;}.t{font-weight:800;color:#0f4c5c;border-bottom:1px dashed #cbd5e1;padding-bottom:2px;margin-bottom:3px;}ul{margin:0;padding-left:13px;}li{margin:1.5px 0;}</style></head><body><div class="h">📐 ${esc(subName)}${esc(scopeTitle)} — All-Formula Pocket Sheet (BSEB Class 12)</div><div class="c">${data.cards.map(c => `<div class="b"><div class="t">Ch ${c.chapterId}. ${esc(c.title)}</div><ul>${c.items.map(it => `<li>${esc(it)}</li>`).join('')}</ul></div>`).join('')}</div></body></html>`;
-            if (window.AndroidBridge && window.AndroidBridge.printCustomHtmlDocument) {
-              window.AndroidBridge.printCustomHtmlDocument(docHtml, `BSEB_Formula_Pocket_${subId}`);
+            const data = buildFormulaPocketDataPortal(formulaSheetSubjectId || qrSubjectId || 'physics', formulaSheetUnitKey);
+            const tabMeta = PORTAL_FP_TABS.find(x => x.id === data.subjectId);
+            const subName = tabMeta ? (data.useEn ? tabMeta.en : tabMeta.hi) : data.subjectId;
+            const uObj = data.units.find(u => u.id === formulaSheetUnitKey);
+            const scopeTitle = uObj ? ` · ${uObj.label}` : '';
+            const curatedHtml = data.curated.map(item => `
+              <div class="b">
+                <div class="t"><span>${esc(data.useEn ? item.nameEn : item.nameHi)}</span><span class="tg">${esc(item.ch)}</span></div>
+                <div class="eq"><strong>${item.lhs}</strong> <span class="op">${esc(item.op)}</span> ${item.rhs}</div>
+                <div class="si"><strong>SI / Key:</strong> ${escMath(item.si)}</div>
+                <div class="tp"><strong>VVI Tip:</strong> ${escMath(data.useEn ? item.tipEn : item.tipHi)}</div>
+              </div>`).join('');
+            const extraHtml = (formulaSheetUnitKey === 'ALL' ? data.cards.slice(0, 6) : []).map(c => `
+              <div class="b"><div class="t">Ch ${c.chapterId}. ${esc(c.title)}</div><ul>${c.items.slice(0, 3).map(it => `<li>${escMath(it)}</li>`).join('')}</ul></div>`).join('');
+            const docHtml = `<!DOCTYPE html><html lang="${data.useEn ? 'en' : 'hi'}"><head><meta charset="utf-8"/><style>@page{size:A4 portrait;margin:6.5mm;}*{box-sizing:border-box;}body{background:#FFFFFF;color:#0f172a;font-family:'Noto Sans Devanagari',sans-serif;font-size:8.5pt;line-height:1.28;margin:0;padding:4mm;}.h{border-bottom:2px solid #0f4c5c;padding-bottom:4px;margin-bottom:6px;font-weight:800;font-size:11.2pt;color:#0f4c5c;display:flex;justify-content:space-between;}.c{column-count:2;column-gap:7px;}.b{break-inside:avoid;border:1px solid #cbd5e1;border-radius:5px;padding:5px 6px;margin-bottom:6px;background:#FFFFFF;}.t{display:flex;justify-content:space-between;font-weight:800;color:#0f4c5c;border-bottom:1px solid #e2e8f0;padding-bottom:2px;margin-bottom:3px;}.tg{font-size:7.3pt;color:#475569;background:#f1f5f9;padding:1px 4px;border-radius:3px;}.eq{background:#f8fafc;border:1px solid #e2e8f0;border-radius:4px;padding:3px 5px;margin-bottom:3px;font-size:8.9pt;}.op{color:#0f4c5c;font-weight:900;}.si{font-size:7.8pt;color:#334155;margin-bottom:2px;}.tp{font-size:7.8pt;color:#92400e;background:#fffbeb;border-left:2.5px solid #f59e0b;padding:2px 5px;border-radius:3px;}.math-vec{display:inline-flex;flex-direction:column;align-items:center;justify-content:flex-end;font-style:italic;font-weight:700;padding:0 0.08em;line-height:1;}.math-vec::before{content:"→";display:block;font-style:normal;font-size:0.62em;line-height:0.55;margin-bottom:0.05em;}.math-frac{display:inline-flex;flex-direction:column;align-items:center;vertical-align:middle;margin:0 0.14em;line-height:1.05;font-size:0.86em;}.math-frac .math-num{border-bottom:1px solid currentColor;padding:0 0.18em 0.05em;}.math-frac .math-den{padding:0.05em 0.18em 0;}ul{margin:0;padding-left:13px;}li{margin:1.5px 0;}</style></head><body><div class="h"><span>📐 ${esc(subName)}${esc(scopeTitle)} — 1-Page Formula Pocket Sheet</span><span>BSEB Class 12 (2027)</span></div><div class="c">${curatedHtml}${extraHtml}</div></body></html>`;
+            if (window.AndroidBridge && typeof window.AndroidBridge.saveSilentPdf === 'function') {
+              window.AndroidBridge.saveSilentPdf(docHtml, `BSEB_Formula_Sheet_${data.subjectId}.pdf`);
+            } else if (window.AndroidBridge && typeof window.AndroidBridge.printCustomHtmlDocument === 'function') {
+              window.AndroidBridge.printCustomHtmlDocument(docHtml, `BSEB_Formula_Pocket_${data.subjectId}`);
             } else {
               window.print();
             }
@@ -6391,6 +6648,7 @@
           leftItems: picked.map(p => ({ id: p.id, text: p.left })),
           rightItems: seededShuffle(picked.map(p => ({ id: p.id, text: p.right })), seed + 37),
           selectedLeft: null,
+          selectedRight: null,
           matchedIds: [],
           wrongPair: null,
           attempts: 0
@@ -7252,12 +7510,23 @@
           const allChs = (loadSubjectFull(qrSubjectId) || {}).chapters || activeChapters;
           const diagrams = extractDiagramsPortal(qrSubjectId, allChs, useEnQr);
           if (diagrams.length === 0) {
-            bodyHtml = `<div class="weak-meta">${t('No SVG diagrams for this subject. Switch to Biology, Physics, Chemistry or Maths.', 'इस विषय के लिए SVG आरेख उपलब्ध नहीं हैं। जीवविज्ञान, भौतिकी, रसायन या गणित चुनें।')}</div>`;
+            bodyHtml = `
+              <div class="rapid-sheet-box" style="text-align:center;padding:16px 12px;">
+                <div style="font-size:22px;margin-bottom:4px;">🔬</div>
+                <div style="font-weight:800;font-size:13.5px;color:var(--ink);margin-bottom:4px;">${t('Interactive NCERT Diagrams Available in Science & Maths', 'इंटरैक्टिव NCERT आरेख विज्ञान व गणित में उपलब्ध हैं')}</div>
+                <div class="weak-meta" style="margin-bottom:10px;">${t('Tap a subject below to practice labeled board diagrams:', 'नामांकित बोर्ड आरेख अभ्यास के लिए विषय चुनें:')}</div>
+                <div style="display:flex;flex-wrap:wrap;justify-content:center;gap:8px;">
+                  <button type="button" class="btn btn-primary btn-sm" data-diag-switch-sub="biology">🧬 ${t('Biology', 'जीव विज्ञान')}</button>
+                  <button type="button" class="btn btn-sm" data-diag-switch-sub="physics">⚡ ${t('Physics', 'भौतिकी')}</button>
+                  <button type="button" class="btn btn-sm" data-diag-switch-sub="chemistry">🧪 ${t('Chemistry', 'रसायन विज्ञान')}</button>
+                  <button type="button" class="btn btn-sm" data-diag-switch-sub="mathematics">📐 ${t('Mathematics', 'गणित')}</button>
+                </div>
+              </div>`;
           } else {
             if (qrDiagramIdx >= diagrams.length) qrDiagramIdx = 0;
             const diag = diagrams[qrDiagramIdx] || diagrams[0];
             const dMode = qrDiagramMode || 'explore';
-            const baseLabels = buildInteractiveDiagramPortal(diag.svgRaw, { mode: 'explore' }).labels;
+            const baseLabels = buildInteractiveDiagramPortal(diag.svgRaw, { mode: 'explore', diagId: diag.id }).labels;
             const totalParts = baseLabels.length;
             if (!qrDiagramActivePin[diag.id] && totalParts > 0) qrDiagramActivePin[diag.id] = baseLabels[0].num;
             if (!qrDiagramMatchMatched[diag.id]) qrDiagramMatchMatched[diag.id] = {};
@@ -7277,6 +7546,7 @@
             const wrongInfo = qrDiagramMatchWrong[diag.id] || null;
             const rendered = buildInteractiveDiagramPortal(diag.svgRaw, {
               mode: dMode,
+              diagId: diag.id,
               activePin: dMode === 'explore' ? qrDiagramActivePin[diag.id] : (dMode === 'match' ? qrDiagramMatchSelectedPin[diag.id] : null),
               matchedPins: matchedMap,
               wrongPin: (dMode === 'match' && wrongInfo) ? wrongInfo.pin : null,
@@ -7541,7 +7811,9 @@
             `;
           }
         } else if (qrMode === 'true_false') {
-          const tfItems = buildTrueFalseItems(qrSubjectId, activeChapters, qrTopicFilter);
+          const fullSubChsTf = (loadSubjectFull(qrSubjectId) || {}).chapters || activeChapters;
+          const scopedTf = buildTrueFalseItems(qrSubjectId, activeChapters, qrTopicFilter);
+          const tfItems = scopedTf.length ? scopedTf : buildTrueFalseItems(qrSubjectId, fullSubChsTf, '');
           if (!tfItems.length) {
             bodyHtml = `${topicBannerHtml}<div class="weak-meta">${t('No True/False statements available for this selection.', 'इस चयन के लिए सत्य/असत्य कथन उपलब्ध नहीं हैं।')}</div>`;
           } else {
@@ -7573,7 +7845,9 @@
             `;
           }
         } else if (qrMode === 'fill_blank') {
-          const fbItems = buildFillBlankItems(qrSubjectId, activeChapters, qrTopicFilter);
+          const fullSubChsFb = (loadSubjectFull(qrSubjectId) || {}).chapters || activeChapters;
+          const scopedFb = buildFillBlankItems(qrSubjectId, activeChapters, qrTopicFilter);
+          const fbItems = scopedFb.length ? scopedFb : buildFillBlankItems(qrSubjectId, fullSubChsFb, '');
           if (!fbItems.length) {
             bodyHtml = `${topicBannerHtml}<div class="weak-meta">${t('No Fill-in-the-Blank items available for this selection.', 'इस चयन के लिए रिक्त स्थान अभ्यास उपलब्ध नहीं हैं।')}</div>`;
           } else {
@@ -7606,7 +7880,9 @@
             `;
           }
         } else if (qrMode === 'autoplay') {
-          const stream = buildMultiChapterOneLiners(qrSubjectId, activeChapters);
+          const fullSubChsAp = (loadSubjectFull(qrSubjectId) || {}).chapters || activeChapters;
+          const scopedStream = buildMultiChapterOneLiners(qrSubjectId, activeChapters);
+          const stream = scopedStream.length ? scopedStream : buildMultiChapterOneLiners(qrSubjectId, fullSubChsAp);
           if (stream.length === 0) {
             bodyHtml = `<div class="weak-meta">${t('No one-liners available for this selection.', 'इस चयन के लिए वन-लाइनर उपलब्ध नहीं हैं।')}</div>`;
           } else {
@@ -7639,7 +7915,8 @@
             `;
           }
         } else if (qrMode === 'match') {
-          const round = ensureMatchRound(qrSubjectId, activeChapters, false);
+          const fullSubChsM = (loadSubjectFull(qrSubjectId) || {}).chapters || activeChapters;
+          const round = ensureMatchRound(qrSubjectId, activeChapters, false) || ensureMatchRound(qrSubjectId, fullSubChsM, false);
           if (!round) {
             bodyHtml = `<div class="weak-meta">${t('Not enough pairs in this selection for Match-the-Following.', 'इस चयन में मिलान अभ्यास के लिए पर्याप्त जोड़े नहीं हैं।')}</div>`;
           } else {
@@ -7651,7 +7928,7 @@
               </div>
               ${doneAll
                 ? `<div class="explain-box" style="margin-bottom:10px;border-color:var(--ok);background:var(--ok-soft);color:var(--ok);"><strong>🎉 ${t('All pairs matched accurately!', 'सभी जोड़े सही मिलान हो गए!')}</strong></div>`
-                : `<div class="weak-meta" style="margin-bottom:8px;">${t('Tap a term on the left, then tap its matching answer on the right.', 'बाईं ओर एक विषय चुनें, फिर दाईं ओर उसका सही उत्तर टैप करें।')}</div>`}
+                : `<div class="weak-meta" style="margin-bottom:8px;">${t('Tap any term on the left, then tap its matching answer on the right (either side works first).', 'बाईं ओर एक विषय चुनें, फिर दाईं ओर उसका सही उत्तर टैप करें।')}</div>`}
               <div class="match-grid ${isUrQr ? 'rtl-urdu' : ''}" ${isUrQr ? 'dir="rtl" lang="ur"' : ''}>
                 <div class="match-col">
                   ${round.leftItems.map(li => {
@@ -7665,8 +7942,9 @@
                 <div class="match-col">
                   ${round.rightItems.map(ri => {
                     const isMatched = round.matchedIds.includes(ri.id);
+                    const isSel = round.selectedRight === ri.id;
                     const isWrong = round.wrongPair && round.wrongPair.right === ri.id;
-                    const cls = `match-item ${isMatched ? 'matched' : isWrong ? 'wrong' : ''}`;
+                    const cls = `match-item ${isMatched ? 'matched' : isWrong ? 'wrong' : isSel ? 'selected' : ''}`;
                     return `<button type="button" class="${cls}" data-match-right="${esc(ri.id)}" ${isMatched ? 'disabled' : ''}>${isMatched ? '✓ ' : ''}${escMath(ri.text)}</button>`;
                   }).join('')}
                 </div>
@@ -7800,36 +8078,247 @@
         const subSummary = subjectSummaryById(qrSubjectId) || loadSubjectsIndex()[0];
         const activeChapters = getQrActiveChapters(qrSubjectId, subSummary);
 
-        const btnOpenPortalCq = document.getElementById('btnOpenPortalChapterQuiz');
-        if (btnOpenPortalCq) {
-          btnOpenPortalCq.onclick = function () {
-            qrMode = 'chapter_quiz';
-            const firstCh = activeChapters[0];
-            if (firstCh) portalChapterQuiz = buildPortalChapter10Quiz(qrSubjectId, firstCh);
+        // Single idempotent delegated click listener on #app for ALL Quick Revision modes, Diagram Quiz (incl. SVG pins), Match Pairs, Formula Sheet & Snap-to-Flashcard
+        const portalAppRoot = document.getElementById('app');
+        if (portalAppRoot && !portalQrDelegatedBound) {
+          portalQrDelegatedBound = true;
+          const resetPortalDiag = (diagId) => {
+            if (!diagId) return;
+            if (portalDiagWrongTimer) { clearTimeout(portalDiagWrongTimer); portalDiagWrongTimer = null; }
+            qrDiagramRevealed[diagId] = {};
+            qrDiagramMatchMatched[diagId] = {};
+            qrDiagramMatchSelectedPin[diagId] = null;
+            qrDiagramMatchWrong[diagId] = null;
+            qrDiagramMatchMistakes[diagId] = 0;
+            delete qrDiagramQuizState[diagId];
             renderRevisionView();
           };
+          const evaluatePortalMatch = (leftId, rightId) => {
+            if (!qrMatch) return;
+            if (portalMatchWrongTimer) { clearTimeout(portalMatchWrongTimer); portalMatchWrongTimer = null; }
+            qrMatch.attempts += 1;
+            if (leftId === rightId) {
+              qrMatch.matchedIds.push(leftId);
+              qrMatch.selectedLeft = null;
+              qrMatch.selectedRight = null;
+              qrMatch.wrongPair = null;
+              recordTodayStudyDatePortal();
+              const doneAll = qrMatch.matchedIds.length >= qrMatch.leftItems.length;
+              triggerCompletionPop(doneAll ? t('All Pairs Matched!', 'सभी जोड़े सही मिलान!') : t('Matched!', 'सही मिलान!'));
+              renderRevisionView();
+            } else {
+              qrMatch.wrongPair = { left: leftId, right: rightId };
+              qrMatch.selectedLeft = null;
+              qrMatch.selectedRight = null;
+              renderRevisionView();
+              portalMatchWrongTimer = setTimeout(() => {
+                portalMatchWrongTimer = null;
+                if (qrMatch && qrMatch.wrongPair && qrMatch.wrongPair.left === leftId && qrMatch.wrongPair.right === rightId) {
+                  qrMatch.wrongPair = null;
+                  renderRevisionView();
+                }
+              }, 650);
+            }
+          };
+
+          portalAppRoot.addEventListener('click', (ev) => {
+            const rawTarget = ev.target;
+            if (!rawTarget || typeof rawTarget.closest !== 'function') return;
+
+            if (rawTarget.closest('#btnOpenPortalChapterQuiz')) {
+              const curSubSum = subjectSummaryById(qrSubjectId) || loadSubjectsIndex()[0];
+              const curActiveChs = getQrActiveChapters(qrSubjectId, curSubSum);
+              qrMode = 'chapter_quiz';
+              const firstCh = curActiveChs[0];
+              if (firstCh) portalChapterQuiz = buildPortalChapter10Quiz(qrSubjectId, firstCh);
+              renderRevisionView();
+              return;
+            }
+            if (rawTarget.closest('#btnOpenPortalSnapFc')) {
+              snapSubjectId = qrSubjectId;
+              snapChapterId = qrChapterId || 1;
+              snapStatus = '';
+              snapModalOpen = true;
+              renderRevisionView();
+              return;
+            }
+            if (rawTarget.closest('#btnOpenPortalFormulaSheet')) {
+              if (typeof window.openFormulaPocketSheet === 'function') {
+                window.openFormulaPocketSheet(qrSubjectId, 'ALL');
+              }
+              return;
+            }
+            const qrTabBtn = rawTarget.closest('[data-qr-tab]');
+            if (qrTabBtn) {
+              const nextMode = qrTabBtn.getAttribute('data-qr-tab') || 'flashcards';
+              if (qrMode === 'sprint' && nextMode !== 'sprint') stopQrSprintTimer();
+              if (qrMode === 'autoplay' && nextMode !== 'autoplay') { stopQrAutoPlay(); stopSpeechReadAloud(); }
+              qrMode = nextMode;
+              renderRevisionView();
+              return;
+            }
+            const diagSubSwitch = rawTarget.closest('[data-diag-switch-sub]');
+            if (diagSubSwitch) {
+              qrSubjectId = diagSubSwitch.getAttribute('data-diag-switch-sub') || 'biology';
+              qrDiagramIdx = 0;
+              qrSelectedChapters.clear();
+              qrTopicFilter = '';
+              renderRevisionView();
+              return;
+            }
+            const diagSelBtn = rawTarget.closest('[data-diag-select]');
+            if (diagSelBtn) {
+              qrDiagramIdx = Number(diagSelBtn.getAttribute('data-diag-select') || 0);
+              renderRevisionView();
+              return;
+            }
+            const diagModeBtn = rawTarget.closest('[data-diag-mode]');
+            if (diagModeBtn) {
+              const m = diagModeBtn.getAttribute('data-diag-mode');
+              if (m === 'explore' || m === 'match' || m === 'quiz') {
+                qrDiagramMode = m;
+                renderRevisionView();
+              }
+              return;
+            }
+            const diagPinEl = rawTarget.closest('[data-diagram-pin]');
+            if (diagPinEl) {
+              const pin = Number(diagPinEl.getAttribute('data-diagram-pin') || 0);
+              const host = diagPinEl.closest('[data-diag-id]');
+              const diagId = diagPinEl.getAttribute('data-diag-id') || (host ? host.getAttribute('data-diag-id') : '');
+              if (!pin || !diagId) return;
+              if (qrDiagramMode === 'explore') {
+                qrDiagramActivePin[diagId] = pin;
+                renderRevisionView();
+              } else if (qrDiagramMode === 'match') {
+                const mm = qrDiagramMatchMatched[diagId] || {};
+                if (!mm[pin]) {
+                  qrDiagramMatchSelectedPin[diagId] = pin;
+                  qrDiagramMatchWrong[diagId] = null;
+                  renderRevisionView();
+                }
+              }
+              return;
+            }
+            const diagLblBtn = rawTarget.closest('[data-diag-match-label]');
+            if (diagLblBtn) {
+              const lblNum = Number(diagLblBtn.getAttribute('data-diag-match-label') || 0);
+              const diagId = diagLblBtn.getAttribute('data-diag-id') || '';
+              if (!lblNum || !diagId) return;
+              if (!qrDiagramMatchMatched[diagId]) qrDiagramMatchMatched[diagId] = {};
+              const mm = qrDiagramMatchMatched[diagId];
+              if (mm[lblNum]) return;
+              if (portalDiagWrongTimer) { clearTimeout(portalDiagWrongTimer); portalDiagWrongTimer = null; }
+              const targetPin = qrDiagramMatchSelectedPin[diagId];
+              if (!targetPin) return;
+              if (targetPin === lblNum) {
+                mm[lblNum] = true;
+                qrDiagramMatchWrong[diagId] = null;
+                qrDiagramMatchSelectedPin[diagId] = null;
+                recordTodayStudyDatePortal();
+                triggerCompletionPop(t('Pin Matched!', 'पिन सही मिलान!'));
+                renderRevisionView();
+              } else {
+                qrDiagramMatchWrong[diagId] = { pin: targetPin, labelNum: lblNum };
+                qrDiagramMatchMistakes[diagId] = (qrDiagramMatchMistakes[diagId] || 0) + 1;
+                renderRevisionView();
+                portalDiagWrongTimer = setTimeout(() => {
+                  portalDiagWrongTimer = null;
+                  const cw = qrDiagramMatchWrong[diagId];
+                  if (cw && cw.pin === targetPin && cw.labelNum === lblNum) {
+                    qrDiagramMatchWrong[diagId] = null;
+                    renderRevisionView();
+                  }
+                }, 650);
+              }
+              return;
+            }
+            const diagQOpt = rawTarget.closest('[data-diag-quiz-opt]');
+            if (diagQOpt) {
+              const optNum = Number(diagQOpt.getAttribute('data-diag-quiz-opt') || 0);
+              const targetNum = Number(diagQOpt.getAttribute('data-diag-quiz-target') || 0);
+              const diagId = diagQOpt.getAttribute('data-diag-id') || '';
+              const chId = Number(diagQOpt.getAttribute('data-diag-ch') || 1);
+              const targetTxt = diagQOpt.getAttribute('data-diag-target-text') || ('Diagram Part ' + targetNum);
+              const qz = qrDiagramQuizState[diagId];
+              if (!qz || qz.results[targetNum]) return;
+              const isOk = optNum === targetNum;
+              qz.chosenOpt = optNum;
+              qz.results[targetNum] = isOk ? 'correct' : 'wrong';
+              if (isOk) {
+                qz.score += 1;
+                triggerCompletionPop(t('Correct Part!', 'सही भाग!'));
+              }
+              recordTopicAttempt(qrSubjectId, chId, 'Diagram: ' + targetTxt, isOk, { lastSource: 'rev' });
+              recordTodayStudyDatePortal();
+              renderRevisionView();
+              return;
+            }
+            const btnDiagQNext = rawTarget.closest('#btnPortalDiagQuizNext');
+            if (btnDiagQNext) {
+              const diagId = btnDiagQNext.getAttribute('data-diag-id') || '';
+              const qz = qrDiagramQuizState[diagId];
+              if (!qz) return;
+              qz.idx += 1;
+              qz.chosenOpt = null;
+              renderRevisionView();
+              return;
+            }
+            const btnDiagResetAny = rawTarget.closest('#btnPortalDiagReset, #btnPortalDiagResetTop');
+            if (btnDiagResetAny) {
+              resetPortalDiag(btnDiagResetAny.getAttribute('data-diag-id') || '');
+              return;
+            }
+            const btnDiagNextAny = rawTarget.closest('#btnPortalDiagNext');
+            if (btnDiagNextAny) {
+              const total = Number(btnDiagNextAny.getAttribute('data-diag-total') || 1);
+              qrDiagramIdx = (qrDiagramIdx + 1) % Math.max(1, total);
+              renderRevisionView();
+              return;
+            }
+            if (rawTarget.closest('#btnMatchShuffle')) {
+              const curSubSum = subjectSummaryById(qrSubjectId) || loadSubjectsIndex()[0];
+              const curActiveChs = getQrActiveChapters(qrSubjectId, curSubSum);
+              const fullSubChs = (loadSubjectFull(qrSubjectId) || {}).chapters || curActiveChs;
+              if (!ensureMatchRound(qrSubjectId, curActiveChs, true)) {
+                ensureMatchRound(qrSubjectId, fullSubChs, true);
+              }
+              renderRevisionView();
+              return;
+            }
+            const mLeft = rawTarget.closest('[data-match-left]');
+            if (mLeft) {
+              if (!qrMatch) return;
+              const lid = mLeft.getAttribute('data-match-left');
+              if (!lid || qrMatch.matchedIds.includes(lid)) return;
+              if (qrMatch.selectedRight) {
+                evaluatePortalMatch(lid, qrMatch.selectedRight);
+              } else {
+                qrMatch.selectedLeft = qrMatch.selectedLeft === lid ? null : lid;
+                qrMatch.wrongPair = null;
+                renderRevisionView();
+              }
+              return;
+            }
+            const mRight = rawTarget.closest('[data-match-right]');
+            if (mRight) {
+              if (!qrMatch) return;
+              const rid = mRight.getAttribute('data-match-right');
+              if (!rid || qrMatch.matchedIds.includes(rid)) return;
+              if (qrMatch.selectedLeft) {
+                evaluatePortalMatch(qrMatch.selectedLeft, rid);
+              } else {
+                qrMatch.selectedRight = qrMatch.selectedRight === rid ? null : rid;
+                qrMatch.wrongPair = null;
+                renderRevisionView();
+              }
+              return;
+            }
+          });
         }
+
         bindPortalChapterQuizEvents();
         bindPortalFocusEvents();
-        const btnOpenSnapFc = document.getElementById('btnOpenPortalSnapFc');
-        if (btnOpenSnapFc) {
-          btnOpenSnapFc.onclick = function () {
-            snapSubjectId = qrSubjectId;
-            snapChapterId = qrChapterId || 1;
-            snapStatus = '';
-            snapModalOpen = true;
-            renderRevisionView();
-          };
-        }
-        const btnOpenFormulaSheet = document.getElementById('btnOpenPortalFormulaSheet');
-        if (btnOpenFormulaSheet) {
-          btnOpenFormulaSheet.onclick = function () {
-            formulaSheetSubjectId = qrSubjectId;
-            formulaSheetUnitKey = 'ALL';
-            formulaSheetOpen = true;
-            renderRevisionView();
-          };
-        }
         const btnQrListenCard = document.getElementById('btnQrListenCard');
         if (btnQrListenCard) {
           btnQrListenCard.onclick = function () {
@@ -7850,15 +8339,6 @@
         document.querySelectorAll('[data-portal-tts-rate]').forEach(btn => {
           btn.onclick = function () {
             setPortalTtsRate(Number(this.getAttribute('data-portal-tts-rate') || 1.0));
-            renderRevisionView();
-          };
-        });
-        document.querySelectorAll('[data-qr-tab]').forEach(btn => {
-          btn.onclick = function () {
-            const nextMode = this.getAttribute('data-qr-tab') || 'flashcards';
-            if (qrMode === 'sprint' && nextMode !== 'sprint') stopQrSprintTimer();
-            if (qrMode === 'autoplay' && nextMode !== 'autoplay') { stopQrAutoPlay(); stopSpeechReadAloud(); }
-            qrMode = nextMode;
             renderRevisionView();
           };
         });
@@ -8097,113 +8577,7 @@
             renderRevisionView();
           };
         });
-        const resetPortalDiag = (diagId) => {
-          if (!diagId) return;
-          qrDiagramRevealed[diagId] = {};
-          qrDiagramMatchMatched[diagId] = {};
-          qrDiagramMatchSelectedPin[diagId] = null;
-          qrDiagramMatchWrong[diagId] = null;
-          qrDiagramMatchMistakes[diagId] = 0;
-          delete qrDiagramQuizState[diagId];
-          renderRevisionView();
-        };
-        document.querySelectorAll('[data-diag-select]').forEach(btn => {
-          btn.onclick = function () {
-            qrDiagramIdx = Number(this.getAttribute('data-diag-select') || 0);
-            renderRevisionView();
-          };
-        });
-        document.querySelectorAll('[data-diag-mode]').forEach(btn => {
-          btn.onclick = function () {
-            const m = this.getAttribute('data-diag-mode');
-            if (m === 'explore' || m === 'match' || m === 'quiz') {
-              qrDiagramMode = m;
-              renderRevisionView();
-            }
-          };
-        });
-        document.querySelectorAll('[data-diagram-pin]').forEach(el => {
-          el.onclick = function () {
-            const pin = Number(this.getAttribute('data-diagram-pin') || 0);
-            const host = this.closest('[data-diag-id]');
-            const diagId = this.getAttribute('data-diag-id') || (host ? host.getAttribute('data-diag-id') : '');
-            if (!pin || !diagId) return;
-            if (qrDiagramMode === 'explore') {
-              qrDiagramActivePin[diagId] = pin;
-              renderRevisionView();
-            } else if (qrDiagramMode === 'match') {
-              const mm = qrDiagramMatchMatched[diagId] || {};
-              if (!mm[pin]) {
-                qrDiagramMatchSelectedPin[diagId] = pin;
-                qrDiagramMatchWrong[diagId] = null;
-                renderRevisionView();
-              }
-            }
-          };
-        });
-        document.querySelectorAll('[data-diag-match-label]').forEach(btn => {
-          btn.onclick = function () {
-            const lblNum = Number(this.getAttribute('data-diag-match-label') || 0);
-            const diagId = this.getAttribute('data-diag-id') || '';
-            if (!lblNum || !diagId) return;
-            if (!qrDiagramMatchMatched[diagId]) qrDiagramMatchMatched[diagId] = {};
-            const mm = qrDiagramMatchMatched[diagId];
-            if (mm[lblNum]) return;
-            const targetPin = qrDiagramMatchSelectedPin[diagId];
-            if (!targetPin) return;
-            if (targetPin === lblNum) {
-              mm[lblNum] = true;
-              qrDiagramMatchWrong[diagId] = null;
-              qrDiagramMatchSelectedPin[diagId] = null;
-              recordTodayStudyDatePortal();
-            } else {
-              qrDiagramMatchWrong[diagId] = { pin: targetPin, labelNum: lblNum };
-              qrDiagramMatchMistakes[diagId] = (qrDiagramMatchMistakes[diagId] || 0) + 1;
-            }
-            renderRevisionView();
-          };
-        });
-        document.querySelectorAll('[data-diag-quiz-opt]').forEach(btn => {
-          btn.onclick = function () {
-            const optNum = Number(this.getAttribute('data-diag-quiz-opt') || 0);
-            const targetNum = Number(this.getAttribute('data-diag-quiz-target') || 0);
-            const diagId = this.getAttribute('data-diag-id') || '';
-            const chId = Number(this.getAttribute('data-diag-ch') || 1);
-            const targetTxt = this.getAttribute('data-diag-target-text') || ('Diagram Part ' + targetNum);
-            const qz = qrDiagramQuizState[diagId];
-            if (!qz || qz.results[targetNum]) return;
-            const isOk = optNum === targetNum;
-            qz.chosenOpt = optNum;
-            qz.results[targetNum] = isOk ? 'correct' : 'wrong';
-            if (isOk) qz.score += 1;
-            recordTopicAttempt(qrSubjectId, chId, 'Diagram: ' + targetTxt, isOk, { lastSource: 'rev' });
-            recordTodayStudyDatePortal();
-            renderRevisionView();
-          };
-        });
-        const btnDiagQNext = document.getElementById('btnPortalDiagQuizNext');
-        if (btnDiagQNext) {
-          btnDiagQNext.onclick = function () {
-            const diagId = this.getAttribute('data-diag-id') || '';
-            const qz = qrDiagramQuizState[diagId];
-            if (!qz) return;
-            qz.idx += 1;
-            qz.chosenOpt = null;
-            renderRevisionView();
-          };
-        }
-        const btnDiagReset = document.getElementById('btnPortalDiagReset');
-        if (btnDiagReset) btnDiagReset.onclick = function () { resetPortalDiag(this.getAttribute('data-diag-id') || ''); };
-        const btnDiagResetTop = document.getElementById('btnPortalDiagResetTop');
-        if (btnDiagResetTop) btnDiagResetTop.onclick = function () { resetPortalDiag(this.getAttribute('data-diag-id') || ''); };
-        const btnDiagNext = document.getElementById('btnPortalDiagNext');
-        if (btnDiagNext) {
-          btnDiagNext.onclick = function () {
-            const total = Number(this.getAttribute('data-diag-total') || 1);
-            qrDiagramIdx = (qrDiagramIdx + 1) % Math.max(1, total);
-            renderRevisionView();
-          };
-        }
+        // Diagram Quiz Lab events (Explore / Match / Quiz / SVG pins / Reset / Next) are handled via the delegated #app click listener above.
         const btnPrintLH = document.getElementById('btnPortalPrintLastHour');
         if (btnPrintLH) {
           btnPrintLH.onclick = function () {
@@ -8247,7 +8621,10 @@
         document.querySelectorAll('[data-tf-nav]').forEach(btn => {
           btn.onclick = function () {
             const delta = Number(this.getAttribute('data-tf-nav') || 1);
-            const total = Math.max(1, buildTrueFalseItems(qrSubjectId, activeChapters, qrTopicFilter).length);
+            const fullSubChs = (loadSubjectFull(qrSubjectId) || {}).chapters || activeChapters;
+            const scoped = buildTrueFalseItems(qrSubjectId, activeChapters, qrTopicFilter);
+            const pool = scoped.length ? scoped : buildTrueFalseItems(qrSubjectId, fullSubChs, '');
+            const total = Math.max(1, pool.length);
             qrTfIdx = (qrTfIdx + delta + total) % total;
             renderRevisionView();
           };
@@ -8269,7 +8646,10 @@
             qrFillGraded[id] = ok ? 'ok' : 'miss';
             if (topic) recordTopicAttempt(qrSubjectId, chNum, topic, ok);
             if (ok) triggerCompletionPop(t('Spot On!', 'बिल्कुल सही!'));
-            const total = Math.max(1, buildFillBlankItems(qrSubjectId, activeChapters, qrTopicFilter).length);
+            const fullSubChs = (loadSubjectFull(qrSubjectId) || {}).chapters || activeChapters;
+            const scoped = buildFillBlankItems(qrSubjectId, activeChapters, qrTopicFilter);
+            const pool = scoped.length ? scoped : buildFillBlankItems(qrSubjectId, fullSubChs, '');
+            const total = Math.max(1, pool.length);
             qrFillIdx = (qrFillIdx + 1) % total;
             renderRevisionView();
           };
@@ -8277,7 +8657,10 @@
         document.querySelectorAll('[data-fb-nav]').forEach(btn => {
           btn.onclick = function () {
             const delta = Number(this.getAttribute('data-fb-nav') || 1);
-            const total = Math.max(1, buildFillBlankItems(qrSubjectId, activeChapters, qrTopicFilter).length);
+            const fullSubChs = (loadSubjectFull(qrSubjectId) || {}).chapters || activeChapters;
+            const scoped = buildFillBlankItems(qrSubjectId, activeChapters, qrTopicFilter);
+            const pool = scoped.length ? scoped : buildFillBlankItems(qrSubjectId, fullSubChs, '');
+            const total = Math.max(1, pool.length);
             qrFillIdx = (qrFillIdx + delta + total) % total;
             renderRevisionView();
           };
@@ -8335,10 +8718,15 @@
             renderRevisionView();
           };
         }
+        const getPortalAutoPlayStream = () => {
+          const fullSubChs = (loadSubjectFull(qrSubjectId) || {}).chapters || activeChapters;
+          const scoped = buildMultiChapterOneLiners(qrSubjectId, activeChapters);
+          return scoped.length ? scoped : buildMultiChapterOneLiners(qrSubjectId, fullSubChs);
+        };
         const btnAutoPlay = document.getElementById('btnAutoPlayToggle');
         if (btnAutoPlay) {
           btnAutoPlay.onclick = function () {
-            const stream = buildMultiChapterOneLiners(qrSubjectId, activeChapters);
+            const stream = getPortalAutoPlayStream();
             if (qrAutoPlayRunning) { stopQrAutoPlay(); stopSpeechReadAloud(); }
             else startQrAutoPlay(stream.length, stream);
             renderRevisionView();
@@ -8351,7 +8739,7 @@
             if (!qrAutoPlayAudio) {
               stopSpeechReadAloud();
             } else {
-              const stream = buildMultiChapterOneLiners(qrSubjectId, activeChapters);
+              const stream = getPortalAutoPlayStream();
               if (stream[qrAutoPlayIdx]) speakAutoPlayItem(stream[qrAutoPlayIdx], qrSubjectId);
             }
             renderRevisionView();
@@ -8360,7 +8748,7 @@
         document.querySelectorAll('[data-autoplay-nav]').forEach(btn => {
           btn.onclick = function () {
             const delta = Number(this.getAttribute('data-autoplay-nav') || 1);
-            const stream = buildMultiChapterOneLiners(qrSubjectId, activeChapters);
+            const stream = getPortalAutoPlayStream();
             const total = Math.max(1, stream.length);
             qrAutoPlayIdx = (qrAutoPlayIdx + delta + total) % total;
             if (qrAutoPlayAudio && stream[qrAutoPlayIdx]) speakAutoPlayItem(stream[qrAutoPlayIdx], qrSubjectId);
@@ -8371,48 +8759,13 @@
           btn.onclick = function () {
             qrAutoPlaySpeedMs = Number(this.getAttribute('data-autoplay-speed') || 4000);
             if (qrAutoPlayRunning) {
-              const stream = buildMultiChapterOneLiners(qrSubjectId, activeChapters);
+              const stream = getPortalAutoPlayStream();
               startQrAutoPlay(stream.length, stream);
             }
             renderRevisionView();
           };
         });
-        const btnShuffle = document.getElementById('btnMatchShuffle');
-        if (btnShuffle) {
-          btnShuffle.onclick = function () {
-            ensureMatchRound(qrSubjectId, activeChapters, true);
-            renderRevisionView();
-          };
-        }
-        document.querySelectorAll('[data-match-left]').forEach(btn => {
-          btn.onclick = function () {
-            if (!qrMatch) return;
-            const id = this.getAttribute('data-match-left');
-            if (qrMatch.matchedIds.includes(id)) return;
-            qrMatch.selectedLeft = qrMatch.selectedLeft === id ? null : id;
-            qrMatch.wrongPair = null;
-            renderRevisionView();
-          };
-        });
-        document.querySelectorAll('[data-match-right]').forEach(btn => {
-          btn.onclick = function () {
-            if (!qrMatch || !qrMatch.selectedLeft) return;
-            const rid = this.getAttribute('data-match-right');
-            if (qrMatch.matchedIds.includes(rid)) return;
-            qrMatch.attempts += 1;
-            if (qrMatch.selectedLeft === rid) {
-              qrMatch.matchedIds.push(rid);
-              qrMatch.selectedLeft = null;
-              qrMatch.wrongPair = null;
-              const doneAll = qrMatch.matchedIds.length >= qrMatch.leftItems.length;
-              triggerCompletionPop(doneAll ? t('All Pairs Matched!', 'सभी जोड़े सही मिलान!') : t('Matched!', 'सही मिलान!'));
-            } else {
-              qrMatch.wrongPair = { left: qrMatch.selectedLeft, right: rid };
-              qrMatch.selectedLeft = null;
-            }
-            renderRevisionView();
-          };
-        });
+        // Match Pairs (#btnMatchShuffle, [data-match-left], [data-match-right]) are handled via the single delegated #app click listener above.
       }
 
       // Compact Mobile Dashboard & Custom Builder state
@@ -8873,7 +9226,8 @@
           .replace(/&/g, '&amp;')
           .replace(/</g, '&lt;')
           .replace(/>/g, '&gt;')
-          .replace(/"/g, '&quot;');
+          .replace(/"/g, '&quot;')
+          .replace(/'/g, '&#39;');
       }
 
       function escMath(str) {
@@ -8881,8 +9235,44 @@
           .replace(/&/g, '&amp;')
           .replace(/</g, '&lt;')
           .replace(/>/g, '&gt;')
-          .replace(/"/g, '&quot;');
+          .replace(/"/g, '&quot;')
+          .replace(/'/g, '&#39;');
         return sanitizeMathPlain(escapedRaw, true);
+      }
+
+      function sanitizeHttpUrlPortal(raw, fallback) {
+        const fb = fallback || 'https://biharboardonline.bihar.gov.in/';
+        const txt = String(raw == null ? '' : raw).trim();
+        if (!txt) return fb;
+        try {
+          const u = new URL(txt);
+          return (u.protocol === 'https:' || u.protocol === 'http:') ? u.href : fb;
+        } catch (_e) {
+          return fb;
+        }
+      }
+
+      function safeStorageGetPortal(key, fallback) {
+        try {
+          const v = localStorage.getItem(key);
+          return v == null ? (fallback === undefined ? null : fallback) : v;
+        } catch (_e) {
+          return fallback === undefined ? null : fallback;
+        }
+      }
+
+      function safeStorageSetPortal(key, val) {
+        try { localStorage.setItem(key, String(val)); } catch (_e) {}
+      }
+
+      function safeJsonParsePortal(raw, fallback) {
+        if (!raw || typeof raw !== 'string') return fallback;
+        try {
+          const p = JSON.parse(raw);
+          return p == null ? fallback : p;
+        } catch (_e) {
+          return fallback;
+        }
       }
 
       function subjectSummaryById(id) {
@@ -13048,7 +13438,7 @@
         renderRevisionView();
       } else {
         renderDashboard();
-        setInterval(function () {
+        const portalCountdownHandle = setInterval(function () {
           if (MODE !== 'dashboard') return;
           const activeCd = BSEB_2027_TIMETABLE.find(x => x.subjectId === countdownSubjectId) || BSEB_2027_TIMETABLE[0];
           const p = computeCountdownPortal(activeCd.examIso);
@@ -13059,7 +13449,17 @@
           if (hEl) hEl.textContent = String(p.hours).padStart(2, '0');
           if (mEl) mEl.textContent = String(p.mins).padStart(2, '0');
         }, 30000);
+        window.addEventListener('pagehide', function () {
+          clearInterval(portalCountdownHandle);
+        });
       }
+      window.addEventListener('pagehide', function () {
+        try { stopQrSprintTimer(); } catch (_e) {}
+        try { stopQrAutoPlay(); } catch (_e) {}
+        try { stopSpeechReadAloud(); } catch (_e) {}
+        try { if (typeof timerInterval !== 'undefined' && timerInterval) { clearInterval(timerInterval); timerInterval = null; } } catch (_e) {}
+        try { if (typeof portalFocusTimer !== 'undefined' && portalFocusTimer && portalFocusTimer.handle) { clearInterval(portalFocusTimer.handle); portalFocusTimer.handle = null; } } catch (_e) {}
+      });
 
       // ==================== IN-APP FLOATING AI EXPLAINER + OCR ("AASAN BHASHA TUTOR") ====================
       (function initPortalFloatingAiTutor() {

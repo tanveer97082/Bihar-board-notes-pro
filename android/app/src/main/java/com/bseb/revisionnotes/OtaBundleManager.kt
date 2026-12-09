@@ -168,7 +168,7 @@ object OtaBundleManager {
                 val sourcePath = entry.optString("sourcePath", "android/app/src/main/assets/$relPath").trim()
                 val expectedSha = entry.optString("sha256").trim().lowercase()
 
-                if (!isSafeRelativePath(relPath) || !isSafeRelativePath(sourcePath) || expectedSha.length != 64) {
+                if (!isSafeRelativePath(relPath) || !isSafeRelativePath(sourcePath) || !expectedSha.matches(Regex("^[0-9a-f]{64}$"))) {
                     sDir.deleteRecursively()
                     return OtaSyncResult(
                         status = OtaSyncResult.Status.FAILED,
@@ -177,9 +177,12 @@ object OtaBundleManager {
                     )
                 }
 
-                // Skip re-downloading if already present locally with identical verified SHA-256
+                // Skip re-downloading only if local file exists AND its actual on-disk SHA-256 matches expectedSha
                 val existingLocal = safeResolveFile(bDir, relPath)
-                if (existingLocal != null && existingLocal.isFile && localHashes.optString(relPath) == expectedSha) {
+                if (existingLocal != null && existingLocal.isFile &&
+                    localHashes.optString(relPath).equals(expectedSha, ignoreCase = true) &&
+                    computeFileSha256(existingLocal).equals(expectedSha, ignoreCase = true)
+                ) {
                     nextHashes.put(relPath, expectedSha)
                     onProgress?.invoke(i + 1, totalEntries, "Verified $relPath")
                     continue
@@ -296,17 +299,46 @@ object OtaBundleManager {
             requestMethod = "GET"
             connectTimeout = 9000
             readTimeout = 12000
+            instanceFollowRedirects = true
             setRequestProperty("User-Agent", "BSEB-Notes-Studio-Android-OTA")
             setRequestProperty("Accept", "application/json")
         }
         try {
             val code = conn.responseCode
             if (code !in 200..299) throw IllegalStateException("HTTP $code")
+            validateHttpsHost(conn.url.toString())
             BufferedReader(InputStreamReader(conn.inputStream, Charsets.UTF_8)).use { reader ->
-                return reader.readText()
+                val sb = StringBuilder()
+                val buf = CharArray(4096)
+                var totalChars = 0
+                while (true) {
+                    val n = reader.read(buf)
+                    if (n <= 0) break
+                    totalChars += n
+                    if (totalChars > 2_000_000) throw IllegalStateException("OTA manifest exceeds 2 MB limit")
+                    sb.append(buf, 0, n)
+                }
+                return sb.toString()
             }
         } finally {
             conn.disconnect()
+        }
+    }
+
+    private fun computeFileSha256(file: File): String {
+        return try {
+            val digest = MessageDigest.getInstance("SHA-256")
+            file.inputStream().use { input ->
+                val buf = ByteArray(16 * 1024)
+                while (true) {
+                    val n = input.read(buf)
+                    if (n <= 0) break
+                    digest.update(buf, 0, n)
+                }
+            }
+            digest.digest().joinToString("") { "%02x".format(it) }
+        } catch (_: Exception) {
+            ""
         }
     }
 

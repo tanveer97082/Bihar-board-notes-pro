@@ -115,7 +115,11 @@ public final class PdfExportHelper {
                             }
                         }
                     }
-                    File outFile = new File(sharedDir, safeFile);
+                    File canonicalShared = sharedDir.getCanonicalFile();
+                    File outFile = new File(canonicalShared, safeFile).getCanonicalFile();
+                    if (!outFile.getPath().startsWith(canonicalShared.getPath() + File.separator)) {
+                        throw new IOException("Blocked unsafe PDF export filename.");
+                    }
                     try (FileOutputStream fos = new FileOutputStream(outFile)) {
                         fos.write(pdfBytes);
                         fos.flush();
@@ -345,7 +349,11 @@ public final class PdfExportHelper {
                     throw new IOException("Unable to create Downloads folder.");
                 }
             }
-            File outFile = new File(targetDir, safeFileName);
+            File canonicalTarget = targetDir.getCanonicalFile();
+            File outFile = new File(canonicalTarget, safeFileName).getCanonicalFile();
+            if (!outFile.getPath().startsWith(canonicalTarget.getPath() + File.separator)) {
+                throw new IOException("Blocked unsafe PDF download filename.");
+            }
             try (FileOutputStream fos = new FileOutputStream(outFile)) {
                 fos.write(pdfBytes);
                 fos.flush();
@@ -356,7 +364,17 @@ public final class PdfExportHelper {
 
     private static String sanitizePdfFileName(String raw) {
         String name = (raw == null || raw.trim().isEmpty()) ? "BSEB_Topper_Studio_Notes_A4.pdf" : raw.trim();
-        name = name.replaceAll("[^A-Za-z0-9._-]", "_");
+        name = name.replace("\u0000", "").replaceAll("[/\\\\]+", "_");
+        name = name.replaceAll("[^A-Za-z0-9._-]", "_").replaceAll("\\.{2,}", "_");
+        while (name.startsWith(".")) {
+            name = name.substring(1);
+        }
+        if (name.length() > 96) {
+            name = name.substring(0, 96);
+        }
+        if (name.isEmpty() || name.equalsIgnoreCase(".pdf")) {
+            name = "BSEB_Topper_Studio_Notes_A4";
+        }
         if (!name.toLowerCase(java.util.Locale.US).endsWith(".pdf")) {
             name = name + ".pdf";
         }

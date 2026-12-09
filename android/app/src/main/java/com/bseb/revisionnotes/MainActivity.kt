@@ -193,6 +193,7 @@ class MainActivity : AppCompatActivity() {
     private var pendingDiagramSlotId: String? = null
     private var pendingTestLaunchPayload: String? = null
     private var pendingRevisionContext: Pair<String, Int>? = null
+    private var pendingOpenFormulaSheet: Boolean = false
     private var testsWebViewReady: Boolean = false
     private var revisionWebViewReady: Boolean = false
     private var dashboardWebViewReady: Boolean = false
@@ -766,7 +767,16 @@ class MainActivity : AppCompatActivity() {
             ws.javaScriptEnabled = true
             ws.domStorageEnabled = true
             ws.allowFileAccess = true
-            ws.allowContentAccess = true
+            ws.allowContentAccess = false
+            @Suppress("DEPRECATION")
+            ws.allowFileAccessFromFileURLs = false
+            @Suppress("DEPRECATION")
+            ws.allowUniversalAccessFromFileURLs = false
+            ws.setGeolocationEnabled(false)
+            @Suppress("DEPRECATION")
+            ws.savePassword = false
+            @Suppress("DEPRECATION")
+            ws.saveFormData = false
             ws.builtInZoomControls = allowZoom
             ws.displayZoomControls = false
             ws.useWideViewPort = allowZoom
@@ -786,12 +796,48 @@ class MainActivity : AppCompatActivity() {
             webView.addJavascriptInterface(bridge, "AndroidBridge")
         }
 
+        fun isAllowedLocalWebViewUrl(rawUrl: String): Boolean {
+            if (rawUrl == "about:blank") return true
+            if (rawUrl.startsWith("file:///android_asset/")) {
+                return !rawUrl.contains("..") && !rawUrl.contains("\\") && !rawUrl.contains("\u0000")
+            }
+            if (rawUrl.startsWith("file://")) {
+                return runCatching {
+                    val uriPath = Uri.parse(rawUrl).path ?: return@runCatching false
+                    val otaDir = File(filesDir, "ota_bundle").canonicalFile
+                    val target = File(uriPath).canonicalFile
+                    target.path.startsWith(otaDir.path + File.separator)
+                }.getOrDefault(false)
+            }
+            return false
+        }
+
+        fun handleSafeWebViewOverride(request: WebResourceRequest?): Boolean {
+            val rawUrl = request?.url?.toString()?.trim().orEmpty()
+            if (rawUrl.isEmpty()) return true
+            if (isAllowedLocalWebViewUrl(rawUrl)) return false
+            if (rawUrl.startsWith("https://")) {
+                runOnUiThread {
+                    if (!isFinishing && !isDestroyed) {
+                        runCatching {
+                            startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(rawUrl)))
+                        }
+                    }
+                }
+            }
+            // Block javascript:, data:, content:, http:, and unauthorized file:// navigations inside WebView
+            return true
+        }
+
         setupCommon(binding.dashboardWebView, allowZoom = false, forceLightOnly = true)
         setupCommon(binding.notesWebView, allowZoom = true, forceLightOnly = true)
         setupCommon(binding.revisionWebView, allowZoom = false, forceLightOnly = true)
         setupCommon(binding.testsWebView, allowZoom = false, forceLightOnly = true)
 
         binding.dashboardWebView.webViewClient = object : WebViewClient() {
+            override fun shouldOverrideUrlLoading(view: WebView?, request: WebResourceRequest?): Boolean =
+                handleSafeWebViewOverride(request)
+
             override fun onRenderProcessGone(view: WebView?, detail: android.webkit.RenderProcessGoneDetail): Boolean =
                 handleWebViewRendererGone(view, "Dashboard")
 
@@ -813,6 +859,9 @@ class MainActivity : AppCompatActivity() {
         }
 
         binding.notesWebView.webViewClient = object : WebViewClient() {
+            override fun shouldOverrideUrlLoading(view: WebView?, request: WebResourceRequest?): Boolean =
+                handleSafeWebViewOverride(request)
+
             override fun onRenderProcessGone(view: WebView?, detail: android.webkit.RenderProcessGoneDetail): Boolean =
                 handleWebViewRendererGone(view, "Notes")
 
@@ -844,6 +893,9 @@ class MainActivity : AppCompatActivity() {
         }
 
         binding.revisionWebView.webViewClient = object : WebViewClient() {
+            override fun shouldOverrideUrlLoading(view: WebView?, request: WebResourceRequest?): Boolean =
+                handleSafeWebViewOverride(request)
+
             override fun onRenderProcessGone(view: WebView?, detail: android.webkit.RenderProcessGoneDetail): Boolean =
                 handleWebViewRendererGone(view, "Revision")
 
@@ -857,6 +909,13 @@ class MainActivity : AppCompatActivity() {
                 if (pending != null) {
                     pendingRevisionContext = null
                     dispatchRevisionContextJs(pending.first, pending.second)
+                }
+                if (pendingOpenFormulaSheet) {
+                    pendingOpenFormulaSheet = false
+                    view?.evaluateJavascript(
+                        "if (typeof window.openFormulaPocketSheet === 'function') window.openFormulaPocketSheet();",
+                        null
+                    )
                 }
             }
 
@@ -875,6 +934,9 @@ class MainActivity : AppCompatActivity() {
         }
 
         binding.testsWebView.webViewClient = object : WebViewClient() {
+            override fun shouldOverrideUrlLoading(view: WebView?, request: WebResourceRequest?): Boolean =
+                handleSafeWebViewOverride(request)
+
             override fun onRenderProcessGone(view: WebView?, detail: android.webkit.RenderProcessGoneDetail): Boolean =
                 handleWebViewRendererGone(view, "Practice sets")
 
@@ -4473,8 +4535,26 @@ class MainActivity : AppCompatActivity() {
             }
         }
 
+        private fun isSafeBridgeSlug(raw: String?): Boolean {
+            if (raw.isNullOrBlank() || raw.length > 64) return false
+            if (raw.contains("..") || raw.contains("/") || raw.contains("\\") || raw.contains("\u0000")) return false
+            return raw.matches(Regex("^[a-z0-9_-]+$"))
+        }
+
+        private fun sanitizeBridgePdfName(raw: String?, fallback: String): String {
+            val cleaned = raw.orEmpty()
+                .replace("\u0000", "")
+                .replace(Regex("[/\\\\]+"), "_")
+                .replace(Regex("[^A-Za-z0-9._-]"), "_")
+                .replace(Regex("\\.{2,}"), "_")
+                .trimStart('.')
+                .take(92)
+            return if (cleaned.isBlank() || cleaned.equals(".pdf", ignoreCase = true)) fallback else cleaned
+        }
+
         @JavascriptInterface
         fun getSubjectJson(subjectId: String, chapterIdsJson: String): String {
+            if (!isSafeBridgeSlug(subjectId)) return "{}"
             return try {
                 val chapterIds = runCatching {
                     JSONArray(chapterIdsJson)
@@ -4509,6 +4589,7 @@ class MainActivity : AppCompatActivity() {
 
         @JavascriptInterface
         fun getModelPaperJson(paperId: String): String {
+            if (!isSafeBridgeSlug(paperId)) return "{}"
             return try {
                 runBlocking(Dispatchers.IO) {
                     repository.getModelPaperRawJson(paperId)
@@ -4521,6 +4602,7 @@ class MainActivity : AppCompatActivity() {
 
         @JavascriptInterface
         fun getPracticeBankJson(subjectId: String): String {
+            if (!isSafeBridgeSlug(subjectId)) return "{}"
             return try {
                 runBlocking(Dispatchers.IO) {
                     repository.getPracticeBankRawJson(subjectId)
@@ -4533,18 +4615,26 @@ class MainActivity : AppCompatActivity() {
 
         @JavascriptInterface
         fun printCustomHtmlDocument(html: String, jobName: String) {
+            if (html.length > 5_000_000) return
             runOnUiThread {
                 runUiSafely("Print practice paper") {
                     if (html.isBlank()) {
                         showActionError("The practice paper is empty.")
                         return@runUiSafely
                     }
-                    val safeName = jobName.takeIf { it.isNotBlank() } ?: "BSEB_Practice_Paper_A4"
+                    val safeName = sanitizeBridgePdfName(jobName, "BSEB_Practice_Paper_A4")
                     val printWv = WebView(this@MainActivity).apply {
                         setBackgroundColor(Color.WHITE)
                         val settings = this.settings
                         settings.javaScriptEnabled = false
-                        settings.allowFileAccess = true
+                        settings.allowFileAccess = false
+                        settings.allowContentAccess = false
+                        @Suppress("DEPRECATION")
+                        settings.allowFileAccessFromFileURLs = false
+                        @Suppress("DEPRECATION")
+                        settings.allowUniversalAccessFromFileURLs = false
+                        @Suppress("DEPRECATION")
+                        settings.savePassword = false
                         if (WebViewFeature.isFeatureSupported(WebViewFeature.ALGORITHMIC_DARKENING)) {
                             WebSettingsCompat.setAlgorithmicDarkeningAllowed(settings, false)
                         }
@@ -4798,7 +4888,7 @@ class MainActivity : AppCompatActivity() {
                 if (isFinishing || isDestroyed) return@runOnUiThread
                 runUiSafely("Save silent A4 PDF") {
                     runWhenNotesReady {
-                        val safeName = fileName.takeIf { it.isNotBlank() } ?: buildExportFileName()
+                        val safeName = sanitizeBridgePdfName(fileName, buildExportFileName())
                         PdfExportHelper.downloadWebViewPdfSilently(
                             this@MainActivity,
                             binding.notesWebView,
@@ -4816,6 +4906,7 @@ class MainActivity : AppCompatActivity() {
 
         @JavascriptInterface
         fun saveSilentPdf(html: String, fileName: String) {
+            if (html.length > 5_000_000) return
             if (html.isBlank()) {
                 saveSilentPdf(fileName)
                 return
@@ -4823,11 +4914,18 @@ class MainActivity : AppCompatActivity() {
             runOnUiThread {
                 if (isFinishing || isDestroyed) return@runOnUiThread
                 runUiSafely("Save custom silent A4 PDF") {
-                    val safeName = fileName.takeIf { it.isNotBlank() } ?: "BSEB_Topper_Studio_A4.pdf"
+                    val safeName = sanitizeBridgePdfName(fileName, "BSEB_Topper_Studio_A4.pdf")
                     val pdfWv = WebView(this@MainActivity).apply {
                         setBackgroundColor(Color.WHITE)
                         settings.javaScriptEnabled = false
-                        settings.allowFileAccess = true
+                        settings.allowFileAccess = false
+                        settings.allowContentAccess = false
+                        @Suppress("DEPRECATION")
+                        settings.allowFileAccessFromFileURLs = false
+                        @Suppress("DEPRECATION")
+                        settings.allowUniversalAccessFromFileURLs = false
+                        @Suppress("DEPRECATION")
+                        settings.savePassword = false
                         webViewClient = object : WebViewClient() {
                             override fun onPageFinished(view: WebView?, url: String?) {
                                 if (view != null && !isFinishing && !isDestroyed) {
@@ -4862,7 +4960,7 @@ class MainActivity : AppCompatActivity() {
                 if (isFinishing || isDestroyed) return@runOnUiThread
                 runUiSafely("Share Notes PDF") {
                     runWhenNotesReady {
-                        val safeName = fileName.takeIf { it.isNotBlank() } ?: buildExportFileName()
+                        val safeName = sanitizeBridgePdfName(fileName, buildExportFileName())
                         PdfExportHelper.shareWebViewPdf(
                             this@MainActivity,
                             binding.notesWebView,
@@ -4881,24 +4979,26 @@ class MainActivity : AppCompatActivity() {
 
         @JavascriptInterface
         fun downloadOfficialEbook(ebookId: String, url: String, title: String) {
-            if (ebookId.isBlank() || url.isBlank()) return
+            val cleanId = ebookId.trim()
+            if (cleanId.isBlank() || cleanId.contains("..") || cleanId.contains("/") || cleanId.contains("\\") || url.isBlank()) return
+            if (!isOfficialEbookUrlAllowed(url.trim())) return
             runOnUiThread {
                 if (isFinishing || isDestroyed) return@runOnUiThread
-                enqueueOfficialEbookDownload(ebookId, url, title)
+                enqueueOfficialEbookDownload(cleanId, url.trim(), title.take(120))
             }
         }
 
         @JavascriptInterface
         fun isEbookDownloaded(ebookId: String?): Boolean {
-            val safeId = ebookId.orEmpty()
-            if (safeId.isBlank()) return false
+            val safeId = ebookId.orEmpty().trim()
+            if (safeId.isBlank() || safeId.contains("..") || safeId.contains("/") || safeId.contains("\\")) return false
             return isOfficialEbookDownloaded(safeId)
         }
 
         @JavascriptInterface
         fun openDownloadedEbook(ebookId: String?): Boolean {
-            val safeId = ebookId.orEmpty()
-            if (safeId.isBlank()) return false
+            val safeId = ebookId.orEmpty().trim()
+            if (safeId.isBlank() || safeId.contains("..") || safeId.contains("/") || safeId.contains("\\")) return false
             return openOfficialEbookPdf(safeId)
         }
 
@@ -6166,19 +6266,19 @@ class MainActivity : AppCompatActivity() {
         list.addView(
             makeItemCard(
                 icon = "📐",
-                title = if (isEn) "1-Page Formula Pocket Sheet" else "1-पेज फॉर्मूला पॉकेट शीट",
-                subtitle = if (isEn) "Physics, Chemistry & Maths quick formulas" else "भौतिकी, रसायन और गणित के सभी सूत्र"
+                title = if (isEn) "All-Formula Pocket Sheet" else "ऑल-फ़ॉर्मूला पॉकेट शीट",
+                subtitle = if (isEn) "Physics, Chemistry, Biology & Maths cheat sheet" else "भौतिकी, रसायन, जीव विज्ञान व गणित 1-पेज शीट"
             ) {
                 dialog.dismiss()
+                pendingOpenFormulaSheet = true
                 switchTab(R.id.nav_revision)
-                binding.root.postDelayed({
-                    if (revisionWebViewReady) {
-                        binding.revisionWebView.evaluateJavascript(
-                            "if (typeof openFormulaPocketSheet === 'function') openFormulaPocketSheet();",
-                            null
-                        )
-                    }
-                }, 260L)
+                if (revisionWebViewReady) {
+                    pendingOpenFormulaSheet = false
+                    binding.revisionWebView.evaluateJavascript(
+                        "if (typeof window.openFormulaPocketSheet === 'function') window.openFormulaPocketSheet();",
+                        null
+                    )
+                }
             }
         )
 
@@ -7021,15 +7121,29 @@ class MainActivity : AppCompatActivity() {
         }
     }
 
+    private fun sanitizeEbookSlug(ebookId: String): String {
+        val clean = ebookId.trim()
+            .replace("\u0000", "")
+            .replace(Regex("[/\\\\]+"), "_")
+            .replace(Regex("[^A-Za-z0-9._-]"), "_")
+            .replace(Regex("\\.{2,}"), "_")
+            .trimStart('.')
+            .take(92)
+        return clean.ifBlank { "ebook" }
+    }
+
     private fun resolvePublicEbookFile(ebookId: String): File {
-        val safeId = ebookId.replace(Regex("[^A-Za-z0-9._-]"), "_").ifBlank { "ebook" }
+        val safeId = sanitizeEbookSlug(ebookId)
         val downloadsDir = Environment.getExternalStoragePublicDirectory(Environment.DIRECTORY_DOWNLOADS)
         val dir = File(downloadsDir, "BSEB_Topper_Studio/NCERT")
-        return File(dir, "$safeId.pdf")
+        val canonicalDir = dir.canonicalFile
+        val target = File(canonicalDir, "$safeId.pdf").canonicalFile
+        require(target.parentFile == canonicalDir) { "Invalid public ebook path" }
+        return target
     }
 
     private fun resolveOfficialEbookFile(ebookId: String): File {
-        val safeId = ebookId.replace(Regex("[^A-Za-z0-9._-]"), "_").ifBlank { "ebook" }
+        val safeId = sanitizeEbookSlug(ebookId)
         val dir = File(filesDir, "ebooks").apply { mkdirs() }
         val canonicalDir = dir.canonicalFile
         val target = File(canonicalDir, "$safeId.pdf").canonicalFile
@@ -7173,6 +7287,7 @@ class MainActivity : AppCompatActivity() {
         try {
             val status = conn.responseCode
             if (status !in 200..299) throw IllegalStateException("HTTP $status")
+            require(isOfficialEbookUrlAllowed(conn.url.toString())) { "Redirected to unapproved non-official host." }
             BufferedInputStream(conn.inputStream).use { input ->
                 FileOutputStream(tmpFile).use { output ->
                     val buf = ByteArray(16 * 1024)
@@ -8458,7 +8573,8 @@ class MainActivity : AppCompatActivity() {
                         val low = text.lowercase(Locale.US)
                         if (low.contains("2027") && (low.contains("inter") || low.contains("intermediate") || low.contains("class 12") || low.contains("इंटर"))) {
                             val fullUrl = when {
-                                href.startsWith("http://") || href.startsWith("https://") -> href
+                                href.startsWith("https://") -> href
+                                href.startsWith("http://") -> "https://" + href.removePrefix("http://")
                                 href.startsWith("/") -> "https://biharboardonline.bihar.gov.in$href"
                                 else -> "https://biharboardonline.bihar.gov.in/$href"
                             }
