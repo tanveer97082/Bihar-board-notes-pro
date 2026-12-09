@@ -23,24 +23,32 @@ fun configuredSigningValue(vararg candidates: String?): String? =
 val keystorePath = configuredSigningValue(
     environment["KEYSTORE_FILE"],
     environment["ANDROID_KEYSTORE_PATH"],
+    project.findProperty("KEYSTORE_FILE")?.toString(),
+    project.findProperty("ANDROID_KEYSTORE_PATH")?.toString(),
     keystoreProperties.getProperty("KEYSTORE_FILE"),
     keystoreProperties.getProperty("storeFile")
 )
 val keystorePassword = configuredSigningValue(
     environment["KEYSTORE_PASSWORD"],
     environment["ANDROID_KEYSTORE_PASSWORD"],
+    project.findProperty("KEYSTORE_PASSWORD")?.toString(),
+    project.findProperty("ANDROID_KEYSTORE_PASSWORD")?.toString(),
     keystoreProperties.getProperty("KEYSTORE_PASSWORD"),
     keystoreProperties.getProperty("storePassword")
 )
 val releaseKeyAlias = configuredSigningValue(
     environment["KEY_ALIAS"],
     environment["ANDROID_KEY_ALIAS"],
+    project.findProperty("KEY_ALIAS")?.toString(),
+    project.findProperty("ANDROID_KEY_ALIAS")?.toString(),
     keystoreProperties.getProperty("KEY_ALIAS"),
     keystoreProperties.getProperty("keyAlias")
 )
 val releaseKeyPassword = configuredSigningValue(
     environment["KEY_PASSWORD"],
     environment["ANDROID_KEY_PASSWORD"],
+    project.findProperty("KEY_PASSWORD")?.toString(),
+    project.findProperty("ANDROID_KEY_PASSWORD")?.toString(),
     keystoreProperties.getProperty("KEY_PASSWORD"),
     keystoreProperties.getProperty("keyPassword")
 )
