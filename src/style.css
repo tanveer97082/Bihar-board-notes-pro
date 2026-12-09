@@ -9477,12 +9477,71 @@ html[data-theme="high-contrast"] .dash-ambient-canvas::before {
 .dash-greeting-card,
 .dash-hero-overview,
 .dash-analytics-card,
-.target-studio-card {
+.target-studio-card,
+.continue-study-card {
   background: var(--glass-surface);
   backdrop-filter: blur(14px) saturate(135%);
   -webkit-backdrop-filter: blur(14px) saturate(135%);
   border: 1px solid var(--glass-border);
   box-shadow: var(--glass-highlight), var(--glass-shadow);
+}
+
+.continue-study-card {
+  border-radius: 16px;
+  padding: 14px 15px;
+  margin-top: 12px;
+  margin-bottom: 12px;
+}
+
+.continue-study-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-bottom: 10px;
+}
+
+.continue-study-title {
+  font-size: 13.8px;
+  font-weight: 900;
+  color: var(--ink);
+  letter-spacing: -0.01em;
+}
+
+.continue-study-list {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.continue-study-item {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 10px 11px;
+  border-radius: 12px;
+  border: 1px solid var(--glass-border);
+  background: var(--bg);
+}
+
+.continue-study-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  font-size: 10px;
+  font-weight: 800;
+  color: var(--brand);
+  letter-spacing: 0.02em;
+  text-transform: uppercase;
+  margin-bottom: 2px;
+}
+
+.continue-study-empty {
+  font-size: 12px;
+  color: var(--muted);
+  padding: 6px 2px 2px;
+  line-height: 1.45;
 }
 
 .dash-greeting-card {

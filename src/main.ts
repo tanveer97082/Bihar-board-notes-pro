@@ -1014,6 +1014,9 @@ function toggleChapterCompleted(subjectId: string, chapterId: number): boolean {
   }
   state.completedChapters = next;
   saveCompletedChapters(next);
+  if (completed) {
+    clearInProgressNote(subjectId, chapterId);
+  }
   return completed;
 }
 
@@ -1287,7 +1290,7 @@ function loadDailyTargetPlan(fallbackGoal = 25): DailyTargetPlan {
     const ly = ([0, 1, 2, 3, 4].includes(Number(p.practiceLayer)) ? Number(p.practiceLayer) : 3) as 0 | 1 | 2 | 3 | 4;
     const pc = p.pacePreset === 'sprint' || p.pacePreset === 'topper' ? p.pacePreset : 'standard';
     return {
-      focusSubjectId: typeof p.focusSubjectId === 'string' && p.focusSubjectId ? p.focusSubjectId : 'auto',
+      focusSubjectId: 'auto',
       chaptersGoal: ch,
       cardsGoal: cd,
       questionsGoal: qs,
@@ -1301,10 +1304,111 @@ function loadDailyTargetPlan(fallbackGoal = 25): DailyTargetPlan {
 
 function saveDailyTargetPlan(plan: DailyTargetPlan): void {
   try {
-    localStorage.setItem(DAILY_TARGET_PLAN_KEY, JSON.stringify(plan));
+    localStorage.setItem(DAILY_TARGET_PLAN_KEY, JSON.stringify({ ...plan, focusSubjectId: 'auto' }));
   } catch {
     // ignore storage errors
   }
+}
+
+interface InProgressNoteEntry {
+  subjectId: string;
+  chapterId: number;
+  subjectName: string;
+  chapterTitle: string;
+  updatedAt: number;
+}
+
+interface InProgressRevisionEntry {
+  subjectId: string;
+  chapterId: number;
+  mode: string;
+  currentIdx: number;
+  total: number;
+  updatedAt: number;
+}
+
+const IN_PROGRESS_NOTES_KEY = 'bseb_in_progress_notes_v1';
+const IN_PROGRESS_REV_KEY = 'bseb_in_progress_rev_v1';
+
+function loadInProgressNotes(): InProgressNoteEntry[] {
+  try {
+    const raw = localStorage.getItem(IN_PROGRESS_NOTES_KEY);
+    const parsed = raw ? JSON.parse(raw) : [];
+    return Array.isArray(parsed) ? parsed.slice(0, 5) : [];
+  } catch {
+    return [];
+  }
+}
+
+function saveInProgressNotes(items: InProgressNoteEntry[]): void {
+  try {
+    localStorage.setItem(IN_PROGRESS_NOTES_KEY, JSON.stringify(items.slice(0, 5)));
+  } catch {
+    // ignore storage errors
+  }
+}
+
+function recordInProgressNote(subjectId: string, chapterId: number, subjectName: string, chapterTitle: string): void {
+  if (!subjectId || !chapterId || isChapterCompleted(subjectId, chapterId)) return;
+  const filtered = state.inProgressNotes.filter((it) => !(it.subjectId === subjectId && it.chapterId === chapterId));
+  const next: InProgressNoteEntry[] = [
+    { subjectId, chapterId, subjectName, chapterTitle, updatedAt: Date.now() },
+    ...filtered,
+  ].slice(0, 4);
+  state.inProgressNotes = next;
+  saveInProgressNotes(next);
+}
+
+function clearInProgressNote(subjectId: string, chapterId: number): void {
+  const next = state.inProgressNotes.filter((it) => !(it.subjectId === subjectId && it.chapterId === chapterId));
+  if (next.length !== state.inProgressNotes.length) {
+    state.inProgressNotes = next;
+    saveInProgressNotes(next);
+  }
+}
+
+function loadInProgressRevision(): InProgressRevisionEntry | null {
+  try {
+    const raw = localStorage.getItem(IN_PROGRESS_REV_KEY);
+    if (!raw) return null;
+    const p = JSON.parse(raw) as InProgressRevisionEntry;
+    return p && p.subjectId && p.total > 1 ? p : null;
+  } catch {
+    return null;
+  }
+}
+
+function recordInProgressRevision(entry: InProgressRevisionEntry): void {
+  state.inProgressRevision = entry;
+  try {
+    localStorage.setItem(IN_PROGRESS_REV_KEY, JSON.stringify(entry));
+  } catch {
+    // ignore
+  }
+}
+
+function clearInProgressRevision(): void {
+  if (!state.inProgressRevision) return;
+  state.inProgressRevision = null;
+  try {
+    localStorage.removeItem(IN_PROGRESS_REV_KEY);
+  } catch {
+    // ignore
+  }
+}
+
+function getAutoShuffledTargetSubject(subs: SubjectSummary[]): SubjectSummary | undefined {
+  if (!subs.length) return undefined;
+  const withUnread = subs.filter((s) => s.chapterSummaries.some((c) => !isChapterCompleted(s.id, c.id)));
+  const pool = withUnread.length > 0 ? withUnread : subs;
+  const todayStr = getLocalDateKey();
+  let hash = 0;
+  for (let i = 0; i < todayStr.length; i++) {
+    hash = (hash * 31 + todayStr.charCodeAt(i)) >>> 0;
+  }
+  const dp = getDailyProgressToday();
+  const shuffleIdx = (hash + dp.chaptersDone.length + dp.testsDone) % pool.length;
+  return pool[shuffleIdx] || pool[0];
 }
 
 interface StudentAvatarOption {
@@ -1449,7 +1553,7 @@ const state = {
   printModalOpen: false,
   inlinePrintBarOpen: false,
   settingsModalOpen: false,
-  settingsDropdownOpen: null as null | 'theme' | 'medium' | 'subjects' | 'evaluator',
+  settingsDropdownOpen: null as null | 'theme' | 'medium' | 'subjects' | 'evaluator' | 'target',
   settingsVersionTapCount: 0,
   settingsCrashLogUnlocked: false,
   settingsCrashLogOpen: false,
@@ -1466,6 +1570,8 @@ const state = {
   targetModalOpen: false,
   targetWizardOpen: false,
   targetPlan: loadDailyTargetPlan(initialSettings.dailyTargetGoal || 25),
+  inProgressNotes: loadInProgressNotes(),
+  inProgressRevision: loadInProgressRevision(),
   dashAnalyticsTab: 'mastery' as 'mastery' | 'topics' | 'trend' | 'focus',
   dashExpandedMasterySub: '' as string,
   onboardingOpen: !isOnboardingDone(),
@@ -3232,6 +3338,14 @@ function renderNotesTabHtml(): string {
     })
     .join('');
 
+  const activeReadCh = sub.chapters.find((c) => c.id === state.activeChapterId) || sub.chapters[0];
+  if (activeReadCh && !isChapterCompleted(sub.id, activeReadCh.id)) {
+    const chLabel = useEnglishFor(sub.id)
+      ? activeReadCh.titleEnglish || activeReadCh.titleHindi
+      : activeReadCh.titleHindi;
+    recordInProgressNote(sub.id, activeReadCh.id, formatSubjectDisplayName(sub), chLabel);
+  }
+
   const controlStripHtml = buildNotesReaderBarHtml(sub);
   const printFriendlyBar = state.notesPrintFriendly
     ? `<div class="print-friendly-floatbar no-print" role="toolbar" aria-label="${ui('Print-Friendly Controls', 'प्रिंट-फ्रेंडली नियंत्रण')}">
@@ -4419,6 +4533,18 @@ function renderRevisionTabHtml(): string {
   const activeChapters = getQrActiveChapters(fullSub);
   const activeCh = activeChapters[0];
   const cards = buildWebMultiChapterFlashcards(state.qrSubjectId, activeChapters, state.qrSelectedTopic);
+  if (cards.length > 1 && state.qrCardIdx > 0 && state.qrCardIdx < cards.length - 1) {
+    recordInProgressRevision({
+      subjectId: state.qrSubjectId,
+      chapterId: activeCh?.id || state.qrChapterId || 1,
+      mode: state.qrMode,
+      currentIdx: state.qrCardIdx,
+      total: cards.length,
+      updatedAt: Date.now(),
+    });
+  } else if (cards.length > 0 && state.qrCardIdx >= cards.length - 1 && state.inProgressRevision?.subjectId === state.qrSubjectId) {
+    clearInProgressRevision();
+  }
   if (state.qrCardIdx >= cards.length) state.qrCardIdx = 0;
 
   const knownCount = cards.filter((c) => state.quickRev.cardMastery[c.id]?.status === 'known').length;
@@ -5326,8 +5452,9 @@ function getTargetLayerLabel(layer: 0 | 1 | 2 | 3 | 4): string {
   return ui('Balanced Mix (L1–L4)', 'संतुलित मिश्रण (L1–L4)');
 }
 
-function renderTargetSetupWizardControlsHtml(subs: SubjectSummary[], isModal = false): string {
+function renderTargetSetupWizardControlsHtml(subs: SubjectSummary[]): string {
   const plan = state.targetPlan;
+  const autoSub = getAutoShuffledTargetSubject(subs);
   const presets: Array<{ id: 'sprint' | 'standard' | 'topper'; title: string; meta: string }> = [
     { id: 'sprint', title: ui('⚡ 30m Sprint', '⚡ 30 मि. स्प्रिंट'), meta: ui('1 Ch · 10 Cards · 15 Qs', '1 Ch · 10 कार्ड · 15 Q') },
     { id: 'standard', title: ui('🎯 60m Standard', '🎯 60 मि. मानक'), meta: ui('1 Ch · 20 Cards · 25 Qs', '1 Ch · 20 कार्ड · 25 Q') },
@@ -5341,7 +5468,7 @@ function renderTargetSetupWizardControlsHtml(subs: SubjectSummary[], isModal = f
     { id: 4, label: ui('L4 Hard', 'L4 कठिन') },
   ];
   return `
-    <div class="target-wizard-panel" aria-label="${ui('Target Setup Wizard', 'लक्ष्य सेटअप विज़ार्ड')}">
+    <div class="target-wizard-panel" aria-label="${ui('Target Setup Wizard', 'लक्ष्य सेटअप विज़ार्ड')}" style="margin-bottom:0;">
       <div class="target-wizard-step-label">1. ${ui('Quick Pace Preset', 'त्वरित अभ्यास गति चुनें')}</div>
       <div class="target-wizard-chips">
         ${presets
@@ -5355,20 +5482,17 @@ function renderTargetSetupWizardControlsHtml(subs: SubjectSummary[], isModal = f
           .join('')}
       </div>
 
-      <div class="target-wizard-step-label">2. ${ui('Focus Subject for Today', 'आज का मुख्य विषय')}</div>
-      <div class="target-wizard-chips">
-        <button type="button" class="target-wizard-chip ${plan.focusSubjectId === 'auto' ? 'active' : ''}" data-tw-sub="auto">✨ ${ui('Auto (Next Exam)', 'ऑटो (अगली परीक्षा)')}</button>
-        ${subs
-          .map(
-            (s) => `
-            <button type="button" class="target-wizard-chip ${plan.focusSubjectId === s.id ? 'active' : ''}" data-tw-sub="${esc(s.id)}">${esc(formatSubjectDisplayName(s))}</button>
-          `,
-          )
-          .join('')}
+      <div class="target-wizard-step-label">2. ${ui('Subject Mode', 'विषय मोड')}</div>
+      <div style="padding:8px 10px;border-radius:9px;border:1px solid var(--brand);background:var(--brand-soft);font-size:11.4px;font-weight:800;color:var(--ink);margin-bottom:10px;">
+        🔀 ${ui('Auto-Shuffle Mode Active', 'ऑटो-शफ़ल मोड सक्रिय')} ·
+        <span style="font-weight:700;color:var(--brand);">${esc(autoSub ? formatSubjectDisplayName(autoSub) : ui('All Subjects', 'सभी विषय'))}</span>
+        <div style="font-size:10.4px;font-weight:600;color:var(--muted);margin-top:2px;">
+          ${ui('Subjects rotate automatically across your active Class 12 syllabus.', 'आपके सक्रिय कक्षा 12 के विषय अपने-आप शफ़ल होकर बदलते रहते हैं।')}
+        </div>
       </div>
 
       <div class="target-wizard-step-label">3. ${ui('Fine-Tune Daily Goals & Difficulty Layer', 'दैनिक लक्ष्य और स्तर अनुकूलित करें')}</div>
-      <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:8px;margin-bottom:8px;">
+      <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:8px;margin-bottom:8px;">
         <div>
           <div style="font-size:10.6px;font-weight:700;color:var(--muted);margin-bottom:4px;">${ui('Chapters / Day', 'अध्याय / दिन')}</div>
           <div class="target-wizard-chips" style="margin-bottom:0;">
@@ -5402,9 +5526,8 @@ function renderTargetSetupWizardControlsHtml(subs: SubjectSummary[], isModal = f
           .join('')}
       </div>
 
-      <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;padding-top:8px;border-top:1px solid var(--border-subtle, var(--border));">
-        <span style="font-size:11px;color:var(--muted);">${ui('Changes apply immediately to Today\'s 3-Step Target & Top Bar.', 'बदलाव तुरंत आज के 3-चरणीय लक्ष्य व टॉप बार में लागू होते हैं।')}</span>
-        <button type="button" class="btn btn-primary btn-sm" id="${isModal ? 'btnApplyTargetModalWizard' : 'btnSaveTargetWizard'}">✓ ${ui('Apply Target Plan', 'लक्ष्य योजना लागू करें')}</button>
+      <div style="display:flex;align-items:center;justify-content:flex-end;gap:8px;padding-top:8px;border-top:1px solid var(--border-subtle, var(--border));">
+        <button type="button" class="btn btn-primary btn-sm" id="btnSaveTargetWizard">✓ ${ui('Save Target Settings', 'लक्ष्य सेटिंग सहेजें')}</button>
       </div>
     </div>
   `;
@@ -5516,7 +5639,7 @@ function renderDashboardTabHtml(): string {
         </div>
         <button type="button" class="dash-kpi-cell interactive" id="btnKpiOpenTargetModal">
           <div class="dash-kpi-val ${targetStatus.stepsDoneCount === 3 ? 'ok' : 'brand'}">${targetStatus.stepsDoneCount}/3</div>
-          <div class="dash-kpi-lbl">🎯 ${ui("Today's Target", 'आज का लक्ष्य')} · ${ui('Setup', 'सेटअप')}</div>
+          <div class="dash-kpi-lbl">🎯 ${ui("Today's Target", 'आज का लक्ष्य')}</div>
         </button>
       </div>
     </div>
@@ -5584,9 +5707,8 @@ function renderDashboardTabHtml(): string {
           ${barRowsSvg}
         </svg>
       </div>
-      <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:6px;">
+      <div style="margin-bottom:6px;">
         <span style="font-size:11.4px;color:var(--muted);">${ui('Tap any subject below to inspect NCERT unit progress', 'इकाईवार प्रगति देखने के लिए किसी भी विषय पर टैप करें')}</span>
-        <button type="button" class="btn btn-sm" id="btnDashJumpNotes">📖 ${ui('Open Notes', 'नोट्स खोलें')}</button>
       </div>
       <div>
         ${subs
@@ -5830,208 +5952,85 @@ function renderDashboardTabHtml(): string {
     </section>
   `;
 
-  // Compact Resume Active Test Banner (only when an unfinished test exists)
-  if (resumable && !resumable.submitted) {
+  // 4. Continue Where You Left Off — ONLY unfinished / midway reading, revision & practice items
+  const activeMidwayNotes = state.inProgressNotes.filter(
+    (it) => isSubjectEnabled(it.subjectId) && !isChapterCompleted(it.subjectId, it.chapterId),
+  );
+  const activeMidwayRev =
+    state.inProgressRevision && isSubjectEnabled(state.inProgressRevision.subjectId)
+      ? state.inProgressRevision
+      : null;
+  const hasPausedTest = Boolean(resumable && !resumable.submitted);
+  const continueItemsHtml: string[] = [];
+
+  if (hasPausedTest && resumable) {
     const savedAns =
       Object.keys(resumable.mcqAnswers).length +
       Object.keys(resumable.shortScores).length +
       Object.keys(resumable.longScores).length;
     const minsLeft = Math.max(1, Math.ceil(resumable.remainingSec / 60));
-    html += `
-      <div class="resume-banner">
+    continueItemsHtml.push(`
+      <div class="continue-study-item">
         <div style="min-width:0;flex:1;">
-          <div style="font-weight:800;font-size:13px;color:var(--brand-dark);">${ui('Resume Active Test:', 'जारी रखें:')} ${esc(resumable.title)}</div>
-          <div style="font-size:11.2px;color:var(--muted);margin-top:2px;">${esc(resumable.subjectHindi)} · ${savedAns} ${ui('saved', 'सहेजे')} · ${minsLeft} ${ui('min left', 'मिनट शेष')}</div>
+          <div class="continue-study-badge">🎯 ${ui('Unfinished Practice Test', 'अधूरा प्रैक्टिस टेस्ट')}</div>
+          <div style="font-weight:800;font-size:13px;color:var(--ink);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${esc(resumable.title)}</div>
+          <div style="font-size:11px;color:var(--muted);margin-top:2px;">${esc(resumable.subjectHindi)} · ${savedAns} ${ui('answered', 'हल')} · ${minsLeft} ${ui('min left', 'मिनट शेष')}</div>
         </div>
         <div style="display:flex;gap:6px;flex-shrink:0;">
           <button type="button" class="btn btn-primary btn-sm" data-dash-act="resume-test">▶ ${ui('Resume', 'जारी रखें')}</button>
-          <button type="button" class="btn btn-sm" data-dash-act="discard-resume">✕</button>
+          <button type="button" class="btn btn-sm" data-dash-act="discard-resume" aria-label="${ui('Dismiss', 'हटाएँ')}">✕</button>
         </div>
       </div>
-    `;
+    `);
   }
 
-  // Quick Revision Launch Card
-  html += `
-    <button type="button" class="dash-rev-shortcut" id="btnDashJumpRevision">
-      <div style="min-width:0;">
-        <div style="font-size:13.2px;font-weight:800;color:var(--ink);">⚡ ${ui('Quick Revision Studio (9 Modes)', 'क्विक रिवीज़न स्टूडियो (9 मोड)')}</div>
-        <div style="font-size:11.2px;color:var(--muted);margin-top:2px;">${ui('Bio NCERT Flashcards · Weak Topics · 5-Min Sheet · 10-Q Sprint · Auto-Play · Match', 'बायो फ्लैशकार्ड · कमजोर टॉपिक · 5-मिनट शीट · 10-Q स्प्रिंट · ऑटो-प्ले · मिलान')}</div>
-      </div>
-      <span style="font-size:13px;font-weight:800;color:var(--brand);flex-shrink:0;">${ui('Open →', 'खोलें →')}</span>
-    </button>
-  `;
-
-  const visibleBookmarks = state.bookmarks.filter((bm) => isSubjectEnabled(bm.subjectId));
-  if (visibleBookmarks.length > 0) {
-    html += `
-      <div class="section-bar">
-        <h2>🔖 ${ui('Saved Chapter Bookmarks', 'बुकमार्क अध्याय')} (${visibleBookmarks.length})</h2>
-      </div>
-      <div class="panel-card">
-        ${visibleBookmarks
-          .slice(0, 6)
-          .map((bm) => {
-            const isUrBm = bm.subjectId === 'urdu';
-            return `
-            <div class="weak-row">
-              <div ${isUrBm ? 'class="rtl-urdu" dir="rtl" lang="ur" style="flex:1;min-width:0;"' : 'style="flex:1;min-width:0;"'}>
-                <div style="font-weight:700;font-size:12.6px;line-height:1.35;">${isUrBm ? `${esc(bm.subjectHindi)} · سبق ${bm.chapterId}: ${esc(bm.chapterTitle)}` : `${esc(bm.subjectHindi)} · Ch ${bm.chapterId}: ${esc(bm.chapterTitle)}`}</div>
-              </div>
-              <div style="display:flex;gap:5px;flex-shrink:0;">
-                <button type="button" class="btn btn-sm" data-open-notes-sub="${esc(bm.subjectId)}" data-open-notes-ch="${bm.chapterId}">📖</button>
-                <button type="button" class="btn btn-sm btn-primary" data-practice-sub="${esc(bm.subjectId)}" data-practice-ch="${bm.chapterId}">▶</button>
-                <button type="button" class="btn btn-sm" data-remove-bm-sub="${esc(bm.subjectId)}" data-remove-bm-ch="${bm.chapterId}">✕</button>
-              </div>
-            </div>
-          `;
-          })
-          .join('')}
-      </div>
-    `;
-  }
-
-  // 4. Section 3: Enhanced Today's 3-Step Target + Setup Wizard right on top of Target
-  const dueTodayCnt = buildDueTodayQueue().length;
-  const plan = targetStatus.plan;
-  const targetSubObj =
-    (plan.focusSubjectId !== 'auto' ? subs.find((s) => s.id === plan.focusSubjectId) : null) ||
-    subs.find((s) => s.id === activeSlot.subjectId) ||
-    subs[0];
-  const nextUnreadCh =
-    targetSubObj?.chapterSummaries.find((c) => !isChapterCompleted(targetSubObj.id, c.id)) ||
-    targetSubObj?.chapterSummaries[0];
-  const remainingChForSub = targetSubObj
-    ? targetSubObj.chapterSummaries.filter((c) => !isChapterCompleted(targetSubObj.id, c.id)).length
-    : 0;
-  const step1Pct = Math.min(100, Math.round((targetStatus.chaptersDone / plan.chaptersGoal) * 100));
-  const step2Pct = Math.min(100, Math.round((targetStatus.cardsReviewed / plan.cardsGoal) * 100));
-  const step3Pct = targetStatus.step3Done ? 100 : 0;
-  const miniR = 22;
-  const miniCirc = 2 * Math.PI * miniR;
-  const miniOffset = miniCirc * (1 - targetStatus.stepsDoneCount / 3);
-  const focusLabel =
-    plan.focusSubjectId === 'auto'
-      ? `${ui('Auto', 'ऑटो')} (${targetSubObj ? formatSubjectDisplayName(targetSubObj) : 'Biology'})`
-      : targetSubObj
-        ? formatSubjectDisplayName(targetSubObj)
-        : plan.focusSubjectId;
-
-  html += `
-    <section class="target-studio-card" id="dashboardTargetSection" aria-label="${ui("Today's 3-Step Target", 'आज का 3-चरणीय लक्ष्य')}">
-      <div class="target-wizard-top-strip">
-        <div class="target-wizard-plan-meta">
-          <strong>⚙️ ${ui('Target Plan:', 'लक्ष्य योजना:')}</strong>
-          ${esc(focusLabel)} · ${plan.chaptersGoal} Ch · ${plan.cardsGoal} ${ui('Cards', 'कार्ड')} · ${plan.questionsGoal} Qs (${esc(getTargetLayerLabel(plan.practiceLayer))})
+  activeMidwayNotes.slice(0, 3).forEach((it) => {
+    const isUrNote = it.subjectId === 'urdu';
+    continueItemsHtml.push(`
+      <div class="continue-study-item">
+        <div ${isUrNote ? 'class="rtl-urdu" dir="rtl" lang="ur" style="min-width:0;flex:1;"' : 'style="min-width:0;flex:1;"'}>
+          <div class="continue-study-badge">📖 ${ui('Reading in Progress', 'अधूरा अध्याय पठन')}</div>
+          <div style="font-weight:800;font-size:12.8px;color:var(--ink);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${isUrNote ? `${esc(it.subjectName)} · سبق ${it.chapterId}: ${esc(it.chapterTitle)}` : `${esc(it.subjectName)} · Ch ${it.chapterId}: ${esc(it.chapterTitle)}`}</div>
         </div>
-        <button type="button" class="btn btn-sm ${state.targetWizardOpen ? 'btn-primary' : ''}" id="btnToggleInlineTargetWizard">
-          ${state.targetWizardOpen ? `✕ ${ui('Close Wizard', 'विज़ार्ड बंद करें')}` : `⚙️ ${ui('Target Setup Wizard', 'लक्ष्य सेटअप विज़ार्ड')}`}
-        </button>
+        <div style="display:flex;gap:6px;flex-shrink:0;">
+          <button type="button" class="btn btn-primary btn-sm" data-open-notes-sub="${esc(it.subjectId)}" data-open-notes-ch="${it.chapterId}">▶ ${ui('Continue', 'जारी रखें')}</button>
+          <button type="button" class="btn btn-sm" data-dismiss-note-sub="${esc(it.subjectId)}" data-dismiss-note-ch="${it.chapterId}" aria-label="${ui('Dismiss', 'हटाएँ')}">✕</button>
+        </div>
       </div>
+    `);
+  });
 
-      ${state.targetWizardOpen ? renderTargetSetupWizardControlsHtml(subs, false) : ''}
-
-      <div class="target-studio-header">
-        <svg class="target-ring-mini" viewBox="0 0 56 56" role="img" aria-label="${targetStatus.stepsDoneCount} of 3 target steps complete">
-          <circle cx="28" cy="28" r="${miniR}" fill="none" stroke="var(--border)" stroke-width="5"></circle>
-          <circle cx="28" cy="28" r="${miniR}" fill="none" stroke="${targetStatus.stepsDoneCount === 3 ? 'var(--ok)' : 'var(--brand)'}" stroke-width="5" stroke-linecap="round"
-            stroke-dasharray="${miniCirc.toFixed(1)}" stroke-dashoffset="${miniOffset.toFixed(1)}"
-            transform="rotate(-90 28 28)"></circle>
-          <text x="28" y="32" text-anchor="middle" fill="var(--ink)" font-size="13" font-weight="900">${targetStatus.stepsDoneCount}/3</text>
-        </svg>
+  if (activeMidwayRev) {
+    const revSub = subs.find((s) => s.id === activeMidwayRev.subjectId);
+    const revSubLbl = revSub ? formatSubjectDisplayName(revSub) : activeMidwayRev.subjectId;
+    continueItemsHtml.push(`
+      <div class="continue-study-item">
         <div style="min-width:0;flex:1;">
-          <div style="font-size:14px;font-weight:900;color:var(--ink);">🎯 ${ui("Today's 3-Step Target", 'आज का 3-चरणीय लक्ष्य')}</div>
-          <div style="font-size:11.4px;color:var(--muted);margin-top:2px;">
-            ${
-              remainingChForSub > 0 && cd.days > 0
-                ? ui(
-                    `${cd.days}d to exam · ${remainingChForSub} chapters left in ${targetSubObj ? formatSubjectDisplayName(targetSubObj) : ''}`,
-                    `परीक्षा में ${cd.days} दिन · ${targetSubObj ? formatSubjectDisplayName(targetSubObj) : ''} में ${remainingChForSub} अध्याय शेष`,
-                  )
-                : ui('Complete all 3 milestones to keep your 90%+ board momentum', '90%+ बोर्ड तैयारी के लिए आज के तीनों चरण पूरे करें')
-            }
-          </div>
+          <div class="continue-study-badge">⚡ ${ui('Unfinished Revision', 'अधूरा रिवीज़न')}</div>
+          <div style="font-weight:800;font-size:12.8px;color:var(--ink);">${esc(revSubLbl)} · Ch ${activeMidwayRev.chapterId}</div>
+          <div style="font-size:11px;color:var(--muted);margin-top:2px;">${ui('Card', 'कार्ड')} ${activeMidwayRev.currentIdx + 1} / ${activeMidwayRev.total}</div>
+        </div>
+        <div style="display:flex;gap:6px;flex-shrink:0;">
+          <button type="button" class="btn btn-primary btn-sm" id="btnResumeMidwayRev">▶ ${ui('Resume', 'जारी रखें')}</button>
+          <button type="button" class="btn btn-sm" id="btnDismissMidwayRev" aria-label="${ui('Dismiss', 'हटाएँ')}">✕</button>
         </div>
       </div>
+    `);
+  }
 
-      <div class="target-steps-timeline">
-        <div class="target-step-card ${targetStatus.step1Done ? 'done' : ''}">
-          <span class="target-step-badge">${targetStatus.step1Done ? '✓' : '1'}</span>
-          <div class="target-step-body">
-            <div class="target-step-title">
-              <span>${ui(`Read ${plan.chaptersGoal} Unread Chapter${plan.chaptersGoal > 1 ? 's' : ''}`, `${plan.chaptersGoal} अपठित अध्याय पढ़ें`)}</span>
-              <span style="font-size:11px;color:var(--brand);font-variant-numeric:tabular-nums;">${targetStatus.chaptersDone}/${plan.chaptersGoal}</span>
-            </div>
-            <div class="target-step-sub">${esc(nextUnreadCh ? `${targetSubObj ? formatSubjectDisplayName(targetSubObj) : ''} · Ch ${nextUnreadCh.id}: ${useEnglishFor(targetSubObj?.id || 'biology') ? nextUnreadCh.titleEnglish : nextUnreadCh.titleHindi}` : ui('All chapters completed!', 'सभी अध्याय पूर्ण!'))}</div>
-            <div class="target-step-mini-bar"><div class="target-step-mini-fill" style="width:${step1Pct}%;"></div></div>
-          </div>
-          <button type="button" class="btn btn-sm" id="btnDailyStep1" data-dt-sub="${esc(targetSubObj?.id || 'biology')}" data-dt-ch="${nextUnreadCh?.id || 1}">📖 ${targetStatus.step1Done ? ui('Review', 'देखें') : ui('Open', 'खोलें')}</button>
-        </div>
-
-        <div class="target-step-card ${targetStatus.step2Done ? 'done' : ''}">
-          <span class="target-step-badge">${targetStatus.step2Done ? '✓' : '2'}</span>
-          <div class="target-step-body">
-            <div class="target-step-title">
-              <span>${ui(`Revise ${plan.cardsGoal} Weak / Due Cards`, `${plan.cardsGoal} कमजोर / देय कार्ड दोहराएँ`)}</span>
-              <span style="font-size:11px;color:var(--brand);font-variant-numeric:tabular-nums;">${targetStatus.cardsReviewed}/${plan.cardsGoal}</span>
-            </div>
-            <div class="target-step-sub">${dueTodayCnt > 0 ? `⏰ ${dueTodayCnt} ${ui('cards due today', 'कार्ड आज देय')}` : ui('Active recall flashcards & NCERT definitions', 'एक्टिव रिकॉल फ्लैशकार्ड व NCERT परिभाषाएँ')}</div>
-            <div class="target-step-mini-bar"><div class="target-step-mini-fill" style="width:${step2Pct}%;"></div></div>
-          </div>
-          <button type="button" class="btn btn-sm ${dueTodayCnt > 0 && !targetStatus.step2Done ? 'btn-primary' : ''}" id="btnDailyStep2" data-dt-sub="${esc(targetSubObj?.id || 'biology')}" data-dt-due="${dueTodayCnt}">⚡ ${dueTodayCnt > 0 ? ui('Due', 'देय') : ui('Start', 'शुरू')}</button>
-        </div>
-
-        <div class="target-step-card ${targetStatus.step3Done ? 'done' : ''}">
-          <span class="target-step-badge">${targetStatus.step3Done ? '✓' : '3'}</span>
-          <div class="target-step-body">
-            <div class="target-step-title">
-              <span>${ui(`${plan.questionsGoal}-Q Target Practice`, `${plan.questionsGoal}-प्रश्न टारगेट अभ्यास`)}</span>
-              <span style="font-size:11px;color:var(--brand);font-variant-numeric:tabular-nums;">${targetStatus.step3Done ? ui('Done', 'पूर्ण') : esc(getTargetLayerLabel(plan.practiceLayer))}</span>
-            </div>
-            <div class="target-step-sub">${targetStatus.step3Done ? ui(`${targetStatus.testsDone} test completed today · launch another anytime`, `आज ${targetStatus.testsDone} टेस्ट पूर्ण · एक और शुरू करें`) : ui('Anti-repetition NCERT & PYQ drill tuned to your layer', 'आपके स्तर के अनुसार बिना दोहराव NCERT व PYQ अभ्यास')}</div>
-            <div class="target-step-mini-bar"><div class="target-step-mini-fill" style="width:${step3Pct}%;"></div></div>
-          </div>
-          <button type="button" class="btn btn-sm btn-primary" id="btnDailyStep3" data-dt-sub="${esc(targetSubObj?.id || 'biology')}">🎯 ${targetStatus.step3Done ? ui('More', 'और दें') : ui('Launch', 'शुरू करें')}</button>
-        </div>
+  html += `
+    <section class="continue-study-card" aria-label="${ui('Continue Where You Left Off', 'अधूरी पढ़ाई जारी रखें')}">
+      <div class="continue-study-head">
+        <span class="continue-study-title">⏳ ${ui('Continue Where You Left Off', 'अधूरी पढ़ाई व अभ्यास जारी रखें')}</span>
+        ${continueItemsHtml.length > 0 ? `<span style="font-size:11px;font-weight:800;color:var(--brand);font-variant-numeric:tabular-nums;">${continueItemsHtml.length} ${ui('pending', 'शेष')}</span>` : ''}
       </div>
+      ${
+        continueItemsHtml.length > 0
+          ? `<div class="continue-study-list">${continueItemsHtml.join('')}</div>`
+          : `<div class="continue-study-empty">✨ ${ui('No paused reading or unfinished practice right now. Any chapter or test you leave midway will appear here automatically.', 'अभी कोई अधूरा अध्याय या अभ्यास नहीं है। जो भी पढ़ना या प्रैक्टिस आप बीच में छोड़ेंगे, वह अपने-आप यहाँ दिखाई देगा।')}</div>`
+      }
     </section>
   `;
-
-  // Recent Test History
-  if (state.analytics.history.length > 0) {
-    html += `
-      <div class="section-bar">
-        <h2>🕒 ${ui('Recent Tests', 'हालिया टेस्ट')}</h2>
-      </div>
-      <div class="panel-card" style="overflow-x:auto;">
-        <table style="width:100%;border-collapse:collapse;font-size:11.8px;">
-            <thead>
-              <tr style="border-bottom:1px solid var(--border);color:var(--muted);text-align:left;">
-                <th style="padding:5px;">${ui('Test', 'टेस्ट')}</th>
-                <th style="padding:5px;">MCQ</th>
-                <th style="padding:5px;">${ui('Score', 'अंक')}</th>
-                <th style="padding:5px;">${ui('Date', 'दिनांक')}</th>
-              </tr>
-            </thead>
-            <tbody>
-              ${state.analytics.history
-                .slice(0, 6)
-                .map(
-                  (h) => `
-                  <tr style="border-bottom:1px solid var(--border);">
-                    <td style="padding:5px;"><strong>${esc(h.title)}</strong></td>
-                    <td style="padding:5px;font-variant-numeric:tabular-nums;">${h.mcqEarned}/${h.mcqMax}</td>
-                    <td style="padding:5px;font-variant-numeric:tabular-nums;"><strong>${h.percentage}%</strong></td>
-                    <td style="padding:5px;">${esc(h.date)}</td>
-                  </tr>
-                `,
-                )
-                .join('')}
-            </tbody>
-          </table>
-        </div>
-      `;
-  }
 
   html += `</div>`;
   return html;
@@ -8233,10 +8232,30 @@ function renderSettingsModalHtml(): string {
           </div>
           <div style="margin-top:8px;display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;">
             <span style="font-size:11.4px;color:var(--muted);">
-              ${ui('Daily Target:', 'दैनिक लक्ष्य:')} <strong>${state.settings.dailyTargetGoal || 25} Q/day</strong>
+              ${ui('Daily Target:', 'दैनिक लक्ष्य:')} <strong>${state.targetPlan.questionsGoal} Q/day · 🔀 ${ui('Auto-Shuffle', 'ऑटो-शफ़ल')}</strong>
             </span>
-            <button type="button" class="btn btn-sm" id="btnRelaunchOnboardingWizard">✨ ${ui('Setup Wizard', 'सेटअप विज़ार्ड')}</button>
+            <button type="button" class="btn btn-sm" id="btnRelaunchOnboardingWizard">✨ ${ui('Onboarding Wizard', 'सेटअप विज़ार्ड')}</button>
           </div>
+        </div>
+
+        <!-- 0B. Daily Target Setup Wizard (Moved cleanly into Settings with Auto-Shuffle Subject) -->
+        <div class="settings-card">
+          <div class="settings-card-head">
+            <h3>🎯 ${ui('Daily Target Setup Wizard', 'दैनिक लक्ष्य सेटअप विज़ार्ड')}</h3>
+          </div>
+          <button type="button" class="settings-dd-trigger" data-toggle-settings-dd="target">
+            <span class="settings-dd-left">
+              <span><strong>${ui('Plan:', 'योजना:')}</strong> ${state.targetPlan.chaptersGoal} Ch · ${state.targetPlan.cardsGoal} ${ui('Cards', 'कार्ड')} · ${state.targetPlan.questionsGoal} Qs · 🔀 ${ui('Auto-Shuffle', 'ऑटो-शफ़ल')}</span>
+            </span>
+            <span class="settings-dd-caret">${state.settingsDropdownOpen === 'target' ? '▴' : '▾'}</span>
+          </button>
+          ${
+            state.settingsDropdownOpen === 'target'
+              ? `<div class="settings-dd-panel" style="padding:8px;">
+                  ${renderTargetSetupWizardControlsHtml(getVisibleSubjects())}
+                </div>`
+              : ''
+          }
         </div>
 
         <!-- 1. Appearance, Multi-Theme & Global Text Scale -->
@@ -11161,30 +11180,65 @@ function renderTargetSetupModalHtml(): string {
   if (!state.targetModalOpen) return '';
   const subs = getVisibleSubjects();
   const status = getTodayTargetStatus();
+  const plan = status.plan;
+  const targetSubObj = getAutoShuffledTargetSubject(subs) || subs[0];
+  const nextUnreadCh =
+    targetSubObj?.chapterSummaries.find((c) => !isChapterCompleted(targetSubObj.id, c.id)) ||
+    targetSubObj?.chapterSummaries[0];
+  const dueTodayCnt = buildDueTodayQueue().length;
+  const step1Pct = Math.min(100, Math.round((status.chaptersDone / plan.chaptersGoal) * 100));
+  const step2Pct = Math.min(100, Math.round((status.cardsReviewed / plan.cardsGoal) * 100));
+  const step3Pct = status.step3Done ? 100 : 0;
+
   return `
     <div class="modal-backdrop open" id="targetModalBackdrop">
-      <div class="settings-modal settings-compact" role="dialog" aria-modal="true" aria-label="${ui('Daily Target & Setup Wizard', 'दैनिक लक्ष्य और सेटअप विज़ार्ड')}" style="max-width:540px;">
+      <div class="settings-modal settings-compact" role="dialog" aria-modal="true" aria-label="${ui("Today's 3-Step Target", 'आज का 3-चरणीय लक्ष्य')}" style="max-width:500px;">
         <div class="modal-head" style="margin-bottom:10px;">
-          <div class="modal-title">🎯 ${ui("Today's Target & Setup Wizard", 'आज का लक्ष्य व सेटअप विज़ार्ड')} (${status.stepsDoneCount}/3)</div>
+          <div class="modal-title">🎯 ${ui("Today's 3-Step Target", 'आज का 3-चरणीय लक्ष्य')} (${status.stepsDoneCount}/3)</div>
           <button type="button" class="modal-close" id="btnCloseTargetModal">✕</button>
         </div>
-        <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin-bottom:12px;text-align:center;">
-          <div style="padding:8px 6px;border-radius:9px;background:var(--bg);border:1px solid ${status.step1Done ? 'var(--ok)' : 'var(--border)'};">
-            <div style="font-size:15px;font-weight:900;color:${status.step1Done ? 'var(--ok)' : 'var(--brand)'};font-variant-numeric:tabular-nums;">${status.chaptersDone}/${status.plan.chaptersGoal}</div>
-            <div style="font-size:10.6px;color:var(--muted);">${ui('Chapters', 'अध्याय')}</div>
-          </div>
-          <div style="padding:8px 6px;border-radius:9px;background:var(--bg);border:1px solid ${status.step2Done ? 'var(--ok)' : 'var(--border)'};">
-            <div style="font-size:15px;font-weight:900;color:${status.step2Done ? 'var(--ok)' : 'var(--brand)'};font-variant-numeric:tabular-nums;">${status.cardsReviewed}/${status.plan.cardsGoal}</div>
-            <div style="font-size:10.6px;color:var(--muted);">${ui('Cards', 'कार्ड')}</div>
-          </div>
-          <div style="padding:8px 6px;border-radius:9px;background:var(--bg);border:1px solid ${status.step3Done ? 'var(--ok)' : 'var(--border)'};">
-            <div style="font-size:15px;font-weight:900;color:${status.step3Done ? 'var(--ok)' : 'var(--brand)'};font-variant-numeric:tabular-nums;">${status.step3Done ? '✓' : `${status.plan.questionsGoal}Q`}</div>
-            <div style="font-size:10.6px;color:var(--muted);">${ui('Practice', 'अभ्यास')}</div>
-          </div>
+        <div style="font-size:11.4px;color:var(--muted);margin-bottom:10px;">
+          🔀 ${ui('Auto-Shuffle Focus:', 'ऑटो-शफ़ल विषय:')} <strong style="color:var(--brand);">${esc(targetSubObj ? formatSubjectDisplayName(targetSubObj) : 'Biology')}</strong>
         </div>
-        ${renderTargetSetupWizardControlsHtml(subs, true)}
-        <div style="display:flex;justify-content:flex-end;gap:8px;margin-top:8px;">
-          <button type="button" class="btn btn-sm" id="btnTargetModalLaunchNow">🚀 ${ui('Launch Target Practice Now', 'अभी टारगेट अभ्यास शुरू करें')}</button>
+        <div class="target-steps-timeline" style="margin-bottom:12px;">
+          <div class="target-step-card ${status.step1Done ? 'done' : ''}">
+            <span class="target-step-badge">${status.step1Done ? '✓' : '1'}</span>
+            <div class="target-step-body">
+              <div class="target-step-title">
+                <span>${ui(`Read ${plan.chaptersGoal} Unread Chapter${plan.chaptersGoal > 1 ? 's' : ''}`, `${plan.chaptersGoal} अपठित अध्याय पढ़ें`)}</span>
+                <span style="font-size:11px;color:var(--brand);font-variant-numeric:tabular-nums;">${status.chaptersDone}/${plan.chaptersGoal}</span>
+              </div>
+              <div class="target-step-sub">${esc(nextUnreadCh ? `${targetSubObj ? formatSubjectDisplayName(targetSubObj) : ''} · Ch ${nextUnreadCh.id}: ${useEnglishFor(targetSubObj?.id || 'biology') ? nextUnreadCh.titleEnglish : nextUnreadCh.titleHindi}` : ui('All chapters completed!', 'सभी अध्याय पूर्ण!'))}</div>
+              <div class="target-step-mini-bar"><div class="target-step-mini-fill" style="width:${step1Pct}%;"></div></div>
+            </div>
+            <button type="button" class="btn btn-sm" id="btnDailyStep1" data-dt-sub="${esc(targetSubObj?.id || 'biology')}" data-dt-ch="${nextUnreadCh?.id || 1}">📖 ${status.step1Done ? ui('Review', 'देखें') : ui('Open', 'खोलें')}</button>
+          </div>
+
+          <div class="target-step-card ${status.step2Done ? 'done' : ''}">
+            <span class="target-step-badge">${status.step2Done ? '✓' : '2'}</span>
+            <div class="target-step-body">
+              <div class="target-step-title">
+                <span>${ui(`Revise ${plan.cardsGoal} Weak / Due Cards`, `${plan.cardsGoal} कमजोर / देय कार्ड दोहराएँ`)}</span>
+                <span style="font-size:11px;color:var(--brand);font-variant-numeric:tabular-nums;">${status.cardsReviewed}/${plan.cardsGoal}</span>
+              </div>
+              <div class="target-step-sub">${dueTodayCnt > 0 ? `⏰ ${dueTodayCnt} ${ui('cards due today', 'कार्ड आज देय')}` : ui('Active recall flashcards & NCERT definitions', 'एक्टिव रिकॉल फ्लैशकार्ड व NCERT परिभाषाएँ')}</div>
+              <div class="target-step-mini-bar"><div class="target-step-mini-fill" style="width:${step2Pct}%;"></div></div>
+            </div>
+            <button type="button" class="btn btn-sm ${dueTodayCnt > 0 && !status.step2Done ? 'btn-primary' : ''}" id="btnDailyStep2" data-dt-sub="${esc(targetSubObj?.id || 'biology')}" data-dt-due="${dueTodayCnt}">⚡ ${dueTodayCnt > 0 ? ui('Due', 'देय') : ui('Start', 'शुरू')}</button>
+          </div>
+
+          <div class="target-step-card ${status.step3Done ? 'done' : ''}">
+            <span class="target-step-badge">${status.step3Done ? '✓' : '3'}</span>
+            <div class="target-step-body">
+              <div class="target-step-title">
+                <span>${ui(`${plan.questionsGoal}-Q Target Practice`, `${plan.questionsGoal}-प्रश्न टारगेट अभ्यास`)}</span>
+                <span style="font-size:11px;color:var(--brand);font-variant-numeric:tabular-nums;">${status.step3Done ? ui('Done', 'पूर्ण') : esc(getTargetLayerLabel(plan.practiceLayer))}</span>
+              </div>
+              <div class="target-step-sub">${status.step3Done ? ui(`${status.testsDone} test completed today · launch another anytime`, `आज ${status.testsDone} टेस्ट पूर्ण · एक और शुरू करें`) : ui('Anti-repetition NCERT & PYQ drill tuned to your layer', 'आपके स्तर के अनुसार बिना दोहराव NCERT व PYQ अभ्यास')}</div>
+              <div class="target-step-mini-bar"><div class="target-step-mini-fill" style="width:${step3Pct}%;"></div></div>
+            </div>
+            <button type="button" class="btn btn-sm btn-primary" id="btnDailyStep3" data-dt-sub="${esc(targetSubObj?.id || 'biology')}">🎯 ${status.step3Done ? ui('More', 'और दें') : ui('Launch', 'शुरू करें')}</button>
+          </div>
         </div>
       </div>
     </div>
@@ -12092,7 +12146,7 @@ function bindEvents(): void {
   });
   document.querySelectorAll<HTMLButtonElement>('[data-toggle-settings-dd]').forEach((btn) => {
     btn.addEventListener('click', () => {
-      const target = btn.dataset.toggleSettingsDd as 'theme' | 'medium' | 'subjects' | 'evaluator';
+      const target = btn.dataset.toggleSettingsDd as 'theme' | 'medium' | 'subjects' | 'evaluator' | 'target';
       state.settingsDropdownOpen = state.settingsDropdownOpen === target ? null : target;
       renderApp();
     });
@@ -14083,16 +14137,39 @@ function bindEvents(): void {
     });
   });
 
-  document.getElementById('btnDashJumpNotes')?.addEventListener('click', () => {
-    state.tab = 'notes';
+  // Continue Where You Left Off dismiss / resume actions
+  document.querySelectorAll<HTMLButtonElement>('[data-dismiss-note-sub]').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      const subId = btn.dataset.dismissNoteSub || '';
+      const chId = Number(btn.dataset.dismissNoteCh || 0);
+      if (subId && chId > 0) {
+        clearInProgressNote(subId, chId);
+        renderApp();
+      }
+    });
+  });
+  document.getElementById('btnResumeMidwayRev')?.addEventListener('click', () => {
+    const rev = state.inProgressRevision;
+    if (!rev) return;
+    state.qrSubjectId = rev.subjectId;
+    state.qrChapterId = rev.chapterId;
+    state.qrMode = rev.mode as typeof state.qrMode;
+    state.qrCardIdx = rev.currentIdx;
+    state.tab = 'revision';
+    void ensureSubjectLoaded(rev.subjectId).then(() => renderApp());
+    renderApp();
+  });
+  document.getElementById('btnDismissMidwayRev')?.addEventListener('click', () => {
+    clearInProgressRevision();
     renderApp();
   });
 
-  // Today's 3-Step Target shortcuts
+  // Today's 3-Step Target modal shortcuts (closes modal on launch)
   document.getElementById('btnDailyStep1')?.addEventListener('click', (e) => {
     const el = e.currentTarget as HTMLButtonElement;
     const subId = el.dataset.dtSub || state.activeSubjectId;
     const chId = Number(el.dataset.dtCh || 1);
+    state.targetModalOpen = false;
     state.activeSubjectId = subId;
     state.activeChapterId = chId;
     state.notesTopMode = 'notes';
@@ -14105,6 +14182,7 @@ function bindEvents(): void {
     const el = e.currentTarget as HTMLButtonElement;
     const subId = el.dataset.dtSub || state.qrSubjectId;
     const dueCnt = Number(el.dataset.dtDue || 0);
+    state.targetModalOpen = false;
     state.qrSubjectId = subId;
     state.qrMode = dueCnt > 0 ? 'due_today' : 'flashcards';
     state.tab = 'revision';
@@ -14115,6 +14193,7 @@ function bindEvents(): void {
     const el = e.currentTarget as HTMLButtonElement;
     const subId = el.dataset.dtSub || state.activeSubjectId || 'biology';
     const plan = state.targetPlan;
+    state.targetModalOpen = false;
     state.targetDailyGoal = plan.questionsGoal;
     if (plan.practiceLayer === 0) {
       state.targetLayerMode = 'blend';
@@ -15846,42 +15925,14 @@ function bindEvents(): void {
     });
   });
   document.getElementById('btnSaveTargetWizard')?.addEventListener('click', () => {
+    state.targetPlan = { ...state.targetPlan, focusSubjectId: 'auto' };
     saveDailyTargetPlan(state.targetPlan);
     state.settings.dailyTargetGoal = state.targetPlan.questionsGoal;
     state.targetDailyGoal = state.targetPlan.questionsGoal;
     saveSettings(state.settings);
-    state.targetWizardOpen = false;
-    triggerCompletionPop(ui('Daily Target Plan saved!', 'दैनिक लक्ष्य योजना सहेजी गई!'));
+    state.settingsDropdownOpen = null;
+    state.settingsToastText = ui('Daily Target settings saved (Auto-Shuffle active)!', 'दैनिक लक्ष्य सेटिंग सहेजी गई (ऑटो-शफ़ल सक्रिय)!');
     renderApp();
-  });
-  document.getElementById('btnApplyTargetModalWizard')?.addEventListener('click', () => {
-    saveDailyTargetPlan(state.targetPlan);
-    state.settings.dailyTargetGoal = state.targetPlan.questionsGoal;
-    state.targetDailyGoal = state.targetPlan.questionsGoal;
-    saveSettings(state.settings);
-    state.targetModalOpen = false;
-    triggerCompletionPop(ui('Daily Target Plan updated!', 'दैनिक लक्ष्य योजना अपडेट हुई!'));
-    renderApp();
-  });
-  document.getElementById('btnTargetModalLaunchNow')?.addEventListener('click', () => {
-    const plan = state.targetPlan;
-    const subs = getVisibleSubjects();
-    const subId =
-      plan.focusSubjectId !== 'auto' && subs.some((s) => s.id === plan.focusSubjectId)
-        ? plan.focusSubjectId
-        : state.countdownSubjectId || subs[0]?.id || 'biology';
-    state.targetModalOpen = false;
-    state.targetDailyGoal = plan.questionsGoal;
-    if (plan.practiceLayer === 0) {
-      state.targetLayerMode = 'blend';
-    } else {
-      state.targetLayerMode = 'progressive';
-      state.targetActiveLayer = plan.practiceLayer;
-    }
-    state.testHubSubjectId = subId;
-    state.testHubPanel = 'practice';
-    state.tab = 'tests';
-    void launchLayeredTargetPractice(subId, []);
   });
   document.getElementById('btnTrendStartFirstTest')?.addEventListener('click', () => {
     const subId = state.countdownSubjectId || state.activeSubjectId || 'biology';

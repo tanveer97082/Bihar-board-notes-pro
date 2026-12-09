@@ -2630,6 +2630,13 @@
     .dash-ambient-canvas::before { content: ""; position: absolute; top: -18px; left: -12px; right: -12px; height: 210px; z-index: -1; pointer-events: none; background: radial-gradient(circle at 14% 24%, rgba(20, 184, 166, 0.16), transparent 56%), radial-gradient(circle at 88% 18%, rgba(245, 158, 11, 0.14), transparent 54%); }
     html[data-theme="high-contrast"] .dash-ambient-canvas::before { display: none; }
     .dash-greeting-card { display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap; background: var(--glass-bg); -webkit-backdrop-filter: blur(16px); backdrop-filter: blur(16px); border: 1px solid var(--glass-border); box-shadow: var(--glass-shadow), inset 0 1px 0 var(--glass-highlight); border-radius: 16px; padding: 12px 13px; margin-bottom: 11px; }
+    .continue-study-card { background: var(--glass-bg); -webkit-backdrop-filter: blur(16px); backdrop-filter: blur(16px); border: 1px solid var(--glass-border); box-shadow: var(--glass-shadow), inset 0 1px 0 var(--glass-highlight); border-radius: 16px; padding: 13px; margin-top: 11px; margin-bottom: 12px; }
+    .continue-study-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 9px; }
+    .continue-study-title { font-size: 13.4px; font-weight: 900; color: var(--ink); }
+    .continue-study-list { display: flex; flex-direction: column; gap: 7px; }
+    .continue-study-item { display: flex; align-items: center; justify-content: space-between; gap: 9px; padding: 9px 10px; border-radius: 11px; border: 1px solid var(--glass-border); background: var(--bg); }
+    .continue-study-badge { font-size: 9.8px; font-weight: 800; color: var(--brand); text-transform: uppercase; letter-spacing: 0.02em; margin-bottom: 2px; }
+    .continue-study-empty { font-size: 11.6px; color: var(--muted); line-height: 1.42; padding: 4px 2px; }
     .dash-hero-overview { display: flex; flex-direction: column; gap: 11px; background: var(--glass-bg); -webkit-backdrop-filter: blur(16px); backdrop-filter: blur(16px); border: 1px solid var(--glass-border); box-shadow: var(--glass-shadow), inset 0 1px 0 var(--glass-highlight); border-radius: 16px; padding: 13px; margin-bottom: 12px; }
     .dash-greeting-row { display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap; padding-bottom: 10px; border-bottom: 1px solid var(--glass-border); }
     .dash-greeting-id { display: flex; align-items: center; gap: 10px; min-width: 0; }
@@ -5068,7 +5075,7 @@
           if (!raw) return def;
           const p = JSON.parse(raw);
           return {
-            focusSubjectId: (p && p.focusSubjectId) ? String(p.focusSubjectId) : 'auto',
+            focusSubjectId: 'auto',
             chaptersGoal: [1, 2, 3].includes(Number(p && p.chaptersGoal)) ? Number(p.chaptersGoal) : 1,
             cardsGoal: [10, 20, 30].includes(Number(p && p.cardsGoal)) ? Number(p.cardsGoal) : 10,
             questionsGoal: [15, 25, 40, 60].includes(Number(p && p.questionsGoal)) ? Number(p.questionsGoal) : (targetDailyGoal || 25),
@@ -5078,6 +5085,7 @@
         } catch (_e) { return def; }
       })();
       function savePortalTargetPlan() {
+        portalTargetPlan.focusSubjectId = 'auto';
         try {
           localStorage.setItem(PORTAL_TARGET_PLAN_KEY, JSON.stringify(portalTargetPlan));
           localStorage.setItem('bseb_daily_target_goal_v1', String(portalTargetPlan.questionsGoal || 25));
@@ -5086,6 +5094,41 @@
         if (window.AndroidBridge && window.AndroidBridge.setDailyTargetGoal) {
           window.AndroidBridge.setDailyTargetGoal(targetDailyGoal);
         }
+      }
+      const PORTAL_MIDWAY_NOTES_KEY = 'bseb_in_progress_notes_v1';
+      const PORTAL_MIDWAY_REV_KEY = 'bseb_in_progress_rev_v1';
+      function loadPortalInProgressNotes() {
+        try {
+          const raw = localStorage.getItem(PORTAL_MIDWAY_NOTES_KEY);
+          const arr = raw ? JSON.parse(raw) : [];
+          return Array.isArray(arr) ? arr.slice(0, 4) : [];
+        } catch (_e) { return []; }
+      }
+      function clearPortalInProgressNote(subId, chId) {
+        const next = loadPortalInProgressNotes().filter(it => !(it && it.subjectId === subId && Number(it.chapterId) === Number(chId)));
+        try { localStorage.setItem(PORTAL_MIDWAY_NOTES_KEY, JSON.stringify(next)); } catch (_e) {}
+      }
+      function loadPortalInProgressRev() {
+        try {
+          const raw = localStorage.getItem(PORTAL_MIDWAY_REV_KEY);
+          const p = raw ? JSON.parse(raw) : null;
+          return (p && p.subjectId && p.total > 1) ? p : null;
+        } catch (_e) { return null; }
+      }
+      function clearPortalInProgressRev() {
+        try { localStorage.removeItem(PORTAL_MIDWAY_REV_KEY); } catch (_e) {}
+      }
+      function getPortalAutoShuffledSubject(subs, completedMap) {
+        if (!subs || !subs.length) return null;
+        const withUnread = subs.filter(s => (s.chapterSummaries || []).some(c => !completedMap[`${s.id}_${c.id}`]));
+        const pool = withUnread.length > 0 ? withUnread : subs;
+        const d = new Date();
+        const key = `${d.getFullYear()}-${d.getMonth() + 1}-${d.getDate()}`;
+        let h = 0;
+        for (let i = 0; i < key.length; i++) h = (h * 31 + key.charCodeAt(i)) >>> 0;
+        const dp = getDailyProgressPortal();
+        const idx = (h + ((dp.chaptersDone && dp.chaptersDone.length) || 0) + (dp.testsDone || 0)) % pool.length;
+        return pool[idx] || pool[0];
       }
       function getPortalTargetLayerLabel(l) {
         if (l === 1) return t('L1 Easy', 'L1 आसान');
@@ -8657,7 +8700,7 @@
                 </div>
                 <button type="button" class="dash-kpi-cell interactive" id="btnPortalKpiTarget">
                   <div class="dash-kpi-val ${stepsDone === 3 ? 'ok' : 'brand'}">${stepsDone}/3</div>
-                  <div class="dash-kpi-lbl">🎯 ${t("Today's Target", 'आज का लक्ष्य')} · ${t('Setup', 'सेटअप')}</div>
+                  <div class="dash-kpi-lbl">🎯 ${t("Today's Target", 'आज का लक्ष्य')}</div>
                 </button>
               </div>
             </div>
@@ -8705,9 +8748,8 @@
               </div>
               <svg viewBox="0 0 500 ${chartH}">${barSvg}</svg>
             </div>
-            <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:6px;">
+            <div style="margin-bottom:6px;">
               <span style="font-size:11.2px;color:var(--muted);">${t('Tap subject below to expand units', 'इकाइयाँ देखने के लिए विषय टैप करें')}</span>
-              <button type="button" class="btn btn-sm" data-action="open-notes" data-sub="${esc(boardSubId || 'biology')}" data-ch="1">📖 ${t('Notes', 'नोट्स')}</button>
             </div>
             ${subs.map(s => {
               const done = getSubjectCompletedChaptersCount(s.id);
@@ -8852,176 +8894,82 @@
           </section>
         `;
 
-        // Compact Resume Active Test Banner (ONLY when an unfinished test exists)
+        const chDoneToday = (dpToday.chaptersDone && dpToday.chaptersDone.length) || 0;
+        const cardsDoneToday = dpToday.cardsReviewed || 0;
+
+        // 4. Continue Where You Left Off — ONLY unfinished / midway reading, revision & practice items
+        const midwayNotes = loadPortalInProgressNotes().filter(it => it && isSubjectEnabled(it.subjectId) && !completedChaptersMap[`${it.subjectId}_${it.chapterId}`]);
+        const midwayRev = loadPortalInProgressRev();
+        const validMidwayRev = (midwayRev && isSubjectEnabled(midwayRev.subjectId)) ? midwayRev : null;
+        const continueItems = [];
+
         if (resumable && !resumable.submitted) {
           const ansCount = Object.keys(resumable.mcqAnswers || {}).length + Object.keys(resumable.shortScores || {}).length + Object.keys(resumable.longScores || {}).length;
           const minsLeft = Math.max(1, Math.ceil((resumable.remainingSec || 600) / 60));
-          html += `
-            <div class="resume-card">
+          continueItems.push(`
+            <div class="continue-study-item">
               <div style="min-width:0;flex:1;">
-                <div class="resume-title" style="white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${t('Resume:', 'जारी रखें:')} ${esc(resumable.title)}</div>
-                <div class="resume-meta">${esc(resumable.subjectHindi)} · ${ansCount} ${t('answered', 'हल')} · ${minsLeft}m ${t('left', 'शेष')}</div>
+                <div class="continue-study-badge">🎯 ${t('Unfinished Practice Test', 'अधूरा प्रैक्टिस टेस्ट')}</div>
+                <div style="font-weight:800;font-size:12.6px;color:var(--ink);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${esc(resumable.title)}</div>
+                <div style="font-size:10.8px;color:var(--muted);margin-top:2px;">${esc(resumable.subjectHindi)} · ${ansCount} ${t('answered', 'हल')} · ${minsLeft}m ${t('left', 'शेष')}</div>
               </div>
               <div style="display:flex;gap:6px;flex-shrink:0;">
                 <button class="btn btn-primary btn-sm" data-action="resume-saved">▶ ${t('Resume', 'जारी रखें')}</button>
                 <button class="btn btn-sm" data-action="discard-saved">✕</button>
               </div>
-            </div>`;
-        }
-
-        // Quick Revision Launch Card
-        html += `
-          <button type="button" class="dash-rev-shortcut" id="btnDashJumpRevision">
-            <div style="min-width:0;flex:1;">
-              <div style="font-size:13.5px;font-weight:800;color:var(--ink);">⚡ ${t('Quick Revision Studio (9 Modes)', 'क्विक रिवीज़न स्टूडियो (9 मोड)')}</div>
-              <div style="font-size:11.2px;color:var(--muted);margin-top:2px;">${t('Bio NCERT Flashcards, 5-Min Sheet, 10-Q Sprint, Weak Topics, Mistakes, Auto-Play & Match', 'बायो फ्लैशकार्ड, 5-मिनट शीट, स्प्रिंट, कमज़ोर टॉपिक, मिस्टेक बुक, ऑटो-प्ले व मिलान')}</div>
             </div>
-            <span style="font-size:12px;font-weight:800;color:var(--brand);flex-shrink:0;">${t('Open', 'खोलें')} →</span>
-          </button>
-        `;
-
-        let savedBookmarks = [];
-        try {
-          if (window.AndroidBridge && window.AndroidBridge.getBookmarksJson) {
-            const parsedBookmarks = JSON.parse(window.AndroidBridge.getBookmarksJson() || '[]');
-            savedBookmarks = Array.isArray(parsedBookmarks) ? parsedBookmarks.filter(bookmark => bookmark && typeof bookmark === 'object') : [];
-          }
-        } catch (e) {
-          console.error('Could not load saved bookmarks', e);
-        }
-        const validSubjectIds = new Set(subs.map(subject => subject.id));
-        savedBookmarks = savedBookmarks.filter(bookmark => validSubjectIds.has(bookmark.subjectId));
-        if (savedBookmarks.length > 0) {
-          html += `
-            <div class="section-heading">
-              <h2>🔖 ${t('Saved Chapter Bookmarks', 'बुकमार्क अध्याय')} (${savedBookmarks.length})</h2>
-            </div>
-            <div class="card">
-          `;
-          savedBookmarks.slice(0, 6).forEach(bm => {
-            const isUrBm = bm.subjectId === 'urdu';
-            const bmSub = subjectSummaryById(bm.subjectId);
-            const bmCh = bmSub && bmSub.chapterSummaries ? bmSub.chapterSummaries.find(c => c.id === bm.chapterId) : null;
-            const bmTitle = bmCh ? chapterDisplayTitle(bmCh, useEnglishFor(bm.subjectId)) : bm.chapterTitle;
-            html += `
-              <div class="weak-item">
-                <div ${isUrBm ? 'class="rtl-urdu" dir="rtl" lang="ur" style="flex:1;"' : 'style="flex:1;min-width:0;"'}>
-                  <div class="weak-title">${isUrBm ? `${esc(subjectShortLabel(bmSub) || 'उर्दू')} · سبق ${bm.chapterId}: ${esc(bm.chapterTitle)}` : `${esc(subjectShortLabel(bmSub) || bm.subjectHindi)} · Ch ${bm.chapterId}: ${esc(bmTitle)}`}</div>
-                </div>
-                <div style="display:flex;gap:5px;flex-shrink:0;">
-                  <button class="btn btn-sm" data-action="open-notes" data-sub="${esc(bm.subjectId)}" data-ch="${bm.chapterId}">📖</button>
-                  <button class="btn btn-sm btn-primary" data-action="practice-chapter" data-sub="${esc(bm.subjectId)}" data-ch="${bm.chapterId}">⚡</button>
-                  <button class="btn btn-sm" data-action="remove-bookmark" data-sub="${esc(bm.subjectId)}" data-ch="${bm.chapterId}">✕</button>
-                </div>
-              </div>`;
-          });
-          html += '</div>';
+          `);
         }
 
-        // Enhanced Today's 3-Step Target + Setup Wizard directly on top of Target (Duplicate 7-Day Streak card removed!)
-        const dueTodayCnt = buildDueQueuePortal().length;
-        const targetSubObj = (portalTargetPlan.focusSubjectId !== 'auto' ? subs.find(s => s.id === portalTargetPlan.focusSubjectId) : null) || subs.find(s => s.id === activeCd.subjectId) || subs[0];
-        const cdChs = (targetSubObj && targetSubObj.chapterSummaries) ? targetSubObj.chapterSummaries : [];
-        const nextUnreadCh = cdChs.find(c => !completedChaptersMap[`${targetSubObj.id}_${c.id}`]) || cdChs[0];
-        const remChCount = cdChs.filter(c => !completedChaptersMap[`${targetSubObj.id}_${c.id}`]).length;
-        const chDoneToday = (dpToday.chaptersDone && dpToday.chaptersDone.length) || 0;
-        const cardsDoneToday = dpToday.cardsReviewed || 0;
-        const step1Pct = Math.min(100, Math.round((chDoneToday / portalTargetPlan.chaptersGoal) * 100));
-        const step2Pct = Math.min(100, Math.round((cardsDoneToday / portalTargetPlan.cardsGoal) * 100));
-        const miniR = 20, miniCirc = 2 * Math.PI * miniR, miniOffset = miniCirc * (1 - stepsDone / 3);
-        const focusLbl = portalTargetPlan.focusSubjectId === 'auto'
-          ? `${t('Auto', 'ऑटो')} (${targetSubObj ? subjectShortLabel(targetSubObj) : 'Biology'})`
-          : (targetSubObj ? subjectShortLabel(targetSubObj) : portalTargetPlan.focusSubjectId);
-
-        html += `
-          <section class="target-studio-card">
-            <div class="target-wizard-top-strip">
-              <div class="target-wizard-plan-meta">
-                <strong>⚙️ ${t('Target Plan:', 'लक्ष्य योजना:')}</strong>
-                ${esc(focusLbl)} · ${portalTargetPlan.chaptersGoal} Ch · ${portalTargetPlan.cardsGoal} ${t('Cards', 'कार्ड')} · ${portalTargetPlan.questionsGoal} Qs (${esc(getPortalTargetLayerLabel(portalTargetPlan.practiceLayer))})
+        midwayNotes.slice(0, 3).forEach(it => {
+          const isUrN = it.subjectId === 'urdu';
+          continueItems.push(`
+            <div class="continue-study-item">
+              <div ${isUrN ? 'class="rtl-urdu" dir="rtl" lang="ur" style="min-width:0;flex:1;"' : 'style="min-width:0;flex:1;"'}>
+                <div class="continue-study-badge">📖 ${t('Reading in Progress', 'अधूरा अध्याय पठन')}</div>
+                <div style="font-weight:800;font-size:12.4px;color:var(--ink);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${isUrN ? `${esc(it.subjectName || 'उर्दू')} · سبق ${it.chapterId}: ${esc(it.chapterTitle || '')}` : `${esc(it.subjectName || it.subjectId)} · Ch ${it.chapterId}: ${esc(it.chapterTitle || '')}`}</div>
               </div>
-              <button type="button" class="btn btn-sm ${portalTargetWizardOpen ? 'btn-primary' : ''}" id="btnPortalToggleTargetWizard">
-                ${portalTargetWizardOpen ? `✕ ${t('Close Wizard', 'बंद करें')}` : `⚙️ ${t('Setup Wizard', 'लक्ष्य सेटअप')}`}
-              </button>
+              <div style="display:flex;gap:6px;flex-shrink:0;">
+                <button class="btn btn-primary btn-sm" data-action="open-notes" data-sub="${esc(it.subjectId)}" data-ch="${it.chapterId}">▶ ${t('Continue', 'जारी रखें')}</button>
+                <button class="btn btn-sm" data-portal-dismiss-note-sub="${esc(it.subjectId)}" data-portal-dismiss-note-ch="${it.chapterId}">✕</button>
+              </div>
             </div>
-            ${portalTargetWizardOpen ? renderPortalTargetWizardControlsHtml(subs, false) : ''}
+          `);
+        });
 
-            <div class="target-studio-header">
-              <svg class="target-ring-mini" viewBox="0 0 52 52">
-                <circle cx="26" cy="26" r="${miniR}" fill="none" stroke="var(--border)" stroke-width="5"></circle>
-                <circle cx="26" cy="26" r="${miniR}" fill="none" stroke="${stepsDone === 3 ? 'var(--ok)' : 'var(--brand)'}" stroke-width="5" stroke-linecap="round"
-                  stroke-dasharray="${miniCirc.toFixed(1)}" stroke-dashoffset="${miniOffset.toFixed(1)}"
-                  transform="rotate(-90 26 26)"></circle>
-                <text x="26" y="30" text-anchor="middle" fill="var(--ink)" font-size="12" font-weight="900">${stepsDone}/3</text>
-              </svg>
+        if (validMidwayRev) {
+          const revSubObj = subjectSummaryById(validMidwayRev.subjectId);
+          continueItems.push(`
+            <div class="continue-study-item">
               <div style="min-width:0;flex:1;">
-                <div style="font-size:13.5px;font-weight:900;color:var(--ink);">🎯 ${t("Today's 3-Step Target", 'आज का 3-चरणीय लक्ष्य')}</div>
-                <div style="font-size:10.8px;color:var(--muted);">${cdParts.days}d · ${remChCount} ${t('chapters remaining', 'अध्याय शेष')}</div>
+                <div class="continue-study-badge">⚡ ${t('Unfinished Revision', 'अधूरा रिवीज़न')}</div>
+                <div style="font-weight:800;font-size:12.4px;color:var(--ink);">${esc(revSubObj ? subjectShortLabel(revSubObj) : validMidwayRev.subjectId)} · Ch ${validMidwayRev.chapterId}</div>
+                <div style="font-size:10.8px;color:var(--muted);margin-top:2px;">${t('Card', 'कार्ड')} ${(validMidwayRev.currentIdx || 0) + 1} / ${validMidwayRev.total}</div>
+              </div>
+              <div style="display:flex;gap:6px;flex-shrink:0;">
+                <button class="btn btn-primary btn-sm" id="btnPortalResumeRev">▶ ${t('Resume', 'जारी रखें')}</button>
+                <button class="btn btn-sm" id="btnPortalDismissRev">✕</button>
               </div>
             </div>
+          `);
+        }
 
-            <div class="target-steps-timeline">
-              <div class="target-step-card ${step1Done ? 'done' : ''}">
-                <span class="target-step-badge">${step1Done ? '✓' : '1'}</span>
-                <div class="target-step-body">
-                  <div class="target-step-title"><span>${t(`Read ${portalTargetPlan.chaptersGoal} Unread Chapter`, `${portalTargetPlan.chaptersGoal} अपठित अध्याय पढ़ें`)}</span><span style="font-size:10.8px;color:var(--brand);">${chDoneToday}/${portalTargetPlan.chaptersGoal}</span></div>
-                  <div class="target-step-sub">${esc(nextUnreadCh ? `${targetSubObj ? formatSubjectName(targetSubObj) : ''} · Ch ${nextUnreadCh.id}: ${chapterDisplayTitle(nextUnreadCh, useEnglishFor(targetSubObj ? targetSubObj.id : 'biology'))}` : t('All chapters read!', 'सभी अध्याय पूर्ण!'))}</div>
-                  <div class="target-step-mini-bar"><div class="target-step-mini-fill" style="width:${step1Pct}%;"></div></div>
-                </div>
-                <button type="button" class="btn btn-sm" id="btnPortalDaily1" data-dt-sub="${esc(targetSubObj ? targetSubObj.id : 'biology')}" data-dt-ch="${nextUnreadCh ? nextUnreadCh.id : 1}">📖 ${t('Open', 'खोलें')}</button>
-              </div>
-
-              <div class="target-step-card ${step2Done ? 'done' : ''}">
-                <span class="target-step-badge">${step2Done ? '✓' : '2'}</span>
-                <div class="target-step-body">
-                  <div class="target-step-title"><span>${t(`Revise ${portalTargetPlan.cardsGoal} Weak / Due Cards`, `${portalTargetPlan.cardsGoal} कमजोर / देय कार्ड`)}</span><span style="font-size:10.8px;color:var(--brand);">${cardsDoneToday}/${portalTargetPlan.cardsGoal}</span></div>
-                  <div class="target-step-sub">${dueTodayCnt > 0 ? `⏰ ${dueTodayCnt} ${t('Due Today', 'आज देय')}` : t('Active recall flashcards & NCERT definitions', 'फ्लैशकार्ड व NCERT परिभाषाएँ')}</div>
-                  <div class="target-step-mini-bar"><div class="target-step-mini-fill" style="width:${step2Pct}%;"></div></div>
-                </div>
-                <button type="button" class="btn btn-sm ${dueTodayCnt > 0 && !step2Done ? 'btn-primary' : ''}" id="btnPortalDaily2" data-dt-sub="${esc(targetSubObj ? targetSubObj.id : 'biology')}">⚡ ${dueTodayCnt > 0 ? t('Due', 'देय') : t('Start', 'शुरू')}</button>
-              </div>
-
-              <div class="target-step-card ${step3Done ? 'done' : ''}">
-                <span class="target-step-badge">${step3Done ? '✓' : '3'}</span>
-                <div class="target-step-body">
-                  <div class="target-step-title"><span>${t(`${portalTargetPlan.questionsGoal}-Q Target Practice`, `${portalTargetPlan.questionsGoal}-प्रश्न टारगेट अभ्यास`)}</span><span style="font-size:10.8px;color:var(--brand);">${step3Done ? t('Done', 'पूर्ण') : esc(getPortalTargetLayerLabel(portalTargetPlan.practiceLayer))}</span></div>
-                  <div class="target-step-sub">${step3Done ? t(`${dpToday.testsDone} test done today`, `आज ${dpToday.testsDone} टेस्ट पूर्ण`) : t('Anti-repetition NCERT & PYQ drill', 'बिना दोहराव NCERT व PYQ अभ्यास')}</div>
-                  <div class="target-step-mini-bar"><div class="target-step-mini-fill" style="width:${step3Done ? 100 : 0}%;"></div></div>
-                </div>
-                <button type="button" class="btn btn-sm btn-primary" id="btnPortalDaily3" data-dt-sub="${esc(targetSubObj ? targetSubObj.id : 'biology')}">🎯 ${t('Launch', 'शुरू')}</button>
-              </div>
+        html += `
+          <section class="continue-study-card">
+            <div class="continue-study-head">
+              <span class="continue-study-title">⏳ ${t('Continue Where You Left Off', 'अधूरी पढ़ाई व अभ्यास जारी रखें')}</span>
+              ${continueItems.length > 0 ? `<span style="font-size:10.8px;font-weight:800;color:var(--brand);">${continueItems.length} ${t('pending', 'शेष')}</span>` : ''}
             </div>
+            ${continueItems.length > 0
+              ? `<div class="continue-study-list">${continueItems.join('')}</div>`
+              : `<div class="continue-study-empty">✨ ${t('No paused reading or unfinished practice right now. Any chapter or test left midway will appear here automatically.', 'अभी कोई अधूरा अध्याय या अभ्यास नहीं है। जो भी पढ़ना या प्रैक्टिस बीच में छूटेगा, वह यहाँ दिखाई देगा।')}</div>`}
           </section>
         `;
-
-        // Recent Test History
-        if (analytics.history && analytics.history.length > 0) {
-          html += `
-            <div class="section-heading">
-              <h2>${t('Recent History', 'हालिया इतिहास')}</h2>
-              <span class="section-sub">${Math.min(5, analytics.history.length)} ${t('latest', 'नवीनतम')}</span>
-            </div>
-            <div class="card" style="overflow-x:auto;">
-              <table class="history-table">
-                <thead><tr><th>${t('Test', 'टेस्ट')}</th><th>MCQ</th><th>${t('Score', 'अंक')}</th><th>${t('Date', 'दिनांक')}</th></tr></thead>
-                <tbody>
-                  ${analytics.history.slice(0, 5).map(h => `
-                    <tr>
-                      <td><strong>${esc(h.title)}</strong></td>
-                      <td>${h.mcqEarned}/${h.mcqMax}</td>
-                      <td><strong>${h.percentage}%</strong></td>
-                      <td>${esc(h.date)}</td>
-                    </tr>
-                  `).join('')}
-                </tbody>
-              </table>
-            </div>`;
-        }
 
         html += '</div>';
         html += renderBottomSheetHtml();
         html += renderPortalStreakModalHtml();
-        html += renderPortalTargetModalHtml(subs, stepsDone, chDoneToday, cardsDoneToday, step3Done);
+        html += renderPortalTargetModalHtml(subs, completedChaptersMap, stepsDone, chDoneToday, cardsDoneToday, step1Done, step2Done, step3Done);
         html += renderPortalOnboardingWizardHtml();
         document.getElementById('app').innerHTML = html;
         bindDashboardEvents();
@@ -9204,24 +9152,55 @@
         `;
       }
 
-      function renderPortalTargetModalHtml(subs, stepsDone, chDone, cardsDone, step3Done) {
+      function renderPortalTargetModalHtml(subs, completedMap, stepsDone, chDone, cardsDone, step1Done, step2Done, step3Done) {
         if (!portalTargetModalOpen) return '';
         const p = portalTargetPlan;
+        const targetSubObj = getPortalAutoShuffledSubject(subs, completedMap) || subs[0];
+        const cdChs = (targetSubObj && targetSubObj.chapterSummaries) ? targetSubObj.chapterSummaries : [];
+        const nextUnreadCh = cdChs.find(c => !completedMap[`${targetSubObj.id}_${c.id}`]) || cdChs[0];
+        const dueTodayCnt = buildDueQueuePortal().length;
+        const step1Pct = Math.min(100, Math.round((chDone / p.chaptersGoal) * 100));
+        const step2Pct = Math.min(100, Math.round((cardsDone / p.cardsGoal) * 100));
         return `
           <div class="onboarding-backdrop" id="portalTargetBackdrop">
             <div class="onboarding-modal">
-              <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:10px;">
-                <div style="font-size:15px;font-weight:900;">🎯 ${t("Today's Target & Setup Wizard", 'आज का लक्ष्य व सेटअप विज़ार्ड')} (${stepsDone}/3)</div>
+              <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:8px;">
+                <div style="font-size:15px;font-weight:900;">🎯 ${t("Today's 3-Step Target", 'आज का 3-चरणीय लक्ष्य')} (${stepsDone}/3)</div>
                 <button type="button" class="btn btn-sm" id="btnClosePortalTarget">✕</button>
               </div>
-              <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin-bottom:10px;text-align:center;">
-                <div style="padding:7px 4px;border-radius:8px;border:1px solid var(--border);background:var(--bg);"><div style="font-weight:900;color:var(--brand);">${chDone}/${p.chaptersGoal}</div><div style="font-size:10.4px;color:var(--muted);">${t('Chapters', 'अध्याय')}</div></div>
-                <div style="padding:7px 4px;border-radius:8px;border:1px solid var(--border);background:var(--bg);"><div style="font-weight:900;color:var(--brand);">${cardsDone}/${p.cardsGoal}</div><div style="font-size:10.4px;color:var(--muted);">${t('Cards', 'कार्ड')}</div></div>
-                <div style="padding:7px 4px;border-radius:8px;border:1px solid var(--border);background:var(--bg);"><div style="font-weight:900;color:var(--brand);">${step3Done ? '✓' : p.questionsGoal + 'Q'}</div><div style="font-size:10.4px;color:var(--muted);">${t('Practice', 'अभ्यास')}</div></div>
+              <div style="font-size:11.2px;color:var(--muted);margin-bottom:10px;">
+                🔀 ${t('Auto-Shuffle Focus:', 'ऑटो-शफ़ल विषय:')} <strong style="color:var(--brand);">${esc(targetSubObj ? subjectShortLabel(targetSubObj) : 'Biology')}</strong>
               </div>
-              ${renderPortalTargetWizardControlsHtml(subs, true)}
-              <div style="display:flex;justify-content:flex-end;margin-top:8px;">
-                <button type="button" class="btn btn-sm" id="btnPortalTargetLaunchNow">🚀 ${t('Launch Target Practice Now', 'अभी अभ्यास शुरू करें')}</button>
+              <div class="target-steps-timeline">
+                <div class="target-step-card ${step1Done ? 'done' : ''}">
+                  <span class="target-step-badge">${step1Done ? '✓' : '1'}</span>
+                  <div class="target-step-body">
+                    <div class="target-step-title"><span>${t(`Read ${p.chaptersGoal} Unread Chapter`, `${p.chaptersGoal} अपठित अध्याय पढ़ें`)}</span><span style="font-size:10.8px;color:var(--brand);">${chDone}/${p.chaptersGoal}</span></div>
+                    <div class="target-step-sub">${esc(nextUnreadCh ? `${targetSubObj ? formatSubjectName(targetSubObj) : ''} · Ch ${nextUnreadCh.id}: ${chapterDisplayTitle(nextUnreadCh, useEnglishFor(targetSubObj ? targetSubObj.id : 'biology'))}` : t('All chapters read!', 'सभी अध्याय पूर्ण!'))}</div>
+                    <div class="target-step-mini-bar"><div class="target-step-mini-fill" style="width:${step1Pct}%;"></div></div>
+                  </div>
+                  <button type="button" class="btn btn-sm" id="btnPortalDaily1" data-dt-sub="${esc(targetSubObj ? targetSubObj.id : 'biology')}" data-dt-ch="${nextUnreadCh ? nextUnreadCh.id : 1}">📖 ${t('Open', 'खोलें')}</button>
+                </div>
+
+                <div class="target-step-card ${step2Done ? 'done' : ''}">
+                  <span class="target-step-badge">${step2Done ? '✓' : '2'}</span>
+                  <div class="target-step-body">
+                    <div class="target-step-title"><span>${t(`Revise ${p.cardsGoal} Weak / Due Cards`, `${p.cardsGoal} कमजोर / देय कार्ड`)}</span><span style="font-size:10.8px;color:var(--brand);">${cardsDone}/${p.cardsGoal}</span></div>
+                    <div class="target-step-sub">${dueTodayCnt > 0 ? `⏰ ${dueTodayCnt} ${t('Due Today', 'आज देय')}` : t('Active recall flashcards & NCERT definitions', 'फ्लैशकार्ड व NCERT परिभाषाएँ')}</div>
+                    <div class="target-step-mini-bar"><div class="target-step-mini-fill" style="width:${step2Pct}%;"></div></div>
+                  </div>
+                  <button type="button" class="btn btn-sm ${dueTodayCnt > 0 && !step2Done ? 'btn-primary' : ''}" id="btnPortalDaily2" data-dt-sub="${esc(targetSubObj ? targetSubObj.id : 'biology')}">⚡ ${dueTodayCnt > 0 ? t('Due', 'देय') : t('Start', 'शुरू')}</button>
+                </div>
+
+                <div class="target-step-card ${step3Done ? 'done' : ''}">
+                  <span class="target-step-badge">${step3Done ? '✓' : '3'}</span>
+                  <div class="target-step-body">
+                    <div class="target-step-title"><span>${t(`${p.questionsGoal}-Q Target Practice`, `${p.questionsGoal}-प्रश्न टारगेट अभ्यास`)}</span><span style="font-size:10.8px;color:var(--brand);">${step3Done ? t('Done', 'पूर्ण') : esc(getPortalTargetLayerLabel(p.practiceLayer))}</span></div>
+                    <div class="target-step-sub">${step3Done ? t('Completed today · launch more anytime', 'आज पूर्ण · और अभ्यास शुरू करें') : t('Anti-repetition NCERT & PYQ drill', 'बिना दोहराव NCERT व PYQ अभ्यास')}</div>
+                    <div class="target-step-mini-bar"><div class="target-step-mini-fill" style="width:${step3Done ? 100 : 0}%;"></div></div>
+                  </div>
+                  <button type="button" class="btn btn-sm btn-primary" id="btnPortalDaily3" data-dt-sub="${esc(targetSubObj ? targetSubObj.id : 'biology')}">🎯 ${t('Launch', 'शुरू')}</button>
+                </div>
               </div>
             </div>
           </div>
@@ -9577,17 +9556,32 @@
           };
         }
 
-        const btnJumpRev = document.getElementById('btnDashJumpRevision');
-        if (btnJumpRev) {
-          btnJumpRev.onclick = function () {
-            if (window.AndroidBridge && window.AndroidBridge.openRevisionTab) {
-              window.AndroidBridge.openRevisionTab(qrSubjectId || 'biology', qrChapterId || 1);
+        document.querySelectorAll('[data-portal-dismiss-note-sub]').forEach(b => {
+          b.onclick = function () {
+            clearPortalInProgressNote(this.getAttribute('data-portal-dismiss-note-sub') || '', Number(this.getAttribute('data-portal-dismiss-note-ch') || 0));
+            renderDashboard();
+          };
+        });
+        const btnResumeRev = document.getElementById('btnPortalResumeRev');
+        if (btnResumeRev) {
+          btnResumeRev.onclick = function () {
+            const rev = loadPortalInProgressRev();
+            if (rev && window.AndroidBridge && window.AndroidBridge.openRevisionTab) {
+              window.AndroidBridge.openRevisionTab(rev.subjectId || 'biology', rev.chapterId || 1);
             }
+          };
+        }
+        const btnDismissRev = document.getElementById('btnPortalDismissRev');
+        if (btnDismissRev) {
+          btnDismissRev.onclick = function () {
+            clearPortalInProgressRev();
+            renderDashboard();
           };
         }
         const btnD1 = document.getElementById('btnPortalDaily1');
         if (btnD1) {
           btnD1.onclick = function () {
+            portalTargetModalOpen = false;
             const sid = this.getAttribute('data-dt-sub') || 'biology';
             const cid = Number(this.getAttribute('data-dt-ch') || 1);
             if (window.AndroidBridge && window.AndroidBridge.openChapterNotes) {
@@ -9598,6 +9592,7 @@
         const btnD2 = document.getElementById('btnPortalDaily2');
         if (btnD2) {
           btnD2.onclick = function () {
+            portalTargetModalOpen = false;
             const sid = this.getAttribute('data-dt-sub') || 'biology';
             if (window.AndroidBridge && window.AndroidBridge.openRevisionTab) {
               window.AndroidBridge.openRevisionTab(sid, 1);
@@ -9607,6 +9602,7 @@
         const btnD3 = document.getElementById('btnPortalDaily3');
         if (btnD3) {
           btnD3.onclick = function () {
+            portalTargetModalOpen = false;
             const sid = this.getAttribute('data-dt-sub') || 'biology';
             const diffMap = { 0: 'board', 1: 'easy', 2: 'moderate', 3: 'board', 4: 'hard' };
             launchInTestsTab({
