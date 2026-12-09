@@ -298,6 +298,23 @@ class FloatingAiTutorService : Service() {
         }
         inputField = etInput
 
+        // Prominent Button: ✂️ Select Screen Area (Draggable Crop Overlay)
+        val btnSelectArea = TextView(this).apply {
+            text = "✂️ Select Screen Area"
+            gravity = Gravity.CENTER
+            setTextSize(TypedValue.COMPLEX_UNIT_SP, 12f)
+            setTypeface(null, Typeface.BOLD)
+            setPadding(dp(10f), dp(9f), dp(10f), dp(9f))
+            layoutParams = LinearLayout.LayoutParams(
+                LinearLayout.LayoutParams.MATCH_PARENT,
+                LinearLayout.LayoutParams.WRAP_CONTENT
+            ).apply { bottomMargin = dp(6f) }
+            tag = "btn_crop"
+            setOnClickListener {
+                launchScreenAreaCropFromOverlay()
+            }
+        }
+
         // Action Buttons Row 1: 📷 OCR Scan / Capture + 📋 Paste Selected Text
         val captureRow = LinearLayout(this).apply {
             orientation = LinearLayout.HORIZONTAL
@@ -464,6 +481,7 @@ class FloatingAiTutorService : Service() {
 
         panel.addView(header)
         panel.addView(etInput)
+        panel.addView(btnSelectArea)
         panel.addView(captureRow)
         panel.addView(btnExplain)
         panel.addView(ttsRow)
@@ -547,9 +565,19 @@ class FloatingAiTutorService : Service() {
                     }
                 }
                 "btn_primary" -> {
+                    val lum = Color.red(p.accent) * 0.299 + Color.green(p.accent) * 0.587 + Color.blue(p.accent) * 0.114
+                    (v as? TextView)?.setTextColor(if (lum > 165) Color.parseColor("#0F172A") else Color.WHITE)
                     v.background = GradientDrawable().apply {
                         cornerRadius = dp(9f).toFloat()
                         setColor(p.accent)
+                    }
+                }
+                "btn_crop" -> {
+                    (v as? TextView)?.setTextColor(p.ink)
+                    v.background = GradientDrawable().apply {
+                        cornerRadius = dp(9f).toFloat()
+                        setColor(p.inputBg)
+                        setStroke(dp(1.5f), p.accent)
                     }
                 }
                 "btn_secondary" -> {
@@ -645,6 +673,15 @@ class FloatingAiTutorService : Service() {
     private fun launchOcrFromOverlay() {
         val intent = Intent(this, MainActivity::class.java).apply {
             action = MainActivity.ACTION_TRIGGER_TUTOR_OCR
+            addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_SINGLE_TOP)
+        }
+        startActivity(intent)
+    }
+
+    private fun launchScreenAreaCropFromOverlay() {
+        setMinimizedState(true)
+        val intent = Intent(this, MainActivity::class.java).apply {
+            action = MainActivity.ACTION_SELECT_SCREEN_AREA
             addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_SINGLE_TOP)
         }
         startActivity(intent)

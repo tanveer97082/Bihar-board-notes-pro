@@ -2,6 +2,7 @@ package com.bseb.revisionnotes
 
 import android.Manifest
 import android.annotation.SuppressLint
+import android.app.Dialog
 import android.app.DownloadManager
 import android.app.NotificationChannel
 import android.app.NotificationManager
@@ -16,7 +17,10 @@ import android.content.res.Configuration
 import android.graphics.Bitmap
 import android.graphics.Canvas
 import android.graphics.Color
+import android.graphics.Paint
+import android.graphics.RectF
 import android.graphics.Typeface
+import android.graphics.drawable.ColorDrawable
 import android.graphics.drawable.GradientDrawable
 import android.net.Uri
 import android.os.Build
@@ -30,8 +34,11 @@ import android.util.Log
 import android.util.TypedValue
 import android.view.Gravity
 import android.view.HapticFeedbackConstants
+import android.view.MotionEvent
 import android.view.View
 import android.view.ViewGroup
+import android.view.Window
+import android.view.WindowManager
 import android.view.animation.OvershootInterpolator
 import android.webkit.JavascriptInterface
 import android.webkit.WebResourceRequest
@@ -68,6 +75,7 @@ import com.google.android.material.button.MaterialButton
 import com.google.android.material.button.MaterialButtonToggleGroup
 import com.google.android.material.card.MaterialCardView
 import com.google.android.material.dialog.MaterialAlertDialogBuilder
+import com.google.android.material.switchmaterial.SwitchMaterial
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.launch
@@ -218,6 +226,8 @@ class MainActivity : AppCompatActivity() {
     private var inAppTutorInput: EditText? = null
     private var inAppTutorOutput: TextView? = null
     private var inAppTutorBadge: TextView? = null
+    private var navDrawerDialog: Dialog? = null
+    private var screenCropDialog: Dialog? = null
 
     private fun visibleSubjectSummaries(): List<SubjectSummaryModel> {
         return subjectSummaries.filter { AppPreferences.isSubjectEnabled(this, it.id) }
@@ -312,6 +322,9 @@ class MainActivity : AppCompatActivity() {
         if (intent.action == ACTION_TRIGGER_TUTOR_OCR) {
             showOcrSourcePicker(callbackId = "floating_tutor")
         }
+        if (intent.action == ACTION_SELECT_SCREEN_AREA) {
+            binding.root.post { showScreenAreaCropOverlay() }
+        }
         if (intent.getBooleanExtra("open_notices_drawer", false)) {
             intent.removeExtra("open_notices_drawer")
             binding.root.post { showOfficialBsebNoticesDrawer() }
@@ -373,6 +386,9 @@ class MainActivity : AppCompatActivity() {
                 runUnifiedStartupUpdateCheck()
                 if (intent?.action == ACTION_TRIGGER_TUTOR_OCR) {
                     showOcrSourcePicker(callbackId = "floating_tutor")
+                }
+                if (intent?.action == ACTION_SELECT_SCREEN_AREA) {
+                    binding.root.post { showScreenAreaCropOverlay() }
                 }
             } catch (ex: kotlinx.coroutines.CancellationException) {
                 throw ex
@@ -1001,6 +1017,12 @@ class MainActivity : AppCompatActivity() {
 
     private fun setupTopBar() {
         applyMediumLocalizationToChrome()
+        setSafeClickListener(binding.btnOpenNavDrawer, "Open Navigation Drawer") {
+            showNavigationDrawerDialog()
+        }
+        setSafeClickListener(binding.tvTopBarTitle, "Open Navigation Drawer") {
+            showNavigationDrawerDialog()
+        }
         setSafeClickListener(binding.btnOpenNotices, "Open Official BSEB 2027 Notices") {
             showOfficialBsebNoticesDrawer()
         }
@@ -1059,7 +1081,9 @@ class MainActivity : AppCompatActivity() {
 
     private fun applyMediumLocalizationToChrome() {
         val isEn = printState.studyMedium == StudyMedium.ENGLISH
-        binding.tvTopBarTitle.text = if (isEn) getString(R.string.app_name) else getString(R.string.app_name_hi)
+        val displayUserName = AppPreferences.getStudentName(this).trim()
+            .ifBlank { if (isEn) "Student" else "विद्यार्थी" }
+        binding.tvTopBarTitle.text = displayUserName
         binding.bottomNav.menu.findItem(R.id.nav_dashboard)?.title = if (isEn) "Dashboard" else "डैशबोर्ड"
         binding.bottomNav.menu.findItem(R.id.nav_notes)?.title = if (isEn) "Notes & E-Books" else "नोट्स व ई-बुक"
         binding.bottomNav.menu.findItem(R.id.nav_revision)?.title = if (isEn) "Revision" else "रिवीज़न"
@@ -4305,6 +4329,38 @@ class MainActivity : AppCompatActivity() {
         }
 
         @JavascriptInterface
+        fun openNavigationDrawer() {
+            runOnUiThread {
+                if (isFinishing || isDestroyed) return@runOnUiThread
+                runUiSafely("Open Navigation Drawer") { showNavigationDrawerDialog() }
+            }
+        }
+
+        @JavascriptInterface
+        fun getStudentName(): String = AppPreferences.getStudentName(this@MainActivity)
+
+        @JavascriptInterface
+        fun setStudentName(name: String?) {
+            val clean = name?.trim().orEmpty().take(36)
+            AppPreferences.setStudentName(this@MainActivity, clean)
+            runOnUiThread {
+                if (!isFinishing && !isDestroyed) {
+                    applyMediumLocalizationToChrome()
+                }
+            }
+        }
+
+        @JavascriptInterface
+        fun captureScreenAreaOcr(leftRatio: Float, topRatio: Float, widthRatio: Float, heightRatio: Float) {
+            runOnUiThread {
+                if (isFinishing || isDestroyed) return@runOnUiThread
+                runUiSafely("Scan selected screen area") {
+                    captureCroppedScreenAreaAndRunOcr(leftRatio, topRatio, widthRatio, heightRatio)
+                }
+            }
+        }
+
+        @JavascriptInterface
         fun getAppVersionInfo(): String {
             return try {
                 val installed = getInstalledAppVersion()
@@ -4320,6 +4376,7 @@ class MainActivity : AppCompatActivity() {
                     put("floatingTutorActive", FloatingAiTutorService.isRunning)
                     put("floatingAiBubbleEnabled", AppPreferences.isFloatingAiBubbleEnabled(this@MainActivity))
                     put("urduOcrModelReady", UrduOcrHelper.isUrduModelReady(this@MainActivity))
+                    put("studentName", AppPreferences.getStudentName(this@MainActivity))
                     put("isAndroidApp", true)
                 }.toString()
             } catch (_: Exception) {
@@ -4432,12 +4489,25 @@ class MainActivity : AppCompatActivity() {
         }
         inAppTutorInput = etInput
 
+        val btnSelectArea = MaterialButton(this).apply {
+            text = if (isEn) "✂️ Select Screen Area" else "✂️ स्क्रीन एरिया चुनें (Select Area)"
+            setTextSize(TypedValue.COMPLEX_UNIT_SP, 12f)
+            layoutParams = LinearLayout.LayoutParams(
+                LinearLayout.LayoutParams.MATCH_PARENT,
+                LinearLayout.LayoutParams.WRAP_CONTENT
+            ).apply { topMargin = (8 * dp).roundToInt() }
+            setOnClickListener {
+                inAppTutorDialog?.dismiss()
+                binding.root.postDelayed({ showScreenAreaCropOverlay() }, 120L)
+            }
+        }
+
         val btnRow = LinearLayout(this).apply {
             orientation = LinearLayout.HORIZONTAL
             layoutParams = LinearLayout.LayoutParams(
                 LinearLayout.LayoutParams.MATCH_PARENT,
                 LinearLayout.LayoutParams.WRAP_CONTENT
-            ).apply { topMargin = (8 * dp).roundToInt() }
+            ).apply { topMargin = (6 * dp).roundToInt() }
         }
         val btnScan = MaterialButton(this, null, com.google.android.material.R.attr.materialButtonOutlinedStyle).apply {
             text = "📷 Scan / OCR"
@@ -4452,9 +4522,9 @@ class MainActivity : AppCompatActivity() {
         }
         val tvOut = TextView(this).apply {
             text = if (isEn) {
-                "Tap 📷 Scan / OCR to capture text from camera or current screen, then tap 💡 Aasan Bhasha Mein Samjhao."
+                "Tap ✂️ Select Screen Area to crop any question or formula on screen, or 📷 Scan / OCR, then tap 💡 Aasan Bhasha Mein Samjhao."
             } else {
-                "कैमरा या वर्तमान स्क्रीन से टेक्स्ट पढ़ने के लिए 📷 Scan / OCR दबाएँ, फिर 💡 Aasan Bhasha Mein Samjhao दबाएँ।"
+                "स्क्रीन के किसी भी प्रश्न या फॉर्मूला को क्रॉप करने के लिए ✂️ Select Screen Area या 📷 Scan / OCR दबाएँ, फिर 💡 Aasan Bhasha Mein Samjhao दबाएँ।"
             }
             setTextSize(TypedValue.COMPLEX_UNIT_SP, 13f)
             setLineSpacing(4f, 1.15f)
@@ -4548,6 +4618,7 @@ class MainActivity : AppCompatActivity() {
 
         root.addView(header)
         root.addView(etInput)
+        root.addView(btnSelectArea)
         root.addView(btnRow)
         root.addView(ttsRow)
         root.addView(scroll)
@@ -4734,13 +4805,827 @@ class MainActivity : AppCompatActivity() {
                         inAppTutorOutput?.text = ans
                     }
                 }
-            } else if (cbId == "floating_tutor" && !FloatingAiTutorService.isRunning) {
+            } else if ((cbId == "floating_tutor" || cbId == "screen_crop_tutor") && !FloatingAiTutorService.isRunning) {
                 showInAppFloatingAiTutor(clean)
+                if (cbId == "screen_crop_tutor") {
+                    inAppTutorOutput?.text = if (AppPreferences.getStudyMedium(this) == StudyMedium.ENGLISH) {
+                        "⏳ Explaining selected screen area..."
+                    } else {
+                        "⏳ चुने गए स्क्रीन हिस्से को आसान भाषा में समझाया जा रहा है..."
+                    }
+                    lifecycleScope.launch {
+                        val ans = OfflineAiTutorEngine.explainInAasanBhasha(
+                            context = this@MainActivity,
+                            rawText = clean,
+                            medium = AppPreferences.getStudyMedium(this@MainActivity)
+                        )
+                        if (!isFinishing && !isDestroyed) {
+                            inAppTutorOutput?.text = ans
+                        }
+                    }
+                }
             }
         }
         val jsCb = JSONObject.quote(cbId)
         val jsText = JSONObject.quote(clean)
         broadcastJsEvent("if (window.onNativeOcrResult) window.onNativeOcrResult($jsCb, $jsText);")
+    }
+
+    private fun countUnreadOfficialNotices(): Int {
+        val arr = cachedNoticesJson ?: return 0
+        val readIds = getSharedPreferences("bseb_notices_prefs", Context.MODE_PRIVATE)
+            .getStringSet("read_ids", emptySet()) ?: emptySet()
+        var unread = 0
+        for (i in 0 until arr.length()) {
+            val id = arr.optJSONObject(i)?.optString("id").orEmpty()
+            if (id.isNotBlank() && id !in readIds) unread++
+        }
+        return unread
+    }
+
+    private fun showNavigationDrawerDialog() {
+        if (isFinishing || isDestroyed) return
+        navDrawerDialog?.takeIf { it.isShowing }?.dismiss()
+
+        val isEn = printState.studyMedium == StudyMedium.ENGLISH
+        val pal = resolveNoticeDrawerPalette()
+        val panelBg = pal[0]
+        val cardBg = pal[1]
+        val primaryInk = pal[3]
+        val secondaryInk = pal[4]
+        val accentInk = pal[5]
+        val borderCol = pal[6]
+        val dp = resources.displayMetrics.density
+        val userName = AppPreferences.getStudentName(this).trim()
+            .ifBlank { if (isEn) "Student" else "विद्यार्थी" }
+        val unreadNotices = countUnreadOfficialNotices()
+        val themeKey = AppPreferences.getResolvedThemeKey(this)
+        val themeName = when (themeKey) {
+            "sepia" -> if (isEn) "Sepia Study" else "सेपिया स्टडी"
+            "high-contrast" -> if (isEn) "High-Contrast Dark" else "हाई-कंट्रास्ट डार्क"
+            "amoled" -> "AMOLED"
+            "navy" -> "Navy"
+            "forest" -> "Forest"
+            else -> if (isEn) "Light" else "लाइट"
+        }
+
+        val dialog = Dialog(this, android.R.style.Theme_Translucent_NoTitleBar)
+        dialog.requestWindowFeature(Window.FEATURE_NO_TITLE)
+
+        val backdrop = FrameLayout(this).apply {
+            setBackgroundColor(Color.argb(140, 2, 6, 23))
+            setOnClickListener { dialog.dismiss() }
+        }
+
+        val drawerWidth = (resources.displayMetrics.widthPixels * 0.84f)
+            .roundToInt()
+            .coerceIn((270 * dp).roundToInt(), (336 * dp).roundToInt())
+
+        val drawerPanel = LinearLayout(this).apply {
+            orientation = LinearLayout.VERTICAL
+            setBackgroundColor(panelBg)
+            isClickable = true
+            isFocusable = true
+            layoutParams = FrameLayout.LayoutParams(
+                drawerWidth,
+                FrameLayout.LayoutParams.MATCH_PARENT,
+                Gravity.START
+            )
+            elevation = 18 * dp
+        }
+
+        val topPad = (lastStatusBarTopInset + (14 * dp).roundToInt()).coerceAtLeast((20 * dp).roundToInt())
+        val padH = (16 * dp).roundToInt()
+        val header = LinearLayout(this).apply {
+            orientation = LinearLayout.HORIZONTAL
+            gravity = Gravity.CENTER_VERTICAL
+            setPadding(padH, topPad, (10 * dp).roundToInt(), (14 * dp).roundToInt())
+            setBackgroundColor(cardBg)
+        }
+        val avatar = TextView(this).apply {
+            text = userName.firstOrNull()?.uppercaseChar()?.toString() ?: "S"
+            setTextColor(Color.WHITE)
+            setTextSize(TypedValue.COMPLEX_UNIT_SP, 17f)
+            setTypeface(null, Typeface.BOLD)
+            gravity = Gravity.CENTER
+            background = GradientDrawable().apply {
+                shape = GradientDrawable.OVAL
+                setColor(accentInk)
+            }
+            layoutParams = LinearLayout.LayoutParams((42 * dp).roundToInt(), (42 * dp).roundToInt()).apply {
+                marginEnd = (12 * dp).roundToInt()
+            }
+        }
+        val titleCol = LinearLayout(this).apply {
+            orientation = LinearLayout.VERTICAL
+            layoutParams = LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f)
+        }
+        titleCol.addView(TextView(this).apply {
+            text = userName
+            setTextColor(primaryInk)
+            setTextSize(TypedValue.COMPLEX_UNIT_SP, 17f)
+            setTypeface(null, Typeface.BOLD)
+            maxLines = 1
+        })
+        titleCol.addView(TextView(this).apply {
+            text = if (isEn) "Class 12 · Bihar Board 2027" else "कक्षा 12 · बिहार बोर्ड 2027"
+            setTextColor(secondaryInk)
+            setTextSize(TypedValue.COMPLEX_UNIT_SP, 11.5f)
+            maxLines = 1
+        })
+        val btnClose = TextView(this).apply {
+            text = "✕"
+            setTextColor(secondaryInk)
+            setTextSize(TypedValue.COMPLEX_UNIT_SP, 18f)
+            gravity = Gravity.CENTER
+            layoutParams = LinearLayout.LayoutParams((36 * dp).roundToInt(), (36 * dp).roundToInt())
+            setOnClickListener { dialog.dismiss() }
+        }
+        header.addView(avatar)
+        header.addView(titleCol)
+        header.addView(btnClose)
+        drawerPanel.addView(header)
+
+        val divider = View(this).apply {
+            setBackgroundColor(borderCol)
+            layoutParams = LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, (1 * dp).roundToInt().coerceAtLeast(1))
+        }
+        drawerPanel.addView(divider)
+
+        val scroll = ScrollView(this).apply {
+            layoutParams = LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, 0, 1f)
+        }
+        val list = LinearLayout(this).apply {
+            orientation = LinearLayout.VERTICAL
+            setPadding((12 * dp).roundToInt(), (10 * dp).roundToInt(), (12 * dp).roundToInt(), (24 * dp).roundToInt())
+        }
+
+        fun makeItemCard(
+            icon: String,
+            title: String,
+            subtitle: String? = null,
+            badgeText: String? = null,
+            onClick: () -> Unit
+        ): LinearLayout {
+            return LinearLayout(this).apply {
+                orientation = LinearLayout.HORIZONTAL
+                gravity = Gravity.CENTER_VERTICAL
+                setPadding((12 * dp).roundToInt(), (11 * dp).roundToInt(), (12 * dp).roundToInt(), (11 * dp).roundToInt())
+                background = GradientDrawable().apply {
+                    cornerRadius = 11 * dp
+                    setColor(cardBg)
+                    setStroke((1 * dp).roundToInt().coerceAtLeast(1), borderCol)
+                }
+                layoutParams = LinearLayout.LayoutParams(
+                    LinearLayout.LayoutParams.MATCH_PARENT,
+                    LinearLayout.LayoutParams.WRAP_CONTENT
+                ).apply { bottomMargin = (8 * dp).roundToInt() }
+
+                addView(TextView(this@MainActivity).apply {
+                    text = icon
+                    setTextSize(TypedValue.COMPLEX_UNIT_SP, 17f)
+                    layoutParams = LinearLayout.LayoutParams((28 * dp).roundToInt(), LinearLayout.LayoutParams.WRAP_CONTENT).apply {
+                        marginEnd = (10 * dp).roundToInt()
+                    }
+                    gravity = Gravity.CENTER
+                })
+                val col = LinearLayout(this@MainActivity).apply {
+                    orientation = LinearLayout.VERTICAL
+                    layoutParams = LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f)
+                }
+                col.addView(TextView(this@MainActivity).apply {
+                    text = title
+                    setTextColor(primaryInk)
+                    setTextSize(TypedValue.COMPLEX_UNIT_SP, 13.5f)
+                    setTypeface(null, Typeface.BOLD)
+                })
+                if (!subtitle.isNullOrBlank()) {
+                    col.addView(TextView(this@MainActivity).apply {
+                        text = subtitle
+                        setTextColor(secondaryInk)
+                        setTextSize(TypedValue.COMPLEX_UNIT_SP, 11.2f)
+                    })
+                }
+                addView(col)
+                if (!badgeText.isNullOrBlank()) {
+                    addView(TextView(this@MainActivity).apply {
+                        text = badgeText
+                        setTextColor(Color.WHITE)
+                        setTextSize(TypedValue.COMPLEX_UNIT_SP, 10.5f)
+                        setTypeface(null, Typeface.BOLD)
+                        setPadding((7 * dp).roundToInt(), (2 * dp).roundToInt(), (7 * dp).roundToInt(), (2 * dp).roundToInt())
+                        background = GradientDrawable().apply {
+                            cornerRadius = 12 * dp
+                            setColor(Color.parseColor("#DC2626"))
+                        }
+                    })
+                }
+                setOnClickListener { onClick() }
+            }
+        }
+
+        // 1. Official BSEB 2027 Notices
+        list.addView(
+            makeItemCard(
+                icon = "🔔",
+                title = if (isEn) "Official BSEB 2027 Notices" else "आधिकारिक BSEB 2027 सूचनाएँ",
+                subtitle = if (isEn) "Exam schedule, dummy admit & circulars" else "परीक्षा कार्यक्रम, डमी एडमिट कार्ड व परिपत्र",
+                badgeText = if (unreadNotices > 0) (if (unreadNotices > 9) "9+" else unreadNotices.toString()) else null
+            ) {
+                dialog.dismiss()
+                showOfficialBsebNoticesDrawer()
+            }
+        )
+
+        // 2. Floating AI Tutor Switch + Open Tutor
+        val aiCard = LinearLayout(this).apply {
+            orientation = LinearLayout.VERTICAL
+            setPadding((12 * dp).roundToInt(), (10 * dp).roundToInt(), (12 * dp).roundToInt(), (10 * dp).roundToInt())
+            background = GradientDrawable().apply {
+                cornerRadius = 11 * dp
+                setColor(cardBg)
+                setStroke((1 * dp).roundToInt().coerceAtLeast(1), borderCol)
+            }
+            layoutParams = LinearLayout.LayoutParams(
+                LinearLayout.LayoutParams.MATCH_PARENT,
+                LinearLayout.LayoutParams.WRAP_CONTENT
+            ).apply { bottomMargin = (8 * dp).roundToInt() }
+        }
+        val aiToggleRow = LinearLayout(this).apply {
+            orientation = LinearLayout.HORIZONTAL
+            gravity = Gravity.CENTER_VERTICAL
+        }
+        val aiLabelCol = LinearLayout(this).apply {
+            orientation = LinearLayout.VERTICAL
+            layoutParams = LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f)
+        }
+        aiLabelCol.addView(TextView(this).apply {
+            text = if (isEn) "🤖 Floating AI Tutor Bubble" else "🤖 फ्लोटिंग AI ट्यूटर बबल"
+            setTextColor(primaryInk)
+            setTextSize(TypedValue.COMPLEX_UNIT_SP, 13.5f)
+            setTypeface(null, Typeface.BOLD)
+        })
+        aiLabelCol.addView(TextView(this).apply {
+            text = if (isEn) "Screen-area crop & Aasan Bhasha AI" else "स्क्रीन क्रॉप व आसान भाषा AI व्याख्या"
+            setTextColor(secondaryInk)
+            setTextSize(TypedValue.COMPLEX_UNIT_SP, 11.2f)
+        })
+        val swAi = SwitchMaterial(this).apply {
+            isChecked = AppPreferences.isFloatingAiBubbleEnabled(this@MainActivity) || FloatingAiTutorService.isRunning
+            thumbTintList = ColorStateList.valueOf(accentInk)
+            trackTintList = ColorStateList.valueOf(Color.argb(72, Color.red(accentInk), Color.green(accentInk), Color.blue(accentInk)))
+            setOnCheckedChangeListener { _, checked ->
+                if (checked) {
+                    if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M && !Settings.canDrawOverlays(this@MainActivity)) {
+                        pendingFloatingTutorText = ""
+                        val intent = Intent(Settings.ACTION_MANAGE_OVERLAY_PERMISSION, Uri.parse("package:$packageName"))
+                        overlayPermissionLauncher.launch(intent)
+                        dialog.dismiss()
+                    } else {
+                        AppPreferences.setFloatingAiBubbleEnabled(this@MainActivity, true)
+                        FloatingAiTutorService.start(this@MainActivity, "")
+                        pushNativeStateToWebViews()
+                    }
+                } else {
+                    AppPreferences.setFloatingAiBubbleEnabled(this@MainActivity, false)
+                    FloatingAiTutorService.stop(this@MainActivity)
+                    pushNativeStateToWebViews()
+                }
+            }
+        }
+        aiToggleRow.addView(aiLabelCol)
+        aiToggleRow.addView(swAi)
+        aiCard.addView(aiToggleRow)
+
+        val aiActionRow = LinearLayout(this).apply {
+            orientation = LinearLayout.HORIZONTAL
+            layoutParams = LinearLayout.LayoutParams(
+                LinearLayout.LayoutParams.MATCH_PARENT,
+                LinearLayout.LayoutParams.WRAP_CONTENT
+            ).apply { topMargin = (8 * dp).roundToInt() }
+        }
+        val btnCropFromDrawer = MaterialButton(this, null, com.google.android.material.R.attr.materialButtonOutlinedStyle).apply {
+            text = if (isEn) "✂️ Select Area" else "✂️ एरिया चुनें"
+            setTextSize(TypedValue.COMPLEX_UNIT_SP, 11.5f)
+            setTextColor(accentInk)
+            strokeColor = ColorStateList.valueOf(accentInk)
+            layoutParams = LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f)
+                .apply { marginEnd = (6 * dp).roundToInt() }
+            setOnClickListener {
+                dialog.dismiss()
+                binding.root.postDelayed({ showScreenAreaCropOverlay() }, 120L)
+            }
+        }
+        val btnOpenAiTutor = MaterialButton(this, null, com.google.android.material.R.attr.materialButtonOutlinedStyle).apply {
+            text = if (isEn) "💬 Open Tutor" else "💬 ट्यूटर खोलें"
+            setTextSize(TypedValue.COMPLEX_UNIT_SP, 11.5f)
+            setTextColor(primaryInk)
+            strokeColor = ColorStateList.valueOf(borderCol)
+            layoutParams = LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f)
+            setOnClickListener {
+                dialog.dismiss()
+                handleToggleFloatingAiTutor("")
+            }
+        }
+        aiActionRow.addView(btnCropFromDrawer)
+        aiActionRow.addView(btnOpenAiTutor)
+        aiCard.addView(aiActionRow)
+        list.addView(aiCard)
+
+        // 3. 1-Page Formula Pocket Sheet
+        list.addView(
+            makeItemCard(
+                icon = "📐",
+                title = if (isEn) "1-Page Formula Pocket Sheet" else "1-पेज फॉर्मूला पॉकेट शीट",
+                subtitle = if (isEn) "Physics, Chemistry & Maths quick formulas" else "भौतिकी, रसायन और गणित के सभी सूत्र"
+            ) {
+                dialog.dismiss()
+                switchTab(R.id.nav_revision)
+                binding.root.postDelayed({
+                    if (revisionWebViewReady) {
+                        binding.revisionWebView.evaluateJavascript(
+                            "if (typeof openFormulaPocketSheet === 'function') openFormulaPocketSheet();",
+                            null
+                        )
+                    }
+                }, 260L)
+            }
+        )
+
+        // 4. Saved Bookmarks (Expandable quick-jump list)
+        val bookmarksArr = runCatching { JSONArray(AppPreferences.getBookmarksJson(this)) }.getOrElse { JSONArray() }
+        val bmBox = LinearLayout(this).apply {
+            orientation = LinearLayout.VERTICAL
+            visibility = View.GONE
+            setPadding((10 * dp).roundToInt(), (4 * dp).roundToInt(), (10 * dp).roundToInt(), (8 * dp).roundToInt())
+            layoutParams = LinearLayout.LayoutParams(
+                LinearLayout.LayoutParams.MATCH_PARENT,
+                LinearLayout.LayoutParams.WRAP_CONTENT
+            ).apply { bottomMargin = (8 * dp).roundToInt() }
+        }
+        if (bookmarksArr.length() == 0) {
+            bmBox.addView(TextView(this).apply {
+                text = if (isEn) "No chapters bookmarked yet. Tap ★ while reading any chapter." else "अभी कोई अध्याय बुकमार्क नहीं है। नोट्स पढ़ते समय ★ दबाएँ।"
+                setTextColor(secondaryInk)
+                setTextSize(TypedValue.COMPLEX_UNIT_SP, 11.8f)
+                setPadding((4 * dp).roundToInt(), (4 * dp).roundToInt(), (4 * dp).roundToInt(), (4 * dp).roundToInt())
+            })
+        } else {
+            val maxItems = bookmarksArr.length().coerceAtMost(15)
+            for (i in 0 until maxItems) {
+                val obj = bookmarksArr.optJSONObject(i) ?: continue
+                val subId = obj.optString("subjectId").ifBlank { obj.optString("subject").ifBlank { "biology" } }
+                val chId = obj.optInt("chapterId", obj.optInt("id", 1))
+                val title = obj.optString("title").ifBlank { "$subId · Ch $chId" }
+                bmBox.addView(TextView(this).apply {
+                    text = "★  $title"
+                    setTextColor(primaryInk)
+                    setTextSize(TypedValue.COMPLEX_UNIT_SP, 12.2f)
+                    setPadding((10 * dp).roundToInt(), (8 * dp).roundToInt(), (10 * dp).roundToInt(), (8 * dp).roundToInt())
+                    background = GradientDrawable().apply {
+                        cornerRadius = 8 * dp
+                        setColor(cardBg)
+                        setStroke((1 * dp).roundToInt().coerceAtLeast(1), borderCol)
+                    }
+                    layoutParams = LinearLayout.LayoutParams(
+                        LinearLayout.LayoutParams.MATCH_PARENT,
+                        LinearLayout.LayoutParams.WRAP_CONTENT
+                    ).apply { bottomMargin = (5 * dp).roundToInt() }
+                    setOnClickListener {
+                        dialog.dismiss()
+                        activeScope = ExportScope.SINGLE
+                        loadSubject(subId, initialChapterId = chId, switchToNotes = true)
+                    }
+                })
+            }
+        }
+        list.addView(
+            makeItemCard(
+                icon = "🔖",
+                title = if (isEn) "Saved Bookmarks (${bookmarksArr.length()})" else "बुकमार्क किए गए अध्याय (${bookmarksArr.length()})",
+                subtitle = if (isEn) "Tap to expand & jump to chapter" else "अध्याय पर जाने के लिए टैप करें"
+            ) {
+                bmBox.visibility = if (bmBox.visibility == View.VISIBLE) View.GONE else View.VISIBLE
+            }
+        )
+        list.addView(bmBox)
+
+        // 5. Reading Theme Quick Cycle
+        list.addView(
+            makeItemCard(
+                icon = when (themeKey) {
+                    "sepia" -> "📜"
+                    "high-contrast" -> "⚡"
+                    "amoled", "navy", "forest" -> "🌙"
+                    else -> "☀️"
+                },
+                title = if (isEn) "Reading Theme: $themeName" else "पठन थीम: $themeName",
+                subtitle = if (isEn) "Tap to switch Light / Sepia / High-Contrast" else "लाइट / सेपिया / हाई-कंट्रास्ट बदलें"
+            ) {
+                AppPreferences.cycleStudyReadingTheme(this)
+                applyLiveThemeToUi()
+                dialog.dismiss()
+                showNavigationDrawerDialog()
+            }
+        )
+
+        // 6. Settings (Profile Name, Medium, AI Model, Updates)
+        list.addView(
+            makeItemCard(
+                icon = "⚙️",
+                title = if (isEn) "Settings & Student Profile" else "सेटिंग्स व विद्यार्थी प्रोफ़ाइल",
+                subtitle = if (isEn) "Edit your name, themes, offline AI & backup" else "अपना नाम, थीम, ऑफ़लाइन AI और बैकअप बदलें"
+            ) {
+                dialog.dismiss()
+                openSettingsScreen()
+            }
+        )
+
+        scroll.addView(list)
+        drawerPanel.addView(scroll)
+        backdrop.addView(drawerPanel)
+
+        dialog.setContentView(backdrop)
+        dialog.window?.apply {
+            setLayout(WindowManager.LayoutParams.MATCH_PARENT, WindowManager.LayoutParams.MATCH_PARENT)
+            setBackgroundDrawable(ColorDrawable(Color.TRANSPARENT))
+            statusBarColor = Color.TRANSPARENT
+        }
+        // Smooth 60fps compositor slide-in from left
+        drawerPanel.translationX = -drawerWidth.toFloat()
+        backdrop.alpha = 0f
+        dialog.setOnShowListener {
+            backdrop.animate().alpha(1f).setDuration(180L).start()
+            drawerPanel.animate().translationX(0f).setDuration(220L).start()
+        }
+        dialog.setOnDismissListener {
+            navDrawerDialog = null
+        }
+        navDrawerDialog = dialog
+        dialog.show()
+    }
+
+    private fun resolveActiveScreenCaptureView(): View {
+        return when (activeTabId) {
+            R.id.nav_notes -> {
+                if (notesMode == NotesMode.A4_NOTES && notesLevel == NotesLevel.READER) {
+                    binding.notesWebView
+                } else {
+                    binding.rootContainer
+                }
+            }
+            R.id.nav_revision -> binding.revisionWebView
+            R.id.nav_tests -> binding.testsWebView
+            else -> binding.dashboardWebView
+        }
+    }
+
+    private fun showScreenAreaCropOverlay() {
+        if (isFinishing || isDestroyed) return
+        screenCropDialog?.takeIf { it.isShowing }?.dismiss()
+
+        val isEn = printState.studyMedium == StudyMedium.ENGLISH
+        val dp = resources.displayMetrics.density
+        val dialog = Dialog(this, android.R.style.Theme_Translucent_NoTitleBar)
+        dialog.requestWindowFeature(Window.FEATURE_NO_TITLE)
+
+        val overlayRoot = FrameLayout(this)
+        val cropView = ScreenCropOverlayView(this).apply {
+            layoutParams = FrameLayout.LayoutParams(
+                FrameLayout.LayoutParams.MATCH_PARENT,
+                FrameLayout.LayoutParams.MATCH_PARENT
+            )
+        }
+        overlayRoot.addView(cropView)
+
+        val hintText = TextView(this).apply {
+            text = if (isEn) {
+                "✂️ Drag box or corner handles over any question, formula or paragraph"
+            } else {
+                "✂️ प्रश्न, फॉर्मूला या पैराग्राफ़ पर बॉक्स को खींचें और आकार बदलें"
+            }
+            setTextColor(Color.WHITE)
+            setTextSize(TypedValue.COMPLEX_UNIT_SP, 12.2f)
+            setTypeface(null, Typeface.BOLD)
+            gravity = Gravity.CENTER
+            setPadding((14 * dp).roundToInt(), (8 * dp).roundToInt(), (14 * dp).roundToInt(), (8 * dp).roundToInt())
+            background = GradientDrawable().apply {
+                cornerRadius = 10 * dp
+                setColor(Color.argb(225, 15, 23, 42))
+                setStroke((1 * dp).roundToInt().coerceAtLeast(1), Color.argb(120, 255, 255, 255))
+            }
+            layoutParams = FrameLayout.LayoutParams(
+                FrameLayout.LayoutParams.WRAP_CONTENT,
+                FrameLayout.LayoutParams.WRAP_CONTENT,
+                Gravity.TOP or Gravity.CENTER_HORIZONTAL
+            ).apply {
+                topMargin = (lastStatusBarTopInset + (12 * dp).roundToInt()).coerceAtLeast((22 * dp).roundToInt())
+                marginStart = (16 * dp).roundToInt()
+                marginEnd = (16 * dp).roundToInt()
+            }
+        }
+        overlayRoot.addView(hintText)
+
+        val actionBar = LinearLayout(this).apply {
+            orientation = LinearLayout.HORIZONTAL
+            gravity = Gravity.CENTER_VERTICAL
+            setPadding((10 * dp).roundToInt(), (8 * dp).roundToInt(), (10 * dp).roundToInt(), (8 * dp).roundToInt())
+            background = GradientDrawable().apply {
+                cornerRadius = 14 * dp
+                setColor(Color.argb(235, 15, 23, 42))
+                setStroke((1 * dp).roundToInt().coerceAtLeast(1), Color.argb(90, 255, 255, 255))
+            }
+            layoutParams = FrameLayout.LayoutParams(
+                FrameLayout.LayoutParams.WRAP_CONTENT,
+                FrameLayout.LayoutParams.WRAP_CONTENT,
+                Gravity.BOTTOM or Gravity.CENTER_HORIZONTAL
+            ).apply {
+                bottomMargin = (26 * dp).roundToInt()
+            }
+        }
+
+        val btnCancel = MaterialButton(this, null, com.google.android.material.R.attr.materialButtonOutlinedStyle).apply {
+            text = if (isEn) "Cancel" else "रद्द करें"
+            setTextColor(Color.WHITE)
+            strokeColor = ColorStateList.valueOf(Color.argb(140, 255, 255, 255))
+            setTextSize(TypedValue.COMPLEX_UNIT_SP, 12.5f)
+            layoutParams = LinearLayout.LayoutParams(
+                LinearLayout.LayoutParams.WRAP_CONTENT,
+                LinearLayout.LayoutParams.WRAP_CONTENT
+            ).apply { marginEnd = (8 * dp).roundToInt() }
+            setOnClickListener { dialog.dismiss() }
+        }
+        val btnConfirm = MaterialButton(this).apply {
+            text = if (isEn) "✓ Ask AI About Selection" else "✓ चयनित हिस्से को समझाएँ"
+            setTextColor(Color.WHITE)
+            backgroundTintList = ColorStateList.valueOf(Color.parseColor("#0F766E"))
+            setTextSize(TypedValue.COMPLEX_UNIT_SP, 12.5f)
+            setOnClickListener {
+                val rect = cropView.getNormalizedSelection()
+                dialog.dismiss()
+                binding.root.postDelayed({
+                    captureCroppedScreenAreaAndRunOcr(rect.left, rect.top, rect.width(), rect.height())
+                }, 90L)
+            }
+        }
+        actionBar.addView(btnCancel)
+        actionBar.addView(btnConfirm)
+        overlayRoot.addView(actionBar)
+
+        dialog.setContentView(overlayRoot)
+        dialog.window?.apply {
+            setLayout(WindowManager.LayoutParams.MATCH_PARENT, WindowManager.LayoutParams.MATCH_PARENT)
+            setBackgroundDrawable(ColorDrawable(Color.TRANSPARENT))
+            statusBarColor = Color.TRANSPARENT
+        }
+        dialog.setOnDismissListener { screenCropDialog = null }
+        screenCropDialog = dialog
+        dialog.show()
+    }
+
+    private fun captureCroppedScreenAreaAndRunOcr(
+        leftRatio: Float,
+        topRatio: Float,
+        widthRatio: Float,
+        heightRatio: Float
+    ) {
+        val rootView = binding.rootContainer
+        val fullW = rootView.width
+        val fullH = rootView.height
+        if (fullW <= 0 || fullH <= 0) {
+            Toast.makeText(this, "Screen view is not ready yet.", Toast.LENGTH_SHORT).show()
+            return
+        }
+
+        val l = (leftRatio.coerceIn(0f, 0.95f) * fullW).roundToInt().coerceIn(0, fullW - 2)
+        val t = (topRatio.coerceIn(0f, 0.95f) * fullH).roundToInt().coerceIn(0, fullH - 2)
+        val cw = (widthRatio.coerceIn(0.05f, 1f) * fullW).roundToInt().coerceIn(24, fullW - l)
+        val ch = (heightRatio.coerceIn(0.05f, 1f) * fullH).roundToInt().coerceIn(24, fullH - t)
+
+        Toast.makeText(
+            this,
+            if (printState.studyMedium == StudyMedium.ENGLISH) "✂️ Reading selected area with OCR..." else "✂️ चुने गए हिस्से का OCR हो रहा है...",
+            Toast.LENGTH_SHORT
+        ).show()
+
+        val fullBmp = Bitmap.createBitmap(fullW, fullH, Bitmap.Config.ARGB_8888)
+        val canvas = Canvas(fullBmp)
+        rootView.draw(canvas)
+        val cropped = try {
+            Bitmap.createBitmap(fullBmp, l, t, cw, ch)
+        } catch (ex: Exception) {
+            Log.e("MainActivity", "Crop bitmap creation failed", ex)
+            if (!fullBmp.isRecycled) fullBmp.recycle()
+            showActionError("Could not crop selected screen area.")
+            return
+        }
+        if (!fullBmp.isRecycled) fullBmp.recycle()
+
+        val preferUrdu = (activeSubjectSummary?.id == "urdu" || activeLanguageSubject.prefValue == "urdu") &&
+            UrduOcrHelper.isUrduModelReady(this)
+        pendingOcrCallbackId = "screen_crop_tutor"
+
+        lifecycleScope.launch {
+            try {
+                val text = if (preferUrdu) {
+                    UrduOcrHelper.recognizeUrduFromBitmap(this@MainActivity, cropped)
+                } else {
+                    MlKitOcrHelper.recognizeFromBitmap(cropped)
+                }
+                deliverOcrRecognizedText(text)
+            } catch (ex: Exception) {
+                Log.e("MainActivity", "Cropped screen area OCR failed", ex)
+                showActionError("Could not read text from the selected screen area.")
+            } finally {
+                if (!cropped.isRecycled) cropped.recycle()
+            }
+        }
+    }
+
+    private inner class ScreenCropOverlayView(context: Context) : View(context) {
+        private val dp = context.resources.displayMetrics.density
+        private val minBoxPx = 88f * dp
+        private val touchSlopHandle = 26f * dp
+        private val cropRect = RectF()
+        private var initialized = false
+        private var activeHandle = 0 // 0=none, 1=move, 2=tl, 3=tr, 4=bl, 5=br, 6=top, 7=bottom, 8=left, 9=right
+        private var lastX = 0f
+        private var lastY = 0f
+
+        private val shadePaint = Paint().apply {
+            color = Color.argb(155, 2, 6, 23)
+            style = Paint.Style.FILL
+        }
+        private val borderPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
+            color = Color.parseColor("#38BDF8")
+            style = Paint.Style.STROKE
+            strokeWidth = 2.5f * dp
+        }
+        private val gridPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
+            color = Color.argb(95, 255, 255, 255)
+            style = Paint.Style.STROKE
+            strokeWidth = 1f * dp
+        }
+        private val handleFillPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
+            color = Color.WHITE
+            style = Paint.Style.FILL
+        }
+        private val handleStrokePaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
+            color = Color.parseColor("#0F766E")
+            style = Paint.Style.STROKE
+            strokeWidth = 2.2f * dp
+        }
+
+        override fun onSizeChanged(w: Int, h: Int, oldw: Int, oldh: Int) {
+            super.onSizeChanged(w, h, oldw, oldh)
+            if (!initialized && w > 0 && h > 0) {
+                cropRect.set(w * 0.12f, h * 0.24f, w * 0.88f, h * 0.56f)
+                initialized = true
+            }
+        }
+
+        fun getNormalizedSelection(): RectF {
+            val w = width.coerceAtLeast(1).toFloat()
+            val h = height.coerceAtLeast(1).toFloat()
+            return RectF(
+                (cropRect.left / w).coerceIn(0f, 1f),
+                (cropRect.top / h).coerceIn(0f, 1f),
+                (cropRect.right / w).coerceIn(0f, 1f),
+                (cropRect.bottom / h).coerceIn(0f, 1f)
+            )
+        }
+
+        override fun onDraw(canvas: Canvas) {
+            super.onDraw(canvas)
+            val w = width.toFloat()
+            val h = height.toFloat()
+            if (w <= 0f || h <= 0f) return
+
+            // 4 dimmed regions around the clear crop selection
+            canvas.drawRect(0f, 0f, w, cropRect.top, shadePaint)
+            canvas.drawRect(0f, cropRect.bottom, w, h, shadePaint)
+            canvas.drawRect(0f, cropRect.top, cropRect.left, cropRect.bottom, shadePaint)
+            canvas.drawRect(cropRect.right, cropRect.top, w, cropRect.bottom, shadePaint)
+
+            // Subtle rule-of-thirds guides inside selection
+            val thirdW = cropRect.width() / 3f
+            val thirdH = cropRect.height() / 3f
+            canvas.drawLine(cropRect.left + thirdW, cropRect.top, cropRect.left + thirdW, cropRect.bottom, gridPaint)
+            canvas.drawLine(cropRect.left + thirdW * 2f, cropRect.top, cropRect.left + thirdW * 2f, cropRect.bottom, gridPaint)
+            canvas.drawLine(cropRect.left, cropRect.top + thirdH, cropRect.right, cropRect.top + thirdH, gridPaint)
+            canvas.drawLine(cropRect.left, cropRect.top + thirdH * 2f, cropRect.right, cropRect.top + thirdH * 2f, gridPaint)
+
+            // Crisp border
+            canvas.drawRect(cropRect, borderPaint)
+
+            // 8 drag handles (4 corners + 4 mid-edges)
+            val rCorner = 9f * dp
+            val rEdge = 6.5f * dp
+            val cx = cropRect.centerX()
+            val cy = cropRect.centerY()
+            val corners = arrayOf(
+                cropRect.left to cropRect.top,
+                cropRect.right to cropRect.top,
+                cropRect.left to cropRect.bottom,
+                cropRect.right to cropRect.bottom
+            )
+            corners.forEach { (px, py) ->
+                canvas.drawCircle(px, py, rCorner, handleFillPaint)
+                canvas.drawCircle(px, py, rCorner, handleStrokePaint)
+            }
+            val edges = arrayOf(
+                cx to cropRect.top,
+                cx to cropRect.bottom,
+                cropRect.left to cy,
+                cropRect.right to cy
+            )
+            edges.forEach { (px, py) ->
+                canvas.drawCircle(px, py, rEdge, handleFillPaint)
+                canvas.drawCircle(px, py, rEdge, handleStrokePaint)
+            }
+        }
+
+        @SuppressLint("ClickableViewAccessibility")
+        override fun onTouchEvent(event: MotionEvent): Boolean {
+            val x = event.x
+            val y = event.y
+            when (event.actionMasked) {
+                MotionEvent.ACTION_DOWN -> {
+                    lastX = x
+                    lastY = y
+                    activeHandle = hitTestHandle(x, y)
+                    return activeHandle != 0
+                }
+                MotionEvent.ACTION_MOVE -> {
+                    if (activeHandle == 0) return false
+                    val dx = x - lastX
+                    val dy = y - lastY
+                    lastX = x
+                    lastY = y
+                    applyDrag(dx, dy)
+                    invalidate()
+                    return true
+                }
+                MotionEvent.ACTION_UP, MotionEvent.ACTION_CANCEL -> {
+                    activeHandle = 0
+                    return true
+                }
+            }
+            return super.onTouchEvent(event)
+        }
+
+        private fun dist(ax: Float, ay: Float, bx: Float, by: Float): Float {
+            return kotlin.math.hypot((ax - bx).toDouble(), (ay - by).toDouble()).toFloat()
+        }
+
+        private fun hitTestHandle(x: Float, y: Float): Int {
+            val cx = cropRect.centerX()
+            val cy = cropRect.centerY()
+            if (dist(x, y, cropRect.left, cropRect.top) <= touchSlopHandle) return 2
+            if (dist(x, y, cropRect.right, cropRect.top) <= touchSlopHandle) return 3
+            if (dist(x, y, cropRect.left, cropRect.bottom) <= touchSlopHandle) return 4
+            if (dist(x, y, cropRect.right, cropRect.bottom) <= touchSlopHandle) return 5
+            if (dist(x, y, cx, cropRect.top) <= touchSlopHandle) return 6
+            if (dist(x, y, cx, cropRect.bottom) <= touchSlopHandle) return 7
+            if (dist(x, y, cropRect.left, cy) <= touchSlopHandle) return 8
+            if (dist(x, y, cropRect.right, cy) <= touchSlopHandle) return 9
+            if (cropRect.contains(x, y)) return 1
+            return 0
+        }
+
+        private fun applyDrag(dx: Float, dy: Float) {
+            val maxW = width.toFloat()
+            val maxH = height.toFloat()
+            when (activeHandle) {
+                1 -> {
+                    val rw = cropRect.width()
+                    val rh = cropRect.height()
+                    val nl = (cropRect.left + dx).coerceIn(0f, (maxW - rw).coerceAtLeast(0f))
+                    val nt = (cropRect.top + dy).coerceIn(0f, (maxH - rh).coerceAtLeast(0f))
+                    cropRect.set(nl, nt, nl + rw, nt + rh)
+                }
+                2 -> {
+                    cropRect.left = (cropRect.left + dx).coerceIn(0f, cropRect.right - minBoxPx)
+                    cropRect.top = (cropRect.top + dy).coerceIn(0f, cropRect.bottom - minBoxPx)
+                }
+                3 -> {
+                    cropRect.right = (cropRect.right + dx).coerceIn(cropRect.left + minBoxPx, maxW)
+                    cropRect.top = (cropRect.top + dy).coerceIn(0f, cropRect.bottom - minBoxPx)
+                }
+                4 -> {
+                    cropRect.left = (cropRect.left + dx).coerceIn(0f, cropRect.right - minBoxPx)
+                    cropRect.bottom = (cropRect.bottom + dy).coerceIn(cropRect.top + minBoxPx, maxH)
+                }
+                5 -> {
+                    cropRect.right = (cropRect.right + dx).coerceIn(cropRect.left + minBoxPx, maxW)
+                    cropRect.bottom = (cropRect.bottom + dy).coerceIn(cropRect.top + minBoxPx, maxH)
+                }
+                6 -> cropRect.top = (cropRect.top + dy).coerceIn(0f, cropRect.bottom - minBoxPx)
+                7 -> cropRect.bottom = (cropRect.bottom + dy).coerceIn(cropRect.top + minBoxPx, maxH)
+                8 -> cropRect.left = (cropRect.left + dx).coerceIn(0f, cropRect.right - minBoxPx)
+                9 -> cropRect.right = (cropRect.right + dx).coerceIn(cropRect.left + minBoxPx, maxW)
+            }
+        }
     }
 
     private fun registerEbookDownloadReceiver() {
@@ -6234,6 +7119,7 @@ class MainActivity : AppCompatActivity() {
 
     companion object {
         const val ACTION_TRIGGER_TUTOR_OCR = "com.bseb.revisionnotes.action.TRIGGER_TUTOR_OCR"
+        const val ACTION_SELECT_SCREEN_AREA = "com.bseb.revisionnotes.action.SELECT_SCREEN_AREA"
         private const val KEY_RENDERER_RECOVERY_ATTEMPTS = "renderer_recovery_attempts"
         private const val MAX_DIAGRAM_IMAGE_BYTES = 8 * 1024 * 1024
     }

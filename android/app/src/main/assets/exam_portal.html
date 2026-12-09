@@ -2076,8 +2076,8 @@
     .scope-chip-pill { display: inline-flex; align-items: center; gap: 4px; padding: 3px 7px; border-radius: 6px; border: 1px solid var(--border); background: var(--card); color: var(--ink); font-size: 10.6px; font-weight: 700; }
 
     /* Draggable & Resizable Floating AI Explainer ("Aasan Bhasha Tutor") */
-    .fai-bubble { position: fixed; right: 14px; bottom: 16px; z-index: 950; width: 48px; height: 48px; border-radius: 50%; border: 2px solid rgba(255,255,255,0.34); background: var(--brand); color: #fff; font-size: 21px; display: inline-flex; align-items: center; justify-content: center; box-shadow: 0 8px 20px rgba(0,0,0,0.24); cursor: grab; touch-action: none; user-select: none; }
-    .fai-panel { position: fixed; right: 12px; bottom: 14px; z-index: 960; width: min(348px, calc(100vw - 24px)); max-height: min(76vh, 520px); display: flex; flex-direction: column; border-radius: 15px; border: 1.5px solid var(--border); background: var(--card); color: var(--ink); box-shadow: 0 14px 36px rgba(0,0,0,0.28); overflow: hidden; }
+    .fai-bubble { position: fixed; right: 14px; bottom: 16px; z-index: 1200; width: 48px; height: 48px; border-radius: 50%; border: 2px solid rgba(255,255,255,0.34); background: var(--brand); color: #fff; font-size: 21px; display: inline-flex; align-items: center; justify-content: center; box-shadow: 0 8px 20px rgba(0,0,0,0.24); cursor: grab; touch-action: none; user-select: none; }
+    .fai-panel { position: fixed; right: 12px; bottom: 14px; z-index: 1210; width: min(348px, calc(100vw - 24px)); max-height: min(76vh, 520px); display: flex; flex-direction: column; border-radius: 15px; border: 1.5px solid var(--border); background: var(--card); color: var(--ink); box-shadow: 0 14px 36px rgba(0,0,0,0.28); overflow: hidden; }
     .fai-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 9px 11px; background: var(--brand); color: #fff; cursor: grab; touch-action: none; user-select: none; }
     html[data-theme="high-contrast"] .fai-head, html[data-theme="high-contrast"] .fai-bubble { color: #000; }
     html[data-theme="high-contrast"] .fai-hbtn { color: #000; border-color: rgba(0,0,0,0.35); background: rgba(0,0,0,0.12); }
@@ -2484,6 +2484,32 @@
       font-size: 11.4px;
       font-variant-numeric: tabular-nums;
     }
+
+    /* Interactive Screen-Area Crop Selector Overlay */
+    .screen-crop-overlay { position: fixed; inset: 0; z-index: 2000; user-select: none; touch-action: none; overflow: hidden; }
+    .screen-crop-shade { position: fixed; background: rgba(10, 15, 28, 0.58); pointer-events: auto; }
+    .screen-crop-box { position: fixed; border: 2px solid #38BDF8; border-radius: 6px; box-shadow: 0 0 0 1px rgba(255,255,255,0.9), 0 10px 28px rgba(0,0,0,0.35); background: transparent; cursor: move; touch-action: none; box-sizing: border-box; }
+    html[data-theme="high-contrast"] .screen-crop-box { border-color: #FACC15; }
+    .screen-crop-grid-h1, .screen-crop-grid-h2, .screen-crop-grid-v1, .screen-crop-grid-v2 { position: absolute; pointer-events: none; background: rgba(255,255,255,0.28); }
+    .screen-crop-grid-h1 { left: 0; right: 0; top: 33.33%; height: 1px; }
+    .screen-crop-grid-h2 { left: 0; right: 0; top: 66.66%; height: 1px; }
+    .screen-crop-grid-v1 { top: 0; bottom: 0; left: 33.33%; width: 1px; }
+    .screen-crop-grid-v2 { top: 0; bottom: 0; left: 66.66%; width: 1px; }
+    .screen-crop-handle { position: absolute; width: 24px; height: 24px; display: flex; align-items: center; justify-content: center; touch-action: none; }
+    .screen-crop-handle::after { content: ''; width: 12px; height: 12px; border-radius: 3px; background: #fff; border: 2px solid #0284C7; box-shadow: 0 2px 6px rgba(0,0,0,0.35); }
+    html[data-theme="high-contrast"] .screen-crop-handle::after { border-color: #000; background: #FACC15; }
+    .screen-crop-handle[data-handle="nw"] { left: -12px; top: -12px; cursor: nwse-resize; }
+    .screen-crop-handle[data-handle="ne"] { right: -12px; top: -12px; cursor: nesw-resize; }
+    .screen-crop-handle[data-handle="sw"] { left: -12px; bottom: -12px; cursor: nesw-resize; }
+    .screen-crop-handle[data-handle="se"] { right: -12px; bottom: -12px; cursor: nwse-resize; }
+    .screen-crop-handle[data-handle="n"] { left: 50%; top: -12px; transform: translateX(-50%); cursor: ns-resize; }
+    .screen-crop-handle[data-handle="s"] { left: 50%; bottom: -12px; transform: translateX(-50%); cursor: ns-resize; }
+    .screen-crop-handle[data-handle="w"] { top: 50%; left: -12px; transform: translateY(-50%); cursor: ew-resize; }
+    .screen-crop-handle[data-handle="e"] { top: 50%; right: -12px; transform: translateY(-50%); cursor: ew-resize; }
+    .screen-crop-hint { position: fixed; top: 10px; left: 50%; transform: translateX(-50%); max-width: calc(100vw - 20px); padding: 6px 12px; border-radius: 10px; background: var(--card); color: var(--ink); border: 1px solid var(--border); box-shadow: 0 8px 24px rgba(0,0,0,0.32); font-size: 11.8px; font-weight: 700; font-variant-numeric: tabular-nums; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; z-index: 2005; }
+    .screen-crop-toolbar { position: fixed; left: 50%; bottom: 14px; transform: translateX(-50%); max-width: calc(100vw - 18px); padding: 7px 9px; border-radius: 12px; background: var(--card); color: var(--ink); border: 1px solid var(--border); box-shadow: 0 12px 32px rgba(0,0,0,0.36); display: flex; align-items: center; gap: 8px; z-index: 2005; }
+    .omr-drawer-backdrop { z-index: 1450; }
+    .portal-modal-backdrop { z-index: 1450; }
   </style>
 </head>
 <body>
@@ -5687,14 +5713,22 @@
         } catch (e) {}
         return `
           <div class="subhdr-quick-actions">
-            <button type="button" class="subhdr-icon-btn" data-quick-open-notices="1" aria-label="${t('Official BSEB 2027 Notices', 'आधिकारिक BSEB 2027 सूचनाएँ')}">
-              🔔${unread > 0 ? `<span class="subhdr-badge">${unread > 9 ? '9+' : unread}</span>` : ''}
+            <button type="button" class="subhdr-icon-btn" data-quick-open-drawer="1" aria-label="${t('Open Navigation Menu', 'नेविगेशन मेन्यू खोलें')}">
+              ☰${unread > 0 ? `<span class="subhdr-badge">${unread > 9 ? '9+' : unread}</span>` : ''}
             </button>
-            <button type="button" class="subhdr-icon-btn" data-quick-open-settings="1" aria-label="${t('Settings', 'सेटिंग्स')}">⚙</button>
           </div>`;
       }
 
       function bindSubHeaderQuickActions() {
+        document.querySelectorAll('[data-quick-open-drawer]').forEach(btn => {
+          btn.onclick = function () {
+            if (window.AndroidBridge && typeof window.AndroidBridge.openNavigationDrawer === 'function') {
+              window.AndroidBridge.openNavigationDrawer();
+            } else if (window.AndroidBridge && typeof window.AndroidBridge.openSettings === 'function') {
+              window.AndroidBridge.openSettings();
+            }
+          };
+        });
         document.querySelectorAll('[data-quick-open-notices]').forEach(btn => {
           btn.onclick = function () {
             if (window.AndroidBridge && typeof window.AndroidBridge.openNotices === 'function') {
@@ -10658,11 +10692,12 @@
               '</div>' +
               '<div class="fai-body">' +
                 '<input type="file" id="faiWebOcrFile" accept="image/*" capture="environment" style="display:none;" />' +
-                '<textarea class="fai-input' + (isInpUr ? ' rtl-urdu' : '') + '" id="faiInput" dir="' + (isInpUr ? 'rtl' : 'ltr') + '"' + (isInpUr ? ' lang="ur"' : '') + ' placeholder="' + (isEn ? 'Type/paste question or tap 📷 OCR Scan / ✂️ Grab Text...' : 'कोई सूत्र/प्रश्न लिखें या 📷 OCR Scan / ✂️ टेक्स्ट लें दबाएँ...') + '">' + esc(fai.input) + '</textarea>' +
+                '<button type="button" class="fai-btn fai-btn-primary" id="faiSelectArea" style="width:100%;">✂️ ' + (isEn ? 'Select Screen Area' : 'स्क्रीन क्षेत्र चुनें (Crop & Ask)') + '</button>' +
+                '<textarea class="fai-input' + (isInpUr ? ' rtl-urdu' : '') + '" id="faiInput" dir="' + (isInpUr ? 'rtl' : 'ltr') + '"' + (isInpUr ? ' lang="ur"' : '') + ' placeholder="' + (isEn ? 'Tap ✂️ Select Screen Area, 📷 OCR Scan, or type a question...' : '✂️ स्क्रीन क्षेत्र चुनें, 📷 OCR Scan करें या प्रश्न लिखें...') + '">' + esc(fai.input) + '</textarea>' +
                 '<div class="fai-actions">' +
                   '<div class="fai-capture-row">' +
                     '<button type="button" class="fai-btn" id="faiOcr">📷 ' + (isEn ? 'OCR (Hi/En/Ur)' : 'OCR स्कैन') + '</button>' +
-                    '<button type="button" class="fai-btn" id="faiGrab">✂️ ' + (isEn ? 'Grab Text' : 'टेक्स्ट लें') + '</button>' +
+                    '<button type="button" class="fai-btn" id="faiGrab">📋 ' + (isEn ? 'Grab Text' : 'टेक्स्ट लें') + '</button>' +
                   '</div>' +
                   '<div class="fai-capture-row">' +
                     '<button type="button" class="fai-btn" id="faiListen">' + (isSpeakingFai ? '⏹ ' + (isEn ? 'Stop' : 'रोकें') : '🔊 ' + (isEn ? 'Listen / सुनें' : 'सुनें')) + '</button>' +
@@ -10673,7 +10708,7 @@
                   '</button>' +
                 '</div>' +
                 (fai.status ? '<div class="fai-status">' + esc(fai.status) + '</div>' : '') +
-                '<div class="fai-output' + (isOutUr ? ' rtl-urdu' : '') + '" dir="' + (isOutUr ? 'rtl' : 'ltr') + '"' + (isOutUr ? ' lang="ur"' : '') + '>' + esc(fai.output || (isEn ? 'Tap 📷 OCR Scan (Hindi/English/Urdu) or ✂️ Grab Text, then tap 💡 Aasan Bhasha Mein Samjhao.' : '📷 OCR Scan (हिंदी/English/उर्दू) करें या ✂️ टेक्स्ट लें दबाएँ, फिर 💡 आसान भाषा में समझाओ दबाएँ।')) + '</div>' +
+                '<div class="fai-output' + (isOutUr ? ' rtl-urdu' : '') + '" dir="' + (isOutUr ? 'rtl' : 'ltr') + '"' + (isOutUr ? ' lang="ur"' : '') + '>' + esc(fai.output || (isEn ? 'Tap ✂️ Select Screen Area to crop any question/formula right on screen and get an instant Aasan Bhasha explanation.' : 'स्क्रीन पर किसी भी सूत्र या प्रश्न को चुनने के लिए ✂️ स्क्रीन क्षेत्र चुनें दबाएँ और तुरंत आसान भाषा में समझें।')) + '</div>' +
               '</div>' +
               '<div class="fai-footer">' +
                 '<span>' + (isEn ? 'Drag header · ↘ resize' : 'हेडर से मूव · ↘ आकार') + ' (' + Math.round(curOpacity * 100) + '%)</span>' +
@@ -10681,11 +10716,234 @@
               '</div>' +
             '</section>';
 
+          function runFaiExplainNow() {
+            const q = String(fai.input || '').trim();
+            if (!q) {
+              fai.status = isEn ? 'Enter or scan text first.' : 'पहले टेक्स्ट लिखें या स्कैन करें।';
+              renderFai();
+              return;
+            }
+            const reqLang = containsUrduScript(q) ? 'ur' : studyMedium;
+            if (window.AndroidBridge && typeof window.AndroidBridge.explainInAasanBhasha === 'function') {
+              fai.busy = true;
+              fai.status = isEn ? 'Generating simple explanation...' : 'आसान भाषा में उत्तर तैयार हो रहा है...';
+              renderFai();
+              try {
+                const res = window.AndroidBridge.explainInAasanBhasha(q, reqLang, 'portal_' + Date.now());
+                if (res && res !== 'PENDING') {
+                  fai.busy = false;
+                  fai.output = res;
+                  renderFai();
+                }
+                return;
+              } catch (e) { fai.busy = false; }
+            }
+            fai.busy = false;
+            fai.output = simplifyOfflinePortal(q);
+            fai.status = isEn ? '✓ Explained in Aasan Bhasha' : '✓ आसान भाषा में समझाया गया';
+            renderFai();
+          }
+
+          function extractPortalRectText(rect) {
+            const left = rect.x, top = rect.y, right = rect.x + rect.w, bottom = rect.y + rect.h;
+            function hits(r) {
+              if (!r || r.width <= 0 || r.height <= 0) return false;
+              const ow = Math.min(right, r.right) - Math.max(left, r.left);
+              const oh = Math.min(bottom, r.bottom) - Math.max(top, r.top);
+              if (ow <= 0 || oh <= 0) return false;
+              const minA = Math.max(1, Math.min(r.width * r.height, rect.w * rect.h));
+              return (ow * oh >= minA * 0.25) || (ow >= 6 && oh >= 6);
+            }
+            const frags = [];
+            const rootNode = document.getElementById('app') || document.body;
+            const walker = document.createTreeWalker(rootNode, NodeFilter.SHOW_TEXT);
+            const range = document.createRange();
+            let node = walker.nextNode();
+            while (node) {
+              const raw = node.textContent || '';
+              if (raw.trim()) {
+                const par = node.parentElement;
+                if (par && !par.closest('.screen-crop-overlay, .fai-panel, .fai-bubble, script, style')) {
+                  const st = window.getComputedStyle(par);
+                  if (st.display !== 'none' && st.visibility !== 'hidden') {
+                    range.selectNodeContents(node);
+                    const fr = range.getBoundingClientRect();
+                    if (hits(fr)) {
+                      if (fr.left >= left - 4 && fr.right <= right + 4 && fr.top >= top - 4 && fr.bottom <= bottom + 4) {
+                        frags.push({ text: raw.replace(/\s+/g, ' ').trim(), top: fr.top, left: fr.left });
+                      } else {
+                        const tokRe = /\S+/g;
+                        let m = tokRe.exec(raw);
+                        const words = [];
+                        let ft = fr.top, fl = fr.left;
+                        while (m) {
+                          range.setStart(node, m.index);
+                          range.setEnd(node, m.index + m[0].length);
+                          const wr = range.getBoundingClientRect();
+                          if (hits(wr)) {
+                            if (!words.length) { ft = wr.top; fl = wr.left; }
+                            words.push(m[0]);
+                          }
+                          m = tokRe.exec(raw);
+                        }
+                        if (words.length) frags.push({ text: words.join(' '), top: ft, left: fl });
+                      }
+                    }
+                  }
+                }
+              }
+              node = walker.nextNode();
+            }
+            if (!frags.length) return '';
+            const isUr = containsUrduScript(frags.map(f => f.text).join(' '));
+            frags.sort(function (a, b) {
+              if (Math.abs(a.top - b.top) > 10) return a.top - b.top;
+              return isUr ? b.left - a.left : a.left - b.left;
+            });
+            const lines = [];
+            let cur = [];
+            let lt = frags[0].top;
+            for (let i = 0; i < frags.length; i++) {
+              if (Math.abs(frags[i].top - lt) > 12) {
+                if (cur.length) lines.push(cur.join(' '));
+                cur = [frags[i].text];
+                lt = frags[i].top;
+              } else {
+                cur.push(frags[i].text);
+              }
+            }
+            if (cur.length) lines.push(cur.join(' '));
+            return lines.join('\n').trim().slice(0, 1400);
+          }
+
+          function openPortalScreenCropOverlay() {
+            const existing = document.getElementById('portalScreenCropOverlay');
+            if (existing) existing.remove();
+            const vw = window.innerWidth || 360;
+            const vh = window.innerHeight || 640;
+            const crop = {
+              w: Math.round(Math.min(Math.max(vw * 0.78, 210), vw - 28)),
+              h: Math.round(Math.min(Math.max(vh * 0.28, 124), vh - 150)),
+              x: 0,
+              y: 0
+            };
+            crop.x = Math.round((vw - crop.w) / 2);
+            crop.y = Math.round(Math.max(64, (vh - crop.h) / 2 - 20));
+
+            const panelEl = document.getElementById('faiPanel');
+            if (panelEl) panelEl.style.display = 'none';
+
+            const ov = document.createElement('div');
+            ov.id = 'portalScreenCropOverlay';
+            ov.className = 'screen-crop-overlay';
+            ov.innerHTML =
+              '<div class="screen-crop-shade" data-cs="top"></div>' +
+              '<div class="screen-crop-shade" data-cs="bottom"></div>' +
+              '<div class="screen-crop-shade" data-cs="left"></div>' +
+              '<div class="screen-crop-shade" data-cs="right"></div>' +
+              '<div class="screen-crop-hint">✂️ ' + (isEn ? 'Drag box or handles to frame text' : 'टेक्स्ट चुनने के लिए बॉक्स या कोने खींचें') + ' · <span id="pCropDims"></span></div>' +
+              '<div class="screen-crop-box" id="pCropBox">' +
+                '<div class="screen-crop-grid-h1"></div><div class="screen-crop-grid-h2"></div><div class="screen-crop-grid-v1"></div><div class="screen-crop-grid-v2"></div>' +
+                '<div class="screen-crop-handle" data-handle="nw"></div><div class="screen-crop-handle" data-handle="ne"></div>' +
+                '<div class="screen-crop-handle" data-handle="sw"></div><div class="screen-crop-handle" data-handle="se"></div>' +
+                '<div class="screen-crop-handle" data-handle="n"></div><div class="screen-crop-handle" data-handle="s"></div>' +
+                '<div class="screen-crop-handle" data-handle="w"></div><div class="screen-crop-handle" data-handle="e"></div>' +
+              '</div>' +
+              '<div class="screen-crop-toolbar">' +
+                '<button type="button" class="fai-btn" id="pCropCancel">' + (isEn ? 'Cancel' : 'रद्द करें') + '</button>' +
+                '<button type="button" class="fai-btn fai-btn-primary" id="pCropConfirm">✓ ' + (isEn ? 'Ask AI About Selection' : 'चयनित भाग AI से पूछें') + '</button>' +
+              '</div>';
+            document.body.appendChild(ov);
+
+            const box = ov.querySelector('#pCropBox');
+            const dims = ov.querySelector('#pCropDims');
+            const shT = ov.querySelector('[data-cs="top"]');
+            const shB = ov.querySelector('[data-cs="bottom"]');
+            const shL = ov.querySelector('[data-cs="left"]');
+            const shR = ov.querySelector('[data-cs="right"]');
+
+            function sync() {
+              const curVw = window.innerWidth || 360;
+              const curVh = window.innerHeight || 640;
+              box.style.left = crop.x + 'px';
+              box.style.top = crop.y + 'px';
+              box.style.width = crop.w + 'px';
+              box.style.height = crop.h + 'px';
+              shT.style.cssText = 'left:0;top:0;width:100vw;height:' + Math.max(0, crop.y) + 'px;';
+              shB.style.cssText = 'left:0;top:' + Math.min(curVh, crop.y + crop.h) + 'px;width:100vw;height:' + Math.max(0, curVh - (crop.y + crop.h)) + 'px;';
+              shL.style.cssText = 'left:0;top:' + crop.y + 'px;width:' + Math.max(0, crop.x) + 'px;height:' + Math.max(0, crop.h) + 'px;';
+              shR.style.cssText = 'left:' + Math.min(curVw, crop.x + crop.w) + 'px;top:' + crop.y + 'px;width:' + Math.max(0, curVw - (crop.x + crop.w)) + 'px;height:' + Math.max(0, crop.h) + 'px;';
+              dims.textContent = Math.round(crop.w) + ' × ' + Math.round(crop.h) + ' px';
+            }
+            sync();
+
+            let mode = '', sx = 0, sy = 0, orig = null;
+            box.addEventListener('pointerdown', function (ev) {
+              const hEl = ev.target && ev.target.closest ? ev.target.closest('[data-handle]') : null;
+              mode = (hEl && hEl.getAttribute('data-handle')) || 'move';
+              sx = ev.clientX; sy = ev.clientY;
+              orig = { x: crop.x, y: crop.y, w: crop.w, h: crop.h };
+              try { box.setPointerCapture(ev.pointerId); } catch (_e) {}
+              ev.preventDefault();
+            });
+            box.addEventListener('pointermove', function (ev) {
+              if (!mode || !orig) return;
+              const dx = ev.clientX - sx, dy = ev.clientY - sy;
+              const curVw = window.innerWidth || 360, curVh = window.innerHeight || 640;
+              const minW = 70, minH = 42, pad = 8;
+              let nx = orig.x, ny = orig.y, nw = orig.w, nh = orig.h;
+              if (mode === 'move') {
+                nx = Math.max(pad, Math.min(curVw - nw - pad, orig.x + dx));
+                ny = Math.max(pad, Math.min(curVh - nh - pad, orig.y + dy));
+              } else {
+                if (mode.indexOf('e') !== -1) nw = Math.max(minW, Math.min(curVw - orig.x - pad, orig.w + dx));
+                if (mode.indexOf('s') !== -1) nh = Math.max(minH, Math.min(curVh - orig.y - pad, orig.h + dy));
+                if (mode.indexOf('w') !== -1) { nx = Math.max(pad, Math.min(orig.x + orig.w - minW, orig.x + dx)); nw = orig.x + orig.w - nx; }
+                if (mode.indexOf('n') !== -1) { ny = Math.max(pad, Math.min(orig.y + orig.h - minH, orig.y + dy)); nh = orig.y + orig.h - ny; }
+              }
+              crop.x = Math.round(nx); crop.y = Math.round(ny); crop.w = Math.round(nw); crop.h = Math.round(nh);
+              sync();
+            });
+            box.addEventListener('pointerup', function () { mode = ''; });
+            box.addEventListener('pointercancel', function () { mode = ''; });
+
+            ov.querySelector('#pCropCancel').onclick = function () {
+              ov.remove();
+              renderFai();
+            };
+            ov.querySelector('#pCropConfirm').onclick = function () {
+              const curVw = Math.max(1, window.innerWidth || 360);
+              const curVh = Math.max(1, window.innerHeight || 640);
+              const extracted = extractPortalRectText(crop);
+              ov.remove();
+              fai.open = true;
+              fai.minimized = false;
+              if (extracted) {
+                fai.input = extracted;
+                fai.status = isEn ? '✓ Cropped area extracted — explaining...' : '✓ चयनित क्षेत्र निकाला गया — समझाया जा रहा है...';
+                runFaiExplainNow();
+                return;
+              }
+              if (window.AndroidBridge && typeof window.AndroidBridge.captureScreenAreaOcr === 'function') {
+                fai.status = isEn ? '🔍 Running ML Kit / Urdu OCR on selected area...' : '🔍 चयनित भाग पर ML Kit / उर्दू OCR चल रहा है...';
+                renderFai();
+                try {
+                  window.AndroidBridge.captureScreenAreaOcr(crop.x / curVw, crop.y / curVh, crop.w / curVw, crop.h / curVh);
+                  return;
+                } catch (_e) {}
+              }
+              fai.status = isEn ? 'No text found inside selection. Frame text or use 📷 OCR.' : 'इस भाग में टेक्स्ट नहीं मिला। कृपया टेक्स्ट फ्रेम करें या 📷 OCR उपयोग करें।';
+              renderFai();
+            };
+          }
+
           const panelNode = document.getElementById('faiPanel');
           bindDrag(document.getElementById('faiHead'), panelNode, false);
           bindResize(document.getElementById('faiResize'), panelNode);
           const inp = document.getElementById('faiInput');
           if (inp) inp.addEventListener('input', function () { fai.input = inp.value; });
+          const selectAreaBtn = document.getElementById('faiSelectArea');
+          if (selectAreaBtn) selectAreaBtn.addEventListener('click', openPortalScreenCropOverlay);
           const opBtn = document.getElementById('faiOpacity');
           if (opBtn) opBtn.addEventListener('click', function () { fai.opacityIdx = (fai.opacityIdx + 1) % opacitySteps.length; renderFai(); });
           const minBtn = document.getElementById('faiMin');
@@ -10783,34 +11041,9 @@
           }
           const expBtn = document.getElementById('faiExplain');
           if (expBtn) {
-            expBtn.addEventListener('click', function () {
-              const q = String(fai.input || '').trim();
-              if (!q) {
-                fai.status = isEn ? 'Enter or scan text first.' : 'पहले टेक्स्ट लिखें या स्कैन करें।';
-                renderFai();
-                return;
-              }
-              const reqLang = containsUrduScript(q) ? 'ur' : studyMedium;
-              if (window.AndroidBridge && typeof window.AndroidBridge.explainInAasanBhasha === 'function') {
-                fai.busy = true;
-                fai.status = isEn ? 'Generating simple explanation...' : 'आसान भाषा में उत्तर तैयार हो रहा है...';
-                renderFai();
-                try {
-                  const res = window.AndroidBridge.explainInAasanBhasha(q, reqLang, 'portal_' + Date.now());
-                  if (res && res !== 'PENDING') {
-                    fai.busy = false;
-                    fai.output = res;
-                    renderFai();
-                  }
-                  return;
-                } catch (e) { fai.busy = false; }
-              }
-              fai.busy = false;
-              fai.output = simplifyOfflinePortal(q);
-              fai.status = isEn ? '✓ Explained in Aasan Bhasha' : '✓ आसान भाषा में समझाया गया';
-              renderFai();
-            });
+            expBtn.addEventListener('click', runFaiExplainNow);
           }
+          window.__faiExplainNow = runFaiExplainNow;
         }
 
         const prevOcrCb = window.onNativeOcrResult;
@@ -10859,7 +11092,7 @@
               }
             }
           }
-          if (callbackId === 'floating_tutor' || !callbackId) {
+          if (callbackId === 'screen_crop_tutor' || callbackId === 'floating_tutor' || !callbackId) {
             fai.open = true;
             fai.minimized = false;
             fai.input = cleaned;
@@ -10867,6 +11100,9 @@
               ? (containsUrduScript(fai.input) ? '✓ Urdu (RTL) OCR Text Ready' : '✓ OCR Text Ready (Hindi / English / Urdu)')
               : 'No text recognized.';
             renderFai();
+            if (callbackId === 'screen_crop_tutor' && cleaned && typeof window.__faiExplainNow === 'function') {
+              window.__faiExplainNow();
+            }
             return;
           }
           if (typeof prevOcrCb === 'function') prevOcrCb(callbackId, text);

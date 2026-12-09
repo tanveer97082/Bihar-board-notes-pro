@@ -8,7 +8,7 @@
     android:fitsSystemWindows="false"
     android:orientation="vertical">
 
-    <!-- Ultra-Clean 46dp Top App Bar: App Brand Title left, Settings right ONLY -->
+    <!-- Ultra-Clean 46dp Personalized Top App Bar: ☰ Navigation Drawer + User's Name -->
     <LinearLayout
         android:id="@+id/topAppBar"
         android:layout_width="match_parent"
@@ -16,40 +16,28 @@
         android:background="@color/brand_topbar"
         android:gravity="center_vertical"
         android:orientation="horizontal"
-        android:paddingStart="12dp"
+        android:paddingStart="8dp"
         android:paddingEnd="12dp">
-
-        <TextView
-            android:id="@+id/tvTopBarTitle"
-            android:layout_width="0dp"
-            android:layout_height="wrap_content"
-            android:layout_weight="1"
-            android:ellipsize="end"
-            android:maxLines="1"
-            android:text="@string/app_name"
-            android:textColor="@color/pure_white"
-            android:textSize="15.5sp"
-            android:textStyle="bold" />
 
         <FrameLayout
             android:id="@+id/noticeBellContainer"
-            android:layout_width="38dp"
-            android:layout_height="38dp"
-            android:layout_marginEnd="2dp">
+            android:layout_width="40dp"
+            android:layout_height="40dp"
+            android:layout_marginEnd="6dp">
 
             <com.google.android.material.button.MaterialButton
-                android:id="@+id/btnOpenNotices"
+                android:id="@+id/btnOpenNavDrawer"
                 style="@style/Widget.Material3.Button.TextButton"
-                android:layout_width="38dp"
-                android:layout_height="38dp"
-                android:contentDescription="Official BSEB 2027 Notices"
+                android:layout_width="40dp"
+                android:layout_height="40dp"
+                android:contentDescription="Open Navigation Drawer"
                 android:insetTop="0dp"
                 android:insetBottom="0dp"
                 android:minWidth="0dp"
                 android:padding="0dp"
-                android:text="🔔"
+                android:text="☰"
                 android:textColor="@color/pure_white"
-                android:textSize="17sp" />
+                android:textSize="20sp" />
 
             <TextView
                 android:id="@+id/tvNoticeBadge"
@@ -70,49 +58,45 @@
                 android:visibility="gone" />
         </FrameLayout>
 
+        <TextView
+            android:id="@+id/tvTopBarTitle"
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_weight="1"
+            android:ellipsize="end"
+            android:maxLines="1"
+            android:text="Tanveer"
+            android:textColor="@color/pure_white"
+            android:textSize="16sp"
+            android:textStyle="bold" />
+
+        <com.google.android.material.button.MaterialButton
+            android:id="@+id/btnOpenNotices"
+            style="@style/Widget.Material3.Button.TextButton"
+            android:layout_width="0dp"
+            android:layout_height="0dp"
+            android:visibility="gone" />
+
         <com.google.android.material.button.MaterialButton
             android:id="@+id/btnQuickThemeToggle"
             style="@style/Widget.Material3.Button.TextButton"
-            android:layout_width="36dp"
-            android:layout_height="38dp"
-            android:layout_marginEnd="2dp"
-            android:contentDescription="Switch Study Theme (Light / Sepia / High-Contrast Dark)"
-            android:insetTop="0dp"
-            android:insetBottom="0dp"
-            android:minWidth="0dp"
-            android:padding="0dp"
-            android:text="🌙"
-            android:textColor="@color/pure_white"
-            android:textSize="16sp" />
+            android:layout_width="0dp"
+            android:layout_height="0dp"
+            android:visibility="gone" />
 
         <com.google.android.material.button.MaterialButton
             android:id="@+id/btnToggleFloatingAi"
             style="@style/Widget.Material3.Button.TextButton"
-            android:layout_width="38dp"
-            android:layout_height="38dp"
-            android:layout_marginEnd="2dp"
-            android:contentDescription="Floating AI Explainer"
-            android:insetTop="0dp"
-            android:insetBottom="0dp"
-            android:minWidth="0dp"
-            android:padding="0dp"
-            android:text="🤖"
-            android:textColor="@color/pure_white"
-            android:textSize="17sp" />
+            android:layout_width="0dp"
+            android:layout_height="0dp"
+            android:visibility="gone" />
 
         <com.google.android.material.button.MaterialButton
             android:id="@+id/btnOpenSettings"
             style="@style/Widget.Material3.Button.TextButton"
-            android:layout_width="38dp"
-            android:layout_height="38dp"
-            android:contentDescription="@string/btn_settings_label"
-            android:insetTop="0dp"
-            android:insetBottom="0dp"
-            android:minWidth="0dp"
-            android:padding="0dp"
-            android:text="⚙"
-            android:textColor="@color/pure_white"
-            android:textSize="19sp" />
+            android:layout_width="0dp"
+            android:layout_height="0dp"
+            android:visibility="gone" />
     </LinearLayout>
 
     <!-- Persistent Update Ready Banner (visible across all 4 tabs whenever downloaded APK is ready) -->

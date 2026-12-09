@@ -935,6 +935,7 @@ interface StoredSettings {
   ttsSpeechRate: number;
   useHandwrittenFont: boolean;
   pyqFilterMode: PyqFilterMode;
+  studentName: string;
 }
 
 interface CustomSnapFlashcard {
@@ -1017,6 +1018,7 @@ function loadSettings(): StoredSettings {
     ttsSpeechRate: 1.0,
     useHandwrittenFont: false,
     pyqFilterMode: 'all',
+    studentName: 'Tanveer',
   };
   try {
     const raw = localStorage.getItem(PREFS_KEY);
@@ -1031,6 +1033,7 @@ function loadSettings(): StoredSettings {
     const evalMode: 'rubric' | 'small_ai' = parsed.subjectiveEvaluator === 'small_ai' ? 'small_ai' : 'rubric';
     const rawRate = Number(parsed.ttsSpeechRate);
     const ttsRate = [0.85, 1.0, 1.25].includes(rawRate) ? rawRate : 1.0;
+    const savedName = typeof parsed.studentName === 'string' ? parsed.studentName.trim().slice(0, 48) : defaults.studentName;
     return {
       ...defaults,
       ...parsed,
@@ -1041,6 +1044,7 @@ function loadSettings(): StoredSettings {
       subjectiveEvaluator: evalMode,
       floatingAiBubbleEnabled: Boolean(parsed.floatingAiBubbleEnabled),
       ttsSpeechRate: ttsRate,
+      studentName: savedName,
       enabledSubjects: sanitizeEnabledSubjects(parsed.enabledSubjects, lang),
     };
   } catch {
@@ -1193,6 +1197,15 @@ const state = {
   floatingAiPos: null as null | { x: number; y: number },
   floatingAiSize: null as null | { w: number; h: number },
   floatingAiOpacityIdx: 0,
+  navDrawerOpen: false,
+  navDrawerBookmarksOpen: false,
+  screenCrop: {
+    active: false,
+    x: 24,
+    y: 120,
+    w: 280,
+    h: 180,
+  },
   ttsPlaying: false,
   ttsActiveSource: '' as string,
   notesAudioBarOpen: false,
@@ -2530,16 +2543,18 @@ function cycleStudyReadingTheme(): void {
   renderApp();
 }
 
+function getDisplayStudentName(): string {
+  const clean = String(state.settings.studentName || '').trim();
+  return clean || ui('Student', 'विद्यार्थी');
+}
+
 function renderSubHeaderQuickActionsHtml(): string {
   const unread = getUnreadNoticesCount();
-  const themeBtn = getQuickThemeToggleMeta();
   return `
     <div class="subhdr-quick-actions no-print">
-      <button type="button" class="subhdr-icon-btn" data-quick-cycle-theme="1" aria-label="${esc(themeBtn.title)}" title="${esc(themeBtn.title)}">${themeBtn.icon}</button>
-      <button type="button" class="subhdr-icon-btn" data-quick-open-notices="1" aria-label="${ui('Official BSEB 2027 Notices', 'आधिकारिक BSEB 2027 सूचनाएँ')}" title="${ui('Official BSEB 2027 Notices', 'आधिकारिक BSEB 2027 सूचनाएँ')}">
-        🔔${unread > 0 ? `<span class="subhdr-badge">${unread > 9 ? '9+' : unread}</span>` : ''}
+      <button type="button" class="subhdr-icon-btn" data-quick-open-drawer="1" aria-label="${ui('Open Navigation Menu', 'नेविगेशन मेन्यू खोलें')}" title="${ui('Menu, Notices & Settings', 'मेन्यू, सूचनाएँ और सेटिंग्स')}">
+        ☰${unread > 0 ? `<span class="subhdr-badge">${unread > 9 ? '9+' : unread}</span>` : ''}
       </button>
-      <button type="button" class="subhdr-icon-btn" data-quick-open-settings="1" aria-label="${ui('Settings', 'सेटिंग्स')}" title="${ui('Settings & Updates', 'सेटिंग्स एवं अपडेट')}">⚙</button>
     </div>
   `;
 }
@@ -7156,6 +7171,27 @@ function renderSettingsModalHtml(): string {
 
         ${state.settingsToastText ? `<div class="settings-toast">${esc(state.settingsToastText)}</div>` : ''}
 
+        <!-- 0. Student Profile Name -->
+        <div class="settings-card">
+          <div class="settings-card-head">
+            <h3>${ui('Student Profile Name', 'विद्यार्थी का नाम')}</h3>
+          </div>
+          <div style="display:flex;gap:8px;align-items:center;">
+            <input
+              type="text"
+              id="inputSettingsStudentName"
+              maxlength="48"
+              value="${esc(state.settings.studentName)}"
+              placeholder="${ui('Enter your name (e.g., Tanveer)', 'अपना नाम लिखें (जैसे: Tanveer)')}"
+              style="flex:1;min-height:40px;padding:8px 11px;border-radius:9px;border:1px solid var(--border);background:var(--bg);color:var(--ink);font:inherit;font-size:13.2px;"
+            />
+            <button type="button" class="btn btn-primary btn-sm" id="btnSaveStudentName" style="min-height:40px;white-space:nowrap;">${ui('Save', 'सहेजें')}</button>
+          </div>
+          <div style="margin-top:6px;font-size:11.4px;color:var(--muted);">
+            ${ui('Displayed in your personalized top bar and navigation drawer.', 'आपके शीर्ष बार और नेविगेशन ड्रॉअर में दिखाई देता है।')}
+          </div>
+        </div>
+
         <!-- 1. Appearance, Multi-Theme & Global Text Scale -->
         <div class="settings-card">
           <div class="settings-card-head">
@@ -8183,6 +8219,9 @@ interface NativeAndroidBridge {
   getOfflineAiModelStatus?: () => string;
   explainInAasanBhasha?: (text: string, medium: string, requestId: string) => string;
   captureAndRecognizeAnswer?: (callbackId?: string) => void;
+  captureScreenAreaOcr?: (leftRatio: number, topRatio: number, widthRatio: number, heightRatio: number) => void;
+  getStudentName?: () => string;
+  setStudentName?: (name: string) => void;
   evaluateSubjectiveAnswer?: (
     callbackId: string,
     questionText: string,
@@ -8453,14 +8492,19 @@ function registerNativeAiCallbacks(): void {
         }
       }
     }
-    if (callbackId === 'floating_tutor' || !callbackId) {
+    if (callbackId === 'screen_crop_tutor' || callbackId === 'floating_tutor' || !callbackId) {
+      state.screenCrop.active = false;
       state.floatingAiOpen = true;
       state.floatingAiMinimized = false;
       if (cleaned) {
         state.floatingAiInput = cleaned;
         state.floatingAiStatus = containsUrduScript(cleaned)
-          ? ui('✓ Urdu (RTL) OCR text scanned! Tap Explain Simply.', '✓ उर्दू (RTL) OCR टेक्स्ट स्कैन हो गया!')
+          ? ui('✓ Urdu (RTL) OCR text scanned!', '✓ उर्दू (RTL) OCR टेक्स्ट स्कैन हो गया!')
           : ui('✓ Text scanned via ML Kit OCR (Hindi + English + Urdu)', '✓ OCR से टेक्स्ट स्कैन हो गया (हिंदी + English + Urdu)');
+        if (callbackId === 'screen_crop_tutor') {
+          triggerFloatingAiExplainCurrentQuery();
+          return;
+        }
       } else {
         state.floatingAiStatus = ui('No text detected — try clearer lighting.', 'टेक्स्ट नहीं मिला — कृपया स्पष्ट फ़ोटो लें।');
       }
@@ -8648,8 +8692,325 @@ function renderNoticeDrawerHtml(): string {
   `;
 }
 
+function triggerFloatingAiExplainCurrentQuery(): void {
+  const query = state.floatingAiInput.trim();
+  if (!query) {
+    state.floatingAiStatus = ui(
+      'Enter or scan a formula, derivation, or question first.',
+      'पहले कोई सूत्र, व्युत्पत्ति या प्रश्न लिखें या स्कैन करें।',
+    );
+    renderApp();
+    return;
+  }
+  const bridge = getNativeBridge();
+  if (bridge && typeof bridge.explainInAasanBhasha === 'function') {
+    state.floatingAiBusy = true;
+    state.floatingAiStatus =
+      state.aiModelState === 'SMALL_MODEL_ACTIVE'
+        ? ui('Thinking with Small On-Device AI Model...', 'ऑन-डिवाइस छोटे AI मॉडल से उत्तर तैयार हो रहा है...')
+        : ui('Simplifying in Aasan Bhasha...', 'आसान भाषा में सरल उत्तर तैयार हो रहा है...');
+    renderApp();
+    try {
+      const reqId = `req_${Date.now()}`;
+      const syncReply = bridge.explainInAasanBhasha(query, state.settings.studyMedium, reqId);
+      if (syncReply && syncReply !== 'PENDING') {
+        state.floatingAiBusy = false;
+        state.floatingAiOutput = syncReply;
+        renderApp();
+      }
+      return;
+    } catch {
+      state.floatingAiBusy = false;
+    }
+  }
+  state.floatingAiBusy = false;
+  state.floatingAiOutput = explainConceptOfflineAasanBhasha(query, state.settings.studyMedium);
+  state.floatingAiStatus = ui(
+    '✓ Explained in Aasan Bhasha (Instant Offline Tutor)',
+    '✓ आसान भाषा में समझाया गया (ऑफ़लाइन ट्यूटर)',
+  );
+  renderApp();
+}
+
+function extractTextInsideScreenRect(crop: { x: number; y: number; w: number; h: number }): string {
+  const left = crop.x;
+  const top = crop.y;
+  const right = crop.x + crop.w;
+  const bottom = crop.y + crop.h;
+
+  const rectIntersects = (r: DOMRect): boolean => {
+    if (r.width <= 0 || r.height <= 0) return false;
+    const overlapW = Math.min(right, r.right) - Math.max(left, r.left);
+    const overlapH = Math.min(bottom, r.bottom) - Math.max(top, r.top);
+    if (overlapW <= 0 || overlapH <= 0) return false;
+    const minArea = Math.max(1, Math.min(r.width * r.height, crop.w * crop.h));
+    return overlapW * overlapH >= minArea * 0.25 || (overlapW >= 6 && overlapH >= 6);
+  };
+
+  interface Fragment {
+    text: string;
+    top: number;
+    left: number;
+  }
+  const fragments: Fragment[] = [];
+  const rootEl = document.getElementById('mainViewport') || document.body;
+  const walker = document.createTreeWalker(rootEl, NodeFilter.SHOW_TEXT);
+  const range = document.createRange();
+
+  let node: Node | null = walker.nextNode();
+  while (node) {
+    const raw = node.textContent || '';
+    if (raw.trim()) {
+      const parent = node.parentElement;
+      if (
+        parent &&
+        !parent.closest('.screen-crop-overlay, .floating-ai-panel, .floating-ai-bubble, .nav-drawer-backdrop, script, style, noscript')
+      ) {
+        const style = window.getComputedStyle(parent);
+        if (style.display !== 'none' && style.visibility !== 'hidden' && Number(style.opacity || '1') > 0) {
+          range.selectNodeContents(node);
+          const fullRect = range.getBoundingClientRect();
+          if (rectIntersects(fullRect)) {
+            const fullyInside =
+              fullRect.left >= left - 4 &&
+              fullRect.right <= right + 4 &&
+              fullRect.top >= top - 4 &&
+              fullRect.bottom <= bottom + 4;
+            if (fullyInside) {
+              fragments.push({ text: raw.replace(/\s+/g, ' ').trim(), top: fullRect.top, left: fullRect.left });
+            } else {
+              // Extract strictly the words inside the crop rectangle
+              const tokenRegex = /\S+/g;
+              let m: RegExpExecArray | null = tokenRegex.exec(raw);
+              const matchedWords: string[] = [];
+              let firstTop = fullRect.top;
+              let firstLeft = fullRect.left;
+              while (m) {
+                range.setStart(node, m.index);
+                range.setEnd(node, m.index + m[0].length);
+                const wRect = range.getBoundingClientRect();
+                if (rectIntersects(wRect)) {
+                  if (matchedWords.length === 0) {
+                    firstTop = wRect.top;
+                    firstLeft = wRect.left;
+                  }
+                  matchedWords.push(m[0]);
+                }
+                m = tokenRegex.exec(raw);
+              }
+              if (matchedWords.length > 0) {
+                fragments.push({ text: matchedWords.join(' '), top: firstTop, left: firstLeft });
+              }
+            }
+          }
+        }
+      }
+    }
+    node = walker.nextNode();
+  }
+
+  // Also check form textareas/inputs or labeled diagrams strictly inside the selection
+  rootEl.querySelectorAll<HTMLTextAreaElement | HTMLInputElement>('textarea, input[type="text"]').forEach((field) => {
+    if (field.closest('.floating-ai-panel, .screen-crop-overlay')) return;
+    const val = field.value.trim();
+    if (!val) return;
+    const r = field.getBoundingClientRect();
+    if (rectIntersects(r)) {
+      fragments.push({ text: val, top: r.top, left: r.left });
+    }
+  });
+
+  if (fragments.length === 0) return '';
+
+  const isUrduSample = containsUrduScript(fragments.map((f) => f.text).join(' '));
+  fragments.sort((a, b) => {
+    if (Math.abs(a.top - b.top) > 10) return a.top - b.top;
+    return isUrduSample ? b.left - a.left : a.left - b.left;
+  });
+
+  const lines: string[] = [];
+  let curLine: string[] = [];
+  let lastTop = fragments[0].top;
+  for (const frag of fragments) {
+    if (Math.abs(frag.top - lastTop) > 12) {
+      if (curLine.length) lines.push(curLine.join(' '));
+      curLine = [frag.text];
+      lastTop = frag.top;
+    } else {
+      curLine.push(frag.text);
+    }
+  }
+  if (curLine.length) lines.push(curLine.join(' '));
+  return lines.join('\n').trim().slice(0, 1400);
+}
+
+function startScreenAreaCropSelection(): void {
+  const vw = window.innerWidth || 360;
+  const vh = window.innerHeight || 640;
+  const w = Math.round(Math.min(Math.max(vw * 0.78, 220), vw - 32));
+  const h = Math.round(Math.min(Math.max(vh * 0.28, 130), vh - 160));
+  const x = Math.round((vw - w) / 2);
+  const y = Math.round(Math.max(72, (vh - h) / 2 - 24));
+  state.screenCrop = { active: true, x, y, w, h };
+  state.navDrawerOpen = false;
+  renderApp();
+}
+
+function renderScreenCropOverlayHtml(): string {
+  if (!state.screenCrop.active) return '';
+  const { x, y, w, h } = state.screenCrop;
+  const vw = window.innerWidth || 360;
+  const vh = window.innerHeight || 640;
+  const rightX = Math.min(vw, x + w);
+  const bottomY = Math.min(vh, y + h);
+
+  return `
+    <div class="screen-crop-overlay no-print" id="screenCropOverlay" role="dialog" aria-modal="true" aria-label="${ui('Select Screen Area for AI Tutor', 'AI ट्यूटर के लिए स्क्रीन क्षेत्र चुनें')}">
+      <div class="screen-crop-shade" data-crop-shade="top" style="left:0;top:0;width:100vw;height:${Math.max(0, y)}px;"></div>
+      <div class="screen-crop-shade" data-crop-shade="bottom" style="left:0;top:${bottomY}px;width:100vw;height:${Math.max(0, vh - bottomY)}px;"></div>
+      <div class="screen-crop-shade" data-crop-shade="left" style="left:0;top:${y}px;width:${Math.max(0, x)}px;height:${Math.max(0, h)}px;"></div>
+      <div class="screen-crop-shade" data-crop-shade="right" style="left:${rightX}px;top:${y}px;width:${Math.max(0, vw - rightX)}px;height:${Math.max(0, h)}px;"></div>
+
+      <div class="screen-crop-hint" id="screenCropHint">
+        ✂️ ${ui('Drag box or handles to frame text', 'टेक्स्ट चुनने के लिए बॉक्स या कोने खींचें')} · <span id="screenCropDims">${Math.round(w)} × ${Math.round(h)} px</span>
+      </div>
+
+      <div class="screen-crop-box" id="screenCropBox" style="left:${x}px;top:${y}px;width:${w}px;height:${h}px;">
+        <div class="screen-crop-grid-h1"></div>
+        <div class="screen-crop-grid-h2"></div>
+        <div class="screen-crop-grid-v1"></div>
+        <div class="screen-crop-grid-v2"></div>
+        <div class="screen-crop-handle" data-handle="nw" aria-label="Resize top-left"></div>
+        <div class="screen-crop-handle" data-handle="ne" aria-label="Resize top-right"></div>
+        <div class="screen-crop-handle" data-handle="sw" aria-label="Resize bottom-left"></div>
+        <div class="screen-crop-handle" data-handle="se" aria-label="Resize bottom-right"></div>
+        <div class="screen-crop-handle" data-handle="n" aria-label="Resize top"></div>
+        <div class="screen-crop-handle" data-handle="s" aria-label="Resize bottom"></div>
+        <div class="screen-crop-handle" data-handle="w" aria-label="Resize left"></div>
+        <div class="screen-crop-handle" data-handle="e" aria-label="Resize right"></div>
+      </div>
+
+      <div class="screen-crop-toolbar">
+        <button type="button" class="btn btn-sm" id="btnScreenCropCancel">${ui('Cancel', 'रद्द करें')}</button>
+        <button type="button" class="btn btn-primary btn-sm" id="btnScreenCropConfirm">✓ ${ui('Ask AI About Selection', 'चयनित भाग AI से पूछें')}</button>
+      </div>
+    </div>
+  `;
+}
+
+function renderNavDrawerHtml(): string {
+  const studentDisplay = getDisplayStudentName();
+  const initialChar = (studentDisplay.trim().charAt(0) || 'S').toUpperCase();
+  const unreadNotices = getUnreadNoticesCount();
+  const visibleBookmarks = state.bookmarks.filter((bm) => isSubjectEnabled(bm.subjectId));
+  const themeMeta = getQuickThemeToggleMeta();
+  const mediumText = state.settings.studyMedium === 'en' ? 'BSEB Class 12 · English Medium' : 'BSEB कक्षा 12 · हिंदी माध्यम';
+
+  return `
+    <div class="nav-drawer-backdrop ${state.navDrawerOpen ? 'open' : ''} no-print" id="navDrawerBackdrop" aria-hidden="${state.navDrawerOpen ? 'false' : 'true'}">
+      <aside class="nav-drawer-panel" role="dialog" aria-label="${ui('Navigation Menu', 'नेविगेशन मेन्यू')}">
+        <div class="nav-drawer-head">
+          <div class="nav-drawer-profile">
+            <div class="nav-drawer-avatar" aria-hidden="true">${esc(initialChar)}</div>
+            <div style="min-width:0;flex:1;">
+              <div class="nav-drawer-name">${esc(studentDisplay)}</div>
+              <div class="nav-drawer-meta">${esc(mediumText)}</div>
+            </div>
+          </div>
+          <button type="button" class="btn btn-sm" id="btnCloseNavDrawer" aria-label="${ui('Close Menu', 'मेन्यू बंद करें')}">✕</button>
+        </div>
+
+        <div class="nav-drawer-body">
+          <div class="nav-drawer-section-label">${ui('Study Tools', 'अध्ययन उपकरण')}</div>
+
+          <button type="button" class="nav-drawer-item" id="btnNavDrawerNotices">
+            <span class="nav-drawer-item-left">
+              <span class="nav-drawer-ico">🔔</span>
+              <span>${ui('Official BSEB 2027 Notices', 'आधिकारिक BSEB 2027 सूचनाएँ')}</span>
+            </span>
+            <span class="nav-drawer-item-meta ${unreadNotices > 0 ? 'alert' : ''}">
+              ${unreadNotices > 0 ? `${unreadNotices} ${ui('new', 'नई')}` : ui('Up to date', 'अपडेटेड')}
+            </span>
+          </button>
+
+          <div class="nav-drawer-row-toggle">
+            <button type="button" id="btnNavDrawerOpenTutor" style="display:flex;align-items:center;gap:10px;background:none;border:none;color:inherit;font:inherit;font-size:13.4px;font-weight:700;cursor:pointer;padding:0;text-align:left;flex:1;min-width:0;">
+              <span class="nav-drawer-ico">🤖</span>
+              <span style="white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${ui('Floating AI Tutor', 'फ़्लोटिंग AI ट्यूटर')}</span>
+            </button>
+            <label class="toggle-switch" title="${ui('Enable Floating AI Tutor Bubble', 'फ़्लोटिंग AI ट्यूटर चालू/बंद करें')}">
+              <input type="checkbox" id="switchNavDrawerFloatingAi" ${state.settings.floatingAiBubbleEnabled || state.floatingAiOpen ? 'checked' : ''} />
+              <span class="toggle-slider"></span>
+            </label>
+          </div>
+
+          <button type="button" class="nav-drawer-item" id="btnNavDrawerFormulaSheet">
+            <span class="nav-drawer-item-left">
+              <span class="nav-drawer-ico">📐</span>
+              <span>${ui('All-Formula Pocket Sheet', 'ऑल-फ़ॉर्मूला पॉकेट शीट')}</span>
+            </span>
+            <span class="nav-drawer-item-meta">1-Page</span>
+          </button>
+
+          <button type="button" class="nav-drawer-item" id="btnNavDrawerToggleBookmarks" aria-expanded="${state.navDrawerBookmarksOpen ? 'true' : 'false'}">
+            <span class="nav-drawer-item-left">
+              <span class="nav-drawer-ico">★</span>
+              <span>${ui('Saved Bookmarks', 'सहेजे गए बुकमार्क')}</span>
+            </span>
+            <span class="nav-drawer-item-meta">${visibleBookmarks.length} ${state.navDrawerBookmarksOpen ? '▴' : '▾'}</span>
+          </button>
+
+          ${
+            state.navDrawerBookmarksOpen
+              ? `<div class="nav-drawer-bookmarks">
+                  ${
+                    visibleBookmarks.length === 0
+                      ? `<div style="padding:8px;font-size:11.8px;color:var(--muted);">${ui('No bookmarked chapters yet. Tap ☆ Bookmark inside any NCERT chapter to save it here.', 'अभी कोई बुकमार्क नहीं है। किसी भी NCERT अध्याय में ☆ बुकमार्क दबाकर यहाँ सहेजें।')}</div>`
+                      : visibleBookmarks
+                          .map(
+                            (bm) => `
+                              <button type="button" class="nav-drawer-bm-btn" data-nav-bm-sub="${esc(bm.subjectId)}" data-nav-bm-ch="${bm.chapterId}">
+                                <span style="font-weight:700;">Ch ${bm.chapterId}. ${esc(bm.chapterTitle)}</span>
+                                <span class="nav-drawer-bm-sub">${esc(bm.subjectHindi)}</span>
+                              </button>
+                            `,
+                          )
+                          .join('')
+                  }
+                </div>`
+              : ''
+          }
+
+          <div class="nav-drawer-section-label">${ui('Preferences', 'प्राथमिकताएँ')}</div>
+
+          <button type="button" class="nav-drawer-item" id="btnNavDrawerThemeCycle">
+            <span class="nav-drawer-item-left">
+              <span class="nav-drawer-ico">${themeMeta.icon}</span>
+              <span>${ui('Reading Theme', 'रीडिंग थीम')}</span>
+            </span>
+            <span class="nav-drawer-item-meta">${esc(state.settings.themeMode)}</span>
+          </button>
+
+          <button type="button" class="nav-drawer-item" id="btnNavDrawerSettings">
+            <span class="nav-drawer-item-left">
+              <span class="nav-drawer-ico">⚙</span>
+              <span>${ui('Settings & Profile', 'सेटिंग्स एवं प्रोफ़ाइल')}</span>
+            </span>
+            <span class="nav-drawer-item-meta">→</span>
+          </button>
+        </div>
+
+        <div class="nav-drawer-footer">
+          <span>${ui('BSEB Class 12 Offline Studio', 'BSEB कक्षा 12 ऑफ़लाइन स्टूडियो')}</span>
+          <span>${esc(state.appVersion.versionName ? `v${state.appVersion.versionName.replace(/^[vV]/, '')}` : '2027')}</span>
+        </div>
+      </aside>
+    </div>
+  `;
+}
+
 function renderFloatingAiTutorHtml(): string {
-  if (!state.floatingAiOpen) return '';
+  if (!state.floatingAiOpen || state.screenCrop.active) return '';
   const opacitySteps = [1, 0.88, 0.75];
   const curOpacity = opacitySteps[state.floatingAiOpacityIdx % opacitySteps.length] ?? 1;
   const posStyle = state.floatingAiPos
@@ -8689,14 +9050,17 @@ function renderFloatingAiTutorHtml(): string {
       </div>
       <div class="floating-ai-body" style="flex:1 1 auto;min-height:0;">
         <input type="file" id="floatingAiWebOcrInput" accept="image/*" capture="environment" style="display:none;" />
+        <button type="button" class="btn btn-primary btn-sm floating-ai-select-area-btn" id="btnFloatingAiSelectArea">
+          ✂️ ${ui('Select Screen Area', 'स्क्रीन क्षेत्र चुनें (Crop & Ask)')}
+        </button>
         <textarea class="floating-ai-input ${isInputUrdu ? 'rtl-urdu' : ''}" id="floatingAiInput" ${isInputUrdu ? 'dir="rtl" lang="ur"' : ''} placeholder="${ui(
-          'Type/paste Hindi, English or Urdu text, or tap 📷 OCR Scan / ✂️ Grab Text...',
-          'कोई सूत्र, प्रश्न (हिंदी/English/उर्दू) लिखें या 📷 OCR Scan / ✂️ टेक्स्ट लें दबाएँ...',
+          'Crop any area with ✂️ Select Screen Area, scan via 📷 OCR, or type a question...',
+          '✂️ स्क्रीन क्षेत्र चुनें, 📷 OCR Scan करें या कोई सूत्र/प्रश्न लिखें...',
         )}">${esc(state.floatingAiInput)}</textarea>
         <div class="floating-ai-actions">
           <div class="floating-ai-capture-row">
             <button type="button" class="btn btn-sm" id="btnFloatingAiOcr">📷 ${ui('OCR (HI/EN/UR)', 'OCR स्कैन')}</button>
-            <button type="button" class="btn btn-sm" id="btnFloatingAiGrab">✂️ ${ui('Grab Text', 'टेक्स्ट लें')}</button>
+            <button type="button" class="btn btn-sm" id="btnFloatingAiGrab">📋 ${ui('Grab Text', 'टेक्स्ट लें')}</button>
           </div>
           <button type="button" class="btn btn-primary btn-sm" id="btnFloatingAiExplain" ${state.floatingAiBusy ? 'disabled' : ''}>
             ${state.floatingAiBusy ? `⏳ ${ui('Explaining...', 'समझा रहा है...')}` : `💡 ${ui('Aasan Bhasha Mein Samjhao', 'आसान भाषा में समझाओ')}`}
@@ -8712,8 +9076,8 @@ function renderFloatingAiTutorHtml(): string {
             ? `<div class="floating-ai-output ${isOutUrdu ? 'rtl-urdu' : ''}" ${isOutUrdu ? 'dir="rtl" lang="ur"' : ''}>${esc(state.floatingAiOutput)}</div>`
             : `<div class="floating-ai-output" style="color:var(--muted);">${esc(
                 ui(
-                  'Tip: Scan Hindi, English, or Urdu (Nastaliq) via 📷 OCR Scan, then tap 💡 Aasan Bhasha Mein Samjhao or 🔊 Listen.',
-                  'टिप: 📷 OCR Scan से हिंदी, English या उर्दू फ़ोटो स्कैन करें, फिर 💡 आसान भाषा में समझाओ या 🔊 सुनें पर टैप करें।',
+                  'Tip: Tap ✂️ Select Screen Area to crop any formula, diagram label, or question right on screen and get an instant Aasan Bhasha explanation.',
+                  'टिप: स्क्रीन पर किसी भी सूत्र या प्रश्न को चुनने के लिए ✂️ स्क्रीन क्षेत्र चुनें दबाएँ और तुरंत आसान भाषा में समझें।',
                 ),
               )}</div>`
         }
@@ -9704,21 +10068,16 @@ function renderApp(): void {
   const printFriendlyCls = state.tab === 'notes' && state.notesViewMode === 'reader' && state.notesPrintFriendly ? ' notes-print-friendly' : '';
   const unreadNotices = getUnreadNoticesCount();
 
-  // Top Header Rule: Show main top bar ONLY on Dashboard tab (hidden on inner tabs so nothing overlaps)
+  // Top Header Rule: Clean personalized header with ☰ Navigation Drawer + User's Name
   const topBarHtml =
     state.tab === 'dashboard'
       ? `
       <header class="top-bar no-print">
-        <div class="top-bar-left" style="display:flex;align-items:center;gap:8px;">
-          ${getBrandMiniLogoSvg()}
-          <div class="top-bar-title">BSEB Topper Studio</div>
-        </div>
-        <div class="top-bar-right" style="display:flex;align-items:center;gap:6px;">
-          <button type="button" class="topbar-icon-btn" id="btnOpenNoticeDrawer" aria-label="${ui('Official BSEB 2027 Notices', 'आधिकारिक BSEB 2027 सूचनाएँ')}" title="${ui('Official BSEB 2027 Notice Board', 'आधिकारिक BSEB 2027 सूचना पट्ट')}">
-            🔔${unreadNotices > 0 ? `<span class="topbar-badge">${unreadNotices > 9 ? '9+' : unreadNotices}</span>` : ''}
+        <div class="top-bar-left" style="display:flex;align-items:center;gap:10px;">
+          <button type="button" class="topbar-menu-btn" id="btnOpenNavDrawer" aria-label="${ui('Open Navigation Menu', 'नेविगेशन मेन्यू खोलें')}" title="${ui('Menu, Notices, AI Tutor & Settings', 'मेन्यू, सूचनाएँ, AI ट्यूटर और सेटिंग्स')}">
+            ☰${unreadNotices > 0 ? `<span class="topbar-badge">${unreadNotices > 9 ? '9+' : unreadNotices}</span>` : ''}
           </button>
-          <button type="button" class="topbar-icon-btn" id="btnToggleFloatingAi" aria-label="${ui('Floating AI Explainer', 'आसान भाषा AI ट्यूटर')}" title="${ui('Aasan Bhasha AI Tutor + OCR', 'आसान भाषा AI ट्यूटर + OCR')}">🤖</button>
-          <button type="button" class="topbar-icon-btn" id="btnOpenSettings" aria-label="${ui('Settings', 'सेटिंग्स')}" title="${ui('Settings & Updates', 'सेटिंग्स एवं अपडेट')}">⚙</button>
+          <div class="top-bar-user-name">${esc(getDisplayStudentName())}</div>
         </div>
       </header>
       `
@@ -9760,6 +10119,7 @@ function renderApp(): void {
         </button>
       </nav>
 
+      ${renderNavDrawerHtml()}
       ${renderPrintStudioModalHtml()}
       ${renderSettingsModalHtml()}
       ${renderShareApkModalHtml()}
@@ -9770,6 +10130,7 @@ function renderApp(): void {
       ${renderFormulaPocketSheetModalHtml()}
       ${renderChapterQuizModalHtml()}
       ${renderFloatingAiTutorHtml()}
+      ${renderScreenCropOverlayHtml()}
       <input type="file" id="hiddenDiagramPicker" accept="image/*" style="display:none;" />
     </div>
     <div class="print-paper-only" id="printPaperHost"></div>
@@ -10031,6 +10392,125 @@ function triggerPrintExport(): void {
 
 function bindEvents(): void {
   // Clean Top Bar: Settings ONLY
+  // Personalized ☰ Navigation Drawer & Quick Actions
+  const openNavDrawer = () => {
+    state.navDrawerOpen = true;
+    renderApp();
+  };
+  const closeNavDrawer = () => {
+    if (!state.navDrawerOpen) return;
+    state.navDrawerOpen = false;
+    renderApp();
+  };
+  document.getElementById('btnOpenNavDrawer')?.addEventListener('click', openNavDrawer);
+  document.querySelectorAll<HTMLButtonElement>('[data-quick-open-drawer]').forEach((btn) => {
+    btn.addEventListener('click', openNavDrawer);
+  });
+  document.getElementById('btnCloseNavDrawer')?.addEventListener('click', closeNavDrawer);
+  document.getElementById('navDrawerBackdrop')?.addEventListener('click', (e) => {
+    if (e.target === e.currentTarget) closeNavDrawer();
+  });
+  document.getElementById('btnNavDrawerNotices')?.addEventListener('click', () => {
+    state.navDrawerOpen = false;
+    state.noticesDrawerOpen = true;
+    renderApp();
+    void loadOfficialNotices(false);
+  });
+  document.getElementById('btnNavDrawerOpenTutor')?.addEventListener('click', () => {
+    state.navDrawerOpen = false;
+    state.settings.floatingAiBubbleEnabled = true;
+    saveSettings(state.settings);
+    openOrToggleFloatingAi(true);
+  });
+  document.getElementById('switchNavDrawerFloatingAi')?.addEventListener('change', (ev) => {
+    const checked = Boolean((ev.currentTarget as HTMLInputElement).checked);
+    state.settings.floatingAiBubbleEnabled = checked;
+    saveSettings(state.settings);
+    const bridge = getNativeBridge();
+    if (bridge && typeof bridge.setFloatingAiBubbleEnabled === 'function') {
+      try {
+        bridge.setFloatingAiBubbleEnabled(checked);
+      } catch {
+        // fallback to in-app floating widget
+      }
+    }
+    if (checked) {
+      state.floatingAiOpen = true;
+      state.floatingAiMinimized = false;
+      state.navDrawerOpen = false;
+      triggerCompletionPop(ui('Floating AI Tutor ON', 'फ़्लोटिंग AI ट्यूटर चालू'));
+    } else {
+      state.floatingAiOpen = false;
+      state.floatingAiMinimized = false;
+      stopSpeechReadAloud(true);
+      triggerCompletionPop(ui('Floating AI Tutor OFF', 'फ़्लोटिंग AI ट्यूटर बंद'));
+    }
+    renderApp();
+  });
+  document.getElementById('btnNavDrawerFormulaSheet')?.addEventListener('click', () => {
+    state.navDrawerOpen = false;
+    void openFormulaPocketSheet(state.activeSubjectId || state.qrSubjectId || 'biology', state.activeUnitId || 'all');
+  });
+  document.getElementById('btnNavDrawerToggleBookmarks')?.addEventListener('click', () => {
+    state.navDrawerBookmarksOpen = !state.navDrawerBookmarksOpen;
+    renderApp();
+  });
+  document.querySelectorAll<HTMLButtonElement>('[data-nav-bm-sub]').forEach((btn) => {
+    btn.addEventListener('click', async () => {
+      const subId = btn.dataset.navBmSub || 'biology';
+      const chId = Number(btn.dataset.navBmCh || 1);
+      state.navDrawerOpen = false;
+      state.tab = 'notes';
+      state.notesTopMode = 'notes';
+      state.activeSubjectId = subId;
+      state.activeScope = 'single';
+      state.activeChapterId = chId;
+      state.activeSelectedChapterIds = new Set([chId]);
+      const loaded = await ensureSubjectLoaded(subId);
+      const foundCh = loaded.chapters.find((c) => c.id === chId);
+      if (foundCh) state.activeUnitId = foundCh.unitId;
+      state.notesViewMode = 'reader';
+      renderApp();
+      document.getElementById('mainViewport')?.scrollTo(0, 0);
+    });
+  });
+  document.getElementById('btnNavDrawerThemeCycle')?.addEventListener('click', () => {
+    cycleStudyReadingTheme();
+  });
+  document.getElementById('btnNavDrawerSettings')?.addEventListener('click', () => {
+    state.navDrawerOpen = false;
+    state.settingsModalOpen = true;
+    renderApp();
+  });
+
+  // Settings: Student Profile Name save
+  const saveStudentProfileName = () => {
+    const inp = document.getElementById('inputSettingsStudentName') as HTMLInputElement | null;
+    if (!inp) return;
+    const clean = inp.value.trim().slice(0, 48);
+    state.settings.studentName = clean;
+    saveSettings(state.settings);
+    const bridge = getNativeBridge();
+    if (bridge && typeof bridge.setStudentName === 'function') {
+      try {
+        bridge.setStudentName(clean);
+      } catch {
+        // ignore bridge error
+      }
+    }
+    state.settingsToastText = clean
+      ? ui(`Profile name updated to "${clean}"`, `नाम "${clean}" सहेजा गया`)
+      : ui('Profile name cleared (using default label)', 'प्रोफ़ाइल नाम साफ़ किया गया');
+    renderApp();
+  };
+  document.getElementById('btnSaveStudentName')?.addEventListener('click', saveStudentProfileName);
+  document.getElementById('inputSettingsStudentName')?.addEventListener('keydown', (e) => {
+    if (e.key === 'Enter') {
+      e.preventDefault();
+      saveStudentProfileName();
+    }
+  });
+
   document.getElementById('btnOpenSettings')?.addEventListener('click', () => {
     state.settingsModalOpen = true;
     renderApp();
@@ -10634,45 +11114,174 @@ function bindEvents(): void {
     }
     renderApp();
   });
+  document.getElementById('btnFloatingAiSelectArea')?.addEventListener('click', () => {
+    startScreenAreaCropSelection();
+  });
   document.getElementById('btnFloatingAiExplain')?.addEventListener('click', () => {
-    const query = state.floatingAiInput.trim();
-    if (!query) {
+    triggerFloatingAiExplainCurrentQuery();
+  });
+
+  // Interactive Screen-Area Crop Box Overlay: smooth 60fps drag & 8-handle resize
+  if (state.screenCrop.active) {
+    const cropBox = document.getElementById('screenCropBox') as HTMLElement | null;
+    const cropDims = document.getElementById('screenCropDims') as HTMLElement | null;
+    const shadeTop = document.querySelector<HTMLElement>('[data-crop-shade="top"]');
+    const shadeBottom = document.querySelector<HTMLElement>('[data-crop-shade="bottom"]');
+    const shadeLeft = document.querySelector<HTMLElement>('[data-crop-shade="left"]');
+    const shadeRight = document.querySelector<HTMLElement>('[data-crop-shade="right"]');
+
+    const syncCropDom = () => {
+      const { x, y, w, h } = state.screenCrop;
+      const vw = window.innerWidth || 360;
+      const vh = window.innerHeight || 640;
+      if (cropBox) {
+        cropBox.style.left = `${x}px`;
+        cropBox.style.top = `${y}px`;
+        cropBox.style.width = `${w}px`;
+        cropBox.style.height = `${h}px`;
+      }
+      if (shadeTop) shadeTop.style.height = `${Math.max(0, y)}px`;
+      if (shadeBottom) {
+        shadeBottom.style.top = `${Math.min(vh, y + h)}px`;
+        shadeBottom.style.height = `${Math.max(0, vh - (y + h))}px`;
+      }
+      if (shadeLeft) {
+        shadeLeft.style.top = `${y}px`;
+        shadeLeft.style.width = `${Math.max(0, x)}px`;
+        shadeLeft.style.height = `${Math.max(0, h)}px`;
+      }
+      if (shadeRight) {
+        shadeRight.style.left = `${Math.min(vw, x + w)}px`;
+        shadeRight.style.top = `${y}px`;
+        shadeRight.style.width = `${Math.max(0, vw - (x + w))}px`;
+        shadeRight.style.height = `${Math.max(0, h)}px`;
+      }
+      if (cropDims) {
+        cropDims.textContent = `${Math.round(w)} × ${Math.round(h)} px`;
+      }
+    };
+
+    if (cropBox) {
+      let mode: '' | 'move' | string = '';
+      let startX = 0;
+      let startY = 0;
+      let orig = { x: 0, y: 0, w: 0, h: 0 };
+
+      cropBox.addEventListener('pointerdown', (ev) => {
+        const handleEl = (ev.target as HTMLElement | null)?.closest<HTMLElement>('[data-handle]');
+        mode = handleEl?.dataset.handle || 'move';
+        startX = ev.clientX;
+        startY = ev.clientY;
+        orig = { ...state.screenCrop };
+        try {
+          cropBox.setPointerCapture(ev.pointerId);
+        } catch {
+          // ignore
+        }
+        ev.preventDefault();
+      });
+
+      cropBox.addEventListener('pointermove', (ev) => {
+        if (!mode) return;
+        const dx = ev.clientX - startX;
+        const dy = ev.clientY - startY;
+        const vw = window.innerWidth || 360;
+        const vh = window.innerHeight || 640;
+        const minW = 72;
+        const minH = 44;
+        const pad = 8;
+
+        let { x, y, w, h } = orig;
+        if (mode === 'move') {
+          x = Math.max(pad, Math.min(vw - w - pad, orig.x + dx));
+          y = Math.max(pad, Math.min(vh - h - pad, orig.y + dy));
+        } else {
+          if (mode.includes('e')) {
+            w = Math.max(minW, Math.min(vw - orig.x - pad, orig.w + dx));
+          }
+          if (mode.includes('s')) {
+            h = Math.max(minH, Math.min(vh - orig.y - pad, orig.h + dy));
+          }
+          if (mode.includes('w')) {
+            const maxX = orig.x + orig.w - minW;
+            x = Math.max(pad, Math.min(maxX, orig.x + dx));
+            w = orig.x + orig.w - x;
+          }
+          if (mode.includes('n')) {
+            const maxY = orig.y + orig.h - minH;
+            y = Math.max(pad, Math.min(maxY, orig.y + dy));
+            h = orig.y + orig.h - y;
+          }
+        }
+        state.screenCrop.x = Math.round(x);
+        state.screenCrop.y = Math.round(y);
+        state.screenCrop.w = Math.round(w);
+        state.screenCrop.h = Math.round(h);
+        syncCropDom();
+      });
+
+      const endCropDrag = () => {
+        mode = '';
+      };
+      cropBox.addEventListener('pointerup', endCropDrag);
+      cropBox.addEventListener('pointercancel', endCropDrag);
+    }
+
+    document.getElementById('btnScreenCropCancel')?.addEventListener('click', () => {
+      state.screenCrop.active = false;
+      state.floatingAiOpen = true;
+      state.floatingAiMinimized = false;
+      renderApp();
+    });
+
+    document.getElementById('btnScreenCropConfirm')?.addEventListener('click', () => {
+      const rect = {
+        x: state.screenCrop.x,
+        y: state.screenCrop.y,
+        w: state.screenCrop.w,
+        h: state.screenCrop.h,
+      };
+      const vw = Math.max(1, window.innerWidth || 360);
+      const vh = Math.max(1, window.innerHeight || 640);
+      const extracted = extractTextInsideScreenRect(rect);
+
+      state.screenCrop.active = false;
+      state.floatingAiOpen = true;
+      state.floatingAiMinimized = false;
+
+      if (extracted) {
+        state.floatingAiInput = extracted;
+        state.floatingAiStatus = ui(
+          '✓ Cropped area extracted — explaining in Aasan Bhasha...',
+          '✓ चयनित क्षेत्र निकाला गया — आसान भाषा में समझाया जा रहा है...',
+        );
+        triggerFloatingAiExplainCurrentQuery();
+        return;
+      }
+
+      // If no DOM text was inside (e.g., diagram / PDF canvas), invoke Android native crop OCR when available
+      const bridge = getNativeBridge();
+      if (bridge && typeof bridge.captureScreenAreaOcr === 'function') {
+        state.floatingAiStatus = ui(
+          '🔍 Running ML Kit / Urdu OCR on selected screen area...',
+          '🔍 चयनित स्क्रीन भाग पर ML Kit / उर्दू OCR चल रहा है...',
+        );
+        renderApp();
+        try {
+          bridge.captureScreenAreaOcr(rect.x / vw, rect.y / vh, rect.w / vw, rect.h / vh);
+          return;
+        } catch {
+          // fallback message below
+        }
+      }
+
       state.floatingAiStatus = ui(
-        'Enter or scan a formula, derivation, or question first.',
-        'पहले कोई सूत्र, व्युत्पत्ति या प्रश्न लिखें या स्कैन करें।',
+        'No selectable text found inside that region. Frame a text paragraph or use 📷 OCR Scan.',
+        'इस क्षेत्र में टेक्स्ट नहीं मिला। कृपया किसी पैराग्राफ़ को फ्रेम करें या 📷 OCR Scan उपयोग करें।',
       );
       renderApp();
-      return;
-    }
-    const bridge = getNativeBridge();
-    if (bridge && typeof bridge.explainInAasanBhasha === 'function') {
-      state.floatingAiBusy = true;
-      state.floatingAiStatus =
-        state.aiModelState === 'SMALL_MODEL_ACTIVE'
-          ? ui('Thinking with Small On-Device AI Model...', 'ऑन-डिवाइस छोटे AI मॉडल से उत्तर तैयार हो रहा है...')
-          : ui('Simplifying in Aasan Bhasha...', 'आसान भाषा में सरल उत्तर तैयार हो रहा है...');
-      renderApp();
-      try {
-        const reqId = `req_${Date.now()}`;
-        const syncReply = bridge.explainInAasanBhasha(query, state.settings.studyMedium, reqId);
-        if (syncReply && syncReply !== 'PENDING') {
-          state.floatingAiBusy = false;
-          state.floatingAiOutput = syncReply;
-          renderApp();
-        }
-        return;
-      } catch {
-        state.floatingAiBusy = false;
-      }
-    }
-    state.floatingAiBusy = false;
-    state.floatingAiOutput = explainConceptOfflineAasanBhasha(query, state.settings.studyMedium);
-    state.floatingAiStatus = ui(
-      '✓ Explained in Aasan Bhasha (Instant Offline Tutor)',
-      '✓ आसान भाषा में समझाया गया (ऑफ़लाइन ट्यूटर)',
-    );
-    renderApp();
-  });
+    });
+  }
 
   // Smooth pointer drag & resize for Floating AI bubble and expanded card
   const attachFloatingDrag = (handleEl: HTMLElement | null, boxEl: HTMLElement | null, isBubble: boolean): void => {

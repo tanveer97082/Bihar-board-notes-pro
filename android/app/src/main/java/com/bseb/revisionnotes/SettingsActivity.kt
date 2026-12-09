@@ -314,6 +314,9 @@ class SettingsActivity : AppCompatActivity() {
     }
 
     private fun setupStudyPreferencesCard() {
+        binding.btnEditStudentName.setOnClickListener {
+            runUiSafely("Edit student profile name") { showEditStudentNameDialog() }
+        }
         binding.btnSelectMedium.setOnClickListener {
             runUiSafely("Select study medium") { showStudyMediumPickerDialog() }
         }
@@ -323,6 +326,37 @@ class SettingsActivity : AppCompatActivity() {
         binding.btnSelectEvaluator.setOnClickListener {
             runUiSafely("Select 2M/5M evaluator") { showEvaluatorPickerDialog() }
         }
+    }
+
+    private fun showEditStudentNameDialog() {
+        val isEn = AppPreferences.getStudyMedium(this) == StudyMedium.ENGLISH
+        val input = EditText(this).apply {
+            inputType = InputType.TYPE_CLASS_TEXT or InputType.TYPE_TEXT_FLAG_CAP_WORDS
+            hint = if (isEn) "Enter your name (blank = Student)" else "अपना नाम लिखें (खाली = विद्यार्थी)"
+            setText(AppPreferences.getStudentName(this@SettingsActivity))
+            setSelection(text?.length ?: 0)
+            val pad = (16 * resources.displayMetrics.density).toInt()
+            setPadding(pad, pad, pad, pad)
+        }
+        MaterialAlertDialogBuilder(this)
+            .setTitle(if (isEn) "Student Profile Name" else "विद्यार्थी प्रोफ़ाइल नाम")
+            .setMessage(
+                if (isEn) "Shown in the top navigation bar instead of the app title."
+                else "शीर्ष हेडर में ऐप नाम की जगह आपका नाम दिखाई देगा।"
+            )
+            .setView(input)
+            .setNegativeButton(if (isEn) "Cancel" else "रद्द करें", null)
+            .setPositiveButton(if (isEn) "Save" else "सहेजें") { _, _ ->
+                val raw = input.text?.toString()?.trim().orEmpty().take(36)
+                AppPreferences.setStudentName(this, raw)
+                applyMediumLocalization()
+                Toast.makeText(
+                    this,
+                    if (isEn) "Profile name updated." else "प्रोफ़ाइल नाम अपडेट हो गया।",
+                    Toast.LENGTH_SHORT
+                ).show()
+            }
+            .show()
     }
 
     private fun showEvaluatorPickerDialog() {
@@ -846,7 +880,10 @@ class SettingsActivity : AppCompatActivity() {
         binding.btnSelectAccent.text = if (isEn) "Accent: $accentStr ▾" else "एक्सेंट: $accentStr ▾"
         binding.tvTextScaleLbl.text = if (isEn) "App Text Size & Display Scale" else "टेक्स्ट साइज व स्क्रीन स्केल"
 
-        binding.tvStudyHeading.text = if (isEn) "Study Medium & Active Subjects" else "अध्ययन माध्यम एवं सक्रिय विषय"
+        binding.tvStudyHeading.text = if (isEn) "Profile, Medium & Active Subjects" else "प्रोफ़ाइल, माध्यम एवं सक्रिय विषय"
+        val profileName = AppPreferences.getStudentName(this).ifBlank { if (isEn) "Student" else "विद्यार्थी" }
+        binding.tvStudentNameLbl.text = if (isEn) "Student Profile Name (Top Header)" else "विद्यार्थी प्रोफ़ाइल नाम (शीर्ष हेडर)"
+        binding.btnEditStudentName.text = "$profileName  ✎"
         binding.tvStudyMediumLbl.text = if (isEn) "Study Medium" else "अध्ययन माध्यम"
         binding.btnSelectMedium.text = if (isEn) "English Medium ▾" else "हिंदी माध्यम (Hindi Medium) ▾"
         binding.tvActiveSubjectsLbl.text = if (isEn) "Active Subjects (Multi-Select)" else "सक्रिय विषय (मल्टी-सेलेक्ट)"
@@ -1258,6 +1295,7 @@ class SettingsActivity : AppCompatActivity() {
 
         listOf(
             binding.tvTextScaleLbl,
+            binding.tvStudentNameLbl,
             binding.tvStudyMediumLbl,
             binding.tvActiveSubjectsLbl,
             binding.tvEvaluatorLbl,
@@ -1295,6 +1333,7 @@ class SettingsActivity : AppCompatActivity() {
         listOf(
             binding.btnSelectTheme,
             binding.btnSelectAccent,
+            binding.btnEditStudentName,
             binding.btnSelectMedium,
             binding.btnSelectSubjects,
             binding.btnSelectEvaluator,

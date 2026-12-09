@@ -117,6 +117,7 @@ object AppPreferences {
     private const val KEY_FLOATING_AI_ENABLED = "floating_ai_bubble_enabled"
     private const val KEY_TTS_SPEECH_RATE = "tts_speech_rate"
     private const val KEY_CUSTOM_FLASHCARDS_JSON = "custom_snap_flashcards_v1"
+    private const val KEY_STUDENT_NAME = "student_profile_name"
     private val CORE_SUBJECT_IDS = setOf("biology", "physics", "chemistry", "mathematics", "hindi", "english", "urdu")
     private val MEDIUM_SWITCHABLE_SUBJECTS = setOf("biology", "physics", "chemistry", "mathematics")
 
@@ -596,6 +597,16 @@ object AppPreferences {
         prefs(context).edit().putFloat(KEY_TTS_SPEECH_RATE, rate.coerceIn(0.75f, 1.75f)).apply()
     }
 
+    fun getStudentName(context: Context): String {
+        val sp = prefs(context)
+        if (!sp.contains(KEY_STUDENT_NAME)) return "Tanveer"
+        return sp.getString(KEY_STUDENT_NAME, "").orEmpty().trim().take(48)
+    }
+
+    fun setStudentName(context: Context, name: String) {
+        prefs(context).edit().putString(KEY_STUDENT_NAME, name.trim().take(48)).apply()
+    }
+
     fun getCustomFlashcardsJson(context: Context): String {
         val raw = prefs(context).getString(KEY_CUSTOM_FLASHCARDS_JSON, "[]")
         return if (raw.isNullOrBlank()) "[]" else raw
@@ -661,6 +672,7 @@ object AppPreferences {
             put("subjectiveEvaluator", getSubjectiveEvaluator(context))
             put("floatingAiBubbleEnabled", isFloatingAiBubbleEnabled(context))
             put("ttsSpeechRate", getTtsSpeechRate(context).toDouble())
+            put("studentName", getStudentName(context))
             put("useHandwrittenFont", isHandwrittenFontEnabled(context))
             put("pyqFilterMode", getPyqFilterMode(context).prefValue)
         })
@@ -705,6 +717,7 @@ object AppPreferences {
             .putBoolean(KEY_HAPTIC_FEEDBACK, saved.optBoolean("hapticFeedback", true))
             .putBoolean(KEY_FLOATING_AI_ENABLED, saved.optBoolean("floatingAiBubbleEnabled", false))
             .putFloat(KEY_TTS_SPEECH_RATE, saved.optDouble("ttsSpeechRate", 1.0).toFloat().coerceIn(0.75f, 1.75f))
+            .putString(KEY_STUDENT_NAME, saved.optString("studentName", getStudentName(context)).trim().take(48))
             .putString(KEY_STUDY_MEDIUM, StudyMedium.fromPref(saved.optString("studyMedium", "hi")).prefValue)
             .putBoolean(KEY_USE_HANDWRITTEN_FONT, saved.optBoolean("useHandwrittenFont", false))
             .putString(KEY_PYQ_FILTER_MODE, PyqFilterMode.fromPref(saved.optString("pyqFilterMode", "all")).prefValue)
