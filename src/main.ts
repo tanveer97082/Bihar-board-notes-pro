@@ -7103,20 +7103,7 @@ function renderDashboardTabHtml(): string {
 
   let html = `<div class="portal-wrap dash-ambient-canvas">`;
 
-  // 1. Clean Greeting Header Bar (Avatar + Greeting; live streak pill lives in top-right header)
-  html += `
-    <div class="dash-greeting-card" aria-label="${ui('Student Greeting', 'छात्र अभिवादन')}">
-      <div class="dash-user-lockup">
-        ${renderStudentAvatarSvg(state.settings.studentAvatar || 'scholar')}
-        <div style="min-width:0;">
-          <div class="dash-greeting-title">${esc(getTimeOfDayGreeting())}, ${esc(getDisplayStudentName())}</div>
-          <div class="dash-greeting-sub">${ui('BSEB Class 12 Board 2027 · Stay consistent for 90%+', 'BSEB कक्षा 12 बोर्ड 2027 · 90%+ लक्ष्य के लिए रोज़ अभ्यास करें')}</div>
-        </div>
-      </div>
-    </div>
-  `;
-
-  // 2. Live Subject-Wise BSEB Class 12 Board Exam 2027 Countdown Card (Directly below Greetings)
+  // 1. Live Subject-Wise BSEB Class 12 Board Exam 2027 Countdown Card
   html += `
     <section class="countdown-card" aria-label="${ui('BSEB 2027 Board Exam Countdown', 'BSEB 2027 बोर्ड परीक्षा उल्टी गिनती')}">
       <div class="countdown-head">
@@ -11125,7 +11112,7 @@ function renderSettingsModalHtml(): string {
           </div>
           <label class="settings-toggle-row" for="switchSettingsFloatingAi">
             <div class="settings-toggle-text">
-              <span class="settings-toggle-title">🤖 ${ui('Enable Floating AI Tutor Bubble', 'फ़्लोटिंग AI ट्यूटर बबल सक्रिय करें')}</span>
+              <span class="settings-toggle-title" style="display:inline-flex;align-items:center;gap:6px;">${renderCleanAiIconSvg(16)} ${ui('Enable Floating AI Tutor Bubble', 'फ़्लोटिंग AI ट्यूटर बबल सक्रिय करें')}</span>
               <span class="settings-toggle-sub">${ui('Turn ON for draggable AI + OCR bubble over Notes, Revision & Tests; OFF to hide.', 'ऑन करने पर ड्रैगेबल AI + OCR बबल दिखता है; ऑफ़ करने पर साफ़-सुथरा बंद हो जाता है।')}</span>
             </div>
             <span class="toggle-switch">
@@ -11169,13 +11156,13 @@ function renderSettingsModalHtml(): string {
                   ? `<button type="button" class="btn btn-primary btn-sm" id="btnAiModelDownload">▶ ${ui(`Resume (~${tierSizeMb} MB)`, `जारी रखें (~${tierSizeMb} MB)`)}</button>
                      <button type="button" class="btn btn-sm settings-danger-btn" id="btnAiModelRemove">🗑 ${ui('Remove', 'हटाएं')}</button>`
                   : state.aiModelState === 'SMALL_MODEL_ACTIVE'
-                    ? `<button type="button" class="btn btn-ok btn-sm" id="btnSettingsLaunchFloatingAi">🤖 ${ui('Open AI Tutor', 'AI ट्यूटर खोलें')}</button>
+                    ? `<button type="button" class="btn btn-ok btn-sm" id="btnSettingsLaunchFloatingAi" style="display:inline-flex;align-items:center;justify-content:center;gap:6px;">${renderCleanAiIconSvg(15)} ${ui('Open AI Tutor', 'AI ट्यूटर खोलें')}</button>
                        <button type="button" class="btn btn-sm settings-danger-btn" id="btnAiModelRemove">🗑 ${ui(`Remove (~${state.aiModelTotalMb || tierSizeMb} MB)`, 'मॉडल हटाएं')}</button>`
                     : `<button type="button" class="btn btn-primary btn-sm" style="grid-column:1/-1;" id="btnAiModelDownload">⬇️ ${ui(`Download ${tierShortLabel}`, `${tierShortLabel} डाउनलोड करें`)}</button>`
             }
             ${
               state.aiModelState !== 'SMALL_MODEL_ACTIVE'
-                ? `<button type="button" class="btn btn-sm" style="grid-column:1/-1;" id="btnSettingsLaunchFloatingAi">🤖 ${ui('Launch Floating AI Explainer + OCR', 'फ़्लोटिंग AI एक्सप्लेनर + OCR खोलें')}</button>`
+                ? `<button type="button" class="btn btn-sm" style="grid-column:1/-1;display:inline-flex;align-items:center;justify-content:center;gap:6px;" id="btnSettingsLaunchFloatingAi">${renderCleanAiIconSvg(15)} ${ui('Launch Floating AI Explainer + OCR', 'फ़्लोटिंग AI एक्सप्लेनर + OCR खोलें')}</button>`
                 : ''
             }
           </div>
@@ -13603,6 +13590,10 @@ function renderScreenCropOverlayHtml(): string {
   `;
 }
 
+function renderCleanAiIconSvg(size = 18): string {
+  return `<svg class="ai-clean-icon" width="${size}" height="${size}" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M12 2.4L14.42 9.08L21.1 11.5L14.42 13.92L12 20.6L9.58 13.92L2.9 11.5L9.58 9.08L12 2.4Z" fill="currentColor"/><path d="M18.9 3.4L19.78 5.62L22 6.5L19.78 7.38L18.9 9.6L18.02 7.38L15.8 6.5L18.02 5.62L18.9 3.4Z" fill="currentColor" opacity="0.88"/></svg>`;
+}
+
 function renderNavDrawerHtml(): string {
   const studentDisplay = getDisplayStudentName();
   const unreadNotices = getUnreadNoticesCount();
@@ -13628,14 +13619,6 @@ function renderNavDrawerHtml(): string {
         <div class="nav-drawer-body">
           <div class="nav-drawer-section-label">${ui('Account & Study Tools', 'खाता एवं अध्ययन उपकरण')}</div>
 
-          <button type="button" class="nav-drawer-item" id="btnNavDrawerProfile">
-            <span class="nav-drawer-item-left">
-              <span class="nav-drawer-ico">👤</span>
-              <span>${ui('Student Profile', 'प्रोफ़ाइल')}</span>
-            </span>
-            <span class="nav-drawer-item-meta">${state.settings.targetBoardScore || 90}%+ →</span>
-          </button>
-
           <button type="button" class="nav-drawer-item" id="btnNavDrawerNotices">
             <span class="nav-drawer-item-left">
               <span class="nav-drawer-ico">🔔</span>
@@ -13648,7 +13631,7 @@ function renderNavDrawerHtml(): string {
 
           <div class="nav-drawer-row-toggle">
             <button type="button" id="btnNavDrawerOpenTutor" style="display:flex;align-items:center;gap:10px;background:none;border:none;color:inherit;font:inherit;font-size:13.4px;font-weight:700;cursor:pointer;padding:0;text-align:left;flex:1;min-width:0;">
-              <span class="nav-drawer-ico">🤖</span>
+              <span class="nav-drawer-ico nav-drawer-ai-ico">${renderCleanAiIconSvg(16)}</span>
               <span style="white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${ui('Floating AI Tutor', 'फ़्लोटिंग AI ट्यूटर')}</span>
             </button>
             <label class="toggle-switch" title="${ui('Enable Floating AI Tutor Bubble', 'फ़्लोटिंग AI ट्यूटर चालू/बंद करें')}">
@@ -13663,14 +13646,6 @@ function renderNavDrawerHtml(): string {
               <span>${ui('Test History & Analytics', 'टेस्ट इतिहास व विश्लेषण')}</span>
             </span>
             <span class="nav-drawer-item-meta">${(state.analytics.history || []).length} ${ui('Tests', 'टेस्ट')}</span>
-          </button>
-
-          <button type="button" class="nav-drawer-item" id="btnNavDrawerFormulaSheet">
-            <span class="nav-drawer-item-left">
-              <span class="nav-drawer-ico">📐</span>
-              <span>${ui('All-Formula Pocket Sheet', 'ऑल-फ़ॉर्मूला पॉकेट शीट')}</span>
-            </span>
-            <span class="nav-drawer-item-meta">1-Page</span>
           </button>
 
           <button type="button" class="nav-drawer-item" id="btnNavDrawerToggleBookmarks" aria-expanded="${state.navDrawerBookmarksOpen ? 'true' : 'false'}">
@@ -14194,7 +14169,7 @@ function renderHistoryAttemptReviewHtml(entry: TestHistoryEntry): string {
             ${
               aiDet
                 ? `<div class="th-review-ai-remark">
-                     <div><strong>🤖 ${esc(aiDet.engine || 'AI Evaluator')}:</strong> ${esc(aiDet.feedback)}</div>
+                     <div><strong style="display:inline-flex;align-items:center;gap:5px;">${renderCleanAiIconSvg(14)} ${esc(aiDet.engine || 'AI Evaluator')}:</strong> ${esc(aiDet.feedback)}</div>
                      ${aiDet.missedPoints?.length ? `<div style="margin-top:4px;color:var(--danger);font-size:11.6px;"><strong>${ui('Missed Key Points:', 'छूटे मुख्य बिंदु:')}</strong> ${aiDet.missedPoints.map((p) => esc(p)).join(' · ')}</div>` : ''}
                    </div>`
                 : ''
@@ -14686,7 +14661,7 @@ function renderFloatingAiTutorHtml(): string {
   if (state.floatingAiMinimized) {
     return `
       <button type="button" class="floating-ai-bubble no-print" id="floatingAiBubble" style="${posStyle}" aria-label="${ui('Open Floating AI Explainer', 'फ़्लोटिंग AI ट्यूटर खोलें')}" title="${ui('Aasan Bhasha Tutor (Drag or Tap)', 'आसान भाषा ट्यूटर (खींचें या टैप करें)')}">
-        🤖
+        ${renderCleanAiIconSvg(24)}
       </button>
     `;
   }
@@ -14703,7 +14678,7 @@ function renderFloatingAiTutorHtml(): string {
     <section class="floating-ai-panel no-print" id="floatingAiPanel" style="${posStyle}${sizeStyle}opacity:${curOpacity};" role="dialog" aria-label="${ui('Floating AI Explainer', 'फ़्लोटिंग AI एक्सप्लेनर')}">
       <div class="floating-ai-head" id="floatingAiDragHead">
         <div class="floating-ai-title-wrap">
-          <div class="floating-ai-title">🤖 ${ui('Aasan Bhasha AI Tutor', 'आसान भाषा AI ट्यूटर')}</div>
+          <div class="floating-ai-title">${renderCleanAiIconSvg(16)}<span>${ui('Aasan Bhasha AI Tutor', 'आसान भाषा AI ट्यूटर')}</span></div>
           <div class="floating-ai-sub">${esc(engineBadge)}</div>
         </div>
         <div class="floating-ai-head-btns">

@@ -6053,7 +6053,7 @@ class MainActivity : AppCompatActivity() {
             layoutParams = LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f)
         }
         val tvTitle = TextView(this).apply {
-            text = "🤖 Aasan Bhasha AI Tutor"
+            text = "✦ Aasan Bhasha AI Tutor"
             setTextSize(TypedValue.COMPLEX_UNIT_SP, 15.5f)
             setTypeface(null, Typeface.BOLD)
         }
@@ -6640,19 +6640,6 @@ class MainActivity : AppCompatActivity() {
             }
         }
 
-        // 0. Dedicated Student Profile
-        list.addView(
-            makeItemCard(
-                icon = "👤",
-                title = if (isEn) "Student Profile" else "प्रोफ़ाइल",
-                subtitle = if (isEn) "${userName} · Goal ${AppPreferences.getTargetBoardScore(this)}%+ · Badges & Widget"
-                else "${userName} · लक्ष्य ${AppPreferences.getTargetBoardScore(this)}%+ · बैज व विजेट"
-            ) {
-                dialog.dismiss()
-                showStudentProfileDialog()
-            }
-        )
-
         // 1. Official BSEB 2027 Notices & System Updates
         list.addView(
             makeItemCard(
@@ -6689,7 +6676,7 @@ class MainActivity : AppCompatActivity() {
             layoutParams = LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f)
         }
         aiLabelCol.addView(TextView(this).apply {
-            text = if (isEn) "🤖 Floating AI Tutor Bubble" else "🤖 फ्लोटिंग AI ट्यूटर बबल"
+            text = if (isEn) "✦ Floating AI Tutor Bubble" else "✦ फ्लोटिंग AI ट्यूटर बबल"
             setTextColor(primaryInk)
             setTextSize(TypedValue.COMPLEX_UNIT_SP, 13.5f)
             setTypeface(null, Typeface.BOLD)
@@ -6780,26 +6767,6 @@ class MainActivity : AppCompatActivity() {
                     pendingOpenTestHistoryHub = false
                     binding.testsWebView.evaluateJavascript(
                         "if (typeof window.openTestHistoryHub === 'function') window.openTestHistoryHub();",
-                        null
-                    )
-                }
-            }
-        )
-
-        // 4. 1-Page Formula Pocket Sheet
-        list.addView(
-            makeItemCard(
-                icon = "📐",
-                title = if (isEn) "All-Formula Pocket Sheet" else "ऑल-फ़ॉर्मूला पॉकेट शीट",
-                subtitle = if (isEn) "Physics, Chemistry, Biology & Maths cheat sheet" else "भौतिकी, रसायन, जीव विज्ञान व गणित 1-पेज शीट"
-            ) {
-                dialog.dismiss()
-                pendingOpenFormulaSheet = true
-                switchTab(R.id.nav_revision)
-                if (revisionWebViewReady) {
-                    pendingOpenFormulaSheet = false
-                    binding.revisionWebView.evaluateJavascript(
-                        "if (typeof window.openFormulaPocketSheet === 'function') window.openFormulaPocketSheet();",
                         null
                     )
                 }

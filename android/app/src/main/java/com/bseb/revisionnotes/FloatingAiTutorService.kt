@@ -215,11 +215,12 @@ class FloatingAiTutorService : Service() {
 
         val container = FrameLayout(this)
 
-        // 1. Minimized Draggable Bubble (🤖)
+        // 1. Minimized Draggable Bubble (✦)
         val bubble = TextView(this).apply {
-            text = "🤖"
+            text = "✦"
             gravity = Gravity.CENTER
-            setTextSize(TypedValue.COMPLEX_UNIT_SP, 22f)
+            setTextSize(TypedValue.COMPLEX_UNIT_SP, 23f)
+            setTypeface(null, Typeface.BOLD)
             layoutParams = FrameLayout.LayoutParams(dp(54f), dp(54f))
             elevation = dp(8f).toFloat()
             visibility = View.GONE
@@ -253,7 +254,7 @@ class FloatingAiTutorService : Service() {
             layoutParams = LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f)
         }
         val titleTxt = TextView(this).apply {
-            text = "🤖 Aasan Bhasha Tutor"
+            text = "✦ Aasan Bhasha Tutor"
             setTextSize(TypedValue.COMPLEX_UNIT_SP, 13.5f)
             setTypeface(null, Typeface.BOLD)
             tag = "ink"
