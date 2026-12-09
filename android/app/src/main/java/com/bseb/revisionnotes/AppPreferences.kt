@@ -118,6 +118,8 @@ object AppPreferences {
     private const val KEY_TTS_SPEECH_RATE = "tts_speech_rate"
     private const val KEY_CUSTOM_FLASHCARDS_JSON = "custom_snap_flashcards_v1"
     private const val KEY_STUDENT_NAME = "student_profile_name"
+    private const val KEY_DAILY_TARGET_GOAL = "daily_target_goal_q"
+    private const val KEY_ONBOARDING_DONE = "bseb_onboarding_done"
     private val CORE_SUBJECT_IDS = setOf("biology", "physics", "chemistry", "mathematics", "hindi", "english", "urdu")
     private val MEDIUM_SWITCHABLE_SUBJECTS = setOf("biology", "physics", "chemistry", "mathematics")
 
@@ -914,5 +916,22 @@ object AppPreferences {
 
     fun setLastKnownRemoteTag(context: Context, tag: String) {
         prefs(context).edit().putString(KEY_LAST_KNOWN_REMOTE_TAG, tag).apply()
+    }
+
+    fun getDailyTargetGoal(context: Context): Int {
+        val v = prefs(context).getInt(KEY_DAILY_TARGET_GOAL, 25)
+        return v.coerceIn(10, 100)
+    }
+
+    fun setDailyTargetGoal(context: Context, goal: Int) {
+        prefs(context).edit().putInt(KEY_DAILY_TARGET_GOAL, goal.coerceIn(10, 100)).apply()
+    }
+
+    fun isOnboardingDone(context: Context): Boolean {
+        return prefs(context).getBoolean(KEY_ONBOARDING_DONE, false)
+    }
+
+    fun setOnboardingDone(context: Context, done: Boolean) {
+        prefs(context).edit().putBoolean(KEY_ONBOARDING_DONE, done).apply()
     }
 }

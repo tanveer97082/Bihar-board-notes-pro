@@ -92,6 +92,25 @@
             android:visibility="gone" />
 
         <com.google.android.material.button.MaterialButton
+            android:id="@+id/btnTopBarStreak"
+            style="@style/Widget.Material3.Button.OutlinedButton"
+            android:layout_width="wrap_content"
+            android:layout_height="30dp"
+            android:insetTop="0dp"
+            android:insetBottom="0dp"
+            android:minWidth="0dp"
+            android:paddingStart="10dp"
+            android:paddingEnd="10dp"
+            android:text="🔥 1d"
+            android:textColor="@color/pure_white"
+            android:textSize="12sp"
+            android:textStyle="bold"
+            app:backgroundTint="#28FFFFFF"
+            app:cornerRadius="999dp"
+            app:strokeColor="#66FFFFFF"
+            app:strokeWidth="1dp" />
+
+        <com.google.android.material.button.MaterialButton
             android:id="@+id/btnOpenSettings"
             style="@style/Widget.Material3.Button.TextButton"
             android:layout_width="0dp"
@@ -539,15 +558,102 @@
                             app:strokeColor="@color/border_light" />
                     </LinearLayout>
 
-                    <!-- Row 2: Slim Action & Jump Bar (Print Studio + Jump + Search + Bookmark; ZERO redundant green PDF button) -->
-                    <HorizontalScrollView
+                    <!-- Row 2: Decluttered 4-Button A4 Notes Action Bar + Collapsible Tools Drawer -->
+                    <LinearLayout
+                        android:id="@+id/notesUtilityRow"
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
                         android:layout_marginTop="6dp"
-                        android:scrollbars="none">
+                        android:gravity="center_vertical"
+                        android:orientation="horizontal">
+
+                        <com.google.android.material.button.MaterialButton
+                            android:id="@+id/btnQuickDownloadPdf"
+                            android:layout_width="0dp"
+                            android:layout_height="34dp"
+                            android:layout_weight="1"
+                            android:layout_marginEnd="5dp"
+                            android:insetTop="0dp"
+                            android:insetBottom="0dp"
+                            android:minWidth="0dp"
+                            android:paddingStart="6dp"
+                            android:paddingEnd="6dp"
+                            android:text="📥 PDF"
+                            android:textColor="@color/pure_white"
+                            android:textSize="11.5sp"
+                            android:textStyle="bold"
+                            app:backgroundTint="#0F766E"
+                            app:cornerRadius="8dp" />
+
+                        <com.google.android.material.button.MaterialButton
+                            android:id="@+id/btnQuickSharePdf"
+                            style="@style/Widget.Material3.Button.OutlinedButton"
+                            android:layout_width="0dp"
+                            android:layout_height="34dp"
+                            android:layout_weight="1"
+                            android:layout_marginEnd="5dp"
+                            android:insetTop="0dp"
+                            android:insetBottom="0dp"
+                            android:minWidth="0dp"
+                            android:paddingStart="6dp"
+                            android:paddingEnd="6dp"
+                            android:text="📤 शेयर"
+                            android:textColor="@color/brand_topbar"
+                            android:textSize="11.5sp"
+                            android:textStyle="bold"
+                            app:cornerRadius="8dp"
+                            app:strokeColor="@color/brand_topbar" />
+
+                        <com.google.android.material.button.MaterialButton
+                            android:id="@+id/btnToggleChapterSearch"
+                            style="@style/Widget.Material3.Button.OutlinedButton"
+                            android:layout_width="0dp"
+                            android:layout_height="34dp"
+                            android:layout_weight="1"
+                            android:layout_marginEnd="5dp"
+                            android:insetTop="0dp"
+                            android:insetBottom="0dp"
+                            android:minWidth="0dp"
+                            android:paddingStart="6dp"
+                            android:paddingEnd="6dp"
+                            android:text="🔍 खोजें"
+                            android:textColor="@color/text_primary_light"
+                            android:textSize="11.5sp"
+                            android:textStyle="bold"
+                            app:cornerRadius="8dp"
+                            app:strokeColor="@color/border_light" />
+
+                        <com.google.android.material.button.MaterialButton
+                            android:id="@+id/btnToggleNotesToolsDrawer"
+                            style="@style/Widget.Material3.Button.OutlinedButton"
+                            android:layout_width="0dp"
+                            android:layout_height="34dp"
+                            android:layout_weight="1.15"
+                            android:insetTop="0dp"
+                            android:insetBottom="0dp"
+                            android:minWidth="0dp"
+                            android:paddingStart="6dp"
+                            android:paddingEnd="6dp"
+                            android:text="🎛️ टूल्स ▾"
+                            android:textColor="@color/brand_topbar"
+                            android:textSize="11.5sp"
+                            android:textStyle="bold"
+                            app:cornerRadius="8dp"
+                            app:strokeColor="@color/brand_topbar" />
+                    </LinearLayout>
+
+                    <!-- Collapsible Tools Drawer grouping Reading Controls, Print Studio, Jumps, Complete & Bookmark -->
+                    <HorizontalScrollView
+                        android:id="@+id/notesToolsDrawer"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="6dp"
+                        android:background="@color/surface_light_alt"
+                        android:padding="6dp"
+                        android:scrollbars="none"
+                        android:visibility="gone">
 
                         <LinearLayout
-                            android:id="@+id/notesUtilityRow"
                             android:layout_width="wrap_content"
                             android:layout_height="wrap_content"
                             android:gravity="center_vertical"
@@ -581,47 +687,12 @@
                                 android:minWidth="0dp"
                                 android:paddingStart="10dp"
                                 android:paddingEnd="10dp"
-                                android:text="🖨️ Print Studio"
+                                android:text="🖨️ प्रिंट स्टूडियो"
                                 android:textColor="@color/pure_white"
                                 android:textSize="11sp"
                                 android:textStyle="bold"
                                 app:backgroundTint="@color/brand_topbar"
                                 app:cornerRadius="8dp" />
-
-                            <com.google.android.material.button.MaterialButton
-                                android:id="@+id/btnQuickDownloadPdf"
-                                android:layout_width="wrap_content"
-                                android:layout_height="32dp"
-                                android:layout_marginEnd="5dp"
-                                android:insetTop="0dp"
-                                android:insetBottom="0dp"
-                                android:minWidth="0dp"
-                                android:paddingStart="9dp"
-                                android:paddingEnd="9dp"
-                                android:text="📥 PDF"
-                                android:textColor="@color/pure_white"
-                                android:textSize="11sp"
-                                android:textStyle="bold"
-                                app:backgroundTint="#0F766E"
-                                app:cornerRadius="8dp" />
-
-                            <com.google.android.material.button.MaterialButton
-                                android:id="@+id/btnQuickSharePdf"
-                                style="@style/Widget.Material3.Button.OutlinedButton"
-                                android:layout_width="wrap_content"
-                                android:layout_height="32dp"
-                                android:layout_marginEnd="5dp"
-                                android:insetTop="0dp"
-                                android:insetBottom="0dp"
-                                android:minWidth="0dp"
-                                android:paddingStart="9dp"
-                                android:paddingEnd="9dp"
-                                android:text="📤 Share"
-                                android:textColor="@color/brand_topbar"
-                                android:textSize="11sp"
-                                android:textStyle="bold"
-                                app:cornerRadius="8dp"
-                                app:strokeColor="@color/brand_topbar" />
 
                             <com.google.android.material.button.MaterialButton
                                 android:id="@+id/btnJumpTheory"
@@ -668,24 +739,7 @@
                                 android:minWidth="0dp"
                                 android:paddingStart="9dp"
                                 android:paddingEnd="9dp"
-                                android:text="2011–2026 PYQs"
-                                android:textColor="@color/text_primary_light"
-                                android:textSize="11sp"
-                                app:cornerRadius="8dp"
-                                app:strokeColor="@color/border_light" />
-
-                            <com.google.android.material.button.MaterialButton
-                                android:id="@+id/btnToggleChapterSearch"
-                                style="@style/Widget.Material3.Button.OutlinedButton"
-                                android:layout_width="wrap_content"
-                                android:layout_height="32dp"
-                                android:layout_marginEnd="5dp"
-                                android:insetTop="0dp"
-                                android:insetBottom="0dp"
-                                android:minWidth="0dp"
-                                android:paddingStart="9dp"
-                                android:paddingEnd="9dp"
-                                android:text="🔍 Search"
+                                android:text="🎯 PYQs"
                                 android:textColor="@color/text_primary_light"
                                 android:textSize="11sp"
                                 app:cornerRadius="8dp"
@@ -702,7 +756,7 @@
                                 android:minWidth="0dp"
                                 android:paddingStart="9dp"
                                 android:paddingEnd="9dp"
-                                android:text="○ Mark Complete"
+                                android:text="✓ पूर्ण"
                                 android:textColor="@color/text_primary_light"
                                 android:textSize="11sp"
                                 app:cornerRadius="8dp"
@@ -718,7 +772,7 @@
                                 android:minWidth="0dp"
                                 android:paddingStart="9dp"
                                 android:paddingEnd="9dp"
-                                android:text="☆ Bookmark"
+                                android:text="☆ बुकमार्क"
                                 android:textColor="@color/text_primary_light"
                                 android:textSize="11sp"
                                 app:cornerRadius="8dp"

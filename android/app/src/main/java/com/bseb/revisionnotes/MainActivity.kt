@@ -1040,9 +1040,21 @@ class MainActivity : AppCompatActivity() {
         setSafeClickListener(binding.btnToggleFloatingAi, "Toggle Floating AI Explainer") {
             handleToggleFloatingAiTutor("")
         }
+        setSafeClickListener(binding.btnTopBarStreak, "Open Study Streak Breakdown") {
+            if (binding.bottomNav.selectedItemId != R.id.nav_dashboard) {
+                binding.bottomNav.selectedItemId = R.id.nav_dashboard
+            }
+            if (dashboardWebViewReady) {
+                binding.dashboardWebView.evaluateJavascript(
+                    "if (window.openStreakBreakdownModal) window.openStreakBreakdownModal();",
+                    null
+                )
+            }
+        }
         setSafeClickListener(binding.btnOpenSettings, "Open Settings") {
             openSettingsScreen()
         }
+        refreshTopBarStreakBadge()
         val installBannerClick: () -> Unit = {
             val ready = GitHubUpdater.getDownloadedReadyApk(this)
             if (ready != null) {
@@ -1054,6 +1066,16 @@ class MainActivity : AppCompatActivity() {
         setSafeClickListener(binding.btnBannerInstallUpdate, "Install ready update", installBannerClick)
         setSafeClickListener(binding.updateReadyBanner, "Install ready update", installBannerClick)
         refreshUpdateReadyBanner()
+    }
+
+    private fun refreshTopBarStreakBadge() {
+        val streak = try {
+            val obj = JSONObject(AppPreferences.getAnalyticsJson(this))
+            obj.optInt("streakDays", 1).coerceAtLeast(1)
+        } catch (_: Exception) {
+            1
+        }
+        binding.btnTopBarStreak.text = "🔥 ${streak}d"
     }
 
     private fun shareInstalledApkFromMain() {
@@ -1116,6 +1138,13 @@ class MainActivity : AppCompatActivity() {
         binding.btnJumpTables.text = if (isEn) "Tables & SVGs" else "सारणी व चित्र"
         binding.btnJumpPyqs.text = if (isEn) "2011–2026 PYQs" else "2011–2026 PYQ"
         binding.btnToggleChapterSearch.text = if (isEn) "🔍 Search" else "🔍 खोजें"
+        val drawerOpen = binding.notesToolsDrawer.visibility == View.VISIBLE
+        binding.btnToggleNotesToolsDrawer.text = if (isEn) {
+            if (drawerOpen) "🎛️ Tools ▴" else "🎛️ Tools ▾"
+        } else {
+            if (drawerOpen) "🎛️ टूल्स ▴" else "🎛️ टूल्स ▾"
+        }
+        refreshTopBarStreakBadge()
         binding.etChapterSearchInput.hint = if (isEn) "Search inside chapter..." else "अध्याय में खोजें..."
         binding.btnExitFullScreen.text = if (isEn) "✕ Exit Full Screen" else "✕ फुल स्क्रीन बंद करें"
         syncQuickReadingControlsUi()
@@ -1789,6 +1818,17 @@ class MainActivity : AppCompatActivity() {
             } else {
                 binding.chapterSearchBar.visibility = View.VISIBLE
                 binding.etChapterSearchInput.requestFocus()
+            }
+        }
+
+        setSafeClickListener(binding.btnToggleNotesToolsDrawer, "Toggle Notes Tools Drawer") {
+            val isEn = printState.studyMedium == StudyMedium.ENGLISH
+            val nextOpen = binding.notesToolsDrawer.visibility != View.VISIBLE
+            binding.notesToolsDrawer.visibility = if (nextOpen) View.VISIBLE else View.GONE
+            binding.btnToggleNotesToolsDrawer.text = if (isEn) {
+                if (nextOpen) "🎛️ Tools ▴" else "🎛️ Tools ▾"
+            } else {
+                if (nextOpen) "🎛️ टूल्स ▴" else "🎛️ टूल्स ▾"
             }
         }
 
@@ -4347,6 +4387,59 @@ class MainActivity : AppCompatActivity() {
                 if (!isFinishing && !isDestroyed) {
                     applyMediumLocalizationToChrome()
                 }
+            }
+        }
+
+        @JavascriptInterface
+        fun isOnboardingDone(): Boolean = AppPreferences.isOnboardingDone(this@MainActivity)
+
+        @JavascriptInterface
+        fun setOnboardingDone(done: Boolean) {
+            AppPreferences.setOnboardingDone(this@MainActivity, done)
+        }
+
+        @JavascriptInterface
+        fun getDailyTargetGoal(): Int = AppPreferences.getDailyTargetGoal(this@MainActivity)
+
+        @JavascriptInterface
+        fun setDailyTargetGoal(goal: Int) {
+            AppPreferences.setDailyTargetGoal(this@MainActivity, goal)
+        }
+
+        @JavascriptInterface
+        fun applyOnboardingWizardJson(payloadJson: String?) {
+            try {
+                val obj = JSONObject(payloadJson ?: "{}")
+                val name = obj.optString("studentName", "").trim().take(36)
+                if (name.isNotBlank()) AppPreferences.setStudentName(this@MainActivity, name)
+                val med = obj.optString("studyMedium", "hi")
+                val medEnum = StudyMedium.fromPref(med)
+                AppPreferences.setStudyMedium(this@MainActivity, medEnum)
+                printState.studyMedium = medEnum
+                val themeRaw = obj.optString("themeMode", "")
+                if (themeRaw.isNotBlank()) {
+                    AppPreferences.setThemeMode(this@MainActivity, AppThemeMode.fromPref(themeRaw))
+                }
+                val goal = obj.optInt("dailyTargetGoal", 25)
+                AppPreferences.setDailyTargetGoal(this@MainActivity, goal)
+                val subsArr = obj.optJSONArray("enabledSubjects")
+                if (subsArr != null && subsArr.length() > 0) {
+                    val set = LinkedHashSet<String>()
+                    for (i in 0 until subsArr.length()) {
+                        val sid = subsArr.optString(i)
+                        if (sid.isNotBlank()) set.add(sid)
+                    }
+                    if (set.isNotEmpty()) AppPreferences.setEnabledSubjects(this@MainActivity, set)
+                }
+                AppPreferences.setOnboardingDone(this@MainActivity, true)
+                runOnUiThread {
+                    if (!isFinishing && !isDestroyed) {
+                        applyMediumLocalizationToChrome()
+                        applyLiveThemeToUi()
+                    }
+                }
+            } catch (_: Exception) {
+                AppPreferences.setOnboardingDone(this@MainActivity, true)
             }
         }
 

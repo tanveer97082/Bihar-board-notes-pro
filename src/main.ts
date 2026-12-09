@@ -91,14 +91,73 @@ interface McqItem {
   chapterTitle?: string;
   source?: string;
   difficulty?: string;
+  layer?: 1 | 2 | 3 | 4;
+  topicId?: string;
+  topicCode?: string;
+  subTopicId?: string;
+  topicHi?: string;
+  topicEn?: string;
   _source?: string;
   _difficulty?: string;
+}
+
+interface BankFlashcardItem {
+  id: string;
+  chapterId?: number;
+  topicId?: string;
+  topicCode?: string;
+  subTopicId?: string;
+  topicHi?: string;
+  topicEn?: string;
+  frontHi: string;
+  frontEn?: string;
+  backHi: string;
+  backEn?: string;
+  kind?: string;
+}
+
+interface BankTrueFalseItem {
+  id: string;
+  chapterId?: number;
+  topicId?: string;
+  topicHi?: string;
+  topicEn?: string;
+  statementHi: string;
+  statementEn?: string;
+  isTrue: boolean;
+  explanationHi?: string;
+  explanationEn?: string;
+}
+
+interface BankMatchPairItem {
+  id: string;
+  chapterId?: number;
+  topicId?: string;
+  leftHi: string;
+  leftEn?: string;
+  rightHi: string;
+  rightEn?: string;
+}
+
+interface BankQuickRevPoint {
+  id: string;
+  chapterId?: number;
+  topicCode?: string;
+  topicHi?: string;
+  topicEn?: string;
+  pointHi: string;
+  pointEn?: string;
 }
 
 interface PracticeExtraSubjectBank {
   mcqs?: McqItem[];
   shortQuestions?: SubjectiveItem[];
   longQuestions?: SubjectiveItem[];
+  flashcards?: BankFlashcardItem[];
+  bioDefinitions?: BankFlashcardItem[];
+  quickRevisionPoints?: BankQuickRevPoint[];
+  trueFalse?: BankTrueFalseItem[];
+  matchPairs?: BankMatchPairItem[];
 }
 
 type PracticeCategory = 'all' | 'models' | 'sentup' | 'ncert' | 'vvi' | 'pyq_builder';
@@ -528,8 +587,136 @@ const QUICK_REV_KEY = 'bseb_quick_revision_v1';
 const ACTIVE_DATES_KEY = 'bseb_active_study_dates_v1';
 const SEEN_NOTICES_KEY = 'bseb_seen_notices_v1';
 const DL_EBOOKS_KEY = 'bseb_downloaded_ebooks_v1';
+const SEEN_HISTORY_KEY = 'bseb_seen_history_v1';
+const ONBOARDING_DONE_KEY = 'bseb_onboarding_done';
 const GITHUB_LATEST_API = 'https://api.github.com/repos/tanveer97082/Bihar-board-notes-pro/releases/latest';
 const GITHUB_RELEASES_WEB_URL = 'https://github.com/tanveer97082/Bihar-board-notes-pro/releases/latest';
+
+// ==================== SMART ANTI-REPETITION HISTORY ENGINE ====================
+type SeenHistoryMap = Record<string, number>;
+
+function loadSeenHistory(): SeenHistoryMap {
+  try {
+    const raw = localStorage.getItem(SEEN_HISTORY_KEY);
+    if (!raw) return {};
+    const parsed = JSON.parse(raw) as unknown;
+    return parsed && typeof parsed === 'object' ? (parsed as SeenHistoryMap) : {};
+  } catch {
+    return {};
+  }
+}
+
+function saveSeenHistory(map: SeenHistoryMap): void {
+  try {
+    const entries = Object.entries(map);
+    const trimmed =
+      entries.length > 1800
+        ? Object.fromEntries(entries.sort((a, b) => b[1] - a[1]).slice(0, 1500))
+        : map;
+    localStorage.setItem(SEEN_HISTORY_KEY, JSON.stringify(trimmed));
+  } catch {
+    // ignore storage errors
+  }
+}
+
+function recordSeenItem(scopeKey: string, itemId: string): void {
+  if (!itemId) return;
+  const fullKey = `${scopeKey}::${itemId}`;
+  state.seenHistory[fullKey] = Date.now();
+  saveSeenHistory(state.seenHistory);
+}
+
+function recordSeenBatch(scopeKey: string, itemIds: string[]): void {
+  if (!itemIds.length) return;
+  const now = Date.now();
+  itemIds.forEach((id, idx) => {
+    if (id) state.seenHistory[`${scopeKey}::${id}`] = now + idx;
+  });
+  saveSeenHistory(state.seenHistory);
+}
+
+function getSeenTimestamp(scopeKey: string, itemId: string): number {
+  return Number(state.seenHistory[`${scopeKey}::${itemId}`] || 0);
+}
+
+function sortByAntiRepetition<T>(
+  items: T[],
+  scopeKey: string,
+  getId: (item: T) => string,
+  shuffleSeed = 0,
+): { ordered: T[]; unseenCount: number } {
+  const unseen: T[] = [];
+  const seen: Array<{ item: T; ts: number }> = [];
+  items.forEach((item) => {
+    const ts = getSeenTimestamp(scopeKey, getId(item));
+    if (ts === 0) unseen.push(item);
+    else seen.push({ item, ts });
+  });
+  const orderedUnseen = shuffleSeed > 0 ? seededShuffle(unseen, shuffleSeed) : unseen;
+  // Oldest seen first so items never repeat back-to-back
+  seen.sort((a, b) => a.ts - b.ts);
+  return {
+    ordered: [...orderedUnseen, ...seen.map((s) => s.item)],
+    unseenCount: unseen.length,
+  };
+}
+
+function resetSeenHistoryForScope(scopePrefix: string): void {
+  Object.keys(state.seenHistory).forEach((k) => {
+    if (k.startsWith(scopePrefix)) delete state.seenHistory[k];
+  });
+  saveSeenHistory(state.seenHistory);
+}
+
+function isOnboardingDone(): boolean {
+  try {
+    return localStorage.getItem(ONBOARDING_DONE_KEY) === '1';
+  } catch {
+    return true;
+  }
+}
+
+function markOnboardingDone(): void {
+  try {
+    localStorage.setItem(ONBOARDING_DONE_KEY, '1');
+  } catch {
+    // ignore
+  }
+}
+
+function classifyMcqLayer(m: McqItem): 1 | 2 | 3 | 4 {
+  if (m.layer === 1 || m.layer === 2 || m.layer === 3 || m.layer === 4) return m.layer;
+  const src = String(m._source || m.source || '').toLowerCase();
+  const diff = String(m._difficulty || m.difficulty || '').toLowerCase();
+  const qText = `${m.question || ''} ${m.questionEn || ''}`.toLowerCase();
+  const yr = String(m.year || '');
+  if (
+    diff.includes('hard') ||
+    diff.includes('hots') ||
+    src.includes('hots') ||
+    /assertion|अभिकथन|calculate|गणना|numerical|evaluate|ज्ञात करें|मान ज्ञात/.test(qText)
+  ) {
+    return 4;
+  }
+  if (
+    diff === 'vvi' ||
+    src === 'expected2027' ||
+    src === 'pyq' ||
+    (m.variants && m.variants.length > 0) ||
+    yr.split(',').length >= 2 ||
+    /202[1-7]/.test(yr)
+  ) {
+    return 3;
+  }
+  if (
+    diff === 'easy' ||
+    diff === 'foundation' ||
+    /si\s*(unit|मात्रक)|मात्रक|इकाई|definition|परिभाषा|कहलाता है|is called|formula|सूत्र|खोज|discovered|father of/.test(qText)
+  ) {
+    return 1;
+  }
+  return 2;
+}
 
 function getTodayIsoLocal(): string {
   const d = new Date();
@@ -936,6 +1123,7 @@ interface StoredSettings {
   useHandwrittenFont: boolean;
   pyqFilterMode: PyqFilterMode;
   studentName: string;
+  dailyTargetGoal: number;
 }
 
 interface CustomSnapFlashcard {
@@ -1019,6 +1207,7 @@ function loadSettings(): StoredSettings {
     useHandwrittenFont: false,
     pyqFilterMode: 'all',
     studentName: 'Tanveer',
+    dailyTargetGoal: 25,
   };
   try {
     const raw = localStorage.getItem(PREFS_KEY);
@@ -1034,6 +1223,8 @@ function loadSettings(): StoredSettings {
     const rawRate = Number(parsed.ttsSpeechRate);
     const ttsRate = [0.85, 1.0, 1.25].includes(rawRate) ? rawRate : 1.0;
     const savedName = typeof parsed.studentName === 'string' ? parsed.studentName.trim().slice(0, 48) : defaults.studentName;
+    const rawGoal = Number(parsed.dailyTargetGoal);
+    const dailyTargetGoal = Number.isFinite(rawGoal) && rawGoal >= 10 && rawGoal <= 100 ? Math.round(rawGoal) : 25;
     return {
       ...defaults,
       ...parsed,
@@ -1045,6 +1236,7 @@ function loadSettings(): StoredSettings {
       floatingAiBubbleEnabled: Boolean(parsed.floatingAiBubbleEnabled),
       ttsSpeechRate: ttsRate,
       studentName: savedName,
+      dailyTargetGoal,
       enabledSubjects: sanitizeEnabledSubjects(parsed.enabledSubjects, lang),
     };
   } catch {
@@ -1164,6 +1356,20 @@ const state = {
   chapterSearchOpen: false,
   chapterSearchQuery: '',
   chapterSearchMatchLabel: '',
+  notesToolsDrawerOpen: false,
+  streakModalOpen: false,
+  dashAnalyticsTab: 'mastery' as 'mastery' | 'topics' | 'trend' | 'focus',
+  dashExpandedMasterySub: '' as string,
+  onboardingOpen: !isOnboardingDone(),
+  onboardingStep: 1 as 1 | 2 | 3 | 4,
+  onboardingDraft: {
+    studentName: initialSettings.studentName || 'Tanveer',
+    studyMedium: initialSettings.studyMedium as StudyMedium,
+    enabledSubjects: [...initialSettings.enabledSubjects],
+    themeMode: initialSettings.themeMode as ThemeMode,
+    dailyTargetGoal: initialSettings.dailyTargetGoal || 25,
+  },
+  seenHistory: loadSeenHistory(),
   bookmarks: loadBookmarks(),
   completedChapters: loadCompletedChapters(),
   settings: initialSettings,
@@ -1327,6 +1533,10 @@ const state = {
   qrSelectedTopic: '',
   qrCardIdx: 0,
   qrCardFlipped: false,
+  qrBioDefsOnly: false,
+  qrFcSearch: '',
+  qrFcFilter: 'all' as 'all' | 'unseen' | 'revise' | 'known',
+  qrFcShuffleSeed: 0,
   qrDrillRevealed: {} as Record<string, boolean>,
   qrSprint: null as RapidSprintSession | null,
   qrSprintHandle: null as number | null,
@@ -1340,6 +1550,12 @@ const state = {
   qrAutoPlaySpeedMs: 4000,
   qrAutoPlayHandle: null as number | null,
   qrMatch: null as MatchRoundState | null,
+
+  // 4-Layer Multi-Layered Target Mode (Easy -> Moderate -> Board VVI -> Hard)
+  targetLayerMode: 'progressive' as 'progressive' | 'blend',
+  targetActiveLayer: 1 as 1 | 2 | 3 | 4,
+  targetDailyGoal: initialSettings.dailyTargetGoal || 25,
+  targetBlend: { l1: 25, l2: 30, l3: 30, l4: 15 },
 
   // Upgraded Mobile-First Custom Model Test Builder
   builderSubjectId: 'biology',
@@ -1756,6 +1972,7 @@ async function ensureSubjectLoaded(subjectId: string): Promise<SubjectFull> {
   );
   const data: SubjectFull = { ...summary, chapters };
   state.subjectCache.set(subjectId, data);
+  void ensurePracticeExtraBankLoaded(subjectId);
   return data;
 }
 
@@ -2346,22 +2563,29 @@ function buildNotesReaderBarHtml(sub: SubjectFull): string {
         ${renderSubHeaderQuickActionsHtml()}
       </div>
 
-      <div class="notes-utility-row">
-        <button type="button" class="utility-btn primary" id="btnOpenChapterQuizNotes" title="${ui('Start 10-Question NCERT Chapter MCQ Quiz', '10-प्रश्न NCERT अध्याय MCQ क्विज़ शुरू करें')}">✓ ${ui('10-Q Quiz', '10-Q क्विज़')}</button>
-        <button type="button" class="utility-btn ${state.focusTimer.notesOpen || state.focusTimer.running ? 'primary' : 'accent'}" id="btnToggleNotesFocusTimer" title="${ui('Chapter Focus Countdown Timer & Session Tracker', 'अध्याय फ़ोकस टाइमर और सेशन ट्रैकर')}">${state.focusTimer.running ? `⏱ ${formatFocusClock(state.focusTimer.remainingSec)}` : `⏱ ${ui('Focus Timer', 'फ़ोकस टाइमर')}`}</button>
-        <button type="button" class="utility-btn ${state.notesAudioBarOpen || (state.ttsPlaying && state.ttsActiveSource === 'notes') ? 'primary' : 'accent'}" id="btnToggleNotesAudio" title="${ui('Offline Read-Aloud Audio Player', 'ऑफ़लाइन वॉइस रीडर (सुनें)')}">${state.ttsPlaying && state.ttsActiveSource === 'notes' ? `⏹ ${ui('Stop Audio', 'रोकें')}` : `🔊 ${ui('Listen / सुनें', 'सुनें')}`}</button>
-        <button type="button" class="utility-btn accent" id="btnOpenFormulaSheetNotes" title="${ui('1-Page Exam-Day Formula & Diagram Pocket Sheet', '1-पेज ऑल-फ़ॉर्मूला पॉकेट शीट')}">📐 ${ui('Formula Sheet', 'फ़ॉर्मूला शीट')}</button>
-        <button type="button" class="utility-btn" id="btnOpenSnapFlashcardNotes" title="${ui('Scan Photo to Personal Flashcard', 'फ़ोटो स्कैन कर पर्सनल फ्लैशकार्ड बनाएं')}">📷 ${ui('Snap Card', 'स्नैप कार्ड')}</button>
-        <button type="button" class="utility-btn ${state.inlinePrintBarOpen ? 'primary' : ''}" id="btnToggleInlinePrint">📖 ${ui('Reading Controls', 'पठन नियंत्रण')} ${state.inlinePrintBarOpen ? '▴' : '▾'}</button>
-        <button type="button" class="utility-btn primary" id="btnNotesPrintStudio">🖨️ ${ui('Print Studio', 'प्रिंट स्टूडियो')}</button>
-        <button type="button" class="utility-btn ${state.notesPrintFriendly ? 'primary' : ''}" id="btnTogglePrintFriendly" aria-pressed="${state.notesPrintFriendly ? 'true' : 'false'}" title="${ui('Clean A4 Print-Friendly View', 'साफ़ A4 प्रिंट-फ्रेंडली व्यू')}">📄 ${ui('Print-Friendly', 'प्रिंट व्यू')}</button>
-        <button type="button" class="utility-btn" id="btnQuickDownloadPdf">📥 ${ui('PDF', 'PDF')}</button>
-        <button type="button" class="utility-btn" id="btnQuickSharePdf">📤 ${ui('Share', 'शेयर')}</button>
-        <button type="button" class="utility-btn ${state.chapterSearchOpen ? 'accent' : ''}" id="btnToggleChapterSearch">🔍 ${ui('Search', 'खोजें')}</button>
-        <button type="button" class="utility-btn ${isCompleted ? 'completed' : ''}" id="btnToggleChapterComplete" aria-pressed="${isCompleted ? 'true' : 'false'}">${isCompleted ? (isUrdu ? '✓ مکمل' : ui('✓ Complete', '✓ पूर्ण')) : (isUrdu ? '○ مکمل کریں' : ui('○ Mark Complete', '○ पूर्ण करें'))}</button>
-        <button type="button" class="utility-btn ${isBookmarked ? 'bookmarked' : ''}" id="btnBookmarkChapter">${isBookmarked ? ui('★ Saved', '★ सहेजा') : ui('☆ Bookmark', '☆ बुकमार्क')}</button>
-        <button type="button" class="utility-btn" data-notes-jump="pyqs">🎯 ${ui('PYQs', 'PYQ')}</button>
+      <div class="notes-toolbar-4" role="toolbar" aria-label="${ui('Notes Actions', 'नोट्स टूल्स')}">
+        <button type="button" class="utility-btn primary" id="btnQuickDownloadPdf" title="${ui('Direct Silent Save PDF', 'सीधा PDF सेव करें')}">📥 ${ui('PDF', 'PDF')}</button>
+        <button type="button" class="utility-btn" id="btnQuickSharePdf" title="${ui('Share PDF', 'PDF शेयर करें')}">📤 ${ui('Share', 'शेयर')}</button>
+        <button type="button" class="utility-btn ${state.chapterSearchOpen ? 'accent' : ''}" id="btnToggleChapterSearch" title="${ui('In-Chapter Search', 'अध्याय में खोजें')}">🔍 ${ui('Search', 'खोजें')}</button>
+        <button type="button" class="utility-btn ${state.notesToolsDrawerOpen ? 'primary' : 'accent'}" id="btnToggleNotesToolsDrawer" aria-expanded="${state.notesToolsDrawerOpen ? 'true' : 'false'}">🎛️ ${ui('Tools', 'टूल्स')} ${state.notesToolsDrawerOpen ? '▴' : '▾'}</button>
       </div>
+      ${
+        state.notesToolsDrawerOpen
+          ? `<div class="notes-tools-drawer" role="region" aria-label="${ui('Study & Print Tools', 'अध्ययन व प्रिंट टूल्स')}">
+              <button type="button" class="utility-btn primary" id="btnOpenChapterQuizNotes" title="${ui('Start 10-Question NCERT Chapter MCQ Quiz', '10-प्रश्न NCERT अध्याय MCQ क्विज़ शुरू करें')}">✓ ${ui('10-Q Quiz', '10-Q क्विज़')}</button>
+              <button type="button" class="utility-btn ${state.focusTimer.notesOpen || state.focusTimer.running ? 'primary' : 'accent'}" id="btnToggleNotesFocusTimer" title="${ui('Chapter Focus Countdown Timer & Session Tracker', 'अध्याय फ़ोकस टाइमर और सेशन ट्रैकर')}">${state.focusTimer.running ? `⏱ ${formatFocusClock(state.focusTimer.remainingSec)}` : `⏱ ${ui('Focus Timer', 'फ़ोकस टाइमर')}`}</button>
+              <button type="button" class="utility-btn ${state.notesAudioBarOpen || (state.ttsPlaying && state.ttsActiveSource === 'notes') ? 'primary' : 'accent'}" id="btnToggleNotesAudio" title="${ui('Offline Read-Aloud Audio Player', 'ऑफ़लाइन वॉइस रीडर (सुनें)')}">${state.ttsPlaying && state.ttsActiveSource === 'notes' ? `⏹ ${ui('Stop Audio', 'रोकें')}` : `🔊 ${ui('Listen', 'सुनें')}`}</button>
+              <button type="button" class="utility-btn accent" id="btnOpenFormulaSheetNotes" title="${ui('1-Page Exam-Day Formula & Diagram Pocket Sheet', '1-पेज ऑल-फ़ॉर्मूला पॉकेट शीट')}">📐 ${ui('Formula Sheet', 'फ़ॉर्मूला शीट')}</button>
+              <button type="button" class="utility-btn" id="btnOpenSnapFlashcardNotes" title="${ui('Scan Photo to Personal Flashcard', 'फ़ोटो स्कैन कर पर्सनल फ्लैशकार्ड बनाएं')}">📷 ${ui('Snap Card', 'स्नैप कार्ड')}</button>
+              <button type="button" class="utility-btn ${state.inlinePrintBarOpen ? 'primary' : ''}" id="btnToggleInlinePrint">📖 ${ui('Reading Controls', 'पठन नियंत्रण')} ${state.inlinePrintBarOpen ? '▴' : '▾'}</button>
+              <button type="button" class="utility-btn primary" id="btnNotesPrintStudio">🖨️ ${ui('Print Studio', 'प्रिंट स्टूडियो')}</button>
+              <button type="button" class="utility-btn ${state.notesPrintFriendly ? 'primary' : ''}" id="btnTogglePrintFriendly" aria-pressed="${state.notesPrintFriendly ? 'true' : 'false'}" title="${ui('Clean A4 Print-Friendly View', 'साफ़ A4 प्रिंट-फ्रेंडली व्यू')}">📄 ${ui('Print View', 'प्रिंट व्यू')}</button>
+              <button type="button" class="utility-btn ${isCompleted ? 'completed' : ''}" id="btnToggleChapterComplete" aria-pressed="${isCompleted ? 'true' : 'false'}">${isCompleted ? (isUrdu ? '✓ مکمل' : ui('✓ Complete', '✓ पूर्ण')) : (isUrdu ? '○ مکمل کریں' : ui('✓ Mark Done', '✓ पूर्ण'))}</button>
+              <button type="button" class="utility-btn ${isBookmarked ? 'bookmarked' : ''}" id="btnBookmarkChapter">${isBookmarked ? ui('★ Saved', '★ सहेजा') : ui('☆ Bookmark', '☆ बुकमार्क')}</button>
+              <button type="button" class="utility-btn" data-notes-jump="pyqs">🎯 ${ui('PYQs', 'PYQ')}</button>
+            </div>`
+          : ''
+      }
       ${
         state.notesAudioBarOpen
           ? `<div class="tts-audio-bar" role="region" aria-label="${ui('Offline Revision Notes Audio Player', 'ऑफ़लाइन ऑडियो रीडर')}">
@@ -3123,6 +3347,8 @@ interface QrFlashcard {
   back: string;
   chapterId?: number;
   topic?: string;
+  isBioDef?: boolean;
+  subTopicCode?: string;
 }
 
 interface QrTrueFalseItem {
@@ -3247,103 +3473,171 @@ function buildWebMultiChapterFlashcards(subjectId: string, chapters: ChapterMode
   const isUrdu = subjectId === 'urdu';
   const useEn = useEnglishFor(subjectId);
   const cards: QrFlashcard[] = [];
+  const seenFronts = new Set<string>();
   const multi = chapters.length > 1;
-  const defLimit = multi ? 4 : 8;
-  const factLimit = multi ? 5 : 10;
-  const e27Limit = multi ? 3 : 5;
+  const defLimit = multi ? 8 : 20;
+  const factLimit = multi ? 6 : 12;
+  const e27Limit = multi ? 4 : 6;
   const mcqLimit = multi ? 6 : 12;
 
+  const pushCard = (c: QrFlashcard) => {
+    const key = `${c.chapterId || 0}::${c.front.trim().toLowerCase().slice(0, 72)}`;
+    if (!c.front.trim() || !c.back.trim() || seenFronts.has(key)) return;
+    seenFronts.add(key);
+    cards.push(c);
+  };
+
   const chIdSet = new Set(chapters.map((c) => c.id));
-  state.customFlashcards
-    .filter((cf) => cf.subjectId === subjectId && (chIdSet.size === 0 || chIdSet.has(cf.chapterId)))
-    .forEach((cf) => {
-      cards.push({
-        id: cf.id,
-        tag: `📷 ${useEn ? 'Personal Snap Card' : 'मेरा स्नैप कार्ड'} · Ch ${cf.chapterId}`,
-        front: cf.front,
-        back: cf.back,
-        chapterId: cf.chapterId,
-        topic: 'Personal Snap Note',
+  const extraBank = state.practiceExtraBank[subjectId];
+
+  // Dedicated Biology NCERT Definitions & Terms Deck (100% curated + chapter definitions)
+  if (subjectId === 'biology' && state.qrBioDefsOnly) {
+    const bioDefs = extraBank?.bioDefinitions || [];
+    bioDefs.forEach((bd) => {
+      if (chIdSet.size > 0 && bd.chapterId && !chIdSet.has(bd.chapterId)) return;
+      const front = useEn && bd.frontEn ? bd.frontEn : bd.frontHi;
+      const back = useEn && bd.backEn ? bd.backEn : bd.backHi;
+      const topic = (useEn ? bd.topicEn : bd.topicHi) || bd.topicHi || '';
+      pushCard({
+        id: bd.id,
+        tag: `🧬 ${useEn ? 'Bio NCERT Term' : 'जीव विज्ञान NCERT परिभाषा'}${bd.chapterId ? ` · Ch ${bd.chapterId}` : ''}${bd.topicCode ? ` (${bd.topicCode})` : ''}`,
+        front,
+        back,
+        chapterId: bd.chapterId,
+        topic,
+        isBioDef: true,
+        subTopicCode: bd.topicCode,
       });
     });
-
-  chapters.forEach((chapter) => {
-    const chPrefix = multi ? `Ch ${chapter.id} · ` : '';
-    if (!useEn && Array.isArray(chapter.definitions)) {
-      chapter.definitions.slice(0, defLimit).forEach((d, i) => {
+    chapters.forEach((chapter) => {
+      (chapter.definitions || []).forEach((d, i) => {
         if (!d || !d.term || !d.definition) return;
         const topic = inferTopicForText(chapter, `${d.term} ${d.definition}`, useEn, i);
-        cards.push({
-          id: `${subjectId}_c${chapter.id}_def_${i}`,
-          tag: `${chPrefix}${isUrdu ? 'اصطلاح' : 'परिभाषा'} · ${topic}`,
-          front: d.englishTerm ? `${d.term} (${d.englishTerm})` : d.term,
+        pushCard({
+          id: `bio_def_c${chapter.id}_${i}`,
+          tag: `🧬 Ch ${chapter.id} · ${topic}`,
+          front: useEn && d.englishTerm ? `${d.englishTerm} (${d.term})` : d.englishTerm ? `${d.term} (${d.englishTerm})` : d.term,
           back: d.definition,
           chapterId: chapter.id,
           topic,
+          isBioDef: true,
+        });
+      });
+    });
+  } else {
+    state.customFlashcards
+      .filter((cf) => cf.subjectId === subjectId && (chIdSet.size === 0 || chIdSet.has(cf.chapterId)))
+      .forEach((cf) => {
+        pushCard({
+          id: cf.id,
+          tag: `📷 ${useEn ? 'Personal Snap Card' : 'मेरा स्नैप कार्ड'} · Ch ${cf.chapterId}`,
+          front: cf.front,
+          back: cf.back,
+          chapterId: cf.chapterId,
+          topic: 'Personal Snap Note',
+        });
+      });
+
+    // Include expanded PCBM topic-mapped flashcards from practice_bank/*.json
+    if (extraBank && Array.isArray(extraBank.flashcards)) {
+      extraBank.flashcards.forEach((bf) => {
+        if (chIdSet.size > 0 && bf.chapterId && !chIdSet.has(bf.chapterId)) return;
+        const front = useEn && bf.frontEn ? bf.frontEn : bf.frontHi;
+        const back = useEn && bf.backEn ? bf.backEn : bf.backHi;
+        const topic = (useEn ? bf.topicEn : bf.topicHi) || bf.topicHi || '';
+        const isDef = bf.kind === 'definition' || bf.kind === 'bio_definition';
+        pushCard({
+          id: bf.id,
+          tag: `${bf.chapterId ? `Ch ${bf.chapterId} · ` : ''}${isDef ? (useEn ? 'NCERT Definition' : 'NCERT परिभाषा') : useEn ? 'NCERT Concept' : 'NCERT अवधारणा'}${bf.topicCode ? ` (${bf.topicCode})` : ''}`,
+          front,
+          back,
+          chapterId: bf.chapterId,
+          topic,
+          isBioDef: subjectId === 'biology' && isDef,
+          subTopicCode: bf.topicCode,
         });
       });
     }
 
-    const facts =
-      useEn && chapter.importantFactsEn && chapter.importantFactsEn.length
-        ? chapter.importantFactsEn
-        : chapter.importantFacts || [];
-    facts.slice(0, factLimit).forEach((f, i) => {
-      const text = String(f || '').trim();
-      if (!text) return;
-      const colon = text.indexOf(':');
-      const dash = text.indexOf('—');
-      const sep = colon > 2 && colon < 65 ? colon : dash > 2 && dash < 65 ? dash : -1;
-      const topic = inferTopicForText(chapter, text, useEn, i);
-      cards.push({
-        id: `${subjectId}_c${chapter.id}_fact_${i}`,
-        tag: `${chPrefix}${isUrdu ? 'اہم نکتہ' : useEn ? 'Formula / Fact' : 'सूत्र / तथ्य'} · ${topic}`,
-        front:
-          sep > 0
-            ? text.slice(0, sep).trim()
-            : useEn
-              ? `Key Concept #${i + 1} — ${chapter.titleEnglish || chapter.titleHindi}`
-              : `मुख्य तथ्य #${i + 1} — ${chapter.titleHindi}`,
-        back: sep > 0 ? text.slice(sep + 1).trim() : text,
-        chapterId: chapter.id,
-        topic,
-      });
-    });
+    chapters.forEach((chapter) => {
+      const chPrefix = multi ? `Ch ${chapter.id} · ` : '';
+      if (Array.isArray(chapter.definitions)) {
+        chapter.definitions.slice(0, defLimit).forEach((d, i) => {
+          if (!d || !d.term || !d.definition) return;
+          const topic = inferTopicForText(chapter, `${d.term} ${d.definition}`, useEn, i);
+          pushCard({
+            id: `${subjectId}_c${chapter.id}_def_${i}`,
+            tag: `${chPrefix}${isUrdu ? 'اصطلاح' : useEn ? 'Definition' : 'परिभाषा'} · ${topic}`,
+            front: useEn && d.englishTerm ? `${d.englishTerm} (${d.term})` : d.englishTerm ? `${d.term} (${d.englishTerm})` : d.term,
+            back: d.definition,
+            chapterId: chapter.id,
+            topic,
+            isBioDef: subjectId === 'biology',
+          });
+        });
+      }
 
-    if (chapter.expected2027 && Array.isArray(chapter.expected2027.mcqs)) {
-      chapter.expected2027.mcqs.slice(0, e27Limit).forEach((m, i) => {
+      const facts =
+        useEn && chapter.importantFactsEn && chapter.importantFactsEn.length
+          ? chapter.importantFactsEn
+          : chapter.importantFacts || [];
+      facts.slice(0, factLimit).forEach((f, i) => {
+        const text = String(f || '').trim();
+        if (!text) return;
+        const colon = text.indexOf(':');
+        const dash = text.indexOf('—');
+        const sep = colon > 2 && colon < 65 ? colon : dash > 2 && dash < 65 ? dash : -1;
+        const topic = inferTopicForText(chapter, text, useEn, i);
+        pushCard({
+          id: `${subjectId}_c${chapter.id}_fact_${i}`,
+          tag: `${chPrefix}${isUrdu ? 'اہم نکتہ' : useEn ? 'Formula / Fact' : 'सूत्र / तथ्य'} · ${topic}`,
+          front:
+            sep > 0
+              ? text.slice(0, sep).trim()
+              : useEn
+                ? `Key Concept #${i + 1} — ${chapter.titleEnglish || chapter.titleHindi}`
+                : `मुख्य तथ्य #${i + 1} — ${chapter.titleHindi}`,
+          back: sep > 0 ? text.slice(sep + 1).trim() : text,
+          chapterId: chapter.id,
+          topic,
+        });
+      });
+
+      if (chapter.expected2027 && Array.isArray(chapter.expected2027.mcqs)) {
+        chapter.expected2027.mcqs.slice(0, e27Limit).forEach((m, i) => {
+          const opts = resolveMcqOptions(m, useEn);
+          const ans = opts[m.correctIndex] || '';
+          const expl = resolveMcqExplanation(m, useEn);
+          const q = resolveMcqQuestion(m, useEn);
+          const topic = inferTopicForText(chapter, `${q} ${ans}`, useEn, i);
+          pushCard({
+            id: `${subjectId}_c${chapter.id}_e27_${i}`,
+            tag: `${chPrefix}${isUrdu ? '🎯 2027 متوقع' : useEn ? '🎯 2027 Expected' : '🎯 2027 संभावित'} · ${topic}`,
+            front: q,
+            back: ans + (expl ? ` — ${expl}` : ''),
+            chapterId: chapter.id,
+            topic,
+          });
+        });
+      }
+
+      (chapter.mcqs || []).slice(0, mcqLimit).forEach((m, i) => {
         const opts = resolveMcqOptions(m, useEn);
         const ans = opts[m.correctIndex] || '';
         const expl = resolveMcqExplanation(m, useEn);
         const q = resolveMcqQuestion(m, useEn);
         const topic = inferTopicForText(chapter, `${q} ${ans}`, useEn, i);
-        cards.push({
-          id: `${subjectId}_c${chapter.id}_e27_${i}`,
-          tag: `${chPrefix}${isUrdu ? '🎯 2027 متوقع' : useEn ? '🎯 2027 Expected' : '🎯 2027 संभावित'} · ${topic}`,
+        pushCard({
+          id: `${subjectId}_c${chapter.id}_mcq_${i}`,
+          tag: `${chPrefix}${m.year ? `[${m.year}] ` : ''}${topic}`,
           front: q,
           back: ans + (expl ? ` — ${expl}` : ''),
           chapterId: chapter.id,
           topic,
         });
       });
-    }
-
-    (chapter.mcqs || []).slice(0, mcqLimit).forEach((m, i) => {
-      const opts = resolveMcqOptions(m, useEn);
-      const ans = opts[m.correctIndex] || '';
-      const expl = resolveMcqExplanation(m, useEn);
-      const q = resolveMcqQuestion(m, useEn);
-      const topic = inferTopicForText(chapter, `${q} ${ans}`, useEn, i);
-      cards.push({
-        id: `${subjectId}_c${chapter.id}_mcq_${i}`,
-        tag: `${chPrefix}${m.year ? `[${m.year}] ` : ''}${topic}`,
-        front: q,
-        back: ans + (expl ? ` — ${expl}` : ''),
-        chapterId: chapter.id,
-        topic,
-      });
     });
-  });
+  }
 
   let scopedCards = cards;
   if (state.qrSelectedTopicIds.size > 0 || state.qrSelectedSubTopicIds.size > 0) {
@@ -3358,23 +3652,70 @@ function buildWebMultiChapterFlashcards(subjectId: string, chapters: ChapterMode
       3,
     );
   }
-  const filtered = topicFilter
+  const topicFiltered = topicFilter
     ? scopedCards.filter((c) => (c.topic || '').toLowerCase() === topicFilter.toLowerCase())
     : scopedCards;
-  const finalList = filtered.length > 0 ? filtered : scopedCards;
+  let finalList = topicFiltered.length > 0 ? topicFiltered : scopedCards;
 
+  // Search filter
+  const q = state.qrFcSearch.trim().toLowerCase();
+  if (q) {
+    finalList = finalList.filter(
+      (c) =>
+        c.front.toLowerCase().includes(q) ||
+        c.back.toLowerCase().includes(q) ||
+        c.tag.toLowerCase().includes(q) ||
+        (c.topic || '').toLowerCase().includes(q),
+    );
+  }
+
+  // Mastery / Unseen filter
+  const fcScopeKey = `fc_${subjectId}`;
+  if (state.qrFcFilter === 'unseen') {
+    finalList = finalList.filter((c) => getSeenTimestamp(fcScopeKey, c.id) === 0 && !state.quickRev.cardMastery[c.id]);
+  } else if (state.qrFcFilter === 'revise') {
+    finalList = finalList.filter((c) => state.quickRev.cardMastery[c.id]?.status === 'revise');
+  } else if (state.qrFcFilter === 'known') {
+    finalList = finalList.filter((c) => state.quickRev.cardMastery[c.id]?.status === 'known');
+  }
+
+  // Smart Anti-Repetition ordering (Revise-due & Unseen first, then oldest seen)
+  const { ordered } = sortByAntiRepetition(finalList, fcScopeKey, (c) => c.id, state.qrFcShuffleSeed);
   const prio = (c: QrFlashcard) => {
     const st = state.quickRev.cardMastery[c.id];
+    const seenTs = getSeenTimestamp(fcScopeKey, c.id);
     if (st?.status === 'revise') return 0;
-    if (!st) return 1;
-    return 2;
+    if (seenTs === 0 && !st) return 1;
+    if (!st) return 2;
+    return 3;
   };
-  return finalList.sort((a, b) => prio(a) - prio(b));
+  return ordered.sort((a, b) => prio(a) - prio(b));
 }
 
 function buildWebTrueFalseItems(subjectId: string, chapters: ChapterModel[], topicFilter = ''): QrTrueFalseItem[] {
   const useEn = useEnglishFor(subjectId);
   const items: QrTrueFalseItem[] = [];
+  const chIdSet = new Set(chapters.map((c) => c.id));
+  const extraBank = state.practiceExtraBank[subjectId];
+
+  // Merge expanded PCBM True/False items from practice_bank
+  if (extraBank && Array.isArray(extraBank.trueFalse)) {
+    extraBank.trueFalse.forEach((tf) => {
+      if (chIdSet.size > 0 && tf.chapterId && !chIdSet.has(tf.chapterId)) return;
+      const statement = useEn && tf.statementEn ? tf.statementEn : tf.statementHi;
+      const expl = (useEn && tf.explanationEn ? tf.explanationEn : tf.explanationHi) || '';
+      const topic = (useEn && tf.topicEn ? tf.topicEn : tf.topicHi) || '';
+      if (!statement) return;
+      items.push({
+        id: tf.id,
+        chapterId: tf.chapterId || 1,
+        topic,
+        statement,
+        isTrue: Boolean(tf.isTrue),
+        explanation: expl,
+      });
+    });
+  }
 
   chapters.forEach((ch) => {
     const pool = [...(ch.expected2027?.mcqs || []), ...(ch.mcqs || [])];
@@ -3417,7 +3758,8 @@ function buildWebTrueFalseItems(subjectId: string, chapters: ChapterModel[], top
   const filtered = topicFilter
     ? scopedTf.filter((it) => it.topic.toLowerCase() === topicFilter.toLowerCase())
     : scopedTf;
-  return filtered.length > 0 ? filtered : scopedTf;
+  const finalTf = filtered.length > 0 ? filtered : scopedTf;
+  return sortByAntiRepetition(finalTf, `tf_${subjectId}`, (it) => it.id).ordered;
 }
 
 function buildWebFillBlankItems(subjectId: string, chapters: ChapterModel[], topicFilter = ''): QrFillBlankItem[] {
@@ -3865,6 +4207,15 @@ function buildWebMatchPairs(subjectId: string, chapters: ChapterModel[]): MatchP
     });
   };
 
+  const chIdSet = new Set(chapters.map((c) => c.id));
+  const extraBank = state.practiceExtraBank[subjectId];
+  if (extraBank && Array.isArray(extraBank.matchPairs)) {
+    extraBank.matchPairs.forEach((mp) => {
+      if (chIdSet.size > 0 && mp.chapterId && !chIdSet.has(mp.chapterId)) return;
+      addPair(mp.id, useEn && mp.leftEn ? mp.leftEn : mp.leftHi, useEn && mp.rightEn ? mp.rightEn : mp.rightHi);
+    });
+  }
+
   chapters.forEach((chapter) => {
     if (!useEn && Array.isArray(chapter.definitions)) {
       chapter.definitions.forEach((d, i) => {
@@ -4139,8 +4490,42 @@ function renderRevisionTabHtml(): string {
       </div>
     `;
   } else if (state.qrMode === 'flashcards') {
+    const fcScopeKey = `fc_${state.qrSubjectId}`;
+    const unseenFcCount = cards.filter((c) => getSeenTimestamp(fcScopeKey, c.id) === 0).length;
+    const masteredPct = cards.length > 0 ? Math.round((knownCount / cards.length) * 100) : 0;
+    const isBioSub = state.qrSubjectId === 'biology';
+
+    const bioDeckBarHtml = isBioSub
+      ? `
+        <div class="bio-fc-deck-bar" role="tablist" aria-label="${ui('Biology Flashcard Deck', 'जीव विज्ञान फ्लैशकार्ड डेक')}">
+          <button type="button" class="bio-fc-seg ${!state.qrBioDefsOnly ? 'active' : ''}" data-qr-deck-mode="all">🃏 ${ui('All Cards', 'सभी कार्ड')}</button>
+          <button type="button" class="bio-fc-seg ${state.qrBioDefsOnly ? 'active' : ''}" data-qr-deck-mode="bio_defs">🧬 ${ui('Bio NCERT Terms', 'NCERT परिभाषाएँ')}</button>
+        </div>
+      `
+      : '';
+
+    const filterRowHtml = `
+      <div class="bio-fc-filter-row">
+        <input type="search" class="bio-fc-search" id="inputQrFcSearch" value="${esc(state.qrFcSearch)}" placeholder="${ui('Search term or definition…', 'परिभाषा या शब्द खोजें…')}" />
+        <button type="button" class="btn btn-sm ${state.qrFcFilter === 'all' ? 'btn-primary' : ''}" data-qr-fc-filter="all">${ui('All', 'सभी')}</button>
+        <button type="button" class="btn btn-sm ${state.qrFcFilter === 'unseen' ? 'btn-primary' : ''}" data-qr-fc-filter="unseen">${ui('New', 'नए')}</button>
+        <button type="button" class="btn btn-sm ${state.qrFcFilter === 'revise' ? 'btn-primary' : ''}" data-qr-fc-filter="revise">${ui('Revise', 'दोहराएं')}</button>
+        <button type="button" class="btn btn-sm ${state.qrFcFilter === 'known' ? 'btn-primary' : ''}" data-qr-fc-filter="known">${ui('Known', 'याद')}</button>
+        <button type="button" class="btn btn-sm" id="btnQrFcShuffle" title="${ui('Shuffle Unseen Cards', 'कार्ड शफल करें')}">🔀</button>
+      </div>
+      <div class="anti-rep-bar">
+        <span>🛡️ ${ui('Smart Anti-Repeat:', 'स्मार्ट एंटी-रिपीट:')} <strong>${unseenFcCount}/${cards.length}</strong> ${ui('fresh cards ahead', 'नए कार्ड बाकी')}</span>
+        ${unseenFcCount < cards.length ? `<button type="button" class="btn btn-sm" id="btnQrResetSeen" style="padding:2px 8px;min-height:24px;font-size:10.5px;">↺ ${ui('Reset Cycle', 'रीसेट')}</button>` : ''}
+      </div>
+      <div class="bio-fc-progress-track" title="${masteredPct}% ${ui('Mastered', 'याद')}"><div class="bio-fc-progress-fill" style="width:${masteredPct}%;"></div></div>
+    `;
+
     if (cards.length === 0) {
-      bodyHtml = `<div style="font-size:12.4px;color:var(--muted);">${ui('No flashcards available for this scope.', 'इस दायरे के लिए अभी फ्लैशकार्ड उपलब्ध नहीं हैं।')}</div>`;
+      bodyHtml = `
+        ${bioDeckBarHtml}
+        ${filterRowHtml}
+        <div style="font-size:12.4px;color:var(--muted);padding:12px 0;">${ui('No flashcards match this filter. Try switching filter to All.', 'इस फ़िल्टर के लिए कोई कार्ड नहीं मिला। कृपया "सभी" चुनें।')}</div>
+      `;
     } else {
       const card = cards[state.qrCardIdx] || cards[0];
       const st = state.quickRev.cardMastery[card.id];
@@ -4149,19 +4534,21 @@ function renderRevisionTabHtml(): string {
       const isCardUrdu = isUrQr || containsUrduScript(`${card.front} ${card.back}`);
       bodyHtml = `
         ${activeTopicBanner}
+        ${bioDeckBarHtml}
+        ${filterRowHtml}
         <div class="qr-stat-strip">
-          <span>${ui('Card', 'कार्ड')} <strong>${state.qrCardIdx + 1}/${cards.length}</strong> · <strong style="color:var(--brand);">${esc(statusLbl)}</strong></span>
+          <span>${ui('Card', 'कार्ड')} <strong style="font-variant-numeric:tabular-nums;">${state.qrCardIdx + 1}/${cards.length}</strong> · <strong style="color:var(--brand);">${esc(statusLbl)}</strong></span>
           <span>${ui('Known', 'याद')}: <strong style="color:var(--ok);">${knownCount}</strong> · ${ui('Due', 'बाकी')}: <strong style="color:var(--warn);">${dueTodayCount}</strong></span>
         </div>
         <div class="fc-scene ${isCardUrdu ? 'rtl-urdu' : ''}" ${isCardUrdu ? 'dir="rtl" lang="ur"' : ''}>
-          <div class="fc-card ${state.qrCardFlipped ? 'flipped' : ''}" id="webQrFlipCard">
+          <div class="fc-card ${state.qrCardFlipped ? 'flipped' : ''}" id="webQrFlipCard" data-card-id="${esc(card.id)}">
             <div class="fc-face fc-front">
               <div class="fc-tag">${esc(card.tag)}</div>
               <div class="fc-body">${escMath(card.front)}</div>
-              <div class="fc-hint"><span>${isCardUrdu ? 'جواب دیکھنے کے لیے کلک کریں' : ui('Tap card to flip & reveal answer', 'उत्तर देखने के लिए कार्ड पर टैप करें')}</span><span>↻</span></div>
+              <div class="fc-hint"><span>${isCardUrdu ? 'جواب دیکھنے کے لیے کلک کریں' : ui('Tap card or press Space to flip', 'उत्तर देखने के लिए कार्ड टैप करें (या Space)')}</span><span>↻</span></div>
             </div>
             <div class="fc-face fc-back">
-              <div class="fc-tag">${isCardUrdu ? 'درست جواب / وضاحت' : ui('Answer / Board Key', 'उत्तर / बोर्ड कुंजी')}</div>
+              <div class="fc-tag">${isCardUrdu ? 'درست جواب / وضاحت' : card.isBioDef ? ui('🧬 NCERT Official Definition', '🧬 NCERT आधिकारिक परिभाषा') : ui('Answer / Board Key', 'उत्तर / बोर्ड कुंजी')}</div>
               <div class="fc-body">${escMath(card.back)}</div>
               <div class="fc-hint"><span>${isCardUrdu ? 'اپنی یادداشت منتخب کریں' : ui('Rate recall (1d → 3d → 7d Spaced Repetition)', 'स्पेस्ड रिवीज़न (1 दिन → 3 दिन → 7 दिन)')}</span><span>✓</span></div>
             </div>
@@ -4170,8 +4557,8 @@ function renderRevisionTabHtml(): string {
         <div class="fc-actions">
           <button type="button" class="btn btn-ok btn-sm" data-web-qr-rate="known" data-web-qr-card="${esc(card.id)}" data-web-qr-topic="${esc(card.topic || '')}" data-web-qr-ch="${card.chapterId || state.qrChapterId}">✓ ${ui('Know It', 'याद हो गया')}</button>
           <button type="button" class="btn btn-warn btn-sm" data-web-qr-rate="revise" data-web-qr-card="${esc(card.id)}" data-web-qr-topic="${esc(card.topic || '')}" data-web-qr-ch="${card.chapterId || state.qrChapterId}">↻ ${ui('Revise Again', 'फिर दोहराएं')}</button>
-          <button type="button" class="btn btn-sm" data-web-qr-nav="-1">◀</button>
-          <button type="button" class="btn btn-sm" data-web-qr-nav="1">▶</button>
+          <button type="button" class="btn btn-sm" data-web-qr-nav="-1" title="${ui('Previous Card (←)', 'पिछला कार्ड')}">◀</button>
+          <button type="button" class="btn btn-sm" data-web-qr-nav="1" title="${ui('Next Card (→)', 'अगला कार्ड')}">▶</button>
         </div>
         <div style="display:flex;align-items:center;justify-content:space-between;gap:6px;flex-wrap:wrap;margin-top:8px;">
           <div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap;">
@@ -4865,34 +5252,140 @@ function renderDashboardTabHtml(): string {
     </section>
   `;
 
-  // 3. D3 Chapter Completion & Test Performance Charts
-  html += `
-    <div class="dash-d3-grid">
-      <section class="dash-d3-card" aria-label="${ui('Chapter Completion Progress', 'अध्याय पूर्णता प्रगति')}">
-        <div class="dash-d3-head">
-          <div style="min-width:0;">
-            <div class="dash-d3-title">✓ ${ui('Chapter Completion', 'अध्याय पूर्णता प्रगति')}</div>
-            <div class="dash-d3-sub">${chProg.completed} ${ui('of', 'में से')} ${chProg.total} ${ui('chapters completed · tap any bar to open notes', 'अध्याय पूर्ण · नोट्स खोलने के लिए किसी विषय पर टैप करें')}</div>
-          </div>
-          <button type="button" class="btn btn-sm" id="btnDashJumpNotes">📖 ${ui('Notes', 'नोट्स')}</button>
-        </div>
-        <div id="d3ChapterChartHost" class="d3-chart-host"></div>
-      </section>
+  // 3. 4-Method Interactive Dashboard Analytics Hub
+  const topicEntries = Object.values(state.quickRev.topicStats || {}).filter(
+    (t) => isSubjectEnabled(t.subjectId) && t.total > 0,
+  );
+  const scoredTopics = topicEntries.map((t) => ({
+    ...t,
+    pct: Math.round((t.correct / Math.max(1, t.total)) * 100),
+  }));
+  const weakestTopics = [...scoredTopics]
+    .filter((t) => t.pct < 75)
+    .sort((a, b) => a.pct - b.pct || b.total - a.total)
+    .slice(0, 6);
+  const strongestTopics = [...scoredTopics]
+    .filter((t) => t.pct >= 75)
+    .sort((a, b) => b.pct - a.pct || b.total - a.total)
+    .slice(0, 6);
 
-      <section class="dash-d3-card" aria-label="${ui('Test Performance Trends', 'टेस्ट प्रदर्शन रुझान')}">
-        <div class="dash-d3-head">
-          <div style="min-width:0;">
-            <div class="dash-d3-title">📈 ${ui('Test Performance Trends', 'टेस्ट प्रदर्शन ट्रेंड')}</div>
-            <div class="dash-d3-sub">${ui('Score trajectory over time · 75% mastery benchmark', 'समय के साथ स्कोर प्रगति · 75% बोर्ड लक्ष्य')}</div>
-          </div>
+  // 7-day focus minutes aggregation
+  const focusByDay: Array<{ dateIso: string; label: string; mins: number; active: boolean; isToday: boolean }> = sevenDays.map((d) => {
+    const mins = (state.focusStore.history || [])
+      .filter((entry) => {
+        if (!entry.endedAt) return false;
+        const iso = new Date(entry.endedAt).toISOString().slice(0, 10);
+        return iso === d.iso;
+      })
+      .reduce((acc, entry) => acc + Math.max(0, Number(entry.actualMin) || 0), 0);
+    return { dateIso: d.iso, label: d.dayShort, mins, active: d.active, isToday: d.isToday };
+  });
+  const totalFocusMinsWeek = focusByDay.reduce((a, b) => a + b.mins, 0);
+  const maxFocusMinDay = Math.max(25, ...focusByDay.map((d) => d.mins));
+
+  let analyticsBodyHtml = '';
+  if (state.dashAnalyticsTab === 'mastery') {
+    analyticsBodyHtml = `
+      <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:8px;">
+        <span style="font-size:11.6px;color:var(--muted);">${chProg.completed}/${chProg.total} ${ui('chapters completed · tap subject to expand units', 'अध्याय पूर्ण · इकाइयाँ देखने के लिए विषय टैप करें')}</span>
+        <button type="button" class="btn btn-sm" id="btnDashJumpNotes">📖 ${ui('Notes', 'नोट्स')}</button>
+      </div>
+      <div>
+        ${subs
+          .map((s) => {
+            const done = getSubjectCompletedChaptersCount(s.id);
+            const total = s.chapterSummaries.length;
+            const pct = total > 0 ? Math.round((done / total) * 100) : 0;
+            const subTestStat = state.analytics.subjectStats[s.id];
+            const isExp = state.dashExpandedMasterySub === s.id;
+            const barCls = pct >= 75 ? 'high' : pct >= 40 ? 'mid' : 'low';
+            return `
+              <div class="mastery-subject-row" data-toggle-mastery-sub="${esc(s.id)}">
+                <div class="mastery-sub-top">
+                  <span>${esc(formatSubjectDisplayName(s))} ${isExp ? '▴' : '▾'}</span>
+                  <span style="font-variant-numeric:tabular-nums;color:var(--brand);">${done}/${total} Ch (${pct}%)${subTestStat ? ` · Avg ${subTestStat.avgPct}%` : ''}</span>
+                </div>
+                <div class="bar-track" style="margin:0;"><div class="bar-fill ${barCls}" style="width:${pct}%;"></div></div>
+                ${
+                  isExp
+                    ? `<div class="mastery-unit-list">
+                        ${s.units
+                          .map((u) => {
+                            const uDone = u.chapterIds.filter((cid) => isChapterCompleted(s.id, cid)).length;
+                            const uPct = u.chapterIds.length > 0 ? Math.round((uDone / u.chapterIds.length) * 100) : 0;
+                            const uLbl = useEnglishFor(s.id) && u.titleEnglish ? u.titleEnglish : u.titleHindi;
+                            return `
+                              <div class="mastery-unit-item">
+                                <span><strong>${esc(u.roman)}:</strong> ${esc(uLbl)}</span>
+                                <span style="font-variant-numeric:tabular-nums;font-weight:800;color:${uPct >= 75 ? 'var(--ok)' : 'var(--muted)'};">${uDone}/${u.chapterIds.length} (${uPct}%)</span>
+                              </div>
+                            `;
+                          })
+                          .join('')}
+                      </div>`
+                    : ''
+                }
+              </div>
+            `;
+          })
+          .join('')}
+      </div>
+      <div id="d3ChapterChartHost" class="d3-chart-host" style="margin-top:8px;"></div>
+    `;
+  } else if (state.dashAnalyticsTab === 'topics') {
+    analyticsBodyHtml = `
+      <div class="weak-strong-grid">
+        <div class="topic-rank-col">
+          <div class="topic-rank-head weak">⚠ ${ui('Weakest NCERT Topics', 'कमजोर NCERT विषय')} (${weakestTopics.length})</div>
+          ${
+            weakestTopics.length === 0
+              ? `<div style="font-size:11.6px;color:var(--muted);padding:8px 0;">${ui('No weak topics detected yet! Attempt quizzes or flashcards to identify gaps.', 'अभी कोई कमजोर विषय नहीं। क्विज़ या फ्लैशकार्ड अभ्यास से कमजोर विषय यहाँ दिखेंगे।')}</div>`
+              : weakestTopics
+                  .map(
+                    (t) => `
+                  <div class="topic-rank-item">
+                    <div style="min-width:0;flex:1;">
+                      <div style="font-weight:700;color:var(--ink);">${esc(t.topic)}</div>
+                      <div style="font-size:10.5px;color:var(--muted);">${esc(t.subjectId.toUpperCase())} · Ch ${t.chapterId} · ${t.correct}/${t.total}</div>
+                    </div>
+                    <span style="font-weight:900;color:var(--danger);font-variant-numeric:tabular-nums;">${t.pct}%</span>
+                  </div>
+                `,
+                  )
+                  .join('')
+          }
         </div>
-        ${(() => {
-          const histSubs = Array.from(
-            new Set(state.analytics.history.filter((h) => isSubjectEnabled(h.subjectId)).map((h) => h.subjectId)),
-          );
-          if (histSubs.length <= 1) return '';
-          return `
-            <div class="d3-trend-filters" role="group" aria-label="Filter test trend by subject">
+        <div class="topic-rank-col">
+          <div class="topic-rank-head strong">🏆 ${ui('Strongest NCERT Topics', 'सबसे मज़बूत NCERT विषय')} (${strongestTopics.length})</div>
+          ${
+            strongestTopics.length === 0
+              ? `<div style="font-size:11.6px;color:var(--muted);padding:8px 0;">${ui('Score 75%+ on NCERT topics to unlock your mastery leaderboard.', '75%+ स्कोर करते ही आपके मज़बूत NCERT विषय यहाँ जुड़ेंगे।')}</div>`
+              : strongestTopics
+                  .map(
+                    (t) => `
+                  <div class="topic-rank-item">
+                    <div style="min-width:0;flex:1;">
+                      <div style="font-weight:700;color:var(--ink);">${esc(t.topic)}</div>
+                      <div style="font-size:10.5px;color:var(--muted);">${esc(t.subjectId.toUpperCase())} · Ch ${t.chapterId} · ${t.correct}/${t.total}</div>
+                    </div>
+                    <span style="font-weight:900;color:var(--ok);font-variant-numeric:tabular-nums;">${t.pct}%</span>
+                  </div>
+                `,
+                  )
+                  .join('')
+          }
+        </div>
+      </div>
+    `;
+  } else if (state.dashAnalyticsTab === 'trend') {
+    const histSubs = Array.from(
+      new Set(state.analytics.history.filter((h) => isSubjectEnabled(h.subjectId)).map((h) => h.subjectId)),
+    );
+    analyticsBodyHtml = `
+      <div class="dash-d3-sub" style="margin-bottom:6px;">${ui('Score trajectory across attempts · 75% board distinction line', 'सभी टेस्ट में स्कोर प्रगति · 75% बोर्ड विशिष्टता लक्ष्य')}</div>
+      ${
+        histSubs.length > 1
+          ? `<div class="d3-trend-filters" role="group" aria-label="Filter test trend by subject">
               <button type="button" class="d3-filter-chip ${state.dashTrendSubject === 'all' ? 'active' : ''}" data-dash-trend-sub="all">${ui('All', 'सभी')}</button>
               ${histSubs
                 .map((sid) => {
@@ -4901,12 +5394,48 @@ function renderDashboardTabHtml(): string {
                   return `<button type="button" class="d3-filter-chip ${state.dashTrendSubject === sid ? 'active' : ''}" data-dash-trend-sub="${esc(sid)}">${esc(lbl)}</button>`;
                 })
                 .join('')}
-            </div>
-          `;
-        })()}
-        <div id="d3TrendChartHost" class="d3-chart-host"></div>
-      </section>
-    </div>
+            </div>`
+          : ''
+      }
+      <div id="d3TrendChartHost" class="d3-chart-host"></div>
+    `;
+  } else {
+    analyticsBodyHtml = `
+      <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:4px;">
+        <span style="font-size:12px;font-weight:800;color:var(--ink);">⏱ ${ui('7-Day Focus Time & Consistency', '7-दिवसीय फ़ोकस समय और निरंतरता')}</span>
+        <span style="font-size:11.6px;font-weight:800;color:var(--brand);font-variant-numeric:tabular-nums;">${totalFocusMinsWeek} ${ui('min this week', 'मिनट इस सप्ताह')} · 🔥 ${Math.max(1, kpi.streak)}d</span>
+      </div>
+      <div class="focus-bars-7">
+        ${focusByDay
+          .map((d) => {
+            const pct = d.mins > 0 ? Math.max(14, Math.round((d.mins / maxFocusMinDay) * 100)) : d.active ? 10 : 4;
+            return `
+              <div class="focus-bar-col">
+                <span class="focus-bar-val">${d.mins > 0 ? `${d.mins}m` : d.active ? '✓' : '0'}</span>
+                <div class="focus-bar-track"><div class="focus-bar-fill" style="height:${pct}%;opacity:${d.mins > 0 ? 1 : d.active ? 0.55 : 0.2};"></div></div>
+                <span class="focus-bar-day" style="${d.isToday ? 'color:var(--brand);' : ''}">${esc(d.label)}</span>
+              </div>
+            `;
+          })
+          .join('')}
+      </div>
+      <div style="margin-top:8px;font-size:11.2px;color:var(--muted);display:flex;justify-content:space-between;flex-wrap:wrap;gap:6px;">
+        <span>${ui('Daily Goal:', 'दैनिक लक्ष्य:')} <strong>${state.settings.dailyTargetGoal || 25} ${ui('Qs/day', 'प्रश्न/दिन')}</strong></span>
+        <span>${ui('Cards Reviewed Today:', 'आज के फ्लैशकार्ड:')} <strong>${getDailyProgressToday().cardsReviewed}</strong></span>
+      </div>
+    `;
+  }
+
+  html += `
+    <section class="dash-analytics-card" aria-label="${ui('4-Method Study Analytics', '4-आयामी अध्ययन विश्लेषण')}">
+      <div class="dash-analytics-tabs" role="tablist">
+        <button type="button" class="dash-analytics-tab ${state.dashAnalyticsTab === 'mastery' ? 'active' : ''}" data-dash-analytics-tab="mastery">📊 ${ui('Subject Mastery', 'विषय दक्षता')}</button>
+        <button type="button" class="dash-analytics-tab ${state.dashAnalyticsTab === 'topics' ? 'active' : ''}" data-dash-analytics-tab="topics">🎯 ${ui('Weak vs Strong', 'कमजोर बनाम मज़बूत')}</button>
+        <button type="button" class="dash-analytics-tab ${state.dashAnalyticsTab === 'trend' ? 'active' : ''}" data-dash-analytics-tab="trend">📈 ${ui('Score Trend', 'स्कोर ट्रेंड')}</button>
+        <button type="button" class="dash-analytics-tab ${state.dashAnalyticsTab === 'focus' ? 'active' : ''}" data-dash-analytics-tab="focus">⏱ ${ui('Focus & Streak', 'फ़ोकस व स्ट्रीक')}</button>
+      </div>
+      ${analyticsBodyHtml}
+    </section>
   `;
 
   // Compact Resume Active Test Banner (only when an unfinished test exists)
@@ -5262,6 +5791,18 @@ async function buildQuestionPoolSession(
     }
   }
 
+  const mcqScopeKey = `mcq_${subjectId}`;
+  const pickUnseenFirst = (arr: McqItem[], limit: number, salt: number): McqItem[] => {
+    if (limit <= 0 || arr.length === 0) return [];
+    const { ordered } = sortByAntiRepetition(
+      arr,
+      mcqScopeKey,
+      (m) => m.id || (m.question || '').slice(0, 64),
+      (seedVal ?? Date.now()) + salt,
+    );
+    return ordered.slice(0, Math.min(limit, ordered.length));
+  };
+
   const pick = <T,>(arr: T[], limit: number, salt: number): T[] => {
     if (limit <= 0 || arr.length === 0) return [];
     const list = seededShuffle(arr, (seedVal ?? Date.now()) + salt);
@@ -5281,23 +5822,27 @@ async function buildQuestionPoolSession(
       selectedTopicIds,
       selectedSubTopicIds,
     );
-    const primaryPicked = pick(matched, mcqLimit, 11);
+    const primaryPicked = pickUnseenFirst(matched, mcqLimit, 11);
     mcqs =
       officialPattern && primaryPicked.length < mcqLimit
-        ? [...primaryPicked, ...pick(others, mcqLimit - primaryPicked.length, 23)]
+        ? [...primaryPicked, ...pickUnseenFirst(others, mcqLimit - primaryPicked.length, 23)]
         : primaryPicked.length > 0
           ? primaryPicked
-          : pick(allMcqs, mcqLimit, 17);
+          : pickUnseenFirst(allMcqs, mcqLimit, 17);
   } else if (difficultyFilter === 'ncert' || difficultyFilter === 'vvi') {
     const primary = allMcqs.filter((m) => m._difficulty === difficultyFilter || m._source === difficultyFilter || m._source === 'expected2027');
     const secondary = allMcqs.filter((m) => !(m._difficulty === difficultyFilter || m._source === difficultyFilter || m._source === 'expected2027'));
     mcqs = [
-      ...pick(primary, mcqLimit, 11),
-      ...pick(secondary, Math.max(0, mcqLimit - primary.length), 23),
+      ...pickUnseenFirst(primary, mcqLimit, 11),
+      ...pickUnseenFirst(secondary, Math.max(0, mcqLimit - primary.length), 23),
     ].slice(0, Math.min(mcqLimit, allMcqs.length));
   } else {
-    mcqs = pick(allMcqs, mcqLimit, 17);
+    mcqs = pickUnseenFirst(allMcqs, mcqLimit, 17);
   }
+  recordSeenBatch(
+    mcqScopeKey,
+    mcqs.map((m) => m.id || (m.question || '').slice(0, 64)),
+  );
 
   let shorts: SubjectiveItem[];
   let longs: SubjectiveItem[];
@@ -6584,6 +7129,87 @@ function renderTestsTabHtml(): string {
             .join('')}
         </div>
 
+        <!-- Multi-Layered Target Mode (Easy -> Moderate -> Board VVI -> Hard) -->
+        <section class="target-layer-card" aria-label="${ui('Multi-Layered Target Mode', '4-लेयर टारगेट प्रैक्टिस मोड')}">
+          <div class="target-layer-head">
+            <div>
+              <div class="target-layer-title">🎯 ${ui('Multi-Layered Target Mode', '4-लेयर टारगेट प्रैक्टिस मोड')}</div>
+              <div style="font-size:11.2px;color:var(--muted);margin-top:2px;">
+                ${ui('Progress Easy → Hard or blend custom layers into your daily target (Anti-Repeat ON)', 'आसान → कठिन लेयर क्रम से अभ्यास करें या कस्टम मिश्रण बनाएं (एंटी-रिपीट चालू)')}
+              </div>
+            </div>
+            <div style="display:flex;gap:5px;">
+              <button type="button" class="btn btn-sm ${state.targetLayerMode === 'progressive' ? 'btn-primary' : ''}" data-target-mode="progressive">${ui('Layer-by-Layer', 'लेयर-दर-लेयर')}</button>
+              <button type="button" class="btn btn-sm ${state.targetLayerMode === 'blend' ? 'btn-primary' : ''}" data-target-mode="blend">${ui('Custom Blend', 'कस्टम ब्लेंड')}</button>
+            </div>
+          </div>
+
+          ${
+            state.targetLayerMode === 'progressive'
+              ? `
+            <div class="target-layer-grid">
+              <button type="button" class="target-layer-btn ${state.targetActiveLayer === 1 ? 'active' : ''}" data-target-layer="1">
+                <div class="tl-badge">L1 · ${ui('Easy / Foundation', 'आसान / नींव')}</div>
+                <div class="tl-title">${ui('Definitions & SI Units', 'परिभाषाएँ व SI मात्रक')}</div>
+                <div class="tl-sub">${ui('Direct NCERT recall & core basics', 'सीधे NCERT परिभाषा व मूल सूत्र')}</div>
+              </button>
+              <button type="button" class="target-layer-btn ${state.targetActiveLayer === 2 ? 'active' : ''}" data-target-layer="2">
+                <div class="tl-badge">L2 · ${ui('Moderate / Concept', 'मध्यम / अवधारणा')}</div>
+                <div class="tl-title">${ui('NCERT Line-by-Line', 'NCERT लाइन-दर-लाइन')}</div>
+                <div class="tl-sub">${ui('Conceptual & diagram understanding', 'अवधारणात्मक व चित्र आधारित प्रश्न')}</div>
+              </button>
+              <button type="button" class="target-layer-btn ${state.targetActiveLayer === 3 ? 'active' : ''}" data-target-layer="3">
+                <div class="tl-badge">L3 · ${ui('Board VVI / PYQ', 'बोर्ड VVI / PYQ')}</div>
+                <div class="tl-title">${ui('2011–2026 Repeated', '2011–2026 सर्वाधिक दोहराए')}</div>
+                <div class="tl-sub">${ui('High-frequency Bihar Board questions', 'बिहार बोर्ड में बार-बार पूछे प्रश्न')}</div>
+              </button>
+              <button type="button" class="target-layer-btn ${state.targetActiveLayer === 4 ? 'active' : ''}" data-target-layer="4">
+                <div class="tl-badge">L4 · ${ui('Hard / HOTS', 'कठिन / HOTS')}</div>
+                <div class="tl-title">${ui('Numericals & A-R', 'आंकिक व अभिकथन-कारण')}</div>
+                <div class="tl-sub">${ui('Multi-step HOTS & tricky exceptions', 'कठिन आंकिक व NCERT अपवाद')}</div>
+              </button>
+            </div>
+          `
+              : `
+            <div class="target-blend-panel">
+              <div class="target-slider-row">
+                <label>L1 ${ui('Easy', 'आसान')}</label>
+                <input type="range" min="0" max="100" step="5" value="${state.targetBlend.l1}" data-blend-layer="l1" />
+                <span>${state.targetBlend.l1}%</span>
+              </div>
+              <div class="target-slider-row">
+                <label>L2 ${ui('Moderate', 'मध्यम')}</label>
+                <input type="range" min="0" max="100" step="5" value="${state.targetBlend.l2}" data-blend-layer="l2" />
+                <span>${state.targetBlend.l2}%</span>
+              </div>
+              <div class="target-slider-row">
+                <label>L3 ${ui('Board VVI', 'बोर्ड VVI')}</label>
+                <input type="range" min="0" max="100" step="5" value="${state.targetBlend.l3}" data-blend-layer="l3" />
+                <span>${state.targetBlend.l3}%</span>
+              </div>
+              <div class="target-slider-row">
+                <label>L4 ${ui('Hard/HOTS', 'कठिन/HOTS')}</label>
+                <input type="range" min="0" max="100" step="5" value="${state.targetBlend.l4}" data-blend-layer="l4" />
+                <span>${state.targetBlend.l4}%</span>
+              </div>
+            </div>
+          `
+          }
+
+          <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;margin-top:10px;">
+            <div style="display:flex;align-items:center;gap:5px;flex-wrap:wrap;">
+              <span style="font-size:11.4px;font-weight:800;color:var(--muted);">${ui('Daily Target:', 'दैनिक लक्ष्य:')}</span>
+              ${[15, 25, 40, 60]
+                .map(
+                  (cnt) =>
+                    `<button type="button" class="btn btn-sm ${state.targetDailyGoal === cnt ? 'btn-primary' : ''}" data-target-goal="${cnt}" style="min-height:30px;padding:3px 9px;">${cnt} Q</button>`,
+                )
+                .join('')}
+            </div>
+            <button type="button" class="btn btn-primary btn-sm" id="btnLaunchLayeredTarget">🚀 ${ui(`Start ${state.targetDailyGoal}-Q Target`, `${state.targetDailyGoal}-प्रश्न टारगेट शुरू करें`)}</button>
+          </div>
+        </section>
+
         <div class="test-mode-grid test-mode-grid-2">
           <button type="button" class="test-mode-card primary-mode" id="btnHubLaunchBoard">
             <span class="test-mode-title">🎯 ${ui('Live Board Exam', 'लाइव बोर्ड परीक्षा')}</span>
@@ -7187,8 +7813,11 @@ function renderSettingsModalHtml(): string {
             />
             <button type="button" class="btn btn-primary btn-sm" id="btnSaveStudentName" style="min-height:40px;white-space:nowrap;">${ui('Save', 'सहेजें')}</button>
           </div>
-          <div style="margin-top:6px;font-size:11.4px;color:var(--muted);">
-            ${ui('Displayed in your personalized top bar and navigation drawer.', 'आपके शीर्ष बार और नेविगेशन ड्रॉअर में दिखाई देता है।')}
+          <div style="margin-top:8px;display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;">
+            <span style="font-size:11.4px;color:var(--muted);">
+              ${ui('Daily Target:', 'दैनिक लक्ष्य:')} <strong>${state.settings.dailyTargetGoal || 25} Q/day</strong>
+            </span>
+            <button type="button" class="btn btn-sm" id="btnRelaunchOnboardingWizard">✨ ${ui('Setup Wizard', 'सेटअप विज़ार्ड')}</button>
           </div>
         </div>
 
@@ -10051,6 +10680,358 @@ function renderChapterQuizModalHtml(): string {
   `;
 }
 
+function renderStreakBreakdownModalHtml(): string {
+  if (!state.streakModalOpen) return '';
+  const kpi = computeDashboardStats();
+  const isEn = state.settings.studyMedium === 'en';
+  const sevenDays = getRollingSevenDayStreak(state.activeStudyDates, isEn);
+  const dp = getDailyProgressToday();
+  const dailyGoal = state.settings.dailyTargetGoal || 25;
+  const solvedToday = dp.cardsReviewed + dp.testsDone * 10;
+  const pctGoal = Math.min(100, Math.round((solvedToday / Math.max(1, dailyGoal)) * 100));
+
+  return `
+    <div class="modal-backdrop open" id="streakModalBackdrop">
+      <div class="settings-modal settings-compact" role="dialog" aria-modal="true" aria-label="${ui('Study Streak & Daily Goal Breakdown', 'अध्ययन स्ट्रीक और दैनिक लक्ष्य विवरण')}">
+        <div class="modal-head" style="margin-bottom:10px;">
+          <div class="modal-title">🔥 ${Math.max(1, kpi.streak)} ${ui('Day Study Streak', 'दिन लगातार अध्ययन')}</div>
+          <button type="button" class="modal-close" id="btnCloseStreakModal">✕</button>
+        </div>
+        <div class="streak-7-grid" style="margin-bottom:12px;">
+          ${sevenDays
+            .map(
+              (d) => `
+              <div class="streak-day-cell ${d.active ? 'active' : ''} ${d.isToday ? 'today' : ''}">
+                <span class="streak-day-name">${esc(d.dayShort)}</span>
+                <span class="streak-day-dot">${d.active ? '🔥' : '○'}</span>
+                <span class="streak-day-num">${d.dateNum}</span>
+              </div>
+            `,
+            )
+            .join('')}
+        </div>
+        <div class="settings-card" style="margin-bottom:10px;">
+          <div style="display:flex;justify-content:space-between;align-items:center;font-size:12.4px;font-weight:800;margin-bottom:6px;">
+            <span>🎯 ${ui('Daily Target Progress', 'दैनिक लक्ष्य प्रगति')}</span>
+            <span style="color:var(--brand);font-variant-numeric:tabular-nums;">${solvedToday} / ${dailyGoal} (${pctGoal}%)</span>
+          </div>
+          <div class="bar-track" style="margin:0 0 8px;"><div class="bar-fill ${pctGoal >= 100 ? 'high' : 'mid'}" style="width:${pctGoal}%;"></div></div>
+          <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:6px;text-align:center;font-size:11.2px;">
+            <div style="padding:7px 4px;border-radius:8px;background:var(--bg);border:1px solid var(--border);">
+              <div style="font-weight:900;font-size:15px;color:var(--brand);font-variant-numeric:tabular-nums;">${dp.chaptersDone.length}</div>
+              <div style="color:var(--muted);">${ui('Chapters', 'अध्याय')}</div>
+            </div>
+            <div style="padding:7px 4px;border-radius:8px;background:var(--bg);border:1px solid var(--border);">
+              <div style="font-weight:900;font-size:15px;color:var(--ok);font-variant-numeric:tabular-nums;">${dp.cardsReviewed}</div>
+              <div style="color:var(--muted);">${ui('Flashcards', 'फ्लैशकार्ड')}</div>
+            </div>
+            <div style="padding:7px 4px;border-radius:8px;background:var(--bg);border:1px solid var(--border);">
+              <div style="font-weight:900;font-size:15px;color:var(--warn);font-variant-numeric:tabular-nums;">${dp.testsDone}</div>
+              <div style="color:var(--muted);">${ui('Tests', 'टेस्ट')}</div>
+            </div>
+          </div>
+        </div>
+        <div style="display:flex;justify-content:flex-end;gap:8px;">
+          <button type="button" class="btn btn-primary btn-sm" id="btnStreakJumpTarget">🚀 ${ui('Practice Daily Target', 'दैनिक लक्ष्य अभ्यास करें')}</button>
+        </div>
+      </div>
+    </div>
+  `;
+}
+
+function renderOnboardingWizardModalHtml(): string {
+  if (!state.onboardingOpen) return '';
+  const step = state.onboardingStep;
+  const draft = state.onboardingDraft;
+  const isEn = draft.studyMedium === 'en';
+  const t = (en: string, hi: string) => (isEn ? en : hi);
+
+  const subjectOptions = [
+    { id: 'biology', label: t('🧬 Biology', '🧬 जीव विज्ञान'), sub: '70M · NCERT 1–16' },
+    { id: 'mathematics', label: t('📐 Mathematics', '📐 गणित'), sub: '100M · NCERT 1–13' },
+    { id: 'physics', label: t('⚡ Physics', '⚡ भौतिकी'), sub: '70M · NCERT 1–15' },
+    { id: 'chemistry', label: t('🧪 Chemistry', '🧪 रसायन विज्ञान'), sub: '70M · NCERT 1–16' },
+    { id: 'english', label: t('📘 English', '📘 अंग्रेज़ी'), sub: '100M · Rainbow + Story' },
+    { id: 'hindi', label: t('📙 Hindi', '📙 हिंदी'), sub: '100M · दिगंत भाग-2' },
+    { id: 'urdu', label: t('📗 Urdu (اردو)', '📗 उर्दू (اردو)'), sub: '100M · کہکشاں-2' },
+  ];
+
+  const themeOptions: Array<{ id: ThemeMode; label: string; dot: string; bg: string }> = [
+    { id: 'amoled', label: t('AMOLED Black', 'AMOLED ब्लैक'), dot: '#14B8A6', bg: '#000000' },
+    { id: 'light', label: t('Pure White', 'शुद्ध सफेद'), dot: '#0F4C5C', bg: '#FFFFFF' },
+    { id: 'sepia', label: t('Sepia Paper', 'सेपिया पेपर'), dot: '#9A3412', bg: '#F5EFE2' },
+    { id: 'navy', label: t('Midnight Navy', 'मिडनाइट नेवी'), dot: '#38BDF8', bg: '#0B132B' },
+    { id: 'forest', label: t('Forest Slate', 'फॉरेस्ट स्लेट'), dot: '#34D399', bg: '#0D1F1C' },
+  ];
+
+  let stepContent = '';
+  if (step === 1) {
+    stepContent = `
+      <div class="onboarding-title">👋 ${t('Welcome! What should we call you?', 'स्वागत है! आपका नाम क्या है?')}</div>
+      <div class="onboarding-sub">${t('Your name appears in your personal top bar and study progress cards.', 'आपका नाम शीर्ष बार और अध्ययन प्रगति कार्ड में दिखाई देगा।')}</div>
+      <label style="display:block;font-size:12px;font-weight:800;color:var(--muted);margin-bottom:6px;">${t('Student Name', 'विद्यार्थी का नाम')}</label>
+      <input
+        type="text"
+        id="inputOnboardingName"
+        maxlength="48"
+        value="${esc(draft.studentName)}"
+        placeholder="${t('e.g., Tanveer', 'जैसे: Tanveer')}"
+        style="width:100%;min-height:44px;padding:10px 12px;border-radius:10px;border:1.5px solid var(--brand);background:var(--bg);color:var(--ink);font:inherit;font-size:15px;font-weight:700;"
+      />
+    `;
+  } else if (step === 2) {
+    stepContent = `
+      <div class="onboarding-title">🌐 ${t('Choose Your Study Medium', 'अपना अध्ययन माध्यम चुनें')}</div>
+      <div class="onboarding-sub">${t('You can switch medium anytime from Settings.', 'आप सेटिंग्स से कभी भी माध्यम बदल सकते हैं।')}</div>
+      <div class="onboarding-choice-grid">
+        <button type="button" class="onboarding-choice-btn ${draft.studyMedium === 'hi' ? 'active' : ''}" data-ob-medium="hi">
+          <div style="font-size:15px;font-weight:900;">हिंदी माध्यम</div>
+          <div style="font-size:11px;color:var(--muted);margin-top:3px;">BSEB हिंदी नोट्स, PYQ व व्याख्या</div>
+        </button>
+        <button type="button" class="onboarding-choice-btn ${draft.studyMedium === 'en' ? 'active' : ''}" data-ob-medium="en">
+          <div style="font-size:15px;font-weight:900;">English Medium</div>
+          <div style="font-size:11px;color:var(--muted);margin-top:3px;">NCERT English Notes, PYQs & Explanations</div>
+        </button>
+      </div>
+    `;
+  } else if (step === 3) {
+    stepContent = `
+      <div class="onboarding-title">📚 ${t('Select Your Class 12 Subjects', 'अपने कक्षा 12 के विषय चुनें')}</div>
+      <div class="onboarding-sub">${t('Pick PCB, PCM, or PCBM + Hindi/Urdu & English.', 'PCB, PCM या PCBM और भाषा विषय चुनें।')}</div>
+      <div class="onboarding-choice-grid">
+        ${subjectOptions
+          .map((so) => {
+            const on = draft.enabledSubjects.includes(so.id);
+            return `
+              <button type="button" class="onboarding-choice-btn ${on ? 'active' : ''}" data-ob-sub="${so.id}">
+                <div style="font-weight:800;font-size:13px;">${on ? '✓ ' : ''}${esc(so.label)}</div>
+                <div style="font-size:10.6px;color:var(--muted);margin-top:2px;">${esc(so.sub)}</div>
+              </button>
+            `;
+          })
+          .join('')}
+      </div>
+    `;
+  } else {
+    stepContent = `
+      <div class="onboarding-title">🎨 ${t('Theme & Daily Target Intensity', 'थीम और दैनिक अभ्यास लक्ष्य')}</div>
+      <div class="onboarding-sub">${t('Pick your comfortable study theme and daily question goal.', 'आरामदायक स्टडी थीम और रोज़ाना प्रश्नों का लक्ष्य चुनें।')}</div>
+      <div style="font-size:11.6px;font-weight:800;color:var(--muted);margin-bottom:6px;">${t('Study Theme', 'स्टडी थीम')}</div>
+      <div class="onboarding-theme-grid" style="margin-bottom:12px;">
+        ${themeOptions
+          .map(
+            (th) => `
+            <button type="button" class="onboarding-choice-btn ${draft.themeMode === th.id ? 'active' : ''}" data-ob-theme="${th.id}" style="display:flex;align-items:center;gap:7px;">
+              <span class="theme-dot-swatch" style="background:${th.bg};border-color:${th.dot};flex-shrink:0;"></span>
+              <span style="font-size:12px;font-weight:800;">${esc(th.label)}</span>
+            </button>
+          `,
+          )
+          .join('')}
+      </div>
+      <div style="font-size:11.6px;font-weight:800;color:var(--muted);margin-bottom:6px;">${t('Daily Target Intensity', 'दैनिक अभ्यास लक्ष्य')}</div>
+      <div class="onboarding-choice-grid">
+        ${[
+          { val: 15, lbl: t('15 Qs / day · Steady', '15 प्रश्न / दिन · संतुलित') },
+          { val: 25, lbl: t('25 Qs / day · Board 85%+', '25 प्रश्न / दिन · बोर्ड 85%+') },
+          { val: 40, lbl: t('40 Qs / day · Topper 90%+', '40 प्रश्न / दिन · टॉपर 90%+') },
+          { val: 60, lbl: t('60 Qs / day · Rank 1 Sprint', '60 प्रश्न / दिन · रैंक-1 स्प्रिंट') },
+        ]
+          .map(
+            (g) => `
+            <button type="button" class="onboarding-choice-btn ${draft.dailyTargetGoal === g.val ? 'active' : ''}" data-ob-goal="${g.val}">
+              <div style="font-size:12.4px;font-weight:800;">${esc(g.lbl)}</div>
+            </button>
+          `,
+          )
+          .join('')}
+      </div>
+    `;
+  }
+
+  return `
+    <div class="onboarding-backdrop no-print" id="onboardingWizardBackdrop" role="dialog" aria-modal="true" aria-label="${t('Quick Personalization Setup', 'त्वरित पर्सनलाइजेशन सेटअप')}">
+      <div class="onboarding-modal">
+        <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:10px;">
+          <span style="font-size:11.4px;font-weight:900;color:var(--brand);text-transform:uppercase;letter-spacing:0.04em;">${t(`Step ${step} of 4`, `चरण ${step} / 4`)}</span>
+          <button type="button" class="btn btn-sm" id="btnOnboardingSkip" style="padding:3px 9px;min-height:28px;font-size:11px;">${t('Skip', 'छोड़ें')}</button>
+        </div>
+        <div class="onboarding-steps-bar">
+          ${[1, 2, 3, 4].map((n) => `<div class="onboarding-step-seg ${n <= step ? 'done' : ''}"></div>`).join('')}
+        </div>
+        ${stepContent}
+        <div class="onboarding-footer">
+          ${step > 1 ? `<button type="button" class="btn btn-sm" id="btnOnboardingPrev">← ${t('Back', 'पीछे')}</button>` : '<span></span>'}
+          ${
+            step < 4
+              ? `<button type="button" class="btn btn-primary btn-sm" id="btnOnboardingNext">${t('Continue →', 'आगे बढ़ें →')}</button>`
+              : `<button type="button" class="btn btn-primary btn-sm" id="btnOnboardingFinish">✓ ${t('Start Studying', 'पढ़ाई शुरू करें')}</button>`
+          }
+        </div>
+      </div>
+    </div>
+  `;
+}
+
+async function launchLayeredTargetPractice(
+  subjectId: string,
+  chapterIds: number[],
+  topicIds: string[] = [],
+  subTopicIds: string[] = [],
+): Promise<void> {
+  const [sub, extraBank] = await Promise.all([
+    ensureSubjectLoaded(subjectId),
+    ensurePracticeExtraBankLoaded(subjectId),
+  ]);
+  const chMap: Record<number, string> = {};
+  sub.chapters.forEach((c) => {
+    chMap[c.id] = c.titleHindi;
+  });
+  const poolChapters =
+    chapterIds.length > 0 ? sub.chapters.filter((ch) => chapterIds.includes(ch.id)) : sub.chapters;
+
+  const allMcqs: McqItem[] = [];
+  const seen = new Set<string>();
+  const addMcq = (m: McqItem, cid?: number, srcTag?: string, diffTag?: string) => {
+    const key = (m.question || '').trim().toLowerCase().slice(0, 80);
+    if (!key || seen.has(key)) return;
+    seen.add(key);
+    const resolvedCid = cid || m.chapterId || 1;
+    allMcqs.push({
+      ...m,
+      chapterId: resolvedCid,
+      chapterTitle: chMap[resolvedCid] || `Ch ${resolvedCid}`,
+      _source: srcTag || m.source || 'board',
+      _difficulty: diffTag || m.difficulty || 'board',
+      layer: classifyMcqLayer(m),
+    });
+  };
+
+  (extraBank.mcqs || []).forEach((m) => {
+    if (chapterIds.length === 0 || (m.chapterId && chapterIds.includes(m.chapterId))) {
+      addMcq(m, m.chapterId, m.source, m.difficulty);
+    }
+  });
+  poolChapters.forEach((ch) => {
+    (ch.mcqs || []).forEach((m) => addMcq(m, ch.id, 'pyq', m.difficulty || 'board'));
+    (ch.expected2027?.mcqs || []).forEach((m) => addMcq(m, ch.id, 'expected2027', 'vvi'));
+  });
+
+  let scopedPool = allMcqs;
+  if (topicIds.length > 0 || subTopicIds.length > 0) {
+    const { matched } = prioritizeItemsByTopicScope(
+      allMcqs,
+      (m) => `${m.question || ''} ${m.questionEn || ''} ${(m.options || []).join(' ')} ${m.explanation || ''}`,
+      (m) => m.chapterId,
+      state.topicTaxonomy,
+      subjectId,
+      topicIds,
+      subTopicIds,
+    );
+    if (matched.length > 0) scopedPool = matched;
+  }
+
+  const goal = Math.max(10, Math.min(70, state.targetDailyGoal || 25));
+  const mcqScopeKey = `mcq_${subjectId}`;
+  const byLayer: Record<1 | 2 | 3 | 4, McqItem[]> = { 1: [], 2: [], 3: [], 4: [] };
+  scopedPool.forEach((m) => {
+    const l = classifyMcqLayer(m);
+    byLayer[l].push(m);
+  });
+
+  const pickLayer = (layerNum: 1 | 2 | 3 | 4, count: number): McqItem[] => {
+    if (count <= 0) return [];
+    const { ordered } = sortByAntiRepetition(
+      byLayer[layerNum],
+      mcqScopeKey,
+      (m) => m.id || (m.question || '').slice(0, 64),
+      Date.now() + layerNum * 97,
+    );
+    return ordered.slice(0, count);
+  };
+
+  let picked: McqItem[] = [];
+  let titleSuffix = '';
+  if (state.targetLayerMode === 'progressive') {
+    const activeL = state.targetActiveLayer;
+    const layerNames: Record<1 | 2 | 3 | 4, string> = {
+      1: ui('L1 Easy Foundation', 'L1 आसान नींव'),
+      2: ui('L2 Moderate Concept', 'L2 मध्यम अवधारणा'),
+      3: ui('L3 Board VVI / PYQ', 'L3 बोर्ड VVI / PYQ'),
+      4: ui('L4 Hard / HOTS', 'L4 कठिन / HOTS'),
+    };
+    titleSuffix = layerNames[activeL];
+    picked = pickLayer(activeL, goal);
+    if (picked.length < goal) {
+      const pickedIds = new Set(picked.map((m) => m.id || m.question));
+      const { ordered: fallback } = sortByAntiRepetition(
+        scopedPool.filter((m) => !pickedIds.has(m.id || m.question)),
+        mcqScopeKey,
+        (m) => m.id || (m.question || '').slice(0, 64),
+        Date.now() + 313,
+      );
+      picked = [...picked, ...fallback.slice(0, goal - picked.length)];
+    }
+  } else {
+    const b = state.targetBlend;
+    const sum = Math.max(1, b.l1 + b.l2 + b.l3 + b.l4);
+    const c1 = Math.round((goal * b.l1) / sum);
+    const c2 = Math.round((goal * b.l2) / sum);
+    const c3 = Math.round((goal * b.l3) / sum);
+    const c4 = Math.max(0, goal - c1 - c2 - c3);
+    titleSuffix = ui(`Custom Blend (${b.l1}/${b.l2}/${b.l3}/${b.l4})`, `कस्टम ब्लेंड (${b.l1}/${b.l2}/${b.l3}/${b.l4})`);
+    picked = [...pickLayer(1, c1), ...pickLayer(2, c2), ...pickLayer(3, c3), ...pickLayer(4, c4)];
+    if (picked.length < goal) {
+      const pickedIds = new Set(picked.map((m) => m.id || m.question));
+      const { ordered: rest } = sortByAntiRepetition(
+        scopedPool.filter((m) => !pickedIds.has(m.id || m.question)),
+        mcqScopeKey,
+        (m) => m.id || (m.question || '').slice(0, 64),
+        Date.now() + 419,
+      );
+      picked = [...picked, ...rest.slice(0, goal - picked.length)];
+    }
+  }
+
+  recordSeenBatch(
+    mcqScopeKey,
+    picked.map((m) => m.id || (m.question || '').slice(0, 64)),
+  );
+
+  const session: ActiveTestSession = {
+    id: `target-${Date.now()}`,
+    subjectId,
+    subjectHindi: sub.nameHindi,
+    title: `🎯 ${titleSuffix} · ${sub.nameHindi} (${picked.length} Q)`,
+    durationMinutes: Math.max(15, Math.round(picked.length * 1.1)),
+    remainingSec: Math.max(15, Math.round(picked.length * 1.1)) * 60,
+    practiceMode: 'instant',
+    mcqChoiceCap: picked.length,
+    shortChoiceCap: 0,
+    longChoiceCap: 0,
+    mcqs: picked,
+    shortQuestions: [],
+    longQuestions: [],
+    mcqAnswers: {},
+    shortDrafts: {},
+    shortScores: {},
+    shortRevealed: {},
+    longDrafts: {},
+    longScores: {},
+    longRevealed: {},
+    submitted: false,
+    resultSummary: null,
+  };
+
+  state.activeTest = session;
+  state.activeSection = 'A';
+  state.cbtChoiceNotice = '';
+  state.analytics.resumableTest = session;
+  persistAnalytics();
+  recordTodayStudyActivity();
+  renderApp();
+}
+
 function renderApp(): void {
   const root = document.getElementById('app');
   if (!root) return;
@@ -10068,7 +11049,10 @@ function renderApp(): void {
   const printFriendlyCls = state.tab === 'notes' && state.notesViewMode === 'reader' && state.notesPrintFriendly ? ' notes-print-friendly' : '';
   const unreadNotices = getUnreadNoticesCount();
 
-  // Top Header Rule: Clean personalized header with ☰ Navigation Drawer + User's Name
+  const dashKpiForHeader = computeDashboardStats();
+  const streakCountHeader = Math.max(1, dashKpiForHeader.streak || 1);
+
+  // Top Header Rule: Clean personalized header with ☰ Navigation Drawer + User's Name + Top-Right Streak Badge
   const topBarHtml =
     state.tab === 'dashboard'
       ? `
@@ -10079,6 +11063,9 @@ function renderApp(): void {
           </button>
           <div class="top-bar-user-name">${esc(getDisplayStudentName())}</div>
         </div>
+        <button type="button" class="topbar-streak-btn" id="btnTopBarStreak" aria-label="${ui('Study Streak & Daily Goal Breakdown', 'अध्ययन स्ट्रीक और दैनिक लक्ष्य विवरण')}" title="${ui('Tap for Streak & Daily Goal Breakdown', 'स्ट्रीक व दैनिक लक्ष्य देखने के लिए टैप करें')}">
+          <span>🔥</span><span>${streakCountHeader}d</span>
+        </button>
       </header>
       `
       : '';
@@ -10129,6 +11116,8 @@ function renderApp(): void {
       ${renderSnapFlashcardModalHtml()}
       ${renderFormulaPocketSheetModalHtml()}
       ${renderChapterQuizModalHtml()}
+      ${renderStreakBreakdownModalHtml()}
+      ${renderOnboardingWizardModalHtml()}
       ${renderFloatingAiTutorHtml()}
       ${renderScreenCropOverlayHtml()}
       <input type="file" id="hiddenDiagramPicker" accept="image/*" style="display:none;" />
@@ -10153,7 +11142,8 @@ function mountDashboardD3Charts(): void {
   if (!chHost && !trendHost) return;
 
   const subs = getVisibleSubjects();
-  const isDark = document.documentElement.getAttribute('data-theme') === 'amoled';
+  const curThemeAttr = document.documentElement.getAttribute('data-theme') || '';
+  const isDark = ['amoled', 'high-contrast', 'navy', 'forest'].includes(curThemeAttr);
   const isEnglishUi = state.settings.studyMedium === 'en';
   const chProg = getOverallChapterCompletionProgress();
 
@@ -12503,6 +13493,11 @@ function bindEvents(): void {
     setTtsSpeechRate(rates[(idx + 1) % rates.length]);
   });
 
+  document.getElementById('btnToggleNotesToolsDrawer')?.addEventListener('click', () => {
+    state.notesToolsDrawerOpen = !state.notesToolsDrawerOpen;
+    renderApp();
+  });
+
   document.getElementById('btnToggleChapterSearch')?.addEventListener('click', () => {
     state.chapterSearchOpen = !state.chapterSearchOpen;
     if (!state.chapterSearchOpen) {
@@ -13163,11 +14158,59 @@ function bindEvents(): void {
   });
   document.getElementById('webQrFlipCard')?.addEventListener('click', (e) => {
     state.qrCardFlipped = !state.qrCardFlipped;
-    (e.currentTarget as HTMLElement).classList.toggle('flipped', state.qrCardFlipped);
+    const el = e.currentTarget as HTMLElement;
+    el.classList.toggle('flipped', state.qrCardFlipped);
+    const cid = el.dataset.cardId || '';
+    if (cid && state.qrCardFlipped) {
+      recordSeenItem(`fc_${state.qrSubjectId}`, cid);
+    }
   });
   document.getElementById('webQrDueFlipCard')?.addEventListener('click', (e) => {
     state.qrDueFlipped = !state.qrDueFlipped;
     (e.currentTarget as HTMLElement).classList.toggle('flipped', state.qrDueFlipped);
+  });
+  document.querySelectorAll<HTMLButtonElement>('[data-qr-deck-mode]').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      state.qrBioDefsOnly = btn.dataset.qrDeckMode === 'bio_defs';
+      state.qrCardIdx = 0;
+      state.qrCardFlipped = false;
+      renderApp();
+    });
+  });
+  document.querySelectorAll<HTMLButtonElement>('[data-qr-fc-filter]').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      const f = btn.dataset.qrFcFilter as 'all' | 'unseen' | 'revise' | 'known';
+      state.qrFcFilter = f || 'all';
+      state.qrCardIdx = 0;
+      state.qrCardFlipped = false;
+      renderApp();
+    });
+  });
+  const qrFcSearchInput = document.getElementById('inputQrFcSearch') as HTMLInputElement | null;
+  if (qrFcSearchInput) {
+    qrFcSearchInput.addEventListener('input', () => {
+      state.qrFcSearch = qrFcSearchInput.value;
+      state.qrCardIdx = 0;
+      state.qrCardFlipped = false;
+      renderApp();
+      const ref = document.getElementById('inputQrFcSearch') as HTMLInputElement | null;
+      if (ref) {
+        ref.focus();
+        ref.setSelectionRange(ref.value.length, ref.value.length);
+      }
+    });
+  }
+  document.getElementById('btnQrFcShuffle')?.addEventListener('click', () => {
+    state.qrFcShuffleSeed = Date.now();
+    state.qrCardIdx = 0;
+    state.qrCardFlipped = false;
+    renderApp();
+  });
+  document.getElementById('btnQrResetSeen')?.addEventListener('click', () => {
+    resetSeenHistoryForScope(`fc_${state.qrSubjectId}::`);
+    state.qrCardIdx = 0;
+    state.qrCardFlipped = false;
+    renderApp();
   });
   document.querySelectorAll<HTMLButtonElement>('[data-web-qr-rate]').forEach((btn) => {
     btn.addEventListener('click', () => {
@@ -13656,6 +14699,51 @@ function bindEvents(): void {
       'timed',
       topicIds,
       subTopicIds,
+    );
+  });
+
+  // 4-Layer Multi-Layered Target Mode controls
+  document.querySelectorAll<HTMLButtonElement>('[data-target-mode]').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      state.targetLayerMode = btn.dataset.targetMode === 'blend' ? 'blend' : 'progressive';
+      renderApp();
+    });
+  });
+  document.querySelectorAll<HTMLButtonElement>('[data-target-layer]').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      const n = Number(btn.dataset.targetLayer);
+      if (n === 1 || n === 2 || n === 3 || n === 4) {
+        state.targetActiveLayer = n;
+        renderApp();
+      }
+    });
+  });
+  document.querySelectorAll<HTMLButtonElement>('[data-target-goal]').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      const g = Number(btn.dataset.targetGoal || 25);
+      state.targetDailyGoal = g;
+      state.settings.dailyTargetGoal = g;
+      saveSettings(state.settings);
+      renderApp();
+    });
+  });
+  document.querySelectorAll<HTMLInputElement>('[data-blend-layer]').forEach((inp) => {
+    inp.addEventListener('input', () => {
+      const key = inp.dataset.blendLayer as 'l1' | 'l2' | 'l3' | 'l4';
+      const val = Number(inp.value || 0);
+      if (key in state.targetBlend) {
+        state.targetBlend[key] = val;
+        renderApp();
+      }
+    });
+  });
+  document.getElementById('btnLaunchLayeredTarget')?.addEventListener('click', async () => {
+    const subId = state.testHubSubjectId || 'biology';
+    await launchLayeredTargetPractice(
+      subId,
+      Array.from(state.testHubSelectedChapters),
+      Array.from(state.testHubSelectedTopicIds),
+      Array.from(state.testHubSelectedSubTopicIds),
     );
   });
 
@@ -14153,6 +15241,146 @@ function bindEvents(): void {
       renderApp();
     });
   });
+
+  // Top-Right Streak Badge & Breakdown Modal
+  document.getElementById('btnTopBarStreak')?.addEventListener('click', () => {
+    state.streakModalOpen = true;
+    renderApp();
+  });
+  document.getElementById('btnCloseStreakModal')?.addEventListener('click', () => {
+    state.streakModalOpen = false;
+    renderApp();
+  });
+  document.getElementById('streakModalBackdrop')?.addEventListener('click', (e) => {
+    if (e.target === e.currentTarget) {
+      state.streakModalOpen = false;
+      renderApp();
+    }
+  });
+  document.getElementById('btnStreakJumpTarget')?.addEventListener('click', () => {
+    state.streakModalOpen = false;
+    state.tab = 'tests';
+    if (!state.testHubSubjectId) state.testHubSubjectId = state.activeSubjectId || 'biology';
+    state.testHubPanel = 'practice';
+    renderApp();
+  });
+
+  // Dashboard 4-Method Interactive Analytics Tabs & Expandable Subject Units
+  document.querySelectorAll<HTMLButtonElement>('[data-dash-analytics-tab]').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      const t = btn.dataset.dashAnalyticsTab as 'mastery' | 'topics' | 'trend' | 'focus';
+      if (t) {
+        state.dashAnalyticsTab = t;
+        renderApp();
+      }
+    });
+  });
+  document.querySelectorAll<HTMLElement>('[data-toggle-mastery-sub]').forEach((row) => {
+    row.addEventListener('click', () => {
+      const sid = row.dataset.toggleMasterySub || '';
+      state.dashExpandedMasterySub = state.dashExpandedMasterySub === sid ? '' : sid;
+      renderApp();
+    });
+  });
+
+  // 4-Step First-Time Onboarding Wizard
+  document.getElementById('btnRelaunchOnboardingWizard')?.addEventListener('click', () => {
+    state.settingsModalOpen = false;
+    state.onboardingStep = 1;
+    state.onboardingDraft = {
+      studentName: state.settings.studentName || 'Tanveer',
+      studyMedium: state.settings.studyMedium,
+      enabledSubjects: [...state.settings.enabledSubjects],
+      themeMode: state.settings.themeMode,
+      dailyTargetGoal: state.settings.dailyTargetGoal || 25,
+    };
+    state.onboardingOpen = true;
+    renderApp();
+  });
+  const obNameInput = document.getElementById('inputOnboardingName') as HTMLInputElement | null;
+  if (obNameInput) {
+    obNameInput.addEventListener('input', () => {
+      state.onboardingDraft.studentName = obNameInput.value.slice(0, 48);
+    });
+  }
+  document.querySelectorAll<HTMLButtonElement>('[data-ob-medium]').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      state.onboardingDraft.studyMedium = btn.dataset.obMedium === 'en' ? 'en' : 'hi';
+      renderApp();
+    });
+  });
+  document.querySelectorAll<HTMLButtonElement>('[data-ob-sub]').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      const sid = btn.dataset.obSub || '';
+      if (!sid) return;
+      const cur = new Set(state.onboardingDraft.enabledSubjects);
+      if (cur.has(sid)) {
+        if (cur.size > 1) cur.delete(sid);
+      } else {
+        cur.add(sid);
+      }
+      state.onboardingDraft.enabledSubjects = Array.from(cur);
+      renderApp();
+    });
+  });
+  document.querySelectorAll<HTMLButtonElement>('[data-ob-theme]').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      const tm = btn.dataset.obTheme as ThemeMode;
+      if (tm) {
+        state.onboardingDraft.themeMode = tm;
+        applyDocumentTheme(tm, state.settings.accentColor, state.settings.uiScale);
+        renderApp();
+      }
+    });
+  });
+  document.querySelectorAll<HTMLButtonElement>('[data-ob-goal]').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      const g = Number(btn.dataset.obGoal || 25);
+      state.onboardingDraft.dailyTargetGoal = g;
+      renderApp();
+    });
+  });
+  document.getElementById('btnOnboardingPrev')?.addEventListener('click', () => {
+    if (state.onboardingStep > 1) {
+      state.onboardingStep = (state.onboardingStep - 1) as 1 | 2 | 3 | 4;
+      renderApp();
+    }
+  });
+  document.getElementById('btnOnboardingNext')?.addEventListener('click', () => {
+    if (state.onboardingStep < 4) {
+      state.onboardingStep = (state.onboardingStep + 1) as 1 | 2 | 3 | 4;
+      renderApp();
+    }
+  });
+  document.getElementById('btnOnboardingSkip')?.addEventListener('click', () => {
+    markOnboardingDone();
+    state.onboardingOpen = false;
+    renderApp();
+  });
+  document.getElementById('btnOnboardingFinish')?.addEventListener('click', () => {
+    const d = state.onboardingDraft;
+    const cleanName = d.studentName.trim().slice(0, 48) || 'Tanveer';
+    const langSub: ActiveLanguageSubject = d.enabledSubjects.includes('urdu') && !d.enabledSubjects.includes('hindi') ? 'urdu' : 'hindi';
+    const enabled = sanitizeEnabledSubjects(d.enabledSubjects, langSub);
+    state.settings.studentName = cleanName;
+    state.settings.studyMedium = d.studyMedium;
+    state.settings.activeLanguageSubject = langSub;
+    state.settings.enabledSubjects = enabled;
+    state.settings.themeMode = d.themeMode;
+    state.settings.dailyTargetGoal = d.dailyTargetGoal;
+    state.targetDailyGoal = d.dailyTargetGoal;
+    if (!enabled.includes(state.activeSubjectId)) {
+      state.activeSubjectId = enabled[0] || 'biology';
+      state.qrSubjectId = state.activeSubjectId;
+      state.boardSubId = state.activeSubjectId;
+    }
+    saveSettings(state.settings);
+    applyDocumentTheme(state.settings.themeMode, state.settings.accentColor, state.settings.uiScale);
+    markOnboardingDone();
+    state.onboardingOpen = false;
+    triggerCompletionPop(ui(`Welcome, ${cleanName}! Ready for 90%+`, `स्वागत है, ${cleanName}! 90%+ तैयारी शुरू`));
+    renderApp();
+  });
 }
 
 async function loadAppVersionInfo(): Promise<void> {
@@ -14218,6 +15446,7 @@ async function init(): Promise<void> {
     }
     await Promise.all([
       ensureSubjectLoaded(validSub),
+      ensurePracticeExtraBankLoaded(validSub),
       ensureModelPapersLoaded(),
       loadAppVersionInfo(),
       loadOfficialNotices(false),
@@ -14230,6 +15459,30 @@ async function init(): Promise<void> {
           state.topicTaxonomy = {};
         }),
     ]);
+    // Keyboard shortcuts for Flashcard 3D flip (Space) & navigation (ArrowLeft / ArrowRight)
+    window.addEventListener('keydown', (e) => {
+      if (state.tab !== 'revision' || state.qrMode !== 'flashcards' || state.onboardingOpen || state.settingsModalOpen) return;
+      const tag = ((e.target as HTMLElement | null)?.tagName || '').toUpperCase();
+      if (tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT') return;
+      if (e.code === 'Space') {
+        e.preventDefault();
+        state.qrCardFlipped = !state.qrCardFlipped;
+        const cardEl = document.getElementById('webQrFlipCard');
+        if (cardEl) {
+          cardEl.classList.toggle('flipped', state.qrCardFlipped);
+          const cid = cardEl.dataset.cardId || '';
+          if (cid && state.qrCardFlipped) recordSeenItem(`fc_${state.qrSubjectId}`, cid);
+        }
+      } else if (e.key === 'ArrowRight' || e.key === 'ArrowLeft') {
+        e.preventDefault();
+        const sub = state.subjectCache.get(state.qrSubjectId);
+        const total = Math.max(1, buildWebMultiChapterFlashcards(state.qrSubjectId, getQrActiveChapters(sub), state.qrSelectedTopic).length);
+        const delta = e.key === 'ArrowRight' ? 1 : -1;
+        state.qrCardIdx = (state.qrCardIdx + delta + total) % total;
+        state.qrCardFlipped = false;
+        renderApp();
+      }
+    });
     recordTodayStudyActivity();
     registerNativeAiCallbacks();
     const bridgeForPoll = getNativeBridge();
