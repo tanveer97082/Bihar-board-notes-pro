@@ -4,6 +4,9 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=2.0, user-scalable=yes" />
   <title>BSEB Exam Dashboard &amp; Live CBT Engine</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Nastaliq+Urdu:wght@400;500;600;700&family=Noto+Naskh+Arabic:wght@400;600;700&display=swap" />
   <style>
     @font-face {
       font-family: 'Noto Nastaliq Urdu';
@@ -140,49 +143,93 @@
     }
 
     /* ==================== URDU RTL HIGH-LEGIBILITY TYPOGRAPHY ==================== */
+    .urdu-text,
+    [lang="ur"],
     .rtl-urdu {
       direction: rtl !important;
       text-align: right !important;
-      font-family: 'Noto Naskh Arabic', 'Noto Nastaliq Urdu', 'Jameel Noori Nastaleeq', serif !important;
-      line-height: 2.0 !important;
+      font-family: 'Noto Nastaliq Urdu', 'Noto Naskh Arabic', 'Nafees Web Naskh', serif !important;
+      font-size: 17.5px;
+      line-height: 2.2 !important;
+      word-spacing: 2px !important;
       letter-spacing: 0 !important;
       unicode-bidi: isolate;
     }
+    .urdu-text p,
+    .urdu-text li,
+    [lang="ur"] p,
+    [lang="ur"] li,
+    .rtl-urdu p,
+    .rtl-urdu li {
+      margin-bottom: 14px !important;
+      line-height: 2.2 !important;
+      word-spacing: 2px !important;
+      text-align: right !important;
+    }
+    .urdu-text ul,
+    .urdu-text ol,
+    .rtl-urdu ul,
+    .rtl-urdu ol {
+      padding-left: 0 !important;
+      padding-right: 22px !important;
+    }
+    .urdu-text th,
+    .urdu-text td,
+    .rtl-urdu th,
+    .rtl-urdu td {
+      text-align: right !important;
+      font-family: 'Noto Nastaliq Urdu', 'Noto Naskh Arabic', 'Nafees Web Naskh', serif !important;
+      line-height: 2.15 !important;
+      word-spacing: 2px !important;
+      padding: 10px 12px !important;
+    }
+    .rtl-urdu .q-card,
+    .urdu-text.q-card,
+    .rtl-urdu .paper-card,
+    .rtl-urdu .drill-item {
+      padding: 14px 16px !important;
+    }
     .rtl-urdu .q-head {
-      font-family: 'Noto Naskh Arabic', 'Noto Nastaliq Urdu', 'Jameel Noori Nastaleeq', serif !important;
+      font-family: 'Noto Nastaliq Urdu', 'Noto Naskh Arabic', 'Nafees Web Naskh', serif !important;
       font-size: 18px !important;
       font-weight: 700 !important;
-      line-height: 2.05 !important;
+      line-height: 2.2 !important;
+      word-spacing: 2px !important;
       letter-spacing: 0 !important;
       color: #0F172A !important;
       padding: 2px 0;
     }
     html[data-theme="amoled"] .rtl-urdu .q-head,
+    html[data-theme="navy"] .rtl-urdu .q-head,
+    html[data-theme="forest"] .rtl-urdu .q-head,
     html[data-theme="high-contrast"] .rtl-urdu .q-head {
       color: #FFFFFF !important;
     }
     .rtl-urdu .opt-list {
       grid-template-columns: 1fr !important;
-      gap: 9px !important;
+      gap: 10px !important;
     }
     .rtl-urdu .opt-btn {
-      font-family: 'Noto Naskh Arabic', 'Noto Nastaliq Urdu', 'Jameel Noori Nastaleeq', serif !important;
-      font-size: 18px !important;
+      font-family: 'Noto Nastaliq Urdu', 'Noto Naskh Arabic', 'Nafees Web Naskh', serif !important;
+      font-size: 17.5px !important;
       font-weight: 600 !important;
-      line-height: 2.05 !important;
+      line-height: 2.2 !important;
+      word-spacing: 2px !important;
       letter-spacing: 0 !important;
       color: #0F172A !important;
       text-align: right !important;
-      padding: 11px 14px !important;
+      padding: 14px 16px !important;
       align-items: baseline !important;
       gap: 10px !important;
     }
     .rtl-urdu .opt-btn strong {
-      font-size: 18px !important;
+      font-size: 17.5px !important;
       font-weight: 700 !important;
       flex-shrink: 0;
     }
     html[data-theme="amoled"] .rtl-urdu .opt-btn,
+    html[data-theme="navy"] .rtl-urdu .opt-btn,
+    html[data-theme="forest"] .rtl-urdu .opt-btn,
     html[data-theme="high-contrast"] .rtl-urdu .opt-btn {
       color: #FFFFFF !important;
     }
@@ -190,6 +237,8 @@
       color: #064E3B !important;
     }
     html[data-theme="amoled"] .rtl-urdu .opt-btn.correct,
+    html[data-theme="navy"] .rtl-urdu .opt-btn.correct,
+    html[data-theme="forest"] .rtl-urdu .opt-btn.correct,
     html[data-theme="high-contrast"] .rtl-urdu .opt-btn.correct {
       color: #A7F3D0 !important;
     }
@@ -197,38 +246,57 @@
       color: #7F1D1D !important;
     }
     html[data-theme="amoled"] .rtl-urdu .opt-btn.wrong,
+    html[data-theme="navy"] .rtl-urdu .opt-btn.wrong,
+    html[data-theme="forest"] .rtl-urdu .opt-btn.wrong,
     html[data-theme="high-contrast"] .rtl-urdu .opt-btn.wrong {
       color: #FECACA !important;
     }
     .rtl-urdu .explain-box {
-      font-size: 16.5px !important;
-      line-height: 2.0 !important;
+      font-family: 'Noto Nastaliq Urdu', 'Noto Naskh Arabic', 'Nafees Web Naskh', serif !important;
+      font-size: 17px !important;
+      line-height: 2.2 !important;
+      word-spacing: 2px !important;
+      padding: 14px 16px !important;
     }
     .rtl-urdu .paper-title,
     .rtl-urdu .cbt-title,
     .rtl-urdu .ch-chip {
-      font-family: 'Noto Naskh Arabic', 'Noto Nastaliq Urdu', serif !important;
-      line-height: 1.95 !important;
+      font-family: 'Noto Nastaliq Urdu', 'Noto Naskh Arabic', 'Nafees Web Naskh', serif !important;
+      line-height: 2.2 !important;
+      word-spacing: 2px !important;
       letter-spacing: 0 !important;
     }
     .rtl-urdu .q-year,
     .rtl-urdu .paper-meta-line {
       direction: ltr;
       unicode-bidi: embed;
-      font-family: system-ui, sans-serif;
+      font-family: system-ui, sans-serif !important;
+      font-size: 12px !important;
+      line-height: 1.4 !important;
+      word-spacing: normal !important;
     }
     .rtl-urdu .rubric-points {
       padding-left: 0 !important;
-      padding-right: 20px !important;
-      font-size: 16.5px;
-      line-height: 2.0;
+      padding-right: 22px !important;
+      font-size: 17.5px !important;
+      line-height: 2.2 !important;
+      word-spacing: 2px !important;
     }
     .rtl-urdu textarea {
       direction: rtl;
       text-align: right;
-      font-family: 'Noto Naskh Arabic', 'Noto Nastaliq Urdu', serif;
-      font-size: 17px;
-      line-height: 1.95;
+      font-family: 'Noto Nastaliq Urdu', 'Noto Naskh Arabic', 'Nafees Web Naskh', serif;
+      font-size: 17.5px;
+      line-height: 2.2;
+      word-spacing: 2px;
+    }
+    .rtl-urdu .fc-body,
+    .urdu-text .fc-body {
+      font-family: 'Noto Nastaliq Urdu', 'Noto Naskh Arabic', 'Nafees Web Naskh', serif !important;
+      font-size: 18px !important;
+      line-height: 2.2 !important;
+      word-spacing: 2px !important;
+      text-align: right !important;
     }
 
     /* ==================== SECTION HEADERS & CARDS ==================== */
@@ -1401,6 +1469,73 @@
       gap: 6px;
       align-items: center;
     }
+    .fc-swipe-wrap {
+      position: relative;
+      width: 100%;
+      touch-action: pan-y;
+      user-select: none;
+      -webkit-user-select: none;
+    }
+    .fc-swipe-card-shell {
+      position: relative;
+      width: 100%;
+      will-change: transform, opacity;
+      transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.24s ease;
+    }
+    .fc-swipe-card-shell.is-dragging {
+      transition: none !important;
+      cursor: grabbing;
+    }
+    .fc-swipe-card-shell.fly-right {
+      transform: translate3d(125%, -14px, 0) rotate(14deg) !important;
+      opacity: 0 !important;
+      pointer-events: none;
+    }
+    .fc-swipe-card-shell.fly-left {
+      transform: translate3d(-125%, -14px, 0) rotate(-14deg) !important;
+      opacity: 0 !important;
+      pointer-events: none;
+    }
+    .fc-swipe-stamp {
+      position: absolute;
+      top: 12px;
+      z-index: 6;
+      padding: 4px 10px;
+      border-radius: 8px;
+      font-size: 11px;
+      font-weight: 900;
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+      pointer-events: none;
+      opacity: 0;
+      transition: opacity 0.1s ease;
+      direction: ltr !important;
+    }
+    .fc-swipe-stamp.stamp-right {
+      left: 12px;
+      border: 2px solid #059669;
+      background: rgba(16, 185, 129, 0.16);
+      color: #047857;
+    }
+    .fc-swipe-stamp.stamp-left {
+      right: 12px;
+      border: 2px solid #D97706;
+      background: rgba(245, 158, 11, 0.18);
+      color: #B45309;
+    }
+    .fc-swipe-gesture-hint {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      font-size: 11px;
+      font-weight: 700;
+      color: var(--muted);
+      margin: 0 2px 6px;
+      direction: ltr !important;
+    }
+    .fc-swipe-gesture-hint .hint-left { color: var(--warn); }
+    .fc-swipe-gesture-hint .hint-right { color: var(--ok); }
     @media (max-width: 520px) {
       .fc-actions { grid-template-columns: 1fr 1fr; }
     }
@@ -1907,13 +2042,15 @@
     .sub-progress-fill { height: 100%; border-radius: 999px; background: var(--brand); transition: width 0.25s ease; }
     .sub-progress-fill.complete { background: var(--ok); }
     .test-hub-header { display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap; background: var(--card); border: 1px solid var(--border); border-radius: 12px; padding: 11px 13px; margin-bottom: 10px; }
-    .unit-accordion { border: 1px solid var(--border); border-radius: 10px; background: var(--card); overflow: hidden; }
-    .unit-check-row { display: flex; align-items: center; gap: 8px; padding: 8px 10px; }
-    .hub-unit-check { width: 18px; height: 18px; accent-color: var(--brand); flex-shrink: 0; }
-    .unit-expand-btn { flex: 1; min-height: 40px; border: none; background: transparent; color: var(--ink); font-family: inherit; text-align: left; display: flex; align-items: center; justify-content: space-between; gap: 8px; cursor: pointer; padding: 0; }
-    .unit-acc-body { background: var(--bg); }
-    .ch-check-item { display: flex; align-items: center; justify-content: space-between; gap: 8px; min-height: 44px; padding: 8px 10px; border-top: 1px solid var(--border); cursor: pointer; font-size: 12.6px; }
-    .ch-check-main { display: flex; align-items: center; gap: 8px; flex: 1; min-width: 0; }
+    .test-scope-scroll { display: flex; flex-direction: column; gap: 10px; height: auto; max-height: none; overflow: visible; padding: 2px 0 4px; }
+    .test-scope-scroll > .unit-accordion { margin-bottom: 0; flex-shrink: 0; height: auto; overflow: visible; }
+    .unit-accordion { border: 1px solid var(--border); border-radius: 10px; background: var(--card); margin-bottom: 10px; height: auto; overflow: visible; flex-shrink: 0; }
+    .unit-check-row { display: flex; align-items: flex-start; gap: 10px; min-height: 40px; padding: 10px 12px; }
+    .hub-unit-check { width: 18px; height: 18px; margin-top: 3px; accent-color: var(--brand); flex-shrink: 0; }
+    .unit-expand-btn { flex: 1; min-width: 0; min-height: 40px; border: none; background: transparent; color: var(--ink); font-family: inherit; text-align: left; display: flex; align-items: flex-start; justify-content: space-between; gap: 10px; line-height: 1.4; word-break: break-word; overflow-wrap: anywhere; cursor: pointer; padding: 0; }
+    .unit-acc-body { background: var(--bg); height: auto; max-height: none; overflow: visible; display: flex; flex-direction: column; gap: 8px; padding: 8px 10px 10px; border-top: 1px solid var(--border); border-radius: 0 0 10px 10px; }
+    .ch-check-item { display: flex; align-items: flex-start; justify-content: space-between; gap: 10px; min-height: 40px; padding: 8px 10px; border-top: 1px solid var(--border); cursor: pointer; font-size: 12.6px; line-height: 1.4; word-break: break-word; overflow-wrap: anywhere; }
+    .ch-check-main { display: flex; align-items: flex-start; gap: 10px; flex: 1; min-width: 0; line-height: 1.4; word-break: break-word; overflow-wrap: anywhere; }
     .sub-ind-badge { --sub-accent: var(--brand); --sub-tint: rgba(15, 76, 92, 0.1); --sub-border: rgba(15, 76, 92, 0.3); --sub-ink: #0F4C5C; display: inline-flex; align-items: center; gap: 4px; padding: 2px 6px; border-radius: 6px; border: 1px solid var(--sub-border); background: var(--sub-tint); color: var(--sub-ink); font-size: 10.2px; font-weight: 800; line-height: 1.3; letter-spacing: 0.02em; white-space: nowrap; flex-shrink: 0; }
     .sub-ind-swatch { width: 6px; height: 6px; border-radius: 2px; background: var(--sub-accent); flex-shrink: 0; }
     .sub-ind-physics { --sub-accent: #0284C7; --sub-tint: rgba(14,165,233,0.12); --sub-border: rgba(14,165,233,0.34); --sub-ink: #0369A1; }
@@ -1930,7 +2067,7 @@
     body.dark .sub-ind-english { --sub-accent: #FB7185; --sub-tint: rgba(244,63,94,0.18); --sub-border: rgba(251,113,133,0.42); --sub-ink: #FECDD3; }
     body.dark .sub-ind-hindi { --sub-accent: #FB923C; --sub-tint: rgba(234,88,12,0.18); --sub-border: rgba(251,146,60,0.42); --sub-ink: #FED7AA; }
     body.dark .sub-ind-urdu { --sub-accent: #2DD4BF; --sub-tint: rgba(20,184,166,0.18); --sub-border: rgba(45,212,191,0.42); --sub-ink: #99F6E4; }
-    .hub-ch-check { width: 17px; height: 17px; accent-color: var(--brand); flex-shrink: 0; }
+    .hub-ch-check { width: 17px; height: 17px; margin-top: 2px; accent-color: var(--brand); flex-shrink: 0; }
     .ch-done-tag { font-size: 10.6px; font-weight: 800; padding: 2px 7px; border-radius: 6px; white-space: nowrap; font-variant-numeric: tabular-nums; }
     .ch-done-tag.strong { background: var(--ok-soft); color: var(--ok); }
     .ch-done-tag.practice { background: #FEF3C7; color: #92400E; }
@@ -2069,24 +2206,27 @@
     .tf-choice-btn { min-height: 48px; border-radius: 12px; border: 1.5px solid var(--border); background: var(--surface-subtle); color: var(--ink); font-size: 14px; font-weight: 800; cursor: pointer; font-family: inherit; }
     .tf-choice-btn.correct { border-color: var(--ok); background: var(--ok-soft); color: var(--ok); }
     .tf-choice-btn.wrong { border-color: var(--danger); background: var(--danger-soft); color: var(--danger); }
-    .bs-hier-unit { border: 1px solid var(--border); border-radius: 10px; margin-bottom: 8px; overflow: hidden; background: var(--surface-subtle); }
-    .bs-hier-head { display: flex; align-items: center; gap: 8px; padding: 9px 10px; }
-    .bs-hier-chs { padding: 6px 10px 10px 14px; display: flex; flex-direction: column; gap: 6px; border-top: 1px solid var(--border); background: var(--card); }
-    .bs-hier-ch { display: flex; align-items: center; gap: 8px; font-size: 12.5px; color: var(--ink); cursor: pointer; }
+    .bs-hier-unit { border: 1px solid var(--border); border-radius: 10px; margin-bottom: 10px; height: auto; overflow: visible; flex-shrink: 0; background: var(--surface-subtle); }
+    .bs-hier-head { display: flex; align-items: flex-start; gap: 10px; min-height: 40px; padding: 9px 10px; }
+    .bs-hier-head input[type="checkbox"] { margin-top: 3px; flex-shrink: 0; }
+    .bs-hier-chs { padding: 8px 10px 10px 14px; display: flex; flex-direction: column; gap: 10px; height: auto; overflow: visible; border-top: 1px solid var(--border); background: var(--card); border-radius: 0 0 10px 10px; }
+    .bs-hier-ch { display: flex; align-items: flex-start; gap: 10px; min-height: 40px; font-size: 12.5px; line-height: 1.4; word-break: break-word; color: var(--ink); cursor: pointer; }
     .bs-footer-actions { display: flex; gap: 8px; padding: 10px 14px 14px; border-top: 1px solid var(--border); background: var(--surface-subtle); }
     .bs-scope-summary { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; padding: 8px 14px; border-bottom: 1px solid var(--border); background: var(--surface-subtle); }
     .scope-count-badge { display: inline-flex; align-items: center; gap: 4px; padding: 3px 8px; border-radius: 6px; border: 1px solid var(--border); background: var(--card); color: var(--brand-dark); font-size: 10.8px; font-weight: 800; }
-    .bs-ch-wrap { border: 1px solid var(--border); border-radius: 9px; overflow: hidden; background: var(--surface-subtle); }
-    .bs-ch-head { display: flex; align-items: center; gap: 6px; padding: 6px 8px; }
-    .bs-ch-expand-btn { appearance: none; border: 1px solid var(--border); border-radius: 7px; background: var(--card); color: var(--brand-dark); font-size: 10.6px; font-weight: 800; padding: 4px 7px; cursor: pointer; font-family: inherit; white-space: nowrap; flex-shrink: 0; }
-    .bs-topic-list { display: flex; flex-direction: column; gap: 5px; padding: 6px 8px 8px 20px; border-top: 1px solid var(--border); background: var(--card); }
-    .bs-topic-wrap { border: 1px solid var(--border); border-radius: 8px; overflow: hidden; background: var(--surface-subtle); }
-    .bs-topic-head { display: flex; align-items: center; gap: 6px; padding: 6px 8px; }
-    .bs-topic-toggle { flex: 1; min-width: 0; appearance: none; border: 0; background: transparent; color: var(--ink); font-family: inherit; font-size: 11.8px; font-weight: 700; text-align: left; display: flex; align-items: center; justify-content: space-between; gap: 6px; cursor: pointer; padding: 0; }
+    .bs-ch-wrap { border: 1px solid var(--border); border-radius: 9px; height: auto; overflow: visible; flex-shrink: 0; background: var(--surface-subtle); }
+    .bs-ch-head { display: flex; align-items: flex-start; gap: 10px; min-height: 40px; padding: 7px 9px; }
+    .bs-ch-head input[type="checkbox"] { margin-top: 3px; flex-shrink: 0; }
+    .bs-ch-expand-btn { appearance: none; border: 1px solid var(--border); border-radius: 7px; background: var(--card); color: var(--brand-dark); font-size: 11.4px; font-weight: 800; line-height: 1.38; padding: 5px 8px; cursor: pointer; font-family: inherit; white-space: normal; word-break: break-word; overflow-wrap: anywhere; flex: 1; min-width: 0; display: flex; align-items: flex-start; justify-content: space-between; gap: 8px; }
+    .bs-topic-list { display: flex; flex-direction: column; gap: 8px; padding: 8px 8px 10px 18px; height: auto; overflow: visible; border-top: 1px solid var(--border); background: var(--card); border-radius: 0 0 9px 9px; }
+    .bs-topic-wrap { border: 1px solid var(--border); border-radius: 8px; height: auto; overflow: visible; flex-shrink: 0; background: var(--surface-subtle); }
+    .bs-topic-head { display: flex; align-items: flex-start; gap: 10px; min-height: 40px; padding: 7px 8px; }
+    .bs-topic-head input[type="checkbox"] { margin-top: 3px; flex-shrink: 0; }
+    .bs-topic-toggle { flex: 1; min-width: 0; appearance: none; border: 0; background: transparent; color: var(--ink); font-family: inherit; font-size: 11.8px; font-weight: 700; line-height: 1.4; text-align: left; display: flex; align-items: flex-start; justify-content: space-between; gap: 8px; word-break: break-word; overflow-wrap: anywhere; cursor: pointer; padding: 0; }
     .bs-topic-code { font-size: 10.4px; font-weight: 800; color: var(--brand-dark); background: var(--brand-soft); border-radius: 4px; padding: 1px 5px; flex-shrink: 0; }
-    .bs-subtopic-list { display: flex; flex-direction: column; gap: 4px; padding: 5px 8px 7px 22px; border-top: 1px solid var(--border); background: var(--card); }
-    .bs-subtopic-row { display: flex; align-items: center; gap: 7px; font-size: 11.4px; font-weight: 600; color: var(--muted); cursor: pointer; padding: 2px 0; }
-    .bs-subtopic-row input[type="checkbox"] { width: 15px; height: 15px; accent-color: var(--brand); flex-shrink: 0; }
+    .bs-subtopic-list { display: flex; flex-direction: column; gap: 6px; padding: 6px 8px 8px 20px; height: auto; overflow: visible; border-top: 1px solid var(--border); background: var(--card); border-radius: 0 0 8px 8px; }
+    .bs-subtopic-row { display: flex; align-items: flex-start; gap: 10px; min-height: 36px; font-size: 11.5px; font-weight: 600; line-height: 1.4; color: var(--muted); word-break: break-word; overflow-wrap: anywhere; cursor: pointer; padding: 3px 0; }
+    .bs-subtopic-row input[type="checkbox"] { width: 15px; height: 15px; margin-top: 3px; accent-color: var(--brand); flex-shrink: 0; }
     .active-scope-banner { display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap; padding: 8px 10px; margin-bottom: 10px; border-radius: 10px; border: 1px solid var(--border); background: var(--surface-subtle); }
     .active-scope-pills { display: flex; flex-wrap: wrap; gap: 5px; flex: 1; min-width: 0; }
     .scope-chip-pill { display: inline-flex; align-items: center; gap: 4px; padding: 3px 7px; border-radius: 6px; border: 1px solid var(--border); background: var(--card); color: var(--ink); font-size: 10.6px; font-weight: 700; }
@@ -2958,17 +3098,17 @@
     .test-scope-drawer-bar { display:flex; align-items:center; justify-content:space-between; gap:6px; flex-wrap:wrap; margin-bottom:8px; }
     .smart-builder-card { border:1.5px solid var(--border); border-radius:14px; background:var(--card); padding:12px; }
     .sb-section-label { font-size:10.8px; font-weight:800; text-transform:uppercase; letter-spacing:.04em; color:var(--muted); margin-bottom:6px; }
-    .sb-preset-rail { display:flex; gap:6px; overflow-x:auto; padding-bottom:3px; -webkit-overflow-scrolling:touch; }
-    .sb-preset-pill { min-height:36px; padding:6px 11px; border-radius:999px; border:1.5px solid var(--border); background:var(--bg); color:var(--ink); font-size:11.6px; font-weight:800; white-space:nowrap; cursor:pointer; font-family:inherit; flex-shrink:0; }
+    .sb-preset-rail { display:flex; flex-wrap:wrap; gap:8px; overflow:visible; max-width:100%; padding-bottom:0; }
+    .sb-preset-pill { min-height:36px; padding:6px 11px; border-radius:999px; border:1.5px solid var(--border); background:var(--bg); color:var(--ink); font-size:11.6px; font-weight:800; line-height:1.3; white-space:normal; text-align:center; word-break:break-word; max-width:100%; flex:0 1 auto; cursor:pointer; font-family:inherit; }
     .sb-preset-pill.active { border-color:var(--brand); background:var(--brand); color:#fff; }
-    .sb-layer-pills { display:flex; flex-wrap:wrap; gap:6px; }
-    .sb-pill { min-height:36px; padding:6px 10px; border-radius:9px; border:1.5px solid var(--border); background:var(--bg); color:var(--ink); font-size:11.6px; font-weight:800; cursor:pointer; font-family:inherit; }
+    .sb-layer-pills { display:flex; flex-wrap:wrap; gap:8px; overflow:visible; max-width:100%; }
+    .sb-pill { min-height:36px; padding:6px 10px; border-radius:9px; border:1.5px solid var(--border); background:var(--bg); color:var(--ink); font-size:11.6px; font-weight:800; line-height:1.3; white-space:normal; text-align:center; word-break:break-word; max-width:100%; flex:0 1 auto; cursor:pointer; font-family:inherit; }
     .sb-pill.active { border-color:var(--brand); background:rgba(15,76,92,.12); color:var(--brand-dark); }
     .sb-config-grid { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:9px; margin-top:11px; padding-top:10px; border-top:1px solid var(--border); }
     @media (max-width:600px) { .sb-config-grid { grid-template-columns:1fr; } }
     .sb-config-lbl { font-size:10.8px; font-weight:800; color:var(--muted); margin-bottom:5px; }
-    .sb-chip-row { display:flex; flex-wrap:wrap; gap:5px; }
-    .sb-mini-chip { min-height:34px; padding:5px 9px; border-radius:8px; border:1px solid var(--border); background:var(--bg); color:var(--ink); font-size:11.4px; font-weight:700; cursor:pointer; font-family:inherit; }
+    .sb-chip-row { display:flex; flex-wrap:wrap; gap:8px; overflow:visible; max-width:100%; }
+    .sb-mini-chip { min-height:34px; padding:5px 9px; border-radius:8px; border:1px solid var(--border); background:var(--bg); color:var(--ink); font-size:11.4px; font-weight:700; line-height:1.3; white-space:normal; text-align:center; max-width:100%; flex:0 1 auto; cursor:pointer; font-family:inherit; }
     .sb-mini-chip.active { background:var(--brand); border-color:var(--brand); color:#fff; }
     .sb-launch-footer { display:flex; align-items:center; justify-content:space-between; gap:9px; flex-wrap:wrap; margin-top:12px; padding-top:10px; border-top:1px solid var(--border); }
     .sb-unseen-badge { font-size:11.4px; font-weight:800; color:#047857; background:rgba(16,185,129,.12); border:1px solid rgba(16,185,129,.35); padding:5px 10px; border-radius:999px; }
@@ -6512,7 +6652,7 @@
                 <div class="bs-search-wrap">
                   <input type="text" class="bs-search-input" id="bsSearchInput" placeholder="${t('Search unit, chapter, topic or sub-topic...', 'इकाई, अध्याय, टॉपिक या सब-टॉपिक खोजें...')}" value="${esc(sheetPicker.searchQuery || '')}" />
                 </div>
-                <div class="bs-list ${isUr ? 'rtl-urdu' : ''}" ${isUr ? 'dir="rtl" lang="ur"' : ''}>
+                <div class="bs-list ${isUr ? 'rtl-urdu urdu-text' : ''}" ${isUr ? 'dir="rtl" lang="ur"' : ''}>
                   ${units.map(u => {
                     const uChsAll = chSums.filter(c => (u.chapterIds || []).includes(c.id));
                     const uTitle = isUr ? `${u.roman} — ${u.titleHindi}` : `${u.roman} · ${useEn && u.titleEnglish ? u.titleEnglish : u.titleHindi}`;
@@ -7025,17 +7165,28 @@
                 <span>${t('Card', 'कार्ड')} <strong>${qrCardIdx + 1}/${cards.length}</strong> · ${statusLbl}</span>
                 <span>${t('Known', 'याद')}: <strong style="color:var(--ok);">${knownCount}</strong> · ${t('Revise', 'दोहराएं')}: <strong style="color:var(--warn);">${reviseCount}</strong></span>
               </div>
-              <div class="fc-scene ${isCardUrdu ? 'rtl-urdu' : ''}" ${isCardUrdu ? 'dir="rtl" lang="ur"' : ''}>
-                <div class="fc-card ${qrCardFlipped ? 'flipped' : ''}" id="qrFlipCard" data-card-id="${esc(card.id)}">
-                  <div class="fc-face fc-front">
-                    <div class="fc-tag">${esc(card.tag)}${card.topic ? ' · ' + esc(card.topic.slice(0, 32)) : ''}</div>
-                    <div class="fc-body">${escMath(card.front)}</div>
-                    <div class="fc-hint"><span>${isCardUrdu ? 'جواب دیکھنے کے لیے ٹیپ کریں' : t('Tap card to flip & reveal answer', 'उत्तर देखने के लिए कार्ड पर टैप करें')}</span><span>↻</span></div>
-                  </div>
-                  <div class="fc-face fc-back">
-                    <div class="fc-tag">${isCardUrdu ? 'درست جواب / وضاحت' : (card.isBioDef ? t('🧬 NCERT Official Definition', '🧬 NCERT आधिकारिक परिभाषा') : t('Answer / Board Key', 'उत्तर / बोर्ड कुंजी'))}</div>
-                    <div class="fc-body">${escMath(card.back)}</div>
-                    <div class="fc-hint"><span>${isCardUrdu ? 'اپنی یادداشت منتخب کریں' : t('Rate recall below for spaced repetition', 'स्पेस्ड रिवीज़न के लिए नीचे चुनें')}</span><span>✓</span></div>
+              <div class="fc-swipe-gesture-hint" aria-hidden="true">
+                <span class="hint-left">← ${t('Swipe Left: Revise', 'बाएँ स्वाइप: दोहराएं')}</span>
+                <span>${t('Tap: Flip', 'टैप: पलटें')}</span>
+                <span class="hint-right">${t('Swipe Right: Mastered', 'दाएँ स्वाइप: याद')} →</span>
+              </div>
+              <div class="fc-swipe-wrap">
+                <div class="fc-swipe-card-shell" id="qrSwipeShell">
+                  <div class="fc-swipe-stamp stamp-right">✓ ${t('Mastered', 'याद')}</div>
+                  <div class="fc-swipe-stamp stamp-left">↻ ${t('Revise', 'दोहराएं')}</div>
+                  <div class="fc-scene ${isCardUrdu ? 'rtl-urdu urdu-text' : ''}" ${isCardUrdu ? 'dir="rtl" lang="ur"' : ''}>
+                    <div class="fc-card ${qrCardFlipped ? 'flipped' : ''}" id="qrFlipCard" data-card-id="${esc(card.id)}">
+                      <div class="fc-face fc-front">
+                        <div class="fc-tag">${esc(card.tag)}${card.topic ? ' · ' + esc(card.topic.slice(0, 32)) : ''}</div>
+                        <div class="fc-body">${escMath(card.front)}</div>
+                        <div class="fc-hint"><span>${isCardUrdu ? 'جواب دیکھنے کے لیے ٹیپ یا سوائپ کریں' : t('Tap to flip · Swipe left/right to rate', 'पलटने हेतु टैप · रेट हेतु स्वाइप करें')}</span><span>↻</span></div>
+                      </div>
+                      <div class="fc-face fc-back">
+                        <div class="fc-tag">${isCardUrdu ? 'درست جواب / وضاحت' : (card.isBioDef ? t('🧬 NCERT Official Definition', '🧬 NCERT आधिकारिक परिभाषा') : t('Answer / Board Key', 'उत्तर / बोर्ड कुंजी'))}</div>
+                        <div class="fc-body">${escMath(card.back)}</div>
+                        <div class="fc-hint"><span>${isCardUrdu ? 'دائیں سوائپ: یاد · بائیں سوائپ: دوبارہ' : t('Swipe right: Mastered · left: Revise', 'दाएँ: याद · बाएँ: दोहराएं')}</span><span>✓</span></div>
+                      </div>
+                    </div>
                   </div>
                 </div>
               </div>
@@ -7070,17 +7221,23 @@
                 <span>⏰ ${t('Due Queue', 'आज देय')}: <strong>${qrDueIdx + 1}/${dueQueue.length}</strong> · ${esc(item.tag)}</span>
                 <span style="color:var(--brand);font-weight:800;">+${nextDays}d</span>
               </div>
-              <div class="fc-scene ${isUrDue ? 'rtl-urdu' : ''}" ${isUrDue ? 'dir="rtl" lang="ur"' : ''}>
-                <div class="fc-card ${qrDueFlipped ? 'flipped' : ''}" id="qrDueFlipCard">
-                  <div class="fc-face fc-front">
-                    <div class="fc-tag">⏰ ${esc(item.tag)}</div>
-                    <div class="fc-body">${escMath(item.front)}</div>
-                    <div class="fc-hint"><span>${t('Tap to reveal answer', 'उत्तर देखने के लिए टैप करें')}</span><span>↻</span></div>
-                  </div>
-                  <div class="fc-face fc-back">
-                    <div class="fc-tag">${t('Spaced Recall Key (1d · 3d · 7d)', 'स्पेस्ड रिकॉल उत्तर (1d · 3d · 7d)')}</div>
-                    <div class="fc-body">${escMath(item.back)}</div>
-                    <div class="fc-hint"><span>${t(`Known → next in ${nextDays}d`, `याद है → ${nextDays} दिन बाद`)}</span><span>✓</span></div>
+              <div class="fc-swipe-wrap">
+                <div class="fc-swipe-card-shell" id="qrDueSwipeShell">
+                  <div class="fc-swipe-stamp stamp-right">✓ ${t('Known', 'याद')}</div>
+                  <div class="fc-swipe-stamp stamp-left">↻ ${t('Revise', 'दोहराएं')}</div>
+                  <div class="fc-scene ${isUrDue ? 'rtl-urdu urdu-text' : ''}" ${isUrDue ? 'dir="rtl" lang="ur"' : ''}>
+                    <div class="fc-card ${qrDueFlipped ? 'flipped' : ''}" id="qrDueFlipCard">
+                      <div class="fc-face fc-front">
+                        <div class="fc-tag">⏰ ${esc(item.tag)}</div>
+                        <div class="fc-body">${escMath(item.front)}</div>
+                        <div class="fc-hint"><span>${t('Tap to flip · Swipe to rate', 'पलटने हेतु टैप · रेट हेतु स्वाइप')}</span><span>↻</span></div>
+                      </div>
+                      <div class="fc-face fc-back">
+                        <div class="fc-tag">${t('Spaced Recall Key (1d · 3d · 7d)', 'स्पेस्ड रिकॉल उत्तर (1d · 3d · 7d)')}</div>
+                        <div class="fc-body">${escMath(item.back)}</div>
+                        <div class="fc-hint"><span>${t(`Known → next in ${nextDays}d`, `याद है → ${nextDays} दिन बाद`)}</span><span>✓</span></div>
+                      </div>
+                    </div>
                   </div>
                 </div>
               </div>
@@ -7753,15 +7910,73 @@
             }
           };
         });
-        const flipCard = document.getElementById('qrFlipCard');
-        if (flipCard) {
-          flipCard.onclick = function () {
-            qrCardFlipped = !qrCardFlipped;
-            this.classList.toggle('flipped', qrCardFlipped);
-            const cid = this.getAttribute('data-card-id') || '';
-            if (cid && qrCardFlipped) recordSeenPortal(`fc_${qrSubjectId}`, cid);
+        const attachPortalSwipeCard = (shellEl, onTapFlip, onSwipeLeft, onSwipeRight) => {
+          if (!shellEl) return;
+          const stampR = shellEl.querySelector('.stamp-right');
+          const stampL = shellEl.querySelector('.stamp-left');
+          let pid = null, sx = 0, sy = 0, st = 0, dx = 0, dy = 0, dragging = false, vlock = false, done = false;
+          const reset = () => {
+            shellEl.classList.remove('is-dragging');
+            shellEl.style.transform = '';
+            if (stampR) stampR.style.opacity = '0';
+            if (stampL) stampL.style.opacity = '0';
           };
-        }
+          shellEl.addEventListener('pointerdown', (ev) => {
+            if (done || ev.button > 0) return;
+            pid = ev.pointerId; sx = ev.clientX; sy = ev.clientY; st = Date.now();
+            dx = 0; dy = 0; dragging = false; vlock = false;
+            try { shellEl.setPointerCapture(ev.pointerId); } catch (_) {}
+          });
+          shellEl.addEventListener('pointermove', (ev) => {
+            if (pid !== ev.pointerId || done) return;
+            dx = ev.clientX - sx; dy = ev.clientY - sy;
+            if (!dragging && !vlock) {
+              if (Math.abs(dx) > 10 && Math.abs(dx) > Math.abs(dy) * 1.1) {
+                dragging = true; shellEl.classList.add('is-dragging');
+              } else if (Math.abs(dy) > 14 && Math.abs(dy) > Math.abs(dx)) {
+                vlock = true; return;
+              }
+            }
+            if (!dragging) return;
+            const rot = Math.max(-14, Math.min(14, dx * 0.065));
+            shellEl.style.transform = `translate3d(${dx}px, ${dy * 0.14}px, 0) rotate(${rot}deg)`;
+            const alpha = Math.min(1, Math.abs(dx) / 90);
+            if (dx > 12) { if (stampR) stampR.style.opacity = String(alpha); if (stampL) stampL.style.opacity = '0'; }
+            else if (dx < -12) { if (stampL) stampL.style.opacity = String(alpha); if (stampR) stampR.style.opacity = '0'; }
+            else { if (stampR) stampR.style.opacity = '0'; if (stampL) stampL.style.opacity = '0'; }
+          });
+          const endSwipe = (ev, cancelled) => {
+            if (pid !== ev.pointerId || done) return;
+            pid = null;
+            const vel = Math.abs(dx) / Math.max(1, Date.now() - st);
+            if (!cancelled && dragging && (Math.abs(dx) >= 76 || (Math.abs(dx) >= 42 && vel >= 0.42))) {
+              done = true;
+              shellEl.classList.remove('is-dragging');
+              const right = dx > 0;
+              shellEl.classList.add(right ? 'fly-right' : 'fly-left');
+              setTimeout(() => { if (right) onSwipeRight(); else onSwipeLeft(); }, 180);
+              return;
+            }
+            const wasTap = !cancelled && !dragging && !vlock && Math.abs(dx) < 12 && Math.abs(dy) < 12;
+            reset();
+            if (wasTap) onTapFlip();
+          };
+          shellEl.addEventListener('pointerup', (ev) => endSwipe(ev, false));
+          shellEl.addEventListener('pointercancel', (ev) => endSwipe(ev, true));
+        };
+        attachPortalSwipeCard(
+          document.getElementById('qrSwipeShell'),
+          () => {
+            const flipCard = document.getElementById('qrFlipCard');
+            if (!flipCard) return;
+            qrCardFlipped = !qrCardFlipped;
+            flipCard.classList.toggle('flipped', qrCardFlipped);
+            const cid = flipCard.getAttribute('data-card-id') || '';
+            if (cid && qrCardFlipped) recordSeenPortal(`fc_${qrSubjectId}`, cid);
+          },
+          () => { const b = document.querySelector('[data-qr-rate="revise"]'); if (b) b.click(); },
+          () => { const b = document.querySelector('[data-qr-rate="known"]'); if (b) b.click(); }
+        );
         document.querySelectorAll('[data-qr-deck-mode]').forEach(btn => {
           btn.onclick = function () {
             qrBioDefsOnly = this.getAttribute('data-qr-deck-mode') === 'bio_defs';
@@ -7807,13 +8022,17 @@
             renderRevisionView();
           };
         }
-        const dueFlipCard = document.getElementById('qrDueFlipCard');
-        if (dueFlipCard) {
-          dueFlipCard.onclick = function () {
+        attachPortalSwipeCard(
+          document.getElementById('qrDueSwipeShell'),
+          () => {
+            const dueFlipCard = document.getElementById('qrDueFlipCard');
+            if (!dueFlipCard) return;
             qrDueFlipped = !qrDueFlipped;
-            this.classList.toggle('flipped', qrDueFlipped);
-          };
-        }
+            dueFlipCard.classList.toggle('flipped', qrDueFlipped);
+          },
+          () => { const b = document.querySelector('[data-due-rate="revise"]'); if (b) b.click(); },
+          () => { const b = document.querySelector('[data-due-rate="known"]'); if (b) b.click(); }
+        );
         document.querySelectorAll('[data-qr-rate]').forEach(btn => {
           btn.onclick = function () {
             const status = this.getAttribute('data-qr-rate');
@@ -8979,9 +9198,10 @@
     padding: 0;
     background: #FFFFFF;
     color: #0F172A;
-    font-family: ${isUrdu ? "'Noto Naskh Arabic', 'Noto Nastaliq Urdu', serif" : "'Noto Sans Devanagari', system-ui, sans-serif"};
-    font-size: ${isUrdu ? '14px' : '11.2px'};
-    line-height: ${isUrdu ? '2.0' : '1.44'};
+    font-family: ${isUrdu ? "'Noto Nastaliq Urdu', 'Noto Naskh Arabic', 'Nafees Web Naskh', serif" : "'Noto Sans Devanagari', system-ui, sans-serif"};
+    font-size: ${isUrdu ? '17.5px' : '11.2px'};
+    line-height: ${isUrdu ? '2.2' : '1.44'};
+    ${isUrdu ? 'word-spacing: 2px;' : ''}
     direction: ${isUrdu ? 'rtl' : 'ltr'};
   }
   .qp-head { border: 1.5px solid #0F172A; padding: 8px 12px; text-align: center; margin-bottom: 10px; }
@@ -11432,7 +11652,7 @@
                     ${!isFullScope ? `<button type="button" class="btn btn-sm" id="btnHubClearCh">${t('Clear', 'साफ')}</button>` : ''}
                   </div>
                 </div>
-                <div class="test-scope-scroll ${isUr ? 'rtl-urdu' : ''}" ${isUr ? 'dir="rtl" lang="ur"' : ''} style="display:flex;flex-direction:column;gap:6px;max-height:290px;overflow-y:auto;">
+                <div class="test-scope-scroll ${isUr ? 'rtl-urdu urdu-text' : ''}" ${isUr ? 'dir="rtl" lang="ur"' : ''}>
                   ${(sub.units || []).map(unit => {
                     const unitChapters = (sub.chapterSummaries || []).filter(c => (unit.chapterIds || []).includes(c.id));
                     const expanded = testHubExpandedUnits.has(unit.id);
@@ -11449,11 +11669,11 @@
                         <div class="unit-check-row">
                           <input type="checkbox" class="hub-unit-check" data-hub-unit="${esc(unit.id)}" ${allInUnitSelected ? 'checked' : ''} ${unitIndet ? 'data-indeterminate="true"' : ''} />
                           <button type="button" class="unit-expand-btn" data-toggle-hub-unit="${esc(unit.id)}">
-                            <div>
-                              <div style="font-size:12.4px;font-weight:800;color:var(--ink);">${esc(unitTitle)}</div>
-                              <div style="font-size:10.8px;color:var(--muted);">${unitChapters.length} Ch · ${esc(unit.bsebWeightage || '')}${selectedInUnit > 0 ? ` · ${selectedInUnit} ${t('selected', 'चयनित')}` : ''}</div>
+                            <div style="min-width:0;flex:1;">
+                              <div style="font-size:12.6px;font-weight:800;color:var(--ink);line-height:1.4;word-break:break-word;">${esc(unitTitle)}</div>
+                              <div style="font-size:10.8px;color:var(--muted);margin-top:2px;">${unitChapters.length} Ch · ${esc(unit.bsebWeightage || '')}${selectedInUnit > 0 ? ` · ${selectedInUnit} ${t('selected', 'चयनित')}` : ''}</div>
                             </div>
-                            <span style="font-size:11px;color:var(--muted);font-weight:800;">${expanded ? '▲' : '▼'}</span>
+                            <span style="font-size:11px;color:var(--muted);font-weight:800;flex-shrink:0;margin-top:2px;">${expanded ? '▲' : '▼'}</span>
                           </button>
                         </div>
                         ${expanded ? `<div class="unit-acc-body">
@@ -11463,7 +11683,7 @@
                             const chIndet = Boolean(chSt && chSt.indeterminate);
                             const chProg = prog.byChapter[ch.id];
                             const chName = isUr ? `سبق ${ch.id}: ${ch.titleHindi}` : `Ch ${ch.id}: ${chapterDisplayTitle(ch, useEn)}`;
-                            return `<label class="ch-check-item" data-sub-id="${esc(sub.id)}"><span class="ch-check-main"><input type="checkbox" class="hub-ch-check" value="${ch.id}" ${checked ? 'checked' : ''} ${chIndet ? 'data-indeterminate="true"' : ''} /><span><strong>${esc(chName)}</strong>${chIndet && chSt ? ` <small style="color:var(--brand);font-weight:700;">(${chSt.selectedCount}/${chSt.totalCount})</small>` : ''}</span></span>${chProg ? `<span class="ch-done-tag ${chProg.pct >= 75 ? 'strong' : chProg.pct >= 50 ? 'practice' : 'weak'}">✓ ${chProg.pct}%</span>` : ''}</label>`;
+                            return `<label class="ch-check-item" data-sub-id="${esc(sub.id)}"><span class="ch-check-main"><input type="checkbox" class="hub-ch-check" value="${ch.id}" ${checked ? 'checked' : ''} ${chIndet ? 'data-indeterminate="true"' : ''} /><span style="min-width:0;flex:1;word-break:break-word;"><strong>${esc(chName)}</strong>${chIndet && chSt ? ` <small style="color:var(--brand);font-weight:700;">(${chSt.selectedCount}/${chSt.totalCount})</small>` : ''}</span></span>${chProg ? `<span class="ch-done-tag ${chProg.pct >= 75 ? 'strong' : chProg.pct >= 50 ? 'practice' : 'weak'}">✓ ${chProg.pct}%</span>` : ''}</label>`;
                           }).join('')}
                         </div>` : ''}
                       </div>`;

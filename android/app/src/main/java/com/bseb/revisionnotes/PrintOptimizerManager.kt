@@ -1075,11 +1075,14 @@ object PrintOptimizerManager {
             .a4-sheet.handwritten-kalam th {
               font-family: 'Kalam', 'Segoe Print', 'Bradley Hand', 'Comic Sans MS', 'Noto Sans Devanagari', cursive !important;
             }
-            .a4-sheet.rtl-urdu {
+            .a4-sheet.rtl-urdu,
+            .a4-sheet.urdu-text {
               direction: rtl !important;
               text-align: right !important;
-              font-family: 'Jameel Noori Nastaleeq', 'Noto Nastaliq Urdu', 'Noto Naskh Arabic', serif !important;
-              line-height: $lh !important;
+              font-family: 'Noto Nastaliq Urdu', 'Noto Naskh Arabic', 'Nafees Web Naskh', serif !important;
+              font-size: 17.5px !important;
+              line-height: 2.2 !important;
+              word-spacing: 2px !important;
             }
             .a4-sheet.rtl-urdu h1,
             .a4-sheet.rtl-urdu h2,
@@ -1088,12 +1091,17 @@ object PrintOptimizerManager {
             .a4-sheet.rtl-urdu li,
             .a4-sheet.rtl-urdu th,
             .a4-sheet.rtl-urdu td {
-              text-align: right;
-              line-height: $lh;
+              text-align: right !important;
+              line-height: 2.2 !important;
+              word-spacing: 2px !important;
+            }
+            .a4-sheet.rtl-urdu p,
+            .a4-sheet.rtl-urdu li {
+              margin-bottom: 14px !important;
             }
             .a4-sheet.rtl-urdu .header-banner h1 {
-              line-height: $lh;
-              padding: 2px 0 4px;
+              line-height: 2.2 !important;
+              padding: 4px 0 6px;
             }
             .a4-sheet.rtl-urdu .sec-banner,
             .a4-sheet.rtl-urdu .sub-heading,
@@ -1102,29 +1110,30 @@ object PrintOptimizerManager {
             .a4-sheet.rtl-urdu .box-vvi {
               border-left: none;
               border-right: 3px solid #0f4c5c;
-              padding: 4px 8px;
+              padding: 14px 16px;
             }
             .a4-sheet.rtl-urdu .note-list,
             .a4-sheet.rtl-urdu .pyq-ans-list {
-              margin: 3px 16px 5px 0;
+              margin: 4px 20px 14px 0;
               padding: 0;
             }
             .a4-sheet.rtl-urdu .pyq-variant {
               padding-left: 0;
-              padding-right: 10px;
+              padding-right: 12px;
               border-left: none;
               border-right: 2px solid #cbd5e1;
             }
             .a4-sheet.rtl-urdu .bio-table th,
             .a4-sheet.rtl-urdu .bio-table td {
-              padding: 5px 6px;
+              padding: 8px 10px;
             }
             .a4-sheet.rtl-urdu .pyq-q,
             .a4-sheet.rtl-urdu .pyq-opts-grid,
             .a4-sheet.rtl-urdu .pyq-opts-grid div {
-              font-family: 'Noto Naskh Arabic', 'Noto Nastaliq Urdu', 'Jameel Noori Nastaleeq', serif !important;
+              font-family: 'Noto Nastaliq Urdu', 'Noto Naskh Arabic', 'Nafees Web Naskh', serif !important;
               font-weight: 600;
-              line-height: $lh;
+              line-height: 2.2 !important;
+              word-spacing: 2px !important;
               letter-spacing: 0;
               color: #0f172a;
             }
