@@ -3346,6 +3346,12 @@
     .cbt-header-actions { display:flex; align-items:center; gap:6px; flex-wrap:wrap; direction:ltr; }
     .cbt-timer-pill { display:inline-flex; align-items:center; gap:4px; padding:6px 10px; border-radius:8px; border:1px solid var(--border); background:var(--bg); color:var(--ink); font-size:12.6px; font-weight:800; font-variant-numeric:tabular-nums; }
     .cbt-timer-pill.low { background:rgba(220,38,38,.12); border-color:rgba(220,38,38,.55); color:#dc2626; }
+    .cbt-theme-toggle-pill { display:inline-flex; align-items:center; justify-content:center; gap:5px; min-height:36px; padding:0 10px; border-radius:999px; border:1px solid var(--border); background:var(--bg); color:var(--ink); font-family:inherit; font-size:12px; font-weight:800; cursor:pointer; white-space:nowrap; flex-shrink:0; transition:transform .14s ease, border-color .15s ease, background .15s ease; }
+    .cbt-theme-toggle-pill:active { transform:scale(.96); }
+    .cbt-theme-toggle-pill.is-light { background:#f1f5f9; border-color:#cbd5e1; color:#0f172a; }
+    .cbt-theme-toggle-pill.is-dark { background:rgba(251,191,36,.14); border-color:rgba(251,191,36,.42); color:#fde68a; }
+    .cbt-theme-ico { font-size:14px; line-height:1; }
+    @media (max-width:400px) { .cbt-theme-toggle-pill { min-width:36px; padding:0 9px; } .cbt-theme-lbl { display:none; } }
     .cbt-palette-btn { display:inline-flex; align-items:center; gap:5px; min-height:36px; padding:6px 10px; border-radius:8px; border:1px solid var(--border); background:var(--bg); color:var(--ink); font-size:12.2px; font-weight:800; cursor:pointer; }
     .cbt-palette-btn:active { transform:scale(.98); }
     .cbt-submit-hdr-btn { display:inline-flex; align-items:center; gap:4px; min-height:36px; padding:6px 12px; border-radius:8px; border:1px solid #059669; background:#10b981; color:#ffffff; font-size:12.2px; font-weight:800; cursor:pointer; }
@@ -3458,43 +3464,104 @@
     html[data-theme="navy"] .cbt-nav-btn.is-mark,
     html[data-theme="forest"] .cbt-nav-btn.is-mark,
     html[data-theme="high-contrast"] .cbt-nav-btn.is-mark { color:#c4b5fd; border-color:rgba(167,139,250,.5); background:rgba(124,58,237,.22); }
+    /* Scoped 1-Tap Live CBT Exam White Paper & Dark / AMOLED Themes */
+    body.cbt-fullscreen-exam[data-exam-theme="light"],
+    #app.page-wrap.cbt-fullscreen-exam[data-exam-theme="light"] { background:#f8fafc !important; color:#0f172a; }
+    body.cbt-fullscreen-exam[data-exam-theme="dark"],
+    #app.page-wrap.cbt-fullscreen-exam[data-exam-theme="dark"] { background:#000000 !important; color:#f8fafc; }
+    html .cbt-exam-shell[data-exam-theme="light"],
+    html[data-theme] .cbt-exam-shell[data-exam-theme="light"],
+    html[data-theme] .cbt-palette-backdrop[data-exam-theme="light"],
+    html[data-theme] .cbt-submit-modal-backdrop[data-exam-theme="light"] { --bg:#f8fafc; --surface:#ffffff; --card:#ffffff; --ink:#0f172a; --muted:#475569; --border:#e2e8f0; --brand:#0f4c5c; --brand-dark:#0a3440; --brand-soft:#e6f2f5; --brand-ink:#ffffff; }
+    html[data-theme] .cbt-exam-shell[data-exam-theme="light"] { background:#f8fafc; color:#0f172a; }
+    html[data-theme] .cbt-exam-shell[data-exam-theme="light"] .cbt-exam-header,
+    html[data-theme] .cbt-exam-shell[data-exam-theme="light"] .cbt-q-card,
+    html[data-theme] .cbt-exam-shell[data-exam-theme="light"] .cbt-bottom-bar,
+    html[data-theme] .cbt-palette-backdrop[data-exam-theme="light"] .cbt-palette-drawer,
+    html[data-theme] .cbt-submit-modal-backdrop[data-exam-theme="light"] .cbt-submit-modal { background:#ffffff; color:#0f172a; border-color:#e2e8f0; }
+    html[data-theme] .cbt-exam-shell[data-exam-theme="light"] .cbt-radio-card,
+    html[data-theme] .cbt-exam-shell[data-exam-theme="light"] .cbt-editor-ta,
+    html[data-theme] .cbt-exam-shell[data-exam-theme="light"] .cbt-tool-btn,
+    html[data-theme] .cbt-exam-shell[data-exam-theme="light"] .cbt-nav-btn:not(.is-primary):not(.is-mark),
+    html[data-theme] .cbt-exam-shell[data-exam-theme="light"] .cbt-sec-tab:not(.active),
+    html[data-theme] .cbt-exam-shell[data-exam-theme="light"] .cbt-palette-btn,
+    html[data-theme] .cbt-exam-shell[data-exam-theme="light"] .cbt-timer-pill:not(.low) { background:#ffffff; color:#0f172a; border-color:#e2e8f0; }
+    html[data-theme] .cbt-exam-shell[data-exam-theme="light"] .cbt-radio-card.is-selected { background:#e6f2f5; border-color:#0f4c5c; color:#0f172a; }
+    html[data-theme] .cbt-exam-shell[data-exam-theme="light"] .cbt-sec-tab.active,
+    html[data-theme] .cbt-exam-shell[data-exam-theme="light"] .cbt-nav-btn.is-primary { background:#0f4c5c; border-color:#0f4c5c; color:#ffffff; }
+    html[data-theme] .cbt-exam-shell[data-exam-theme="light"] .cbt-nav-btn.is-mark { background:rgba(124,58,237,.08); border-color:rgba(124,58,237,.38); color:#6d28d9; }
+    html[data-theme] .cbt-palette-backdrop[data-exam-theme="light"] .cbt-tile.st-not-visited,
+    html[data-theme] .cbt-palette-backdrop[data-exam-theme="light"] .cbt-legend-dot.st-not-visited { background:#e2e8f0; border-color:#cbd5e1; color:#334155; }
+    html[data-theme] .cbt-exam-shell[data-exam-theme="light"] .rtl-urdu,
+    html[data-theme] .cbt-exam-shell[data-exam-theme="light"] .math-vec { color:#0f172a; }
+    html .cbt-exam-shell[data-exam-theme="dark"],
+    html[data-theme] .cbt-exam-shell[data-exam-theme="dark"],
+    html .cbt-palette-backdrop[data-exam-theme="dark"],
+    html .cbt-submit-modal-backdrop[data-exam-theme="dark"] { --bg:#000000; --surface:#0b1120; --card:#0b1120; --ink:#f8fafc; --muted:#94a3b8; --border:#1e293b; --brand:#38bdf8; --brand-dark:#7dd3fc; --brand-soft:rgba(56,189,248,.16); --brand-ink:#06131f; }
+    html .cbt-exam-shell[data-exam-theme="dark"] { background:#000000; color:#f8fafc; }
+    html .cbt-exam-shell[data-exam-theme="dark"] .cbt-exam-header,
+    html .cbt-exam-shell[data-exam-theme="dark"] .cbt-q-card,
+    html .cbt-exam-shell[data-exam-theme="dark"] .cbt-bottom-bar,
+    html .cbt-palette-backdrop[data-exam-theme="dark"] .cbt-palette-drawer,
+    html .cbt-submit-modal-backdrop[data-exam-theme="dark"] .cbt-submit-modal { background:#0b1120; color:#f8fafc; border-color:#1e293b; }
+    html .cbt-exam-shell[data-exam-theme="dark"] .cbt-radio-card,
+    html .cbt-exam-shell[data-exam-theme="dark"] .cbt-tool-btn,
+    html .cbt-exam-shell[data-exam-theme="dark"] .cbt-nav-btn:not(.is-primary):not(.is-mark),
+    html .cbt-exam-shell[data-exam-theme="dark"] .cbt-sec-tab:not(.active),
+    html .cbt-exam-shell[data-exam-theme="dark"] .cbt-palette-btn,
+    html .cbt-exam-shell[data-exam-theme="dark"] .cbt-timer-pill:not(.low) { background:#0f172a; color:#f8fafc; border-color:#1e293b; }
+    html .cbt-exam-shell[data-exam-theme="dark"] .cbt-editor-ta { background:#020617; color:#f8fafc; border-color:#334155; }
+    html .cbt-exam-shell[data-exam-theme="dark"] .cbt-radio-card.is-selected { background:rgba(56,189,248,.16); border-color:#38bdf8; color:#f8fafc; }
+    html .cbt-exam-shell[data-exam-theme="dark"] .cbt-sec-tab.active,
+    html .cbt-exam-shell[data-exam-theme="dark"] .cbt-nav-btn.is-primary { background:#0284c7; border-color:#38bdf8; color:#ffffff; }
+    html .cbt-exam-shell[data-exam-theme="dark"] .cbt-nav-btn.is-mark { color:#c4b5fd; border-color:rgba(167,139,250,.5); background:rgba(124,58,237,.22); }
+    html .cbt-palette-backdrop[data-exam-theme="dark"] .cbt-tile.st-not-visited,
+    html .cbt-palette-backdrop[data-exam-theme="dark"] .cbt-legend-dot.st-not-visited { background:#334155; border-color:#475569; color:#f8fafc; }
+    html .cbt-exam-shell[data-exam-theme="dark"] .rtl-urdu,
+    html .cbt-exam-shell[data-exam-theme="dark"] .math-vec,
+    html .cbt-exam-shell[data-exam-theme="dark"] .cbt-q-stem { color:#f8fafc; }
+    html .cbt-exam-shell[data-exam-theme="dark"] .cbt-q-card svg { background:#ffffff; border-radius:10px; padding:6px; }
     @media (prefers-reduced-motion:reduce) { .cbt-voice-btn.is-listening { animation:none !important; } }
     /* ==================== PRE-EXAM PROTECTION & FULLSCREEN TEST HISTORY ANALYTICS ==================== */
-    .exam-precheck-backdrop { position: fixed; inset: 0; background: rgba(15, 23, 42, 0.62); z-index: 9950; display: flex; align-items: center; justify-content: center; padding: 14px; }
-    .exam-precheck-sheet { width: 100%; max-width: 540px; max-height: 92dvh; background: var(--card); color: var(--ink); border: 1px solid var(--border); border-radius: 16px; display: flex; flex-direction: column; overflow: hidden; }
-    .th-modal-head { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 14px 16px; border-bottom: 1px solid var(--border); }
-    .th-modal-title { font-size: 15px; font-weight: 900; color: var(--ink); }
-    .th-modal-sub { font-size: 11.6px; color: var(--muted); margin-top: 2px; font-variant-numeric: tabular-nums; }
-    .th-modal-close { width: 34px; height: 34px; border-radius: 9px; border: 1px solid var(--border); background: var(--bg); color: var(--ink); font-size: 16px; font-weight: 800; cursor: pointer; flex-shrink: 0; }
-    .th-modal-body { padding: 14px 16px; overflow-y: auto; -webkit-overflow-scrolling: touch; display: flex; flex-direction: column; gap: 12px; }
-    .th-modal-foot { padding: 12px 16px; border-top: 1px solid var(--border); display: flex; flex-direction: column; gap: 8px; }
-    .precheck-env-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
-    .precheck-env-tile { border: 1px solid var(--border); border-radius: 10px; padding: 9px 11px; background: var(--bg); display: flex; flex-direction: column; gap: 3px; min-width: 0; }
-    .precheck-env-tile.ok { border-color: rgba(16, 185, 129, 0.42); background: rgba(16, 185, 129, 0.08); }
-    .precheck-env-tile.warn { border-color: rgba(217, 119, 6, 0.45); background: rgba(245, 158, 11, 0.09); }
-    .precheck-env-k { font-size: 10.6px; font-weight: 700; color: var(--muted); line-height: 1.25; }
-    .precheck-env-v { font-size: 12px; font-weight: 800; color: var(--ink); line-height: 1.3; overflow-wrap: anywhere; font-variant-numeric: tabular-nums; }
-    .precheck-env-tile.ok .precheck-env-v { color: #047857; }
-    .precheck-env-tile.warn .precheck-env-v { color: #b45309; }
-    .precheck-quick-actions { display: flex; flex-wrap: wrap; gap: 8px; }
-    .precheck-action-btn { flex: 1 1 145px; min-height: 42px; font-weight: 800; font-size: 11.8px; justify-content: center; text-align: center; background: var(--card); color: var(--ink); border-color: var(--border); }
-    .precheck-action-btn.warn { border-color: rgba(217, 119, 6, 0.55); background: rgba(245, 158, 11, 0.1); }
-    .precheck-web-guide { padding: 9px 11px; border-radius: 9px; border: 1px dashed var(--border); background: var(--bg); font-size: 11.4px; color: var(--ink); line-height: 1.48; }
-    .precheck-toggle-row { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 11px 12px; border-radius: 11px; border: 1px solid var(--border); background: var(--card); min-height: 54px; cursor: pointer; }
-    .precheck-toggle-title { font-size: 12.8px; font-weight: 800; color: var(--ink); }
-    .precheck-toggle-sub { font-size: 11.2px; color: var(--muted); margin-top: 2px; line-height: 1.4; }
-    .precheck-cmd-box { border: 1px solid var(--border); border-radius: 11px; background: var(--bg); padding: 10px 12px; display: flex; flex-direction: column; gap: 7px; }
-    .precheck-cmd-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap; }
-    .precheck-cmd-title { font-size: 11.5px; font-weight: 800; color: var(--ink); }
-    .precheck-copy-btn { min-height: 34px; padding: 4px 10px; font-size: 11.3px; font-weight: 800; white-space: nowrap; }
+    @keyframes precheckSheetIn { from { opacity: 0; transform: translateY(10px) scale(0.985); } to { opacity: 1; transform: translateY(0) scale(1); } }
+    .exam-precheck-backdrop { position: fixed; inset: 0; background: rgba(9, 13, 24, 0.62); backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px); z-index: 9950; display: flex; align-items: center; justify-content: center; padding: 14px 0; }
+    .exam-precheck-sheet { width: calc(100% - 28px); max-width: 440px; max-height: 90dvh; background: var(--card); color: var(--ink); border: 1px solid var(--border); border-radius: 24px; padding: 20px; box-shadow: 0 24px 48px rgba(0, 0, 0, 0.45); display: flex; flex-direction: column; gap: 15px; overflow: hidden; animation: precheckSheetIn 180ms cubic-bezier(0.16, 1, 0.3, 1); }
+    .precheck-header { display: flex; align-items: center; gap: 11px; min-width: 0; }
+    .precheck-shield-badge { width: 40px; height: 40px; border-radius: 13px; background: var(--brand-soft); border: 1px solid var(--border); display: inline-flex; align-items: center; justify-content: center; font-size: 19px; flex-shrink: 0; }
+    .precheck-header-copy { min-width: 0; flex: 1; }
+    .precheck-title { margin: 0; font-size: 16px; font-weight: 800; color: var(--ink); line-height: 1.25; letter-spacing: -0.01em; }
+    .precheck-subtitle { margin: 3px 0 0; font-size: 12px; font-weight: 500; color: var(--muted); line-height: 1.3; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; font-variant-numeric: tabular-nums; }
+    .precheck-close-btn { width: 36px; height: 36px; border-radius: 11px; border: 1px solid var(--border); background: var(--bg); color: var(--muted); font-size: 15px; font-weight: 700; display: inline-flex; align-items: center; justify-content: center; cursor: pointer; flex-shrink: 0; }
+    .precheck-body { display: flex; flex-direction: column; gap: 12px; overflow-y: auto; -webkit-overflow-scrolling: touch; min-height: 0; }
+    .precheck-grid-2x2 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+    .precheck-tile-btn { appearance: none; font-family: inherit; text-align: left; min-width: 0; min-height: 88px; padding: 12px; border-radius: 16px; border: 1.5px solid var(--border); background: var(--bg); color: var(--ink); display: flex; flex-direction: column; justify-content: space-between; gap: 5px; cursor: pointer; transition: transform 140ms ease, border-color 160ms ease, background 160ms ease; }
+    .precheck-tile-btn:active { transform: scale(0.975); }
+    .precheck-tile-btn.is-ready { border-color: rgba(16, 185, 129, 0.42); background: rgba(16, 185, 129, 0.08); }
+    .precheck-tile-btn.is-pending { border-color: rgba(245, 158, 11, 0.44); background: rgba(245, 158, 11, 0.08); }
+    .precheck-tile-top { display: flex; align-items: center; justify-content: space-between; gap: 6px; width: 100%; }
+    .precheck-tile-ico { font-size: 18px; line-height: 1; flex-shrink: 0; }
+    .precheck-tile-state { font-size: 10.4px; font-weight: 800; padding: 2px 7px; border-radius: 999px; white-space: nowrap; flex-shrink: 0; }
+    .precheck-tile-state.ready { background: rgba(16, 185, 129, 0.16); color: #047857; }
+    .precheck-tile-state.pending { background: rgba(245, 158, 11, 0.18); color: #b45309; }
+    .precheck-tile-title { font-size: 13px; font-weight: 800; color: var(--ink); line-height: 1.22; margin-top: 2px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .precheck-tile-meta { font-size: 11px; font-weight: 600; color: var(--muted); line-height: 1.25; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .precheck-web-guide { padding: 10px 12px; border-radius: 12px; border: 1px dashed var(--border); background: var(--bg); font-size: 11.4px; color: var(--ink); line-height: 1.45; display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+    .precheck-recheck-link { flex-shrink: 0; border: 1px solid var(--border); background: var(--card); color: var(--brand); border-radius: 8px; padding: 5px 9px; font-family: inherit; font-size: 11px; font-weight: 800; cursor: pointer; white-space: nowrap; }
+    .precheck-drawer-wrap { display: flex; flex-direction: column; }
+    .precheck-drawer-toggle { width: 100%; min-height: 40px; padding: 8px 12px; border-radius: 12px; border: 1px solid var(--border); background: var(--bg); color: var(--ink); font-family: inherit; font-size: 12px; font-weight: 700; display: flex; align-items: center; justify-content: space-between; gap: 8px; cursor: pointer; }
+    .precheck-drawer-toggle.open { border-color: var(--brand); }
+    .precheck-drawer-chev { font-size: 12px; color: var(--muted); flex-shrink: 0; }
+    .precheck-drawer-panel { margin-top: 8px; padding: 10px 11px; border-radius: 12px; border: 1px solid var(--border); background: var(--bg); display: flex; flex-direction: column; gap: 8px; }
+    .precheck-cmd-code { margin: 0; padding: 8px 10px; border-radius: 9px; border: 1px solid var(--border); background: var(--card); color: var(--ink); font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace; font-size: 10.6px; line-height: 1.45; overflow-x: auto; white-space: pre-wrap; word-break: break-all; }
+    .precheck-drawer-actions { display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap; }
+    .precheck-cmd-hint { font-size: 10.6px; color: var(--muted); line-height: 1.35; flex: 1 1 140px; }
+    .precheck-mini-btn, .precheck-copy-btn { min-height: 32px; padding: 4px 10px; border-radius: 8px; border: 1px solid var(--border); background: var(--card); color: var(--ink); font-family: inherit; font-size: 11.3px; font-weight: 800; cursor: pointer; white-space: nowrap; display: inline-flex; align-items: center; justify-content: center; gap: 4px; }
     .precheck-copy-btn.copied { background: #10b981; border-color: #059669; color: #ffffff; }
-    .precheck-cmd-code { margin: 0; padding: 8px 10px; border-radius: 8px; border: 1px solid var(--border); background: var(--card); color: var(--ink); font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace; font-size: 10.8px; line-height: 1.45; overflow-x: auto; white-space: pre-wrap; word-break: break-all; }
-    .precheck-cmd-hint { font-size: 10.8px; color: var(--muted); line-height: 1.4; }
-    .precheck-proctor-rule { font-size: 11.5px; color: var(--muted); line-height: 1.45; padding: 10px 12px; border-radius: 10px; border: 1px solid var(--border); background: var(--bg); }
-    .precheck-proctor-rule strong { color: var(--ink); }
-    .precheck-primary-cta { width: 100%; min-height: 46px; font-size: 13.2px; font-weight: 800; justify-content: center; }
-    .precheck-secondary-row { display: flex; align-items: center; gap: 8px; width: 100%; }
-    .precheck-secondary-row .btn { min-height: 42px; justify-content: center; }
+    .precheck-proctor-note { font-size: 11.2px; font-weight: 500; color: var(--muted); text-align: center; line-height: 1.4; padding: 0 4px; }
+    .precheck-footer { display: flex; flex-direction: column; gap: 6px; padding-top: 2px; }
+    .precheck-primary-cta { width: 100%; height: 48px; border-radius: 14px; border: 0; background: var(--brand); color: var(--brand-ink, #ffffff); font-family: inherit; font-size: 13.8px; font-weight: 700; display: inline-flex; align-items: center; justify-content: center; gap: 7px; cursor: pointer; white-space: nowrap; box-shadow: 0 8px 20px rgba(15, 76, 92, 0.24); }
+    .precheck-primary-cta:active { transform: scale(0.985); }
+    .precheck-secondary-text-btn { width: 100%; min-height: 38px; border: 0; border-radius: 10px; background: transparent; color: var(--muted); font-family: inherit; font-size: 12.8px; font-weight: 600; display: inline-flex; align-items: center; justify-content: center; cursor: pointer; white-space: nowrap; }
     .proctor-warning-banner { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 10px 13px; border-radius: 11px; border: 1px solid rgba(217, 119, 6, 0.55); background: rgba(245, 158, 11, 0.14); color: var(--ink); margin-bottom: 10px; font-size: 12px; }
     .proctor-warning-banner.critical { border-color: rgba(220, 38, 38, 0.65); background: rgba(239, 68, 68, 0.14); }
     .integrity-shield-row { margin-top: 8px; display: flex; flex-wrap: wrap; gap: 6px; }
@@ -3576,18 +3643,22 @@
       .th-kpi-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
     }
     @media (max-width: 480px) {
-      .precheck-env-grid { grid-template-columns: 1fr; }
+      .exam-precheck-sheet { padding: 18px 16px; }
+      .precheck-tile-btn { padding: 10px; min-height: 82px; }
       .th-speed-row { grid-template-columns: 1fr; }
       .th-fs-title { font-size: 14.6px; }
     }
-    html[data-theme="dark"] .integrity-badge.verified, html[data-theme="amoled"] .integrity-badge.verified, html[data-theme="navy"] .integrity-badge.verified, html[data-theme="forest"] .integrity-badge.verified,
-    html[data-theme="dark"] .th-score-chip.high, html[data-theme="amoled"] .th-score-chip.high, html[data-theme="navy"] .th-score-chip.high, html[data-theme="forest"] .th-score-chip.high,
-    html[data-theme="dark"] .precheck-env-tile.ok .precheck-env-v, html[data-theme="amoled"] .precheck-env-tile.ok .precheck-env-v, html[data-theme="navy"] .precheck-env-tile.ok .precheck-env-v, html[data-theme="forest"] .precheck-env-tile.ok .precheck-env-v { color: #34d399; }
-    html[data-theme="dark"] .integrity-badge.warn, html[data-theme="amoled"] .integrity-badge.warn, html[data-theme="navy"] .integrity-badge.warn, html[data-theme="forest"] .integrity-badge.warn,
-    html[data-theme="dark"] .th-score-chip.mid, html[data-theme="amoled"] .th-score-chip.mid, html[data-theme="navy"] .th-score-chip.mid, html[data-theme="forest"] .th-score-chip.mid,
-    html[data-theme="dark"] .precheck-env-tile.warn .precheck-env-v, html[data-theme="amoled"] .precheck-env-tile.warn .precheck-env-v, html[data-theme="navy"] .precheck-env-tile.warn .precheck-env-v, html[data-theme="forest"] .precheck-env-tile.warn .precheck-env-v { color: #fbbf24; }
-    html[data-theme="dark"] .integrity-badge.danger, html[data-theme="amoled"] .integrity-badge.danger, html[data-theme="navy"] .integrity-badge.danger, html[data-theme="forest"] .integrity-badge.danger,
-    html[data-theme="dark"] .th-score-chip.low, html[data-theme="amoled"] .th-score-chip.low, html[data-theme="navy"] .th-score-chip.low, html[data-theme="forest"] .th-score-chip.low { color: #f87171; }
+    @media (prefers-reduced-motion: reduce) { .exam-precheck-sheet { animation: none; } }
+    html[data-theme="dark"] .exam-precheck-sheet, html[data-theme="amoled"] .exam-precheck-sheet, html[data-theme="navy"] .exam-precheck-sheet, html[data-theme="forest"] .exam-precheck-sheet, html[data-theme="high-contrast"] .exam-precheck-sheet { box-shadow: 0 24px 56px rgba(0, 0, 0, 0.72); }
+    html[data-theme="amoled"] .exam-precheck-sheet { background: #0d1015; border-color: #242933; }
+    html[data-theme="dark"] .integrity-badge.verified, html[data-theme="amoled"] .integrity-badge.verified, html[data-theme="navy"] .integrity-badge.verified, html[data-theme="forest"] .integrity-badge.verified, html[data-theme="high-contrast"] .integrity-badge.verified,
+    html[data-theme="dark"] .th-score-chip.high, html[data-theme="amoled"] .th-score-chip.high, html[data-theme="navy"] .th-score-chip.high, html[data-theme="forest"] .th-score-chip.high, html[data-theme="high-contrast"] .th-score-chip.high,
+    html[data-theme="dark"] .precheck-tile-state.ready, html[data-theme="amoled"] .precheck-tile-state.ready, html[data-theme="navy"] .precheck-tile-state.ready, html[data-theme="forest"] .precheck-tile-state.ready, html[data-theme="high-contrast"] .precheck-tile-state.ready { color: #34d399; }
+    html[data-theme="dark"] .integrity-badge.warn, html[data-theme="amoled"] .integrity-badge.warn, html[data-theme="navy"] .integrity-badge.warn, html[data-theme="forest"] .integrity-badge.warn, html[data-theme="high-contrast"] .integrity-badge.warn,
+    html[data-theme="dark"] .th-score-chip.mid, html[data-theme="amoled"] .th-score-chip.mid, html[data-theme="navy"] .th-score-chip.mid, html[data-theme="forest"] .th-score-chip.mid, html[data-theme="high-contrast"] .th-score-chip.mid,
+    html[data-theme="dark"] .precheck-tile-state.pending, html[data-theme="amoled"] .precheck-tile-state.pending, html[data-theme="navy"] .precheck-tile-state.pending, html[data-theme="forest"] .precheck-tile-state.pending, html[data-theme="high-contrast"] .precheck-tile-state.pending { color: #fbbf24; }
+    html[data-theme="dark"] .integrity-badge.danger, html[data-theme="amoled"] .integrity-badge.danger, html[data-theme="navy"] .integrity-badge.danger, html[data-theme="forest"] .integrity-badge.danger, html[data-theme="high-contrast"] .integrity-badge.danger,
+    html[data-theme="dark"] .th-score-chip.low, html[data-theme="amoled"] .th-score-chip.low, html[data-theme="navy"] .th-score-chip.low, html[data-theme="forest"] .th-score-chip.low, html[data-theme="high-contrast"] .th-score-chip.low { color: #f87171; }
   </style>
 </head>
 <body>
@@ -9494,6 +9565,41 @@
       let cbtVoiceLang = 'auto';
       let portalWebSpeechRec = null;
       let lastPortalExamModeSent = null;
+      const CBT_EXAM_THEME_PORTAL_KEY = 'bseb_cbt_exam_theme_v1';
+      function loadCbtExamThemePortal() {
+        try {
+          const saved = localStorage.getItem(CBT_EXAM_THEME_PORTAL_KEY);
+          if (saved === 'light' || saved === 'dark') return saved;
+        } catch (_e) {}
+        const dt = document.documentElement.getAttribute('data-theme') || '';
+        return ['amoled', 'dark', 'navy', 'forest', 'high-contrast'].includes(dt) ? 'dark' : 'light';
+      }
+      let cbtExamThemePortal = loadCbtExamThemePortal();
+      function saveCbtExamThemePortal(mode) {
+        try { localStorage.setItem(CBT_EXAM_THEME_PORTAL_KEY, mode); } catch (_e) {}
+      }
+      function applyCbtExamThemePortalInPlace(mode) {
+        cbtExamThemePortal = mode === 'dark' ? 'dark' : 'light';
+        const isDark = cbtExamThemePortal === 'dark';
+        document.body.setAttribute('data-exam-theme', cbtExamThemePortal);
+        const appEl = document.getElementById('app');
+        if (appEl) appEl.setAttribute('data-exam-theme', cbtExamThemePortal);
+        document.querySelectorAll('.cbt-exam-shell, .cbt-palette-backdrop, .cbt-submit-modal-backdrop').forEach(function (el) {
+          el.setAttribute('data-exam-theme', cbtExamThemePortal);
+        });
+        const btn = document.getElementById('btnToggleCbtExamTheme');
+        if (btn) {
+          btn.classList.toggle('is-dark', isDark);
+          btn.classList.toggle('is-light', !isDark);
+          btn.setAttribute('aria-pressed', isDark ? 'true' : 'false');
+          btn.setAttribute('title', isDark ? t('Switch to White Exam Paper', 'व्हाइट पेपर मोड पर बदलें') : t('Switch to Dark AMOLED Mode', 'डार्क AMOLED मोड पर बदलें'));
+          btn.setAttribute('aria-label', isDark ? t('Switch to White Exam Paper Theme', 'श्वेत परीक्षा पेपर थीम पर बदलें') : t('Switch to Dark AMOLED Exam Theme', 'डार्क AMOLED परीक्षा थीम पर बदलें'));
+          const ico = btn.querySelector('.cbt-theme-ico');
+          const lbl = btn.querySelector('.cbt-theme-lbl');
+          if (ico) ico.textContent = isDark ? '☀️' : '🌙';
+          if (lbl) lbl.textContent = isDark ? t('White', 'श्वेत') : t('Dark', 'डार्क');
+        }
+      }
 
       function isPortalExamActive() {
         return Boolean(activeTest && !activeTest.submitted);
@@ -9504,6 +9610,14 @@
         document.body.classList.toggle('cbt-fullscreen-exam', next);
         const appEl = document.getElementById('app');
         if (appEl) appEl.classList.toggle('cbt-fullscreen-exam', next);
+        if (next) {
+          cbtExamThemePortal = loadCbtExamThemePortal();
+          document.body.setAttribute('data-exam-theme', cbtExamThemePortal);
+          if (appEl) appEl.setAttribute('data-exam-theme', cbtExamThemePortal);
+        } else {
+          document.body.removeAttribute('data-exam-theme');
+          if (appEl) appEl.removeAttribute('data-exam-theme');
+        }
         if (lastPortalExamModeSent !== next) {
           lastPortalExamModeSent = next;
           try {
@@ -12324,9 +12438,10 @@
       // ==================== PRE-EXAM INTEGRITY CHECK, PROCTORING & TEST HISTORY HUB (PORTAL) ====================
       let pendingExamPortal = null;
       let examLockPinningPortal = true;
+      let examLockImmersivePortal = true;
       let examLockDndPortal = true;
       let examOfflineHelpPortal = false;
-      let examEnvPortal = { isOnline: navigator.onLine !== false, networkType: navigator.onLine !== false ? 'Wi-Fi / Mobile Data' : 'Offline', dndGranted: false, isLocked: false, isNativeAndroid: Boolean(window.AndroidBridge && window.AndroidBridge.enterExamLockMode) };
+      let examEnvPortal = { isOnline: navigator.onLine !== false, networkType: navigator.onLine !== false ? 'Wi-Fi / Mobile Data' : 'Offline', dndGranted: false, dndActive: false, screenPinned: false, fullscreenActive: false, isLocked: false, isNativeAndroid: Boolean(window.AndroidBridge && window.AndroidBridge.enterExamLockMode) };
       let lastExamFocusViolationPortalMs = 0;
       let examLockEnteredPortal = false;
 
@@ -12337,6 +12452,7 @@
       let reviewingHistoryIdPortal = null;
       let historyReviewFilterPortal = 'all';
       let pendingSprintPortal = null;
+      let examCmdDrawerOpenPortal = false;
       let examCmdCopiedPortal = false;
       const EXAM_ADB_CMD_PORTAL = 'adb shell settings put global airplane_mode_on 1 && adb shell am broadcast -a android.intent.action.AIRPLANE_MODE --ez state true && adb shell cmd statusbar collapse && adb shell cmd notification set_dnd priority';
 
@@ -12374,12 +12490,13 @@
         return fallback;
       }
 
-      function enterExamLockPortal(enablePinning, enableDnd) {
+      function enterExamLockPortal(enablePinning, enableDnd, enableImmersive) {
+        const wantImm = enableImmersive !== false;
         examLockEnteredPortal = true;
         try {
           if (window.AndroidBridge && typeof window.AndroidBridge.enterExamLockMode === 'function') {
             window.AndroidBridge.enterExamLockMode(Boolean(enablePinning), Boolean(enableDnd));
-          } else if (enablePinning && document.documentElement && document.documentElement.requestFullscreen && !document.fullscreenElement) {
+          } else if ((wantImm || enablePinning) && document.documentElement && document.documentElement.requestFullscreen && !document.fullscreenElement) {
             document.documentElement.requestFullscreen().catch(function () {});
           }
         } catch (_e) {}
@@ -12443,6 +12560,7 @@
         }
         examEnvPortal = readExamEnvPortal();
         examOfflineHelpPortal = false;
+        examCmdDrawerOpenPortal = false;
         examCmdCopiedPortal = false;
         pendingSprintPortal = null;
         pendingExamPortal = session;
@@ -12454,6 +12572,7 @@
       function requestLaunchSprintPortal(subjectId, chapterId) {
         examEnvPortal = readExamEnvPortal();
         examOfflineHelpPortal = false;
+        examCmdDrawerOpenPortal = false;
         examCmdCopiedPortal = false;
         pendingExamPortal = null;
         const subObj = subjectSummaryById(subjectId);
@@ -12475,11 +12594,14 @@
           const spReq = pendingSprintPortal;
           pendingSprintPortal = null;
           examOfflineHelpPortal = false;
+          examCmdDrawerOpenPortal = false;
           examCmdCopiedPortal = false;
           renderPortalFeatureOverlays();
           if (useLock) {
             lastExamFocusViolationPortalMs = Date.now();
-            enterExamLockPortal(examLockPinningPortal, examLockDndPortal);
+            enterExamLockPortal(examLockPinningPortal, examLockDndPortal, examLockImmersivePortal);
+          } else if (examLockEnteredPortal) {
+            exitExamLockPortal();
           }
           startRapidFireSprint(spReq.subjectId, spReq.chapterId);
           return;
@@ -12488,16 +12610,18 @@
         const s = pendingExamPortal;
         if (!s) return;
         const usePin = useLock && Boolean(examLockPinningPortal);
+        const useImm = useLock && Boolean(examLockImmersivePortal || examLockPinningPortal);
         const useDnd = useLock && Boolean(examLockDndPortal);
         s.focusSwitches = 0;
         s.maxFocusWarnings = 3;
         s.wasOffline = !env.isOnline;
-        s.examLocked = usePin;
+        s.examLocked = usePin || useImm;
         s.dndEnabled = useDnd;
         s.autoSubmittedByProctor = false;
         s.proctorNotice = '';
         pendingExamPortal = null;
         examOfflineHelpPortal = false;
+        examCmdDrawerOpenPortal = false;
         examCmdCopiedPortal = false;
         renderPortalFeatureOverlays();
 
@@ -12514,8 +12638,10 @@
         analytics.resumableTest = activeTest;
         persistAnalytics();
         lastExamFocusViolationPortalMs = Date.now();
-        if (useLock) {
-          enterExamLockPortal(usePin, useDnd);
+        if (useLock && (usePin || useImm || useDnd)) {
+          enterExamLockPortal(usePin, useDnd, useImm);
+        } else if (!useLock && examLockEnteredPortal) {
+          exitExamLockPortal();
         }
         startTimer();
         renderTestsView();
@@ -12676,7 +12802,7 @@
         const host = ensurePortalOverlayRoot();
         let html = '';
 
-        // 1. Pre-Exam Protection & Lock Command Dialog
+        // 1. Pre-Exam Protection & Lock Shield Dialog
         if (pendingExamPortal || pendingSprintPortal) {
           const s = pendingExamPortal;
           const sp = pendingSprintPortal;
@@ -12685,88 +12811,92 @@
           const totalQ = s ? (s.mcqs.length + s.shortQuestions.length + s.longQuestions.length) : 10;
           const durLbl = s ? (s.durationMinutes > 0 ? `${s.durationMinutes} min` : t('Untimed', 'असीमित')) : '5 min';
 
-          const netTone = env.isOnline ? 'warn' : 'ok';
-          const netVal = env.isOnline ? t(`Online ⚠️ (${env.networkType})`, `ऑनलाइन ⚠️ (${env.networkType})`) : t('Offline ✓', 'ऑफ़लाइन ✓');
-          const fsTone = (env.fullscreenActive || examLockPinningPortal) ? 'ok' : 'muted';
-          const fsVal = env.fullscreenActive ? t('Immersive Active ✓', 'फ़ुलस्क्रीन सक्रिय ✓') : (examLockPinningPortal ? t('Auto-Hide Armed ✓', 'ऑटो-हाइड तैयार ✓') : t('Standard View', 'सामान्य व्यू'));
-          const dndTone = (env.dndActive || (env.dndGranted && examLockDndPortal)) ? 'ok' : (examLockDndPortal ? 'warn' : 'muted');
-          const dndVal = env.dndActive ? t('Muted Active ✓', 'DND सक्रिय ✓') : (env.dndGranted ? (examLockDndPortal ? t('Ready on Start ✓', 'शुरू पर सक्रिय ✓') : t('Allowed (Off)', 'अनुमति प्राप्त')) : (env.isNativeAndroid ? t('Permission Needed', 'अनुमति आवश्यक') : t('Manual / Phone DND', 'फ़ोन DND')));
-          const pinTone = (env.screenPinned || examLockPinningPortal) ? 'ok' : 'muted';
-          const pinVal = env.screenPinned ? t('App Pinned ✓', 'ऐप लॉक सक्रिय ✓') : (examLockPinningPortal ? t('Lock Armed ✓', 'लॉक तैयार ✓') : t('Off', 'बंद'));
+          const readyLbl = t('✓ Ready', '✓ तैयार');
+          const tapLbl = t('Tap to Set', 'सेट करें');
+
+          const offlineReady = !env.isOnline;
+          const dndReady = env.dndActive || (examLockDndPortal && (env.dndGranted || !env.isNativeAndroid));
+          const pinReady = env.screenPinned || examLockPinningPortal;
+          const immReady = env.fullscreenActive || examLockImmersivePortal;
 
           html += `
-            <div class="exam-precheck-backdrop" id="portalPreExamBackdrop" role="dialog" aria-modal="true">
+            <div class="exam-precheck-backdrop" id="portalPreExamBackdrop" role="dialog" aria-modal="true" aria-label="${t('Exam Protection & Lock Shield', 'परीक्षा सुरक्षा व लॉक शील्ड')}">
               <div class="exam-precheck-sheet">
-                <div class="th-modal-head">
-                  <div style="min-width:0;flex:1;">
-                    <div class="th-modal-title">🛡️ ${t('Exam Protection & Lock Shield', 'परीक्षा सुरक्षा व लॉक शील्ड')}</div>
-                    <div class="th-modal-sub">${esc(examTitle)} · ${totalQ} Q · ${durLbl}</div>
+                <div class="precheck-header">
+                  <div class="precheck-shield-badge" aria-hidden="true">🛡️</div>
+                  <div class="precheck-header-copy">
+                    <h2 class="precheck-title">${t('Exam Protection & Lock Shield', 'परीक्षा सुरक्षा व लॉक शील्ड')}</h2>
+                    <p class="precheck-subtitle">${esc(examTitle)} · ${totalQ} Q · ${durLbl}</p>
                   </div>
-                  <div style="display:flex;align-items:center;gap:6px;flex-shrink:0;">
-                    <button type="button" class="btn btn-sm" id="btnPortalRecheckNet" title="Refresh">↻</button>
-                    <button type="button" class="th-modal-close" id="btnPortalClosePreExam">✕</button>
-                  </div>
+                  <button type="button" class="precheck-close-btn" id="btnPortalClosePreExam" aria-label="${t('Close', 'बंद करें')}">✕</button>
                 </div>
-                <div class="th-modal-body">
-                  <div class="precheck-env-grid">
-                    <div class="precheck-env-tile ${netTone}">
-                      <span class="precheck-env-k">${t('Internet Status', 'इंटरनेट स्थिति')}</span>
-                      <strong class="precheck-env-v">${netVal}</strong>
-                    </div>
-                    <div class="precheck-env-tile ${fsTone}">
-                      <span class="precheck-env-k">${t('Fullscreen & System Bars', 'फ़ुलस्क्रीन व सिस्टम बार')}</span>
-                      <strong class="precheck-env-v">${fsVal}</strong>
-                    </div>
-                    <div class="precheck-env-tile ${dndTone}">
-                      <span class="precheck-env-k">${t('Do Not Disturb (DND)', 'डू-नॉट-डिस्टर्ब (DND)')}</span>
-                      <strong class="precheck-env-v">${dndVal}</strong>
-                    </div>
-                    <div class="precheck-env-tile ${pinTone}">
-                      <span class="precheck-env-k">${t('Screen Pinning (App Lock)', 'स्क्रीन पिनिंग (ऐप लॉक)')}</span>
-                      <strong class="precheck-env-v">${pinVal}</strong>
-                    </div>
+
+                <div class="precheck-body">
+                  <div class="precheck-grid-2x2" role="group" aria-label="${t('Protection Controls', 'सुरक्षा नियंत्रण')}">
+                    <button type="button" class="precheck-tile-btn ${offlineReady ? 'is-ready' : 'is-pending'}" id="btnPortalTileOffline">
+                      <div class="precheck-tile-top">
+                        <span class="precheck-tile-ico" aria-hidden="true">📶</span>
+                        <span class="precheck-tile-state ${offlineReady ? 'ready' : 'pending'}">${offlineReady ? readyLbl : tapLbl}</span>
+                      </div>
+                      <div class="precheck-tile-title">${t('Offline Mode', 'ऑफ़लाइन मोड')}</div>
+                      <div class="precheck-tile-meta">${offlineReady ? t('Airplane / Offline', 'ऑफ़लाइन सुरक्षित') : t('Pause Wi-Fi & Data', 'इंटरनेट बंद करें')}</div>
+                    </button>
+
+                    <button type="button" class="precheck-tile-btn ${dndReady ? 'is-ready' : 'is-pending'}" id="btnPortalTileDnd">
+                      <div class="precheck-tile-top">
+                        <span class="precheck-tile-ico" aria-hidden="true">🔕</span>
+                        <span class="precheck-tile-state ${dndReady ? 'ready' : 'pending'}">${dndReady ? readyLbl : tapLbl}</span>
+                      </div>
+                      <div class="precheck-tile-title">${t('Mute Alerts', 'अलर्ट म्यूट करें')}</div>
+                      <div class="precheck-tile-meta">${dndReady ? t('Do Not Disturb On', 'DND सक्रिय') : t('Silence Popups', 'नोटिफिकेशन रोकें')}</div>
+                    </button>
+
+                    <button type="button" class="precheck-tile-btn ${pinReady ? 'is-ready' : 'is-pending'}" id="btnPortalTilePin">
+                      <div class="precheck-tile-top">
+                        <span class="precheck-tile-ico" aria-hidden="true">🔒</span>
+                        <span class="precheck-tile-state ${pinReady ? 'ready' : 'pending'}">${pinReady ? readyLbl : tapLbl}</span>
+                      </div>
+                      <div class="precheck-tile-title">${t('App Screen Pin', 'ऐप स्क्रीन पिन')}</div>
+                      <div class="precheck-tile-meta">${pinReady ? t('Screen Lock Armed', 'स्क्रीन लॉक तैयार') : t('Lock to Exam App', 'ऐप लॉक चालू करें')}</div>
+                    </button>
+
+                    <button type="button" class="precheck-tile-btn ${immReady ? 'is-ready' : 'is-pending'}" id="btnPortalTileImmersive">
+                      <div class="precheck-tile-top">
+                        <span class="precheck-tile-ico" aria-hidden="true">🖥️</span>
+                        <span class="precheck-tile-state ${immReady ? 'ready' : 'pending'}">${immReady ? readyLbl : tapLbl}</span>
+                      </div>
+                      <div class="precheck-tile-title">${t('Immersive View', 'फ़ुलस्क्रीन व्यू')}</div>
+                      <div class="precheck-tile-meta">${immReady ? t('System Bars Hidden', 'सिस्टम बार छिपे') : t('Hide Status & Nav', 'बार छिपाएँ')}</div>
+                    </button>
                   </div>
 
-                  <div class="precheck-quick-actions">
-                    <button type="button" class="btn btn-sm precheck-action-btn ${env.isOnline ? 'warn' : ''}" id="btnPortalInternetPanel">📶 ${t('Turn Off Internet / Quick Panel', 'इंटरनेट बंद करें / क्विक पैनल')}</button>
-                    ${env.isNativeAndroid ? `<button type="button" class="btn btn-sm precheck-action-btn" id="btnPortalAirplaneMode">✈️ ${t('Airplane Mode', 'एयरप्लेन मोड')}</button>` : ''}
-                    <button type="button" class="btn btn-sm precheck-action-btn" id="btnPortalEnableDnd">🔕 ${env.dndActive ? t('DND Muted ✓', 'DND चालू ✓') : t('Mute Notifications (DND)', 'नोटिफिकेशन म्यूट (DND)')}</button>
-                  </div>
-                  ${examOfflineHelpPortal ? `<div class="precheck-web-guide">${t('Quick Tip: Swipe down the status bar and turn on Airplane Mode (or disable Wi-Fi & Mobile Data) + DND, then tap ↻. All exams work 100% offline.', 'सुझाव: स्टेटस बार नीचे खींचकर एयरप्लेन मोड (या Wi-Fi/डेटा बंद) और DND चालू करें, फिर ↻ दबाएँ।')}</div>` : ''}
+                  ${examOfflineHelpPortal ? `<div class="precheck-web-guide"><span>${t('Swipe down your status bar to enable Airplane Mode or turn off Wi-Fi/Data. Exams work 100% offline.', 'स्टेटस बार नीचे खींचकर एयरप्लेन मोड या Wi-Fi/डेटा बंद करें। सभी परीक्षाएँ 100% ऑफ़लाइन चलती हैं।')}</span><button type="button" class="precheck-recheck-link" id="btnPortalRecheckNet">↻ ${t('Recheck', 'पुनः जांचें')}</button></div>` : ''}
 
-                  <label class="precheck-toggle-row">
-                    <div style="min-width:0;flex:1;">
-                      <div class="precheck-toggle-title">🔒 ${t('Lock Screen & Hide System Bars', 'स्क्रीन लॉक करें व सिस्टम बार छिपाएँ')}</div>
-                      <div class="precheck-toggle-sub">${t('Activates Android Screen Pinning (startLockTask) & Immersive Fullscreen hiding notification & nav bars.', 'सबमिट करने तक स्क्रीन पिनिंग व फ़ुलस्क्रीन मोड (स्टेटस व नेव बार छिपाकर) सक्रिय करता है।')}</div>
-                    </div>
-                    <input type="checkbox" id="chkPortalPinning" ${examLockPinningPortal ? 'checked' : ''} style="width:20px;height:20px;accent-color:var(--brand);flex-shrink:0;" />
-                  </label>
-
-                  <label class="precheck-toggle-row">
-                    <div style="min-width:0;flex:1;">
-                      <div class="precheck-toggle-title">🔕 ${t('Mute Notifications (DND)', 'नोटिफिकेशन म्यूट करें (DND)')}</div>
-                      <div class="precheck-toggle-sub">${t('Silences notifications during exam and restores automatically on submit.', 'परीक्षा के दौरान नोटिफिकेशन शांत करता है और सबमिट पर स्वतः बहाल करता है।')}</div>
-                    </div>
-                    <input type="checkbox" id="chkPortalDnd" ${examLockDndPortal ? 'checked' : ''} style="width:20px;height:20px;accent-color:var(--brand);flex-shrink:0;" />
-                  </label>
-
-                  <div class="precheck-cmd-box">
-                    <div class="precheck-cmd-head">
-                      <span class="precheck-cmd-title">⌨️ ${t('Strict Proctored Lock Command (ADB / Android)', 'सख्त परीक्षा लॉक कमांड (ADB / Android)')}</span>
-                      <button type="button" class="btn btn-sm precheck-copy-btn ${examCmdCopiedPortal ? 'copied' : ''}" id="btnPortalCopyCmd">${examCmdCopiedPortal ? `✓ ${t('Copied', 'कॉपी हुआ')}` : `📋 ${t('Copy Command', 'कमांड कॉपी करें')}`}</button>
-                    </div>
-                    <pre class="precheck-cmd-code"><code>${esc(EXAM_ADB_CMD_PORTAL)}</code></pre>
-                    <div class="precheck-cmd-hint">${t('No PC? Enable Settings → Security → App Pinning on Android or use Quick Panel above.', 'PC नहीं है? Settings → Security → App Pinning चालू करें या ऊपर क्विक पैनल का उपयोग करें।')}</div>
+                  <div class="precheck-drawer-wrap">
+                    <button type="button" class="precheck-drawer-toggle ${examCmdDrawerOpenPortal ? 'open' : ''}" id="btnPortalToggleCmdDrawer" aria-expanded="${examCmdDrawerOpenPortal ? 'true' : 'false'}">
+                      <span>⌨️ ${t('Show Proctored Lock / ADB Command', 'प्रॉक्टर्ड लॉक / ADB कमांड देखें')}</span>
+                      <span class="precheck-drawer-chev" aria-hidden="true">${examCmdDrawerOpenPortal ? '▴' : '▾'}</span>
+                    </button>
+                    ${examCmdDrawerOpenPortal ? `
+                      <div class="precheck-drawer-panel">
+                        <pre class="precheck-cmd-code"><code>${esc(EXAM_ADB_CMD_PORTAL)}</code></pre>
+                        <div class="precheck-drawer-actions">
+                          <span class="precheck-cmd-hint">${t('Android Tip: Settings → Security → App Pinning', 'सुझाव: Settings → Security → App Pinning')}</span>
+                          <div style="display:flex;align-items:center;gap:6px;flex-shrink:0;">
+                            ${env.isNativeAndroid ? `<button type="button" class="precheck-mini-btn" id="btnPortalAirplaneMode">✈️ ${t('Airplane', 'एयरप्लेन')}</button>` : ''}
+                            <button type="button" class="precheck-copy-btn ${examCmdCopiedPortal ? 'copied' : ''}" id="btnPortalCopyCmd">${examCmdCopiedPortal ? `✓ ${t('Copied', 'कॉपी हुआ')}` : `📋 ${t('Copy', 'कॉपी')}`}</button>
+                          </div>
+                        </div>
+                      </div>
+                    ` : ''}
                   </div>
 
-                  <div class="precheck-proctor-rule"><strong>🛡️ ${t('Anti-Cheat Focus Proctoring:', 'एंटी-चीट फ़ोकस प्रॉक्टरिंग:')}</strong> ${t('Switching apps or leaving the exam screen triggers a warning. On the 3rd switch, the exam auto-submits immediately.', 'ऐप बदलने पर चेतावनी मिलेगी। तीसरी बार स्क्रीन छोड़ने पर परीक्षा स्वतः सबमिट हो जाएगी।')}</div>
+                  <div class="precheck-proctor-note">${t('Anti-cheat focus proctoring is active · Auto-submits on 3rd app switch.', 'एंटी-चीट फ़ोकस प्रॉक्टरिंग सक्रिय · तीसरी बार ऐप बदलने पर स्वतः सबमिट।')}</div>
                 </div>
-                <div class="th-modal-foot">
-                  <button type="button" class="btn btn-primary precheck-primary-cta" id="btnPortalStartLocked">🛡️ ${t('Enable Protections & Start Exam', 'सुरक्षा सक्रिय करें व परीक्षा शुरू करें')}</button>
-                  <div class="precheck-secondary-row">
-                    <button type="button" class="btn btn-sm" id="btnPortalStartWithoutLock" style="flex:1;">${t('Start Without Lock', 'बिना लॉक शुरू करें')}</button>
-                    <button type="button" class="btn btn-sm" id="btnPortalCancelPreExam">${t('Cancel', 'रद्द करें')}</button>
-                  </div>
+
+                <div class="precheck-footer">
+                  <button type="button" class="precheck-primary-cta" id="btnPortalStartLocked">🛡️ ${t('Enable Protections & Start Exam', 'सुरक्षा सक्रिय करें व परीक्षा शुरू करें')}</button>
+                  <button type="button" class="precheck-secondary-text-btn" id="btnPortalStartWithoutLock">${t('Start Without Lock', 'बिना लॉक शुरू करें')}</button>
                 </div>
               </div>
             </div>
@@ -13009,36 +13139,109 @@
         host.innerHTML = html;
 
         // Bind Pre-Exam Protection Dialog events
-        const closePre = function () { pendingExamPortal = null; pendingSprintPortal = null; examOfflineHelpPortal = false; examCmdCopiedPortal = false; renderPortalFeatureOverlays(); };
+        const closePre = function () {
+          pendingExamPortal = null;
+          pendingSprintPortal = null;
+          examOfflineHelpPortal = false;
+          examCmdDrawerOpenPortal = false;
+          examCmdCopiedPortal = false;
+          if (!activeTest && !qrSprint && examLockEnteredPortal) {
+            exitExamLockPortal();
+          }
+          renderPortalFeatureOverlays();
+        };
         const elClosePre = document.getElementById('btnPortalClosePreExam'); if (elClosePre) elClosePre.onclick = closePre;
-        const elCancelPre = document.getElementById('btnPortalCancelPreExam'); if (elCancelPre) elCancelPre.onclick = closePre;
         const elPreBg = document.getElementById('portalPreExamBackdrop'); if (elPreBg) elPreBg.onclick = function (e) { if (e.target === elPreBg) closePre(); };
         const elRecheck = document.getElementById('btnPortalRecheckNet'); if (elRecheck) elRecheck.onclick = function () { examEnvPortal = readExamEnvPortal(); renderPortalFeatureOverlays(); };
-        const elNetPanel = document.getElementById('btnPortalInternetPanel');
-        if (elNetPanel) elNetPanel.onclick = function () {
-          if (window.AndroidBridge && typeof window.AndroidBridge.openInternetConnectivityPanel === 'function') {
-            window.AndroidBridge.openInternetConnectivityPanel();
+        const elTileOffline = document.getElementById('btnPortalTileOffline');
+        if (elTileOffline) elTileOffline.onclick = function () {
+          if (examEnvPortal.isOnline) {
+            if (window.AndroidBridge && typeof window.AndroidBridge.openInternetConnectivityPanel === 'function') {
+              window.AndroidBridge.openInternetConnectivityPanel();
+              return;
+            }
+            if (window.AndroidBridge && typeof window.AndroidBridge.openAirplaneModeSettings === 'function') {
+              window.AndroidBridge.openAirplaneModeSettings();
+              return;
+            }
+            examOfflineHelpPortal = !examOfflineHelpPortal;
           } else {
-            examOfflineHelpPortal = true;
-            renderPortalFeatureOverlays();
+            examOfflineHelpPortal = false;
           }
+          examEnvPortal = readExamEnvPortal();
+          renderPortalFeatureOverlays();
         };
+        const elTileDnd = document.getElementById('btnPortalTileDnd');
+        if (elTileDnd) elTileDnd.onclick = function () {
+          if (examEnvPortal.isNativeAndroid) {
+            if (!examEnvPortal.dndActive && (!examEnvPortal.dndGranted || !examLockDndPortal)) {
+              examLockDndPortal = true;
+              if (window.AndroidBridge && typeof window.AndroidBridge.enableDndNow === 'function') {
+                window.AndroidBridge.enableDndNow();
+                examEnvPortal = readExamEnvPortal();
+                renderPortalFeatureOverlays();
+                return;
+              }
+              if (window.AndroidBridge && typeof window.AndroidBridge.openDndPermissionSettings === 'function') {
+                window.AndroidBridge.openDndPermissionSettings();
+                return;
+              }
+            } else {
+              examLockDndPortal = !examLockDndPortal;
+            }
+          } else {
+            examLockDndPortal = !examLockDndPortal;
+          }
+          renderPortalFeatureOverlays();
+        };
+        const elTilePin = document.getElementById('btnPortalTilePin');
+        if (elTilePin) elTilePin.onclick = function () {
+          examLockPinningPortal = !examLockPinningPortal;
+          if (window.AndroidBridge && typeof window.AndroidBridge.enterExamLockMode === 'function') {
+            try {
+              if (examLockPinningPortal) {
+                window.AndroidBridge.enterExamLockMode(true, Boolean(examLockDndPortal));
+                examLockEnteredPortal = true;
+              } else if (examEnvPortal.screenPinned && typeof window.AndroidBridge.exitExamLockMode === 'function') {
+                window.AndroidBridge.exitExamLockMode();
+                examLockEnteredPortal = false;
+              }
+            } catch (_e) {}
+            examEnvPortal = readExamEnvPortal();
+          }
+          renderPortalFeatureOverlays();
+        };
+        const elTileImm = document.getElementById('btnPortalTileImmersive');
+        if (elTileImm) elTileImm.onclick = function () {
+          examLockImmersivePortal = !examLockImmersivePortal;
+          if (window.AndroidBridge && typeof window.AndroidBridge.enterExamLockMode === 'function') {
+            try {
+              if (examLockImmersivePortal) {
+                window.AndroidBridge.enterExamLockMode(Boolean(examLockPinningPortal), Boolean(examLockDndPortal));
+                examLockEnteredPortal = true;
+              } else if (examEnvPortal.fullscreenActive && typeof window.AndroidBridge.exitExamLockMode === 'function') {
+                window.AndroidBridge.exitExamLockMode();
+                examLockEnteredPortal = false;
+              }
+            } catch (_e) {}
+            examEnvPortal = readExamEnvPortal();
+          } else {
+            try {
+              if (examLockImmersivePortal && document.documentElement && document.documentElement.requestFullscreen && !document.fullscreenElement) {
+                document.documentElement.requestFullscreen().then(function () { examEnvPortal = readExamEnvPortal(); renderPortalFeatureOverlays(); }).catch(function () {});
+              } else if (!examLockImmersivePortal && document.fullscreenElement && document.exitFullscreen) {
+                document.exitFullscreen().then(function () { examEnvPortal = readExamEnvPortal(); renderPortalFeatureOverlays(); }).catch(function () {});
+              }
+            } catch (_e) {}
+          }
+          renderPortalFeatureOverlays();
+        };
+        const elToggleDrawer = document.getElementById('btnPortalToggleCmdDrawer');
+        if (elToggleDrawer) elToggleDrawer.onclick = function () { examCmdDrawerOpenPortal = !examCmdDrawerOpenPortal; renderPortalFeatureOverlays(); };
         const elAir = document.getElementById('btnPortalAirplaneMode');
         if (elAir) elAir.onclick = function () {
           if (window.AndroidBridge && typeof window.AndroidBridge.openAirplaneModeSettings === 'function') {
             window.AndroidBridge.openAirplaneModeSettings();
-          } else {
-            examOfflineHelpPortal = true;
-            renderPortalFeatureOverlays();
-          }
-        };
-        const elDndNow = document.getElementById('btnPortalEnableDnd');
-        if (elDndNow) elDndNow.onclick = function () {
-          examLockDndPortal = true;
-          if (window.AndroidBridge && typeof window.AndroidBridge.enableDndNow === 'function') {
-            window.AndroidBridge.enableDndNow();
-          } else if (window.AndroidBridge && typeof window.AndroidBridge.openDndPermissionSettings === 'function') {
-            window.AndroidBridge.openDndPermissionSettings();
           } else {
             examOfflineHelpPortal = true;
             renderPortalFeatureOverlays();
@@ -13061,8 +13264,6 @@
             navigator.clipboard.writeText(EXAM_ADB_CMD_PORTAL).then(markOk).catch(fallbackCopy);
           } else { fallbackCopy(); }
         };
-        const elChkPin = document.getElementById('chkPortalPinning'); if (elChkPin) elChkPin.onchange = function () { examLockPinningPortal = Boolean(this.checked); renderPortalFeatureOverlays(); };
-        const elChkDnd = document.getElementById('chkPortalDnd'); if (elChkDnd) elChkDnd.onchange = function () { examLockDndPortal = Boolean(this.checked); renderPortalFeatureOverlays(); };
         const elStartLocked = document.getElementById('btnPortalStartLocked'); if (elStartLocked) elStartLocked.onclick = function () { confirmLaunchPendingExamPortal(true); };
         const elStartNoLock = document.getElementById('btnPortalStartWithoutLock'); if (elStartNoLock) elStartNoLock.onclick = function () { confirmLaunchPendingExamPortal(false); };
 
@@ -14366,7 +14567,7 @@
           tiles += `<button type="button" class="cbt-tile st-${st} ${isCur ? 'is-current' : ''}" data-pal-jump="${palSec}:${i}" aria-label="Q${i + 1} ${st}">${i + 1}${st === 'answered-marked' ? '<span class="cbt-tile-check">✓</span>' : ''}</button>`;
         }
         return `
-          <div class="cbt-palette-backdrop" id="cbtPaletteBackdrop">
+          <div class="cbt-palette-backdrop" id="cbtPaletteBackdrop" data-exam-theme="${cbtExamThemePortal}">
             <aside class="cbt-palette-drawer" role="dialog" aria-label="Question Palette">
               <div class="cbt-palette-head">
                 <div>
@@ -14402,7 +14603,7 @@
         if (cur.shortQuestions.length) rows.push({ label: t('Sec B (2M Short)', 'खंड B (2 अंक लघु)'), c: getCbtSectionCountsPortal(cur, 'B') });
         if (cur.longQuestions.length) rows.push({ label: t('Sec C (5M Long)', 'खंड C (5 अंक दीर्घ)'), c: getCbtSectionCountsPortal(cur, 'C') });
         return `
-          <div class="cbt-submit-modal-backdrop" id="cbtSubmitBackdrop">
+          <div class="cbt-submit-modal-backdrop" id="cbtSubmitBackdrop" data-exam-theme="${cbtExamThemePortal}">
             <div class="cbt-submit-modal" role="dialog" aria-label="Confirm Exam Submission">
               <div style="font-size:15.5px;font-weight:900;">✓ ${t('Submit Exam for AI Evaluation?', 'AI मूल्यांकन के लिए परीक्षा सबमिट करें?')}</div>
               <div style="font-size:12px;color:var(--muted);margin-top:4px;">${t('All MCQ and written/scanned/dictated subjective answers will be automatically graded against NCERT marking keys.', 'सभी वस्तुनिष्ठ और लिखित/स्कैन/बोलकर लिखे दीर्घ उत्तरों का NCERT अंकन कुंजी से स्वतः मूल्यांकन होगा।')}</div>
@@ -14767,8 +14968,9 @@
           `;
         }
 
+        const isExamDarkPortal = cbtExamThemePortal === 'dark';
         const html = `
-          <div class="cbt-exam-shell">
+          <div class="cbt-exam-shell" data-exam-theme="${cbtExamThemePortal}">
             <header class="cbt-exam-header">
               <div class="cbt-header-top">
                 <div class="cbt-header-title-wrap">
@@ -14784,6 +14986,7 @@
                     </div>
                   ` : ''}
                   <span id="liveTimerDisplay" class="cbt-timer-pill ${isTimed && timerSec <= 300 ? 'low' : ''}">⏱ ${formatTime(timerSec)}</span>
+                  <button type="button" class="cbt-theme-toggle-pill ${isExamDarkPortal ? 'is-dark' : 'is-light'}" id="btnToggleCbtExamTheme" aria-pressed="${isExamDarkPortal ? 'true' : 'false'}" aria-label="${isExamDarkPortal ? t('Switch to White Exam Paper Theme', 'श्वेत परीक्षा पेपर थीम पर बदलें') : t('Switch to Dark AMOLED Exam Theme', 'डार्क AMOLED परीक्षा थीम पर बदलें')}" title="${isExamDarkPortal ? t('Switch to White Exam Paper', 'व्हाइट पेपर मोड पर बदलें') : t('Switch to Dark AMOLED Mode', 'डार्क AMOLED मोड पर बदलें')}"><span class="cbt-theme-ico" aria-hidden="true">${isExamDarkPortal ? '☀️' : '🌙'}</span><span class="cbt-theme-lbl">${isExamDarkPortal ? t('White', 'श्वेत') : t('Dark', 'डार्क')}</span></button>
                   <button type="button" class="cbt-palette-btn" id="btnOpenCbtPalette" aria-label="Open Question Palette">⊞ ${t('Palette', 'पैलेट')}</button>
                   <button type="button" class="cbt-submit-hdr-btn" id="btnOpenSubmitConfirm">✓ ${t('Submit', 'सबमिट')}</button>
                 </div>
@@ -14886,6 +15089,13 @@
               window.scrollTo(0, 0);
             };
           });
+
+          const toggleExamTheme = document.getElementById('btnToggleCbtExamTheme');
+          if (toggleExamTheme) toggleExamTheme.onclick = function () {
+            const nextTheme = cbtExamThemePortal === 'dark' ? 'light' : 'dark';
+            saveCbtExamThemePortal(nextTheme);
+            applyCbtExamThemePortalInPlace(nextTheme);
+          };
 
           const openPal = document.getElementById('btnOpenCbtPalette');
           if (openPal) openPal.onclick = function () { cbtPaletteSec = activeSection; cbtPaletteOpen = true; renderLiveCbt(); };

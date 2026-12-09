@@ -1694,6 +1694,54 @@ function applyDocumentTheme(mode: ThemeMode, accentHex = '', uiScale = 1): void 
   root.style.fontSize = `${Math.round(16 * safeScale * 100) / 100}px`;
 }
 
+const CBT_EXAM_THEME_KEY = 'bseb_cbt_exam_theme_v1';
+
+function loadCbtExamTheme(): 'light' | 'dark' {
+  try {
+    const saved = localStorage.getItem(CBT_EXAM_THEME_KEY);
+    if (saved === 'light' || saved === 'dark') return saved;
+  } catch {
+    // ignore storage errors
+  }
+  const docTheme = typeof document !== 'undefined' ? document.documentElement.getAttribute('data-theme') || '' : '';
+  return ['amoled', 'dark', 'navy', 'forest', 'high-contrast'].includes(docTheme) ? 'dark' : 'light';
+}
+
+function saveCbtExamTheme(mode: 'light' | 'dark'): void {
+  try {
+    localStorage.setItem(CBT_EXAM_THEME_KEY, mode);
+  } catch {
+    // ignore storage errors
+  }
+}
+
+function applyCbtExamThemeInPlace(mode: 'light' | 'dark'): void {
+  if (typeof document === 'undefined') return;
+  document.body.setAttribute('data-exam-theme', mode);
+  document.querySelectorAll<HTMLElement>('.cbt-exam-shell, .cbt-palette-backdrop, .cbt-submit-modal-backdrop').forEach((el) => {
+    el.setAttribute('data-exam-theme', mode);
+  });
+  const btn = document.getElementById('btnToggleCbtExamTheme');
+  if (btn) {
+    const isDark = mode === 'dark';
+    btn.classList.toggle('is-dark', isDark);
+    btn.classList.toggle('is-light', !isDark);
+    btn.setAttribute('aria-pressed', isDark ? 'true' : 'false');
+    btn.setAttribute(
+      'title',
+      isDark ? ui('Switch to White Exam Paper', 'व्हाइट पेपर मोड पर बदलें') : ui('Switch to Dark AMOLED Exam Mode', 'डार्क AMOLED मोड पर बदलें'),
+    );
+    btn.setAttribute(
+      'aria-label',
+      isDark ? ui('Switch to White Exam Paper Theme', 'श्वेत परीक्षा पेपर थीम पर बदलें') : ui('Switch to Dark AMOLED Exam Theme', 'डार्क AMOLED परीक्षा थीम पर बदलें'),
+    );
+    const ico = btn.querySelector('.cbt-theme-ico');
+    const lbl = btn.querySelector('.cbt-theme-lbl');
+    if (ico) ico.textContent = isDark ? '☀️' : '🌙';
+    if (lbl) lbl.textContent = isDark ? ui('White', 'श्वेत') : ui('Dark', 'डार्क');
+  }
+}
+
 const initialSettings = loadSettings();
 applyDocumentTheme(initialSettings.themeMode, initialSettings.accentColor, initialSettings.uiScale);
 
@@ -2036,6 +2084,7 @@ const state = {
   cbtChoiceNotice: '',
   cbtPaletteOpen: false,
   cbtPaletteSec: 'A' as 'A' | 'B' | 'C',
+  cbtExamTheme: loadCbtExamTheme() as 'light' | 'dark',
   cbtSubmitConfirmOpen: false,
   cbtReviewFilter: 'all' as 'all' | 'wrong' | 'correct' | 'subjective' | 'unattempted',
   cbtVoiceActiveKey: '',
@@ -2049,6 +2098,7 @@ const state = {
   pendingExamSession: null as ActiveTestSession | null,
   pendingSprintLaunch: null as { subjectId: string; chapterIds: number[]; title: string } | null,
   examLockPinning: true,
+  examLockImmersive: true,
   examLockDnd: true,
   examEnvStatus: {
     isOnline: typeof navigator !== 'undefined' ? navigator.onLine : false,
@@ -2061,6 +2111,7 @@ const state = {
     isNativeAndroid: false,
   } as ExamEnvironmentStatus,
   examOfflineHelpVisible: false,
+  examCmdDrawerOpen: false,
   examCommandCopied: false,
 
   // Test History & Performance Analytics Hub
@@ -8146,13 +8197,13 @@ function readExamEnvironmentStatus(): ExamEnvironmentStatus {
   return fallback;
 }
 
-function enterExamLockShield(enablePinning: boolean, enableDnd: boolean): void {
+function enterExamLockShield(enablePinning: boolean, enableDnd: boolean, enableImmersive = true): void {
   examLockCurrentlyEntered = true;
   try {
     const bridge = getNativeBridge();
     if (bridge?.enterExamLockMode) {
       bridge.enterExamLockMode(enablePinning, enableDnd);
-    } else if (enablePinning && document.documentElement?.requestFullscreen && !document.fullscreenElement) {
+    } else if ((enableImmersive || enablePinning) && document.documentElement?.requestFullscreen && !document.fullscreenElement) {
       void document.documentElement.requestFullscreen().catch(() => {
         // ignore gesture/iframe fullscreen rejection
       });
@@ -8232,6 +8283,7 @@ function recordExamFocusViolation(reason = 'focus_lost'): void {
 function requestLaunchExamSession(session: ActiveTestSession, bypassPreCheck = false): void {
   state.examEnvStatus = readExamEnvironmentStatus();
   state.examOfflineHelpVisible = false;
+  state.examCmdDrawerOpen = false;
   state.examCommandCopied = false;
   state.pendingSprintLaunch = null;
   if (bypassPreCheck) {
@@ -8251,6 +8303,7 @@ function requestLaunchExamSession(session: ActiveTestSession, bypassPreCheck = f
 function requestLaunchSprintWithShield(subjectId: string, chapterIds: number[]): void {
   state.examEnvStatus = readExamEnvironmentStatus();
   state.examOfflineHelpVisible = false;
+  state.examCmdDrawerOpen = false;
   state.examCommandCopied = false;
   state.pendingExamSession = null;
   const sub = state.subjectsIndex.find((x) => x.id === subjectId);
@@ -8271,10 +8324,13 @@ function confirmLaunchPendingExam(withLock = true): void {
     const sprintReq = state.pendingSprintLaunch;
     state.pendingSprintLaunch = null;
     state.examOfflineHelpVisible = false;
+    state.examCmdDrawerOpen = false;
     state.examCommandCopied = false;
     if (withLock) {
       lastExamFocusViolationMs = Date.now();
-      enterExamLockShield(state.examLockPinning, state.examLockDnd);
+      enterExamLockShield(state.examLockPinning, state.examLockDnd, state.examLockImmersive);
+    } else if (examLockCurrentlyEntered) {
+      exitExamLockShield();
     }
     void startWebRapidFireSprint(sprintReq.subjectId, sprintReq.chapterIds);
     return;
@@ -8283,20 +8339,24 @@ function confirmLaunchPendingExam(withLock = true): void {
   const session = state.pendingExamSession;
   if (!session) return;
   const usePin = withLock && state.examLockPinning;
+  const useImmersive = withLock && (state.examLockImmersive || state.examLockPinning);
   const useDnd = withLock && state.examLockDnd;
   session.focusSwitches = 0;
   session.maxFocusWarnings = 3;
   session.wasOffline = !env.isOnline;
-  session.examLocked = usePin;
+  session.examLocked = usePin || useImmersive;
   session.dndEnabled = useDnd;
   session.autoSubmittedByProctor = false;
   session.proctorNotice = '';
   state.pendingExamSession = null;
   state.examOfflineHelpVisible = false;
+  state.examCmdDrawerOpen = false;
   state.examCommandCopied = false;
   lastExamFocusViolationMs = Date.now(); // short grace window during transition into fullscreen/pinning
-  if (withLock) {
-    enterExamLockShield(usePin, useDnd);
+  if (withLock && (usePin || useImmersive || useDnd)) {
+    enterExamLockShield(usePin, useDnd, useImmersive);
+  } else if (!withLock && examLockCurrentlyEntered) {
+    exitExamLockShield();
   }
   launchSession(session);
 }
@@ -10135,8 +10195,11 @@ function renderActiveCbtFullscreenHtml(t: ActiveTestSession): string {
       ? ui('Next Section →', 'अगला खंड →')
       : ui('Save & Next →', 'सहेजें व अगला →');
 
+  const examTheme = state.cbtExamTheme === 'dark' ? 'dark' : 'light';
+  const isExamDark = examTheme === 'dark';
+
   return `
-    <div class="cbt-exam-shell">
+    <div class="cbt-exam-shell" data-exam-theme="${examTheme}">
       <header class="cbt-exam-header no-print">
         <div class="cbt-header-top">
           <div class="cbt-exam-title-wrap">
@@ -10160,6 +10223,17 @@ function renderActiveCbtFullscreenHtml(t: ActiveTestSession): string {
                 : ''
             }
             <span id="webLiveTimer" class="timer-pill cbt-timer ${timerLow ? 'low' : ''}">⏱ ${timerStr}</span>
+            <button
+              type="button"
+              class="cbt-theme-toggle-pill ${isExamDark ? 'is-dark' : 'is-light'}"
+              id="btnToggleCbtExamTheme"
+              aria-pressed="${isExamDark ? 'true' : 'false'}"
+              aria-label="${isExamDark ? ui('Switch to White Exam Paper Theme', 'श्वेत परीक्षा पेपर थीम पर बदलें') : ui('Switch to Dark AMOLED Exam Theme', 'डार्क AMOLED परीक्षा थीम पर बदलें')}"
+              title="${isExamDark ? ui('Switch to White Exam Paper', 'व्हाइट पेपर मोड पर बदलें') : ui('Switch to Dark AMOLED Exam Mode', 'डार्क AMOLED मोड पर बदलें')}"
+            >
+              <span class="cbt-theme-ico" aria-hidden="true">${isExamDark ? '☀️' : '🌙'}</span>
+              <span class="cbt-theme-lbl">${isExamDark ? ui('White', 'श्वेत') : ui('Dark', 'डार्क')}</span>
+            </button>
             <button type="button" class="cbt-palette-trigger" id="btnToggleCbtPalette" aria-label="${ui('Open Question Palette', 'प्रश्न पैलेट खोलें')}" title="${ui('Question Palette', 'प्रश्न पैलेट')}">
               <span class="cbt-palette-ico">⊞</span>
               <span class="cbt-palette-count">${totalAttemptedAll}/${totalQuestionsAll}</span>
@@ -13672,155 +13746,118 @@ function renderPreExamIntegrityModalHtml(): string {
       : ui('Untimed', 'असीमित')
     : '5 min';
 
-  const netTone = env.isOnline ? 'warn' : 'ok';
-  const netVal = env.isOnline
-    ? ui(`Online ⚠️ (${env.networkType})`, `ऑनलाइन ⚠️ (${env.networkType})`)
-    : ui('Offline ✓', 'ऑफ़लाइन ✓');
+  const readyLabel = ui('✓ Ready', '✓ तैयार');
+  const tapLabel = ui('Tap to Set', 'सेट करें');
 
-  const fsTone = env.fullscreenActive || state.examLockPinning ? 'ok' : 'muted';
-  const fsVal = env.fullscreenActive
-    ? ui('Immersive Active ✓', 'फ़ुलस्क्रीन सक्रिय ✓')
-    : state.examLockPinning
-      ? ui('Auto-Hide Armed ✓', 'ऑटो-हाइड तैयार ✓')
-      : ui('Standard View', 'सामान्य व्यू');
-
-  const dndTone = env.dndActive || (env.dndGranted && state.examLockDnd) ? 'ok' : state.examLockDnd ? 'warn' : 'muted';
-  const dndVal = env.dndActive
-    ? ui('Muted Active ✓', 'DND सक्रिय ✓')
-    : env.dndGranted
-      ? state.examLockDnd
-        ? ui('Ready on Start ✓', 'शुरू पर सक्रिय ✓')
-        : ui('Allowed (Off)', 'अनुमति प्राप्त')
-      : env.isNativeAndroid
-        ? ui('Permission Needed', 'अनुमति आवश्यक')
-        : ui('Manual / Phone DND', 'फ़ोन DND उपयोग करें');
-
-  const pinTone = env.screenPinned || state.examLockPinning ? 'ok' : 'muted';
-  const pinVal = env.screenPinned
-    ? ui('App Pinned ✓', 'ऐप लॉक सक्रिय ✓')
-    : state.examLockPinning
-      ? ui('Lock Armed ✓', 'लॉक तैयार ✓')
-      : ui('Off', 'बंद');
+  const offlineReady = !env.isOnline;
+  const dndReady = env.dndActive || (state.examLockDnd && (env.dndGranted || !env.isNativeAndroid));
+  const pinReady = env.screenPinned || state.examLockPinning;
+  const immersiveReady = env.fullscreenActive || state.examLockImmersive;
 
   return `
-    <div class="modal-backdrop open no-print" id="examPreCheckBackdrop" role="dialog" aria-modal="true" aria-label="${ui('Exam Protection & Lock Shield', 'परीक्षा सुरक्षा व लॉक शील्ड')}">
+    <div class="modal-backdrop open exam-precheck-backdrop no-print" id="examPreCheckBackdrop" role="dialog" aria-modal="true" aria-label="${ui('Exam Protection & Lock Shield', 'परीक्षा सुरक्षा व लॉक शील्ड')}">
       <div class="modal-sheet exam-precheck-modal">
-        <div class="modal-head">
-          <div style="min-width:0;flex:1;">
-            <div class="modal-title">🛡️ ${ui('Exam Protection & Lock Shield', 'परीक्षा सुरक्षा व लॉक शील्ड')}</div>
-            <div class="modal-sub">${esc(examTitle)} · ${totalQ} Q · ${durationLabel}</div>
+        <div class="precheck-header">
+          <div class="precheck-shield-badge" aria-hidden="true">🛡️</div>
+          <div class="precheck-header-copy">
+            <h2 class="precheck-title">${ui('Exam Protection & Lock Shield', 'परीक्षा सुरक्षा व लॉक शील्ड')}</h2>
+            <p class="precheck-subtitle">${esc(examTitle)} · ${totalQ} Q · ${durationLabel}</p>
           </div>
-          <div style="display:flex;align-items:center;gap:6px;flex-shrink:0;">
-            <button type="button" class="btn btn-sm" id="btnPreExamRecheckNet" title="${ui('Refresh Environment Check', 'पर्यावरण पुनः जांचें')}">↻</button>
-            <button type="button" class="modal-close" id="btnClosePreExamCheck" aria-label="Close">✕</button>
-          </div>
+          <button type="button" class="precheck-close-btn" id="btnClosePreExamCheck" aria-label="${ui('Close', 'बंद करें')}">✕</button>
         </div>
 
-        <div class="modal-body exam-precheck-body">
-          <div class="precheck-env-grid" aria-label="${ui('Live Environment Status', 'लाइव पर्यावरण स्थिति')}">
-            <div class="precheck-env-tile ${netTone}">
-              <span class="precheck-env-k">${ui('Internet Status', 'इंटरनेट स्थिति')}</span>
-              <strong class="precheck-env-v">${netVal}</strong>
-            </div>
-            <div class="precheck-env-tile ${fsTone}">
-              <span class="precheck-env-k">${ui('Fullscreen & System Bars', 'फ़ुलस्क्रीन व सिस्टम बार')}</span>
-              <strong class="precheck-env-v">${fsVal}</strong>
-            </div>
-            <div class="precheck-env-tile ${dndTone}">
-              <span class="precheck-env-k">${ui('Do Not Disturb (DND)', 'डू-नॉट-डिस्टर्ब (DND)')}</span>
-              <strong class="precheck-env-v">${dndVal}</strong>
-            </div>
-            <div class="precheck-env-tile ${pinTone}">
-              <span class="precheck-env-k">${ui('Screen Pinning (App Lock)', 'स्क्रीन पिनिंग (ऐप लॉक)')}</span>
-              <strong class="precheck-env-v">${pinVal}</strong>
-            </div>
+        <div class="exam-precheck-body">
+          <div class="precheck-grid-2x2" role="group" aria-label="${ui('Protection Controls', 'सुरक्षा नियंत्रण')}">
+            <button type="button" class="precheck-tile-btn ${offlineReady ? 'is-ready' : 'is-pending'}" id="btnPreExamTileOffline">
+              <div class="precheck-tile-top">
+                <span class="precheck-tile-ico" aria-hidden="true">📶</span>
+                <span class="precheck-tile-state ${offlineReady ? 'ready' : 'pending'}">${offlineReady ? readyLabel : tapLabel}</span>
+              </div>
+              <div class="precheck-tile-title">${ui('Offline Mode', 'ऑफ़लाइन मोड')}</div>
+              <div class="precheck-tile-meta">${offlineReady ? ui('Airplane / Offline', 'ऑफ़लाइन सुरक्षित') : ui('Pause Wi-Fi & Data', 'इंटरनेट बंद करें')}</div>
+            </button>
+
+            <button type="button" class="precheck-tile-btn ${dndReady ? 'is-ready' : 'is-pending'}" id="btnPreExamTileDnd">
+              <div class="precheck-tile-top">
+                <span class="precheck-tile-ico" aria-hidden="true">🔕</span>
+                <span class="precheck-tile-state ${dndReady ? 'ready' : 'pending'}">${dndReady ? readyLabel : tapLabel}</span>
+              </div>
+              <div class="precheck-tile-title">${ui('Mute Alerts', 'अलर्ट म्यूट करें')}</div>
+              <div class="precheck-tile-meta">${dndReady ? ui('Do Not Disturb On', 'DND सक्रिय') : ui('Silence Popups', 'नोटिफिकेशन रोकें')}</div>
+            </button>
+
+            <button type="button" class="precheck-tile-btn ${pinReady ? 'is-ready' : 'is-pending'}" id="btnPreExamTilePin">
+              <div class="precheck-tile-top">
+                <span class="precheck-tile-ico" aria-hidden="true">🔒</span>
+                <span class="precheck-tile-state ${pinReady ? 'ready' : 'pending'}">${pinReady ? readyLabel : tapLabel}</span>
+              </div>
+              <div class="precheck-tile-title">${ui('App Screen Pin', 'ऐप स्क्रीन पिन')}</div>
+              <div class="precheck-tile-meta">${pinReady ? ui('Screen Lock Armed', 'स्क्रीन लॉक तैयार') : ui('Lock to Exam App', 'ऐप लॉक चालू करें')}</div>
+            </button>
+
+            <button type="button" class="precheck-tile-btn ${immersiveReady ? 'is-ready' : 'is-pending'}" id="btnPreExamTileImmersive">
+              <div class="precheck-tile-top">
+                <span class="precheck-tile-ico" aria-hidden="true">🖥️</span>
+                <span class="precheck-tile-state ${immersiveReady ? 'ready' : 'pending'}">${immersiveReady ? readyLabel : tapLabel}</span>
+              </div>
+              <div class="precheck-tile-title">${ui('Immersive View', 'फ़ुलस्क्रीन व्यू')}</div>
+              <div class="precheck-tile-meta">${immersiveReady ? ui('System Bars Hidden', 'सिस्टम बार छिपे') : ui('Hide Status & Nav', 'बार छिपाएँ')}</div>
+            </button>
           </div>
 
-          <div class="precheck-quick-actions">
-            <button type="button" class="btn btn-sm precheck-action-btn ${env.isOnline ? 'warn' : ''}" id="btnPreExamInternetPanel">
-              📶 ${ui('Turn Off Internet / Quick Panel', 'इंटरनेट बंद करें / क्विक पैनल')}
-            </button>
-            ${
-              env.isNativeAndroid
-                ? `<button type="button" class="btn btn-sm precheck-action-btn" id="btnPreExamAirplaneMode">
-                     ✈️ ${ui('Airplane Mode', 'एयरप्लेन मोड')}
-                   </button>`
-                : ''
-            }
-            <button type="button" class="btn btn-sm precheck-action-btn" id="btnPreExamEnableDndNow">
-              🔕 ${env.dndActive ? ui('DND Muted ✓', 'DND चालू ✓') : ui('Mute Notifications (DND)', 'नोटिफिकेशन म्यूट (DND)')}
-            </button>
-          </div>
           ${
             state.examOfflineHelpVisible
               ? `<div class="precheck-web-guide">
-                   ${ui(
-                     'Quick Tip: Swipe down the status bar and turn on Airplane Mode (or disable Wi-Fi & Mobile Data) + Do Not Disturb, then tap ↻. All tests run 100% offline.',
-                     'सुझाव: स्टेटस बार नीचे खींचकर एयरप्लेन मोड (या Wi-Fi/डेटा बंद) और DND चालू करें, फिर ↻ दबाएँ। सभी टेस्ट 100% ऑफ़लाइन चलते हैं।',
-                   )}
+                   <span>${ui(
+                     'Swipe down your status bar to enable Airplane Mode or turn off Wi-Fi/Data. Exams work 100% offline.',
+                     'स्टेटस बार नीचे खींचकर एयरप्लेन मोड या Wi-Fi/डेटा बंद करें। सभी परीक्षाएँ 100% ऑफ़लाइन चलती हैं।',
+                   )}</span>
+                   <button type="button" class="precheck-recheck-link" id="btnPreExamRecheckNet">↻ ${ui('Recheck', 'पुनः जांचें')}</button>
                  </div>`
               : ''
           }
 
-          <div class="precheck-toggle-list">
-            <label class="precheck-toggle-row">
-              <div style="min-width:0;flex:1;">
-                <div class="precheck-toggle-title">🔒 ${ui('Lock Screen & Hide System Bars', 'स्क्रीन लॉक करें व सिस्टम बार छिपाएँ')}</div>
-                <div class="precheck-toggle-sub">${ui('Enables Android Screen Pinning (startLockTask) & Immersive Fullscreen hiding notification & nav bars.', 'सबमिट करने तक Android स्क्रीन पिनिंग व फ़ुलस्क्रीन मोड (नोटिफिकेशन व नेव बार छिपाकर) सक्रिय करता है।')}</div>
-              </div>
-              <span class="toggle-switch">
-                <input type="checkbox" id="chkPreExamPinning" ${state.examLockPinning ? 'checked' : ''} />
-                <span class="toggle-slider"></span>
-              </span>
-            </label>
-
-            <label class="precheck-toggle-row">
-              <div style="min-width:0;flex:1;">
-                <div class="precheck-toggle-title">🔕 ${ui('Mute Notifications (DND)', 'नोटिफिकेशन म्यूट करें (DND)')}</div>
-                <div class="precheck-toggle-sub">
-                  ${ui('Automatically silences calls/popups during the exam and restores settings after submit.', 'परीक्षा के दौरान नोटिफिकेशन शांत करता है और सबमिट पर स्वतः बहाल करता है।')}
-                </div>
-              </div>
-              <span class="toggle-switch">
-                <input type="checkbox" id="chkPreExamDnd" ${state.examLockDnd ? 'checked' : ''} />
-                <span class="toggle-slider"></span>
-              </span>
-            </label>
+          <div class="precheck-drawer-wrap">
+            <button type="button" class="precheck-drawer-toggle ${state.examCmdDrawerOpen ? 'open' : ''}" id="btnToggleExamCmdDrawer" aria-expanded="${state.examCmdDrawerOpen ? 'true' : 'false'}">
+              <span>⌨️ ${ui('Show Proctored Lock / ADB Command', 'प्रॉक्टर्ड लॉक / ADB कमांड देखें')}</span>
+              <span class="precheck-drawer-chev" aria-hidden="true">${state.examCmdDrawerOpen ? '▴' : '▾'}</span>
+            </button>
+            ${
+              state.examCmdDrawerOpen
+                ? `<div class="precheck-drawer-panel">
+                     <div class="precheck-cmd-code-wrap">
+                       <pre class="precheck-cmd-code"><code>${esc(EXAM_ADB_PROTECTION_COMMAND)}</code></pre>
+                     </div>
+                     <div class="precheck-drawer-actions">
+                       <span class="precheck-cmd-hint">${ui('Android Tip: Settings → Security → App Pinning', 'सुझाव: Settings → Security → App Pinning')}</span>
+                       <div style="display:flex;align-items:center;gap:6px;flex-shrink:0;">
+                         ${
+                           env.isNativeAndroid
+                             ? `<button type="button" class="precheck-mini-btn" id="btnPreExamAirplaneMode">✈️ ${ui('Airplane', 'एयरप्लेन')}</button>`
+                             : ''
+                         }
+                         <button type="button" class="precheck-copy-btn ${state.examCommandCopied ? 'copied' : ''}" id="btnCopyExamLockCmd">
+                           ${state.examCommandCopied ? `✓ ${ui('Copied', 'कॉपी हुआ')}` : `📋 ${ui('Copy', 'कॉपी')}`}
+                         </button>
+                       </div>
+                     </div>
+                   </div>`
+                : ''
+            }
           </div>
 
-          <div class="precheck-cmd-box">
-            <div class="precheck-cmd-head">
-              <span class="precheck-cmd-title">⌨️ ${ui('Strict Proctored Lock Command (ADB / Android)', 'सख्त परीक्षा लॉक कमांड (ADB / Android)')}</span>
-              <button type="button" class="btn btn-sm precheck-copy-btn ${state.examCommandCopied ? 'copied' : ''}" id="btnCopyExamLockCmd">
-                ${state.examCommandCopied ? `✓ ${ui('Copied', 'कॉपी हुआ')}` : `📋 ${ui('Copy Command', 'कमांड कॉपी करें')}`}
-              </button>
-            </div>
-            <pre class="precheck-cmd-code"><code>${esc(EXAM_ADB_PROTECTION_COMMAND)}</code></pre>
-            <div class="precheck-cmd-hint">
-              ${ui(
-                'No PC? Enable Settings → Security → App Pinning on Android, or use the Quick Panel button above before tapping Start.',
-                'PC नहीं है? Android में Settings → Security → App Pinning चालू करें या ऊपर क्विक पैनल से इंटरनेट बंद करें।',
-              )}
-            </div>
-          </div>
-
-          <div class="precheck-proctor-rule">
-            <strong>🛡️ ${ui('Anti-Cheat Focus Proctoring:', 'एंटी-चीट फ़ोकस प्रॉक्टरिंग:')}</strong>
-            ${ui(
-              'Leaving the exam screen or switching apps triggers a warning. On the 3rd switch, the exam auto-submits immediately.',
-              'परीक्षा स्क्रीन छोड़ने या ऐप बदलने पर चेतावनी मिलेगी। तीसरी बार बदलने पर परीक्षा स्वतः सबमिट हो जाएगी।',
-            )}
+          <div class="precheck-proctor-note">
+            ${ui('Anti-cheat focus proctoring is active · Auto-submits on 3rd app switch.', 'एंटी-चीट फ़ोकस प्रॉक्टरिंग सक्रिय · तीसरी बार ऐप बदलने पर स्वतः सबमिट।')}
           </div>
         </div>
 
-        <div class="modal-foot precheck-foot-col">
-          <button type="button" class="btn btn-primary precheck-primary-cta" id="btnStartLockedExam">
+        <div class="precheck-footer">
+          <button type="button" class="precheck-primary-cta" id="btnStartLockedExam">
             🛡️ ${ui('Enable Protections & Start Exam', 'सुरक्षा सक्रिय करें व परीक्षा शुरू करें')}
           </button>
-          <div class="precheck-secondary-row">
-            <button type="button" class="btn btn-sm" id="btnStartWithoutLock" style="flex:1;">${ui('Start Without Lock', 'बिना लॉक शुरू करें')}</button>
-            <button type="button" class="btn btn-sm" id="btnCancelPreExam">${ui('Cancel', 'रद्द करें')}</button>
-          </div>
+          <button type="button" class="precheck-secondary-text-btn" id="btnStartWithoutLock">
+            ${ui('Start Without Lock', 'बिना लॉक शुरू करें')}
+          </button>
         </div>
       </div>
     </div>
@@ -16812,6 +16849,11 @@ function renderApp(): void {
   const fullScreenCls = state.tab === 'notes' && state.notesViewMode === 'reader' && state.notesFullScreen ? ' notes-fullscreen' : '';
   const printFriendlyCls = state.tab === 'notes' && state.notesViewMode === 'reader' && state.notesPrintFriendly ? ' notes-print-friendly' : '';
   const examFullscreenCls = isLiveExamActive ? ' cbt-fullscreen-exam' : '';
+  if (isLiveExamActive) {
+    document.body.setAttribute('data-exam-theme', state.cbtExamTheme);
+  } else {
+    document.body.removeAttribute('data-exam-theme');
+  }
   const unreadNotices = getUnreadNoticesCount();
 
   const dashKpiForHeader = computeDashboardStats();
@@ -17255,11 +17297,14 @@ function bindEvents(): void {
     state.pendingExamSession = null;
     state.pendingSprintLaunch = null;
     state.examOfflineHelpVisible = false;
+    state.examCmdDrawerOpen = false;
     state.examCommandCopied = false;
+    if (!state.activeTest && !state.qrSprint && examLockCurrentlyEntered) {
+      exitExamLockShield();
+    }
     renderApp();
   };
   document.getElementById('btnClosePreExamCheck')?.addEventListener('click', closePreExamModal);
-  document.getElementById('btnCancelPreExam')?.addEventListener('click', closePreExamModal);
   document.getElementById('examPreCheckBackdrop')?.addEventListener('click', (ev) => {
     if (ev.target === ev.currentTarget) closePreExamModal();
   });
@@ -17267,17 +17312,122 @@ function bindEvents(): void {
     state.examEnvStatus = readExamEnvironmentStatus();
     renderApp();
   });
-  document.getElementById('btnPreExamInternetPanel')?.addEventListener('click', () => {
+  document.getElementById('btnPreExamTileOffline')?.addEventListener('click', () => {
     const bridge = getNativeBridge();
-    if (bridge && typeof bridge.openInternetConnectivityPanel === 'function') {
+    if (state.examEnvStatus.isOnline) {
+      if (bridge && typeof bridge.openInternetConnectivityPanel === 'function') {
+        try {
+          bridge.openInternetConnectivityPanel();
+          return;
+        } catch {
+          // fallback below
+        }
+      }
+      if (bridge && typeof bridge.openAirplaneModeSettings === 'function') {
+        try {
+          bridge.openAirplaneModeSettings();
+          return;
+        } catch {
+          // fallback below
+        }
+      }
+      state.examOfflineHelpVisible = !state.examOfflineHelpVisible;
+    } else {
+      state.examOfflineHelpVisible = false;
+    }
+    state.examEnvStatus = readExamEnvironmentStatus();
+    renderApp();
+  });
+  document.getElementById('btnPreExamTileDnd')?.addEventListener('click', () => {
+    const bridge = getNativeBridge();
+    const env = state.examEnvStatus;
+    if (env.isNativeAndroid) {
+      if (!env.dndActive && (!env.dndGranted || !state.examLockDnd)) {
+        state.examLockDnd = true;
+        if (bridge && typeof bridge.enableDndNow === 'function') {
+          try {
+            bridge.enableDndNow();
+            state.examEnvStatus = readExamEnvironmentStatus();
+            renderApp();
+            return;
+          } catch {
+            // fallback below
+          }
+        }
+        if (bridge && typeof bridge.openDndPermissionSettings === 'function') {
+          try {
+            bridge.openDndPermissionSettings();
+            return;
+          } catch {
+            // fallback below
+          }
+        }
+      } else {
+        state.examLockDnd = !state.examLockDnd;
+      }
+    } else {
+      state.examLockDnd = !state.examLockDnd;
+    }
+    renderApp();
+  });
+  document.getElementById('btnPreExamTilePin')?.addEventListener('click', () => {
+    const bridge = getNativeBridge();
+    const nextPin = !state.examLockPinning;
+    state.examLockPinning = nextPin;
+    if (bridge?.enterExamLockMode) {
       try {
-        bridge.openInternetConnectivityPanel();
-        return;
+        if (nextPin) {
+          bridge.enterExamLockMode(true, state.examLockDnd);
+          examLockCurrentlyEntered = true;
+        } else if (state.examEnvStatus.screenPinned) {
+          bridge.exitExamLockMode?.();
+          examLockCurrentlyEntered = false;
+        }
       } catch {
-        // fallback below
+        // ignore
+      }
+      state.examEnvStatus = readExamEnvironmentStatus();
+    }
+    renderApp();
+  });
+  document.getElementById('btnPreExamTileImmersive')?.addEventListener('click', () => {
+    const bridge = getNativeBridge();
+    const nextImm = !state.examLockImmersive;
+    state.examLockImmersive = nextImm;
+    if (bridge?.enterExamLockMode) {
+      try {
+        if (nextImm) {
+          bridge.enterExamLockMode(state.examLockPinning, state.examLockDnd);
+          examLockCurrentlyEntered = true;
+        } else if (state.examEnvStatus.fullscreenActive) {
+          bridge.exitExamLockMode?.();
+          examLockCurrentlyEntered = false;
+        }
+      } catch {
+        // ignore
+      }
+      state.examEnvStatus = readExamEnvironmentStatus();
+    } else {
+      try {
+        if (nextImm && document.documentElement?.requestFullscreen && !document.fullscreenElement) {
+          void document.documentElement.requestFullscreen().then(() => {
+            state.examEnvStatus = readExamEnvironmentStatus();
+            renderApp();
+          }).catch(() => {});
+        } else if (!nextImm && document.fullscreenElement && document.exitFullscreen) {
+          void document.exitFullscreen().then(() => {
+            state.examEnvStatus = readExamEnvironmentStatus();
+            renderApp();
+          }).catch(() => {});
+        }
+      } catch {
+        // ignore
       }
     }
-    state.examOfflineHelpVisible = true;
+    renderApp();
+  });
+  document.getElementById('btnToggleExamCmdDrawer')?.addEventListener('click', () => {
+    state.examCmdDrawerOpen = !state.examCmdDrawerOpen;
     renderApp();
   });
   document.getElementById('btnPreExamAirplaneMode')?.addEventListener('click', () => {
@@ -17287,28 +17437,6 @@ function bindEvents(): void {
       state.examOfflineHelpVisible = true;
       renderApp();
     }
-  });
-  document.getElementById('btnPreExamEnableDndNow')?.addEventListener('click', () => {
-    const bridge = getNativeBridge();
-    state.examLockDnd = true;
-    if (bridge && typeof bridge.enableDndNow === 'function') {
-      try {
-        bridge.enableDndNow();
-        return;
-      } catch {
-        // fallback below
-      }
-    }
-    if (bridge && typeof bridge.openDndPermissionSettings === 'function') {
-      try {
-        bridge.openDndPermissionSettings();
-        return;
-      } catch {
-        // fallback below
-      }
-    }
-    state.examOfflineHelpVisible = true;
-    renderApp();
   });
   document.getElementById('btnCopyExamLockCmd')?.addEventListener('click', () => {
     const markCopied = () => {
@@ -17341,14 +17469,6 @@ function bindEvents(): void {
     } else {
       fallbackCopy();
     }
-  });
-  document.getElementById('chkPreExamPinning')?.addEventListener('change', (ev) => {
-    state.examLockPinning = Boolean((ev.currentTarget as HTMLInputElement).checked);
-    renderApp();
-  });
-  document.getElementById('chkPreExamDnd')?.addEventListener('change', (ev) => {
-    state.examLockDnd = Boolean((ev.currentTarget as HTMLInputElement).checked);
-    renderApp();
   });
   document.getElementById('btnStartLockedExam')?.addEventListener('click', () => {
     confirmLaunchPendingExam(true);
@@ -22276,6 +22396,14 @@ function bindEvents(): void {
 
   document.getElementById('btnCbtPrintPaper')?.addEventListener('click', () => {
     if (state.activeTest) printTestSessionAsA4Paper(state.activeTest);
+  });
+
+  // 1-Tap White / Dark Live Exam Theme Switcher (Zero State Loss — In-Place DOM Update)
+  document.getElementById('btnToggleCbtExamTheme')?.addEventListener('click', () => {
+    const nextTheme: 'light' | 'dark' = state.cbtExamTheme === 'dark' ? 'light' : 'dark';
+    state.cbtExamTheme = nextTheme;
+    saveCbtExamTheme(nextTheme);
+    applyCbtExamThemeInPlace(nextTheme);
   });
 
   // Official CBT Question Palette Drawer
