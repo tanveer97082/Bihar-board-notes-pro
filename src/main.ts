@@ -9703,7 +9703,6 @@ function renderApp(): void {
   const fullScreenCls = state.tab === 'notes' && state.notesViewMode === 'reader' && state.notesFullScreen ? ' notes-fullscreen' : '';
   const printFriendlyCls = state.tab === 'notes' && state.notesViewMode === 'reader' && state.notesPrintFriendly ? ' notes-print-friendly' : '';
   const unreadNotices = getUnreadNoticesCount();
-  const quickThemeBtn = getQuickThemeToggleMeta();
 
   // Top Header Rule: Show main top bar ONLY on Dashboard tab (hidden on inner tabs so nothing overlaps)
   const topBarHtml =
@@ -9718,7 +9717,6 @@ function renderApp(): void {
           <button type="button" class="topbar-icon-btn" id="btnOpenNoticeDrawer" aria-label="${ui('Official BSEB 2027 Notices', 'आधिकारिक BSEB 2027 सूचनाएँ')}" title="${ui('Official BSEB 2027 Notice Board', 'आधिकारिक BSEB 2027 सूचना पट्ट')}">
             🔔${unreadNotices > 0 ? `<span class="topbar-badge">${unreadNotices > 9 ? '9+' : unreadNotices}</span>` : ''}
           </button>
-          <button type="button" class="topbar-icon-btn" id="btnQuickCycleTheme" aria-label="${esc(quickThemeBtn.title)}" title="${esc(quickThemeBtn.title)}">${quickThemeBtn.icon}</button>
           <button type="button" class="topbar-icon-btn" id="btnToggleFloatingAi" aria-label="${ui('Floating AI Explainer', 'आसान भाषा AI ट्यूटर')}" title="${ui('Aasan Bhasha AI Tutor + OCR', 'आसान भाषा AI ट्यूटर + OCR')}">🤖</button>
           <button type="button" class="topbar-icon-btn" id="btnOpenSettings" aria-label="${ui('Settings', 'सेटिंग्स')}" title="${ui('Settings & Updates', 'सेटिंग्स एवं अपडेट')}">⚙</button>
         </div>
@@ -10036,9 +10034,6 @@ function bindEvents(): void {
   document.getElementById('btnOpenSettings')?.addEventListener('click', () => {
     state.settingsModalOpen = true;
     renderApp();
-  });
-  document.getElementById('btnQuickCycleTheme')?.addEventListener('click', () => {
-    cycleStudyReadingTheme();
   });
   document.querySelectorAll<HTMLButtonElement>('[data-quick-cycle-theme]').forEach((btn) => {
     btn.addEventListener('click', () => {
