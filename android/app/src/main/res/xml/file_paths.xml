@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<paths>
+    <cache-path name="pdf_cache" path="." />
+    <cache-path name="shared_pdfs" path="shared_pdfs/" />
+    <cache-path name="ocr_captures" path="ocr_captures/" />
+    <cache-path name="apk_updates_cache" path="updates/" />
+    <cache-path name="shared_apk_cache" path="shared_apk/" />
+    <files-path name="pdf_files" path="." />
+    <files-path name="ebooks_files" path="ebooks/" />
+    <files-path name="ai_models_files" path="ai_models/" />
+    <files-path name="ota_bundle_files" path="ota_bundle/" />
+    <external-files-path name="external_files" path="." />
+    <external-files-path name="apk_updates" path="Download/updates/" />
+    <external-path name="downloads" path="Download/BSEB_Notes/" />
+    <external-path name="downloads_topper_studio" path="Download/BSEB_Topper_Studio/" />
+</paths>

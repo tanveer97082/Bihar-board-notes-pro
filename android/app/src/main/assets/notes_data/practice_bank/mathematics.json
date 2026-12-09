@@ -1,0 +1,1526 @@
+{
+  "mcqs": [
+    {
+      "chapterId": 13,
+      "chapterTitle": "प्रायिकता",
+      "chapterTitleEn": "Probability",
+      "year": "2027 High-Probability",
+      "question": "यदि A और B स्वतंत्र घटनाएं हों तथा P(A) = 0.3, P(B) = 0.4 हो, तो P(A ∩ B) का मान होगा:",
+      "questionEn": "If A and B are independent events with P(A) = 0.3 and P(B) = 0.4, then P(A ∩ B) equals:",
+      "options": [
+        "0.70",
+        "0.12",
+        "0.10",
+        "0.58"
+      ],
+      "optionsEn": [
+        "0.70",
+        "0.12",
+        "0.10",
+        "0.58"
+      ],
+      "correctIndex": 1,
+      "explanation": "स्वतंत्र घटनाओं के लिए P(A ∩ B) = P(A) × P(B) = 0.3 × 0.4 = 0.12।",
+      "explanationEn": "For independent events, P(A ∩ B) = P(A) × P(B) = 0.3 × 0.4 = 0.12."
+    },
+    {
+      "chapterId": 10,
+      "chapterTitle": "सदिश बीजगणित",
+      "chapterTitleEn": "Vector Algebra",
+      "year": "2027 High-Probability",
+      "question": "यदि दो सदिश a⃗ तथा b⃗ परस्पर लंबवत (Perpendicular) हों, तो a⃗ · b⃗ का मान होगा:",
+      "questionEn": "If two vectors a⃗ and b⃗ are perpendicular to each other, then a⃗ · b⃗ equals:",
+      "options": [
+        "1",
+        "−1",
+        "0",
+        "|a⃗||b⃗|"
+      ],
+      "optionsEn": [
+        "1",
+        "−1",
+        "0",
+        "|a⃗||b⃗|"
+      ],
+      "correctIndex": 2,
+      "explanation": "a⃗ · b⃗ = |a⃗||b⃗| cos90° = 0।",
+      "explanationEn": "Since θ = 90°, a⃗ · b⃗ = |a⃗||b⃗| cos90° = 0."
+    },
+    {
+      "chapterId": 9,
+      "chapterTitle": "अवकल समीकरण",
+      "chapterTitleEn": "Differential Equations",
+      "year": "2027 High-Probability",
+      "question": "अवकल समीकरण dy/dx + P(x)y = Q(x) का समाकलन गुणक (Integrating Factor) होता है:",
+      "questionEn": "The integrating factor (I.F.) of the linear differential equation dy/dx + P(x)y = Q(x) is:",
+      "options": [
+        "e^(∫Q dx)",
+        "e^(∫P dx)",
+        "∫P dx",
+        "log(∫P dx)"
+      ],
+      "optionsEn": [
+        "e^(∫Q dx)",
+        "e^(∫P dx)",
+        "∫P dx",
+        "log(∫P dx)"
+      ],
+      "correctIndex": 1,
+      "explanation": "रैखिक अवकल समीकरण dy/dx + Py = Q का समाकलन गुणक I.F. = e^(∫P dx) होता है।",
+      "explanationEn": "For dy/dx + Py = Q, the integrating factor is I.F. = e^(∫P dx)."
+    },
+    {
+      "chapterId": 7,
+      "chapterTitle": "समाकलन",
+      "chapterTitleEn": "Integrals",
+      "year": "2027 High-Probability",
+      "question": "निश्चित समाकलन ∫₀^(π/2) [sin x / (sin x + cos x)] dx का मान होगा:",
+      "questionEn": "The value of the definite integral ∫₀^(π/2) [sin x / (sin x + cos x)] dx is:",
+      "options": [
+        "π / 2",
+        "π / 4",
+        "π",
+        "1"
+      ],
+      "optionsEn": [
+        "π / 2",
+        "π / 4",
+        "π",
+        "1"
+      ],
+      "correctIndex": 1,
+      "explanation": "King गुणधर्म (x → π/2 − x) लगाने पर 2I = ∫₀^(π/2) 1 dx = π/2 ⇒ I = π/4।",
+      "explanationEn": "Using the King property (x → π/2 − x), 2I = ∫₀^(π/2) 1 dx = π/2 ⇒ I = π/4."
+    },
+    {
+      "chapterId": 5,
+      "chapterTitle": "सांतत्य तथा अवकलनीयता",
+      "chapterTitleEn": "Continuity and Differentiability",
+      "year": "2027 High-Probability",
+      "question": "d/dx [log(sec x + tan x)] का मान बराबर है:",
+      "questionEn": "The derivative d/dx [log(sec x + tan x)] is equal to:",
+      "options": [
+        "tan x",
+        "sec x",
+        "sec²x",
+        "cos x"
+      ],
+      "optionsEn": [
+        "tan x",
+        "sec x",
+        "sec²x",
+        "cos x"
+      ],
+      "correctIndex": 1,
+      "explanation": "[sec x·tan x + sec²x] / (sec x + tan x) = sec x (tan x + sec x) / (sec x + tan x) = sec x।",
+      "explanationEn": "[sec x·tan x + sec²x] / (sec x + tan x) = sec x (tan x + sec x) / (sec x + tan x) = sec x."
+    },
+    {
+      "chapterId": 3,
+      "chapterTitle": "आव्यूह",
+      "chapterTitleEn": "Matrices",
+      "year": "2027 High-Probability",
+      "question": "यदि A एक विषम सममित आव्यूह (Skew-Symmetric Matrix) है, तो इसके सभी मुख्य विकर्ण अवयव होते हैं:",
+      "questionEn": "If A is a skew-symmetric matrix, then all its principal diagonal elements are:",
+      "options": [
+        "1",
+        "−1",
+        "0",
+        "कोई भी वास्तविक संख्या"
+      ],
+      "optionsEn": [
+        "1",
+        "−1",
+        "0",
+        "Any real number"
+      ],
+      "correctIndex": 2,
+      "explanation": "विषम सममित आव्यूह में aᵢⱼ = −aⱼᵢ होता है; विकर्ण पर i = j रखने पर aᵢᵢ = −aᵢᵢ ⇒ 2aᵢᵢ = 0 ⇒ aᵢᵢ = 0।",
+      "explanationEn": "In a skew-symmetric matrix aᵢⱼ = −aⱼᵢ; for diagonal elements (i = j), aᵢᵢ = −aᵢᵢ ⇒ aᵢᵢ = 0."
+    },
+    {
+      "chapterId": 2,
+      "chapterTitle": "प्रतिलोम त्रिकोणमितीय फलन",
+      "chapterTitleEn": "Inverse Trigonometric Functions",
+      "year": "2027 High-Probability",
+      "question": "sin⁻¹(x) + cos⁻¹(x) का मान (जहाँ x ∈ [−1, 1]) बराबर होता है:",
+      "questionEn": "The value of sin⁻¹(x) + cos⁻¹(x) for x ∈ [−1, 1] is equal to:",
+      "options": [
+        "π / 4",
+        "π / 2",
+        "π",
+        "0"
+      ],
+      "optionsEn": [
+        "π / 4",
+        "π / 2",
+        "π",
+        "0"
+      ],
+      "correctIndex": 1,
+      "explanation": "प्रत्येक x ∈ [−1, 1] के लिए प्रतिलोम त्रिकोणमितीय सर्वसमिका sin⁻¹(x) + cos⁻¹(x) = π/2 होती है।",
+      "explanationEn": "By standard inverse trigonometric identity, sin⁻¹(x) + cos⁻¹(x) = π/2 for all x ∈ [−1, 1]."
+    },
+    {
+      "id": "pb-mathematics-m1",
+      "year": "BSEB 2012, 2016, 2020, 2024",
+      "variants": [],
+      "question": "यदि समुच्चय A = {1, 2} हो, तो A पर कुल द्विआधारी संक्रियाओं (Binary Operations) की संख्या होगी:",
+      "questionEn": "If set A = {1, 2}, the total number of binary operations on A is:",
+      "options": [
+        "16",
+        "8",
+        "4",
+        "2"
+      ],
+      "optionsEn": [
+        "16",
+        "8",
+        "4",
+        "2"
+      ],
+      "correctIndex": 0,
+      "explanation": "सूत्र n^(n²) = 2^(2²) = 2⁴ = 16।",
+      "explanationEn": "Formula n^(n²) = 2^(2²) = 2⁴ = 16.",
+      "chapterId": 1,
+      "chapterTitle": "संबंध एवं फलन",
+      "chapterTitleEn": "Relations and Functions",
+      "source": "NCERT Exemplar",
+      "difficulty": "Easy"
+    },
+    {
+      "id": "pb-mathematics-m2",
+      "year": "BSEB 2013, 2017, 2021, 2025",
+      "variants": [],
+      "question": "यदि f : A → B व्युत्क्रमणीय (Invertible) फलन है, तो f अनिवार्यतः होगा:",
+      "questionEn": "If f : A → B is an invertible function, then f must be:",
+      "options": [
+        "एकैकी एवं आच्छादक दोनों (Bijective)",
+        "केवल एकैकी",
+        "केवल आच्छादक",
+        "बहु-एकैकी"
+      ],
+      "optionsEn": [
+        "Both one-one and onto (Bijective)",
+        "Only one-one",
+        "Only onto",
+        "Many-one"
+      ],
+      "correctIndex": 0,
+      "explanation": "केवल एकैकी-आच्छादक (Bijective) फलन का ही प्रतिलोम f⁻¹ अस्तित्व में होता है।",
+      "explanationEn": "Inverse f⁻¹ exists if and only if f is bijective.",
+      "chapterId": 1,
+      "chapterTitle": "संबंध एवं फलन",
+      "chapterTitleEn": "Relations and Functions",
+      "source": "BSEB PYQ Bank",
+      "difficulty": "Medium"
+    },
+    {
+      "id": "pb-mathematics-m3",
+      "year": "BSEB 2014, 2018, 2022, 2026",
+      "variants": [],
+      "question": "यदि समुच्चय A = {1, 2, 3} हो, तो A से A पर कुल एकैकी-आच्छादक फलनों की संख्या होगी:",
+      "questionEn": "If A = {1, 2, 3}, total number of bijective functions from A to A is:",
+      "options": [
+        "6",
+        "3",
+        "9",
+        "27"
+      ],
+      "optionsEn": [
+        "6",
+        "3",
+        "9",
+        "27"
+      ],
+      "correctIndex": 0,
+      "explanation": "n! = 3! = 3 × 2 × 1 = 6।",
+      "explanationEn": "n! = 3! = 6.",
+      "chapterId": 1,
+      "chapterTitle": "संबंध एवं फलन",
+      "chapterTitleEn": "Relations and Functions",
+      "source": "Board High-Yield",
+      "difficulty": "Hard"
+    },
+    {
+      "id": "pb-mathematics-m4",
+      "year": "BSEB 2015, 2019, 2023",
+      "variants": [],
+      "question": "यदि f(x) = 3x - 4 हो, तो इसका प्रतिलोम फलन f⁻¹(x) होगा:",
+      "questionEn": "If f(x) = 3x - 4, then its inverse f⁻¹(x) is:",
+      "options": [
+        "(x + 4) / 3",
+        "(x - 4) / 3",
+        "3x + 4",
+        "4x - 3"
+      ],
+      "optionsEn": [
+        "(x + 4) / 3",
+        "(x - 4) / 3",
+        "3x + 4",
+        "4x - 3"
+      ],
+      "correctIndex": 0,
+      "explanation": "y = 3x - 4 ⇒ x = (y + 4)/3 ⇒ f⁻¹(x) = (x + 4)/3।",
+      "explanationEn": "y = 3x - 4 ⇒ x = (y+4)/3 ⇒ f⁻¹(x) = (x+4)/3.",
+      "chapterId": 1,
+      "chapterTitle": "संबंध एवं फलन",
+      "chapterTitleEn": "Relations and Functions",
+      "source": "NCERT Exemplar",
+      "difficulty": "Easy"
+    },
+    {
+      "id": "pb-mathematics-m5",
+      "year": "BSEB 2016, 2020, 2024",
+      "variants": [],
+      "question": "यदि a ∗ b = 2a + b द्वारा परिभाषित हो, तो (2 ∗ 3) ∗ 4 का मान होगा:",
+      "questionEn": "If a ∗ b = 2a + b, then (2 ∗ 3) ∗ 4 equals:",
+      "options": [
+        "18",
+        "14",
+        "17",
+        "21"
+      ],
+      "optionsEn": [
+        "18",
+        "14",
+        "17",
+        "21"
+      ],
+      "correctIndex": 0,
+      "explanation": "2 ∗ 3 = 2(2)+3 = 7; फिर 7 ∗ 4 = 2(7)+4 = 18।",
+      "explanationEn": "2 ∗ 3 = 4 + 3 = 7; then 7 ∗ 4 = 14 + 4 = 18.",
+      "chapterId": 1,
+      "chapterTitle": "संबंध एवं फलन",
+      "chapterTitleEn": "Relations and Functions",
+      "source": "BSEB PYQ Bank",
+      "difficulty": "Medium"
+    },
+    {
+      "id": "pb-mathematics-m6",
+      "year": "BSEB 2021",
+      "variants": [],
+      "question": "यदि n(A) = 3 तथा n(B) = 2 हो, तो A से B में कुल फलनों की संख्या होगी:",
+      "questionEn": "If n(A) = 3 and n(B) = 2, total number of functions from A to B is:",
+      "options": [
+        "8",
+        "9",
+        "6",
+        "5"
+      ],
+      "optionsEn": [
+        "8",
+        "9",
+        "6",
+        "5"
+      ],
+      "correctIndex": 0,
+      "explanation": "कुल फलन = n(B)ⁿ(A) = 2³ = 8।",
+      "explanationEn": "Total functions = n(B)ⁿ(A) = 2³ = 8.",
+      "chapterId": 1,
+      "chapterTitle": "संबंध एवं फलन",
+      "chapterTitleEn": "Relations and Functions",
+      "source": "Board High-Yield",
+      "difficulty": "Hard"
+    },
+    {
+      "id": "pb-mathematics-m7",
+      "year": "BSEB 2023",
+      "variants": [],
+      "question": "यदि f(x) = 8x³ तथा g(x) = x^(1/3), तो (gof)(x) बराबर होगा:",
+      "questionEn": "If f(x) = 8x³ and g(x) = x^(1/3), then (gof)(x) equals:",
+      "options": [
+        "2x",
+        "8x",
+        "x",
+        "4x"
+      ],
+      "optionsEn": [
+        "2x",
+        "8x",
+        "x",
+        "4x"
+      ],
+      "correctIndex": 0,
+      "explanation": "g(f(x)) = (8x³)^(1/3) = 2x।",
+      "explanationEn": "g(f(x)) = (8x³)^(1/3) = 2x.",
+      "chapterId": 1,
+      "chapterTitle": "संबंध एवं फलन",
+      "chapterTitleEn": "Relations and Functions",
+      "source": "NCERT Exemplar",
+      "difficulty": "Easy"
+    },
+    {
+      "id": "pb-mathematics-m8",
+      "year": "BSEB 2025",
+      "variants": [],
+      "question": "समुच्चय {1, 2, 3} में संबंध R = {(1,1), (2,2), (3,3), (1,2), (2,3)} है:",
+      "questionEn": "In set {1, 2, 3}, the relation R = {(1,1), (2,2), (3,3), (1,2), (2,3)} is:",
+      "options": [
+        "केवल स्वतुल्य (Reflexive only)",
+        "सममित",
+        "संक्रामक",
+        "तुल्यता संबंध"
+      ],
+      "optionsEn": [
+        "Reflexive only",
+        "Symmetric",
+        "Transitive",
+        "Equivalence relation"
+      ],
+      "correctIndex": 0,
+      "explanation": "(1,1),(2,2),(3,3) हैं ⇒ स्वतुल्य; (2,1) नहीं ⇒ असममित; (1,3) नहीं ⇒ असंक्रामक।",
+      "explanationEn": "Contains (1,1),(2,2),(3,3) ⇒ reflexive; lacks (2,1) and (1,3) ⇒ neither symmetric nor transitive.",
+      "chapterId": 1,
+      "chapterTitle": "संबंध एवं फलन",
+      "chapterTitleEn": "Relations and Functions",
+      "source": "BSEB PYQ Bank",
+      "difficulty": "Medium"
+    },
+    {
+      "id": "pb-mathematics-m9",
+      "year": "Expected 2027",
+      "variants": [],
+      "question": "यदि f : R → R, f(x) = (3 - x³)^(1/3) हो, तो (fof)(x) बराबर होगा:",
+      "questionEn": "If f(x) = (3 - x³)^(1/3), then (fof)(x) equals:",
+      "options": [
+        "x",
+        "x³",
+        "3 - x³",
+        "x^(1/3)"
+      ],
+      "optionsEn": [
+        "x",
+        "x³",
+        "3 - x³",
+        "x^(1/3)"
+      ],
+      "correctIndex": 0,
+      "explanation": "f(f(x)) = [3 - {(3 - x³)^(1/3)}³]^(1/3) = [3 - 3 + x³]^(1/3) = x।",
+      "explanationEn": "f(f(x)) = [3 - (3 - x³)]^(1/3) = x.",
+      "chapterId": 1,
+      "chapterTitle": "संबंध एवं फलन",
+      "chapterTitleEn": "Relations and Functions",
+      "source": "Board High-Yield",
+      "difficulty": "Hard"
+    },
+    {
+      "id": "pb-mathematics-m10",
+      "year": "Expected 2027",
+      "variants": [],
+      "question": "समुच्चय {1, 2, 3} पर संबंध {(1,2), (2,1)} कैसा संबंध है?",
+      "questionEn": "The relation {(1,2), (2,1)} on {1, 2, 3} is:",
+      "options": [
+        "सममित (Symmetric)",
+        "स्वतुल्य",
+        "संक्रामक",
+        "तुल्यता"
+      ],
+      "optionsEn": [
+        "Symmetric",
+        "Reflexive",
+        "Transitive",
+        "Equivalence"
+      ],
+      "correctIndex": 0,
+      "explanation": "(1,2) व (2,1) दोनों हैं अतः सममित है, पर (1,1) नहीं होने से स्वतुल्य व संक्रामक नहीं।",
+      "explanationEn": "Both (1,2) & (2,1) exist ⇒ symmetric, but (1,1) missing ⇒ not reflexive/transitive.",
+      "chapterId": 1,
+      "chapterTitle": "संबंध एवं फलन",
+      "chapterTitleEn": "Relations and Functions",
+      "source": "NCERT Exemplar",
+      "difficulty": "Easy"
+    },
+    {
+      "id": "pb-mathematics-m11",
+      "year": "BSEB 2012, 2016, 2020, 2024",
+      "variants": [],
+      "question": "sin⁻¹ x + cos⁻¹ x का मान (x ∈ [-1, 1] के लिए) होता है:",
+      "questionEn": "The value of sin⁻¹ x + cos⁻¹ x for x ∈ [-1, 1] is:",
+      "options": [
+        "π / 2",
+        "π",
+        "0",
+        "π / 4"
+      ],
+      "optionsEn": [
+        "π / 2",
+        "π",
+        "0",
+        "π / 4"
+      ],
+      "correctIndex": 0,
+      "explanation": "पूरक प्रतिलोम सर्वसमिका से sin⁻¹x + cos⁻¹x = π/2।",
+      "explanationEn": "By complementary identity, sin⁻¹x + cos⁻¹x = π/2.",
+      "chapterId": 2,
+      "chapterTitle": "प्रतिलोम त्रिकोणमितीय फलन",
+      "chapterTitleEn": "Inverse Trigonometric Functions",
+      "source": "BSEB PYQ Bank",
+      "difficulty": "Medium"
+    },
+    {
+      "id": "pb-mathematics-m12",
+      "year": "BSEB 2013, 2017, 2021, 2025",
+      "variants": [],
+      "question": "cos⁻¹(-1/2) का मुख्य मान (Principal Value) है:",
+      "questionEn": "The principal value of cos⁻¹(-1/2) is:",
+      "options": [
+        "2π / 3",
+        "-π / 3",
+        "π / 3",
+        "5π / 6"
+      ],
+      "optionsEn": [
+        "2π / 3",
+        "-π / 3",
+        "π / 3",
+        "5π / 6"
+      ],
+      "correctIndex": 0,
+      "explanation": "cos⁻¹(-1/2) = π - cos⁻¹(1/2) = π - π/3 = 2π/3।",
+      "explanationEn": "cos⁻¹(-1/2) = π - π/3 = 2π/3.",
+      "chapterId": 2,
+      "chapterTitle": "प्रतिलोम त्रिकोणमितीय फलन",
+      "chapterTitleEn": "Inverse Trigonometric Functions",
+      "source": "Board High-Yield",
+      "difficulty": "Hard"
+    },
+    {
+      "id": "pb-mathematics-m13",
+      "year": "BSEB 2014, 2018, 2022, 2026",
+      "variants": [],
+      "question": "tan⁻¹(1) + cos⁻¹(-1/2) + sin⁻¹(-1/2) का मान होगा:",
+      "questionEn": "The value of tan⁻¹(1) + cos⁻¹(-1/2) + sin⁻¹(-1/2) is:",
+      "options": [
+        "3π / 4",
+        "π / 2",
+        "π",
+        "π / 4"
+      ],
+      "optionsEn": [
+        "3π / 4",
+        "π / 2",
+        "π",
+        "π / 4"
+      ],
+      "correctIndex": 0,
+      "explanation": "tan⁻¹(1) = π/4 तथा cos⁻¹(-1/2) + sin⁻¹(-1/2) = π/2 ⇒ π/4 + π/2 = 3π/4।",
+      "explanationEn": "π/4 + π/2 = 3π/4.",
+      "chapterId": 2,
+      "chapterTitle": "प्रतिलोम त्रिकोणमितीय फलन",
+      "chapterTitleEn": "Inverse Trigonometric Functions",
+      "source": "NCERT Exemplar",
+      "difficulty": "Easy"
+    },
+    {
+      "id": "pb-mathematics-m14",
+      "year": "BSEB 2015, 2019, 2023",
+      "variants": [],
+      "question": "2 tan⁻¹(1/3) बराबर है:",
+      "questionEn": "2 tan⁻¹(1/3) is equal to:",
+      "options": [
+        "tan⁻¹(3/4)",
+        "tan⁻¹(2/3)",
+        "tan⁻¹(4/3)",
+        "tan⁻¹(1/2)"
+      ],
+      "optionsEn": [
+        "tan⁻¹(3/4)",
+        "tan⁻¹(2/3)",
+        "tan⁻¹(4/3)",
+        "tan⁻¹(1/2)"
+      ],
+      "correctIndex": 0,
+      "explanation": "tan⁻¹[(2×1/3)/(1 - 1/9)] = tan⁻¹[(2/3)/(8/9)] = tan⁻¹(3/4)।",
+      "explanationEn": "tan⁻¹[(2/3)/(8/9)] = tan⁻¹(3/4).",
+      "chapterId": 2,
+      "chapterTitle": "प्रतिलोम त्रिकोणमितीय फलन",
+      "chapterTitleEn": "Inverse Trigonometric Functions",
+      "source": "BSEB PYQ Bank",
+      "difficulty": "Medium"
+    },
+    {
+      "id": "pb-mathematics-m15",
+      "year": "BSEB 2016, 2020, 2024",
+      "variants": [],
+      "question": "tan⁻¹ x + cot⁻¹ x का मान (x ∈ R) होता है:",
+      "questionEn": "The value of tan⁻¹ x + cot⁻¹ x for x ∈ R is:",
+      "options": [
+        "π / 2",
+        "π",
+        "0",
+        "1"
+      ],
+      "optionsEn": [
+        "π / 2",
+        "π",
+        "0",
+        "1"
+      ],
+      "correctIndex": 0,
+      "explanation": "प्रत्येक वास्तविक x के लिए tan⁻¹x + cot⁻¹x = π/2।",
+      "explanationEn": "tan⁻¹x + cot⁻¹x = π/2 for all real x.",
+      "chapterId": 2,
+      "chapterTitle": "प्रतिलोम त्रिकोणमितीय फलन",
+      "chapterTitleEn": "Inverse Trigonometric Functions",
+      "source": "Board High-Yield",
+      "difficulty": "Hard"
+    },
+    {
+      "id": "pb-mathematics-m16",
+      "year": "BSEB 2021",
+      "variants": [],
+      "question": "sin(sec⁻¹ x + cosec⁻¹ x) का मान होगा:",
+      "questionEn": "The value of sin(sec⁻¹ x + cosec⁻¹ x) is:",
+      "options": [
+        "1",
+        "0",
+        "-1",
+        "π / 2"
+      ],
+      "optionsEn": [
+        "1",
+        "0",
+        "-1",
+        "π / 2"
+      ],
+      "correctIndex": 0,
+      "explanation": "sec⁻¹x + cosec⁻¹x = π/2 ⇒ sin(π/2) = 1।",
+      "explanationEn": "sec⁻¹x + cosec⁻¹x = π/2 ⇒ sin(π/2) = 1.",
+      "chapterId": 2,
+      "chapterTitle": "प्रतिलोम त्रिकोणमितीय फलन",
+      "chapterTitleEn": "Inverse Trigonometric Functions",
+      "source": "NCERT Exemplar",
+      "difficulty": "Easy"
+    },
+    {
+      "id": "pb-mathematics-m17",
+      "year": "BSEB 2023",
+      "variants": [],
+      "question": "sin⁻¹(sin 2π/3) का मुख्य मान होगा:",
+      "questionEn": "The principal value of sin⁻¹(sin 2π/3) is:",
+      "options": [
+        "π / 3",
+        "2π / 3",
+        "-π / 3",
+        "π / 6"
+      ],
+      "optionsEn": [
+        "π / 3",
+        "2π / 3",
+        "-π / 3",
+        "π / 6"
+      ],
+      "correctIndex": 0,
+      "explanation": "sin(2π/3) = sin(π - π/3) = sin(π/3), अतः मुख्य मान = π/3 ∈ [-π/2, π/2]।",
+      "explanationEn": "sin(2π/3) = sin(π/3), so principal value = π/3 ∈ [-π/2, π/2].",
+      "chapterId": 2,
+      "chapterTitle": "प्रतिलोम त्रिकोणमितीय फलन",
+      "chapterTitleEn": "Inverse Trigonometric Functions",
+      "source": "BSEB PYQ Bank",
+      "difficulty": "Medium"
+    },
+    {
+      "id": "pb-mathematics-m18",
+      "year": "BSEB 2025",
+      "variants": [],
+      "question": "tan⁻¹(√3) - cot⁻¹(-√3) का मान है:",
+      "questionEn": "The value of tan⁻¹(√3) - cot⁻¹(-√3) is:",
+      "options": [
+        "-π / 2",
+        "π",
+        "0",
+        "2√3"
+      ],
+      "optionsEn": [
+        "-π / 2",
+        "π",
+        "0",
+        "2√3"
+      ],
+      "correctIndex": 0,
+      "explanation": "π/3 - (π - π/6) = π/3 - 5π/6 = -π/2।",
+      "explanationEn": "π/3 - (π - π/6) = π/3 - 5π/6 = -π/2.",
+      "chapterId": 2,
+      "chapterTitle": "प्रतिलोम त्रिकोणमितीय फलन",
+      "chapterTitleEn": "Inverse Trigonometric Functions",
+      "source": "Board High-Yield",
+      "difficulty": "Hard"
+    },
+    {
+      "id": "pb-mathematics-m19",
+      "year": "Expected 2027",
+      "variants": [],
+      "question": "cos⁻¹(cos 7π/6) का मुख्य मान होगा:",
+      "questionEn": "The principal value of cos⁻¹(cos 7π/6) is:",
+      "options": [
+        "5π / 6",
+        "7π / 6",
+        "π / 6",
+        "-π / 6"
+      ],
+      "optionsEn": [
+        "5π / 6",
+        "7π / 6",
+        "π / 6",
+        "-π / 6"
+      ],
+      "correctIndex": 0,
+      "explanation": "cos(7π/6) = cos(2π - 5π/6) = cos(5π/6), अतः मुख्य मान = 5π/6 ∈ [0, π]।",
+      "explanationEn": "cos(7π/6) = cos(5π/6), so principal value = 5π/6 ∈ [0, π].",
+      "chapterId": 2,
+      "chapterTitle": "प्रतिलोम त्रिकोणमितीय फलन",
+      "chapterTitleEn": "Inverse Trigonometric Functions",
+      "source": "NCERT Exemplar",
+      "difficulty": "Easy"
+    },
+    {
+      "id": "pb-mathematics-m20",
+      "year": "Expected 2027",
+      "variants": [],
+      "question": "tan⁻¹(x) + tan⁻¹(1/x) का मान (x > 0) होता है:",
+      "questionEn": "The value of tan⁻¹(x) + tan⁻¹(1/x) for x > 0 is:",
+      "options": [
+        "π / 2",
+        "π",
+        "0",
+        "1"
+      ],
+      "optionsEn": [
+        "π / 2",
+        "π",
+        "0",
+        "1"
+      ],
+      "correctIndex": 0,
+      "explanation": "tan⁻¹(1/x) = cot⁻¹(x) (x>0) ⇒ tan⁻¹x + cot⁻¹x = π/2।",
+      "explanationEn": "For x > 0, tan⁻¹(1/x) = cot⁻¹(x) ⇒ sum = π/2.",
+      "chapterId": 2,
+      "chapterTitle": "प्रतिलोम त्रिकोणमितीय फलन",
+      "chapterTitleEn": "Inverse Trigonometric Functions",
+      "source": "BSEB PYQ Bank",
+      "difficulty": "Medium"
+    },
+    {
+      "id": "pb-mathematics-m21",
+      "year": "BSEB 2012, 2016, 2020, 2024",
+      "variants": [],
+      "question": "3×3 कोटि के ऐसे आव्यूहों की कुल संख्या कितनी होगी जिनकी प्रत्येक प्रविष्टि 0 या 1 है?",
+      "questionEn": "The number of all possible 3×3 matrices with each entry 0 or 1 is:",
+      "options": [
+        "512",
+        "27",
+        "18",
+        "81"
+      ],
+      "optionsEn": [
+        "512",
+        "27",
+        "18",
+        "81"
+      ],
+      "correctIndex": 0,
+      "explanation": "कुल अवयव = 3×3 = 9; प्रत्येक के 2 विकल्प ⇒ 2⁹ = 512।",
+      "explanationEn": "9 entries with 2 choices each ⇒ 2⁹ = 512.",
+      "chapterId": 3,
+      "chapterTitle": "आव्यूह",
+      "chapterTitleEn": "Matrices",
+      "source": "Board High-Yield",
+      "difficulty": "Hard"
+    },
+    {
+      "id": "pb-mathematics-m22",
+      "year": "BSEB 2013, 2017, 2021, 2025",
+      "variants": [],
+      "question": "यदि A एक विषम-सममित आव्यूह (Skew-Symmetric Matrix) है, तो इसके मुख्य विकर्ण के सभी अवयव होते हैं:",
+      "questionEn": "All main diagonal elements of a skew-symmetric matrix are:",
+      "options": [
+        "शून्य (0)",
+        "1",
+        "-1",
+        "कोई भी वास्तविक संख्या"
+      ],
+      "optionsEn": [
+        "Zero (0)",
+        "1",
+        "-1",
+        "Any real number"
+      ],
+      "correctIndex": 0,
+      "explanation": "aᵢᵢ = -aᵢᵢ ⇒ 2aᵢᵢ = 0 ⇒ aᵢᵢ = 0।",
+      "explanationEn": "aᵢᵢ = -aᵢᵢ ⇒ 2aᵢᵢ = 0 ⇒ aᵢᵢ = 0.",
+      "chapterId": 3,
+      "chapterTitle": "आव्यूह",
+      "chapterTitleEn": "Matrices",
+      "source": "NCERT Exemplar",
+      "difficulty": "Easy"
+    },
+    {
+      "id": "pb-mathematics-m23",
+      "year": "BSEB 2014, 2018, 2022, 2026",
+      "variants": [],
+      "question": "यदि A तथा B दो आव्यूह गुणन के योग्य हों, तो (AB)' बराबर होता है:",
+      "questionEn": "If matrices A and B are conformable for multiplication, then (AB)' equals:",
+      "options": [
+        "B' A'",
+        "A' B'",
+        "AB",
+        "A' + B'"
+      ],
+      "optionsEn": [
+        "B' A'",
+        "A' B'",
+        "AB",
+        "A' + B'"
+      ],
+      "correctIndex": 0,
+      "explanation": "परिवर्त के उत्क्रमण नियम से (AB)' = B'A'।",
+      "explanationEn": "By reversal law of transpose, (AB)' = B'A'.",
+      "chapterId": 3,
+      "chapterTitle": "आव्यूह",
+      "chapterTitleEn": "Matrices",
+      "source": "BSEB PYQ Bank",
+      "difficulty": "Medium"
+    },
+    {
+      "id": "pb-mathematics-m24",
+      "year": "BSEB 2015, 2019, 2023",
+      "variants": [],
+      "question": "यदि A = [aᵢⱼ]_(m×n) एक वर्ग आव्यूह (Square Matrix) है, तो:",
+      "questionEn": "A matrix A = [aᵢⱼ]_(m×n) is a square matrix if:",
+      "options": [
+        "m = n",
+        "m < n",
+        "m > n",
+        "m = 0"
+      ],
+      "optionsEn": [
+        "m = n",
+        "m < n",
+        "m > n",
+        "m = 0"
+      ],
+      "correctIndex": 0,
+      "explanation": "वर्ग आव्यूह में पंक्तियों व स्तंभों की संख्या बराबर (m = n) होती है।",
+      "explanationEn": "Number of rows equals number of columns (m = n).",
+      "chapterId": 3,
+      "chapterTitle": "आव्यूह",
+      "chapterTitleEn": "Matrices",
+      "source": "Board High-Yield",
+      "difficulty": "Hard"
+    },
+    {
+      "id": "pb-mathematics-m25",
+      "year": "BSEB 2016, 2020, 2024",
+      "variants": [],
+      "question": "यदि A तथा B सममित आव्यूह हों, तो (AB - BA) एक होगा:",
+      "questionEn": "If A and B are symmetric matrices of same order, then (AB - BA) is a:",
+      "options": [
+        "विषम-सममित आव्यूह",
+        "सममित आव्यूह",
+        "शून्य आव्यूह",
+        "तत्समक आव्यूह"
+      ],
+      "optionsEn": [
+        "Skew-symmetric matrix",
+        "Symmetric matrix",
+        "Zero matrix",
+        "Identity matrix"
+      ],
+      "correctIndex": 0,
+      "explanation": "(AB - BA)' = B'A' - A'B' = BA - AB = -(AB - BA)।",
+      "explanationEn": "(AB - BA)' = BA - AB = -(AB - BA) ⇒ skew-symmetric.",
+      "chapterId": 3,
+      "chapterTitle": "आव्यूह",
+      "chapterTitleEn": "Matrices",
+      "source": "NCERT Exemplar",
+      "difficulty": "Easy"
+    },
+    {
+      "id": "pb-mathematics-m26",
+      "year": "BSEB 2021",
+      "variants": [],
+      "question": "यदि I एक तत्समक आव्यूह हो, तो I² बराबर होगा:",
+      "questionEn": "If I is an identity matrix, then I² equals:",
+      "options": [
+        "I",
+        "2I",
+        "0",
+        "-I"
+      ],
+      "optionsEn": [
+        "I",
+        "2I",
+        "0",
+        "-I"
+      ],
+      "correctIndex": 0,
+      "explanation": "तत्समक आव्यूह की कोई भी धनात्मक घात स्वयं I होती है (I² = I)।",
+      "explanationEn": "Any positive power of identity matrix equals I.",
+      "chapterId": 3,
+      "chapterTitle": "आव्यूह",
+      "chapterTitleEn": "Matrices",
+      "source": "BSEB PYQ Bank",
+      "difficulty": "Medium"
+    },
+    {
+      "id": "pb-mathematics-m27",
+      "year": "BSEB 2023",
+      "variants": [],
+      "question": "यदि A एक वर्ग आव्यूह इस प्रकार है कि A² = A, तो (I + A)³ - 7A बराबर है:",
+      "questionEn": "If A is a square matrix such that A² = A, then (I + A)³ - 7A equals:",
+      "options": [
+        "I",
+        "A",
+        "I - A",
+        "3A"
+      ],
+      "optionsEn": [
+        "I",
+        "A",
+        "I - A",
+        "3A"
+      ],
+      "correctIndex": 0,
+      "explanation": "(I+A)³ - 7A = I + 3A + 3A² + A³ - 7A = I + 7A - 7A = I।",
+      "explanationEn": "Since A² = A³ = A, (I+A)³ - 7A = I + 3A + 3A + A - 7A = I.",
+      "chapterId": 3,
+      "chapterTitle": "आव्यूह",
+      "chapterTitleEn": "Matrices",
+      "source": "Board High-Yield",
+      "difficulty": "Hard"
+    },
+    {
+      "id": "pb-mathematics-m28",
+      "year": "BSEB 2025",
+      "variants": [],
+      "question": "यदि A की कोटि 2×3 तथा B की कोटि 3×4 हो, तो गुणनफल आव्यूह AB की कोटि होगी:",
+      "questionEn": "If order of A is 2×3 and order of B is 3×4, the order of product AB is:",
+      "options": [
+        "2 × 4",
+        "3 × 3",
+        "4 × 2",
+        "2 × 3"
+      ],
+      "optionsEn": [
+        "2 × 4",
+        "3 × 3",
+        "4 × 2",
+        "2 × 3"
+      ],
+      "correctIndex": 0,
+      "explanation": "(2×3)·(3×4) ⇒ परिणामी कोटि 2×4।",
+      "explanationEn": "(2×3)·(3×4) yields a 2×4 matrix.",
+      "chapterId": 3,
+      "chapterTitle": "आव्यूह",
+      "chapterTitleEn": "Matrices",
+      "source": "NCERT Exemplar",
+      "difficulty": "Easy"
+    },
+    {
+      "id": "pb-mathematics-m29",
+      "year": "Expected 2027",
+      "variants": [],
+      "question": "यदि A = [[cos α, -sin α], [sin α, cos α]] तथा A + A' = I हो, तो α का मान होगा:",
+      "questionEn": "If A = [[cos α, -sin α], [sin α, cos α]] and A + A' = I, then α equals:",
+      "options": [
+        "π / 3",
+        "π / 6",
+        "π",
+        "π / 2"
+      ],
+      "optionsEn": [
+        "π / 3",
+        "π / 6",
+        "π",
+        "π / 2"
+      ],
+      "correctIndex": 0,
+      "explanation": "2 cos α = 1 ⇒ cos α = 1/2 ⇒ α = π/3।",
+      "explanationEn": "2 cos α = 1 ⇒ cos α = 1/2 ⇒ α = π/3.",
+      "chapterId": 3,
+      "chapterTitle": "आव्यूह",
+      "chapterTitleEn": "Matrices",
+      "source": "BSEB PYQ Bank",
+      "difficulty": "Medium"
+    },
+    {
+      "id": "pb-mathematics-m30",
+      "year": "Expected 2027",
+      "variants": [],
+      "question": "आव्यूह A = [[0, -5, 8], [5, 0, 12], [-8, -12, 0]] है:",
+      "questionEn": "The matrix A = [[0, -5, 8], [5, 0, 12], [-8, -12, 0]] is:",
+      "options": [
+        "विषम-सममित आव्यूह",
+        "सममित आव्यूह",
+        "विकर्ण आव्यूह",
+        "तत्समक आव्यूह"
+      ],
+      "optionsEn": [
+        "Skew-symmetric matrix",
+        "Symmetric matrix",
+        "Diagonal matrix",
+        "Identity matrix"
+      ],
+      "correctIndex": 0,
+      "explanation": "A' = -A तथा मुख्य विकर्ण शून्य है, अतः विषम-सममित आव्यूह है।",
+      "explanationEn": "A' = -A with zero diagonal ⇒ skew-symmetric matrix.",
+      "chapterId": 3,
+      "chapterTitle": "आव्यूह",
+      "chapterTitleEn": "Matrices",
+      "source": "Board High-Yield",
+      "difficulty": "Hard"
+    },
+    {
+      "id": "pb-mathematics-m31",
+      "year": "BSEB 2012, 2016, 2020, 2024",
+      "variants": [],
+      "question": "यदि A एक 3×3 कोटि का वर्ग आव्यूह है, तो |kA| बराबर होगा:",
+      "questionEn": "If A is a square matrix of order 3×3, then |kA| equals:",
+      "options": [
+        "k³ |A|",
+        "k |A|",
+        "k² |A|",
+        "3k |A|"
+      ],
+      "optionsEn": [
+        "k³ |A|",
+        "k |A|",
+        "k² |A|",
+        "3k |A|"
+      ],
+      "correctIndex": 0,
+      "explanation": "n×n आव्यूह के लिए |kA| = kⁿ|A|, अतः 3×3 हेतु k³|A|।",
+      "explanationEn": "For n×n matrix |kA| = kⁿ|A|, so k³|A| for 3×3.",
+      "chapterId": 4,
+      "chapterTitle": "सारणिक",
+      "chapterTitleEn": "Determinants",
+      "source": "NCERT Exemplar",
+      "difficulty": "Easy"
+    },
+    {
+      "id": "pb-mathematics-m32",
+      "year": "BSEB 2013, 2017, 2021, 2025",
+      "variants": [],
+      "question": "यदि A कोटि 3×3 का व्युत्क्रमणीय आव्यूह है, तो |adj A| बराबर होता है:",
+      "questionEn": "If A is a non-singular matrix of order 3×3, then |adj A| equals:",
+      "options": [
+        "|A|²",
+        "|A|",
+        "|A|³",
+        "3|A|"
+      ],
+      "optionsEn": [
+        "|A|²",
+        "|A|",
+        "|A|³",
+        "3|A|"
+      ],
+      "correctIndex": 0,
+      "explanation": "|adj A| = |A|^(n-1) = |A|^(3-1) = |A|²।",
+      "explanationEn": "|adj A| = |A|^(n-1) = |A|².",
+      "chapterId": 4,
+      "chapterTitle": "सारणिक",
+      "chapterTitleEn": "Determinants",
+      "source": "BSEB PYQ Bank",
+      "difficulty": "Medium"
+    },
+    {
+      "id": "pb-mathematics-m33",
+      "year": "BSEB 2014, 2018, 2022, 2026",
+      "variants": [],
+      "question": "यदि |x, 2; 18, x| = |6, 2; 18, 6| हो, तो x बराबर है:",
+      "questionEn": "If det[[x, 2], [18, x]] = det[[6, 2], [18, 6]], then x equals:",
+      "options": [
+        "±6",
+        "6",
+        "-6",
+        "0"
+      ],
+      "optionsEn": [
+        "±6",
+        "6",
+        "-6",
+        "0"
+      ],
+      "correctIndex": 0,
+      "explanation": "x² - 36 = 36 - 36 = 0 ⇒ x² = 36 ⇒ x = ±6।",
+      "explanationEn": "x² - 36 = 0 ⇒ x = ±6.",
+      "chapterId": 4,
+      "chapterTitle": "सारणिक",
+      "chapterTitleEn": "Determinants",
+      "source": "Board High-Yield",
+      "difficulty": "Hard"
+    },
+    {
+      "id": "pb-mathematics-m34",
+      "year": "BSEB 2015, 2019, 2023",
+      "variants": [],
+      "question": "यदि किसी सारणिक की कोई दो पंक्तियाँ या स्तंभ सर्वसम (समान) हों, तो सारणिक का मान होता है:",
+      "questionEn": "If any two rows or columns of a determinant are identical, its value is:",
+      "options": [
+        "0 (शून्य)",
+        "1",
+        "-1",
+        "2"
+      ],
+      "optionsEn": [
+        "0 (Zero)",
+        "1",
+        "-1",
+        "2"
+      ],
+      "correctIndex": 0,
+      "explanation": "दो समान पंक्तियों या स्तंभों वाले सारणिक का मान सदैव शून्य होता है।",
+      "explanationEn": "Identical rows or columns always make determinant zero.",
+      "chapterId": 4,
+      "chapterTitle": "सारणिक",
+      "chapterTitleEn": "Determinants",
+      "source": "NCERT Exemplar",
+      "difficulty": "Easy"
+    },
+    {
+      "id": "pb-mathematics-m35",
+      "year": "BSEB 2016, 2020, 2024",
+      "variants": [],
+      "question": "यदि A एक व्युत्क्रमणीय आव्यूह (2×2) है, तो det(A⁻¹) बराबर है:",
+      "questionEn": "If A is an invertible matrix of order 2, then det(A⁻¹) equals:",
+      "options": [
+        "1 / det(A)",
+        "det(A)",
+        "1",
+        "0"
+      ],
+      "optionsEn": [
+        "1 / det(A)",
+        "det(A)",
+        "1",
+        "0"
+      ],
+      "correctIndex": 0,
+      "explanation": "AA⁻¹ = I ⇒ |A|·|A⁻¹| = 1 ⇒ |A⁻¹| = 1/|A|।",
+      "explanationEn": "|A|·|A⁻¹| = 1 ⇒ det(A⁻¹) = 1/det(A).",
+      "chapterId": 4,
+      "chapterTitle": "सारणिक",
+      "chapterTitleEn": "Determinants",
+      "source": "BSEB PYQ Bank",
+      "difficulty": "Medium"
+    },
+    {
+      "id": "pb-mathematics-m36",
+      "year": "BSEB 2021",
+      "variants": [],
+      "question": "सारणिक |1, a, b+c; 1, b, c+a; 1, c, a+b| का मान है:",
+      "questionEn": "The value of determinant |1, a, b+c; 1, b, c+a; 1, c, a+b| is:",
+      "options": [
+        "0",
+        "a + b + c",
+        "1",
+        "abc"
+      ],
+      "optionsEn": [
+        "0",
+        "a + b + c",
+        "1",
+        "abc"
+      ],
+      "correctIndex": 0,
+      "explanation": "C₃ → C₃ + C₂ करने पर C₃ में (a+b+c) उभयनिष्ठ आ जाता है और C₁ = C₃ ⇒ मान = 0।",
+      "explanationEn": "C₃ → C₃ + C₂ makes C₃ proportional to C₁ ⇒ value = 0.",
+      "chapterId": 4,
+      "chapterTitle": "सारणिक",
+      "chapterTitleEn": "Determinants",
+      "source": "Board High-Yield",
+      "difficulty": "Hard"
+    }
+  ],
+  "shortQuestions": [
+    {
+      "chapterId": 10,
+      "chapterTitle": "सदिश बीजगणित",
+      "chapterTitleEn": "Vector Algebra",
+      "year": "2027 High-Probability",
+      "marks": 2,
+      "question": "सदिश a⃗ = 2î + 3ĵ + 2k̂ का सदिश b⃗ = î + 2ĵ + k̂ पर प्रक्षेप (Projection) ज्ञात करें।",
+      "questionEn": "Find the projection of vector a⃗ = 2î + 3ĵ + 2k̂ on vector b⃗ = î + 2ĵ + k̂.",
+      "answerPoints": [
+        "प्रक्षेप = (a⃗ · b⃗) / |b⃗| = (2×1 + 3×2 + 2×1) / √(1² + 2² + 1²)।",
+        "अतः प्रक्षेप = (2 + 6 + 2) / √6 = 10 / √6 = (5√6) / 3।"
+      ],
+      "answerPointsEn": [
+        "Projection = (a⃗ · b⃗) / |b⃗| = (2×1 + 3×2 + 2×1) / √(1² + 2² + 1²).",
+        "Thus Projection = 10 / √6 = (5√6) / 3."
+      ]
+    },
+    {
+      "chapterId": 7,
+      "chapterTitle": "समाकलन",
+      "chapterTitleEn": "Integrals",
+      "year": "2027 High-Probability",
+      "marks": 2,
+      "question": "मान ज्ञात करें: ∫ eˣ (tan⁻¹x + 1/(1 + x²)) dx",
+      "questionEn": "Evaluate: ∫ eˣ (tan⁻¹x + 1/(1 + x²)) dx",
+      "answerPoints": [
+        "मानक सूत्र ∫ eˣ [f(x) + f′(x)] dx = eˣ·f(x) + C का प्रयोग करें।",
+        "यहाँ f(x) = tan⁻¹x ⇒ f′(x) = 1/(1 + x²), अतः उत्तर = eˣ·tan⁻¹x + C।"
+      ],
+      "answerPointsEn": [
+        "Use the standard formula ∫ eˣ [f(x) + f′(x)] dx = eˣ·f(x) + C.",
+        "Here f(x) = tan⁻¹x and f′(x) = 1/(1 + x²), hence the answer is eˣ·tan⁻¹x + C."
+      ]
+    },
+    {
+      "id": "pb-mathematics-s1",
+      "year": "BSEB 2012, 2016, 2020, 2024",
+      "variants": [],
+      "question": "यदि f(x) = cos x तथा g(x) = 3x² हो, तो सिद्ध करें कि gof ≠ fog।",
+      "questionEn": "If f(x) = cos x and g(x) = 3x², prove that gof ≠ fog.",
+      "answerPoints": [
+        "(gof)(x) = g(f(x)) = g(cos x) = 3 cos²x।",
+        "(fog)(x) = f(g(x)) = f(3x²) = cos(3x²)। चूँकि 3 cos²x ≠ cos(3x²), अतः gof ≠ fog।"
+      ],
+      "answerPointsEn": [
+        "(gof)(x) = g(cos x) = 3 cos²x.",
+        "(fog)(x) = f(3x²) = cos(3x²). Since 3 cos²x ≠ cos(3x²), gof ≠ fog."
+      ],
+      "chapterId": 1,
+      "chapterTitle": "संबंध एवं फलन",
+      "chapterTitleEn": "Relations and Functions",
+      "source": "NCERT Exemplar",
+      "difficulty": "Easy"
+    },
+    {
+      "id": "pb-mathematics-s2",
+      "year": "BSEB 2014, 2018, 2022, 2025",
+      "variants": [],
+      "question": "सिद्ध करें कि पूर्णांकों के समुच्चय Z पर संबंध R = {(a, b) : 2, (a - b) को विभाजित करता है} एक तुल्यता संबंध है।",
+      "questionEn": "Prove that relation R = {(a, b) : 2 divides (a - b)} on Z is an equivalence relation.",
+      "answerPoints": [
+        "स्वतुल्य: a - a = 0 जो 2 से विभाज्य है। सममित: यदि 2|(a-b) तो 2|(b-a)। संक्रामक: 2|(a-b) व 2|(b-c) ⇒ 2|[(a-b)+(b-c)] = 2|(a-c)। अतः तुल्यता संबंध है।"
+      ],
+      "answerPointsEn": [
+        "Reflexive: 2 divides a-a=0. Symmetric: 2|(a-b) ⇒ 2|(b-a). Transitive: 2|(a-b) & 2|(b-c) ⇒ 2|(a-c). Hence equivalence relation."
+      ],
+      "chapterId": 1,
+      "chapterTitle": "संबंध एवं फलन",
+      "chapterTitleEn": "Relations and Functions",
+      "source": "BSEB PYQ Bank",
+      "difficulty": "Medium"
+    },
+    {
+      "id": "pb-mathematics-s3",
+      "year": "BSEB 2015, 2019, 2023",
+      "variants": [],
+      "question": "द्विआधारी संक्रिया a ∗ b = ab / 4 (Q⁺ पर) का तत्समक अवयव (Identity) एवं 3 का प्रतिलोम ज्ञात करें।",
+      "questionEn": "Find the identity element and inverse of 3 for binary operation a ∗ b = ab/4 on Q⁺.",
+      "answerPoints": [
+        "तत्समक: a ∗ e = a ⇒ ae/4 = a ⇒ e = 4। प्रतिलोम: 3 ∗ x = 4 ⇒ 3x/4 = 4 ⇒ x = 16/3।"
+      ],
+      "answerPointsEn": [
+        "Identity: ae/4 = a ⇒ e = 4. Inverse of 3: 3x/4 = 4 ⇒ x = 16/3."
+      ],
+      "chapterId": 1,
+      "chapterTitle": "संबंध एवं फलन",
+      "chapterTitleEn": "Relations and Functions",
+      "source": "Board High-Yield",
+      "difficulty": "Hard"
+    },
+    {
+      "id": "pb-mathematics-s4",
+      "year": "BSEB 2022",
+      "variants": [],
+      "question": "जाँच करें कि फलन f : R → R, f(x) = x² एकैकी है या नहीं।",
+      "questionEn": "Check whether f : R → R defined by f(x) = x² is one-one.",
+      "answerPoints": [
+        "यहाँ f(2) = 4 तथा f(-2) = 4, परंतु 2 ≠ -2। अतः f(x) = x² एकैकी (One-one) नहीं है (यह बहु-एकैकी है)।"
+      ],
+      "answerPointsEn": [
+        "Here f(2) = 4 and f(-2) = 4 while 2 ≠ -2; therefore f(x) = x² is NOT one-one."
+      ],
+      "chapterId": 1,
+      "chapterTitle": "संबंध एवं फलन",
+      "chapterTitleEn": "Relations and Functions",
+      "source": "NCERT Exemplar",
+      "difficulty": "Easy"
+    },
+    {
+      "id": "pb-mathematics-s5",
+      "year": "Expected 2027",
+      "variants": [],
+      "question": "यदि a ∗ b = a + b + ab (R - {-1} पर), तो तत्समक अवयव e ज्ञात करें।",
+      "questionEn": "Find the identity element e for a ∗ b = a + b + ab on R - {-1}.",
+      "answerPoints": [
+        "a ∗ e = a ⇒ a + e + ae = a ⇒ e(1 + a) = 0 ⇒ e = 0।"
+      ],
+      "answerPointsEn": [
+        "a + e + ae = a ⇒ e(1 + a) = 0 ⇒ e = 0."
+      ],
+      "chapterId": 1,
+      "chapterTitle": "संबंध एवं फलन",
+      "chapterTitleEn": "Relations and Functions",
+      "source": "BSEB PYQ Bank",
+      "difficulty": "Medium"
+    },
+    {
+      "id": "pb-mathematics-s6",
+      "year": "BSEB 2012, 2016, 2020, 2024",
+      "variants": [],
+      "question": "सिद्ध करें कि tan⁻¹(1/2) + tan⁻¹(1/3) = π / 4।",
+      "questionEn": "Prove that tan⁻¹(1/2) + tan⁻¹(1/3) = π/4.",
+      "answerPoints": [
+        "LHS = tan⁻¹[(1/2 + 1/3) / (1 - 1/6)] = tan⁻¹[(5/6) / (5/6)] = tan⁻¹(1) = π/4 = RHS।"
+      ],
+      "answerPointsEn": [
+        "LHS = tan⁻¹[(1/2 + 1/3)/(1 - 1/6)] = tan⁻¹(1) = π/4 = RHS."
+      ],
+      "chapterId": 2,
+      "chapterTitle": "प्रतिलोम त्रिकोणमितीय फलन",
+      "chapterTitleEn": "Inverse Trigonometric Functions",
+      "source": "Board High-Yield",
+      "difficulty": "Hard"
+    },
+    {
+      "id": "pb-mathematics-s7",
+      "year": "BSEB 2014, 2018, 2022, 2025",
+      "variants": [],
+      "question": "सिद्ध करें कि 2 tan⁻¹(1/2) + tan⁻¹(1/7) = tan⁻¹(31/17)।",
+      "questionEn": "Prove that 2 tan⁻¹(1/2) + tan⁻¹(1/7) = tan⁻¹(31/17).",
+      "answerPoints": [
+        "2 tan⁻¹(1/2) = tan⁻¹[(2×1/2)/(1-1/4)] = tan⁻¹(4/3)। अब tan⁻¹(4/3) + tan⁻¹(1/7) = tan⁻¹[(4/3 + 1/7)/(1 - 4/21)] = tan⁻¹(31/17)।"
+      ],
+      "answerPointsEn": [
+        "2 tan⁻¹(1/2) = tan⁻¹(4/3). Then tan⁻¹(4/3) + tan⁻¹(1/7) = tan⁻¹[(31/21)/(17/21)] = tan⁻¹(31/17)."
+      ],
+      "chapterId": 2,
+      "chapterTitle": "प्रतिलोम त्रिकोणमितीय फलन",
+      "chapterTitleEn": "Inverse Trigonometric Functions",
+      "source": "NCERT Exemplar",
+      "difficulty": "Easy"
+    },
+    {
+      "id": "pb-mathematics-s8",
+      "year": "BSEB 2015, 2019, 2023",
+      "variants": [],
+      "question": "tan⁻¹[√((1 - cos x)/(1 + cos x))] को सरलतम रूप में लिखें।",
+      "questionEn": "Write tan⁻¹[√((1 - cos x)/(1 + cos x))] in simplest form.",
+      "answerPoints": [
+        "1 - cos x = 2 sin²(x/2) तथा 1 + cos x = 2 cos²(x/2) ⇒ √(tan²(x/2)) = tan(x/2) ⇒ tan⁻¹(tan(x/2)) = x / 2।"
+      ],
+      "answerPointsEn": [
+        "1 - cos x = 2 sin²(x/2) and 1 + cos x = 2 cos²(x/2) ⇒ tan⁻¹(tan(x/2)) = x/2."
+      ],
+      "chapterId": 2,
+      "chapterTitle": "प्रतिलोम त्रिकोणमितीय फलन",
+      "chapterTitleEn": "Inverse Trigonometric Functions",
+      "source": "BSEB PYQ Bank",
+      "difficulty": "Medium"
+    },
+    {
+      "id": "pb-mathematics-s9",
+      "year": "BSEB 2022",
+      "variants": [],
+      "question": "सिद्ध करें कि sin⁻¹(3/5) - sin⁻¹(8/17) = cos⁻¹(84/85)।",
+      "questionEn": "Prove that sin⁻¹(3/5) - sin⁻¹(8/17) = cos⁻¹(84/85).",
+      "answerPoints": [
+        "माना A = sin⁻¹(3/5) ⇒ cos A = 4/5; B = sin⁻¹(8/17) ⇒ cos B = 15/17। cos(A-B) = cos A cos B + sin A sin B = (4/5)(15/17) + (3/5)(8/17) = 84/85 ⇒ A - B = cos⁻¹(84/85)।"
+      ],
+      "answerPointsEn": [
+        "Let A = sin⁻¹(3/5) ⇒ cos A = 4/5; B = sin⁻¹(8/17) ⇒ cos B = 15/17. cos(A-B) = (60+24)/85 = 84/85 ⇒ A - B = cos⁻¹(84/85)."
+      ],
+      "chapterId": 2,
+      "chapterTitle": "प्रतिलोम त्रिकोणमितीय फलन",
+      "chapterTitleEn": "Inverse Trigonometric Functions",
+      "source": "Board High-Yield",
+      "difficulty": "Hard"
+    },
+    {
+      "id": "pb-mathematics-s10",
+      "year": "Expected 2027",
+      "variants": [],
+      "question": "सिद्ध करें कि 3 sin⁻¹ x = sin⁻¹(3x - 4x³)।",
+      "questionEn": "Prove that 3 sin⁻¹ x = sin⁻¹(3x - 4x³).",
+      "answerPoints": [
+        "माना sin⁻¹x = θ ⇒ x = sin θ। sin 3θ = 3 sin θ - 4 sin³θ = 3x - 4x³ ⇒ 3θ = sin⁻¹(3x - 4x³) ⇒ 3 sin⁻¹x = sin⁻¹(3x - 4x³)।"
+      ],
+      "answerPointsEn": [
+        "Let θ = sin⁻¹x ⇒ x = sin θ. sin 3θ = 3x - 4x³ ⇒ 3 sin⁻¹x = sin⁻¹(3x - 4x³)."
+      ],
+      "chapterId": 2,
+      "chapterTitle": "प्रतिलोम त्रिकोणमितीय फलन",
+      "chapterTitleEn": "Inverse Trigonometric Functions",
+      "source": "NCERT Exemplar",
+      "difficulty": "Easy"
+    },
+    {
+      "id": "pb-mathematics-s11",
+      "year": "BSEB 2012, 2016, 2020, 2024",
+      "variants": [],
+      "question": "यदि A = [[2, 4], [3, 2]] तथा B = [[1, 3], [-2, 5]], तो AB एवं BA ज्ञात करें।",
+      "questionEn": "If A = [[2, 4], [3, 2]] and B = [[1, 3], [-2, 5]], find AB and BA.",
+      "answerPoints": [
+        "AB = [[2-8, 6+20], [3-4, 9+10]] = [[-6, 26], [-1, 19]]।",
+        "BA = [[2+9, 4+6], [-4+15, -8+10]] = [[11, 10], [11, 2]] (अतः AB ≠ BA)।"
+      ],
+      "answerPointsEn": [
+        "AB = [[-6, 26], [-1, 19]].",
+        "BA = [[11, 10], [11, 2]] (showing AB ≠ BA)."
+      ],
+      "chapterId": 3,
+      "chapterTitle": "आव्यूह",
+      "chapterTitleEn": "Matrices",
+      "source": "BSEB PYQ Bank",
+      "difficulty": "Medium"
+    },
+    {
+      "id": "pb-mathematics-s12",
+      "year": "BSEB 2014, 2018, 2022, 2025",
+      "variants": [],
+      "question": "यदि X + Y = [[7, 0], [2, 5]] तथा X - Y = [[3, 0], [0, 3]], तो X और Y ज्ञात करें।",
+      "questionEn": "If X + Y = [[7, 0], [2, 5]] and X - Y = [[3, 0], [0, 3]], find X and Y.",
+      "answerPoints": [
+        "जोड़ने पर 2X = [[10, 0], [2, 8]] ⇒ X = [[5, 0], [1, 4]]। घटाने पर 2Y = [[4, 0], [2, 2]] ⇒ Y = [[2, 0], [1, 1]]।"
+      ],
+      "answerPointsEn": [
+        "Adding: 2X = [[10,0],[2,8]] ⇒ X = [[5,0],[1,4]]. Subtracting: 2Y = [[4,0],[2,2]] ⇒ Y = [[2,0],[1,1]]."
+      ],
+      "chapterId": 3,
+      "chapterTitle": "आव्यूह",
+      "chapterTitleEn": "Matrices",
+      "source": "Board High-Yield",
+      "difficulty": "Hard"
+    }
+  ],
+  "longQuestions": [
+    {
+      "chapterId": 12,
+      "chapterTitle": "रैखिक प्रोग्रामन",
+      "chapterTitleEn": "Linear Programming",
+      "year": "2027 High-Probability",
+      "marks": 5,
+      "question": "आलेखीय विधि से उद्देश्य फलन Z = 3x + 4y का अधिकतम मान ज्ञात करें, जबकि व्यवरोध x + y ≤ 4, x ≥ 0, y ≥ 0 हैं।",
+      "questionEn": "Maximize Z = 3x + 4y graphically subject to constraints x + y ≤ 4, x ≥ 0, y ≥ 0.",
+      "answerPoints": [
+        "रेखा x + y = 4 अक्षों को A(4, 0) तथा B(0, 4) पर काटती है।",
+        "मूल बिंदु (0, 0) पर 0 + 0 ≤ 4 सत्य है, अतः सुसंगत क्षेत्र (Feasible Region) प्रथम चतुर्थांश में त्रिभुज OAB है।",
+        "कोनीय बिंदु: O(0, 0), A(4, 0), B(0, 4)।",
+        "Z के मान: O(0, 0) पर Z = 0; A(4, 0) पर Z = 12; B(0, 4) पर Z = 16।",
+        "निष्कर्ष: Z का अधिकतम मान 16 बिंदु B(0, 4) पर प्राप्त होता है।"
+      ],
+      "answerPointsEn": [
+        "The line x + y = 4 intersects axes at A(4, 0) and B(0, 4).",
+        "Origin (0, 0) satisfies 0 + 0 ≤ 4, so the bounded feasible region is triangle OAB in the first quadrant.",
+        "Corner points: O(0, 0), A(4, 0), B(0, 4).",
+        "Objective values: Z(0,0) = 0, Z(4,0) = 12, Z(0,4) = 16.",
+        "Conclusion: Maximum value of Z is 16 at point (0, 4)."
+      ]
+    },
+    {
+      "id": "pb-mathematics-l1",
+      "year": "BSEB 2013, 2017, 2021, 2025",
+      "variants": [],
+      "question": "सिद्ध करें कि फलन f : R - {3} → R - {1}, f(x) = (x - 2)/(x - 3) एकैकी एवं आच्छादक है तथा इसका प्रतिलोम f⁻¹(x) ज्ञात करें।",
+      "questionEn": "Prove that f : R - {3} → R - {1} given by f(x) = (x - 2)/(x - 3) is bijective and find f⁻¹(x).",
+      "answerPoints": [
+        "एकैकी: (x₁-2)/(x₁-3) = (x₂-2)/(x₂-3) हल करने पर x₁ = x₂। आच्छादक: y = (x-2)/(x-3) ⇒ x = (3y-2)/(y-1) (y ≠ 1 के लिए सदैव परिभाषित)। अतः f⁻¹(x) = (3x - 2)/(x - 1)।"
+      ],
+      "answerPointsEn": [
+        "One-one: (x₁-2)/(x₁-3) = (x₂-2)/(x₂-3) simplifies to x₁ = x₂. Onto: y = (x-2)/(x-3) ⇒ x = (3y-2)/(y-1) ∈ R-{3} for all y ≠ 1. Thus f⁻¹(x) = (3x-2)/(x-1)."
+      ],
+      "chapterId": 1,
+      "chapterTitle": "संबंध एवं फलन",
+      "chapterTitleEn": "Relations and Functions",
+      "source": "NCERT Exemplar",
+      "difficulty": "Easy"
+    },
+    {
+      "id": "pb-mathematics-l2",
+      "year": "BSEB 2015, 2019, 2024",
+      "variants": [],
+      "question": "यदि f : R → R, f(x) = 4x + 3 द्वारा परिभाषित हो, तो सिद्ध करें कि f व्युत्क्रमणीय है और f⁻¹ ज्ञात करें।",
+      "questionEn": "If f : R → R is defined by f(x) = 4x + 3, prove that f is invertible and find f⁻¹.",
+      "answerPoints": [
+        "एकैकी: 4x₁+3 = 4x₂+3 ⇒ x₁ = x₂। आच्छादक: प्रत्येक y ∈ R हेतु x = (y-3)/4 ∈ R का अस्तित्व है ताकि f(x) = y। अतः f व्युत्क्रमणीय है व f⁻¹(y) = (y - 3)/4।"
+      ],
+      "answerPointsEn": [
+        "One-one: 4x₁+3 = 4x₂+3 ⇒ x₁ = x₂. Onto: For every y ∈ R, x = (y-3)/4 ∈ R satisfies f(x)=y. Hence invertible with f⁻¹(y) = (y-3)/4."
+      ],
+      "chapterId": 1,
+      "chapterTitle": "संबंध एवं फलन",
+      "chapterTitleEn": "Relations and Functions",
+      "source": "BSEB PYQ Bank",
+      "difficulty": "Medium"
+    },
+    {
+      "id": "pb-mathematics-l3",
+      "year": "Expected 2027",
+      "variants": [],
+      "question": "सिद्ध करें कि त्रिभुजों के समुच्चय T में सर्वांगसमता (Congruence) संबंध एक तुल्यता संबंध है।",
+      "questionEn": "Prove that the relation of congruence on the set T of all triangles is an equivalence relation.",
+      "answerPoints": [
+        "प्रत्येक त्रिभुज स्वयं के सर्वांगसम है (स्वतुल्य); यदि T₁ ≅ T₂ तो T₂ ≅ T₁ (सममित); यदि T₁ ≅ T₂ व T₂ ≅ T₃ तो T₁ ≅ T₃ (संक्रामक)। अतः यह तुल्यता संबंध है।"
+      ],
+      "answerPointsEn": [
+        "Every triangle is congruent to itself (reflexive); T₁≅T₂ ⇒ T₂≅T₁ (symmetric); T₁≅T₂ & T₂≅T₃ ⇒ T₁≅T₃ (transitive). Hence equivalence relation."
+      ],
+      "chapterId": 1,
+      "chapterTitle": "संबंध एवं फलन",
+      "chapterTitleEn": "Relations and Functions",
+      "source": "Board High-Yield",
+      "difficulty": "Hard"
+    },
+    {
+      "id": "pb-mathematics-l4",
+      "year": "BSEB 2013, 2017, 2021, 2025",
+      "variants": [],
+      "question": "सिद्ध करें कि tan⁻¹(1/5) + tan⁻¹(1/7) + tan⁻¹(1/3) + tan⁻¹(1/8) = π / 4।",
+      "questionEn": "Prove that tan⁻¹(1/5) + tan⁻¹(1/7) + tan⁻¹(1/3) + tan⁻¹(1/8) = π/4.",
+      "answerPoints": [
+        "पहला युग्म: tan⁻¹(1/5)+tan⁻¹(1/7) = tan⁻¹(12/34) = tan⁻¹(6/17)। दूसरा युग्म: tan⁻¹(1/3)+tan⁻¹(1/8) = tan⁻¹(11/23)। योग: tan⁻¹[(6/17 + 11/23)/(1 - 66/391)] = tan⁻¹(325/325) = tan⁻¹(1) = π/4।"
+      ],
+      "answerPointsEn": [
+        "Pair 1: tan⁻¹(6/17); Pair 2: tan⁻¹(11/23). Sum: tan⁻¹[(138+187)/(391-66)] = tan⁻¹(325/325) = tan⁻¹(1) = π/4."
+      ],
+      "chapterId": 2,
+      "chapterTitle": "प्रतिलोम त्रिकोणमितीय फलन",
+      "chapterTitleEn": "Inverse Trigonometric Functions",
+      "source": "NCERT Exemplar",
+      "difficulty": "Easy"
+    },
+    {
+      "id": "pb-mathematics-l5",
+      "year": "BSEB 2015, 2019, 2024",
+      "variants": [],
+      "question": "हल करें: tan⁻¹(2x) + tan⁻¹(3x) = π / 4 (x > 0)।",
+      "questionEn": "Solve for x > 0: tan⁻¹(2x) + tan⁻¹(3x) = π/4.",
+      "answerPoints": [
+        "tan⁻¹[(2x+3x)/(1-6x²)] = π/4 ⇒ 5x/(1-6x²) = 1 ⇒ 6x² + 5x - 1 = 0 ⇒ (6x-1)(x+1) = 0 ⇒ x = 1/6 (चूँकि x > 0)।"
+      ],
+      "answerPointsEn": [
+        "5x/(1-6x²) = tan(π/4) = 1 ⇒ 6x² + 5x - 1 = 0 ⇒ (6x-1)(x+1) = 0 ⇒ x = 1/6 (since x > 0)."
+      ],
+      "chapterId": 2,
+      "chapterTitle": "प्रतिलोम त्रिकोणमितीय फलन",
+      "chapterTitleEn": "Inverse Trigonometric Functions",
+      "source": "BSEB PYQ Bank",
+      "difficulty": "Medium"
+    },
+    {
+      "id": "pb-mathematics-l6",
+      "year": "Expected 2027",
+      "variants": [],
+      "question": "सिद्ध करें कि cot⁻¹[(√(1+sin x) + √(1-sin x)) / (√(1+sin x) - √(1-sin x))] = x / 2।",
+      "questionEn": "Prove that cot⁻¹[(√(1+sin x) + √(1-sin x)) / (√(1+sin x) - √(1-sin x))] = x/2.",
+      "answerPoints": [
+        "1 + sin x = (cos x/2 + sin x/2)² तथा 1 - sin x = (cos x/2 - sin x/2)²। मान रखने पर अंश = 2 cos(x/2), हर = 2 sin(x/2) ⇒ cot⁻¹(cot(x/2)) = x/2।"
+      ],
+      "answerPointsEn": [
+        "Writing 1±sin x = (cos x/2 ± sin x/2)² simplifies fraction to cot(x/2), yielding cot⁻¹(cot(x/2)) = x/2."
+      ],
+      "chapterId": 2,
+      "chapterTitle": "प्रतिलोम त्रिकोणमितीय फलन",
+      "chapterTitleEn": "Inverse Trigonometric Functions",
+      "source": "Board High-Yield",
+      "difficulty": "Hard"
+    }
+  ]
+}

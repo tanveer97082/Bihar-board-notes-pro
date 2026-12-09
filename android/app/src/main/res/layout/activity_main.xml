@@ -1,0 +1,1223 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:id="@+id/rootContainer"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:clipToPadding="false"
+    android:fitsSystemWindows="false"
+    android:orientation="vertical">
+
+    <!-- Ultra-Clean 46dp Top App Bar: App Brand Title left, Settings right ONLY -->
+    <LinearLayout
+        android:id="@+id/topAppBar"
+        android:layout_width="match_parent"
+        android:layout_height="46dp"
+        android:background="@color/brand_topbar"
+        android:gravity="center_vertical"
+        android:orientation="horizontal"
+        android:paddingStart="12dp"
+        android:paddingEnd="12dp">
+
+        <TextView
+            android:id="@+id/tvTopBarTitle"
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_weight="1"
+            android:ellipsize="end"
+            android:maxLines="1"
+            android:text="@string/app_name"
+            android:textColor="@color/pure_white"
+            android:textSize="15.5sp"
+            android:textStyle="bold" />
+
+        <FrameLayout
+            android:id="@+id/noticeBellContainer"
+            android:layout_width="38dp"
+            android:layout_height="38dp"
+            android:layout_marginEnd="2dp">
+
+            <com.google.android.material.button.MaterialButton
+                android:id="@+id/btnOpenNotices"
+                style="@style/Widget.Material3.Button.TextButton"
+                android:layout_width="38dp"
+                android:layout_height="38dp"
+                android:contentDescription="Official BSEB 2027 Notices"
+                android:insetTop="0dp"
+                android:insetBottom="0dp"
+                android:minWidth="0dp"
+                android:padding="0dp"
+                android:text="🔔"
+                android:textColor="@color/pure_white"
+                android:textSize="17sp" />
+
+            <TextView
+                android:id="@+id/tvNoticeBadge"
+                android:layout_width="wrap_content"
+                android:layout_height="15dp"
+                android:layout_gravity="top|end"
+                android:layout_marginTop="2dp"
+                android:layout_marginEnd="2dp"
+                android:background="#DC2626"
+                android:gravity="center"
+                android:minWidth="15dp"
+                android:paddingStart="3dp"
+                android:paddingEnd="3dp"
+                android:text="1"
+                android:textColor="@color/pure_white"
+                android:textSize="9sp"
+                android:textStyle="bold"
+                android:visibility="gone" />
+        </FrameLayout>
+
+        <com.google.android.material.button.MaterialButton
+            android:id="@+id/btnQuickThemeToggle"
+            style="@style/Widget.Material3.Button.TextButton"
+            android:layout_width="36dp"
+            android:layout_height="38dp"
+            android:layout_marginEnd="2dp"
+            android:contentDescription="Switch Study Theme (Light / Sepia / High-Contrast Dark)"
+            android:insetTop="0dp"
+            android:insetBottom="0dp"
+            android:minWidth="0dp"
+            android:padding="0dp"
+            android:text="🌙"
+            android:textColor="@color/pure_white"
+            android:textSize="16sp" />
+
+        <com.google.android.material.button.MaterialButton
+            android:id="@+id/btnToggleFloatingAi"
+            style="@style/Widget.Material3.Button.TextButton"
+            android:layout_width="38dp"
+            android:layout_height="38dp"
+            android:layout_marginEnd="2dp"
+            android:contentDescription="Floating AI Explainer"
+            android:insetTop="0dp"
+            android:insetBottom="0dp"
+            android:minWidth="0dp"
+            android:padding="0dp"
+            android:text="🤖"
+            android:textColor="@color/pure_white"
+            android:textSize="17sp" />
+
+        <com.google.android.material.button.MaterialButton
+            android:id="@+id/btnOpenSettings"
+            style="@style/Widget.Material3.Button.TextButton"
+            android:layout_width="38dp"
+            android:layout_height="38dp"
+            android:contentDescription="@string/btn_settings_label"
+            android:insetTop="0dp"
+            android:insetBottom="0dp"
+            android:minWidth="0dp"
+            android:padding="0dp"
+            android:text="⚙"
+            android:textColor="@color/pure_white"
+            android:textSize="19sp" />
+    </LinearLayout>
+
+    <!-- Persistent Update Ready Banner (visible across all 4 tabs whenever downloaded APK is ready) -->
+    <LinearLayout
+        android:id="@+id/updateReadyBanner"
+        android:layout_width="match_parent"
+        android:layout_height="40dp"
+        android:background="#0F766E"
+        android:gravity="center_vertical"
+        android:orientation="horizontal"
+        android:paddingStart="12dp"
+        android:paddingEnd="10dp"
+        android:visibility="gone">
+
+        <TextView
+            android:id="@+id/tvUpdateReadyLabel"
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_weight="1"
+            android:ellipsize="end"
+            android:maxLines="1"
+            android:text="@string/banner_install_update_ready"
+            android:textColor="@color/pure_white"
+            android:textSize="12.5sp"
+            android:textStyle="bold" />
+
+        <com.google.android.material.button.MaterialButton
+            android:id="@+id/btnBannerInstallUpdate"
+            android:layout_width="wrap_content"
+            android:layout_height="28dp"
+            android:insetTop="0dp"
+            android:insetBottom="0dp"
+            android:minWidth="0dp"
+            android:paddingStart="12dp"
+            android:paddingEnd="12dp"
+            android:text="Install"
+            android:textColor="#0F4C5C"
+            android:textSize="11.5sp"
+            android:textStyle="bold"
+            app:backgroundTint="@color/pure_white"
+            app:cornerRadius="6dp" />
+    </LinearLayout>
+
+    <!-- Primary 4-Tab Viewport Container -->
+    <FrameLayout
+        android:id="@+id/tabContentContainer"
+        android:layout_width="match_parent"
+        android:layout_height="0dp"
+        android:layout_weight="1">
+
+        <!-- Tab 1 (Default): Test Analytics Dashboard -->
+        <WebView
+            android:id="@+id/dashboardWebView"
+            android:layout_width="match_parent"
+            android:layout_height="match_parent"
+            android:background="@color/surface_light_alt"
+            android:visibility="visible" />
+
+        <!-- Tab 2: Notes & E-Books (A4 Chapter Notes + Official NCERT / BSEB E-Books) -->
+        <LinearLayout
+            android:id="@+id/notesTabContainer"
+            android:layout_width="match_parent"
+            android:layout_height="match_parent"
+            android:orientation="vertical"
+            android:visibility="gone">
+
+            <!-- Mode Toggle Bar: A4 Chapter Notes vs NCERT / BSEB E-Books (shown on landing views only) -->
+            <LinearLayout
+                android:id="@+id/notesModeSwitchBar"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:background="@color/pure_white"
+                android:gravity="center_vertical"
+                android:orientation="horizontal"
+                android:paddingStart="10dp"
+                android:paddingEnd="10dp"
+                android:paddingTop="8dp"
+                android:paddingBottom="8dp">
+
+                <com.google.android.material.button.MaterialButton
+                    android:id="@+id/btnNotesModeA4"
+                    android:layout_width="0dp"
+                    android:layout_height="36dp"
+                    android:layout_marginEnd="6dp"
+                    android:layout_weight="1"
+                    android:insetTop="0dp"
+                    android:insetBottom="0dp"
+                    android:minWidth="0dp"
+                    android:paddingStart="6dp"
+                    android:paddingEnd="6dp"
+                    android:text="📝 A4 चैप्टर नोट्स"
+                    android:textColor="@color/pure_white"
+                    android:textSize="11.5sp"
+                    android:textStyle="bold"
+                    app:backgroundTint="@color/brand_topbar"
+                    app:cornerRadius="8dp" />
+
+                <com.google.android.material.button.MaterialButton
+                    android:id="@+id/btnNotesModeEbooks"
+                    style="@style/Widget.Material3.Button.OutlinedButton"
+                    android:layout_width="0dp"
+                    android:layout_height="36dp"
+                    android:layout_weight="1"
+                    android:insetTop="0dp"
+                    android:insetBottom="0dp"
+                    android:minWidth="0dp"
+                    android:paddingStart="6dp"
+                    android:paddingEnd="6dp"
+                    android:text="📚 NCERT / BSEB ई-बुक"
+                    android:textColor="@color/text_primary_light"
+                    android:textSize="11.5sp"
+                    android:textStyle="bold"
+                    app:cornerRadius="8dp"
+                    app:strokeColor="@color/border_light" />
+
+                <com.google.android.material.button.MaterialButton
+                    android:id="@+id/btnNotesQuickNotices"
+                    style="@style/Widget.Material3.Button.OutlinedButton"
+                    android:layout_width="36dp"
+                    android:layout_height="36dp"
+                    android:layout_marginStart="6dp"
+                    android:contentDescription="Official BSEB 2027 Notices"
+                    android:insetTop="0dp"
+                    android:insetBottom="0dp"
+                    android:minWidth="0dp"
+                    android:padding="0dp"
+                    android:text="🔔"
+                    android:textColor="@color/text_primary_light"
+                    android:textSize="14sp"
+                    app:cornerRadius="8dp"
+                    app:strokeColor="@color/border_light" />
+
+                <com.google.android.material.button.MaterialButton
+                    android:id="@+id/btnNotesQuickSettings"
+                    style="@style/Widget.Material3.Button.OutlinedButton"
+                    android:layout_width="36dp"
+                    android:layout_height="36dp"
+                    android:layout_marginStart="5dp"
+                    android:contentDescription="Settings"
+                    android:insetTop="0dp"
+                    android:insetBottom="0dp"
+                    android:minWidth="0dp"
+                    android:padding="0dp"
+                    android:text="⚙"
+                    android:textColor="@color/text_primary_light"
+                    android:textSize="15sp"
+                    app:cornerRadius="8dp"
+                    app:strokeColor="@color/border_light" />
+            </LinearLayout>
+
+            <View
+                android:id="@+id/notesModeSwitchDivider"
+                android:layout_width="match_parent"
+                android:layout_height="1dp"
+                android:background="@color/border_light" />
+
+            <FrameLayout
+                android:layout_width="match_parent"
+                android:layout_height="0dp"
+                android:layout_weight="1">
+
+            <!-- LEVEL 1: Clean Subject Cards Landing ONLY -->
+            <ScrollView
+                android:id="@+id/notesSubjectsLanding"
+                android:layout_width="match_parent"
+                android:layout_height="match_parent"
+                android:background="@color/surface_light_alt"
+                android:fillViewport="true"
+                android:visibility="visible">
+
+                <LinearLayout
+                    android:id="@+id/notesSubjectsLandingInner"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:orientation="vertical"
+                    android:padding="14dp">
+
+                    <TextView
+                        android:id="@+id/tvNotesLandingTitle"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:text="A4 Notes &amp; PDF Studio"
+                        android:textColor="@color/text_primary_light"
+                        android:textSize="17sp"
+                        android:textStyle="bold" />
+
+                    <TextView
+                        android:id="@+id/tvNotesLandingSub"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="3dp"
+                        android:layout_marginBottom="12dp"
+                        android:text="Select a subject to browse units and chapters."
+                        android:textColor="@color/text_secondary_light"
+                        android:textSize="12.2sp" />
+
+                    <LinearLayout
+                        android:id="@+id/notesSubjectsGrid"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:orientation="vertical" />
+                </LinearLayout>
+            </ScrollView>
+
+            <!-- LEVEL 2: Units Accordion Browser (Chapters collapsed inside Units by default) -->
+            <LinearLayout
+                android:id="@+id/notesUnitsBrowser"
+                android:layout_width="match_parent"
+                android:layout_height="match_parent"
+                android:background="@color/surface_light_alt"
+                android:orientation="vertical"
+                android:visibility="gone">
+
+                <LinearLayout
+                    android:id="@+id/notesUnitsTopBar"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:background="@color/pure_white"
+                    android:gravity="center_vertical"
+                    android:orientation="horizontal"
+                    android:paddingStart="10dp"
+                    android:paddingEnd="10dp"
+                    android:paddingTop="8dp"
+                    android:paddingBottom="8dp">
+
+                    <com.google.android.material.button.MaterialButton
+                        android:id="@+id/btnNotesBackToSubjects"
+                        style="@style/Widget.Material3.Button.OutlinedButton"
+                        android:layout_width="wrap_content"
+                        android:layout_height="34dp"
+                        android:layout_marginEnd="8dp"
+                        android:insetTop="0dp"
+                        android:insetBottom="0dp"
+                        android:minWidth="0dp"
+                        android:paddingStart="10dp"
+                        android:paddingEnd="10dp"
+                        android:text="← Subjects"
+                        android:textColor="@color/text_primary_light"
+                        android:textSize="11.5sp"
+                        app:cornerRadius="8dp"
+                        app:strokeColor="@color/border_light" />
+
+                    <TextView
+                        android:id="@+id/tvNotesUnitsSubjectTitle"
+                        android:layout_width="0dp"
+                        android:layout_height="wrap_content"
+                        android:layout_weight="1"
+                        android:ellipsize="end"
+                        android:maxLines="1"
+                        android:text="Biology"
+                        android:textColor="@color/text_primary_light"
+                        android:textSize="14.5sp"
+                        android:textStyle="bold" />
+
+                    <com.google.android.material.button.MaterialButton
+                        android:id="@+id/btnOpenMultiChapterPicker"
+                        style="@style/Widget.Material3.Button.OutlinedButton"
+                        android:layout_width="wrap_content"
+                        android:layout_height="34dp"
+                        android:layout_marginStart="6dp"
+                        android:insetTop="0dp"
+                        android:insetBottom="0dp"
+                        android:minWidth="0dp"
+                        android:paddingStart="9dp"
+                        android:paddingEnd="9dp"
+                        android:text="☑ Multi"
+                        android:textColor="@color/brand_topbar"
+                        android:textSize="11sp"
+                        app:cornerRadius="8dp"
+                        app:strokeColor="@color/brand_topbar" />
+
+                    <com.google.android.material.button.MaterialButton
+                        android:id="@+id/btnOpenFullBook"
+                        android:layout_width="wrap_content"
+                        android:layout_height="34dp"
+                        android:layout_marginStart="6dp"
+                        android:insetTop="0dp"
+                        android:insetBottom="0dp"
+                        android:minWidth="0dp"
+                        android:paddingStart="10dp"
+                        android:paddingEnd="10dp"
+                        android:text="Full Book"
+                        android:textColor="@color/pure_white"
+                        android:textSize="11sp"
+                        android:textStyle="bold"
+                        app:backgroundTint="@color/brand_topbar"
+                        app:cornerRadius="8dp" />
+
+                    <com.google.android.material.button.MaterialButton
+                        android:id="@+id/btnUnitsQuickNotices"
+                        style="@style/Widget.Material3.Button.OutlinedButton"
+                        android:layout_width="34dp"
+                        android:layout_height="34dp"
+                        android:layout_marginStart="5dp"
+                        android:contentDescription="Official BSEB 2027 Notices"
+                        android:insetTop="0dp"
+                        android:insetBottom="0dp"
+                        android:minWidth="0dp"
+                        android:padding="0dp"
+                        android:text="🔔"
+                        android:textColor="@color/text_primary_light"
+                        android:textSize="13sp"
+                        app:cornerRadius="8dp"
+                        app:strokeColor="@color/border_light" />
+
+                    <com.google.android.material.button.MaterialButton
+                        android:id="@+id/btnUnitsQuickSettings"
+                        style="@style/Widget.Material3.Button.OutlinedButton"
+                        android:layout_width="34dp"
+                        android:layout_height="34dp"
+                        android:layout_marginStart="4dp"
+                        android:contentDescription="Settings"
+                        android:insetTop="0dp"
+                        android:insetBottom="0dp"
+                        android:minWidth="0dp"
+                        android:padding="0dp"
+                        android:text="⚙"
+                        android:textColor="@color/text_primary_light"
+                        android:textSize="14sp"
+                        app:cornerRadius="8dp"
+                        app:strokeColor="@color/border_light" />
+                </LinearLayout>
+
+                <View
+                    android:id="@+id/notesUnitsDivider"
+                    android:layout_width="match_parent"
+                    android:layout_height="1dp"
+                    android:background="@color/border_light" />
+
+                <ScrollView
+                    android:id="@+id/notesUnitsScroll"
+                    android:layout_width="match_parent"
+                    android:layout_height="0dp"
+                    android:layout_weight="1"
+                    android:fillViewport="true">
+
+                    <LinearLayout
+                        android:id="@+id/notesUnitsContainer"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:orientation="vertical"
+                        android:padding="12dp" />
+                </ScrollView>
+            </LinearLayout>
+
+            <!-- LEVEL 3: Slim Reader Bar + Pure-White A4 Document + Full-Screen Reading Mode -->
+            <LinearLayout
+                android:id="@+id/notesReaderStage"
+                android:layout_width="match_parent"
+                android:layout_height="match_parent"
+                android:orientation="vertical"
+                android:visibility="gone">
+
+                <LinearLayout
+                    android:id="@+id/notesReaderControlBar"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:background="@color/pure_white"
+                    android:orientation="vertical"
+                    android:paddingStart="10dp"
+                    android:paddingEnd="10dp"
+                    android:paddingTop="7dp"
+                    android:paddingBottom="6dp">
+
+                    <!-- Row 1: Back to Units + Custom Bottom-Sheet Picker Trigger + Full-Screen Toggle -->
+                    <LinearLayout
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:gravity="center_vertical"
+                        android:orientation="horizontal">
+
+                        <com.google.android.material.button.MaterialButton
+                            android:id="@+id/btnNotesBackToUnits"
+                            style="@style/Widget.Material3.Button.OutlinedButton"
+                            android:layout_width="wrap_content"
+                            android:layout_height="36dp"
+                            android:layout_marginEnd="6dp"
+                            android:insetTop="0dp"
+                            android:insetBottom="0dp"
+                            android:minWidth="0dp"
+                            android:paddingStart="9dp"
+                            android:paddingEnd="9dp"
+                            android:text="←"
+                            android:textColor="@color/text_primary_light"
+                            android:textSize="14sp"
+                            app:cornerRadius="8dp"
+                            app:strokeColor="@color/border_light" />
+
+                        <LinearLayout
+                            android:id="@+id/btnChapterUnitPicker"
+                            android:layout_width="0dp"
+                            android:layout_height="36dp"
+                            android:layout_weight="1"
+                            android:background="@color/surface_light_alt"
+                            android:clickable="true"
+                            android:focusable="true"
+                            android:gravity="center_vertical"
+                            android:orientation="horizontal"
+                            android:paddingStart="10dp"
+                            android:paddingEnd="10dp">
+
+                            <TextView
+                                android:id="@+id/tvActiveChapterUnitLabel"
+                                android:layout_width="0dp"
+                                android:layout_height="wrap_content"
+                                android:layout_weight="1"
+                                android:ellipsize="end"
+                                android:maxLines="1"
+                                android:text="Ch 1. जीवों में जनन"
+                                android:textColor="@color/text_primary_light"
+                                android:textSize="12.5sp"
+                                android:textStyle="bold" />
+
+                            <TextView
+                                android:id="@+id/tvChapterPickerChevron"
+                                android:layout_width="wrap_content"
+                                android:layout_height="wrap_content"
+                                android:layout_marginStart="6dp"
+                                android:text="▾"
+                                android:textColor="@color/brand_topbar"
+                                android:textSize="15sp"
+                                android:textStyle="bold" />
+                        </LinearLayout>
+
+                        <com.google.android.material.button.MaterialButton
+                            android:id="@+id/btnToggleFullScreen"
+                            style="@style/Widget.Material3.Button.OutlinedButton"
+                            android:layout_width="36dp"
+                            android:layout_height="36dp"
+                            android:layout_marginStart="6dp"
+                            android:contentDescription="Full Screen Reading Mode"
+                            android:insetTop="0dp"
+                            android:insetBottom="0dp"
+                            android:minWidth="0dp"
+                            android:padding="0dp"
+                            android:text="⛶"
+                            android:textColor="@color/text_primary_light"
+                            android:textSize="14sp"
+                            app:cornerRadius="8dp"
+                            app:strokeColor="@color/border_light" />
+                    </LinearLayout>
+
+                    <!-- Row 2: Slim Action & Jump Bar (Print Studio + Jump + Search + Bookmark; ZERO redundant green PDF button) -->
+                    <HorizontalScrollView
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="6dp"
+                        android:scrollbars="none">
+
+                        <LinearLayout
+                            android:id="@+id/notesUtilityRow"
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:gravity="center_vertical"
+                            android:orientation="horizontal">
+
+                            <com.google.android.material.button.MaterialButton
+                                android:id="@+id/btnToggleReadingControls"
+                                style="@style/Widget.Material3.Button.OutlinedButton"
+                                android:layout_width="wrap_content"
+                                android:layout_height="32dp"
+                                android:layout_marginEnd="5dp"
+                                android:insetTop="0dp"
+                                android:insetBottom="0dp"
+                                android:minWidth="0dp"
+                                android:paddingStart="9dp"
+                                android:paddingEnd="9dp"
+                                android:text="📖 पठन नियंत्रण"
+                                android:textColor="@color/brand_topbar"
+                                android:textSize="11sp"
+                                android:textStyle="bold"
+                                app:cornerRadius="8dp"
+                                app:strokeColor="@color/brand_topbar" />
+
+                            <com.google.android.material.button.MaterialButton
+                                android:id="@+id/btnOpenPrintStudio"
+                                android:layout_width="wrap_content"
+                                android:layout_height="32dp"
+                                android:layout_marginEnd="5dp"
+                                android:insetTop="0dp"
+                                android:insetBottom="0dp"
+                                android:minWidth="0dp"
+                                android:paddingStart="10dp"
+                                android:paddingEnd="10dp"
+                                android:text="🖨️ Print Studio"
+                                android:textColor="@color/pure_white"
+                                android:textSize="11sp"
+                                android:textStyle="bold"
+                                app:backgroundTint="@color/brand_topbar"
+                                app:cornerRadius="8dp" />
+
+                            <com.google.android.material.button.MaterialButton
+                                android:id="@+id/btnQuickDownloadPdf"
+                                android:layout_width="wrap_content"
+                                android:layout_height="32dp"
+                                android:layout_marginEnd="5dp"
+                                android:insetTop="0dp"
+                                android:insetBottom="0dp"
+                                android:minWidth="0dp"
+                                android:paddingStart="9dp"
+                                android:paddingEnd="9dp"
+                                android:text="📥 PDF"
+                                android:textColor="@color/pure_white"
+                                android:textSize="11sp"
+                                android:textStyle="bold"
+                                app:backgroundTint="#0F766E"
+                                app:cornerRadius="8dp" />
+
+                            <com.google.android.material.button.MaterialButton
+                                android:id="@+id/btnQuickSharePdf"
+                                style="@style/Widget.Material3.Button.OutlinedButton"
+                                android:layout_width="wrap_content"
+                                android:layout_height="32dp"
+                                android:layout_marginEnd="5dp"
+                                android:insetTop="0dp"
+                                android:insetBottom="0dp"
+                                android:minWidth="0dp"
+                                android:paddingStart="9dp"
+                                android:paddingEnd="9dp"
+                                android:text="📤 Share"
+                                android:textColor="@color/brand_topbar"
+                                android:textSize="11sp"
+                                android:textStyle="bold"
+                                app:cornerRadius="8dp"
+                                app:strokeColor="@color/brand_topbar" />
+
+                            <com.google.android.material.button.MaterialButton
+                                android:id="@+id/btnJumpTheory"
+                                style="@style/Widget.Material3.Button.OutlinedButton"
+                                android:layout_width="wrap_content"
+                                android:layout_height="32dp"
+                                android:layout_marginEnd="5dp"
+                                android:insetTop="0dp"
+                                android:insetBottom="0dp"
+                                android:minWidth="0dp"
+                                android:paddingStart="9dp"
+                                android:paddingEnd="9dp"
+                                android:text="Theory"
+                                android:textColor="@color/text_primary_light"
+                                android:textSize="11sp"
+                                app:cornerRadius="8dp"
+                                app:strokeColor="@color/border_light" />
+
+                            <com.google.android.material.button.MaterialButton
+                                android:id="@+id/btnJumpTables"
+                                style="@style/Widget.Material3.Button.OutlinedButton"
+                                android:layout_width="wrap_content"
+                                android:layout_height="32dp"
+                                android:layout_marginEnd="5dp"
+                                android:insetTop="0dp"
+                                android:insetBottom="0dp"
+                                android:minWidth="0dp"
+                                android:paddingStart="9dp"
+                                android:paddingEnd="9dp"
+                                android:text="Tables &amp; SVGs"
+                                android:textColor="@color/text_primary_light"
+                                android:textSize="11sp"
+                                app:cornerRadius="8dp"
+                                app:strokeColor="@color/border_light" />
+
+                            <com.google.android.material.button.MaterialButton
+                                android:id="@+id/btnJumpPyqs"
+                                style="@style/Widget.Material3.Button.OutlinedButton"
+                                android:layout_width="wrap_content"
+                                android:layout_height="32dp"
+                                android:layout_marginEnd="5dp"
+                                android:insetTop="0dp"
+                                android:insetBottom="0dp"
+                                android:minWidth="0dp"
+                                android:paddingStart="9dp"
+                                android:paddingEnd="9dp"
+                                android:text="2011–2026 PYQs"
+                                android:textColor="@color/text_primary_light"
+                                android:textSize="11sp"
+                                app:cornerRadius="8dp"
+                                app:strokeColor="@color/border_light" />
+
+                            <com.google.android.material.button.MaterialButton
+                                android:id="@+id/btnToggleChapterSearch"
+                                style="@style/Widget.Material3.Button.OutlinedButton"
+                                android:layout_width="wrap_content"
+                                android:layout_height="32dp"
+                                android:layout_marginEnd="5dp"
+                                android:insetTop="0dp"
+                                android:insetBottom="0dp"
+                                android:minWidth="0dp"
+                                android:paddingStart="9dp"
+                                android:paddingEnd="9dp"
+                                android:text="🔍 Search"
+                                android:textColor="@color/text_primary_light"
+                                android:textSize="11sp"
+                                app:cornerRadius="8dp"
+                                app:strokeColor="@color/border_light" />
+
+                            <com.google.android.material.button.MaterialButton
+                                android:id="@+id/btnCompleteChapter"
+                                style="@style/Widget.Material3.Button.OutlinedButton"
+                                android:layout_width="wrap_content"
+                                android:layout_height="32dp"
+                                android:layout_marginEnd="5dp"
+                                android:insetTop="0dp"
+                                android:insetBottom="0dp"
+                                android:minWidth="0dp"
+                                android:paddingStart="9dp"
+                                android:paddingEnd="9dp"
+                                android:text="○ Mark Complete"
+                                android:textColor="@color/text_primary_light"
+                                android:textSize="11sp"
+                                app:cornerRadius="8dp"
+                                app:strokeColor="@color/border_light" />
+
+                            <com.google.android.material.button.MaterialButton
+                                android:id="@+id/btnBookmarkChapter"
+                                style="@style/Widget.Material3.Button.OutlinedButton"
+                                android:layout_width="wrap_content"
+                                android:layout_height="32dp"
+                                android:insetTop="0dp"
+                                android:insetBottom="0dp"
+                                android:minWidth="0dp"
+                                android:paddingStart="9dp"
+                                android:paddingEnd="9dp"
+                                android:text="☆ Bookmark"
+                                android:textColor="@color/text_primary_light"
+                                android:textSize="11sp"
+                                app:cornerRadius="8dp"
+                                app:strokeColor="@color/border_light" />
+                        </LinearLayout>
+                    </HorizontalScrollView>
+
+                    <!-- Collapsible On-Screen Reading Controls Bar (separate from A4 Print Studio) -->
+                    <LinearLayout
+                        android:id="@+id/notesReadingControlsBar"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="6dp"
+                        android:background="@color/surface_light_alt"
+                        android:orientation="vertical"
+                        android:padding="8dp"
+                        android:visibility="gone">
+
+                        <LinearLayout
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:gravity="center_vertical"
+                            android:orientation="horizontal">
+
+                            <com.google.android.material.button.MaterialButton
+                                android:id="@+id/btnQuickFontMinus"
+                                style="@style/Widget.Material3.Button.OutlinedButton"
+                                android:layout_width="36dp"
+                                android:layout_height="30dp"
+                                android:insetTop="0dp"
+                                android:insetBottom="0dp"
+                                android:minWidth="0dp"
+                                android:padding="0dp"
+                                android:text="A-"
+                                android:textColor="@color/text_primary_light"
+                                android:textSize="11sp"
+                                app:cornerRadius="6dp"
+                                app:strokeColor="@color/border_light" />
+
+                            <TextView
+                                android:id="@+id/tvQuickFontVal"
+                                android:layout_width="wrap_content"
+                                android:layout_height="wrap_content"
+                                android:layout_marginStart="6dp"
+                                android:layout_marginEnd="6dp"
+                                android:text="11.5px"
+                                android:textColor="@color/text_primary_light"
+                                android:textSize="11sp"
+                                android:textStyle="bold" />
+
+                            <com.google.android.material.button.MaterialButton
+                                android:id="@+id/btnQuickFontPlus"
+                                style="@style/Widget.Material3.Button.OutlinedButton"
+                                android:layout_width="36dp"
+                                android:layout_height="30dp"
+                                android:layout_marginEnd="6dp"
+                                android:insetTop="0dp"
+                                android:insetBottom="0dp"
+                                android:minWidth="0dp"
+                                android:padding="0dp"
+                                android:text="A+"
+                                android:textColor="@color/text_primary_light"
+                                android:textSize="11sp"
+                                app:cornerRadius="6dp"
+                                app:strokeColor="@color/border_light" />
+
+                            <com.google.android.material.button.MaterialButton
+                                android:id="@+id/btnQuickFontStyle"
+                                style="@style/Widget.Material3.Button.OutlinedButton"
+                                android:layout_width="0dp"
+                                android:layout_height="30dp"
+                                android:layout_weight="1"
+                                android:insetTop="0dp"
+                                android:insetBottom="0dp"
+                                android:minWidth="0dp"
+                                android:paddingStart="6dp"
+                                android:paddingEnd="6dp"
+                                android:text="Textbook"
+                                android:textColor="@color/text_primary_light"
+                                android:textSize="10.5sp"
+                                app:cornerRadius="6dp"
+                                app:strokeColor="@color/border_light" />
+                        </LinearLayout>
+
+                        <LinearLayout
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:layout_marginTop="6dp"
+                            android:gravity="center_vertical"
+                            android:orientation="horizontal">
+
+                            <com.google.android.material.button.MaterialButton
+                                android:id="@+id/btnQuickLineSpacing"
+                                style="@style/Widget.Material3.Button.OutlinedButton"
+                                android:layout_width="0dp"
+                                android:layout_height="30dp"
+                                android:layout_marginEnd="5dp"
+                                android:layout_weight="1"
+                                android:insetTop="0dp"
+                                android:insetBottom="0dp"
+                                android:minWidth="0dp"
+                                android:paddingStart="4dp"
+                                android:paddingEnd="4dp"
+                                android:text="Line 1.4"
+                                android:textColor="@color/text_primary_light"
+                                android:textSize="10.5sp"
+                                app:cornerRadius="6dp"
+                                app:strokeColor="@color/border_light" />
+
+                            <com.google.android.material.button.MaterialButton
+                                android:id="@+id/btnQuickPyqFilter"
+                                style="@style/Widget.Material3.Button.OutlinedButton"
+                                android:layout_width="0dp"
+                                android:layout_height="30dp"
+                                android:layout_marginEnd="5dp"
+                                android:layout_weight="1"
+                                android:insetTop="0dp"
+                                android:insetBottom="0dp"
+                                android:minWidth="0dp"
+                                android:paddingStart="4dp"
+                                android:paddingEnd="4dp"
+                                android:text="PYQ: All"
+                                android:textColor="@color/text_primary_light"
+                                android:textSize="10.5sp"
+                                app:cornerRadius="6dp"
+                                app:strokeColor="@color/border_light" />
+
+                            <com.google.android.material.button.MaterialButton
+                                android:id="@+id/btnQuickSections"
+                                style="@style/Widget.Material3.Button.OutlinedButton"
+                                android:layout_width="0dp"
+                                android:layout_height="30dp"
+                                android:layout_weight="1"
+                                android:insetTop="0dp"
+                                android:insetBottom="0dp"
+                                android:minWidth="0dp"
+                                android:paddingStart="4dp"
+                                android:paddingEnd="4dp"
+                                android:text="Sections ▾"
+                                android:textColor="@color/text_primary_light"
+                                android:textSize="10.5sp"
+                                app:cornerRadius="6dp"
+                                app:strokeColor="@color/border_light" />
+                        </LinearLayout>
+                    </LinearLayout>
+
+                    <!-- Toggleable Inline Search-Inside-Chapter Bar -->
+                    <LinearLayout
+                        android:id="@+id/chapterSearchBar"
+                        android:layout_width="match_parent"
+                        android:layout_height="36dp"
+                        android:layout_marginTop="6dp"
+                        android:background="@color/surface_light_alt"
+                        android:gravity="center_vertical"
+                        android:orientation="horizontal"
+                        android:paddingStart="8dp"
+                        android:paddingEnd="8dp"
+                        android:visibility="gone">
+
+                        <EditText
+                            android:id="@+id/etChapterSearchInput"
+                            android:layout_width="0dp"
+                            android:layout_height="match_parent"
+                            android:layout_weight="1"
+                            android:background="@android:color/transparent"
+                            android:hint="Search inside chapter..."
+                            android:imeOptions="actionSearch"
+                            android:inputType="text"
+                            android:maxLines="1"
+                            android:textColor="@color/text_primary_light"
+                            android:textColorHint="@color/text_secondary_light"
+                            android:textSize="12.5sp" />
+
+                        <TextView
+                            android:id="@+id/tvSearchMatchCount"
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:layout_marginStart="6dp"
+                            android:layout_marginEnd="6dp"
+                            android:text=""
+                            android:textColor="@color/text_secondary_light"
+                            android:textSize="11sp" />
+
+                        <com.google.android.material.button.MaterialButton
+                            android:id="@+id/btnSearchPrev"
+                            style="@style/Widget.Material3.Button.TextButton"
+                            android:layout_width="30dp"
+                            android:layout_height="30dp"
+                            android:insetTop="0dp"
+                            android:insetBottom="0dp"
+                            android:minWidth="0dp"
+                            android:padding="0dp"
+                            android:text="▲"
+                            android:textSize="11sp" />
+
+                        <com.google.android.material.button.MaterialButton
+                            android:id="@+id/btnSearchNext"
+                            style="@style/Widget.Material3.Button.TextButton"
+                            android:layout_width="30dp"
+                            android:layout_height="30dp"
+                            android:insetTop="0dp"
+                            android:insetBottom="0dp"
+                            android:minWidth="0dp"
+                            android:padding="0dp"
+                            android:text="▼"
+                            android:textSize="11sp" />
+
+                        <com.google.android.material.button.MaterialButton
+                            android:id="@+id/btnSearchClose"
+                            style="@style/Widget.Material3.Button.TextButton"
+                            android:layout_width="30dp"
+                            android:layout_height="30dp"
+                            android:insetTop="0dp"
+                            android:insetBottom="0dp"
+                            android:minWidth="0dp"
+                            android:padding="0dp"
+                            android:text="✕"
+                            android:textSize="12sp" />
+                    </LinearLayout>
+                </LinearLayout>
+
+                <View
+                    android:id="@+id/notesControlDivider"
+                    android:layout_width="match_parent"
+                    android:layout_height="1dp"
+                    android:background="@color/border_light" />
+
+                <!-- Pure-White A4 Notes Preview (always pure white #FFFFFF) -->
+                <FrameLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="0dp"
+                    android:layout_weight="1">
+
+                    <WebView
+                        android:id="@+id/notesWebView"
+                        android:layout_width="match_parent"
+                        android:layout_height="match_parent"
+                        android:background="@color/pure_white" />
+
+                    <ProgressBar
+                        android:id="@+id/notesLoadingIndicator"
+                        android:layout_width="40dp"
+                        android:layout_height="40dp"
+                        android:layout_gravity="center"
+                        android:visibility="gone" />
+
+                    <com.google.android.material.button.MaterialButton
+                        android:id="@+id/btnExitFullScreen"
+                        android:layout_width="wrap_content"
+                        android:layout_height="38dp"
+                        android:layout_gravity="bottom|end"
+                        android:layout_marginEnd="14dp"
+                        android:layout_marginBottom="18dp"
+                        android:insetTop="0dp"
+                        android:insetBottom="0dp"
+                        android:paddingStart="14dp"
+                        android:paddingEnd="14dp"
+                        android:text="✕ Exit Full Screen"
+                        android:textColor="@color/pure_white"
+                        android:textSize="12sp"
+                        android:textStyle="bold"
+                        android:visibility="gone"
+                        app:backgroundTint="@color/brand_topbar"
+                        app:cornerRadius="20dp"
+                        app:elevation="6dp" />
+                </FrameLayout>
+            </LinearLayout>
+
+            <!-- E-BOOKS LEVEL 1: Clean Subject Cards Grid -->
+            <ScrollView
+                android:id="@+id/ebooksSubjectsView"
+                android:layout_width="match_parent"
+                android:layout_height="match_parent"
+                android:background="@color/surface_light_alt"
+                android:fillViewport="true"
+                android:visibility="gone">
+
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:orientation="vertical"
+                    android:padding="14dp">
+
+                    <TextView
+                        android:id="@+id/tvEbooksLandingTitle"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:text="NCERT / BSEB E-Books"
+                        android:textColor="@color/text_primary_light"
+                        android:textSize="17sp"
+                        android:textStyle="bold" />
+
+                    <TextView
+                        android:id="@+id/tvEbooksLandingSub"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="3dp"
+                        android:layout_marginBottom="12dp"
+                        android:text="Official NCERT + BSEB rationalized chapters saved to Downloads/BSEB_Topper_Studio/NCERT/."
+                        android:textColor="@color/text_secondary_light"
+                        android:textSize="12sp" />
+
+                    <LinearLayout
+                        android:id="@+id/ebooksSubjectsGrid"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:orientation="vertical" />
+                </LinearLayout>
+            </ScrollView>
+
+            <!-- E-BOOKS LEVEL 2: Dedicated Full-Screen Subject Sub-Page with clear Back button + Quick Actions -->
+            <LinearLayout
+                android:id="@+id/ebooksSubpageView"
+                android:layout_width="match_parent"
+                android:layout_height="match_parent"
+                android:background="@color/surface_light_alt"
+                android:orientation="vertical"
+                android:visibility="gone">
+
+                <LinearLayout
+                    android:id="@+id/ebooksSubpageHeader"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:background="@color/pure_white"
+                    android:orientation="vertical"
+                    android:paddingStart="10dp"
+                    android:paddingEnd="10dp"
+                    android:paddingTop="8dp"
+                    android:paddingBottom="8dp">
+
+                    <LinearLayout
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:gravity="center_vertical"
+                        android:orientation="horizontal">
+
+                        <com.google.android.material.button.MaterialButton
+                            android:id="@+id/btnEbooksSubpageBack"
+                            style="@style/Widget.Material3.Button.OutlinedButton"
+                            android:layout_width="wrap_content"
+                            android:layout_height="34dp"
+                            android:contentDescription="Back to All Subjects"
+                            android:insetTop="0dp"
+                            android:insetBottom="0dp"
+                            android:minWidth="0dp"
+                            android:paddingStart="10dp"
+                            android:paddingEnd="12dp"
+                            android:text="← सभी विषय (All Subjects)"
+                            android:textColor="@color/text_primary_light"
+                            android:textSize="12sp"
+                            android:textStyle="bold"
+                            app:cornerRadius="8dp"
+                            app:strokeColor="@color/border_light" />
+
+                        <View
+                            android:layout_width="0dp"
+                            android:layout_height="1dp"
+                            android:layout_weight="1" />
+
+                        <com.google.android.material.button.MaterialButton
+                            android:id="@+id/btnEbooksQuickNotices"
+                            style="@style/Widget.Material3.Button.OutlinedButton"
+                            android:layout_width="34dp"
+                            android:layout_height="34dp"
+                            android:contentDescription="Official BSEB 2027 Notices"
+                            android:insetTop="0dp"
+                            android:insetBottom="0dp"
+                            android:minWidth="0dp"
+                            android:padding="0dp"
+                            android:text="🔔"
+                            android:textColor="@color/text_primary_light"
+                            android:textSize="13sp"
+                            app:cornerRadius="8dp"
+                            app:strokeColor="@color/border_light" />
+
+                        <com.google.android.material.button.MaterialButton
+                            android:id="@+id/btnEbooksQuickSettings"
+                            style="@style/Widget.Material3.Button.OutlinedButton"
+                            android:layout_width="34dp"
+                            android:layout_height="34dp"
+                            android:layout_marginStart="5dp"
+                            android:contentDescription="Settings"
+                            android:insetTop="0dp"
+                            android:insetBottom="0dp"
+                            android:minWidth="0dp"
+                            android:padding="0dp"
+                            android:text="⚙"
+                            android:textColor="@color/text_primary_light"
+                            android:textSize="14sp"
+                            app:cornerRadius="8dp"
+                            app:strokeColor="@color/border_light" />
+                    </LinearLayout>
+
+                    <TextView
+                        android:id="@+id/tvEbooksSubpageTitle"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="6dp"
+                        android:ellipsize="end"
+                        android:maxLines="1"
+                        android:text="Biology"
+                        android:textColor="@color/text_primary_light"
+                        android:textSize="16sp"
+                        android:textStyle="bold" />
+                </LinearLayout>
+
+                <View
+                    android:id="@+id/ebooksSubpageDivider"
+                    android:layout_width="match_parent"
+                    android:layout_height="1dp"
+                    android:background="@color/border_light" />
+
+                <ScrollView
+                    android:id="@+id/ebooksChaptersScroll"
+                    android:layout_width="match_parent"
+                    android:layout_height="0dp"
+                    android:layout_weight="1"
+                    android:fillViewport="true">
+
+                    <LinearLayout
+                        android:id="@+id/ebooksChaptersContainer"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:orientation="vertical"
+                        android:padding="12dp" />
+                </ScrollView>
+            </LinearLayout>
+            </FrameLayout>
+        </LinearLayout>
+
+        <!-- Tab 3: Dedicated Quick Revision Tab (6 Modes, 1 Active at a Time) -->
+        <FrameLayout
+            android:id="@+id/revisionTabContainer"
+            android:layout_width="match_parent"
+            android:layout_height="match_parent"
+            android:visibility="gone">
+
+            <WebView
+                android:id="@+id/revisionWebView"
+                android:layout_width="match_parent"
+                android:layout_height="match_parent"
+                android:background="@color/surface_light_alt" />
+
+            <ProgressBar
+                android:id="@+id/revisionLoadingIndicator"
+                android:layout_width="40dp"
+                android:layout_height="40dp"
+                android:layout_gravity="center"
+                android:visibility="gone" />
+        </FrameLayout>
+
+        <!-- Tab 4: Live CBT Test Engine & Official BSEB 2018-2026 Model Sets -->
+        <FrameLayout
+            android:id="@+id/testsTabContainer"
+            android:layout_width="match_parent"
+            android:layout_height="match_parent"
+            android:visibility="gone">
+
+            <WebView
+                android:id="@+id/testsWebView"
+                android:layout_width="match_parent"
+                android:layout_height="match_parent"
+                android:background="@color/surface_light_alt" />
+
+            <ProgressBar
+                android:id="@+id/testsLoadingIndicator"
+                android:layout_width="40dp"
+                android:layout_height="40dp"
+                android:layout_gravity="center"
+                android:visibility="gone" />
+        </FrameLayout>
+    </FrameLayout>
+
+    <!-- Clean 4-Tab Bottom Navigation Bar -->
+    <com.google.android.material.bottomnavigation.BottomNavigationView
+        android:id="@+id/bottomNav"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:background="@color/pure_white"
+        app:elevation="6dp"
+        app:itemIconTint="@color/brand_topbar"
+        app:itemTextColor="@color/text_primary_light"
+        app:labelVisibilityMode="labeled"
+        app:menu="@menu/bottom_nav_menu" />
+
+</LinearLayout>

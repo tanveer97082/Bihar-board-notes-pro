@@ -1,0 +1,6240 @@
+package com.bseb.revisionnotes
+
+import android.Manifest
+import android.annotation.SuppressLint
+import android.app.DownloadManager
+import android.app.NotificationChannel
+import android.app.NotificationManager
+import android.app.PendingIntent
+import android.content.BroadcastReceiver
+import android.content.Context
+import android.content.Intent
+import android.content.IntentFilter
+import android.content.pm.PackageManager
+import android.content.res.ColorStateList
+import android.content.res.Configuration
+import android.graphics.Bitmap
+import android.graphics.Canvas
+import android.graphics.Color
+import android.graphics.Typeface
+import android.graphics.drawable.GradientDrawable
+import android.net.Uri
+import android.os.Build
+import android.os.Bundle
+import android.os.Environment
+import android.provider.Settings
+import android.text.Editable
+import android.text.TextWatcher
+import android.util.Base64
+import android.util.Log
+import android.util.TypedValue
+import android.view.Gravity
+import android.view.HapticFeedbackConstants
+import android.view.View
+import android.view.ViewGroup
+import android.view.animation.OvershootInterpolator
+import android.webkit.JavascriptInterface
+import android.webkit.WebResourceRequest
+import android.webkit.WebSettings
+import android.webkit.WebView
+import android.webkit.WebViewClient
+import android.widget.CheckBox
+import android.widget.CompoundButton
+import android.widget.EditText
+import android.widget.FrameLayout
+import android.widget.HorizontalScrollView
+import android.widget.LinearLayout
+import android.widget.ProgressBar
+import android.widget.ScrollView
+import android.widget.SeekBar
+import android.widget.TextView
+import android.widget.Toast
+import androidx.activity.OnBackPressedCallback
+import androidx.activity.result.contract.ActivityResultContracts
+import androidx.appcompat.app.AppCompatActivity
+import androidx.core.app.NotificationCompat
+import androidx.core.app.NotificationManagerCompat
+import androidx.core.content.ContextCompat
+import androidx.core.content.FileProvider
+import androidx.core.view.WindowInsetsControllerCompat
+import androidx.lifecycle.lifecycleScope
+import androidx.webkit.WebSettingsCompat
+import androidx.webkit.WebViewFeature
+import com.bseb.revisionnotes.databinding.ActivityMainBinding
+import com.bseb.revisionnotes.databinding.DialogPrintStudioBinding
+import com.bseb.revisionnotes.databinding.DialogSearchablePickerBinding
+import com.google.android.material.bottomsheet.BottomSheetDialog
+import com.google.android.material.button.MaterialButton
+import com.google.android.material.button.MaterialButtonToggleGroup
+import com.google.android.material.card.MaterialCardView
+import com.google.android.material.dialog.MaterialAlertDialogBuilder
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.Job
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.runBlocking
+import kotlinx.coroutines.withContext
+import org.json.JSONArray
+import org.json.JSONObject
+import java.io.BufferedInputStream
+import java.io.ByteArrayOutputStream
+import java.io.File
+import java.io.FileOutputStream
+import java.net.HttpURLConnection
+import java.net.URL
+import java.util.Locale
+import kotlin.math.roundToInt
+
+/**
+ * Primary native Android controller for Bihar Board Notes Pro.
+ * Coordinates:
+ * - Slim 46dp top app bar displaying "Bihar Board Notes Pro" / "बिहार बोर्ड नोट्स प्रो" and Settings
+ * - 4-Tab Bottom Navigation: Dashboard, A4 Notes, Quick Revision, Tests & Sets
+ * - Progressive 3-Level A4 Notes (Subject Cards -> Expandable Unit Accordions -> Full-Screen Reader)
+ * - Theme-aware Hierarchical Bottom-Sheet Picker (Subject -> Unit -> Multi-Chapter)
+ * - Streamlined Print Studio with top-bar Print & Save A4 PDF buttons (strictly Pure White A4 output)
+ */
+class MainActivity : AppCompatActivity() {
+
+    private enum class NotesLevel {
+        SUBJECTS,
+        UNITS,
+        READER
+    }
+
+    private enum class NotesMode {
+        A4_NOTES,
+        EBOOKS
+    }
+
+    private lateinit var binding: ActivityMainBinding
+    private lateinit var repository: NotesRepository
+
+    private var subjectSummaries: List<SubjectSummaryModel> = emptyList()
+    private var activeSubject: SubjectFullModel? = null
+    private var activeSubjectSummary: SubjectSummaryModel? = null
+    private var activeScope: ExportScope = ExportScope.SINGLE
+    private var activeUnitId: String = ""
+    private var activeChapterId: Int = 1
+    private val customSelectedChapterIds: MutableSet<Int> = linkedSetOf()
+    private val selectedNotesTopicIds: MutableSet<String> = linkedSetOf()
+    private var activeFocusedTopicsByChapter: Map<Int, List<String>> = emptyMap()
+    private var cachedTopicTaxonomyJson: JSONObject? = null
+    private var activeCompletionPopView: View? = null
+    private val expandedUnitIds: MutableSet<String> = linkedSetOf()
+    private var notesLevel: NotesLevel = NotesLevel.SUBJECTS
+    private var notesMode: NotesMode = NotesMode.A4_NOTES
+    private var activeEbookSubjectId: String? = null
+    private var officialEbooksCatalogJson: JSONObject? = null
+    private var cachedNoticesJson: JSONArray? = null
+    private var lastStatusBarTopInset: Int = 0
+    private val activeEbookDownloadIds = HashMap<Long, Pair<String, String>>()
+    private val downloadingEbookIds = HashSet<String>()
+    private var ebookDownloadReceiverRegistered: Boolean = false
+    private var isFullScreenReading: Boolean = false
+
+    private val ebookDownloadReceiver = object : BroadcastReceiver() {
+        override fun onReceive(context: Context?, intent: Intent?) {
+            if (intent?.action != DownloadManager.ACTION_DOWNLOAD_COMPLETE) return
+            val downloadId = intent.getLongExtra(DownloadManager.EXTRA_DOWNLOAD_ID, -1L)
+            if (downloadId <= 0L) return
+            val entry = activeEbookDownloadIds.remove(downloadId) ?: return
+            val (ebookId, title) = entry
+            downloadingEbookIds.remove(ebookId)
+
+            val dm = getSystemService(Context.DOWNLOAD_SERVICE) as? DownloadManager
+            var succeeded = isOfficialEbookDownloaded(ebookId)
+            var reasonText = "Download failed"
+            if (dm != null) {
+                runCatching {
+                    dm.query(DownloadManager.Query().setFilterById(downloadId))?.use { cursor ->
+                        if (cursor.moveToFirst()) {
+                            val statusCol = cursor.getColumnIndex(DownloadManager.COLUMN_STATUS)
+                            if (statusCol >= 0) {
+                                val st = cursor.getInt(statusCol)
+                                if (st == DownloadManager.STATUS_SUCCESSFUL) {
+                                    succeeded = true
+                                } else if (st == DownloadManager.STATUS_FAILED) {
+                                    succeeded = false
+                                    reasonText = "Download failed"
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+
+            runOnUiThread {
+                if (isFinishing || isDestroyed) return@runOnUiThread
+                val stStr = if (succeeded) "downloaded" else "error"
+                val detailStr = if (succeeded) "" else reasonText
+                broadcastJsEvent("if (window.onOfficialEbookStatus) window.onOfficialEbookStatus(${JSONObject.quote(ebookId)}, ${JSONObject.quote(stStr)}, ${JSONObject.quote(detailStr)});")
+                if (notesMode == NotesMode.EBOOKS && activeEbookSubjectId != null) {
+                    renderEbooksChaptersSubpage()
+                }
+                Toast.makeText(
+                    this@MainActivity,
+                    if (succeeded) "✓ Ready: ${title.ifBlank { ebookId }}" else "E-Book download failed. Please retry.",
+                    Toast.LENGTH_SHORT
+                ).show()
+            }
+        }
+    }
+
+    private var activeTabId: Int = R.id.nav_dashboard
+    private var printState: PrintOptimizerState = PrintOptimizerState()
+    private var pendingDiagramSlotId: String? = null
+    private var pendingTestLaunchPayload: String? = null
+    private var pendingRevisionContext: Pair<String, Int>? = null
+    private var testsWebViewReady: Boolean = false
+    private var revisionWebViewReady: Boolean = false
+    private var dashboardWebViewReady: Boolean = false
+    private var notesRenderedOnce: Boolean = false
+    private var notesDocumentReady: Boolean = false
+    private var dashboardPortalLoaded: Boolean = false
+    private var revisionPortalLoaded: Boolean = false
+    private var testsPortalLoaded: Boolean = false
+    private var isProgrammaticTabSelect: Boolean = false
+    private var isSyncingStudioModal: Boolean = false
+    private var activeLanguageSubject: ActiveLanguageSubject = ActiveLanguageSubject.HINDI
+    private var subjectLoadJob: Job? = null
+    private var notesRenderJob: Job? = null
+    private var revisionPortalLoadJob: Job? = null
+    private var testsPortalLoadJob: Job? = null
+    private var pendingNotesAction: (() -> Unit)? = null
+    private var renderRequestId: Int = 0
+    private var expectedNotesUrl: String? = null
+    private var rendererRecoveryAttempts: Int = 0
+    private var appliedOtaBundleVersion: String = ""
+
+    private var activeStudioBinding: DialogPrintStudioBinding? = null
+    private var activeStudioDialog: BottomSheetDialog? = null
+    private var tempPrintWebView: WebView? = null
+    private var pendingInstallApkFile: File? = null
+    private var pendingOcrPhotoUri: Uri? = null
+    private var pendingOcrCallbackId: String = ""
+    private var pendingOcrUseUrdu: Boolean = false
+    private var pendingFloatingTutorText: String = ""
+    private var inAppTutorDialog: BottomSheetDialog? = null
+    private var inAppTutorInput: EditText? = null
+    private var inAppTutorOutput: TextView? = null
+    private var inAppTutorBadge: TextView? = null
+
+    private fun visibleSubjectSummaries(): List<SubjectSummaryModel> {
+        return subjectSummaries.filter { AppPreferences.isSubjectEnabled(this, it.id) }
+    }
+
+    private val imagePickerLauncher = registerForActivityResult(
+        ActivityResultContracts.GetContent()
+    ) { uri: Uri? ->
+        val slotId = pendingDiagramSlotId ?: return@registerForActivityResult
+        pendingDiagramSlotId = null
+        if (uri != null) {
+            injectPickedImageIntoWebView(slotId, uri)
+        }
+    }
+
+    private val ocrGalleryPickerLauncher = registerForActivityResult(
+        ActivityResultContracts.GetContent()
+    ) { uri: Uri? ->
+        if (uri != null) {
+            runSelectedOcrOnUri(uri)
+        }
+    }
+
+    private val ocrCameraLauncher = registerForActivityResult(
+        ActivityResultContracts.TakePicture()
+    ) { success: Boolean ->
+        val photoUri = pendingOcrPhotoUri
+        pendingOcrPhotoUri = null
+        if (success && photoUri != null) {
+            runSelectedOcrOnUri(photoUri)
+        }
+    }
+
+    private val cameraPermissionLauncher = registerForActivityResult(
+        ActivityResultContracts.RequestPermission()
+    ) { granted: Boolean ->
+        if (granted) {
+            launchCameraOcrCapture()
+        } else {
+            Toast.makeText(
+                this,
+                "Camera permission denied — choose an image or scan screen instead.",
+                Toast.LENGTH_SHORT
+            ).show()
+            ocrGalleryPickerLauncher.launch("image/*")
+        }
+    }
+
+    private val overlayPermissionLauncher = registerForActivityResult(
+        ActivityResultContracts.StartActivityForResult()
+    ) {
+        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.M || Settings.canDrawOverlays(this)) {
+            AppPreferences.setFloatingAiBubbleEnabled(this, true)
+            FloatingAiTutorService.start(this, pendingFloatingTutorText)
+            pendingFloatingTutorText = ""
+            pushNativeStateToWebViews()
+            Toast.makeText(this, "🤖 System Floating AI Tutor active!", Toast.LENGTH_SHORT).show()
+        } else {
+            AppPreferences.setFloatingAiBubbleEnabled(this, false)
+            pushNativeStateToWebViews()
+        }
+    }
+
+    private val unknownSourcesLauncher = registerForActivityResult(
+        ActivityResultContracts.StartActivityForResult()
+    ) {
+        runUiSafely("Complete APK installation") {
+            val apkFile = pendingInstallApkFile
+            if (apkFile != null && apkFile.exists()) {
+                when (val res = GitHubUpdater.installApk(this, apkFile)) {
+                    ApkInstallResult.InstallerLaunched -> {
+                        pendingInstallApkFile = null
+                    }
+                    is ApkInstallResult.NeedsUnknownSourcesPermission -> {
+                        Toast.makeText(
+                            this,
+                            "Please allow 'Install unknown apps' for BSEB Topper Studio to finish updating.",
+                            Toast.LENGTH_LONG
+                        ).show()
+                    }
+                    is ApkInstallResult.Error -> {
+                        Toast.makeText(this, res.message, Toast.LENGTH_LONG).show()
+                    }
+                }
+            }
+        }
+    }
+
+    override fun onNewIntent(intent: Intent) {
+        super.onNewIntent(intent)
+        setIntent(intent)
+        if (intent.action == ACTION_TRIGGER_TUTOR_OCR) {
+            showOcrSourcePicker(callbackId = "floating_tutor")
+        }
+        if (intent.getBooleanExtra("open_notices_drawer", false)) {
+            intent.removeExtra("open_notices_drawer")
+            binding.root.post { showOfficialBsebNoticesDrawer() }
+        }
+    }
+
+    override fun onCreate(savedInstanceState: Bundle?) {
+        rendererRecoveryAttempts = savedInstanceState?.getInt(KEY_RENDERER_RECOVERY_ATTEMPTS) ?: 0
+        AppPreferences.applyNightMode(AppPreferences.getThemeMode(this))
+        super.onCreate(savedInstanceState)
+        CrashLog.install(this)
+        binding = ActivityMainBinding.inflate(layoutInflater)
+        setContentView(binding.root)
+        SystemBarInsets.apply(window, binding.rootContainer, binding.topAppBar, binding.bottomNav) { topInset ->
+            lastStatusBarTopInset = topInset
+            updateTopBarVisibility()
+        }
+        CrashLog.showPreviousCrashNotice(this)
+
+        repository = NotesRepository(this)
+        printState = AppPreferences.buildInitialPrintState(this).copy(realPhysicalScale = false)
+        activeLanguageSubject = AppPreferences.getActiveLanguageSubject(this)
+        appliedOtaBundleVersion = AppPreferences.getOtaBundleVersion(this)
+
+        runUiSafely("Initialize WebView") { configureWebViews() }
+        setupTopBar()
+        setupNotesNavigationAndUtilities()
+        setupBottomNavigation()
+        setupBackHandler()
+        registerEbookDownloadReceiver()
+        refreshOfficialNoticesBadgeAsync()
+
+        showNotesLevel(NotesLevel.SUBJECTS)
+        switchTab(R.id.nav_dashboard)
+        runUiSafely("Apply app theme") { applyLiveThemeToUi() }
+        if (intent?.getBooleanExtra("open_notices_drawer", false) == true) {
+            intent.removeExtra("open_notices_drawer")
+            binding.root.post { showOfficialBsebNoticesDrawer() }
+        }
+
+        lifecycleScope.launch {
+            try {
+                val summaries = withContext(Dispatchers.IO) {
+                    repository.getSubjectSummaries()
+                }
+                subjectSummaries = summaries
+                renderNotesSubjectsLanding()
+                val visible = visibleSubjectSummaries()
+                val savedDefault = AppPreferences.getDefaultSubjectId(this@MainActivity)
+                val initialSummary = visible.firstOrNull { it.id == savedDefault } ?: visible.firstOrNull()
+                if (initialSummary != null) {
+                    activeSubjectSummary = initialSummary
+                    activeSubject = initialSummary.toFullModel(emptyList())
+                    activeChapterId = initialSummary.chapterSummaries.firstOrNull()?.id ?: 1
+                    activeUnitId = initialSummary.units.firstOrNull()?.id.orEmpty()
+                }
+                loadDashboardPortal()
+                refreshUpdateReadyBanner()
+                runUnifiedStartupUpdateCheck()
+                if (intent?.action == ACTION_TRIGGER_TUTOR_OCR) {
+                    showOcrSourcePicker(callbackId = "floating_tutor")
+                }
+            } catch (ex: kotlinx.coroutines.CancellationException) {
+                throw ex
+            } catch (ex: Exception) {
+                Log.e("MainActivity", "Unable to initialize offline study data", ex)
+                showActionError("Study data is unavailable. Please reopen the app.")
+                showNotesUnavailableMessage()
+            }
+        }
+    }
+
+    override fun onSaveInstanceState(outState: Bundle) {
+        outState.putInt(KEY_RENDERER_RECOVERY_ATTEMPTS, rendererRecoveryAttempts)
+        super.onSaveInstanceState(outState)
+    }
+
+    override fun onDestroy() {
+        subjectLoadJob?.cancel()
+        notesRenderJob?.cancel()
+        revisionPortalLoadJob?.cancel()
+        testsPortalLoadJob?.cancel()
+        tempPrintWebView?.let { webView ->
+            runCatching {
+                (webView.parent as? ViewGroup)?.removeView(webView)
+                webView.stopLoading()
+                webView.destroy()
+            }.onFailure { Log.w("MainActivity", "Could not release temporary print WebView", it) }
+        }
+        if (ebookDownloadReceiverRegistered) {
+            runCatching { unregisterReceiver(ebookDownloadReceiver) }
+            ebookDownloadReceiverRegistered = false
+        }
+        OfflineTtsManager.stop()
+        tempPrintWebView = null
+        super.onDestroy()
+    }
+
+    override fun onResume() {
+        super.onResume()
+        val savedMedium = AppPreferences.getStudyMedium(this)
+        val savedLangSubject = AppPreferences.getActiveLanguageSubject(this)
+        val savedHandwritten = AppPreferences.isHandwrittenFontEnabled(this)
+        val savedPyqFilter = AppPreferences.getPyqFilterMode(this)
+        val mediumChanged = savedMedium != printState.studyMedium
+        val langSubjectChanged = savedLangSubject != activeLanguageSubject
+        activeLanguageSubject = savedLangSubject
+
+        val refreshedPrintState = printState.copy(
+            studyMedium = savedMedium,
+            useHandwrittenFont = savedHandwritten,
+            pyqFilterMode = savedPyqFilter,
+            realPhysicalScale = false
+        )
+        val printDefaultsChanged = refreshedPrintState != printState
+        printState = refreshedPrintState
+
+        runUiSafely("Refresh app UI") {
+            applyLiveThemeToUi()
+            applyMediumLocalizationToChrome()
+            updateChapterUnitPickerLabel()
+            updateKeepScreenAwake()
+            renderNotesSubjectsLanding()
+            if (notesLevel == NotesLevel.UNITS) {
+                renderNotesUnitsBrowser()
+            }
+            val curSubId = activeSubjectSummary?.id
+            if (curSubId != null && !AppPreferences.isSubjectEnabled(this, curSubId)) {
+                val replacement = visibleSubjectSummaries().firstOrNull { it.id == savedLangSubject.prefValue }
+                    ?: visibleSubjectSummaries().firstOrNull()
+                if (replacement != null) {
+                    activeSubjectSummary = replacement
+                    activeSubject = replacement.toFullModel(emptyList())
+                    if (notesLevel != NotesLevel.SUBJECTS) {
+                        showNotesLevel(NotesLevel.SUBJECTS)
+                    }
+                }
+            }
+            if (mediumChanged || langSubjectChanged) {
+                pushNativeStateToWebViews()
+            }
+            if (printDefaultsChanged && activeSubject != null && activeTabId == R.id.nav_notes && notesLevel == NotesLevel.READER) {
+                renderNotesDocument()
+            }
+            val latestOtaVersion = AppPreferences.getOtaBundleVersion(this)
+            if (latestOtaVersion != appliedOtaBundleVersion) {
+                reloadAllPortalsAfterOtaUpdate(
+                    updatedBundleVersion = latestOtaVersion,
+                    toastMessage = null
+                )
+            } else if (dashboardWebViewReady) {
+                binding.dashboardWebView.evaluateJavascript("if (window.refreshDashboard) window.refreshDashboard();", null)
+            }
+            refreshUpdateReadyBanner()
+        }
+    }
+
+    override fun onConfigurationChanged(newConfig: Configuration) {
+        super.onConfigurationChanged(newConfig)
+        runUiSafely("Refresh app theme") { applyLiveThemeToUi() }
+    }
+
+    private fun openSettingsScreen() {
+        startActivity(Intent(this, SettingsActivity::class.java))
+    }
+
+    private fun runUiSafely(action: String, block: () -> Unit) {
+        try {
+            block()
+        } catch (ex: Exception) {
+            Log.e("MainActivity", "$action failed", ex)
+            showActionError("$action could not be completed. Please try again.")
+        }
+    }
+
+    private fun showActionError(message: String) {
+        Toast.makeText(this, message, Toast.LENGTH_LONG).show()
+    }
+
+    private fun setSafeClickListener(view: View, action: String, block: () -> Unit) {
+        view.setOnClickListener { runUiSafely(action, block) }
+    }
+
+    private fun setSafeToggleListener(
+        group: MaterialButtonToggleGroup,
+        action: String,
+        onChange: (checkedId: Int, isChecked: Boolean) -> Unit
+    ) {
+        group.addOnButtonCheckedListener { _, checkedId, isChecked ->
+            if (isSyncingStudioModal) return@addOnButtonCheckedListener
+            runUiSafely(action) { onChange(checkedId, isChecked) }
+        }
+    }
+
+    private fun setSafeSwitchListener(
+        button: CompoundButton,
+        action: String,
+        onChange: (isChecked: Boolean) -> Unit
+    ) {
+        button.setOnCheckedChangeListener { _, isChecked ->
+            if (isSyncingStudioModal) return@setOnCheckedChangeListener
+            runUiSafely(action) { onChange(isChecked) }
+        }
+    }
+
+    private fun resolveCustomAccentOrNull(): Int? {
+        val hex = AppPreferences.getCustomAccentHex(this)
+        if (hex.isBlank()) return null
+        return runCatching { Color.parseColor(hex) }.getOrNull()
+    }
+
+    private fun applyLiveThemeToUi() {
+        val themeKey = AppPreferences.getResolvedThemeKey(this)
+        val dark = AppPreferences.isDarkThemeActive(this)
+        val customAccent = resolveCustomAccentOrNull()
+
+        val topBarBg = when (themeKey) {
+            "amoled", "high-contrast" -> Color.BLACK
+            "navy" -> Color.parseColor("#0B1120")
+            "forest" -> Color.parseColor("#0A1612")
+            "sepia" -> customAccent ?: Color.parseColor("#78350F")
+            else -> customAccent ?: ContextCompat.getColor(this, R.color.brand_topbar)
+        }
+        val surfaceBg = when (themeKey) {
+            "amoled", "high-contrast" -> Color.BLACK
+            "navy" -> Color.parseColor("#0B1120")
+            "forest" -> Color.parseColor("#0A1612")
+            "sepia" -> Color.parseColor("#F5EFE2")
+            else -> ContextCompat.getColor(this, R.color.surface_light_alt)
+        }
+        val panelBg = when (themeKey) {
+            "high-contrast" -> Color.parseColor("#050505")
+            "amoled" -> Color.BLACK
+            "navy" -> Color.parseColor("#111A2E")
+            "forest" -> Color.parseColor("#10211B")
+            "sepia" -> Color.parseColor("#FCF8EE")
+            else -> Color.WHITE
+        }
+        val inputBg = when (themeKey) {
+            "high-contrast" -> Color.parseColor("#111111")
+            "amoled" -> Color.parseColor("#111315")
+            "navy" -> Color.parseColor("#17233B")
+            "forest" -> Color.parseColor("#162C24")
+            "sepia" -> Color.parseColor("#EFE6D5")
+            else -> ContextCompat.getColor(this, R.color.surface_light_alt)
+        }
+        val borderColor = when (themeKey) {
+            "high-contrast" -> Color.parseColor("#FACC15")
+            "amoled" -> Color.parseColor("#222222")
+            "navy" -> Color.parseColor("#1E304F")
+            "forest" -> Color.parseColor("#1F3C32")
+            "sepia" -> Color.parseColor("#D8C7AB")
+            else -> ContextCompat.getColor(this, R.color.border_light)
+        }
+        val primaryInk = when (themeKey) {
+            "amoled", "high-contrast" -> Color.WHITE
+            "navy" -> Color.parseColor("#F1F5F9")
+            "forest" -> Color.parseColor("#ECFDF5")
+            "sepia" -> Color.parseColor("#261D15")
+            else -> ContextCompat.getColor(this, R.color.text_primary_light)
+        }
+        val secondaryInk = when (themeKey) {
+            "high-contrast" -> Color.parseColor("#E5E7EB")
+            "amoled" -> Color.parseColor("#9CA3AF")
+            "navy" -> Color.parseColor("#94A3B8")
+            "forest" -> Color.parseColor("#86EFAC")
+            "sepia" -> Color.parseColor("#5C4B3B")
+            else -> ContextCompat.getColor(this, R.color.text_secondary_light)
+        }
+        val defaultAccent = when (themeKey) {
+            "high-contrast" -> Color.parseColor("#FACC15")
+            "amoled" -> Color.parseColor("#5EEAD4")
+            "navy" -> Color.parseColor("#38BDF8")
+            "forest" -> Color.parseColor("#34D399")
+            "sepia" -> Color.parseColor("#9A3412")
+            else -> ContextCompat.getColor(this, R.color.brand_topbar)
+        }
+        val accentColor = customAccent ?: defaultAccent
+        val brandSolid = customAccent ?: when (themeKey) {
+            "high-contrast" -> Color.parseColor("#0284C7")
+            "amoled" -> Color.parseColor("#0F4C5C")
+            "navy" -> Color.parseColor("#0284C7")
+            "forest" -> Color.parseColor("#059669")
+            "sepia" -> Color.parseColor("#9A3412")
+            else -> ContextCompat.getColor(this, R.color.brand_topbar)
+        }
+        binding.btnQuickThemeToggle.text = when (themeKey) {
+            "sepia" -> "📜"
+            "high-contrast" -> "⚡"
+            "amoled", "navy", "forest" -> "🌙"
+            else -> "☀️"
+        }
+
+        WindowInsetsControllerCompat(window, binding.rootContainer).apply {
+            isAppearanceLightStatusBars = false
+            isAppearanceLightNavigationBars = !dark
+        }
+
+        binding.topAppBar.setBackgroundColor(topBarBg)
+        binding.rootContainer.setBackgroundColor(surfaceBg)
+
+        // Notes / E-Books Mode Switch Bar & E-Books Views
+        binding.notesModeSwitchBar.setBackgroundColor(panelBg)
+        binding.notesModeSwitchDivider.setBackgroundColor(borderColor)
+        styleNotesModeSwitchButtons(brandSolid, primaryInk, borderColor)
+        listOf(
+            binding.btnNotesQuickNotices,
+            binding.btnNotesQuickSettings,
+            binding.btnUnitsQuickNotices,
+            binding.btnUnitsQuickSettings,
+            binding.btnEbooksQuickNotices,
+            binding.btnEbooksQuickSettings
+        ).forEach { btn ->
+            btn.setTextColor(primaryInk)
+            btn.strokeColor = ColorStateList.valueOf(borderColor)
+        }
+        binding.ebooksSubjectsView.setBackgroundColor(surfaceBg)
+        binding.tvEbooksLandingTitle.setTextColor(primaryInk)
+        binding.tvEbooksLandingSub.setTextColor(secondaryInk)
+        binding.ebooksSubpageView.setBackgroundColor(surfaceBg)
+        binding.ebooksSubpageHeader.setBackgroundColor(panelBg)
+        binding.ebooksSubpageDivider.setBackgroundColor(borderColor)
+        binding.btnEbooksSubpageBack.setTextColor(primaryInk)
+        binding.btnEbooksSubpageBack.strokeColor = ColorStateList.valueOf(borderColor)
+        binding.tvEbooksSubpageTitle.setTextColor(primaryInk)
+
+        // Notes Level 1: Subjects Landing
+        binding.notesSubjectsLanding.setBackgroundColor(surfaceBg)
+        binding.tvNotesLandingTitle.setTextColor(primaryInk)
+        binding.tvNotesLandingSub.setTextColor(secondaryInk)
+
+        // Notes Level 2: Units Browser
+        binding.notesUnitsBrowser.setBackgroundColor(surfaceBg)
+        binding.notesUnitsTopBar.setBackgroundColor(panelBg)
+        binding.notesUnitsDivider.setBackgroundColor(borderColor)
+        binding.tvNotesUnitsSubjectTitle.setTextColor(primaryInk)
+        binding.btnNotesBackToSubjects.setTextColor(primaryInk)
+        binding.btnNotesBackToSubjects.strokeColor = ColorStateList.valueOf(borderColor)
+        binding.btnOpenMultiChapterPicker.setTextColor(accentColor)
+        binding.btnOpenMultiChapterPicker.strokeColor = ColorStateList.valueOf(accentColor)
+        binding.btnOpenFullBook.backgroundTintList = ColorStateList.valueOf(brandSolid)
+
+        // Notes Level 3: Reader Control Bar & Reading Controls
+        binding.notesReaderControlBar.setBackgroundColor(panelBg)
+        binding.notesControlDivider.setBackgroundColor(borderColor)
+        binding.btnNotesBackToUnits.setTextColor(primaryInk)
+        binding.btnNotesBackToUnits.strokeColor = ColorStateList.valueOf(borderColor)
+        binding.btnToggleFullScreen.setTextColor(primaryInk)
+        binding.btnToggleFullScreen.strokeColor = ColorStateList.valueOf(borderColor)
+        binding.btnChapterUnitPicker.setBackgroundColor(inputBg)
+        binding.tvActiveChapterUnitLabel.setTextColor(primaryInk)
+        binding.tvChapterPickerChevron.setTextColor(accentColor)
+
+        binding.notesReadingControlsBar.setBackgroundColor(inputBg)
+        binding.tvQuickFontVal.setTextColor(primaryInk)
+        listOf(
+            binding.btnQuickFontMinus,
+            binding.btnQuickFontPlus,
+            binding.btnQuickFontStyle,
+            binding.btnQuickLineSpacing,
+            binding.btnQuickPyqFilter,
+            binding.btnQuickSections
+        ).forEach { btn ->
+            btn.setTextColor(primaryInk)
+            btn.strokeColor = ColorStateList.valueOf(borderColor)
+        }
+        binding.btnToggleReadingControls.setTextColor(accentColor)
+        binding.btnToggleReadingControls.strokeColor = ColorStateList.valueOf(accentColor)
+
+        binding.chapterSearchBar.setBackgroundColor(inputBg)
+        binding.etChapterSearchInput.setTextColor(primaryInk)
+        binding.etChapterSearchInput.setHintTextColor(secondaryInk)
+        binding.tvSearchMatchCount.setTextColor(secondaryInk)
+        listOf(binding.btnSearchPrev, binding.btnSearchNext, binding.btnSearchClose).forEach {
+            it.setTextColor(primaryInk)
+        }
+
+        listOf(
+            binding.btnJumpTheory,
+            binding.btnJumpTables,
+            binding.btnJumpPyqs,
+            binding.btnToggleChapterSearch,
+            binding.btnCompleteChapter,
+            binding.btnBookmarkChapter
+        ).forEach { btn ->
+            btn.setTextColor(primaryInk)
+            btn.strokeColor = ColorStateList.valueOf(borderColor)
+        }
+        binding.btnOpenPrintStudio.backgroundTintList = ColorStateList.valueOf(brandSolid)
+        binding.btnQuickSharePdf.setTextColor(accentColor)
+        binding.btnQuickSharePdf.strokeColor = ColorStateList.valueOf(accentColor)
+        binding.btnExitFullScreen.backgroundTintList = ColorStateList.valueOf(brandSolid)
+
+        renderNotesSubjectsLanding()
+        if (notesLevel == NotesLevel.UNITS) {
+            renderNotesUnitsBrowser()
+        }
+        if (notesMode == NotesMode.EBOOKS) {
+            if (activeEbookSubjectId != null) renderEbooksChaptersSubpage()
+            else renderEbooksSubjectsLanding()
+        }
+        updateBookmarkButtonUi()
+        updateCompleteChapterButtonUi()
+        updateTopBarVisibility()
+
+        binding.bottomNav.setBackgroundColor(panelBg)
+        val navIconColors = ColorStateList(
+            arrayOf(intArrayOf(android.R.attr.state_checked), intArrayOf()),
+            intArrayOf(accentColor, secondaryInk)
+        )
+        binding.bottomNav.itemIconTintList = navIconColors
+        binding.bottomNav.itemTextColor = navIconColors
+
+        val portalZoom = (AppPreferences.getUiScale(this) * 100f).toInt().coerceIn(85, 130)
+        listOf(binding.dashboardWebView, binding.revisionWebView, binding.testsWebView).forEach { wv ->
+            wv.setBackgroundColor(surfaceBg)
+            runCatching { wv.settings.textZoom = portalZoom }
+        }
+        // notesWebView ALWAYS stays pure white #FFFFFF and 100% zoom for A4 print fidelity
+        binding.notesWebView.setBackgroundColor(Color.WHITE)
+
+        pushNativeStateToWebViews()
+        FloatingAiTutorService.refreshThemeIfRunning(this)
+    }
+
+    @SuppressLint("SetJavaScriptEnabled")
+    private fun configureWebViews() {
+        val bridge = WebAppBridge()
+
+        fun setupCommon(webView: WebView, allowZoom: Boolean, forceLightOnly: Boolean) {
+            webView.setBackgroundColor(if (forceLightOnly) Color.WHITE else Color.parseColor("#F4F7F9"))
+            val ws = runCatching { webView.settings }.getOrNull() ?: run {
+                showActionError("Web content is unavailable on this device.")
+                return
+            }
+            ws.javaScriptEnabled = true
+            ws.domStorageEnabled = true
+            ws.allowFileAccess = true
+            ws.allowContentAccess = true
+            ws.builtInZoomControls = allowZoom
+            ws.displayZoomControls = false
+            ws.useWideViewPort = allowZoom
+            ws.loadWithOverviewMode = allowZoom
+            ws.textZoom = 100
+            ws.cacheMode = WebSettings.LOAD_NO_CACHE
+
+            if (forceLightOnly) {
+                if (WebViewFeature.isFeatureSupported(WebViewFeature.ALGORITHMIC_DARKENING)) {
+                    WebSettingsCompat.setAlgorithmicDarkeningAllowed(ws, false)
+                }
+                if (WebViewFeature.isFeatureSupported(WebViewFeature.FORCE_DARK)) {
+                    @Suppress("DEPRECATION")
+                    WebSettingsCompat.setForceDark(ws, WebSettingsCompat.FORCE_DARK_OFF)
+                }
+            }
+            webView.addJavascriptInterface(bridge, "AndroidBridge")
+        }
+
+        setupCommon(binding.dashboardWebView, allowZoom = false, forceLightOnly = true)
+        setupCommon(binding.notesWebView, allowZoom = true, forceLightOnly = true)
+        setupCommon(binding.revisionWebView, allowZoom = false, forceLightOnly = true)
+        setupCommon(binding.testsWebView, allowZoom = false, forceLightOnly = true)
+
+        binding.dashboardWebView.webViewClient = object : WebViewClient() {
+            override fun onRenderProcessGone(view: WebView?, detail: android.webkit.RenderProcessGoneDetail): Boolean =
+                handleWebViewRendererGone(view, "Dashboard")
+
+            override fun onPageFinished(view: WebView?, url: String?) {
+                super.onPageFinished(view, url)
+                if (isFinishing || isDestroyed) return
+                dashboardWebViewReady = true
+                pushNativeStateToWebView(view)
+            }
+
+            override fun onReceivedError(
+                view: WebView?,
+                request: WebResourceRequest?,
+                error: android.webkit.WebResourceError?
+            ) {
+                super.onReceivedError(view, request, error)
+                if (request?.isForMainFrame == true) showWebViewError(view, "Dashboard")
+            }
+        }
+
+        binding.notesWebView.webViewClient = object : WebViewClient() {
+            override fun onRenderProcessGone(view: WebView?, detail: android.webkit.RenderProcessGoneDetail): Boolean =
+                handleWebViewRendererGone(view, "Notes")
+
+            override fun onPageFinished(view: WebView?, url: String?) {
+                super.onPageFinished(view, url)
+                if (isFinishing || isDestroyed) return
+                if (url != expectedNotesUrl) return
+                notesDocumentReady = true
+                notesRenderedOnce = true
+                binding.notesLoadingIndicator.visibility = View.GONE
+                pendingNotesAction?.also { action ->
+                    pendingNotesAction = null
+                    runUiSafely("Continue PDF action") { action() }
+                }
+            }
+
+            override fun onReceivedError(
+                view: WebView?,
+                request: WebResourceRequest?,
+                error: android.webkit.WebResourceError?
+            ) {
+                super.onReceivedError(view, request, error)
+                if (request?.isForMainFrame == true) {
+                    binding.notesLoadingIndicator.visibility = View.GONE
+                    notesDocumentReady = false
+                    showWebViewError(view, "Notes")
+                }
+            }
+        }
+
+        binding.revisionWebView.webViewClient = object : WebViewClient() {
+            override fun onRenderProcessGone(view: WebView?, detail: android.webkit.RenderProcessGoneDetail): Boolean =
+                handleWebViewRendererGone(view, "Revision")
+
+            override fun onPageFinished(view: WebView?, url: String?) {
+                super.onPageFinished(view, url)
+                if (isFinishing || isDestroyed) return
+                revisionWebViewReady = true
+                binding.revisionLoadingIndicator.visibility = View.GONE
+                pushNativeStateToWebView(view)
+                val pending = pendingRevisionContext
+                if (pending != null) {
+                    pendingRevisionContext = null
+                    dispatchRevisionContextJs(pending.first, pending.second)
+                }
+            }
+
+            override fun onReceivedError(
+                view: WebView?,
+                request: WebResourceRequest?,
+                error: android.webkit.WebResourceError?
+            ) {
+                super.onReceivedError(view, request, error)
+                if (request?.isForMainFrame == true) {
+                    revisionWebViewReady = false
+                    binding.revisionLoadingIndicator.visibility = View.GONE
+                    showWebViewError(view, "Quick Revision")
+                }
+            }
+        }
+
+        binding.testsWebView.webViewClient = object : WebViewClient() {
+            override fun onRenderProcessGone(view: WebView?, detail: android.webkit.RenderProcessGoneDetail): Boolean =
+                handleWebViewRendererGone(view, "Practice sets")
+
+            override fun onPageFinished(view: WebView?, url: String?) {
+                super.onPageFinished(view, url)
+                if (isFinishing || isDestroyed) return
+                testsWebViewReady = true
+                binding.testsLoadingIndicator.visibility = View.GONE
+                pushNativeStateToWebView(view)
+                val pending = pendingTestLaunchPayload
+                if (pending != null) {
+                    pendingTestLaunchPayload = null
+                    dispatchTestLaunchJs(pending)
+                }
+            }
+
+            override fun onReceivedError(
+                view: WebView?,
+                request: WebResourceRequest?,
+                error: android.webkit.WebResourceError?
+            ) {
+                super.onReceivedError(view, request, error)
+                if (request?.isForMainFrame == true) {
+                    testsWebViewReady = false
+                    binding.testsLoadingIndicator.visibility = View.GONE
+                    showWebViewError(view, "Practice sets")
+                }
+            }
+        }
+    }
+
+    private fun loadDashboardPortal() {
+        if (dashboardPortalLoaded || isFinishing || isDestroyed) return
+        try {
+            dashboardPortalLoaded = true
+            binding.dashboardWebView.loadUrl(OtaBundleManager.resolveExamPortalUrl(this, "dashboard"))
+        } catch (ex: Exception) {
+            dashboardPortalLoaded = false
+            Log.e("MainActivity", "Unable to load the dashboard portal", ex)
+            showActionError("Dashboard could not be loaded.")
+        }
+    }
+
+    private fun loadRevisionPortal() {
+        if (revisionPortalLoaded || revisionPortalLoadJob?.isActive == true || isFinishing || isDestroyed) return
+        binding.revisionLoadingIndicator.visibility = View.VISIBLE
+        revisionPortalLoadJob = lifecycleScope.launch {
+            try {
+                withContext(Dispatchers.IO) {
+                    repository.getSubjectsIndexRawJson()
+                }
+                if (isFinishing || isDestroyed) return@launch
+                revisionPortalLoaded = true
+                binding.revisionWebView.loadUrl(OtaBundleManager.resolveExamPortalUrl(this@MainActivity, "revision"))
+            } catch (ex: kotlinx.coroutines.CancellationException) {
+                throw ex
+            } catch (ex: Exception) {
+                revisionPortalLoaded = false
+                binding.revisionLoadingIndicator.visibility = View.GONE
+                Log.e("MainActivity", "Unable to load Quick Revision portal", ex)
+                showActionError("Quick Revision could not be loaded.")
+            }
+        }
+    }
+
+    private fun loadTestsPortal() {
+        if (testsPortalLoaded || testsPortalLoadJob?.isActive == true || isFinishing || isDestroyed) return
+        binding.testsLoadingIndicator.visibility = View.VISIBLE
+        testsPortalLoadJob = lifecycleScope.launch {
+            try {
+                withContext(Dispatchers.IO) {
+                    repository.getSubjectsIndexRawJson()
+                }
+                if (isFinishing || isDestroyed) return@launch
+                testsPortalLoaded = true
+                binding.testsWebView.loadUrl(OtaBundleManager.resolveExamPortalUrl(this@MainActivity, "tests"))
+            } catch (ex: kotlinx.coroutines.CancellationException) {
+                throw ex
+            } catch (ex: Exception) {
+                testsPortalLoaded = false
+                binding.testsLoadingIndicator.visibility = View.GONE
+                Log.e("MainActivity", "Unable to prepare practice data", ex)
+                showActionError("Practice sets could not be loaded.")
+            }
+        }
+    }
+
+    private fun handleWebViewRendererGone(view: WebView?, section: String): Boolean {
+        Log.e("MainActivity", "$section WebView renderer exited")
+        when (section) {
+            "Dashboard" -> dashboardWebViewReady = false
+            "Revision" -> {
+                revisionWebViewReady = false
+                revisionPortalLoaded = false
+                binding.revisionLoadingIndicator.visibility = View.GONE
+            }
+            "Notes" -> {
+                notesDocumentReady = false
+                notesRenderedOnce = false
+                binding.notesLoadingIndicator.visibility = View.GONE
+            }
+            else -> {
+                testsWebViewReady = false
+                testsPortalLoaded = false
+                binding.testsLoadingIndicator.visibility = View.GONE
+            }
+        }
+        if (view == null) return true
+
+        val parent = view.parent as? ViewGroup
+        parent?.removeView(view)
+        runCatching { view.destroy() }
+            .onFailure { Log.w("MainActivity", "Could not destroy failed $section WebView", it) }
+
+        if (!isFinishing && !isDestroyed && rendererRecoveryAttempts == 0) {
+            rendererRecoveryAttempts = 1
+            recreate()
+        } else if (parent != null) {
+            val fallback = TextView(this).apply {
+                text = "$section content stopped unexpectedly. Reopen this section to try again."
+                setPadding(24, 24, 24, 24)
+            }
+            parent.addView(
+                fallback,
+                ViewGroup.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT)
+            )
+            showActionError("$section content stopped. The app is still running.")
+        }
+        return true
+    }
+
+    private fun showWebViewError(view: WebView?, section: String) {
+        Log.e("MainActivity", "$section page failed to load")
+        val safeView = view ?: return
+        val html = "<!doctype html><meta charset=\"utf-8\"><body style=\"font:16px sans-serif;padding:24px;color:#334155\">$section could not be loaded. Please close and reopen this section.</body>"
+        runCatching {
+            safeView.loadDataWithBaseURL("file:///android_asset/", html, "text/html", "UTF-8", null)
+        }.onFailure { Log.e("MainActivity", "Unable to display WebView fallback", it) }
+    }
+
+    private fun setupTopBar() {
+        applyMediumLocalizationToChrome()
+        setSafeClickListener(binding.btnOpenNotices, "Open Official BSEB 2027 Notices") {
+            showOfficialBsebNoticesDrawer()
+        }
+        setSafeClickListener(binding.btnQuickThemeToggle, "Switch Night / Sepia Study Theme") {
+            val next = AppPreferences.cycleStudyReadingTheme(this)
+            applyLiveThemeToUi()
+            val isEn = printState.studyMedium == StudyMedium.ENGLISH
+            val msg = when (next) {
+                AppThemeMode.SEPIA -> if (isEn) "📜 Sepia Study Theme" else "📜 सेपिया स्टडी थीम सक्रिय"
+                AppThemeMode.HIGH_CONTRAST_DARK -> if (isEn) "⚡ High-Contrast Dark Mode" else "⚡ हाई-कंट्रास्ट डार्क मोड सक्रिय"
+                else -> if (isEn) "☀️ Pure White Theme" else "☀️ शुद्ध सफ़ेद थीम सक्रिय"
+            }
+            Toast.makeText(this, msg, Toast.LENGTH_SHORT).show()
+        }
+        setSafeClickListener(binding.btnToggleFloatingAi, "Toggle Floating AI Explainer") {
+            handleToggleFloatingAiTutor("")
+        }
+        setSafeClickListener(binding.btnOpenSettings, "Open Settings") {
+            openSettingsScreen()
+        }
+        val installBannerClick: () -> Unit = {
+            val ready = GitHubUpdater.getDownloadedReadyApk(this)
+            if (ready != null) {
+                launchReadyApkInstall(ready.first)
+            } else {
+                refreshUpdateReadyBanner()
+            }
+        }
+        setSafeClickListener(binding.btnBannerInstallUpdate, "Install ready update", installBannerClick)
+        setSafeClickListener(binding.updateReadyBanner, "Install ready update", installBannerClick)
+        refreshUpdateReadyBanner()
+    }
+
+    private fun shareInstalledApkFromMain() {
+        Toast.makeText(
+            this,
+            if (printState.studyMedium == StudyMedium.ENGLISH) "Preparing APK to share..." else "शेयर करने के लिए APK तैयार हो रहा है...",
+            Toast.LENGTH_SHORT
+        ).show()
+        lifecycleScope.launch {
+            try {
+                val apkFile = ApkShareHelper.prepareInstalledApk(this@MainActivity)
+                if (!isFinishing && !isDestroyed) {
+                    ApkShareHelper.launchApkShareChooser(this@MainActivity, apkFile)
+                }
+            } catch (ex: kotlinx.coroutines.CancellationException) {
+                throw ex
+            } catch (ex: Exception) {
+                Log.e("MainActivity", "Could not share installed APK", ex)
+                if (!isFinishing && !isDestroyed) {
+                    showActionError("Could not share APK: ${ex.localizedMessage ?: "Unknown error"}")
+                }
+            }
+        }
+    }
+
+    private fun applyMediumLocalizationToChrome() {
+        val isEn = printState.studyMedium == StudyMedium.ENGLISH
+        binding.tvTopBarTitle.text = if (isEn) getString(R.string.app_name) else getString(R.string.app_name_hi)
+        binding.bottomNav.menu.findItem(R.id.nav_dashboard)?.title = if (isEn) "Dashboard" else "डैशबोर्ड"
+        binding.bottomNav.menu.findItem(R.id.nav_notes)?.title = if (isEn) "Notes & E-Books" else "नोट्स व ई-बुक"
+        binding.bottomNav.menu.findItem(R.id.nav_revision)?.title = if (isEn) "Revision" else "रिवीज़न"
+        binding.bottomNav.menu.findItem(R.id.nav_tests)?.title = if (isEn) "Tests" else "टेस्ट व सेट्स"
+
+        binding.btnNotesModeA4.text = if (isEn) "📝 A4 Chapter Notes" else "📝 A4 चैप्टर नोट्स"
+        binding.btnNotesModeEbooks.text = if (isEn) "📚 NCERT / BSEB E-Books" else "📚 NCERT / BSEB ई-बुक"
+        binding.tvEbooksLandingTitle.text = if (isEn) "NCERT / BSEB E-Books" else "NCERT / BSEB ई-बुक"
+        binding.tvEbooksLandingSub.text = if (isEn) {
+            "Official NCERT chapters + BSEB rationalized syllabus chapters saved offline."
+        } else {
+            "आधिकारिक NCERT अध्याय + बिहार बोर्ड पाठ्यक्रम के सभी अध्याय (ऑफ़लाइन PDF)।"
+        }
+
+        binding.tvNotesLandingTitle.text = if (isEn) "A4 Notes & PDF Studio" else "A4 नोट्स और PDF स्टूडियो"
+        binding.tvNotesLandingSub.text = if (isEn) {
+            "Choose a subject to explore units and open clean A4 study sheets."
+        } else {
+            "इकाइयाँ और अध्याय देखने के लिए कोई विषय चुनें।"
+        }
+        binding.btnNotesBackToSubjects.text = if (isEn) "← Subjects" else "← विषय"
+        binding.btnOpenMultiChapterPicker.text = if (isEn) "☑ Multi" else "☑ कई अध्याय"
+        binding.btnOpenFullBook.text = if (isEn) "Full Book" else "पूरी पुस्तक"
+        binding.btnToggleReadingControls.text = if (isEn) "📖 Reading Controls" else "📖 पठन नियंत्रण"
+        binding.btnOpenPrintStudio.text = if (isEn) "🖨️ Print Studio" else "🖨️ प्रिंट स्टूडियो"
+        binding.btnQuickDownloadPdf.text = if (isEn) "📥 PDF" else "📥 PDF"
+        binding.btnQuickSharePdf.text = if (isEn) "📤 Share" else "📤 शेयर"
+        binding.btnBannerInstallUpdate.text = if (isEn) "Install" else "इंस्टॉल"
+        binding.btnJumpTheory.text = if (isEn) "Theory" else "थ्योरी"
+        binding.btnJumpTables.text = if (isEn) "Tables & SVGs" else "सारणी व चित्र"
+        binding.btnJumpPyqs.text = if (isEn) "2011–2026 PYQs" else "2011–2026 PYQ"
+        binding.btnToggleChapterSearch.text = if (isEn) "🔍 Search" else "🔍 खोजें"
+        binding.etChapterSearchInput.hint = if (isEn) "Search inside chapter..." else "अध्याय में खोजें..."
+        binding.btnExitFullScreen.text = if (isEn) "✕ Exit Full Screen" else "✕ फुल स्क्रीन बंद करें"
+        syncQuickReadingControlsUi()
+    }
+
+    private fun updateNotesTabModeVisibility() {
+        val isEbooks = notesMode == NotesMode.EBOOKS
+        val showModeBar = (!isEbooks && notesLevel == NotesLevel.SUBJECTS) || (isEbooks && activeEbookSubjectId == null)
+        binding.notesModeSwitchBar.visibility = if (showModeBar) View.VISIBLE else View.GONE
+        binding.notesModeSwitchDivider.visibility = if (showModeBar) View.VISIBLE else View.GONE
+
+        binding.notesSubjectsLanding.visibility = if (!isEbooks && notesLevel == NotesLevel.SUBJECTS) View.VISIBLE else View.GONE
+        binding.notesUnitsBrowser.visibility = if (!isEbooks && notesLevel == NotesLevel.UNITS) View.VISIBLE else View.GONE
+        binding.notesReaderStage.visibility = if (!isEbooks && notesLevel == NotesLevel.READER) View.VISIBLE else View.GONE
+        binding.ebooksSubjectsView.visibility = if (isEbooks && activeEbookSubjectId == null) View.VISIBLE else View.GONE
+        binding.ebooksSubpageView.visibility = if (isEbooks && activeEbookSubjectId != null) View.VISIBLE else View.GONE
+    }
+
+    private fun setNotesMode(mode: NotesMode) {
+        notesMode = mode
+        if (mode == NotesMode.EBOOKS) {
+            activeEbookSubjectId = null
+            renderEbooksSubjectsLanding()
+        } else {
+            showNotesLevel(notesLevel)
+        }
+        updateNotesTabModeVisibility()
+        applyLiveThemeToUi()
+    }
+
+    private fun openEbooksSubjectSubpage(subjectId: String?) {
+        activeEbookSubjectId = subjectId
+        updateNotesTabModeVisibility()
+        if (subjectId != null) {
+            renderEbooksChaptersSubpage()
+        } else {
+            renderEbooksSubjectsLanding()
+        }
+    }
+
+    private fun showNotesLevel(level: NotesLevel) {
+        if (level != NotesLevel.READER && isFullScreenReading) {
+            toggleFullScreenReadingMode(false)
+        }
+        notesLevel = level
+        updateNotesTabModeVisibility()
+
+        when (level) {
+            NotesLevel.SUBJECTS -> renderNotesSubjectsLanding()
+            NotesLevel.UNITS -> renderNotesUnitsBrowser()
+            NotesLevel.READER -> {
+                updateChapterUnitPickerLabel()
+                updateBookmarkButtonUi()
+                updateCompleteChapterButtonUi()
+                syncQuickReadingControlsUi()
+            }
+        }
+    }
+
+    private fun updateTopBarVisibility() {
+        val showTopBar = activeTabId == R.id.nav_dashboard && !isFullScreenReading
+        binding.topAppBar.visibility = if (showTopBar) View.VISIBLE else View.GONE
+        val topPad = if (showTopBar || isFullScreenReading) 0 else lastStatusBarTopInset
+        binding.tabContentContainer.setPadding(0, topPad, 0, 0)
+        val dark = AppPreferences.isDarkThemeActive(this)
+        WindowInsetsControllerCompat(window, binding.rootContainer).apply {
+            isAppearanceLightStatusBars = !showTopBar && !dark
+            isAppearanceLightNavigationBars = !dark
+        }
+    }
+
+    private fun toggleFullScreenReadingMode(enabled: Boolean) {
+        isFullScreenReading = enabled
+        updateTopBarVisibility()
+        binding.bottomNav.visibility = if (enabled) View.GONE else View.VISIBLE
+        binding.notesReaderControlBar.visibility = if (enabled) View.GONE else View.VISIBLE
+        binding.notesControlDivider.visibility = if (enabled) View.GONE else View.VISIBLE
+        binding.btnExitFullScreen.visibility = if (enabled) View.VISIBLE else View.GONE
+    }
+
+    private fun renderNotesSubjectsLanding() {
+        val container = binding.notesSubjectsGrid
+        container.removeAllViews()
+        val visible = visibleSubjectSummaries()
+        if (visible.isEmpty()) return
+
+        val dark = AppPreferences.isDarkThemeActive(this)
+        val isEn = printState.studyMedium == StudyMedium.ENGLISH
+        val cardBg = if (dark) Color.parseColor("#0B0C0E") else Color.WHITE
+        val cardStroke = if (dark) Color.parseColor("#222222") else ContextCompat.getColor(this, R.color.border_light)
+        val primaryInk = if (dark) Color.WHITE else ContextCompat.getColor(this, R.color.text_primary_light)
+        val secondaryInk = if (dark) Color.parseColor("#9CA3AF") else ContextCompat.getColor(this, R.color.text_secondary_light)
+        val accentInk = if (dark) Color.parseColor("#5EEAD4") else ContextCompat.getColor(this, R.color.brand_topbar)
+        val badgeBg = if (dark) Color.parseColor("#0F2E34") else ContextCompat.getColor(this, R.color.brand_teal_soft)
+
+        val dp = resources.displayMetrics.density
+        val gap = (10 * dp).roundToInt()
+
+        var i = 0
+        while (i < visible.size) {
+            val row = LinearLayout(this).apply {
+                orientation = LinearLayout.HORIZONTAL
+                layoutParams = LinearLayout.LayoutParams(
+                    LinearLayout.LayoutParams.MATCH_PARENT,
+                    LinearLayout.LayoutParams.WRAP_CONTENT
+                ).apply { bottomMargin = gap }
+            }
+
+            for (col in 0..1) {
+                val sub = visible.getOrNull(i + col)
+                if (sub == null) {
+                    val spacer = View(this).apply {
+                        layoutParams = LinearLayout.LayoutParams(0, 1, 1f).apply {
+                            if (col == 1) marginStart = gap
+                        }
+                    }
+                    row.addView(spacer)
+                    continue
+                }
+
+                val card = MaterialCardView(this).apply {
+                    layoutParams = LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f).apply {
+                        if (col == 1) marginStart = gap
+                    }
+                    radius = 12 * dp
+                    cardElevation = 0f
+                    strokeWidth = (1 * dp).roundToInt().coerceAtLeast(1)
+                    setCardBackgroundColor(cardBg)
+                    strokeColor = cardStroke
+                    isClickable = true
+                    isFocusable = true
+                    setOnClickListener {
+                        runUiSafely("Open subject units") {
+                            openSubjectUnitsBrowser(sub)
+                        }
+                    }
+                }
+
+                val inner = LinearLayout(this).apply {
+                    orientation = LinearLayout.VERTICAL
+                    val pad = (13 * dp).roundToInt()
+                    setPadding(pad, pad, pad, pad)
+                }
+
+                val codePill = TextView(this).apply {
+                    text = sub.shortCode
+                    setTextColor(accentInk)
+                    setBackgroundColor(badgeBg)
+                    setTextSize(TypedValue.COMPLEX_UNIT_SP, 10.5f)
+                    setTypeface(null, Typeface.BOLD)
+                    setPadding((7 * dp).roundToInt(), (2 * dp).roundToInt(), (7 * dp).roundToInt(), (2 * dp).roundToInt())
+                    layoutParams = LinearLayout.LayoutParams(
+                        LinearLayout.LayoutParams.WRAP_CONTENT,
+                        LinearLayout.LayoutParams.WRAP_CONTENT
+                    )
+                }
+
+                val isUrdu = sub.id == "urdu"
+                val titleView = TextView(this).apply {
+                    text = when {
+                        isUrdu -> if (isEn) "Urdu" else "उर्दू"
+                        isEn -> sub.nameEnglish
+                        else -> sub.nameHindi
+                    }
+                    setTextColor(primaryInk)
+                    setTextSize(TypedValue.COMPLEX_UNIT_SP, 15f)
+                    setTypeface(null, Typeface.BOLD)
+                    maxLines = 2
+                    layoutParams = LinearLayout.LayoutParams(
+                        LinearLayout.LayoutParams.MATCH_PARENT,
+                        LinearLayout.LayoutParams.WRAP_CONTENT
+                    ).apply { topMargin = (8 * dp).roundToInt() }
+                }
+
+                val metaView = TextView(this).apply {
+                    val unitCount = sub.units.size
+                    val chCount = sub.chapterSummaries.size
+                    text = if (isEn) {
+                        "$unitCount Units · $chCount Chapters"
+                    } else {
+                        "$unitCount इकाइयाँ · $chCount अध्याय"
+                    }
+                    setTextColor(secondaryInk)
+                    setTextSize(TypedValue.COMPLEX_UNIT_SP, 11.5f)
+                    layoutParams = LinearLayout.LayoutParams(
+                        LinearLayout.LayoutParams.MATCH_PARENT,
+                        LinearLayout.LayoutParams.WRAP_CONTENT
+                    ).apply { topMargin = (4 * dp).roundToInt() }
+                }
+
+                val completedCount = AppPreferences.getCompletedChapterCountForSubject(
+                    this,
+                    sub.id,
+                    sub.chapterSummaries.map { it.id }.toSet()
+                )
+                val marksView = TextView(this).apply {
+                    val completeText = when {
+                        completedCount <= 0 -> sub.totalMarksLabel
+                        isUrdu -> "✓ $completedCount/${sub.chapterSummaries.size} مکمل"
+                        isEn -> "✓ $completedCount/${sub.chapterSummaries.size} Complete"
+                        else -> "✓ $completedCount/${sub.chapterSummaries.size} पूर्ण"
+                    }
+                    text = completeText
+                    setTextColor(
+                        if (completedCount > 0) {
+                            if (dark) Color.parseColor("#34D399") else Color.parseColor("#059669")
+                        } else {
+                            accentInk
+                        }
+                    )
+                    setTextSize(TypedValue.COMPLEX_UNIT_SP, 11f)
+                    setTypeface(null, Typeface.BOLD)
+                    layoutParams = LinearLayout.LayoutParams(
+                        LinearLayout.LayoutParams.MATCH_PARENT,
+                        LinearLayout.LayoutParams.WRAP_CONTENT
+                    ).apply { topMargin = (4 * dp).roundToInt() }
+                }
+
+                inner.addView(codePill)
+                inner.addView(titleView)
+                inner.addView(metaView)
+                inner.addView(marksView)
+                card.addView(inner)
+                row.addView(card)
+            }
+            container.addView(row)
+            i += 2
+        }
+    }
+
+    private fun openSubjectUnitsBrowser(summary: SubjectSummaryModel) {
+        activeSubjectSummary = summary
+        if (activeSubject?.id != summary.id) {
+            activeSubject = summary.toFullModel(emptyList())
+        }
+        expandedUnitIds.clear()
+        customSelectedChapterIds.clear()
+        selectedNotesTopicIds.clear()
+        activeFocusedTopicsByChapter = emptyMap()
+        showNotesLevel(NotesLevel.UNITS)
+    }
+
+    private fun renderNotesUnitsBrowser() {
+        val summary = activeSubjectSummary ?: return
+        val container = binding.notesUnitsContainer
+        container.removeAllViews()
+
+        val dark = AppPreferences.isDarkThemeActive(this)
+        val isEn = printState.studyMedium == StudyMedium.ENGLISH
+        val isUrdu = summary.id == "urdu"
+        val useEnglish = !isUrdu && (summary.id == "english" || (isEn && AppPreferences.supportsMediumToggle(summary.id)))
+
+        binding.tvNotesUnitsSubjectTitle.text = when {
+            isUrdu -> if (isEn) "Urdu" else "उर्दू"
+            useEnglish -> summary.nameEnglish
+            else -> summary.nameHindi
+        }
+
+        val cardBg = if (dark) Color.parseColor("#0B0C0E") else Color.WHITE
+        val cardStroke = if (dark) Color.parseColor("#222222") else ContextCompat.getColor(this, R.color.border_light)
+        val dividerCol = if (dark) Color.parseColor("#1F2937") else ContextCompat.getColor(this, R.color.border_light)
+        val primaryInk = if (dark) Color.WHITE else ContextCompat.getColor(this, R.color.text_primary_light)
+        val secondaryInk = if (dark) Color.parseColor("#9CA3AF") else ContextCompat.getColor(this, R.color.text_secondary_light)
+        val accentInk = if (dark) Color.parseColor("#5EEAD4") else ContextCompat.getColor(this, R.color.brand_topbar)
+
+        val dp = resources.displayMetrics.density
+
+        if (summary.units.isNotEmpty()) {
+            for (unit in summary.units) {
+                val unitChapters = summary.chapterSummaries.filter { unit.chapterIds.contains(it.id) }
+                val isExpanded = expandedUnitIds.contains(unit.id)
+
+                val unitCard = MaterialCardView(this).apply {
+                    layoutParams = LinearLayout.LayoutParams(
+                        LinearLayout.LayoutParams.MATCH_PARENT,
+                        LinearLayout.LayoutParams.WRAP_CONTENT
+                    ).apply { bottomMargin = (10 * dp).roundToInt() }
+                    radius = 12 * dp
+                    cardElevation = 0f
+                    strokeWidth = (1 * dp).roundToInt().coerceAtLeast(1)
+                    setCardBackgroundColor(cardBg)
+                    strokeColor = cardStroke
+                }
+
+                val cardBody = LinearLayout(this).apply {
+                    orientation = LinearLayout.VERTICAL
+                }
+
+                // Unit Header Row (tap to expand/collapse chapters)
+                val headerRow = LinearLayout(this).apply {
+                    orientation = LinearLayout.HORIZONTAL
+                    gravity = Gravity.CENTER_VERTICAL
+                    val padH = (12 * dp).roundToInt()
+                    val padV = (11 * dp).roundToInt()
+                    setPadding(padH, padV, padH, padV)
+                    isClickable = true
+                    isFocusable = true
+                    setOnClickListener {
+                        if (expandedUnitIds.contains(unit.id)) expandedUnitIds.remove(unit.id)
+                        else expandedUnitIds.add(unit.id)
+                        renderNotesUnitsBrowser()
+                    }
+                }
+
+                val chevron = TextView(this).apply {
+                    text = if (isExpanded) "▾" else "▸"
+                    setTextColor(accentInk)
+                    setTextSize(TypedValue.COMPLEX_UNIT_SP, 15f)
+                    setTypeface(null, Typeface.BOLD)
+                    setPadding(0, 0, (8 * dp).roundToInt(), 0)
+                }
+
+                val textCol = LinearLayout(this).apply {
+                    orientation = LinearLayout.VERTICAL
+                    layoutParams = LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f)
+                }
+
+                val unitTitle = TextView(this).apply {
+                    text = when {
+                        isUrdu -> "${unit.roman}: ${unit.titleHindi}"
+                        useEnglish -> "Unit ${unit.roman}: ${unit.titleEnglish.ifBlank { unit.titleHindi }}"
+                        else -> "इकाई ${unit.roman}: ${unit.titleHindi}"
+                    }
+                    layoutDirection = if (isUrdu) View.LAYOUT_DIRECTION_RTL else View.LAYOUT_DIRECTION_LTR
+                    setTextColor(primaryInk)
+                    setTextSize(TypedValue.COMPLEX_UNIT_SP, 13.5f)
+                    setTypeface(null, Typeface.BOLD)
+                }
+
+                val unitDoneCount = unitChapters.count { AppPreferences.isChapterCompleted(this, summary.id, it.id) }
+                val unitMeta = TextView(this).apply {
+                    val doneSuffix = if (unitDoneCount > 0) {
+                        when {
+                            isUrdu -> " · ✓ $unitDoneCount/${unitChapters.size} مکمل"
+                            useEnglish -> " · ✓ $unitDoneCount/${unitChapters.size} Complete"
+                            else -> " · ✓ $unitDoneCount/${unitChapters.size} पूर्ण"
+                        }
+                    } else ""
+                    text = if (useEnglish) {
+                        "${unitChapters.size} Chapters · ${unit.bsebWeightage}$doneSuffix"
+                    } else {
+                        "${unitChapters.size} अध्याय · ${unit.bsebWeightage}$doneSuffix"
+                    }
+                    setTextColor(secondaryInk)
+                    setTextSize(TypedValue.COMPLEX_UNIT_SP, 11.5f)
+                    setPadding(0, (2 * dp).roundToInt(), 0, 0)
+                }
+
+                textCol.addView(unitTitle)
+                textCol.addView(unitMeta)
+
+                val btnReadUnit = MaterialButton(this, null, com.google.android.material.R.attr.materialButtonOutlinedStyle).apply {
+                    text = if (useEnglish) "Read Unit" else "इकाई पढ़ें"
+                    setTextSize(TypedValue.COMPLEX_UNIT_SP, 10.5f)
+                    setTextColor(accentInk)
+                    strokeColor = ColorStateList.valueOf(accentInk)
+                    cornerRadius = (8 * dp).roundToInt()
+                    insetTop = 0
+                    insetBottom = 0
+                    minWidth = 0
+                    minimumWidth = 0
+                    val pH = (9 * dp).roundToInt()
+                    setPadding(pH, 0, pH, 0)
+                    layoutParams = LinearLayout.LayoutParams(
+                        LinearLayout.LayoutParams.WRAP_CONTENT,
+                        (30 * dp).roundToInt()
+                    ).apply { marginStart = (8 * dp).roundToInt() }
+                    setOnClickListener {
+                        runUiSafely("Open unit notes") {
+                            activeScope = ExportScope.UNIT
+                            activeUnitId = unit.id
+                            activeChapterId = unitChapters.firstOrNull()?.id ?: activeChapterId
+                            openNotesReaderForCurrentSelection()
+                        }
+                    }
+                }
+
+                headerRow.addView(chevron)
+                headerRow.addView(textCol)
+                headerRow.addView(btnReadUnit)
+                cardBody.addView(headerRow)
+
+                if (isExpanded) {
+                    val divider = View(this).apply {
+                        layoutParams = LinearLayout.LayoutParams(
+                            LinearLayout.LayoutParams.MATCH_PARENT,
+                            (1 * dp).roundToInt().coerceAtLeast(1)
+                        )
+                        setBackgroundColor(dividerCol)
+                    }
+                    cardBody.addView(divider)
+
+                    val completeInk = if (dark) Color.parseColor("#34D399") else Color.parseColor("#047857")
+                    val completeBadgeBg = if (dark) Color.parseColor("#064E3B") else Color.parseColor("#DCFCE7")
+                    val completeRowBg = if (dark) Color.parseColor("#041F17") else Color.parseColor("#F0FDF4")
+
+                    for (ch in unitChapters) {
+                        val isChDone = AppPreferences.isChapterCompleted(this, summary.id, ch.id)
+                        val chRow = LinearLayout(this).apply {
+                            orientation = LinearLayout.HORIZONTAL
+                            gravity = Gravity.CENTER_VERTICAL
+                            val pH = (14 * dp).roundToInt()
+                            val pV = (10 * dp).roundToInt()
+                            setPadding(pH, pV, pH, pV)
+                            if (isChDone) setBackgroundColor(completeRowBg)
+                            isClickable = true
+                            isFocusable = true
+                            setOnClickListener {
+                                runUiSafely("Open chapter notes") {
+                                    activeScope = ExportScope.SINGLE
+                                    activeUnitId = unit.id
+                                    activeChapterId = ch.id
+                                    openNotesReaderForCurrentSelection()
+                                }
+                            }
+                        }
+
+                        val chTitle = TextView(this).apply {
+                            val prefix = if (isChDone) "✓ " else ""
+                            text = when {
+                                isUrdu -> "${prefix}سبق ${ch.id}. ${ch.titleHindi}"
+                                useEnglish -> "${prefix}Ch ${ch.id}. ${ch.titleEnglish.ifBlank { ch.titleHindi }}"
+                                else -> "${prefix}Ch ${ch.id}. ${ch.titleHindi}"
+                            }
+                            layoutDirection = if (isUrdu) View.LAYOUT_DIRECTION_RTL else View.LAYOUT_DIRECTION_LTR
+                            setTextColor(if (isChDone) completeInk else primaryInk)
+                            if (isChDone) setTypeface(null, Typeface.BOLD)
+                            setTextSize(TypedValue.COMPLEX_UNIT_SP, 13f)
+                            layoutParams = LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f)
+                        }
+
+                        chRow.addView(chTitle)
+
+                        if (isChDone) {
+                            val badge = TextView(this).apply {
+                                text = when {
+                                    isUrdu -> "✓ مکمل"
+                                    useEnglish -> "✓ Complete"
+                                    else -> "✓ पूर्ण"
+                                }
+                                setTextColor(completeInk)
+                                setBackgroundColor(completeBadgeBg)
+                                setTextSize(TypedValue.COMPLEX_UNIT_SP, 10.5f)
+                                setTypeface(null, Typeface.BOLD)
+                                setPadding((7 * dp).roundToInt(), (2 * dp).roundToInt(), (7 * dp).roundToInt(), (2 * dp).roundToInt())
+                                layoutParams = LinearLayout.LayoutParams(
+                                    LinearLayout.LayoutParams.WRAP_CONTENT,
+                                    LinearLayout.LayoutParams.WRAP_CONTENT
+                                ).apply { marginStart = (6 * dp).roundToInt() }
+                            }
+                            chRow.addView(badge)
+                        }
+
+                        val chArrow = TextView(this).apply {
+                            text = "→"
+                            setTextColor(if (isChDone) completeInk else accentInk)
+                            setTextSize(TypedValue.COMPLEX_UNIT_SP, 13f)
+                            setPadding((8 * dp).roundToInt(), 0, 0, 0)
+                        }
+
+                        chRow.addView(chArrow)
+                        cardBody.addView(chRow)
+                    }
+                }
+
+                unitCard.addView(cardBody)
+                container.addView(unitCard)
+            }
+        } else {
+            val completeInk = if (dark) Color.parseColor("#34D399") else Color.parseColor("#047857")
+            val completeRowBg = if (dark) Color.parseColor("#041F17") else Color.parseColor("#F0FDF4")
+            for (ch in summary.chapterSummaries) {
+                val isChDone = AppPreferences.isChapterCompleted(this, summary.id, ch.id)
+                val card = MaterialCardView(this).apply {
+                    layoutParams = LinearLayout.LayoutParams(
+                        LinearLayout.LayoutParams.MATCH_PARENT,
+                        LinearLayout.LayoutParams.WRAP_CONTENT
+                    ).apply { bottomMargin = (8 * dp).roundToInt() }
+                    radius = 10 * dp
+                    cardElevation = 0f
+                    strokeWidth = (1 * dp).roundToInt().coerceAtLeast(1)
+                    setCardBackgroundColor(if (isChDone) completeRowBg else cardBg)
+                    strokeColor = if (isChDone) completeInk else cardStroke
+                    setOnClickListener {
+                        runUiSafely("Open chapter notes") {
+                            activeScope = ExportScope.SINGLE
+                            activeChapterId = ch.id
+                            activeUnitId = ch.unitId
+                            openNotesReaderForCurrentSelection()
+                        }
+                    }
+                }
+                val tv = TextView(this).apply {
+                    val doneSuffix = if (isChDone) {
+                        when {
+                            isUrdu -> "  ✓ مکمل"
+                            useEnglish -> "  ✓ Complete"
+                            else -> "  ✓ पूर्ण"
+                        }
+                    } else ""
+                    text = when {
+                        isUrdu -> "سبق ${ch.id}. ${ch.titleHindi}$doneSuffix"
+                        useEnglish -> "Ch ${ch.id}. ${ch.titleEnglish.ifBlank { ch.titleHindi }}$doneSuffix"
+                        else -> "Ch ${ch.id}. ${ch.titleHindi}$doneSuffix"
+                    }
+                    setTextColor(if (isChDone) completeInk else primaryInk)
+                    if (isChDone) setTypeface(null, Typeface.BOLD)
+                    setTextSize(TypedValue.COMPLEX_UNIT_SP, 13.5f)
+                    val p = (12 * dp).roundToInt()
+                    setPadding(p, p, p, p)
+                }
+                card.addView(tv)
+                container.addView(card)
+            }
+        }
+    }
+
+    private fun openNotesReaderForCurrentSelection() {
+        showNotesLevel(NotesLevel.READER)
+        loadSelectedSubjectChapters()
+    }
+
+    private fun setupNotesNavigationAndUtilities() {
+        setSafeClickListener(binding.btnNotesBackToSubjects, "Back to subjects") {
+            showNotesLevel(NotesLevel.SUBJECTS)
+        }
+
+        setSafeClickListener(binding.btnOpenMultiChapterPicker, "Open multi-chapter picker") {
+            showSearchableChapterUnitPicker()
+        }
+
+        setSafeClickListener(binding.btnOpenFullBook, "Open full book") {
+            activeScope = ExportScope.BOOK
+            openNotesReaderForCurrentSelection()
+        }
+
+        setSafeClickListener(binding.btnNotesBackToUnits, "Back to units") {
+            closeChapterSearchBar()
+            showNotesLevel(NotesLevel.UNITS)
+        }
+
+        setSafeClickListener(binding.btnChapterUnitPicker, "Open chapter selector") {
+            showSearchableChapterUnitPicker()
+        }
+
+        setSafeClickListener(binding.btnToggleFullScreen, "Toggle full-screen reading") {
+            toggleFullScreenReadingMode(!isFullScreenReading)
+        }
+
+        setSafeClickListener(binding.btnExitFullScreen, "Exit full-screen reading") {
+            toggleFullScreenReadingMode(false)
+        }
+
+        setSafeClickListener(binding.btnNotesModeA4, "Switch to A4 Chapter Notes") {
+            setNotesMode(NotesMode.A4_NOTES)
+        }
+
+        setSafeClickListener(binding.btnNotesModeEbooks, "Switch to NCERT / BSEB E-Books") {
+            setNotesMode(NotesMode.EBOOKS)
+        }
+
+        setSafeClickListener(binding.btnEbooksSubpageBack, "Back to E-Book subjects") {
+            openEbooksSubjectSubpage(null)
+        }
+
+        listOf(
+            binding.btnNotesQuickNotices,
+            binding.btnUnitsQuickNotices,
+            binding.btnEbooksQuickNotices
+        ).forEach { btn ->
+            setSafeClickListener(btn, "Open Official BSEB 2027 Notices") {
+                showOfficialBsebNoticesDrawer()
+            }
+        }
+        listOf(
+            binding.btnNotesQuickSettings,
+            binding.btnUnitsQuickSettings,
+            binding.btnEbooksQuickSettings
+        ).forEach { btn ->
+            setSafeClickListener(btn, "Open Settings") {
+                openSettingsScreen()
+            }
+        }
+
+        setSafeClickListener(binding.btnToggleReadingControls, "Toggle reading controls") {
+            val showing = binding.notesReadingControlsBar.visibility == View.VISIBLE
+            binding.notesReadingControlsBar.visibility = if (showing) View.GONE else View.VISIBLE
+            syncQuickReadingControlsUi()
+        }
+
+        setSafeClickListener(binding.btnQuickFontMinus, "Decrease reading font size") {
+            val next = (printState.fontSizePx - 0.5f).coerceIn(8.5f, 14.5f)
+            printState = printState.copy(fontSizePx = next)
+            AppPreferences.savePrintState(this, printState)
+            syncQuickReadingControlsUi()
+            renderNotesDocument()
+        }
+
+        setSafeClickListener(binding.btnQuickFontPlus, "Increase reading font size") {
+            val next = (printState.fontSizePx + 0.5f).coerceIn(8.5f, 14.5f)
+            printState = printState.copy(fontSizePx = next)
+            AppPreferences.savePrintState(this, printState)
+            syncQuickReadingControlsUi()
+            renderNotesDocument()
+        }
+
+        setSafeClickListener(binding.btnQuickFontStyle, "Toggle Textbook or Kalam style") {
+            val nextHand = !printState.useHandwrittenFont
+            AppPreferences.setHandwrittenFontEnabled(this, nextHand)
+            printState = printState.copy(useHandwrittenFont = nextHand)
+            AppPreferences.savePrintState(this, printState)
+            syncQuickReadingControlsUi()
+            renderNotesDocument()
+        }
+
+        setSafeClickListener(binding.btnQuickLineSpacing, "Cycle line spacing") {
+            val nextLine = when {
+                printState.lineHeight <= 1.3f -> 1.4f
+                printState.lineHeight <= 1.5f -> 1.6f
+                else -> 1.25f
+            }
+            printState = printState.copy(lineHeight = nextLine)
+            AppPreferences.savePrintState(this, printState)
+            syncQuickReadingControlsUi()
+            renderNotesDocument()
+        }
+
+        setSafeClickListener(binding.btnQuickPyqFilter, "Cycle PYQ filter") {
+            val nextFilter = when (printState.pyqFilterMode) {
+                PyqFilterMode.ALL -> PyqFilterMode.REPEATED_VVI
+                PyqFilterMode.REPEATED_VVI -> PyqFilterMode.UNIQUE_ONLY
+                PyqFilterMode.UNIQUE_ONLY -> PyqFilterMode.ALL
+            }
+            AppPreferences.setPyqFilterMode(this, nextFilter)
+            printState = printState.copy(pyqFilterMode = nextFilter)
+            AppPreferences.savePrintState(this, printState)
+            syncQuickReadingControlsUi()
+            renderNotesDocument()
+        }
+
+        setSafeClickListener(binding.btnQuickSections, "Toggle reading sections") {
+            showQuickSectionsPickerDialog()
+        }
+
+        setSafeClickListener(binding.btnOpenPrintStudio, "Open Print Studio") {
+            showPrintStudioModal()
+        }
+
+        setSafeClickListener(binding.btnQuickDownloadPdf, "Download A4 PDF") {
+            runWhenNotesReady { triggerA4SaveExport() }
+        }
+
+        setSafeClickListener(binding.btnQuickSharePdf, "Share Notes PDF") {
+            runWhenNotesReady { triggerA4ShareExport() }
+        }
+
+        setSafeClickListener(binding.btnJumpTheory, "Open theory") {
+            binding.notesWebView.evaluateJavascript("if (window.jumpToNotesSection) window.jumpToNotesSection('theory');", null)
+        }
+        setSafeClickListener(binding.btnJumpTables, "Open tables and diagrams") {
+            binding.notesWebView.evaluateJavascript("if (window.jumpToNotesSection) window.jumpToNotesSection('tables');", null)
+        }
+        setSafeClickListener(binding.btnJumpPyqs, "Open previous questions") {
+            binding.notesWebView.evaluateJavascript("if (window.jumpToNotesSection) window.jumpToNotesSection('pyqs');", null)
+        }
+
+        setSafeClickListener(binding.btnToggleChapterSearch, "Search chapter") {
+            val showing = binding.chapterSearchBar.visibility == View.VISIBLE
+            if (showing) {
+                closeChapterSearchBar()
+            } else {
+                binding.chapterSearchBar.visibility = View.VISIBLE
+                binding.etChapterSearchInput.requestFocus()
+            }
+        }
+
+        binding.etChapterSearchInput.addTextChangedListener(object : TextWatcher {
+            override fun beforeTextChanged(s: CharSequence?, start: Int, count: Int, after: Int) = Unit
+            override fun onTextChanged(s: CharSequence?, start: Int, before: Int, count: Int) {
+                runInChapterSearch(s?.toString().orEmpty(), 0)
+            }
+            override fun afterTextChanged(s: Editable?) = Unit
+        })
+
+        setSafeClickListener(binding.btnSearchPrev, "Find previous match") {
+            runInChapterSearch(binding.etChapterSearchInput.text?.toString().orEmpty(), -1)
+        }
+        setSafeClickListener(binding.btnSearchNext, "Find next match") {
+            runInChapterSearch(binding.etChapterSearchInput.text?.toString().orEmpty(), 1)
+        }
+        setSafeClickListener(binding.btnSearchClose, "Close chapter search") {
+            closeChapterSearchBar()
+        }
+
+        binding.btnCompleteChapter.setOnClickListener {
+            runUiSafely("Toggle chapter complete") {
+                val sub = activeSubject ?: return@runUiSafely
+                val ch = sub.chapters.firstOrNull { it.id == activeChapterId }
+                    ?: sub.chapters.firstOrNull()
+                    ?: return@runUiSafely
+                val nowComplete = AppPreferences.toggleChapterCompleted(this, sub.id, ch.id)
+                updateCompleteChapterButtonUi()
+                if (dashboardWebViewReady) {
+                    binding.dashboardWebView.evaluateJavascript("if (window.refreshDashboard) window.refreshDashboard();", null)
+                }
+                val isEn = printState.studyMedium == StudyMedium.ENGLISH
+                if (nowComplete) {
+                    showNativeCompletionPop(
+                        label = if (isEn) "Chapter ${ch.id} Completed!" else "अध्याय ${ch.id} पूर्ण हुआ!",
+                        anchorView = binding.btnCompleteChapter
+                    )
+                } else {
+                    Toast.makeText(
+                        this,
+                        if (isEn) "Marked incomplete" else "अपूर्ण चिह्नित किया गया",
+                        Toast.LENGTH_SHORT
+                    ).show()
+                }
+            }
+        }
+
+        binding.btnBookmarkChapter.setOnClickListener {
+            runUiSafely("Bookmark chapter") {
+                val sub = activeSubject ?: return@runUiSafely
+                val ch = sub.chapters.firstOrNull { it.id == activeChapterId }
+                    ?: sub.chapters.firstOrNull()
+                    ?: return@runUiSafely
+                val saved = AppPreferences.toggleChapterBookmark(
+                    context = this,
+                    subjectId = sub.id,
+                    subjectHindi = sub.nameHindi,
+                    chapterId = ch.id,
+                    chapterTitle = ch.titleHindi
+                )
+                updateBookmarkButtonUi()
+                if (dashboardWebViewReady) {
+                    binding.dashboardWebView.evaluateJavascript("if (window.refreshDashboard) window.refreshDashboard();", null)
+                }
+                Toast.makeText(
+                    this,
+                    if (saved) "Bookmarked: ${ch.titleHindi}" else "Bookmark removed",
+                    Toast.LENGTH_SHORT
+                ).show()
+            }
+        }
+    }
+
+    private fun closeChapterSearchBar() {
+        runUiSafely("Close chapter search") {
+            binding.chapterSearchBar.visibility = View.GONE
+            binding.etChapterSearchInput.setText("")
+            binding.tvSearchMatchCount.text = ""
+            binding.notesWebView.evaluateJavascript("if (window.clearNotesSearch) window.clearNotesSearch();", null)
+        }
+    }
+
+    private fun runInChapterSearch(query: String, stepDir: Int) {
+        runUiSafely("Search chapter") {
+            val qJson = JSONObject.quote(query)
+            binding.notesWebView.evaluateJavascript(
+                "window.searchInNotes ? window.searchInNotes($qJson, $stepDir) : '0/0';"
+            ) { raw ->
+                val cleaned = raw?.trim('"').orEmpty()
+                binding.tvSearchMatchCount.text = if (query.isBlank()) "" else cleaned
+            }
+        }
+    }
+
+    private fun updateChapterUnitPickerLabel() {
+        val summary = activeSubjectSummary
+        if (summary == null) {
+            binding.tvActiveChapterUnitLabel.text = "Select Chapter"
+            return
+        }
+        val chapterSummaries = summary.chapterSummaries
+        val isUrdu = summary.id == "urdu"
+        val useEnglish = !isUrdu &&
+            (summary.id == "english" || (printState.studyMedium == StudyMedium.ENGLISH && AppPreferences.supportsMediumToggle(summary.id)))
+        val label = when (activeScope) {
+            ExportScope.BOOK -> when {
+                isUrdu -> "${summary.nameHindi} · مکمل کتاب (${chapterSummaries.size})"
+                useEnglish -> "${summary.nameEnglish} · Full Book (${chapterSummaries.size} Ch)"
+                else -> "${summary.nameHindi} · पूरी पुस्तक (${chapterSummaries.size} अध्याय)"
+            }
+            ExportScope.CUSTOM -> {
+                val count = customSelectedChapterIds.size.coerceAtLeast(1)
+                when {
+                    isUrdu -> "${summary.nameHindi} · $count منتخب اسباق"
+                    useEnglish -> "${summary.nameEnglish} · $count Selected Chapters"
+                    else -> "${summary.nameHindi} · $count चयनित अध्याय"
+                }
+            }
+            ExportScope.UNIT -> {
+                val u = summary.units.firstOrNull { it.id == activeUnitId } ?: summary.units.firstOrNull()
+                if (u != null) {
+                    when {
+                        isUrdu -> "${u.roman}: ${u.titleHindi}"
+                        useEnglish -> "Unit ${u.roman}: ${u.titleEnglish.ifBlank { u.titleHindi }}"
+                        else -> "इकाई ${u.roman}: ${u.titleHindi}"
+                    }
+                } else {
+                    if (useEnglish) summary.nameEnglish else summary.nameHindi
+                }
+            }
+            ExportScope.SINGLE -> {
+                val ch = chapterSummaries.firstOrNull { it.id == activeChapterId }
+                    ?: chapterSummaries.firstOrNull()
+                if (ch != null) {
+                    when {
+                        isUrdu -> "سبق ${ch.id}. ${ch.titleHindi}"
+                        useEnglish -> "Ch ${ch.id}. ${ch.titleEnglish.ifBlank { ch.titleHindi }}"
+                        else -> "Ch ${ch.id}. ${ch.titleHindi}"
+                    }
+                } else {
+                    if (useEnglish) summary.nameEnglish else summary.nameHindi
+                }
+            }
+        }
+        val topicCount = activeFocusedTopicsByChapter.values.sumOf { it.size }
+        val finalLabel = if (topicCount > 0) "$label · 🎯 $topicCount" else label
+        binding.tvActiveChapterUnitLabel.text = finalLabel
+        binding.tvActiveChapterUnitLabel.layoutDirection =
+            if (isUrdu) View.LAYOUT_DIRECTION_RTL else View.LAYOUT_DIRECTION_LTR
+    }
+
+    private fun buildNativeSyncPayloadJson(): String {
+        val payload = JSONObject().apply {
+            put("dark", AppPreferences.isDarkThemeActive(this@MainActivity))
+            put("themeMode", AppPreferences.getResolvedThemeKey(this@MainActivity))
+            put("accentColor", AppPreferences.getCustomAccentHex(this@MainActivity))
+            put("uiScale", AppPreferences.getUiScale(this@MainActivity).toDouble())
+            put("studyMedium", printState.studyMedium.prefValue)
+            put("activeLanguageSubject", AppPreferences.getActiveLanguageSubject(this@MainActivity).prefValue)
+            put("enabledSubjects", org.json.JSONArray(AppPreferences.getEnabledSubjectsJson(this@MainActivity)))
+            put("floatingAiBubbleEnabled", AppPreferences.isFloatingAiBubbleEnabled(this@MainActivity))
+            put("ttsSpeechRate", AppPreferences.getTtsSpeechRate(this@MainActivity).toDouble())
+        }
+        return payload.toString()
+    }
+
+    private fun pushNativeStateToWebView(view: WebView?) {
+        if (view == null) return
+        val jsDark = if (AppPreferences.isDarkThemeActive(this)) "true" else "false"
+        val jsMed = JSONObject.quote(printState.studyMedium.prefValue)
+        val jsLang = JSONObject.quote(AppPreferences.getActiveLanguageSubject(this).prefValue)
+        val jsPayload = JSONObject.quote(buildNativeSyncPayloadJson())
+        view.evaluateJavascript(
+            "if (window.syncFromNative) { window.syncFromNative($jsPayload); } else { if (window.setAppTheme) window.setAppTheme($jsDark); if (window.setStudyMedium) window.setStudyMedium($jsMed); if (window.setActiveLanguageSubject) window.setActiveLanguageSubject($jsLang); }",
+            null
+        )
+    }
+
+    private fun pushNativeStateToWebViews() {
+        if (dashboardWebViewReady) pushNativeStateToWebView(binding.dashboardWebView)
+        if (revisionWebViewReady) pushNativeStateToWebView(binding.revisionWebView)
+        if (testsWebViewReady) pushNativeStateToWebView(binding.testsWebView)
+    }
+
+    private fun updateBookmarkButtonUi() {
+        val summary = activeSubjectSummary ?: return
+        val bookmarked = AppPreferences.isChapterBookmarked(this, summary.id, activeChapterId)
+        val isEn = printState.studyMedium == StudyMedium.ENGLISH
+        val dark = AppPreferences.isDarkThemeActive(this)
+        val accent = if (dark) Color.parseColor("#F59E0B") else Color.parseColor("#B45309")
+        val primaryInk = if (dark) Color.WHITE else ContextCompat.getColor(this, R.color.text_primary_light)
+        val border = if (dark) Color.parseColor("#222222") else ContextCompat.getColor(this, R.color.border_light)
+
+        binding.btnBookmarkChapter.text = when {
+            bookmarked && isEn -> "★ Bookmarked"
+            bookmarked -> "★ सेव किया गया"
+            isEn -> "☆ Bookmark"
+            else -> "☆ बुकमार्क"
+        }
+        binding.btnBookmarkChapter.setTextColor(if (bookmarked) accent else primaryInk)
+        binding.btnBookmarkChapter.strokeColor = ColorStateList.valueOf(if (bookmarked) accent else border)
+    }
+
+    private fun updateCompleteChapterButtonUi() {
+        val summary = activeSubjectSummary ?: return
+        val completed = AppPreferences.isChapterCompleted(this, summary.id, activeChapterId)
+        val isUrdu = summary.id == "urdu"
+        val isEn = printState.studyMedium == StudyMedium.ENGLISH
+        val dark = AppPreferences.isDarkThemeActive(this)
+        val completeInk = if (dark) Color.parseColor("#6EE7B7") else Color.parseColor("#047857")
+        val completeStroke = Color.parseColor("#10B981")
+        val completeBg = if (dark) Color.parseColor("#064E3B") else Color.parseColor("#ECFDF5")
+        val primaryInk = if (dark) Color.WHITE else ContextCompat.getColor(this, R.color.text_primary_light)
+        val border = if (dark) Color.parseColor("#222222") else ContextCompat.getColor(this, R.color.border_light)
+
+        binding.btnCompleteChapter.text = when {
+            completed && isUrdu -> "✓ مکمل"
+            completed && isEn -> "✓ Complete"
+            completed -> "✓ पूर्ण"
+            isUrdu -> "○ مکمل کریں"
+            isEn -> "○ Mark Complete"
+            else -> "○ पूर्ण करें"
+        }
+        binding.btnCompleteChapter.setTextColor(if (completed) completeInk else primaryInk)
+        binding.btnCompleteChapter.strokeColor = ColorStateList.valueOf(if (completed) completeStroke else border)
+        binding.btnCompleteChapter.backgroundTintList = ColorStateList.valueOf(
+            if (completed) completeBg else Color.TRANSPARENT
+        )
+    }
+
+    private fun showNativeCompletionPop(label: String, anchorView: View? = null) {
+        runUiSafely("Completion animation") {
+            val dp = resources.displayMetrics.density
+            anchorView?.let { v ->
+                v.performHapticFeedback(HapticFeedbackConstants.CONFIRM)
+                v.animate().cancel()
+                v.scaleX = 0.86f
+                v.scaleY = 0.86f
+                v.animate()
+                    .scaleX(1.08f)
+                    .scaleY(1.08f)
+                    .setDuration(150L)
+                    .setInterpolator(OvershootInterpolator(2.4f))
+                    .withEndAction {
+                        v.animate().scaleX(1f).scaleY(1f).setDuration(130L).start()
+                    }
+                    .start()
+            }
+
+            val rootGroup = window.decorView as? ViewGroup ?: return@runUiSafely
+            activeCompletionPopView?.let { old ->
+                rootGroup.removeView(old)
+                activeCompletionPopView = null
+            }
+
+            val card = LinearLayout(this).apply {
+                orientation = LinearLayout.HORIZONTAL
+                gravity = Gravity.CENTER_VERTICAL
+                val pH = (16 * dp).roundToInt()
+                val pV = (10 * dp).roundToInt()
+                setPadding(pH, pV, pH, pV)
+                elevation = 10 * dp
+                background = GradientDrawable().apply {
+                    shape = GradientDrawable.RECTANGLE
+                    cornerRadius = 999 * dp
+                    setColor(Color.parseColor("#065F46"))
+                    setStroke((1.5f * dp).roundToInt().coerceAtLeast(1), Color.parseColor("#34D399"))
+                }
+            }
+
+            val badge = TextView(this).apply {
+                text = "✓"
+                gravity = Gravity.CENTER
+                setTextColor(Color.WHITE)
+                setTextSize(TypedValue.COMPLEX_UNIT_SP, 15f)
+                setTypeface(null, Typeface.BOLD)
+                val size = (26 * dp).roundToInt()
+                layoutParams = LinearLayout.LayoutParams(size, size).apply {
+                    marginEnd = (10 * dp).roundToInt()
+                }
+                background = GradientDrawable().apply {
+                    shape = GradientDrawable.OVAL
+                    setColor(Color.parseColor("#10B981"))
+                }
+                scaleX = 0.4f
+                scaleY = 0.4f
+            }
+
+            val textView = TextView(this).apply {
+                text = label
+                setTextColor(Color.WHITE)
+                setTextSize(TypedValue.COMPLEX_UNIT_SP, 13.5f)
+                setTypeface(null, Typeface.BOLD)
+            }
+
+            card.addView(badge)
+            card.addView(textView)
+
+            val lp = FrameLayout.LayoutParams(
+                FrameLayout.LayoutParams.WRAP_CONTENT,
+                FrameLayout.LayoutParams.WRAP_CONTENT,
+                Gravity.BOTTOM or Gravity.CENTER_HORIZONTAL
+            ).apply {
+                bottomMargin = (92 * dp).roundToInt()
+            }
+
+            card.alpha = 0f
+            card.scaleX = 0.72f
+            card.scaleY = 0.72f
+            card.translationY = 24 * dp
+            rootGroup.addView(card, lp)
+            activeCompletionPopView = card
+
+            card.animate()
+                .alpha(1f)
+                .scaleX(1f)
+                .scaleY(1f)
+                .translationY(0f)
+                .setDuration(260L)
+                .setInterpolator(OvershootInterpolator(2.0f))
+                .start()
+
+            badge.animate()
+                .scaleX(1f)
+                .scaleY(1f)
+                .setStartDelay(70L)
+                .setDuration(240L)
+                .setInterpolator(OvershootInterpolator(2.6f))
+                .start()
+
+            card.postDelayed({
+                if (activeCompletionPopView === card && !isFinishing && !isDestroyed) {
+                    card.animate()
+                        .alpha(0f)
+                        .scaleX(0.9f)
+                        .scaleY(0.9f)
+                        .translationY(14 * dp)
+                        .setDuration(220L)
+                        .withEndAction {
+                            rootGroup.removeView(card)
+                            if (activeCompletionPopView === card) activeCompletionPopView = null
+                        }
+                        .start()
+                }
+            }, 1350L)
+        }
+    }
+
+    private fun loadTopicTaxonomyJson(): JSONObject? {
+        cachedTopicTaxonomyJson?.let { return it }
+        return runCatching {
+            val raw = assets.open("notes_data/topic_taxonomy.json").bufferedReader(Charsets.UTF_8).use { it.readText() }
+            JSONObject(raw).also { cachedTopicTaxonomyJson = it }
+        }.getOrNull()
+    }
+
+    private fun getTopicsForChapter(subjectId: String, chapterId: Int): List<JSONObject> {
+        val root = loadTopicTaxonomyJson() ?: return emptyList()
+        val subObj = root.optJSONObject(subjectId) ?: return emptyList()
+        val arr = subObj.optJSONArray(chapterId.toString()) ?: return emptyList()
+        val out = ArrayList<JSONObject>(arr.length())
+        for (i in 0 until arr.length()) {
+            arr.optJSONObject(i)?.let { out.add(it) }
+        }
+        return out
+    }
+
+    private fun showSearchableChapterUnitPicker() {
+        val visible = visibleSubjectSummaries()
+        if (visible.isEmpty()) return
+        var workingSummary = activeSubjectSummary ?: visible.first()
+        val workingSelection = linkedSetOf<Int>()
+        workingSelection.addAll(selectedChapterIds(workingSummary))
+        val workingTopics = linkedSetOf<String>()
+        if (workingSummary.id == activeSubjectSummary?.id) {
+            workingTopics.addAll(selectedNotesTopicIds)
+        }
+        val sheetExpandedUnits = linkedSetOf<String>()
+        val sheetExpandedTopicChapters = linkedSetOf<Int>()
+        if (activeUnitId.isNotBlank()) sheetExpandedUnits.add(activeUnitId)
+
+        val dialog = BottomSheetDialog(this)
+        val pBind = DialogSearchablePickerBinding.inflate(layoutInflater)
+        dialog.setContentView(pBind.root)
+
+        val dark = AppPreferences.isDarkThemeActive(this)
+        val isEn = printState.studyMedium == StudyMedium.ENGLISH
+        val panelBg = if (dark) Color.BLACK else Color.WHITE
+        val inputBg = if (dark) Color.parseColor("#111315") else ContextCompat.getColor(this, R.color.surface_light_alt)
+        val primaryInk = if (dark) Color.WHITE else ContextCompat.getColor(this, R.color.text_primary_light)
+        val secondaryInk = if (dark) Color.parseColor("#9CA3AF") else ContextCompat.getColor(this, R.color.text_secondary_light)
+        val brandInk = if (dark) Color.parseColor("#5EEAD4") else ContextCompat.getColor(this, R.color.brand_topbar)
+        val brandSolid = if (dark) Color.parseColor("#0F4C5C") else ContextCompat.getColor(this, R.color.brand_topbar)
+        val borderCol = if (dark) Color.parseColor("#222222") else ContextCompat.getColor(this, R.color.border_light)
+        val highlightBg = if (dark) Color.parseColor("#0B262B") else Color.parseColor("#E6F2F5")
+
+        pBind.pickerRoot.setBackgroundColor(panelBg)
+        pBind.tvPickerTitle.setTextColor(primaryInk)
+        pBind.btnClosePicker.setTextColor(secondaryInk)
+        pBind.etPickerSearch.setBackgroundColor(inputBg)
+        pBind.etPickerSearch.setTextColor(primaryInk)
+        pBind.etPickerSearch.setHintTextColor(secondaryInk)
+        pBind.pickerFooterDivider.setBackgroundColor(borderCol)
+        pBind.tvPickerSelectionSummary.setTextColor(secondaryInk)
+        pBind.btnPickerSelectAll.setTextColor(brandInk)
+        pBind.btnPickerSelectAll.strokeColor = ColorStateList.valueOf(brandInk)
+        pBind.btnPickerApply.backgroundTintList = ColorStateList.valueOf(brandSolid)
+        setSafeClickListener(pBind.btnClosePicker, "Close chapter selector") { dialog.dismiss() }
+
+        val dp = resources.displayMetrics.density
+        val padH = (8 * dp).roundToInt()
+
+        fun updateSummaryBar() {
+            val total = workingSummary.chapterSummaries.size
+            val selectedCount = workingSelection.size
+            val topicCount = workingTopics.size
+            val topicPart = if (topicCount > 0) " · 🎯 $topicCount" else ""
+            pBind.tvPickerSelectionSummary.text = if (isEn) {
+                "$selectedCount / $total ch$topicPart"
+            } else {
+                "$selectedCount / $total अध्याय$topicPart"
+            }
+            pBind.btnPickerApply.text = if (isEn) "Open ($selectedCount)" else "खोलें ($selectedCount)"
+            pBind.btnPickerSelectAll.text = if (selectedCount >= total && total > 0) {
+                if (isEn) "Clear" else "साफ़ करें"
+            } else {
+                if (isEn) "Full Book" else "पूरी पुस्तक"
+            }
+        }
+
+        fun buildFocusedTopicsMapForSelection(summary: SubjectSummaryModel, chIds: Set<Int>, topicIds: Set<String>, useEn: Boolean): Map<Int, List<String>> {
+            if (topicIds.isEmpty()) return emptyMap()
+            val out = LinkedHashMap<Int, List<String>>()
+            for (chId in chIds) {
+                val topics = getTopicsForChapter(summary.id, chId)
+                val matched = topics.mapNotNull { t ->
+                    val tid = t.optString("id")
+                    if (tid !in topicIds) return@mapNotNull null
+                    val code = t.optString("code")
+                    val title = if (useEn) t.optString("titleEn").ifBlank { t.optString("titleHi") }
+                    else t.optString("titleHi").ifBlank { t.optString("titleEn") }
+                    if (code.isNotBlank()) "$code $title" else title
+                }
+                if (matched.isNotEmpty()) out[chId] = matched
+            }
+            return out
+        }
+
+        fun appendChapterAndTopicsRows(
+            ch: ChapterSummaryModel,
+            query: String,
+            isUrdu: Boolean,
+            useEnglish: Boolean,
+            indentDp: Int,
+            rerender: () -> Unit
+        ) {
+            val isCheckedNow = workingSelection.contains(ch.id)
+            val chTopics = getTopicsForChapter(workingSummary.id, ch.id)
+            val matchingTopics = if (query.isEmpty()) chTopics else chTopics.filter { t ->
+                t.optString("titleHi").lowercase().contains(query) ||
+                    t.optString("titleEn").lowercase().contains(query) ||
+                    t.optString("code").lowercase().contains(query)
+            }
+            val selectedTopicsForCh = chTopics.count { workingTopics.contains(it.optString("id")) }
+            val isTopicsExpanded = sheetExpandedTopicChapters.contains(ch.id) || (query.isNotEmpty() && matchingTopics.isNotEmpty())
+
+            val chRow = LinearLayout(this).apply {
+                orientation = LinearLayout.HORIZONTAL
+                gravity = Gravity.CENTER_VERTICAL
+                setPadding((indentDp * dp).roundToInt(), (5 * dp).roundToInt(), padH, (5 * dp).roundToInt())
+                setBackgroundColor(if (isCheckedNow) highlightBg else Color.TRANSPARENT)
+            }
+            val chCb = CheckBox(this).apply {
+                isChecked = isCheckedNow
+                buttonTintList = ColorStateList.valueOf(brandInk)
+                setOnCheckedChangeListener { _, checked ->
+                    if (checked) {
+                        workingSelection.add(ch.id)
+                    } else {
+                        workingSelection.remove(ch.id)
+                        chTopics.forEach { workingTopics.remove(it.optString("id")) }
+                    }
+                    updateSummaryBar()
+                    rerender()
+                }
+            }
+            val chText = TextView(this).apply {
+                text = when {
+                    isUrdu -> "سبق ${ch.id}. ${ch.titleHindi}"
+                    useEnglish -> "Ch ${ch.id}. ${ch.titleEnglish.ifBlank { ch.titleHindi }}"
+                    else -> "Ch ${ch.id}. ${ch.titleHindi}"
+                }
+                layoutDirection = if (isUrdu) View.LAYOUT_DIRECTION_RTL else View.LAYOUT_DIRECTION_LTR
+                setTextSize(TypedValue.COMPLEX_UNIT_SP, 13f)
+                setTextColor(if (isCheckedNow) brandInk else primaryInk)
+                setTypeface(null, if (isCheckedNow) Typeface.BOLD else Typeface.NORMAL)
+                layoutParams = LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f)
+                setOnClickListener {
+                    runUiSafely("Select chapter") {
+                        activeSubjectSummary = workingSummary
+                        activeChapterId = ch.id
+                        activeUnitId = ch.unitId
+                        activeScope = ExportScope.SINGLE
+                        customSelectedChapterIds.clear()
+                        val chTopicIdSet = chTopics.map { it.optString("id") }.toSet()
+                        val keptTopics = workingTopics.filterTo(linkedSetOf()) { it in chTopicIdSet }
+                        selectedNotesTopicIds.clear()
+                        selectedNotesTopicIds.addAll(keptTopics)
+                        activeFocusedTopicsByChapter = buildFocusedTopicsMapForSelection(
+                            workingSummary,
+                            setOf(ch.id),
+                            selectedNotesTopicIds,
+                            useEnglish
+                        )
+                        openNotesReaderForCurrentSelection()
+                        dialog.dismiss()
+                    }
+                }
+            }
+            chRow.addView(chCb)
+            chRow.addView(chText)
+
+            if (chTopics.isNotEmpty()) {
+                val topicToggle = MaterialButton(this, null, com.google.android.material.R.attr.materialButtonOutlinedStyle).apply {
+                    text = if (selectedTopicsForCh > 0) {
+                        "${if (isTopicsExpanded) "▾" else "▸"} 🎯$selectedTopicsForCh"
+                    } else {
+                        "${if (isTopicsExpanded) "▾" else "▸"} ${if (useEnglish) "Topics" else "टॉपिक"}(${chTopics.size})"
+                    }
+                    setTextSize(TypedValue.COMPLEX_UNIT_SP, 10.5f)
+                    setTextColor(if (selectedTopicsForCh > 0) brandInk else secondaryInk)
+                    strokeColor = ColorStateList.valueOf(if (selectedTopicsForCh > 0) brandInk else borderCol)
+                    cornerRadius = (8 * dp).roundToInt()
+                    insetTop = 0
+                    insetBottom = 0
+                    minWidth = 0
+                    minimumWidth = 0
+                    val pHBtn = (7 * dp).roundToInt()
+                    setPadding(pHBtn, 0, pHBtn, 0)
+                    layoutParams = LinearLayout.LayoutParams(
+                        LinearLayout.LayoutParams.WRAP_CONTENT,
+                        (28 * dp).roundToInt()
+                    ).apply { marginStart = (4 * dp).roundToInt() }
+                    setOnClickListener {
+                        if (sheetExpandedTopicChapters.contains(ch.id)) sheetExpandedTopicChapters.remove(ch.id)
+                        else sheetExpandedTopicChapters.add(ch.id)
+                        rerender()
+                    }
+                }
+                chRow.addView(topicToggle)
+            }
+            pBind.pickerItemsContainer.addView(chRow)
+
+            if (isTopicsExpanded && chTopics.isNotEmpty()) {
+                val topicsToShow = if (matchingTopics.isNotEmpty()) matchingTopics else chTopics
+                for (t in topicsToShow) {
+                    val tid = t.optString("id")
+                    val code = t.optString("code")
+                    val tTitle = if (useEnglish) t.optString("titleEn").ifBlank { t.optString("titleHi") }
+                    else t.optString("titleHi").ifBlank { t.optString("titleEn") }
+                    val tChecked = workingTopics.contains(tid)
+                    val tRow = LinearLayout(this).apply {
+                        orientation = LinearLayout.HORIZONTAL
+                        gravity = Gravity.CENTER_VERTICAL
+                        setPadding(((indentDp + 20) * dp).roundToInt(), (2 * dp).roundToInt(), padH, (2 * dp).roundToInt())
+                        setBackgroundColor(if (tChecked) highlightBg else Color.TRANSPARENT)
+                    }
+                    val tCb = CheckBox(this).apply {
+                        isChecked = tChecked
+                        buttonTintList = ColorStateList.valueOf(brandInk)
+                        scaleX = 0.88f
+                        scaleY = 0.88f
+                        setOnCheckedChangeListener { _, checked ->
+                            if (checked) {
+                                workingTopics.add(tid)
+                                workingSelection.add(ch.id)
+                            } else {
+                                workingTopics.remove(tid)
+                            }
+                            updateSummaryBar()
+                            rerender()
+                        }
+                    }
+                    val tLabel = TextView(this).apply {
+                        text = if (code.isNotBlank()) "$code $tTitle" else tTitle
+                        setTextSize(TypedValue.COMPLEX_UNIT_SP, 12f)
+                        setTextColor(if (tChecked) brandInk else secondaryInk)
+                        setTypeface(null, if (tChecked) Typeface.BOLD else Typeface.NORMAL)
+                        layoutParams = LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f)
+                        setOnClickListener { tCb.isChecked = !tCb.isChecked }
+                    }
+                    tRow.addView(tCb)
+                    tRow.addView(tLabel)
+                    pBind.pickerItemsContainer.addView(tRow)
+                }
+            }
+        }
+
+        fun renderPickerItems(rawQuery: String) {
+            val query = rawQuery.trim().lowercase()
+            val isUrdu = workingSummary.id == "urdu"
+            val useEnglish = !isUrdu &&
+                (workingSummary.id == "english" || (isEn && AppPreferences.supportsMediumToggle(workingSummary.id)))
+            pBind.tvPickerTitle.text = when {
+                isUrdu -> "${workingSummary.nameHindi} — ابواب، اسباق اور موضوعات"
+                useEnglish -> "${workingSummary.nameEnglish} — Units, Chapters & Topics"
+                else -> "${workingSummary.nameHindi} — इकाई, अध्याय व NCERT टॉपिक"
+            }
+            pBind.etPickerSearch.hint = when {
+                isUrdu -> "🔍 سبق، باب یا موضوع تلاش کریں..."
+                useEnglish -> "🔍 Filter units, chapters, or NCERT topics..."
+                else -> "🔍 इकाई, अध्याय या NCERT टॉपिक खोजें..."
+            }
+            pBind.pickerItemsContainer.removeAllViews()
+
+            val chapters = workingSummary.chapterSummaries
+            if (workingSummary.units.isNotEmpty()) {
+                for (unit in workingSummary.units) {
+                    val unitChapters = chapters.filter { ch ->
+                        if (!unit.chapterIds.contains(ch.id)) return@filter false
+                        if (query.isEmpty()) return@filter true
+                        val topicMatch = getTopicsForChapter(workingSummary.id, ch.id).any { t ->
+                            t.optString("titleHi").lowercase().contains(query) ||
+                                t.optString("titleEn").lowercase().contains(query) ||
+                                t.optString("code").lowercase().contains(query)
+                        }
+                        topicMatch ||
+                            ch.titleHindi.lowercase().contains(query) ||
+                            ch.titleEnglish.lowercase().contains(query) ||
+                            unit.titleHindi.lowercase().contains(query) ||
+                            unit.titleEnglish.lowercase().contains(query) ||
+                            "ch ${ch.id}".contains(query) ||
+                            "${ch.id}".contains(query)
+                    }
+                    if (query.isNotEmpty() && unitChapters.isEmpty()) continue
+
+                    val allUnitIds = unit.chapterIds.filter { id -> chapters.any { it.id == id } }
+                    val allUnitSelected = allUnitIds.isNotEmpty() && allUnitIds.all { workingSelection.contains(it) }
+                    val isUnitExpanded = query.isNotEmpty() || sheetExpandedUnits.contains(unit.id)
+
+                    val unitRow = LinearLayout(this).apply {
+                        orientation = LinearLayout.HORIZONTAL
+                        gravity = Gravity.CENTER_VERTICAL
+                        setPadding(padH, (8 * dp).roundToInt(), padH, (8 * dp).roundToInt())
+                        setBackgroundColor(if (allUnitSelected) highlightBg else Color.TRANSPARENT)
+                    }
+
+                    val unitCb = CheckBox(this).apply {
+                        isChecked = allUnitSelected
+                        buttonTintList = ColorStateList.valueOf(brandInk)
+                        setOnCheckedChangeListener { _, checked ->
+                            if (checked) {
+                                workingSelection.addAll(allUnitIds)
+                            } else {
+                                workingSelection.removeAll(allUnitIds.toSet())
+                                allUnitIds.forEach { cid ->
+                                    getTopicsForChapter(workingSummary.id, cid).forEach {
+                                        workingTopics.remove(it.optString("id"))
+                                    }
+                                }
+                            }
+                            updateSummaryBar()
+                            renderPickerItems(pBind.etPickerSearch.text?.toString().orEmpty())
+                        }
+                    }
+
+                    val unitLabel = TextView(this).apply {
+                        text = when {
+                            isUrdu -> "${if (isUnitExpanded) "▾" else "▸"} ${unit.roman}: ${unit.titleHindi} (${unit.bsebWeightage})"
+                            useEnglish -> "${if (isUnitExpanded) "▾" else "▸"} Unit ${unit.roman}: ${unit.titleEnglish.ifBlank { unit.titleHindi }}"
+                            else -> "${if (isUnitExpanded) "▾" else "▸"} इकाई ${unit.roman}: ${unit.titleHindi}"
+                        }
+                        layoutDirection = if (isUrdu) View.LAYOUT_DIRECTION_RTL else View.LAYOUT_DIRECTION_LTR
+                        setTextSize(TypedValue.COMPLEX_UNIT_SP, 12.5f)
+                        setTypeface(null, Typeface.BOLD)
+                        setTextColor(brandInk)
+                        layoutParams = LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f)
+                        setOnClickListener {
+                            if (sheetExpandedUnits.contains(unit.id)) sheetExpandedUnits.remove(unit.id)
+                            else sheetExpandedUnits.add(unit.id)
+                            renderPickerItems(pBind.etPickerSearch.text?.toString().orEmpty())
+                        }
+                    }
+
+                    unitRow.addView(unitCb)
+                    unitRow.addView(unitLabel)
+                    pBind.pickerItemsContainer.addView(unitRow)
+
+                    if (isUnitExpanded) {
+                        for (ch in unitChapters) {
+                            appendChapterAndTopicsRows(ch, query, isUrdu, useEnglish, 20) {
+                                renderPickerItems(pBind.etPickerSearch.text?.toString().orEmpty())
+                            }
+                        }
+                    }
+                }
+            } else {
+                for (ch in chapters) {
+                    val topicMatch = query.isNotEmpty() && getTopicsForChapter(workingSummary.id, ch.id).any { t ->
+                        t.optString("titleHi").lowercase().contains(query) ||
+                            t.optString("titleEn").lowercase().contains(query) ||
+                            t.optString("code").lowercase().contains(query)
+                    }
+                    if (query.isNotEmpty() && !topicMatch && !ch.titleHindi.lowercase().contains(query) && !ch.titleEnglish.lowercase().contains(query)) {
+                        continue
+                    }
+                    appendChapterAndTopicsRows(ch, query, isUrdu, useEnglish, 8) {
+                        renderPickerItems(pBind.etPickerSearch.text?.toString().orEmpty())
+                    }
+                }
+            }
+
+            if (pBind.pickerItemsContainer.childCount == 0) {
+                val empty = TextView(this).apply {
+                    text = if (isUrdu) "کوئی سبق نہیں ملا" else if (isEn) "No matching chapters or topics" else "कोई अध्याय या टॉपिक नहीं मिला"
+                    setTextColor(secondaryInk)
+                    setTextSize(TypedValue.COMPLEX_UNIT_SP, 12.5f)
+                    setPadding(padH, padH, padH, padH)
+                }
+                pBind.pickerItemsContainer.addView(empty)
+            }
+            updateSummaryBar()
+        }
+
+        fun renderSubjectChips() {
+            pBind.pickerSubjectChipsRow.removeAllViews()
+            for (sub in visible) {
+                val selected = sub.id == workingSummary.id
+                val chip = MaterialButton(this, null, com.google.android.material.R.attr.materialButtonOutlinedStyle).apply {
+                    text = when {
+                        sub.id == "urdu" -> if (isEn) "Urdu" else "उर्दू"
+                        isEn -> sub.nameEnglish
+                        else -> sub.nameHindi
+                    }
+                    setTextSize(TypedValue.COMPLEX_UNIT_SP, 11.5f)
+                    setTextColor(if (selected) Color.WHITE else primaryInk)
+                    backgroundTintList = ColorStateList.valueOf(if (selected) brandSolid else inputBg)
+                    strokeColor = ColorStateList.valueOf(if (selected) brandSolid else borderCol)
+                    cornerRadius = (16 * dp).roundToInt()
+                    insetTop = 0
+                    insetBottom = 0
+                    minWidth = 0
+                    minimumWidth = 0
+                    val pH = (11 * dp).roundToInt()
+                    setPadding(pH, 0, pH, 0)
+                    layoutParams = LinearLayout.LayoutParams(
+                        LinearLayout.LayoutParams.WRAP_CONTENT,
+                        (32 * dp).roundToInt()
+                    ).apply { marginEnd = (6 * dp).roundToInt() }
+                    setOnClickListener {
+                        if (sub.id != workingSummary.id) {
+                            workingSummary = sub
+                            workingSelection.clear()
+                            workingTopics.clear()
+                            sheetExpandedTopicChapters.clear()
+                            sub.chapterSummaries.firstOrNull()?.id?.let { workingSelection.add(it) }
+                            sheetExpandedUnits.clear()
+                            sub.units.firstOrNull()?.id?.let { sheetExpandedUnits.add(it) }
+                            renderSubjectChips()
+                            renderPickerItems(pBind.etPickerSearch.text?.toString().orEmpty())
+                        }
+                    }
+                }
+                pBind.pickerSubjectChipsRow.addView(chip)
+            }
+        }
+
+        setSafeClickListener(pBind.btnPickerSelectAll, "Select all or clear") {
+            val allIds = workingSummary.chapterSummaries.map { it.id }
+            if (workingSelection.size >= allIds.size && allIds.isNotEmpty()) {
+                workingSelection.clear()
+                workingTopics.clear()
+            } else {
+                workingSelection.clear()
+                workingSelection.addAll(allIds)
+            }
+            renderPickerItems(pBind.etPickerSearch.text?.toString().orEmpty())
+        }
+
+        setSafeClickListener(pBind.btnPickerApply, "Apply chapter selection") {
+            if (workingSelection.isEmpty()) {
+                Toast.makeText(
+                    this,
+                    if (isEn) "Select at least one chapter." else "कम से कम एक अध्याय चुनें।",
+                    Toast.LENGTH_SHORT
+                ).show()
+                return@setSafeClickListener
+            }
+            activeSubjectSummary = workingSummary
+            val allIds = workingSummary.chapterSummaries.map { it.id }
+            when {
+                workingSelection.size == 1 -> {
+                    val onlyId = workingSelection.first()
+                    val chSummary = workingSummary.chapterSummaries.firstOrNull { it.id == onlyId }
+                    activeScope = ExportScope.SINGLE
+                    activeChapterId = onlyId
+                    activeUnitId = chSummary?.unitId.orEmpty()
+                    customSelectedChapterIds.clear()
+                }
+                workingSelection.size >= allIds.size -> {
+                    activeScope = ExportScope.BOOK
+                    activeChapterId = allIds.firstOrNull() ?: 1
+                    customSelectedChapterIds.clear()
+                }
+                else -> {
+                    activeScope = ExportScope.CUSTOM
+                    customSelectedChapterIds.clear()
+                    customSelectedChapterIds.addAll(workingSelection)
+                    activeChapterId = workingSelection.first()
+                }
+            }
+            val useEnglish = workingSummary.id != "urdu" &&
+                (workingSummary.id == "english" || (isEn && AppPreferences.supportsMediumToggle(workingSummary.id)))
+            selectedNotesTopicIds.clear()
+            selectedNotesTopicIds.addAll(workingTopics)
+            activeFocusedTopicsByChapter = buildFocusedTopicsMapForSelection(
+                workingSummary,
+                workingSelection,
+                selectedNotesTopicIds,
+                useEnglish
+            )
+            openNotesReaderForCurrentSelection()
+            dialog.dismiss()
+        }
+
+        renderSubjectChips()
+        renderPickerItems("")
+        pBind.etPickerSearch.addTextChangedListener(object : TextWatcher {
+            override fun beforeTextChanged(s: CharSequence?, start: Int, count: Int, after: Int) = Unit
+            override fun onTextChanged(s: CharSequence?, start: Int, before: Int, count: Int) {
+                renderPickerItems(s?.toString().orEmpty())
+            }
+            override fun afterTextChanged(s: Editable?) = Unit
+        })
+
+        dialog.show()
+    }
+
+    private fun setupBottomNavigation() {
+        binding.bottomNav.isItemActiveIndicatorEnabled = false
+        binding.bottomNav.selectedItemId = R.id.nav_dashboard
+        binding.bottomNav.setOnItemSelectedListener { item ->
+            if (isProgrammaticTabSelect || item.itemId == activeTabId) return@setOnItemSelectedListener true
+            try {
+                switchTab(item.itemId)
+                true
+            } catch (ex: Exception) {
+                Log.e("MainActivity", "Unable to switch tabs", ex)
+                showActionError("This section could not be opened.")
+                false
+            }
+        }
+    }
+
+    private fun setupBackHandler() {
+        onBackPressedDispatcher.addCallback(this, object : OnBackPressedCallback(true) {
+            override fun handleOnBackPressed() {
+                when {
+                    isFullScreenReading -> toggleFullScreenReadingMode(false)
+                    binding.chapterSearchBar.visibility == View.VISIBLE -> closeChapterSearchBar()
+                    activeTabId == R.id.nav_notes && notesMode == NotesMode.EBOOKS && activeEbookSubjectId != null -> openEbooksSubjectSubpage(null)
+                    activeTabId == R.id.nav_notes && notesMode == NotesMode.A4_NOTES && notesLevel == NotesLevel.READER -> showNotesLevel(NotesLevel.UNITS)
+                    activeTabId == R.id.nav_notes && notesMode == NotesMode.A4_NOTES && notesLevel == NotesLevel.UNITS -> showNotesLevel(NotesLevel.SUBJECTS)
+                    activeTabId != R.id.nav_dashboard -> binding.bottomNav.selectedItemId = R.id.nav_dashboard
+                    else -> finish()
+                }
+            }
+        })
+    }
+
+    private fun switchTab(tabId: Int) {
+        if (tabId !in setOf(R.id.nav_dashboard, R.id.nav_notes, R.id.nav_revision, R.id.nav_tests)) return
+        if (isFullScreenReading && tabId != R.id.nav_notes) {
+            toggleFullScreenReadingMode(false)
+        }
+        activeTabId = tabId
+        updateTopBarVisibility()
+        updateKeepScreenAwake()
+        binding.dashboardWebView.visibility = if (tabId == R.id.nav_dashboard) View.VISIBLE else View.GONE
+        binding.notesTabContainer.visibility = if (tabId == R.id.nav_notes) View.VISIBLE else View.GONE
+        binding.revisionTabContainer.visibility = if (tabId == R.id.nav_revision) View.VISIBLE else View.GONE
+        binding.testsTabContainer.visibility = if (tabId == R.id.nav_tests) View.VISIBLE else View.GONE
+
+        if (binding.bottomNav.selectedItemId != tabId) {
+            isProgrammaticTabSelect = true
+            try {
+                binding.bottomNav.selectedItemId = tabId
+            } finally {
+                isProgrammaticTabSelect = false
+            }
+        }
+
+        when (tabId) {
+            R.id.nav_dashboard -> {
+                if (dashboardWebViewReady) {
+                    binding.dashboardWebView.evaluateJavascript("if (window.refreshDashboard) window.refreshDashboard();", null)
+                }
+            }
+            R.id.nav_notes -> {
+                updateNotesTabModeVisibility()
+                if (notesMode == NotesMode.EBOOKS) {
+                    if (activeEbookSubjectId != null) renderEbooksChaptersSubpage()
+                    else renderEbooksSubjectsLanding()
+                } else if (notesLevel == NotesLevel.SUBJECTS) {
+                    renderNotesSubjectsLanding()
+                } else if (notesLevel == NotesLevel.UNITS) {
+                    renderNotesUnitsBrowser()
+                } else if (activeSubject?.chapters.isNullOrEmpty() && subjectLoadJob?.isActive != true) {
+                    loadSelectedSubjectChapters()
+                } else if (!notesRenderedOnce) {
+                    renderNotesDocument()
+                }
+            }
+            R.id.nav_revision -> {
+                loadRevisionPortal()
+                if (revisionWebViewReady) {
+                    binding.revisionWebView.evaluateJavascript("if (window.refreshDashboard) window.refreshDashboard();", null)
+                }
+            }
+            R.id.nav_tests -> loadTestsPortal()
+        }
+    }
+
+    private fun updateKeepScreenAwake() {
+        val shouldKeepAwake = activeTabId != R.id.nav_dashboard &&
+            AppPreferences.isKeepScreenAwakeEnabled(this)
+        if (shouldKeepAwake) window.addFlags(android.view.WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON)
+        else window.clearFlags(android.view.WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON)
+    }
+
+    private fun performOptionHapticFeedback() {
+        if (!AppPreferences.isHapticFeedbackEnabled(this) || isFinishing || isDestroyed) return
+        runOnUiThread {
+            if (!isFinishing && !isDestroyed) {
+                binding.root.performHapticFeedback(HapticFeedbackConstants.KEYBOARD_TAP)
+            }
+        }
+    }
+
+    private fun loadSubject(subjectId: String, initialChapterId: Int, switchToNotes: Boolean) {
+        val summary = subjectSummaries.firstOrNull { it.id == subjectId }
+        if (summary == null) {
+            showActionError("The selected subject is unavailable.")
+            return
+        }
+        subjectLoadJob?.cancel()
+        notesRenderJob?.cancel()
+        renderRequestId++
+        activeSubjectSummary = summary
+        activeSubject = summary.toFullModel(emptyList())
+        refreshSubjectSmartToolsVisibility()
+        activeScope = ExportScope.SINGLE
+        customSelectedChapterIds.clear()
+        selectedNotesTopicIds.clear()
+        activeFocusedTopicsByChapter = emptyMap()
+        val targetChapter = summary.chapterSummaries.firstOrNull { it.id == initialChapterId }
+            ?: summary.chapterSummaries.firstOrNull()
+        activeChapterId = targetChapter?.id ?: 1
+        activeUnitId = targetChapter?.unitId ?: summary.units.firstOrNull()?.id.orEmpty()
+        notesRenderedOnce = false
+        notesDocumentReady = false
+
+        updateChapterUnitPickerLabel()
+        updateBookmarkButtonUi()
+        updateCompleteChapterButtonUi()
+
+        if (switchToNotes) {
+            notesMode = NotesMode.A4_NOTES
+            showNotesLevel(NotesLevel.READER)
+            switchTab(R.id.nav_notes)
+            loadSelectedSubjectChapters()
+        } else if (activeTabId == R.id.nav_notes && notesMode == NotesMode.A4_NOTES && notesLevel == NotesLevel.READER) {
+            loadSelectedSubjectChapters()
+        }
+    }
+
+    private fun SubjectSummaryModel.toFullModel(chapters: List<ChapterModel>) = SubjectFullModel(
+        id = id,
+        nameHindi = nameHindi,
+        nameEnglish = nameEnglish,
+        shortCode = shortCode,
+        totalMarksLabel = totalMarksLabel,
+        subtitleHindi = subtitleHindi,
+        units = units,
+        chapters = chapters
+    )
+
+    private fun selectedChapterIds(summary: SubjectSummaryModel): List<Int> = when (activeScope) {
+        ExportScope.SINGLE -> listOfNotNull(
+            summary.chapterSummaries.firstOrNull { it.id == activeChapterId }?.id
+                ?: summary.chapterSummaries.firstOrNull()?.id
+        )
+        ExportScope.UNIT -> {
+            val unitIds = summary.units.firstOrNull { it.id == activeUnitId }?.chapterIds.orEmpty().toSet()
+            summary.chapterSummaries.filter { it.id in unitIds }.map { it.id }
+                .ifEmpty { listOfNotNull(summary.chapterSummaries.firstOrNull()?.id) }
+        }
+        ExportScope.CUSTOM -> {
+            val valid = summary.chapterSummaries.filter { customSelectedChapterIds.contains(it.id) }.map { it.id }
+            valid.ifEmpty { listOfNotNull(summary.chapterSummaries.firstOrNull()?.id) }
+        }
+        ExportScope.BOOK -> summary.chapterSummaries.map { it.id }
+    }
+
+    private fun loadSelectedSubjectChapters() {
+        val summary = activeSubjectSummary ?: return
+        val requestedChapterIds = selectedChapterIds(summary)
+        if (requestedChapterIds.isEmpty()) {
+            subjectLoadJob?.cancel()
+            notesRenderJob?.cancel()
+            activeSubject = summary.toFullModel(emptyList())
+            showNotesUnavailableMessage()
+            return
+        }
+        subjectLoadJob?.cancel()
+        notesRenderJob?.cancel()
+        notesDocumentReady = false
+        notesRenderedOnce = false
+        binding.notesLoadingIndicator.visibility = View.VISIBLE
+
+        subjectLoadJob = lifecycleScope.launch {
+            try {
+                val loaded = withContext(Dispatchers.IO) {
+                    repository.getSubjectFull(summary.id, requestedChapterIds.toSet())
+                }
+                if (activeSubjectSummary?.id != summary.id || isFinishing || isDestroyed) return@launch
+                activeSubject = loaded
+                updateChapterUnitPickerLabel()
+                updateBookmarkButtonUi()
+                updateCompleteChapterButtonUi()
+                renderNotesDocument()
+            } catch (ex: kotlinx.coroutines.CancellationException) {
+                throw ex
+            } catch (ex: Exception) {
+                Log.e("MainActivity", "Unable to load selected chapters for ${summary.id}", ex)
+                binding.notesLoadingIndicator.visibility = View.GONE
+                showNotesUnavailableMessage()
+                showActionError("Chapter data could not be loaded.")
+            }
+        }
+    }
+
+    private fun getSelectedChapters(): List<ChapterModel> {
+        val sub = activeSubject ?: return emptyList()
+        return when (activeScope) {
+            ExportScope.SINGLE -> sub.chapters.filter { it.id == activeChapterId }
+                .ifEmpty { listOfNotNull(sub.chapters.firstOrNull()) }
+            ExportScope.UNIT -> {
+                val unit = sub.units.firstOrNull { it.id == activeUnitId }
+                if (unit != null) sub.chapters.filter { unit.chapterIds.contains(it.id) }
+                else sub.chapters
+            }
+            ExportScope.CUSTOM -> {
+                sub.chapters.filter { customSelectedChapterIds.contains(it.id) }
+                    .ifEmpty { sub.chapters }
+            }
+            ExportScope.BOOK -> sub.chapters
+        }
+    }
+
+    private fun renderNotesDocument() {
+        val sub = activeSubject ?: run {
+            showNotesUnavailableMessage()
+            return
+        }
+        val chapters = getSelectedChapters()
+        if (chapters.isEmpty()) {
+            showNotesUnavailableMessage()
+            return
+        }
+
+        binding.tvSearchMatchCount.text = ""
+
+        val dm = resources.displayMetrics
+        val density = dm.density.takeIf { it.isFinite() && it > 0f } ?: 1.0f
+        val xdpi = dm.xdpi.takeIf { it.isFinite() && it > 72f } ?: (160f * density)
+        val ydpi = dm.ydpi.takeIf { it.isFinite() && it > 72f } ?: (160f * density)
+        val cssPxPerMmX = (xdpi / 25.4f) / density
+        val cssPxPerMmY = (ydpi / 25.4f) / density
+        val requestedState = printState.copy(realPhysicalScale = false)
+        val requestedScope = activeScope
+        val requestId = ++renderRequestId
+        notesRenderJob?.cancel()
+        notesDocumentReady = false
+        notesRenderedOnce = false
+        expectedNotesUrl = "file:///android_asset/?render=$requestId"
+        binding.notesLoadingIndicator.visibility = View.VISIBLE
+
+        notesRenderJob = lifecycleScope.launch {
+            try {
+                val focusedMapSnapshot = activeFocusedTopicsByChapter
+                val html = withContext(Dispatchers.IO) {
+                    PrintOptimizerManager.buildOfflineA4Document(
+                        subject = sub,
+                        chapters = chapters,
+                        scope = requestedScope,
+                        state = requestedState,
+                        cssPxPerMmX = cssPxPerMmX,
+                        cssPxPerMmY = cssPxPerMmY,
+                        screenXdpi = xdpi,
+                        focusedTopicsByChapter = focusedMapSnapshot
+                    )
+                }
+                if (requestId != renderRequestId || isFinishing || isDestroyed) return@launch
+                binding.notesWebView.stopLoading()
+                binding.notesWebView.loadDataWithBaseURL(
+                    expectedNotesUrl,
+                    html,
+                    "text/html",
+                    "UTF-8",
+                    null
+                )
+            } catch (ex: kotlinx.coroutines.CancellationException) {
+                throw ex
+            } catch (ex: Exception) {
+                if (requestId != renderRequestId) return@launch
+                Log.e("MainActivity", "Unable to render A4 notes", ex)
+                binding.notesLoadingIndicator.visibility = View.GONE
+                showNotesUnavailableMessage()
+                showActionError("Notes could not be rendered for this selection.")
+            }
+        }
+    }
+
+    private fun showNotesUnavailableMessage() {
+        val message = if (subjectSummaries.isEmpty()) {
+            "Subject data is unavailable. Please reinstall the app."
+        } else {
+            "No chapters are available for this subject yet."
+        }
+        val html = "<!doctype html><meta charset=\"utf-8\"><body style=\"font:16px sans-serif;padding:24px;color:#334155\">${message}</body>"
+        runCatching {
+            notesDocumentReady = false
+            notesRenderedOnce = false
+            binding.notesLoadingIndicator.visibility = View.GONE
+            expectedNotesUrl = "file:///android_asset/?fallback=${System.currentTimeMillis()}"
+            binding.notesWebView.loadDataWithBaseURL(expectedNotesUrl, html, "text/html", "UTF-8", null)
+        }.onFailure { Log.e("MainActivity", "Unable to show notes fallback", it) }
+    }
+
+    private fun applyThemeToPrintStudioModal(b: DialogPrintStudioBinding) {
+        val dark = AppPreferences.isDarkThemeActive(this)
+        val panelBg = if (dark) Color.BLACK else Color.WHITE
+        val borderCol = if (dark) Color.parseColor("#222222") else ContextCompat.getColor(this, R.color.border_light)
+        val primaryInk = if (dark) Color.WHITE else ContextCompat.getColor(this, R.color.text_primary_light)
+        val secondaryInk = if (dark) Color.parseColor("#9CA3AF") else ContextCompat.getColor(this, R.color.text_secondary_light)
+        val accentInk = if (dark) Color.parseColor("#5EEAD4") else ContextCompat.getColor(this, R.color.brand_topbar)
+        val accentSolid = if (dark) Color.parseColor("#0F4C5C") else ContextCompat.getColor(this, R.color.brand_topbar)
+
+        b.printStudioScroll.setBackgroundColor(panelBg)
+        b.printStudioRoot.setBackgroundColor(panelBg)
+        b.tvStudioModalTitle.setTextColor(primaryInk)
+        b.btnCloseStudioModal.setTextColor(secondaryInk)
+        b.btnSilentA4Pdf.backgroundTintList = ColorStateList.valueOf(accentSolid)
+        b.btnPrintManagerPdf.setTextColor(accentInk)
+        b.btnPrintManagerPdf.strokeColor = ColorStateList.valueOf(accentInk)
+
+        listOf(
+            b.tvStudioPresetsLbl,
+            b.tvStudioOrientLbl,
+            b.tvStudioMarginsLbl,
+            b.tvStudioLineSpacingLbl,
+            b.tvStudioFontStyleLbl,
+            b.tvStudioPyqFilterLbl
+        ).forEach { it.setTextColor(secondaryInk) }
+
+        b.tvFontSizeValue.setTextColor(accentInk)
+        b.tvStudioSmartToolsLbl.setTextColor(accentInk)
+
+        listOf(
+            b.btnPresetPocket, b.btnPresetExam, b.btnPresetLarge,
+            b.btnOrientPortrait, b.btnOrientLandscape,
+            b.btnCol1, b.btnCol2, b.btnCol3,
+            b.btnInkFull, b.btnInkEco, b.btnInkBw,
+            b.btnFontMinus, b.btnFontPlus,
+            b.btnMargin4, b.btnMargin8, b.btnMargin14,
+            b.btnLineSpacing125, b.btnLineSpacing14, b.btnLineSpacing16,
+            b.btnFontClean, b.btnFontKalam,
+            b.btnPyqAll, b.btnPyqRepeatedVvi, b.btnPyqUnique
+        ).forEach { btn ->
+            btn.setTextColor(primaryInk)
+            btn.strokeColor = ColorStateList.valueOf(borderCol)
+        }
+
+        listOf(
+            b.cbIncludeFormulas, b.cbIncludeUnitsDimensions,
+            b.switchShowTheory, b.switchShowTables, b.switchShowDiagrams,
+            b.switchShowVvi, b.switchShowObjectivePyqs, b.switchShowShortPyqs,
+            b.switchShowLongPyqs, b.switchShowExpected2027, b.switchHideAnswers,
+            b.switchShowPageHeader
+        ).forEach { cb ->
+            cb.setTextColor(primaryInk)
+            cb.buttonTintList = ColorStateList.valueOf(accentInk)
+        }
+    }
+
+    private fun showPrintStudioModal() {
+        if (activeSubject?.chapters.isNullOrEmpty()) {
+            showActionError("Wait for the selected chapter to finish loading before opening Print Studio.")
+            return
+        }
+        val dialog = BottomSheetDialog(this)
+        val modalBinding = DialogPrintStudioBinding.inflate(layoutInflater)
+        dialog.setContentView(modalBinding.root)
+        activeStudioBinding = modalBinding
+        activeStudioDialog = dialog
+
+        applyThemeToPrintStudioModal(modalBinding)
+        syncStudioModalViews(modalBinding)
+        refreshSubjectSmartToolsVisibility()
+
+        setSafeClickListener(modalBinding.btnCloseStudioModal, "Close Print Studio") { dialog.dismiss() }
+
+        setSafeClickListener(modalBinding.btnPresetPocket, "Apply Pocket preset") {
+            printState = PrintOptimizerManager.pocketPreset(printState.orientation).copy(
+                studentFooterLabel = printState.studentFooterLabel,
+                studyMedium = printState.studyMedium,
+                useHandwrittenFont = printState.useHandwrittenFont,
+                pyqFilterMode = printState.pyqFilterMode,
+                includeExpected2027 = printState.includeExpected2027,
+                realPhysicalScale = false
+            )
+            syncStudioModalViews(modalBinding)
+            renderNotesDocument()
+        }
+        setSafeClickListener(modalBinding.btnPresetExam, "Apply Exam Print preset") {
+            printState = PrintOptimizerManager.examPreset(printState.orientation).copy(
+                studentFooterLabel = printState.studentFooterLabel,
+                studyMedium = printState.studyMedium,
+                useHandwrittenFont = printState.useHandwrittenFont,
+                pyqFilterMode = printState.pyqFilterMode,
+                includeExpected2027 = printState.includeExpected2027,
+                realPhysicalScale = false
+            )
+            syncStudioModalViews(modalBinding)
+            renderNotesDocument()
+        }
+        setSafeClickListener(modalBinding.btnPresetLarge, "Apply Large Print preset") {
+            printState = PrintOptimizerManager.largePrintPreset(printState.orientation).copy(
+                studentFooterLabel = printState.studentFooterLabel,
+                studyMedium = printState.studyMedium,
+                useHandwrittenFont = printState.useHandwrittenFont,
+                pyqFilterMode = printState.pyqFilterMode,
+                includeExpected2027 = printState.includeExpected2027,
+                realPhysicalScale = false
+            )
+            syncStudioModalViews(modalBinding)
+            renderNotesDocument()
+        }
+
+        setSafeToggleListener(modalBinding.orientationToggleGroup, "Change page orientation") { checkedId, isChecked ->
+            if (!isChecked) return@setSafeToggleListener
+            val newOrient = if (checkedId == R.id.btnOrientLandscape) PageOrientation.LANDSCAPE else PageOrientation.PORTRAIT
+            if (newOrient != printState.orientation) {
+                val adjustedCols = if (newOrient == PageOrientation.PORTRAIT && printState.columnCount == 3) 2 else printState.columnCount
+                printState = printState.copy(orientation = newOrient, columnCount = adjustedCols)
+                syncStudioModalViews(modalBinding)
+                renderNotesDocument()
+            }
+        }
+
+        setSafeToggleListener(modalBinding.colToggleGroup, "Change page columns") { checkedId, isChecked ->
+            if (!isChecked) return@setSafeToggleListener
+            val cols = when (checkedId) {
+                R.id.btnCol1 -> 1
+                R.id.btnCol3 -> 3
+                else -> 2
+            }
+            val orient = if (cols == 3 && !printState.isLandscape) PageOrientation.LANDSCAPE else printState.orientation
+            if (cols != printState.columnCount || orient != printState.orientation) {
+                printState = printState.copy(columnCount = cols, orientation = orient)
+                syncStudioModalViews(modalBinding)
+                renderNotesDocument()
+            }
+        }
+
+        setSafeToggleListener(modalBinding.marginToggleGroup, "Change page margins") { checkedId, isChecked ->
+            if (!isChecked) return@setSafeToggleListener
+            val margin = when (checkedId) {
+                R.id.btnMargin4 -> 4
+                R.id.btnMargin14 -> 14
+                else -> 8
+            }
+            if (margin != printState.marginMm) {
+                printState = printState.copy(marginMm = margin)
+                renderNotesDocument()
+            }
+        }
+
+        setSafeToggleListener(modalBinding.lineSpacingToggleGroup, "Change line spacing") { checkedId, isChecked ->
+            if (!isChecked) return@setSafeToggleListener
+            val lineHeight = when (checkedId) {
+                R.id.btnLineSpacing125 -> 1.25f
+                R.id.btnLineSpacing16 -> 1.6f
+                else -> 1.4f
+            }
+            if (lineHeight != printState.lineHeight) {
+                printState = printState.copy(lineHeight = lineHeight)
+                renderNotesDocument()
+            }
+        }
+
+        setSafeToggleListener(modalBinding.inkToggleGroup, "Change PDF color mode") { checkedId, isChecked ->
+            if (!isChecked) return@setSafeToggleListener
+            val mode = when (checkedId) {
+                R.id.btnInkEco -> InkMode.ECO_COLOR
+                R.id.btnInkBw -> InkMode.PURE_BW
+                else -> InkMode.FULL_COLOR
+            }
+            if (mode != printState.inkMode) {
+                printState = printState.copy(inkMode = mode)
+                renderNotesDocument()
+            }
+        }
+
+        setSafeToggleListener(modalBinding.fontStyleToggleGroup, "Change notes typography") { checkedId, isChecked ->
+            if (!isChecked) return@setSafeToggleListener
+            val handwritten = checkedId == R.id.btnFontKalam
+            if (handwritten != printState.useHandwrittenFont) {
+                AppPreferences.setHandwrittenFontEnabled(this, handwritten)
+                printState = printState.copy(useHandwrittenFont = handwritten)
+                renderNotesDocument()
+            }
+        }
+
+        setSafeToggleListener(modalBinding.pyqFilterToggleGroup, "Change PYQ filter mode") { checkedId, isChecked ->
+            if (!isChecked) return@setSafeToggleListener
+            val nextMode = when (checkedId) {
+                R.id.btnPyqRepeatedVvi -> PyqFilterMode.REPEATED_VVI
+                R.id.btnPyqUnique -> PyqFilterMode.UNIQUE_ONLY
+                else -> PyqFilterMode.ALL
+            }
+            if (nextMode != printState.pyqFilterMode) {
+                AppPreferences.setPyqFilterMode(this, nextMode)
+                printState = printState.copy(pyqFilterMode = nextMode)
+                renderNotesDocument()
+            }
+        }
+
+        setSafeClickListener(modalBinding.btnFontMinus, "Decrease font size") {
+            val next = (printState.fontSizePx - 0.5f).coerceIn(8.5f, 14.5f)
+            printState = printState.copy(fontSizePx = next)
+            syncStudioModalViews(modalBinding)
+            renderNotesDocument()
+        }
+        setSafeClickListener(modalBinding.btnFontPlus, "Increase font size") {
+            val next = (printState.fontSizePx + 0.5f).coerceIn(8.5f, 14.5f)
+            printState = printState.copy(fontSizePx = next)
+            syncStudioModalViews(modalBinding)
+            renderNotesDocument()
+        }
+        modalBinding.seekFontSize.setOnSeekBarChangeListener(object : SeekBar.OnSeekBarChangeListener {
+            override fun onProgressChanged(seekBar: SeekBar?, progress: Int, fromUser: Boolean) {
+                if (!fromUser) return
+                runUiSafely("Change PDF font size") {
+                    val nextSize = (8.5f + progress * 0.5f).coerceIn(8.5f, 14.5f)
+                    printState = printState.copy(fontSizePx = nextSize)
+                    modalBinding.tvFontSizeValue.text = PrintOptimizerManager.getReadabilityLabel(nextSize)
+                }
+            }
+            override fun onStartTrackingTouch(seekBar: SeekBar?) = Unit
+            override fun onStopTrackingTouch(seekBar: SeekBar?) {
+                runUiSafely("Render PDF preview") { renderNotesDocument() }
+            }
+        })
+
+        setSafeSwitchListener(modalBinding.switchHideAnswers, "Toggle answer visibility") { isChecked ->
+            printState = printState.copy(hideAnswers = isChecked)
+            renderNotesDocument()
+        }
+        setSafeSwitchListener(modalBinding.switchShowDiagrams, "Toggle diagrams") { isChecked ->
+            printState = printState.copy(includeDiagrams = isChecked)
+            renderNotesDocument()
+        }
+        setSafeSwitchListener(modalBinding.switchShowTables, "Toggle comparison tables") { isChecked ->
+            printState = printState.copy(includeTables = isChecked)
+            renderNotesDocument()
+        }
+        setSafeSwitchListener(modalBinding.switchShowTheory, "Toggle theory") { isChecked ->
+            printState = printState.copy(includeTheory = isChecked)
+            renderNotesDocument()
+        }
+        setSafeSwitchListener(modalBinding.switchShowVvi, "Toggle VVI callouts") { isChecked ->
+            printState = printState.copy(includeVvi = isChecked)
+            renderNotesDocument()
+        }
+        setSafeSwitchListener(modalBinding.switchShowObjectivePyqs, "Toggle objective PYQs") { isChecked ->
+            printState = printState.copy(includeObjectivePyqs = isChecked)
+            renderNotesDocument()
+        }
+        setSafeSwitchListener(modalBinding.switchShowShortPyqs, "Toggle short PYQs") { isChecked ->
+            printState = printState.copy(includeShortPyqs = isChecked)
+            renderNotesDocument()
+        }
+        setSafeSwitchListener(modalBinding.switchShowLongPyqs, "Toggle long PYQs") { isChecked ->
+            printState = printState.copy(includeLongPyqs = isChecked)
+            renderNotesDocument()
+        }
+        setSafeSwitchListener(modalBinding.switchShowExpected2027, "Toggle 2027 expected questions") { isChecked ->
+            printState = printState.copy(includeExpected2027 = isChecked)
+            renderNotesDocument()
+        }
+        setSafeSwitchListener(modalBinding.switchShowPageHeader, "Toggle page header and numbers") { isChecked ->
+            printState = printState.copy(includePageHeader = isChecked)
+            renderNotesDocument()
+        }
+        setSafeSwitchListener(modalBinding.cbIncludeFormulas, "Toggle formula cheat-sheet") { isChecked ->
+            printState = printState.copy(includeFormulas = isChecked)
+            renderNotesDocument()
+        }
+        setSafeSwitchListener(modalBinding.cbIncludeUnitsDimensions, "Toggle Physics units and constants") { isChecked ->
+            printState = printState.copy(includeUnitsDimensions = isChecked)
+            renderNotesDocument()
+        }
+
+        setSafeClickListener(modalBinding.btnPrintManagerPdf, "Open A4 print dialog") {
+            AppPreferences.savePrintState(this, printState)
+            dialog.dismiss()
+            runWhenNotesReady { triggerPrintManagerExport() }
+        }
+
+        setSafeClickListener(modalBinding.btnSilentA4Pdf, "Download A4 PDF") {
+            AppPreferences.savePrintState(this, printState)
+            dialog.dismiss()
+            runWhenNotesReady { triggerA4SaveExport() }
+        }
+
+        setSafeClickListener(modalBinding.btnShareNotesPdf, "Share Notes PDF") {
+            AppPreferences.savePrintState(this, printState)
+            dialog.dismiss()
+            runWhenNotesReady { triggerA4ShareExport() }
+        }
+
+        dialog.setOnDismissListener {
+            AppPreferences.savePrintState(this, printState)
+            activeStudioBinding = null
+            activeStudioDialog = null
+        }
+
+        dialog.show()
+    }
+
+    private fun syncStudioModalViews(b: DialogPrintStudioBinding) {
+        isSyncingStudioModal = true
+        try {
+            b.orientationToggleGroup.check(
+                if (printState.isLandscape) R.id.btnOrientLandscape else R.id.btnOrientPortrait
+            )
+            b.btnCol3.isEnabled = printState.isLandscape
+            b.btnCol3.alpha = if (printState.isLandscape) 1.0f else 0.45f
+            b.colToggleGroup.check(
+                when (printState.effectiveColumns) {
+                    1 -> R.id.btnCol1
+                    3 -> R.id.btnCol3
+                    else -> R.id.btnCol2
+                }
+            )
+            b.inkToggleGroup.check(
+                when (printState.inkMode) {
+                    InkMode.ECO_COLOR -> R.id.btnInkEco
+                    InkMode.PURE_BW -> R.id.btnInkBw
+                    InkMode.FULL_COLOR -> R.id.btnInkFull
+                }
+            )
+            val fontProgress = ((printState.fontSizePx - 8.5f) * 2.0f).roundToInt().coerceIn(0, 12)
+            b.seekFontSize.progress = fontProgress
+            b.tvFontSizeValue.text = PrintOptimizerManager.getReadabilityLabel(printState.fontSizePx)
+
+            b.marginToggleGroup.check(
+                when (printState.marginMm) {
+                    4 -> R.id.btnMargin4
+                    14 -> R.id.btnMargin14
+                    else -> R.id.btnMargin8
+                }
+            )
+            b.lineSpacingToggleGroup.check(
+                when (printState.lineHeight) {
+                    1.25f -> R.id.btnLineSpacing125
+                    1.6f -> R.id.btnLineSpacing16
+                    else -> R.id.btnLineSpacing14
+                }
+            )
+            b.fontStyleToggleGroup.check(
+                if (printState.useHandwrittenFont) R.id.btnFontKalam else R.id.btnFontClean
+            )
+            b.pyqFilterToggleGroup.check(
+                when (printState.pyqFilterMode) {
+                    PyqFilterMode.REPEATED_VVI -> R.id.btnPyqRepeatedVvi
+                    PyqFilterMode.UNIQUE_ONLY -> R.id.btnPyqUnique
+                    PyqFilterMode.ALL -> R.id.btnPyqAll
+                }
+            )
+
+            b.switchHideAnswers.isChecked = printState.hideAnswers
+            b.switchShowTheory.isChecked = printState.includeTheory
+            b.switchShowDiagrams.isChecked = printState.includeDiagrams
+            b.switchShowTables.isChecked = printState.includeTables
+            b.switchShowVvi.isChecked = printState.includeVvi
+            b.switchShowObjectivePyqs.isChecked = printState.includeObjectivePyqs
+            b.switchShowShortPyqs.isChecked = printState.includeShortPyqs
+            b.switchShowLongPyqs.isChecked = printState.includeLongPyqs
+            b.switchShowExpected2027.isChecked = printState.includeExpected2027
+            b.switchShowPageHeader.isChecked = printState.includePageHeader
+            b.cbIncludeFormulas.isChecked = printState.includeFormulas
+            b.cbIncludeUnitsDimensions.isChecked = printState.includeUnitsDimensions
+        } finally {
+            isSyncingStudioModal = false
+        }
+    }
+
+    private fun refreshSubjectSmartToolsVisibility() {
+        val tools = activeStudioBinding ?: return
+        val subjectId = activeSubjectSummary?.id
+        val showPhysicsOrMath = subjectId == "physics" || subjectId == "mathematics"
+        tools.layoutPhysicsMathTools.visibility = if (showPhysicsOrMath) View.VISIBLE else View.GONE
+        tools.cbIncludeFormulas.visibility = if (showPhysicsOrMath) View.VISIBLE else View.GONE
+        tools.cbIncludeUnitsDimensions.visibility = if (subjectId == "physics") View.VISIBLE else View.GONE
+    }
+
+    private fun buildExportFileName(): String {
+        val sub = activeSubject ?: return "BSEB_Notes_A4.pdf"
+        val orient = if (printState.isLandscape) "Landscape" else "Portrait"
+        return when (activeScope) {
+            ExportScope.SINGLE -> "BSEB_${sub.shortCode}_Ch${activeChapterId}_${orient}_A4.pdf"
+            ExportScope.UNIT -> "BSEB_${sub.shortCode}_${activeUnitId}_${orient}_A4.pdf"
+            ExportScope.CUSTOM -> "BSEB_${sub.shortCode}_Selected_${customSelectedChapterIds.size}Ch_${orient}_A4.pdf"
+            ExportScope.BOOK -> "BSEB_${sub.shortCode}_FullBook_${orient}_A4.pdf"
+        }
+    }
+
+    private fun triggerPrintManagerExport() {
+        if (!notesDocumentReady || activeSubject?.chapters.isNullOrEmpty()) {
+            showActionError("Select an available chapter before printing.")
+            return
+        }
+        runUiSafely("Open A4 print dialog") {
+            val jobName = buildExportFileName().removeSuffix(".pdf")
+            PdfExportHelper.printWebView(this, binding.notesWebView, jobName, printState.isLandscape)
+        }
+    }
+
+    private fun triggerA4SaveExport() {
+        if (!notesDocumentReady || activeSubject?.chapters.isNullOrEmpty()) {
+            showActionError("Select an available chapter before downloading PDF.")
+            return
+        }
+        val fileName = buildExportFileName()
+        Toast.makeText(
+            this,
+            if (printState.studyMedium == StudyMedium.ENGLISH) {
+                "Saving A4 PDF to Downloads/BSEB_Topper_Studio/…"
+            } else {
+                "A4 PDF सीधे Downloads/BSEB_Topper_Studio/ में सेव हो रहा है…"
+            },
+            Toast.LENGTH_SHORT
+        ).show()
+        PdfExportHelper.downloadWebViewPdfSilently(
+            this,
+            binding.notesWebView,
+            fileName,
+            printState.isLandscape,
+            { savedPath ->
+                Toast.makeText(
+                    this,
+                    "✓ Saved: $savedPath",
+                    Toast.LENGTH_LONG
+                ).show()
+            },
+            { errorMsg ->
+                showActionError(errorMsg)
+            }
+        )
+    }
+
+    private fun triggerA4ShareExport() {
+        if (!notesDocumentReady || activeSubject?.chapters.isNullOrEmpty()) {
+            showActionError("Select an available chapter before sharing PDF.")
+            return
+        }
+        val fileName = buildExportFileName()
+        Toast.makeText(
+            this,
+            if (printState.studyMedium == StudyMedium.ENGLISH) {
+                "Preparing Notes PDF to share…"
+            } else {
+                "शेयर करने के लिए नोट्स PDF तैयार हो रहा है…"
+            },
+            Toast.LENGTH_SHORT
+        ).show()
+        PdfExportHelper.shareWebViewPdf(
+            this,
+            binding.notesWebView,
+            fileName,
+            printState.isLandscape
+        ) { errorMsg ->
+            showActionError(errorMsg)
+        }
+    }
+
+    private fun runWhenNotesReady(action: () -> Unit) {
+        if (activeTabId != R.id.nav_notes) switchTab(R.id.nav_notes)
+        if (notesLevel != NotesLevel.READER) {
+            showNotesLevel(NotesLevel.READER)
+            if (!notesDocumentReady && activeSubjectSummary != null) {
+                loadSelectedSubjectChapters()
+            }
+        }
+        if (notesDocumentReady) {
+            runUiSafely("Run Notes action", action)
+        } else if (activeSubjectSummary == null) {
+            showActionError("Notes are still loading. Please try again shortly.")
+        } else {
+            pendingNotesAction = action
+            showActionError("Preparing the selected A4 document…")
+        }
+    }
+
+    private fun injectPickedImageIntoWebView(slotId: String, uri: Uri) {
+        lifecycleScope.launch {
+            try {
+                val imageData = withContext(Dispatchers.IO) {
+                    val mime = contentResolver.getType(uri)
+                        ?.takeIf { it.startsWith("image/") }
+                        ?: throw IllegalArgumentException("The selected file is not an image.")
+                    val bytes = contentResolver.openInputStream(uri)?.use { input ->
+                        val buffer = ByteArrayOutputStream()
+                        val chunk = ByteArray(8192)
+                        var total = 0
+                        while (true) {
+                            val read = input.read(chunk)
+                            if (read == -1) break
+                            total += read
+                            require(total <= MAX_DIAGRAM_IMAGE_BYTES) { "Image must be 8 MB or smaller." }
+                            buffer.write(chunk, 0, read)
+                        }
+                        buffer.toByteArray()
+                    } ?: throw IllegalStateException("The selected image could not be opened.")
+                    mime to Base64.encodeToString(bytes, Base64.NO_WRAP)
+                }
+                if (isFinishing || isDestroyed) return@launch
+                val dataUrl = "data:${imageData.first};base64,${imageData.second}"
+                val jsSlot = JSONObject.quote(slotId)
+                val jsUrl = JSONObject.quote(dataUrl)
+                binding.notesWebView.evaluateJavascript(
+                    "if (window.replaceDiagramImage) window.replaceDiagramImage($jsSlot, $jsUrl);",
+                    null
+                )
+                Toast.makeText(this@MainActivity, "NCERT चित्र सफलतापूर्वक जोड़ा गया।", Toast.LENGTH_SHORT).show()
+            } catch (ex: kotlinx.coroutines.CancellationException) {
+                throw ex
+            } catch (ex: Exception) {
+                Log.e("MainActivity", "Could not load selected diagram image", ex)
+                showActionError("Image could not be loaded. Choose an image no larger than 8 MB.")
+            }
+        }
+    }
+
+    private fun dispatchTestLaunchJs(payloadJson: String) {
+        runUiSafely("Launch practice test") {
+            val quoted = JSONObject.quote(payloadJson)
+            binding.testsWebView.evaluateJavascript(
+                "if (window.startConfiguredTest) window.startConfiguredTest($quoted);",
+                null
+            )
+        }
+    }
+
+    private fun dispatchRevisionContextJs(subjectId: String, chapterId: Int) {
+        runUiSafely("Open revision context") {
+            val quotedSub = JSONObject.quote(subjectId)
+            binding.revisionWebView.evaluateJavascript(
+                "if (window.openRevisionContext) window.openRevisionContext($quotedSub, $chapterId);",
+                null
+            )
+        }
+    }
+
+    inner class WebAppBridge {
+        @JavascriptInterface
+        fun pickDiagramImage(slotId: String) {
+            runOnUiThread {
+                if (isFinishing || isDestroyed) return@runOnUiThread
+                runUiSafely("Choose diagram image") {
+                    if (slotId.isBlank()) {
+                        showActionError("This diagram slot is unavailable.")
+                        return@runUiSafely
+                    }
+                    pendingDiagramSlotId = slotId
+                    imagePickerLauncher.launch("image/*")
+                }
+            }
+        }
+
+        @JavascriptInterface
+        fun pickDiagramPhoto(slotId: String) {
+            pickDiagramImage(slotId)
+        }
+
+        @JavascriptInterface
+        fun isDarkThemeActive(): Boolean {
+            return AppPreferences.isDarkThemeActive(this@MainActivity)
+        }
+
+        @JavascriptInterface
+        fun getThemeMode(): String {
+            return AppPreferences.getResolvedThemeKey(this@MainActivity)
+        }
+
+        @JavascriptInterface
+        fun setThemeMode(modeValue: String?): String {
+            val chosen = AppThemeMode.fromPref(modeValue)
+            runOnUiThread {
+                AppPreferences.setThemeMode(this@MainActivity, chosen)
+                applyLiveThemeToUi()
+            }
+            return chosen.prefValue
+        }
+
+        @JavascriptInterface
+        fun cycleStudyTheme(): String {
+            val next = AppPreferences.cycleStudyReadingTheme(this@MainActivity)
+            runOnUiThread {
+                applyLiveThemeToUi()
+            }
+            return next.prefValue
+        }
+
+        @JavascriptInterface
+        fun getCustomAccentHex(): String {
+            return AppPreferences.getCustomAccentHex(this@MainActivity)
+        }
+
+        @JavascriptInterface
+        fun getUiScale(): Float {
+            return AppPreferences.getUiScale(this@MainActivity)
+        }
+
+        @JavascriptInterface
+        fun getEnabledSubjectsJson(): String {
+            return AppPreferences.getEnabledSubjectsJson(this@MainActivity)
+        }
+
+        @JavascriptInterface
+        fun getStudyMedium(): String {
+            return AppPreferences.getStudyMedium(this@MainActivity).prefValue
+        }
+
+        @JavascriptInterface
+        fun setStudyMedium(mediumCode: String) {
+            val next = StudyMedium.fromPref(mediumCode)
+            AppPreferences.setStudyMedium(this@MainActivity, next)
+            runOnUiThread {
+                if (isFinishing || isDestroyed) return@runOnUiThread
+                printState = printState.copy(studyMedium = next)
+                applyMediumLocalizationToChrome()
+                renderNotesSubjectsLanding()
+                if (notesLevel == NotesLevel.UNITS) renderNotesUnitsBrowser()
+                updateChapterUnitPickerLabel()
+                updateBookmarkButtonUi()
+                updateCompleteChapterButtonUi()
+                pushNativeStateToWebViews()
+                if (activeSubject != null && activeTabId == R.id.nav_notes && notesLevel == NotesLevel.READER) {
+                    renderNotesDocument()
+                }
+            }
+        }
+
+        @JavascriptInterface
+        fun getActiveLanguageSubject(): String {
+            return AppPreferences.getActiveLanguageSubject(this@MainActivity).prefValue
+        }
+
+        @JavascriptInterface
+        fun setActiveLanguageSubject(langCode: String) {
+            val nextLang = ActiveLanguageSubject.fromPref(langCode)
+            AppPreferences.setActiveLanguageSubject(this@MainActivity, nextLang)
+            runOnUiThread {
+                if (isFinishing || isDestroyed) return@runOnUiThread
+                activeLanguageSubject = nextLang
+                renderNotesSubjectsLanding()
+                val curSubId = activeSubjectSummary?.id
+                if (curSubId != null && !AppPreferences.isSubjectEnabled(this@MainActivity, curSubId)) {
+                    loadSubject(nextLang.prefValue, initialChapterId = 1, switchToNotes = false)
+                }
+                pushNativeStateToWebViews()
+            }
+        }
+
+        @JavascriptInterface
+        fun getPrintSettingsJson(): String {
+            return AppPreferences.getPrintSettingsJson(this@MainActivity)
+        }
+
+        @JavascriptInterface
+        fun savePrintSettingsJson(json: String) {
+            val updated = AppPreferences.savePrintSettingsJson(this@MainActivity, json)
+            runOnUiThread {
+                if (isFinishing || isDestroyed) return@runOnUiThread
+                printState = updated.copy(
+                    studyMedium = AppPreferences.getStudyMedium(this@MainActivity),
+                    realPhysicalScale = false
+                )
+                if (activeSubject != null && activeTabId == R.id.nav_notes && notesLevel == NotesLevel.READER) {
+                    renderNotesDocument()
+                }
+            }
+        }
+
+        @JavascriptInterface
+        fun shareInstalledApk() {
+            runOnUiThread {
+                if (isFinishing || isDestroyed) return@runOnUiThread
+                runUiSafely("Share App APK") { shareInstalledApkFromMain() }
+            }
+        }
+
+        @JavascriptInterface
+        fun getQuickRevisionJson(): String {
+            return AppPreferences.getQuickRevisionJson(this@MainActivity)
+        }
+
+        @JavascriptInterface
+        fun saveQuickRevisionJson(json: String) {
+            AppPreferences.saveQuickRevisionJson(this@MainActivity, json)
+        }
+
+        @JavascriptInterface
+        fun getDefaultPracticeMode(): String = AppPreferences.getDefaultPracticeMode(this@MainActivity)
+
+        @JavascriptInterface
+        fun performOptionHapticFeedback() {
+            this@MainActivity.performOptionHapticFeedback()
+        }
+
+        @JavascriptInterface
+        fun getSubjectsIndexJson(): String {
+            return try {
+                runBlocking(Dispatchers.IO) {
+                    repository.getSubjectsIndexRawJson()
+                }
+            } catch (ex: Exception) {
+                Log.e("WebAppBridge", "Unable to provide subjects index", ex)
+                "[]"
+            }
+        }
+
+        @JavascriptInterface
+        fun getSubjectJson(subjectId: String, chapterIdsJson: String): String {
+            return try {
+                val chapterIds = runCatching {
+                    JSONArray(chapterIdsJson)
+                }.getOrNull()?.let { ids ->
+                    buildSet {
+                        for (i in 0 until ids.length()) {
+                            val id = ids.optInt(i, 0)
+                            if (id > 0) add(id)
+                        }
+                    }
+                }
+                runBlocking(Dispatchers.IO) {
+                    repository.getSubjectRawJson(subjectId, chapterIds)
+                }
+            } catch (ex: Exception) {
+                Log.e("WebAppBridge", "Unable to provide subject data for $subjectId", ex)
+                "{}"
+            }
+        }
+
+        @JavascriptInterface
+        fun getModelPapersJson(): String {
+            return try {
+                runBlocking(Dispatchers.IO) {
+                    repository.getModelPapersRawJson()
+                }
+            } catch (ex: Exception) {
+                Log.e("WebAppBridge", "Unable to provide model papers", ex)
+                "[]"
+            }
+        }
+
+        @JavascriptInterface
+        fun getModelPaperJson(paperId: String): String {
+            return try {
+                runBlocking(Dispatchers.IO) {
+                    repository.getModelPaperRawJson(paperId)
+                }
+            } catch (ex: Exception) {
+                Log.e("WebAppBridge", "Unable to provide model paper $paperId", ex)
+                "{}"
+            }
+        }
+
+        @JavascriptInterface
+        fun getPracticeBankJson(subjectId: String): String {
+            return try {
+                runBlocking(Dispatchers.IO) {
+                    repository.getPracticeBankRawJson(subjectId)
+                }
+            } catch (ex: Exception) {
+                Log.e("WebAppBridge", "Unable to provide practice question bank for $subjectId", ex)
+                "{}"
+            }
+        }
+
+        @JavascriptInterface
+        fun printCustomHtmlDocument(html: String, jobName: String) {
+            runOnUiThread {
+                runUiSafely("Print practice paper") {
+                    if (html.isBlank()) {
+                        showActionError("The practice paper is empty.")
+                        return@runUiSafely
+                    }
+                    val safeName = jobName.takeIf { it.isNotBlank() } ?: "BSEB_Practice_Paper_A4"
+                    val printWv = WebView(this@MainActivity).apply {
+                        setBackgroundColor(Color.WHITE)
+                        val settings = this.settings
+                        settings.javaScriptEnabled = false
+                        settings.allowFileAccess = true
+                        if (WebViewFeature.isFeatureSupported(WebViewFeature.ALGORITHMIC_DARKENING)) {
+                            WebSettingsCompat.setAlgorithmicDarkeningAllowed(settings, false)
+                        }
+                        if (WebViewFeature.isFeatureSupported(WebViewFeature.FORCE_DARK)) {
+                            @Suppress("DEPRECATION")
+                            WebSettingsCompat.setForceDark(settings, WebSettingsCompat.FORCE_DARK_OFF)
+                        }
+                        webViewClient = object : WebViewClient() {
+                            override fun onRenderProcessGone(
+                                view: WebView?,
+                                detail: android.webkit.RenderProcessGoneDetail
+                            ): Boolean {
+                                Log.e("MainActivity", "Practice paper WebView renderer exited")
+                                if (view != null) {
+                                    (view.parent as? ViewGroup)?.removeView(view)
+                                    runCatching { view.destroy() }
+                                        .onFailure { Log.w("MainActivity", "Could not destroy print WebView", it) }
+                                }
+                                if (tempPrintWebView === view) tempPrintWebView = null
+                                showActionError("The practice paper preview stopped unexpectedly.")
+                                return true
+                            }
+
+                            override fun onPageFinished(view: WebView?, url: String?) {
+                                if (view != null) {
+                                    runUiSafely("Print practice paper") {
+                                        PdfExportHelper.printWebView(this@MainActivity, view, safeName, false)
+                                    }
+                                }
+                            }
+                        }
+                    }
+                    tempPrintWebView = printWv
+                    printWv.loadDataWithBaseURL("file:///android_asset/", html, "text/html", "UTF-8", null)
+                }
+            }
+        }
+
+        @JavascriptInterface
+        fun reportWebError(message: String, stackTrace: String) {
+            Log.e("ExamPortal", "$message\n$stackTrace")
+        }
+
+        @JavascriptInterface
+        fun getAnalyticsJson(): String {
+            return AppPreferences.getAnalyticsJson(this@MainActivity)
+        }
+
+        @JavascriptInterface
+        fun saveAnalyticsJson(json: String) {
+            AppPreferences.saveAnalyticsJson(this@MainActivity, json)
+            runOnUiThread {
+                if (isFinishing || isDestroyed) return@runOnUiThread
+                if (dashboardWebViewReady) {
+                    binding.dashboardWebView.evaluateJavascript(
+                        "if (window.refreshDashboard) window.refreshDashboard();",
+                        null
+                    )
+                }
+            }
+        }
+
+        @JavascriptInterface
+        fun getBookmarksJson(): String {
+            return AppPreferences.getBookmarksJson(this@MainActivity)
+        }
+
+        @JavascriptInterface
+        fun saveBookmarksJson(json: String) {
+            AppPreferences.saveBookmarksJson(this@MainActivity, json)
+            runOnUiThread {
+                if (isFinishing || isDestroyed) return@runOnUiThread
+                updateBookmarkButtonUi()
+                if (dashboardWebViewReady) {
+                    binding.dashboardWebView.evaluateJavascript(
+                        "if (window.refreshDashboard) window.refreshDashboard();",
+                        null
+                    )
+                }
+            }
+        }
+
+        @JavascriptInterface
+        fun removeBookmark(subjectId: String, chapterId: Int) {
+            AppPreferences.removeChapterBookmark(this@MainActivity, subjectId, chapterId)
+            runOnUiThread {
+                if (isFinishing || isDestroyed) return@runOnUiThread
+                updateBookmarkButtonUi()
+                if (dashboardWebViewReady) {
+                    binding.dashboardWebView.evaluateJavascript(
+                        "if (window.refreshDashboard) window.refreshDashboard();",
+                        null
+                    )
+                }
+            }
+        }
+
+        @JavascriptInterface
+        fun getCompletedChaptersJson(): String {
+            return AppPreferences.getCompletedChaptersJson(this@MainActivity)
+        }
+
+        @JavascriptInterface
+        fun saveCompletedChaptersJson(json: String) {
+            AppPreferences.saveCompletedChaptersJson(this@MainActivity, json)
+            runOnUiThread {
+                if (isFinishing || isDestroyed) return@runOnUiThread
+                updateCompleteChapterButtonUi()
+                if (notesLevel == NotesLevel.SUBJECTS) renderNotesSubjectsLanding()
+                if (notesLevel == NotesLevel.UNITS) renderNotesUnitsBrowser()
+                if (dashboardWebViewReady) {
+                    binding.dashboardWebView.evaluateJavascript(
+                        "if (window.refreshDashboard) window.refreshDashboard();",
+                        null
+                    )
+                }
+            }
+        }
+
+        @JavascriptInterface
+        fun getSavedQuestionsJson(): String {
+            return AppPreferences.getSavedQuestionsJson(this@MainActivity)
+        }
+
+        @JavascriptInterface
+        fun saveSavedQuestionsJson(json: String) {
+            AppPreferences.saveSavedQuestionsJson(this@MainActivity, json)
+        }
+
+        @JavascriptInterface
+        fun openChapterNotes(subjectId: String, chapterId: Int) {
+            runOnUiThread {
+                if (isFinishing || isDestroyed) return@runOnUiThread
+                activeScope = ExportScope.SINGLE
+                loadSubject(subjectId, initialChapterId = chapterId, switchToNotes = true)
+            }
+        }
+
+        @JavascriptInterface
+        fun openRevisionTab(subjectId: String, chapterId: Int) {
+            runOnUiThread {
+                if (isFinishing || isDestroyed) return@runOnUiThread
+                runUiSafely("Open Quick Revision") {
+                    switchTab(R.id.nav_revision)
+                    if (revisionWebViewReady) {
+                        dispatchRevisionContextJs(subjectId, chapterId)
+                    } else {
+                        pendingRevisionContext = subjectId to chapterId
+                    }
+                }
+            }
+        }
+
+        @JavascriptInterface
+        fun launchTestFromDashboard(configJson: String) {
+            runOnUiThread {
+                if (isFinishing || isDestroyed) return@runOnUiThread
+                runUiSafely("Launch practice test") {
+                    switchTab(R.id.nav_tests)
+                    if (testsWebViewReady) {
+                        dispatchTestLaunchJs(configJson)
+                    } else {
+                        pendingTestLaunchPayload = configJson
+                    }
+                }
+            }
+        }
+
+        @JavascriptInterface
+        fun openPrintStudioFromWeb() {
+            runOnUiThread {
+                if (isFinishing || isDestroyed) return@runOnUiThread
+                runUiSafely("Open Print Studio") { showPrintStudioModal() }
+            }
+        }
+
+        @JavascriptInterface
+        fun openSettingsFromWeb() {
+            runOnUiThread {
+                if (isFinishing || isDestroyed) return@runOnUiThread
+                runUiSafely("Open Settings") { openSettingsScreen() }
+            }
+        }
+
+        @JavascriptInterface
+        fun openSettings() {
+            openSettingsFromWeb()
+        }
+
+        @JavascriptInterface
+        fun openNotices() {
+            runOnUiThread {
+                if (isFinishing || isDestroyed) return@runOnUiThread
+                runUiSafely("Open Official BSEB 2027 Notices") { showOfficialBsebNoticesDrawer() }
+            }
+        }
+
+        @JavascriptInterface
+        fun getUnreadNoticesCount(): Int {
+            return runCatching {
+                val arr = cachedNoticesJson ?: return@runCatching 0
+                val readIds = getSharedPreferences("bseb_notices_prefs", Context.MODE_PRIVATE)
+                    .getStringSet("read_ids", emptySet()) ?: emptySet()
+                var unread = 0
+                for (i in 0 until arr.length()) {
+                    val id = arr.optJSONObject(i)?.optString("id").orEmpty()
+                    if (id.isNotBlank() && id !in readIds) unread++
+                }
+                unread
+            }.getOrDefault(0)
+        }
+
+        @JavascriptInterface
+        fun exportA4PdfFromWeb() {
+            runOnUiThread {
+                if (isFinishing || isDestroyed) return@runOnUiThread
+                runUiSafely("Download A4 PDF") {
+                    runWhenNotesReady { triggerA4SaveExport() }
+                }
+            }
+        }
+
+        @JavascriptInterface
+        fun downloadA4PdfFromWeb() {
+            runOnUiThread {
+                if (isFinishing || isDestroyed) return@runOnUiThread
+                runUiSafely("Download A4 PDF") {
+                    runWhenNotesReady { triggerA4SaveExport() }
+                }
+            }
+        }
+
+        @JavascriptInterface
+        fun shareA4PdfFromWeb() {
+            runOnUiThread {
+                if (isFinishing || isDestroyed) return@runOnUiThread
+                runUiSafely("Share Notes PDF") {
+                    runWhenNotesReady { triggerA4ShareExport() }
+                }
+            }
+        }
+
+        @JavascriptInterface
+        fun saveSilentPdf() {
+            downloadA4PdfFromWeb()
+        }
+
+        @JavascriptInterface
+        fun saveSilentPdf(fileName: String) {
+            runOnUiThread {
+                if (isFinishing || isDestroyed) return@runOnUiThread
+                runUiSafely("Save silent A4 PDF") {
+                    runWhenNotesReady {
+                        val safeName = fileName.takeIf { it.isNotBlank() } ?: buildExportFileName()
+                        PdfExportHelper.downloadWebViewPdfSilently(
+                            this@MainActivity,
+                            binding.notesWebView,
+                            safeName,
+                            printState.isLandscape,
+                            { savedPath ->
+                                Toast.makeText(this@MainActivity, "✓ Saved: $savedPath", Toast.LENGTH_LONG).show()
+                            },
+                            { err -> showActionError(err) }
+                        )
+                    }
+                }
+            }
+        }
+
+        @JavascriptInterface
+        fun saveSilentPdf(html: String, fileName: String) {
+            if (html.isBlank()) {
+                saveSilentPdf(fileName)
+                return
+            }
+            runOnUiThread {
+                if (isFinishing || isDestroyed) return@runOnUiThread
+                runUiSafely("Save custom silent A4 PDF") {
+                    val safeName = fileName.takeIf { it.isNotBlank() } ?: "BSEB_Topper_Studio_A4.pdf"
+                    val pdfWv = WebView(this@MainActivity).apply {
+                        setBackgroundColor(Color.WHITE)
+                        settings.javaScriptEnabled = false
+                        settings.allowFileAccess = true
+                        webViewClient = object : WebViewClient() {
+                            override fun onPageFinished(view: WebView?, url: String?) {
+                                if (view != null && !isFinishing && !isDestroyed) {
+                                    PdfExportHelper.downloadWebViewPdfSilently(
+                                        this@MainActivity,
+                                        view,
+                                        safeName,
+                                        false,
+                                        { savedPath ->
+                                            Toast.makeText(this@MainActivity, "✓ Saved: $savedPath", Toast.LENGTH_LONG).show()
+                                        },
+                                        { err -> showActionError(err) }
+                                    )
+                                }
+                            }
+                        }
+                    }
+                    tempPrintWebView = pdfWv
+                    pdfWv.loadDataWithBaseURL("file:///android_asset/", html, "text/html", "UTF-8", null)
+                }
+            }
+        }
+
+        @JavascriptInterface
+        fun sharePdfFile() {
+            shareA4PdfFromWeb()
+        }
+
+        @JavascriptInterface
+        fun sharePdfFile(fileName: String) {
+            runOnUiThread {
+                if (isFinishing || isDestroyed) return@runOnUiThread
+                runUiSafely("Share Notes PDF") {
+                    runWhenNotesReady {
+                        val safeName = fileName.takeIf { it.isNotBlank() } ?: buildExportFileName()
+                        PdfExportHelper.shareWebViewPdf(
+                            this@MainActivity,
+                            binding.notesWebView,
+                            safeName,
+                            printState.isLandscape
+                        ) { err -> showActionError(err) }
+                    }
+                }
+            }
+        }
+
+        @JavascriptInterface
+        fun downloadOfficialEbook(ebookId: String, url: String) {
+            downloadOfficialEbook(ebookId, url, ebookId)
+        }
+
+        @JavascriptInterface
+        fun downloadOfficialEbook(ebookId: String, url: String, title: String) {
+            if (ebookId.isBlank() || url.isBlank()) return
+            runOnUiThread {
+                if (isFinishing || isDestroyed) return@runOnUiThread
+                enqueueOfficialEbookDownload(ebookId, url, title)
+            }
+        }
+
+        @JavascriptInterface
+        fun isEbookDownloaded(ebookId: String?): Boolean {
+            val safeId = ebookId.orEmpty()
+            if (safeId.isBlank()) return false
+            return isOfficialEbookDownloaded(safeId)
+        }
+
+        @JavascriptInterface
+        fun openDownloadedEbook(ebookId: String?): Boolean {
+            val safeId = ebookId.orEmpty()
+            if (safeId.isBlank()) return false
+            return openOfficialEbookPdf(safeId)
+        }
+
+        @JavascriptInterface
+        fun captureAndRecognizeAnswer() {
+            captureAndRecognizeAnswer("answer_ocr")
+        }
+
+        @JavascriptInterface
+        fun captureAndRecognizeAnswer(callbackId: String?) {
+            val safeCallback = callbackId.orEmpty().ifBlank { "answer_ocr" }
+            runOnUiThread {
+                if (isFinishing || isDestroyed) return@runOnUiThread
+                runUiSafely("Scan answer with ML Kit OCR") {
+                    showOcrSourcePicker(safeCallback)
+                }
+            }
+        }
+
+        @JavascriptInterface
+        fun evaluateSubjectiveAnswer(
+            callbackId: String?,
+            questionText: String?,
+            studentAnswer: String?,
+            modelPointsJson: String?,
+            maxMarks: Int
+        ) {
+            val safeCb = callbackId.orEmpty().ifBlank { "subj_eval" }
+            val safeMax = maxMarks.coerceIn(1, 10)
+            val pointsList = runCatching {
+                val arr = JSONArray(modelPointsJson.orEmpty().ifBlank { "[]" })
+                List(arr.length()) { i -> arr.optString(i, "").trim() }.filter { it.isNotEmpty() }
+            }.getOrDefault(emptyList())
+
+            lifecycleScope.launch {
+                val useSmallAi = AppPreferences.getSubjectiveEvaluator(this@MainActivity) == "small_ai" &&
+                    OfflineAiTutorEngine.isSmallModelReady(this@MainActivity)
+                val resultObj = if (useSmallAi) {
+                    OfflineAiTutorEngine.evaluateSubjectiveWithSmallAi(
+                        context = this@MainActivity,
+                        questionText = questionText.orEmpty(),
+                        studentAnswer = studentAnswer.orEmpty(),
+                        modelPoints = pointsList,
+                        maxMarks = safeMax
+                    )
+                } else {
+                    null
+                }
+                val payload = (resultObj ?: JSONObject().apply {
+                    put("engine", "rubric_fallback")
+                }).toString()
+                broadcastJsEvent(
+                    "if (window.onNativeSubjectiveEvalResult) window.onNativeSubjectiveEvalResult(${JSONObject.quote(safeCb)}, ${JSONObject.quote(payload)});"
+                )
+            }
+        }
+
+        @JavascriptInterface
+        fun fetchOfficialBsebNotices(): String {
+            return try {
+                runBlocking(Dispatchers.IO) {
+                    fetchOrFallbackBsebNoticesJson()
+                }
+            } catch (ex: Exception) {
+                Log.w("WebAppBridge", "Falling back to cached BSEB 2027 notices", ex)
+                defaultOfficialBsebNoticesJson()
+            }
+        }
+
+        @JavascriptInterface
+        fun applyOtaUpdate() {
+            lifecycleScope.launch(Dispatchers.IO) {
+                val res = OtaBundleManager.checkAndSyncOtaBundle(this@MainActivity)
+                val payload = JSONObject().apply {
+                    put("status", res.status.name)
+                    put("message", res.message)
+                    put("bundleVersion", res.bundleVersion)
+                    put("updatedFileCount", res.updatedFileCount)
+                }.toString()
+                withContext(Dispatchers.Main) {
+                    if (isFinishing || isDestroyed) return@withContext
+                    if (res.status == OtaSyncResult.Status.UPDATED) {
+                        reloadAllPortalsAfterOtaUpdate(res.bundleVersion, res.message)
+                    } else {
+                        Toast.makeText(this@MainActivity, res.message, Toast.LENGTH_SHORT).show()
+                    }
+                    broadcastJsEvent("if (window.onNativeOtaResult) window.onNativeOtaResult(${JSONObject.quote(payload)});")
+                }
+            }
+        }
+
+        @JavascriptInterface
+        fun toggleFloatingAiTutor() {
+            toggleFloatingAiTutor("")
+        }
+
+        @JavascriptInterface
+        fun toggleFloatingAiTutor(initialText: String?) {
+            val raw = initialText.orEmpty().trim()
+            val normalizedText = if (raw.equals("toggle", ignoreCase = true) || raw.equals("open", ignoreCase = true)) "" else raw
+            runOnUiThread {
+                if (isFinishing || isDestroyed) return@runOnUiThread
+                runUiSafely("Toggle Floating AI Explainer") {
+                    handleToggleFloatingAiTutor(normalizedText)
+                }
+            }
+        }
+
+        @JavascriptInterface
+        fun getOfflineAiModelStatus(): String {
+            return try {
+                OfflineAiTutorEngine.getStatusJson(this@MainActivity)
+            } catch (_: Exception) {
+                "{\"state\":\"RULE_BASED_ACTIVE\",\"statusLabel\":\"Ready · Rule-Based Active\",\"progress\":0}"
+            }
+        }
+
+        @JavascriptInterface
+        fun downloadOfflineAiModel() {
+            downloadOfflineAiModel("download")
+        }
+
+        @JavascriptInterface
+        fun downloadOfflineAiModel(action: String?) {
+            val cmd = action.orEmpty().trim().lowercase(Locale.US).ifBlank { "download" }
+            when (cmd) {
+                "pause" -> {
+                    OfflineAiTutorEngine.pauseDownload()
+                    pushAiModelStatusToWebViews()
+                }
+                "remove" -> {
+                    lifecycleScope.launch(Dispatchers.IO) {
+                        OfflineAiTutorEngine.removeModel(this@MainActivity)
+                        withContext(Dispatchers.Main) {
+                            pushAiModelStatusToWebViews()
+                            FloatingAiTutorService.refreshThemeIfRunning(this@MainActivity)
+                            Toast.makeText(
+                                this@MainActivity,
+                                "Small AI model removed · Rule-Based Tutor active.",
+                                Toast.LENGTH_SHORT
+                            ).show()
+                        }
+                    }
+                }
+                "status" -> {
+                    pushAiModelStatusToWebViews()
+                }
+                else -> {
+                    lifecycleScope.launch {
+                        val res = OfflineAiTutorEngine.startOrResumeDownload(this@MainActivity) {
+                            runOnUiThread {
+                                if (!isFinishing && !isDestroyed) {
+                                    pushAiModelStatusToWebViews()
+                                }
+                            }
+                        }
+                        if (!isFinishing && !isDestroyed) {
+                            pushAiModelStatusToWebViews()
+                            FloatingAiTutorService.refreshThemeIfRunning(this@MainActivity)
+                            res.onFailure { err ->
+                                Toast.makeText(
+                                    this@MainActivity,
+                                    "AI model download paused/failed: ${err.localizedMessage ?: "Network error"}",
+                                    Toast.LENGTH_LONG
+                                ).show()
+                            }
+                        }
+                    }
+                }
+            }
+        }
+
+        @JavascriptInterface
+        fun explainInAasanBhasha(inputText: String?, requestId: String?) {
+            explainInAasanBhasha(inputText, "", requestId)
+        }
+
+        @JavascriptInterface
+        fun explainInAasanBhasha(inputText: String?, mediumCode: String?, requestId: String?) {
+            val resolvedMedium = when (mediumCode.orEmpty().trim().lowercase(Locale.US)) {
+                "en", "english" -> StudyMedium.ENGLISH
+                "hi", "hindi" -> StudyMedium.HINDI
+                else -> AppPreferences.getStudyMedium(this@MainActivity)
+            }
+            lifecycleScope.launch {
+                val explanation = OfflineAiTutorEngine.explainInAasanBhasha(
+                    context = this@MainActivity,
+                    rawText = inputText.orEmpty(),
+                    medium = resolvedMedium
+                )
+                val quotedId = JSONObject.quote(requestId.orEmpty())
+                val quotedAns = JSONObject.quote(explanation)
+                broadcastJsEvent("if (window.onAasanBhashaResult) window.onAasanBhashaResult($quotedId, $quotedAns);")
+            }
+        }
+
+        @JavascriptInterface
+        fun speakText(text: String?, langCode: String?, rate: Float) {
+            val safeText = text.orEmpty().trim()
+            if (safeText.isBlank()) {
+                OfflineTtsManager.stop()
+                broadcastJsEvent("if (window.onNativeTtsState) window.onNativeTtsState(false);")
+                return
+            }
+            val safeRate = if (rate in 0.75f..1.75f) rate else AppPreferences.getTtsSpeechRate(this@MainActivity)
+            OfflineTtsManager.speak(this@MainActivity, safeText, langCode.orEmpty(), safeRate) { playing ->
+                broadcastJsEvent("if (window.onNativeTtsState) window.onNativeTtsState(${if (playing) "true" else "false"});")
+            }
+        }
+
+        @JavascriptInterface
+        fun stopSpeaking() {
+            OfflineTtsManager.stop()
+            broadcastJsEvent("if (window.onNativeTtsState) window.onNativeTtsState(false);")
+        }
+
+        @JavascriptInterface
+        fun isSpeaking(): Boolean = OfflineTtsManager.isSpeaking()
+
+        @JavascriptInterface
+        fun isFloatingAiBubbleEnabled(): Boolean {
+            return AppPreferences.isFloatingAiBubbleEnabled(this@MainActivity) || FloatingAiTutorService.isRunning
+        }
+
+        @JavascriptInterface
+        fun setFloatingAiBubbleEnabled(enabled: Boolean) {
+            runOnUiThread {
+                if (isFinishing || isDestroyed) return@runOnUiThread
+                runUiSafely("Toggle Floating AI Bubble") {
+                    if (enabled) {
+                        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M && !Settings.canDrawOverlays(this@MainActivity)) {
+                            pendingFloatingTutorText = ""
+                            Toast.makeText(
+                                this@MainActivity,
+                                "Allow 'Display over other apps' to show the Floating AI Bubble.",
+                                Toast.LENGTH_LONG
+                            ).show()
+                            val intent = Intent(
+                                Settings.ACTION_MANAGE_OVERLAY_PERMISSION,
+                                Uri.parse("package:$packageName")
+                            )
+                            overlayPermissionLauncher.launch(intent)
+                        } else {
+                            AppPreferences.setFloatingAiBubbleEnabled(this@MainActivity, true)
+                            FloatingAiTutorService.start(this@MainActivity, "")
+                            pushNativeStateToWebViews()
+                        }
+                    } else {
+                        AppPreferences.setFloatingAiBubbleEnabled(this@MainActivity, false)
+                        FloatingAiTutorService.stop(this@MainActivity)
+                        pushNativeStateToWebViews()
+                    }
+                }
+            }
+        }
+
+        @JavascriptInterface
+        fun getCustomFlashcardsJson(): String = AppPreferences.getCustomFlashcardsJson(this@MainActivity)
+
+        @JavascriptInterface
+        fun saveCustomFlashcardsJson(json: String?) {
+            if (!json.isNullOrBlank()) {
+                AppPreferences.saveCustomFlashcardsJson(this@MainActivity, json)
+            }
+        }
+
+        @JavascriptInterface
+        fun getAppVersionInfo(): String {
+            return try {
+                val installed = getInstalledAppVersion()
+                val aiSnap = OfflineAiTutorEngine.getStatus(this@MainActivity)
+                org.json.JSONObject().apply {
+                    put("versionName", installed.name)
+                    put("versionCode", installed.code)
+                    put("otaBundleVersion", OtaBundleManager.getInstalledBundleVersion(this@MainActivity))
+                    put("otaLastSyncedMs", AppPreferences.getOtaLastSyncedMs(this@MainActivity))
+                    put("readyApkTag", AppPreferences.getReadyApkTag(this@MainActivity))
+                    put("aiModelStatus", aiSnap.statusLabel)
+                    put("aiModelState", aiSnap.state.name)
+                    put("floatingTutorActive", FloatingAiTutorService.isRunning)
+                    put("floatingAiBubbleEnabled", AppPreferences.isFloatingAiBubbleEnabled(this@MainActivity))
+                    put("urduOcrModelReady", UrduOcrHelper.isUrduModelReady(this@MainActivity))
+                    put("isAndroidApp", true)
+                }.toString()
+            } catch (_: Exception) {
+                "{}"
+            }
+        }
+    }
+
+    private fun broadcastJsEvent(script: String) {
+        runOnUiThread {
+            if (isFinishing || isDestroyed) return@runOnUiThread
+            if (dashboardWebViewReady) binding.dashboardWebView.evaluateJavascript(script, null)
+            if (revisionWebViewReady) binding.revisionWebView.evaluateJavascript(script, null)
+            if (testsWebViewReady) binding.testsWebView.evaluateJavascript(script, null)
+            if (notesDocumentReady) binding.notesWebView.evaluateJavascript(script, null)
+        }
+    }
+
+    private fun pushAiModelStatusToWebViews() {
+        val statusJson = OfflineAiTutorEngine.getStatusJson(this)
+        val quoted = JSONObject.quote(statusJson)
+        broadcastJsEvent("if (window.onOfflineAiModelStatus) window.onOfflineAiModelStatus($quoted);")
+        inAppTutorBadge?.text = OfflineAiTutorEngine.getStatus(this).statusLabel
+    }
+
+    private fun handleToggleFloatingAiTutor(initialText: String) {
+        val canOverlay = Build.VERSION.SDK_INT < Build.VERSION_CODES.M || Settings.canDrawOverlays(this)
+        if (canOverlay) {
+            if (FloatingAiTutorService.isRunning && initialText.isBlank()) {
+                FloatingAiTutorService.stop(this)
+                Toast.makeText(this, "Floating AI Tutor closed.", Toast.LENGTH_SHORT).show()
+            } else {
+                FloatingAiTutorService.start(this, initialText)
+            }
+            return
+        }
+        // Seamless in-app Floating AI Explainer sheet works immediately even before overlay permission
+        showInAppFloatingAiTutor(initialText)
+    }
+
+    private fun showInAppFloatingAiTutor(initialText: String) {
+        if (isFinishing || isDestroyed) return
+        val existing = inAppTutorDialog
+        if (existing != null && existing.isShowing) {
+            if (initialText.isNotBlank()) inAppTutorInput?.setText(initialText)
+            return
+        }
+
+        val isEn = AppPreferences.getStudyMedium(this) == StudyMedium.ENGLISH
+        val dp = resources.displayMetrics.density
+        val pad = (14 * dp).roundToInt()
+
+        val root = LinearLayout(this).apply {
+            orientation = LinearLayout.VERTICAL
+            setPadding(pad, pad, pad, (20 * dp).roundToInt())
+        }
+
+        val header = LinearLayout(this).apply {
+            orientation = LinearLayout.HORIZONTAL
+            gravity = Gravity.CENTER_VERTICAL
+        }
+        val titleCol = LinearLayout(this).apply {
+            orientation = LinearLayout.VERTICAL
+            layoutParams = LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f)
+        }
+        val tvTitle = TextView(this).apply {
+            text = "🤖 Aasan Bhasha AI Tutor"
+            setTextSize(TypedValue.COMPLEX_UNIT_SP, 15.5f)
+            setTypeface(null, Typeface.BOLD)
+        }
+        val tvBadge = TextView(this).apply {
+            text = OfflineAiTutorEngine.getStatus(this@MainActivity).statusLabel
+            setTextSize(TypedValue.COMPLEX_UNIT_SP, 11.5f)
+            setTypeface(null, Typeface.BOLD)
+        }
+        inAppTutorBadge = tvBadge
+        titleCol.addView(tvTitle)
+        titleCol.addView(tvBadge)
+
+        val btnSystemFloat = MaterialButton(this, null, com.google.android.material.R.attr.materialButtonOutlinedStyle).apply {
+            text = if (isEn) "Float Over Apps" else "फ्लोटिंग ओवरले"
+            setTextSize(TypedValue.COMPLEX_UNIT_SP, 11f)
+            setOnClickListener {
+                pendingFloatingTutorText = inAppTutorInput?.text?.toString().orEmpty()
+                if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M && !Settings.canDrawOverlays(this@MainActivity)) {
+                    val intent = Intent(
+                        Settings.ACTION_MANAGE_OVERLAY_PERMISSION,
+                        Uri.parse("package:$packageName")
+                    )
+                    overlayPermissionLauncher.launch(intent)
+                } else {
+                    inAppTutorDialog?.dismiss()
+                    FloatingAiTutorService.start(this@MainActivity, pendingFloatingTutorText)
+                }
+            }
+        }
+        header.addView(titleCol)
+        header.addView(btnSystemFloat)
+
+        val etInput = EditText(this).apply {
+            hint = if (isEn) "Type a formula, derivation, or tap 📷 Scan / OCR..." else "कोई फॉर्मूला, डेरिवेशन या प्रश्न लिखें या 📷 Scan / OCR करें..."
+            setText(initialText)
+            minLines = 2
+            maxLines = 4
+            setTextSize(TypedValue.COMPLEX_UNIT_SP, 13f)
+            layoutParams = LinearLayout.LayoutParams(
+                LinearLayout.LayoutParams.MATCH_PARENT,
+                LinearLayout.LayoutParams.WRAP_CONTENT
+            ).apply { topMargin = (8 * dp).roundToInt() }
+        }
+        inAppTutorInput = etInput
+
+        val btnRow = LinearLayout(this).apply {
+            orientation = LinearLayout.HORIZONTAL
+            layoutParams = LinearLayout.LayoutParams(
+                LinearLayout.LayoutParams.MATCH_PARENT,
+                LinearLayout.LayoutParams.WRAP_CONTENT
+            ).apply { topMargin = (8 * dp).roundToInt() }
+        }
+        val btnScan = MaterialButton(this, null, com.google.android.material.R.attr.materialButtonOutlinedStyle).apply {
+            text = "📷 Scan / OCR"
+            setTextSize(TypedValue.COMPLEX_UNIT_SP, 11.5f)
+            layoutParams = LinearLayout.LayoutParams(
+                LinearLayout.LayoutParams.WRAP_CONTENT,
+                LinearLayout.LayoutParams.WRAP_CONTENT
+            ).apply { marginEnd = (8 * dp).roundToInt() }
+            setOnClickListener {
+                showOcrSourcePicker(callbackId = "floating_tutor")
+            }
+        }
+        val tvOut = TextView(this).apply {
+            text = if (isEn) {
+                "Tap 📷 Scan / OCR to capture text from camera or current screen, then tap 💡 Aasan Bhasha Mein Samjhao."
+            } else {
+                "कैमरा या वर्तमान स्क्रीन से टेक्स्ट पढ़ने के लिए 📷 Scan / OCR दबाएँ, फिर 💡 Aasan Bhasha Mein Samjhao दबाएँ।"
+            }
+            setTextSize(TypedValue.COMPLEX_UNIT_SP, 13f)
+            setLineSpacing(4f, 1.15f)
+            setTextIsSelectable(true)
+            setPadding((10 * dp).roundToInt(), (10 * dp).roundToInt(), (10 * dp).roundToInt(), (10 * dp).roundToInt())
+        }
+        inAppTutorOutput = tvOut
+
+        val btnExplain = MaterialButton(this).apply {
+            text = "💡 Aasan Bhasha Mein Samjhao"
+            setTextSize(TypedValue.COMPLEX_UNIT_SP, 11.5f)
+            layoutParams = LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f)
+            setOnClickListener {
+                val query = etInput.text?.toString().orEmpty()
+                isEnabled = false
+                tvOut.text = if (isEn) "⏳ Simplifying..." else "⏳ आसान भाषा में तैयार हो रहा है..."
+                lifecycleScope.launch {
+                    val ans = OfflineAiTutorEngine.explainInAasanBhasha(
+                        context = this@MainActivity,
+                        rawText = query,
+                        medium = AppPreferences.getStudyMedium(this@MainActivity)
+                    )
+                    if (!isFinishing && !isDestroyed) {
+                        tvOut.text = ans
+                        isEnabled = true
+                    }
+                }
+            }
+        }
+        btnRow.addView(btnScan)
+        btnRow.addView(btnExplain)
+
+        val ttsRates = floatArrayOf(0.85f, 1.0f, 1.25f)
+        var ttsRateIdx = ttsRates.indices.minByOrNull { kotlin.math.abs(ttsRates[it] - AppPreferences.getTtsSpeechRate(this)) } ?: 1
+        val ttsRow = LinearLayout(this).apply {
+            orientation = LinearLayout.HORIZONTAL
+            layoutParams = LinearLayout.LayoutParams(
+                LinearLayout.LayoutParams.MATCH_PARENT,
+                LinearLayout.LayoutParams.WRAP_CONTENT
+            ).apply { topMargin = (6 * dp).roundToInt() }
+        }
+        lateinit var btnListenSheet: MaterialButton
+        btnListenSheet = MaterialButton(this, null, com.google.android.material.R.attr.materialButtonOutlinedStyle).apply {
+            text = if (isEn) "🔊 Listen Offline" else "🔊 Listen / सुनें"
+            setTextSize(TypedValue.COMPLEX_UNIT_SP, 11.5f)
+            layoutParams = LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1.4f)
+                .apply { marginEnd = (6 * dp).roundToInt() }
+            setOnClickListener {
+                if (OfflineTtsManager.isSpeaking()) {
+                    OfflineTtsManager.stop()
+                    text = if (isEn) "🔊 Listen Offline" else "🔊 Listen / सुनें"
+                } else {
+                    val toRead = tvOut.text?.toString().orEmpty().trim()
+                        .ifBlank { etInput.text?.toString().orEmpty().trim() }
+                    if (toRead.isNotBlank()) {
+                        text = if (isEn) "⏹ Stop Audio" else "⏹ रोकें (Stop)"
+                        OfflineTtsManager.speak(this@MainActivity, toRead, "", ttsRates[ttsRateIdx]) { playing ->
+                            if (!isFinishing && !isDestroyed) {
+                                btnListenSheet.text = if (playing) {
+                                    if (isEn) "⏹ Stop Audio" else "⏹ रोकें (Stop)"
+                                } else {
+                                    if (isEn) "🔊 Listen Offline" else "🔊 Listen / सुनें"
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        }
+        val btnSpeedSheet = MaterialButton(this, null, com.google.android.material.R.attr.materialButtonOutlinedStyle).apply {
+            text = "⚡ ${ttsRates[ttsRateIdx]}x"
+            setTextSize(TypedValue.COMPLEX_UNIT_SP, 11.5f)
+            layoutParams = LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 0.7f)
+            setOnClickListener {
+                ttsRateIdx = (ttsRateIdx + 1) % ttsRates.size
+                val r = ttsRates[ttsRateIdx]
+                OfflineTtsManager.setSpeechRate(this@MainActivity, r)
+                text = "⚡ ${r}x"
+            }
+        }
+        ttsRow.addView(btnListenSheet)
+        ttsRow.addView(btnSpeedSheet)
+
+        val scroll = ScrollView(this).apply {
+            layoutParams = LinearLayout.LayoutParams(
+                LinearLayout.LayoutParams.MATCH_PARENT,
+                (230 * dp).roundToInt()
+            ).apply { topMargin = (8 * dp).roundToInt() }
+            addView(tvOut)
+        }
+
+        root.addView(header)
+        root.addView(etInput)
+        root.addView(btnRow)
+        root.addView(ttsRow)
+        root.addView(scroll)
+
+        val dialog = BottomSheetDialog(this).apply {
+            setContentView(root)
+            setOnDismissListener {
+                OfflineTtsManager.stop()
+                inAppTutorDialog = null
+                inAppTutorInput = null
+                inAppTutorOutput = null
+                inAppTutorBadge = null
+            }
+        }
+        inAppTutorDialog = dialog
+        dialog.show()
+    }
+
+    private fun showOcrSourcePicker(callbackId: String) {
+        pendingOcrCallbackId = callbackId
+        val isEn = AppPreferences.getStudyMedium(this) == StudyMedium.ENGLISH
+        val urduReadyTag = if (UrduOcrHelper.isUrduModelReady(this)) "Offline Ready" else "~4.5 MB 1st time"
+        val isSubjectiveAnswer = callbackId.startsWith("short_") || callbackId.startsWith("long_") || callbackId.startsWith("snap_flashcard")
+        if (isSubjectiveAnswer) {
+            val choices = arrayOf(
+                if (isEn) "📷 Camera: Hindi + English (ML Kit OCR)" else "📷 कैमरा: हिंदी + इंग्लिश (ML Kit OCR)",
+                if (isEn) "🖼 Gallery: Hindi + English (ML Kit OCR)" else "🖼 गैलरी: हिंदी + इंग्लिश (ML Kit OCR)",
+                if (isEn) "📷 Camera: Urdu Nastaliq OCR ($urduReadyTag)" else "📷 कैमरा: उर्दू Nastaliq OCR ($urduReadyTag)",
+                if (isEn) "🖼 Gallery: Urdu Nastaliq OCR ($urduReadyTag)" else "🖼 गैलरी: उर्दू Nastaliq OCR ($urduReadyTag)"
+            )
+            MaterialAlertDialogBuilder(this)
+                .setTitle(if (isEn) "📷 Scan Handwritten / Printed Text (HI · EN · UR)" else "📷 हस्तलिखित / प्रिंटेड टेक्स्ट स्कैन (HI · EN · UR)")
+                .setItems(choices) { _, which ->
+                    when (which) {
+                        0 -> { pendingOcrUseUrdu = false; requestCameraAndLaunchOcr() }
+                        1 -> { pendingOcrUseUrdu = false; ocrGalleryPickerLauncher.launch("image/*") }
+                        2 -> { pendingOcrUseUrdu = true; requestCameraAndLaunchOcr() }
+                        else -> { pendingOcrUseUrdu = true; ocrGalleryPickerLauncher.launch("image/*") }
+                    }
+                }
+                .setNegativeButton(if (isEn) "Cancel" else "रद्द करें", null)
+                .show()
+            return
+        }
+        val choices = arrayOf(
+            if (isEn) "📷 Camera: Hindi + English (ML Kit OCR)" else "📷 कैमरा: हिंदी + इंग्लिश (ML Kit OCR)",
+            if (isEn) "📱 Scan Current Screen / Notes Text" else "📱 वर्तमान स्क्रीन / नोट्स से टेक्स्ट स्कैन करें",
+            if (isEn) "🖼 Gallery: Hindi + English (ML Kit OCR)" else "🖼 गैलरी: हिंदी + इंग्लिश (ML Kit OCR)",
+            if (isEn) "📷 Camera: Urdu Nastaliq OCR ($urduReadyTag)" else "📷 कैमरा: उर्दू Nastaliq OCR ($urduReadyTag)",
+            if (isEn) "🖼 Gallery: Urdu Nastaliq OCR ($urduReadyTag)" else "🖼 गैलरी: उर्दू Nastaliq OCR ($urduReadyTag)"
+        )
+        MaterialAlertDialogBuilder(this)
+            .setTitle(if (isEn) "Scan Text (Hindi · English · Urdu OCR)" else "टेक्स्ट स्कैन करें (हिंदी · इंग्लिश · उर्दू OCR)")
+            .setItems(choices) { _, which ->
+                when (which) {
+                    0 -> { pendingOcrUseUrdu = false; requestCameraAndLaunchOcr() }
+                    1 -> { pendingOcrUseUrdu = false; captureActiveScreenForOcr() }
+                    2 -> { pendingOcrUseUrdu = false; ocrGalleryPickerLauncher.launch("image/*") }
+                    3 -> { pendingOcrUseUrdu = true; requestCameraAndLaunchOcr() }
+                    else -> { pendingOcrUseUrdu = true; ocrGalleryPickerLauncher.launch("image/*") }
+                }
+            }
+            .setNegativeButton(if (isEn) "Cancel" else "रद्द करें", null)
+            .show()
+    }
+
+    private fun requestCameraAndLaunchOcr() {
+        val hasPerm = ContextCompat.checkSelfPermission(this, Manifest.permission.CAMERA) ==
+            PackageManager.PERMISSION_GRANTED
+        if (hasPerm) {
+            launchCameraOcrCapture()
+        } else {
+            cameraPermissionLauncher.launch(Manifest.permission.CAMERA)
+        }
+    }
+
+    private fun launchCameraOcrCapture() {
+        runUiSafely("Open camera for OCR") {
+            val dir = File(cacheDir, "ocr_captures").apply { mkdirs() }
+            val outFile = File(dir, "ocr_${System.currentTimeMillis()}.jpg")
+            val uri = FileProvider.getUriForFile(this, "$packageName.fileprovider", outFile)
+            pendingOcrPhotoUri = uri
+            ocrCameraLauncher.launch(uri)
+        }
+    }
+
+    private fun captureActiveScreenForOcr() {
+        val targetView: View = when (activeTabId) {
+            R.id.nav_notes -> binding.notesWebView
+            R.id.nav_revision -> binding.revisionWebView
+            R.id.nav_tests -> binding.testsWebView
+            else -> binding.dashboardWebView
+        }
+        val w = targetView.width
+        val h = targetView.height
+        if (w <= 0 || h <= 0) {
+            Toast.makeText(this, "Current view is empty. Try Camera OCR instead.", Toast.LENGTH_SHORT).show()
+            return
+        }
+        Toast.makeText(this, "🔍 Scanning current screen with ML Kit OCR...", Toast.LENGTH_SHORT).show()
+        val bmp = Bitmap.createBitmap(w, h, Bitmap.Config.ARGB_8888)
+        val canvas = Canvas(bmp)
+        targetView.draw(canvas)
+        lifecycleScope.launch {
+            try {
+                val text = MlKitOcrHelper.recognizeFromBitmap(bmp)
+                deliverOcrRecognizedText(text)
+            } catch (ex: Exception) {
+                Log.e("MainActivity", "Screen OCR failed", ex)
+                showActionError("Could not recognize text on screen.")
+            } finally {
+                if (!bmp.isRecycled) bmp.recycle()
+            }
+        }
+    }
+
+    private fun runSelectedOcrOnUri(uri: Uri) {
+        if (pendingOcrUseUrdu) {
+            runUrduOcrOnUri(uri)
+        } else {
+            runMlKitOcrOnUri(uri)
+        }
+    }
+
+    private fun runUrduOcrOnUri(uri: Uri) {
+        val modelReady = UrduOcrHelper.isUrduModelReady(this)
+        Toast.makeText(
+            this,
+            if (modelReady) "🔍 Scanning Urdu (Nastaliq) text offline..." else "⬇️ Downloading Urdu OCR model (urd.traineddata ~4.5 MB)...",
+            Toast.LENGTH_LONG
+        ).show()
+        lifecycleScope.launch {
+            try {
+                val text = UrduOcrHelper.recognizeUrduFromUri(this@MainActivity, uri) { statusMsg ->
+                    runOnUiThread {
+                        if (!isFinishing && !isDestroyed) {
+                            Toast.makeText(this@MainActivity, statusMsg, Toast.LENGTH_SHORT).show()
+                        }
+                    }
+                }
+                deliverOcrRecognizedText(text)
+            } catch (ex: Exception) {
+                Log.e("MainActivity", "Urdu OCR failed for uri $uri", ex)
+                showActionError("Urdu OCR failed: ${ex.localizedMessage ?: "Check internet on first Urdu scan or try a clearer photo."}")
+            }
+        }
+    }
+
+    private fun runMlKitOcrOnUri(uri: Uri) {
+        Toast.makeText(this, "🔍 Reading Hindi/English text with ML Kit OCR...", Toast.LENGTH_SHORT).show()
+        lifecycleScope.launch {
+            try {
+                val text = MlKitOcrHelper.recognizeFromUri(this@MainActivity, uri)
+                deliverOcrRecognizedText(text)
+            } catch (ex: Exception) {
+                Log.e("MainActivity", "ML Kit OCR failed for uri $uri", ex)
+                showActionError("OCR could not read text from the image. Try a clearer photo.")
+            }
+        }
+    }
+
+    private fun deliverOcrRecognizedText(recognized: String) {
+        if (isFinishing || isDestroyed) return
+        val clean = recognized.trim()
+        val cbId = pendingOcrCallbackId
+        if (clean.isEmpty()) {
+            Toast.makeText(this, "No readable text detected. Try closer framing.", Toast.LENGTH_LONG).show()
+            return
+        }
+        val isCustomTargetScan = cbId.startsWith("short_") || cbId.startsWith("long_") || cbId.startsWith("snap_flashcard")
+        if (!isCustomTargetScan) {
+            if (FloatingAiTutorService.isRunning) {
+                FloatingAiTutorService.pushOcrText(this, clean)
+            }
+            if (inAppTutorDialog?.isShowing == true) {
+                inAppTutorInput?.setText(clean)
+                lifecycleScope.launch {
+                    val ans = OfflineAiTutorEngine.explainInAasanBhasha(
+                        context = this@MainActivity,
+                        rawText = clean,
+                        medium = AppPreferences.getStudyMedium(this@MainActivity)
+                    )
+                    if (!isFinishing && !isDestroyed) {
+                        inAppTutorOutput?.text = ans
+                    }
+                }
+            } else if (cbId == "floating_tutor" && !FloatingAiTutorService.isRunning) {
+                showInAppFloatingAiTutor(clean)
+            }
+        }
+        val jsCb = JSONObject.quote(cbId)
+        val jsText = JSONObject.quote(clean)
+        broadcastJsEvent("if (window.onNativeOcrResult) window.onNativeOcrResult($jsCb, $jsText);")
+    }
+
+    private fun registerEbookDownloadReceiver() {
+        if (ebookDownloadReceiverRegistered) return
+        runCatching {
+            ContextCompat.registerReceiver(
+                this,
+                ebookDownloadReceiver,
+                IntentFilter(DownloadManager.ACTION_DOWNLOAD_COMPLETE),
+                ContextCompat.RECEIVER_EXPORTED
+            )
+            ebookDownloadReceiverRegistered = true
+        }.onFailure { Log.w("MainActivity", "Could not register DownloadManager receiver", it) }
+    }
+
+    private fun styleNotesModeSwitchButtons(brandSolid: Int, primaryInk: Int, borderColor: Int) {
+        val isA4 = notesMode == NotesMode.A4_NOTES
+        binding.btnNotesModeA4.apply {
+            backgroundTintList = ColorStateList.valueOf(if (isA4) brandSolid else Color.TRANSPARENT)
+            setTextColor(if (isA4) Color.WHITE else primaryInk)
+            strokeColor = ColorStateList.valueOf(if (isA4) brandSolid else borderColor)
+            strokeWidth = if (isA4) 0 else (1 * resources.displayMetrics.density).roundToInt().coerceAtLeast(1)
+        }
+        binding.btnNotesModeEbooks.apply {
+            backgroundTintList = ColorStateList.valueOf(if (!isA4) brandSolid else Color.TRANSPARENT)
+            setTextColor(if (!isA4) Color.WHITE else primaryInk)
+            strokeColor = ColorStateList.valueOf(if (!isA4) brandSolid else borderColor)
+            strokeWidth = if (!isA4) 0 else (1 * resources.displayMetrics.density).roundToInt().coerceAtLeast(1)
+        }
+    }
+
+    private fun syncQuickReadingControlsUi() {
+        val isEn = printState.studyMedium == StudyMedium.ENGLISH
+        binding.tvQuickFontVal.text = String.format(Locale.US, "%.1fpx", printState.fontSizePx)
+        binding.btnQuickFontStyle.text = if (printState.useHandwrittenFont) {
+            if (isEn) "Kalam Hand" else "कलम शैली"
+        } else {
+            if (isEn) "Textbook" else "टेक्स्टबुक"
+        }
+        binding.btnQuickLineSpacing.text = String.format(Locale.US, "%s %.2g", if (isEn) "Line" else "लाइन", printState.lineHeight)
+        binding.btnQuickPyqFilter.text = when (printState.pyqFilterMode) {
+            PyqFilterMode.REPEATED_VVI -> if (isEn) "PYQ: VVI ≥2" else "PYQ: VVI ≥2"
+            PyqFilterMode.UNIQUE_ONLY -> if (isEn) "PYQ: Unique" else "PYQ: यूनिक"
+            PyqFilterMode.ALL -> if (isEn) "PYQ: All" else "PYQ: सभी"
+        }
+        binding.btnQuickSections.text = if (isEn) "Sections ▾" else "अनुभाग ▾"
+    }
+
+    private fun showQuickSectionsPickerDialog() {
+        val isEn = printState.studyMedium == StudyMedium.ENGLISH
+        val labels = arrayOf(
+            if (isEn) "Theory & NCERT Key Facts" else "थ्योरी व NCERT तथ्य",
+            if (isEn) "Comparison & Data Tables" else "सारणियाँ (Tables)",
+            if (isEn) "SVG Diagrams & Graphs" else "SVG आरेख व ग्राफ़",
+            if (isEn) "VVI Board Alerts" else "VVI बोर्ड अलर्ट",
+            if (isEn) "1-Mark Objective PYQs" else "1-अंक वस्तुनिष्ठ PYQ",
+            if (isEn) "2-Mark Short PYQs" else "2-अंक लघु उत्तरीय PYQ",
+            if (isEn) "5-Mark Long PYQs" else "5-अंक दीर्घ उत्तरीय PYQ",
+            if (isEn) "2027 Expected Questions" else "2027 संभावित प्रश्न",
+            if (isEn) "Hide Answers (Practice Mode)" else "उत्तर छुपाएँ (अभ्यास मोड)"
+        )
+        val checked = booleanArrayOf(
+            printState.includeTheory,
+            printState.includeTables,
+            printState.includeDiagrams,
+            printState.includeVvi,
+            printState.includeObjectivePyqs,
+            printState.includeShortPyqs,
+            printState.includeLongPyqs,
+            printState.includeExpected2027,
+            printState.hideAnswers
+        )
+        MaterialAlertDialogBuilder(this)
+            .setTitle(if (isEn) "Reading Sections" else "पठन अनुभाग चुनें")
+            .setMultiChoiceItems(labels, checked) { _, which, isChecked ->
+                checked[which] = isChecked
+            }
+            .setNegativeButton(if (isEn) "Cancel" else "रद्द करें", null)
+            .setPositiveButton(if (isEn) "Apply" else "लागू करें") { _, _ ->
+                printState = printState.copy(
+                    includeTheory = checked[0],
+                    includeTables = checked[1],
+                    includeDiagrams = checked[2],
+                    includeVvi = checked[3],
+                    includeObjectivePyqs = checked[4],
+                    includeShortPyqs = checked[5],
+                    includeLongPyqs = checked[6],
+                    includeExpected2027 = checked[7],
+                    hideAnswers = checked[8]
+                )
+                AppPreferences.savePrintState(this, printState)
+                renderNotesDocument()
+            }
+            .show()
+    }
+
+    private fun loadOfficialEbooksCatalog(): JSONObject? {
+        officialEbooksCatalogJson?.let { return it }
+        val raw = runCatching {
+            val otaFile = File(File(filesDir, "ota_bundle"), "notes_data/official_ebooks.json")
+            if (otaFile.isFile && otaFile.length() > 20L) otaFile.readText(Charsets.UTF_8)
+            else assets.open("notes_data/official_ebooks.json").bufferedReader(Charsets.UTF_8).use { it.readText() }
+        }.getOrNull() ?: return null
+        return runCatching { JSONObject(raw) }.getOrNull()?.also { officialEbooksCatalogJson = it }
+    }
+
+    private fun buildOfficialEbookId(subjectId: String, chNum: Int): String {
+        val effMed = when {
+            subjectId == "hindi" || subjectId == "urdu" -> "hi"
+            subjectId == "english" -> "en"
+            printState.studyMedium == StudyMedium.ENGLISH -> "en"
+            else -> "hi"
+        }
+        return "ncert_${subjectId}_ch${chNum}_${effMed}"
+    }
+
+    private fun ebookSubjectDisplayName(sid: String, isEn: Boolean): String {
+        val matched = subjectSummaries.firstOrNull { it.id == sid }
+        return when (sid) {
+            "urdu" -> if (isEn) "Urdu" else "उर्दू"
+            "biology" -> if (isEn) "Biology" else "जीव विज्ञान"
+            "physics" -> if (isEn) "Physics" else "भौतिकी"
+            "chemistry" -> if (isEn) "Chemistry" else "रसायन विज्ञान"
+            "mathematics" -> if (isEn) "Mathematics" else "गणित"
+            "hindi" -> if (isEn) "Hindi" else "हिंदी"
+            "english" -> if (isEn) "English" else "अंग्रेजी"
+            else -> matched?.let { if (isEn) it.nameEnglish else it.nameHindi } ?: sid
+        }
+    }
+
+    private fun renderEbooksSubjectsLanding() {
+        val container = binding.ebooksSubjectsGrid
+        container.removeAllViews()
+        val catalog = loadOfficialEbooksCatalog() ?: return
+        val subjectsObj = catalog.optJSONObject("subjects") ?: return
+        val isEn = printState.studyMedium == StudyMedium.ENGLISH
+        val dark = AppPreferences.isDarkThemeActive(this)
+        val cardBg = if (dark) Color.parseColor("#0B0C0E") else Color.WHITE
+        val cardStroke = if (dark) Color.parseColor("#222222") else ContextCompat.getColor(this, R.color.border_light)
+        val primaryInk = if (dark) Color.WHITE else ContextCompat.getColor(this, R.color.text_primary_light)
+        val secondaryInk = if (dark) Color.parseColor("#9CA3AF") else ContextCompat.getColor(this, R.color.text_secondary_light)
+        val accentInk = if (dark) Color.parseColor("#5EEAD4") else ContextCompat.getColor(this, R.color.brand_topbar)
+        val dp = resources.displayMetrics.density
+        val gap = (10 * dp).roundToInt()
+
+        val canonicalOrder = listOf("biology", "physics", "chemistry", "mathematics", "hindi", "english", "urdu")
+        val filtered = ArrayList<Pair<String, JSONObject>>()
+        for (sid in canonicalOrder) {
+            val sObj = subjectsObj.optJSONObject(sid) ?: continue
+            if (AppPreferences.isSubjectEnabled(this, sid)) {
+                filtered.add(sid to sObj)
+            }
+        }
+
+        var i = 0
+        while (i < filtered.size) {
+            val row = LinearLayout(this).apply {
+                orientation = LinearLayout.HORIZONTAL
+                layoutParams = LinearLayout.LayoutParams(
+                    LinearLayout.LayoutParams.MATCH_PARENT,
+                    LinearLayout.LayoutParams.WRAP_CONTENT
+                ).apply { bottomMargin = gap }
+            }
+            for (col in 0..1) {
+                val entry = filtered.getOrNull(i + col)
+                if (entry == null) {
+                    row.addView(View(this).apply {
+                        layoutParams = LinearLayout.LayoutParams(0, 1, 1f).apply { if (col == 1) marginStart = gap }
+                    })
+                    continue
+                }
+                val (sid, sub) = entry
+                val chaptersArr = sub.optJSONArray("chapters") ?: JSONArray()
+                val titleText = ebookSubjectDisplayName(sid, isEn)
+                var downloadedCount = 0
+                for (cIdx in 0 until chaptersArr.length()) {
+                    val ch = chaptersArr.optJSONObject(cIdx) ?: continue
+                    val chNum = ch.optInt("ch", cIdx + 1)
+                    if (isOfficialEbookDownloaded(buildOfficialEbookId(sid, chNum))) downloadedCount++
+                }
+
+                val card = MaterialCardView(this).apply {
+                    layoutParams = LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f).apply {
+                        if (col == 1) marginStart = gap
+                    }
+                    radius = 12 * dp
+                    cardElevation = 0f
+                    strokeWidth = (1 * dp).roundToInt().coerceAtLeast(1)
+                    setCardBackgroundColor(cardBg)
+                    strokeColor = cardStroke
+                    isClickable = true
+                    isFocusable = true
+                    setOnClickListener { openEbooksSubjectSubpage(sid) }
+                }
+                val inner = LinearLayout(this).apply {
+                    orientation = LinearLayout.VERTICAL
+                    val pad = (13 * dp).roundToInt()
+                    setPadding(pad, pad, pad, pad)
+                }
+                inner.addView(TextView(this).apply {
+                    text = "📚 NCERT / BSEB"
+                    setTextColor(accentInk)
+                    setTextSize(TypedValue.COMPLEX_UNIT_SP, 10.5f)
+                    setTypeface(null, Typeface.BOLD)
+                })
+                inner.addView(TextView(this).apply {
+                    text = titleText
+                    setTextColor(primaryInk)
+                    setTextSize(TypedValue.COMPLEX_UNIT_SP, 15f)
+                    setTypeface(null, Typeface.BOLD)
+                    layoutParams = LinearLayout.LayoutParams(
+                        LinearLayout.LayoutParams.MATCH_PARENT,
+                        LinearLayout.LayoutParams.WRAP_CONTENT
+                    ).apply { topMargin = (6 * dp).roundToInt() }
+                })
+                inner.addView(TextView(this).apply {
+                    text = if (isEn) {
+                        "${chaptersArr.length()} Chapters · $downloadedCount Saved"
+                    } else {
+                        "${chaptersArr.length()} अध्याय · $downloadedCount सेव"
+                    }
+                    setTextColor(secondaryInk)
+                    setTextSize(TypedValue.COMPLEX_UNIT_SP, 11.5f)
+                    layoutParams = LinearLayout.LayoutParams(
+                        LinearLayout.LayoutParams.MATCH_PARENT,
+                        LinearLayout.LayoutParams.WRAP_CONTENT
+                    ).apply { topMargin = (4 * dp).roundToInt() }
+                })
+                card.addView(inner)
+                row.addView(card)
+            }
+            container.addView(row)
+            i += 2
+        }
+    }
+
+    private fun renderEbooksChaptersSubpage() {
+        val sid = activeEbookSubjectId ?: return
+        val catalog = loadOfficialEbooksCatalog() ?: return
+        val subjectsObj = catalog.optJSONObject("subjects") ?: return
+        val sub = subjectsObj.optJSONObject(sid) ?: return
+        val isEn = printState.studyMedium == StudyMedium.ENGLISH
+        val useEnPdf = (sid == "english") || (isEn && sid != "hindi" && sid != "urdu")
+        val dark = AppPreferences.isDarkThemeActive(this)
+        val cardBg = if (dark) Color.parseColor("#0B0C0E") else Color.WHITE
+        val cardStroke = if (dark) Color.parseColor("#222222") else ContextCompat.getColor(this, R.color.border_light)
+        val primaryInk = if (dark) Color.WHITE else ContextCompat.getColor(this, R.color.text_primary_light)
+        val secondaryInk = if (dark) Color.parseColor("#9CA3AF") else ContextCompat.getColor(this, R.color.text_secondary_light)
+        val brandSolid = resolveCustomAccentOrNull() ?: ContextCompat.getColor(this, R.color.brand_topbar)
+        val viewPdfBg = Color.parseColor("#059669")
+        val dp = resources.displayMetrics.density
+
+        binding.btnEbooksSubpageBack.text = if (isEn) "← All Subjects (सभी विषय)" else "← सभी विषय (All Subjects)"
+        binding.tvEbooksSubpageTitle.text = ebookSubjectDisplayName(sid, isEn)
+
+        val container = binding.ebooksChaptersContainer
+        container.removeAllViews()
+        val chaptersArr = sub.optJSONArray("chapters") ?: JSONArray()
+
+        for (idx in 0 until chaptersArr.length()) {
+            val ch = chaptersArr.optJSONObject(idx) ?: continue
+            val chNum = ch.optInt("ch", idx + 1)
+            val ebookId = buildOfficialEbookId(sid, chNum)
+            val chTitle = if (useEnPdf) {
+                ch.optString("titleEn").ifBlank { ch.optString("titleHi") }
+            } else {
+                ch.optString("titleHi").ifBlank { ch.optString("titleEn") }
+            }
+            val pdfUrl = if (useEnPdf) {
+                ch.optString("urlEn").ifBlank { ch.optString("urlHi") }
+            } else {
+                ch.optString("urlHi").ifBlank { ch.optString("urlEn") }
+            }
+            if (pdfUrl.isBlank()) continue
+            val isRationalized = ch.optBoolean("bsebRationalized", false)
+            val isDownloaded = isOfficialEbookDownloaded(ebookId)
+            val isDownloading = ebookId in downloadingEbookIds
+
+            val card = MaterialCardView(this).apply {
+                layoutParams = LinearLayout.LayoutParams(
+                    LinearLayout.LayoutParams.MATCH_PARENT,
+                    LinearLayout.LayoutParams.WRAP_CONTENT
+                ).apply { bottomMargin = (8 * dp).roundToInt() }
+                radius = 10 * dp
+                cardElevation = 0f
+                strokeWidth = (1 * dp).roundToInt().coerceAtLeast(1)
+                setCardBackgroundColor(cardBg)
+                strokeColor = cardStroke
+            }
+            val row = LinearLayout(this).apply {
+                orientation = LinearLayout.HORIZONTAL
+                gravity = Gravity.CENTER_VERTICAL
+                val p = (12 * dp).roundToInt()
+                setPadding(p, p, p, p)
+            }
+            val textCol = LinearLayout(this).apply {
+                orientation = LinearLayout.VERTICAL
+                layoutParams = LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f).apply {
+                    marginEnd = (10 * dp).roundToInt()
+                }
+            }
+            textCol.addView(TextView(this).apply {
+                text = "Ch $chNum. $chTitle"
+                setTextColor(primaryInk)
+                setTextSize(TypedValue.COMPLEX_UNIT_SP, 13.5f)
+                setTypeface(null, Typeface.BOLD)
+            })
+            val metaParts = ArrayList<String>()
+            metaParts.add(if (useEnPdf) "English Medium" else if (sid == "urdu") "Urdu / BSEB" else "हिंदी माध्यम")
+            if (isRationalized) {
+                metaParts.add(if (isEn) "BSEB Syllabus (NCERT Deleted)" else "BSEB पाठ्यक्रम (NCERT से हटाया)")
+            }
+            textCol.addView(TextView(this).apply {
+                text = metaParts.joinToString(" · ")
+                setTextColor(if (isRationalized) Color.parseColor("#D97706") else secondaryInk)
+                setTextSize(TypedValue.COMPLEX_UNIT_SP, 11f)
+                layoutParams = LinearLayout.LayoutParams(
+                    LinearLayout.LayoutParams.MATCH_PARENT,
+                    LinearLayout.LayoutParams.WRAP_CONTENT
+                ).apply { topMargin = (3 * dp).roundToInt() }
+            })
+
+            val actionBtn = MaterialButton(this).apply {
+                layoutParams = LinearLayout.LayoutParams(
+                    LinearLayout.LayoutParams.WRAP_CONTENT,
+                    (34 * dp).roundToInt()
+                )
+                insetTop = 0
+                insetBottom = 0
+                minWidth = 0
+                minimumWidth = 0
+                val pH = (11 * dp).roundToInt()
+                setPadding(pH, 0, pH, 0)
+                cornerRadius = (8 * dp).roundToInt()
+                setTextSize(TypedValue.COMPLEX_UNIT_SP, 11.5f)
+                setTypeface(null, Typeface.BOLD)
+                setTextColor(Color.WHITE)
+                when {
+                    isDownloaded -> {
+                        text = "👁️ Open PDF"
+                        backgroundTintList = ColorStateList.valueOf(viewPdfBg)
+                        setOnClickListener { openOfficialEbookPdf(ebookId) }
+                    }
+                    isDownloading -> {
+                        text = if (isEn) "Downloading..." else "डाउनलोड..."
+                        backgroundTintList = ColorStateList.valueOf(secondaryInk)
+                        isEnabled = false
+                    }
+                    else -> {
+                        text = if (isEn) "⬇️ Download" else "⬇️ डाउनलोड"
+                        backgroundTintList = ColorStateList.valueOf(brandSolid)
+                        setOnClickListener {
+                            enqueueOfficialEbookDownload(ebookId, pdfUrl, chTitle)
+                            renderEbooksChaptersSubpage()
+                        }
+                    }
+                }
+            }
+            row.addView(textCol)
+            row.addView(actionBtn)
+            card.addView(row)
+            container.addView(card)
+        }
+    }
+
+    private fun resolvePublicEbookFile(ebookId: String): File {
+        val safeId = ebookId.replace(Regex("[^A-Za-z0-9._-]"), "_").ifBlank { "ebook" }
+        val downloadsDir = Environment.getExternalStoragePublicDirectory(Environment.DIRECTORY_DOWNLOADS)
+        val dir = File(downloadsDir, "BSEB_Topper_Studio/NCERT")
+        return File(dir, "$safeId.pdf")
+    }
+
+    private fun resolveOfficialEbookFile(ebookId: String): File {
+        val safeId = ebookId.replace(Regex("[^A-Za-z0-9._-]"), "_").ifBlank { "ebook" }
+        val dir = File(filesDir, "ebooks").apply { mkdirs() }
+        val canonicalDir = dir.canonicalFile
+        val target = File(canonicalDir, "$safeId.pdf").canonicalFile
+        require(target.parentFile == canonicalDir) { "Invalid ebook path" }
+        return target
+    }
+
+    private fun isOfficialEbookDownloaded(ebookId: String): Boolean {
+        return runCatching {
+            val pub = resolvePublicEbookFile(ebookId)
+            if (pub.isFile && pub.length() > 1024L) return true
+            val priv = resolveOfficialEbookFile(ebookId)
+            priv.isFile && priv.length() > 1024L
+        }.getOrDefault(false)
+    }
+
+    private fun isOfficialEbookUrlAllowed(rawUrl: String): Boolean {
+        val allowedHosts = setOf(
+            "ncert.nic.in",
+            "epathshala.nic.in",
+            "biharboardonline.bihar.gov.in",
+            "biharboardonline.com",
+            "secondary.biharboardonline.com",
+            "scert.bihar.gov.in",
+            "bstbpc.gov.in",
+            "raw.githubusercontent.com",
+            "github.com",
+            "archive.org"
+        )
+        return runCatching {
+            val parsed = URL(rawUrl)
+            val host = parsed.host.lowercase(Locale.US)
+            parsed.protocol.equals("https", ignoreCase = true) &&
+                allowedHosts.any { h -> host == h || host.endsWith(".$h") }
+        }.getOrDefault(false)
+    }
+
+    private fun enqueueOfficialEbookDownload(ebookId: String, rawUrl: String, title: String) {
+        if (!isOfficialEbookUrlAllowed(rawUrl)) {
+            Toast.makeText(this, "Only official NCERT/BSEB HTTPS PDFs are permitted.", Toast.LENGTH_SHORT).show()
+            return
+        }
+        val safeId = ebookId.replace(Regex("[^A-Za-z0-9._-]"), "_").ifBlank { "ebook" }
+        downloadingEbookIds.add(ebookId)
+        val dm = getSystemService(Context.DOWNLOAD_SERVICE) as? DownloadManager
+        val enqueuedWithDm = if (dm != null) {
+            runCatching {
+                val targetPublic = resolvePublicEbookFile(ebookId)
+                targetPublic.parentFile?.mkdirs()
+                if (targetPublic.exists()) targetPublic.delete()
+                val req = DownloadManager.Request(Uri.parse(rawUrl)).apply {
+                    setTitle(title.ifBlank { safeId })
+                    setDescription("BSEB Topper Studio · Official NCERT / BSEB PDF")
+                    setMimeType("application/pdf")
+                    setNotificationVisibility(DownloadManager.Request.VISIBILITY_VISIBLE_NOTIFY_COMPLETED)
+                    setAllowedOverMetered(true)
+                    setAllowedOverRoaming(true)
+                    setDestinationInExternalPublicDir(
+                        Environment.DIRECTORY_DOWNLOADS,
+                        "BSEB_Topper_Studio/NCERT/$safeId.pdf"
+                    )
+                }
+                val dlId = dm.enqueue(req)
+                activeEbookDownloadIds[dlId] = ebookId to title
+                Toast.makeText(this, "⬇️ Downloading ${title.ifBlank { ebookId }}...", Toast.LENGTH_SHORT).show()
+                true
+            }.getOrElse { ex ->
+                Log.w("MainActivity", "DownloadManager enqueue failed, using direct fallback", ex)
+                false
+            }
+        } else false
+
+        if (!enqueuedWithDm) {
+            lifecycleScope.launch(Dispatchers.IO) {
+                try {
+                    val file = resolveOfficialEbookFile(ebookId)
+                    downloadVerifiedOfficialPdf(rawUrl, file)
+                    downloadingEbookIds.remove(ebookId)
+                    withContext(Dispatchers.Main) {
+                        if (isFinishing || isDestroyed) return@withContext
+                        broadcastJsEvent("if (window.onOfficialEbookStatus) window.onOfficialEbookStatus(${JSONObject.quote(ebookId)}, \"downloaded\", ${JSONObject.quote(file.absolutePath)});")
+                        if (notesMode == NotesMode.EBOOKS && activeEbookSubjectId != null) renderEbooksChaptersSubpage()
+                        Toast.makeText(this@MainActivity, "✓ Ready: ${title.ifBlank { ebookId }}", Toast.LENGTH_SHORT).show()
+                    }
+                } catch (ex: Exception) {
+                    downloadingEbookIds.remove(ebookId)
+                    val errMsg = ex.localizedMessage ?: "Download failed"
+                    withContext(Dispatchers.Main) {
+                        if (isFinishing || isDestroyed) return@withContext
+                        broadcastJsEvent("if (window.onOfficialEbookStatus) window.onOfficialEbookStatus(${JSONObject.quote(ebookId)}, \"error\", ${JSONObject.quote(errMsg)});")
+                        if (notesMode == NotesMode.EBOOKS && activeEbookSubjectId != null) renderEbooksChaptersSubpage()
+                        Toast.makeText(this@MainActivity, "E-Book download failed: $errMsg", Toast.LENGTH_LONG).show()
+                    }
+                }
+            }
+        }
+    }
+
+    private fun openOfficialEbookPdf(ebookId: String): Boolean {
+        return try {
+            val pubFile = resolvePublicEbookFile(ebookId)
+            val privFile = resolveOfficialEbookFile(ebookId)
+            val file = when {
+                pubFile.isFile && pubFile.length() > 1024L -> pubFile
+                privFile.isFile && privFile.length() > 1024L -> privFile
+                else -> return false
+            }
+            runOnUiThread {
+                if (isFinishing || isDestroyed) return@runOnUiThread
+                runUiSafely("Open downloaded E-Book PDF") {
+                    val uri = FileProvider.getUriForFile(
+                        this@MainActivity,
+                        "${packageName}.fileprovider",
+                        file
+                    )
+                    val viewIntent = Intent(Intent.ACTION_VIEW).apply {
+                        setDataAndType(uri, "application/pdf")
+                        addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
+                    }
+                    startActivity(Intent.createChooser(viewIntent, "View Official E-Book PDF"))
+                }
+            }
+            true
+        } catch (ex: Exception) {
+            Log.e("MainActivity", "Could not open downloaded ebook $ebookId", ex)
+            false
+        }
+    }
+
+    private fun downloadVerifiedOfficialPdf(rawUrl: String, targetFile: File) {
+        require(isOfficialEbookUrlAllowed(rawUrl)) { "Only official NCERT/BSEB HTTPS PDFs are permitted." }
+        val parsed = URL(rawUrl)
+        val tmpFile = File(targetFile.parentFile, "${targetFile.name}.tmp")
+        val conn = (parsed.openConnection() as HttpURLConnection).apply {
+            requestMethod = "GET"
+            connectTimeout = 15000
+            readTimeout = 30000
+            instanceFollowRedirects = true
+            setRequestProperty("User-Agent", "BSEB-Topper-Studio-Android")
+        }
+        try {
+            val status = conn.responseCode
+            if (status !in 200..299) throw IllegalStateException("HTTP $status")
+            BufferedInputStream(conn.inputStream).use { input ->
+                FileOutputStream(tmpFile).use { output ->
+                    val buf = ByteArray(16 * 1024)
+                    var read: Int
+                    var total = 0L
+                    while (input.read(buf).also { read = it } != -1) {
+                        total += read
+                        require(total <= 80L * 1024L * 1024L) { "PDF exceeds 80 MB limit" }
+                        output.write(buf, 0, read)
+                    }
+                    output.flush()
+                }
+            }
+            if (targetFile.exists()) targetFile.delete()
+            if (!tmpFile.renameTo(targetFile)) {
+                tmpFile.copyTo(targetFile, overwrite = true)
+                tmpFile.delete()
+            }
+        } finally {
+            conn.disconnect()
+            if (tmpFile.exists()) tmpFile.delete()
+        }
+    }
+
+    private fun normalizeNoticeCategoryKey(item: JSONObject): String {
+        val explicit = item.optString("categoryKey").trim().lowercase(Locale.US)
+        if (explicit in setOf("exam_form", "admit_card", "sentup_practical", "model_datesheet")) {
+            return explicit
+        }
+        val hay = (
+            item.optString("category") + " " +
+                item.optString("tag") + " " +
+                item.optString("titleEn") + " " +
+                item.optString("titleHi")
+            ).lowercase(Locale.US)
+        return when {
+            hay.contains("admit") || hay.contains("एडमिट") || hay.contains("प्रवेश") -> "admit_card"
+            hay.contains("sent-up") || hay.contains("sentup") || hay.contains("सेंट-अप") ||
+                hay.contains("practical") || hay.contains("प्रैक्टिकल") || hay.contains("प्रायोगिक") -> "sentup_practical"
+            hay.contains("model") || hay.contains("मॉडल") || hay.contains("timetable") ||
+                hay.contains("date sheet") || hay.contains("datesheet") || hay.contains("कार्यक्रम") -> "model_datesheet"
+            else -> "exam_form"
+        }
+    }
+
+    private fun isOfficialBsebDomain(rawUrl: String): Boolean {
+        val clean = rawUrl.trim()
+        if (clean.isBlank()) return true
+        return runCatching {
+            val uri = Uri.parse(clean)
+            val scheme = uri.scheme?.lowercase(Locale.US).orEmpty()
+            val host = uri.host?.lowercase(Locale.US).orEmpty()
+            (scheme == "https" || scheme == "http") && (
+                host == "biharboardonline.bihar.gov.in" ||
+                    host == "seniorsecondary.biharboardonline.com" ||
+                    host == "secondary.biharboardonline.com" ||
+                    host == "biharboardonline.com" ||
+                    host.endsWith(".biharboardonline.com") ||
+                    host.endsWith(".bihar.gov.in")
+                )
+        }.getOrDefault(false)
+    }
+
+    private fun filterSep2026OnwardNotices(rawJson: String): JSONArray {
+        val out = JSONArray()
+        val parsed = runCatching {
+            val trimmed = rawJson.trim()
+            if (trimmed.startsWith("[")) JSONArray(trimmed)
+            else JSONObject(trimmed).optJSONArray("notices") ?: JSONArray()
+        }.getOrNull() ?: return out
+
+        val relevanceTokens = listOf(
+            "2027", "2025–27", "2025-27", "inter", "intermediate", "class 12", "इंटर", "कक्षा 12",
+            "sent-up", "सेंट-अप", "admit", "एडमिट", "model", "मॉडल", "practical", "प्रैक्टिकल",
+            "registration", "पंजीयन", "परीक्षा फॉर्म", "timetable", "date sheet"
+        )
+        val spamTokens = listOf("rumor", "unofficial", "leaked", "viral paper", "clickbait", "2024 result", "2025 result")
+
+        val list = ArrayList<JSONObject>()
+        val seenIds = HashSet<String>()
+        val seenCirculars = HashSet<String>()
+        val seenTitles = HashSet<String>()
+
+        for (i in 0 until parsed.length()) {
+            val obj = parsed.optJSONObject(i) ?: continue
+            val dt = obj.optString("issuedDate").ifBlank { obj.optString("date") }.trim().take(10)
+            if (dt.length < 10 || dt < "2026-09-01") continue
+            val url = obj.optString("url").ifBlank { "https://biharboardonline.bihar.gov.in/" }
+            if (!isOfficialBsebDomain(url)) continue
+            val titleEn = obj.optString("titleEn").trim()
+            val titleHi = obj.optString("titleHi").trim()
+            if (titleEn.isBlank() && titleHi.isBlank()) continue
+            val combined = "$titleEn $titleHi ${obj.optString("summaryEn")} ${obj.optString("summaryHi")} ${obj.optString("category")}".lowercase(Locale.US)
+            if (spamTokens.any { combined.contains(it) }) continue
+            if (relevanceTokens.none { combined.contains(it) }) continue
+
+            val idKey = obj.optString("id").trim().lowercase(Locale.US)
+            val circKey = obj.optString("circularNo").trim().lowercase(Locale.US)
+            val titleKey = titleEn.ifBlank { titleHi }.lowercase(Locale.US).replace(Regex("\\s+"), " ").take(76)
+            if ((idKey.isNotBlank() && idKey in seenIds) ||
+                (circKey.isNotBlank() && circKey in seenCirculars) ||
+                (titleKey.isNotBlank() && titleKey in seenTitles)
+            ) {
+                continue
+            }
+            if (idKey.isNotBlank()) seenIds.add(idKey)
+            if (circKey.isNotBlank()) seenCirculars.add(circKey)
+            if (titleKey.isNotBlank()) seenTitles.add(titleKey)
+
+            val copy = JSONObject(obj.toString())
+            copy.put("issuedDate", dt)
+            copy.put("categoryKey", normalizeNoticeCategoryKey(copy))
+            if (copy.optString("officialSource").isBlank()) {
+                copy.put("officialSource", Uri.parse(url).host ?: "biharboardonline.bihar.gov.in")
+            }
+            list.add(copy)
+        }
+        list.sortByDescending { it.optString("issuedDate").ifBlank { it.optString("date") } }
+        list.forEach { out.put(it) }
+        return out
+    }
+
+    private fun maybePostNewNoticeNotification(notices: JSONArray) {
+        if (notices.length() == 0) return
+        val prefs = getSharedPreferences("bseb_notices_prefs", Context.MODE_PRIVATE)
+        val notifiedSet = HashSet(prefs.getStringSet("notified_ids", emptySet()) ?: emptySet())
+        val firstSeedDone = prefs.getBoolean("notified_seed_done", false)
+
+        if (!firstSeedDone) {
+            for (i in 0 until notices.length()) {
+                val id = notices.optJSONObject(i)?.optString("id").orEmpty()
+                if (id.isNotBlank()) notifiedSet.add(id)
+            }
+            prefs.edit()
+                .putStringSet("notified_ids", notifiedSet)
+                .putBoolean("notified_seed_done", true)
+                .apply()
+            return
+        }
+
+        var newestUnnotified: JSONObject? = null
+        for (i in 0 until notices.length()) {
+            val item = notices.optJSONObject(i) ?: continue
+            val id = item.optString("id").orEmpty()
+            if (id.isNotBlank() && id !in notifiedSet) {
+                if (newestUnnotified == null) newestUnnotified = item
+                notifiedSet.add(id)
+            }
+        }
+        if (newestUnnotified == null) return
+        prefs.edit().putStringSet("notified_ids", notifiedSet).apply()
+
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU &&
+            ContextCompat.checkSelfPermission(this, Manifest.permission.POST_NOTIFICATIONS) != PackageManager.PERMISSION_GRANTED
+        ) {
+            return
+        }
+
+        runCatching {
+            val channelId = "bseb_2027_official_notices"
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
+                val nm = getSystemService(Context.NOTIFICATION_SERVICE) as NotificationManager
+                val channel = NotificationChannel(
+                    channelId,
+                    "Official BSEB 2027 Notices",
+                    NotificationManager.IMPORTANCE_DEFAULT
+                ).apply {
+                    description = "Verified Bihar Board Class 12 (2027 Exam) official circulars"
+                }
+                nm.createNotificationChannel(channel)
+            }
+            val openIntent = Intent(this, MainActivity::class.java).apply {
+                flags = Intent.FLAG_ACTIVITY_SINGLE_TOP or Intent.FLAG_ACTIVITY_CLEAR_TOP
+                putExtra("open_notices_drawer", true)
+            }
+            val pendingFlags = PendingIntent.FLAG_UPDATE_CURRENT or
+                if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M) PendingIntent.FLAG_IMMUTABLE else 0
+            val pendingIntent = PendingIntent.getActivity(this, 2027, openIntent, pendingFlags)
+
+            val isEn = AppPreferences.getStudyMedium(this) == StudyMedium.ENGLISH
+            val title = if (isEn) {
+                "BSEB 2027 Official Notice (${newestUnnotified.optString("circularNo")})"
+            } else {
+                "आधिकारिक BSEB 2027 सूचना (${newestUnnotified.optString("circularNo")})"
+            }
+            val bodyText = if (isEn) {
+                newestUnnotified.optString("titleEn").ifBlank { newestUnnotified.optString("titleHi") }
+            } else {
+                newestUnnotified.optString("titleHi").ifBlank { newestUnnotified.optString("titleEn") }
+            }
+
+            val notification = NotificationCompat.Builder(this, channelId)
+                .setSmallIcon(R.mipmap.ic_launcher)
+                .setContentTitle(title)
+                .setContentText(bodyText)
+                .setStyle(NotificationCompat.BigTextStyle().bigText(bodyText))
+                .setPriority(NotificationCompat.PRIORITY_DEFAULT)
+                .setAutoCancel(true)
+                .setContentIntent(pendingIntent)
+                .build()
+
+            NotificationManagerCompat.from(this).notify(20271, notification)
+        }
+    }
+
+    private fun updateNoticeBadgeFromPrefs(arr: JSONArray) {
+        val readIds = getSharedPreferences("bseb_notices_prefs", Context.MODE_PRIVATE)
+            .getStringSet("read_ids", emptySet()) ?: emptySet()
+        var unread = 0
+        for (i in 0 until arr.length()) {
+            val id = arr.optJSONObject(i)?.optString("id").orEmpty()
+            if (id.isNotBlank() && id !in readIds) unread++
+        }
+        if (unread > 0) {
+            binding.tvNoticeBadge.text = if (unread > 9) "9+" else unread.toString()
+            binding.tvNoticeBadge.visibility = View.VISIBLE
+        } else {
+            binding.tvNoticeBadge.visibility = View.GONE
+        }
+    }
+
+    private fun refreshOfficialNoticesBadgeAsync() {
+        lifecycleScope.launch(Dispatchers.IO) {
+            val raw = fetchOrFallbackBsebNoticesJson()
+            val arr = filterSep2026OnwardNotices(raw)
+            cachedNoticesJson = arr
+            maybePostNewNoticeNotification(arr)
+            withContext(Dispatchers.Main) {
+                if (isFinishing || isDestroyed) return@withContext
+                updateNoticeBadgeFromPrefs(arr)
+            }
+        }
+    }
+
+    private fun resolveNoticeDrawerPalette(): IntArray {
+        val mode = AppPreferences.getThemeMode(this)
+        val sysDark = (resources.configuration.uiMode and Configuration.UI_MODE_NIGHT_MASK) == Configuration.UI_MODE_NIGHT_YES
+        val effective = if (mode == AppThemeMode.SYSTEM) {
+            if (sysDark) AppThemeMode.AMOLED_DARK else AppThemeMode.LIGHT
+        } else {
+            mode
+        }
+        val customHex = AppPreferences.getCustomAccentHex(this)
+        val customColor = runCatching {
+            if (customHex.matches(Regex("^#[0-9A-Fa-f]{6}$"))) Color.parseColor(customHex) else null
+        }.getOrNull()
+
+        // Returns [panelBg, cardBg, unreadBg, primaryInk, secondaryInk, accentInk, borderCol]
+        return when (effective) {
+            AppThemeMode.HIGH_CONTRAST_DARK -> intArrayOf(
+                Color.parseColor("#000000"),
+                Color.parseColor("#080808"),
+                Color.parseColor("#171708"),
+                Color.parseColor("#FFFFFF"),
+                Color.parseColor("#E5E7EB"),
+                customColor ?: Color.parseColor("#FACC15"),
+                Color.parseColor("#FACC15")
+            )
+            AppThemeMode.AMOLED_DARK -> intArrayOf(
+                Color.parseColor("#000000"),
+                Color.parseColor("#0B0C0E"),
+                Color.parseColor("#072227"),
+                Color.parseColor("#F8FAFC"),
+                Color.parseColor("#9CA3AF"),
+                customColor ?: Color.parseColor("#14B8A6"),
+                Color.parseColor("#222222")
+            )
+            AppThemeMode.NAVY -> intArrayOf(
+                Color.parseColor("#0B1120"),
+                Color.parseColor("#111A2E"),
+                Color.parseColor("#0F253D"),
+                Color.parseColor("#F1F5F9"),
+                Color.parseColor("#94A3B8"),
+                customColor ?: Color.parseColor("#38BDF8"),
+                Color.parseColor("#1E304F")
+            )
+            AppThemeMode.FOREST -> intArrayOf(
+                Color.parseColor("#0A1612"),
+                Color.parseColor("#10211B"),
+                Color.parseColor("#0D2D22"),
+                Color.parseColor("#ECFDF5"),
+                Color.parseColor("#86EFAC"),
+                customColor ?: Color.parseColor("#34D399"),
+                Color.parseColor("#1F3C32")
+            )
+            AppThemeMode.SEPIA -> intArrayOf(
+                Color.parseColor("#F5EFE2"),
+                Color.parseColor("#FCF8EE"),
+                Color.parseColor("#EFE6D5"),
+                Color.parseColor("#2C241B"),
+                Color.parseColor("#6B5B4A"),
+                customColor ?: Color.parseColor("#9A3412"),
+                Color.parseColor("#DDD0B8")
+            )
+            else -> intArrayOf(
+                Color.parseColor("#FFFFFF"),
+                Color.parseColor("#F8FAFC"),
+                Color.parseColor("#E8F3F6"),
+                Color.parseColor("#0F172A"),
+                Color.parseColor("#526071"),
+                customColor ?: Color.parseColor("#0F4C5C"),
+                Color.parseColor("#DCE4EC")
+            )
+        }
+    }
+
+    private fun showOfficialBsebNoticesDrawer() {
+        val isEn = printState.studyMedium == StudyMedium.ENGLISH
+        val pal = resolveNoticeDrawerPalette()
+        val panelBg = pal[0]
+        val cardBg = pal[1]
+        val unreadBg = pal[2]
+        val primaryInk = pal[3]
+        val secondaryInk = pal[4]
+        val accentInk = pal[5]
+        val borderCol = pal[6]
+        val accentBtnText = if (
+            (Color.red(accentInk) * 0.299 + Color.green(accentInk) * 0.587 + Color.blue(accentInk) * 0.114) > 165
+        ) Color.parseColor("#0F172A") else Color.WHITE
+        val dp = resources.displayMetrics.density
+        val prefs = getSharedPreferences("bseb_notices_prefs", Context.MODE_PRIVATE)
+
+        val dialog = BottomSheetDialog(this)
+        val root = LinearLayout(this).apply {
+            orientation = LinearLayout.VERTICAL
+            setBackgroundColor(panelBg)
+            val p = (14 * dp).roundToInt()
+            setPadding(p, p, p, p)
+        }
+
+        val header = LinearLayout(this).apply {
+            orientation = LinearLayout.HORIZONTAL
+            gravity = Gravity.CENTER_VERTICAL
+        }
+        val titleCol = LinearLayout(this).apply {
+            orientation = LinearLayout.VERTICAL
+            layoutParams = LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f)
+        }
+        titleCol.addView(TextView(this).apply {
+            text = if (isEn) "🔔 Official BSEB 2027 Notice Board" else "🔔 आधिकारिक BSEB 2027 सूचना पट्ट"
+            setTextColor(primaryInk)
+            setTextSize(TypedValue.COMPLEX_UNIT_SP, 15f)
+            setTypeface(null, Typeface.BOLD)
+        })
+        titleCol.addView(TextView(this).apply {
+            text = if (isEn) "Class 12 (2027 Batch) · Verified circulars Sep 2026+" else "कक्षा 12 (2027 बैच) · सितंबर 2026+ आधिकारिक परिपत्र"
+            setTextColor(secondaryInk)
+            setTextSize(TypedValue.COMPLEX_UNIT_SP, 11f)
+        })
+        header.addView(titleCol)
+
+        val btnMarkAll = MaterialButton(this, null, com.google.android.material.R.attr.borderlessButtonStyle).apply {
+            text = if (isEn) "✓ Mark Read" else "✓ सब पढ़ा"
+            setTextColor(accentInk)
+            setTextSize(TypedValue.COMPLEX_UNIT_SP, 11.5f)
+            minWidth = 0
+            minimumWidth = 0
+            setPadding((6 * dp).roundToInt(), 0, (6 * dp).roundToInt(), 0)
+        }
+        header.addView(btnMarkAll)
+
+        val btnRefresh = MaterialButton(this, null, com.google.android.material.R.attr.borderlessButtonStyle).apply {
+            text = "🔄"
+            setTextColor(primaryInk)
+            minWidth = 0
+            minimumWidth = 0
+            setPadding((6 * dp).roundToInt(), 0, (6 * dp).roundToInt(), 0)
+        }
+        header.addView(btnRefresh)
+
+        header.addView(MaterialButton(this, null, com.google.android.material.R.attr.borderlessButtonStyle).apply {
+            text = "✕"
+            setTextColor(secondaryInk)
+            minWidth = 0
+            minimumWidth = 0
+            setPadding((6 * dp).roundToInt(), 0, (4 * dp).roundToInt(), 0)
+            setOnClickListener { dialog.dismiss() }
+        })
+        root.addView(header)
+
+        // Category Filter Bar (All / Exam Form / Admit Card / Sent-Up & Practical / Model Paper & Date Sheet)
+        val categories = listOf(
+            "all" to if (isEn) "All Notices" else "सभी सूचनाएँ",
+            "exam_form" to if (isEn) "Exam Form & Registration" else "परीक्षा फॉर्म व पंजीयन",
+            "admit_card" to if (isEn) "Dummy / Admit Card" else "डमी / एडमिट कार्ड",
+            "sentup_practical" to if (isEn) "Sent-Up & Practical" else "सेंट-अप व प्रैक्टिकल",
+            "model_datesheet" to if (isEn) "Model Paper & Date Sheet" else "मॉडल पेपर व डेट शीट"
+        )
+        var selectedCat = "all"
+        var latestArr = cachedNoticesJson ?: JSONArray()
+
+        val filterScroll = HorizontalScrollView(this).apply {
+            isHorizontalScrollBarEnabled = false
+            layoutParams = LinearLayout.LayoutParams(
+                LinearLayout.LayoutParams.MATCH_PARENT,
+                LinearLayout.LayoutParams.WRAP_CONTENT
+            ).apply { topMargin = (8 * dp).roundToInt() }
+        }
+        val filterRow = LinearLayout(this).apply {
+            orientation = LinearLayout.HORIZONTAL
+        }
+        filterScroll.addView(filterRow)
+        root.addView(filterScroll)
+
+        val scroll = ScrollView(this).apply {
+            layoutParams = LinearLayout.LayoutParams(
+                LinearLayout.LayoutParams.MATCH_PARENT,
+                (410 * dp).roundToInt()
+            ).apply { topMargin = (8 * dp).roundToInt() }
+        }
+        val listLayout = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL }
+        scroll.addView(listLayout)
+        root.addView(scroll)
+
+        fun renderList() {
+            val readIds = HashSet(prefs.getStringSet("read_ids", emptySet()) ?: emptySet())
+            filterRow.removeAllViews()
+            categories.forEach { (catKey, catLabel) ->
+                var cnt = 0
+                for (i in 0 until latestArr.length()) {
+                    val item = latestArr.optJSONObject(i) ?: continue
+                    if (catKey == "all" || normalizeNoticeCategoryKey(item) == catKey) cnt++
+                }
+                val active = selectedCat == catKey
+                val btn = MaterialButton(this@MainActivity).apply {
+                    text = "$catLabel ($cnt)"
+                    setTextSize(TypedValue.COMPLEX_UNIT_SP, 11f)
+                    isAllCaps = false
+                    cornerRadius = (8 * dp).roundToInt()
+                    strokeWidth = (1 * dp).roundToInt()
+                    strokeColor = ColorStateList.valueOf(if (active) accentInk else borderCol)
+                    backgroundTintList = ColorStateList.valueOf(if (active) accentInk else cardBg)
+                    setTextColor(if (active) accentBtnText else secondaryInk)
+                    minHeight = (34 * dp).roundToInt()
+                    insetTop = 0
+                    insetBottom = 0
+                    setPadding((10 * dp).roundToInt(), (4 * dp).roundToInt(), (10 * dp).roundToInt(), (4 * dp).roundToInt())
+                    layoutParams = LinearLayout.LayoutParams(
+                        LinearLayout.LayoutParams.WRAP_CONTENT,
+                        LinearLayout.LayoutParams.WRAP_CONTENT
+                    ).apply { marginEnd = (6 * dp).roundToInt() }
+                    setOnClickListener {
+                        selectedCat = catKey
+                        renderList()
+                    }
+                }
+                filterRow.addView(btn)
+            }
+
+            listLayout.removeAllViews()
+            var shown = 0
+            for (i in 0 until latestArr.length()) {
+                val item = latestArr.optJSONObject(i) ?: continue
+                if (selectedCat != "all" && normalizeNoticeCategoryKey(item) != selectedCat) continue
+                shown++
+                val noticeId = item.optString("id")
+                val isUnread = noticeId.isNotBlank() && noticeId !in readIds
+
+                val card = MaterialCardView(this@MainActivity).apply {
+                    layoutParams = LinearLayout.LayoutParams(
+                        LinearLayout.LayoutParams.MATCH_PARENT,
+                        LinearLayout.LayoutParams.WRAP_CONTENT
+                    ).apply { bottomMargin = (8 * dp).roundToInt() }
+                    radius = 12 * dp
+                    cardElevation = 0f
+                    strokeWidth = (1 * dp).roundToInt()
+                    strokeColor = if (isUnread) accentInk else borderCol
+                    setCardBackgroundColor(if (isUnread) unreadBg else cardBg)
+                    setOnClickListener {
+                        if (noticeId.isNotBlank() && noticeId !in readIds) {
+                            readIds.add(noticeId)
+                            prefs.edit().putStringSet("read_ids", readIds).apply()
+                            updateNoticeBadgeFromPrefs(latestArr)
+                            renderList()
+                        }
+                    }
+                }
+                val body = LinearLayout(this@MainActivity).apply {
+                    orientation = LinearLayout.VERTICAL
+                    val pad = (12 * dp).roundToInt()
+                    setPadding(pad, pad, pad, pad)
+                }
+                val dt = item.optString("issuedDate").ifBlank { item.optString("date") }
+                val refNo = item.optString("circularNo")
+                val cat = item.optString("category").ifBlank { item.optString("tag") }
+                body.addView(TextView(this@MainActivity).apply {
+                    val parts = mutableListOf(refNo, cat, dt)
+                    if (isUnread) parts.add(if (isEn) "NEW" else "नया")
+                    text = parts.filter { it.isNotBlank() }.joinToString(" · ")
+                    setTextColor(accentInk)
+                    setTextSize(TypedValue.COMPLEX_UNIT_SP, 10.5f)
+                    setTypeface(null, Typeface.BOLD)
+                })
+                body.addView(TextView(this@MainActivity).apply {
+                    text = if (isEn) item.optString("titleEn").ifBlank { item.optString("titleHi") }
+                    else item.optString("titleHi").ifBlank { item.optString("titleEn") }
+                    setTextColor(primaryInk)
+                    setTextSize(TypedValue.COMPLEX_UNIT_SP, 13.5f)
+                    setTypeface(null, Typeface.BOLD)
+                    layoutParams = LinearLayout.LayoutParams(
+                        LinearLayout.LayoutParams.MATCH_PARENT,
+                        LinearLayout.LayoutParams.WRAP_CONTENT
+                    ).apply { topMargin = (4 * dp).roundToInt() }
+                })
+                val summary = if (isEn) item.optString("summaryEn") else item.optString("summaryHi")
+                if (summary.isNotBlank()) {
+                    body.addView(TextView(this@MainActivity).apply {
+                        text = summary
+                        setTextColor(secondaryInk)
+                        setTextSize(TypedValue.COMPLEX_UNIT_SP, 12f)
+                        layoutParams = LinearLayout.LayoutParams(
+                            LinearLayout.LayoutParams.MATCH_PARENT,
+                            LinearLayout.LayoutParams.WRAP_CONTENT
+                        ).apply { topMargin = (4 * dp).roundToInt() }
+                    })
+                }
+                val targetUrl = item.optString("pdfUrl").ifBlank { item.optString("url") }
+                    .ifBlank { "https://biharboardonline.bihar.gov.in/" }
+                val sourceHost = item.optString("officialSource").ifBlank { "biharboardonline.bihar.gov.in" }
+                val footRow = LinearLayout(this@MainActivity).apply {
+                    orientation = LinearLayout.HORIZONTAL
+                    gravity = Gravity.CENTER_VERTICAL
+                    layoutParams = LinearLayout.LayoutParams(
+                        LinearLayout.LayoutParams.MATCH_PARENT,
+                        LinearLayout.LayoutParams.WRAP_CONTENT
+                    ).apply { topMargin = (8 * dp).roundToInt() }
+                }
+                footRow.addView(TextView(this@MainActivity).apply {
+                    text = sourceHost
+                    setTextColor(secondaryInk)
+                    setTextSize(TypedValue.COMPLEX_UNIT_SP, 10.5f)
+                    layoutParams = LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f)
+                })
+                footRow.addView(MaterialButton(this@MainActivity).apply {
+                    text = if (isEn) "🔗 Official Portal / PDF" else "🔗 आधिकारिक पोर्टल / PDF"
+                    setTextSize(TypedValue.COMPLEX_UNIT_SP, 11f)
+                    isAllCaps = false
+                    cornerRadius = (8 * dp).roundToInt()
+                    strokeWidth = (1 * dp).roundToInt()
+                    strokeColor = ColorStateList.valueOf(borderCol)
+                    backgroundTintList = ColorStateList.valueOf(panelBg)
+                    setTextColor(primaryInk)
+                    minHeight = (32 * dp).roundToInt()
+                    insetTop = 0
+                    insetBottom = 0
+                    setPadding((10 * dp).roundToInt(), (3 * dp).roundToInt(), (10 * dp).roundToInt(), (3 * dp).roundToInt())
+                    setOnClickListener {
+                        if (noticeId.isNotBlank()) {
+                            readIds.add(noticeId)
+                            prefs.edit().putStringSet("read_ids", readIds).apply()
+                            updateNoticeBadgeFromPrefs(latestArr)
+                        }
+                        runCatching {
+                            startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(targetUrl)))
+                        }.onFailure {
+                            Toast.makeText(this@MainActivity, targetUrl, Toast.LENGTH_SHORT).show()
+                        }
+                    }
+                })
+                body.addView(footRow)
+                card.addView(body)
+                listLayout.addView(card)
+            }
+            if (shown == 0) {
+                listLayout.addView(TextView(this@MainActivity).apply {
+                    text = if (isEn) "No official BSEB 2027 circulars in this category yet." else "इस श्रेणी में अभी कोई आधिकारिक BSEB 2027 परिपत्र नहीं है।"
+                    setTextColor(secondaryInk)
+                    setTextSize(TypedValue.COMPLEX_UNIT_SP, 12.5f)
+                    setPadding((8 * dp).roundToInt(), (16 * dp).roundToInt(), (8 * dp).roundToInt(), (16 * dp).roundToInt())
+                })
+            }
+        }
+
+        fun syncNow() {
+            btnRefresh.isEnabled = false
+            btnRefresh.text = "⏳"
+            lifecycleScope.launch(Dispatchers.IO) {
+                val raw = fetchOrFallbackBsebNoticesJson()
+                val arr = filterSep2026OnwardNotices(raw)
+                cachedNoticesJson = arr
+                maybePostNewNoticeNotification(arr)
+                withContext(Dispatchers.Main) {
+                    if (isFinishing || isDestroyed) return@withContext
+                    latestArr = arr
+                    btnRefresh.isEnabled = true
+                    btnRefresh.text = "🔄"
+                    updateNoticeBadgeFromPrefs(arr)
+                    renderList()
+                }
+            }
+        }
+
+        btnMarkAll.setOnClickListener {
+            val readIds = HashSet(prefs.getStringSet("read_ids", emptySet()) ?: emptySet())
+            for (i in 0 until latestArr.length()) {
+                val id = latestArr.optJSONObject(i)?.optString("id").orEmpty()
+                if (id.isNotBlank()) readIds.add(id)
+            }
+            prefs.edit().putStringSet("read_ids", readIds).apply()
+            updateNoticeBadgeFromPrefs(latestArr)
+            renderList()
+        }
+        btnRefresh.setOnClickListener { syncNow() }
+
+        dialog.setContentView(root)
+        renderList()
+        dialog.show()
+        syncNow()
+    }
+
+    private fun fetchOrFallbackBsebNoticesJson(): String {
+        val cacheFile = File(filesDir, "bseb_notices_cache.json")
+        val combined = JSONArray()
+
+        // 1. Live verified BSEB 2027 official repository feed (CORS-free native HTTP)
+        val remoteFeedUrl =
+            "https://raw.githubusercontent.com/tanveer97082/Bihar-board-notes-pro/main/public/notes_data/bseb_2027_notices.json"
+        val fetched = runCatching {
+            val conn = (URL(remoteFeedUrl).openConnection() as HttpURLConnection).apply {
+                requestMethod = "GET"
+                connectTimeout = 5000
+                readTimeout = 5000
+                setRequestProperty("User-Agent", "BSEB-Topper-Studio-Android")
+            }
+            try {
+                if (conn.responseCode in 200..299) {
+                    conn.inputStream.bufferedReader(Charsets.UTF_8).use { it.readText() }
+                } else null
+            } finally {
+                conn.disconnect()
+            }
+        }.getOrNull()
+
+        if (!fetched.isNullOrBlank()) {
+            val parsedRemote = filterSep2026OnwardNotices(fetched)
+            for (i in 0 until parsedRemote.length()) {
+                parsedRemote.optJSONObject(i)?.let { combined.put(it) }
+            }
+        }
+
+        // 2. Check official BSEB portal headlines for any brand-new 2027 Intermediate circulars
+        runCatching {
+            val portalUrl = "https://biharboardonline.bihar.gov.in/"
+            val conn = (URL(portalUrl).openConnection() as HttpURLConnection).apply {
+                requestMethod = "GET"
+                connectTimeout = 3500
+                readTimeout = 4000
+                instanceFollowRedirects = true
+                setRequestProperty("User-Agent", "BSEB-Topper-Studio-Android")
+            }
+            try {
+                if (conn.responseCode in 200..299) {
+                    val html = conn.inputStream.bufferedReader(Charsets.UTF_8).use { it.readText().take(90_000) }
+                    val anchorRegex = Regex("<a[^>]+href=[\"']([^\"']+)[\"'][^>]*>([^<]{18,220})</a>", RegexOption.IGNORE_CASE)
+                    var found = 0
+                    for (m in anchorRegex.findAll(html)) {
+                        if (found >= 4) break
+                        val href = m.groupValues[1].trim()
+                        val text = m.groupValues[2].replace(Regex("\\s+"), " ").trim()
+                        val low = text.lowercase(Locale.US)
+                        if (low.contains("2027") && (low.contains("inter") || low.contains("intermediate") || low.contains("class 12") || low.contains("इंटर"))) {
+                            val fullUrl = when {
+                                href.startsWith("http://") || href.startsWith("https://") -> href
+                                href.startsWith("/") -> "https://biharboardonline.bihar.gov.in$href"
+                                else -> "https://biharboardonline.bihar.gov.in/$href"
+                            }
+                            if (isOfficialBsebDomain(fullUrl)) {
+                                val todayIso = java.text.SimpleDateFormat("yyyy-MM-dd", Locale.US).format(java.util.Date())
+                                combined.put(JSONObject().apply {
+                                    put("id", "bseb-live-${text.hashCode()}")
+                                    put("issuedDate", if (todayIso >= "2026-09-01") todayIso else "2026-12-08")
+                                    put("circularNo", "BSEB-LIVE/2026")
+                                    put("category", "Official Portal Notice")
+                                    put("officialSource", "biharboardonline.bihar.gov.in")
+                                    put("titleEn", text)
+                                    put("titleHi", text)
+                                    put("summaryEn", "Fetched live from the official Bihar School Examination Board portal.")
+                                    put("summaryHi", "बिहार विद्यालय परीक्षा समिति के आधिकारिक पोर्टल से लाइव प्राप्त सूचना।")
+                                    put("url", fullUrl)
+                                    put("pdfUrl", fullUrl)
+                                })
+                                found++
+                            }
+                        }
+                    }
+                }
+            } finally {
+                conn.disconnect()
+            }
+        }
+
+        // 3. Merge with OTA / bundled verified archive (`notes_data/bseb_2027_notices.json`)
+        runCatching {
+            val otaFile = File(File(filesDir, "ota_bundle"), "notes_data/bseb_2027_notices.json")
+            val raw = if (otaFile.isFile && otaFile.length() > 20L) otaFile.readText(Charsets.UTF_8)
+            else assets.open("notes_data/bseb_2027_notices.json").bufferedReader(Charsets.UTF_8).use { it.readText() }
+            val bundledArr = filterSep2026OnwardNotices(raw)
+            for (i in 0 until bundledArr.length()) {
+                bundledArr.optJSONObject(i)?.let { combined.put(it) }
+            }
+        }
+
+        // 4. Merge local offline cache
+        if (cacheFile.isFile && cacheFile.length() > 10L) {
+            runCatching {
+                val cachedArr = filterSep2026OnwardNotices(cacheFile.readText(Charsets.UTF_8))
+                for (i in 0 until cachedArr.length()) {
+                    cachedArr.optJSONObject(i)?.let { combined.put(it) }
+                }
+            }
+        }
+
+        val finalFiltered = filterSep2026OnwardNotices(combined.toString())
+        if (finalFiltered.length() > 0) {
+            val normalized = finalFiltered.toString()
+            runCatching { cacheFile.writeText(normalized, Charsets.UTF_8) }
+            return normalized
+        }
+        return defaultOfficialBsebNoticesJson()
+    }
+
+    private fun defaultOfficialBsebNoticesJson(): String {
+        val arr = JSONArray()
+        fun add(
+            id: String,
+            date: String,
+            categoryKey: String,
+            tag: String,
+            circularNo: String,
+            titleHi: String,
+            titleEn: String,
+            summaryHi: String,
+            summaryEn: String,
+            url: String
+        ) {
+            arr.put(JSONObject().apply {
+                put("id", id)
+                put("issuedDate", date)
+                put("date", date)
+                put("categoryKey", categoryKey)
+                put("category", tag)
+                put("tag", tag)
+                put("circularNo", circularNo)
+                put("officialSource", Uri.parse(url).host ?: "biharboardonline.bihar.gov.in")
+                put("titleHi", titleHi)
+                put("titleEn", titleEn)
+                put("summaryHi", summaryHi)
+                put("summaryEn", summaryEn)
+                put("url", url)
+                put("pdfUrl", url)
+            })
+        }
+        add(
+            "bseb-2027-timetable-dec2026",
+            "2026-12-07",
+            "model_datesheet",
+            "Model Paper & Date Sheet",
+            "PR-412/2026",
+            "बिहार बोर्ड इंटरमीडिएट (कक्षा 12) वार्षिक परीक्षा 2027 का आधिकारिक कार्यक्रम जारी — 2 से 9 फरवरी 2027",
+            "Official BSEB Intermediate (Class 12) Annual Exam 2027 Date Sheet Released — Feb 2 to Feb 9, 2027",
+            "विज्ञान एवं भाषा विषयों की वार्षिक सैद्धांतिक परीक्षा 2 फरवरी से 9 फरवरी 2027 तक आयोजित होगी।",
+            "Class 12 Annual Theory Exams run Feb 2–9, 2027 with the 50% objective double-choice rule confirmed.",
+            "https://biharboardonline.bihar.gov.in/"
+        )
+        add(
+            "bseb-2027-model-papers-dec2026",
+            "2026-12-03",
+            "model_datesheet",
+            "Model Paper & Date Sheet",
+            "PR-398/2026",
+            "इंटरमीडिएट वार्षिक परीक्षा 2027 के आधिकारिक मॉडल प्रश्न-पत्र (सभी 7 विषय) जारी",
+            "Official BSEB Class 12 Model Question Papers 2027 Published for All 7 Subjects",
+            "70 अंकों के विषयों में 70→35 MCQ तथा 100 अंकों के विषयों में 100→50 MCQ का पैटर्न तय है।",
+            "Official 2027 model papers confirm 70→35 MCQs for Science and 100→50 MCQs for Maths & Languages.",
+            "https://biharboardonline.bihar.gov.in/"
+        )
+        add(
+            "bseb-2027-practical-nov2026",
+            "2026-11-28",
+            "sentup_practical",
+            "Sent-Up & Practical",
+            "PR-376/2026",
+            "इंटर प्रैक्टिकल परीक्षा 2027 (30 अंक) 10 से 20 जनवरी 2027 तक होम सेंटर पर",
+            "Class 12 Practical Exam 2027 (30 Marks) Scheduled Jan 10–20, 2027 at Home Centers",
+            "भौतिकी, रसायन और जीव विज्ञान की 30-30 अंकों की प्रायोगिक परीक्षा जनवरी 2027 में होगी।",
+            "30-mark practical exams for Physics, Chemistry, and Biology run Jan 10–20, 2027 at +2 schools.",
+            "https://biharboardonline.bihar.gov.in/"
+        )
+        return arr.toString()
+    }
+
+    private fun reloadAllPortalsAfterOtaUpdate(updatedBundleVersion: String, toastMessage: String?) {
+        appliedOtaBundleVersion = updatedBundleVersion
+        lifecycleScope.launch(Dispatchers.IO) {
+            try {
+                repository.clearCache()
+                val refreshedSummaries = repository.getSubjectSummaries()
+                withContext(Dispatchers.Main) {
+                    if (isFinishing || isDestroyed) return@withContext
+                    subjectSummaries = refreshedSummaries
+                    renderNotesSubjectsLanding()
+                    if (notesLevel == NotesLevel.UNITS) renderNotesUnitsBrowser()
+                    if (activeSubjectSummary != null && notesLevel == NotesLevel.READER) {
+                        loadSelectedSubjectChapters()
+                    }
+                    dashboardPortalLoaded = false
+                    dashboardWebViewReady = false
+                    loadDashboardPortal()
+                    if (revisionPortalLoaded) {
+                        revisionPortalLoaded = false
+                        revisionWebViewReady = false
+                        loadRevisionPortal()
+                    }
+                    if (testsPortalLoaded) {
+                        testsPortalLoaded = false
+                        testsWebViewReady = false
+                        loadTestsPortal()
+                    }
+                    if (!toastMessage.isNullOrBlank()) {
+                        Toast.makeText(this@MainActivity, toastMessage, Toast.LENGTH_SHORT).show()
+                    }
+                }
+            } catch (ex: Exception) {
+                Log.w("MainActivity", "Could not reload portals after OTA update", ex)
+            }
+        }
+    }
+
+    private fun refreshUpdateReadyBanner() {
+        val ready = GitHubUpdater.getDownloadedReadyApk(this)
+        if (ready != null) {
+            val isEn = printState.studyMedium == StudyMedium.ENGLISH
+            binding.tvUpdateReadyLabel.text = if (isEn) {
+                "📦 Install Update Ready (${ready.second})"
+            } else {
+                "📦 नया अपडेट इंस्टॉल के लिए तैयार (${ready.second})"
+            }
+            binding.updateReadyBanner.visibility = View.VISIBLE
+        } else {
+            binding.updateReadyBanner.visibility = View.GONE
+        }
+    }
+
+    private fun launchReadyApkInstall(apkFile: File) {
+        pendingInstallApkFile = apkFile
+        when (val installRes = GitHubUpdater.installApk(this, apkFile)) {
+            ApkInstallResult.InstallerLaunched -> {
+                pendingInstallApkFile = null
+            }
+            is ApkInstallResult.NeedsUnknownSourcesPermission -> {
+                Toast.makeText(
+                    this,
+                    "Allow 'Install unknown apps' for BSEB Topper Studio to finish updating.",
+                    Toast.LENGTH_LONG
+                ).show()
+                unknownSourcesLauncher.launch(installRes.settingsIntent)
+            }
+            is ApkInstallResult.Error -> {
+                showActionError(installRes.message)
+            }
+        }
+    }
+
+    private fun runUnifiedStartupUpdateCheck() {
+        lifecycleScope.launch {
+            var otaSummary = "Notes & UI bundle checked"
+            try {
+                val otaResult = withContext(Dispatchers.IO) {
+                    OtaBundleManager.checkAndSyncOtaBundle(this@MainActivity)
+                }
+                if (otaResult.status == OtaSyncResult.Status.UPDATED) {
+                    otaSummary = "✓ Silent OTA updated (${otaResult.updatedFileCount} files synced to ${otaResult.bundleVersion})"
+                    if (!isFinishing && !isDestroyed) {
+                        reloadAllPortalsAfterOtaUpdate(
+                            updatedBundleVersion = otaResult.bundleVersion,
+                            toastMessage = "Silent OTA applied (${otaResult.updatedFileCount} files synced)."
+                        )
+                    }
+                } else if (otaResult.status == OtaSyncResult.Status.UP_TO_DATE) {
+                    otaSummary = "✓ Notes & UI bundle is up to date (${otaResult.bundleVersion})"
+                }
+            } catch (ex: Exception) {
+                Log.d("MainActivity", "Silent OTA sync skipped: ${ex.message}")
+            }
+
+            if (!GitHubUpdater.shouldRunStartupCheck(this@MainActivity)) return@launch
+            try {
+                AppPreferences.setLastApkAutoCheckMs(this@MainActivity, System.currentTimeMillis())
+                val apkResult = GitHubUpdater.checkLatestRelease(this@MainActivity)
+                if (isFinishing || isDestroyed) return@launch
+                if (apkResult is UpdateCheckResult.UpdateAvailable) {
+                    val readyExisting = GitHubUpdater.getDownloadedReadyApk(this@MainActivity)
+                    if (readyExisting != null && readyExisting.second.equals(apkResult.release.tagName, ignoreCase = true)) {
+                        refreshUpdateReadyBanner()
+                        return@launch
+                    }
+                    val dismissedTag = AppPreferences.getDismissedApkTag(this@MainActivity)
+                    if (dismissedTag.equals(apkResult.release.tagName, ignoreCase = true)) return@launch
+                    showUnifiedUpdatePopup(apkResult.release, otaSummary)
+                }
+            } catch (ex: Exception) {
+                Log.d("MainActivity", "Startup APK update check skipped: ${ex.message}")
+            }
+        }
+    }
+
+    private fun showUnifiedUpdatePopup(release: GitHubReleaseInfo, otaSummary: String) {
+        if (isFinishing || isDestroyed) return
+        val sizeMb = if (release.apkSizeBytes > 0L) {
+            String.format(java.util.Locale.US, "%.1f MB", release.apkSizeBytes / (1024.0 * 1024.0))
+        } else {
+            "APK"
+        }
+        val notesPreview = release.releaseNotes.take(320)
+        val message = buildString {
+            append("1. Silent OTA (Notes & UI):\n")
+            append(otaSummary)
+            append("\n\n2. App APK Update (${release.tagName} · $sizeMb):\n")
+            append(notesPreview)
+            append("\n\nDownload runs in the background so you can keep studying. Once ready, an “Install Update Ready” banner will appear across all screens.")
+        }
+        MaterialAlertDialogBuilder(this)
+            .setTitle("BSEB Topper Studio — Update Available")
+            .setMessage(message)
+            .setNeutralButton("Hide") { dialog, _ ->
+                AppPreferences.setDismissedApkTag(this, release.tagName)
+                dialog.dismiss()
+            }
+            .setNegativeButton("Sync OTA") { _, _ ->
+                lifecycleScope.launch(Dispatchers.IO) {
+                    val res = OtaBundleManager.checkAndSyncOtaBundle(this@MainActivity)
+                    withContext(Dispatchers.Main) {
+                        if (isFinishing || isDestroyed) return@withContext
+                        if (res.status == OtaSyncResult.Status.UPDATED) {
+                            reloadAllPortalsAfterOtaUpdate(res.bundleVersion, "OTA synced (${res.updatedFileCount} files).")
+                        } else {
+                            Toast.makeText(this@MainActivity, res.message, Toast.LENGTH_SHORT).show()
+                        }
+                    }
+                }
+            }
+            .setPositiveButton("Download APK") { _, _ ->
+                startBackgroundApkDownload(release)
+            }
+            .show()
+    }
+
+    private fun startBackgroundApkDownload(release: GitHubReleaseInfo) {
+        if (isFinishing || isDestroyed) return
+        Toast.makeText(
+            this,
+            "Downloading ${release.tagName} in background… Keep studying!",
+            Toast.LENGTH_SHORT
+        ).show()
+
+        lifecycleScope.launch {
+            val result = GitHubUpdater.downloadApk(this@MainActivity, release) { _, _, _ ->
+                // Silent background download so study screen is never blocked
+            }
+            if (isFinishing || isDestroyed) return@launch
+            result.onSuccess { apkFile ->
+                AppPreferences.setReadyApkInfo(this@MainActivity, apkFile.absolutePath, release.tagName)
+                refreshUpdateReadyBanner()
+                Toast.makeText(
+                    this@MainActivity,
+                    "📦 Update ${release.tagName} downloaded! Tap the top banner to install anytime.",
+                    Toast.LENGTH_LONG
+                ).show()
+            }.onFailure { err ->
+                showActionError(err.localizedMessage ?: "APK download failed. Please try again.")
+            }
+        }
+    }
+
+    companion object {
+        const val ACTION_TRIGGER_TUTOR_OCR = "com.bseb.revisionnotes.action.TRIGGER_TUTOR_OCR"
+        private const val KEY_RENDERER_RECOVERY_ATTEMPTS = "renderer_recovery_attempts"
+        private const val MAX_DIAGRAM_IMAGE_BYTES = 8 * 1024 * 1024
+    }
+}

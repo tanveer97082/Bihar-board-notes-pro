@@ -1,0 +1,2281 @@
+{
+  "mcqs": [
+    {
+      "chapterId": 6,
+      "chapterTitle": "हिंदी व्याकरण व रचना",
+      "year": "2027 High-Probability",
+      "question": "‘नीलकमल’ शब्द में कौन-सा समास है?",
+      "options": [
+        "द्वंद्व समास",
+        "कर्मधारय समास",
+        "द्विगु समास",
+        "अव्ययीभाव समास"
+      ],
+      "correctIndex": 1,
+      "explanation": "‘नीला है जो कमल’ — यहाँ विशेषण-विशेष्य संबंध होने से कर्मधारय समास है।"
+    },
+    {
+      "chapterId": 5,
+      "chapterTitle": "काव्य खंड — आधुनिक कविता",
+      "year": "2027 High-Probability",
+      "question": "‘पुत्र वियोग’ शीर्षक कविता सुभद्रा कुमारी चौहान के किस काव्य-संग्रह से संकलित है?",
+      "options": [
+        "मुकुल",
+        "कामायनी",
+        "परिमल",
+        "यामा"
+      ],
+      "correctIndex": 0,
+      "explanation": "‘पुत्र वियोग’ सुभद्रा कुमारी चौहान के प्रसिद्ध काव्य-संग्रह ‘मुकुल’ से ली गई एक मार्मिक शोक-गीत रचना है।"
+    },
+    {
+      "chapterId": 4,
+      "chapterTitle": "काव्य खंड — भक्तिकाल व रीतिकाल",
+      "year": "2027 High-Probability",
+      "question": "मलिक मुहम्मद जायसी की प्रसिद्ध महाकाव्य रचना ‘पद्मावत’ किस भाषा में लिखी गई है?",
+      "options": [
+        "ब्रजभाषा",
+        "अवधी",
+        "खड़ी बोली",
+        "मैथिली"
+      ],
+      "correctIndex": 1,
+      "explanation": "‘कड़बक’ पाठ ‘पद्मावत’ से लिया गया है, जिसकी रचना जायसी ने ठेठ अवधी भाषा में की थी।"
+    },
+    {
+      "chapterId": 3,
+      "chapterTitle": "गद्य खंड — आलोचना व आत्मकथा",
+      "year": "2027 High-Probability",
+      "question": "‘जूठन’ आत्मकथा के लेखक ओमप्रकाश वाल्मीकि को कौन-सा सम्मान प्राप्त हुआ था?",
+      "options": [
+        "डॉ. अंबेडकर राष्ट्रीय पुरस्कार",
+        "ज्ञानपीठ पुरस्कार",
+        "भारत रत्न",
+        "दादा साहब फाल्के पुरस्कार"
+      ],
+      "correctIndex": 0,
+      "explanation": "ओमप्रकाश वाल्मीकि को डॉ. अंबेडकर राष्ट्रीय पुरस्कार (1993) एवं परिवेश सम्मान प्राप्त हुआ था।"
+    },
+    {
+      "chapterId": 2,
+      "chapterTitle": "गद्य खंड — भाषण, एकांकी व संस्मरण",
+      "year": "2027 High-Probability",
+      "question": "‘संपूर्ण क्रांति’ शीर्षक ऐतिहासिक भाषण जयप्रकाश नारायण ने पटना के गांधी मैदान में कब दिया था?",
+      "options": [
+        "5 जून 1974",
+        "15 अगस्त 1974",
+        "26 जनवरी 1975",
+        "5 जून 1975"
+      ],
+      "correctIndex": 0,
+      "explanation": "लोकनायक जयप्रकाश नारायण ने 5 जून 1974 को पटना के गांधी मैदान में संपूर्ण क्रांति का ऐतिहासिक भाषण दिया था।"
+    },
+    {
+      "chapterId": 1,
+      "chapterTitle": "गद्य खंड — निबंध व कहानी",
+      "year": "2027 High-Probability",
+      "question": "‘उसने कहा था’ कहानी के नायक लहना सिंह किस पद पर कार्यरत थे?",
+      "options": [
+        "सूबेदार",
+        "जमादार",
+        "मेजर",
+        "कैप्टन"
+      ],
+      "correctIndex": 1,
+      "explanation": "चंद्रधर शर्मा गुलेरी की अमर कहानी ‘उसने कहा था’ में लहना सिंह 77 सिख राइफल्स में जमादार के पद पर थे।"
+    },
+    {
+      "id": "pb-hindi-m1",
+      "year": "BSEB 2015, 2018, 2021, 2024, 2026",
+      "question": "‘बातचीत’ शीर्षक निबंध के निबंधकार कौन हैं?",
+      "variants": [
+        {
+          "question": "बालकृष्ण भट्ट किस युग के प्रमुख निबंधकार थे?",
+          "year": "BSEB 2019, 2023"
+        }
+      ],
+      "options": [
+        "जयप्रकाश नारायण",
+        "बालकृष्ण भट्ट",
+        "मोहन राकेश",
+        "नामवर सिंह"
+      ],
+      "correctIndex": 1,
+      "explanation": "‘बातचीत’ ललित निबंध भारतेंदु युग के प्रमुख साहित्यकार बालकृष्ण भट्ट द्वारा रचित है।",
+      "chapterId": 1,
+      "chapterTitle": "गद्यखंड भाग-1: बातचीत से एक लेख और एक पत्र (अध्याय 1–6)",
+      "chapterTitleEn": "Prose Part-1: Baatcheet to Ek Lekh Aur Ek Patra (Ch 1–6)",
+      "source": "NCERT Exemplar",
+      "difficulty": "Easy"
+    },
+    {
+      "id": "pb-hindi-m2",
+      "year": "BSEB 2014, 2017, 2020, 2023, 2025",
+      "question": "‘उसने कहा था’ कहानी के नायक कौन हैं?",
+      "options": [
+        "लहना सिंह",
+        "बोधा सिंह",
+        "वज़ीरा सिंह",
+        "हजारा सिंह"
+      ],
+      "correctIndex": 0,
+      "explanation": "जमादार लहना सिंह ‘उसने कहा था’ कहानी के अमर नायक हैं जिन्होंने सूबेदारनी को दिया वचन निभाते हुए प्राण न्योछावर किए।",
+      "variants": [],
+      "chapterId": 1,
+      "chapterTitle": "गद्यखंड भाग-1: बातचीत से एक लेख और एक पत्र (अध्याय 1–6)",
+      "chapterTitleEn": "Prose Part-1: Baatcheet to Ek Lekh Aur Ek Patra (Ch 1–6)",
+      "source": "BSEB PYQ Bank",
+      "difficulty": "Medium"
+    },
+    {
+      "id": "pb-hindi-m3",
+      "year": "BSEB 2016, 2019, 2022, 2025",
+      "question": "‘संपूर्ण क्रांति’ का ऐतिहासिक भाषण जयप्रकाश नारायण ने कहाँ और कब दिया था?",
+      "options": [
+        "इलाहाबाद, 1972",
+        "पटना के गांधी मैदान, 5 जून 1974",
+        "दिल्ली, 1975",
+        "वाराणसी, 1970"
+      ],
+      "correctIndex": 1,
+      "explanation": "लोकनायक जयप्रकाश नारायण ने 5 जून 1974 को पटना के गांधी मैदान में संपूर्ण क्रांति का ऐतिहासिक भाषण दिया।",
+      "variants": [],
+      "chapterId": 1,
+      "chapterTitle": "गद्यखंड भाग-1: बातचीत से एक लेख और एक पत्र (अध्याय 1–6)",
+      "chapterTitleEn": "Prose Part-1: Baatcheet to Ek Lekh Aur Ek Patra (Ch 1–6)",
+      "source": "Board High-Yield",
+      "difficulty": "Hard"
+    },
+    {
+      "id": "pb-hindi-m4",
+      "year": "BSEB 2015, 2019, 2021, 2024",
+      "question": "‘अर्धनारीश्वर’ शीर्षक निबंध किसके द्वारा रचित है?",
+      "options": [
+        "रामधारी सिंह दिनकर",
+        "मैथिलीशरण गुप्त",
+        "अज्ञेय",
+        "बालकृष्ण भट्ट"
+      ],
+      "correctIndex": 0,
+      "explanation": "राष्ट्रकवि रामधारी सिंह दिनकर (जन्म: सिमरिया, बेगूसराय) ने ‘अर्धनारीश्वर’ निबंध लिखा।",
+      "variants": [],
+      "chapterId": 1,
+      "chapterTitle": "गद्यखंड भाग-1: बातचीत से एक लेख और एक पत्र (अध्याय 1–6)",
+      "chapterTitleEn": "Prose Part-1: Baatcheet to Ek Lekh Aur Ek Patra (Ch 1–6)",
+      "source": "NCERT Exemplar",
+      "difficulty": "Easy"
+    },
+    {
+      "id": "pb-hindi-m5",
+      "year": "BSEB 2016, 2020, 2023, 2026",
+      "question": "‘रोज़’ कहानी की नायिका मालती के पति का नाम क्या था तथा वे पेशे से क्या थे?",
+      "options": [
+        "महेश्वर — डॉक्टर",
+        "रामेश्वर — शिक्षक",
+        "दिनेश्वर — वकील",
+        "सुरेश्वर — अभियंता"
+      ],
+      "correctIndex": 0,
+      "explanation": "मालती के पति महेश्वर पहाड़ी गाँव के सरकारी अस्पताल में डॉक्टर थे जो प्रायः गैंग्रीन का ऑपरेशन करते थे।",
+      "variants": [],
+      "chapterId": 1,
+      "chapterTitle": "गद्यखंड भाग-1: बातचीत से एक लेख और एक पत्र (अध्याय 1–6)",
+      "chapterTitleEn": "Prose Part-1: Baatcheet to Ek Lekh Aur Ek Patra (Ch 1–6)",
+      "source": "BSEB PYQ Bank",
+      "difficulty": "Medium"
+    },
+    {
+      "id": "pb-hindi-m6",
+      "year": "BSEB 2017, 2020, 2022, 2025",
+      "question": "भगत सिंह ने ‘एक लेख और एक पत्र’ में किस साथी के नाम पत्र लिखा था?",
+      "options": [
+        "राजगुरु",
+        "सुखदेव",
+        "चंद्रशेखर आज़ाद",
+        "बटुकेश्वर दत्त"
+      ],
+      "correctIndex": 1,
+      "explanation": "भगत सिंह ने जेल से अपने मित्र सुखदेव के नाम पत्र लिखकर आत्महत्या को कायरता बताया था।",
+      "variants": [],
+      "chapterId": 1,
+      "chapterTitle": "गद्यखंड भाग-1: बातचीत से एक लेख और एक पत्र (अध्याय 1–6)",
+      "chapterTitleEn": "Prose Part-1: Baatcheet to Ek Lekh Aur Ek Patra (Ch 1–6)",
+      "source": "Board High-Yield",
+      "difficulty": "Hard"
+    },
+    {
+      "id": "pb-hindi-m7",
+      "year": "BSEB 2018, 2021, 2024",
+      "question": "एडीसन के अनुसार असल बातचीत कितने व्यक्तियों के बीच हो सकती है?",
+      "options": [
+        "दो",
+        "तीन",
+        "चार",
+        "पाँच"
+      ],
+      "correctIndex": 0,
+      "explanation": "एडीसन का मत है कि असल बातचीत सिर्फ दो व्यक्तियों में ही हो सकती है; तीसरे के आने पर बात बदल जाती है।",
+      "variants": [],
+      "chapterId": 1,
+      "chapterTitle": "गद्यखंड भाग-1: बातचीत से एक लेख और एक पत्र (अध्याय 1–6)",
+      "chapterTitleEn": "Prose Part-1: Baatcheet to Ek Lekh Aur Ek Patra (Ch 1–6)",
+      "source": "NCERT Exemplar",
+      "difficulty": "Easy"
+    },
+    {
+      "id": "pb-hindi-m8",
+      "year": "BSEB 2019, 2022, 2026",
+      "question": "‘गैंग्रीन’ किस पाठ से संबंधित है?",
+      "options": [
+        "उसने कहा था",
+        "तिरिछ",
+        "रोज़",
+        "ओ सदानीरा"
+      ],
+      "correctIndex": 2,
+      "explanation": "अज्ञेय की कहानी ‘रोज़’ पहले ‘गैंग्रीन’ शीर्षक से प्रकाशित हुई थी।",
+      "variants": [],
+      "chapterId": 1,
+      "chapterTitle": "गद्यखंड भाग-1: बातचीत से एक लेख और एक पत्र (अध्याय 1–6)",
+      "chapterTitleEn": "Prose Part-1: Baatcheet to Ek Lekh Aur Ek Patra (Ch 1–6)",
+      "source": "BSEB PYQ Bank",
+      "difficulty": "Medium"
+    },
+    {
+      "id": "pb-hindi-m9",
+      "year": "BSEB 2021",
+      "question": "‘बातचीत’ निबंध के अनुसार असल बातचीत कितने व्यक्तियों के बीच हो सकती है?",
+      "options": [
+        "दो व्यक्तियों के बीच",
+        "तीन व्यक्तियों के बीच",
+        "चार व्यक्तियों के बीच",
+        "पाँच व्यक्तियों के बीच"
+      ],
+      "correctIndex": 0,
+      "explanation": "एडिसन का मत है कि असल बातचीत केवल दो व्यक्तियों के बीच हो सकती है।",
+      "variants": [],
+      "chapterId": 1,
+      "chapterTitle": "गद्यखंड भाग-1: बातचीत से एक लेख और एक पत्र (अध्याय 1–6)",
+      "chapterTitleEn": "Prose Part-1: Baatcheet to Ek Lekh Aur Ek Patra (Ch 1–6)",
+      "source": "Board High-Yield",
+      "difficulty": "Hard"
+    },
+    {
+      "id": "pb-hindi-m10",
+      "year": "BSEB 2023",
+      "question": "‘उसने कहा था’ कहानी में लहना सिंह का पद क्या था?",
+      "options": [
+        "जमादार",
+        "सूबेदार",
+        "मेजर",
+        "कप्तान"
+      ],
+      "correctIndex": 0,
+      "explanation": "लहना सिंह राइफल्स नंबर 77 में जमादार था।",
+      "variants": [],
+      "chapterId": 1,
+      "chapterTitle": "गद्यखंड भाग-1: बातचीत से एक लेख और एक पत्र (अध्याय 1–6)",
+      "chapterTitleEn": "Prose Part-1: Baatcheet to Ek Lekh Aur Ek Patra (Ch 1–6)",
+      "source": "NCERT Exemplar",
+      "difficulty": "Easy"
+    },
+    {
+      "id": "pb-hindi-m11",
+      "year": "BSEB 2025",
+      "question": "जयप्रकाश नारायण को भारत रत्न कब प्रदान किया गया था?",
+      "options": [
+        "1998 (मरणोपरांत)",
+        "1977",
+        "1985",
+        "2001"
+      ],
+      "correctIndex": 0,
+      "explanation": "लोकनायक जयप्रकाश नारायण को 1998 में मरणोपरांत भारत रत्न मिला।",
+      "variants": [],
+      "chapterId": 1,
+      "chapterTitle": "गद्यखंड भाग-1: बातचीत से एक लेख और एक पत्र (अध्याय 1–6)",
+      "chapterTitleEn": "Prose Part-1: Baatcheet to Ek Lekh Aur Ek Patra (Ch 1–6)",
+      "source": "BSEB PYQ Bank",
+      "difficulty": "Medium"
+    },
+    {
+      "id": "pb-hindi-m12",
+      "year": "2027 Expected",
+      "question": "‘रोज’ शीर्षक कहानी के लेखक कौन हैं तथा मालती के पति का नाम क्या था?",
+      "options": [
+        "अज्ञेय; डॉ. महेश्वर",
+        "प्रेमचंद; सुरेश",
+        "गुलेरी; हजारा सिंह",
+        "दिनकर; रामेश्वर"
+      ],
+      "correctIndex": 0,
+      "explanation": "सच्चिदानंद हीरानंद वात्स्यायन ‘अज्ञेय’ लेखक हैं और मालती के पति डॉ. महेश्वर गैंग्रीन का ऑपरेशन करते थे।",
+      "variants": [],
+      "chapterId": 1,
+      "chapterTitle": "गद्यखंड भाग-1: बातचीत से एक लेख और एक पत्र (अध्याय 1–6)",
+      "chapterTitleEn": "Prose Part-1: Baatcheet to Ek Lekh Aur Ek Patra (Ch 1–6)",
+      "source": "Board High-Yield",
+      "difficulty": "Hard"
+    },
+    {
+      "id": "pb-hindi-m13",
+      "year": "BSEB 2015, 2018, 2021, 2024, 2026",
+      "question": "‘ओ सदानीरा’ शीर्षक निबंध में किस नदी को निमित्त बनाकर लिखा गया है?",
+      "options": [
+        "गंगा",
+        "गंडक",
+        "यमुना",
+        "कोसी"
+      ],
+      "correctIndex": 1,
+      "explanation": "जगदीशचंद्र माथुर ने चंपारण क्षेत्र की गंडक (नारायणी) नदी को ‘सदानीरा’ कहकर इस निबंध की रचना की।",
+      "variants": [],
+      "chapterId": 2,
+      "chapterTitle": "गद्यखंड भाग-2: ओ सदानीरा से शिक्षा (अध्याय 7–13)",
+      "chapterTitleEn": "Prose Part-2: O Sadanira to Shiksha (Ch 7–13)",
+      "source": "NCERT Exemplar",
+      "difficulty": "Easy"
+    },
+    {
+      "id": "pb-hindi-m14",
+      "year": "BSEB 2016, 2019, 2022, 2025",
+      "question": "‘सिपाही की माँ’ एकांकी में बिशनी किसकी प्रतीक्षा में दरवाज़े पर बैठी रहती है?",
+      "options": [
+        "चिट्ठी (मानक के पत्र) की",
+        "धन की",
+        "पड़ोसन की",
+        "फसल की"
+      ],
+      "correctIndex": 0,
+      "explanation": "बिशनी बर्मा के मोर्चे पर गए अपने सिपाही पुत्र मानक की चिट्ठी की प्रतीक्षा करती रहती है।",
+      "variants": [],
+      "chapterId": 2,
+      "chapterTitle": "गद्यखंड भाग-2: ओ सदानीरा से शिक्षा (अध्याय 7–13)",
+      "chapterTitleEn": "Prose Part-2: O Sadanira to Shiksha (Ch 7–13)",
+      "source": "BSEB PYQ Bank",
+      "difficulty": "Medium"
+    },
+    {
+      "id": "pb-hindi-m15",
+      "year": "BSEB 2017, 2020, 2023, 2026",
+      "question": "‘जूठन’ किस विधा की रचना है तथा इसके रचनाकार कौन हैं?",
+      "options": [
+        "कहानी — उदय प्रकाश",
+        "आत्मकथा — ओमप्रकाश वाल्मीकि",
+        "एकांकी — मोहन राकेश",
+        "निबंध — नामवर सिंह"
+      ],
+      "correctIndex": 1,
+      "explanation": "‘जूठन’ ओमप्रकाश वाल्मीकि की प्रसिद्ध दलित आत्मकथा है।",
+      "variants": [],
+      "chapterId": 2,
+      "chapterTitle": "गद्यखंड भाग-2: ओ सदानीरा से शिक्षा (अध्याय 7–13)",
+      "chapterTitleEn": "Prose Part-2: O Sadanira to Shiksha (Ch 7–13)",
+      "source": "Board High-Yield",
+      "difficulty": "Hard"
+    },
+    {
+      "id": "pb-hindi-m16",
+      "year": "BSEB 2015, 2019, 2022, 2024",
+      "question": "‘प्रगीत और समाज’ निबंध किस पुस्तक से लिया गया है?",
+      "options": [
+        "कविता के नए प्रतिमान",
+        "वाद विवाद संवाद",
+        "दूसरी परंपरा की खोज",
+        "छायावाद"
+      ],
+      "correctIndex": 1,
+      "explanation": "नामवर सिंह का यह निबंध उनकी आलोचना पुस्तक ‘वाद विवाद संवाद’ से संकलित है।",
+      "variants": [],
+      "chapterId": 2,
+      "chapterTitle": "गद्यखंड भाग-2: ओ सदानीरा से शिक्षा (अध्याय 7–13)",
+      "chapterTitleEn": "Prose Part-2: O Sadanira to Shiksha (Ch 7–13)",
+      "source": "NCERT Exemplar",
+      "difficulty": "Easy"
+    },
+    {
+      "id": "pb-hindi-m17",
+      "year": "BSEB 2016, 2020, 2023, 2025",
+      "question": "मलयज का मूल नाम क्या था?",
+      "options": [
+        "भरत जी श्रीवास्तव",
+        "रमेश जी श्रीवास्तव",
+        "सुधाकर श्रीवास्तव",
+        "नरेश श्रीवास्तव"
+      ],
+      "correctIndex": 0,
+      "explanation": "प्रसिद्ध आलोचक व डायरी लेखक मलयज का मूल नाम भरत जी श्रीवास्तव था।",
+      "variants": [],
+      "chapterId": 2,
+      "chapterTitle": "गद्यखंड भाग-2: ओ सदानीरा से शिक्षा (अध्याय 7–13)",
+      "chapterTitleEn": "Prose Part-2: O Sadanira to Shiksha (Ch 7–13)",
+      "source": "BSEB PYQ Bank",
+      "difficulty": "Medium"
+    },
+    {
+      "id": "pb-hindi-m18",
+      "year": "BSEB 2018, 2021, 2024, 2026",
+      "question": "‘तिरिछ’ क्या है?",
+      "options": [
+        "एक जंगली पक्षी",
+        "विषखापर (ज़हरीला छिपकलीनुमा जंतु)",
+        "एक पहाड़ी वृक्ष",
+        "एक ऐतिहासिक ग्रंथ"
+      ],
+      "correctIndex": 1,
+      "explanation": "उदय प्रकाश की कहानी ‘तिरिछ’ में तिरिछ एक अत्यंत विषैला छिपकली जैसा जंतु (विषखापर) है।",
+      "variants": [],
+      "chapterId": 2,
+      "chapterTitle": "गद्यखंड भाग-2: ओ सदानीरा से शिक्षा (अध्याय 7–13)",
+      "chapterTitleEn": "Prose Part-2: O Sadanira to Shiksha (Ch 7–13)",
+      "source": "Board High-Yield",
+      "difficulty": "Hard"
+    },
+    {
+      "id": "pb-hindi-m19",
+      "year": "BSEB 2017, 2021, 2025",
+      "question": "जे. कृष्णमूर्ति के अनुसार जहाँ भय है, वहाँ क्या नहीं हो सकता?",
+      "options": [
+        "धन",
+        "मेधा (Intelligence)",
+        "व्यापार",
+        "परंपरा"
+      ],
+      "correctIndex": 1,
+      "explanation": "कृष्णमूर्ति स्पष्ट कहते हैं कि जहाँ भय है, वहाँ मेधा नहीं हो सकती; सच्ची शिक्षा भय से मुक्ति दिलाती है।",
+      "variants": [],
+      "chapterId": 2,
+      "chapterTitle": "गद्यखंड भाग-2: ओ सदानीरा से शिक्षा (अध्याय 7–13)",
+      "chapterTitleEn": "Prose Part-2: O Sadanira to Shiksha (Ch 7–13)",
+      "source": "NCERT Exemplar",
+      "difficulty": "Easy"
+    },
+    {
+      "id": "pb-hindi-m20",
+      "year": "BSEB 2021",
+      "question": "‘ओ सदानीरा’ शीर्षक निबंध किस नदी को आधार बनाकर लिखा गया है?",
+      "options": [
+        "गंडक नदी",
+        "गंगा नदी",
+        "कोसी नदी",
+        "सोन नदी"
+      ],
+      "correctIndex": 0,
+      "explanation": "जगदीशचंद्र माथुर ने चंपारण की गंडक नदी को ‘सदानीरा’ कहा है।",
+      "variants": [],
+      "chapterId": 2,
+      "chapterTitle": "गद्यखंड भाग-2: ओ सदानीरा से शिक्षा (अध्याय 7–13)",
+      "chapterTitleEn": "Prose Part-2: O Sadanira to Shiksha (Ch 7–13)",
+      "source": "BSEB PYQ Bank",
+      "difficulty": "Medium"
+    },
+    {
+      "id": "pb-hindi-m21",
+      "year": "BSEB 2023",
+      "question": "‘सिपाही की माँ’ एकांकी में बिशनी की बेटी का नाम क्या है?",
+      "options": [
+        "मुन्नी",
+        "कुंती",
+        "मानक",
+        "दीनू"
+      ],
+      "correctIndex": 0,
+      "explanation": "बिशनी का बेटा मानक बर्मा युद्ध में गया है और बेटी मुन्नी का विवाह होना है।",
+      "variants": [],
+      "chapterId": 2,
+      "chapterTitle": "गद्यखंड भाग-2: ओ सदानीरा से शिक्षा (अध्याय 7–13)",
+      "chapterTitleEn": "Prose Part-2: O Sadanira to Shiksha (Ch 7–13)",
+      "source": "Board High-Yield",
+      "difficulty": "Hard"
+    },
+    {
+      "id": "pb-hindi-m22",
+      "year": "BSEB 2025",
+      "question": "‘जूठन’ आत्मकथा के लेखक ओमप्रकाश वाल्मीकि को हेडमास्टर कलीराम ने क्या करने को कहा था?",
+      "options": [
+        "पूरा स्कूल मैदान झाड़ू से साफ करने को",
+        "कविता सुनाने को",
+        "पानी लाने को",
+        "पुस्तकालय साफ करने को"
+      ],
+      "correctIndex": 0,
+      "explanation": "जातिगत भेदभाव के कारण कलीराम ने बालक ओमप्रकाश से तीन दिन तक झाड़ू लगवाई।",
+      "variants": [],
+      "chapterId": 2,
+      "chapterTitle": "गद्यखंड भाग-2: ओ सदानीरा से शिक्षा (अध्याय 7–13)",
+      "chapterTitleEn": "Prose Part-2: O Sadanira to Shiksha (Ch 7–13)",
+      "source": "NCERT Exemplar",
+      "difficulty": "Easy"
+    },
+    {
+      "id": "pb-hindi-m23",
+      "year": "2027 Expected",
+      "question": "‘हँसते हुए मेरा अकेलापन’ किस विधा की रचना है?",
+      "options": [
+        "डायरी",
+        "आत्मकथा",
+        "एकांकी",
+        "कहानी"
+      ],
+      "correctIndex": 0,
+      "explanation": "मलयज द्वारा रचित यह प्रसिद्ध डायरी-साहित्य है।",
+      "variants": [],
+      "chapterId": 2,
+      "chapterTitle": "गद्यखंड भाग-2: ओ सदानीरा से शिक्षा (अध्याय 7–13)",
+      "chapterTitleEn": "Prose Part-2: O Sadanira to Shiksha (Ch 7–13)",
+      "source": "BSEB PYQ Bank",
+      "difficulty": "Medium"
+    },
+    {
+      "id": "pb-hindi-m24",
+      "year": "BSEB 2015, 2018, 2021, 2024, 2026",
+      "question": "‘कड़बक’ किस महाकाव्य से लिया गया है तथा इसकी भाषा क्या है?",
+      "options": [
+        "रामचरितमानस — अवधी",
+        "पद्मावत — अवधी",
+        "सूरसागर — ब्रजभाषा",
+        "कामायनी — खड़ी बोली"
+      ],
+      "correctIndex": 1,
+      "explanation": "मलिक मुहम्मद जायसी कृत ‘कड़बक’ अवधी महाकाव्य ‘पद्मावत’ से संकलित है।",
+      "variants": [],
+      "chapterId": 3,
+      "chapterTitle": "पद्यखंड भाग-1: कड़बक से कवित्त (अध्याय 1–6)",
+      "chapterTitleEn": "Poetry Part-1: Kadbak to Kavitt (Ch 1–6)",
+      "source": "Board High-Yield",
+      "difficulty": "Hard"
+    },
+    {
+      "id": "pb-hindi-m25",
+      "year": "BSEB 2016, 2019, 2022, 2025",
+      "question": "सूरदास किस रस के अद्वितीय एवं विश्वप्रसिद्ध कवि माने जाते हैं?",
+      "options": [
+        "वीर रस",
+        "वात्सल्य रस",
+        "रौद्र रस",
+        "भयानक रस"
+      ],
+      "correctIndex": 1,
+      "explanation": "सूरदास वात्सल्य रस के सम्राट हैं; आचार्य रामचंद्र शुक्ल ने कहा कि वे वात्सल्य का कोना-कोना झाँक आए हैं।",
+      "variants": [],
+      "chapterId": 3,
+      "chapterTitle": "पद्यखंड भाग-1: कड़बक से कवित्त (अध्याय 1–6)",
+      "chapterTitleEn": "Poetry Part-1: Kadbak to Kavitt (Ch 1–6)",
+      "source": "NCERT Exemplar",
+      "difficulty": "Easy"
+    },
+    {
+      "id": "pb-hindi-m26",
+      "year": "BSEB 2017, 2020, 2023, 2026",
+      "question": "तुलसीदास के बचपन का नाम क्या था?",
+      "options": [
+        "रामबोला",
+        "श्यामबोला",
+        "हरिबोला",
+        "शिवबोला"
+      ],
+      "correctIndex": 0,
+      "explanation": "गोस्वामी तुलसीदास के बचपन का नाम रामबोला था।",
+      "variants": [],
+      "chapterId": 3,
+      "chapterTitle": "पद्यखंड भाग-1: कड़बक से कवित्त (अध्याय 1–6)",
+      "chapterTitleEn": "Poetry Part-1: Kadbak to Kavitt (Ch 1–6)",
+      "source": "BSEB PYQ Bank",
+      "difficulty": "Medium"
+    },
+    {
+      "id": "pb-hindi-m27",
+      "year": "BSEB 2015, 2019, 2023, 2025",
+      "question": "नाभादास कृत ‘छप्पय’ किस ग्रंथ से संकलित है?",
+      "options": [
+        "अष्टयाम",
+        "भक्तमाल",
+        "दोहावली",
+        "विनयपत्रिका"
+      ],
+      "correctIndex": 1,
+      "explanation": "नाभादास ने ‘भक्तमाल’ में कबीरदास और सूरदास पर प्रसिद्ध छप्पय लिखे हैं।",
+      "variants": [],
+      "chapterId": 3,
+      "chapterTitle": "पद्यखंड भाग-1: कड़बक से कवित्त (अध्याय 1–6)",
+      "chapterTitleEn": "Poetry Part-1: Kadbak to Kavitt (Ch 1–6)",
+      "source": "Board High-Yield",
+      "difficulty": "Hard"
+    },
+    {
+      "id": "pb-hindi-m28",
+      "year": "BSEB 2016, 2020, 2024, 2026",
+      "question": "महाकवि भूषण को ‘भूषण’ की उपाधि किसने प्रदान की थी?",
+      "options": [
+        "छत्रपति शिवाजी",
+        "राजा रुद्रशाह (सोलंकी)",
+        "महाराज छत्रसाल",
+        "अकबर"
+      ],
+      "correctIndex": 1,
+      "explanation": "चित्रकूट के सोलंकी राजा रुद्रशाह ने कवि को ‘कविभूषण’ की उपाधि दी थी।",
+      "variants": [],
+      "chapterId": 3,
+      "chapterTitle": "पद्यखंड भाग-1: कड़बक से कवित्त (अध्याय 1–6)",
+      "chapterTitleEn": "Poetry Part-1: Kadbak to Kavitt (Ch 1–6)",
+      "source": "NCERT Exemplar",
+      "difficulty": "Easy"
+    },
+    {
+      "id": "pb-hindi-m29",
+      "year": "BSEB 2018, 2021, 2024",
+      "question": "‘कबहूँक अंब अवसर पाइ’ — यहाँ ‘अंब’ संबोधन किसके लिए आया है?",
+      "options": [
+        "कौशल्या के लिए",
+        "सीताजी के लिए",
+        "यशोदा के लिए",
+        "पार्वती के लिए"
+      ],
+      "correctIndex": 1,
+      "explanation": "तुलसीदास ने ‘विनयपत्रिका’ के पद में माता सीता को ‘अंब’ कहकर संबोधित किया है।",
+      "variants": [],
+      "chapterId": 3,
+      "chapterTitle": "पद्यखंड भाग-1: कड़बक से कवित्त (अध्याय 1–6)",
+      "chapterTitleEn": "Poetry Part-1: Kadbak to Kavitt (Ch 1–6)",
+      "source": "BSEB PYQ Bank",
+      "difficulty": "Medium"
+    },
+    {
+      "id": "pb-hindi-m30",
+      "year": "BSEB 2021",
+      "question": "मलिक मुहम्मद जायसी की ‘कड़बक’ किस महाकाव्य से ली गई है?",
+      "options": [
+        "पद्मावत",
+        "अखरावट",
+        "आखिरी कलाम",
+        "चित्ररेखा"
+      ],
+      "correctIndex": 0,
+      "explanation": "कड़बक के दोनों अंश अवधी भाषा के महाकाव्य ‘पद्मावत’ के प्रारंभ और अंत से लिए गए हैं।",
+      "variants": [],
+      "chapterId": 3,
+      "chapterTitle": "पद्यखंड भाग-1: कड़बक से कवित्त (अध्याय 1–6)",
+      "chapterTitleEn": "Poetry Part-1: Kadbak to Kavitt (Ch 1–6)",
+      "source": "Board High-Yield",
+      "difficulty": "Hard"
+    },
+    {
+      "id": "pb-hindi-m31",
+      "year": "BSEB 2023",
+      "question": "तुलसीदास के बचपन का नाम क्या था?",
+      "options": [
+        "रामबोला",
+        "तुलसीराम",
+        "सूरदास",
+        "नरहरि"
+      ],
+      "correctIndex": 0,
+      "explanation": "जन्मते ही ‘राम’ उच्चारण करने के कारण उनका नाम रामबोला पड़ा।",
+      "variants": [],
+      "chapterId": 3,
+      "chapterTitle": "पद्यखंड भाग-1: कड़बक से कवित्त (अध्याय 1–6)",
+      "chapterTitleEn": "Poetry Part-1: Kadbak to Kavitt (Ch 1–6)",
+      "source": "NCERT Exemplar",
+      "difficulty": "Easy"
+    },
+    {
+      "id": "pb-hindi-m32",
+      "year": "BSEB 2025",
+      "question": "भूषण को ‘कवि भूषण’ की उपाधि किस राजा ने दी थी?",
+      "options": [
+        "चित्रकूट के सोलंकी राजा रुद्रशाह",
+        "छत्रपति शिवाजी",
+        "छत्रसाल",
+        "औरंगजेब"
+      ],
+      "correctIndex": 0,
+      "explanation": "राजा रुद्रशाह ने उनकी वीररस कविता से प्रसन्न होकर ‘भूषण’ की उपाधि दी।",
+      "variants": [],
+      "chapterId": 3,
+      "chapterTitle": "पद्यखंड भाग-1: कड़बक से कवित्त (अध्याय 1–6)",
+      "chapterTitleEn": "Poetry Part-1: Kadbak to Kavitt (Ch 1–6)",
+      "source": "BSEB PYQ Bank",
+      "difficulty": "Medium"
+    },
+    {
+      "id": "pb-hindi-m33",
+      "year": "2027 Expected",
+      "question": "‘शिवाबावनी’ और ‘छत्रसाल दशक’ किस रीतिकालीन वीररस कवि की रचनाएँ हैं?",
+      "options": [
+        "महाकवि भूषण",
+        "बिहारी",
+        "केशवदास",
+        "मतिराम"
+      ],
+      "correctIndex": 0,
+      "explanation": "भूषण रीतिकाल के एकमात्र प्रमुख वीररस कवि हैं।",
+      "variants": [],
+      "chapterId": 3,
+      "chapterTitle": "पद्यखंड भाग-1: कड़बक से कवित्त (अध्याय 1–6)",
+      "chapterTitleEn": "Poetry Part-1: Kadbak to Kavitt (Ch 1–6)",
+      "source": "Board High-Yield",
+      "difficulty": "Hard"
+    },
+    {
+      "id": "pb-hindi-m34",
+      "year": "BSEB 2015, 2019, 2022, 2025",
+      "question": "‘तुमुल कोलाहल कलह में’ कविता जयशंकर प्रसाद के किस महाकाव्य से ली गई है?",
+      "options": [
+        "आँसू",
+        "झरना",
+        "कामायनी",
+        "लहर"
+      ],
+      "correctIndex": 2,
+      "explanation": "यह कविता जयशंकर प्रसाद के प्रसिद्ध छायावादी महाकाव्य ‘कामायनी’ के निर्वेद सर्ग से संकलित है।",
+      "variants": [],
+      "chapterId": 4,
+      "chapterTitle": "पद्यखंड भाग-2: तुमुल कोलाहल कलह में से गाँव का घर (अध्याय 7–13)",
+      "chapterTitleEn": "Poetry Part-2: Tumul Kolahal Kalah Mein to Gaon Ka Ghar (Ch 7–13)",
+      "source": "NCERT Exemplar",
+      "difficulty": "Easy"
+    },
+    {
+      "id": "pb-hindi-m35",
+      "year": "BSEB 2016, 2019, 2023, 2026",
+      "question": "‘पुत्र-वियोग’ शीर्षक कविता किसकी रचना है तथा किस काव्य-संग्रह से ली गई है?",
+      "options": [
+        "महादेवी वर्मा — यामा",
+        "सुभद्रा कुमारी चौहान — मुकुल",
+        "मीराबाई — पदावली",
+        "अनामिका — बीजाक्षर"
+      ],
+      "correctIndex": 1,
+      "explanation": "‘पुत्र-वियोग’ सुभद्रा कुमारी चौहान के ‘मुकुल’ काव्य-संग्रह से लिया गया करुण शोकगीत है।",
+      "variants": [],
+      "chapterId": 4,
+      "chapterTitle": "पद्यखंड भाग-2: तुमुल कोलाहल कलह में से गाँव का घर (अध्याय 7–13)",
+      "chapterTitleEn": "Poetry Part-2: Tumul Kolahal Kalah Mein to Gaon Ka Ghar (Ch 7–13)",
+      "source": "BSEB PYQ Bank",
+      "difficulty": "Medium"
+    },
+    {
+      "id": "pb-hindi-m36",
+      "year": "BSEB 2017, 2020, 2024, 2026",
+      "question": "किस कवि को हिंदी साहित्य में ‘कवियों का कवि’ कहा जाता है?",
+      "options": [
+        "शमशेर बहादुर सिंह",
+        "रघुवीर सहाय",
+        "अशोक वाजपेयी",
+        "ज्ञानेंद्रपति"
+      ],
+      "correctIndex": 0,
+      "explanation": "शमशेर बहादुर सिंह अपनी सूक्ष्म बिंबधर्मिता के कारण ‘कवियों के कवि’ कहे जाते हैं।",
+      "variants": [],
+      "chapterId": 4,
+      "chapterTitle": "पद्यखंड भाग-2: तुमुल कोलाहल कलह में से गाँव का घर (अध्याय 7–13)",
+      "chapterTitleEn": "Poetry Part-2: Tumul Kolahal Kalah Mein to Gaon Ka Ghar (Ch 7–13)",
+      "source": "Board High-Yield",
+      "difficulty": "Hard"
+    },
+    {
+      "id": "pb-hindi-ext-m2",
+      "year": "BSEB 2019, 2024",
+      "question": "‘रामचरितमानस’ के रचयिता कौन हैं?",
+      "options": [
+        "सूरदास",
+        "तुलसीदास",
+        "जायसी",
+        "कबीरदास"
+      ],
+      "correctIndex": 1,
+      "explanation": "गोस्वामी तुलसीदास ने अवधी भाषा में रामचरितमानस की रचना की।",
+      "variants": [],
+      "chapterId": 3,
+      "chapterTitle": "पद्यखंड भाग-1: कड़बक से कवित्त (अध्याय 1–6)",
+      "chapterTitleEn": "Poetry Part-1: Kadbak to Kavitt (Ch 1–6)",
+      "source": "Board High-Yield",
+      "difficulty": "Medium"
+    },
+    {
+      "id": "pb-hindi-ext-m3",
+      "year": "BSEB 2021, 2026",
+      "question": "‘उसने कहा था’ कहानी किस वर्ष प्रकाशित हुई थी?",
+      "options": [
+        "1911",
+        "1915",
+        "1920",
+        "1925"
+      ],
+      "correctIndex": 1,
+      "explanation": "चंद्रधर शर्मा गुलेरी की अमर कहानी ‘उसने कहा था’ सन् 1915 में सरस्वती पत्रिका में प्रकाशित हुई।",
+      "variants": [],
+      "chapterId": 1,
+      "chapterTitle": "गद्यखंड भाग-1: बातचीत से एक लेख और एक पत्र (अध्याय 1–6)",
+      "chapterTitleEn": "Prose Part-1: Baatcheet to Ek Lekh Aur Ek Patra (Ch 1–6)",
+      "source": "BSEB PYQ Bank",
+      "difficulty": "Hard"
+    },
+    {
+      "id": "pb-hindi-ext-m4",
+      "year": "BSEB 2018, 2022, 2025",
+      "question": "लहना सिंह किस पद पर कार्यरत था?",
+      "options": [
+        "सूबेदार",
+        "जमादार",
+        "मेजर",
+        "हवलदार"
+      ],
+      "correctIndex": 1,
+      "explanation": "लहना सिंह ब्रिटिश भारतीय सेना में सिख राइफल्स का जमादार (नंबर 77) था।",
+      "variants": [],
+      "chapterId": 1,
+      "chapterTitle": "गद्यखंड भाग-1: बातचीत से एक लेख और एक पत्र (अध्याय 1–6)",
+      "chapterTitleEn": "Prose Part-1: Baatcheet to Ek Lekh Aur Ek Patra (Ch 1–6)",
+      "source": "Board High-Yield",
+      "difficulty": "Easy"
+    },
+    {
+      "id": "pb-hindi-ext-m5",
+      "year": "BSEB 2019, 2024",
+      "question": "जयप्रकाश नारायण को किस उपनाम से जाना जाता है?",
+      "options": [
+        "लोकमान्य",
+        "लोकनायक",
+        "देशबंधु",
+        "राष्ट्रपिता"
+      ],
+      "correctIndex": 1,
+      "explanation": "जयप्रकाश नारायण को ‘लोकनायक’ (जे.पी.) कहा जाता है।",
+      "variants": [],
+      "chapterId": 1,
+      "chapterTitle": "गद्यखंड भाग-1: बातचीत से एक लेख और एक पत्र (अध्याय 1–6)",
+      "chapterTitleEn": "Prose Part-1: Baatcheet to Ek Lekh Aur Ek Patra (Ch 1–6)",
+      "source": "BSEB PYQ Bank",
+      "difficulty": "Medium"
+    },
+    {
+      "id": "pb-hindi-ext-m6",
+      "year": "BSEB 2021, 2026",
+      "question": "‘अर्धनारीश्वर’ किसका कल्पित रूप है?",
+      "options": [
+        "राम और सीता",
+        "शंकर और पार्वती",
+        "राधा और कृष्ण",
+        "विष्णु और लक्ष्मी"
+      ],
+      "correctIndex": 1,
+      "explanation": "अर्धनारीश्वर भगवान शंकर और पार्वती का कल्पित समन्वित रूप है।",
+      "variants": [],
+      "chapterId": 1,
+      "chapterTitle": "गद्यखंड भाग-1: बातचीत से एक लेख और एक पत्र (अध्याय 1–6)",
+      "chapterTitleEn": "Prose Part-1: Baatcheet to Ek Lekh Aur Ek Patra (Ch 1–6)",
+      "source": "Board High-Yield",
+      "difficulty": "Hard"
+    },
+    {
+      "id": "pb-hindi-ext-m7",
+      "year": "BSEB 2018, 2022, 2025",
+      "question": "‘रोज़’ कहानी की मुख्य नायिका कौन है?",
+      "options": [
+        "मालती",
+        "शीला",
+        "रेखा",
+        "सुधा"
+      ],
+      "correctIndex": 0,
+      "explanation": "अज्ञेय की कहानी ‘रोज़’ (गैंग्रीन) की मुख्य पात्र मालती है।",
+      "variants": [],
+      "chapterId": 1,
+      "chapterTitle": "गद्यखंड भाग-1: बातचीत से एक लेख और एक पत्र (अध्याय 1–6)",
+      "chapterTitleEn": "Prose Part-1: Baatcheet to Ek Lekh Aur Ek Patra (Ch 1–6)",
+      "source": "BSEB PYQ Bank",
+      "difficulty": "Easy"
+    },
+    {
+      "id": "pb-hindi-ext-m8",
+      "year": "BSEB 2019, 2024",
+      "question": "मालती के पति डॉ. महेश्वर किस बीमारी का ऑपरेशन करके आए थे?",
+      "options": [
+        "कैंसर",
+        "गैंग्रीन",
+        "मोतियाबिंद",
+        "मलेरिया"
+      ],
+      "correctIndex": 1,
+      "explanation": "डॉ. महेश्वर पहाड़ी गाँव में गैंग्रीन (काँटा चुभने से होने वाला रोग) का ऑपरेशन करते थे।",
+      "variants": [],
+      "chapterId": 1,
+      "chapterTitle": "गद्यखंड भाग-1: बातचीत से एक लेख और एक पत्र (अध्याय 1–6)",
+      "chapterTitleEn": "Prose Part-1: Baatcheet to Ek Lekh Aur Ek Patra (Ch 1–6)",
+      "source": "Board High-Yield",
+      "difficulty": "Medium"
+    },
+    {
+      "id": "pb-hindi-ext-m9",
+      "year": "BSEB 2021, 2026",
+      "question": "भगत सिंह ने ‘एक लेख और एक पत्र’ में पत्र किसे लिखा था?",
+      "options": [
+        "चंद्रशेखर आज़ाद",
+        "सुखदेव",
+        "राजगुरु",
+        "बटुकेश्वर दत्त"
+      ],
+      "correctIndex": 1,
+      "explanation": "भगत सिंह ने जेल से यह ऐतिहासिक पत्र अपने साथी सुखदेव के नाम लिखा था।",
+      "variants": [],
+      "chapterId": 1,
+      "chapterTitle": "गद्यखंड भाग-1: बातचीत से एक लेख और एक पत्र (अध्याय 1–6)",
+      "chapterTitleEn": "Prose Part-1: Baatcheet to Ek Lekh Aur Ek Patra (Ch 1–6)",
+      "source": "BSEB PYQ Bank",
+      "difficulty": "Hard"
+    },
+    {
+      "id": "pb-hindi-ext-m10",
+      "year": "BSEB 2018, 2022, 2025",
+      "question": "‘ओ सदानीरा’ निबंध में किस नदी की चर्चा है?",
+      "options": [
+        "गंगा",
+        "गंडक",
+        "कोसी",
+        "सोन"
+      ],
+      "correctIndex": 1,
+      "explanation": "जगदीशचंद्र माथुर के ‘ओ सदानीरा’ निबंध में चंपारण की गंडक (नारायणी) नदी का वर्णन है।",
+      "variants": [],
+      "chapterId": 2,
+      "chapterTitle": "गद्यखंड भाग-2: ओ सदानीरा से शिक्षा (अध्याय 7–13)",
+      "chapterTitleEn": "Prose Part-2: O Sadanira to Shiksha (Ch 7–13)",
+      "source": "Board High-Yield",
+      "difficulty": "Easy"
+    },
+    {
+      "id": "pb-hindi-ext-m11",
+      "year": "BSEB 2019, 2024",
+      "question": "‘सिपाही की माँ’ एकांकी के रचनाकार कौन हैं?",
+      "options": [
+        "मोहन राकेश",
+        "जयशंकर प्रसाद",
+        "उदय प्रकाश",
+        "रामकुमार वर्मा"
+      ],
+      "correctIndex": 0,
+      "explanation": "‘सिपाही की माँ’ मोहन राकेश का प्रसिद्ध एकांकी है, जिसमें बिशनी और मानक मुख्य पात्र हैं।",
+      "variants": [],
+      "chapterId": 2,
+      "chapterTitle": "गद्यखंड भाग-2: ओ सदानीरा से शिक्षा (अध्याय 7–13)",
+      "chapterTitleEn": "Prose Part-2: O Sadanira to Shiksha (Ch 7–13)",
+      "source": "BSEB PYQ Bank",
+      "difficulty": "Medium"
+    },
+    {
+      "id": "pb-hindi-ext-m12",
+      "year": "BSEB 2021, 2026",
+      "question": "‘सिपाही की माँ’ में बिशनी की बेटी का नाम क्या है?",
+      "options": [
+        "मुन्नी",
+        "कुंती",
+        "दीनू",
+        "सुनीता"
+      ],
+      "correctIndex": 0,
+      "explanation": "बिशनी की चौदह वर्षीया बेटी का नाम मुन्नी है जो भैया मानक की चिट्ठी की प्रतीक्षा करती है।",
+      "variants": [],
+      "chapterId": 2,
+      "chapterTitle": "गद्यखंड भाग-2: ओ सदानीरा से शिक्षा (अध्याय 7–13)",
+      "chapterTitleEn": "Prose Part-2: O Sadanira to Shiksha (Ch 7–13)",
+      "source": "Board High-Yield",
+      "difficulty": "Hard"
+    },
+    {
+      "id": "pb-hindi-ext-m13",
+      "year": "BSEB 2018, 2022, 2025",
+      "question": "‘प्रगीत और समाज’ किस प्रकार की रचना है?",
+      "options": [
+        "कहानी",
+        "आलोचनात्मक निबंध",
+        "एकांकी",
+        "आत्मकथा"
+      ],
+      "correctIndex": 1,
+      "explanation": "नामवर सिंह रचित ‘प्रगीत और समाज’ वाद-विवाद-संवाद से लिया गया आलोचनात्मक निबंध है।",
+      "variants": [],
+      "chapterId": 2,
+      "chapterTitle": "गद्यखंड भाग-2: ओ सदानीरा से शिक्षा (अध्याय 7–13)",
+      "chapterTitleEn": "Prose Part-2: O Sadanira to Shiksha (Ch 7–13)",
+      "source": "BSEB PYQ Bank",
+      "difficulty": "Easy"
+    },
+    {
+      "id": "pb-hindi-ext-m14",
+      "year": "BSEB 2019, 2024",
+      "question": "‘जूठन’ किस विधा की रचना है?",
+      "options": [
+        "उपन्यास",
+        "आत्मकथा",
+        "यात्रा-वृत्तांत",
+        "जीवनी"
+      ],
+      "correctIndex": 1,
+      "explanation": "ओमप्रकाश वाल्मीकि द्वारा लिखित ‘जूठन’ एक प्रसिद्ध दलित आत्मकथा है।",
+      "variants": [],
+      "chapterId": 2,
+      "chapterTitle": "गद्यखंड भाग-2: ओ सदानीरा से शिक्षा (अध्याय 7–13)",
+      "chapterTitleEn": "Prose Part-2: O Sadanira to Shiksha (Ch 7–13)",
+      "source": "Board High-Yield",
+      "difficulty": "Medium"
+    },
+    {
+      "id": "pb-hindi-ext-m15",
+      "year": "BSEB 2021, 2026",
+      "question": "‘हँसते हुए मेरा अकेलापन’ के लेखक कौन हैं?",
+      "options": [
+        "मलयज",
+        "अज्ञेय",
+        "उदय प्रकाश",
+        "नामवर सिंह"
+      ],
+      "correctIndex": 0,
+      "explanation": "मलयज (भरत जी श्रीवास्तव) की डायरी के अंश ‘हँसते हुए मेरा अकेलापन’ शीर्षक से संकलित हैं।",
+      "variants": [],
+      "chapterId": 2,
+      "chapterTitle": "गद्यखंड भाग-2: ओ सदानीरा से शिक्षा (अध्याय 7–13)",
+      "chapterTitleEn": "Prose Part-2: O Sadanira to Shiksha (Ch 7–13)",
+      "source": "BSEB PYQ Bank",
+      "difficulty": "Hard"
+    },
+    {
+      "id": "pb-hindi-ext-m16",
+      "year": "BSEB 2018, 2022, 2025",
+      "question": "‘तिरिछ’ क्या होता है?",
+      "options": [
+        "एक पक्षी",
+        "एक विषैला छिपकलीनुमा जंतु (विषखापर)",
+        "एक वृक्ष",
+        "एक पर्वत"
+      ],
+      "correctIndex": 1,
+      "explanation": "उदय प्रकाश की कहानी ‘तिरिछ’ में तिरिछ एक अत्यंत विषैला छिपकलीनुमा जंतु है।",
+      "variants": [],
+      "chapterId": 2,
+      "chapterTitle": "गद्यखंड भाग-2: ओ सदानीरा से शिक्षा (अध्याय 7–13)",
+      "chapterTitleEn": "Prose Part-2: O Sadanira to Shiksha (Ch 7–13)",
+      "source": "Board High-Yield",
+      "difficulty": "Easy"
+    },
+    {
+      "id": "pb-hindi-ext-m17",
+      "year": "BSEB 2019, 2024",
+      "question": "‘शिक्षा’ संभाषण के वक्ता कौन हैं?",
+      "options": [
+        "महात्मा गांधी",
+        "जे. कृष्णमूर्ति",
+        "स्वामी विवेकानंद",
+        "डॉ. राधाकृष्णन"
+      ],
+      "correctIndex": 1,
+      "explanation": "जिद्दू कृष्णमूर्ति (जे. कृष्णमूर्ति) विश्व-शिक्षक एवं दार्शनिक थे जिन्होंने ‘शिक्षा’ पाठ दिया।",
+      "variants": [],
+      "chapterId": 2,
+      "chapterTitle": "गद्यखंड भाग-2: ओ सदानीरा से शिक्षा (अध्याय 7–13)",
+      "chapterTitleEn": "Prose Part-2: O Sadanira to Shiksha (Ch 7–13)",
+      "source": "BSEB PYQ Bank",
+      "difficulty": "Medium"
+    },
+    {
+      "id": "pb-hindi-ext-m18",
+      "year": "BSEB 2021, 2026",
+      "question": "मलिक मुहम्मद जायसी किस परंपरा के कवि हैं?",
+      "options": [
+        "सगुण कृष्णभक्ति",
+        "प्रेममार्गी सूफी काव्यधारा",
+        "रीतिकाल",
+        "छायावाद"
+      ],
+      "correctIndex": 1,
+      "explanation": "जायसी निर्गुण भक्ति की प्रेममार्गी (सूफी) शाखा के सर्वश्रेष्ठ कवि हैं; पद्मावत उनका महाकाव्य है।",
+      "variants": [],
+      "chapterId": 3,
+      "chapterTitle": "पद्यखंड भाग-1: कड़बक से कवित्त (अध्याय 1–6)",
+      "chapterTitleEn": "Poetry Part-1: Kadbak to Kavitt (Ch 1–6)",
+      "source": "Board High-Yield",
+      "difficulty": "Hard"
+    },
+    {
+      "id": "pb-hindi-ext-m19",
+      "year": "BSEB 2018, 2022, 2025",
+      "question": "‘कड़बक’ किस महाकाव्य से लिया गया है?",
+      "options": [
+        "रामचरितमानस",
+        "पद्मावत",
+        "कामायनी",
+        "साकेत"
+      ],
+      "correctIndex": 1,
+      "explanation": "जायसी के ‘कड़बक’ छंद पद्मावत के प्रारंभिक और अंतिम अंशों से लिए गए हैं।",
+      "variants": [],
+      "chapterId": 3,
+      "chapterTitle": "पद्यखंड भाग-1: कड़बक से कवित्त (अध्याय 1–6)",
+      "chapterTitleEn": "Poetry Part-1: Kadbak to Kavitt (Ch 1–6)",
+      "source": "BSEB PYQ Bank",
+      "difficulty": "Easy"
+    },
+    {
+      "id": "pb-hindi-ext-m20",
+      "year": "BSEB 2019, 2024",
+      "question": "सूरदास की प्रमुख रचना ‘सूरसागर’ किस भाषा में है?",
+      "options": [
+        "अवधी",
+        "ब्रजभाषा",
+        "खड़ी बोली",
+        "मैथिली"
+      ],
+      "correctIndex": 1,
+      "explanation": "महाकवि सूरदास ने वात्सल्य और कृष्णभक्ति के पद ब्रजभाषा में रचे हैं।",
+      "variants": [],
+      "chapterId": 3,
+      "chapterTitle": "पद्यखंड भाग-1: कड़बक से कवित्त (अध्याय 1–6)",
+      "chapterTitleEn": "Poetry Part-1: Kadbak to Kavitt (Ch 1–6)",
+      "source": "Board High-Yield",
+      "difficulty": "Medium"
+    },
+    {
+      "id": "pb-hindi-ext-m22",
+      "year": "BSEB 2018, 2022, 2025",
+      "question": "नाभादास की प्रसिद्ध रचना कौन-सी है?",
+      "options": [
+        "भक्तमाल",
+        "बीजक",
+        "दोहावली",
+        "कवितावली"
+      ],
+      "correctIndex": 0,
+      "explanation": "नाभादास ने ‘भक्तमाल’ में 200 भक्त कवियों के छप्पय लिखे हैं (कबीर व सूरदास का छप्पय)।",
+      "variants": [],
+      "chapterId": 3,
+      "chapterTitle": "पद्यखंड भाग-1: कड़बक से कवित्त (अध्याय 1–6)",
+      "chapterTitleEn": "Poetry Part-1: Kadbak to Kavitt (Ch 1–6)",
+      "source": "Board High-Yield",
+      "difficulty": "Easy"
+    },
+    {
+      "id": "pb-hindi-ext-m23",
+      "year": "BSEB 2019, 2024",
+      "question": "महाकवि भूषण किस रस के सर्वश्रेष्ठ कवि हैं?",
+      "options": [
+        "शृंगार रस",
+        "वीर रस",
+        "शांत रस",
+        "करुण रस"
+      ],
+      "correctIndex": 1,
+      "explanation": "रीतिकाल में वीर रस के अद्वितीय कवि भूषण ने शिवाजी और छत्रसाल की वीरता का गान किया।",
+      "variants": [],
+      "chapterId": 3,
+      "chapterTitle": "पद्यखंड भाग-1: कड़बक से कवित्त (अध्याय 1–6)",
+      "chapterTitleEn": "Poetry Part-1: Kadbak to Kavitt (Ch 1–6)",
+      "source": "BSEB PYQ Bank",
+      "difficulty": "Medium"
+    },
+    {
+      "id": "pb-hindi-ext-m24",
+      "year": "BSEB 2021, 2026",
+      "question": "‘तुमुल कोलाहल कलह में’ कविता किस महाकाव्य का अंश है?",
+      "options": [
+        "साकेत",
+        "कामायनी",
+        "प्रियप्रवास",
+        "उर्वशी"
+      ],
+      "correctIndex": 1,
+      "explanation": "जयशंकर प्रसाद की यह प्रसिद्ध छायावादी कविता ‘कामायनी’ के निर्वेद सर्ग से ली गई है।",
+      "variants": [],
+      "chapterId": 4,
+      "chapterTitle": "पद्यखंड भाग-2: तुमुल कोलाहल कलह में से गाँव का घर (अध्याय 7–13)",
+      "chapterTitleEn": "Poetry Part-2: Tumul Kolahal Kalah Mein to Gaon Ka Ghar (Ch 7–13)",
+      "source": "Board High-Yield",
+      "difficulty": "Hard"
+    },
+    {
+      "id": "pb-hindi-ext-m25",
+      "year": "BSEB 2018, 2022, 2025",
+      "question": "‘पुत्र वियोग’ शीर्षक कविता की कवयित्री कौन हैं?",
+      "options": [
+        "महादेवी वर्मा",
+        "सुभद्रा कुमारी चौहान",
+        "मीराबाई",
+        "अनामिका"
+      ],
+      "correctIndex": 1,
+      "explanation": "सुभद्रा कुमारी चौहान ने ‘पुत्र वियोग’ (मुकुल संग्रह) में एक माँ के असह्य शोक का मार्मिक चित्रण किया।",
+      "variants": [],
+      "chapterId": 4,
+      "chapterTitle": "पद्यखंड भाग-2: तुमुल कोलाहल कलह में से गाँव का घर (अध्याय 7–13)",
+      "chapterTitleEn": "Poetry Part-2: Tumul Kolahal Kalah Mein to Gaon Ka Ghar (Ch 7–13)",
+      "source": "BSEB PYQ Bank",
+      "difficulty": "Easy"
+    },
+    {
+      "id": "pb-hindi-ext-m26",
+      "year": "BSEB 2019, 2024",
+      "question": "‘उषा’ कविता के कवि कौन हैं?",
+      "options": [
+        "शमशेर बहादुर सिंह",
+        "रघुवीर सहाय",
+        "अशोक वाजपेयी",
+        "ज्ञानेंद्रपति"
+      ],
+      "correctIndex": 0,
+      "explanation": "प्रयोगवादी कवि शमशेर बहादुर सिंह ने ‘उषा’ में भोर के बदलते आकाश के नए उपमान दिए हैं।",
+      "variants": [],
+      "chapterId": 4,
+      "chapterTitle": "पद्यखंड भाग-2: तुमुल कोलाहल कलह में से गाँव का घर (अध्याय 7–13)",
+      "chapterTitleEn": "Poetry Part-2: Tumul Kolahal Kalah Mein to Gaon Ka Ghar (Ch 7–13)",
+      "source": "Board High-Yield",
+      "difficulty": "Medium"
+    },
+    {
+      "id": "pb-hindi-ext-m27",
+      "year": "BSEB 2021, 2026",
+      "question": "‘जन-जन का चेहरा एक’ के रचनाकार कौन हैं?",
+      "options": [
+        "गजानन माधव मुक्तिबोध",
+        "नागार्जुन",
+        "केदारनाथ सिंह",
+        "त्रिलोचन"
+      ],
+      "correctIndex": 0,
+      "explanation": "मुक्तिबोध ने विश्व के शोषित जन-समुदाय की एकता को ‘जन-जन का चेहरा एक’ में व्यक्त किया।",
+      "variants": [],
+      "chapterId": 4,
+      "chapterTitle": "पद्यखंड भाग-2: तुमुल कोलाहल कलह में से गाँव का घर (अध्याय 7–13)",
+      "chapterTitleEn": "Poetry Part-2: Tumul Kolahal Kalah Mein to Gaon Ka Ghar (Ch 7–13)",
+      "source": "BSEB PYQ Bank",
+      "difficulty": "Hard"
+    },
+    {
+      "id": "pb-hindi-ext-m28",
+      "year": "BSEB 2018, 2022, 2025",
+      "question": "‘अधिनायक’ कविता में ‘हरचरना’ किसका प्रतीक है?",
+      "options": [
+        "अमीर वर्ग का",
+        "आम गरीब आदमी का",
+        "राजा का",
+        "सैनिक का"
+      ],
+      "correctIndex": 1,
+      "explanation": "रघुवीर सहाय की व्यंग्य कविता ‘अधिनायक’ में फटा सुथन्ना पहने हरचरना आम भारतीय नागरिक का प्रतीक है।",
+      "variants": [],
+      "chapterId": 4,
+      "chapterTitle": "पद्यखंड भाग-2: तुमुल कोलाहल कलह में से गाँव का घर (अध्याय 7–13)",
+      "chapterTitleEn": "Poetry Part-2: Tumul Kolahal Kalah Mein to Gaon Ka Ghar (Ch 7–13)",
+      "source": "Board High-Yield",
+      "difficulty": "Easy"
+    },
+    {
+      "id": "pb-hindi-ext-m29",
+      "year": "BSEB 2019, 2024",
+      "question": "‘प्यारे नन्हे बेटे को’ कविता में ‘लोहा’ किसका प्रतीक है?",
+      "options": [
+        "हथियार का",
+        "कर्म और श्रम का",
+        "धन का",
+        "अहंकार का"
+      ],
+      "correctIndex": 1,
+      "explanation": "विनोद कुमार शुक्ल की कविता में लोहा हर मेहनतकश व्यक्ति और कर्मशीलता का प्रतीक है।",
+      "variants": [],
+      "chapterId": 4,
+      "chapterTitle": "पद्यखंड भाग-2: तुमुल कोलाहल कलह में से गाँव का घर (अध्याय 7–13)",
+      "chapterTitleEn": "Poetry Part-2: Tumul Kolahal Kalah Mein to Gaon Ka Ghar (Ch 7–13)",
+      "source": "BSEB PYQ Bank",
+      "difficulty": "Medium"
+    },
+    {
+      "id": "pb-hindi-ext-m30",
+      "year": "BSEB 2021, 2026",
+      "question": "‘हार-जीत’ किस प्रकार की कविता है?",
+      "options": [
+        "गीतिकाव्य",
+        "गद्य कविता",
+        "दोहा",
+        "सोरठा"
+      ],
+      "correctIndex": 1,
+      "explanation": "अशोक वाजपेयी रचित ‘हार-जीत’ (कहीं नहीं वहीं संग्रह) एक प्रसिद्ध गद्य कविता है।",
+      "variants": [],
+      "chapterId": 4,
+      "chapterTitle": "पद्यखंड भाग-2: तुमुल कोलाहल कलह में से गाँव का घर (अध्याय 7–13)",
+      "chapterTitleEn": "Poetry Part-2: Tumul Kolahal Kalah Mein to Gaon Ka Ghar (Ch 7–13)",
+      "source": "Board High-Yield",
+      "difficulty": "Hard"
+    },
+    {
+      "id": "pb-hindi-ext-m31",
+      "year": "BSEB 2018, 2022, 2025",
+      "question": "‘गाँव का घर’ कविता किस काव्य संग्रह से ली गई है?",
+      "options": [
+        "संशयात्मा",
+        "आँख हाथ बनते हुए",
+        "गंगातट",
+        "पढ़ते गढ़ते"
+      ],
+      "correctIndex": 0,
+      "explanation": "ज्ञानेंद्रपति की ‘गाँव का घर’ कविता साहित्य अकादमी पुरस्कृत ‘संशयात्मा’ संग्रह से है।",
+      "variants": [],
+      "chapterId": 4,
+      "chapterTitle": "पद्यखंड भाग-2: तुमुल कोलाहल कलह में से गाँव का घर (अध्याय 7–13)",
+      "chapterTitleEn": "Poetry Part-2: Tumul Kolahal Kalah Mein to Gaon Ka Ghar (Ch 7–13)",
+      "source": "BSEB PYQ Bank",
+      "difficulty": "Easy"
+    },
+    {
+      "id": "pb-hindi-ext-m32",
+      "year": "BSEB 2019, 2024",
+      "question": "‘विद्यालय’ शब्द का सही संधि-विच्छेद क्या है?",
+      "options": [
+        "विद् + आलय",
+        "विद्या + आलय",
+        "विद्य + आलय",
+        "विद्या + लय"
+      ],
+      "correctIndex": 1,
+      "explanation": "विद्या + आलय = विद्यालय (दीर्घ स्वर संधि: आ + आ = आ)।",
+      "variants": [],
+      "chapterId": 5,
+      "chapterTitle": "प्रतिपूर्ति: रस्सी का टुकड़ा, क्लर्क की मौत एवं पेशगी",
+      "chapterTitleEn": "Pratipoorti: Rassi Ka Tukda, Clerk Ki Maut & Peshgi",
+      "source": "Board High-Yield",
+      "difficulty": "Medium"
+    },
+    {
+      "id": "pb-hindi-ext-m33",
+      "year": "BSEB 2021, 2026",
+      "question": "‘स्वागत’ का सही संधि-विच्छेद है:",
+      "options": [
+        "स्व + आगत",
+        "सु + आगत",
+        "स्वा + गत",
+        "सु + गत"
+      ],
+      "correctIndex": 1,
+      "explanation": "सु + आगत = स्वागत (यण् स्वर संधि: उ + आ = वा)।",
+      "variants": [],
+      "chapterId": 5,
+      "chapterTitle": "प्रतिपूर्ति: रस्सी का टुकड़ा, क्लर्क की मौत एवं पेशगी",
+      "chapterTitleEn": "Pratipoorti: Rassi Ka Tukda, Clerk Ki Maut & Peshgi",
+      "source": "BSEB PYQ Bank",
+      "difficulty": "Hard"
+    },
+    {
+      "id": "pb-hindi-ext-m34",
+      "year": "BSEB 2018, 2022, 2025",
+      "question": "‘जगन्नाथ’ किस संधि का उदाहरण है?",
+      "options": [
+        "स्वर संधि",
+        "व्यंजन संधि",
+        "विसर्ग संधि",
+        "गुण संधि"
+      ],
+      "correctIndex": 1,
+      "explanation": "जगत् + नाथ = जगन्नाथ (व्यंजन संधि)।",
+      "variants": [],
+      "chapterId": 5,
+      "chapterTitle": "प्रतिपूर्ति: रस्सी का टुकड़ा, क्लर्क की मौत एवं पेशगी",
+      "chapterTitleEn": "Pratipoorti: Rassi Ka Tukda, Clerk Ki Maut & Peshgi",
+      "source": "Board High-Yield",
+      "difficulty": "Easy"
+    },
+    {
+      "id": "pb-hindi-ext-m35",
+      "year": "BSEB 2019, 2024",
+      "question": "‘मनोरथ’ का संधि-विच्छेद क्या होगा?",
+      "options": [
+        "मन + रथ",
+        "मनः + रथ",
+        "मनो + रथ",
+        "मन् + औरथ"
+      ],
+      "correctIndex": 1,
+      "explanation": "मनः + रथ = मनोरथ (विसर्ग संधि)।",
+      "variants": [],
+      "chapterId": 5,
+      "chapterTitle": "प्रतिपूर्ति: रस्सी का टुकड़ा, क्लर्क की मौत एवं पेशगी",
+      "chapterTitleEn": "Pratipoorti: Rassi Ka Tukda, Clerk Ki Maut & Peshgi",
+      "source": "BSEB PYQ Bank",
+      "difficulty": "Medium"
+    },
+    {
+      "id": "pb-hindi-ext-m36",
+      "year": "BSEB 2021, 2026",
+      "question": "‘लंबोदर’ में कौन-सा समास है?",
+      "options": [
+        "तत्पुरुष",
+        "कर्मधारय",
+        "बहुव्रीहि",
+        "द्वंद्व"
+      ],
+      "correctIndex": 2,
+      "explanation": "लंबा है उदर जिसका अर्थात् गणेश — अन्य पद प्रधान होने से बहुव्रीहि समास है।",
+      "variants": [],
+      "chapterId": 5,
+      "chapterTitle": "प्रतिपूर्ति: रस्सी का टुकड़ा, क्लर्क की मौत एवं पेशगी",
+      "chapterTitleEn": "Pratipoorti: Rassi Ka Tukda, Clerk Ki Maut & Peshgi",
+      "source": "Board High-Yield",
+      "difficulty": "Hard"
+    },
+    {
+      "id": "pb-hindi-ext-m37",
+      "year": "BSEB 2018, 2022, 2025",
+      "question": "‘माता-पिता’ शब्द में कौन-सा समास है?",
+      "options": [
+        "द्विगु",
+        "द्वंद्व",
+        "अव्ययीभाव",
+        "तत्पुरुष"
+      ],
+      "correctIndex": 1,
+      "explanation": "दोनों पद प्रधान और बीच में ‘और’ का लोप होने से ‘माता-पिता’ में द्वंद्व समास है।",
+      "variants": [],
+      "chapterId": 5,
+      "chapterTitle": "प्रतिपूर्ति: रस्सी का टुकड़ा, क्लर्क की मौत एवं पेशगी",
+      "chapterTitleEn": "Pratipoorti: Rassi Ka Tukda, Clerk Ki Maut & Peshgi",
+      "source": "BSEB PYQ Bank",
+      "difficulty": "Easy"
+    },
+    {
+      "id": "pb-hindi-ext-m38",
+      "year": "BSEB 2019, 2024",
+      "question": "‘चौराहा’ शब्द में कौन-सा समास है?",
+      "options": [
+        "द्विगु",
+        "द्वंद्व",
+        "कर्मधारय",
+        "बहुव्रीहि"
+      ],
+      "correctIndex": 0,
+      "explanation": "प्रथम पद संख्यावाची (चार राहों का समाहार) होने से द्विगु समास है।",
+      "variants": [],
+      "chapterId": 5,
+      "chapterTitle": "प्रतिपूर्ति: रस्सी का टुकड़ा, क्लर्क की मौत एवं पेशगी",
+      "chapterTitleEn": "Pratipoorti: Rassi Ka Tukda, Clerk Ki Maut & Peshgi",
+      "source": "Board High-Yield",
+      "difficulty": "Medium"
+    },
+    {
+      "id": "pb-hindi-ext-m39",
+      "year": "BSEB 2021, 2026",
+      "question": "‘यथाशक्ति’ में कौन-सा समास है?",
+      "options": [
+        "तत्पुरुष",
+        "अव्ययीभाव",
+        "द्विगु",
+        "कर्मधारय"
+      ],
+      "correctIndex": 1,
+      "explanation": "प्रथम पद अव्यय ‘यथा’ प्रधान होने के कारण अव्ययीभाव समास है।",
+      "variants": [],
+      "chapterId": 5,
+      "chapterTitle": "प्रतिपूर्ति: रस्सी का टुकड़ा, क्लर्क की मौत एवं पेशगी",
+      "chapterTitleEn": "Pratipoorti: Rassi Ka Tukda, Clerk Ki Maut & Peshgi",
+      "source": "BSEB PYQ Bank",
+      "difficulty": "Hard"
+    },
+    {
+      "id": "pb-hindi-ext-m40",
+      "year": "BSEB 2018, 2022, 2025",
+      "question": "‘अभिमान’ शब्द में कौन-सा उपसर्ग है?",
+      "options": [
+        "अ",
+        "अभि",
+        "मान",
+        "अन"
+      ],
+      "correctIndex": 1,
+      "explanation": "‘अभि’ उपसर्ग + ‘मान’ मूल शब्द = अभिमान।",
+      "variants": [],
+      "chapterId": 5,
+      "chapterTitle": "प्रतिपूर्ति: रस्सी का टुकड़ा, क्लर्क की मौत एवं पेशगी",
+      "chapterTitleEn": "Pratipoorti: Rassi Ka Tukda, Clerk Ki Maut & Peshgi",
+      "source": "Board High-Yield",
+      "difficulty": "Easy"
+    },
+    {
+      "id": "pb-hindi-ext-m41",
+      "year": "BSEB 2019, 2024",
+      "question": "‘लिखावट’ शब्द में कौन-सा प्रत्यय है?",
+      "options": [
+        "वट",
+        "आवट",
+        "अट",
+        "ट"
+      ],
+      "correctIndex": 1,
+      "explanation": "लिख + आवट = लिखावट (कृत् प्रत्यय)।",
+      "variants": [],
+      "chapterId": 5,
+      "chapterTitle": "प्रतिपूर्ति: रस्सी का टुकड़ा, क्लर्क की मौत एवं पेशगी",
+      "chapterTitleEn": "Pratipoorti: Rassi Ka Tukda, Clerk Ki Maut & Peshgi",
+      "source": "BSEB PYQ Bank",
+      "difficulty": "Medium"
+    },
+    {
+      "id": "pb-hindi-ext-m42",
+      "year": "BSEB 2021, 2026",
+      "question": "‘कमल’ का पर्यायवाची शब्द नहीं है:",
+      "options": [
+        "पंकज",
+        "जलज",
+        "सरोज",
+        "जलद"
+      ],
+      "correctIndex": 3,
+      "explanation": "जलद (जल देने वाला) बादल का पर्यायवाची है, जबकि पंकज, जलज, सरोज कमल के पर्यायवाची हैं।",
+      "variants": [],
+      "chapterId": 5,
+      "chapterTitle": "प्रतिपूर्ति: रस्सी का टुकड़ा, क्लर्क की मौत एवं पेशगी",
+      "chapterTitleEn": "Pratipoorti: Rassi Ka Tukda, Clerk Ki Maut & Peshgi",
+      "source": "Board High-Yield",
+      "difficulty": "Hard"
+    },
+    {
+      "id": "pb-hindi-ext-m43",
+      "year": "BSEB 2018, 2022, 2025",
+      "question": "‘अनुराग’ शब्द का सही विलोम क्या है?",
+      "options": [
+        "विराग",
+        "प्रेम",
+        "राग",
+        "द्वेष"
+      ],
+      "correctIndex": 0,
+      "explanation": "अनुराग (प्रेम) का सटीक विलोम विराग होता है।",
+      "variants": [],
+      "chapterId": 5,
+      "chapterTitle": "प्रतिपूर्ति: रस्सी का टुकड़ा, क्लर्क की मौत एवं पेशगी",
+      "chapterTitleEn": "Pratipoorti: Rassi Ka Tukda, Clerk Ki Maut & Peshgi",
+      "source": "BSEB PYQ Bank",
+      "difficulty": "Easy"
+    },
+    {
+      "id": "pb-hindi-ext-m44",
+      "year": "BSEB 2019, 2024",
+      "question": "‘स्थावर’ शब्द का विलोम क्या है?",
+      "options": [
+        "जंगम",
+        "स्थिर",
+        "अचल",
+        "चंचल"
+      ],
+      "correctIndex": 0,
+      "explanation": "स्थावर (स्थिर) का सटीक विलोम जंगम (चलने वाला) है।",
+      "variants": [],
+      "chapterId": 5,
+      "chapterTitle": "प्रतिपूर्ति: रस्सी का टुकड़ा, क्लर्क की मौत एवं पेशगी",
+      "chapterTitleEn": "Pratipoorti: Rassi Ka Tukda, Clerk Ki Maut & Peshgi",
+      "source": "Board High-Yield",
+      "difficulty": "Medium"
+    },
+    {
+      "id": "pb-hindi-ext-m45",
+      "year": "BSEB 2021, 2026",
+      "question": "‘आँख का तारा होना’ मुहावरे का सही अर्थ है:",
+      "options": [
+        "क्रोधित होना",
+        "अत्यंत प्रिय होना",
+        "आँख में दर्द होना",
+        "धोखा देना"
+      ],
+      "correctIndex": 1,
+      "explanation": "आँख का तारा होना = बहुत प्यारा / अत्यंत प्रिय होना।",
+      "variants": [],
+      "chapterId": 5,
+      "chapterTitle": "प्रतिपूर्ति: रस्सी का टुकड़ा, क्लर्क की मौत एवं पेशगी",
+      "chapterTitleEn": "Pratipoorti: Rassi Ka Tukda, Clerk Ki Maut & Peshgi",
+      "source": "BSEB PYQ Bank",
+      "difficulty": "Hard"
+    },
+    {
+      "id": "pb-hindi-ext-m46",
+      "year": "BSEB 2018, 2022, 2025",
+      "question": "‘नौ दो ग्यारह होना’ मुहावरे का अर्थ है:",
+      "options": [
+        "जोड़ना",
+        "भाग जाना",
+        "छिप जाना",
+        "जीत जाना"
+      ],
+      "correctIndex": 1,
+      "explanation": "नौ दो ग्यारह होना = तुरंत भाग जाना।",
+      "variants": [],
+      "chapterId": 5,
+      "chapterTitle": "प्रतिपूर्ति: रस्सी का टुकड़ा, क्लर्क की मौत एवं पेशगी",
+      "chapterTitleEn": "Pratipoorti: Rassi Ka Tukda, Clerk Ki Maut & Peshgi",
+      "source": "Board High-Yield",
+      "difficulty": "Easy"
+    },
+    {
+      "id": "pb-hindi-ext-m47",
+      "year": "BSEB 2019, 2024",
+      "question": "‘घी’ शब्द का लिंग निर्णय करें:",
+      "options": [
+        "स्त्रीलिंग",
+        "पुल्लिंग",
+        "उभयलिंग",
+        "इनमें से कोई नहीं"
+      ],
+      "correctIndex": 1,
+      "explanation": "द्रव्यवाचक संज्ञा ‘घी’ हिंदी व्याकरण में पुल्लिंग माना जाता है (जैसे: घी अच्छा है)।",
+      "variants": [],
+      "chapterId": 5,
+      "chapterTitle": "प्रतिपूर्ति: रस्सी का टुकड़ा, क्लर्क की मौत एवं पेशगी",
+      "chapterTitleEn": "Pratipoorti: Rassi Ka Tukda, Clerk Ki Maut & Peshgi",
+      "source": "BSEB PYQ Bank",
+      "difficulty": "Medium"
+    },
+    {
+      "id": "pb-hindi-ext-m48",
+      "year": "BSEB 2021, 2026",
+      "question": "‘आत्मा’ शब्द का लिंग क्या है?",
+      "options": [
+        "पुल्लिंग",
+        "स्त्रीलिंग",
+        "नपुंसकलिंग",
+        "उभयलिंग"
+      ],
+      "correctIndex": 1,
+      "explanation": "हिंदी व्याकरण में ‘आत्मा’ स्त्रीलिंग है (जैसे: आत्मा अमर होती है)।",
+      "variants": [],
+      "chapterId": 5,
+      "chapterTitle": "प्रतिपूर्ति: रस्सी का टुकड़ा, क्लर्क की मौत एवं पेशगी",
+      "chapterTitleEn": "Pratipoorti: Rassi Ka Tukda, Clerk Ki Maut & Peshgi",
+      "source": "Board High-Yield",
+      "difficulty": "Hard"
+    },
+    {
+      "id": "pb-hindi-ext-m49",
+      "year": "BSEB 2018, 2022, 2025",
+      "question": "‘पेड़ से पत्ता गिरा’ — इस वाक्य में ‘से’ किस कारक की विभक्ति है?",
+      "options": [
+        "करण कारक",
+        "अपादान कारक",
+        "संप्रदान कारक",
+        "अधिकरण कारक"
+      ],
+      "correctIndex": 1,
+      "explanation": "अलगाव (अलग होने) का बोध होने के कारण ‘पेड़ से’ में अपादान कारक है।",
+      "variants": [],
+      "chapterId": 5,
+      "chapterTitle": "प्रतिपूर्ति: रस्सी का टुकड़ा, क्लर्क की मौत एवं पेशगी",
+      "chapterTitleEn": "Pratipoorti: Rassi Ka Tukda, Clerk Ki Maut & Peshgi",
+      "source": "BSEB PYQ Bank",
+      "difficulty": "Easy"
+    },
+    {
+      "id": "pb-hindi-ext-m50",
+      "year": "BSEB 2019, 2024",
+      "question": "‘जिसके समान दूसरा न हो’ — वाक्यांश के लिए एक शब्द है:",
+      "options": [
+        "अद्वितीय",
+        "अनुपम",
+        "सर्वश्रेष्ठ",
+        "अमूल्य"
+      ],
+      "correctIndex": 0,
+      "explanation": "जिसके समान कोई दूसरा न हो उसे ‘अद्वितीय’ कहते हैं।",
+      "variants": [],
+      "chapterId": 5,
+      "chapterTitle": "प्रतिपूर्ति: रस्सी का टुकड़ा, क्लर्क की मौत एवं पेशगी",
+      "chapterTitleEn": "Pratipoorti: Rassi Ka Tukda, Clerk Ki Maut & Peshgi",
+      "source": "Board High-Yield",
+      "difficulty": "Medium"
+    },
+    {
+      "id": "pb-hindi-ext-m51",
+      "year": "BSEB 2021, 2026",
+      "question": "‘जन्म से अंधा’ के लिए एक शब्द क्या है?",
+      "options": [
+        "नेत्रहीन",
+        "जन्मांध",
+        "दृष्टिबाधित",
+        "अंधा"
+      ],
+      "correctIndex": 1,
+      "explanation": "जन्म से अंधा = जन्मांध।",
+      "variants": [],
+      "chapterId": 5,
+      "chapterTitle": "प्रतिपूर्ति: रस्सी का टुकड़ा, क्लर्क की मौत एवं पेशगी",
+      "chapterTitleEn": "Pratipoorti: Rassi Ka Tukda, Clerk Ki Maut & Peshgi",
+      "source": "BSEB PYQ Bank",
+      "difficulty": "Hard"
+    },
+    {
+      "id": "pb-hindi-ext-m52",
+      "year": "BSEB 2018, 2022, 2025",
+      "question": "विशेषण के कितने मुख्य भेद होते हैं?",
+      "options": [
+        "तीन",
+        "चार",
+        "पाँच",
+        "छह"
+      ],
+      "correctIndex": 1,
+      "explanation": "विशेषण के 4 भेद हैं: गुणवाचक, संख्यावाचक, परिमाणवाचक और सार्वनामिक विशेषण।",
+      "variants": [],
+      "chapterId": 5,
+      "chapterTitle": "प्रतिपूर्ति: रस्सी का टुकड़ा, क्लर्क की मौत एवं पेशगी",
+      "chapterTitleEn": "Pratipoorti: Rassi Ka Tukda, Clerk Ki Maut & Peshgi",
+      "source": "Board High-Yield",
+      "difficulty": "Easy"
+    },
+    {
+      "id": "pb-hindi-ext-m53",
+      "year": "BSEB 2019, 2024",
+      "question": "संज्ञा के कितने भेद होते हैं?",
+      "options": [
+        "तीन",
+        "चार",
+        "पाँच",
+        "छह"
+      ],
+      "correctIndex": 2,
+      "explanation": "हिंदी व्याकरण में संज्ञा के 5 भेद हैं: व्यक्तिवाचक, जातिवाचक, भाववाचक, समूहवाचक, द्रव्यवाचक।",
+      "variants": [],
+      "chapterId": 5,
+      "chapterTitle": "प्रतिपूर्ति: रस्सी का टुकड़ा, क्लर्क की मौत एवं पेशगी",
+      "chapterTitleEn": "Pratipoorti: Rassi Ka Tukda, Clerk Ki Maut & Peshgi",
+      "source": "BSEB PYQ Bank",
+      "difficulty": "Medium"
+    },
+    {
+      "id": "pb-hindi-ext-m54",
+      "year": "BSEB 2021, 2026",
+      "question": "सर्वनाम के कितने भेद होते हैं?",
+      "options": [
+        "चार",
+        "पाँच",
+        "छह",
+        "सात"
+      ],
+      "correctIndex": 2,
+      "explanation": "सर्वनाम के 6 भेद हैं: पुरुषवाचक, निश्चयवाचक, अनिश्चयवाचक, संबंधवाचक, प्रश्नवाचक, निजवाचक।",
+      "variants": [],
+      "chapterId": 5,
+      "chapterTitle": "प्रतिपूर्ति: रस्सी का टुकड़ा, क्लर्क की मौत एवं पेशगी",
+      "chapterTitleEn": "Pratipoorti: Rassi Ka Tukda, Clerk Ki Maut & Peshgi",
+      "source": "Board High-Yield",
+      "difficulty": "Hard"
+    },
+    {
+      "id": "pb-hindi-ext-m55",
+      "year": "BSEB 2018, 2022, 2025",
+      "question": "‘भारतवर्ष’ किस प्रकार की संज्ञा है?",
+      "options": [
+        "जातिवाचक",
+        "व्यक्तिवाचक",
+        "भाववाचक",
+        "समूहवाचक"
+      ],
+      "correctIndex": 1,
+      "explanation": "किसी विशेष देश का नाम होने के कारण भारतवर्ष व्यक्तिवाचक संज्ञा है।",
+      "variants": [],
+      "chapterId": 5,
+      "chapterTitle": "प्रतिपूर्ति: रस्सी का टुकड़ा, क्लर्क की मौत एवं पेशगी",
+      "chapterTitleEn": "Pratipoorti: Rassi Ka Tukda, Clerk Ki Maut & Peshgi",
+      "source": "BSEB PYQ Bank",
+      "difficulty": "Easy"
+    },
+    {
+      "id": "pb-hindi-ext-m56",
+      "year": "BSEB 2019, 2024",
+      "question": "‘बुढ़ापा’ किस प्रकार की संज्ञा है?",
+      "options": [
+        "जातिवाचक",
+        "भाववाचक",
+        "द्रव्यवाचक",
+        "समूहवाचक"
+      ],
+      "correctIndex": 1,
+      "explanation": "अवस्था या गुण का बोध कराने वाले शब्द (बुढ़ापा, बचपन) भाववाचक संज्ञा हैं।",
+      "variants": [],
+      "chapterId": 5,
+      "chapterTitle": "प्रतिपूर्ति: रस्सी का टुकड़ा, क्लर्क की मौत एवं पेशगी",
+      "chapterTitleEn": "Pratipoorti: Rassi Ka Tukda, Clerk Ki Maut & Peshgi",
+      "source": "Board High-Yield",
+      "difficulty": "Medium"
+    },
+    {
+      "id": "pb-hindi-ext-m57",
+      "year": "BSEB 2021, 2026",
+      "question": "औपचारिक आवेदन पत्र के अंत में शिष्टाचार के लिए क्या लिखा जाता है?",
+      "options": [
+        "तुम्हारा प्रिय मित्र",
+        "भवदीय / आपका आज्ञाकारी छात्र",
+        "सप्रेम नमस्ते",
+        "शुभाकांक्षी"
+      ],
+      "correctIndex": 1,
+      "explanation": "प्रधानाचार्य या अधिकारी को लिखे औपचारिक पत्र के अंत में ‘आपका आज्ञाकारी छात्र’ या ‘भवदीय’ लिखा जाता है।",
+      "variants": [],
+      "chapterId": 6,
+      "chapterTitle": "संपूर्ण हिंदी व्याकरण, संक्षेपण, पत्र-लेखन एवं निबंध",
+      "chapterTitleEn": "Complete Hindi Grammar, Precis, Letter & Essay Writing",
+      "source": "BSEB PYQ Bank",
+      "difficulty": "Hard"
+    },
+    {
+      "id": "pb-hindi-ext-m58",
+      "year": "BSEB 2018, 2022, 2025",
+      "question": "संक्षेपण (Precis) मूल गद्यांश के लगभग कितने भाग का होना चाहिए?",
+      "options": [
+        "आधा (1/2)",
+        "एक-तिहाई (1/3)",
+        "दो-तिहाई (2/3)",
+        "समान लंबाई"
+      ],
+      "correctIndex": 1,
+      "explanation": "आदर्श संक्षेपण मूल अनुच्छेद के एक-तिहाई (1/3) शब्दों में उपयुक्त शीर्षक के साथ लिखा जाता है।",
+      "variants": [],
+      "chapterId": 6,
+      "chapterTitle": "संपूर्ण हिंदी व्याकरण, संक्षेपण, पत्र-लेखन एवं निबंध",
+      "chapterTitleEn": "Complete Hindi Grammar, Precis, Letter & Essay Writing",
+      "source": "Board High-Yield",
+      "difficulty": "Easy"
+    },
+    {
+      "id": "pb-hindi-ext-m59",
+      "year": "BSEB 2019, 2024",
+      "question": "‘कवि’ शब्द का शुद्ध स्त्रीलिंग रूप क्या है?",
+      "options": [
+        "कवित्री",
+        "कवयित्री",
+        "कविनी",
+        "कवियत्री"
+      ],
+      "correctIndex": 1,
+      "explanation": "‘कवि’ का शुद्ध वर्तनीयुक्त स्त्रीलिंग रूप ‘कवयित्री’ है।",
+      "variants": [],
+      "chapterId": 5,
+      "chapterTitle": "प्रतिपूर्ति: रस्सी का टुकड़ा, क्लर्क की मौत एवं पेशगी",
+      "chapterTitleEn": "Pratipoorti: Rassi Ka Tukda, Clerk Ki Maut & Peshgi",
+      "source": "BSEB PYQ Bank",
+      "difficulty": "Medium"
+    },
+    {
+      "id": "pb-hindi-ext-m60",
+      "year": "BSEB 2021, 2026",
+      "question": "‘उज्ज्वल’ शब्द का शुद्ध संधि-विच्छेद है:",
+      "options": [
+        "उत् + ज्वल",
+        "उज् + ज्वल",
+        "उत + जल",
+        "उ + ज्वल"
+      ],
+      "correctIndex": 0,
+      "explanation": "उत् + ज्वल = उज्ज्वल (व्यंजन संधि में त् के बाद ज होने पर त् का ज् हो जाता है)।",
+      "variants": [],
+      "chapterId": 5,
+      "chapterTitle": "प्रतिपूर्ति: रस्सी का टुकड़ा, क्लर्क की मौत एवं पेशगी",
+      "chapterTitleEn": "Pratipoorti: Rassi Ka Tukda, Clerk Ki Maut & Peshgi",
+      "source": "Board High-Yield",
+      "difficulty": "Hard"
+    }
+  ],
+  "shortQuestions": [
+    {
+      "chapterId": 1,
+      "chapterTitle": "गद्य खंड — निबंध व कहानी",
+      "year": "2027 High-Probability",
+      "marks": 2,
+      "question": "बालकृष्ण भट्ट के अनुसार ‘बातचीत’ का उत्तम तरीका क्या है?",
+      "answerPoints": [
+        "बालकृष्ण भट्ट के अनुसार बातचीत का सर्वोत्तम तरीका ‘अवाक् होकर अपने आप से बातचीत करना’ (आत्मवार्तालाप) है।",
+        "इससे मनुष्य के भीतर की कटुता शांत होती है और चित्त हल्का व स्वच्छ हो जाता है।"
+      ]
+    },
+    {
+      "id": "pb-hindi-s1",
+      "year": "BSEB 2015, 2019, 2023, 2026",
+      "marks": 2,
+      "question": "‘आर्ट ऑफ कन्वर्सेशन’ क्या है? स्पष्ट करें।",
+      "answerPoints": [
+        "यूरोप के लोगों में प्रचलित बातचीत की वह कला जिसमें ऐसे चतुर प्रसंग छोड़े जाते हैं कि सुनकर कानों को अत्यंत सुख मिलता है, ‘आर्ट ऑफ कन्वर्सेशन’ कहलाती है।",
+        "बालकृष्ण भट्ट ने इसे ‘सुहृद गोष्ठी’ कहा है जिसमें पूर्ण शोभा और काव्यकला का प्रवीण विद्वान मंडली में उपयोग होता है।"
+      ],
+      "variants": [],
+      "chapterId": 1,
+      "chapterTitle": "गद्यखंड भाग-1: बातचीत से एक लेख और एक पत्र (अध्याय 1–6)",
+      "chapterTitleEn": "Prose Part-1: Baatcheet to Ek Lekh Aur Ek Patra (Ch 1–6)",
+      "source": "NCERT Exemplar",
+      "difficulty": "Easy"
+    },
+    {
+      "id": "pb-hindi-s2",
+      "year": "BSEB 2014, 2018, 2021, 2024",
+      "marks": 2,
+      "question": "लहना सिंह ने सूबेदारनी को दिया गया वचन किस प्रकार निभाया?",
+      "answerPoints": [
+        "सूबेदारनी ने युद्धभूमि जाते समय लहना सिंह से अपने पति सूबेदार हजारा सिंह और पुत्र बोधा सिंह के प्राणों की रक्षा का वचन माँगा था।",
+        "लहना सिंह ने स्वयं गोली खाकर और ठंड में अपना कंबल बोधा सिंह को देकर दोनों के प्राण बचाए तथा स्वयं शहीद हो गए।"
+      ],
+      "variants": [],
+      "chapterId": 1,
+      "chapterTitle": "गद्यखंड भाग-1: बातचीत से एक लेख और एक पत्र (अध्याय 1–6)",
+      "chapterTitleEn": "Prose Part-1: Baatcheet to Ek Lekh Aur Ek Patra (Ch 1–6)",
+      "source": "BSEB PYQ Bank",
+      "difficulty": "Medium"
+    },
+    {
+      "id": "pb-hindi-s3",
+      "year": "BSEB 2016, 2020, 2025",
+      "marks": 2,
+      "question": "यदि संधि की वार्ता कुंती और गांधारी के बीच हुई होती तो बहुत संभव था कि महाभारत न मचता — दिनकर के इस कथन की विवेचना करें।",
+      "answerPoints": [
+        "दिनकर के अनुसार पुरुषों में कठोरता, अहंकार और युद्धप्रियता होती है, जबकि नारियों में दया, करुणा, क्षमा और ममता होती है।",
+        "यदि महाभारत से पूर्व संधि-वार्ता कृष्ण-दुर्योधन के स्थान पर कुंती और गांधारी के बीच होती, तो मातृत्व व करुणा के कारण विनाशकारी युद्ध टल सकता था।"
+      ],
+      "variants": [],
+      "chapterId": 1,
+      "chapterTitle": "गद्यखंड भाग-1: बातचीत से एक लेख और एक पत्र (अध्याय 1–6)",
+      "chapterTitleEn": "Prose Part-1: Baatcheet to Ek Lekh Aur Ek Patra (Ch 1–6)",
+      "source": "Board High-Yield",
+      "difficulty": "Hard"
+    },
+    {
+      "id": "pb-hindi-s4",
+      "year": "BSEB 2017, 2022, 2025",
+      "marks": 2,
+      "question": "भगत सिंह ने विद्यार्थियों को राजनीति में भाग लेने की सलाह क्यों दी?",
+      "answerPoints": [
+        "भगत सिंह का मानना था कि युवा छात्र ही देश के भावी कर्णधार हैं; यदि वे देश की राजनीतिक और सामाजिक परिस्थितियों से अनजान रहेंगे तो राष्ट्र की सेवा नहीं कर सकेंगे।",
+        "इसलिए अध्ययन के साथ-साथ देश की आज़ादी व राजनीति का व्यावहारिक ज्ञान आवश्यक है।"
+      ],
+      "variants": [],
+      "chapterId": 1,
+      "chapterTitle": "गद्यखंड भाग-1: बातचीत से एक लेख और एक पत्र (अध्याय 1–6)",
+      "chapterTitleEn": "Prose Part-1: Baatcheet to Ek Lekh Aur Ek Patra (Ch 1–6)",
+      "source": "NCERT Exemplar",
+      "difficulty": "Easy"
+    },
+    {
+      "id": "pb-hindi-s5",
+      "year": "BSEB 2023",
+      "question": "‘अर्धनारीश्वर’ की कल्पना किस लिए की गई है?",
+      "answerPoints": [
+        "नर और नारी के पूर्ण समानत्व और समन्वय के लिए।",
+        "रामधारी सिंह दिनकर के अनुसार पुरुष में नारी के गुण (दया, माया, सहिष्णुता) और नारी में पुरुष के गुण होने से जीवन पूर्ण बनता है।"
+      ],
+      "variants": [],
+      "chapterId": 1,
+      "chapterTitle": "गद्यखंड भाग-1: बातचीत से एक लेख और एक पत्र (अध्याय 1–6)",
+      "chapterTitleEn": "Prose Part-1: Baatcheet to Ek Lekh Aur Ek Patra (Ch 1–6)",
+      "source": "BSEB PYQ Bank",
+      "difficulty": "Medium"
+    },
+    {
+      "id": "pb-hindi-s6",
+      "year": "2027 Expected",
+      "question": "भगत सिंह ने कैसी मृत्यु को सुंदर कहा है?",
+      "answerPoints": [
+        "देश की सेवा और स्वतंत्रता के लिए फांसी पर चढ़ने की मृत्यु को सुंदर कहा है।",
+        "वे आत्महत्या को कायरता मानते हैं।"
+      ],
+      "variants": [],
+      "chapterId": 1,
+      "chapterTitle": "गद्यखंड भाग-1: बातचीत से एक लेख और एक पत्र (अध्याय 1–6)",
+      "chapterTitleEn": "Prose Part-1: Baatcheet to Ek Lekh Aur Ek Patra (Ch 1–6)",
+      "source": "Board High-Yield",
+      "difficulty": "Hard"
+    },
+    {
+      "id": "pb-hindi-s7",
+      "year": "BSEB 2015, 2019, 2023, 2026",
+      "marks": 2,
+      "question": "चंपारण क्षेत्र में बाढ़ की प्रचंडता के क्या कारण हैं? (‘ओ सदानीरा’ के आधार पर)",
+      "answerPoints": [
+        "प्राचीनकाल में चंपारण के सघन वन गंडक नदी के जल को रोके रखते थे, किंतु अंधाधुंध वनों की कटाई से नदी का वेग अनियंत्रित हो गया।",
+        "परिणामस्वरूप गंडक की धारा उन्मत्त होकर हर वर्ष भयंकर बाढ़ लाती है।"
+      ],
+      "variants": [],
+      "chapterId": 2,
+      "chapterTitle": "गद्यखंड भाग-2: ओ सदानीरा से शिक्षा (अध्याय 7–13)",
+      "chapterTitleEn": "Prose Part-2: O Sadanira to Shiksha (Ch 7–13)",
+      "source": "NCERT Exemplar",
+      "difficulty": "Easy"
+    },
+    {
+      "id": "pb-hindi-s8",
+      "year": "BSEB 2016, 2020, 2024",
+      "marks": 2,
+      "question": "‘सिपाही की माँ’ एकांकी में बिशनी ने स्वप्न में मानक को किस अवस्था में देखा?",
+      "answerPoints": [
+        "बिशनी ने स्वप्न में देखा कि मानक घायल और लहूलुहान अवस्था में है तथा एक दुश्मन सिपाही उसका पीछा कर रहा है।",
+        "बिशनी मानक को बचाते हुए कहती है कि वह दुश्मन को न मारे क्योंकि उसकी भी माँ घर पर इंतज़ार कर रही होगी।"
+      ],
+      "variants": [],
+      "chapterId": 2,
+      "chapterTitle": "गद्यखंड भाग-2: ओ सदानीरा से शिक्षा (अध्याय 7–13)",
+      "chapterTitleEn": "Prose Part-2: O Sadanira to Shiksha (Ch 7–13)",
+      "source": "BSEB PYQ Bank",
+      "difficulty": "Medium"
+    },
+    {
+      "id": "pb-hindi-s9",
+      "year": "BSEB 2017, 2021, 2025",
+      "marks": 2,
+      "question": "जे. कृष्णमूर्ति के अनुसार सच्ची शिक्षा का उद्देश्य क्या है?",
+      "answerPoints": [
+        "सच्ची शिक्षा केवल परीक्षा उत्तीर्ण करने या नौकरी पाने का साधन नहीं है, बल्कि यह संपूर्ण जीवन की प्रक्रिया को समझने में सहायक होती है।",
+        "यह मनुष्य को भय, अंधानुकरण और संकीर्णता से मुक्त कर स्वतंत्र एवं सृजनशील मेधा का निर्माण करती है।"
+      ],
+      "variants": [],
+      "chapterId": 2,
+      "chapterTitle": "गद्यखंड भाग-2: ओ सदानीरा से शिक्षा (अध्याय 7–13)",
+      "chapterTitleEn": "Prose Part-2: O Sadanira to Shiksha (Ch 7–13)",
+      "source": "Board High-Yield",
+      "difficulty": "Hard"
+    },
+    {
+      "id": "pb-hindi-s10",
+      "year": "BSEB 2023",
+      "question": "‘तिरछ’ क्या है? कहानी में यह किसका प्रतीक है?",
+      "answerPoints": [
+        "तिरछ एक विषैला छिपकली-नुमा जंतु (विषखापर) है।",
+        "उदय प्रकाश की कहानी में यह शहरी व्यवस्था की अमानवीयता, संवेदनहीनता और आतंक का प्रतीक है।"
+      ],
+      "variants": [],
+      "chapterId": 2,
+      "chapterTitle": "गद्यखंड भाग-2: ओ सदानीरा से शिक्षा (अध्याय 7–13)",
+      "chapterTitleEn": "Prose Part-2: O Sadanira to Shiksha (Ch 7–13)",
+      "source": "NCERT Exemplar",
+      "difficulty": "Easy"
+    },
+    {
+      "id": "pb-hindi-s11",
+      "year": "2027 Expected",
+      "question": "चंपारण में गांधीजी ने शिक्षा की व्यवस्था के लिए कौन-से तीन आश्रम विद्यालय खोले?",
+      "answerPoints": [
+        "बड़हरवा, मधुबन और भितिहरवा में तीन आश्रम विद्यालय खोले।",
+        "पुंडलीक जी को भितिहरवा आश्रम का शिक्षक नियुक्त किया।"
+      ],
+      "variants": [],
+      "chapterId": 2,
+      "chapterTitle": "गद्यखंड भाग-2: ओ सदानीरा से शिक्षा (अध्याय 7–13)",
+      "chapterTitleEn": "Prose Part-2: O Sadanira to Shiksha (Ch 7–13)",
+      "source": "BSEB PYQ Bank",
+      "difficulty": "Medium"
+    },
+    {
+      "id": "pb-hindi-s12",
+      "year": "BSEB 2015, 2019, 2023, 2026",
+      "marks": 2,
+      "question": "जायसी ने अपनी एक आँख की तुलना दर्पण से क्यों की है?",
+      "answerPoints": [
+        "जायसी कहते हैं कि जिस प्रकार स्वच्छ दर्पण बिना किसी भेदभाव के प्रत्येक वस्तु का यथार्थ रूप दिखाता है, उसी प्रकार उनकी एक ही आँख स्वच्छ, निर्मल और दिव्य दृष्टि से युक्त है।",
+        "यह दर्शाता है कि व्यक्ति की महानता रूप-रंग से नहीं, बल्कि उसके गुण और दृष्टि की निर्मलता से होती है।"
+      ],
+      "variants": [],
+      "chapterId": 3,
+      "chapterTitle": "पद्यखंड भाग-1: कड़बक से कवित्त (अध्याय 1–6)",
+      "chapterTitleEn": "Poetry Part-1: Kadbak to Kavitt (Ch 1–6)",
+      "source": "Board High-Yield",
+      "difficulty": "Hard"
+    },
+    {
+      "id": "pb-hindi-ext-s1",
+      "year": "BSEB 2020, 2024",
+      "question": "‘बातचीत’ निबंध के आधार पर वाक्शक्ति का महत्व स्पष्ट करें।",
+      "answerPoints": [
+        "मनुष्य में वाक्शक्ति न होती तो समस्त सृष्टि गूँगी प्रतीत होती।",
+        "बातचीत से मन का मवाद (तनाव) भाप बनकर उड़ जाता है और चित्त हल्का होता है।"
+      ],
+      "marks": 2,
+      "variants": [],
+      "chapterId": 1,
+      "chapterTitle": "गद्यखंड भाग-1: बातचीत से एक लेख और एक पत्र (अध्याय 1–6)",
+      "chapterTitleEn": "Prose Part-1: Baatcheet to Ek Lekh Aur Ek Patra (Ch 1–6)",
+      "source": "BSEB PYQ Bank",
+      "difficulty": "Medium"
+    },
+    {
+      "id": "pb-hindi-ext-s2",
+      "year": "BSEB 2019, 2025",
+      "question": "लहना सिंह के चरित्र की दो प्रमुख विशेषताएँ लिखें।",
+      "answerPoints": [
+        "सच्चा प्रेमी एवं वचन-पालक: सूबेदारनी के वचन को प्राण देकर निभाया।",
+        "वीर, बुद्धिमान एवं देशभक्त सैनिक: नकली लपटन साहब की चाल तुरंत भाँप ली।"
+      ],
+      "marks": 2,
+      "variants": [],
+      "chapterId": 1,
+      "chapterTitle": "गद्यखंड भाग-1: बातचीत से एक लेख और एक पत्र (अध्याय 1–6)",
+      "chapterTitleEn": "Prose Part-1: Baatcheet to Ek Lekh Aur Ek Patra (Ch 1–6)",
+      "source": "BSEB PYQ Bank",
+      "difficulty": "Medium"
+    },
+    {
+      "id": "pb-hindi-ext-s3",
+      "year": "BSEB 2020, 2024",
+      "question": "‘अर्धनारीश्वर’ की कल्पना क्यों की गई है? स्पष्ट करें।",
+      "answerPoints": [
+        "नर और नारी दोनों एक ही द्रव्य की ढली दो समान प्रतिमाएँ हैं।",
+        "पूर्ण मानवता के लिए पुरुष में दया-करुणा और स्त्री में निर्भीकता-कर्मठता का संतुलन आवश्यक है।"
+      ],
+      "marks": 2,
+      "variants": [],
+      "chapterId": 1,
+      "chapterTitle": "गद्यखंड भाग-1: बातचीत से एक लेख और एक पत्र (अध्याय 1–6)",
+      "chapterTitleEn": "Prose Part-1: Baatcheet to Ek Lekh Aur Ek Patra (Ch 1–6)",
+      "source": "BSEB PYQ Bank",
+      "difficulty": "Medium"
+    },
+    {
+      "id": "pb-hindi-ext-s4",
+      "year": "BSEB 2019, 2025",
+      "question": "‘उषा’ कविता में भोर के नभ की तुलना किन-किन उपमानों से की गई है?",
+      "answerPoints": [
+        "राख से लीपा हुआ गीला चौका, काली सिल और लाल खड़िया चाक।",
+        "नील जल में झिलमिलाती गौर देह से प्रातःकालीन आकाश की चमक दर्शाई गई है।"
+      ],
+      "marks": 2,
+      "variants": [],
+      "chapterId": 4,
+      "chapterTitle": "पद्यखंड भाग-2: तुमुल कोलाहल कलह में से गाँव का घर (अध्याय 7–13)",
+      "chapterTitleEn": "Poetry Part-2: Tumul Kolahal Kalah Mein to Gaon Ka Ghar (Ch 7–13)",
+      "source": "BSEB PYQ Bank",
+      "difficulty": "Medium"
+    },
+    {
+      "id": "pb-hindi-ext-s5",
+      "year": "BSEB 2020, 2024",
+      "question": "संधि और समास में दो मुख्य अंतर स्पष्ट करें।",
+      "answerPoints": [
+        "संधि में दो वर्णों (ध्वनियों) का मेल होता है, जबकि समास में दो या अधिक पदों का मेल होता है।",
+        "संधि तोड़ने को संधि-विच्छेद तथा समास तोड़ने को समास-विग्रह कहते हैं।"
+      ],
+      "marks": 2,
+      "variants": [],
+      "chapterId": 5,
+      "chapterTitle": "प्रतिपूर्ति: रस्सी का टुकड़ा, क्लर्क की मौत एवं पेशगी",
+      "chapterTitleEn": "Pratipoorti: Rassi Ka Tukda, Clerk Ki Maut & Peshgi",
+      "source": "BSEB PYQ Bank",
+      "difficulty": "Medium"
+    },
+    {
+      "id": "pb-hindi-ext-s6",
+      "year": "BSEB 2019, 2025",
+      "question": "मुहावरा और लोकोक्ति में क्या अंतर है? उदाहरण सहित लिखें।",
+      "answerPoints": [
+        "मुहावरा वाक्यांश होता है (जैसे: आँख का तारा होना), जो वाक्य में प्रयुक्त होकर चमत्कार लाता है।",
+        "लोकोक्ति स्वतंत्र पूर्ण वाक्य होती है (जैसे: नाच न जाने आँगन टेढ़ा)।"
+      ],
+      "marks": 2,
+      "variants": [],
+      "chapterId": 5,
+      "chapterTitle": "प्रतिपूर्ति: रस्सी का टुकड़ा, क्लर्क की मौत एवं पेशगी",
+      "chapterTitleEn": "Pratipoorti: Rassi Ka Tukda, Clerk Ki Maut & Peshgi",
+      "source": "BSEB PYQ Bank",
+      "difficulty": "Medium"
+    }
+  ],
+  "longQuestions": [
+    {
+      "chapterId": 6,
+      "chapterTitle": "हिंदी व्याकरण व रचना",
+      "year": "2027 High-Probability",
+      "marks": 5,
+      "question": "अपने विद्यालय के प्रधानाचार्य के पास पुस्तकालय में नई संदर्भ पुस्तकें मँगवाने हेतु एक आवेदन-पत्र लिखें।",
+      "answerPoints": [
+        "प्रारूप: सेवा में, श्रीमान प्रधानाचार्य महोदय, राजकीय उच्च माध्यमिक विद्यालय, पटना।",
+        "विषय: पुस्तकालय में बोर्ड परीक्षा हेतु नई NCERT व संदर्भ पुस्तकें मँगवाने के संबंध में।",
+        "मुख्य विवरण: कक्षा 12 के विद्यार्थियों की 2027 बोर्ड तैयारी हेतु विज्ञान, गणित व हिंदी की अद्यतन पुस्तकों की आवश्यकता।",
+        "समापन: सधन्यवाद, आपका आज्ञाकारी छात्र, नाम, कक्षा 12, क्रमांक एवं दिनांक।"
+      ]
+    },
+    {
+      "id": "pb-hindi-l1",
+      "year": "BSEB 2015, 2018, 2021, 2024",
+      "marks": 5,
+      "question": "‘उसने कहा था’ कहानी का सारांश लिखें तथा लहना सिंह का चरित्र-चित्रण करें।",
+      "answerPoints": [
+        "सारांश: 1915 में प्रकाशित गुलेरी जी की यह कहानी अमृतसर के बाज़ार में आठ वर्षीय बालिका और बारह वर्षीय लहना सिंह के निश्छल प्रेम से शुरू होती है और 25 वर्ष बाद प्रथम विश्वयुद्ध के फ्रांस मोर्चे पर त्याग एवं कर्तव्यनिष्ठा की पराकाष्ठा तक पहुँचती है।",
+        "लहना सिंह का चरित्र: (1) निश्छल प्रेमी एवं वचन का पक्का, (2) अत्यंत चतुर व सतर्क सैनिक (जर्मन जासूस लपटन साहब को पहचान लिया), (3) अद्भुत त्यागी एवं देशभक्त।"
+      ],
+      "variants": [],
+      "chapterId": 1,
+      "chapterTitle": "गद्यखंड भाग-1: बातचीत से एक लेख और एक पत्र (अध्याय 1–6)",
+      "chapterTitleEn": "Prose Part-1: Baatcheet to Ek Lekh Aur Ek Patra (Ch 1–6)",
+      "source": "NCERT Exemplar",
+      "difficulty": "Easy"
+    },
+    {
+      "id": "pb-hindi-l2",
+      "year": "BSEB 2016, 2020, 2023, 2026",
+      "marks": 5,
+      "question": "‘अर्धनारीश्वर’ निबंध का मूल भाव (सारांश) अपने शब्दों में लिखें।",
+      "answerPoints": [
+        "दिनकर ने अर्धनारीश्वर (शिव-पार्वती के समन्वित रूप) के माध्यम से सिद्ध किया है कि नर और नारी पूर्णतः समान हैं और एक के गुण दूसरे के दोष नहीं हैं।",
+        "कृषि के आविष्कार के बाद नारी को घर तक सीमित कर दिया गया और उसे पराधीन बना दिया गया; रवींद्रनाथ, प्रेमचंद व प्रसाद के नारी दृष्टिकोण की आलोचना करते हुए दिनकर ने गांधीजी के नारीत्व-संस्कार की प्रशंसा की है।",
+        "निष्कर्ष: प्रत्येक पुरुष में नारी की दया-करुणा और प्रत्येक नारी में पुरुष का साहस-तेज होना चाहिए।"
+      ],
+      "variants": [],
+      "chapterId": 1,
+      "chapterTitle": "गद्यखंड भाग-1: बातचीत से एक लेख और एक पत्र (अध्याय 1–6)",
+      "chapterTitleEn": "Prose Part-1: Baatcheet to Ek Lekh Aur Ek Patra (Ch 1–6)",
+      "source": "BSEB PYQ Bank",
+      "difficulty": "Medium"
+    },
+    {
+      "id": "pb-hindi-l3",
+      "year": "BSEB 2018, 2022, 2025",
+      "question": "‘उसने कहा था’ कहानी का सारांश एवं लहना सिंह का चरित्र-चित्रण लिखें।",
+      "answer": "चंद्रधर शर्मा गुलेरी की ‘उसने कहा था’ (1915) हिंदी की अमर प्रेम एवं बलिदान कहानी है। अमृतसर के बाजार में 12 वर्षीय लहना सिंह 8 वर्षीय लड़की से ‘तेरी कुड़माई हो गई?’ पूछता है। 25 वर्ष बाद प्रथम विश्वयुद्ध (फ्रांस) में वही लड़की सूबेदारनी के रूप में अपने पति सूबेदार हजारा सिंह और पुत्र बोधा सिंह की रक्षा का वचन लेती है। लहना सिंह अदम्य साहस, चतुराई (लपटन साहब का भेष पहचानना) और निःस्वार्थ त्याग का परिचय देते हुए स्वयं गोली खाकर दोनों के प्राण बचाता है।",
+      "variants": [],
+      "chapterId": 1,
+      "chapterTitle": "गद्यखंड भाग-1: बातचीत से एक लेख और एक पत्र (अध्याय 1–6)",
+      "chapterTitleEn": "Prose Part-1: Baatcheet to Ek Lekh Aur Ek Patra (Ch 1–6)",
+      "source": "Board High-Yield",
+      "difficulty": "Hard"
+    },
+    {
+      "id": "pb-hindi-l4",
+      "year": "2027 Expected",
+      "question": "जयप्रकाश नारायण के ‘संपूर्ण क्रांति’ भाषण का मुख्य संदेश अपने शब्दों में लिखें।",
+      "answer": "5 जून 1974 को पटना के गांधी मैदान में दिए गए ऐतिहासिक भाषण में जयप्रकाश नारायण ने भ्रष्टाचार, महंगाई, बेरोजगारी और कुशिक्षा के विरुद्ध युवा शक्ति का आह्वान किया। वे केवल सत्ता परिवर्तन नहीं, बल्कि सामाजिक, आर्थिक, राजनीतिक और नैतिक ‘संपूर्ण क्रांति’ चाहते थे जिसमें लोकतंत्र की जड़ें मजबूत हों।",
+      "variants": [],
+      "chapterId": 1,
+      "chapterTitle": "गद्यखंड भाग-1: बातचीत से एक लेख और एक पत्र (अध्याय 1–6)",
+      "chapterTitleEn": "Prose Part-1: Baatcheet to Ek Lekh Aur Ek Patra (Ch 1–6)",
+      "source": "NCERT Exemplar",
+      "difficulty": "Easy"
+    },
+    {
+      "id": "pb-hindi-l5",
+      "year": "BSEB 2016, 2020, 2024",
+      "marks": 5,
+      "question": "‘जूठन’ शीर्षक आत्मकथा का सारांश एवं सामाजिक संदेश लिखें।",
+      "answerPoints": [
+        "ओमप्रकाश वाल्मीकि ने ‘जूठन’ में भारतीय समाज की जातिगत विसंगतियों और दलित जीवन के कठोर संघर्ष का प्रामाणिक चित्रण किया है।",
+        "विद्यालय में हेडमास्टर कलीराम द्वारा झाड़ू लगवाने की घटना, शादी-ब्याह में जूठी पत्तलों से भोजन बटोरने की विवशता और पिता के स्वाभिमान का प्रसंग पाठक को झकझोर देता है।",
+        "संदेश: शिक्षा ही शोषण से मुक्ति और मानवीय गरिमा की पुनर्स्थापना का सबसे सशक्त माध्यम है।"
+      ],
+      "variants": [],
+      "chapterId": 2,
+      "chapterTitle": "गद्यखंड भाग-2: ओ सदानीरा से शिक्षा (अध्याय 7–13)",
+      "chapterTitleEn": "Prose Part-2: O Sadanira to Shiksha (Ch 7–13)",
+      "source": "BSEB PYQ Bank",
+      "difficulty": "Medium"
+    },
+    {
+      "id": "pb-hindi-l6",
+      "year": "BSEB 2018, 2022, 2025",
+      "marks": 5,
+      "question": "‘सिपाही की माँ’ एकांकी का सारांश लिखते हुए बिशनी के चरित्र की विशेषताएँ बताइए।",
+      "answerPoints": [
+        "मोहन राकेश की यह एकांकी द्वितीय विश्वयुद्ध के समय बर्मा के मोर्चे पर लड़ रहे सिपाही मानक की माँ बिशनी की व्यथा-कथा है।",
+        "बिशनी की विशेषताएँ: (1) वात्सल्यमयी माँ (बेटे की चिट्ठी व कुशलता हेतु व्याकुल), (2) करुणामयी एवं मानवतावादी (शत्रु सिपाही में भी किसी माँ का बेटा देखती है), (3) स्वाभिमानी व स्नेहशील गृहिणी।"
+      ],
+      "variants": [],
+      "chapterId": 2,
+      "chapterTitle": "गद्यखंड भाग-2: ओ सदानीरा से शिक्षा (अध्याय 7–13)",
+      "chapterTitleEn": "Prose Part-2: O Sadanira to Shiksha (Ch 7–13)",
+      "source": "Board High-Yield",
+      "difficulty": "Hard"
+    }
+  ]
+}

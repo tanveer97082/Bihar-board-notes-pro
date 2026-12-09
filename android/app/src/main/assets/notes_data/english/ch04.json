@@ -1,0 +1,639 @@
+{
+  "id": 4,
+  "unitId": "eng-u2",
+  "unitLabel": "Poetry Part-1 (Poems 1–5 — Rainbow Part-II)",
+  "titleHindi": "Sweetest Love, Song of Myself, Now the Leaves, Ode to Autumn & An Epitaph",
+  "titleEnglish": "Poetry Chapters 1–5 Summary & Poets",
+  "bsebMarksRange": "15 अंक",
+  "overview": "John Donne (Metaphysical poet), Walt Whitman (People’s poet), W. H. Auden, John Keats (Romantic poet — Ode to Autumn) तथा Walter de la Mare (An Epitaph)।",
+  "keyPointGroups": [
+    {
+      "heading": "1. Poems 1–5 Master Notes (Poet + Theme + Famous Lines)",
+      "points": [
+        "1. Sweetest Love, I Do Not Goe — John Donne (Metaphysical Poet): अपनी पत्नी Anne More को ढाँढस बंधाते हुए कहते हैं कि वे ऊबकर नहीं जा रहे, बल्कि सूर्य से भी तेज लौटेंगे।",
+        "2. Song of Myself — Walt Whitman (American, Leaves of Grass): 37 वर्षीय कवि प्रकृति व सार्वभौमिक बंधुत्व का गान करते हैं।",
+        "3. Now the Leaves are Falling Fast — W. H. Auden (1948 Pulitzer Prize): मानव जीवन की क्षणभंगुरता व मृत्यु की अपरिहार्यता (Whispering neighbours)।",
+        "4. Ode to Autumn — John Keats (Romantic Poet): शरद ऋतु को “Season of mists and mellow fruitfulness” कहकर परिपक्वता व संगीत का उत्सव मनाया है।",
+        "5. An Epitaph — Walter de la Mare (Children’s Poet): पश्चिम देश की अत्यंत सुंदर महिला की कब्र पर शोक — सौंदर्य नश्वर है।"
+      ]
+    }
+  ],
+  "definitions": [
+    {
+      "term": "Epitaph (समाधि-लेख)",
+      "englishTerm": "Inscription on a Tomb",
+      "definition": "किसी मृत व्यक्ति की स्मृति में उसकी कब्र पर खुदे हुए शब्द।"
+    }
+  ],
+  "table": {
+    "title": "Poetry Part-1: Poet, Title & Epithet (VVI Match)",
+    "headers": [
+      "Poem",
+      "Poet",
+      "Famous Title / Style"
+    ],
+    "rows": [
+      [
+        "Sweetest Love, I Do Not Goe",
+        "John Donne",
+        "Metaphysical Poet"
+      ],
+      [
+        "Song of Myself",
+        "Walt Whitman",
+        "People’s Poet (USA)"
+      ],
+      [
+        "Now the Leaves are Falling Fast",
+        "W. H. Auden",
+        "Pulitzer Prize (1948)"
+      ],
+      [
+        "Ode to Autumn",
+        "John Keats",
+        "Romantic Poet"
+      ],
+      [
+        "An Epitaph",
+        "Walter de la Mare",
+        "Poet of Children"
+      ]
+    ]
+  },
+  "importantFacts": [
+    "John Keats died of tuberculosis at the young age of 26; “Ode to Autumn” has 3 stanzas of 11 lines each."
+  ],
+  "diagram": {
+    "title": "Rainbow Part-II Poetry (Ch 1–5): Poets, Styles & Poetic Devices",
+    "caption": "Figure 4.1",
+    "svgMarkup": "<svg class=\"bio-svg\" viewBox=\"0 0 640 205\" xmlns=\"http://www.w3.org/2000/svg\"><rect width=\"640\" height=\"205\" fill=\"#f8fafc\" stroke=\"#cbd5e1\" stroke-width=\"1.2\" rx=\"6\"/><text x=\"320\" y=\"24\" text-anchor=\"middle\" font-size=\"13\" font-weight=\"700\" fill=\"#0f4c5c\">Rainbow Poetry Part-1 (Poems 1–5) Poet-Theme Map</text><rect x=\"25\" y=\"46\" width=\"190\" height=\"145\" rx=\"6\" fill=\"#eff6ff\" stroke=\"#1d4ed8\" stroke-width=\"1.6\"/><text x=\"120\" y=\"70\" text-anchor=\"middle\" font-size=\"11.5\" font-weight=\"700\" fill=\"#1e3a8a\">Love & Selfhood</text><text x=\"120\" y=\"100\" text-anchor=\"middle\" font-size=\"10.2\" fill=\"#0f172a\">John Donne (Metaphysical)</text><text x=\"120\" y=\"128\" text-anchor=\"middle\" font-size=\"10.2\" fill=\"#0f172a\">Walt Whitman (37 yrs)</text><text x=\"120\" y=\"156\" text-anchor=\"middle\" font-size=\"10.2\" fill=\"#334155\">Leaves of Grass · Brotherhood</text><rect x=\"225\" y=\"46\" width=\"190\" height=\"145\" rx=\"6\" fill=\"#ecfdf5\" stroke=\"#059669\" stroke-width=\"1.6\"/><text x=\"320\" y=\"70\" text-anchor=\"middle\" font-size=\"11.5\" font-weight=\"700\" fill=\"#065f46\">Mortality & Seasons</text><text x=\"320\" y=\"100\" text-anchor=\"middle\" font-size=\"10.2\" fill=\"#0f172a\">W. H. Auden (Leaves Fast)</text><text x=\"320\" y=\"128\" text-anchor=\"middle\" font-size=\"10.2\" fill=\"#0f172a\">John Keats (Ode to Autumn)</text><text x=\"320\" y=\"156\" text-anchor=\"middle\" font-size=\"10.2\" fill=\"#334155\">Mists & Mellow Fruitfulness</text><rect x=\"425\" y=\"46\" width=\"190\" height=\"145\" rx=\"6\" fill=\"#fef3c7\" stroke=\"#d97706\" stroke-width=\"1.6\"/><text x=\"520\" y=\"70\" text-anchor=\"middle\" font-size=\"11.5\" font-weight=\"700\" fill=\"#92400e\">Elegy & Beauty</text><text x=\"520\" y=\"100\" text-anchor=\"middle\" font-size=\"10.2\" fill=\"#0f172a\">Walter de la Mare</text><text x=\"520\" y=\"128\" text-anchor=\"middle\" font-size=\"10.2\" fill=\"#0f172a\">An Epitaph (West Country)</text><text x=\"520\" y=\"156\" text-anchor=\"middle\" font-size=\"10.2\" fill=\"#334155\">Beauty vanishes, love stays</text></svg>"
+  },
+  "mcqs": [
+    {
+      "id": "eng04-m1",
+      "year": "BSEB 2012, 2016, 2020, 2024",
+      "question": "John Donne is famously known as a ______ poet.",
+      "options": [
+        "Metaphysical",
+        "Romantic",
+        "War",
+        "Nature"
+      ],
+      "correctIndex": 0,
+      "explanation": "John Donne is the pioneer of Metaphysical poetry.",
+      "variants": [],
+      "questionEn": "John Donne is famously known as a ______ poet.",
+      "optionsEn": [
+        "Metaphysical",
+        "Romantic",
+        "War",
+        "Nature"
+      ],
+      "explanationEn": "John Donne is the pioneer of Metaphysical poetry."
+    },
+    {
+      "id": "eng04-m2",
+      "year": "BSEB 2013, 2017, 2021, 2025",
+      "question": "'Leaves of Grass' is a famous collection of poems by:",
+      "options": [
+        "Walt Whitman",
+        "John Keats",
+        "W. H. Auden",
+        "T. S. Eliot"
+      ],
+      "correctIndex": 0,
+      "explanation": "Walt Whitman published 'Leaves of Grass' in 1855.",
+      "variants": [],
+      "questionEn": "'Leaves of Grass' is a famous collection of poems by:",
+      "optionsEn": [
+        "Walt Whitman",
+        "John Keats",
+        "W. H. Auden",
+        "T. S. Eliot"
+      ],
+      "explanationEn": "Walt Whitman published 'Leaves of Grass' in 1855."
+    },
+    {
+      "id": "eng04-m3",
+      "year": "BSEB 2014, 2018, 2022, 2026",
+      "question": "W. H. Auden won the Pulitzer Prize in 1948 for his collection:",
+      "options": [
+        "The Age of Anxiety",
+        "Leaves of Grass",
+        "The Waste Land",
+        "Songs for Children"
+      ],
+      "correctIndex": 0,
+      "explanation": "Auden won the 1948 Pulitzer Prize for 'The Age of Anxiety'.",
+      "variants": [],
+      "questionEn": "W. H. Auden won the Pulitzer Prize in 1948 for his collection:",
+      "optionsEn": [
+        "The Age of Anxiety",
+        "Leaves of Grass",
+        "The Waste Land",
+        "Songs for Children"
+      ],
+      "explanationEn": "Auden won the 1948 Pulitzer Prize for 'The Age of Anxiety'."
+    },
+    {
+      "id": "eng04-m4",
+      "year": "BSEB 2015, 2019, 2023",
+      "question": "'Season of mists and mellow fruitfulness' is the opening line of:",
+      "options": [
+        "Ode to Autumn",
+        "An Epitaph",
+        "Song of Myself",
+        "The Soldier"
+      ],
+      "correctIndex": 0,
+      "explanation": "This famous opening line belongs to John Keats's 'Ode to Autumn'.",
+      "variants": [],
+      "questionEn": "'Season of mists and mellow fruitfulness' is the opening line of:",
+      "optionsEn": [
+        "Ode to Autumn",
+        "An Epitaph",
+        "Song of Myself",
+        "The Soldier"
+      ],
+      "explanationEn": "This famous opening line belongs to John Keats's 'Ode to Autumn'."
+    },
+    {
+      "id": "eng04-m5",
+      "year": "BSEB 2016, 2020, 2024",
+      "question": "Walter de la Mare received the Order of Merit from Queen Elizabeth II in:",
+      "options": [
+        "1953",
+        "1948",
+        "1950",
+        "1964"
+      ],
+      "correctIndex": 0,
+      "explanation": "Queen Elizabeth II honoured him with the Order of Merit in 1953.",
+      "variants": [],
+      "questionEn": "Walter de la Mare received the Order of Merit from Queen Elizabeth II in:",
+      "optionsEn": [
+        "1953",
+        "1948",
+        "1950",
+        "1964"
+      ],
+      "explanationEn": "Queen Elizabeth II honoured him with the Order of Merit in 1953."
+    },
+    {
+      "id": "eng04-u1",
+      "year": "BSEB 2021",
+      "question": "In 'Song of Myself', how old is the speaker Walt Whitman?",
+      "options": [
+        "37 years",
+        "30 years",
+        "45 years",
+        "27 years"
+      ],
+      "correctIndex": 0,
+      "explanation": "Whitman writes: 'I, now thirty-seven years old in perfect health begin.'",
+      "variants": [],
+      "questionEn": "In 'Song of Myself', how old is the speaker Walt Whitman?",
+      "optionsEn": [
+        "37 years",
+        "30 years",
+        "45 years",
+        "27 years"
+      ],
+      "explanationEn": "Whitman writes: 'I, now thirty-seven years old in perfect health begin.'"
+    },
+    {
+      "id": "eng04-u2",
+      "year": "BSEB 2023",
+      "question": "In 'Now the Leaves are Falling Fast', the 'whispering neighbours' symbolize:",
+      "options": [
+        "Agents of death",
+        "Friendly villagers",
+        "School teachers",
+        "Rich landlords"
+      ],
+      "correctIndex": 0,
+      "explanation": "Whispering neighbours stand for the messengers of death.",
+      "variants": [],
+      "questionEn": "In 'Now the Leaves are Falling Fast', the 'whispering neighbours' symbolize:",
+      "optionsEn": [
+        "Agents of death",
+        "Friendly villagers",
+        "School teachers",
+        "Rich landlords"
+      ],
+      "explanationEn": "Whispering neighbours stand for the messengers of death."
+    },
+    {
+      "id": "eng04-u3",
+      "year": "BSEB 2025",
+      "question": "John Keats died of tuberculosis at the young age of:",
+      "options": [
+        "26 years",
+        "36 years",
+        "46 years",
+        "50 years"
+      ],
+      "correctIndex": 0,
+      "explanation": "John Keats (1795–1821) died of tuberculosis at just 26.",
+      "variants": [],
+      "questionEn": "John Keats died of tuberculosis at the young age of:",
+      "optionsEn": [
+        "26 years",
+        "36 years",
+        "46 years",
+        "50 years"
+      ],
+      "explanationEn": "John Keats (1795–1821) died of tuberculosis at just 26."
+    },
+    {
+      "id": "eng4-m9",
+      "year": "BSEB 2016, 2021, 2025",
+      "variants": [],
+      "question": "John Donne is known as the pioneer of ____ poetry:",
+      "questionEn": "John Donne is known as the pioneer of ____ poetry:",
+      "options": [
+        "Romantic",
+        "Metaphysical",
+        "War",
+        "Cavalier"
+      ],
+      "optionsEn": [
+        "Romantic",
+        "Metaphysical",
+        "War",
+        "Cavalier"
+      ],
+      "correctIndex": 1,
+      "explanation": "John Donne pioneered Metaphysical poetry.",
+      "explanationEn": "John Donne is the pioneer of Metaphysical poetry."
+    },
+    {
+      "id": "eng4-m10",
+      "year": "BSEB 2017, 2022",
+      "variants": [],
+      "question": "In \"Song of Myself\", the poet Walt Whitman is ____ years old:",
+      "questionEn": "In \"Song of Myself\", Walt Whitman says he is ____ years old:",
+      "options": [
+        "26",
+        "35",
+        "37",
+        "40"
+      ],
+      "optionsEn": [
+        "26",
+        "35",
+        "37",
+        "40"
+      ],
+      "correctIndex": 2,
+      "explanation": "\"I, now thirty-seven years old in perfect health begin.\"",
+      "explanationEn": "Whitman states he is 37 years old."
+    },
+    {
+      "id": "eng4-m11",
+      "year": "BSEB 2018, 2024",
+      "variants": [],
+      "question": "In \"Now the Leaves are Falling Fast\", the \"Whispering Neighbours\" stand for:",
+      "questionEn": "In \"Now the Leaves are Falling Fast\", \"Whispering Neighbours\" represent:",
+      "options": [
+        "Friends",
+        "Agents of death",
+        "Doctors",
+        "Teachers"
+      ],
+      "optionsEn": [
+        "Friends",
+        "Agents of death",
+        "Doctors",
+        "Teachers"
+      ],
+      "correctIndex": 1,
+      "explanation": "Whispering neighbours symbolize messengers/agents of death.",
+      "explanationEn": "Symbolize agents of death."
+    },
+    {
+      "id": "eng4-m12",
+      "year": "BSEB 2019, 2025",
+      "variants": [],
+      "question": "John Keats died of tuberculosis at the young age of:",
+      "questionEn": "John Keats died of tuberculosis at the age of:",
+      "options": [
+        "26",
+        "30",
+        "36",
+        "42"
+      ],
+      "optionsEn": [
+        "26",
+        "30",
+        "36",
+        "42"
+      ],
+      "correctIndex": 0,
+      "explanation": "John Keats (1795–1821) died at just 26 years old.",
+      "explanationEn": "Keats died at age 26."
+    }
+  ],
+  "shortQuestions": [
+    {
+      "id": "eng04-s1",
+      "year": "BSEB 2015, 2020, 2024",
+      "question": "Why does John Donne want to go away from his beloved?",
+      "answerPoints": [
+        "Not because he is tired of her or seeks a better lover, but to rehearse temporary parting since death must part them one day."
+      ],
+      "variants": [],
+      "questionEn": "Why does John Donne want to go away from his beloved?",
+      "answerPointsEn": [
+        "Not because he is tired of her or seeks a better lover, but to rehearse temporary parting since death must part them one day."
+      ]
+    },
+    {
+      "id": "eng04-s2",
+      "year": "BSEB 2016, 2021, 2025",
+      "question": "What does Walt Whitman mean by 'Hoping to cease not till death'?",
+      "answerPoints": [
+        "He declares that his celebration of nature, equality, and human brotherhood will continue throughout his life until death."
+      ],
+      "variants": [],
+      "questionEn": "What does Walt Whitman mean by 'Hoping to cease not till death'?",
+      "answerPointsEn": [
+        "He declares that his celebration of nature, equality, and human brotherhood will continue throughout his life until death."
+      ]
+    },
+    {
+      "id": "eng04-s3",
+      "year": "BSEB 2018, 2022",
+      "question": "What are the sights and sounds of Autumn described by John Keats?",
+      "answerPoints": [
+        "Sights: ripening apples, swelling gourds, Autumn resting on a granary floor or cider-press. Sounds: wailing gnats, bleating lambs, singing crickets, whistling red-breast, and twittering swallows."
+      ],
+      "variants": [],
+      "questionEn": "What are the sights and sounds of Autumn described by John Keats?",
+      "answerPointsEn": [
+        "Sights: ripening apples, swelling gourds, Autumn resting on a granary floor or cider-press. Sounds: wailing gnats, bleating lambs, singing crickets, whistling red-breast, and twittering swallows."
+      ]
+    },
+    {
+      "id": "eng04-su1",
+      "year": "BSEB 2023",
+      "question": "Why is the poet Walter de la Mare sad in 'An Epitaph'?",
+      "answerPoints": [
+        "He grieves that the rare beauty of the West Country lady will be forgotten once he himself dies."
+      ],
+      "variants": [],
+      "questionEn": "Why is the poet Walter de la Mare sad in 'An Epitaph'?",
+      "answerPointsEn": [
+        "He grieves that the rare beauty of the West Country lady will be forgotten once he himself dies."
+      ]
+    },
+    {
+      "id": "eng4-s5",
+      "year": "BSEB 2018, 2023",
+      "marks": 2,
+      "question": "How does John Donne assure his beloved that he will return faster than the sun?",
+      "questionEn": "How does John Donne assure his wife he will return faster than the sun?",
+      "answerPoints": [
+        "The sun has neither desire nor sense nor a shorter way, yet returns every morning; Donne has deep love and strong motives (\"spurs and wings\"), so he will return much faster."
+      ],
+      "answerPointsEn": [
+        "Unlike the sun which lacks desire and sense, Donne has love's wings and spurs to bring him back quicker."
+      ],
+      "variants": []
+    },
+    {
+      "id": "eng4-s6",
+      "year": "BSEB 2019, 2025",
+      "marks": 2,
+      "question": "What does Keats mean by \"Where are the songs of Spring? Think not of them, thou hast thy music too\"?",
+      "questionEn": "What music of Autumn does John Keats describe in the third stanza?",
+      "answerPoints": [
+        "Keats comforts Autumn not to miss Spring's songs because Autumn has its own rich symphony—gnats mourning, lambs bleating, hedge-crickets singing, red-breast whistling, and swallows twittering."
+      ],
+      "answerPointsEn": [
+        "Autumn's music includes gnats, bleating lambs, hedge-crickets, whistling red-breast, and twittering swallows."
+      ],
+      "variants": []
+    }
+  ],
+  "longQuestions": [
+    {
+      "id": "eng04-l1",
+      "year": "BSEB 2014, 2018, 2022, 2025",
+      "question": "Write a summary of the poem 'Ode to Autumn' by John Keats.",
+      "answer": "'Ode to Autumn' is one of the finest nature poems in English literature. In three rich stanzas, John Keats celebrates Autumn as a season of abundance and calm beauty rather than decay. In the first stanza, Autumn conspires with the maturing sun to ripen fruits, bend apple trees, and swell gourds. In the second stanza, Autumn is personified as a harvester sitting on a granary floor and watching a cider-press. In the final stanza, Keats tells Autumn not to miss the songs of Spring, for it has its own gentle music of gnats, lambs, crickets, red-breasts, and swallows.",
+      "variants": [],
+      "questionEn": "Write a summary of the poem 'Ode to Autumn' by John Keats.",
+      "answerEn": "'Ode to Autumn' is one of the finest nature poems in English literature. In three rich stanzas, John Keats celebrates Autumn as a season of abundance and calm beauty rather than decay. In the first stanza, Autumn conspires with the maturing sun to ripen fruits, bend apple trees, and swell gourds. In the second stanza, Autumn is personified as a harvester sitting on a granary floor and watching a cider-press. In the final stanza, Keats tells Autumn not to miss the songs of Spring, for it has its own gentle music of gnats, lambs, crickets, red-breasts, and swallows."
+    },
+    {
+      "id": "eng04-l2",
+      "year": "BSEB 2016, 2020, 2024",
+      "question": "Write a summary of 'Sweetest Love, I Do Not Goe' by John Donne.",
+      "answer": "In this tender metaphysical love poem, John Donne consoles his weeping wife Anne More before departing on a journey. He assures her he is not leaving out of weariness, and promises to return faster than the Sun because he has love and desire to spur him on. Gently chiding her tears, he says that sighing and weeping shorten his life since their souls are one. He concludes beautifully that true lovers who keep each other alive in their hearts are never truly parted.",
+      "variants": [],
+      "questionEn": "Write a summary of 'Sweetest Love, I Do Not Goe' by John Donne.",
+      "answerEn": "In this tender metaphysical love poem, John Donne consoles his weeping wife Anne More before departing on a journey. He assures her he is not leaving out of weariness, and promises to return faster than the Sun because he has love and desire to spur him on. Gently chiding her tears, he says that sighing and weeping shorten his life since their souls are one. He concludes beautifully that true lovers who keep each other alive in their hearts are never truly parted."
+    },
+    {
+      "id": "eng4-l3",
+      "year": "BSEB 2016, 2022, 2025",
+      "marks": 5,
+      "question": "Write a 120-word summary of \"Ode to Autumn\" OR \"Now the Leaves are Falling Fast\".",
+      "questionEn": "Write a 120-word summary of \"Ode to Autumn\" OR \"Now the Leaves are Falling Fast\".",
+      "answerPoints": [
+        "Ode to Autumn (John Keats): Celebrates Autumn across three rich stanzas—first as the close friend of the sun ripening fruits, vines, and gourds; second personified as a peaceful reaper, winnower, and cider-presser; third celebrating Autumn's evening music of crickets, swallows, and robins, affirming beauty in every stage of life.",
+        "Now the Leaves are Falling Fast (W.H. Auden): Depicts human transience through falling leaves, whispering agents of death, and starvation, yet ends on a hopeful note with white waterfalls blessing weary travellers."
+      ],
+      "answerPointsEn": [
+        "Complete 5-mark summaries of Ode to Autumn and Now the Leaves are Falling Fast."
+      ],
+      "variants": []
+    }
+  ],
+  "extras": null,
+  "fullNotesHtml": "<div class=\"notes-section\" data-section=\"theory\"><h3>1. Rainbow Part-II Poetry Chapters 1–5 — Poet, School & Core Theme</h3><ul><li><b>Poem 1: Sweetest Love, I Do Not Goe — John Donne (Metaphysical Poet, 1572–1631):</b> Addressed to his beloved wife <b>Anne More</b> before a trip to Europe. Assures her he is not leaving out of weariness, compares his return to the <b>Sun</b> (faster than the sun since he has wings of desire), and declares true lovers never truly part.</li><li><b>Poem 2: Song of Myself — Walt Whitman (American 'People's Poet', 1819–1892):</b> From <i>Leaves of Grass</i>. Celebrates universal brotherhood: <i>'Every atom belonging to me as good belongs to you.'</i> He is <b>37 years old</b> in perfect health, observing a <b>spear of summer grass</b>.</li><li><b>Poem 3: Now the Leaves are Falling Fast — W. H. Auden (Pulitzer Prize 1948 for 'The Age of Anxiety'):</b> Falling leaves symbolize human mortality and unfulfilled desires. Whispering neighbours = agents of death; <b>prams go rolling on</b> = continuity of life; white waterfall offers final solace to travellers.</li><li><b>Poem 4: Ode to Autumn — John Keats (Romantic Poet, 1795–1821):</b> Celebrates Autumn as <i>'Season of mists and mellow fruitfulness'</i> and close friend of the maturing sun. Describes ripening apples/gourds, harvesting scenes, and Autumn's own music (gnats, lambs, crickets, red-breast, swallows).</li><li><b>Poem 5: An Epitaph — Walter de la Mare (Children's Poet, Order of Merit 1953):</b> A short melancholic poem about the <i>'most beautiful lady that ever was in the West Country'</i> lying in a tomb. Warns that physical beauty vanishes, and asks: <i>'When I crumble, who will remember this lady of the West Country?'</i></li></ul></div>\n<div class=\"notes-section\" data-section=\"theory\"><h3>2. Teacher Poetry Memory Formula</h3><ul><li><b>Poet Titles (Guaranteed MCQs!):</b> John Donne = <b>Metaphysical Poet</b>; Walt Whitman = <b>People's Poet</b>; John Keats = <b>Romantic Poet</b>; Walter de la Mare = <b>Children's Poet</b>.</li></ul></div>\n<div class=\"table-wrap\" data-section=\"tables\"><div class=\"table-title\">Poetry Chapters 1–5 Master Poet, Epithet & Key Lines Table</div><table class=\"bio-table\"><thead><tr><th>Poem</th><th>Poet & Epithet</th><th>Famous Line / Must-Know Fact</th></tr></thead><tbody><tr><td>Sweetest Love, I Do Not Goe</td><td>John Donne (Metaphysical)</td><td>Written for wife Anne More; 'O how feeble is man's power'</td></tr><tr><td>Song of Myself</td><td>Walt Whitman (People's Poet)</td><td>Leaves of Grass; age 37; 'I celebrate myself, and sing myself'</td></tr><tr><td>Now the Leaves are Falling Fast</td><td>W. H. Auden (Pulitzer 1948)</td><td>'And the prams go rolling on'; 'Whispering neighbours'</td></tr><tr><td>Ode to Autumn</td><td>John Keats (Romantic Poet)</td><td>'Season of mists and mellow fruitfulness'; 3 stanzas</td></tr><tr><td>An Epitaph</td><td>Walter de la Mare (Children's Poet)</td><td>'Here lies a most beautiful lady'; Order of Merit (1953)</td></tr></tbody></table></div>\n<div class=\"vvi-alert\" data-section=\"vvi\"><b>👨‍🏫 Teacher Trick (Poetry Ch-4):</b> Remember the 4 famous epithets: <b>Donne = Metaphysical</b>, <b>Whitman = People's Poet (age 37)</b>, <b>Keats = Romantic</b>, <b>de la Mare = Children's Poet</b>! Every year 4–6 MCQs come directly from this table!</div>\n<div data-ncert-enriched=\"true\"><div data-section=\"tables\" class=\"overflow-x-auto my-2\"><h3 class=\"sub-heading print-heading\">📊 Rainbow Part-II Poetry (Ch 1–5): Poets, Styles & Poetic Devices</h3><table class=\"bio-table\"><thead><tr><th>Poem</th><th>Poet (Style)</th><th>Key Form / Tone</th><th>Central Idea & Iconic Line</th></tr></thead><tbody><tr><td>1. Sweetest Love, I Do Not Goe</td><td>John Donne (Metaphysical)</td><td>Love Lyric</td><td>True love transcends physical separation; compares himself to the Sun</td></tr><tr><td>2. Song of Myself</td><td>Walt Whitman (People's Poet)</td><td>Free Verse (Leaves of Grass)</td><td>Universal brotherhood: \"Every atom belonging to me as good belongs to you\"</td></tr><tr><td>3. Now the Leaves are Falling Fast</td><td>W. H. Auden (Modernist)</td><td>Lyric (4-line stanzas)</td><td>Human mortality, frustration & hope (\"Whispering neighbours\", \"White waterfall\")</td></tr><tr><td>4. Ode to Autumn</td><td>John Keats (Romantic)</td><td>3-Stanza Ode (11 lines)</td><td>Season of mists & mellow fruitfulness; beauty of ripeness, harvest, autumn songs</td></tr><tr><td>5. An Epitaph</td><td>Walter de la Mare</td><td>Short Elegy</td><td>Transience of physical beauty (\"Light of step and heart was she\" — West Country lady)</td></tr></tbody></table></div><div class=\"diagram-figure\" data-section=\"diagrams\"><svg class=\"bio-svg\" viewBox=\"0 0 640 205\" xmlns=\"http://www.w3.org/2000/svg\"><rect width=\"640\" height=\"205\" fill=\"#f8fafc\" stroke=\"#cbd5e1\" stroke-width=\"1.2\" rx=\"6\"/><text x=\"320\" y=\"24\" text-anchor=\"middle\" font-size=\"13\" font-weight=\"700\" fill=\"#0f4c5c\">Rainbow Poetry Part-1 (Poems 1–5) Poet-Theme Map</text><rect x=\"25\" y=\"46\" width=\"190\" height=\"145\" rx=\"6\" fill=\"#eff6ff\" stroke=\"#1d4ed8\" stroke-width=\"1.6\"/><text x=\"120\" y=\"70\" text-anchor=\"middle\" font-size=\"11.5\" font-weight=\"700\" fill=\"#1e3a8a\">Love & Selfhood</text><text x=\"120\" y=\"100\" text-anchor=\"middle\" font-size=\"10.2\" fill=\"#0f172a\">John Donne (Metaphysical)</text><text x=\"120\" y=\"128\" text-anchor=\"middle\" font-size=\"10.2\" fill=\"#0f172a\">Walt Whitman (37 yrs)</text><text x=\"120\" y=\"156\" text-anchor=\"middle\" font-size=\"10.2\" fill=\"#334155\">Leaves of Grass · Brotherhood</text><rect x=\"225\" y=\"46\" width=\"190\" height=\"145\" rx=\"6\" fill=\"#ecfdf5\" stroke=\"#059669\" stroke-width=\"1.6\"/><text x=\"320\" y=\"70\" text-anchor=\"middle\" font-size=\"11.5\" font-weight=\"700\" fill=\"#065f46\">Mortality & Seasons</text><text x=\"320\" y=\"100\" text-anchor=\"middle\" font-size=\"10.2\" fill=\"#0f172a\">W. H. Auden (Leaves Fast)</text><text x=\"320\" y=\"128\" text-anchor=\"middle\" font-size=\"10.2\" fill=\"#0f172a\">John Keats (Ode to Autumn)</text><text x=\"320\" y=\"156\" text-anchor=\"middle\" font-size=\"10.2\" fill=\"#334155\">Mists & Mellow Fruitfulness</text><rect x=\"425\" y=\"46\" width=\"190\" height=\"145\" rx=\"6\" fill=\"#fef3c7\" stroke=\"#d97706\" stroke-width=\"1.6\"/><text x=\"520\" y=\"70\" text-anchor=\"middle\" font-size=\"11.5\" font-weight=\"700\" fill=\"#92400e\">Elegy & Beauty</text><text x=\"520\" y=\"100\" text-anchor=\"middle\" font-size=\"10.2\" fill=\"#0f172a\">Walter de la Mare</text><text x=\"520\" y=\"128\" text-anchor=\"middle\" font-size=\"10.2\" fill=\"#0f172a\">An Epitaph (West Country)</text><text x=\"520\" y=\"156\" text-anchor=\"middle\" font-size=\"10.2\" fill=\"#334155\">Beauty vanishes, love stays</text></svg><div class=\"diagram-caption\">Figure 4.1: Rainbow Part-II &amp; Grammar Board Mind Map</div></div><div class=\"box-vvi print-avoid-break\" data-section=\"vvi\"><span class=\"box-title\">🔥 BSEB 100-Mark English Board Format &amp; Scoring Tip</span><p>4-Mark Poetry Explanation Tip: Quote the poet's school (Metaphysical Donne, Romantic Keats, People's Poet Whitman) and highlight 1 poetic device (Simile, Metaphor, Personification) for 4/4 marks.</p></div></div><div class=\"notes-section\" data-section=\"theory\"><h4>Teacher-Style Poetry Appreciation &amp; 4-Mark Stanza Explanations (Poems 1–5)</h4><p><b>How to Score 100% in Poetry:</b> Always open a poetry explanation with: <i>\"These lines have been taken from the poem '[Title]' composed by the celebrated [Metaphysical / Romantic / Modern] poet [Name].\"</i> Highlight poetic devices (Metaphor, Personification in Keats's <i>Ode to Autumn</i>, Hyperbole in Donne's <i>Sweetest Love</i>, Symbolism of falling leaves in Auden).</p><div class=\"box-ncert print-avoid-break\"><span class=\"box-title\">✍️ VVI 4-Mark Poetry Quotes (Poems 1–5)</span><ul><li><b>\"O how feeble is man's power, that if good fortune fall, cannot add another hour...\"</b> — John Donne (<i>Sweetest Love, I Do Not Goe</i>).</li><li><b>\"I celebrate myself, and sing myself, And what I assume you shall assume, For every atom belonging to me as good belongs to you.\"</b> — Walt Whitman (<i>Song of Myself</i>).</li><li><b>\"Season of mists and mellow fruitfulness, Close bosom-friend of the maturing sun...\"</b> — John Keats (<i>Ode to Autumn</i>).</li><li><b>\"Here lies a most beautiful lady, Light of step and heart was she...\"</b> — Walter de la Mare (<i>An Epitaph</i>).</li></ul></div></div><div class=\"notes-section\" data-section=\"tables\"><h3>Poetry Chapters 1–5 — Poet Epithet, Era &amp; Landmark Works</h3><table class=\"bio-table\"><thead><tr><th>Poem</th><th>Poet &amp; Lifespan</th><th>Famous Title / Movement</th><th>BSEB Key Fact</th></tr></thead><tbody><tr><td>Sweetest Love, I Do Not Goe</td><td>John Donne (1572–1631)</td><td>Pioneer of Metaphysical Poetry</td><td>Addressed to wife Anne More</td></tr><tr><td>Song of Myself</td><td>Walt Whitman (1819–1892)</td><td>People's Poet (American)</td><td>From <i>Leaves of Grass</i>; Poet is 37 yrs old</td></tr><tr><td>Now the Leaves are Falling Fast</td><td>W.H. Auden (1907–1973)</td><td>Modernist Poet (UK→USA)</td><td>Pulitzer Prize 1948 for <i>The Age of Anxiety</i></td></tr><tr><td>Ode to Autumn</td><td>John Keats (1795–1821)</td><td>Romantic Poet (died at 26)</td><td>3 stanzas: Ripeness, Harvest, Autumn Music</td></tr><tr><td>An Epitaph</td><td>Walter de la Mare (1873–1956)</td><td>Poet of Children</td><td>Order of Merit (1953); Queen Elizabeth II</td></tr></tbody></table></div><div class=\"diagram-figure print-avoid-break\" data-section=\"diagrams\"><svg class=\"bio-svg\" viewBox=\"0 0 640 220\" xmlns=\"http://www.w3.org/2000/svg\" role=\"img\" aria-label=\"Rainbow Part-II Poetry Ch 1–5: Poets, Forms &amp; Themes\"><rect width=\"640\" height=\"220\" rx=\"8\" fill=\"#f8fafc\" stroke=\"#cbd5e1\" stroke-width=\"1.2\"/><text x=\"320\" y=\"24\" text-anchor=\"middle\" font-size=\"13\" font-weight=\"700\" fill=\"#0f172a\">Rainbow Part-II Poetry Ch 1–5: Poets, Forms &amp; Themes</text><rect x=\"34\" y=\"46\" width=\"276\" height=\"154\" rx=\"6\" fill=\"#eff6ff\" stroke=\"#1d4ed8\"/><text x=\"172\" y=\"70\" text-anchor=\"middle\" font-size=\"11\" font-weight=\"700\" fill=\"#1e3a8a\">Poems 1–3: Donne, Whitman, Auden</text><text x=\"172\" y=\"96\" text-anchor=\"middle\" font-size=\"10\" fill=\"#0f172a\">1. John Donne (Metaphysical) — Sweetest Love</text><text x=\"172\" y=\"117\" text-anchor=\"middle\" font-size=\"10\" fill=\"#0f172a\">True love transcends temporary separation</text><text x=\"172\" y=\"138\" text-anchor=\"middle\" font-size=\"10\" fill=\"#0f172a\">2. Walt Whitman (People's Poet) — Song of Myself</text><text x=\"172\" y=\"159\" text-anchor=\"middle\" font-size=\"10\" fill=\"#0f172a\">Universal brotherhood; Leaves of Grass (1855)</text><text x=\"172\" y=\"180\" text-anchor=\"middle\" font-size=\"10\" fill=\"#0f172a\">3. W.H. Auden (Pulitzer 1948) — Now the Leaves</text><text x=\"172\" y=\"201\" text-anchor=\"middle\" font-size=\"10\" fill=\"#0f172a\">Human mortality, whispering neighbours, hope</text><rect x=\"330\" y=\"46\" width=\"276\" height=\"154\" rx=\"6\" fill=\"#ecfdf5\" stroke=\"#059669\"/><text x=\"468\" y=\"70\" text-anchor=\"middle\" font-size=\"11\" font-weight=\"700\" fill=\"#065f46\">Poems 4–5: Keats &amp; Walter de la Mare</text><text x=\"468\" y=\"96\" text-anchor=\"middle\" font-size=\"10\" fill=\"#0f172a\">4. John Keats (Romantic) — Ode to Autumn</text><text x=\"468\" y=\"117\" text-anchor=\"middle\" font-size=\"10\" fill=\"#0f172a\">Season of mists &amp; mellow fruitfulness (3 stanzas)</text><text x=\"468\" y=\"138\" text-anchor=\"middle\" font-size=\"10\" fill=\"#0f172a\">Autumn has its own rich music too</text><text x=\"468\" y=\"159\" text-anchor=\"middle\" font-size=\"10\" fill=\"#0f172a\">5. Walter de la Mare (Children's Poet) — An Epitaph</text><text x=\"468\" y=\"180\" text-anchor=\"middle\" font-size=\"10\" fill=\"#0f172a\">Transient physical beauty of West Country lady</text><text x=\"468\" y=\"201\" text-anchor=\"middle\" font-size=\"10\" fill=\"#0f172a\">Who will remember her when the poet dies?</text></svg><div class=\"diagram-caption\">Figure 4.2: Rainbow Part-II Poetry Chapters 1–5 — Poet Profiles & Central Themes</div></div><div class=\"box-vvi print-avoid-break\" data-section=\"vvi\"><span class=\"box-title\">⚡ BSEB Topper 100-Mark English Scoring Tip</span><p>Top BSEB Poetry Objectives: John Donne = <strong>Metaphysical poet</strong>; Walt Whitman = <strong>People's poet (37 years old in poem)</strong>; W.H. Auden = <strong>Pulitzer Prize 1948</strong>; John Keats = <strong>Romantic poet (died of TB at age 26)</strong>; Walter de la Mare = <strong>Order of Merit 1953</strong>.</p></div>",
+  "fullNotesHtmlEn": "<div class=\"notes-section\" data-section=\"theory\"><h3>1. Rainbow Part-II Poetry Chapters 1–5 — Poet, School & Core Theme</h3><ul><li><b>Poem 1: Sweetest Love, I Do Not Goe — John Donne (Metaphysical Poet, 1572–1631):</b> Addressed to his beloved wife <b>Anne More</b> before a trip to Europe. Assures her he is not leaving out of weariness, compares his return to the <b>Sun</b> (faster than the sun since he has wings of desire), and declares true lovers never truly part.</li><li><b>Poem 2: Song of Myself — Walt Whitman (American 'People's Poet', 1819–1892):</b> From <i>Leaves of Grass</i>. Celebrates universal brotherhood: <i>'Every atom belonging to me as good belongs to you.'</i> He is <b>37 years old</b> in perfect health, observing a <b>spear of summer grass</b>.</li><li><b>Poem 3: Now the Leaves are Falling Fast — W. H. Auden (Pulitzer Prize 1948 for 'The Age of Anxiety'):</b> Falling leaves symbolize human mortality and unfulfilled desires. Whispering neighbours = agents of death; <b>prams go rolling on</b> = continuity of life; white waterfall offers final solace to travellers.</li><li><b>Poem 4: Ode to Autumn — John Keats (Romantic Poet, 1795–1821):</b> Celebrates Autumn as <i>'Season of mists and mellow fruitfulness'</i> and close friend of the maturing sun. Describes ripening apples/gourds, harvesting scenes, and Autumn's own music (gnats, lambs, crickets, red-breast, swallows).</li><li><b>Poem 5: An Epitaph — Walter de la Mare (Children's Poet, Order of Merit 1953):</b> A short melancholic poem about the <i>'most beautiful lady that ever was in the West Country'</i> lying in a tomb. Warns that physical beauty vanishes, and asks: <i>'When I crumble, who will remember this lady of the West Country?'</i></li></ul></div>\n<div class=\"notes-section\" data-section=\"theory\"><h3>2. Teacher Poetry Memory Formula</h3><ul><li><b>Poet Titles (Guaranteed MCQs!):</b> John Donne = <b>Metaphysical Poet</b>; Walt Whitman = <b>People's Poet</b>; John Keats = <b>Romantic Poet</b>; Walter de la Mare = <b>Children's Poet</b>.</li></ul></div>\n<div class=\"table-wrap\" data-section=\"tables\"><div class=\"table-title\">Poetry Chapters 1–5 Master Poet, Epithet & Key Lines Table</div><table class=\"bio-table\"><thead><tr><th>Poem</th><th>Poet & Epithet</th><th>Famous Line / Must-Know Fact</th></tr></thead><tbody><tr><td>Sweetest Love, I Do Not Goe</td><td>John Donne (Metaphysical)</td><td>Written for wife Anne More; 'O how feeble is man's power'</td></tr><tr><td>Song of Myself</td><td>Walt Whitman (People's Poet)</td><td>Leaves of Grass; age 37; 'I celebrate myself, and sing myself'</td></tr><tr><td>Now the Leaves are Falling Fast</td><td>W. H. Auden (Pulitzer 1948)</td><td>'And the prams go rolling on'; 'Whispering neighbours'</td></tr><tr><td>Ode to Autumn</td><td>John Keats (Romantic Poet)</td><td>'Season of mists and mellow fruitfulness'; 3 stanzas</td></tr><tr><td>An Epitaph</td><td>Walter de la Mare (Children's Poet)</td><td>'Here lies a most beautiful lady'; Order of Merit (1953)</td></tr></tbody></table></div>\n<div class=\"vvi-alert\" data-section=\"vvi\"><b>👨‍🏫 Teacher Trick (Poetry Ch-4):</b> Remember the 4 famous epithets: <b>Donne = Metaphysical</b>, <b>Whitman = People's Poet (age 37)</b>, <b>Keats = Romantic</b>, <b>de la Mare = Children's Poet</b>! Every year 4–6 MCQs come directly from this table!</div>\n<div data-ncert-enriched=\"true\"><div data-section=\"tables\" class=\"overflow-x-auto my-2\"><h3 class=\"sub-heading print-heading\">📊 Rainbow Part-II Poetry (Ch 1–5): Poets, Styles & Poetic Devices</h3><table class=\"bio-table\"><thead><tr><th>Poem</th><th>Poet (Style)</th><th>Key Form / Tone</th><th>Central Idea & Iconic Line</th></tr></thead><tbody><tr><td>1. Sweetest Love, I Do Not Goe</td><td>John Donne (Metaphysical)</td><td>Love Lyric</td><td>True love transcends physical separation; compares himself to the Sun</td></tr><tr><td>2. Song of Myself</td><td>Walt Whitman (People's Poet)</td><td>Free Verse (Leaves of Grass)</td><td>Universal brotherhood: \"Every atom belonging to me as good belongs to you\"</td></tr><tr><td>3. Now the Leaves are Falling Fast</td><td>W. H. Auden (Modernist)</td><td>Lyric (4-line stanzas)</td><td>Human mortality, frustration & hope (\"Whispering neighbours\", \"White waterfall\")</td></tr><tr><td>4. Ode to Autumn</td><td>John Keats (Romantic)</td><td>3-Stanza Ode (11 lines)</td><td>Season of mists & mellow fruitfulness; beauty of ripeness, harvest, autumn songs</td></tr><tr><td>5. An Epitaph</td><td>Walter de la Mare</td><td>Short Elegy</td><td>Transience of physical beauty (\"Light of step and heart was she\" — West Country lady)</td></tr></tbody></table></div><div class=\"diagram-figure\" data-section=\"diagrams\"><svg class=\"bio-svg\" viewBox=\"0 0 640 205\" xmlns=\"http://www.w3.org/2000/svg\"><rect width=\"640\" height=\"205\" fill=\"#f8fafc\" stroke=\"#cbd5e1\" stroke-width=\"1.2\" rx=\"6\"/><text x=\"320\" y=\"24\" text-anchor=\"middle\" font-size=\"13\" font-weight=\"700\" fill=\"#0f4c5c\">Rainbow Poetry Part-1 (Poems 1–5) Poet-Theme Map</text><rect x=\"25\" y=\"46\" width=\"190\" height=\"145\" rx=\"6\" fill=\"#eff6ff\" stroke=\"#1d4ed8\" stroke-width=\"1.6\"/><text x=\"120\" y=\"70\" text-anchor=\"middle\" font-size=\"11.5\" font-weight=\"700\" fill=\"#1e3a8a\">Love & Selfhood</text><text x=\"120\" y=\"100\" text-anchor=\"middle\" font-size=\"10.2\" fill=\"#0f172a\">John Donne (Metaphysical)</text><text x=\"120\" y=\"128\" text-anchor=\"middle\" font-size=\"10.2\" fill=\"#0f172a\">Walt Whitman (37 yrs)</text><text x=\"120\" y=\"156\" text-anchor=\"middle\" font-size=\"10.2\" fill=\"#334155\">Leaves of Grass · Brotherhood</text><rect x=\"225\" y=\"46\" width=\"190\" height=\"145\" rx=\"6\" fill=\"#ecfdf5\" stroke=\"#059669\" stroke-width=\"1.6\"/><text x=\"320\" y=\"70\" text-anchor=\"middle\" font-size=\"11.5\" font-weight=\"700\" fill=\"#065f46\">Mortality & Seasons</text><text x=\"320\" y=\"100\" text-anchor=\"middle\" font-size=\"10.2\" fill=\"#0f172a\">W. H. Auden (Leaves Fast)</text><text x=\"320\" y=\"128\" text-anchor=\"middle\" font-size=\"10.2\" fill=\"#0f172a\">John Keats (Ode to Autumn)</text><text x=\"320\" y=\"156\" text-anchor=\"middle\" font-size=\"10.2\" fill=\"#334155\">Mists & Mellow Fruitfulness</text><rect x=\"425\" y=\"46\" width=\"190\" height=\"145\" rx=\"6\" fill=\"#fef3c7\" stroke=\"#d97706\" stroke-width=\"1.6\"/><text x=\"520\" y=\"70\" text-anchor=\"middle\" font-size=\"11.5\" font-weight=\"700\" fill=\"#92400e\">Elegy & Beauty</text><text x=\"520\" y=\"100\" text-anchor=\"middle\" font-size=\"10.2\" fill=\"#0f172a\">Walter de la Mare</text><text x=\"520\" y=\"128\" text-anchor=\"middle\" font-size=\"10.2\" fill=\"#0f172a\">An Epitaph (West Country)</text><text x=\"520\" y=\"156\" text-anchor=\"middle\" font-size=\"10.2\" fill=\"#334155\">Beauty vanishes, love stays</text></svg><div class=\"diagram-caption\">Figure 4.1: Rainbow Part-II &amp; Grammar Board Mind Map</div></div><div class=\"box-vvi print-avoid-break\" data-section=\"vvi\"><span class=\"box-title\">🔥 BSEB 100-Mark English Board Format &amp; Scoring Tip</span><p>4-Mark Poetry Explanation Tip: Quote the poet's school (Metaphysical Donne, Romantic Keats, People's Poet Whitman) and highlight 1 poetic device (Simile, Metaphor, Personification) for 4/4 marks.</p></div></div><div class=\"notes-section\" data-section=\"theory\"><h4>Teacher-Style Poetry Appreciation &amp; 4-Mark Stanza Explanations (Poems 1–5)</h4><p><b>How to Score 100% in Poetry:</b> Always open a poetry explanation with: <i>\"These lines have been taken from the poem '[Title]' composed by the celebrated [Metaphysical / Romantic / Modern] poet [Name].\"</i> Highlight poetic devices (Metaphor, Personification in Keats's <i>Ode to Autumn</i>, Hyperbole in Donne's <i>Sweetest Love</i>, Symbolism of falling leaves in Auden).</p><div class=\"box-ncert print-avoid-break\"><span class=\"box-title\">✍️ VVI 4-Mark Poetry Quotes (Poems 1–5)</span><ul><li><b>\"O how feeble is man's power, that if good fortune fall, cannot add another hour...\"</b> — John Donne (<i>Sweetest Love, I Do Not Goe</i>).</li><li><b>\"I celebrate myself, and sing myself, And what I assume you shall assume, For every atom belonging to me as good belongs to you.\"</b> — Walt Whitman (<i>Song of Myself</i>).</li><li><b>\"Season of mists and mellow fruitfulness, Close bosom-friend of the maturing sun...\"</b> — John Keats (<i>Ode to Autumn</i>).</li><li><b>\"Here lies a most beautiful lady, Light of step and heart was she...\"</b> — Walter de la Mare (<i>An Epitaph</i>).</li></ul></div></div><div class=\"notes-section\" data-section=\"tables\"><h3>Poetry Chapters 1–5 — Poet Epithet, Era &amp; Landmark Works</h3><table class=\"bio-table\"><thead><tr><th>Poem</th><th>Poet &amp; Lifespan</th><th>Famous Title / Movement</th><th>BSEB Key Fact</th></tr></thead><tbody><tr><td>Sweetest Love, I Do Not Goe</td><td>John Donne (1572–1631)</td><td>Pioneer of Metaphysical Poetry</td><td>Addressed to wife Anne More</td></tr><tr><td>Song of Myself</td><td>Walt Whitman (1819–1892)</td><td>People's Poet (American)</td><td>From <i>Leaves of Grass</i>; Poet is 37 yrs old</td></tr><tr><td>Now the Leaves are Falling Fast</td><td>W.H. Auden (1907–1973)</td><td>Modernist Poet (UK→USA)</td><td>Pulitzer Prize 1948 for <i>The Age of Anxiety</i></td></tr><tr><td>Ode to Autumn</td><td>John Keats (1795–1821)</td><td>Romantic Poet (died at 26)</td><td>3 stanzas: Ripeness, Harvest, Autumn Music</td></tr><tr><td>An Epitaph</td><td>Walter de la Mare (1873–1956)</td><td>Poet of Children</td><td>Order of Merit (1953); Queen Elizabeth II</td></tr></tbody></table></div><div class=\"diagram-figure print-avoid-break\" data-section=\"diagrams\"><svg class=\"bio-svg\" viewBox=\"0 0 640 220\" xmlns=\"http://www.w3.org/2000/svg\" role=\"img\" aria-label=\"Rainbow Part-II Poetry Ch 1–5: Poets, Forms &amp; Themes\"><rect width=\"640\" height=\"220\" rx=\"8\" fill=\"#f8fafc\" stroke=\"#cbd5e1\" stroke-width=\"1.2\"/><text x=\"320\" y=\"24\" text-anchor=\"middle\" font-size=\"13\" font-weight=\"700\" fill=\"#0f172a\">Rainbow Part-II Poetry Ch 1–5: Poets, Forms &amp; Themes</text><rect x=\"34\" y=\"46\" width=\"276\" height=\"154\" rx=\"6\" fill=\"#eff6ff\" stroke=\"#1d4ed8\"/><text x=\"172\" y=\"70\" text-anchor=\"middle\" font-size=\"11\" font-weight=\"700\" fill=\"#1e3a8a\">Poems 1–3: Donne, Whitman, Auden</text><text x=\"172\" y=\"96\" text-anchor=\"middle\" font-size=\"10\" fill=\"#0f172a\">1. John Donne (Metaphysical) — Sweetest Love</text><text x=\"172\" y=\"117\" text-anchor=\"middle\" font-size=\"10\" fill=\"#0f172a\">True love transcends temporary separation</text><text x=\"172\" y=\"138\" text-anchor=\"middle\" font-size=\"10\" fill=\"#0f172a\">2. Walt Whitman (People's Poet) — Song of Myself</text><text x=\"172\" y=\"159\" text-anchor=\"middle\" font-size=\"10\" fill=\"#0f172a\">Universal brotherhood; Leaves of Grass (1855)</text><text x=\"172\" y=\"180\" text-anchor=\"middle\" font-size=\"10\" fill=\"#0f172a\">3. W.H. Auden (Pulitzer 1948) — Now the Leaves</text><text x=\"172\" y=\"201\" text-anchor=\"middle\" font-size=\"10\" fill=\"#0f172a\">Human mortality, whispering neighbours, hope</text><rect x=\"330\" y=\"46\" width=\"276\" height=\"154\" rx=\"6\" fill=\"#ecfdf5\" stroke=\"#059669\"/><text x=\"468\" y=\"70\" text-anchor=\"middle\" font-size=\"11\" font-weight=\"700\" fill=\"#065f46\">Poems 4–5: Keats &amp; Walter de la Mare</text><text x=\"468\" y=\"96\" text-anchor=\"middle\" font-size=\"10\" fill=\"#0f172a\">4. John Keats (Romantic) — Ode to Autumn</text><text x=\"468\" y=\"117\" text-anchor=\"middle\" font-size=\"10\" fill=\"#0f172a\">Season of mists &amp; mellow fruitfulness (3 stanzas)</text><text x=\"468\" y=\"138\" text-anchor=\"middle\" font-size=\"10\" fill=\"#0f172a\">Autumn has its own rich music too</text><text x=\"468\" y=\"159\" text-anchor=\"middle\" font-size=\"10\" fill=\"#0f172a\">5. Walter de la Mare (Children's Poet) — An Epitaph</text><text x=\"468\" y=\"180\" text-anchor=\"middle\" font-size=\"10\" fill=\"#0f172a\">Transient physical beauty of West Country lady</text><text x=\"468\" y=\"201\" text-anchor=\"middle\" font-size=\"10\" fill=\"#0f172a\">Who will remember her when the poet dies?</text></svg><div class=\"diagram-caption\">Figure 4.2: Rainbow Part-II Poetry Chapters 1–5 — Poet Profiles & Central Themes</div></div><div class=\"box-vvi print-avoid-break\" data-section=\"vvi\"><span class=\"box-title\">⚡ BSEB Topper 100-Mark English Scoring Tip</span><p>Top BSEB Poetry Objectives: John Donne = <strong>Metaphysical poet</strong>; Walt Whitman = <strong>People's poet (37 years old in poem)</strong>; W.H. Auden = <strong>Pulitzer Prize 1948</strong>; John Keats = <strong>Romantic poet (died of TB at age 26)</strong>; Walter de la Mare = <strong>Order of Merit 1953</strong>.</p></div>",
+  "expected2027": {
+    "mcqs": [
+      {
+        "id": "eng04-e1",
+        "year": "2027 Expected",
+        "question": "In 'An Epitaph', the most beautiful lady belonged to the:",
+        "options": [
+          "West Country",
+          "East Country",
+          "North Country",
+          "South Country"
+        ],
+        "correctIndex": 0,
+        "explanation": "The poem mourns 'a lady of the West Country'.",
+        "variants": [],
+        "questionEn": "In 'An Epitaph', the most beautiful lady belonged to the:",
+        "optionsEn": [
+          "West Country",
+          "East Country",
+          "North Country",
+          "South Country"
+        ],
+        "explanationEn": "The poem mourns 'a lady of the West Country'."
+      }
+    ],
+    "shortQuestions": [
+      {
+        "id": "eng04-es1",
+        "year": "2027 Expected",
+        "question": "What do 'falling leaves' and 'prams going rolling on' signify in Auden's poem?",
+        "answerPoints": [
+          "Falling leaves signify aging and mortality; rolling prams signify the unbroken continuity of human life across generations."
+        ],
+        "variants": [],
+        "questionEn": "What do 'falling leaves' and 'prams going rolling on' signify in Auden's poem?",
+        "answerPointsEn": [
+          "Falling leaves signify aging and mortality; rolling prams signify the unbroken continuity of human life across generations."
+        ]
+      }
+    ],
+    "longQuestions": [
+      {
+        "id": "eng04-el1",
+        "year": "2027 Expected",
+        "question": "Write a summary of 'Now the Leaves are Falling Fast' by W. H. Auden.",
+        "answer": "W. H. Auden uses the imagery of falling autumn leaves to portray human mortality, frustration, and the quiet approach of death. People grow old while 'whispering neighbours' (agents of death) pluck them from joy, yet life rolls on through prams. Even amid stark winter and starvation, Auden closes on a note of hope: the white waterfall cascading from lovely mountains blesses weary travellers in their final distress.",
+        "variants": [],
+        "questionEn": "Write a summary of 'Now the Leaves are Falling Fast' by W. H. Auden.",
+        "answerEn": "W. H. Auden uses the imagery of falling autumn leaves to portray human mortality, frustration, and the quiet approach of death. People grow old while 'whispering neighbours' (agents of death) pluck them from joy, yet life rolls on through prams. Even amid stark winter and starvation, Auden closes on a note of hope: the white waterfall cascading from lovely mountains blesses weary travellers in their final distress."
+      }
+    ]
+  },
+  "secondaryTable": {
+    "title": "Rainbow Part-II Poetry (Ch 1–5): Poets, Styles & Poetic Devices",
+    "headers": [
+      "Poem",
+      "Poet (Style)",
+      "Key Form / Tone",
+      "Central Idea & Iconic Line"
+    ],
+    "rows": [
+      [
+        "1. Sweetest Love, I Do Not Goe",
+        "John Donne (Metaphysical)",
+        "Love Lyric",
+        "True love transcends physical separation; compares himself to the Sun"
+      ],
+      [
+        "2. Song of Myself",
+        "Walt Whitman (People's Poet)",
+        "Free Verse (Leaves of Grass)",
+        "Universal brotherhood: \"Every atom belonging to me as good belongs to you\""
+      ],
+      [
+        "3. Now the Leaves are Falling Fast",
+        "W. H. Auden (Modernist)",
+        "Lyric (4-line stanzas)",
+        "Human mortality, frustration & hope (\"Whispering neighbours\", \"White waterfall\")"
+      ],
+      [
+        "4. Ode to Autumn",
+        "John Keats (Romantic)",
+        "3-Stanza Ode (11 lines)",
+        "Season of mists & mellow fruitfulness; beauty of ripeness, harvest, autumn songs"
+      ],
+      [
+        "5. An Epitaph",
+        "Walter de la Mare",
+        "Short Elegy",
+        "Transience of physical beauty (\"Light of step and heart was she\" — West Country lady)"
+      ]
+    ]
+  },
+  "secondaryTableEn": {
+    "title": "Rainbow Part-II Poetry (Ch 1–5): Poets, Styles & Poetic Devices",
+    "headers": [
+      "Poem",
+      "Poet (Style)",
+      "Key Form / Tone",
+      "Central Idea & Iconic Line"
+    ],
+    "rows": [
+      [
+        "1. Sweetest Love, I Do Not Goe",
+        "John Donne (Metaphysical)",
+        "Love Lyric",
+        "True love transcends physical separation; compares himself to the Sun"
+      ],
+      [
+        "2. Song of Myself",
+        "Walt Whitman (People's Poet)",
+        "Free Verse (Leaves of Grass)",
+        "Universal brotherhood: \"Every atom belonging to me as good belongs to you\""
+      ],
+      [
+        "3. Now the Leaves are Falling Fast",
+        "W. H. Auden (Modernist)",
+        "Lyric (4-line stanzas)",
+        "Human mortality, frustration & hope (\"Whispering neighbours\", \"White waterfall\")"
+      ],
+      [
+        "4. Ode to Autumn",
+        "John Keats (Romantic)",
+        "3-Stanza Ode (11 lines)",
+        "Season of mists & mellow fruitfulness; beauty of ripeness, harvest, autumn songs"
+      ],
+      [
+        "5. An Epitaph",
+        "Walter de la Mare",
+        "Short Elegy",
+        "Transience of physical beauty (\"Light of step and heart was she\" — West Country lady)"
+      ]
+    ]
+  },
+  "ncertTopics": [
+    {
+      "id": "english-4-t1",
+      "code": "4.1",
+      "titleEn": "Poetry 1–3: Sweetest Love, Song of Myself & Now the Leaves are Falling Fast",
+      "titleHi": "पद्य 1–3: Sweetest Love, Song of Myself & Now the Leaves",
+      "subTopics": [
+        {
+          "id": "english-4-t1-s1",
+          "code": "4.1.1",
+          "titleEn": "Poem 1: Sweetest Love, I Do Not Goe — John Donne",
+          "titleHi": "Poem 1: Sweetest Love, I Do Not Goe (जॉन डन)"
+        },
+        {
+          "id": "english-4-t1-s2",
+          "code": "4.1.2",
+          "titleEn": "Poem 2: Song of Myself — Walt Whitman",
+          "titleHi": "Poem 2: Song of Myself (वॉल्ट व्हिटमैन)"
+        },
+        {
+          "id": "english-4-t1-s3",
+          "code": "4.1.3",
+          "titleEn": "Poem 3: Now the Leaves are Falling Fast — W.H. Auden",
+          "titleHi": "Poem 3: Now the Leaves are Falling Fast (डब्ल्यू.एच. ऑडेन)"
+        }
+      ]
+    },
+    {
+      "id": "english-4-t2",
+      "code": "4.2",
+      "titleEn": "Poetry 4–5: Ode to Autumn & An Epitaph",
+      "titleHi": "पद्य 4–5: Ode to Autumn & An Epitaph",
+      "subTopics": [
+        {
+          "id": "english-4-t2-s1",
+          "code": "4.2.1",
+          "titleEn": "Poem 4: Ode to Autumn — John Keats",
+          "titleHi": "Poem 4: Ode to Autumn (जॉन कीट्स)"
+        },
+        {
+          "id": "english-4-t2-s2",
+          "code": "4.2.2",
+          "titleEn": "Poem 5: An Epitaph — Walter de la Mare",
+          "titleHi": "Poem 5: An Epitaph (वॉल्टर डी ला मेयर)"
+        }
+      ]
+    }
+  ]
+}

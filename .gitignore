@@ -1,0 +1,19 @@
+# Gradle & Android build outputs
+android/.gradle/
+android/build/
+android/app/build/
+android/local.properties
+android/keystore.properties
+android/.idea/
+*.iml
+*.apk
+*.aab
+*.jks
+*.keystore
+release-apks/
+
+# Preview runner build outputs
+node_modules/
+dist/
+.DS_Store
+*.log
