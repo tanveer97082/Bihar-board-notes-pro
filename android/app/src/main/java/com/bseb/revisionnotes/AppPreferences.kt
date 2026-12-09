@@ -119,8 +119,18 @@ object AppPreferences {
     private const val KEY_CUSTOM_FLASHCARDS_JSON = "custom_snap_flashcards_v1"
     private const val KEY_STUDENT_NAME = "student_profile_name"
     private const val KEY_STUDENT_AVATAR = "student_profile_avatar"
+    private const val KEY_TARGET_BOARD_SCORE = "student_target_board_score"
     private const val KEY_DAILY_TARGET_GOAL = "daily_target_goal_q"
     private const val KEY_ONBOARDING_DONE = "bseb_onboarding_done"
+    private const val KEY_AI_MODEL_TIER = "offline_ai_model_tier"
+    private const val KEY_FOCUS_SHIELD_ENABLED = "focus_shield_enabled"
+    private const val KEY_BLOCK_INSTA_REELS = "focus_shield_block_insta_reels"
+    private const val KEY_BLOCK_YT_SHORTS = "focus_shield_block_yt_shorts"
+    private const val KEY_FOCUS_SHIELD_AUTO_TIMER = "focus_shield_auto_timer"
+    private const val KEY_FOCUS_TIMER_ACTIVE = "focus_timer_running_now"
+    private const val KEY_FOCUS_SHIELD_BLOCKED_COUNT = "focus_shield_blocked_count"
+    private const val KEY_WIDGET_TARGET_DATE = "widget_target_date_key"
+    private const val KEY_WIDGET_TARGET_DONE = "widget_target_done_count"
     private val CORE_SUBJECT_IDS = setOf("biology", "physics", "chemistry", "mathematics", "hindi", "english", "urdu")
     private val MEDIUM_SWITCHABLE_SUBJECTS = setOf("biology", "physics", "chemistry", "mathematics")
 
@@ -943,5 +953,110 @@ object AppPreferences {
     fun setStudentAvatar(context: Context, avatarId: String) {
         val clean = avatarId.trim().ifBlank { "scholar" }.take(24)
         prefs(context).edit().putString(KEY_STUDENT_AVATAR, clean).apply()
+    }
+
+    fun getTargetBoardScore(context: Context): Int {
+        return prefs(context).getInt(KEY_TARGET_BOARD_SCORE, 90).coerceIn(60, 99)
+    }
+
+    fun setTargetBoardScore(context: Context, score: Int) {
+        prefs(context).edit().putInt(KEY_TARGET_BOARD_SCORE, score.coerceIn(60, 99)).apply()
+        ExamCountdownWidgetProvider.updateAllWidgets(context)
+    }
+
+    fun getAiModelTier(context: Context): String {
+        val raw = prefs(context).getString(KEY_AI_MODEL_TIER, "lite") ?: "lite"
+        return if (raw.equals("standard", ignoreCase = true)) "standard" else "lite"
+    }
+
+    fun setAiModelTier(context: Context, tier: String) {
+        val clean = if (tier.equals("standard", ignoreCase = true)) "standard" else "lite"
+        prefs(context).edit().putString(KEY_AI_MODEL_TIER, clean).apply()
+    }
+
+    fun isFocusShieldEnabled(context: Context): Boolean {
+        return prefs(context).getBoolean(KEY_FOCUS_SHIELD_ENABLED, false)
+    }
+
+    fun setFocusShieldEnabled(context: Context, enabled: Boolean) {
+        prefs(context).edit().putBoolean(KEY_FOCUS_SHIELD_ENABLED, enabled).apply()
+        FocusShieldTileService.requestTileUpdate(context)
+    }
+
+    fun isBlockInstaReelsEnabled(context: Context): Boolean {
+        return prefs(context).getBoolean(KEY_BLOCK_INSTA_REELS, true)
+    }
+
+    fun setBlockInstaReelsEnabled(context: Context, enabled: Boolean) {
+        prefs(context).edit().putBoolean(KEY_BLOCK_INSTA_REELS, enabled).apply()
+    }
+
+    fun isBlockYtShortsEnabled(context: Context): Boolean {
+        return prefs(context).getBoolean(KEY_BLOCK_YT_SHORTS, true)
+    }
+
+    fun setBlockYtShortsEnabled(context: Context, enabled: Boolean) {
+        prefs(context).edit().putBoolean(KEY_BLOCK_YT_SHORTS, enabled).apply()
+    }
+
+    fun isFocusShieldAutoTimerEnabled(context: Context): Boolean {
+        return prefs(context).getBoolean(KEY_FOCUS_SHIELD_AUTO_TIMER, true)
+    }
+
+    fun setFocusShieldAutoTimerEnabled(context: Context, enabled: Boolean) {
+        prefs(context).edit().putBoolean(KEY_FOCUS_SHIELD_AUTO_TIMER, enabled).apply()
+        FocusShieldTileService.requestTileUpdate(context)
+    }
+
+    fun isFocusTimerActive(context: Context): Boolean {
+        return prefs(context).getBoolean(KEY_FOCUS_TIMER_ACTIVE, false)
+    }
+
+    fun setFocusTimerActive(context: Context, active: Boolean) {
+        prefs(context).edit().putBoolean(KEY_FOCUS_TIMER_ACTIVE, active).apply()
+        FocusShieldTileService.requestTileUpdate(context)
+    }
+
+    fun isFocusShieldEffectivelyActive(context: Context): Boolean {
+        if (isFocusShieldEnabled(context)) return true
+        return isFocusShieldAutoTimerEnabled(context) && isFocusTimerActive(context)
+    }
+
+    fun getFocusShieldBlockedCount(context: Context): Int {
+        return prefs(context).getInt(KEY_FOCUS_SHIELD_BLOCKED_COUNT, 0).coerceAtLeast(0)
+    }
+
+    fun incrementFocusShieldBlockedCount(context: Context): Int {
+        val next = getFocusShieldBlockedCount(context) + 1
+        prefs(context).edit().putInt(KEY_FOCUS_SHIELD_BLOCKED_COUNT, next).apply()
+        return next
+    }
+
+    fun getFocusShieldConfigJson(context: Context): String {
+        return JSONObject().apply {
+            put("enabled", isFocusShieldEnabled(context))
+            put("effectiveActive", isFocusShieldEffectivelyActive(context))
+            put("blockInstaReels", isBlockInstaReelsEnabled(context))
+            put("blockYtShorts", isBlockYtShortsEnabled(context))
+            put("autoDuringFocusTimer", isFocusShieldAutoTimerEnabled(context))
+            put("focusTimerActive", isFocusTimerActive(context))
+            put("accessibilityEnabled", ReelBlockerAccessibilityService.isServiceEnabled(context))
+            put("blockedCount", getFocusShieldBlockedCount(context))
+        }.toString()
+    }
+
+    fun getWidgetTargetDoneCount(context: Context, todayKey: String): Int {
+        val sp = prefs(context)
+        val savedDate = sp.getString(KEY_WIDGET_TARGET_DATE, "") ?: ""
+        if (savedDate != todayKey) return 0
+        return sp.getInt(KEY_WIDGET_TARGET_DONE, 0).coerceIn(0, 3)
+    }
+
+    fun setWidgetTargetDoneCount(context: Context, todayKey: String, doneCount: Int) {
+        prefs(context).edit()
+            .putString(KEY_WIDGET_TARGET_DATE, todayKey)
+            .putInt(KEY_WIDGET_TARGET_DONE, doneCount.coerceIn(0, 3))
+            .apply()
+        ExamCountdownWidgetProvider.updateAllWidgets(context)
     }
 }

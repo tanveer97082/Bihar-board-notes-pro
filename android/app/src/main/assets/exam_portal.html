@@ -2790,28 +2790,77 @@
         border-radius: 14px;
       }
     }
+    .table-scroll-wrap {
+      width: 100%;
+      overflow-x: auto;
+      -webkit-overflow-scrolling: touch;
+      margin: 10px 0;
+      border-radius: 8px;
+    }
+    .table-scroll-wrap table {
+      width: 100%;
+      border-collapse: collapse;
+      margin: 0;
+    }
+    .table-scroll-wrap th,
+    .table-scroll-wrap td {
+      border: 0.8px solid var(--border);
+      padding: 8px 10px;
+      text-align: left;
+      vertical-align: top;
+    }
+    .diagram-slot svg,
+    .notes-body-source svg {
+      max-width: 100%;
+      height: auto;
+      display: block;
+      margin: 12px auto;
+    }
+    .dash-mastery-unified-card {
+      width: 100%;
+      border-radius: 12px;
+      padding: 11px;
+      background: var(--bg);
+      border: 1px solid var(--border);
+    }
+    .dash-mastery-unified-head {
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: 8px;
+      flex-wrap: wrap;
+      margin-bottom: 4px;
+    }
+    .dash-mastery-unified-hint {
+      font-size: 11.2px;
+      color: var(--muted);
+      margin-bottom: 9px;
+    }
+    .mastery-subject-row.expanded {
+      border-color: var(--brand);
+      background: var(--card);
+    }
     .math-vec {
-      position: relative;
-      display: inline-block;
+      display: inline-flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: flex-end;
       font-style: italic;
       font-weight: 700;
       padding: 0 0.08em;
-      margin-top: 0.24em;
-      line-height: 1.05;
+      line-height: 1;
       vertical-align: baseline;
       direction: ltr;
       unicode-bidi: isolate;
     }
     .math-vec::before {
       content: "→";
-      position: absolute;
-      left: 50%;
-      top: -0.66em;
-      transform: translateX(-50%) scaleX(0.86);
+      display: block;
       font-style: normal;
       font-weight: 700;
-      font-size: 0.68em;
-      line-height: 1;
+      font-size: 0.62em;
+      line-height: 0.55;
+      margin-bottom: 0.05em;
       color: currentColor;
       pointer-events: none;
       white-space: nowrap;
@@ -2838,6 +2887,108 @@
       padding: 0.08em 0.24em 0;
       text-align: center;
     }
+    /* Interactive NCERT Diagram Lab & Decluttered Smart Test Builder */
+    .diag-mode-bar { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)) auto; gap:6px; margin:8px 0 10px; align-items:stretch; }
+    @media (max-width:520px) { .diag-mode-bar { grid-template-columns:repeat(2,minmax(0,1fr)); } }
+    .diag-mode-btn, .diag-mode-reset { min-height:40px; padding:7px 9px; border-radius:10px; border:1.5px solid var(--border); background:var(--card); color:var(--ink); font-size:11.8px; font-weight:800; cursor:pointer; font-family:inherit; display:inline-flex; align-items:center; justify-content:center; gap:5px; }
+    .diag-mode-btn.active { background:var(--brand); border-color:var(--brand); color:#fff; }
+    .diag-mode-reset { background:transparent; color:var(--muted); }
+    .diagram-quiz-stage { border:1.5px solid var(--border); border-radius:12px; background:#f8fafc; padding:6px; overflow:hidden; margin-bottom:10px; }
+    .diagram-quiz-stage svg { width:100%; height:auto; display:block; pointer-events:auto; }
+    .diagram-quiz-stage .diag-pin-group { cursor:pointer; pointer-events:all; }
+    @keyframes diagPulseAnim { 0%,100% { opacity:.92; transform:scale(1); } 50% { opacity:.35; transform:scale(1.14); } }
+    .diag-pulse-ring { transform-box:fill-box; transform-origin:center; animation:diagPulseAnim 1.35s ease-in-out infinite; }
+    @keyframes diagWrongShake { 0%,100% { transform:translateX(0); } 25% { transform:translateX(-5px); } 50% { transform:translateX(5px); } 75% { transform:translateX(-3px); } }
+    .is-wrong-shake { animation:diagWrongShake 0.35s ease; }
+    .diag-inspect-card { border:1.5px solid rgba(16,185,129,.45); background:rgba(16,185,129,.08); border-radius:12px; padding:11px 12px; margin-bottom:10px; }
+    .diag-inspect-head { display:flex; align-items:center; gap:8px; flex-wrap:wrap; margin-bottom:5px; }
+    .diag-inspect-badge { width:23px; height:23px; border-radius:999px; background:#10b981; color:#fff; font-size:11px; font-weight:900; display:inline-flex; align-items:center; justify-content:center; flex-shrink:0; }
+    .diag-inspect-tag { margin-left:auto; font-size:10.4px; font-weight:700; color:var(--brand); background:var(--card); border:1px solid var(--border); padding:2px 7px; border-radius:999px; }
+    .diag-inspect-fn { margin:0 0 5px; font-size:12.4px; line-height:1.48; color:var(--ink); }
+    .diag-inspect-tip { font-size:11.2px; font-weight:700; color:#047857; }
+    .diag-part-pills { display:flex; flex-wrap:wrap; gap:6px; }
+    .diag-pin-chip.active-inspect { border-color:#10b981; background:rgba(16,185,129,.15); color:var(--ink); }
+    .diag-pin-chip.active-inspect .diag-pin-badge { background:#10b981; color:#fff; }
+    .diag-match-instruction { display:flex; align-items:center; justify-content:space-between; gap:8px; font-size:11.8px; font-weight:700; color:var(--muted); margin-bottom:8px; }
+    .diag-progress-pill { padding:3px 9px; border-radius:999px; background:rgba(16,185,129,.14); color:#047857; font-size:11px; font-weight:900; white-space:nowrap; }
+    .diag-pin-slot-row { display:flex; flex-wrap:wrap; gap:6px; margin-bottom:8px; }
+    .diag-slot-btn { min-height:36px; padding:5px 10px; border-radius:8px; border:1.5px solid var(--border); background:var(--card); color:var(--ink); font-size:11.5px; font-weight:800; cursor:pointer; font-family:inherit; }
+    .diag-slot-btn.is-selected { border-color:#f59e0b; background:rgba(245,158,11,.16); color:#b45309; }
+    .diag-slot-btn.is-matched { border-color:#10b981; background:rgba(16,185,129,.16); color:#047857; }
+    .diag-slot-btn.is-wrong-shake { border-color:#ef4444; background:rgba(239,68,68,.16); color:#dc2626; }
+    .diag-match-pill { min-height:42px; padding:8px 10px; border-radius:10px; border:1.5px solid var(--border); background:var(--card); color:var(--ink); font-size:12px; font-weight:700; display:flex; align-items:center; gap:7px; text-align:left; cursor:pointer; font-family:inherit; }
+    .diag-match-pill.is-matched { border-color:#10b981; background:rgba(16,185,129,.16); color:#047857; }
+    .diag-match-pill.is-wrong-shake { border-color:#ef4444; background:rgba(239,68,68,.16); color:#dc2626; }
+    .diag-complete-banner { border-radius:12px; padding:12px 13px; border:1.5px solid #10b981; background:rgba(16,185,129,.1); }
+    .diag-complete-banner.review { border-color:#f59e0b; background:rgba(245,158,11,.1); }
+    .diag-complete-head { display:flex; align-items:center; justify-content:space-between; gap:8px; margin-bottom:9px; }
+    .diag-complete-title { font-size:13.8px; font-weight:900; color:var(--ink); }
+    .diag-complete-sub { font-size:11.4px; color:var(--muted); margin-top:2px; }
+    .diag-acc-pill { padding:4px 10px; border-radius:999px; background:#10b981; color:#fff; font-size:12.6px; font-weight:900; }
+    .diag-complete-badges { display:flex; flex-wrap:wrap; gap:5px; margin-bottom:10px; }
+    .diag-matched-tag { font-size:11px; font-weight:700; padding:4px 8px; border-radius:8px; background:rgba(16,185,129,.16); border:1px solid rgba(16,185,129,.45); color:#047857; }
+    .diag-missed-tag { font-size:11px; font-weight:700; padding:4px 8px; border-radius:8px; background:rgba(239,68,68,.15); border:1px solid rgba(239,68,68,.45); color:#dc2626; }
+    .diag-complete-actions { display:flex; justify-content:flex-end; gap:8px; flex-wrap:wrap; }
+    .diag-quiz-box { border:1.5px solid var(--border); border-radius:12px; background:var(--card); padding:11px; }
+    .diag-quiz-prompt-row { display:flex; align-items:center; gap:7px; flex-wrap:wrap; margin-bottom:9px; }
+    .diag-quiz-qnum { padding:2px 8px; border-radius:999px; background:var(--brand); color:#fff; font-size:10.8px; font-weight:900; }
+    .diag-quiz-prompt { font-size:12.4px; font-weight:800; color:var(--ink); flex:1; }
+    .diag-quiz-score { font-size:11.4px; color:var(--muted); }
+    .diag-quiz-opts { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:7px; }
+    @media (max-width:520px) { .diag-quiz-opts { grid-template-columns:1fr; } }
+    .diag-quiz-opt { min-height:42px; padding:8px 11px; border-radius:10px; border:1.5px solid var(--border); background:var(--bg); color:var(--ink); font-size:12.4px; font-weight:700; cursor:pointer; font-family:inherit; display:flex; align-items:center; justify-content:space-between; gap:8px; text-align:left; }
+    .diag-quiz-opt.is-correct { border-color:#10b981; background:rgba(16,185,129,.18); color:#047857; }
+    .diag-quiz-opt.is-wrong { border-color:#ef4444; background:rgba(239,68,68,.16); color:#dc2626; }
+    .diag-quiz-feedback { margin-top:9px; padding:9px 11px; border-radius:10px; font-size:12px; }
+    .diag-quiz-feedback.is-correct { background:rgba(16,185,129,.12); border:1px solid rgba(16,185,129,.45); color:var(--ink); }
+    .diag-quiz-feedback.is-wrong { background:rgba(239,68,68,.11); border:1px solid rgba(239,68,68,.45); color:var(--ink); }
+    .test-hub-compact-hdr { display:flex; align-items:center; gap:9px; padding:8px 10px; border-radius:12px; border:1px solid var(--border); background:var(--card); margin-bottom:10px; }
+    .th-back-btn, .th-print-btn { width:38px; height:38px; border-radius:10px; border:1px solid var(--border); background:var(--bg); color:var(--ink); font-size:18px; font-weight:800; cursor:pointer; display:inline-flex; align-items:center; justify-content:center; flex-shrink:0; font-family:inherit; }
+    .th-print-btn { font-size:15px; }
+    .th-title-wrap { min-width:0; flex:1; display:flex; align-items:center; gap:8px; }
+    .th-title-main { font-size:15px; font-weight:900; color:var(--ink); white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+    .th-mastery-pill { padding:3px 9px; border-radius:999px; background:rgba(15,76,92,.12); color:var(--brand); font-size:10.8px; font-weight:800; white-space:nowrap; flex-shrink:0; }
+    .th-resume-banner { display:flex; align-items:center; justify-content:space-between; gap:9px; padding:9px 11px; border-radius:12px; border:1.5px solid rgba(15,76,92,.35); background:rgba(15,76,92,.08); margin-bottom:10px; }
+    .test-scope-card { border:1px solid var(--border); border-radius:12px; background:var(--card); padding:10px; margin-bottom:10px; }
+    .test-scope-toggle-bar { display:grid; grid-template-columns:minmax(0,1fr) minmax(0,1.35fr); gap:6px; }
+    @media (max-width:520px) { .test-scope-toggle-bar { grid-template-columns:1fr; } }
+    .scope-seg-pill { min-height:40px; padding:7px 10px; border-radius:10px; border:1.5px solid var(--border); background:var(--bg); color:var(--ink); font-size:11.8px; font-weight:800; cursor:pointer; font-family:inherit; text-align:left; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+    .scope-seg-pill.active { border-color:var(--brand); background:rgba(15,76,92,.1); color:var(--brand-dark); }
+    .test-scope-drawer { margin-top:9px; padding-top:9px; border-top:1px dashed var(--border); }
+    .test-scope-drawer-bar { display:flex; align-items:center; justify-content:space-between; gap:6px; flex-wrap:wrap; margin-bottom:8px; }
+    .smart-builder-card { border:1.5px solid var(--border); border-radius:14px; background:var(--card); padding:12px; }
+    .sb-section-label { font-size:10.8px; font-weight:800; text-transform:uppercase; letter-spacing:.04em; color:var(--muted); margin-bottom:6px; }
+    .sb-preset-rail { display:flex; gap:6px; overflow-x:auto; padding-bottom:3px; -webkit-overflow-scrolling:touch; }
+    .sb-preset-pill { min-height:36px; padding:6px 11px; border-radius:999px; border:1.5px solid var(--border); background:var(--bg); color:var(--ink); font-size:11.6px; font-weight:800; white-space:nowrap; cursor:pointer; font-family:inherit; flex-shrink:0; }
+    .sb-preset-pill.active { border-color:var(--brand); background:var(--brand); color:#fff; }
+    .sb-layer-pills { display:flex; flex-wrap:wrap; gap:6px; }
+    .sb-pill { min-height:36px; padding:6px 10px; border-radius:9px; border:1.5px solid var(--border); background:var(--bg); color:var(--ink); font-size:11.6px; font-weight:800; cursor:pointer; font-family:inherit; }
+    .sb-pill.active { border-color:var(--brand); background:rgba(15,76,92,.12); color:var(--brand-dark); }
+    .sb-config-grid { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:9px; margin-top:11px; padding-top:10px; border-top:1px solid var(--border); }
+    @media (max-width:600px) { .sb-config-grid { grid-template-columns:1fr; } }
+    .sb-config-lbl { font-size:10.8px; font-weight:800; color:var(--muted); margin-bottom:5px; }
+    .sb-chip-row { display:flex; flex-wrap:wrap; gap:5px; }
+    .sb-mini-chip { min-height:34px; padding:5px 9px; border-radius:8px; border:1px solid var(--border); background:var(--bg); color:var(--ink); font-size:11.4px; font-weight:700; cursor:pointer; font-family:inherit; }
+    .sb-mini-chip.active { background:var(--brand); border-color:var(--brand); color:#fff; }
+    .sb-launch-footer { display:flex; align-items:center; justify-content:space-between; gap:9px; flex-wrap:wrap; margin-top:12px; padding-top:10px; border-top:1px solid var(--border); }
+    .sb-unseen-badge { font-size:11.4px; font-weight:800; color:#047857; background:rgba(16,185,129,.12); border:1px solid rgba(16,185,129,.35); padding:5px 10px; border-radius:999px; }
+    .sb-start-cta { min-height:42px; padding:9px 16px; font-size:12.8px; font-weight:900; border-radius:10px; }
+    .best-score-badge { display:inline-flex; align-items:center; gap:3px; padding:2px 7px; border-radius:999px; background:rgba(16,185,129,.14); border:1px solid rgba(16,185,129,.4); color:#047857; font-size:10.6px; font-weight:900; white-space:nowrap; }
+    .ai-tier-grid { display:grid; grid-template-columns:1fr; gap:8px; margin:8px 0 10px; }
+    @media (min-width:440px) { .ai-tier-grid { grid-template-columns:repeat(2,minmax(0,1fr)); } }
+    .ai-tier-card { width:100%; text-align:left; padding:10px 11px; border-radius:11px; border:1.5px solid var(--border); background:var(--bg); color:var(--ink); cursor:pointer; font-family:inherit; display:flex; flex-direction:column; gap:4px; }
+    .ai-tier-card.active { border-color:var(--brand); background:rgba(15,76,92,.1); }
+    .ai-tier-head { display:flex; align-items:center; justify-content:space-between; gap:6px; flex-wrap:wrap; }
+    .ai-tier-title { font-size:12.4px; font-weight:900; color:var(--ink); }
+    .ai-tier-rec { font-size:9.6px; font-weight:900; text-transform:uppercase; color:#047857; background:rgba(16,185,129,.16); border:1px solid rgba(16,185,129,.4); border-radius:6px; padding:2px 6px; }
+    .ai-tier-meta { font-size:11px; line-height:1.35; color:var(--muted); font-weight:600; }
+    .ob-ai-download-box { background:var(--bg); border:1px solid var(--border); border-radius:12px; padding:11px 12px; }
+    .ob-ai-dl-head { display:flex; align-items:center; justify-content:space-between; gap:8px; flex-wrap:wrap; }
+    .ai-model-status-pill { font-size:10.4px; font-weight:800; padding:3px 8px; border-radius:999px; border:1px solid var(--border); background:var(--card); color:var(--muted); }
+    .ai-model-status-pill.active { background:rgba(16,185,129,.16); border-color:rgba(16,185,129,.4); color:#047857; }
+    .ai-model-progress-track { width:100%; height:7px; border-radius:999px; background:var(--border); overflow:hidden; margin:8px 0 6px; }
+    .ai-model-progress-fill { height:100%; border-radius:999px; background:var(--brand); transition:width 180ms ease; }
+    @media (prefers-reduced-motion:reduce) { .diag-pulse-ring, .is-wrong-shake { animation:none !important; } }
   </style>
 </head>
 <body>
@@ -2917,7 +3068,14 @@
       let omrDrawerOpen = false;
       let omrFilterPortal = 'all';
       let qrDiagramIdx = 0;
+      let qrDiagramMode = 'explore';
       const qrDiagramRevealed = {};
+      const qrDiagramActivePin = {};
+      const qrDiagramMatchSelectedPin = {};
+      const qrDiagramMatchMatched = {};
+      const qrDiagramMatchWrong = {};
+      const qrDiagramMatchMistakes = {};
+      const qrDiagramQuizState = {};
       let qrDueIdx = 0;
       let qrDueFlipped = false;
       const autoGradeFeedback = {};
@@ -3036,8 +3194,40 @@
         { id: 'cur_phy_pn_junction', subjectId: 'physics', chapterId: 14, title: 'p-n संधि डायोड (p-n Junction)', titleEn: 'p-n Junction Diode & Depletion Layer', curated: true, svgRaw: '<svg viewBox="0 0 600 245" xmlns="http://www.w3.org/2000/svg"><rect width="600" height="245" fill="#f8fafc" rx="10"/><text x="300" y="22" text-anchor="middle" font-size="13" font-weight="700" fill="#0f4c5c">p-n Junction Diode</text><rect x="85" y="74" width="165" height="96" fill="#dbeafe" stroke="#1d4ed8" stroke-width="2"/><rect x="250" y="74" width="100" height="96" fill="#fef3c7" stroke="#d97706" stroke-width="2" stroke-dasharray="4 3"/><rect x="350" y="74" width="165" height="96" fill="#dcfce7" stroke="#15803d" stroke-width="2"/><text x="167" y="128" text-anchor="middle" font-size="12" font-weight="600" fill="#1e3a8a">p-Region (Holes)</text><text x="432" y="128" text-anchor="middle" font-size="12" font-weight="600" fill="#14532d">n-Region (Electrons)</text><text x="300" y="54" text-anchor="middle" font-size="12" font-weight="600" fill="#b45309">Depletion Layer</text><text x="115" y="218" font-size="12" font-weight="600" fill="#0f172a">Acceptor Ions (-)</text><text x="375" y="218" font-size="12" font-weight="600" fill="#0f172a">Donor Ions (+)</text></svg>' },
         { id: 'cur_phy_prism', subjectId: 'physics', chapterId: 9, title: 'प्रिज्म अपवर्तन (Prism Refraction)', titleEn: 'Refraction Through Glass Prism', curated: true, svgRaw: '<svg viewBox="0 0 600 260" xmlns="http://www.w3.org/2000/svg"><rect width="600" height="260" fill="#f8fafc" rx="10"/><text x="300" y="22" text-anchor="middle" font-size="13" font-weight="700" fill="#0f4c5c">Prism Refraction (δ = i + e - A)</text><polygon points="300,52 190,218 410,218" fill="#e0f2fe" stroke="#0369a1" stroke-width="2.5"/><line x1="95" y1="184" x2="238" y2="146" stroke="#dc2626" stroke-width="2.5"/><line x1="238" y1="146" x2="362" y2="146" stroke="#ea580c" stroke-width="2.5"/><line x1="362" y1="146" x2="505" y2="184" stroke="#dc2626" stroke-width="2.5"/><text x="300" y="46" text-anchor="middle" font-size="12" font-weight="600" fill="#0f172a">Angle of Prism (A)</text><text x="72" y="168" font-size="12" font-weight="600" fill="#dc2626">Incident Ray (i)</text><text x="260" y="168" font-size="12" font-weight="600" fill="#ea580c">Refracted Ray</text><text x="424" y="158" font-size="12" font-weight="600" fill="#dc2626">Emergent Ray (e)</text><text x="300" y="102" text-anchor="middle" font-size="12" font-weight="600" fill="#0f4c5c">Angle of Deviation (δ)</text></svg>' },
         { id: 'cur_phy_galv', subjectId: 'physics', chapterId: 4, title: 'चल कुंडली गैल्वेनोमीटर (Galvanometer)', titleEn: 'Moving Coil Galvanometer', curated: true, svgRaw: '<svg viewBox="0 0 600 250" xmlns="http://www.w3.org/2000/svg"><rect width="600" height="250" fill="#f8fafc" rx="10"/><text x="300" y="22" text-anchor="middle" font-size="13" font-weight="700" fill="#0f4c5c">Moving Coil Galvanometer</text><path d="M120,80 L195,80 A55,55 0 0,0 195,180 L120,180 Z" fill="#fee2e2" stroke="#dc2626" stroke-width="2"/><path d="M480,80 L405,80 A55,55 0 0,1 405,180 L480,180 Z" fill="#dbeafe" stroke="#2563eb" stroke-width="2"/><circle cx="300" cy="130" r="34" fill="#cbd5e1" stroke="#334155" stroke-width="2"/><rect x="258" y="92" width="84" height="76" rx="6" fill="none" stroke="#b45309" stroke-width="3"/><text x="148" y="135" text-anchor="middle" font-size="12" font-weight="600" fill="#991b1b">Concave N-Pole</text><text x="452" y="135" text-anchor="middle" font-size="12" font-weight="600" fill="#1e40af">Concave S-Pole</text><text x="300" y="54" text-anchor="middle" font-size="12" font-weight="600" fill="#0f766e">Pointer &amp; Scale</text><text x="300" y="226" text-anchor="middle" font-size="12" font-weight="600" fill="#0f172a">Soft Iron Core (Radial B)</text><text x="115" y="226" font-size="12" font-weight="600" fill="#92400e">Copper Coil (N turns)</text></svg>' },
-        { id: 'cur_chem_daniell', subjectId: 'chemistry', chapterId: 3, title: 'डेनियल सेल (Electrochemical Cell)', titleEn: 'Daniell Electrochemical Cell', curated: true, svgRaw: '<svg viewBox="0 0 600 255" xmlns="http://www.w3.org/2000/svg"><rect width="600" height="255" fill="#f8fafc" rx="10"/><text x="300" y="22" text-anchor="middle" font-size="13" font-weight="700" fill="#0f4c5c">Daniell Cell (E° = 1.10 V)</text><rect x="75" y="110" width="155" height="105" rx="6" fill="#e0f2fe" stroke="#0284c7" stroke-width="2"/><rect x="118" y="75" width="24" height="110" fill="#94a3b8" stroke="#334155" stroke-width="1.8"/><rect x="370" y="110" width="155" height="105" rx="6" fill="#dbeafe" stroke="#1d4ed8" stroke-width="2"/><rect x="458" y="75" width="24" height="110" fill="#f97316" stroke="#9a3412" stroke-width="1.8"/><path d="M195,155 L195,88 Q300,66 405,88 L405,155" fill="none" stroke="#fbbf24" stroke-width="14" stroke-linecap="round"/><text x="300" y="92" text-anchor="middle" font-size="12" font-weight="600" fill="#92400e">Salt Bridge (KCl)</text><text x="112" y="66" text-anchor="middle" font-size="12" font-weight="600" fill="#334155">Zinc Anode (-)</text><text x="488" y="66" text-anchor="middle" font-size="12" font-weight="600" fill="#9a3412">Copper Cathode (+)</text><text x="152" y="234" text-anchor="middle" font-size="12" font-weight="600" fill="#0369a1">ZnSO4 (Oxidation)</text><text x="448" y="234" text-anchor="middle" font-size="12" font-weight="600" fill="#1d4ed8">CuSO4 (Reduction)</text></svg>' }
+        { id: 'cur_chem_daniell', subjectId: 'chemistry', chapterId: 3, title: 'डेनियल सेल (Electrochemical Cell)', titleEn: 'Daniell Electrochemical Cell', curated: true, svgRaw: '<svg viewBox="0 0 600 255" xmlns="http://www.w3.org/2000/svg"><rect width="600" height="255" fill="#f8fafc" rx="10"/><text x="300" y="22" text-anchor="middle" font-size="13" font-weight="700" fill="#0f4c5c">Daniell Cell (E° = 1.10 V)</text><rect x="75" y="110" width="155" height="105" rx="6" fill="#e0f2fe" stroke="#0284c7" stroke-width="2"/><rect x="118" y="75" width="24" height="110" fill="#94a3b8" stroke="#334155" stroke-width="1.8"/><rect x="370" y="110" width="155" height="105" rx="6" fill="#dbeafe" stroke="#1d4ed8" stroke-width="2"/><rect x="458" y="75" width="24" height="110" fill="#f97316" stroke="#9a3412" stroke-width="1.8"/><path d="M195,155 L195,88 Q300,66 405,88 L405,155" fill="none" stroke="#fbbf24" stroke-width="14" stroke-linecap="round"/><text x="300" y="92" text-anchor="middle" font-size="12" font-weight="600" fill="#92400e">Salt Bridge (KCl)</text><text x="112" y="66" text-anchor="middle" font-size="12" font-weight="600" fill="#334155">Zinc Anode (-)</text><text x="488" y="66" text-anchor="middle" font-size="12" font-weight="600" fill="#9a3412">Copper Cathode (+)</text><text x="152" y="234" text-anchor="middle" font-size="12" font-weight="600" fill="#0369a1">ZnSO4 (Oxidation)</text><text x="448" y="234" text-anchor="middle" font-size="12" font-weight="600" fill="#1d4ed8">CuSO4 (Reduction)</text></svg>' },
+        { id: 'cur_bio_flower', subjectId: 'biology', chapterId: 2, title: 'आवृतबीजी पुष्प की काट (L.S. of Flower)', titleEn: 'L.S. of a Typical Angiosperm Flower', curated: true, svgRaw: '<svg viewBox="0 0 600 270" xmlns="http://www.w3.org/2000/svg"><rect width="600" height="270" fill="#f8fafc" rx="10"/><text x="300" y="22" text-anchor="middle" font-size="13" font-weight="700" fill="#0f4c5c">L.S. of a Typical Angiosperm Flower</text><rect x="292" y="218" width="16" height="36" fill="#15803d" rx="4"/><ellipse cx="300" cy="212" rx="46" ry="16" fill="#86efac" stroke="#15803d" stroke-width="2"/><path d="M268,202 Q180,150 205,72 Q256,105 280,192 Z" fill="#fbcfe8" stroke="#be185d" stroke-width="1.8"/><path d="M332,202 Q420,150 395,72 Q344,105 320,192 Z" fill="#fbcfe8" stroke="#be185d" stroke-width="1.8"/><ellipse cx="300" cy="182" rx="28" ry="26" fill="#fef08a" stroke="#a16207" stroke-width="2"/><rect x="293" y="88" width="14" height="72" fill="#fef08a" stroke="#a16207" stroke-width="1.8"/><ellipse cx="300" cy="82" rx="20" ry="9" fill="#facc15" stroke="#a16207" stroke-width="1.8"/><line x1="274" y1="196" x2="248" y2="106" stroke="#b45309" stroke-width="2.5"/><ellipse cx="246" cy="98" rx="11" ry="14" fill="#fb923c" stroke="#9a3412" stroke-width="1.8"/><line x1="326" y1="196" x2="352" y2="106" stroke="#b45309" stroke-width="2.5"/><ellipse cx="354" cy="98" rx="11" ry="14" fill="#fb923c" stroke="#9a3412" stroke-width="1.8"/><text x="300" y="44" text-anchor="middle" font-size="12" font-weight="600" fill="#0f172a">Stigma (Pollen Landing)</text><text x="48" y="84" font-size="12" font-weight="600" fill="#9a3412">Anther (Pollen Sacs)</text><text x="444" y="86" font-size="12" font-weight="600" fill="#be185d">Petal (Corolla)</text><text x="58" y="150" font-size="12" font-weight="600" fill="#0f172a">Filament (Stamen)</text><text x="444" y="180" font-size="12" font-weight="600" fill="#854d0e">Ovary &amp; Ovule</text><text x="444" y="236" font-size="12" font-weight="600" fill="#166534">Sepal (Calyx)</text></svg>' },
+        { id: 'cur_math_3d_vector', subjectId: 'maths', chapterId: 10, title: '3D सदिश एवं दिक-कोज्याएँ (3D Vector)', titleEn: '3D Position Vector & Direction Cosines', curated: true, svgRaw: '<svg viewBox="0 0 600 265" xmlns="http://www.w3.org/2000/svg"><rect width="600" height="265" fill="#f8fafc" rx="10"/><text x="300" y="22" text-anchor="middle" font-size="13" font-weight="700" fill="#0f4c5c">3D Position Vector (l² + m² + n² = 1)</text><line x1="220" y1="195" x2="470" y2="195" stroke="#334155" stroke-width="2"/><line x1="220" y1="195" x2="220" y2="48" stroke="#334155" stroke-width="2"/><line x1="220" y1="195" x2="115" y2="245" stroke="#334155" stroke-width="2"/><line x1="220" y1="195" x2="375" y2="90" stroke="#0f766e" stroke-width="3.2"/><circle cx="375" cy="90" r="6" fill="#dc2626"/><text x="390" y="84" font-size="12" font-weight="600" fill="#dc2626">Point P(x, y, z)</text><text x="278" y="130" font-size="12" font-weight="600" fill="#0f766e">Position Vector |r|</text><text x="274" y="184" font-size="12" font-weight="600" fill="#2563eb">Direction Angle α (cos α = l)</text><text x="90" y="128" font-size="12" font-weight="600" fill="#d97706">Direction Angle β (cos β = m)</text><text x="435" y="216" font-size="12" font-weight="600" fill="#0f172a">X-Axis (î)</text></svg>' },
+        { id: 'cur_math_lpp', subjectId: 'maths', chapterId: 12, title: 'रैखिक प्रोग्रामन सुसंगत क्षेत्र (LPP Region)', titleEn: 'LPP Feasible Region & Corner Points', curated: true, svgRaw: '<svg viewBox="0 0 600 265" xmlns="http://www.w3.org/2000/svg"><rect width="600" height="265" fill="#f8fafc" rx="10"/><text x="300" y="22" text-anchor="middle" font-size="13" font-weight="700" fill="#0f4c5c">Linear Programming (Maximize Z = ax + by)</text><line x1="110" y1="225" x2="500" y2="225" stroke="#0f172a" stroke-width="2"/><line x1="110" y1="225" x2="110" y2="45" stroke="#0f172a" stroke-width="2"/><polygon points="110,225 110,115 240,145 340,225" fill="#d1fae5" stroke="#047857" stroke-width="2.2"/><circle cx="240" cy="145" r="6.5" fill="#dc2626"/><text x="195" y="195" text-anchor="middle" font-size="12" font-weight="700" fill="#065f46">Feasible Region</text><text x="262" y="134" font-size="12" font-weight="600" fill="#dc2626">Optimal Corner Point B</text><text x="25" y="118" font-size="12" font-weight="600" fill="#0f766e">Corner A(0, y)</text><text x="352" y="246" font-size="12" font-weight="600" fill="#0f766e">Corner C(x, 0)</text><text x="368" y="156" font-size="12" font-weight="600" fill="#2563eb">Constraint Line L1</text></svg>' }
       ];
+
+      function getDiagramPartNotePortal(labelText, subId, useEn) {
+        const clean = String(labelText || '').trim();
+        const rules = [
+          [/acrosome/i, 'Cap-like anterior part of sperm head containing hydrolytic enzymes (hyaluronidase) that dissolve egg membranes during fertilization.', 'शुक्राणु शीर्ष पर स्थित टोपी जैसी संरचना जिसमें हायल्यूरोनिडेज़ एंजाइम होते हैं जो अंडाणु झिल्ली को घोलते हैं।', 'BSEB VVI: Formed from Golgi apparatus.', 'BSEB VVI: गॉल्जीकाय से निर्मित।'],
+          [/haploid nucleus|nucleus/i, 'Haploid nucleus (n = 23 chromosomes) carrying paternal DNA to fuse with the ovum nucleus.', 'अगुणित केंद्रक (n = 23 गुणसूत्र) जो पैतृक आनुवंशिक पदार्थ (DNA) वहन करता है।', 'Contains 22 autosomes + X or Y.', '22 अलिंगसूत्र + X या Y गुणसूत्र।'],
+          [/neck|centriole/i, 'Connects head & middle piece; proximal centriole initiates first zygote cleavage.', 'शीर्ष व मध्य भाग को जोड़ता है; समीपस्थ तारककेंद्र प्रथम विदलन में सहायक।', 'Distal centriole forms axial filament.', 'दूरस्थ तारककेंद्र अक्षीय तंतु बनाता है।'],
+          [/middle piece|mitochondria/i, 'Packed with spirally coiled mitochondria generating ATP energy for tail movement.', 'सर्पिलाकार माइटोकॉन्ड्रिया जो पूँछ की गति के लिए ATP ऊर्जा देते हैं।', 'Powerhouse of the sperm.', 'शुक्राणु का ऊर्जा-गृह।'],
+          [/tail|flagellum/i, 'Whip-like axial filament covered by plasma membrane that propels sperm in fluid.', 'लंबी चाबुक जैसी संरचना जो शुक्राणु को तरल में आगे धकेलती है।', '9 + 2 microtubular arrangement.', '9 + 2 सूक्ष्मनलिका व्यवस्था।'],
+          [/antipodal/i, 'Three haploid cells at chalazal end of embryo sac; nourish and degenerate post-fertilization.', 'निभाग सिरे पर स्थित 3 अगुणित कोशिकाएँ जो भ्रूणकोष को पोषण देती हैं।', 'Part of 7-celled, 8-nucleate embryo sac.', '7-कोशिकीय, 8-केंद्रकीय भ्रूणकोष का भाग।'],
+          [/polar nuclei|central cell/i, 'Two polar nuclei fuse with 2nd male gamete (Triple Fusion) to form 3n endosperm.', 'दो ध्रुवीय केंद्रक द्वितीय नर युग्मक से मिलकर त्रिगुणित (3n) भ्रूणपोष बनाते हैं।', 'BSEB VVI: Triple fusion → 3n Endosperm.', 'BSEB VVI: त्रिसंलयन → 3n भ्रूणपोष।'],
+          [/egg cell|synergid|filiform/i, 'Egg Apparatus at micropylar end: Egg forms zygote (2n); filiform apparatus guides pollen tube.', 'बीजांडद्वारी सिरे पर अंड समुच्चय: अंड कोशिका युग्मनज बनाती है व तंतुरूप परागनलिका का मार्गदर्शन करता है।', 'BSEB 2M VVI: Guides pollen tube entry.', 'BSEB 2M VVI: परागनलिका का मार्गदर्शन।'],
+          [/helicase|continuous|okazaki|ligase/i, 'Helicase unwinds DNA; leading strand grows continuously (5′→3′); Okazaki fragments on lagging strand are joined by DNA Ligase.', 'हेलीकेज़ DNA खोलता है; अग्रगामी रज्जुक सतत व ओकाज़ाकी खंड DNA लाइगेज़ से जुड़ते हैं।', 'Polymerisation always runs 5′ → 3′.', 'बहुलकीकरण सदैव 5′ → 3′ दिशा में।'],
+          [/stigma|anther|ovary|petal|sepal|filament/i, 'Floral reproductive structure: Anther makes pollen, Stigma receives pollen, Ovary → Fruit, Ovule → Seed.', 'पुष्प जनन भाग: परागकोश परागकण बनाता है, वर्तिकाग्र ग्रहण करता है, अंडाशय → फल व बीजांड → बीज।', 'BSEB VVI: Ovary → Fruit, Ovule → Seed.', 'BSEB VVI: अंडाशय → फल, बीजांड → बीज।'],
+          [/depletion|p-region|n-region|acceptor|donor/i, 'Depletion layer at p-n junction contains immobile ions and creates ~0.7 V barrier potential (Si).', 'p-n संधि की अवक्षय परत में अचल आयन होते हैं जो ~0.7 V रोधिका विभव (Si) बनाते हैं।', 'Narrows in forward bias, widens in reverse.', 'अग्र अभिनति में पतली, पश्च में चौड़ी।'],
+          [/prism|incident|refracted|emergent|deviation/i, 'Prism relation: A + δ = i + e; at minimum deviation, μ = sin((A + δm)/2) / sin(A/2).', 'प्रिज्म संबंध: A + δ = i + e; न्यूनतम विचलन पर μ = sin((A + δm)/2) / sin(A/2)।', 'BSEB 5M VVI derivation.', 'BSEB 5M VVI निगमन।'],
+          [/concave|soft iron|coil|scale|pointer/i, 'Radial magnetic field keeps torque τ = NIAB constant so deflection φ ∝ I (linear scale).', 'त्रिज्यीय चुंबकीय क्षेत्र में बल-आघूर्ण τ = NIAB नियत रहता है जिससे φ ∝ I।', 'Current sensitivity Is = NAB / k.', 'धारा सुग्राहिता Is = NAB / k।'],
+          [/salt bridge|zinc|copper|znso4|cuso4/i, 'Daniell Cell (E° = 1.10 V): Oxidation at Zn Anode (−), Reduction at Cu Cathode (+), Salt bridge maintains neutrality.', 'डेनियल सेल (E° = 1.10 V): Zn एनोड पर ऑक्सीकरण, Cu कैथोड पर अपचयन, लवण सेतु उदासीनता बनाए रखता है।', 'Mnemonic: L-O-A-N.', 'सूत्र: L-O-A-N।'],
+          [/vector|direction|axis|point p/i, 'Position vector |r| = √(x² + y² + z²) and direction cosines satisfy l² + m² + n² = 1.', 'स्थिति सदिश |r| = √(x² + y² + z²) तथा दिक-कोज्याएँ l² + m² + n² = 1।', 'cos²α + cos²β + cos²γ = 1.', 'cos²α + cos²β + cos²γ = 1।'],
+          [/feasible|corner|constraint/i, 'Optimal value of Z = ax + by always occurs at a corner point of the bounded feasible region.', 'Z = ax + by का इष्टतम मान सदैव परिबद्ध सुसंगत क्षेत्र के कोनीय बिंदु पर होता है।', 'BSEB 5M Guaranteed LPP Question.', 'BSEB 5M का सुनिश्चित प्रश्न।']
+        ];
+        const hit = rules.find(r => r[0].test(clean));
+        if (hit) return { title: clean, fn: useEn ? hit[1] : hit[2], examTip: useEn ? hit[3] : hit[4] };
+        return {
+          title: clean,
+          fn: useEn ? 'Key NCERT diagram structure — recall its exact position, clean labeling, and board exam function.' : 'प्रमुख NCERT आरेख संरचना — बोर्ड परीक्षा के लिए इसकी स्थिति, स्वच्छ नामांकन व कार्य याद रखें।',
+          examTip: useEn ? 'Board Tip: Label neatly on one side with parallel pointers.' : 'बोर्ड टिप: एक ओर सीधी समानांतर रेखाओं से नामांकन करें।'
+        };
+      }
 
       function extractDiagramsPortal(subId, chapters, useEn) {
         const out = [];
@@ -3072,13 +3262,14 @@
         return out;
       }
 
-      function maskDiagramSvgPortal(svgRaw, revealedMap) {
+      function buildInteractiveDiagramPortal(svgRaw, opts) {
         const labels = [];
+        const o = opts || { mode: 'explore' };
         try {
           const doc = new DOMParser().parseFromString(svgRaw, 'image/svg+xml');
           const svgEl = doc.querySelector('svg');
           if (!svgEl) return { maskedSvg: svgRaw, labels };
-          svgEl.setAttribute('style', 'width:100%;height:auto;max-height:320px;display:block;');
+          svgEl.setAttribute('style', 'width:100%;height:auto;max-height:350px;display:block;pointer-events:auto;user-select:none;');
           const nodes = Array.from(svgEl.querySelectorAll('text'));
           let pin = 0;
           nodes.forEach((node, idx) => {
@@ -3091,31 +3282,115 @@
             pin++;
             const curPin = pin;
             labels.push({ num: curPin, text: txt });
-            const isRev = !!(revealedMap && revealedMap[curPin]);
             const ns = 'http://www.w3.org/2000/svg';
             const anchor = node.getAttribute('text-anchor') || 'start';
-            const px = Number.isFinite(x) ? (anchor === 'start' ? x + 14 : anchor === 'end' ? x - 14 : x) : 100;
+            const px = Number.isFinite(x) ? (anchor === 'start' ? x + 12 : anchor === 'end' ? x - 12 : x) : 100;
             const py = Number.isFinite(y) ? y - 4 : 100;
-            if (!isRev) {
-              const g = doc.createElementNS(ns, 'g');
-              g.setAttribute('data-diagram-pin', String(curPin));
-              g.setAttribute('style', 'cursor:pointer;');
+            const isAct = o.activePin === curPin;
+            const isM = !!(o.matchedPins && o.matchedPins[curPin]);
+            const isW = o.wrongPin === curPin;
+            const qRes = o.quizResults && o.quizResults[curPin];
+            const isTarget = o.mode === 'quiz' && o.quizTargetPin === curPin;
+
+            const g = doc.createElementNS(ns, 'g');
+            g.setAttribute('class', 'diag-pin-group');
+            g.setAttribute('data-diagram-pin', String(curPin));
+            g.setAttribute('style', 'cursor:pointer;pointer-events:all;');
+            const hit = doc.createElementNS(ns, 'circle');
+            hit.setAttribute('cx', String(px)); hit.setAttribute('cy', String(py)); hit.setAttribute('r', '21');
+            hit.setAttribute('fill', 'transparent'); hit.setAttribute('pointer-events', 'all');
+            g.appendChild(hit);
+
+            if (o.mode === 'explore') {
+              const bx = anchor === 'end' ? x + 14 : Math.max(16, x - 14);
+              if (isAct) {
+                const halo = doc.createElementNS(ns, 'circle');
+                halo.setAttribute('cx', String(bx)); halo.setAttribute('cy', String(py)); halo.setAttribute('r', '16');
+                halo.setAttribute('fill', 'rgba(16,185,129,0.22)'); halo.setAttribute('stroke', '#10b981'); halo.setAttribute('stroke-width', '2'); halo.setAttribute('class', 'diag-pulse-ring');
+                g.appendChild(halo);
+              }
               const c = doc.createElementNS(ns, 'circle');
-              c.setAttribute('cx', String(px)); c.setAttribute('cy', String(py)); c.setAttribute('r', '13');
-              c.setAttribute('fill', '#0f4c5c'); c.setAttribute('stroke', '#fff'); c.setAttribute('stroke-width', '2');
+              c.setAttribute('cx', String(bx)); c.setAttribute('cy', String(py)); c.setAttribute('r', '10.5');
+              c.setAttribute('fill', isAct ? '#10b981' : '#0f4c5c'); c.setAttribute('stroke', '#fff'); c.setAttribute('stroke-width', '1.8');
+              g.appendChild(c);
               const nt = doc.createElementNS(ns, 'text');
-              nt.setAttribute('x', String(px)); nt.setAttribute('y', String(py + 4)); nt.setAttribute('text-anchor', 'middle');
-              nt.setAttribute('font-size', '11'); nt.setAttribute('font-weight', '800'); nt.setAttribute('fill', '#fff');
+              nt.setAttribute('x', String(bx)); nt.setAttribute('y', String(py + 3.5)); nt.setAttribute('text-anchor', 'middle');
+              nt.setAttribute('font-size', '9.5'); nt.setAttribute('font-weight', '800'); nt.setAttribute('fill', '#fff'); nt.setAttribute('pointer-events', 'none');
               nt.textContent = String(curPin);
-              g.appendChild(c); g.appendChild(nt);
-              if (node.parentNode) node.parentNode.replaceChild(g, node);
+              g.appendChild(nt);
+              const cl = node.cloneNode(true);
+              cl.setAttribute('fill', isAct ? '#047857' : (node.getAttribute('fill') || '#0f172a'));
+              cl.setAttribute('font-weight', isAct ? '800' : '600');
+              cl.setAttribute('style', 'cursor:pointer;pointer-events:all;');
+              g.appendChild(cl);
+            } else if (o.mode === 'match') {
+              if (isM) {
+                const bx = Math.max(15, x - 13);
+                const c = doc.createElementNS(ns, 'circle');
+                c.setAttribute('cx', String(bx)); c.setAttribute('cy', String(py)); c.setAttribute('r', '10');
+                c.setAttribute('fill', '#10b981'); c.setAttribute('stroke', '#fff'); c.setAttribute('stroke-width', '1.8');
+                g.appendChild(c);
+                const chk = doc.createElementNS(ns, 'text');
+                chk.setAttribute('x', String(bx)); chk.setAttribute('y', String(py + 3.5)); chk.setAttribute('text-anchor', 'middle');
+                chk.setAttribute('font-size', '10'); chk.setAttribute('font-weight', '900'); chk.setAttribute('fill', '#fff');
+                chk.textContent = '✓';
+                g.appendChild(chk);
+                const cl = node.cloneNode(true);
+                cl.setAttribute('fill', '#047857'); cl.setAttribute('font-weight', '800');
+                g.appendChild(cl);
+              } else {
+                if (isAct || isW) {
+                  const r = doc.createElementNS(ns, 'circle');
+                  r.setAttribute('cx', String(px)); r.setAttribute('cy', String(py)); r.setAttribute('r', '18');
+                  r.setAttribute('fill', isW ? 'rgba(239,68,68,0.22)' : 'rgba(245,158,11,0.25)');
+                  r.setAttribute('stroke', isW ? '#ef4444' : '#f59e0b'); r.setAttribute('stroke-width', '2.2'); r.setAttribute('class', 'diag-pulse-ring');
+                  g.appendChild(r);
+                }
+                const c = doc.createElementNS(ns, 'circle');
+                c.setAttribute('cx', String(px)); c.setAttribute('cy', String(py)); c.setAttribute('r', '13.5');
+                c.setAttribute('fill', isW ? '#ef4444' : (isAct ? '#f59e0b' : '#0f4c5c')); c.setAttribute('stroke', '#fff'); c.setAttribute('stroke-width', '2.2');
+                g.appendChild(c);
+                const nt = doc.createElementNS(ns, 'text');
+                nt.setAttribute('x', String(px)); nt.setAttribute('y', String(py + 4)); nt.setAttribute('text-anchor', 'middle');
+                nt.setAttribute('font-size', '11'); nt.setAttribute('font-weight', '800'); nt.setAttribute('fill', '#fff'); nt.setAttribute('pointer-events', 'none');
+                nt.textContent = isW ? '✕' : String(curPin);
+                g.appendChild(nt);
+              }
             } else {
-              node.setAttribute('fill', '#047857');
-              node.setAttribute('font-weight', '700');
-              node.setAttribute('data-diagram-pin', String(curPin));
-              node.setAttribute('style', 'cursor:pointer;');
-              node.textContent = `(${curPin}) ${txt}`;
+              if (qRes === 'correct' || qRes === 'wrong') {
+                const ok = qRes === 'correct';
+                const bx = Math.max(15, x - 13);
+                const c = doc.createElementNS(ns, 'circle');
+                c.setAttribute('cx', String(bx)); c.setAttribute('cy', String(py)); c.setAttribute('r', '10');
+                c.setAttribute('fill', ok ? '#10b981' : '#ef4444'); c.setAttribute('stroke', '#fff'); c.setAttribute('stroke-width', '1.8');
+                g.appendChild(c);
+                const mk = doc.createElementNS(ns, 'text');
+                mk.setAttribute('x', String(bx)); mk.setAttribute('y', String(py + 3.5)); mk.setAttribute('text-anchor', 'middle');
+                mk.setAttribute('font-size', '10'); mk.setAttribute('font-weight', '900'); mk.setAttribute('fill', '#fff');
+                mk.textContent = ok ? '✓' : '✕';
+                g.appendChild(mk);
+                const cl = node.cloneNode(true);
+                cl.setAttribute('fill', ok ? '#047857' : '#dc2626'); cl.setAttribute('font-weight', '800');
+                g.appendChild(cl);
+              } else {
+                if (isTarget) {
+                  const p = doc.createElementNS(ns, 'circle');
+                  p.setAttribute('cx', String(px)); p.setAttribute('cy', String(py)); p.setAttribute('r', '20');
+                  p.setAttribute('fill', 'rgba(245,158,11,0.28)'); p.setAttribute('stroke', '#f59e0b'); p.setAttribute('stroke-width', '2.5'); p.setAttribute('class', 'diag-pulse-ring');
+                  g.appendChild(p);
+                }
+                const c = doc.createElementNS(ns, 'circle');
+                c.setAttribute('cx', String(px)); c.setAttribute('cy', String(py)); c.setAttribute('r', isTarget ? '14.5' : '11.5');
+                c.setAttribute('fill', isTarget ? '#f59e0b' : '#64748b'); c.setAttribute('stroke', '#fff'); c.setAttribute('stroke-width', '2.2');
+                g.appendChild(c);
+                const nt = doc.createElementNS(ns, 'text');
+                nt.setAttribute('x', String(px)); nt.setAttribute('y', String(py + 4)); nt.setAttribute('text-anchor', 'middle');
+                nt.setAttribute('font-size', isTarget ? '13' : '10'); nt.setAttribute('font-weight', '900'); nt.setAttribute('fill', '#fff'); nt.setAttribute('pointer-events', 'none');
+                nt.textContent = isTarget ? '?' : String(curPin);
+                g.appendChild(nt);
+              }
             }
+            if (node.parentNode) node.parentNode.replaceChild(g, node);
           });
           return { maskedSvg: new XMLSerializer().serializeToString(svgEl), labels };
         } catch (e) {
@@ -3404,6 +3679,12 @@
       let qrFillGraded = {};
       let sheetPicker = null;
 
+      function syncIndeterminateCheckboxesPortal() {
+        document.querySelectorAll('input[type="checkbox"][data-indeterminate="true"]').forEach(cb => {
+          cb.indeterminate = true;
+        });
+      }
+
       function renderActivePortalMode() {
         if (MODE === 'tests') {
           if (activeTest) renderLiveCbt();
@@ -3413,6 +3694,15 @@
         } else {
           renderDashboard();
         }
+        syncIndeterminateCheckboxesPortal();
+      }
+
+      function rerenderPortalPreservingScroll(selector) {
+        const el = selector ? document.querySelector(selector) : null;
+        const prevTop = el ? el.scrollTop : 0;
+        renderActivePortalMode();
+        const nextEl = selector ? document.querySelector(selector) : null;
+        if (nextEl && prevTop > 0) nextEl.scrollTop = prevTop;
       }
 
       function stopQrSprintTimer() {
@@ -4623,6 +4913,11 @@
           portalFocusTimer.handle = null;
         }
         portalFocusTimer.running = false;
+        try {
+          if (window.AndroidBridge && window.AndroidBridge.setFocusTimerActive) {
+            window.AndroidBridge.setFocusTimerActive(false);
+          }
+        } catch (_e) {}
       }
 
       function updatePortalFocusDomLive() {
@@ -4699,6 +4994,11 @@
         }
         ft.statusMsg = '';
         ft.running = true;
+        try {
+          if (window.AndroidBridge && window.AndroidBridge.setFocusTimerActive) {
+            window.AndroidBridge.setFocusTimerActive(true);
+          }
+        } catch (_e) {}
         if (ft.handle !== null) clearInterval(ft.handle);
         ft.handle = setInterval(function () {
           if (!portalFocusTimer.running) return;
@@ -4928,35 +5228,41 @@
           const topics = getChapterNcertTopicsPortal(subjectId, chId, null);
           const kws = new Set();
           const phrases = [];
+          const matchedTopicIds = new Set();
+          const matchedSubTopicIds = new Set();
           topics.forEach(t => {
             const tSel = topicIdsSet && topicIdsSet.has(t.id);
             const subs = Array.isArray(t.subTopics) ? t.subTopics : [];
             const pickedSubs = subs.filter(st => subTopicIdsSet && subTopicIdsSet.has(st.id));
             if (pickedSubs.length > 0) {
+              if (subs.length > 0 && pickedSubs.length === subs.length) matchedTopicIds.add(t.id);
               pickedSubs.forEach(st => {
+                matchedSubTopicIds.add(st.id);
                 if (st.titleEn) phrases.push(st.titleEn.toLowerCase());
                 if (st.titleHi) phrases.push(st.titleHi.toLowerCase());
                 tokenizeTopicPortal(`${st.titleEn || ''} ${st.titleHi || ''}`).forEach(w => kws.add(w));
               });
               tokenizeTopicPortal(`${t.titleEn || ''} ${t.titleHi || ''}`).forEach(w => kws.add(w));
             } else if (tSel) {
+              matchedTopicIds.add(t.id);
               if (t.titleEn) phrases.push(t.titleEn.toLowerCase());
               if (t.titleHi) phrases.push(t.titleHi.toLowerCase());
               tokenizeTopicPortal(`${t.titleEn || ''} ${t.titleHi || ''}`).forEach(w => kws.add(w));
-              subs.forEach(st => tokenizeTopicPortal(`${st.titleEn || ''} ${st.titleHi || ''}`).forEach(w => kws.add(w)));
+              subs.forEach(st => {
+                matchedSubTopicIds.add(st.id);
+                tokenizeTopicPortal(`${st.titleEn || ''} ${st.titleHi || ''}`).forEach(w => kws.add(w));
+              });
             }
           });
-          if (kws.size > 0 || phrases.length > 0) {
-            buckets.set(chId, { keywords: Array.from(kws), phrases: phrases });
+          if (matchedTopicIds.size > 0 || matchedSubTopicIds.size > 0 || kws.size > 0 || phrases.length > 0) {
+            buckets.set(chId, { topicIds: matchedTopicIds, subTopicIds: matchedSubTopicIds, keywords: Array.from(kws), phrases: phrases });
           }
         });
         return buckets;
       }
 
-      function scoreTextAgainstTopicBucketsPortal(text, chapterId, buckets) {
+      function scoreTextAgainstTopicBucketsPortal(text, chapterId, buckets, itemTopicId, itemSubTopicId) {
         if (!buckets || buckets.size === 0) return 1;
-        const hay = String(text || '').toLowerCase();
-        if (!hay) return 0;
         const targets = [];
         if (chapterId !== undefined && chapterId !== null && buckets.has(Number(chapterId))) {
           targets.push(buckets.get(Number(chapterId)));
@@ -4965,6 +5271,18 @@
         } else {
           return 1;
         }
+        const cleanSubId = String(itemSubTopicId || '').trim();
+        const cleanTopId = String(itemTopicId || '').trim();
+        if (cleanSubId || cleanTopId) {
+          for (let i = 0; i < targets.length; i++) {
+            const b = targets[i];
+            if (cleanSubId && b.subTopicIds && b.subTopicIds.has(cleanSubId)) return 200;
+            if (cleanTopId && b.topicIds && b.topicIds.has(cleanTopId)) return 150;
+          }
+          if (chapterId !== undefined && chapterId !== null) return 0;
+        }
+        const hay = String(text || '').toLowerCase();
+        if (!hay) return 0;
         let best = 0;
         targets.forEach(b => {
           let sc = 0;
@@ -4978,7 +5296,11 @@
       function filterItemsByTopicScopePortal(items, getText, getChId, subjectId, topicSet, subTopicSet, minFallback) {
         const buckets = buildSelectedTopicBucketsPortal(subjectId, topicSet, subTopicSet);
         if (buckets.size === 0) return items;
-        const scored = items.map((item, idx) => ({ item, idx, score: scoreTextAgainstTopicBucketsPortal(getText(item), getChId(item), buckets) }));
+        const scored = items.map((item, idx) => ({
+          item,
+          idx,
+          score: scoreTextAgainstTopicBucketsPortal(getText(item), getChId(item), buckets, item && item.topicId, item && item.subTopicId)
+        }));
         const matched = scored.filter(s => s.score > 0).sort((a, b) => b.score - a.score || a.idx - b.idx);
         if (matched.length > 0 && matched.length >= (minFallback || 0)) return matched.map(m => m.item);
         if (matched.length > 0 && minFallback > 0) {
@@ -4994,12 +5316,184 @@
         const matched = [];
         const others = [];
         items.forEach(item => {
-          const sc = scoreTextAgainstTopicBucketsPortal(getText(item), getChId(item), buckets);
+          const sc = scoreTextAgainstTopicBucketsPortal(getText(item), getChId(item), buckets, item && item.topicId, item && item.subTopicId);
           if (sc > 0) matched.push({ item, sc });
           else others.push(item);
         });
         matched.sort((a, b) => b.sc - a.sc);
         return { matched: matched.map(m => m.item), others };
+      }
+
+      function expandHierarchyDraftPortal(subjectId, chIds, tIds, stIds) {
+        const chSet = new Set(Array.from(chIds || []).map(Number).filter(n => n > 0));
+        const tSet = new Set(Array.from(tIds || []));
+        const sSet = new Set(Array.from(stIds || []));
+        const sub = subjectSummaryById(subjectId);
+        const allCids = ((sub && sub.chapterSummaries) || []).map(c => c.id);
+        chSet.forEach(cid => { if (!allCids.includes(cid)) allCids.push(cid); });
+        allCids.forEach(cid => {
+          const chTopics = getChapterNcertTopicsPortal(subjectId, cid, null);
+          const hasExplicitChild = chTopics.some(tp => tSet.has(tp.id) || (tp.subTopics || []).some(st => sSet.has(st.id)));
+          if (hasExplicitChild) {
+            chSet.add(cid);
+            chTopics.forEach(tp => {
+              const subs = tp.subTopics || [];
+              if (subs.length > 0) {
+                const picked = subs.filter(st => sSet.has(st.id)).length;
+                if (tSet.has(tp.id) && picked === 0) subs.forEach(st => sSet.add(st.id));
+                else if (picked === subs.length) tSet.add(tp.id);
+                else if (picked > 0) tSet.delete(tp.id);
+              }
+            });
+          } else if (chSet.has(cid)) {
+            chTopics.forEach(tp => {
+              tSet.add(tp.id);
+              (tp.subTopics || []).forEach(st => sSet.add(st.id));
+            });
+          }
+        });
+        return { chSet, tSet, sSet };
+      }
+
+      function computeTreeSelectionStatesPortal(subjectId, units, chIds, tIds, stIds) {
+        const chSet = new Set(Array.from(chIds || []).map(Number));
+        const tSet = new Set(Array.from(tIds || []));
+        const sSet = new Set(Array.from(stIds || []));
+        const unitStates = new Map();
+        const chapterStates = new Map();
+        const topicStates = new Map();
+        const allCids = new Set();
+        (units || []).forEach(u => (u.chapterIds || []).forEach(cid => allCids.add(cid)));
+        chSet.forEach(cid => allCids.add(cid));
+
+        allCids.forEach(cid => {
+          const chTopics = getChapterNcertTopicsPortal(subjectId, cid, null);
+          if (chTopics.length === 0) {
+            const on = chSet.has(cid);
+            chapterStates.set(cid, { checked: on, indeterminate: false, selectedCount: on ? 1 : 0, totalCount: 1 });
+            return;
+          }
+          const hasExplicit = chTopics.some(tp => tSet.has(tp.id) || (tp.subTopics || []).some(st => sSet.has(st.id)));
+          const fullFallback = chSet.has(cid) && !hasExplicit;
+          let selLeaves = 0, totalLeaves = 0;
+          chTopics.forEach(tp => {
+            const subs = tp.subTopics || [];
+            if (subs.length > 0) {
+              const picked = fullFallback ? subs.length : subs.filter(st => sSet.has(st.id) || (tSet.has(tp.id) && !subs.some(x => sSet.has(x.id)))).length;
+              topicStates.set(tp.id, { checked: picked === subs.length, indeterminate: picked > 0 && picked < subs.length, selectedCount: picked, totalCount: subs.length });
+              selLeaves += picked;
+              totalLeaves += subs.length;
+            } else {
+              const on = fullFallback || tSet.has(tp.id);
+              topicStates.set(tp.id, { checked: on, indeterminate: false, selectedCount: on ? 1 : 0, totalCount: 1 });
+              selLeaves += on ? 1 : 0;
+              totalLeaves += 1;
+            }
+          });
+          chapterStates.set(cid, {
+            checked: totalLeaves > 0 && selLeaves === totalLeaves,
+            indeterminate: selLeaves > 0 && selLeaves < totalLeaves,
+            selectedCount: selLeaves,
+            totalCount: totalLeaves
+          });
+        });
+
+        (units || []).forEach(u => {
+          const cids = u.chapterIds || [];
+          let fullCnt = 0, anyActive = false;
+          cids.forEach(cid => {
+            const cs = chapterStates.get(cid);
+            if (cs && cs.checked) { fullCnt++; anyActive = true; }
+            else if (cs && cs.indeterminate) { anyActive = true; }
+          });
+          const checked = cids.length > 0 && fullCnt === cids.length;
+          unitStates.set(u.id, { checked, indeterminate: anyActive && !checked, selectedCount: fullCnt, totalCount: cids.length });
+        });
+        return { units: unitStates, chapters: chapterStates, topics: topicStates };
+      }
+
+      function toggleHierarchyNodePortal(subjectId, units, chSetIn, tSetIn, sSetIn, action) {
+        const exp = expandHierarchyDraftPortal(subjectId, chSetIn, tSetIn, sSetIn);
+        const { chSet, tSet, sSet } = exp;
+        const setChapterAll = (cid, on) => {
+          const chTopics = getChapterNcertTopicsPortal(subjectId, cid, null);
+          if (on) {
+            chSet.add(cid);
+            chTopics.forEach(tp => { tSet.add(tp.id); (tp.subTopics || []).forEach(st => sSet.add(st.id)); });
+          } else {
+            chSet.delete(cid);
+            chTopics.forEach(tp => { tSet.delete(tp.id); (tp.subTopics || []).forEach(st => sSet.delete(st.id)); });
+          }
+        };
+        const syncChapterParent = (cid) => {
+          const chTopics = getChapterNcertTopicsPortal(subjectId, cid, null);
+          const anySel = chTopics.some(tp => tSet.has(tp.id) || (tp.subTopics || []).some(st => sSet.has(st.id)));
+          if (anySel) chSet.add(cid);
+          else chSet.delete(cid);
+        };
+        if (action.kind === 'unit') {
+          const u = (units || []).find(x => x.id === action.unitId);
+          if (u) (u.chapterIds || []).forEach(cid => setChapterAll(cid, action.checked));
+        } else if (action.kind === 'chapter') {
+          setChapterAll(action.chapterId, action.checked);
+        } else if (action.kind === 'topic') {
+          const chTopics = ensureChapterTopicsLoadedPortal(subjectId, action.chapterId);
+          const tp = chTopics.find(x => x.id === action.topicId);
+          if (action.checked) {
+            tSet.add(action.topicId);
+            if (tp && Array.isArray(tp.subTopics)) tp.subTopics.forEach(st => sSet.add(st.id));
+          } else {
+            tSet.delete(action.topicId);
+            if (tp && Array.isArray(tp.subTopics)) tp.subTopics.forEach(st => sSet.delete(st.id));
+          }
+          syncChapterParent(action.chapterId);
+        } else if (action.kind === 'subtopic') {
+          const chTopics = ensureChapterTopicsLoadedPortal(subjectId, action.chapterId);
+          const tp = chTopics.find(x => x.id === action.topicId);
+          const subs = (tp && Array.isArray(tp.subTopics)) ? tp.subTopics : [];
+          if (action.checked) {
+            sSet.add(action.subTopicId);
+            if (subs.length > 0 && subs.every(st => sSet.has(st.id))) tSet.add(action.topicId);
+          } else {
+            sSet.delete(action.subTopicId);
+            tSet.delete(action.topicId);
+          }
+          syncChapterParent(action.chapterId);
+        }
+        return { chSet, tSet, sSet };
+      }
+
+      function compactHierarchyForApplyPortal(subjectId, chSetIn, tSetIn, sSetIn) {
+        const exp = expandHierarchyDraftPortal(subjectId, chSetIn, tSetIn, sSetIn);
+        const outT = new Set();
+        const outS = new Set();
+        exp.chSet.forEach(cid => {
+          const chTopics = getChapterNcertTopicsPortal(subjectId, cid, null);
+          if (chTopics.length === 0) return;
+          let sel = 0, tot = 0;
+          chTopics.forEach(tp => {
+            const subs = tp.subTopics || [];
+            if (subs.length > 0) { tot += subs.length; sel += subs.filter(st => exp.sSet.has(st.id)).length; }
+            else { tot += 1; sel += exp.tSet.has(tp.id) ? 1 : 0; }
+          });
+          if (sel > 0 && sel < tot) {
+            chTopics.forEach(tp => {
+              const subs = tp.subTopics || [];
+              if (subs.length > 0) {
+                const picked = subs.filter(st => exp.sSet.has(st.id));
+                if (picked.length === subs.length) { outT.add(tp.id); picked.forEach(st => outS.add(st.id)); }
+                else picked.forEach(st => outS.add(st.id));
+              } else if (exp.tSet.has(tp.id)) {
+                outT.add(tp.id);
+              }
+            });
+          }
+        });
+        return {
+          chapters: Array.from(exp.chSet).sort((a, b) => a - b),
+          topics: outT,
+          subTopics: outS
+        };
       }
 
       function getSelectedTopicBadgesPortal(subjectId, topicSet, subTopicSet, useEn) {
@@ -5187,13 +5681,18 @@
       let targetActiveLayer = 1;
       let targetDailyGoal = (function () {
         try {
-          if (window.AndroidBridge && window.AndroidBridge.getDailyTargetGoal) {
-            return Number(window.AndroidBridge.getDailyTargetGoal()) || 25;
-          }
-          return Number(localStorage.getItem('bseb_daily_target_goal_v1') || 25) || 25;
-        } catch (_e) { return 25; }
+          const raw = (window.AndroidBridge && window.AndroidBridge.getDailyTargetGoal)
+            ? Number(window.AndroidBridge.getDailyTargetGoal())
+            : Number(localStorage.getItem('bseb_daily_target_goal_v1') || 20);
+          return [10, 20, 35, 50, 70].includes(raw) ? raw : 20;
+        } catch (_e) { return 20; }
       })();
       const targetBlend = { l1: 25, l2: 30, l3: 30, l4: 15 };
+      let testHubScopeOpen = false;
+      let testBuilderPreset = '';
+      let testBuilderFormat = 'mcq';
+      let testBuilderGrading = 'instant';
+      let testBuilderTimer = 'auto';
       const PORTAL_TARGET_PLAN_KEY = 'bseb_daily_target_plan_v1';
       let portalTargetPlan = (function () {
         const def = { focusSubjectId: 'auto', chaptersGoal: 1, cardsGoal: 10, questionsGoal: targetDailyGoal || 25, practiceLayer: 3, pacePreset: 'standard' };
@@ -5328,6 +5827,40 @@
       })();
       let portalOnboardingStep = 1;
       let portalOnboardingStepDir = 'next';
+      const portalAiModelStatus = {
+        state: 'RULE_BASED_ACTIVE',
+        statusLabel: 'Not Downloaded',
+        progress: 0,
+        downloadedMb: 0,
+        totalMb: 180,
+        modelTier: (function () {
+          try {
+            if (window.AndroidBridge && window.AndroidBridge.getAiModelTier) {
+              return window.AndroidBridge.getAiModelTier() === 'standard' ? 'standard' : 'lite';
+            }
+          } catch (_e) {}
+          return 'lite';
+        })()
+      };
+      function refreshPortalAiModelStatusFromBridge(raw) {
+        try {
+          const src = raw || (window.AndroidBridge && window.AndroidBridge.getOfflineAiModelStatus ? window.AndroidBridge.getOfflineAiModelStatus() : '');
+          if (!src) return;
+          const d = typeof src === 'string' ? JSON.parse(src) : src;
+          if (!d || typeof d !== 'object') return;
+          if (d.state) portalAiModelStatus.state = String(d.state);
+          if (d.statusLabel) portalAiModelStatus.statusLabel = String(d.statusLabel);
+          if (Number.isFinite(Number(d.progress))) portalAiModelStatus.progress = Math.max(0, Math.min(100, Math.round(Number(d.progress))));
+          if (Number.isFinite(Number(d.downloadedMb))) portalAiModelStatus.downloadedMb = Math.max(0, Math.round(Number(d.downloadedMb)));
+          if (Number.isFinite(Number(d.totalMb || d.approxMb)) && Number(d.totalMb || d.approxMb) > 0) {
+            portalAiModelStatus.totalMb = Math.round(Number(d.totalMb || d.approxMb));
+          }
+          if (d.modelTier === 'lite' || d.modelTier === 'standard') {
+            portalAiModelStatus.modelTier = d.modelTier;
+            portalOnboardingDraft.aiModelTier = d.modelTier;
+          }
+        } catch (_e) {}
+      }
       const portalOnboardingDraft = {
         studentName: (function () {
           try {
@@ -5343,8 +5876,10 @@
         themeMode: document.documentElement.getAttribute('data-theme') || 'light',
         dailyTargetGoal: targetDailyGoal,
         cardsGoal: portalTargetPlan.cardsGoal || 20,
-        chaptersGoal: portalTargetPlan.chaptersGoal || 1
+        chaptersGoal: portalTargetPlan.chaptersGoal || 1,
+        aiModelTier: portalAiModelStatus.modelTier
       };
+      refreshPortalAiModelStatusFromBridge();
 
       function loadPortalSeenHistory() {
         try {
@@ -5751,43 +6286,53 @@
           sheetPicker = { target, title: t('Revision Subject', 'रिवीज़न विषय'), searchable: false, searchQuery: '', selectedValue: qrSubjectId, options: subOpts };
         } else if (target === 'qrChapter') {
           const sub = subjectSummaryById(qrSubjectId) || subs[0];
+          const sid = sub ? sub.id : qrSubjectId;
           const activeIds = getQrActiveChapterIds(sub);
+          const expanded = expandHierarchyDraftPortal(sid, activeIds, qrSelectedTopicIds, qrSelectedSubTopicIds);
           const expUnits = new Set(qrExpandedUnits);
+          ((sub && sub.units) || []).forEach(u => {
+            if ((u.chapterIds || []).some(cid => expanded.chSet.has(cid))) expUnits.add(u.id);
+          });
           if (expUnits.size === 0 && sub && Array.isArray(sub.units) && sub.units[0]) {
             expUnits.add(sub.units[0].id);
           }
           sheetPicker = {
             target: 'qrHierarchy',
             mode: 'hierarchy',
-            subjectId: sub ? sub.id : qrSubjectId,
+            subjectId: sid,
             title: t('Units · Chapters · Topics · Sub-Topics', 'इकाई · अध्याय · टॉपिक · सब-टॉपिक'),
             searchable: true,
             searchQuery: '',
-            draftSelected: new Set(activeIds),
-            draftTopics: new Set(qrSelectedTopicIds),
-            draftSubTopics: new Set(qrSelectedSubTopicIds),
+            draftSelected: expanded.chSet,
+            draftTopics: expanded.tSet,
+            draftSubTopics: expanded.sSet,
             expandedUnits: expUnits,
-            expandedChapters: new Set(qrExpandedChapters),
+            expandedChapters: new Set(qrExpandedChapters.size > 0 ? qrExpandedChapters : Array.from(expanded.chSet).slice(0, 1)),
             expandedTopics: new Set(qrExpandedTopics)
           };
         } else if (target === 'testsHierarchy') {
           const sub = subjectSummaryById(testHubSubjectId) || subs[0];
+          const sid = sub ? sub.id : testHubSubjectId;
+          const expanded = expandHierarchyDraftPortal(sid, testHubSelectedChapters, testHubSelectedTopicIds, testHubSelectedSubTopicIds);
           const expUnits = new Set(testHubExpandedUnits);
+          ((sub && sub.units) || []).forEach(u => {
+            if ((u.chapterIds || []).some(cid => expanded.chSet.has(cid))) expUnits.add(u.id);
+          });
           if (expUnits.size === 0 && sub && Array.isArray(sub.units) && sub.units[0]) {
             expUnits.add(sub.units[0].id);
           }
           sheetPicker = {
             target: 'testsHierarchy',
             mode: 'hierarchy',
-            subjectId: sub ? sub.id : testHubSubjectId,
+            subjectId: sid,
             title: t('Units · Chapters · Topics · Sub-Topics', 'इकाई · अध्याय · टॉपिक · सब-टॉपिक'),
             searchable: true,
             searchQuery: '',
-            draftSelected: new Set(testHubSelectedChapters),
-            draftTopics: new Set(testHubSelectedTopicIds),
-            draftSubTopics: new Set(testHubSelectedSubTopicIds),
+            draftSelected: expanded.chSet,
+            draftTopics: expanded.tSet,
+            draftSubTopics: expanded.sSet,
             expandedUnits: expUnits,
-            expandedChapters: new Set(),
+            expandedChapters: new Set(Array.from(expanded.chSet).slice(0, 1)),
             expandedTopics: new Set()
           };
         } else if (target === 'filterSubSel') {
@@ -5941,10 +6486,11 @@
           const chSums = (sub && sub.chapterSummaries) || [];
           const sq = (sheetPicker.searchQuery || '').trim().toLowerCase();
 
+          const treeStates = computeTreeSelectionStatesPortal(targetSubId, units, draft, draftTopics, draftSubs);
           let selUnitCount = 0;
           units.forEach(u => {
-            const uIds = u.chapterIds || [];
-            if (uIds.length && uIds.some(cid => draft.has(cid))) selUnitCount += 1;
+            const us = treeStates.units.get(u.id);
+            if (us && (us.checked || us.indeterminate)) selUnitCount += 1;
           });
           const hasAnySel = draft.size > 0 || draftTopics.size > 0 || draftSubs.size > 0;
           const applyCount = draftSubs.size > 0 ? draftSubs.size : (draftTopics.size > 0 ? draftTopics.size : draft.size);
@@ -5987,17 +6533,20 @@
 
                       if (sq && !chMatchesSq && matchingTopics.length === 0) return '';
 
-                      const chTopicSelCount = chTopics.reduce((acc, tp) => {
-                        const subCnt = (tp.subTopics || []).filter(st => draftSubs.has(st.id)).length;
-                        return acc + (draftTopics.has(tp.id) ? 1 : 0) + subCnt;
-                      }, 0);
+                      const chSt = treeStates.chapters.get(ch.id);
+                      const chChecked = Boolean(chSt && chSt.checked);
+                      const chIndet = Boolean(chSt && chSt.indeterminate);
+                      const chTopicSelCount = chTopics.filter(tp => {
+                        const ts = treeStates.topics.get(tp.id);
+                        return Boolean(ts && (ts.checked || ts.indeterminate));
+                      }).length;
 
                       return `
                         <div class="bs-ch-wrap">
                           <div class="bs-ch-head">
-                            <input type="checkbox" class="bs-hier-ch-chk" value="${ch.id}" ${draft.has(ch.id) ? 'checked' : ''} />
+                            <input type="checkbox" class="bs-hier-ch-chk" value="${ch.id}" ${chChecked ? 'checked' : ''} ${chIndet ? 'data-indeterminate="true"' : ''} />
                             <button type="button" class="bs-ch-expand-btn" data-bs-toggle-ch="${ch.id}" style="text-align:${isUr ? 'right' : 'left'};">
-                              <span style="min-width:0;flex:1;">${esc(chLbl)}${chTopicSelCount > 0 ? ` <span class="bs-topic-code">🎯 ${chTopicSelCount}</span>` : ''}</span>
+                              <span style="min-width:0;flex:1;">${esc(chLbl)}${chTopicSelCount > 0 ? ` <span class="bs-topic-code">🎯 ${chTopicSelCount}/${chTopics.length}</span>` : ''}</span>
                               <span style="font-size:11px;color:var(--muted);flex-shrink:0;">${isChExp ? '▾' : '▸'}</span>
                             </button>
                           </div>
@@ -6011,20 +6560,24 @@
                                     : tpSubs;
                                   const isTpExp = expTopics.has(tp.id) || (Boolean(sq) && filteredSubs.length > 0);
                                   const tpTitle = useEn ? (tp.titleEn || tp.titleHi) : (tp.titleHi || tp.titleEn);
-                                  const tpChecked = draftTopics.has(tp.id) || (tpSubs.length > 0 && tpSubs.every(st => draftSubs.has(st.id)));
+                                  const tpSt = treeStates.topics.get(tp.id);
+                                  const tpChecked = Boolean(tpSt && tpSt.checked);
+                                  const tpIndet = Boolean(tpSt && tpSt.indeterminate);
+                                  const pickedSubsCnt = tpSt ? tpSt.selectedCount : 0;
                                   return `
                                     <div class="bs-topic-wrap">
                                       <div class="bs-topic-head">
-                                        <input type="checkbox" class="bs-hier-topic-chk" data-ch-id="${ch.id}" value="${esc(tp.id)}" ${tpChecked ? 'checked' : ''} />
+                                        <input type="checkbox" class="bs-hier-topic-chk" data-ch-id="${ch.id}" value="${esc(tp.id)}" ${tpChecked ? 'checked' : ''} ${tpIndet ? 'data-indeterminate="true"' : ''} />
                                         <button type="button" class="bs-topic-toggle" data-bs-toggle-topic="${esc(tp.id)}" style="text-align:${isUr ? 'right' : 'left'};">
                                           <span><span class="bs-topic-code">${esc(tp.code || '')}</span> ${esc(tpTitle)}</span>
-                                          ${tpSubs.length > 0 ? `<span style="font-size:10.5px;color:var(--muted);flex-shrink:0;">${isTpExp ? '▾' : '▸'} (${tpSubs.length})</span>` : ''}
+                                          ${tpSubs.length > 0 ? `<span style="font-size:10.5px;color:${pickedSubsCnt > 0 ? 'var(--brand)' : 'var(--muted)'};flex-shrink:0;">${pickedSubsCnt > 0 ? `${pickedSubsCnt}/${tpSubs.length}` : tpSubs.length} ${isTpExp ? '▾' : '▸'}</span>` : ''}
                                         </button>
                                       </div>
                                       ${isTpExp && filteredSubs.length > 0 ? `<div class="bs-subtopic-list">
                                         ${filteredSubs.map(st => {
                                           const stTitle = useEn ? (st.titleEn || st.titleHi) : (st.titleHi || st.titleEn);
-                                          return `<label class="bs-subtopic-row"><input type="checkbox" class="bs-hier-subtopic-chk" data-ch-id="${ch.id}" data-topic-id="${esc(tp.id)}" value="${esc(st.id)}" ${draftSubs.has(st.id) ? 'checked' : ''} /><span><span class="bs-topic-code">${esc(st.code || '')}</span> ${esc(stTitle)}</span></label>`;
+                                          const stChecked = draftSubs.has(st.id) || tpChecked;
+                                          return `<label class="bs-subtopic-row"><input type="checkbox" class="bs-hier-subtopic-chk" data-ch-id="${ch.id}" data-topic-id="${esc(tp.id)}" value="${esc(st.id)}" ${stChecked ? 'checked' : ''} /><span><span class="bs-topic-code">${esc(st.code || '')}</span> ${esc(stTitle)}</span></label>`;
                                         }).join('')}
                                       </div>` : ''}
                                     </div>`;
@@ -6035,13 +6588,18 @@
 
                     if (sq && !unitMatchesSq && renderedChapters.length === 0) return '';
 
-                    const selCnt = uChsAll.filter(c => draft.has(c.id)).length;
-                    const allChecked = uChsAll.length > 0 && selCnt === uChsAll.length;
+                    const uSt = treeStates.units.get(u.id);
+                    const allChecked = Boolean(uSt && uSt.checked);
+                    const unitIndet = Boolean(uSt && uSt.indeterminate);
+                    const selCnt = uChsAll.filter(c => {
+                      const cs = treeStates.chapters.get(c.id);
+                      return Boolean((cs && (cs.checked || cs.indeterminate)) || draft.has(c.id));
+                    }).length;
                     const exp = expUnits.has(u.id) || Boolean(sq);
                     return `
                       <div class="bs-hier-unit">
                         <div class="bs-hier-head">
-                          <input type="checkbox" class="bs-hier-unit-chk" data-bs-unit="${esc(u.id)}" ${allChecked ? 'checked' : ''} />
+                          <input type="checkbox" class="bs-hier-unit-chk" data-bs-unit="${esc(u.id)}" ${allChecked ? 'checked' : ''} ${unitIndet ? 'data-indeterminate="true"' : ''} />
                           <button type="button" class="unit-expand-btn" data-bs-toggle-unit="${esc(u.id)}" style="flex:1;text-align:${isUr ? 'right' : 'left'};">
                             <div>
                               <div style="font-size:12.8px;font-weight:800;color:var(--ink);">${esc(uTitle)}</div>
@@ -6147,7 +6705,7 @@
             const set = sheetPicker.expandedUnits || qrExpandedUnits;
             if (set.has(uid)) set.delete(uid);
             else set.add(uid);
-            renderActivePortalMode();
+            rerenderPortalPreservingScroll('.bs-list');
           };
         });
         document.querySelectorAll('[data-bs-toggle-ch]').forEach(btn => {
@@ -6161,7 +6719,7 @@
               sheetPicker.expandedChapters.add(cid);
               ensureChapterTopicsLoadedPortal(sheetPicker.subjectId || qrSubjectId, cid);
             }
-            renderActivePortalMode();
+            rerenderPortalPreservingScroll('.bs-list');
           };
         });
         document.querySelectorAll('[data-bs-toggle-topic]').forEach(btn => {
@@ -6171,7 +6729,7 @@
             if (!sheetPicker.expandedTopics) sheetPicker.expandedTopics = new Set();
             if (sheetPicker.expandedTopics.has(tid)) sheetPicker.expandedTopics.delete(tid);
             else sheetPicker.expandedTopics.add(tid);
-            renderActivePortalMode();
+            rerenderPortalPreservingScroll('.bs-list');
           };
         });
         document.querySelectorAll('.bs-hier-unit-chk').forEach(chk => {
@@ -6180,17 +6738,11 @@
             const uid = this.getAttribute('data-bs-unit');
             const targetSubId = sheetPicker.subjectId || qrSubjectId;
             const sub = subjectSummaryById(targetSubId);
-            const u = sub && (sub.units || []).find(x => x.id === uid);
-            if (!u) return;
-            (u.chapterIds || []).forEach(cid => {
-              if (this.checked) {
-                sheetPicker.draftSelected.add(cid);
-              } else {
-                sheetPicker.draftSelected.delete(cid);
-                pruneChapterTopicsFromDraft(targetSubId, cid);
-              }
-            });
-            renderActivePortalMode();
+            const next = toggleHierarchyNodePortal(targetSubId, (sub && sub.units) || [], sheetPicker.draftSelected, sheetPicker.draftTopics, sheetPicker.draftSubTopics, { kind: 'unit', unitId: uid, checked: this.checked });
+            sheetPicker.draftSelected = next.chSet;
+            sheetPicker.draftTopics = next.tSet;
+            sheetPicker.draftSubTopics = next.sSet;
+            rerenderPortalPreservingScroll('.bs-list');
           };
         });
         document.querySelectorAll('.bs-hier-ch-chk').forEach(chk => {
@@ -6198,13 +6750,12 @@
             if (!sheetPicker || !sheetPicker.draftSelected) return;
             const cid = Number(this.value);
             const targetSubId = sheetPicker.subjectId || qrSubjectId;
-            if (this.checked) {
-              sheetPicker.draftSelected.add(cid);
-            } else {
-              sheetPicker.draftSelected.delete(cid);
-              pruneChapterTopicsFromDraft(targetSubId, cid);
-            }
-            renderActivePortalMode();
+            const sub = subjectSummaryById(targetSubId);
+            const next = toggleHierarchyNodePortal(targetSubId, (sub && sub.units) || [], sheetPicker.draftSelected, sheetPicker.draftTopics, sheetPicker.draftSubTopics, { kind: 'chapter', chapterId: cid, checked: this.checked });
+            sheetPicker.draftSelected = next.chSet;
+            sheetPicker.draftTopics = next.tSet;
+            sheetPicker.draftSubTopics = next.sSet;
+            rerenderPortalPreservingScroll('.bs-list');
           };
         });
         document.querySelectorAll('.bs-hier-topic-chk').forEach(chk => {
@@ -6213,23 +6764,12 @@
             const tid = this.value;
             const cid = Number(this.getAttribute('data-ch-id') || 0);
             const targetSubId = sheetPicker.subjectId || qrSubjectId;
-            if (!sheetPicker.draftTopics) sheetPicker.draftTopics = new Set();
-            if (!sheetPicker.draftSubTopics) sheetPicker.draftSubTopics = new Set();
-            const topics = ensureChapterTopicsLoadedPortal(targetSubId, cid);
-            const tp = topics.find(x => x.id === tid);
-            if (this.checked) {
-              if (cid) sheetPicker.draftSelected.add(cid);
-              sheetPicker.draftTopics.add(tid);
-              if (tp && Array.isArray(tp.subTopics)) {
-                tp.subTopics.forEach(st => sheetPicker.draftSubTopics.add(st.id));
-              }
-            } else {
-              sheetPicker.draftTopics.delete(tid);
-              if (tp && Array.isArray(tp.subTopics)) {
-                tp.subTopics.forEach(st => sheetPicker.draftSubTopics.delete(st.id));
-              }
-            }
-            renderActivePortalMode();
+            const sub = subjectSummaryById(targetSubId);
+            const next = toggleHierarchyNodePortal(targetSubId, (sub && sub.units) || [], sheetPicker.draftSelected, sheetPicker.draftTopics, sheetPicker.draftSubTopics, { kind: 'topic', chapterId: cid, topicId: tid, checked: this.checked });
+            sheetPicker.draftSelected = next.chSet;
+            sheetPicker.draftTopics = next.tSet;
+            sheetPicker.draftSubTopics = next.sSet;
+            rerenderPortalPreservingScroll('.bs-list');
           };
         });
         document.querySelectorAll('.bs-hier-subtopic-chk').forEach(chk => {
@@ -6239,32 +6779,26 @@
             const tid = this.getAttribute('data-topic-id');
             const cid = Number(this.getAttribute('data-ch-id') || 0);
             const targetSubId = sheetPicker.subjectId || qrSubjectId;
-            if (!sheetPicker.draftTopics) sheetPicker.draftTopics = new Set();
-            if (!sheetPicker.draftSubTopics) sheetPicker.draftSubTopics = new Set();
-            const topics = ensureChapterTopicsLoadedPortal(targetSubId, cid);
-            const tp = topics.find(x => x.id === tid);
-            if (this.checked) {
-              if (cid) sheetPicker.draftSelected.add(cid);
-              sheetPicker.draftSubTopics.add(stid);
-              if (tp && Array.isArray(tp.subTopics) && tp.subTopics.every(st => sheetPicker.draftSubTopics.has(st.id))) {
-                sheetPicker.draftTopics.add(tid);
-              }
-            } else {
-              sheetPicker.draftSubTopics.delete(stid);
-              sheetPicker.draftTopics.delete(tid);
-            }
-            renderActivePortalMode();
+            const sub = subjectSummaryById(targetSubId);
+            const next = toggleHierarchyNodePortal(targetSubId, (sub && sub.units) || [], sheetPicker.draftSelected, sheetPicker.draftTopics, sheetPicker.draftSubTopics, { kind: 'subtopic', chapterId: cid, topicId: tid, subTopicId: stid, checked: this.checked });
+            sheetPicker.draftSelected = next.chSet;
+            sheetPicker.draftTopics = next.tSet;
+            sheetPicker.draftSubTopics = next.sSet;
+            rerenderPortalPreservingScroll('.bs-list');
           };
         });
         const btnAllCh = document.getElementById('btnBsSelectAllCh');
         if (btnAllCh) {
           btnAllCh.onclick = function () {
             if (!sheetPicker || !sheetPicker.draftSelected) return;
-            const sub = subjectSummaryById(sheetPicker.subjectId || qrSubjectId);
-            ((sub && sub.chapterSummaries) || []).forEach(c => sheetPicker.draftSelected.add(c.id));
-            if (sheetPicker.draftTopics) sheetPicker.draftTopics.clear();
-            if (sheetPicker.draftSubTopics) sheetPicker.draftSubTopics.clear();
-            renderActivePortalMode();
+            const targetSubId = sheetPicker.subjectId || qrSubjectId;
+            const sub = subjectSummaryById(targetSubId);
+            const allCids = ((sub && sub.chapterSummaries) || []).map(c => c.id);
+            const exp = expandHierarchyDraftPortal(targetSubId, allCids, [], []);
+            sheetPicker.draftSelected = exp.chSet;
+            sheetPicker.draftTopics = exp.tSet;
+            sheetPicker.draftSubTopics = exp.sSet;
+            rerenderPortalPreservingScroll('.bs-list');
           };
         }
         const btnClearAllCh = document.getElementById('btnBsClearAllCh');
@@ -6274,16 +6808,18 @@
             if (sheetPicker.draftSelected) sheetPicker.draftSelected.clear();
             if (sheetPicker.draftTopics) sheetPicker.draftTopics.clear();
             if (sheetPicker.draftSubTopics) sheetPicker.draftSubTopics.clear();
-            renderActivePortalMode();
+            rerenderPortalPreservingScroll('.bs-list');
           };
         }
         const btnApplyH = document.getElementById('btnBsApplyHierarchy');
         if (btnApplyH) {
           btnApplyH.onclick = function () {
             if (!sheetPicker || !sheetPicker.draftSelected) return;
-            const arr = Array.from(sheetPicker.draftSelected);
-            const tSet = new Set(sheetPicker.draftTopics || []);
-            const stSet = new Set(sheetPicker.draftSubTopics || []);
+            const targetSubId = sheetPicker.subjectId || (sheetPicker.target === 'testsHierarchy' ? testHubSubjectId : qrSubjectId);
+            const compacted = compactHierarchyForApplyPortal(targetSubId, sheetPicker.draftSelected, sheetPicker.draftTopics, sheetPicker.draftSubTopics);
+            const arr = compacted.chapters;
+            const tSet = compacted.topics;
+            const stSet = compacted.subTopics;
             if (sheetPicker.target === 'testsHierarchy') {
               testHubSelectedChapters = new Set(arr);
               testHubSelectedTopicIds = tSet;
@@ -6559,35 +7095,108 @@
           const allChs = (loadSubjectFull(qrSubjectId) || {}).chapters || activeChapters;
           const diagrams = extractDiagramsPortal(qrSubjectId, allChs, useEnQr);
           if (diagrams.length === 0) {
-            bodyHtml = `<div class="weak-meta">${t('No SVG diagrams for this subject. Switch to Biology, Physics, Chemistry or Maths.', 'इस विषय के लिए SVG आरेख उपलब्ध नहीं हैं। जीवविज्ञान, भौतिकी या रसायन चुनें।')}</div>`;
+            bodyHtml = `<div class="weak-meta">${t('No SVG diagrams for this subject. Switch to Biology, Physics, Chemistry or Maths.', 'इस विषय के लिए SVG आरेख उपलब्ध नहीं हैं। जीवविज्ञान, भौतिकी, रसायन या गणित चुनें।')}</div>`;
           } else {
             if (qrDiagramIdx >= diagrams.length) qrDiagramIdx = 0;
             const diag = diagrams[qrDiagramIdx] || diagrams[0];
-            const revMap = qrDiagramRevealed[diag.id] || {};
-            const masked = maskDiagramSvgPortal(diag.svgRaw, revMap);
-            const revCnt = masked.labels.filter(l => revMap[l.num]).length;
+            const dMode = qrDiagramMode || 'explore';
+            const baseLabels = buildInteractiveDiagramPortal(diag.svgRaw, { mode: 'explore' }).labels;
+            const totalParts = baseLabels.length;
+            if (!qrDiagramActivePin[diag.id] && totalParts > 0) qrDiagramActivePin[diag.id] = baseLabels[0].num;
+            if (!qrDiagramMatchMatched[diag.id]) qrDiagramMatchMatched[diag.id] = {};
+            const matchedMap = qrDiagramMatchMatched[diag.id];
+            const unmatched = baseLabels.filter(l => !matchedMap[l.num]).map(l => l.num);
+            if (dMode === 'match') {
+              const curSel = qrDiagramMatchSelectedPin[diag.id];
+              if (!curSel || matchedMap[curSel]) qrDiagramMatchSelectedPin[diag.id] = unmatched.length ? unmatched[0] : null;
+            }
+            let qz = qrDiagramQuizState[diag.id];
+            if (!qz || qz.order.length !== totalParts) {
+              const seed = diag.id.split('').reduce((a, c) => a + c.charCodeAt(0), 0) + 17;
+              qz = { order: seededShuffle(baseLabels.map(l => l.num), seed), idx: 0, results: {}, chosenOpt: null, score: 0 };
+              qrDiagramQuizState[diag.id] = qz;
+            }
+            const activeQTarget = (dMode === 'quiz' && qz.idx < qz.order.length) ? qz.order[qz.idx] : null;
+            const wrongInfo = qrDiagramMatchWrong[diag.id] || null;
+            const rendered = buildInteractiveDiagramPortal(diag.svgRaw, {
+              mode: dMode,
+              activePin: dMode === 'explore' ? qrDiagramActivePin[diag.id] : (dMode === 'match' ? qrDiagramMatchSelectedPin[diag.id] : null),
+              matchedPins: matchedMap,
+              wrongPin: (dMode === 'match' && wrongInfo) ? wrongInfo.pin : null,
+              quizTargetPin: activeQTarget,
+              quizResults: qz.results
+            });
+            const matchedCnt = baseLabels.filter(l => matchedMap[l.num]).length;
+            const qAnsweredCnt = Object.keys(qz.results).length;
+            const dTitle = useEnQr && diag.titleEn ? diag.titleEn : diag.title;
+
+            let labHtml = '';
+            if (dMode === 'explore') {
+              const selPin = qrDiagramActivePin[diag.id] || (baseLabels[0] ? baseLabels[0].num : 1);
+              const selLbl = baseLabels.find(l => l.num === selPin) || baseLabels[0];
+              const note = selLbl ? getDiagramPartNotePortal(selLbl.text, qrSubjectId, useEnQr) : null;
+              labHtml = `
+                ${note ? `<div class="diag-inspect-card"><div class="diag-inspect-head"><span class="diag-inspect-badge">${selPin}</span><strong>${esc(note.title)}</strong><span class="diag-inspect-tag">NCERT Ch ${diag.chapterId}</span></div><p class="diag-inspect-fn">${esc(note.fn)}</p><div class="diag-inspect-tip">💡 ${esc(note.examTip)}</div></div>` : ''}
+                <div class="diag-part-pills">${baseLabels.map(lbl => `<button type="button" class="diag-pin-chip ${lbl.num === selPin ? 'active-inspect' : ''}" data-diagram-pin="${lbl.num}" data-diag-id="${esc(diag.id)}"><span class="diag-pin-badge">${lbl.num}</span><span>${esc(lbl.text)}</span></button>`).join('')}</div>`;
+            } else if (dMode === 'match') {
+              const allDone = totalParts > 0 && matchedCnt === totalParts;
+              const mistakes = qrDiagramMatchMistakes[diag.id] || 0;
+              const acc = totalParts > 0 ? Math.max(0, Math.round((totalParts / Math.max(totalParts, totalParts + mistakes)) * 100)) : 100;
+              const selPin = qrDiagramMatchSelectedPin[diag.id] || null;
+              const shuffledLbls = seededShuffle(baseLabels, diag.id.split('').reduce((a, c) => a + c.charCodeAt(0), 0) + 53);
+              labHtml = allDone
+                ? `<div class="diag-complete-banner">
+                     <div class="diag-complete-head"><div><div class="diag-complete-title">🎉 ${t(`All ${totalParts}/${totalParts} Parts Matched!`, `सभी ${totalParts}/${totalParts} भाग सही मिले!`)}</div><div class="diag-complete-sub">${t(`Accuracy: ${acc}% · Ready for 5M Board Diagram`, `सटीकता: ${acc}% · 5M बोर्ड आरेख तैयार`)}</div></div><span class="diag-acc-pill">${acc}%</span></div>
+                     <div class="diag-complete-badges">${baseLabels.map(l => `<span class="diag-matched-tag">✓ (${l.num}) ${esc(l.text)}</span>`).join('')}</div>
+                     <div class="diag-complete-actions"><button type="button" class="btn btn-sm" id="btnPortalDiagReset" data-diag-id="${esc(diag.id)}">↻ ${t('Retry', 'पुनः प्रयास')}</button><button type="button" class="btn btn-primary btn-sm" id="btnPortalDiagNext" data-diag-total="${diagrams.length}">${t('Next Diagram →', 'अगला आरेख →')}</button></div>
+                   </div>`
+                : `<div class="diag-match-instruction"><span>${selPin ? t(`Pin (${selPin}) selected — tap matching NCERT label:`, `पिन (${selPin}) चयनित — सही NCERT लेबल टैप करें:`) : t('Tap a pin, then tap its matching label.', 'किसी पिन को चुनें, फिर सही लेबल टैप करें।')}</span><span class="diag-progress-pill">${matchedCnt}/${totalParts} ✓</span></div>
+                   <div class="diag-pin-slot-row">${baseLabels.map(l => `<button type="button" class="diag-slot-btn ${matchedMap[l.num] ? 'is-matched' : ''} ${selPin === l.num ? 'is-selected' : ''} ${(wrongInfo && wrongInfo.pin === l.num) ? 'is-wrong-shake' : ''}" data-diagram-pin="${l.num}" data-diag-id="${esc(diag.id)}">${matchedMap[l.num] ? ('✓ ' + l.num) : ('Pin ' + l.num)}</button>`).join('')}</div>
+                   <div class="diagram-pins-grid">${shuffledLbls.map(lbl => `<button type="button" class="diag-match-pill ${matchedMap[lbl.num] ? 'is-matched' : ''} ${(wrongInfo && wrongInfo.labelNum === lbl.num) ? 'is-wrong-shake' : ''}" data-diag-match-label="${lbl.num}" data-diag-id="${esc(diag.id)}"><span>${matchedMap[lbl.num] ? '✓' : (wrongInfo && wrongInfo.labelNum === lbl.num ? '✕' : '•')}</span><span>${esc(lbl.text)}</span></button>`).join('')}</div>`;
+            } else {
+              const qDone = totalParts > 0 && qAnsweredCnt >= totalParts;
+              const qPct = totalParts > 0 ? Math.round((qz.score / totalParts) * 100) : 0;
+              if (qDone) {
+                const missedCnt = baseLabels.filter(l => qz.results[l.num] === 'wrong').length;
+                labHtml = `<div class="diag-complete-banner ${qPct >= 75 ? '' : 'review'}">
+                  <div class="diag-complete-head"><div><div class="diag-complete-title">🏆 ${t(`Diagram Quiz Complete · ${qz.score}/${totalParts}`, `आरेख क्विज़ पूर्ण · ${qz.score}/${totalParts}`)}</div><div class="diag-complete-sub">${missedCnt ? t(`${missedCnt} missed part(s) logged to Weak Topics.`, `${missedCnt} छूटे भाग Weak Topics में सेव।`) : t('Perfect recall on every NCERT label!', 'हर NCERT लेबल बिल्कुल सही!')}</div></div><span class="diag-acc-pill">${qPct}%</span></div>
+                  <div class="diag-complete-badges">${baseLabels.map(l => `<span class="${qz.results[l.num] === 'correct' ? 'diag-matched-tag' : 'diag-missed-tag'}">${qz.results[l.num] === 'correct' ? '✓' : '✕'} (${l.num}) ${esc(l.text)}</span>`).join('')}</div>
+                  <div class="diag-complete-actions"><button type="button" class="btn btn-sm" id="btnPortalDiagReset" data-diag-id="${esc(diag.id)}">↻ ${t('Retry Quiz', 'पुनः क्विज़')}</button><button type="button" class="btn btn-primary btn-sm" id="btnPortalDiagNext" data-diag-total="${diagrams.length}">${t('Next Diagram →', 'अगला आरेख →')}</button></div>
+                </div>`;
+              } else if (activeQTarget !== null) {
+                const tLbl = baseLabels.find(l => l.num === activeQTarget) || baseLabels[0];
+                const dists = seededShuffle(baseLabels.filter(l => l.num !== tLbl.num), activeQTarget * 31 + diag.id.length * 13).slice(0, 3);
+                const opts = seededShuffle([tLbl].concat(dists), activeQTarget * 17 + 9);
+                const ansState = qz.results[tLbl.num] || null;
+                const note = getDiagramPartNotePortal(tLbl.text, qrSubjectId, useEnQr);
+                labHtml = `<div class="diag-quiz-box">
+                  <div class="diag-quiz-prompt-row"><span class="diag-quiz-qnum">Q ${qz.idx + 1}/${totalParts}</span><span class="diag-quiz-prompt">${t('Identify the pulsing (?) structure on the diagram:', 'आरेख पर चमकती (?) संरचना पहचानें:')}</span><span class="diag-quiz-score">${t('Score', 'स्कोर')}: <strong>${qz.score}/${qAnsweredCnt}</strong></span></div>
+                  <div class="diag-quiz-opts">${opts.map(op => {
+                    let cls = '';
+                    if (ansState) { if (op.num === tLbl.num) cls = 'is-correct'; else if (qz.chosenOpt === op.num) cls = 'is-wrong'; }
+                    return `<button type="button" class="diag-quiz-opt ${cls}" data-diag-quiz-opt="${op.num}" data-diag-quiz-target="${tLbl.num}" data-diag-id="${esc(diag.id)}" data-diag-ch="${diag.chapterId}" data-diag-target-text="${esc(tLbl.text)}"><span>${esc(op.text)}</span>${ansState && op.num === tLbl.num ? '<span>✓</span>' : ''}${ansState && qz.chosenOpt === op.num && op.num !== tLbl.num ? '<span>✕</span>' : ''}</button>`;
+                  }).join('')}</div>
+                  ${ansState ? `<div class="diag-quiz-feedback ${ansState === 'correct' ? 'is-correct' : 'is-wrong'}"><div style="font-weight:800;margin-bottom:3px;">${ansState === 'correct' ? ('✓ ' + t('Correct!', 'सही!') + ' — ' + esc(tLbl.text)) : ('✕ ' + t('Correct:', 'सही उत्तर:') + ' ' + esc(tLbl.text))}</div><div style="font-size:11.5px;">${esc(note.fn)}</div><div style="margin-top:8px;display:flex;justify-content:flex-end;"><button type="button" class="btn btn-primary btn-sm" id="btnPortalDiagQuizNext" data-diag-id="${esc(diag.id)}">${qz.idx + 1 < totalParts ? t('Next Part →', 'अगला भाग →') : t('View Result →', 'परिणाम देखें →')}</button></div></div>` : ''}
+                </div>`;
+              }
+            }
+
             bodyHtml = `
               <div class="qr-stat-strip">
-                <span>🔬 <strong>${esc(useEnQr && diag.titleEn ? diag.titleEn : diag.title)}</strong></span>
-                <span>${t('Recalled', 'पहचाने')}: <strong style="color:var(--ok);">${revCnt}/${masked.labels.length}</strong></span>
+                <span>🔬 <strong>${esc(dTitle)}</strong></span>
+                <span>${dMode === 'explore' ? `${totalParts} ${t('Parts', 'भाग')}` : (dMode === 'match' ? `${t('Matched', 'मिले')}: <strong style="color:#10b981;">${matchedCnt}/${totalParts}</strong>` : `${t('Score', 'स्कोर')}: <strong style="color:#10b981;">${qz.score}/${totalParts}</strong>`)}</span>
               </div>
               <div class="diagram-picker-strip">
                 ${diagrams.slice(0, 14).map((d, di) => `<button type="button" class="d3-filter-chip ${di === qrDiagramIdx ? 'active' : ''}" data-diag-select="${di}">${d.curated ? '⭐ ' : ''}${esc((useEnQr && d.titleEn ? d.titleEn : d.title).slice(0, 26))}</button>`).join('')}
               </div>
-              <div class="diagram-quiz-stage" data-diag-id="${esc(diag.id)}">${masked.maskedSvg}</div>
-              <div style="display:flex;justify-content:space-between;align-items:center;gap:6px;flex-wrap:wrap;margin:8px 0;">
-                <span style="font-size:11px;color:var(--muted);">${t('Tap pins (1), (2), (3) to test & reveal NCERT labels.', 'NCERT लेबल जाँचने के लिए पिन (1), (2), (3) टैप करें।')}</span>
-                <div style="display:flex;gap:6px;">
-                  <button type="button" class="btn btn-sm" id="btnPortalDiagRevealAll" data-diag-id="${esc(diag.id)}" data-diag-count="${masked.labels.length}">👁️ ${t('Reveal All', 'सभी दिखाएं')}</button>
-                  <button type="button" class="btn btn-sm" id="btnPortalDiagReset" data-diag-id="${esc(diag.id)}">↻ ${t('Retest', 'पुनः जाँचें')}</button>
-                </div>
+              <div class="diag-mode-bar" role="tablist">
+                <button type="button" class="diag-mode-btn ${dMode === 'explore' ? 'active' : ''}" data-diag-mode="explore">🔍 ${t('Explore Parts', 'भाग जानें')}</button>
+                <button type="button" class="diag-mode-btn ${dMode === 'match' ? 'active' : ''}" data-diag-mode="match">🧩 ${t('Match Labels', 'लेबल मिलाएँ')}</button>
+                <button type="button" class="diag-mode-btn ${dMode === 'quiz' ? 'active' : ''}" data-diag-mode="quiz">🎯 ${t('Diagram Quiz', 'आरेख क्विज़')}</button>
+                <button type="button" class="diag-mode-reset" id="btnPortalDiagResetTop" data-diag-id="${esc(diag.id)}">↻ ${t('Reset', 'रीसेट')}</button>
               </div>
-              <div class="diagram-pins-grid">
-                ${masked.labels.map(lbl => {
-                  const rev = !!revMap[lbl.num];
-                  return `<button type="button" class="diag-pin-chip ${rev ? 'revealed' : ''}" data-diagram-pin="${lbl.num}" data-diag-id="${esc(diag.id)}"><span class="diag-pin-badge">${lbl.num}</span><span>${rev ? esc(lbl.text) : t('Tap to reveal', 'टैप करें')}</span></button>`;
-                }).join('')}
-              </div>`;
+              <div class="diagram-quiz-stage" data-diag-id="${esc(diag.id)}">${rendered.maskedSvg}</div>
+              ${labHtml}`;
           }
         } else if (qrMode === 'last_hour') {
           const fullSubObj = loadSubjectFull(qrSubjectId) || { chapters: activeChapters };
@@ -7269,10 +7878,29 @@
             renderRevisionView();
           };
         });
+        const resetPortalDiag = (diagId) => {
+          if (!diagId) return;
+          qrDiagramRevealed[diagId] = {};
+          qrDiagramMatchMatched[diagId] = {};
+          qrDiagramMatchSelectedPin[diagId] = null;
+          qrDiagramMatchWrong[diagId] = null;
+          qrDiagramMatchMistakes[diagId] = 0;
+          delete qrDiagramQuizState[diagId];
+          renderRevisionView();
+        };
         document.querySelectorAll('[data-diag-select]').forEach(btn => {
           btn.onclick = function () {
             qrDiagramIdx = Number(this.getAttribute('data-diag-select') || 0);
             renderRevisionView();
+          };
+        });
+        document.querySelectorAll('[data-diag-mode]').forEach(btn => {
+          btn.onclick = function () {
+            const m = this.getAttribute('data-diag-mode');
+            if (m === 'explore' || m === 'match' || m === 'quiz') {
+              qrDiagramMode = m;
+              renderRevisionView();
+            }
           };
         });
         document.querySelectorAll('[data-diagram-pin]').forEach(el => {
@@ -7281,28 +7909,79 @@
             const host = this.closest('[data-diag-id]');
             const diagId = this.getAttribute('data-diag-id') || (host ? host.getAttribute('data-diag-id') : '');
             if (!pin || !diagId) return;
-            if (!qrDiagramRevealed[diagId]) qrDiagramRevealed[diagId] = {};
-            qrDiagramRevealed[diagId][pin] = !qrDiagramRevealed[diagId][pin];
+            if (qrDiagramMode === 'explore') {
+              qrDiagramActivePin[diagId] = pin;
+              renderRevisionView();
+            } else if (qrDiagramMode === 'match') {
+              const mm = qrDiagramMatchMatched[diagId] || {};
+              if (!mm[pin]) {
+                qrDiagramMatchSelectedPin[diagId] = pin;
+                qrDiagramMatchWrong[diagId] = null;
+                renderRevisionView();
+              }
+            }
+          };
+        });
+        document.querySelectorAll('[data-diag-match-label]').forEach(btn => {
+          btn.onclick = function () {
+            const lblNum = Number(this.getAttribute('data-diag-match-label') || 0);
+            const diagId = this.getAttribute('data-diag-id') || '';
+            if (!lblNum || !diagId) return;
+            if (!qrDiagramMatchMatched[diagId]) qrDiagramMatchMatched[diagId] = {};
+            const mm = qrDiagramMatchMatched[diagId];
+            if (mm[lblNum]) return;
+            const targetPin = qrDiagramMatchSelectedPin[diagId];
+            if (!targetPin) return;
+            if (targetPin === lblNum) {
+              mm[lblNum] = true;
+              qrDiagramMatchWrong[diagId] = null;
+              qrDiagramMatchSelectedPin[diagId] = null;
+              recordTodayStudyDatePortal();
+            } else {
+              qrDiagramMatchWrong[diagId] = { pin: targetPin, labelNum: lblNum };
+              qrDiagramMatchMistakes[diagId] = (qrDiagramMatchMistakes[diagId] || 0) + 1;
+            }
             renderRevisionView();
           };
         });
-        const btnDiagAll = document.getElementById('btnPortalDiagRevealAll');
-        if (btnDiagAll) {
-          btnDiagAll.onclick = function () {
+        document.querySelectorAll('[data-diag-quiz-opt]').forEach(btn => {
+          btn.onclick = function () {
+            const optNum = Number(this.getAttribute('data-diag-quiz-opt') || 0);
+            const targetNum = Number(this.getAttribute('data-diag-quiz-target') || 0);
             const diagId = this.getAttribute('data-diag-id') || '';
-            const cnt = Number(this.getAttribute('data-diag-count') || 0);
-            if (!diagId) return;
-            const m = {};
-            for (let i = 1; i <= cnt; i++) m[i] = true;
-            qrDiagramRevealed[diagId] = m;
+            const chId = Number(this.getAttribute('data-diag-ch') || 1);
+            const targetTxt = this.getAttribute('data-diag-target-text') || ('Diagram Part ' + targetNum);
+            const qz = qrDiagramQuizState[diagId];
+            if (!qz || qz.results[targetNum]) return;
+            const isOk = optNum === targetNum;
+            qz.chosenOpt = optNum;
+            qz.results[targetNum] = isOk ? 'correct' : 'wrong';
+            if (isOk) qz.score += 1;
+            recordTopicAttempt(qrSubjectId, chId, 'Diagram: ' + targetTxt, isOk, { lastSource: 'rev' });
+            recordTodayStudyDatePortal();
+            renderRevisionView();
+          };
+        });
+        const btnDiagQNext = document.getElementById('btnPortalDiagQuizNext');
+        if (btnDiagQNext) {
+          btnDiagQNext.onclick = function () {
+            const diagId = this.getAttribute('data-diag-id') || '';
+            const qz = qrDiagramQuizState[diagId];
+            if (!qz) return;
+            qz.idx += 1;
+            qz.chosenOpt = null;
             renderRevisionView();
           };
         }
         const btnDiagReset = document.getElementById('btnPortalDiagReset');
-        if (btnDiagReset) {
-          btnDiagReset.onclick = function () {
-            const diagId = this.getAttribute('data-diag-id') || '';
-            if (diagId) qrDiagramRevealed[diagId] = {};
+        if (btnDiagReset) btnDiagReset.onclick = function () { resetPortalDiag(this.getAttribute('data-diag-id') || ''); };
+        const btnDiagResetTop = document.getElementById('btnPortalDiagResetTop');
+        if (btnDiagResetTop) btnDiagResetTop.onclick = function () { resetPortalDiag(this.getAttribute('data-diag-id') || ''); };
+        const btnDiagNext = document.getElementById('btnPortalDiagNext');
+        if (btnDiagNext) {
+          btnDiagNext.onclick = function () {
+            const total = Number(this.getAttribute('data-diag-total') || 1);
+            qrDiagramIdx = (qrDiagramIdx + 1) % Math.max(1, total);
             renderRevisionView();
           };
         }
@@ -8321,8 +9000,8 @@
   .ans-key { margin-top: 8px; padding-top: 8px; border-top: 1.5px solid #0F172A; font-size: 10.8px; }
   .ak-subj { margin-top: 4px; font-size: 10.4px; color: #1E293B; }
   .qp-footer { margin-top: 12px; border-top: 1px solid #CBD5E1; padding-top: 5px; font-size: 10px; color: #475569; display: flex; justify-content: space-between; }
-  .math-vec { position: relative; display: inline-block; font-style: italic; font-weight: 700; padding: 0 0.08em; margin-top: 0.22em; line-height: 1.05; }
-  .math-vec::before { content: "→"; position: absolute; left: 50%; top: -0.66em; transform: translateX(-50%) scaleX(0.86); font-style: normal; font-size: 0.68em; line-height: 1; }
+  .math-vec { display: inline-flex; flex-direction: column; align-items: center; justify-content: flex-end; font-style: italic; font-weight: 700; padding: 0 0.08em; line-height: 1; vertical-align: baseline; }
+  .math-vec::before { content: "→"; display: block; font-style: normal; font-size: 0.62em; line-height: 0.55; margin-bottom: 0.05em; }
   .math-frac { display: inline-flex; flex-direction: column; align-items: center; vertical-align: middle; margin: 0 0.14em; line-height: 1.08; font-size: 0.88em; }
   .math-frac .math-num { border-bottom: 1px solid currentColor; padding: 0 0.2em 0.06em; }
   .math-frac .math-den { padding: 0.06em 0.2em 0; }
@@ -8762,6 +9441,9 @@
         if (window.AndroidBridge && window.AndroidBridge.updateTopBarTargetBadge) {
           try { window.AndroidBridge.updateTopBarTargetBadge(stepsDone, 3); } catch (_e) {}
         }
+        if (window.AndroidBridge && window.AndroidBridge.syncWidgetTargetProgress) {
+          try { window.AndroidBridge.syncWidgetTargetProgress(stepsDone); } catch (_e) {}
+        }
         const syllabusPct = chProg.total > 0 ? Math.round((chProg.completed / chProg.total) * 100) : 0;
         const ringR = 34;
         const ringCirc = 2 * Math.PI * ringR;
@@ -8773,13 +9455,16 @@
               return (window.AndroidBridge.getStudentName() || '').trim() || 'Tanveer';
             }
           } catch (_e) {}
-          return (portalOnboardingDraft.studentName || 'Tanveer').trim();
+          return (portalOnboardingDraft.studentName || 'Tanveer').trim() || 'Tanveer';
         })();
         const streakCount = Math.max(1, kpi.streakDays || 1);
+        if (window.AndroidBridge && window.AndroidBridge.updateTopBarStreakBadge) {
+          try { window.AndroidBridge.updateTopBarStreakBadge(streakCount); } catch (_e) {}
+        }
 
         let html = '<div class="dash-ambient-canvas">';
 
-        // 1. Glassmorphic Greeting Header Bar (Avatar + Greeting + Glowing Streak Pill)
+        // 1. Clean Greeting Header Bar (Avatar + Greeting; live streak pill lives in top-right header)
         html += `
           <div class="dash-greeting-card">
             <div class="dash-greeting-id">
@@ -8789,10 +9474,6 @@
                 <div class="dash-greeting-name">${esc(studentDisplayName)}</div>
               </div>
             </div>
-            <button type="button" class="dash-streak-glow-pill" id="btnPortalHeroStreak">
-              <span class="flame">🔥</span>
-              <span>${streakCount} ${t('Day Streak', 'दिन स्ट्रीक')}</span>
-            </button>
           </div>
         `;
 
@@ -8886,54 +9567,36 @@
 
         let analyticsBody = '';
         if (dashAnalyticsTab === 'mastery') {
-          const chartH = Math.max(106, subs.length * 30 + 16);
-          const barSvg = subs.map((s, idx) => {
-            const done = getSubjectCompletedChaptersCount(s.id);
-            const tot = Math.max(1, (s.chapterSummaries || []).length);
-            const pct = Math.round((done / tot) * 100);
-            const y = 10 + idx * 30;
-            const fillW = Math.max(4, Math.round((pct / 100) * 300));
-            const fillCol = pct >= 75 ? 'var(--ok)' : pct >= 40 ? 'var(--brand)' : '#D97706';
-            return `
-              <text x="0" y="${y + 12}" fill="var(--ink)" font-size="11" font-weight="700">${esc(subjectShortLabel(s).slice(0, 13))}</text>
-              <rect x="108" y="${y + 2}" width="300" height="12" rx="6" fill="var(--border)" opacity="0.55"></rect>
-              <rect x="108" y="${y + 2}" width="${pct > 0 ? fillW : 0}" height="12" rx="6" fill="${fillCol}"></rect>
-              <text x="416" y="${y + 12}" fill="var(--muted)" font-size="10.5" font-weight="800">${done}/${tot} (${pct}%)</text>
-            `;
-          }).join('');
           analyticsBody = `
-            <div class="dash-svg-chart-wrap">
-              <div class="dash-svg-chart-head">
-                <span class="dash-svg-chart-title">${t('Subject Completion Comparison', 'विषयवार अध्याय प्रगति')}</span>
-                <span class="dash-svg-chart-meta">${chProg.completed}/${chProg.total} Ch · ${syllabusPct}%</span>
+            <div class="dash-mastery-unified-card">
+              <div class="dash-mastery-unified-head">
+                <span class="dash-svg-chart-title">${t('Subject Progress & Units', 'विषयवार अध्याय प्रगति')}</span>
+                <span class="dash-svg-chart-meta">${chProg.completed}/${chProg.total} ${t('Chapters', 'अध्याय')} · ${syllabusPct}%</span>
               </div>
-              <svg viewBox="0 0 500 ${chartH}">${barSvg}</svg>
+              <div class="dash-mastery-unified-hint">${t('Tap any subject to expand its NCERT unit progress', 'इकाईवार प्रगति देखने के लिए किसी भी विषय पर टैप करें')}</div>
+              ${subs.map(s => {
+                const done = getSubjectCompletedChaptersCount(s.id);
+                const tot = (s.chapterSummaries || []).length;
+                const pct = tot > 0 ? Math.round((done / tot) * 100) : 0;
+                const isExp = dashExpandedMasterySub === s.id;
+                return `
+                  <div class="mastery-subject-row ${isExp ? 'expanded' : ''}" data-toggle-mastery-sub="${esc(s.id)}" role="button" tabindex="0" aria-expanded="${isExp ? 'true' : 'false'}">
+                    <div class="mastery-sub-top">
+                      <span>${esc(subjectShortLabel(s))} ${isExp ? '▴' : '▾'}</span>
+                      <span style="font-variant-numeric:tabular-nums;color:var(--brand);">${done}/${tot} · ${pct}%</span>
+                    </div>
+                    <div class="bar-track" style="margin:0;"><div class="bar-fill ${pct >= 75 ? 'high' : pct >= 40 ? 'mid' : 'low'}" style="width:${pct}%;"></div></div>
+                    ${isExp ? `<div class="mastery-unit-list">
+                      ${(s.units || []).map(u => {
+                        const uDone = (u.chapterIds || []).filter(cid => completedChaptersMap[`${s.id}_${cid}`]).length;
+                        const uTot = (u.chapterIds || []).length;
+                        const uPct = uTot > 0 ? Math.round((uDone / uTot) * 100) : 0;
+                        return `<div class="mastery-unit-item"><span><strong>${esc(u.roman)}:</strong> ${esc(useEnglishFor(s.id) && u.titleEnglish ? u.titleEnglish : u.titleHindi)}</span><span style="font-weight:800;">${uDone}/${uTot} (${uPct}%)</span></div>`;
+                      }).join('')}
+                    </div>` : ''}
+                  </div>`;
+              }).join('')}
             </div>
-            <div style="margin-bottom:6px;">
-              <span style="font-size:11.2px;color:var(--muted);">${t('Tap subject below to expand units', 'इकाइयाँ देखने के लिए विषय टैप करें')}</span>
-            </div>
-            ${subs.map(s => {
-              const done = getSubjectCompletedChaptersCount(s.id);
-              const tot = (s.chapterSummaries || []).length;
-              const pct = tot > 0 ? Math.round((done / tot) * 100) : 0;
-              const isExp = dashExpandedMasterySub === s.id;
-              return `
-                <div class="mastery-subject-row" data-toggle-mastery-sub="${esc(s.id)}">
-                  <div class="mastery-sub-top">
-                    <span>${esc(subjectShortLabel(s))} ${isExp ? '▴' : '▾'}</span>
-                    <span style="color:var(--brand);">${done}/${tot} Ch (${pct}%)</span>
-                  </div>
-                  <div class="bar-track" style="margin:0;"><div class="bar-fill ${pct >= 75 ? 'high' : pct >= 40 ? 'mid' : 'low'}" style="width:${pct}%;"></div></div>
-                  ${isExp ? `<div class="mastery-unit-list">
-                    ${(s.units || []).map(u => {
-                      const uDone = (u.chapterIds || []).filter(cid => completedChaptersMap[`${s.id}_${cid}`]).length;
-                      const uTot = (u.chapterIds || []).length;
-                      const uPct = uTot > 0 ? Math.round((uDone / uTot) * 100) : 0;
-                      return `<div class="mastery-unit-item"><span><strong>${esc(u.roman)}:</strong> ${esc(useEnglishFor(s.id) && u.titleEnglish ? u.titleEnglish : u.titleHindi)}</span><span style="font-weight:800;">${uDone}/${uTot} (${uPct}%)</span></div>`;
-                    }).join('')}
-                  </div>` : ''}
-                </div>`;
-            }).join('')}
           `;
         } else if (dashAnalyticsTab === 'topics') {
           analyticsBody = `
@@ -9174,6 +9837,8 @@
         const step = portalOnboardingStep;
         const d = portalOnboardingDraft;
         const obT = (en, hi) => (d.studyMedium === 'en' ? en : hi);
+        const totalSteps = 5;
+        const progressPct = Math.round((step / totalSteps) * 100);
         const subOpts = [
           { id: 'biology', lbl: obT('🧬 Biology', '🧬 जीव विज्ञान') },
           { id: 'mathematics', lbl: obT('📐 Mathematics', '📐 गणित') },
@@ -9198,6 +9863,10 @@
           : qGoal >= 30 ? obT('🔥 Topper 90%+', '🔥 टॉपर 90%+')
           : qGoal >= 20 ? obT('🎯 Board 85%+', '🎯 बोर्ड 85%+')
           : obT('🌱 Steady Starter', '🌱 नियमित शुरुआत');
+        const aiTier = d.aiModelTier === 'standard' ? 'standard' : 'lite';
+        const aiTargetMb = aiTier === 'standard' ? 350 : 180;
+        const aiSt = portalAiModelStatus;
+
         let body = '';
         if (step === 1) {
           body = `
@@ -9217,7 +9886,7 @@
         } else if (step === 2) {
           body = `
             <div class="onboarding-title">🌐 ${obT('Choose Study Medium', 'अध्ययन माध्यम चुनें')}</div>
-            <div class="onboarding-sub">${obT('Switch anytime from Settings.', 'सेटिंग्स से कभी भी बदल सकते हैं।')}</div>
+            <div class="onboarding-sub">${obT('Switch anytime from Profile or Settings.', 'प्रोफ़ाइल या सेटिंग्स से कभी भी बदल सकते हैं।')}</div>
             <div class="onboarding-choice-grid">
               <button type="button" class="onboarding-choice-btn ${d.studyMedium === 'hi' ? 'active' : ''}" data-p-ob-med="hi"><strong>हिंदी माध्यम</strong></button>
               <button type="button" class="onboarding-choice-btn ${d.studyMedium === 'en' ? 'active' : ''}" data-p-ob-med="en"><strong>English Medium</strong></button>
@@ -9231,7 +9900,7 @@
               ${subOpts.map(s => `<button type="button" class="onboarding-choice-btn ${d.enabledSubjects.includes(s.id) ? 'active' : ''}" data-p-ob-sub="${s.id}"><strong>${d.enabledSubjects.includes(s.id) ? '✓ ' : ''}${esc(s.lbl)}</strong></button>`).join('')}
             </div>
           `;
-        } else {
+        } else if (step === 4) {
           body = `
             <div class="onboarding-title">🎛️ ${obT('Theme & Target Intensity', 'थीम और दैनिक लक्ष्य तीव्रता')}</div>
             <div class="onboarding-choice-grid" style="margin-bottom:10px;">
@@ -9263,19 +9932,70 @@
               <span id="pObEstTime">⏱ ~${estMins} ${obT('min / day', 'मिनट / दिन')}</span>
             </div>
           `;
+        } else {
+          body = `
+            <div class="onboarding-title">⚡ ${obT('Fast On-Device AI Tutor (Optional)', 'ऑफ़लाइन AI ट्यूटर डाउनलोड करें (वैकल्पिक)')}</div>
+            <div class="onboarding-sub">${obT('Instant offline NCERT explanations with zero internet. Skip anytime and download later in Settings.', 'बिना इंटरनेट तुरंत आसान NCERT व्याख्या। आप अभी Skip करके बाद में सेटिंग्स से भी डाउनलोड कर सकते हैं।')}</div>
+            <div class="ai-tier-grid">
+              <button type="button" class="ai-tier-card ${aiTier === 'lite' ? 'active' : ''}" data-p-ob-ai-tier="lite" ${aiSt.state === 'DOWNLOADING' ? 'disabled' : ''}>
+                <div class="ai-tier-head">
+                  <span class="ai-tier-title">⚡ ${obT('Ultra-Fast Lite AI', 'अल्ट्रा-फ़ास्ट लाइट AI')}</span>
+                  <span class="ai-tier-rec">${obT('Recommended', 'अनुशंसित')}</span>
+                </div>
+                <div class="ai-tier-meta">~180 MB · ${obT('Quantized fast model for instant explanations', 'त्वरित व्याख्या के लिए हल्का क्वांटाइज़्ड मॉडल')}</div>
+              </button>
+              <button type="button" class="ai-tier-card ${aiTier === 'standard' ? 'active' : ''}" data-p-ob-ai-tier="standard" ${aiSt.state === 'DOWNLOADING' ? 'disabled' : ''}>
+                <div class="ai-tier-head">
+                  <span class="ai-tier-title">🧠 ${obT('Standard AI Model', 'स्टैंडर्ड AI मॉडल')}</span>
+                </div>
+                <div class="ai-tier-meta">~350 MB · ${obT('Higher precision for long 5-mark answers', '5-अंक उत्तरों व व्युत्पत्तियों के लिए उच्च सटीकता')}</div>
+              </button>
+            </div>
+            <div class="ob-ai-download-box">
+              <div class="ob-ai-dl-head">
+                <span style="font-size:12px;font-weight:800;color:var(--ink);">${aiTier === 'standard' ? obT('Standard AI (~350 MB)', 'स्टैंडर्ड AI (~350 MB)') : obT('Ultra-Fast Lite AI (~180 MB)', 'अल्ट्रा-फ़ास्ट लाइट AI (~180 MB)')}</span>
+                <span class="ai-model-status-pill ${aiSt.state === 'SMALL_MODEL_ACTIVE' ? 'active' : ''}">${esc(aiSt.statusLabel)}</span>
+              </div>
+              ${(aiSt.state === 'DOWNLOADING' || aiSt.state === 'PAUSED' || aiSt.state === 'SMALL_MODEL_ACTIVE') ? `
+                <div class="ai-model-progress-track">
+                  <div class="ai-model-progress-fill" style="width:${aiSt.state === 'SMALL_MODEL_ACTIVE' ? 100 : Math.max(4, aiSt.progress)}%;"></div>
+                </div>
+                <div style="font-size:11px;font-weight:700;color:var(--brand);margin-bottom:6px;">
+                  ${aiSt.state === 'SMALL_MODEL_ACTIVE'
+                    ? obT(`✓ Ready offline (${aiSt.totalMb || aiTargetMb} MB)`, `✓ ऑफ़लाइन तैयार (${aiSt.totalMb || aiTargetMb} MB)`)
+                    : `${aiSt.state === 'PAUSED' ? obT('Paused', 'रुका हुआ') : obT('Downloading', 'डाउनलोड हो रहा है')} · ${aiSt.progress}% (${aiSt.downloadedMb} / ${aiSt.totalMb || aiTargetMb} MB)`}
+                </div>
+              ` : ''}
+              <div style="display:flex;gap:8px;margin-top:8px;">
+                ${aiSt.state === 'DOWNLOADING'
+                  ? `<button type="button" class="btn btn-sm" style="flex:1;" id="btnPortalObAiPause">⏸ ${obT('Pause', 'रोकें')}</button>
+                     <button type="button" class="btn btn-sm" style="flex:1;" id="btnPortalObAiRemove">✕ ${obT('Cancel', 'रद्द करें')}</button>`
+                  : aiSt.state === 'PAUSED'
+                    ? `<button type="button" class="btn btn-primary btn-sm" style="flex:1;" id="btnPortalObAiStart">▶ ${obT('Resume', 'जारी रखें')}</button>
+                       <button type="button" class="btn btn-sm" style="flex:1;" id="btnPortalObAiRemove">🗑 ${obT('Remove', 'हटाएं')}</button>`
+                    : aiSt.state === 'SMALL_MODEL_ACTIVE'
+                      ? `<button type="button" class="btn btn-sm" style="flex:1;" disabled>✓ ${obT('Offline AI Installed', 'ऑफ़लाइन AI इंस्टॉल हो गया')}</button>`
+                      : `<button type="button" class="btn btn-primary btn-sm" style="flex:1;min-height:40px;" id="btnPortalObAiStart">⬇️ ${obT(`Download ${aiTier === 'standard' ? 'Standard (~350 MB)' : 'Ultra-Fast Lite (~180 MB)'}`, `${aiTier === 'standard' ? 'स्टैंडर्ड (~350 MB)' : 'अल्ट्रा-फ़ास्ट लाइट (~180 MB)'} डाउनलोड करें`)}</button>`
+                }
+              </div>
+            </div>
+          `;
         }
         return `
           <div class="onboarding-backdrop" id="portalOnboardingBackdrop">
             <div class="onboarding-modal">
               <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;">
-                <span style="font-size:11px;font-weight:900;color:var(--brand);">${obT(`STEP ${step} OF 4`, `चरण ${step} / 4`)}</span>
+                <span style="font-size:11px;font-weight:900;color:var(--brand);">${obT(`STEP ${step} OF ${totalSteps}`, `चरण ${step} / ${totalSteps}`)} · ${progressPct}%</span>
                 <button type="button" class="btn btn-sm" id="btnPortalObSkip">${obT('Skip', 'छोड़ें')}</button>
               </div>
-              <div class="onboarding-progress-track"><div class="onboarding-progress-fill" style="width:${step * 25}%;"></div></div>
+              <div class="onboarding-progress-track"><div class="onboarding-progress-fill" style="width:${progressPct}%;"></div></div>
               <div class="onboarding-step-stage dir-${portalOnboardingStepDir}">${body}</div>
               <div class="onboarding-footer">
                 ${step > 1 ? `<button type="button" class="btn btn-sm" id="btnPortalObPrev">← ${obT('Back', 'पीछे')}</button>` : '<span></span>'}
-                ${step < 4 ? `<button type="button" class="btn btn-primary btn-sm" id="btnPortalObNext">${obT('Continue →', 'आगे बढ़ें →')}</button>` : `<button type="button" class="btn btn-primary btn-sm" id="btnPortalObFinish">✓ ${obT('Start Studying', 'शुरू करें')}</button>`}
+                <div style="display:flex;gap:8px;align-items:center;">
+                  ${step === totalSteps && aiSt.state !== 'SMALL_MODEL_ACTIVE' ? `<button type="button" class="btn btn-sm" id="btnPortalObAiSkipFinish">${obT('Skip for Now', 'अभी छोड़ें')}</button>` : ''}
+                  ${step < totalSteps ? `<button type="button" class="btn btn-primary btn-sm" id="btnPortalObNext">${obT('Continue →', 'आगे बढ़ें →')}</button>` : `<button type="button" class="btn btn-primary btn-sm" id="btnPortalObFinish">✓ ${obT('Start Studying', 'शुरू करें')}</button>`}
+                </div>
               </div>
             </div>
           </div>
@@ -9684,7 +10404,54 @@
         const obPrev = document.getElementById('btnPortalObPrev');
         if (obPrev) obPrev.onclick = function () { if (portalOnboardingStep > 1) { portalOnboardingStepDir = 'prev'; portalOnboardingStep--; renderDashboard(); } };
         const obNext = document.getElementById('btnPortalObNext');
-        if (obNext) obNext.onclick = function () { if (portalOnboardingStep < 4) { portalOnboardingStepDir = 'next'; portalOnboardingStep++; renderDashboard(); } };
+        if (obNext) obNext.onclick = function () { if (portalOnboardingStep < 5) { portalOnboardingStepDir = 'next'; portalOnboardingStep++; renderDashboard(); } };
+        document.querySelectorAll('[data-p-ob-ai-tier]').forEach(b => {
+          b.onclick = function () {
+            const tier = this.getAttribute('data-p-ob-ai-tier') === 'standard' ? 'standard' : 'lite';
+            portalOnboardingDraft.aiModelTier = tier;
+            portalAiModelStatus.modelTier = tier;
+            portalAiModelStatus.totalMb = tier === 'standard' ? 350 : 180;
+            try {
+              if (window.AndroidBridge && window.AndroidBridge.setAiModelTier) {
+                refreshPortalAiModelStatusFromBridge(window.AndroidBridge.setAiModelTier(tier));
+              }
+            } catch (_e) {}
+            renderDashboard();
+          };
+        });
+        const runPortalObAiAction = function (action) {
+          const tier = portalOnboardingDraft.aiModelTier === 'standard' ? 'standard' : 'lite';
+          if (window.AndroidBridge && window.AndroidBridge.downloadOfflineAiModel) {
+            try {
+              const res = window.AndroidBridge.downloadOfflineAiModel(action, tier);
+              refreshPortalAiModelStatusFromBridge(res);
+            } catch (_e) {}
+            renderDashboard();
+            return;
+          }
+          if (action === 'pause') {
+            portalAiModelStatus.state = 'PAUSED';
+            portalAiModelStatus.statusLabel = `Paused (${portalAiModelStatus.progress}%)`;
+          } else if (action === 'remove') {
+            portalAiModelStatus.state = 'RULE_BASED_ACTIVE';
+            portalAiModelStatus.statusLabel = 'Not Downloaded';
+            portalAiModelStatus.progress = 0;
+            portalAiModelStatus.downloadedMb = 0;
+          } else {
+            portalAiModelStatus.state = 'SMALL_MODEL_ACTIVE';
+            portalAiModelStatus.progress = 100;
+            portalAiModelStatus.totalMb = tier === 'standard' ? 350 : 180;
+            portalAiModelStatus.downloadedMb = portalAiModelStatus.totalMb;
+            portalAiModelStatus.statusLabel = tier === 'standard' ? 'Standard Ready (350 MB)' : 'Lite Ready (180 MB)';
+          }
+          renderDashboard();
+        };
+        const btnObAiStart = document.getElementById('btnPortalObAiStart');
+        if (btnObAiStart) btnObAiStart.onclick = function () { runPortalObAiAction('start'); };
+        const btnObAiPause = document.getElementById('btnPortalObAiPause');
+        if (btnObAiPause) btnObAiPause.onclick = function () { runPortalObAiAction('pause'); };
+        const btnObAiRemove = document.getElementById('btnPortalObAiRemove');
+        if (btnObAiRemove) btnObAiRemove.onclick = function () { runPortalObAiAction('remove'); };
         const obSkip = document.getElementById('btnPortalObSkip');
         if (obSkip) {
           obSkip.onclick = function () {
@@ -9694,28 +10461,29 @@
             renderDashboard();
           };
         }
+        const finishPortalOnboarding = function () {
+          portalOnboardingOpen = false;
+          portalStudentAvatar = portalOnboardingDraft.studentAvatar || 'scholar';
+          targetDailyGoal = portalOnboardingDraft.dailyTargetGoal || 25;
+          portalTargetPlan.questionsGoal = targetDailyGoal;
+          portalTargetPlan.cardsGoal = portalOnboardingDraft.cardsGoal || 20;
+          portalTargetPlan.chaptersGoal = portalOnboardingDraft.chaptersGoal || 1;
+          portalTargetPlan.pacePreset = targetDailyGoal >= 35 ? 'topper' : targetDailyGoal <= 15 ? 'sprint' : 'standard';
+          savePortalTargetPlan();
+          try {
+            localStorage.setItem(PORTAL_OB_KEY, '1');
+            localStorage.setItem('bseb_daily_target_goal_v1', String(targetDailyGoal));
+            localStorage.setItem('bseb_student_avatar_v1', portalStudentAvatar);
+          } catch (_e) {}
+          if (window.AndroidBridge && window.AndroidBridge.applyOnboardingWizardJson) {
+            window.AndroidBridge.applyOnboardingWizardJson(JSON.stringify(portalOnboardingDraft));
+          }
+          renderDashboard();
+        };
         const obFinish = document.getElementById('btnPortalObFinish');
-        if (obFinish) {
-          obFinish.onclick = function () {
-            portalOnboardingOpen = false;
-            portalStudentAvatar = portalOnboardingDraft.studentAvatar || 'scholar';
-            targetDailyGoal = portalOnboardingDraft.dailyTargetGoal || 25;
-            portalTargetPlan.questionsGoal = targetDailyGoal;
-            portalTargetPlan.cardsGoal = portalOnboardingDraft.cardsGoal || 20;
-            portalTargetPlan.chaptersGoal = portalOnboardingDraft.chaptersGoal || 1;
-            portalTargetPlan.pacePreset = targetDailyGoal >= 35 ? 'topper' : targetDailyGoal <= 15 ? 'sprint' : 'standard';
-            savePortalTargetPlan();
-            try {
-              localStorage.setItem(PORTAL_OB_KEY, '1');
-              localStorage.setItem('bseb_daily_target_goal_v1', String(targetDailyGoal));
-              localStorage.setItem('bseb_student_avatar_v1', portalStudentAvatar);
-            } catch (_e) {}
-            if (window.AndroidBridge && window.AndroidBridge.applyOnboardingWizardJson) {
-              window.AndroidBridge.applyOnboardingWizardJson(JSON.stringify(portalOnboardingDraft));
-            }
-            renderDashboard();
-          };
-        }
+        if (obFinish) obFinish.onclick = finishPortalOnboarding;
+        const obAiSkipFinish = document.getElementById('btnPortalObAiSkipFinish');
+        if (obAiSkipFinish) obAiSkipFinish.onclick = finishPortalOnboarding;
 
         document.querySelectorAll('[data-portal-dismiss-note-sub]').forEach(b => {
           b.onclick = function () {
@@ -10053,9 +10821,9 @@
 
       function startTimer() {
         stopTimer();
-        if (!activeTest || activeTest.practiceMode === 'instant') return;
+        if (!activeTest || activeTest.practiceMode === 'instant' || activeTest.durationMinutes <= 0) return;
         timerInterval = setInterval(() => {
-          if (!activeTest || activeTest.submitted) {
+          if (!activeTest || activeTest.submitted || activeTest.durationMinutes <= 0) {
             stopTimer();
             return;
           }
@@ -10588,10 +11356,20 @@
           }
         } else {
           const filteredSets = subCatalog.filter(item => testHubSubTab === 'setup2027' ? item.year === 2027 : item.category === testHubSubTab);
-          listHtml = `<div class="paper-grid">${filteredSets.map(item => `
+          const bestForSet = (titleStr) => {
+            const needle = String(titleStr || '').toLowerCase().slice(0, 26);
+            const ms = (analytics.history || []).filter(h => h.subjectId === sub.id && String(h.title || '').toLowerCase().indexOf(needle) !== -1);
+            return ms.length ? Math.max(...ms.map(x => Number(x.percentage || 0))) : null;
+          };
+          listHtml = `<div class="paper-grid">${filteredSets.map(item => {
+            const bestPct = bestForSet(item.title);
+            return `
             <div class="paper-card ${isUr ? 'rtl-urdu' : ''}" ${isUr ? 'dir="rtl" lang="ur"' : ''}>
               <div>
-                <div class="paper-meta-line">${esc(item.categoryLabel)} · ${item.year} · ${item.totalMarks} ${t('Marks', 'अंक')} · ${item.durationMinutes === 195 ? '3h 15m' : item.durationMinutes + 'm'}</div>
+                <div style="display:flex;align-items:center;justify-content:space-between;gap:6px;flex-wrap:wrap;">
+                  <div class="paper-meta-line">${esc(item.categoryLabel)} · ${item.year} · ${item.totalMarks} ${t('Marks', 'अंक')} · ${item.durationMinutes === 195 ? '3h 15m' : item.durationMinutes + 'm'}</div>
+                  ${bestPct !== null ? `<span class="best-score-badge">🏆 ${t('Best', 'सर्वश्रेष्ठ')} ${bestPct}%</span>` : ''}
+                </div>
                 <div class="paper-title">${esc(item.title)}</div>
                 <div class="paper-pattern">${esc(item.patternLabel)}</div>
                 ${item.predictedTopics && item.predictedTopics.length ? `<div class="predicted-line"><strong>${isUr ? 'اہم عنوانات:' : t('Focus:', 'मुख्य विषय:')}</strong> ${esc(item.predictedTopics.join(' · '))}</div>` : ''}
@@ -10603,120 +11381,176 @@
                   <button type="button" class="btn btn-primary btn-sm" data-start-set="${esc(item.id)}">${isUr ? '▶ شروع کریں' : '▶ ' + t('Start Test', 'टेस्ट शुरू करें')}</button>
                 </div>
               </div>
-            </div>
-          `).join('')}</div>`;
+            </div>`;
+          }).join('')}</div>`;
         }
 
+        // Compute live available + unseen MCQ counts for exact Unit/Chapter/Topic/Sub-Topic scope
+        const previewPool = gatherSubjectPools(sub.id, Array.from(testHubSelectedChapters), 'board');
+        const hasHubTopicScope = testHubSelectedTopicIds.size > 0 || testHubSelectedSubTopicIds.size > 0;
+        const effectivePreviewMcqs = hasHubTopicScope
+          ? prioritizeItemsByTopicScopePortal(
+              previewPool.allMcqs || [],
+              m => `${m.question || ''} ${m.questionEn || ''} ${(m.options || []).join(' ')} ${m.explanation || ''}`,
+              m => m.chapterId,
+              sub.id,
+              testHubSelectedTopicIds,
+              testHubSelectedSubTopicIds
+            ).matched
+          : (previewPool.allMcqs || []);
+        const liveAvailCount = effectivePreviewMcqs.length;
+        const mcqScopeKey = `mcq_${sub.id}`;
+        const liveUnseenCount = effectivePreviewMcqs.filter(m => getSeenTsPortal(mcqScopeKey, m.id || String(m.question || '').slice(0, 64)) === 0).length;
+        const hubTreeStates = computeTreeSelectionStatesPortal(sub.id, sub.units || [], testHubSelectedChapters, testHubSelectedTopicIds, testHubSelectedSubTopicIds);
+        const isFullScope = selectedChCount === 0 && testScopeBadges.length === 0;
+        const subHist = (analytics.history || []).filter(h => h.subjectId === sub.id);
+        const subBestPct = subHist.length ? Math.max(...subHist.map(h => Number(h.percentage || 0))) : null;
+        const resumableSub = (analytics.resumableTest && !analytics.resumableTest.submitted && analytics.resumableTest.subjectId === sub.id) ? analytics.resumableTest : null;
+
         const practicePanelHtml = `
-          <div class="card">
-            <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:8px;">
-              <div>
-                <div style="font-size:13.8px;font-weight:800;color:var(--brand-dark);">${t('Unit → Chapter → Topic → Sub-Topic Scope', 'इकाई → अध्याय → टॉपिक → सब-टॉपिक चयन')}</div>
-                <div style="font-size:11.6px;color:var(--muted);">${t('Scope:', 'दायरा:')} <strong>${esc(scopeLabel)}</strong></div>
-              </div>
-              <div style="display:flex;gap:6px;flex-wrap:wrap;">
-                <button type="button" class="btn btn-primary btn-sm" data-open-sheet="testsHierarchy">🎯 ${t('Topics & Sub-Topics', 'टॉपिक व सब-टॉपिक')}</button>
-                <button type="button" class="btn btn-sm" id="btnHubSelectAllCh">${t('Full Syllabus', 'पूर्ण पाठ्यक्रम')}</button>
-                ${(selectedChCount > 0 || testScopeBadges.length > 0) ? `<button type="button" class="btn btn-sm" id="btnHubClearCh">${t('Clear', 'साफ करें')}</button>` : ''}
-              </div>
+          <div class="test-scope-card">
+            <div class="test-scope-toggle-bar">
+              <button type="button" class="scope-seg-pill ${isFullScope && !testHubScopeOpen ? 'active' : ''}" id="btnHubSelectAllCh">🌐 ${t(`Full Syllabus (${(sub.chapterSummaries || []).length} Ch)`, `पूर्ण पाठ्यक्रम (${(sub.chapterSummaries || []).length} Ch)`)}</button>
+              <button type="button" class="scope-seg-pill ${!isFullScope || testHubScopeOpen ? 'active' : ''}" id="btnPortalToggleScope">🎯 ${isFullScope ? t('Pick Units / Chapters / Sub-Topics', 'इकाई / अध्याय / उप-टॉपिक चुनें') : esc(scopeLabel)} ${testHubScopeOpen ? '▴' : '▾'}</button>
             </div>
             ${testScopeBadges.length > 0 ? `
-              <div class="active-scope-banner" style="margin-bottom:10px;">
+              <div class="active-scope-banner" style="margin-top:8px;">
                 <div class="active-scope-pills">
                   ${testScopeBadges.slice(0, 6).map(b => `<span class="scope-chip-pill">🎯 ${esc(b.label)}</span>`).join('')}
-                  ${testScopeBadges.length > 6 ? `<span class="scope-chip-pill">+${testScopeBadges.length - 6} ${t('more', 'और')}</span>` : ''}
+                  ${testScopeBadges.length > 6 ? `<span class="scope-chip-pill">+${testScopeBadges.length - 6}</span>` : ''}
                 </div>
-                <button type="button" class="btn btn-sm" id="btnClearTestsMultiTopics">✕ ${t('All Topics', 'सभी टॉपिक')}</button>
+                <button type="button" class="btn btn-sm" id="btnClearTestsMultiTopics">✕</button>
               </div>
             ` : ''}
-
-            <div class="${isUr ? 'rtl-urdu' : ''}" ${isUr ? 'dir="rtl" lang="ur"' : ''} style="display:flex;flex-direction:column;gap:8px;">
-              ${(sub.units || []).map(unit => {
-                const unitChapters = (sub.chapterSummaries || []).filter(c => (unit.chapterIds || []).includes(c.id));
-                const expanded = testHubExpandedUnits.has(unit.id);
-                const selectedInUnit = unitChapters.filter(c => testHubSelectedChapters.has(c.id)).length;
-                const testedInUnit = unitChapters.filter(c => Boolean(prog.byChapter[c.id])).length;
-                const allInUnitSelected = unitChapters.length > 0 && selectedInUnit === unitChapters.length;
-                const unitTitle = isUr
-                  ? `${unit.roman} — ${unit.titleHindi}`
-                  : `${unit.roman} · ${useEn && unit.titleEnglish ? unit.titleEnglish : unit.titleHindi}`;
-                return `
-                  <div class="unit-accordion">
-                    <div class="unit-check-row">
-                      <input type="checkbox" class="hub-unit-check" data-hub-unit="${esc(unit.id)}" ${allInUnitSelected ? 'checked' : ''} />
-                      <button type="button" class="unit-expand-btn" data-toggle-hub-unit="${esc(unit.id)}">
-                        <div>
-                          <div style="font-size:13px;font-weight:800;color:var(--ink);">${esc(unitTitle)}</div>
-                          <div style="font-size:11.2px;color:var(--muted);">${unitChapters.length} ${t('Chapters', 'अध्याय')} · ${testedInUnit}/${unitChapters.length} ${t('Tested', 'पूर्ण')} · ${esc(unit.bsebWeightage || '')}${selectedInUnit > 0 ? ` · ${selectedInUnit} ${t('selected', 'चयनित')}` : ''}</div>
-                        </div>
-                        <span style="font-size:12px;color:var(--muted);font-weight:800;">${expanded ? '▲' : '▼'}</span>
-                      </button>
-                    </div>
-                    ${expanded ? `<div class="unit-acc-body">
-                      ${unitChapters.map(ch => {
-                        const checked = testHubSelectedChapters.has(ch.id);
-                        const chProg = prog.byChapter[ch.id];
-                        const chTagCls = chProg ? (chProg.pct >= 75 ? 'strong' : chProg.pct >= 50 ? 'practice' : 'weak') : '';
-                        const chName = isUr ? `سبق ${ch.id}: ${ch.titleHindi}` : `Ch ${ch.id}: ${chapterDisplayTitle(ch, useEn)}`;
-                        return `
-                          <label class="ch-check-item" data-sub-id="${esc(sub.id)}">
-                            <span class="ch-check-main">
-                              <input type="checkbox" class="hub-ch-check" value="${ch.id}" ${checked ? 'checked' : ''} />
-                              ${renderPortalSubjectBadge(sub.id, useEn)}
-                              <span><strong>${esc(chName)}</strong> <span style="color:var(--muted);font-size:11.2px;">· ${esc(ch.bsebMarksRange || '')}</span></span>
-                            </span>
-                            ${chProg ? `<span class="ch-done-tag ${chTagCls}">✓ ${chProg.pct}%</span>` : ''}
-                          </label>
-                        `;
-                      }).join('')}
-                    </div>` : ''}
+            ${testHubScopeOpen ? `
+              <div class="test-scope-drawer">
+                <div class="test-scope-drawer-bar">
+                  <span style="font-size:11px;font-weight:700;color:var(--muted);">📊 ${liveAvailCount} ${t('Qs available', 'प्रश्न उपलब्ध')}</span>
+                  <div style="display:flex;gap:5px;flex-wrap:wrap;">
+                    <button type="button" class="btn btn-sm" data-open-sheet="testsHierarchy">🔬 ${t('Sub-Topics', 'उप-टॉपिक')}</button>
+                    <button type="button" class="btn btn-sm" id="btnPortalSelectEveryCh">${t('Select All', 'सभी चुनें')}</button>
+                    ${!isFullScope ? `<button type="button" class="btn btn-sm" id="btnHubClearCh">${t('Clear', 'साफ')}</button>` : ''}
                   </div>
-                `;
-              }).join('')}
-            </div>
-
-            <section class="target-layer-card">
-              <div class="target-layer-head">
-                <div>
-                  <div class="target-layer-title">🎯 ${t('Multi-Layered Target Mode', '4-लेयर टारगेट प्रैक्टिस मोड')}</div>
-                  <div style="font-size:11px;color:var(--muted);">${t('Easy → Hard layers or Custom Blend (Anti-Repeat ON)', 'आसान → कठिन लेयर या कस्टम ब्लेंड (एंटी-रिपीट चालू)')}</div>
                 </div>
-                <div style="display:flex;gap:5px;">
-                  <button type="button" class="btn btn-sm ${targetLayerMode === 'progressive' ? 'btn-primary' : ''}" data-p-target-mode="progressive">${t('Layers', 'लेयर')}</button>
-                  <button type="button" class="btn btn-sm ${targetLayerMode === 'blend' ? 'btn-primary' : ''}" data-p-target-mode="blend">${t('Blend', 'ब्लेंड')}</button>
+                <div class="test-scope-scroll ${isUr ? 'rtl-urdu' : ''}" ${isUr ? 'dir="rtl" lang="ur"' : ''} style="display:flex;flex-direction:column;gap:6px;max-height:290px;overflow-y:auto;">
+                  ${(sub.units || []).map(unit => {
+                    const unitChapters = (sub.chapterSummaries || []).filter(c => (unit.chapterIds || []).includes(c.id));
+                    const expanded = testHubExpandedUnits.has(unit.id);
+                    const uSt = hubTreeStates.units.get(unit.id);
+                    const selectedInUnit = unitChapters.filter(c => {
+                      const cs = hubTreeStates.chapters.get(c.id);
+                      return Boolean((cs && (cs.checked || cs.indeterminate)) || testHubSelectedChapters.has(c.id));
+                    }).length;
+                    const allInUnitSelected = Boolean(uSt && uSt.checked);
+                    const unitIndet = Boolean(uSt && uSt.indeterminate);
+                    const unitTitle = isUr ? `${unit.roman} — ${unit.titleHindi}` : `${unit.roman} · ${useEn && unit.titleEnglish ? unit.titleEnglish : unit.titleHindi}`;
+                    return `
+                      <div class="unit-accordion">
+                        <div class="unit-check-row">
+                          <input type="checkbox" class="hub-unit-check" data-hub-unit="${esc(unit.id)}" ${allInUnitSelected ? 'checked' : ''} ${unitIndet ? 'data-indeterminate="true"' : ''} />
+                          <button type="button" class="unit-expand-btn" data-toggle-hub-unit="${esc(unit.id)}">
+                            <div>
+                              <div style="font-size:12.4px;font-weight:800;color:var(--ink);">${esc(unitTitle)}</div>
+                              <div style="font-size:10.8px;color:var(--muted);">${unitChapters.length} Ch · ${esc(unit.bsebWeightage || '')}${selectedInUnit > 0 ? ` · ${selectedInUnit} ${t('selected', 'चयनित')}` : ''}</div>
+                            </div>
+                            <span style="font-size:11px;color:var(--muted);font-weight:800;">${expanded ? '▲' : '▼'}</span>
+                          </button>
+                        </div>
+                        ${expanded ? `<div class="unit-acc-body">
+                          ${unitChapters.map(ch => {
+                            const chSt = hubTreeStates.chapters.get(ch.id);
+                            const checked = Boolean(chSt && chSt.checked);
+                            const chIndet = Boolean(chSt && chSt.indeterminate);
+                            const chProg = prog.byChapter[ch.id];
+                            const chName = isUr ? `سبق ${ch.id}: ${ch.titleHindi}` : `Ch ${ch.id}: ${chapterDisplayTitle(ch, useEn)}`;
+                            return `<label class="ch-check-item" data-sub-id="${esc(sub.id)}"><span class="ch-check-main"><input type="checkbox" class="hub-ch-check" value="${ch.id}" ${checked ? 'checked' : ''} ${chIndet ? 'data-indeterminate="true"' : ''} /><span><strong>${esc(chName)}</strong>${chIndet && chSt ? ` <small style="color:var(--brand);font-weight:700;">(${chSt.selectedCount}/${chSt.totalCount})</small>` : ''}</span></span>${chProg ? `<span class="ch-done-tag ${chProg.pct >= 75 ? 'strong' : chProg.pct >= 50 ? 'practice' : 'weak'}">✓ ${chProg.pct}%</span>` : ''}</label>`;
+                          }).join('')}
+                        </div>` : ''}
+                      </div>`;
+                  }).join('')}
                 </div>
               </div>
-              ${targetLayerMode === 'progressive'
-                ? `<div class="target-layer-grid">
-                     <button type="button" class="target-layer-btn ${targetActiveLayer === 1 ? 'active' : ''}" data-p-target-layer="1"><div class="tl-badge">L1 · ${t('Easy', 'आसान')}</div><div class="tl-title">${t('Definitions & Units', 'परिभाषा व मात्रक')}</div></button>
-                     <button type="button" class="target-layer-btn ${targetActiveLayer === 2 ? 'active' : ''}" data-p-target-layer="2"><div class="tl-badge">L2 · ${t('Moderate', 'मध्यम')}</div><div class="tl-title">${t('NCERT Conceptual', 'NCERT अवधारणा')}</div></button>
-                     <button type="button" class="target-layer-btn ${targetActiveLayer === 3 ? 'active' : ''}" data-p-target-layer="3"><div class="tl-badge">L3 · ${t('Board VVI', 'बोर्ड VVI')}</div><div class="tl-title">${t('2011–2026 PYQ', '2011–2026 दोहराए')}</div></button>
-                     <button type="button" class="target-layer-btn ${targetActiveLayer === 4 ? 'active' : ''}" data-p-target-layer="4"><div class="tl-badge">L4 · ${t('Hard/HOTS', 'कठिन/HOTS')}</div><div class="tl-title">${t('Numericals & A-R', 'आंकिक व A-R')}</div></button>
-                   </div>`
-                : `<div class="target-blend-panel">
-                     <div class="target-slider-row"><label>L1 ${t('Easy', 'आसान')}</label><input type="range" min="0" max="100" step="5" value="${targetBlend.l1}" data-p-blend="l1" /><span>${targetBlend.l1}%</span></div>
-                     <div class="target-slider-row"><label>L2 ${t('Moderate', 'मध्यम')}</label><input type="range" min="0" max="100" step="5" value="${targetBlend.l2}" data-p-blend="l2" /><span>${targetBlend.l2}%</span></div>
-                     <div class="target-slider-row"><label>L3 ${t('Board VVI', 'बोर्ड VVI')}</label><input type="range" min="0" max="100" step="5" value="${targetBlend.l3}" data-p-blend="l3" /><span>${targetBlend.l3}%</span></div>
-                     <div class="target-slider-row"><label>L4 ${t('Hard', 'कठिन')}</label><input type="range" min="0" max="100" step="5" value="${targetBlend.l4}" data-p-blend="l4" /><span>${targetBlend.l4}%</span></div>
-                   </div>`}
-              <div style="display:flex;align-items:center;justify-content:space-between;gap:6px;flex-wrap:wrap;margin-top:9px;">
-                <div style="display:flex;gap:4px;">
-                  ${[15, 25, 40, 60].map(g => `<button type="button" class="btn btn-sm ${targetDailyGoal === g ? 'btn-primary' : ''}" data-p-target-goal="${g}">${g}Q</button>`).join('')}
-                </div>
-                <button type="button" class="btn btn-primary btn-sm" id="btnPortalLaunchLayeredTarget">🚀 ${t(`Start ${targetDailyGoal}-Q Target`, `${targetDailyGoal}-प्रश्न टारगेट`)}</button>
-              </div>
-            </section>
+            ` : ''}
+          </div>
 
-            <div class="test-mode-grid-2">
-              <button type="button" class="test-mode-card primary-mode" id="btnHubLaunchBoard">
-                <span class="test-mode-title">🎯 ${t('Live Board Exam', 'लाइव बोर्ड परीक्षा')}</span>
-                <span class="test-mode-sub">${bp.totalMarks}M · 3h 15m · ${bp.mcqTotal}→${bp.mcqCap} MCQ · ${bp.shortTotal}→${bp.shortCap} (2M) · ${bp.longTotal}→${bp.longCap} (5M)</span>
-              </button>
-              <button type="button" class="test-mode-card" id="btnHubLaunchPractice">
-                <span class="test-mode-title">⚡ ${t('Question Practice', 'प्रश्न अभ्यास')}</span>
-                <span class="test-mode-sub">${t('Instant answer key & explanation for selected scope', 'चयनित अध्यायों का तुरंत उत्तर व व्याख्या अभ्यास')}</span>
-              </button>
+          <section class="smart-builder-card">
+            <div class="sb-section-label">${t('1-Tap Smart Presets', '1-टैप स्मार्ट प्रीसेट')}</div>
+            <div class="sb-preset-rail">
+              <button type="button" class="sb-preset-pill ${testBuilderPreset === 'weak' ? 'active' : ''}" data-p-sb-preset="weak">⚡ ${t('Weak Topics Fix', 'कमज़ोर टॉपिक सुधार')}</button>
+              <button type="button" class="sb-preset-pill ${testBuilderPreset === 'unseen' ? 'active' : ''}" data-p-sb-preset="unseen">🆕 ${t('Unseen Only', 'केवल नए प्रश्न')}</button>
+              <button type="button" class="sb-preset-pill ${testBuilderPreset === 'board_vvi' ? 'active' : ''}" data-p-sb-preset="board_vvi">🔥 ${t('2011–2026 Board VVI', '2011–2026 बोर्ड VVI')}</button>
+              <button type="button" class="sb-preset-pill ${testBuilderPreset === 'blitz' ? 'active' : ''}" data-p-sb-preset="blitz">⏱ ${t('15-Min Blitz', '15-मिनट ब्लिट्ज़')}</button>
             </div>
+
+            <div class="sb-section-label" style="margin-top:10px;">${t('Difficulty Layer', 'कठिनाई स्तर')}</div>
+            <div class="sb-layer-pills">
+              <button type="button" class="sb-pill ${targetLayerMode === 'progressive' && targetActiveLayer === 1 ? 'active' : ''}" data-p-sb-layer="1">L1 ${t('Easy', 'आसान')}</button>
+              <button type="button" class="sb-pill ${targetLayerMode === 'progressive' && targetActiveLayer === 2 ? 'active' : ''}" data-p-sb-layer="2">L2 NCERT</button>
+              <button type="button" class="sb-pill ${targetLayerMode === 'progressive' && targetActiveLayer === 3 ? 'active' : ''}" data-p-sb-layer="3">L3 ${t('Board VVI', 'बोर्ड VVI')}</button>
+              <button type="button" class="sb-pill ${targetLayerMode === 'progressive' && targetActiveLayer === 4 ? 'active' : ''}" data-p-sb-layer="4">L4 ${t('Hard/HOTS', 'कठिन/HOTS')}</button>
+              <button type="button" class="sb-pill ${targetLayerMode === 'blend' ? 'active' : ''}" data-p-sb-layer="blend">⚖️ ${t('Smart Blend', 'स्मार्ट ब्लेंड')}</button>
+            </div>
+
+            ${targetLayerMode === 'blend' ? `
+              <div class="target-blend-panel" style="margin-top:8px;">
+                <div class="target-slider-row"><label>L1 ${t('Easy', 'आसान')}</label><input type="range" min="0" max="100" step="5" value="${targetBlend.l1}" data-p-blend="l1" /><span>${targetBlend.l1}%</span></div>
+                <div class="target-slider-row"><label>L2 NCERT</label><input type="range" min="0" max="100" step="5" value="${targetBlend.l2}" data-p-blend="l2" /><span>${targetBlend.l2}%</span></div>
+                <div class="target-slider-row"><label>L3 ${t('Board VVI', 'बोर्ड VVI')}</label><input type="range" min="0" max="100" step="5" value="${targetBlend.l3}" data-p-blend="l3" /><span>${targetBlend.l3}%</span></div>
+                <div class="target-slider-row"><label>L4 ${t('Hard', 'कठिन')}</label><input type="range" min="0" max="100" step="5" value="${targetBlend.l4}" data-p-blend="l4" /><span>${targetBlend.l4}%</span></div>
+              </div>` : ''}
+
+            <div class="sb-config-grid">
+              <div>
+                <div class="sb-config-lbl">${t('Question Format', 'प्रश्न प्रारूप')}</div>
+                <div class="sb-chip-row">
+                  <button type="button" class="sb-mini-chip ${testBuilderFormat === 'mcq' ? 'active' : ''}" data-p-sb-format="mcq">${t('MCQs Only', 'केवल MCQ')}</button>
+                  <button type="button" class="sb-mini-chip ${testBuilderFormat === 'mcq_ar' ? 'active' : ''}" data-p-sb-format="mcq_ar">${t('MCQs + A-R', 'MCQ + A-R')}</button>
+                  <button type="button" class="sb-mini-chip ${testBuilderFormat === 'full_subj' ? 'active' : ''}" data-p-sb-format="full_subj">${t('Full + 2M/5M', 'पूर्ण + 2M/5M')}</button>
+                </div>
+              </div>
+              <div>
+                <div class="sb-config-lbl">${t('Grading Mode', 'मूल्यांकन मोड')}</div>
+                <div class="sb-chip-row">
+                  <button type="button" class="sb-mini-chip ${testBuilderGrading === 'instant' ? 'active' : ''}" data-p-sb-grading="instant">⚡ ${t('Instant Feedback', 'तुरंत उत्तर')}</button>
+                  <button type="button" class="sb-mini-chip ${testBuilderGrading === 'exam' ? 'active' : ''}" data-p-sb-grading="exam">📋 ${t('Exam Simulation', 'परीक्षा मोड')}</button>
+                </div>
+              </div>
+              <div>
+                <div class="sb-config-lbl">${t('Question Count', 'प्रश्नों की संख्या')}</div>
+                <div class="sb-chip-row">
+                  ${[10, 20, 35, 50, 70].map(g => `<button type="button" class="sb-mini-chip ${targetDailyGoal === g ? 'active' : ''}" data-p-target-goal="${g}">${g} Q</button>`).join('')}
+                </div>
+              </div>
+              <div>
+                <div class="sb-config-lbl">${t('Timer', 'समय सीमा')}</div>
+                <div class="sb-chip-row">
+                  <button type="button" class="sb-mini-chip ${testBuilderTimer === 'auto' ? 'active' : ''}" data-p-sb-timer="auto">${t('Auto Pace', 'ऑटो')}</button>
+                  <button type="button" class="sb-mini-chip ${testBuilderTimer === 'custom_15' ? 'active' : ''}" data-p-sb-timer="custom_15">15m</button>
+                  <button type="button" class="sb-mini-chip ${testBuilderTimer === 'custom_30' ? 'active' : ''}" data-p-sb-timer="custom_30">30m</button>
+                  <button type="button" class="sb-mini-chip ${testBuilderTimer === 'custom_60' ? 'active' : ''}" data-p-sb-timer="custom_60">60m</button>
+                  <button type="button" class="sb-mini-chip ${testBuilderTimer === 'untimed' ? 'active' : ''}" data-p-sb-timer="untimed">∞ ${t('Untimed', 'असीमित')}</button>
+                </div>
+              </div>
+            </div>
+
+            <div class="sb-launch-footer">
+              <span class="sb-unseen-badge">✨ ${liveUnseenCount} ${t('unseen questions ready', 'नए प्रश्न तैयार')}</span>
+              <button type="button" class="btn btn-primary sb-start-cta" id="btnPortalLaunchLayeredTarget">🚀 ${t('Start Custom Test', 'कस्टम टेस्ट शुरू करें')}</button>
+            </div>
+          </section>
+
+          <div class="test-mode-grid-2" style="margin-top:10px;">
+            <button type="button" class="test-mode-card primary-mode" id="btnHubLaunchBoard">
+              <div style="display:flex;align-items:center;justify-content:space-between;gap:6px;width:100%;">
+                <span class="test-mode-title">🎯 ${t(`Live ${bp.totalMarks}M Board Exam`, `लाइव ${bp.totalMarks}M बोर्ड परीक्षा`)}</span>
+                ${subBestPct !== null ? `<span class="best-score-badge">🏆 ${subBestPct}%</span>` : ''}
+              </div>
+              <span class="test-mode-sub">3h 15m · ${bp.mcqTotal}→${bp.mcqCap} MCQ · ${bp.shortTotal}→${bp.shortCap} (2M) · ${bp.longTotal}→${bp.longCap} (5M)</span>
+            </button>
+            <button type="button" class="test-mode-card" data-test-hub-panel="series">
+              <span class="test-mode-title">📚 ${t('2018–2027 Official Papers', '2018–2027 मॉडल व बोर्ड पेपर')}</span>
+              <span class="test-mode-sub">${subCatalog.length} ${t('Setup, Model & Sent-Up Sets', 'सेटअप, मॉडल व सेंट-अप सेट्स')} →</span>
+            </button>
           </div>
         `;
 
@@ -10728,31 +11562,26 @@
         `;
 
         const html = `
-          <div class="test-hub-header">
-            <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;width:100%;">
-              <div style="display:flex;align-items:center;gap:10px;min-width:0;flex:1;">
-                <button type="button" class="btn btn-sm" id="btnTestBackSubjects">← ${t('All Subjects', 'सभी विषय')}</button>
-                <div style="min-width:0;">
-                  <div style="font-size:15px;font-weight:800;color:var(--ink);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${esc(isUr ? subjectShortLabel(sub) : `${sub.nameHindi} (${sub.nameEnglish})`)}</div>
-                  <div style="font-size:11.4px;color:var(--muted);">${bp.totalMarks} ${t('Marks', 'अंक')} · 3h 15m · ${bp.mcqTotal}→${bp.mcqCap} MCQ · ${bp.shortTotal}→${bp.shortCap} (2M) · ${bp.longTotal}→${bp.longCap} (5M)</div>
-                </div>
-              </div>
-              ${renderSubHeaderQuickActionsHtml()}
+          <div class="test-hub-compact-hdr">
+            <button type="button" class="th-back-btn" id="btnTestBackSubjects" aria-label="${t('Back', 'वापस')}">‹</button>
+            <div class="th-title-wrap">
+              <div class="th-title-main">${esc(isUr ? subjectShortLabel(sub) : (useEn ? sub.nameEnglish : sub.nameHindi))}</div>
+              <span class="th-mastery-pill">${prog.completedCount}/${prog.totalChapters}${prog.avgAccuracy > 0 ? ` · ${prog.avgAccuracy}%` : ''}</span>
             </div>
-            <button type="button" class="btn btn-sm" id="btnTestHubPrintScope">📄 ${t('Print Selected A4 Paper', 'चयनित A4 पेपर प्रिंट')}</button>
-            <div class="sub-progress-wrap" style="margin-top:4px;">
-              <div class="sub-progress-head">
-                <span>${t('Chapters Completed in Tests', 'टेस्ट में पूर्ण अध्याय')}: ${prog.completedCount} / ${prog.totalChapters}${prog.avgAccuracy > 0 ? ` · ${t('Avg Accuracy', 'औसत सटीकता')}: ${prog.avgAccuracy}%` : ''}</span>
-                <span class="sub-progress-pct">${prog.pct}%</span>
-              </div>
-              <div class="sub-progress-track">
-                <div class="sub-progress-fill ${prog.pct >= 100 ? 'complete' : ''}" style="width:${prog.pct}%;"></div>
-              </div>
-            </div>
+            <button type="button" class="th-print-btn" id="btnTestHubPrintScope" title="${t('Print A4 Paper', 'A4 पेपर प्रिंट')}">🖨</button>
           </div>
 
+          ${resumableSub ? `
+            <div class="th-resume-banner">
+              <div style="min-width:0;flex:1;">
+                <div style="font-size:12px;font-weight:800;color:var(--brand-dark);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">⏸ ${esc(resumableSub.title)}</div>
+                <div style="font-size:11px;color:var(--muted);">${Object.keys(resumableSub.mcqAnswers || {}).length}/${(resumableSub.mcqs || []).length} ${t('answered', 'हल')}${resumableSub.durationMinutes > 0 ? ` · ⏱ ${Math.max(1, Math.ceil((resumableSub.remainingSec || 0) / 60))}m` : ''}</div>
+              </div>
+              <button type="button" class="btn btn-primary btn-sm" id="btnPortalHubResume">▶ ${t('Resume', 'जारी रखें')}</button>
+            </div>` : ''}
+
           <div class="test-panel-seg" role="tablist">
-            <button type="button" class="test-panel-btn ${testHubPanel === 'practice' ? 'active' : ''}" data-test-hub-panel="practice">🎯 ${t('Question Practice & Live Exam', 'प्रश्न अभ्यास व लाइव परीक्षा')}</button>
+            <button type="button" class="test-panel-btn ${testHubPanel === 'practice' ? 'active' : ''}" data-test-hub-panel="practice">🎯 ${t('Smart Practice & Exam', 'स्मार्ट अभ्यास व परीक्षा')}</button>
             <button type="button" class="test-panel-btn ${testHubPanel === 'series' ? 'active' : ''}" data-test-hub-panel="series">📚 ${t('Test Series & Papers', 'टेस्ट सीरीज़ व मॉडल पेपर')}</button>
           </div>
 
@@ -10849,46 +11678,39 @@
             renderTestsView();
           };
         });
+        syncIndeterminateCheckboxesPortal();
         document.querySelectorAll('[data-toggle-hub-unit]').forEach(btn => {
           btn.onclick = function () {
             const uid = this.getAttribute('data-toggle-hub-unit');
             if (testHubExpandedUnits.has(uid)) testHubExpandedUnits.delete(uid);
             else testHubExpandedUnits.add(uid);
-            renderTestsView();
+            rerenderPortalPreservingScroll('.test-scope-scroll');
           };
         });
-        const pruneHubChapterTopics = (cid) => {
-          const topics = getChapterNcertTopicsPortal(testHubSubjectId, cid, null);
-          topics.forEach(tp => {
-            testHubSelectedTopicIds.delete(tp.id);
-            (tp.subTopics || []).forEach(st => testHubSelectedSubTopicIds.delete(st.id));
-          });
-        };
         document.querySelectorAll('.hub-unit-check').forEach(chk => {
           chk.onchange = function () {
             const uid = this.getAttribute('data-hub-unit');
             const sub = subjectSummaryById(testHubSubjectId);
-            const unit = sub && (sub.units || []).find(u => u.id === uid);
-            if (!unit) return;
-            (unit.chapterIds || []).forEach(cid => {
-              if (this.checked) testHubSelectedChapters.add(cid);
-              else {
-                testHubSelectedChapters.delete(cid);
-                pruneHubChapterTopics(cid);
-              }
-            });
-            renderTestsView();
+            if (!sub) return;
+            const toggled = toggleHierarchyNodePortal(testHubSubjectId, sub.units || [], testHubSelectedChapters, testHubSelectedTopicIds, testHubSelectedSubTopicIds, { kind: 'unit', unitId: uid, checked: this.checked });
+            const compacted = compactHierarchyForApplyPortal(testHubSubjectId, toggled.chSet, toggled.tSet, toggled.sSet);
+            testHubSelectedChapters = new Set(compacted.chapters);
+            testHubSelectedTopicIds = compacted.topics;
+            testHubSelectedSubTopicIds = compacted.subTopics;
+            rerenderPortalPreservingScroll('.test-scope-scroll');
           };
         });
         document.querySelectorAll('.hub-ch-check').forEach(chk => {
           chk.onchange = function () {
             const cid = Number(this.value);
-            if (this.checked) testHubSelectedChapters.add(cid);
-            else {
-              testHubSelectedChapters.delete(cid);
-              pruneHubChapterTopics(cid);
-            }
-            renderTestsView();
+            const sub = subjectSummaryById(testHubSubjectId);
+            if (!sub) return;
+            const toggled = toggleHierarchyNodePortal(testHubSubjectId, sub.units || [], testHubSelectedChapters, testHubSelectedTopicIds, testHubSelectedSubTopicIds, { kind: 'chapter', chapterId: cid, checked: this.checked });
+            const compacted = compactHierarchyForApplyPortal(testHubSubjectId, toggled.chSet, toggled.tSet, toggled.sSet);
+            testHubSelectedChapters = new Set(compacted.chapters);
+            testHubSelectedTopicIds = compacted.topics;
+            testHubSelectedSubTopicIds = compacted.subTopics;
+            rerenderPortalPreservingScroll('.test-scope-scroll');
           };
         });
         const selAllBtn = document.getElementById('btnHubSelectAllCh');
@@ -10896,6 +11718,27 @@
           testHubSelectedChapters.clear();
           testHubSelectedTopicIds.clear();
           testHubSelectedSubTopicIds.clear();
+          testHubScopeOpen = false;
+          renderTestsView();
+        };
+        const toggleScopeBtn = document.getElementById('btnPortalToggleScope');
+        if (toggleScopeBtn) toggleScopeBtn.onclick = function () {
+          testHubScopeOpen = !testHubScopeOpen;
+          renderTestsView();
+        };
+        const selEveryBtn = document.getElementById('btnPortalSelectEveryCh');
+        if (selEveryBtn) selEveryBtn.onclick = function () {
+          const sub = subjectSummaryById(testHubSubjectId);
+          if (!sub) return;
+          (sub.chapterSummaries || []).forEach(c => testHubSelectedChapters.add(c.id));
+          renderTestsView();
+        };
+        const resumeBtn = document.getElementById('btnPortalHubResume');
+        if (resumeBtn) resumeBtn.onclick = function () {
+          if (!analytics.resumableTest) return;
+          activeTest = analytics.resumableTest;
+          activeSection = 'A';
+          if (activeTest.practiceMode === 'timed' && activeTest.durationMinutes > 0) startTimer();
           renderTestsView();
         };
         const clearChBtn = document.getElementById('btnHubClearCh');
@@ -10940,21 +11783,45 @@
             renderTestsView();
           };
         });
-        document.querySelectorAll('[data-p-target-mode]').forEach(btn => {
+        document.querySelectorAll('[data-p-sb-preset]').forEach(btn => {
           btn.onclick = function () {
-            targetLayerMode = this.getAttribute('data-p-target-mode') === 'blend' ? 'blend' : 'progressive';
+            const p = this.getAttribute('data-p-sb-preset') || '';
+            testBuilderPreset = (testBuilderPreset === p) ? '' : p;
+            if (testBuilderPreset === 'blitz') { testBuilderTimer = 'custom_15'; targetDailyGoal = 20; }
+            else if (testBuilderPreset === 'board_vvi') { targetLayerMode = 'progressive'; targetActiveLayer = 3; }
             renderTestsView();
           };
         });
-        document.querySelectorAll('[data-p-target-layer]').forEach(btn => {
+        document.querySelectorAll('[data-p-sb-layer]').forEach(btn => {
           btn.onclick = function () {
-            const l = Number(this.getAttribute('data-p-target-layer') || 1);
-            if (l >= 1 && l <= 4) { targetActiveLayer = l; renderTestsView(); }
+            const v = this.getAttribute('data-p-sb-layer') || '1';
+            testBuilderPreset = '';
+            if (v === 'blend') targetLayerMode = 'blend';
+            else { targetLayerMode = 'progressive'; targetActiveLayer = Math.max(1, Math.min(4, Number(v) || 1)); }
+            renderTestsView();
+          };
+        });
+        document.querySelectorAll('[data-p-sb-format]').forEach(btn => {
+          btn.onclick = function () {
+            testBuilderFormat = this.getAttribute('data-p-sb-format') || 'mcq';
+            renderTestsView();
+          };
+        });
+        document.querySelectorAll('[data-p-sb-grading]').forEach(btn => {
+          btn.onclick = function () {
+            testBuilderGrading = this.getAttribute('data-p-sb-grading') === 'exam' ? 'exam' : 'instant';
+            renderTestsView();
+          };
+        });
+        document.querySelectorAll('[data-p-sb-timer]').forEach(btn => {
+          btn.onclick = function () {
+            testBuilderTimer = this.getAttribute('data-p-sb-timer') || 'auto';
+            renderTestsView();
           };
         });
         document.querySelectorAll('[data-p-target-goal]').forEach(btn => {
           btn.onclick = function () {
-            targetDailyGoal = Number(this.getAttribute('data-p-target-goal') || 25);
+            targetDailyGoal = Number(this.getAttribute('data-p-target-goal') || 20);
             try { localStorage.setItem('bseb_daily_target_goal_v1', String(targetDailyGoal)); } catch (_e) {}
             if (window.AndroidBridge && window.AndroidBridge.setDailyTargetGoal) window.AndroidBridge.setDailyTargetGoal(targetDailyGoal);
             renderTestsView();
@@ -10974,14 +11841,58 @@
             const chIds = Array.from(testHubSelectedChapters);
             const pool = gatherSubjectPools(sub.id, chIds, 'board');
             const allMcqs = pool.allMcqs || [];
-            const goal = Math.max(10, Math.min(70, targetDailyGoal || 25));
+            const goal = Math.max(10, Math.min(70, targetDailyGoal || 20));
             const mcqScope = `mcq_${sub.id}`;
+
+            let workingPool = allMcqs;
+            let presetLabel = '';
+            if (testBuilderPreset === 'weak') {
+              const weakChs = new Set();
+              Object.values((quickRev && quickRev.topicStats) || {}).forEach(st => {
+                if (st.subjectId === sub.id && ((st.errors || 0) > 0 || (st.total > 0 && st.correct / st.total < 0.7))) weakChs.add(st.chapterId);
+              });
+              Object.values((analytics && analytics.chapterStats) || {}).forEach(cs => {
+                if (cs.subjectId === sub.id && cs.total > 0 && cs.correct / cs.total < 0.75) weakChs.add(cs.chapterId);
+              });
+              if (weakChs.size > 0) {
+                const wm = allMcqs.filter(m => m.chapterId && weakChs.has(m.chapterId));
+                if (wm.length >= Math.min(8, goal)) workingPool = wm;
+              }
+              presetLabel = t('Weak Topics Fix', 'कमज़ोर टॉपिक सुधार');
+            } else if (testBuilderPreset === 'unseen') {
+              const uo = allMcqs.filter(m => getSeenTsPortal(mcqScope, m.id || String(m.question || '').slice(0, 64)) === 0);
+              if (uo.length > 0) workingPool = uo;
+              presetLabel = t('Unseen Only', 'केवल नए प्रश्न');
+            } else if (testBuilderPreset === 'board_vvi') {
+              const vv = allMcqs.filter(m => classifyMcqLayerPortal(m) === 3 || Boolean(m.year));
+              if (vv.length >= Math.min(10, goal)) workingPool = vv;
+              presetLabel = t('2011–2026 Board VVI', '2011–2026 बोर्ड VVI');
+            } else if (testBuilderPreset === 'blitz') {
+              const re = /\d|unit|si|formula|law|value|ratio|नियम|मात्रक|मान|सूत्र|अभिक्रिया/i;
+              const bl = allMcqs.filter(m => re.test(`${m.question || ''} ${m.questionEn || ''}`));
+              if (bl.length >= Math.min(10, goal)) workingPool = bl;
+              presetLabel = t('15-Min Blitz', '15-मिनट ब्लिट्ज़');
+            }
+
+            if (testBuilderFormat === 'mcq_ar') {
+              const arRe = /assertion|reason|statement|कथन|कारण|अभिकथन|सत्य|असत्य/i;
+              workingPool = workingPool.filter(m => arRe.test(`${m.question || ''} ${m.questionEn || ''}`)).concat(workingPool.filter(m => !arRe.test(`${m.question || ''} ${m.questionEn || ''}`)));
+            }
+
             const byLayer = { 1: [], 2: [], 3: [], 4: [] };
-            allMcqs.forEach(m => { byLayer[classifyMcqLayerPortal(m)].push(m); });
+            workingPool.forEach(m => { byLayer[classifyMcqLayerPortal(m)].push(m); });
             const pickL = (ln, cnt) => cnt <= 0 ? [] : sortByAntiRepetitionPortal(byLayer[ln], mcqScope, m => m.id || String(m.question || '').slice(0, 64), Date.now() + ln * 73).ordered.slice(0, cnt);
             let picked = [];
             let label = '';
-            if (targetLayerMode === 'progressive') {
+            if (presetLabel) {
+              picked = sortByAntiRepetitionPortal(workingPool, mcqScope, m => m.id || String(m.question || '').slice(0, 64), Date.now() + 131).ordered.slice(0, goal);
+              if (picked.length < goal) {
+                const seenIds = new Set(picked.map(m => m.id || m.question));
+                const rest = sortByAntiRepetitionPortal(allMcqs.filter(m => !seenIds.has(m.id || m.question)), mcqScope, m => m.id || String(m.question || '').slice(0, 64), Date.now() + 277).ordered;
+                picked = picked.concat(rest.slice(0, goal - picked.length));
+              }
+              label = presetLabel;
+            } else if (targetLayerMode === 'progressive') {
               label = `L${targetActiveLayer} Target`;
               picked = pickL(targetActiveLayer, goal);
               if (picked.length < goal) {
@@ -10995,7 +11906,7 @@
               const c2 = Math.round((goal * targetBlend.l2) / sum);
               const c3 = Math.round((goal * targetBlend.l3) / sum);
               const c4 = Math.max(0, goal - c1 - c2 - c3);
-              label = `Blend (${targetBlend.l1}/${targetBlend.l2}/${targetBlend.l3}/${targetBlend.l4})`;
+              label = `Smart Blend (${targetBlend.l1}/${targetBlend.l2}/${targetBlend.l3}/${targetBlend.l4})`;
               picked = pickL(1, c1).concat(pickL(2, c2), pickL(3, c3), pickL(4, c4));
               if (picked.length < goal) {
                 const seenIds = new Set(picked.map(m => m.id || m.question));
@@ -11003,21 +11914,36 @@
                 picked = picked.concat(rest.slice(0, goal - picked.length));
               }
             }
+
+            let shorts = [];
+            let longs = [];
+            if (testBuilderFormat === 'full_subj') {
+              shorts = seededShuffle(pool.allShorts || [], Date.now() + 55).slice(0, Math.min(8, (pool.allShorts || []).length));
+              longs = seededShuffle(pool.allLongs || [], Date.now() + 89).slice(0, Math.min(3, (pool.allLongs || []).length));
+            }
+
             recordSeenBatchPortal(mcqScope, picked.map(m => m.id || String(m.question || '').slice(0, 64)));
+            let durMin = Math.max(10, Math.round(picked.length * 1.1) + shorts.length * 3 + longs.length * 7);
+            if (testBuilderTimer === 'custom_15' || testBuilderPreset === 'blitz') durMin = 15;
+            else if (testBuilderTimer === 'custom_30') durMin = 30;
+            else if (testBuilderTimer === 'custom_60') durMin = 60;
+            else if (testBuilderTimer === 'untimed') durMin = 0;
+
+            const pMode = testBuilderGrading === 'exam' ? 'timed' : 'instant';
             activeTest = {
               id: `target-${Date.now()}`,
               subjectId: sub.id,
               subjectHindi: sub.nameHindi,
-              title: `🎯 ${label} · ${sub.nameHindi} (${picked.length} Q)`,
-              durationMinutes: Math.max(15, Math.round(picked.length * 1.1)),
-              remainingSec: Math.max(15, Math.round(picked.length * 1.1)) * 60,
-              practiceMode: 'instant',
+              title: `🎯 ${label} · ${sub.nameHindi} (${picked.length} Q${shorts.length ? ` + ${shorts.length}S/${longs.length}L` : ''})`,
+              durationMinutes: durMin,
+              remainingSec: durMin * 60,
+              practiceMode: pMode,
               mcqChoiceCap: picked.length,
-              shortChoiceCap: 0,
-              longChoiceCap: 0,
+              shortChoiceCap: shorts.length,
+              longChoiceCap: longs.length,
               mcqs: picked,
-              shortQuestions: [],
-              longQuestions: [],
+              shortQuestions: shorts,
+              longQuestions: longs,
               mcqAnswers: {},
               shortDrafts: {},
               shortScores: {},
@@ -11032,26 +11958,7 @@
             activeSection = 'A';
             analytics.resumableTest = activeTest;
             persistAnalytics();
-            renderTestsView();
-          };
-        }
-
-        const launchPractice = document.getElementById('btnHubLaunchPractice');
-        if (launchPractice) {
-          launchPractice.onclick = function () {
-            const sub = subjectSummaryById(testHubSubjectId);
-            if (!sub) return;
-            const chIds = Array.from(testHubSelectedChapters);
-            const topicIds = Array.from(testHubSelectedTopicIds);
-            const subTopicIds = Array.from(testHubSelectedSubTopicIds);
-            const topicSuffix = (topicIds.length + subTopicIds.length) > 0 ? ` · ${topicIds.length + subTopicIds.length} Topics` : '';
-            const title = t('Question Practice — ', 'प्रश्न अभ्यास — ') + sub.nameHindi + (chIds.length ? ` (Ch ${chIds.join(', ')}${topicSuffix})` : ` (Full Syllabus${topicSuffix})`);
-            activeTest = buildQuestionPool(sub.id, chIds, chIds.length ? Math.max(15, chIds.length * 10) : 35, chIds.length ? Math.max(4, chIds.length * 2) : 8, chIds.length ? Math.max(1, chIds.length) : 2, title, 45, false, 'board', 'instant', null, topicIds, subTopicIds);
-            cbtChoiceNotice = '';
-            activeSection = activeTest.mcqs.length ? 'A' : (activeTest.shortQuestions.length ? 'B' : 'C');
-            analytics.resumableTest = activeTest;
-            persistAnalytics();
-            startTimer();
+            if (pMode === 'timed' && durMin > 0) startTimer();
             renderTestsView();
           };
         }
@@ -12562,8 +13469,12 @@
           fai.status = '✓ ' + fai.modelLabel;
           renderFai();
         };
-        window.onOfflineAiModelStatus = function () {
+        window.onOfflineAiModelStatus = function (payload) {
+          refreshPortalAiModelStatusFromBridge(payload);
           renderFai();
+          if (portalOnboardingOpen && portalOnboardingStep === 5) {
+            renderDashboard();
+          }
         };
         window.setPortalFloatingAiEnabled = function (enabled) {
           const next = Boolean(enabled);

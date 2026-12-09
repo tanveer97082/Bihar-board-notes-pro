@@ -40,4 +40,9 @@
     <string name="btn_check_github_updates">📦 App Update Center (APK)</string>
     <string name="btn_download_install_apk">Download &amp; Install APK</string>
     <string name="btn_reset_analytics">Reset Test Analytics &amp; Clear Cache</string>
+    <string name="widget_exam_countdown_label">BSEB 2027 Exam Countdown</string>
+    <string name="widget_exam_countdown_desc">Live BSEB Class 12 Exam 2027 countdown, next exam date &amp; today\'s 3-step target.</string>
+    <string name="focus_shield_tile_label">BSEB Focus Shield</string>
+    <string name="focus_shield_service_label">BSEB Focus Shield (Reels &amp; Shorts Blocker)</string>
+    <string name="focus_shield_accessibility_desc">Blocks distracting Instagram Reels and YouTube Shorts while keeping regular YouTube study videos accessible for BSEB Class 12 preparation.</string>
 </resources>

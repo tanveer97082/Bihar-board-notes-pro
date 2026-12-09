@@ -41,7 +41,8 @@ data class PrintOptimizerState(
     val useHandwrittenFont: Boolean = false,
     val pyqFilterMode: PyqFilterMode = PyqFilterMode.ALL,
     val studyMedium: StudyMedium = StudyMedium.HINDI,
-    val includeExpected2027: Boolean = true
+    val includeExpected2027: Boolean = true,
+    val includeSolvedExamples: Boolean = true
 ) {
     val isLandscape: Boolean
         get() = orientation == PageOrientation.LANDSCAPE

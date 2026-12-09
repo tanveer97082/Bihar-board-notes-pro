@@ -84,6 +84,8 @@ function tokenizeTopicText(raw: string): string[] {
 
 export interface ChapterTopicKeywordBucket {
   chapterId: number;
+  topicIds: Set<string>;
+  subTopicIds: Set<string>;
   keywords: string[];
   phrases: string[];
 }
@@ -104,6 +106,8 @@ export function buildSelectedTopicBuckets(
     const chId = Number(chKey);
     const kws = new Set<string>();
     const phrases: string[] = [];
+    const matchedTopicIds = new Set<string>();
+    const matchedSubTopicIds = new Set<string>();
 
     (topics || []).forEach((t) => {
       const topicSelected = topicSet.has(t.id);
@@ -111,26 +115,33 @@ export function buildSelectedTopicBuckets(
       const selectedSubs = subs.filter((s) => subSet.has(s.id));
 
       if (selectedSubs.length > 0) {
-        // Sub-topics take priority for sharper focus, plus parent topic keywords
+        if (subs.length > 0 && selectedSubs.length === subs.length) {
+          matchedTopicIds.add(t.id);
+        }
         selectedSubs.forEach((s) => {
+          matchedSubTopicIds.add(s.id);
           if (s.titleEn) phrases.push(s.titleEn.toLowerCase());
           if (s.titleHi) phrases.push(s.titleHi.toLowerCase());
           tokenizeTopicText(`${s.titleEn} ${s.titleHi}`).forEach((w) => kws.add(w));
         });
         tokenizeTopicText(`${t.titleEn} ${t.titleHi}`).forEach((w) => kws.add(w));
       } else if (topicSelected) {
+        matchedTopicIds.add(t.id);
         if (t.titleEn) phrases.push(t.titleEn.toLowerCase());
         if (t.titleHi) phrases.push(t.titleHi.toLowerCase());
         tokenizeTopicText(`${t.titleEn} ${t.titleHi}`).forEach((w) => kws.add(w));
         subs.forEach((s) => {
+          matchedSubTopicIds.add(s.id);
           tokenizeTopicText(`${s.titleEn} ${s.titleHi}`).forEach((w) => kws.add(w));
         });
       }
     });
 
-    if (kws.size > 0 || phrases.length > 0) {
+    if (matchedTopicIds.size > 0 || matchedSubTopicIds.size > 0 || kws.size > 0 || phrases.length > 0) {
       buckets.set(chId, {
         chapterId: chId,
+        topicIds: matchedTopicIds,
+        subTopicIds: matchedSubTopicIds,
         keywords: Array.from(kws),
         phrases,
       });
@@ -144,10 +155,10 @@ export function scoreTextForChapterTopics(
   text: string,
   chapterId: number | undefined,
   buckets: Map<number, ChapterTopicKeywordBucket>,
+  itemTopicId?: string,
+  itemSubTopicId?: string,
 ): number {
   if (buckets.size === 0) return 1;
-  const hay = String(text || '').toLowerCase();
-  if (!hay) return 0;
 
   const targetBuckets: ChapterTopicKeywordBucket[] = [];
   if (chapterId !== undefined && buckets.has(chapterId)) {
@@ -155,9 +166,24 @@ export function scoreTextForChapterTopics(
   } else if (chapterId === undefined) {
     buckets.forEach((b) => targetBuckets.push(b));
   } else {
-    // Chapter has no topic restriction selected (meaning the entire chapter is allowed if chapter itself is selected)
+    // Chapter has no topic restriction selected (full chapter selected)
     return 1;
   }
+
+  // Exact taxonomy ID matching takes strict precedence over fuzzy keyword matching
+  const cleanSubId = String(itemSubTopicId || '').trim();
+  const cleanTopId = String(itemTopicId || '').trim();
+  if (cleanSubId || cleanTopId) {
+    for (const b of targetBuckets) {
+      if (cleanSubId && b.subTopicIds.has(cleanSubId)) return 200;
+      if (cleanTopId && b.topicIds.has(cleanTopId)) return 150;
+    }
+    // Item is explicitly tagged with a different sub-topic/topic in this chapter -> strictly exclude
+    if (chapterId !== undefined) return 0;
+  }
+
+  const hay = String(text || '').toLowerCase();
+  if (!hay) return 0;
 
   let best = 0;
   for (const b of targetBuckets) {
@@ -173,6 +199,15 @@ export function scoreTextForChapterTopics(
   return best;
 }
 
+function readItemTaxonomyIds(item: unknown): { topicId?: string; subTopicId?: string } {
+  if (!item || typeof item !== 'object') return {};
+  const rec = item as Record<string, unknown>;
+  return {
+    topicId: typeof rec.topicId === 'string' ? rec.topicId : undefined,
+    subTopicId: typeof rec.subTopicId === 'string' ? rec.subTopicId : undefined,
+  };
+}
+
 export function filterItemsByTopicScope<T>(
   items: T[],
   getText: (item: T) => string,
@@ -186,11 +221,14 @@ export function filterItemsByTopicScope<T>(
   const buckets = buildSelectedTopicBuckets(taxonomy, subjectId, selectedTopicIds, selectedSubTopicIds);
   if (buckets.size === 0) return items;
 
-  const scored = items.map((item, idx) => ({
-    item,
-    idx,
-    score: scoreTextForChapterTopics(getText(item), getChapterId(item), buckets),
-  }));
+  const scored = items.map((item, idx) => {
+    const ids = readItemTaxonomyIds(item);
+    return {
+      item,
+      idx,
+      score: scoreTextForChapterTopics(getText(item), getChapterId(item), buckets, ids.topicId, ids.subTopicId),
+    };
+  });
 
   const matched = scored.filter((s) => s.score > 0).sort((a, b) => b.score - a.score || a.idx - b.idx);
   if (matched.length > 0 && matched.length >= minFallback) {
@@ -219,7 +257,8 @@ export function prioritizeItemsByTopicScope<T>(
   const others: T[] = [];
 
   items.forEach((item) => {
-    const score = scoreTextForChapterTopics(getText(item), getChapterId(item), buckets);
+    const ids = readItemTaxonomyIds(item);
+    const score = scoreTextForChapterTopics(getText(item), getChapterId(item), buckets, ids.topicId, ids.subTopicId);
     if (score > 0) matchedScored.push({ item, score });
     else others.push(item);
   });
@@ -228,6 +267,339 @@ export function prioritizeItemsByTopicScope<T>(
   return {
     matched: matchedScored.map((m) => m.item),
     others,
+  };
+}
+
+export interface HierarchyDraftSelection {
+  selectedChapterIds: number[];
+  selectedTopicIds: string[];
+  selectedSubTopicIds: string[];
+}
+
+export interface NodeCheckState {
+  checked: boolean;
+  indeterminate: boolean;
+  selectedCount: number;
+  totalCount: number;
+}
+
+export interface TreeSelectionStateMap {
+  units: Map<string, NodeCheckState>;
+  chapters: Map<number, NodeCheckState>;
+  topics: Map<string, NodeCheckState>;
+  subTopics: Set<string>;
+}
+
+/**
+ * Materializes full-chapter selections into explicit topic & sub-topic IDs for UI editing
+ * so expanding any checked Unit/Chapter shows every child checkbox accurately checked.
+ */
+export function expandHierarchyDraftSelection(
+  taxonomy: TopicTaxonomyMap | null | undefined,
+  subjectId: string,
+  chapterIds: Iterable<number>,
+  topicIds: Iterable<string>,
+  subTopicIds: Iterable<string>,
+): HierarchyDraftSelection {
+  const chSet = new Set<number>(Array.from(chapterIds).map(Number).filter((n) => n > 0));
+  const tSet = new Set<string>(topicIds);
+  const sSet = new Set<string>(subTopicIds);
+
+  // Ensure any selected topic/sub-topic includes its parent chapter
+  const subMap = taxonomy?.[subjectId] || {};
+  Object.entries(subMap).forEach(([chKey, topics]) => {
+    const cid = Number(chKey);
+    const chTopics = topics || [];
+    const hasExplicitChild = chTopics.some(
+      (t) => tSet.has(t.id) || (t.subTopics || []).some((st) => sSet.has(st.id)),
+    );
+    if (hasExplicitChild) {
+      chSet.add(cid);
+      // Expand any fully-checked parent topic to include its sub-topics
+      chTopics.forEach((t) => {
+        const subs = t.subTopics || [];
+        if (subs.length > 0) {
+          const pickedSubs = subs.filter((st) => sSet.has(st.id)).length;
+          if (tSet.has(t.id) && pickedSubs === 0) {
+            subs.forEach((st) => sSet.add(st.id));
+          } else if (pickedSubs === subs.length) {
+            tSet.add(t.id);
+          } else if (pickedSubs > 0) {
+            tSet.delete(t.id);
+          }
+        }
+      });
+    } else if (chSet.has(cid)) {
+      // Chapter selected with no specific children => materialize all topics & sub-topics
+      chTopics.forEach((t) => {
+        tSet.add(t.id);
+        (t.subTopics || []).forEach((st) => sSet.add(st.id));
+      });
+    }
+  });
+
+  return {
+    selectedChapterIds: Array.from(chSet).sort((a, b) => a - b),
+    selectedTopicIds: Array.from(tSet),
+    selectedSubTopicIds: Array.from(sSet),
+  };
+}
+
+/**
+ * Computes checked + indeterminate state for every Unit, Chapter, Topic, and Sub-Topic.
+ */
+export function computeTreeSelectionStates(
+  taxonomy: TopicTaxonomyMap | null | undefined,
+  subjectId: string,
+  units: UnitLikeForCounts[],
+  selectedChapterIds: Iterable<number>,
+  selectedTopicIds: Iterable<string>,
+  selectedSubTopicIds: Iterable<string>,
+): TreeSelectionStateMap {
+  const chSet = new Set<number>(selectedChapterIds);
+  const tSet = new Set<string>(selectedTopicIds);
+  const sSet = new Set<string>(selectedSubTopicIds);
+
+  const unitStates = new Map<string, NodeCheckState>();
+  const chapterStates = new Map<number, NodeCheckState>();
+  const topicStates = new Map<string, NodeCheckState>();
+
+  const allChapterIds = new Set<number>();
+  units.forEach((u) => u.chapterIds.forEach((cid) => allChapterIds.add(cid)));
+  chSet.forEach((cid) => allChapterIds.add(cid));
+
+  allChapterIds.forEach((cid) => {
+    const chTopics = getChapterNcertTopics(taxonomy, subjectId, cid);
+    if (chTopics.length === 0) {
+      const isCh = chSet.has(cid);
+      chapterStates.set(cid, { checked: isCh, indeterminate: false, selectedCount: isCh ? 1 : 0, totalCount: 1 });
+      return;
+    }
+
+    const hasExplicitChildInCh = chTopics.some(
+      (t) => tSet.has(t.id) || (t.subTopics || []).some((st) => sSet.has(st.id)),
+    );
+    const fullChapterFallback = chSet.has(cid) && !hasExplicitChildInCh;
+
+    let chSelLeaves = 0;
+    let chTotalLeaves = 0;
+
+    chTopics.forEach((t) => {
+      const subs = t.subTopics || [];
+      if (subs.length > 0) {
+        const pickedSubs = fullChapterFallback
+          ? subs.length
+          : subs.filter((st) => sSet.has(st.id) || (tSet.has(t.id) && !subs.some((x) => sSet.has(x.id)))).length;
+        const checked = pickedSubs === subs.length;
+        const indeterminate = pickedSubs > 0 && pickedSubs < subs.length;
+        topicStates.set(t.id, { checked, indeterminate, selectedCount: pickedSubs, totalCount: subs.length });
+        chSelLeaves += pickedSubs;
+        chTotalLeaves += subs.length;
+      } else {
+        const checked = fullChapterFallback || tSet.has(t.id);
+        topicStates.set(t.id, { checked, indeterminate: false, selectedCount: checked ? 1 : 0, totalCount: 1 });
+        chSelLeaves += checked ? 1 : 0;
+        chTotalLeaves += 1;
+      }
+    });
+
+    const chChecked = chTotalLeaves > 0 && chSelLeaves === chTotalLeaves;
+    const chIndeterminate = chSelLeaves > 0 && chSelLeaves < chTotalLeaves;
+    chapterStates.set(cid, {
+      checked: chChecked,
+      indeterminate: chIndeterminate,
+      selectedCount: chSelLeaves,
+      totalCount: chTotalLeaves,
+    });
+  });
+
+  units.forEach((u) => {
+    const cids = u.chapterIds || [];
+    let fullCount = 0;
+    let anyActive = false;
+    cids.forEach((cid) => {
+      const st = chapterStates.get(cid);
+      if (st?.checked) {
+        fullCount++;
+        anyActive = true;
+      } else if (st?.indeterminate) {
+        anyActive = true;
+      }
+    });
+    const checked = cids.length > 0 && fullCount === cids.length;
+    const indeterminate = anyActive && !checked;
+    unitStates.set(u.id, {
+      checked,
+      indeterminate,
+      selectedCount: fullCount,
+      totalCount: cids.length,
+    });
+  });
+
+  return {
+    units: unitStates,
+    chapters: chapterStates,
+    topics: topicStates,
+    subTopics: sSet,
+  };
+}
+
+/**
+ * Bidirectional parent-child toggle for Unit, Chapter, Topic, or Sub-Topic.
+ */
+export function toggleHierarchyNodeSelection(
+  taxonomy: TopicTaxonomyMap | null | undefined,
+  subjectId: string,
+  units: UnitLikeForCounts[],
+  current: HierarchyDraftSelection,
+  action:
+    | { kind: 'unit'; unitId: string; checked: boolean }
+    | { kind: 'chapter'; chapterId: number; checked: boolean }
+    | { kind: 'topic'; chapterId: number; topicId: string; checked: boolean }
+    | { kind: 'subtopic'; chapterId: number; topicId: string; subTopicId: string; checked: boolean },
+): HierarchyDraftSelection {
+  const expanded = expandHierarchyDraftSelection(
+    taxonomy,
+    subjectId,
+    current.selectedChapterIds,
+    current.selectedTopicIds,
+    current.selectedSubTopicIds,
+  );
+  const chSet = new Set<number>(expanded.selectedChapterIds);
+  const tSet = new Set<string>(expanded.selectedTopicIds);
+  const sSet = new Set<string>(expanded.selectedSubTopicIds);
+
+  const setChapterAll = (cid: number, on: boolean) => {
+    const chTopics = getChapterNcertTopics(taxonomy, subjectId, cid);
+    if (on) {
+      chSet.add(cid);
+      chTopics.forEach((t) => {
+        tSet.add(t.id);
+        (t.subTopics || []).forEach((st) => sSet.add(st.id));
+      });
+    } else {
+      chSet.delete(cid);
+      chTopics.forEach((t) => {
+        tSet.delete(t.id);
+        (t.subTopics || []).forEach((st) => sSet.delete(st.id));
+      });
+    }
+  };
+
+  const syncChapterParent = (cid: number) => {
+    const chTopics = getChapterNcertTopics(taxonomy, subjectId, cid);
+    const anySelected = chTopics.some(
+      (t) => tSet.has(t.id) || (t.subTopics || []).some((st) => sSet.has(st.id)),
+    );
+    if (anySelected) chSet.add(cid);
+    else chSet.delete(cid);
+  };
+
+  if (action.kind === 'unit') {
+    const unit = units.find((u) => u.id === action.unitId);
+    if (unit) {
+      unit.chapterIds.forEach((cid) => setChapterAll(cid, action.checked));
+    }
+  } else if (action.kind === 'chapter') {
+    setChapterAll(action.chapterId, action.checked);
+  } else if (action.kind === 'topic') {
+    const chTopics = getChapterNcertTopics(taxonomy, subjectId, action.chapterId);
+    const topicObj = chTopics.find((t) => t.id === action.topicId);
+    if (action.checked) {
+      tSet.add(action.topicId);
+      (topicObj?.subTopics || []).forEach((st) => sSet.add(st.id));
+    } else {
+      tSet.delete(action.topicId);
+      (topicObj?.subTopics || []).forEach((st) => sSet.delete(st.id));
+    }
+    syncChapterParent(action.chapterId);
+  } else if (action.kind === 'subtopic') {
+    const chTopics = getChapterNcertTopics(taxonomy, subjectId, action.chapterId);
+    const topicObj = chTopics.find((t) => t.id === action.topicId);
+    const subs = topicObj?.subTopics || [];
+    if (action.checked) {
+      sSet.add(action.subTopicId);
+      if (subs.length > 0 && subs.every((st) => sSet.has(st.id))) {
+        tSet.add(action.topicId);
+      }
+    } else {
+      sSet.delete(action.subTopicId);
+      tSet.delete(action.topicId);
+    }
+    syncChapterParent(action.chapterId);
+  }
+
+  return {
+    selectedChapterIds: Array.from(chSet).sort((a, b) => a - b),
+    selectedTopicIds: Array.from(tSet),
+    selectedSubTopicIds: Array.from(sSet),
+  };
+}
+
+/**
+ * Compacts draft selection when clicking Apply:
+ * chapters where 100% of topics/sub-topics are selected omit redundant topic/sub-topic filters
+ * so full chapters pass 100% of items while partially-selected chapters filter strictly to chosen topics/sub-topics.
+ */
+export function compactHierarchySelectionForApply(
+  taxonomy: TopicTaxonomyMap | null | undefined,
+  subjectId: string,
+  draft: HierarchyDraftSelection,
+): HierarchyDraftSelection {
+  const expanded = expandHierarchyDraftSelection(
+    taxonomy,
+    subjectId,
+    draft.selectedChapterIds,
+    draft.selectedTopicIds,
+    draft.selectedSubTopicIds,
+  );
+  const chSet = new Set<number>(expanded.selectedChapterIds);
+  const tSet = new Set<string>(expanded.selectedTopicIds);
+  const sSet = new Set<string>(expanded.selectedSubTopicIds);
+
+  const outTopics = new Set<string>();
+  const outSubTopics = new Set<string>();
+
+  chSet.forEach((cid) => {
+    const chTopics = getChapterNcertTopics(taxonomy, subjectId, cid);
+    if (chTopics.length === 0) return;
+
+    let selLeaves = 0;
+    let totalLeaves = 0;
+    chTopics.forEach((t) => {
+      const subs = t.subTopics || [];
+      if (subs.length > 0) {
+        totalLeaves += subs.length;
+        selLeaves += subs.filter((st) => sSet.has(st.id)).length;
+      } else {
+        totalLeaves += 1;
+        selLeaves += tSet.has(t.id) ? 1 : 0;
+      }
+    });
+
+    // If chapter is only partially selected, emit its exact topic/sub-topic restrictions
+    if (selLeaves > 0 && selLeaves < totalLeaves) {
+      chTopics.forEach((t) => {
+        const subs = t.subTopics || [];
+        if (subs.length > 0) {
+          const pickedSubs = subs.filter((st) => sSet.has(st.id));
+          if (pickedSubs.length === subs.length) {
+            outTopics.add(t.id);
+            pickedSubs.forEach((st) => outSubTopics.add(st.id));
+          } else {
+            pickedSubs.forEach((st) => outSubTopics.add(st.id));
+          }
+        } else if (tSet.has(t.id)) {
+          outTopics.add(t.id);
+        }
+      });
+    }
+  });
+
+  return {
+    selectedChapterIds: Array.from(chSet).sort((a, b) => a - b),
+    selectedTopicIds: Array.from(outTopics),
+    selectedSubTopicIds: Array.from(outSubTopics),
   };
 }
 

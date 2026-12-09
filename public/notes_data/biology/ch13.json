@@ -139,80 +139,119 @@
   "mcqs": [
     {
       "id": "ch13-m1",
+      "chapterId": 13,
+      "chapterTitle": "अध्याय 13",
+      "chapterTitleEn": "Chapter 13",
+      "topicId": "biology-13-t1",
+      "subTopicId": "biology-13-t1-s2",
+      "topicCode": "13.1.2",
+      "layer": 2,
+      "level": "L2",
+      "difficulty": "ncert",
+      "source": "ncert",
       "year": "BSEB 2011, 2016, 2020, 2024",
       "question": "ठंडी जलवायु के स्तनधारियों के कान व पाद ऊष्मा हानि रोकने हेतु छोटे होते हैं — इसे क्या कहते हैं?",
+      "questionEn": "Mammals from colder climates have shorter ears and limbs to minimise heat loss — this is called:",
       "options": [
         "गाउसे का नियम",
         "ऐलन का नियम (Allen’s Rule)",
         "हम्बोल्ट नियम",
         "लिंडमान का 10% नियम"
       ],
-      "correctIndex": 1,
-      "explanation": "ऐलन के नियम के अनुसार ठंडे प्रदेश के स्तनधारियों में पृष्ठीय क्षेत्रफल घटाकर ऊष्मा बचाने हेतु कान व पाद छोटे होते हैं।",
-      "questionEn": "Mammals from colder climates have shorter ears and limbs to minimise heat loss — this is called:",
       "optionsEn": [
         "Gause's Principle",
         "Allen's Rule",
         "Humboldt's Law",
         "Lindeman's 10% Law"
       ],
-      "explanationEn": "According to Allen's Rule, mammals in colder regions have shorter ears and limbs to reduce surface area and conserve heat.",
-      "variants": []
+      "correctIndex": 1,
+      "explanation": "ऐलन के नियम के अनुसार ठंडे प्रदेश के स्तनधारियों में पृष्ठीय क्षेत्रफल घटाकर ऊष्मा बचाने हेतु कान व पाद छोटे होते हैं।",
+      "explanationEn": "According to Allen's Rule, mammals in colder regions have shorter ears and limbs to reduce surface area and conserve heat."
     },
     {
       "id": "ch13-m2",
+      "chapterId": 13,
+      "chapterTitle": "अध्याय 13",
+      "chapterTitleEn": "Chapter 13",
+      "topicId": "biology-13-t2",
+      "subTopicId": "biology-13-t2-s3",
+      "topicCode": "13.2.3",
+      "layer": 2,
+      "level": "L2",
+      "difficulty": "ncert",
+      "source": "ncert",
       "year": "BSEB 2012, 2017, 2021, 2025",
       "question": "आम की शाखा पर उगने वाला ऑर्किड तथा चरते हुए पशुओं के साथ बगुला किस पारस्परिक क्रिया का उदाहरण है?",
-      "variants": [
-        {
-          "question": "सहभोजिता (Commensalism) में दोनों जातियों के बीच संबंध का संकेत क्या होता है?",
-          "year": "BSEB 2015, 2019, 2023"
-        }
-      ],
+      "questionEn": "An orchid growing on a mango branch and cattle egrets with grazing cattle are examples of which interaction?",
       "options": [
         "परजीविता (+, −)",
         "सहभोजिता (+, 0)",
         "सहोपकारिता (+, +)",
         "अंतरजातीय स्पर्धा (−, −)"
       ],
-      "correctIndex": 1,
-      "explanation": "सहभोजिता (+, 0) में एक जाति (ऑर्किड/बगुला) को लाभ होता है जबकि दूसरी (आम/पशु) को न लाभ न हानि।",
-      "questionEn": "An orchid growing on a mango branch and cattle egrets with grazing cattle are examples of which interaction?",
       "optionsEn": [
         "Parasitism (+, −)",
         "Commensalism (+, 0)",
         "Mutualism (+, +)",
         "Interspecific Competition (−, −)"
       ],
+      "correctIndex": 1,
+      "explanation": "सहभोजिता (+, 0) में एक जाति (ऑर्किड/बगुला) को लाभ होता है जबकि दूसरी (आम/पशु) को न लाभ न हानि।",
       "explanationEn": "In commensalism (+, 0), one species (orchid/egret) benefits while the other (mango/cattle) is neither harmed nor benefited."
     },
     {
       "id": "ch13-m3",
+      "chapterId": 13,
+      "chapterTitle": "अध्याय 13",
+      "chapterTitleEn": "Chapter 13",
+      "topicId": "biology-13-t1",
+      "subTopicId": "biology-13-t1-s2",
+      "topicCode": "13.1.2",
+      "layer": 2,
+      "level": "L2",
+      "difficulty": "ncert",
+      "source": "ncert",
       "year": "BSEB 2013, 2018, 2022, 2025",
       "question": "लाइकेन (कवक + शैवाल) तथा माइकोराइजा (कवक + उच्च पादप जड़ें) किसके उदाहरण हैं?",
+      "questionEn": "Lichens (fungi + algae) and Mycorrhiza (fungi + roots of higher plants) are examples of:",
       "options": [
         "सहोपकारिता / Mutualism (+, +)",
         "परभक्षण (+, −)",
         "असहभोजिता (−, 0)",
         "स्पर्धा (−, −)"
       ],
-      "correctIndex": 0,
-      "explanation": "सहोपकारिता (+, +) में दोनों सहभागी जातियों को परस्पर लाभ होता है।",
-      "questionEn": "Lichens (fungi + algae) and Mycorrhiza (fungi + roots of higher plants) are examples of:",
       "optionsEn": [
         "Mutualism (+, +)",
         "Predation (+, −)",
         "Amensalism (−, 0)",
         "Competition (−, −)"
       ],
-      "explanationEn": "In Mutualism (+, +), both interacting species derive mutual benefits.",
-      "variants": []
+      "correctIndex": 0,
+      "explanation": "सहोपकारिता (+, +) में दोनों सहभागी जातियों को परस्पर लाभ होता है।",
+      "explanationEn": "In Mutualism (+, +), both interacting species derive mutual benefits."
     },
     {
       "id": "ch13-m4",
+      "chapterId": 13,
+      "chapterTitle": "अध्याय 13",
+      "chapterTitleEn": "Chapter 13",
+      "topicId": "biology-13-t2",
+      "subTopicId": "biology-13-t2-s2",
+      "topicCode": "13.2.2",
+      "layer": 2,
+      "level": "L2",
+      "difficulty": "ncert",
+      "source": "ncert",
       "year": "BSEB 2012, 2016, 2020, 2023, 2026",
       "question": "संभार तंत्र वृद्धि (Logistic Growth — S-आकार) का वर्हुल्स्ट-पर्ल समीकरण कौन-सा है?",
+      "questionEn": "Which is the Verhulst-Pearl equation for Logistic Growth (S-shaped curve)?",
       "options": [
+        "dN/dt = rN",
+        "dN/dt = rN[(K − N)/K]",
+        "Nₜ = N₀ + B − D",
+        "log S = log C + Z log A"
+      ],
+      "optionsEn": [
         "dN/dt = rN",
         "dN/dt = rN[(K − N)/K]",
         "Nₜ = N₀ + B − D",
@@ -220,155 +259,207 @@
       ],
       "correctIndex": 1,
       "explanation": "सीमित संसाधनों में पोषण क्षमता (K) के अंतर्गत संभार तंत्र वृद्धि सिग्मॉइड (S) वक्र देती है।",
-      "questionEn": "Which is the Verhulst-Pearl equation for Logistic Growth (S-shaped curve)?",
-      "optionsEn": [
-        "dN/dt = rN",
-        "dN/dt = rN[(K − N)/K]",
-        "Nₜ = N₀ + B − D",
-        "log S = log C + Z log A"
-      ],
-      "explanationEn": "Under limited resources with carrying capacity (K), logistic growth produces a sigmoid (S-shaped) curve.",
-      "variants": []
+      "explanationEn": "Under limited resources with carrying capacity (K), logistic growth produces a sigmoid (S-shaped) curve."
     },
     {
       "id": "ch13-m5",
+      "chapterId": 13,
+      "chapterTitle": "अध्याय 13",
+      "chapterTitleEn": "Chapter 13",
+      "topicId": "biology-13-t2",
+      "subTopicId": "biology-13-t2-s3",
+      "topicCode": "13.2.3",
+      "layer": 2,
+      "level": "L2",
+      "difficulty": "ncert",
+      "source": "ncert",
       "year": "BSEB 2014, 2018, 2021, 2024",
       "question": "कोयल द्वारा कौए के घोंसले में अण्डे देना किस प्रकार की परजीविता का उदाहरण है?",
+      "questionEn": "Laying of eggs by a Cuckoo (Koel) in a Crow's nest is an example of which type of parasitism?",
       "options": [
         "बाह्य परजीविता",
         "अंतः परजीविता",
         "अण्ड परजीविता (Brood Parasitism)",
         "सहभोजिता"
       ],
-      "correctIndex": 2,
-      "explanation": "कोयल के अण्डे रंग व आकार में कौए के अण्डों से मिलते-जुलते हैं और कौआ उन्हें सेता है।",
-      "questionEn": "Laying of eggs by a Cuckoo (Koel) in a Crow's nest is an example of which type of parasitism?",
       "optionsEn": [
         "Ectoparasitism",
         "Endoparasitism",
         "Brood Parasitism",
         "Commensalism"
       ],
-      "explanationEn": "Cuckoo eggs resemble crow eggs in size and colour, deceiving the crow into incubating them.",
-      "variants": []
+      "correctIndex": 2,
+      "explanation": "कोयल के अण्डे रंग व आकार में कौए के अण्डों से मिलते-जुलते हैं और कौआ उन्हें सेता है।",
+      "explanationEn": "Cuckoo eggs resemble crow eggs in size and colour, deceiving the crow into incubating them."
     },
     {
       "id": "ch13-m6",
+      "chapterId": 13,
+      "chapterTitle": "अध्याय 13",
+      "chapterTitleEn": "Chapter 13",
+      "topicId": "biology-13-t1",
+      "subTopicId": "biology-13-t1-s2",
+      "topicCode": "13.1.2",
+      "layer": 2,
+      "level": "L2",
+      "difficulty": "ncert",
+      "source": "ncert",
       "year": "BSEB 2013, 2017, 2022, 2025",
       "question": "अधिक ऊँचाई पर जाने पर होने वाली तुंगता बीमारी (Altitude Sickness) से शरीर कैसे अनुकूलन करता है?",
+      "questionEn": "How does the human body acclimatise to Altitude Sickness at high altitudes?",
       "options": [
         "RBC उत्पादन बढ़ाकर, हीमोग्लोबिन बंधन क्षमता घटाकर व श्वसन दर बढ़ाकर",
         "RBC घटाकर",
         "हृदय गति बंद कर",
         "जल पीना बंद कर"
       ],
-      "correctIndex": 0,
-      "explanation": "कम O₂ दाब की भरपाई हेतु शरीर अधिक RBC बनाता है और श्वसन दर बढ़ाता है।",
-      "questionEn": "How does the human body acclimatise to Altitude Sickness at high altitudes?",
       "optionsEn": [
         "By increasing RBC production, decreasing haemoglobin binding affinity, and increasing breathing rate",
         "By decreasing RBC count",
         "By stopping heartbeat",
         "By stopping water intake"
       ],
-      "explanationEn": "To compensate for low O₂ availability, the body produces more RBCs and increases breathing rate.",
-      "variants": []
+      "correctIndex": 0,
+      "explanation": "कम O₂ दाब की भरपाई हेतु शरीर अधिक RBC बनाता है और श्वसन दर बढ़ाता है।",
+      "explanationEn": "To compensate for low O₂ availability, the body produces more RBCs and increases breathing rate."
     },
     {
       "id": "ch13-m7",
+      "chapterId": 13,
+      "chapterTitle": "अध्याय 13",
+      "chapterTitleEn": "Chapter 13",
+      "topicId": "biology-13-t1",
+      "subTopicId": "biology-13-t1-s2",
+      "topicCode": "13.1.2",
+      "layer": 2,
+      "level": "L2",
+      "difficulty": "ncert",
+      "source": "ncert",
       "year": "BSEB 2015, 2019, 2023",
       "question": "नागफनी (Opuntia) में प्रकाश संश्लेषण किसके द्वारा होता है?",
+      "questionEn": "In Opuntia (prickly pear), photosynthesis is carried out by:",
       "options": [
         "पत्तियों द्वारा",
         "चपटे हरे तने (पर्णाभ स्तंभ / Phylloclade) द्वारा",
         "जड़ों द्वारा",
         "पुष्प द्वारा"
       ],
-      "correctIndex": 1,
-      "explanation": "मरुद्भिद नागफनी में पत्तियाँ वाष्पोत्सर्जन रोकने हेतु काँटों में बदल जाती हैं और चपटा हरा तना प्रकाश संश्लेषण करता है।",
-      "questionEn": "In Opuntia (prickly pear), photosynthesis is carried out by:",
       "optionsEn": [
         "Leaves",
         "Flattened green stem (Phylloclade)",
         "Roots",
         "Flowers"
       ],
-      "explanationEn": "In desert Opuntia, leaves modify into spines to prevent transpiration and flattened green stems perform photosynthesis.",
-      "variants": []
+      "correctIndex": 1,
+      "explanation": "मरुद्भिद नागफनी में पत्तियाँ वाष्पोत्सर्जन रोकने हेतु काँटों में बदल जाती हैं और चपटा हरा तना प्रकाश संश्लेषण करता है।",
+      "explanationEn": "In desert Opuntia, leaves modify into spines to prevent transpiration and flattened green stems perform photosynthesis."
     },
     {
       "id": "ch13-m8",
+      "chapterId": 13,
+      "chapterTitle": "अध्याय 13",
+      "chapterTitleEn": "Chapter 13",
+      "topicId": "biology-13-t2",
+      "subTopicId": "biology-13-t2-s1",
+      "topicCode": "13.2.1",
+      "layer": 2,
+      "level": "L2",
+      "difficulty": "ncert",
+      "source": "ncert",
       "year": "BSEB 2014, 2019, 2024, 2026",
       "question": "समष्टि घनत्व को बढ़ाने वाले दो प्रमुख प्रक्रम कौन से हैं?",
+      "questionEn": "Which two basic processes increase population density?",
       "options": [
         "जन्मदर (B) एवं आप्रवासन (I)",
         "मृत्युदर (D) एवं उत्प्रवासन (E)",
         "केवल मृत्युदर",
         "स्पर्धा एवं परभक्षण"
       ],
-      "correctIndex": 0,
-      "explanation": "Nₜ₊₁ = Nₜ + [(B + I) − (D + E)] — जन्मदर व आप्रवासन समष्टि बढ़ाते हैं जबकि मृत्युदर व उत्प्रवासन घटाते हैं।",
-      "questionEn": "Which two basic processes increase population density?",
       "optionsEn": [
         "Natality (B) and Immigration (I)",
         "Mortality (D) and Emigration (E)",
         "Mortality only",
         "Competition and Predation"
       ],
-      "explanationEn": "Nₜ₊₁ = Nₜ + [(B + I) − (D + E)] — Natality and Immigration add to density while Mortality and Emigration reduce it.",
-      "variants": []
+      "correctIndex": 0,
+      "explanation": "Nₜ₊₁ = Nₜ + [(B + I) − (D + E)] — जन्मदर व आप्रवासन समष्टि बढ़ाते हैं जबकि मृत्युदर व उत्प्रवासन घटाते हैं।",
+      "explanationEn": "Nₜ₊₁ = Nₜ + [(B + I) − (D + E)] — Natality and Immigration add to density while Mortality and Emigration reduce it."
     },
     {
       "id": "ch13-m9",
+      "chapterId": 13,
+      "chapterTitle": "अध्याय 13",
+      "chapterTitleEn": "Chapter 13",
+      "topicId": "biology-13-t1",
+      "subTopicId": "biology-13-t1-s1",
+      "topicCode": "13.1.1",
+      "layer": 2,
+      "level": "L2",
+      "difficulty": "ncert",
+      "source": "ncert",
       "year": "BSEB 2012, 2016, 2021, 2025",
       "question": "भारतीय पारिस्थितिकी के जनक (Father of Indian Ecology) तथा पारिस्थितिकी शब्द (1869) के प्रतिपादक क्रमशः कौन हैं?",
-      "variants": [
-        {
-          "question": "पारिस्थितिकी (Ecology) शब्द सर्वप्रथम किस वैज्ञानिक ने दिया?",
-          "year": "BSEB 2015, 2019, 2023"
-        }
-      ],
+      "questionEn": "Who are the Father of Indian Ecology and the scientist who coined the term Ecology (1869) respectively?",
       "options": [
         "प्रो. रामदेव मिश्रा तथा अर्न्स्ट हेकल (Ernst Haeckel)",
         "एडवर्ड विल्सन तथा लिंडमान",
         "मेंडल तथा डार्विन",
         "टैन्सले तथा हम्बोल्ट"
       ],
-      "correctIndex": 0,
-      "explanation": "प्रोफेसर रामदेव मिश्रा भारतीय पारिस्थितिकी के जनक हैं तथा अर्न्स्ट हेकल ने 1869 में Ecology शब्द व परिभाषा दी।",
-      "questionEn": "Who are the Father of Indian Ecology and the scientist who coined the term Ecology (1869) respectively?",
       "optionsEn": [
         "Prof. Ramdeo Misra and Ernst Haeckel",
         "Edward Wilson and Lindeman",
         "Mendel and Darwin",
         "Tansley and Humboldt"
       ],
+      "correctIndex": 0,
+      "explanation": "प्रोफेसर रामदेव मिश्रा भारतीय पारिस्थितिकी के जनक हैं तथा अर्न्स्ट हेकल ने 1869 में Ecology शब्द व परिभाषा दी।",
       "explanationEn": "Prof. Ramdeo Misra is the Father of Indian Ecology and Ernst Haeckel coined and defined Ecology in 1869."
     },
     {
       "id": "ch13-m10",
+      "chapterId": 13,
+      "chapterTitle": "अध्याय 13",
+      "chapterTitleEn": "Chapter 13",
+      "topicId": "biology-13-t1",
+      "subTopicId": "biology-13-t1-s2",
+      "topicCode": "13.1.2",
+      "layer": 2,
+      "level": "L2",
+      "difficulty": "ncert",
+      "source": "ncert",
       "year": "BSEB 2013, 2018, 2022, 2026",
       "question": "यदि एक तालाब में पिछले वर्ष 20 कमल के पौधे थे और जनन द्वारा 8 नए पौधे बने (कुल 28), तो कमल की जन्मदर क्या होगी?",
+      "questionEn": "If there were 20 lotus plants in a pond last year and 8 new plants were added through reproduction (total 28), what is the birth rate?",
       "options": [
         "0.4 संतति प्रति कमल प्रति वर्ष",
         "0.8 संतति प्रति कमल प्रति वर्ष",
         "2.5 संतति प्रति कमल प्रति वर्ष",
         "0.2 संतति प्रति कमल प्रति वर्ष"
       ],
-      "correctIndex": 0,
-      "explanation": "जन्मदर = नए जन्म / प्रारंभिक संख्या = 8 / 20 = 0.4 संतति प्रति कमल प्रति वर्ष (NCERT मानक उदाहरण)।",
-      "questionEn": "If there were 20 lotus plants in a pond last year and 8 new plants were added through reproduction (total 28), what is the birth rate?",
       "optionsEn": [
         "0.4 offspring per lotus per year",
         "0.8 offspring per lotus per year",
         "2.5 offspring per lotus per year",
         "0.2 offspring per lotus per year"
       ],
-      "explanationEn": "Birth rate = New births / Initial count = 8 / 20 = 0.4 offspring per lotus per year (standard NCERT example).",
-      "variants": []
+      "correctIndex": 0,
+      "explanation": "जन्मदर = नए जन्म / प्रारंभिक संख्या = 8 / 20 = 0.4 संतति प्रति कमल प्रति वर्ष (NCERT मानक उदाहरण)।",
+      "explanationEn": "Birth rate = New births / Initial count = 8 / 20 = 0.4 offspring per lotus per year (standard NCERT example)."
     },
     {
       "id": "ch13-m11",
+      "chapterId": 13,
+      "chapterTitle": "अध्याय 13",
+      "chapterTitleEn": "Chapter 13",
+      "topicId": "biology-13-t1",
+      "subTopicId": "biology-13-t1-s2",
+      "topicCode": "13.1.2",
+      "layer": 2,
+      "level": "L2",
+      "difficulty": "ncert",
+      "source": "ncert",
+      "year": "BSEB 2021",
       "question": "उत्तरी अमेरिका के मरुस्थल में कंगारू चूहा बिना पानी पिए अपनी जल आवश्यकता कैसे पूरी करता है?",
       "questionEn": "How does the Kangaroo Rat in North American deserts meet its water requirements without drinking water?",
       "options": [
@@ -385,12 +476,21 @@
       ],
       "correctIndex": 0,
       "explanation": "कंगारू चूहा आंतरिक वसा के ऑक्सीकरण से जल प्राप्त करता है व अत्यधिक सांद्र मूत्र उत्सर्जित करता है।",
-      "explanationEn": "Kangaroo rat obtains water via internal fat oxidation and excretes highly concentrated urine.",
-      "year": "BSEB 2021",
-      "variants": []
+      "explanationEn": "Kangaroo rat obtains water via internal fat oxidation and excretes highly concentrated urine."
     },
     {
       "id": "ch13-m12",
+      "chapterId": 13,
+      "chapterTitle": "अध्याय 13",
+      "chapterTitleEn": "Chapter 13",
+      "topicId": "biology-13-t1",
+      "subTopicId": "biology-13-t1-s1",
+      "topicCode": "13.1.1",
+      "layer": 2,
+      "level": "L2",
+      "difficulty": "ncert",
+      "source": "ncert",
+      "year": "BSEB 2023",
       "question": "साइबेरिया से आने वाले प्रवासी पक्षी प्रतिवर्ष शीतकाल में भारत के किस राष्ट्रीय उद्यान में आते हैं?",
       "questionEn": "Migratory birds from Siberia arrive every winter at which Indian National Park?",
       "options": [
@@ -407,12 +507,21 @@
       ],
       "correctIndex": 0,
       "explanation": "प्रत्येक शीत ऋतु में केवलादेव राष्ट्रीय उद्यान (भरतपुर) हजारों प्रवासी साइबेरियाई पक्षियों की मेजबानी करता है।",
-      "explanationEn": "Every winter, Keoladeo National Park (Bharatpur, Rajasthan) hosts thousands of migratory birds from Siberia.",
-      "year": "BSEB 2023",
-      "variants": []
+      "explanationEn": "Every winter, Keoladeo National Park (Bharatpur, Rajasthan) hosts thousands of migratory birds from Siberia."
     },
     {
       "id": "ch13-m13",
+      "chapterId": 13,
+      "chapterTitle": "अध्याय 13",
+      "chapterTitleEn": "Chapter 13",
+      "topicId": "biology-13-t2",
+      "subTopicId": "biology-13-t2-s1",
+      "topicCode": "13.2.1",
+      "layer": 2,
+      "level": "L2",
+      "difficulty": "ncert",
+      "source": "ncert",
+      "year": "BSEB 2025",
       "question": "घटती हुई मानव समष्टि (Declining Population) का आयु पिरामिड किस आकार का होता है?",
       "questionEn": "What is the shape of the Age Pyramid of a Declining human population?",
       "options": [
@@ -429,9 +538,7 @@
       ],
       "correctIndex": 2,
       "explanation": "घटती समष्टि में जनन-पूर्व (बच्चों) की संख्या कम होने से आधार संकीर्ण व आकार कलशनुमा होता है।",
-      "explanationEn": "In a declining population, fewer pre-reproductive individuals produce a narrow base and urn-shaped pyramid.",
-      "year": "BSEB 2025",
-      "variants": []
+      "explanationEn": "In a declining population, fewer pre-reproductive individuals produce a narrow base and urn-shaped pyramid."
     }
   ],
   "shortQuestions": [
@@ -666,6 +773,17 @@
     "mcqs": [
       {
         "id": "ch13-e1",
+        "chapterId": 13,
+        "chapterTitle": "अध्याय 13",
+        "chapterTitleEn": "Chapter 13",
+        "topicId": "biology-13-t1",
+        "subTopicId": "biology-13-t1-s1",
+        "topicCode": "13.1.1",
+        "layer": 2,
+        "level": "L2",
+        "difficulty": "ncert",
+        "source": "ncert",
+        "year": "Expected 2027",
         "question": "कैलोट्रोपिस (मदार/आक) पौधे को मवेशी व बकरियाँ क्यों नहीं चरतीं?",
         "questionEn": "Why do cattle and goats never browse on the Calotropis weed?",
         "options": [
@@ -682,12 +800,21 @@
         ],
         "correctIndex": 1,
         "explanation": "कैलोट्रोपिस अत्यधिक विषैला कार्डियक ग्लाइकोसाइड बनाता है जो इसे शाकाहारियों से बचाता है।",
-        "explanationEn": "Calotropis produces highly poisonous cardiac glycosides as chemical defence against herbivores.",
-        "year": "Expected 2027",
-        "variants": []
+        "explanationEn": "Calotropis produces highly poisonous cardiac glycosides as chemical defence against herbivores."
       },
       {
         "id": "ch13-e2",
+        "chapterId": 13,
+        "chapterTitle": "अध्याय 13",
+        "chapterTitleEn": "Chapter 13",
+        "topicId": "biology-13-t2",
+        "subTopicId": "biology-13-t2-s1",
+        "topicCode": "13.2.1",
+        "layer": 2,
+        "level": "L2",
+        "difficulty": "ncert",
+        "source": "ncert",
+        "year": "Expected 2027",
         "question": "यदि किसी समष्टि के लिए जन्मदर (B) = 25, आप्रवासन (I) = 5, मृत्युदर (D) = 15, उत्प्रवासन (E) = 5 हो, तो समष्टि में शुद्ध परिवर्तन होगा:",
         "questionEn": "If a population has B = 25, I = 5, D = 15, and E = 5, the net change in population size will be:",
         "options": [
@@ -704,9 +831,7 @@
         ],
         "correctIndex": 0,
         "explanation": "परिवर्तन = (B + I) − (D + E) = (25 + 5) − (15 + 5) = 30 − 20 = +10।",
-        "explanationEn": "Change = (B + I) − (D + E) = (25 + 5) − (15 + 5) = 30 − 20 = +10.",
-        "year": "Expected 2027",
-        "variants": []
+        "explanationEn": "Change = (B + I) − (D + E) = (25 + 5) − (15 + 5) = 30 − 20 = +10."
       }
     ],
     "shortQuestions": [

@@ -393,7 +393,323 @@ export const CURATED_NCERT_DIAGRAMS: DiagramQuizEntry[] = [
       <text x="300" y="142" text-anchor="middle" font-size="11.5" font-weight="600" fill="#dc2626">e⁻ Flow: Zn → Cu</text>
     </svg>`,
   },
+  {
+    id: 'cur_bio_flower',
+    subjectId: 'biology',
+    chapterId: 2,
+    title: 'आवृतबीजी पुष्प की अनुदैर्ध्य काट (L.S. of Flower)',
+    titleEn: 'L.S. of a Typical Angiosperm Flower',
+    caption: 'NCERT Biology Ch 2 · Fig 2.1',
+    curated: true,
+    svgRaw: `<svg viewBox="0 0 600 270" xmlns="http://www.w3.org/2000/svg">
+      <rect width="600" height="270" fill="#f8fafc" rx="10"/>
+      <text x="300" y="22" text-anchor="middle" font-size="13" font-weight="700" fill="#0f4c5c">L.S. of a Typical Angiosperm Flower</text>
+      <!-- Thalamus & Pedicel -->
+      <rect x="292" y="218" width="16" height="36" fill="#15803d" rx="4"/>
+      <ellipse cx="300" cy="212" rx="46" ry="16" fill="#86efac" stroke="#15803d" stroke-width="2"/>
+      <!-- Sepals -->
+      <path d="M256,210 Q218,200 202,226 Q236,226 266,220 Z" fill="#4ade80" stroke="#166534" stroke-width="1.6"/>
+      <path d="M344,210 Q382,200 398,226 Q364,226 334,220 Z" fill="#4ade80" stroke="#166534" stroke-width="1.6"/>
+      <!-- Petals -->
+      <path d="M268,202 Q180,150 205,72 Q256,105 280,192 Z" fill="#fbcfe8" stroke="#be185d" stroke-width="1.8"/>
+      <path d="M332,202 Q420,150 395,72 Q344,105 320,192 Z" fill="#fbcfe8" stroke="#be185d" stroke-width="1.8"/>
+      <!-- Carpel: Ovary, Style, Stigma -->
+      <ellipse cx="300" cy="182" rx="28" ry="26" fill="#fef08a" stroke="#a16207" stroke-width="2"/>
+      <circle cx="300" cy="182" r="10" fill="#fde047" stroke="#b45309" stroke-width="1.5"/>
+      <rect x="293" y="88" width="14" height="72" fill="#fef08a" stroke="#a16207" stroke-width="1.8"/>
+      <ellipse cx="300" cy="82" rx="20" ry="9" fill="#facc15" stroke="#a16207" stroke-width="1.8"/>
+      <!-- Stamens: Filaments & Anthers -->
+      <line x1="274" y1="196" x2="248" y2="106" stroke="#b45309" stroke-width="2.5"/>
+      <ellipse cx="246" cy="98" rx="11" ry="14" fill="#fb923c" stroke="#9a3412" stroke-width="1.8"/>
+      <line x1="326" y1="196" x2="352" y2="106" stroke="#b45309" stroke-width="2.5"/>
+      <ellipse cx="354" cy="98" rx="11" ry="14" fill="#fb923c" stroke="#9a3412" stroke-width="1.8"/>
+      <!-- Labels -->
+      <line x1="300" y1="73" x2="300" y2="48" stroke="#334155" stroke-width="1.2"/>
+      <text x="300" y="44" text-anchor="middle" font-size="12" font-weight="600" fill="#0f172a">Stigma (Pollen Landing)</text>
+      <line x1="235" y1="98" x2="156" y2="80" stroke="#334155" stroke-width="1.2"/>
+      <text x="48" y="84" font-size="12" font-weight="600" fill="#9a3412">Anther (Pollen Sacs)</text>
+      <line x1="365" y1="98" x2="438" y2="82" stroke="#334155" stroke-width="1.2"/>
+      <text x="444" y="86" font-size="12" font-weight="600" fill="#be185d">Petal (Corolla)</text>
+      <line x1="262" y1="150" x2="160" y2="146" stroke="#334155" stroke-width="1.2"/>
+      <text x="58" y="150" font-size="12" font-weight="600" fill="#0f172a">Filament (Stamen)</text>
+      <line x1="328" y1="182" x2="438" y2="176" stroke="#334155" stroke-width="1.2"/>
+      <text x="444" y="180" font-size="12" font-weight="600" fill="#854d0e">Ovary &amp; Ovule</text>
+      <line x1="382" y1="224" x2="438" y2="232" stroke="#334155" stroke-width="1.2"/>
+      <text x="444" y="236" font-size="12" font-weight="600" fill="#166534">Sepal (Calyx)</text>
+    </svg>`,
+  },
+  {
+    id: 'cur_math_3d_vector',
+    subjectId: 'maths',
+    chapterId: 10,
+    title: '3D सदिश एवं दिक-कोज्याएँ (3D Vector & Direction Cosines)',
+    titleEn: '3D Position Vector & Direction Cosines (l, m, n)',
+    caption: 'NCERT Maths Ch 10 · Fig 10.6',
+    curated: true,
+    svgRaw: `<svg viewBox="0 0 600 265" xmlns="http://www.w3.org/2000/svg">
+      <rect width="600" height="265" fill="#f8fafc" rx="10"/>
+      <text x="300" y="22" text-anchor="middle" font-size="13" font-weight="700" fill="#0f4c5c">3D Position Vector r = xi + yj + zk (l² + m² + n² = 1)</text>
+      <!-- 3D Coordinate Axes -->
+      <line x1="220" y1="195" x2="470" y2="195" stroke="#334155" stroke-width="2"/>
+      <line x1="220" y1="195" x2="220" y2="48" stroke="#334155" stroke-width="2"/>
+      <line x1="220" y1="195" x2="115" y2="245" stroke="#334155" stroke-width="2"/>
+      <!-- Dashed projection box -->
+      <line x1="375" y1="90" x2="375" y2="195" stroke="#94a3b8" stroke-width="1.4" stroke-dasharray="4 3"/>
+      <line x1="375" y1="90" x2="220" y2="90" stroke="#94a3b8" stroke-width="1.4" stroke-dasharray="4 3"/>
+      <!-- Position Vector OP -->
+      <line x1="220" y1="195" x2="375" y2="90" stroke="#0f766e" stroke-width="3.2"/>
+      <circle cx="375" cy="90" r="6" fill="#dc2626"/>
+      <circle cx="220" cy="195" r="5" fill="#0f172a"/>
+      <!-- Angle arcs -->
+      <path d="M258,195 A38,38 0 0,0 250,174" fill="none" stroke="#2563eb" stroke-width="2"/>
+      <path d="M220,158 A37,37 0 0,1 250,174" fill="none" stroke="#d97706" stroke-width="2"/>
+      <!-- Labels -->
+      <text x="390" y="84" font-size="12" font-weight="600" fill="#dc2626">Point P(x, y, z)</text>
+      <text x="278" y="130" font-size="12" font-weight="600" fill="#0f766e">Position Vector |r|</text>
+      <text x="274" y="184" font-size="12" font-weight="600" fill="#2563eb">Direction Angle α (cos α = l)</text>
+      <text x="90" y="128" font-size="12" font-weight="600" fill="#d97706">Direction Angle β (cos β = m)</text>
+      <text x="435" y="216" font-size="12" font-weight="600" fill="#0f172a">X-Axis (î)</text>
+      <text x="150" y="64" font-size="12" font-weight="600" fill="#0f172a">Y-Axis (ĵ)</text>
+    </svg>`,
+  },
+  {
+    id: 'cur_math_lpp',
+    subjectId: 'maths',
+    chapterId: 12,
+    title: 'रैखिक प्रोग्रामन सुसंगत क्षेत्र (LPP Feasible Region)',
+    titleEn: 'Linear Programming Feasible Region & Corner Points',
+    caption: 'NCERT Maths Ch 12 · Fig 12.1',
+    curated: true,
+    svgRaw: `<svg viewBox="0 0 600 265" xmlns="http://www.w3.org/2000/svg">
+      <rect width="600" height="265" fill="#f8fafc" rx="10"/>
+      <text x="300" y="22" text-anchor="middle" font-size="13" font-weight="700" fill="#0f4c5c">Linear Programming (LPP): Maximize Z = ax + by</text>
+      <!-- Axes -->
+      <line x1="110" y1="225" x2="500" y2="225" stroke="#0f172a" stroke-width="2"/>
+      <line x1="110" y1="225" x2="110" y2="45" stroke="#0f172a" stroke-width="2"/>
+      <!-- Feasible Polygon -->
+      <polygon points="110,225 110,115 240,145 340,225" fill="#d1fae5" stroke="#047857" stroke-width="2.2"/>
+      <!-- Constraint Lines -->
+      <line x1="110" y1="70" x2="430" y2="225" stroke="#2563eb" stroke-width="2" stroke-dasharray="5 3"/>
+      <line x1="110" y1="115" x2="470" y2="200" stroke="#dc2626" stroke-width="2" stroke-dasharray="5 3"/>
+      <!-- Corner Dots -->
+      <circle cx="110" cy="115" r="5.5" fill="#0f766e"/>
+      <circle cx="240" cy="145" r="6.5" fill="#dc2626"/>
+      <circle cx="340" cy="225" r="5.5" fill="#0f766e"/>
+      <!-- Labels -->
+      <text x="195" y="195" text-anchor="middle" font-size="12" font-weight="700" fill="#065f46">Feasible Region</text>
+      <text x="262" y="134" font-size="12" font-weight="600" fill="#dc2626">Optimal Corner Point B</text>
+      <text x="25" y="118" font-size="12" font-weight="600" fill="#0f766e">Corner A(0, y)</text>
+      <text x="352" y="246" font-size="12" font-weight="600" fill="#0f766e">Corner C(x, 0)</text>
+      <text x="368" y="156" font-size="12" font-weight="600" fill="#2563eb">Constraint Line L1</text>
+      <text x="20" y="246" font-size="12" font-weight="600" fill="#334155">Non-Negative (x,y ≥ 0)</text>
+    </svg>`,
+  },
 ];
+
+export interface DiagramPartNote {
+  title: string;
+  fn: string;
+  examTip: string;
+}
+
+const DIAGRAM_PART_NOTES: Array<{ match: RegExp; en: { fn: string; tip: string }; hi: { fn: string; tip: string } }> = [
+  {
+    match: /acrosome/i,
+    en: { fn: 'Cap-like anterior structure of sperm head filled with hydrolytic enzymes (hyaluronidase, acrosin) that dissolve egg membranes during fertilization.', tip: 'BSEB VVI: Acrosome is formed from Golgi apparatus.' },
+    hi: { fn: 'शुक्राणु के शीर्ष पर टोपी जैसी संरचना जिसमें जल-अपघटनी एंजाइम (हायल्यूरोनिडेज़) होते हैं जो निषेचन के समय अंडाणु झिल्ली को घोलते हैं।', tip: 'BSEB VVI: एक्रोसोम का निर्माण गॉल्जीकाय से होता है।' },
+  },
+  {
+    match: /haploid nucleus|nucleus/i,
+    en: { fn: 'Elongated haploid nucleus (n = 23 chromosomes) carrying paternal genetic material (DNA) to fuse with the ovum nucleus.', tip: 'Contains 22 autosomes + X or Y sex chromosome.' },
+    hi: { fn: 'अगुणित केंद्रक (n = 23 गुणसूत्र) जो पैतृक आनुवंशिक पदार्थ (DNA) को अंडाणु तक पहुँचाता है।', tip: 'इसमें 22 अलिंगसूत्र + X या Y लिंग गुणसूत्र होता है।' },
+  },
+  {
+    match: /neck|centriole/i,
+    en: { fn: 'Short region connecting head to middle piece; contains proximal centriole (needed for first cleavage of zygote) and distal centriole (forms axial filament).', tip: 'Proximal centriole initiates zygote cleavage.' },
+    hi: { fn: 'शीर्ष व मध्य भाग को जोड़ने वाला छोटा भाग; समीपस्थ तारककेंद्र युग्मनज के प्रथम विदलन में सहायक है।', tip: 'दूरस्थ तारककेंद्र अक्षीय तंतु (axial filament) बनाता है।' },
+  },
+  {
+    match: /middle piece|mitochondria/i,
+    en: { fn: 'Contains spirally coiled mitochondria (Nebenkern) that generate ATP energy required for vigorous tail movement.', tip: 'Called the powerhouse of the sperm.' },
+    hi: { fn: 'इसमें सर्पिलाकार माइटोकॉन्ड्रिया होते हैं जो पूँछ की गति के लिए ATP ऊर्जा उत्पन्न करते हैं।', tip: 'इसे शुक्राणु का ऊर्जा-गृह कहा जाता है।' },
+  },
+  {
+    match: /energy for motility|motility/i,
+    en: { fn: 'ATP produced by middle-piece mitochondria powers swimming of sperm through the female reproductive tract to reach the ampulla.', tip: 'Essential for fertilization inside the Fallopian tube.' },
+    hi: { fn: 'मध्य भाग के माइटोकॉन्ड्रिया द्वारा निर्मित ATP शुक्राणु को अंडवाहिनी तक तैरने की ऊर्जा देता है।', tip: 'निषेचन हेतु गतिशीलता के लिए अनिवार्य।' },
+  },
+  {
+    match: /tail|flagellum/i,
+    en: { fn: 'Long whip-like axial filament covered by plasma membrane that propels the sperm forward in a fluid medium.', tip: 'Shows 9 + 2 microtubular arrangement.' },
+    hi: { fn: 'लंबी चाबुक जैसी संरचना जो तरल माध्यम में शुक्राणु को आगे की ओर धकेलती है।', tip: 'इसमें 9 + 2 सूक्ष्मनलिका व्यवस्था होती है।' },
+  },
+  {
+    match: /antipodal/i,
+    en: { fn: 'Three haploid cells located at the chalazal end of the mature embryo sac; provide nourishment and degenerate after fertilization.', tip: 'Part of the 7-celled, 8-nucleate Polygonum type embryo sac.' },
+    hi: { fn: 'निभाग सिरे पर स्थित तीन अगुणित कोशिकाएँ जो भ्रूणकोष को पोषण देती हैं व निषेचन के बाद नष्ट हो जाती हैं।', tip: '7-कोशिकीय, 8-केंद्रकीय भ्रूणकोष का प्रमुख भाग।' },
+  },
+  {
+    match: /chalazal/i,
+    en: { fn: 'Basal pole of the ovule opposite to the micropyle where integuments originate and antipodal cells sit.', tip: 'Opposite to Micropylar end.' },
+    hi: { fn: 'बीजांड का आधारीय सिरा (बीजांडद्वार के विपरीत) जहाँ प्रतिव्यासांत कोशिकाएँ स्थित होती हैं।', tip: 'बीजांडद्वार सिरे के ठीक विपरीत।' },
+  },
+  {
+    match: /polar nuclei/i,
+    en: { fn: 'Two haploid nuclei in the large central cell that fuse with the second male gamete (Triple Fusion) to form triploid Primary Endosperm Nucleus (3n).', tip: 'BSEB VVI: Triple fusion → 3n Endosperm.' },
+    hi: { fn: 'केंद्रीय कोशिका के दो अगुणित केंद्रक जो द्वितीय नर युग्मक से मिलकर त्रिगुणित (3n) भ्रूणपोष केंद्रक (त्रिसंलयन) बनाते हैं।', tip: 'BSEB VVI: त्रिसंलयन → 3n भ्रूणपोष।' },
+  },
+  {
+    match: /central cell/i,
+    en: { fn: 'Largest cell of the embryo sac containing two polar nuclei; becomes Primary Endosperm Cell (PEC) after triple fusion.', tip: 'Develops into nutritive endosperm.' },
+    hi: { fn: 'भ्रूणकोष की सबसे बड़ी कोशिका जिसमें 2 ध्रुवीय केंद्रक होते हैं; त्रिसंलयन के बाद भ्रूणपोष बनाती है।', tip: 'भ्रूण को पोषण देने वाला ऊतक बनता है।' },
+  },
+  {
+    match: /egg cell|female gamete/i,
+    en: { fn: 'Haploid female gamete at the micropylar end that fuses with one male gamete (Syngamy) to form a diploid zygote (2n).', tip: 'Egg + 2 Synergids = Egg Apparatus.' },
+    hi: { fn: 'बीजांडद्वारी सिरे पर स्थित अगुणित मादा युग्मक जो नर युग्मक से संलयन (युग्मक संलयन) कर द्विगुणित युग्मनज (2n) बनाती है।', tip: 'अंड कोशिका + 2 सहायक कोशिकाएँ = अंड समुच्चय।' },
+  },
+  {
+    match: /synergid/i,
+    en: { fn: 'Two specialized cells flanking the egg cell; secrete chemotropic signals and house the filiform apparatus.', tip: 'One synergid degenerates as pollen tube enters.' },
+    hi: { fn: 'अंड कोशिका के दोनों ओर स्थित दो सहायक कोशिकाएँ जिनमें तंतुरूप समुच्चय होता है।', tip: 'परागनलिका के प्रवेश में सहायता करती हैं।' },
+  },
+  {
+    match: /filiform/i,
+    en: { fn: 'Finger-like thickenings in synergids that chemically guide the entry of the pollen tube into the embryo sac.', tip: 'BSEB 2M VVI: Guides pollen tube entry.' },
+    hi: { fn: 'सहायक कोशिकाओं में अंगुली समान उभार जो परागनलिका को भ्रूणकोष में प्रवेश का मार्ग दिखाते हैं।', tip: 'BSEB 2M VVI: परागनलिका का मार्गदर्शन।' },
+  },
+  {
+    match: /micropylar/i,
+    en: { fn: 'Small opening at the tip of the ovule where integuments are absent; allows entry of the pollen tube.', tip: 'Houses the Egg Apparatus.' },
+    hi: { fn: 'बीजांड का सूक्ष्म छिद्र सिरा जहाँ अध्यावरण नहीं होता; यहीं से परागनलिका प्रवेश करती है।', tip: 'यहाँ अंड समुच्चय स्थित होता है।' },
+  },
+  {
+    match: /helicase/i,
+    en: { fn: 'Unwinds the parental double-stranded DNA helix by breaking hydrogen bonds between complementary base pairs.', tip: 'Creates the Y-shaped replication fork.' },
+    hi: { fn: 'पूरक क्षार युग्मों के बीच हाइड्रोजन बंध तोड़कर पैतृक DNA द्विकुंडली को खोलने वाला एंजाइम।', tip: 'Y-आकार का प्रतिकृति द्विशाख बनाता है।' },
+  },
+  {
+    match: /continuous|leading/i,
+    en: { fn: 'Synthesized continuously in the 5′ → 3′ direction by DNA Polymerase III on the 3′ → 5′ template strand.', tip: 'Requires only a single RNA primer.' },
+    hi: { fn: '3′ → 5′ टेम्पलेट रज्जुक पर DNA पॉलीमरेज़ द्वारा 5′ → 3′ दिशा में सतत रूप से निर्मित रज्जुक।', tip: 'केवल एक RNA प्राइमर की आवश्यकता।' },
+  },
+  {
+    match: /okazaki/i,
+    en: { fn: 'Short discontinuous DNA fragments synthesized in 5′ → 3′ direction on the lagging (5′ → 3′) template strand.', tip: 'Later joined by DNA Ligase.' },
+    hi: { fn: 'पश्चगामी रज्जुक पर असतत रूप से बनने वाले छोटे DNA खंड (5′ → 3′ दिशा में)।', tip: 'इन्हें DNA लाइगेज़ एंजाइम जोड़ता है।' },
+  },
+  {
+    match: /ligase/i,
+    en: { fn: 'Molecular glue enzyme that forms phosphodiester bonds to join Okazaki fragments into a continuous DNA strand.', tip: 'Also used in Recombinant DNA technology.' },
+    hi: { fn: 'फॉस्फोडाइएस्टर बंध बनाकर ओकाज़ाकी खंडों को जोड़ने वाला एंजाइम (आणविक गोंद)।', tip: 'पुनर्योगज DNA तकनीक में भी प्रयुक्त।' },
+  },
+  {
+    match: /stigma/i,
+    en: { fn: 'Receptive sticky platform at the tip of the pistil where pollen grains land and germinate.', tip: 'Controls pollen-pistil compatibility.' },
+    hi: { fn: 'स्त्रीकेसर का शीर्ष चिपचिपा भाग जहाँ परागकण उतरते व अंकुरित होते हैं।', tip: 'पराग-स्त्रीकेसर संकर्षण का स्थल।' },
+  },
+  {
+    match: /anther/i,
+    en: { fn: 'Bilobed, dithecous fertile part of the stamen containing four microsporangia that produce pollen grains.', tip: 'Tapetum nourishes developing pollen.' },
+    hi: { fn: 'पुंकेसर का द्विपालित भाग जिसमें लघुबीजाणुधानियाँ परागकण उत्पन्न करती हैं।', tip: 'टैपीटम परागकणों को पोषण देता है।' },
+  },
+  {
+    match: /ovary|ovule/i,
+    en: { fn: 'Swollen basal part of carpel enclosing ovules; post-fertilization, ovary becomes fruit and ovules become seeds.', tip: 'BSEB VVI: Ovary → Fruit, Ovule → Seed.' },
+    hi: { fn: 'अंडप का फूला हुआ आधारीय भाग जिसमें बीजांड होते हैं; निषेचन के बाद अंडाशय फल व बीजांड बीज बनते हैं।', tip: 'BSEB VVI: अंडाशय → फल, बीजांड → बीज।' },
+  },
+  {
+    match: /depletion/i,
+    en: { fn: 'Charge-carrier-free region at the p-n junction containing immobile donor (+) and acceptor (−) ions; creates barrier potential (~0.7 V for Si).', tip: 'Narrows in forward bias, widens in reverse bias.' },
+    hi: { fn: 'p-n संधि पर मुक्त आवेश वाहकों से रहित क्षेत्र जिसमें अचल आयन होते हैं; Si हेतु रोधिका विभव ~0.7 V।', tip: 'अग्र अभिनति में पतली, पश्च अभिनति में चौड़ी होती है।' },
+  },
+  {
+    match: /p-region|n-region/i,
+    en: { fn: 'Doped semiconductor region: p-type has majority holes (trivalent dopant), n-type has majority free electrons (pentavalent dopant).', tip: 'Majority carriers diffuse across the junction.' },
+    hi: { fn: 'अपमिश्रित अर्धचालक क्षेत्र: p-प्रकार में बहुसंख्यक कोटर (होल), n-प्रकार में बहुसंख्यक मुक्त इलेक्ट्रॉन होते हैं।', tip: 'विसरण धारा बहुसंख्यक वाहकों से होती है।' },
+  },
+  {
+    match: /barrier field/i,
+    en: { fn: 'Internal electric field directed from n-side to p-side inside the depletion layer that opposes further majority diffusion.', tip: 'Direction: n → p.' },
+    hi: { fn: 'अवक्षय परत के भीतर n से p की ओर निर्देशित आंतरिक विद्युत क्षेत्र जो विसरण का विरोध करता है।', tip: 'दिशा: n → p।' },
+  },
+  {
+    match: /angle of prism|deviation|incident|emergent|refracted/i,
+    en: { fn: 'Follows prism relation A + δ = i + e; at minimum deviation (δm), i = e and μ = sin((A + δm)/2) / sin(A/2).', tip: 'BSEB 5M VVI: Prism Formula derivation.' },
+    hi: { fn: 'प्रिज्म संबंध A + δ = i + e; न्यूनतम विचलन पर i = e तथा μ = sin((A + δm)/2) / sin(A/2)।', tip: 'BSEB 5M VVI: प्रिज्म सूत्र का निगमन।' },
+  },
+  {
+    match: /soft iron core|concave|phosphor-bronze|copper coil|scale/i,
+    en: { fn: 'Together produce a uniform radial magnetic field so torque τ = NIAB stays constant and deflection φ ∝ I (linear scale).', tip: 'Current sensitivity Is = NAB / k.' },
+    hi: { fn: 'अवतल ध्रुव व नर्म लोहे का क्रोड त्रिज्यीय चुंबकीय क्षेत्र बनाते हैं जिससे बल-आघूर्ण τ = NIAB और विक्षेप φ ∝ I रहता है।', tip: 'धारा सुग्राहिता Is = NAB / k।' },
+  },
+  {
+    match: /salt bridge/i,
+    en: { fn: 'Inverted U-tube filled with inert electrolyte (KCl / KNO3 in agar-agar) that completes the internal circuit and maintains electrical neutrality.', tip: 'BSEB 2M VVI: Prevents liquid junction potential.' },
+    hi: { fn: 'अक्रिय वैद्युत-अपघट्य (KCl / KNO3) से भरी उल्टी U-नली जो आंतरिक परिपथ पूर्ण करती है व विद्युत उदासीनता बनाए रखती है।', tip: 'BSEB 2M VVI: द्रव संधि विभव को रोकता है।' },
+  },
+  {
+    match: /zinc anode|znso4/i,
+    en: { fn: 'Negative electrode (left half-cell) where oxidation occurs: Zn(s) → Zn²⁺(aq) + 2e⁻ (LOAN rule: Left Oxidation Anode Negative).', tip: 'Remember mnemonic: L-O-A-N.' },
+    hi: { fn: 'ऋणात्मक इलेक्ट्रोड (बायाँ अर्ध-सेल) जहाँ ऑक्सीकरण होता है: Zn → Zn²⁺ + 2e⁻ (LOAN नियम)।', tip: 'याद रखें: L-O-A-N।' },
+  },
+  {
+    match: /copper cathode|cuso4/i,
+    en: { fn: 'Positive electrode (right half-cell) where reduction occurs: Cu²⁺(aq) + 2e⁻ → Cu(s); E°cell = E°Cu − E°Zn = +1.10 V.', tip: 'Copper deposits on cathode, increasing its mass.' },
+    hi: { fn: 'धनात्मक इलेक्ट्रोड (दायाँ अर्ध-सेल) जहाँ अपचयन होता है: Cu²⁺ + 2e⁻ → Cu; E°cell = +1.10 V।', tip: 'कैथोड पर कॉपर जमा होता है।' },
+  },
+  {
+    match: /direction angle|position vector|point p|axis/i,
+    en: { fn: 'For r = xî + yĵ + zk̂, magnitude |r| = √(x² + y² + z²) and direction cosines satisfy l² + m² + n² = 1 where l = x/|r|, m = y/|r|, n = z/|r|.', tip: 'BSEB VVI: cos²α + cos²β + cos²γ = 1.' },
+    hi: { fn: 'सदिश r = xî + yĵ + zk̂ हेतु परिमाण |r| = √(x² + y² + z²) तथा दिक-कोज्याएँ l² + m² + n² = 1 संतुष्ट करती हैं।', tip: 'BSEB VVI: cos²α + cos²β + cos²γ = 1।' },
+  },
+  {
+    match: /feasible region|corner|constraint|non-negative/i,
+    en: { fn: 'Fundamental Theorem of LPP: Optimal (maximum/minimum) value of objective function Z = ax + by always occurs at a corner point of the bounded feasible region.', tip: 'BSEB 5M Guaranteed Question every year!' },
+    hi: { fn: 'LPP का मूल प्रमेय: उद्देश्य फलन Z = ax + by का इष्टतम (अधिकतम/न्यूनतम) मान सदैव परिबद्ध सुसंगत क्षेत्र के कोनीय बिंदु पर प्राप्त होता है।', tip: 'BSEB 5M का हर वर्ष पूछा जाने वाला प्रश्न!' },
+  },
+];
+
+export function getDiagramPartNote(labelText: string, subjectId: string, useEn: boolean): DiagramPartNote {
+  const clean = String(labelText || '').trim();
+  const hit = DIAGRAM_PART_NOTES.find((entry) => entry.match.test(clean));
+  if (hit) {
+    const loc = useEn ? hit.en : hit.hi;
+    return { title: clean, fn: loc.fn, examTip: loc.tip };
+  }
+  const subFallback: Record<string, { en: string; hi: string; tipEn: string; tipHi: string }> = {
+    biology: {
+      en: `Key NCERT biological structure — memorize its exact position, neat labeling, and physiological role for 3M/5M diagram questions.`,
+      hi: `प्रमुख NCERT जैविक संरचना — 3M/5M आरेख प्रश्नों के लिए इसकी सटीक स्थिति, नामांकन व कार्य याद रखें।`,
+      tipEn: 'Board Tip: Label neatly on the right side with straight parallel arrows.',
+      tipHi: 'बोर्ड टिप: सीधी समानांतर रेखाओं से दाईं ओर स्वच्छ नामांकन करें।',
+    },
+    physics: {
+      en: `Essential physical component/ray parameter in the NCERT schematic — know its direction, sign convention, and formula link.`,
+      hi: `NCERT आरेख का प्रमुख भौतिक घटक/किरण — इसकी दिशा, चिह्न परिपाटी व सूत्र संबंध याद रखें।`,
+      tipEn: 'Board Tip: Always draw arrowheads on rays/field lines.',
+      tipHi: 'बोर्ड टिप: किरणों व क्षेत्र रेखाओं पर तीर का चिह्न अवश्य लगाएँ।',
+    },
+    chemistry: {
+      en: `Core apparatus/reaction site in the NCERT chemical setup — recall electrode polarity, ion migration, and balanced half-reaction.`,
+      hi: `NCERT रासायनिक आरेख का मुख्य घटक — इलेक्ट्रोड ध्रुवता, आयन गति व संतुलित समीकरण याद रखें।`,
+      tipEn: 'Board Tip: Mention state symbols and standard conditions.',
+      tipHi: 'बोर्ड टिप: अवस्था प्रतीक व मानक परिस्थितियाँ लिखें।',
+    },
+    maths: {
+      en: `Geometric/graphical element in the NCERT diagram — verify coordinates, intercepts, and governing identity.`,
+      hi: `NCERT ज्यामितीय/ग्राफीय घटक — निर्देशांक, अंतःखंड व संबंधित प्रमेय की पुष्टि करें।`,
+      tipEn: 'Board Tip: Mark origin O, axes labels, and shaded region clearly.',
+      tipHi: 'बोर्ड टिप: मूलबिंदु O, अक्षों के नाम व छायांकित भाग स्पष्ट दिखाएँ।',
+    },
+  };
+  const fb = subFallback[subjectId] || subFallback.biology;
+  return {
+    title: clean,
+    fn: useEn ? fb.en : fb.hi,
+    examTip: useEn ? fb.tipEn : fb.tipHi,
+  };
+}
 
 export interface ChapterLikeForTools {
   id: number;
@@ -419,7 +735,7 @@ export function extractChapterSvgDiagrams(
   const out: DiagramQuizEntry[] = [];
   const seenSvgSig = new Set<string>();
 
-  // 1. Add curated high-yield NCERT board diagrams first for Bio / Phy / Chem
+  // 1. Add curated high-yield NCERT board diagrams first for Bio / Phy / Chem / Maths
   CURATED_NCERT_DIAGRAMS.filter((d) => d.subjectId === subjectId).forEach((d) => {
     out.push(d);
     seenSvgSig.add(d.id);
@@ -457,7 +773,6 @@ export function extractChapterSvgDiagrams(
         if (seenSvgSig.has(sig)) continue;
         seenSvgSig.add(sig);
         localIdx++;
-        // Try reading nearby heading or title text inside the SVG
         const firstTxt = (textMatches[0] || '').replace(/<[^>]+>/g, '').trim();
         const labelTitle = firstTxt.length >= 4 && firstTxt.length <= 68 ? firstTxt : `${chTitle} · Diagram ${localIdx}`;
         out.push({
@@ -476,13 +791,25 @@ export function extractChapterSvgDiagrams(
   return out;
 }
 
+export type DiagramLabMode = 'explore' | 'match' | 'quiz';
+
+export interface InteractiveDiagramSvgOptions {
+  mode: DiagramLabMode;
+  activePin?: number | null;
+  matchedPins?: Record<number, boolean>;
+  wrongPin?: number | null;
+  quizTargetPin?: number | null;
+  quizResults?: Record<number, 'correct' | 'wrong'>;
+  revealedNums?: Record<number, boolean>;
+}
+
 /**
- * Masks <text> labels inside any NCERT inline SVG diagram behind numbered interactive pins (1), (2), (3)...
- * Tapping a pin reveals the exact text label!
+ * Renders an interactive, 100%-responsive NCERT SVG diagram for Explore Parts, Match Labels, and Diagram Quiz modes.
+ * Zero blocked pointer-events, generous touch hit-circles, pulsing target marker in Quiz mode, and semantic Emerald/Crimson highlights.
  */
-export function buildMaskedDiagramQuiz(
+export function buildInteractiveDiagramSvg(
   svgRaw: string,
-  revealedNums: Record<number, boolean>,
+  opts: InteractiveDiagramSvgOptions,
 ): MaskedDiagramQuiz {
   const labels: DiagramPinLabel[] = [];
   if (!svgRaw || typeof DOMParser === 'undefined') {
@@ -495,64 +822,216 @@ export function buildMaskedDiagramQuiz(
     const svgEl = doc.querySelector('svg');
     if (!svgEl) return { maskedSvg: svgRaw, labels };
 
-    // Ensure responsive sizing
-    svgEl.setAttribute('style', 'width:100%;height:auto;max-height:340px;display:block;');
+    svgEl.setAttribute('style', 'width:100%;height:auto;max-height:360px;display:block;pointer-events:auto;user-select:none;');
     const textNodes = Array.from(svgEl.querySelectorAll('text'));
     let pinNum = 0;
 
     textNodes.forEach((node, idx) => {
       const rawText = (node.textContent || '').replace(/\s+/g, ' ').trim();
       if (!rawText || rawText.length < 2) return;
-      // Keep the very first top banner title unmasked so the student knows which diagram it is
       const yAttr = parseFloat(node.getAttribute('y') || '100');
       const xAttr = parseFloat(node.getAttribute('x') || '100');
       if (idx === 0 && yAttr <= 32) return;
-      // Skip pure single arrows/symbols
       if (/^[→←↑↓↔+\-=()[\].,:;/\\•·0-9]+$/.test(rawText) && rawText.length <= 2) return;
 
       pinNum++;
       const currentPin = pinNum;
       labels.push({ num: currentPin, text: rawText });
 
-      const isRevealed = !!revealedNums[currentPin];
       const svgNS = 'http://www.w3.org/2000/svg';
       const anchor = node.getAttribute('text-anchor') || 'start';
-      const pinX = Number.isFinite(xAttr) ? (anchor === 'start' ? xAttr + 14 : anchor === 'end' ? xAttr - 14 : xAttr) : 100;
+      const pinX = Number.isFinite(xAttr) ? (anchor === 'start' ? xAttr + 12 : anchor === 'end' ? xAttr - 12 : xAttr) : 100;
       const pinY = Number.isFinite(yAttr) ? yAttr - 4 : 100;
 
-      if (!isRevealed) {
-        const g = doc.createElementNS(svgNS, 'g');
-        g.setAttribute('class', 'diag-pin-group');
-        g.setAttribute('data-diagram-pin', String(currentPin));
-        g.setAttribute('style', 'cursor:pointer;');
+      const isActive = opts.activePin === currentPin;
+      const isMatched = !!opts.matchedPins?.[currentPin];
+      const isWrong = opts.wrongPin === currentPin;
+      const quizRes = opts.quizResults?.[currentPin];
+      const isQuizTarget = opts.mode === 'quiz' && opts.quizTargetPin === currentPin;
+
+      const g = doc.createElementNS(svgNS, 'g');
+      g.setAttribute(
+        'class',
+        `diag-pin-group${isActive ? ' is-active' : ''}${isMatched || quizRes === 'correct' ? ' is-correct' : ''}${isWrong || quizRes === 'wrong' ? ' is-wrong' : ''}${isQuizTarget ? ' is-target' : ''}`,
+      );
+      g.setAttribute('data-diagram-pin', String(currentPin));
+      g.setAttribute('style', 'cursor:pointer;pointer-events:all;');
+
+      // Large transparent hit area for reliable finger taps on mobile
+      const hit = doc.createElementNS(svgNS, 'circle');
+      hit.setAttribute('cx', String(pinX));
+      hit.setAttribute('cy', String(pinY));
+      hit.setAttribute('r', '21');
+      hit.setAttribute('fill', 'transparent');
+      hit.setAttribute('pointer-events', 'all');
+      g.appendChild(hit);
+
+      if (opts.mode === 'explore') {
+        // Explore mode: keep label crisp + clickable numbered badge; highlight selected part
+        const badgeX = anchor === 'end' ? xAttr + 14 : Math.max(16, xAttr - 14);
+        const badgeY = pinY;
+
+        if (isActive) {
+          const halo = doc.createElementNS(svgNS, 'circle');
+          halo.setAttribute('cx', String(badgeX));
+          halo.setAttribute('cy', String(badgeY));
+          halo.setAttribute('r', '16');
+          halo.setAttribute('fill', 'rgba(16,185,129,0.22)');
+          halo.setAttribute('stroke', '#10b981');
+          halo.setAttribute('stroke-width', '2');
+          halo.setAttribute('class', 'diag-pulse-ring');
+          g.appendChild(halo);
+        }
 
         const circle = doc.createElementNS(svgNS, 'circle');
-        circle.setAttribute('cx', String(pinX));
-        circle.setAttribute('cy', String(pinY));
-        circle.setAttribute('r', '13');
-        circle.setAttribute('fill', '#0f4c5c');
+        circle.setAttribute('cx', String(badgeX));
+        circle.setAttribute('cy', String(badgeY));
+        circle.setAttribute('r', '10.5');
+        circle.setAttribute('fill', isActive ? '#10b981' : '#0f4c5c');
         circle.setAttribute('stroke', '#ffffff');
-        circle.setAttribute('stroke-width', '2');
+        circle.setAttribute('stroke-width', '1.8');
+        g.appendChild(circle);
 
         const numTxt = doc.createElementNS(svgNS, 'text');
-        numTxt.setAttribute('x', String(pinX));
-        numTxt.setAttribute('y', String(pinY + 4));
+        numTxt.setAttribute('x', String(badgeX));
+        numTxt.setAttribute('y', String(badgeY + 3.5));
         numTxt.setAttribute('text-anchor', 'middle');
-        numTxt.setAttribute('font-size', '11');
+        numTxt.setAttribute('font-size', '9.5');
         numTxt.setAttribute('font-weight', '800');
         numTxt.setAttribute('fill', '#ffffff');
+        numTxt.setAttribute('pointer-events', 'none');
         numTxt.textContent = String(currentPin);
-
-        g.appendChild(circle);
         g.appendChild(numTxt);
+
+        const lblClone = node.cloneNode(true) as Element;
+        lblClone.setAttribute('fill', isActive ? '#047857' : node.getAttribute('fill') || '#0f172a');
+        lblClone.setAttribute('font-weight', isActive ? '800' : '600');
+        lblClone.setAttribute('style', 'cursor:pointer;pointer-events:all;');
+        if (isActive) {
+          lblClone.setAttribute('text-decoration', 'underline');
+        }
+        g.appendChild(lblClone);
+        node.parentNode?.replaceChild(g, node);
+      } else if (opts.mode === 'match') {
+        if (isMatched) {
+          const badge = doc.createElementNS(svgNS, 'circle');
+          badge.setAttribute('cx', String(Math.max(15, xAttr - 13)));
+          badge.setAttribute('cy', String(pinY));
+          badge.setAttribute('r', '10');
+          badge.setAttribute('fill', '#10b981');
+          badge.setAttribute('stroke', '#ffffff');
+          badge.setAttribute('stroke-width', '1.8');
+          g.appendChild(badge);
+
+          const chk = doc.createElementNS(svgNS, 'text');
+          chk.setAttribute('x', String(Math.max(15, xAttr - 13)));
+          chk.setAttribute('y', String(pinY + 3.5));
+          chk.setAttribute('text-anchor', 'middle');
+          chk.setAttribute('font-size', '10');
+          chk.setAttribute('font-weight', '900');
+          chk.setAttribute('fill', '#ffffff');
+          chk.textContent = '✓';
+          g.appendChild(chk);
+
+          const lblClone = node.cloneNode(true) as Element;
+          lblClone.setAttribute('fill', '#047857');
+          lblClone.setAttribute('font-weight', '800');
+          g.appendChild(lblClone);
+        } else {
+          if (isActive || isWrong) {
+            const ring = doc.createElementNS(svgNS, 'circle');
+            ring.setAttribute('cx', String(pinX));
+            ring.setAttribute('cy', String(pinY));
+            ring.setAttribute('r', '18');
+            ring.setAttribute('fill', isWrong ? 'rgba(239,68,68,0.22)' : 'rgba(245,158,11,0.25)');
+            ring.setAttribute('stroke', isWrong ? '#ef4444' : '#f59e0b');
+            ring.setAttribute('stroke-width', '2.2');
+            ring.setAttribute('class', 'diag-pulse-ring');
+            g.appendChild(ring);
+          }
+
+          const circle = doc.createElementNS(svgNS, 'circle');
+          circle.setAttribute('cx', String(pinX));
+          circle.setAttribute('cy', String(pinY));
+          circle.setAttribute('r', '13.5');
+          circle.setAttribute('fill', isWrong ? '#ef4444' : isActive ? '#f59e0b' : '#0f4c5c');
+          circle.setAttribute('stroke', '#ffffff');
+          circle.setAttribute('stroke-width', '2.2');
+          g.appendChild(circle);
+
+          const numTxt = doc.createElementNS(svgNS, 'text');
+          numTxt.setAttribute('x', String(pinX));
+          numTxt.setAttribute('y', String(pinY + 4));
+          numTxt.setAttribute('text-anchor', 'middle');
+          numTxt.setAttribute('font-size', '11');
+          numTxt.setAttribute('font-weight', '800');
+          numTxt.setAttribute('fill', '#ffffff');
+          numTxt.setAttribute('pointer-events', 'none');
+          numTxt.textContent = isWrong ? '✕' : String(currentPin);
+          g.appendChild(numTxt);
+        }
         node.parentNode?.replaceChild(g, node);
       } else {
-        // Show revealed text highlighted cleanly with its pin number
-        node.setAttribute('fill', '#047857');
-        node.setAttribute('font-weight', '700');
-        node.setAttribute('data-diagram-pin', String(currentPin));
-        node.setAttribute('style', 'cursor:pointer;');
-        node.textContent = `(${currentPin}) ${rawText}`;
+        // Quiz mode: pulse active target pin with '?', color graded pins Emerald / Crimson
+        if (quizRes === 'correct' || quizRes === 'wrong') {
+          const isOk = quizRes === 'correct';
+          const badge = doc.createElementNS(svgNS, 'circle');
+          badge.setAttribute('cx', String(Math.max(15, xAttr - 13)));
+          badge.setAttribute('cy', String(pinY));
+          badge.setAttribute('r', '10');
+          badge.setAttribute('fill', isOk ? '#10b981' : '#ef4444');
+          badge.setAttribute('stroke', '#ffffff');
+          badge.setAttribute('stroke-width', '1.8');
+          g.appendChild(badge);
+
+          const mark = doc.createElementNS(svgNS, 'text');
+          mark.setAttribute('x', String(Math.max(15, xAttr - 13)));
+          mark.setAttribute('y', String(pinY + 3.5));
+          mark.setAttribute('text-anchor', 'middle');
+          mark.setAttribute('font-size', '10');
+          mark.setAttribute('font-weight', '900');
+          mark.setAttribute('fill', '#ffffff');
+          mark.textContent = isOk ? '✓' : '✕';
+          g.appendChild(mark);
+
+          const lblClone = node.cloneNode(true) as Element;
+          lblClone.setAttribute('fill', isOk ? '#047857' : '#dc2626');
+          lblClone.setAttribute('font-weight', '800');
+          g.appendChild(lblClone);
+        } else {
+          if (isQuizTarget) {
+            const pulse = doc.createElementNS(svgNS, 'circle');
+            pulse.setAttribute('cx', String(pinX));
+            pulse.setAttribute('cy', String(pinY));
+            pulse.setAttribute('r', '20');
+            pulse.setAttribute('fill', 'rgba(245,158,11,0.28)');
+            pulse.setAttribute('stroke', '#f59e0b');
+            pulse.setAttribute('stroke-width', '2.5');
+            pulse.setAttribute('class', 'diag-pulse-ring');
+            g.appendChild(pulse);
+          }
+
+          const circle = doc.createElementNS(svgNS, 'circle');
+          circle.setAttribute('cx', String(pinX));
+          circle.setAttribute('cy', String(pinY));
+          circle.setAttribute('r', isQuizTarget ? '14.5' : '11.5');
+          circle.setAttribute('fill', isQuizTarget ? '#f59e0b' : '#64748b');
+          circle.setAttribute('stroke', '#ffffff');
+          circle.setAttribute('stroke-width', '2.2');
+          g.appendChild(circle);
+
+          const numTxt = doc.createElementNS(svgNS, 'text');
+          numTxt.setAttribute('x', String(pinX));
+          numTxt.setAttribute('y', String(pinY + 4));
+          numTxt.setAttribute('text-anchor', 'middle');
+          numTxt.setAttribute('font-size', isQuizTarget ? '13' : '10');
+          numTxt.setAttribute('font-weight', '900');
+          numTxt.setAttribute('fill', '#ffffff');
+          numTxt.setAttribute('pointer-events', 'none');
+          numTxt.textContent = isQuizTarget ? '?' : String(currentPin);
+          g.appendChild(numTxt);
+        }
+        node.parentNode?.replaceChild(g, node);
       }
     });
 
@@ -561,6 +1040,20 @@ export function buildMaskedDiagramQuiz(
   } catch {
     return { maskedSvg: svgRaw, labels };
   }
+}
+
+/**
+ * Backward-compatible wrapper around buildInteractiveDiagramSvg.
+ */
+export function buildMaskedDiagramQuiz(
+  svgRaw: string,
+  revealedNums: Record<number, boolean>,
+): MaskedDiagramQuiz {
+  return buildInteractiveDiagramSvg(svgRaw, {
+    mode: 'match',
+    matchedPins: revealedNums,
+    revealedNums,
+  });
 }
 
 // ==================== 1-PAGE EXAM-MORNING LAST-HOUR CHEAT SHEET ====================

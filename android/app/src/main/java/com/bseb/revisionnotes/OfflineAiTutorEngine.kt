@@ -23,33 +23,67 @@ enum class AiModelState {
     SMALL_MODEL_ACTIVE
 }
 
+enum class AiModelTier(
+    val id: String,
+    val fileName: String,
+    val partialFileName: String,
+    val approxBytes: Long,
+    val approxMb: Int,
+    val labelEn: String,
+    val labelHi: String,
+    val downloadUrl: String
+) {
+    LITE(
+        id = "lite",
+        fileName = "bseb_lite_tutor.task",
+        partialFileName = "bseb_lite_tutor.task.part",
+        approxBytes = 180L * 1024L * 1024L,
+        approxMb = 180,
+        labelEn = "Ultra-Fast Lite AI (~180 MB)",
+        labelHi = "अल्ट्रा-फ़ास्ट लाइट AI (~180 MB)",
+        downloadUrl = "https://huggingface.co/litert-community/Qwen2.5-0.5B-Instruct/resolve/main/Qwen2.5-0.5B-Instruct_multi-prefill-seq_q4_ekv1280.task"
+    ),
+    STANDARD(
+        id = "standard",
+        fileName = "bseb_small_tutor.task",
+        partialFileName = "bseb_small_tutor.task.part",
+        approxBytes = 350L * 1024L * 1024L,
+        approxMb = 350,
+        labelEn = "Standard AI Model (~350 MB)",
+        labelHi = "स्टैंडर्ड AI मॉडल (~350 MB)",
+        downloadUrl = "https://huggingface.co/litert-community/Qwen2.5-0.5B-Instruct/resolve/main/Qwen2.5-0.5B-Instruct_multi-prefill-seq_q8_ekv1280.task"
+    );
+
+    companion object {
+        fun fromId(raw: String?): AiModelTier {
+            return if (raw.equals("standard", ignoreCase = true)) STANDARD else LITE
+        }
+    }
+}
+
 data class AiModelStatusSnapshot(
     val state: AiModelState,
     val progressPercent: Int,
     val downloadedBytes: Long,
     val totalBytes: Long,
     val statusLabel: String,
-    val activeEngineLabel: String
+    val activeEngineLabel: String,
+    val modelTier: String = "lite",
+    val tierLabel: String = AiModelTier.LITE.labelEn,
+    val approxMb: Int = AiModelTier.LITE.approxMb
 )
 
 /**
  * Lightweight on-device AI Tutor engine ("Aasan Bhasha Tutor") with zero base APK bloat:
  * - Instant offline NCERT Rule-Based Simplifier works immediately (0 MB download).
- * - Optional small LiteRT/MediaPipe `.task` model (~350 MB) downloads on demand into
- *   `filesDir/ai_models/` with HTTP Range pause/resume and one-tap removal.
+ * - Optional Ultra-Fast Lite (~180 MB, recommended) or Standard (~350 MB) LiteRT/MediaPipe
+ *   `.task` model downloads on demand into `filesDir/ai_models/` with HTTP Range pause/resume.
  */
 object OfflineAiTutorEngine {
 
     private const val TAG = "OfflineAiTutorEngine"
     private const val MODELS_DIR_NAME = "ai_models"
-    private const val MODEL_FILE_NAME = "bseb_small_tutor.task"
-    private const val PARTIAL_FILE_NAME = "bseb_small_tutor.task.part"
-    private const val EXPECTED_APPROX_BYTES = 350L * 1024L * 1024L
     private const val MIN_VALID_MODEL_BYTES = 10L * 1024L * 1024L
-
-    // Public small LiteRT / MediaPipe GenAI model (~350 MB quantized) hosted on HTTPS HuggingFace
-    private const val MODEL_DOWNLOAD_URL =
-        "https://huggingface.co/litert-community/Qwen2.5-0.5B-Instruct/resolve/main/Qwen2.5-0.5B-Instruct_multi-prefill-seq_q8_ekv1280.task"
 
     private val ALLOWED_MODEL_HOSTS = setOf(
         "huggingface.co",
@@ -66,23 +100,52 @@ object OfflineAiTutorEngine {
     private val pauseRequested = AtomicBoolean(false)
     private val lastProgressPct = AtomicInteger(0)
     private val lastDownloadedBytes = AtomicLong(0L)
-    private val lastTotalBytes = AtomicLong(EXPECTED_APPROX_BYTES)
+    private val lastTotalBytes = AtomicLong(AiModelTier.LITE.approxBytes)
+    @Volatile
+    private var activeDownloadingTier: AiModelTier = AiModelTier.LITE
 
     @Volatile
     private var llmInference: LlmInference? = null
+    @Volatile
+    private var loadedModelPath: String? = null
 
     private fun modelsDir(context: Context): File = File(context.filesDir, MODELS_DIR_NAME)
-    fun modelFile(context: Context): File = File(modelsDir(context), MODEL_FILE_NAME)
-    private fun partialFile(context: Context): File = File(modelsDir(context), PARTIAL_FILE_NAME)
+
+    fun getSelectedTier(context: Context): AiModelTier =
+        AiModelTier.fromId(AppPreferences.getAiModelTier(context))
+
+    fun setSelectedTier(context: Context, tier: AiModelTier) {
+        AppPreferences.setAiModelTier(context, tier.id)
+    }
+
+    fun modelFile(context: Context, tier: AiModelTier = getSelectedTier(context)): File =
+        File(modelsDir(context), tier.fileName)
+
+    private fun partialFile(context: Context, tier: AiModelTier = getSelectedTier(context)): File =
+        File(modelsDir(context), tier.partialFileName)
+
+    fun resolveReadyModelFile(context: Context): Pair<AiModelTier, File>? {
+        val preferred = getSelectedTier(context)
+        val prefFile = modelFile(context, preferred)
+        if (prefFile.isFile && prefFile.length() >= MIN_VALID_MODEL_BYTES) {
+            return preferred to prefFile
+        }
+        val other = if (preferred == AiModelTier.LITE) AiModelTier.STANDARD else AiModelTier.LITE
+        val otherFile = modelFile(context, other)
+        if (otherFile.isFile && otherFile.length() >= MIN_VALID_MODEL_BYTES) {
+            return other to otherFile
+        }
+        return null
+    }
 
     fun isSmallModelReady(context: Context): Boolean {
-        val f = modelFile(context)
-        return f.isFile && f.length() >= MIN_VALID_MODEL_BYTES
+        return resolveReadyModelFile(context) != null
     }
 
     fun getStatus(context: Context): AiModelStatusSnapshot {
-        val readyFile = modelFile(context)
-        val partFile = partialFile(context)
+        val selectedTier = if (isDownloading.get()) activeDownloadingTier else getSelectedTier(context)
+        val readyPair = resolveReadyModelFile(context)
+        val partFile = partialFile(context, selectedTier)
         return when {
             isDownloading.get() -> {
                 val pct = lastProgressPct.get().coerceIn(0, 100)
@@ -92,21 +155,28 @@ object OfflineAiTutorEngine {
                     downloadedBytes = lastDownloadedBytes.get(),
                     totalBytes = lastTotalBytes.get(),
                     statusLabel = "Downloading $pct%",
-                    activeEngineLabel = "Rule-Based Fallback"
+                    activeEngineLabel = "Rule-Based Fallback",
+                    modelTier = selectedTier.id,
+                    tierLabel = selectedTier.labelEn,
+                    approxMb = selectedTier.approxMb
                 )
             }
-            readyFile.isFile && readyFile.length() >= MIN_VALID_MODEL_BYTES -> {
+            readyPair != null -> {
+                val (readyTier, readyFile) = readyPair
                 AiModelStatusSnapshot(
                     state = AiModelState.SMALL_MODEL_ACTIVE,
                     progressPercent = 100,
                     downloadedBytes = readyFile.length(),
                     totalBytes = readyFile.length(),
-                    statusLabel = "Ready · Offline Active",
-                    activeEngineLabel = "Small AI Model · Offline Active"
+                    statusLabel = "Ready · ${readyTier.id.uppercase(Locale.US)} Active",
+                    activeEngineLabel = "${readyTier.labelEn} · Offline Active",
+                    modelTier = readyTier.id,
+                    tierLabel = readyTier.labelEn,
+                    approxMb = readyTier.approxMb
                 )
             }
             partFile.isFile && partFile.length() > 0L -> {
-                val total = lastTotalBytes.get().coerceAtLeast(EXPECTED_APPROX_BYTES)
+                val total = lastTotalBytes.get().coerceAtLeast(selectedTier.approxBytes)
                 val pct = ((partFile.length() * 100L) / total).toInt().coerceIn(1, 99)
                 AiModelStatusSnapshot(
                     state = AiModelState.PAUSED,
@@ -114,7 +184,10 @@ object OfflineAiTutorEngine {
                     downloadedBytes = partFile.length(),
                     totalBytes = total,
                     statusLabel = "Paused · $pct%",
-                    activeEngineLabel = "Rule-Based Fallback"
+                    activeEngineLabel = "Rule-Based Fallback",
+                    modelTier = selectedTier.id,
+                    tierLabel = selectedTier.labelEn,
+                    approxMb = selectedTier.approxMb
                 )
             }
             else -> {
@@ -122,9 +195,12 @@ object OfflineAiTutorEngine {
                     state = AiModelState.RULE_BASED_ACTIVE,
                     progressPercent = 0,
                     downloadedBytes = 0L,
-                    totalBytes = EXPECTED_APPROX_BYTES,
+                    totalBytes = selectedTier.approxBytes,
                     statusLabel = "Not Downloaded",
-                    activeEngineLabel = "Rule-Based Fallback"
+                    activeEngineLabel = "Rule-Based Fallback",
+                    modelTier = selectedTier.id,
+                    tierLabel = selectedTier.labelEn,
+                    approxMb = selectedTier.approxMb
                 )
             }
         }
@@ -141,6 +217,9 @@ object OfflineAiTutorEngine {
             put("totalBytes", snap.totalBytes)
             put("downloadedMb", String.format(Locale.US, "%.1f", snap.downloadedBytes / (1024.0 * 1024.0)))
             put("totalMb", String.format(Locale.US, "%.0f", snap.totalBytes / (1024.0 * 1024.0)))
+            put("modelTier", snap.modelTier)
+            put("tierLabel", snap.tierLabel)
+            put("approxMb", snap.approxMb)
             put("modelReady", snap.state == AiModelState.SMALL_MODEL_ACTIVE)
             put("isDownloading", snap.state == AiModelState.DOWNLOADING)
             put("isPaused", snap.state == AiModelState.PAUSED)
@@ -156,6 +235,7 @@ object OfflineAiTutorEngine {
         synchronized(this) {
             runCatching { llmInference?.close() }
             llmInference = null
+            loadedModelPath = null
         }
         val dir = modelsDir(context)
         var ok = true
@@ -179,14 +259,17 @@ object OfflineAiTutorEngine {
     }
 
     /**
-     * Downloads or resumes the optional small on-device AI model into `filesDir/ai_models/`.
-     * Supports pause/resume via HTTP Range header so unstable mobile networks never waste data.
+     * Downloads or resumes the selected on-device AI model (Ultra-Fast Lite ~180 MB or Standard ~350 MB)
+     * into `filesDir/ai_models/`. Supports pause/resume via HTTP Range header.
      */
     suspend fun startOrResumeDownload(
         context: Context,
+        tier: AiModelTier = getSelectedTier(context),
         onStatusUpdate: ((AiModelStatusSnapshot) -> Unit)? = null
     ): Result<AiModelStatusSnapshot> = withContext(Dispatchers.IO) {
-        if (isSmallModelReady(context)) {
+        setSelectedTier(context, tier)
+        val target = modelFile(context, tier)
+        if (target.isFile && target.length() >= MIN_VALID_MODEL_BYTES) {
             val snap = getStatus(context)
             onStatusUpdate?.invoke(snap)
             return@withContext Result.success(snap)
@@ -197,6 +280,7 @@ object OfflineAiTutorEngine {
             return@withContext Result.success(snap)
         }
 
+        activeDownloadingTier = tier
         pauseRequested.set(false)
         var conn: HttpURLConnection? = null
         try {
@@ -204,22 +288,21 @@ object OfflineAiTutorEngine {
             if (!dir.exists() && !dir.mkdirs()) {
                 throw IllegalStateException("Unable to create ai_models directory.")
             }
-            val part = partialFile(context)
-            val target = modelFile(context)
+            val part = partialFile(context, tier)
             var existingBytes = if (part.isFile) part.length() else 0L
+            val downloadUrl = tier.downloadUrl
 
-            if (!isAllowedModelUrl(MODEL_DOWNLOAD_URL)) {
+            if (!isAllowedModelUrl(downloadUrl)) {
                 throw IllegalArgumentException("Model URL host is not permitted.")
             }
 
-            conn = openFollowingHttpsRedirects(MODEL_DOWNLOAD_URL, existingBytes)
+            conn = openFollowingHttpsRedirects(downloadUrl, existingBytes)
             val code = conn.responseCode
             if (code == 416) {
-                // Range not satisfiable -> restart cleanly
                 part.delete()
                 existingBytes = 0L
                 conn.disconnect()
-                conn = openFollowingHttpsRedirects(MODEL_DOWNLOAD_URL, 0L)
+                conn = openFollowingHttpsRedirects(downloadUrl, 0L)
             }
 
             val finalCode = conn.responseCode
@@ -234,7 +317,7 @@ object OfflineAiTutorEngine {
             }
 
             val contentLen = conn.contentLengthLong
-            val totalBytes = if (contentLen > 0L) existingBytes + contentLen else EXPECTED_APPROX_BYTES
+            val totalBytes = if (contentLen > 0L) existingBytes + contentLen else tier.approxBytes
             lastTotalBytes.set(totalBytes)
             lastDownloadedBytes.set(existingBytes)
 
@@ -361,21 +444,28 @@ object OfflineAiTutorEngine {
         buildOfflineNcertAasanExplanation(cleaned, medium)
     }
 
-    private fun runMediaPipeInference(context: Context, question: String, medium: StudyMedium): String? {
-        val file = modelFile(context)
-        if (!file.isFile || file.length() < MIN_VALID_MODEL_BYTES) return null
-
-        val engine = synchronized(this) {
-            llmInference ?: run {
+    private fun getOrCreateInferenceEngine(context: Context, file: File, maxTokens: Int): LlmInference {
+        return synchronized(this) {
+            val existing = llmInference
+            if (existing != null && loadedModelPath == file.absolutePath) {
+                existing
+            } else {
+                runCatching { existing?.close() }
                 val options = LlmInference.LlmInferenceOptions.builder()
                     .setModelPath(file.absolutePath)
-                    .setMaxTokens(512)
+                    .setMaxTokens(maxTokens)
                     .build()
                 LlmInference.createFromOptions(context.applicationContext, options).also {
                     llmInference = it
+                    loadedModelPath = file.absolutePath
                 }
             }
         }
+    }
+
+    private fun runMediaPipeInference(context: Context, question: String, medium: StudyMedium): String? {
+        val file = resolveReadyModelFile(context)?.second ?: return null
+        val engine = getOrCreateInferenceEngine(context, file, 512)
 
         val langInstruction = if (medium == StudyMedium.ENGLISH) {
             "Explain in ultra-simple, beginner-friendly English with ZERO heavy jargon so even a complete beginner Class 12 student understands effortlessly."
@@ -410,24 +500,13 @@ object OfflineAiTutorEngine {
         modelPoints: List<String>,
         maxMarks: Int
     ): JSONObject? = withContext(Dispatchers.Default) {
-        if (!isSmallModelReady(context)) return@withContext null
+        val file = resolveReadyModelFile(context)?.second ?: return@withContext null
         val cleanAns = studentAnswer.trim()
         if (cleanAns.isEmpty()) return@withContext null
 
         val safeMax = maxMarks.coerceIn(1, 10)
-        val file = modelFile(context)
         val rawResp = runCatching {
-            val engine = synchronized(this@OfflineAiTutorEngine) {
-                llmInference ?: run {
-                    val options = LlmInference.LlmInferenceOptions.builder()
-                        .setModelPath(file.absolutePath)
-                        .setMaxTokens(320)
-                        .build()
-                    LlmInference.createFromOptions(context.applicationContext, options).also {
-                        llmInference = it
-                    }
-                }
-            }
+            val engine = getOrCreateInferenceEngine(context, file, 320)
             val prompt = buildString {
                 append("You are a strict Bihar Board (BSEB) Class 12 NCERT examiner.\n")
                 append("Grade the student's answer strictly out of ").append(safeMax).append(" marks.\n")

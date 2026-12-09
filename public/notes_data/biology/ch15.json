@@ -121,75 +121,119 @@
   "mcqs": [
     {
       "id": "ch15-m1",
+      "chapterId": 15,
+      "chapterTitle": "अध्याय 15",
+      "chapterTitleEn": "Chapter 15",
+      "topicId": "biology-15-t1",
+      "subTopicId": "biology-15-t1-s1",
+      "topicCode": "15.1.1",
+      "layer": 2,
+      "level": "L2",
+      "difficulty": "ncert",
+      "source": "ncert",
       "year": "BSEB 2011, 2015, 2019, 2022, 2025",
       "question": "जैव विविधता (Biodiversity) शब्द को किस समाज जीवविज्ञानी ने लोकप्रिय बनाया?",
+      "questionEn": "Which sociobiologist popularised the term 'Biodiversity'?",
       "options": [
         "रॉबर्ट मे",
         "एडवर्ड विल्सन (Edward Wilson)",
         "अलेक्जेंडर वॉन हम्बोल्ट",
         "नॉर्मन मायर्स"
       ],
-      "correctIndex": 1,
-      "explanation": "एडवर्ड विल्सन ने आनुवंशिक, जातीय एवं पारिस्थितिक विविधता के संयुक्त रूप को जैव विविधता नाम से प्रचलित किया।",
-      "questionEn": "Which sociobiologist popularised the term 'Biodiversity'?",
       "optionsEn": [
         "Robert May",
         "Edward Wilson",
         "Alexander von Humboldt",
         "Norman Myers"
       ],
-      "explanationEn": "Edward Wilson popularised 'Biodiversity' to describe combined genetic, species, and ecological diversity.",
-      "variants": []
+      "correctIndex": 1,
+      "explanation": "एडवर्ड विल्सन ने आनुवंशिक, जातीय एवं पारिस्थितिक विविधता के संयुक्त रूप को जैव विविधता नाम से प्रचलित किया।",
+      "explanationEn": "Edward Wilson popularised 'Biodiversity' to describe combined genetic, species, and ecological diversity."
     },
     {
       "id": "ch15-m2",
+      "chapterId": 15,
+      "chapterTitle": "अध्याय 15",
+      "chapterTitleEn": "Chapter 15",
+      "topicId": "biology-15-t1",
+      "subTopicId": "biology-15-t1-s1",
+      "topicCode": "15.1.1",
+      "layer": 2,
+      "level": "L2",
+      "difficulty": "ncert",
+      "source": "ncert",
       "year": "BSEB 2012, 2016, 2020, 2024, 2026",
       "question": "विश्व में कुल कितने जैव विविधता हॉटस्पॉट (Hotspots) हैं तथा भारत में प्रमुख कितने हैं?",
+      "questionEn": "How many total Biodiversity Hotspots exist worldwide, and how many major hotspots cover India?",
       "options": [
         "12 तथा 1",
         "34 (विश्व) तथा 3 (भारत: पश्चिमी घाट-श्रीलंका, इंडो-बर्मा, हिमालय)",
         "50 तथा 10",
         "20 तथा 5"
       ],
-      "correctIndex": 1,
-      "explanation": "विश्व में कुल 34 जैव विविधता हॉटस्पॉट हैं जो पृथ्वी के <2% क्षेत्र में स्थित हैं; इनमें से 3 भारत को आच्छादित करते हैं।",
-      "questionEn": "How many total Biodiversity Hotspots exist worldwide, and how many major hotspots cover India?",
       "optionsEn": [
         "12 and 1",
         "34 (World) and 3 (India: Western Ghats-Sri Lanka, Indo-Burma, Himalaya)",
         "50 and 10",
         "20 and 5"
       ],
-      "explanationEn": "There are 34 biodiversity hotspots globally covering <2% of Earth's land; 3 of them cover India.",
-      "variants": []
+      "correctIndex": 1,
+      "explanation": "विश्व में कुल 34 जैव विविधता हॉटस्पॉट हैं जो पृथ्वी के <2% क्षेत्र में स्थित हैं; इनमें से 3 भारत को आच्छादित करते हैं।",
+      "explanationEn": "There are 34 biodiversity hotspots globally covering <2% of Earth's land; 3 of them cover India."
     },
     {
       "id": "ch15-m3",
+      "chapterId": 15,
+      "chapterTitle": "अध्याय 15",
+      "chapterTitleEn": "Chapter 15",
+      "topicId": "biology-15-t1",
+      "subTopicId": "biology-15-t1-s2",
+      "topicCode": "15.1.2",
+      "layer": 2,
+      "level": "L2",
+      "difficulty": "ncert",
+      "source": "ncert",
       "year": "BSEB 2013, 2017, 2021, 2024",
       "question": "अलेक्जेंडर वॉन हम्बोल्ट का जाति-क्षेत्र संबंध समीकरण कौन-सा है?",
+      "questionEn": "Which is Alexander von Humboldt's Species-Area Relationship equation?",
       "options": [
-        "S = CAᶻ  या  log S = log C + Z log A",
+        "S = CAᶻ या log S = log C + Z log A",
         "dN/dt = rN",
         "p² + 2pq + q² = 1",
         "NPP = GPP − R"
       ],
-      "correctIndex": 0,
-      "explanation": "लघुगणकीय पैमाने पर जाति-क्षेत्र संबंध सीधी रेखा देता है (log S = log C + Z log A); सामान्यतः Z = 0.1–0.2।",
-      "questionEn": "Which is Alexander von Humboldt's Species-Area Relationship equation?",
       "optionsEn": [
         "S = CAᶻ or log S = log C + Z log A",
         "dN/dt = rN",
         "p² + 2pq + q² = 1",
         "NPP = GPP − R"
       ],
-      "explanationEn": "On a logarithmic scale, species-area relationship gives a straight line (log S = log C + Z log A); normally Z = 0.1–0.2.",
-      "variants": []
+      "correctIndex": 0,
+      "explanation": "लघुगणकीय पैमाने पर जाति-क्षेत्र संबंध सीधी रेखा देता है (log S = log C + Z log A); सामान्यतः Z = 0.1–0.2।",
+      "explanationEn": "On a logarithmic scale, species-area relationship gives a straight line (log S = log C + Z log A); normally Z = 0.1–0.2."
     },
     {
       "id": "ch15-m4",
+      "chapterId": 15,
+      "chapterTitle": "अध्याय 15",
+      "chapterTitleEn": "Chapter 15",
+      "topicId": "biology-15-t1",
+      "subTopicId": "biology-15-t1-s1",
+      "topicCode": "15.1.1",
+      "layer": 2,
+      "level": "L2",
+      "difficulty": "ncert",
+      "source": "ncert",
       "year": "BSEB 2012, 2017, 2020, 2023, 2025",
       "question": "भारत का क्षेत्रफल विश्व के कुल भूभाग का 2.4% है, किंतु इसकी वैश्विक जाति विविधता लगभग कितनी है?",
+      "questionEn": "India's land area is 2.4% of the world's total, yet its share of global species diversity is approximately:",
       "options": [
+        "2.4%",
+        "5.0%",
+        "8.1%",
+        "15.2%"
+      ],
+      "optionsEn": [
         "2.4%",
         "5.0%",
         "8.1%",
@@ -197,70 +241,92 @@
       ],
       "correctIndex": 2,
       "explanation": "भारत विश्व के 12 विशाल जैव विविधता वाले (Mega-diversity) देशों में से एक है (8.1% वैश्विक विविधता)।",
-      "questionEn": "India's land area is 2.4% of the world's total, yet its share of global species diversity is approximately:",
-      "optionsEn": [
-        "2.4%",
-        "5.0%",
-        "8.1%",
-        "15.2%"
-      ],
-      "explanationEn": "India is one of the 12 mega-diversity countries of the world with an 8.1% share of global biodiversity.",
-      "variants": []
+      "explanationEn": "India is one of the 12 mega-diversity countries of the world with an 8.1% share of global biodiversity."
     },
     {
       "id": "ch15-m5",
+      "chapterId": 15,
+      "chapterTitle": "अध्याय 15",
+      "chapterTitleEn": "Chapter 15",
+      "topicId": "biology-15-t2",
+      "subTopicId": "biology-15-t2-s2",
+      "topicCode": "15.2.2",
+      "layer": 2,
+      "level": "L2",
+      "difficulty": "ncert",
+      "source": "ncert",
       "year": "BSEB 2014, 2018, 2022, 2025",
       "question": "निम्नलिखित में से कौन बाह्यस्थाने (Ex-situ) संरक्षण का उदाहरण है?",
-      "variants": [
-        {
-          "question": "निम्नताप परिरक्षण (Cryopreservation) में युग्मकों को किस ताप पर सुरक्षित रखा जाता है?",
-          "year": "BSEB 2016, 2021, 2024"
-        }
-      ],
+      "questionEn": "Which of the following is an example of Ex-situ conservation?",
       "options": [
         "राष्ट्रीय उद्यान",
         "पवित्र उपवन",
         "चिड़ियाघर, बीज बैंक एवं निम्नताप परिरक्षण (−196°C द्रव N₂)",
         "जैव विविधता हॉटस्पॉट"
       ],
-      "correctIndex": 2,
-      "explanation": "प्राकृतिक आवास से बाहर संरक्षण (चिड़ियाघर, वनस्पति उद्यान, बीज बैंक, −196°C पर क्रायोप्रिजर्वेशन) बाह्यस्थाने है।",
-      "questionEn": "Which of the following is an example of Ex-situ conservation?",
       "optionsEn": [
         "National Park",
         "Sacred Groves",
         "Zoos, Seed Banks & Cryopreservation (−196°C liquid N₂)",
         "Biodiversity Hotspots"
       ],
+      "correctIndex": 2,
+      "explanation": "प्राकृतिक आवास से बाहर संरक्षण (चिड़ियाघर, वनस्पति उद्यान, बीज बैंक, −196°C पर क्रायोप्रिजर्वेशन) बाह्यस्थाने है।",
       "explanationEn": "Conservation outside natural habitats (zoos, botanical gardens, seed banks, cryopreservation at −196°C) is Ex-situ."
     },
     {
       "id": "ch15-m6",
+      "chapterId": 15,
+      "chapterTitle": "अध्याय 15",
+      "chapterTitleEn": "Chapter 15",
+      "topicId": "biology-15-t2",
+      "subTopicId": "biology-15-t2-s2",
+      "topicCode": "15.2.2",
+      "layer": 2,
+      "level": "L2",
+      "difficulty": "ncert",
+      "source": "ncert",
       "year": "BSEB 2013, 2018, 2021, 2024",
       "question": "काजीरंगा राष्ट्रीय उद्यान (असम) तथा गिर राष्ट्रीय उद्यान (गुजरात) क्रमशः किनके लिए प्रसिद्ध हैं?",
+      "questionEn": "Kaziranga National Park (Assam) and Gir National Park (Gujarat) are famous respectively for:",
       "options": [
         "एक सींग वाला गैंडा तथा एशियाई शेर",
         "बाघ तथा हाथी",
         "कस्तूरी मृग तथा मोर",
         "डॉल्फिन तथा कछुआ"
       ],
-      "correctIndex": 0,
-      "explanation": "काजीरंगा एक सींग वाले गैंडे तथा गिर एशियाई शेर के स्वस्थाने संरक्षण हेतु प्रसिद्ध हैं।",
-      "questionEn": "Kaziranga National Park (Assam) and Gir National Park (Gujarat) are famous respectively for:",
       "optionsEn": [
         "One-horned Rhinoceros and Asiatic Lion",
         "Tiger and Elephant",
         "Musk Deer and Peacock",
         "Dolphin and Turtle"
       ],
-      "explanationEn": "Kaziranga is renowned for in-situ conservation of the one-horned rhinoceros and Gir for the Asiatic lion.",
-      "variants": []
+      "correctIndex": 0,
+      "explanation": "काजीरंगा एक सींग वाले गैंडे तथा गिर एशियाई शेर के स्वस्थाने संरक्षण हेतु प्रसिद्ध हैं।",
+      "explanationEn": "Kaziranga is renowned for in-situ conservation of the one-horned rhinoceros and Gir for the Asiatic lion."
     },
     {
       "id": "ch15-m7",
+      "chapterId": 15,
+      "chapterTitle": "अध्याय 15",
+      "chapterTitleEn": "Chapter 15",
+      "topicId": "biology-15-t2",
+      "subTopicId": "biology-15-t2-s2",
+      "topicCode": "15.2.2",
+      "layer": 2,
+      "level": "L2",
+      "difficulty": "ncert",
+      "source": "ncert",
       "year": "BSEB 2015, 2019, 2023, 2026",
       "question": "रेड डाटा बुक (Red Data Book) किस अंतरराष्ट्रीय संस्था द्वारा प्रकाशित की जाती है?",
+      "questionEn": "The Red Data Book is published by which international organisation?",
       "options": [
+        "IUCN",
+        "WHO",
+        "UNESCO",
+        "FAO"
+      ],
+      "optionsEn": [
         "IUCN",
         "WHO",
         "UNESCO",
@@ -268,89 +334,114 @@
       ],
       "correctIndex": 0,
       "explanation": "IUCN (अंतरराष्ट्रीय प्रकृति संरक्षण संघ) संकटापन्न एवं विलुप्तप्राय जातियों की रेड लिस्ट प्रकाशित करता है।",
-      "questionEn": "The Red Data Book is published by which international organisation?",
-      "optionsEn": [
-        "IUCN",
-        "WHO",
-        "UNESCO",
-        "FAO"
-      ],
-      "explanationEn": "IUCN (International Union for Conservation of Nature) publishes the Red List of threatened and endangered species.",
-      "variants": []
+      "explanationEn": "IUCN (International Union for Conservation of Nature) publishes the Red List of threatened and endangered species."
     },
     {
       "id": "ch15-m8",
+      "chapterId": 15,
+      "chapterTitle": "अध्याय 15",
+      "chapterTitleEn": "Chapter 15",
+      "topicId": "biology-15-t2",
+      "subTopicId": "biology-15-t2-s2",
+      "topicCode": "15.2.2",
+      "layer": 2,
+      "level": "L2",
+      "difficulty": "ncert",
+      "source": "ncert",
       "year": "BSEB 2014, 2019, 2022",
       "question": "पृथ्वी सम्मेलन (Earth Summit — 1992) तथा विश्व शिखर सम्मेलन (2002) क्रमशः कहाँ आयोजित हुए थे?",
+      "questionEn": "Where were the Earth Summit (1992) and World Summit on Sustainable Development (2002) held respectively?",
       "options": [
         "रियो डी जनेरियो (ब्राजील) तथा जोहान्सबर्ग (दक्षिण अफ्रीका)",
         "नई दिल्ली तथा पेरिस",
         "क्योटो तथा मॉन्ट्रियल",
         "लंदन तथा टोक्यो"
       ],
-      "correctIndex": 0,
-      "explanation": "1992 में रियो डी जनेरियो में पृथ्वी सम्मेलन तथा 2002 में जोहान्सबर्ग में सतत विकास शिखर सम्मेलन हुआ।",
-      "questionEn": "Where were the Earth Summit (1992) and World Summit on Sustainable Development (2002) held respectively?",
       "optionsEn": [
         "Rio de Janeiro (Brazil) and Johannesburg (South Africa)",
         "New Delhi and Paris",
         "Kyoto and Montreal",
         "London and Tokyo"
       ],
-      "explanationEn": "The 1992 Earth Summit took place in Rio de Janeiro and the 2002 World Summit in Johannesburg.",
-      "variants": []
+      "correctIndex": 0,
+      "explanation": "1992 में रियो डी जनेरियो में पृथ्वी सम्मेलन तथा 2002 में जोहान्सबर्ग में सतत विकास शिखर सम्मेलन हुआ।",
+      "explanationEn": "The 1992 Earth Summit took place in Rio de Janeiro and the 2002 World Summit in Johannesburg."
     },
     {
       "id": "ch15-m9",
+      "chapterId": 15,
+      "chapterTitle": "अध्याय 15",
+      "chapterTitleEn": "Chapter 15",
+      "topicId": "biology-15-t2",
+      "subTopicId": "biology-15-t2-s2",
+      "topicCode": "15.2.2",
+      "layer": 2,
+      "level": "L2",
+      "difficulty": "ncert",
+      "source": "ncert",
       "year": "BSEB 2013, 2017, 2021, 2025",
       "question": "भारत का प्रथम राष्ट्रीय उद्यान तथा विश्व का प्रथम राष्ट्रीय उद्यान क्रमशः कौन से हैं?",
-      "variants": [
-        {
-          "question": "जिम कॉर्बेट राष्ट्रीय उद्यान (उत्तराखंड, 1936) किस राज्य में स्थित है?",
-          "year": "BSEB 2016, 2020, 2024"
-        }
-      ],
+      "questionEn": "Which are India's first National Park and the world's first National Park respectively?",
       "options": [
         "जिम कॉर्बेट (उत्तराखंड, 1936) तथा येलोस्टोन (USA, 1872)",
         "काजीरंगा तथा गिर",
         "वाल्मीकि नगर तथा सुंदरबन",
         "कान्हा तथा बांदीपुर"
       ],
-      "correctIndex": 0,
-      "explanation": "येलोस्टोन (1872, USA) विश्व का प्रथम तथा जिम कॉर्बेट (1936, उत्तराखंड) भारत का प्रथम राष्ट्रीय उद्यान है।",
-      "questionEn": "Which are India's first National Park and the world's first National Park respectively?",
       "optionsEn": [
         "Jim Corbett (Uttarakhand, 1936) and Yellowstone (USA, 1872)",
         "Kaziranga and Gir",
         "Valmiki Nagar and Sundarbans",
         "Kanha and Bandipur"
       ],
+      "correctIndex": 0,
+      "explanation": "येलोस्टोन (1872, USA) विश्व का प्रथम तथा जिम कॉर्बेट (1936, उत्तराखंड) भारत का प्रथम राष्ट्रीय उद्यान है।",
       "explanationEn": "Yellowstone (1872, USA) is the world's first and Jim Corbett (1936, Uttarakhand) is India's first National Park."
     },
     {
       "id": "ch15-m10",
+      "chapterId": 15,
+      "chapterTitle": "अध्याय 15",
+      "chapterTitleEn": "Chapter 15",
+      "topicId": "biology-15-t2",
+      "subTopicId": "biology-15-t2-s1",
+      "topicCode": "15.2.1",
+      "layer": 2,
+      "level": "L2",
+      "difficulty": "ncert",
+      "source": "ncert",
       "year": "BSEB 2012, 2016, 2020, 2024, 2026",
       "question": "विश्व पर्यावरण दिवस तथा विश्व वानिकी दिवस क्रमशः कब मनाए जाते हैं?",
+      "questionEn": "When are World Environment Day and World Forestry Day observed respectively?",
       "options": [
         "5 जून तथा 21 मार्च",
         "21 मार्च तथा 3 दिसंबर",
         "3 अक्टूबर तथा 5 जून",
         "1 दिसंबर तथा 8 मार्च"
       ],
-      "correctIndex": 0,
-      "explanation": "विश्व वानिकी दिवस: 21 मार्च; विश्व पर्यावरण दिवस: 5 जून; विश्व प्राणी दिवस: 3 अक्टूबर; विश्व संरक्षण दिवस: 3 दिसंबर।",
-      "questionEn": "When are World Environment Day and World Forestry Day observed respectively?",
       "optionsEn": [
         "5 June and 21 March",
         "21 March and 3 December",
         "3 October and 5 June",
         "1 December and 8 March"
       ],
-      "explanationEn": "World Forestry Day: 21 March; World Environment Day: 5 June; World Animal Day: 3 October; World Conservation Day: 3 December.",
-      "variants": []
+      "correctIndex": 0,
+      "explanation": "विश्व वानिकी दिवस: 21 मार्च; विश्व पर्यावरण दिवस: 5 जून; विश्व प्राणी दिवस: 3 अक्टूबर; विश्व संरक्षण दिवस: 3 दिसंबर।",
+      "explanationEn": "World Forestry Day: 21 March; World Environment Day: 5 June; World Animal Day: 3 October; World Conservation Day: 3 December."
     },
     {
       "id": "ch15-m11",
+      "chapterId": 15,
+      "chapterTitle": "अध्याय 15",
+      "chapterTitleEn": "Chapter 15",
+      "topicId": "biology-15-t1",
+      "subTopicId": "biology-15-t1-s1",
+      "topicCode": "15.1.1",
+      "layer": 2,
+      "level": "L2",
+      "difficulty": "ncert",
+      "source": "ncert",
+      "year": "BSEB 2021",
       "question": "हिमालय के औषधीय पौधे राउवोल्फिया वोमिटोरिया (सर्पगंधा) से प्राप्त सक्रिय रसायन 'रिसर्पीन' किस प्रकार की विविधता दर्शाता है?",
       "questionEn": "The variation in potency of the active chemical 'Reserpine' in Himalayan Rauwolfia vomitoria represents which level of diversity?",
       "options": [
@@ -367,12 +458,21 @@
       ],
       "correctIndex": 0,
       "explanation": "एक ही जाति के भीतर जीन स्तर पर भिन्नता (रिसर्पीन की सांद्रता) आनुवंशिक विविधता का उदाहरण है।",
-      "explanationEn": "Variation in concentration of reserpine within a single species exemplifies Genetic Diversity.",
-      "year": "BSEB 2021",
-      "variants": []
+      "explanationEn": "Variation in concentration of reserpine within a single species exemplifies Genetic Diversity."
     },
     {
       "id": "ch15-m12",
+      "chapterId": 15,
+      "chapterTitle": "अध्याय 15",
+      "chapterTitleEn": "Chapter 15",
+      "topicId": "biology-15-t1",
+      "subTopicId": "biology-15-t1-s3",
+      "topicCode": "15.1.3",
+      "layer": 2,
+      "level": "L2",
+      "difficulty": "ncert",
+      "source": "ncert",
+      "year": "BSEB 2023",
       "question": "‘पृथ्वी के फेफड़े’ (Lungs of the Planet) के नाम से प्रसिद्ध अमेजन वर्षावन पृथ्वी की कितनी प्रतिशत ऑक्सीजन उत्पन्न करता है?",
       "questionEn": "The Amazon rainforest, known as the 'Lungs of the Planet', produces what percentage of Earth's total oxygen?",
       "options": [
@@ -389,12 +489,21 @@
       ],
       "correctIndex": 1,
       "explanation": "अमेजन वर्षावन अकेले प्रकाश संश्लेषण द्वारा पृथ्वी के वायुमंडल की लगभग 20% ऑक्सीजन उत्पन्न करता है।",
-      "explanationEn": "The Amazon rainforest alone produces approximately 20% of Earth's atmospheric oxygen via photosynthesis.",
-      "year": "BSEB 2023",
-      "variants": []
+      "explanationEn": "The Amazon rainforest alone produces approximately 20% of Earth's atmospheric oxygen via photosynthesis."
     },
     {
       "id": "ch15-m13",
+      "chapterId": 15,
+      "chapterTitle": "अध्याय 15",
+      "chapterTitleEn": "Chapter 15",
+      "topicId": "biology-15-t1",
+      "subTopicId": "biology-15-t1-s1",
+      "topicCode": "15.1.1",
+      "layer": 2,
+      "level": "L2",
+      "difficulty": "ncert",
+      "source": "ncert",
+      "year": "BSEB 2025",
       "question": "निम्नलिखित में से कौन-सा जीव हाल ही में मॉरीशस से विलुप्त हो गया है?",
       "questionEn": "Which of the following species recently became extinct from Mauritius?",
       "options": [
@@ -411,9 +520,7 @@
       ],
       "correctIndex": 0,
       "explanation": "डोडो (मॉरीशस), क्वैगा (अफ्रीका), थाइलेसिन (ऑस्ट्रेलिया) तथा स्टेलर समुद्री गाय (रूस) से विलुप्त हुए।",
-      "explanationEn": "Dodo vanished from Mauritius, Quagga from Africa, Thylacine from Australia, and Steller's Sea Cow from Russia.",
-      "year": "BSEB 2025",
-      "variants": []
+      "explanationEn": "Dodo vanished from Mauritius, Quagga from Africa, Thylacine from Australia, and Steller's Sea Cow from Russia."
     }
   ],
   "shortQuestions": [
@@ -569,7 +676,7 @@
       ]
     }
   },
-  "fullNotesHtml": "<section class=\"ncert-subtopic\" data-topic-code=\"15.1\" data-section=\"theory\"><h2>15.1 जैव विविधता के स्तर एवं भारत की समृद्धि (Biodiversity: Levels &amp; Global/Indian Diversity)</h2>\n<p class=\"ncert-overview-lead\"><strong>अध्याय परिचय:</strong> जैव विविधता (Biodiversity — इस शब्द को एडवर्ड विल्सन ने मशहूर किया) का मतलब है हमारी धरती पर मौजूद तरह-तरह के पेड़-पौधे, जीव-जंतु और उनके आवास। इस अध्याय में हम इसके 3 स्तर, हम्बोल्ट का सूत्र, जीवों के खत्म होने के 4 कारण (\"दुष्ट चौकड़ी\") और उन्हें बचाने के दोनों तरीकों (In-situ व Ex-situ) को आसान भाषा में पढ़ेंगे।</p>\n<p class=\"ncert-concept-lead\">Genetic (Rauwolfia), Species, Ecological diversity; Robert May (~7M species); India has 2.4% land & 8.1% diversity.</p>\n<div data-pdf-block=\"true\" data-pdf-gap=\"2\" class=\"box-ncert print-avoid-break\"><span class=\"box-title\">⭐ जैव विविधता क्या है? (प्रमुख वैज्ञानिक — 1-Mark Sure-Shot)</span>• <b>परिभाषा:</b> पृथ्वी पर पाए जाने वाले विभिन्न जीव जातियों (पादप, जंतु एवं सूक्ष्मजीव), उनके जीनों तथा उनके पारितंत्रों की विशाल विविधता को <b>जैव विविधता (Biodiversity)</b> कहते हैं।<br/>• <b>शब्द का सर्वप्रथम प्रयोग:</b> <b>वॉल्टर जी. रोजन (Walter G. Rosen, 1985)</b>।<br/>• <b>जैव विविधता को लोकप्रिय बनाने वाले / जनक:</b> समाजजीवविज्ञानी <b>एडवर्ड विल्सन (Edward Wilson)</b>।</div>\n<ul class=\"pl-5 list-disc space-y-1 marker:text-[#14532d]\"><li data-pdf-block=\"true\" data-pdf-gap=\"1.1\"><b>1. आनुवंशिक विविधता (Genetic Diversity):</b> एक ही जाति (Single Species) के जीवों के जीन स्तर पर पाई जाने वाली विविधता।<br/>• <b>उदाहरण 1 (सर्पगंधा):</b> हिमालय की विभिन्न पर्वत शृंखलाओं में उगने वाले औषधीय पौधे <b>सर्पगंधा (<i>Rauwolfia vomitoria</i>)</b> की अलग-अलग किस्मों में सक्रिय रसायन <b>रिसर्पीन (Reserpine)</b> की सांद्रता व क्षमता भिन्न होती है (उच्च रक्तचाप की दवा में उपयोगी)।<br/>• <b>उदाहरण 2 (धान व आम):</b> भारत में <b>चावल (धान) की 50,000 से अधिक</b> आनुवंशिकतः भिन्न किस्में तथा <b>आम की 1,000 से अधिक</b> किस्में/जातियाँ पाई जाती हैं।</li><li data-pdf-block=\"true\" data-pdf-gap=\"1.1\"><b>2. जातीय विविधता (Species Diversity):</b> किसी भौगोलिक क्षेत्र में पाई जाने वाली विभिन्न जातियों की संख्या व विविधता।<br/>• <b>उदाहरण:</b> भारत के <b>पश्चिमी घाट (Western Ghats)</b> में उभयचरों (Amphibians) की जाति विविधता <b>पूर्वी घाट (Eastern Ghats)</b> की तुलना में बहुत अधिक है।</li><li data-pdf-block=\"true\" data-pdf-gap=\"1.1\"><b>3. समुदाय एवं पारिस्थितिकीय विविधता (Ecological Diversity):</b> पारितंत्र (Ecosystem) के स्तर पर पाई जाने वाली विविधता।<br/>• <b>उदाहरण:</b> भारत में रेगिस्तान, वर्षा वन, मैंग्रोव वन, पतझड़ वन, प्रवाल भित्ति (Coral reefs), आर्द्रभूमि व अल्पाइन घास के मैदानों की विविधता नॉर्वे जैसे देश से कहीं अधिक है।</li></ul></section><section>\n<div data-pdf-block=\"true\" data-pdf-gap=\"2\" class=\"box-ncert print-avoid-break\"><span class=\"box-title\">📊 वैश्विक एवं भारतीय जैव विविधता के प्रमुख आँकड़े</span>• वैज्ञानिकों द्वारा प्रतिवर्ष लगभग <b>15,000 नई जातियाँ</b> खोजी जा रही हैं।<br/>• <b>IUCN (2004)</b> के अनुसार पृथ्वी पर अब तक वर्णित पादप व जंतु जातियों की कुल संख्या <b>1.5 मिलियन (15 लाख) से कुछ अधिक</b> है। <b>रॉबर्ट मे (Robert May)</b> का अधिक संतुलित वैश्विक अनुमान लगभग <b>7 मिलियन (70 लाख)</b> जातियों का है।<br/>• कुल आकलित जातियों में <b>70% से अधिक जंतु</b> तथा <b>22% से अधिक पादप</b> (शैवाल, कवक, ब्रायोफाइट, अनावृतबीजी, आवृतबीजी) व शेष ~8% अन्य जीव हैं। कुल जंतुओं में <b>70% से अधिक केवल कीट (Insects)</b> हैं (अर्थात् हर 10 जंतुओं में से 7 कीट हैं!)।<br/>• <b>भारत में जैव विविधता:</b> भारत के पास विश्व के कुल भूमि क्षेत्र का केवल <b>2.4%</b> भाग है, किंतु इसकी वैश्विक जाति विविधता में हिस्सेदारी <b>8.1%</b> है! इसीलिए भारत विश्व के <b>12 महा-विविधता (Mega-diversity)</b> वाले देशों में शामिल है।<br/>• भारत में लगभग <b>45,000 पादप</b> व <b>90,000 जंतु</b> जातियाँ ज्ञात हैं। <b>रॉबर्ट मे</b> के आकलन के अनुसार भारत में अभी <b>1,00,000 से अधिक पादप</b> तथा <b>3,00,000 से अधिक जंतु</b> जातियों की खोज होना बाकी है।</div><img alt=\"चित्र 15.1: पृथ्वी पर अकशेरुकी, कशेरुकी एवं पादप जातियों का अनुपातिक वितरण (कीट व मछलियाँ सर्वाधिक)\" class=\"ncert-custom-img\" style=\"display:none\"/></div><img alt=\"चित्र 15.2: अलेक्जेंडर वॉन हम्बोल्ट का जातीय-क्षेत्र संबंध (S = CAᶻ अतिपरवलय व log S = log C + Z log A सीधी रेखा)\" class=\"ncert-custom-img\" style=\"display:none\"/></div><img alt=\"चित्र 15.3: जैव विविधता संरक्षण की विधियाँ (In-situ बनाम Ex-situ) एवं 4 महत्वपूर्ण पर्यावरण दिवस\" class=\"ncert-custom-img\" style=\"display:none\"/></div><div class=\"diagram-caption flex flex-wrap items-center justify-between gap-2\"><span class=\"flex-1 text-center\">चित्र 15.3: जैव विविधता संरक्षण की विधियाँ (In-situ बनाम Ex-situ) एवं 4 महत्वपूर्ण पर्यावरण दिवस</span></div></div></section>\n<div class=\"my-2 table-wrapper-block\" data-pdf-block=\"true\" data-pdf-table=\"true\"><div class=\"text-[0.92em] font-bold text-[#065f46] mb-1\">सारणी 15.2: दक्षिण अमेरिका के अमेजन उष्णकटिबंधीय वर्षावन (पृथ्वी के फेफड़े — 20% O₂) की जैव विविधता</div><table class=\"bio-table\"><thead><tr><th>पादप</th><th>मछलियाँ</th><th>पक्षी</th><th>स्तनधारी</th><th>उभयचर</th><th>सरीसृप</th><th>अकशेरुकी</th></tr></thead><tbody><tr class=\"text-center font-semibold\"><td>40,000+</td><td>3,000</td><td>1,300</td><td>427</td><td>427</td><td>378</td><td>1,25,000+</td></tr></tbody></table><p class=\"text-[10px] text-slate-700 mt-1\"><b>विशेष:</b> वैज्ञानिकों का अनुमान है कि अमेजन वर्षावन में अभी भी लगभग <b>20 लाख (2 Million) कीट जातियों</b> की खोज व नामकरण बाकी है।</p></div></section>\n<section class=\"ncert-subtopic\" data-topic-code=\"15.2\" data-section=\"theory\"><h2>15.2 जैव विविधता के प्रतिरूप (अक्षांशीय प्रवणता एवं जातीय-क्षेत्र संबंध) (Patterns of Biodiversity (Latitudinal &amp; Species-Area))</h2>\n<div class=\"math-eq-callout\">Alexander von Humboldt: S = CA^Z (log S = log C + Z log A; Z = 0.1–0.2 normally, 0.6–1.2 continents).</div>\n<ul><li>तीन स्तर: (1) आनुवंशिक विविधता (हिमालय के पौधे राउवोल्फिया वोमिटोरिया में रेसरपिन रसायन की मात्रा जगह-जगह अलग होती है; भारत में धान की 50,000+ व आम की 1,000+ किस्में हैं), (2) जातीय विविधता (पश्चिमी घाट में पूर्वी घाट से ज्यादा उभयचर/मेंढक मिलते हैं), (3) पारिस्थितिकीय विविधता (रेगिस्तान, वर्षावन, मैंग्रोव, प्रवाल भित्ति आदि)।</li><li>रॉबर्ट मे के हिसाब से धरती पर कुल जातियाँ करीब 70 लाख (7 मिलियन) हैं। अब तक खोजी गई जातियों में 70% से ज्यादा जंतु हैं और हर 10 जंतुओं में से 7 कीड़े-मकोड़े (कीट) हैं!</li><li>भूमध्य रेखा से ध्रुवों की तरफ जाने पर जैव विविधता घटती जाती है। दक्षिण अमेरिका के अमेज़न वर्षावन (\"पृथ्वी के फेफड़े\" — अकेले दुनिया की 20% ऑक्सीजन बनाते हैं) में सबसे ज्यादा जैव विविधता मिलती है।</li><li>जाति-क्षेत्र संबंध (अलेक्जेंडर वॉन हम्बोल्ट): इलाका बढ़ाने पर जातियाँ बढ़ती हैं — सूत्र S = CA^Z (लॉग पैमाने पर सीधी लाइन: log S = log C + Z log A)। छोटे इलाकों में Z = 0.1–0.2 होता है, लेकिन पूरे महाद्वीप के लिए ढलान ज्यादा खड़ी (Z = 0.6–1.2) होती है।</li></ul>\n<ul><li><strong>स्थानिकता (Endemism) (Endemism):</strong> किसी जीव या पौधे का केवल एक खास इलाके में ही पाया जाना और दुनिया में प्राकृतिक रूप से कहीं और न मिलना।</li></ul>\n<div class=\"diagram-caption flex flex-wrap items-center justify-between gap-2\"><span class=\"flex-1 text-center\">चित्र 15.1: पृथ्वी पर अकशेरुकी, कशेरुकी एवं पादप जातियों का अनुपातिक वितरण (कीट व मछलियाँ सर्वाधिक)</span></div></div></section><section><h2 data-pdf-block=\"true\" data-pdf-keep-with-next=\"true\" data-pdf-gap=\"1.5\" class=\"sec-banner print-heading\">3. जैव विविधता के प्रतिरूप (Patterns) एवं पारितंत्र में महत्व</h2><h3 data-pdf-block=\"true\" data-pdf-keep-with-next=\"true\" data-pdf-gap=\"1\" class=\"sub-heading print-heading\">(A) अक्षांशीय प्रवणता (Latitudinal Gradient)</h3><ul class=\"pl-5 list-disc space-y-1 marker:text-[#14532d]\"><li data-pdf-block=\"true\" data-pdf-gap=\"1.1\">भूमध्य रेखा (Equator) से ध्रुवों (Poles) की ओर जाने पर जाति विविधता <b>घटती</b> जाती है। <b>उष्णकटिबंधीय क्षेत्र (23.5° उत्तर से 23.5° दक्षिण)</b> में सर्वाधिक जाति विविधता मिलती है।</li><li data-pdf-block=\"true\" data-pdf-gap=\"1.1\"><b>उष्णकटिबंध (Tropics) में अधिक विविधता के 3 मुख्य कारण (VVI 2/5 Marks):</b><br/>(1) <b>अधिक उत्पादकता:</b> यहाँ सूर्य का प्रकाश (सौर ऊर्जा) अधिक मिलता है ➔ प्रकाश संश्लेषण व उत्पादकता अधिक होती है।<br/>(2) <b>स्थिर पर्यावरण:</b> यहाँ का मौसम कम परिवर्तनशील व अधिक पूर्वानुमेय होता है ➔ जीव आसानी से अनुकूलित होते हैं व निकेत विशिष्टीकरण (Niche specialization) बढ़ता है।<br/>(3) <b>कोई बड़ी प्राकृतिक विपत्ति नहीं:</b> शीतोष्ण क्षेत्रों के विपरीत यहाँ अतीत में बार-बार हिम-आच्छादन (Glaciation) नहीं हुआ ➔ जाति उद्भवन (Speciation) के लिए लंबा अबाधित समय मिला।</li></ul><h3 data-pdf-block=\"true\" data-pdf-keep-with-next=\"true\" data-pdf-gap=\"1\" class=\"sub-heading print-heading\">(B) जातीय-क्षेत्र संबंध (Species-Area Relationship — अलेक्जेंडर वॉन हम्बोल्ट)</h3><div data-pdf-block=\"true\" data-pdf-gap=\"2\" class=\"box-flow print-avoid-break\">• जर्मन प्रकृतिविद <b>अलेक्जेंडर वॉन हम्बोल्ट (Alexander von Humboldt)</b> ने दक्षिण अमेरिका के जंगलों में पाया कि अन्वेषण क्षेत्र बढ़ाने पर जातीय समृद्धि एक सीमा तक बढ़ती है और <b>आयताकार अतिपरवलय (Rectangular Hyperbola)</b> वक्र बनाती है।<br/>• <b>समीकरण:</b> <b>S = C A<sup>Z</sup></b>  |  <b>लघुगणकीय (सीधी रेखा) रूप:</b> <b>log S = log C + Z log A</b><br/>(जहाँ S = जातीय समृद्धि, A = क्षेत्रफल, Z = रेखीय ढाल / Regression coefficient, C = Y-अन्तःखण्ड)<br/>• <b>Z का मान (1-Mark VVI):</b> छोटे क्षेत्रों हेतु <b>0.1 से 0.2</b>; संपूर्ण महाद्वीप जैसे विशाल क्षेत्रों हेतु <b>0.6 से 1.2</b> (उष्णकटिबंधीय फलाहारी पक्षियों व स्तनधारियों हेतु <b>1.15</b>)।</div><div id=\"chapter-15-diagram-2\" data-pdf-block=\"true\" data-pdf-gap=\"2.2\" class=\"diagram-slot print-avoid-break\"><div class=\"diagram-slot-body\"><div class=\"diagram-svg-wrap\" style=\"display:block\"><svg viewBox=\"0 0 680 205\" class=\"w-full h-auto bg-white\"><rect x=\"0\" y=\"0\" width=\"680\" height=\"205\" fill=\"#ffffff\"></rect><text x=\"340\" y=\"19\" text-anchor=\"middle\" font-size=\"12\" font-weight=\"bold\" fill=\"#1e293b\">जातीय-क्षेत्र संबंध (Species-Area Relationship) एवं रिवेट पॉपर परिकल्पना</text><g transform=\"translate(26, 28)\"><line x1=\"42\" y1=\"145\" x2=\"295\" y2=\"145\" stroke=\"#0f172a\" stroke-width=\"1.8\"></line><line x1=\"42\" y1=\"145\" x2=\"42\" y2=\"12\" stroke=\"#0f172a\" stroke-width=\"1.8\"></line><text x=\"168\" y=\"164\" text-anchor=\"middle\" font-size=\"10\" font-weight=\"bold\" fill=\"#0f172a\">क्षेत्रफल (Area — A) ➔</text><text x=\"14\" y=\"80\" text-anchor=\"middle\" font-size=\"10\" font-weight=\"bold\" fill=\"#0f172a\" transform=\"rotate(-90 14 80)\">जातीय समृद्धि (S)</text><path d=\"M 42,145 Q 72,56 280,32\" fill=\"none\" stroke=\"#dc2626\" stroke-width=\"2.4\"></path><text x=\"172\" y=\"30\" font-size=\"10\" font-weight=\"bold\" fill=\"#b91c1c\">S = C Aᶻ (अतिपरवलय)</text><line x1=\"42\" y1=\"145\" x2=\"265\" y2=\"62\" stroke=\"#2563eb\" stroke-width=\"2.2\" stroke-dasharray=\"5,3\"></line><text x=\"135\" y=\"120\" font-size=\"9.8\" font-weight=\"bold\" fill=\"#1d4ed8\">log S = log C + Z log A</text><text x=\"135\" y=\"133\" font-size=\"9\" fill=\"#334155\">Z = 0.1–0.2 (छोटा), 0.6–1.2 (महाद्वीप)</text></g><line x1=\"348\" y1=\"30\" x2=\"348\" y2=\"190\" stroke=\"#cbd5e1\" stroke-dasharray=\"4,3\"></line><g transform=\"translate(366, 32)\"><rect x=\"8\" y=\"8\" width=\"286\" height=\"148\" rx=\"10\" fill=\"#f8fafc\" stroke=\"#64748b\" stroke-width=\"1.3\"></rect><text x=\"151\" y=\"29\" text-anchor=\"middle\" font-size=\"11\" font-weight=\"bold\" fill=\"#0f172a\">पॉल एहरलिच की रिवेट पॉपर परिकल्पना</text><rect x=\"24\" y=\"42\" width=\"115\" height=\"36\" rx=\"6\" fill=\"#dbeafe\" stroke=\"#1d4ed8\"></rect><text x=\"81\" y=\"58\" text-anchor=\"middle\" font-size=\"10\" font-weight=\"bold\" fill=\"#1e3a8a\">हवाई जहाज</text><text x=\"81\" y=\"71\" text-anchor=\"middle\" font-size=\"9.2\" fill=\"#1d4ed8\">= पारितंत्र (Ecosystem)</text><rect x=\"160\" y=\"42\" width=\"118\" height=\"36\" rx=\"6\" fill=\"#fef3c7\" stroke=\"#b45309\"></rect><text x=\"219\" y=\"58\" text-anchor=\"middle\" font-size=\"10\" font-weight=\"bold\" fill=\"#78350f\">कीलक (Rivets)</text><text x=\"219\" y=\"71\" text-anchor=\"middle\" font-size=\"9.2\" fill=\"#92400e\">= जीव जातियाँ (Species)</text><rect x=\"24\" y=\"92\" width=\"254\" height=\"52\" rx=\"6\" fill=\"#fee2e2\" stroke=\"#dc2626\"></rect><text x=\"151\" y=\"110\" text-anchor=\"middle\" font-size=\"10\" font-weight=\"bold\" fill=\"#991b1b\">पंखों के मुख्य कीलक = मुख्य जातियाँ (Keystone Species)</text><text x=\"151\" y=\"125\" text-anchor=\"middle\" font-size=\"9.2\" fill=\"#7f1d1d\">इन्हें हटाने से जहाज (पारितंत्र) की सुरक्षा तुरंत खतरे में!</text><text x=\"151\" y=\"138\" text-anchor=\"middle\" font-size=\"9\" fill=\"#475569\">(डेविड टिलमैन: अधिक जातियाँ ➔ अधिक स्थिरता व उत्पादकता)</text></g></svg></div>\n<div class=\"ncert-intext-box\" data-pdf-block>\n    <div class=\"ncert-intext-head\">✏️ NCERT पाठगत प्रश्न (In-Text 15.2)</div>\n    <div class=\"ncert-intext-q\">जैव विविधता क्षति के चार मुख्य कारण (\"दुष्ट चौकड़ी / The Evil Quartet\") कौन से हैं?</div>\n    <details class=\"ncert-sol-toggle\">\n      <summary>✓ संक्षिप्त उत्तर देखें</summary>\n      <div class=\"ncert-intext-ans\">1. आवासीय क्षति एवं विखंडन (सबसे प्रमुख कारण — जैसे अमेजन वर्षावन कटाई)। 2. अतिदोहन (स्टेलर समुद्री गाय, पैसेंजर कबूतर का विलोपन)।</div>\n    </details>\n  </div></section>\n<section class=\"ncert-subtopic\" data-topic-code=\"15.3\" data-section=\"theory\"><h2>15.3 जैव विविधता का महत्व एवं क्षति के 4 प्रमुख कारण (Importance &amp; Loss of Biodiversity (The Evil Quartet))</h2>\n<p class=\"ncert-concept-lead\">Rivet Popper Hypothesis (Paul Ehrlich); Evil Quartet: Habitat loss, Over-exploitation, Alien species, Co-extinction.</p>\n<ul><li>IUCN रेड लिस्ट (2004) के अनुसार पिछले 500 सालों में 784 जातियाँ दुनिया से गायब हो गईं — जैसे डोडो (मॉरीशस), क्वागा (अफ्रीका), थाइलेसिन (ऑस्ट्रेलिया), स्टेलर समुद्री गाय (रूस) और बाघ की 3 उपजातियाँ (बाली, जावा, कैस्पियन)।</li><li>दुष्ट चौकड़ी के 4 कारण: (1) घर उजड़ना व टुकड़े होना (आवासीय क्षति एवं विखंडन — सबसे बड़ा कारण), (2) जरूरत से ज्यादा शिकार/अतिदोहन (स्टेलर सी काऊ व पैसेंजर कबूतर ऐसे ही खत्म हुए), (3) विदेशी जातियों का कब्जा (विक्टोरिया झील में नाइल पर्च मछली डालने से 200 स्थानीय सिचलिड मछलियाँ खत्म हो गईं; गाजर घास/पार्थेनियम, लैंटाना, जलकुंभी, अफ्रीकी कैटफिश क्लेरियस गैरीपिनस), (4) सहविलुप्तता (एक जीव खत्म हुआ तो उस पर पूरी तरह निर्भर दूसरा जीव भी साथ ही खत्म)।</li><li>पॉल एहरलिच की \"रिवेट पॉपर परिकल्पना\": मान लीजिए परितंत्र एक हवाई जहाज है, जातियाँ उसकी कीलें (रिवेट्स) हैं, और सबसे जरूरी जातियाँ (Keystone species) जहाज के पंखों की कीलें हैं — पंख की कील निकाली तो जहाज गिर जाएगा!</li></ul>\n<div id=\"chapter-15-diagram-1\" data-pdf-block=\"true\" data-pdf-gap=\"2.2\" class=\"diagram-slot print-avoid-break\"><div class=\"diagram-slot-body\"><div class=\"diagram-svg-wrap\" style=\"display:block\"><svg viewBox=\"0 0 680 195\" class=\"w-full h-auto bg-white\"><rect x=\"0\" y=\"0\" width=\"680\" height=\"195\" fill=\"#ffffff\"></rect><text x=\"340\" y=\"19\" text-anchor=\"middle\" font-size=\"12\" font-weight=\"bold\" fill=\"#1e293b\">पृथ्वी की प्रमुख जातियों का अनुपातिक वितरण (NCERT Pie-Chart सारांश)</text><g transform=\"translate(115, 108)\"><circle r=\"58\" fill=\"#fef08a\" stroke=\"#ca8a04\" stroke-width=\"1.5\"></circle><path d=\"M 0,0 L 0,-58 A 58,58 0 1,1 -55,-18 Z\" fill=\"#fde047\" stroke=\"#a16207\" stroke-width=\"1.2\"></path><path d=\"M 0,0 L -55,-18 A 58,58 0 0,1 -35,-46 Z\" fill=\"#fdba74\" stroke=\"#c2410c\" stroke-width=\"1.2\"></path><path d=\"M 0,0 L -35,-46 A 58,58 0 0,1 -16,-55 Z\" fill=\"#fca5a5\" stroke=\"#b91c1c\" stroke-width=\"1.2\"></path><path d=\"M 0,0 L -16,-55 A 58,58 0 0,1 0,-58 Z\" fill=\"#cbd5e1\" stroke=\"#475569\" stroke-width=\"1.2\"></path><text x=\"16\" y=\"14\" text-anchor=\"middle\" font-size=\"10.5\" font-weight=\"bold\" fill=\"#713f12\">कीट (&gt;70%)</text><text x=\"-30\" y=\"-22\" text-anchor=\"middle\" font-size=\"8.5\" fill=\"#7c2d12\">मोलस्का</text><text x=\"0\" y=\"76\" text-anchor=\"middle\" font-size=\"10.5\" font-weight=\"bold\" fill=\"#1e293b\">(A) अकशेरुकी</text></g><g transform=\"translate(340, 108)\"><circle r=\"58\" fill=\"#bfdbfe\" stroke=\"#1d4ed8\" stroke-width=\"1.5\"></circle><path d=\"M 0,0 L 0,-58 A 58,58 0 0,1 0,58 Z\" fill=\"#60a5fa\" stroke=\"#1e40af\" stroke-width=\"1.2\"></path><path d=\"M 0,0 L 0,58 A 58,58 0 0,1 -52,25 Z\" fill=\"#86efac\" stroke=\"#15803d\" stroke-width=\"1.2\"></path><path d=\"M 0,0 L -52,25 A 58,58 0 0,1 -54,-20 Z\" fill=\"#fcd34d\" stroke=\"#b45309\" stroke-width=\"1.2\"></path><path d=\"M 0,0 L -54,-20 A 58,58 0 0,1 -30,-50 Z\" fill=\"#f9a8d4\" stroke=\"#be185d\" stroke-width=\"1.2\"></path><path d=\"M 0,0 L -30,-50 A 58,58 0 0,1 0,-58 Z\" fill=\"#c4b5fd\" stroke=\"#6d28d9\" stroke-width=\"1.2\"></path><text x=\"28\" y=\"4\" text-anchor=\"middle\" font-size=\"10\" font-weight=\"bold\" fill=\"#1e3a8a\">मछलियाँ</text><text x=\"28\" y=\"16\" text-anchor=\"middle\" font-size=\"8.8\" fill=\"#1e3a8a\">(~50%)</text><text x=\"-26\" y=\"34\" text-anchor=\"middle\" font-size=\"8.5\" fill=\"#14532d\">पक्षी</text><text x=\"-36\" y=\"3\" text-anchor=\"middle\" font-size=\"8.5\" fill=\"#78350f\">सरीसृप</text><text x=\"-26\" y=\"-26\" text-anchor=\"middle\" font-size=\"8\" fill=\"#831843\">उभयचर</text><text x=\"-10\" y=\"-42\" text-anchor=\"middle\" font-size=\"7.8\" fill=\"#4c1d95\">स्तनी</text><text x=\"0\" y=\"76\" text-anchor=\"middle\" font-size=\"10.5\" font-weight=\"bold\" fill=\"#1e293b\">(B) कशेरुकी</text></g><g transform=\"translate(565, 108)\"><circle r=\"58\" fill=\"#dcfce7\" stroke=\"#15803d\" stroke-width=\"1.5\"></circle><path d=\"M 0,0 L 0,-58 A 58,58 0 0,1 26,52 Z\" fill=\"#4ade80\" stroke=\"#166534\" stroke-width=\"1.2\"></path><path d=\"M 0,0 L 26,52 A 58,58 0 0,1 -54,22 Z\" fill=\"#a78bfa\" stroke=\"#5b21b6\" stroke-width=\"1.2\"></path><path d=\"M 0,0 L -54,22 A 58,58 0 0,1 -42,-40 Z\" fill=\"#67e8f9\" stroke=\"#0e7490\" stroke-width=\"1.2\"></path><path d=\"M 0,0 L -42,-40 A 58,58 0 0,1 0,-58 Z\" fill=\"#fde68a\" stroke=\"#b45309\" stroke-width=\"1.2\"></path><text x=\"24\" y=\"-4\" text-anchor=\"middle\" font-size=\"9.5\" font-weight=\"bold\" fill=\"#14532d\">आवृतबीजी</text><text x=\"-10\" y=\"36\" text-anchor=\"middle\" font-size=\"9.5\" font-weight=\"bold\" fill=\"#3b0764\">कवक</text><text x=\"-35\" y=\"-5\" text-anchor=\"middle\" font-size=\"8.5\" fill=\"#164e63\">शैवाल</text><text x=\"-14\" y=\"-36\" text-anchor=\"middle\" font-size=\"8\" fill=\"#78350f\">मॉस/फर्न</text><text x=\"0\" y=\"76\" text-anchor=\"middle\" font-size=\"10.5\" font-weight=\"bold\" fill=\"#1e293b\">(C) पादप समूह</text></g></svg></div>\n<div class=\"diagram-caption flex flex-wrap items-center justify-between gap-2\"><span class=\"flex-1 text-center\">चित्र 15.2: अलेक्जेंडर वॉन हम्बोल्ट का जातीय-क्षेत्र संबंध (S = CAᶻ अतिपरवलय व log S = log C + Z log A सीधी रेखा)</span></div></div><div data-pdf-block=\"true\" data-pdf-gap=\"1.5\" class=\"box-ncert print-avoid-break\"><span class=\"box-title\">पारितंत्र में जातीय विविधता का महत्व</span>• <b>डेविड टिलमैन (David Tilman) के प्रयोग:</b> जिन भूखंडों में अधिक जातियाँ थीं, उनमें वर्ष-दर-वर्ष कुल जैवभार में कम परिवर्तन हुआ (अधिक <b>स्थिरता</b>) और <b>उत्पादकता</b> भी अधिक रही।<br/>• <b>रिवेट पॉपर परिकल्पना (Rivet Popper Hypothesis — पॉल एहरलिच):</b> पारितंत्र एक <b>हवाई जहाज</b> है और जातियाँ उसे जोड़ने वाले <b>कीलक (Rivets)</b> हैं। यदि यात्री एक-एक कीलक निकालें तो शुरू में उड़ान पर असर नहीं दिखता, पर यदि <b>पंखों के कीलक (Keystone Species)</b> हट जाएँ तो पूरा पारितंत्र ध्वस्त हो सकता है!</div></section><section><h2 data-pdf-block=\"true\" data-pdf-keep-with-next=\"true\" data-pdf-gap=\"1.5\" class=\"sec-banner print-heading\">4. जैव विविधता की क्षति, संरक्षण विधियाँ, रेड डाटा बुक व प्रमुख दिवस</h2><div data-pdf-block=\"true\" data-pdf-gap=\"2\" class=\"box-vvi print-avoid-break\"><span class=\"box-title\">⚠️ जैव विविधता की क्षति (Biodiversity Loss) — IUCN रेड लिस्ट (2004)</span>• पिछले <b>500 वर्षों में 784 जातियाँ विलुप्त</b> हो चुकी हैं = <b>338 कशेरुकी + 359 अकशेरुकी + 87 पादप</b>।<br/>• <b>हाल में विलुप्त प्रमुख जातियाँ:</b> <b>मॉरीशस का डोडो (Dodo)</b>, <b>ऑस्ट्रेलिया का थाइलेसिन (भेड़िया)</b>, <b>अफ्रीका का क्वैगा (जेब्रा)</b>, रूस की <b>स्टेलर समुद्री गाय</b> तथा बाघ की 3 उपजातियाँ (<b>बाली, जावन, कैस्पियन</b>)।<br/>• पिछले <b>20 वर्षों में 27 जातियाँ</b> विलुप्त हुई हैं। वर्तमान में विश्व की <b>15,500 से अधिक जातियों</b> पर विलोपन का खतरा है — <b>32% उभयचर</b>, <b>23% स्तनधारी</b>, <b>12% पक्षी</b> तथा <b>31% अनावृतबीजी (Gymnosperms)</b>।<br/>• <b>क्षति के 5 मुख्य कारण (दुष्ट चौकड़ी / Evil Quartet + प्रदूषण):</b> (1) <b>आवासों की क्षति एवं विखंडन</b> (सबसे मुख्य कारण — जैसे अमेजन वर्षावन की कटाई), (2) <b>अत्यधिक दोहन (Over-exploitation)</b>, (3) <b>विदेशी जातियों का आक्रमण</b> (नील पर्च मछली, गाजर घास/पार्थेनियम, जलकुंभी, अफ्रीकन कैटफिश), (4) <b>सहविलुपन (Co-extinction)</b>, (5) <b>प्रदूषण</b>।</div><h3 data-pdf-block=\"true\" data-pdf-keep-with-next=\"true\" data-pdf-gap=\"1\" class=\"sub-heading print-heading\">जैव विविधता संरक्षण के उद्देश्य, 3 कारण एवं 2 विधियाँ (In-situ बनाम Ex-situ)</h3><ul class=\"pl-5 list-disc space-y-1 marker:text-[#14532d]\"><li data-pdf-block=\"true\" data-pdf-gap=\"1.1\"><b>संरक्षण के 4 उद्देश्य:</b> (1) संकटग्रस्त व दुर्लभ जातियों की रक्षा, (2) जैविक व अजैविक घटकों में संतुलन, (3) संपूर्ण <b>जीन पूल (Gene Pool)</b> का संरक्षण, (4) प्राकृतिक संतुलन बनाए रखना।</li><li data-pdf-block=\"true\" data-pdf-gap=\"1.1\"><b>हमें जैव विविधता क्यों बचानी चाहिए? (3 तर्क):</b> (1) <b>संकीर्णतः उपयोगी</b> (भोजन, लकड़ी, औषधियाँ — 25% दवाएँ पादपों से), (2) <b>व्यापक रूप से उपयोगी</b> (अमेजन द्वारा पृथ्वी की 20% O₂, परागण, सौंदर्य), (3) <b>नैतिक तर्क</b> (हर जीव का पृथ्वी पर जीने का अधिकार)।</li><li data-pdf-block=\"true\" data-pdf-gap=\"1.1\"><b>प्रमुख राष्ट्रीय उद्यान तथ्य (1-Mark VVI):</b> विश्व का प्रथम राष्ट्रीय उद्यान = <b>येलोस्टोन राष्ट्रीय उद्यान (Yellowstone National Park, 1872, USA)</b>। भारत का प्रथम राष्ट्रीय उद्यान = <b>जिम कॉर्बेट राष्ट्रीय उद्यान (उत्तराखंड, 1936)</b>।</li><li data-pdf-block=\"true\" data-pdf-gap=\"1.1\"><b>रेड डाटा पुस्तक (Red Data Book):</b> यह <b>IUCN</b> द्वारा प्रकाशित पुस्तक है जिसमें संकटग्रस्त व विलुप्तप्राय जीवों का रिकॉर्ड रहता है। भारत में <b>जूलॉजिकल सर्वे ऑफ इंडिया (ZSI)</b> जंतुओं का तथा <b>बॉटनिकल सर्वे ऑफ इंडिया (BSI)</b> पादपों का सर्वेक्षण कर संकटग्रस्त जातियों को दर्शाता है।<br/>• <b>अंतर्राष्ट्रीय सम्मेलन:</b> <b>पृथ्वी सम्मेलन (Earth Summit — 1992, रियो डी जनेरियो)</b> व <b>विश्व शिखर सम्मेलन (2002, जोहान्सबर्ग)</b>।</li></ul><div class=\"my-2 table-wrapper-block\" data-pdf-block=\"true\" data-pdf-table=\"true\"><table class=\"bio-table\"><thead><tr><th style=\"width:50%\">स्वस्थाने संरक्षण (In-situ Conservation)</th><th style=\"width:50%\">बाह्यस्थाने संरक्षण (Ex-situ Conservation)</th></tr></thead><tbody><tr><td>जीवों को उनके <b>प्राकृतिक आवास के अंदर ही</b> सुरक्षित रखना (जैसे बाघ को बचाने हेतु पूरा जंगल बचाना)।</td><td>संकटग्रस्त जीवों को प्राकृतिक आवास से निकालकर <b>मानव-निर्मित सुरक्षित स्थान</b> में संरक्षित करना।</td></tr><tr><td><b>उदाहरण:</b> <b>राष्ट्रीय उद्यान</b> (केंद्र व राज्य नियंत्रण; शिकार, चराई व निजी स्वामित्व पूर्णतः वर्जित), <b>वन्यजीव अभयारण्य</b> (राज्य नियंत्रण; केवल वन्यजीव संरक्षण, सीमित चराई/लकड़ी अनुमति), <b>34 जैव विविधता हॉटस्पॉट</b> (भारत में 3: पश्चिमी घाट-श्रीलंका, इंडो-बर्मा, हिमालय), <b>14 जैवमंडल आरक्षित क्षेत्र</b>, <b>पवित्र उपवन</b>।</td><td><b>उदाहरण:</b> <b>वनस्पति उद्यान (Botanical Gardens)</b>, <b>प्राणी उद्यान / चिड़ियाघर (Zoos)</b>, <b>वन्यजीव सफारी पार्क</b>, <b>बीज बैंक</b>, ऊतक संवर्धन तथा <b>निम्नताप परिरक्षण (Cryopreservation — −196°C द्रव नाइट्रोजन में युग्मक/बीज संरक्षण)</b>।</td></tr></tbody></table></div><div id=\"chapter-15-diagram-3\" data-pdf-block=\"true\" data-pdf-gap=\"2.2\" class=\"diagram-slot print-avoid-break\"><div class=\"diagram-slot-body\"><div class=\"diagram-svg-wrap\" style=\"display:block\"><svg viewBox=\"0 0 680 188\" class=\"w-full h-auto bg-white\"><rect x=\"0\" y=\"0\" width=\"680\" height=\"188\" fill=\"#ffffff\"></rect><text x=\"340\" y=\"19\" text-anchor=\"middle\" font-size=\"12\" font-weight=\"bold\" fill=\"#1e293b\">जैव विविधता संरक्षण रणनीतियाँ एवं प्रमुख अंतर्राष्ट्रीय दिवस</text><rect x=\"18\" y=\"32\" width=\"312\" height=\"82\" rx=\"8\" fill=\"#ecfdf5\" stroke=\"#059669\" stroke-width=\"1.5\"></rect><text x=\"174\" y=\"50\" text-anchor=\"middle\" font-size=\"11\" font-weight=\"bold\" fill=\"#065f46\">स्वस्थाने (In-situ) — प्राकृतिक आवास में</text><text x=\"174\" y=\"67\" text-anchor=\"middle\" font-size=\"9.5\" fill=\"#047857\">• राष्ट्रीय उद्यान (जिम कॉर्बेट 1936, येलोस्टोन 1872)</text><text x=\"174\" y=\"82\" text-anchor=\"middle\" font-size=\"9.5\" fill=\"#047857\">• वन्यजीव अभयारण्य • 14 जैवमंडल आरक्षित क्षेत्र</text><text x=\"174\" y=\"97\" text-anchor=\"middle\" font-size=\"9.5\" fill=\"#047857\">• 34 हॉटस्पॉट (भारत में 3) • पवित्र उपवन</text><rect x=\"350\" y=\"32\" width=\"312\" height=\"82\" rx=\"8\" fill=\"#eff6ff\" stroke=\"#2563eb\" stroke-width=\"1.5\"></rect><text x=\"506\" y=\"50\" text-anchor=\"middle\" font-size=\"11\" font-weight=\"bold\" fill=\"#1e40af\">बाह्यस्थाने (Ex-situ) — कृत्रिम सुरक्षित स्थान में</text><text x=\"506\" y=\"67\" text-anchor=\"middle\" font-size=\"9.5\" fill=\"#1d4ed8\">• वनस्पति उद्यान एवं प्राणी उद्यान (चिड़ियाघर)</text><text x=\"506\" y=\"82\" text-anchor=\"middle\" font-size=\"9.5\" fill=\"#1d4ed8\">• बीज बैंक एवं जीन बैंक • वन्यजीव सफारी पार्क</text><text x=\"506\" y=\"97\" text-anchor=\"middle\" font-size=\"9.5\" fill=\"#1d4ed8\">• क्रायोप्रिजर्वेशन (−196°C द्रव नाइट्रोजन)</text><rect x=\"18\" y=\"126\" width=\"644\" height=\"50\" rx=\"8\" fill=\"#fefce8\" stroke=\"#ca8a04\" stroke-width=\"1.4\"></rect><text x=\"340\" y=\"144\" text-anchor=\"middle\" font-size=\"10.5\" font-weight=\"bold\" fill=\"#854d0e\">परीक्षा हेतु 4 महत्वपूर्ण दिवस (1-Mark Quick Revision):</text><text x=\"340\" y=\"164\" text-anchor=\"middle\" font-size=\"9.8\" font-weight=\"bold\" fill=\"#713f12\">21 मार्च: विश्व वानिकी दिवस  |  5 जून: विश्व पर्यावरण दिवस  |  3 अक्टूबर: विश्व प्राणी दिवस  |  3 दिसंबर: विश्व संरक्षण दिवस</text></svg></div>\n<div class=\"my-2 table-wrapper-block\" data-pdf-block=\"true\" data-pdf-table=\"true\"><div class=\"text-[0.92em] font-bold text-[#1e3a8a] mb-1\">सारणी 15.1: विश्व में अब तक पहचानी गई प्रमुख जीव जातियों की अनुमानित संख्या</div><table class=\"bio-table\"><thead><tr><th style=\"width:27%\">जीव समूह</th><th style=\"width:23%\">अनुमानित संख्या</th><th style=\"width:27%\">जीव समूह</th><th style=\"width:23%\">अनुमानित संख्या</th></tr></thead><tbody><tr><td><b>उच्च पादप (Higher Plants)</b></td><td>2,70,000</td><td><b>कीट (Insects — सर्वाधिक)</b></td><td><b>10,25,000</b></td></tr><tr><td><b>कशेरुकी (कुल)</b> — मछलियाँ</td><td><b>53,239</b> (26,959)</td><td><b>मोलस्का (Mollusca)</b></td><td>70,000</td></tr><tr><td>पक्षी / सरीसृप</td><td>9,700 / 7,150</td><td><b>क्रस्टेशियन (Crustaceans)</b></td><td>43,000</td></tr><tr><td>उभयचर / स्तनधारी</td><td>4,780 / 4,650</td><td><b>प्रोटोजोआ / कृमि</b></td><td>40,000 / 25,000</td></tr><tr><td><b>कवक (Fungi)</b></td><td>72,000</td><td><b>शैवाल (Algae)</b></td><td>40,000</td></tr><tr><td><b>जीवाणु (नीलहरित शैवाल सहित)</b></td><td>40,000</td><td><b>विषाणु / अन्य अकशेरुकी</b></td><td>1,550 / 1,10,000</td></tr></tbody></table></div></section>\n<section class=\"ncert-subtopic\" data-topic-code=\"15.4\" data-section=\"theory\"><h2>15.4 जैव विविधता संरक्षण (स्वस्थाने एवं बाह्यस्थाने) (Biodiversity Conservation (In-situ &amp; Ex-situ))</h2>\n<p class=\"ncert-concept-lead\">In-situ: 34 Hotspots (Western Ghats, Indo-Burma, Himalaya), Sacred groves, National Parks; Ex-situ: Cryopreservation, Seed banks; Rio Earth Summit 1992.</p>\n<ul><li>स्वस्थाने संरक्षण (In-situ — जीव को उसी के प्राकृतिक जंगल/घर में बचाना): जीवमंडल आरक्षित क्षेत्र (14), राष्ट्रीय उद्यान (90), वन्यजीव अभयारण्य (448), पवित्र उपवन (मेघालय की खासी-जैंतिया पहाड़ी, अरावली, पश्चिमी घाट) और जैव विविधता हॉटस्पॉट।</li><li>दुनिया में कुल 34 जैव विविधता हॉटस्पॉट (संकल्पना: नॉर्मन मायर्स) हैं जो धरती की 2% से भी कम जमीन में हैं। भारत में 3 हॉटस्पॉट हैं: पश्चिमी घाट व श्रीलंका, इंडो-बर्मा और हिमालय।</li><li>बाह्यस्थाने संरक्षण (Ex-situ — संकट वाले जीव को जंगल से बाहर लाकर सुरक्षित जगह बचाना): चिड़ियाघर, वनस्पति उद्यान, सफारी पार्क, बीज बैंक और निम्नताप परिरक्षण (Cryopreservation — −196°C पर तरल नाइट्रोजन में शुक्राणु, अंडाणु या बीज सुरक्षित रखना)।</li></ul>\n<ul><li><strong>जैव विविधता हॉटस्पॉट (तप्त स्थल) (Biodiversity Hotspots):</strong> ऐसे खास इलाके जहाँ बहुत ज्यादा जातियाँ हों, ऐसी जातियाँ हों जो दुनिया में कहीं और न मिलती हों (स्थानिकता), और जिन पर खत्म होने का भारी खतरा हो।</li><li><strong>निम्नताप परिरक्षण (Cryopreservation):</strong> खत्म होने की कगार पर खड़े जीवों के युग्मकों, बीजों या ऊतकों को −196°C पर तरल (द्रव) नाइट्रोजन में सालों तक जिंदा सुरक्षित रखने की तकनीक।</li><li><strong>पवित्र उपवन (Sacred Groves):</strong> धार्मिक आस्था और परंपरा के नाम पर बचाए गए जंगलों के ऐसे हिस्से जहाँ स्थानीय लोग किसी पेड़ को काटने या जानवर को मारने नहीं देते।</li></ul>\n<div class=\"ncert-intext-box\" data-pdf-block>\n    <div class=\"ncert-intext-head\">✏️ NCERT पाठगत प्रश्न (In-Text 15.4)</div>\n    <div class=\"ncert-intext-q\">स्वस्थाने (In-situ) एवं बाह्यस्थाने (Ex-situ) संरक्षण में उदाहरण सहित अंतर लिखें।</div>\n    <details class=\"ncert-sol-toggle\">\n      <summary>✓ संक्षिप्त उत्तर देखें</summary>\n      <div class=\"ncert-intext-ans\">स्वस्थाने: जीवों का उनके प्राकृतिक आवास में ही संरक्षण (34 हॉटस्पॉट, राष्ट्रीय उद्यान, अभयारण्य, पवित्र उपवन)। बाह्यस्थाने: संकटापन्न जीवों को प्राकृतिक आवास से बाहर विशेष केंद्र में संरक्षण (चिड़ियाघर, वनस्पति उद्यान, बीज बैंक, −196°C क्रायोप्रिजर्वेशन)।</div>\n    </details>\n  </div><div class=\"vvi-box\" data-section=\"vvi\"><h3>परीक्षा-उपयोगी मुख्य तथ्य (Board VVI One-Liners)</h3><ul><li>भारत के पास दुनिया की सिर्फ 2.4% जमीन है, लेकिन दुनिया की कुल जैव विविधता का 8.1% भारत में मिलता है (भारत दुनिया के 12 सबसे समृद्ध महाविविधता देशों में शामिल है)।</li><li>1992 में रियो डी जेनेरियो (ब्राजील) में \"पृथ्वी सम्मेलन\" (Earth Summit) और 2002 में जोहान्सबर्ग (दक्षिण अफ्रीका) में \"विश्व शिखर सम्मेलन\" हुआ था।</li><li>डेविड टिलमैन के प्रयोगों ने साबित किया कि जिस जमीन पर ज्यादा तरह के पौधे होते हैं, वहाँ हर साल पैदावार ज्यादा और स्थिर रहती है।</li><li>काजीरंगा राष्ट्रीय उद्यान (असम) एक सींग वाले गैंडे के लिए, गिर (गुजरात) एशियाई शेर के लिए और वाल्मीकि टाइगर रिजर्व हमारे बिहार (पश्चिम चंपारण) में है।</li></ul></div></section>\n<section class=\"ncert-subtopic ncert-examples-sec\" data-topic-code=\"15.EX\" data-section=\"theory\">\n    <h2>📘 NCERT हल किए गए उदाहरण (Solved Examples — अध्याय 15)</h2>\n    <p class=\"ncert-sec-intro\">बोर्ड परीक्षा में पूरे अंक पाने हेतु चरण-दर-चरण हल, सूत्र एवं व्यंजक:</p>\n    \n      <div class=\"ncert-example-card\" data-pdf-block>\n        <div class=\"ncert-example-head\">\n          <span class=\"ncert-ex-num\">उदाहरण 15.1</span>\n          <span class=\"ncert-ex-tag\">विस्तृत उदाहरण / व्यंजक</span>\n        </div>\n        <div class=\"ncert-example-q\">जैव विविधता क्या है? इसके तीन स्तरों, क्षति के कारणों एवं संरक्षण की विधियों का विस्तार से वर्णन करें।</div>\n        <div class=\"ncert-example-sol\">\n          <div class=\"ncert-sol-label\">चरण-दर-चरण हल:</div>\n          <ol><li>तीन स्तर: आनुवंशिक विविधता (हिमालय में राउवोल्फिया वोमिटोरिया का रिसर्पीन, भारत में >50,000 धान किस्में), जातीय विविधता एवं पारिस्थितिक विविधता।</li><li>क्षति के 4 कारण (दुष्ट चौकड़ी): आवासीय क्षति व विखंडन, अतिदोहन, विदेशी आक्रमण, सहविलुप्तता।</li><li>संरक्षण: स्वस्थाने (हॉटस्पॉट, बायोस्फीयर रिजर्व, राष्ट्रीय उद्यान, अभयारण्य, पवित्र उपवन) तथा बाह्यस्थाने (चिड़ियाघर, वनस्पति उद्यान, बीज बैंक, −196°C क्रायोप्रिजर्वेशन)।</li></ol>\n        </div>\n      </div>\n      <div class=\"ncert-example-card\" data-pdf-block>\n        <div class=\"ncert-example-head\">\n          <span class=\"ncert-ex-num\">उदाहरण 15.2</span>\n          <span class=\"ncert-ex-tag\">विस्तृत उदाहरण / व्यंजक</span>\n        </div>\n        <div class=\"ncert-example-q\">जाति-क्षेत्र संबंध (Species-Area Relationship) को ग्राफ व समीकरण द्वारा समझाएँ तथा जैव विविधता संरक्षण के प्रमुख तर्क लिखें।</div>\n        <div class=\"ncert-example-sol\">\n          <div class=\"ncert-sol-label\">चरण-दर-चरण हल:</div>\n          <ol><li>हम्बोल्ट का प्रेक्षण: क्षेत्र बढ़ाने पर जाति समृद्धि एक सीमा तक बढ़ती है — आयताकार अतिपरवलय (S = CAᶻ) एवं लॉग पैमाने पर सीधी रेखा (log S = log C + Z log A)।</li><li>संरक्षण के 3 कारण: (1) संकीर्ण रूप से उपयोगी (भोजन, औषधि — 25% दवाएँ पादपों से), (2) व्यापक रूप से उपयोगी (अमेजन से 20% O₂, परागण), (3) नैतिक तर्क (हर जाति का आंतरिक मूल्य)।</li></ol>\n        </div>\n      </div>\n      <div class=\"ncert-example-card\" data-pdf-block>\n        <div class=\"ncert-example-head\">\n          <span class=\"ncert-ex-num\">उदाहरण 15.3</span>\n          <span class=\"ncert-ex-tag\">हल किया गया NCERT उदाहरण</span>\n        </div>\n        <div class=\"ncert-example-q\">जैव विविधता क्षति के चार मुख्य कारण (\"दुष्ट चौकड़ी / The Evil Quartet\") कौन से हैं?</div>\n        <div class=\"ncert-example-sol\">\n          <div class=\"ncert-sol-label\">चरण-दर-चरण हल:</div>\n          <ol><li>1. आवासीय क्षति एवं विखंडन (सबसे प्रमुख कारण — जैसे अमेजन वर्षावन कटाई)।</li><li>2. अतिदोहन (स्टेलर समुद्री गाय, पैसेंजर कबूतर का विलोपन)।</li><li>3. विदेशी जातियों का आक्रमण (विक्टोरिया झील में नील पर्च, गाजर घास, जलकुंभी)।</li><li>4. सहविलुप्तता (परपोषी के विलुप्त होने पर उस पर आश्रित परजीवी/परागणकारी का विलुप्त होना)।</li></ol>\n        </div>\n      </div>\n      <div class=\"ncert-example-card\" data-pdf-block>\n        <div class=\"ncert-example-head\">\n          <span class=\"ncert-ex-num\">उदाहरण 15.4</span>\n          <span class=\"ncert-ex-tag\">हल किया गया NCERT उदाहरण</span>\n        </div>\n        <div class=\"ncert-example-q\">स्वस्थाने (In-situ) एवं बाह्यस्थाने (Ex-situ) संरक्षण में उदाहरण सहित अंतर लिखें।</div>\n        <div class=\"ncert-example-sol\">\n          <div class=\"ncert-sol-label\">चरण-दर-चरण हल:</div>\n          <ol><li>स्वस्थाने: जीवों का उनके प्राकृतिक आवास में ही संरक्षण (34 हॉटस्पॉट, राष्ट्रीय उद्यान, अभयारण्य, पवित्र उपवन)।</li><li>बाह्यस्थाने: संकटापन्न जीवों को प्राकृतिक आवास से बाहर विशेष केंद्र में संरक्षण (चिड़ियाघर, वनस्पति उद्यान, बीज बैंक, −196°C क्रायोप्रिजर्वेशन)।</li></ol>\n        </div>\n      </div>\n  </section>\n<section class=\"ncert-subtopic ncert-exercise-sec\" data-topic-code=\"15.EXER\" data-section=\"theory\">\n    <h2>🏁 NCERT अंतिम अभ्यास प्रश्नोत्तर (Final Chapter-End Exercise — अध्याय 15)</h2>\n    <p class=\"ncert-sec-intro\">संपूर्ण बोर्ड-स्तरीय उत्तर देखने के लिए किसी भी NCERT अभ्यास प्रश्न पर टैप करें:</p>\n    \n      <div class=\"ncert-exercise-card\" data-pdf-block>\n        <div class=\"ncert-ex-q-row\">\n          <span class=\"ncert-ex-code\">Q 15.1</span>\n          <span class=\"ncert-ex-marks\">NCERT अभ्यास · लघु (2 अंक)</span>\n        </div>\n        <div class=\"ncert-ex-q-text\">जैव विविधता क्षति के चार मुख्य कारण (\"दुष्ट चौकड़ी / The Evil Quartet\") कौन से हैं?</div>\n        <details class=\"ncert-sol-toggle\">\n          <summary>✓ संपूर्ण हल देखें</summary>\n          <ul class=\"ncert-sol-list\"><li>1. आवासीय क्षति एवं विखंडन (सबसे प्रमुख कारण — जैसे अमेजन वर्षावन कटाई)।</li><li>2. अतिदोहन (स्टेलर समुद्री गाय, पैसेंजर कबूतर का विलोपन)।</li><li>3. विदेशी जातियों का आक्रमण (विक्टोरिया झील में नील पर्च, गाजर घास, जलकुंभी)।</li><li>4. सहविलुप्तता (परपोषी के विलुप्त होने पर उस पर आश्रित परजीवी/परागणकारी का विलुप्त होना)।</li></ul>\n        </details>\n      </div>\n      <div class=\"ncert-exercise-card\" data-pdf-block>\n        <div class=\"ncert-ex-q-row\">\n          <span class=\"ncert-ex-code\">Q 15.2</span>\n          <span class=\"ncert-ex-marks\">NCERT अभ्यास · लघु (2 अंक)</span>\n        </div>\n        <div class=\"ncert-ex-q-text\">स्वस्थाने (In-situ) एवं बाह्यस्थाने (Ex-situ) संरक्षण में उदाहरण सहित अंतर लिखें।</div>\n        <details class=\"ncert-sol-toggle\">\n          <summary>✓ संपूर्ण हल देखें</summary>\n          <ul class=\"ncert-sol-list\"><li>स्वस्थाने: जीवों का उनके प्राकृतिक आवास में ही संरक्षण (34 हॉटस्पॉट, राष्ट्रीय उद्यान, अभयारण्य, पवित्र उपवन)।</li><li>बाह्यस्थाने: संकटापन्न जीवों को प्राकृतिक आवास से बाहर विशेष केंद्र में संरक्षण (चिड़ियाघर, वनस्पति उद्यान, बीज बैंक, −196°C क्रायोप्रिजर्वेशन)।</li></ul>\n        </details>\n      </div>\n      <div class=\"ncert-exercise-card\" data-pdf-block>\n        <div class=\"ncert-ex-q-row\">\n          <span class=\"ncert-ex-code\">Q 15.3</span>\n          <span class=\"ncert-ex-marks\">NCERT अभ्यास · लघु (2 अंक)</span>\n        </div>\n        <div class=\"ncert-ex-q-text\">पवित्र उपवन (Sacred Groves) तथा रिवेट पॉपर परिकल्पना (Rivet Popper Hypothesis) क्या हैं?</div>\n        <details class=\"ncert-sol-toggle\">\n          <summary>✓ संपूर्ण हल देखें</summary>\n          <ul class=\"ncert-sol-list\"><li>पवित्र उपवन: धार्मिक व सांस्कृतिक परंपरा से संरक्षित वन खंड (मेघालय की खासी-जयंतिया, राजस्थान की अरावली, पश्चिमी घाट)।</li><li>रिवेट पॉपर परिकल्पना (पॉल एहरलिच): वायुयान के पंखों के कील (मुख्य जातियाँ) हटाने से पूरा परितंत्र संकट में आ जाता है।</li></ul>\n        </details>\n      </div>\n      <div class=\"ncert-exercise-card\" data-pdf-block>\n        <div class=\"ncert-ex-q-row\">\n          <span class=\"ncert-ex-code\">Q 15.4</span>\n          <span class=\"ncert-ex-marks\">NCERT अभ्यास · लघु (2 अंक)</span>\n        </div>\n        <div class=\"ncert-ex-q-text\">उष्णकटिबंधीय क्षेत्रों में जैव विविधता सर्वाधिक क्यों पाई जाती है?</div>\n        <details class=\"ncert-sol-toggle\">\n          <summary>✓ संपूर्ण हल देखें</summary>\n          <ul class=\"ncert-sol-list\"><li>(1) लाख वर्षों से अबाधित (हिमनद रहित) समय, (2) कम मौसमी परिवर्तन व स्थिर पर्यावरण, (3) अधिक सौर ऊर्जा उपलब्धता जिससे उत्पादकता उच्च रहती है।</li></ul>\n        </details>\n      </div>\n      <div class=\"ncert-exercise-card\" data-pdf-block>\n        <div class=\"ncert-ex-q-row\">\n          <span class=\"ncert-ex-code\">Q 15.5</span>\n          <span class=\"ncert-ex-marks\">NCERT अभ्यास · लघु (2 अंक)</span>\n        </div>\n        <div class=\"ncert-ex-q-text\">रेड डाटा पुस्तक (Red Data Book) क्या है? राष्ट्रीय उद्यान व वन्यजीव अभयारण्य में दो अंतर लिखें।</div>\n        <details class=\"ncert-sol-toggle\">\n          <summary>✓ संपूर्ण हल देखें</summary>\n          <ul class=\"ncert-sol-list\"><li>रेड डाटा पुस्तक IUCN द्वारा प्रकाशित दस्तावेज है जिसमें संकटग्रस्त व विलुप्तप्राय जीवों का विवरण होता है (भारत में ZSI व BSI सर्वेक्षण करते हैं)।</li><li>राष्ट्रीय उद्यान में वन्यजीव व पारितंत्र दोनों संरक्षित होते हैं (चराई/शिकार पूर्ण वर्जित); अभयारण्य में केवल वन्यजीव संरक्षण व सीमित चराई की अनुमति होती है।</li></ul>\n        </details>\n      </div>\n      <div class=\"ncert-exercise-card\" data-pdf-block>\n        <div class=\"ncert-ex-q-row\">\n          <span class=\"ncert-ex-code\">Q 15.6</span>\n          <span class=\"ncert-ex-marks\">NCERT अभ्यास · लघु (2 अंक)</span>\n        </div>\n        <div class=\"ncert-ex-q-text\">निम्नताप परिरक्षण (Cryopreservation) क्या है? जैव विविधता संरक्षण में इसका महत्व लिखें।</div>\n        <details class=\"ncert-sol-toggle\">\n          <summary>✓ संपूर्ण हल देखें</summary>\n          <ul class=\"ncert-sol-list\"><li>संकटग्रस्त जातियों के युग्मकों, बीजों व भ्रूणों को −196°C पर द्रव नाइट्रोजन में दीर्घकाल तक जीवित व जननक्षम सुरक्षित रखना क्रायोप्रिजर्वेशन है।</li><li>यह बाह्यस्थाने (Ex-situ) संरक्षण की अत्यंत प्रभावी विधि है जिससे विलुप्तप्राय जीवों का जीन पूल बचाया जाता है।</li></ul>\n        </details>\n      </div>\n      <div class=\"ncert-exercise-card\" data-pdf-block>\n        <div class=\"ncert-ex-q-row\">\n          <span class=\"ncert-ex-code\">Q 15.7</span>\n          <span class=\"ncert-ex-marks\">NCERT अभ्यास · दीर्घ (5 अंक)</span>\n        </div>\n        <div class=\"ncert-ex-q-text\">जैव विविधता क्या है? इसके तीन स्तरों, क्षति के कारणों एवं संरक्षण की विधियों का विस्तार से वर्णन करें।</div>\n        <details class=\"ncert-sol-toggle\">\n          <summary>✓ संपूर्ण हल देखें</summary>\n          <ul class=\"ncert-sol-list\"><li>तीन स्तर: आनुवंशिक विविधता (हिमालय में राउवोल्फिया वोमिटोरिया का रिसर्पीन, भारत में >50,000 धान किस्में), जातीय विविधता एवं पारिस्थितिक विविधता।</li><li>क्षति के 4 कारण (दुष्ट चौकड़ी): आवासीय क्षति व विखंडन, अतिदोहन, विदेशी आक्रमण, सहविलुप्तता।</li><li>संरक्षण: स्वस्थाने (हॉटस्पॉट, बायोस्फीयर रिजर्व, राष्ट्रीय उद्यान, अभयारण्य, पवित्र उपवन) तथा बाह्यस्थाने (चिड़ियाघर, वनस्पति उद्यान, बीज बैंक, −196°C क्रायोप्रिजर्वेशन)।</li></ul>\n        </details>\n      </div>\n      <div class=\"ncert-exercise-card\" data-pdf-block>\n        <div class=\"ncert-ex-q-row\">\n          <span class=\"ncert-ex-code\">Q 15.8</span>\n          <span class=\"ncert-ex-marks\">NCERT अभ्यास · दीर्घ (5 अंक)</span>\n        </div>\n        <div class=\"ncert-ex-q-text\">जाति-क्षेत्र संबंध (Species-Area Relationship) को ग्राफ व समीकरण द्वारा समझाएँ तथा जैव विविधता संरक्षण के प्रमुख तर्क लिखें।</div>\n        <details class=\"ncert-sol-toggle\">\n          <summary>✓ संपूर्ण हल देखें</summary>\n          <ul class=\"ncert-sol-list\"><li>हम्बोल्ट का प्रेक्षण: क्षेत्र बढ़ाने पर जाति समृद्धि एक सीमा तक बढ़ती है — आयताकार अतिपरवलय (S = CAᶻ) एवं लॉग पैमाने पर सीधी रेखा (log S = log C + Z log A)।</li><li>संरक्षण के 3 कारण: (1) संकीर्ण रूप से उपयोगी (भोजन, औषधि — 25% दवाएँ पादपों से), (2) व्यापक रूप से उपयोगी (अमेजन से 20% O₂, परागण), (3) नैतिक तर्क (हर जाति का आंतरिक मूल्य)।</li></ul>\n        </details>\n      </div>\n  </section>",
+  "fullNotesHtml": "<section class=\"ncert-subtopic\" data-topic-code=\"15.1\" data-section=\"theory\"><h2>15.1 जैव विविधता के स्तर एवं भारत की समृद्धि (Biodiversity: Levels &amp; Global/Indian Diversity)</h2>\n<p class=\"ncert-overview-lead\"><strong>अध्याय परिचय:</strong> जैव विविधता (Biodiversity — इस शब्द को एडवर्ड विल्सन ने मशहूर किया) का मतलब है हमारी धरती पर मौजूद तरह-तरह के पेड़-पौधे, जीव-जंतु और उनके आवास। इस अध्याय में हम इसके 3 स्तर, हम्बोल्ट का सूत्र, जीवों के खत्म होने के 4 कारण (\"दुष्ट चौकड़ी\") और उन्हें बचाने के दोनों तरीकों (In-situ व Ex-situ) को आसान भाषा में पढ़ेंगे।</p>\n<p class=\"ncert-concept-lead\">Genetic (Rauwolfia), Species, Ecological diversity; Robert May (~7M species); India has 2.4% land & 8.1% diversity.</p>\n<div data-pdf-block=\"true\" data-pdf-gap=\"2\" class=\"box-ncert print-avoid-break\"><span class=\"box-title\">⭐ जैव विविधता क्या है? (प्रमुख वैज्ञानिक — 1-Mark Sure-Shot)</span>• <b>परिभाषा:</b> पृथ्वी पर पाए जाने वाले विभिन्न जीव जातियों (पादप, जंतु एवं सूक्ष्मजीव), उनके जीनों तथा उनके पारितंत्रों की विशाल विविधता को <b>जैव विविधता (Biodiversity)</b> कहते हैं।<br/>• <b>शब्द का सर्वप्रथम प्रयोग:</b> <b>वॉल्टर जी. रोजन (Walter G. Rosen, 1985)</b>।<br/>• <b>जैव विविधता को लोकप्रिय बनाने वाले / जनक:</b> समाजजीवविज्ञानी <b>एडवर्ड विल्सन (Edward Wilson)</b>।</div>\n<ul class=\"pl-5 list-disc space-y-1 marker:text-[#14532d]\"><li data-pdf-block=\"true\" data-pdf-gap=\"1.1\"><b>1. आनुवंशिक विविधता (Genetic Diversity):</b> एक ही जाति (Single Species) के जीवों के जीन स्तर पर पाई जाने वाली विविधता।<br/>• <b>उदाहरण 1 (सर्पगंधा):</b> हिमालय की विभिन्न पर्वत शृंखलाओं में उगने वाले औषधीय पौधे <b>सर्पगंधा (<i>Rauwolfia vomitoria</i>)</b> की अलग-अलग किस्मों में सक्रिय रसायन <b>रिसर्पीन (Reserpine)</b> की सांद्रता व क्षमता भिन्न होती है (उच्च रक्तचाप की दवा में उपयोगी)।<br/>• <b>उदाहरण 2 (धान व आम):</b> भारत में <b>चावल (धान) की 50,000 से अधिक</b> आनुवंशिकतः भिन्न किस्में तथा <b>आम की 1,000 से अधिक</b> किस्में/जातियाँ पाई जाती हैं।</li><li data-pdf-block=\"true\" data-pdf-gap=\"1.1\"><b>2. जातीय विविधता (Species Diversity):</b> किसी भौगोलिक क्षेत्र में पाई जाने वाली विभिन्न जातियों की संख्या व विविधता।<br/>• <b>उदाहरण:</b> भारत के <b>पश्चिमी घाट (Western Ghats)</b> में उभयचरों (Amphibians) की जाति विविधता <b>पूर्वी घाट (Eastern Ghats)</b> की तुलना में बहुत अधिक है।</li><li data-pdf-block=\"true\" data-pdf-gap=\"1.1\"><b>3. समुदाय एवं पारिस्थितिकीय विविधता (Ecological Diversity):</b> पारितंत्र (Ecosystem) के स्तर पर पाई जाने वाली विविधता।<br/>• <b>उदाहरण:</b> भारत में रेगिस्तान, वर्षा वन, मैंग्रोव वन, पतझड़ वन, प्रवाल भित्ति (Coral reefs), आर्द्रभूमि व अल्पाइन घास के मैदानों की विविधता नॉर्वे जैसे देश से कहीं अधिक है।</li></ul><div class=\"diagram-svg-wrap\" style=\"display:block\"><svg viewBox=\"0 0 680 205\" class=\"w-full h-auto bg-white\"><rect x=\"0\" y=\"0\" width=\"680\" height=\"205\" fill=\"#ffffff\"></rect><text x=\"340\" y=\"19\" text-anchor=\"middle\" font-size=\"12\" font-weight=\"bold\" fill=\"#1e293b\">जातीय-क्षेत्र संबंध (Species-Area Relationship) एवं रिवेट पॉपर परिकल्पना</text><g transform=\"translate(26, 28)\"><line x1=\"42\" y1=\"145\" x2=\"295\" y2=\"145\" stroke=\"#0f172a\" stroke-width=\"1.8\"></line><line x1=\"42\" y1=\"145\" x2=\"42\" y2=\"12\" stroke=\"#0f172a\" stroke-width=\"1.8\"></line><text x=\"168\" y=\"164\" text-anchor=\"middle\" font-size=\"10\" font-weight=\"bold\" fill=\"#0f172a\">क्षेत्रफल (Area — A) ➔</text><text x=\"14\" y=\"80\" text-anchor=\"middle\" font-size=\"10\" font-weight=\"bold\" fill=\"#0f172a\" transform=\"rotate(-90 14 80)\">जातीय समृद्धि (S)</text><path d=\"M 42,145 Q 72,56 280,32\" fill=\"none\" stroke=\"#dc2626\" stroke-width=\"2.4\"></path><text x=\"172\" y=\"30\" font-size=\"10\" font-weight=\"bold\" fill=\"#b91c1c\">S = C Aᶻ (अतिपरवलय)</text><line x1=\"42\" y1=\"145\" x2=\"265\" y2=\"62\" stroke=\"#2563eb\" stroke-width=\"2.2\" stroke-dasharray=\"5,3\"></line><text x=\"135\" y=\"120\" font-size=\"9.8\" font-weight=\"bold\" fill=\"#1d4ed8\">log S = log C + Z log A</text><text x=\"135\" y=\"133\" font-size=\"9\" fill=\"#334155\">Z = 0.1–0.2 (छोटा), 0.6–1.2 (महाद्वीप)</text></g><line x1=\"348\" y1=\"30\" x2=\"348\" y2=\"190\" stroke=\"#cbd5e1\" stroke-dasharray=\"4,3\"></line><g transform=\"translate(366, 32)\"><rect x=\"8\" y=\"8\" width=\"286\" height=\"148\" rx=\"10\" fill=\"#f8fafc\" stroke=\"#64748b\" stroke-width=\"1.3\"></rect><text x=\"151\" y=\"29\" text-anchor=\"middle\" font-size=\"11\" font-weight=\"bold\" fill=\"#0f172a\">पॉल एहरलिच की रिवेट पॉपर परिकल्पना</text><rect x=\"24\" y=\"42\" width=\"115\" height=\"36\" rx=\"6\" fill=\"#dbeafe\" stroke=\"#1d4ed8\"></rect><text x=\"81\" y=\"58\" text-anchor=\"middle\" font-size=\"10\" font-weight=\"bold\" fill=\"#1e3a8a\">हवाई जहाज</text><text x=\"81\" y=\"71\" text-anchor=\"middle\" font-size=\"9.2\" fill=\"#1d4ed8\">= पारितंत्र (Ecosystem)</text><rect x=\"160\" y=\"42\" width=\"118\" height=\"36\" rx=\"6\" fill=\"#fef3c7\" stroke=\"#b45309\"></rect><text x=\"219\" y=\"58\" text-anchor=\"middle\" font-size=\"10\" font-weight=\"bold\" fill=\"#78350f\">कीलक (Rivets)</text><text x=\"219\" y=\"71\" text-anchor=\"middle\" font-size=\"9.2\" fill=\"#92400e\">= जीव जातियाँ (Species)</text><rect x=\"24\" y=\"92\" width=\"254\" height=\"52\" rx=\"6\" fill=\"#fee2e2\" stroke=\"#dc2626\"></rect><text x=\"151\" y=\"110\" text-anchor=\"middle\" font-size=\"10\" font-weight=\"bold\" fill=\"#991b1b\">पंखों के मुख्य कीलक = मुख्य जातियाँ (Keystone Species)</text><text x=\"151\" y=\"125\" text-anchor=\"middle\" font-size=\"9.2\" fill=\"#7f1d1d\">इन्हें हटाने से जहाज (पारितंत्र) की सुरक्षा तुरंत खतरे में!</text><text x=\"151\" y=\"138\" text-anchor=\"middle\" font-size=\"9\" fill=\"#475569\">(डेविड टिलमैन: अधिक जातियाँ ➔ अधिक स्थिरता व उत्पादकता)</text></g></svg></div></section><section>\n<div data-pdf-block=\"true\" data-pdf-gap=\"2\" class=\"box-ncert print-avoid-break\"><span class=\"box-title\">📊 वैश्विक एवं भारतीय जैव विविधता के प्रमुख आँकड़े</span>• वैज्ञानिकों द्वारा प्रतिवर्ष लगभग <b>15,000 नई जातियाँ</b> खोजी जा रही हैं।<br/>• <b>IUCN (2004)</b> के अनुसार पृथ्वी पर अब तक वर्णित पादप व जंतु जातियों की कुल संख्या <b>1.5 मिलियन (15 लाख) से कुछ अधिक</b> है। <b>रॉबर्ट मे (Robert May)</b> का अधिक संतुलित वैश्विक अनुमान लगभग <b>7 मिलियन (70 लाख)</b> जातियों का है।<br/>• कुल आकलित जातियों में <b>70% से अधिक जंतु</b> तथा <b>22% से अधिक पादप</b> (शैवाल, कवक, ब्रायोफाइट, अनावृतबीजी, आवृतबीजी) व शेष ~8% अन्य जीव हैं। कुल जंतुओं में <b>70% से अधिक केवल कीट (Insects)</b> हैं (अर्थात् हर 10 जंतुओं में से 7 कीट हैं!)।<br/>• <b>भारत में जैव विविधता:</b> भारत के पास विश्व के कुल भूमि क्षेत्र का केवल <b>2.4%</b> भाग है, किंतु इसकी वैश्विक जाति विविधता में हिस्सेदारी <b>8.1%</b> है! इसीलिए भारत विश्व के <b>12 महा-विविधता (Mega-diversity)</b> वाले देशों में शामिल है।<br/>• भारत में लगभग <b>45,000 पादप</b> व <b>90,000 जंतु</b> जातियाँ ज्ञात हैं। <b>रॉबर्ट मे</b> के आकलन के अनुसार भारत में अभी <b>1,00,000 से अधिक पादप</b> तथा <b>3,00,000 से अधिक जंतु</b> जातियों की खोज होना बाकी है।</div><img alt=\"चित्र 15.1: पृथ्वी पर अकशेरुकी, कशेरुकी एवं पादप जातियों का अनुपातिक वितरण (कीट व मछलियाँ सर्वाधिक)\" class=\"ncert-custom-img\" style=\"display:none\"/></div><img alt=\"चित्र 15.2: अलेक्जेंडर वॉन हम्बोल्ट का जातीय-क्षेत्र संबंध (S = CAᶻ अतिपरवलय व log S = log C + Z log A सीधी रेखा)\" class=\"ncert-custom-img\" style=\"display:none\"/></div><img alt=\"चित्र 15.3: जैव विविधता संरक्षण की विधियाँ (In-situ बनाम Ex-situ) एवं 4 महत्वपूर्ण पर्यावरण दिवस\" class=\"ncert-custom-img\" style=\"display:none\"/></div><div class=\"diagram-caption flex flex-wrap items-center justify-between gap-2\"><span class=\"flex-1 text-center\">चित्र 15.3: जैव विविधता संरक्षण की विधियाँ (In-situ बनाम Ex-situ) एवं 4 महत्वपूर्ण पर्यावरण दिवस</span></div></div></section>\n<div class=\"my-2 table-wrapper-block\" data-pdf-block=\"true\" data-pdf-table=\"true\"><div class=\"text-[0.92em] font-bold text-[#065f46] mb-1\">सारणी 15.2: दक्षिण अमेरिका के अमेजन उष्णकटिबंधीय वर्षावन (पृथ्वी के फेफड़े — 20% O₂) की जैव विविधता</div><table class=\"bio-table\"><thead><tr><th>पादप</th><th>मछलियाँ</th><th>पक्षी</th><th>स्तनधारी</th><th>उभयचर</th><th>सरीसृप</th><th>अकशेरुकी</th></tr></thead><tbody><tr class=\"text-center font-semibold\"><td>40,000+</td><td>3,000</td><td>1,300</td><td>427</td><td>427</td><td>378</td><td>1,25,000+</td></tr></tbody></table><p class=\"text-[10px] text-slate-700 mt-1\"><b>विशेष:</b> वैज्ञानिकों का अनुमान है कि अमेजन वर्षावन में अभी भी लगभग <b>20 लाख (2 Million) कीट जातियों</b> की खोज व नामकरण बाकी है।</p></div></section>\n<section class=\"ncert-subtopic\" data-topic-code=\"15.2\" data-section=\"theory\"><h2>15.2 जैव विविधता के प्रतिरूप (अक्षांशीय प्रवणता एवं जातीय-क्षेत्र संबंध) (Patterns of Biodiversity (Latitudinal &amp; Species-Area))</h2>\n<div class=\"math-eq-callout\">Alexander von Humboldt: S = CA^Z (log S = log C + Z log A; Z = 0.1–0.2 normally, 0.6–1.2 continents).</div>\n<ul><li>तीन स्तर: (1) आनुवंशिक विविधता (हिमालय के पौधे राउवोल्फिया वोमिटोरिया में रेसरपिन रसायन की मात्रा जगह-जगह अलग होती है; भारत में धान की 50,000+ व आम की 1,000+ किस्में हैं), (2) जातीय विविधता (पश्चिमी घाट में पूर्वी घाट से ज्यादा उभयचर/मेंढक मिलते हैं), (3) पारिस्थितिकीय विविधता (रेगिस्तान, वर्षावन, मैंग्रोव, प्रवाल भित्ति आदि)।</li><li>रॉबर्ट मे के हिसाब से धरती पर कुल जातियाँ करीब 70 लाख (7 मिलियन) हैं। अब तक खोजी गई जातियों में 70% से ज्यादा जंतु हैं और हर 10 जंतुओं में से 7 कीड़े-मकोड़े (कीट) हैं!</li><li>भूमध्य रेखा से ध्रुवों की तरफ जाने पर जैव विविधता घटती जाती है। दक्षिण अमेरिका के अमेज़न वर्षावन (\"पृथ्वी के फेफड़े\" — अकेले दुनिया की 20% ऑक्सीजन बनाते हैं) में सबसे ज्यादा जैव विविधता मिलती है।</li><li>जाति-क्षेत्र संबंध (अलेक्जेंडर वॉन हम्बोल्ट): इलाका बढ़ाने पर जातियाँ बढ़ती हैं — सूत्र S = CA^Z (लॉग पैमाने पर सीधी लाइन: log S = log C + Z log A)। छोटे इलाकों में Z = 0.1–0.2 होता है, लेकिन पूरे महाद्वीप के लिए ढलान ज्यादा खड़ी (Z = 0.6–1.2) होती है।</li></ul>\n<ul><li><strong>स्थानिकता (Endemism) (Endemism):</strong> किसी जीव या पौधे का केवल एक खास इलाके में ही पाया जाना और दुनिया में प्राकृतिक रूप से कहीं और न मिलना।</li></ul>\n<div class=\"diagram-caption flex flex-wrap items-center justify-between gap-2\"><span class=\"flex-1 text-center\">चित्र 15.1: पृथ्वी पर अकशेरुकी, कशेरुकी एवं पादप जातियों का अनुपातिक वितरण (कीट व मछलियाँ सर्वाधिक)</span></div></div></section>\n<section class=\"ncert-subtopic\" data-topic-code=\"15.3\" data-section=\"theory\"><h2>15.3 जैव विविधता का महत्व एवं क्षति के 4 प्रमुख कारण (Importance &amp; Loss of Biodiversity (The Evil Quartet))</h2>\n<p class=\"ncert-concept-lead\">Rivet Popper Hypothesis (Paul Ehrlich); Evil Quartet: Habitat loss, Over-exploitation, Alien species, Co-extinction.</p>\n<ul><li>IUCN रेड लिस्ट (2004) के अनुसार पिछले 500 सालों में 784 जातियाँ दुनिया से गायब हो गईं — जैसे डोडो (मॉरीशस), क्वागा (अफ्रीका), थाइलेसिन (ऑस्ट्रेलिया), स्टेलर समुद्री गाय (रूस) और बाघ की 3 उपजातियाँ (बाली, जावा, कैस्पियन)।</li><li>दुष्ट चौकड़ी के 4 कारण: (1) घर उजड़ना व टुकड़े होना (आवासीय क्षति एवं विखंडन — सबसे बड़ा कारण), (2) जरूरत से ज्यादा शिकार/अतिदोहन (स्टेलर सी काऊ व पैसेंजर कबूतर ऐसे ही खत्म हुए), (3) विदेशी जातियों का कब्जा (विक्टोरिया झील में नाइल पर्च मछली डालने से 200 स्थानीय सिचलिड मछलियाँ खत्म हो गईं; गाजर घास/पार्थेनियम, लैंटाना, जलकुंभी, अफ्रीकी कैटफिश क्लेरियस गैरीपिनस), (4) सहविलुप्तता (एक जीव खत्म हुआ तो उस पर पूरी तरह निर्भर दूसरा जीव भी साथ ही खत्म)।</li><li>पॉल एहरलिच की \"रिवेट पॉपर परिकल्पना\": मान लीजिए परितंत्र एक हवाई जहाज है, जातियाँ उसकी कीलें (रिवेट्स) हैं, और सबसे जरूरी जातियाँ (Keystone species) जहाज के पंखों की कीलें हैं — पंख की कील निकाली तो जहाज गिर जाएगा!</li></ul>\n<div id=\"chapter-15-diagram-1\" data-pdf-block=\"true\" data-pdf-gap=\"2.2\" class=\"diagram-slot print-avoid-break\"><div class=\"diagram-slot-body\"><div class=\"diagram-svg-wrap\" style=\"display:block\"><svg viewBox=\"0 0 680 195\" class=\"w-full h-auto bg-white\"><rect x=\"0\" y=\"0\" width=\"680\" height=\"195\" fill=\"#ffffff\"></rect><text x=\"340\" y=\"19\" text-anchor=\"middle\" font-size=\"12\" font-weight=\"bold\" fill=\"#1e293b\">पृथ्वी की प्रमुख जातियों का अनुपातिक वितरण (NCERT Pie-Chart सारांश)</text><g transform=\"translate(115, 108)\"><circle r=\"58\" fill=\"#fef08a\" stroke=\"#ca8a04\" stroke-width=\"1.5\"></circle><path d=\"M 0,0 L 0,-58 A 58,58 0 1,1 -55,-18 Z\" fill=\"#fde047\" stroke=\"#a16207\" stroke-width=\"1.2\"></path><path d=\"M 0,0 L -55,-18 A 58,58 0 0,1 -35,-46 Z\" fill=\"#fdba74\" stroke=\"#c2410c\" stroke-width=\"1.2\"></path><path d=\"M 0,0 L -35,-46 A 58,58 0 0,1 -16,-55 Z\" fill=\"#fca5a5\" stroke=\"#b91c1c\" stroke-width=\"1.2\"></path><path d=\"M 0,0 L -16,-55 A 58,58 0 0,1 0,-58 Z\" fill=\"#cbd5e1\" stroke=\"#475569\" stroke-width=\"1.2\"></path><text x=\"16\" y=\"14\" text-anchor=\"middle\" font-size=\"10.5\" font-weight=\"bold\" fill=\"#713f12\">कीट (&gt;70%)</text><text x=\"-30\" y=\"-22\" text-anchor=\"middle\" font-size=\"8.5\" fill=\"#7c2d12\">मोलस्का</text><text x=\"0\" y=\"76\" text-anchor=\"middle\" font-size=\"10.5\" font-weight=\"bold\" fill=\"#1e293b\">(A) अकशेरुकी</text></g><g transform=\"translate(340, 108)\"><circle r=\"58\" fill=\"#bfdbfe\" stroke=\"#1d4ed8\" stroke-width=\"1.5\"></circle><path d=\"M 0,0 L 0,-58 A 58,58 0 0,1 0,58 Z\" fill=\"#60a5fa\" stroke=\"#1e40af\" stroke-width=\"1.2\"></path><path d=\"M 0,0 L 0,58 A 58,58 0 0,1 -52,25 Z\" fill=\"#86efac\" stroke=\"#15803d\" stroke-width=\"1.2\"></path><path d=\"M 0,0 L -52,25 A 58,58 0 0,1 -54,-20 Z\" fill=\"#fcd34d\" stroke=\"#b45309\" stroke-width=\"1.2\"></path><path d=\"M 0,0 L -54,-20 A 58,58 0 0,1 -30,-50 Z\" fill=\"#f9a8d4\" stroke=\"#be185d\" stroke-width=\"1.2\"></path><path d=\"M 0,0 L -30,-50 A 58,58 0 0,1 0,-58 Z\" fill=\"#c4b5fd\" stroke=\"#6d28d9\" stroke-width=\"1.2\"></path><text x=\"28\" y=\"4\" text-anchor=\"middle\" font-size=\"10\" font-weight=\"bold\" fill=\"#1e3a8a\">मछलियाँ</text><text x=\"28\" y=\"16\" text-anchor=\"middle\" font-size=\"8.8\" fill=\"#1e3a8a\">(~50%)</text><text x=\"-26\" y=\"34\" text-anchor=\"middle\" font-size=\"8.5\" fill=\"#14532d\">पक्षी</text><text x=\"-36\" y=\"3\" text-anchor=\"middle\" font-size=\"8.5\" fill=\"#78350f\">सरीसृप</text><text x=\"-26\" y=\"-26\" text-anchor=\"middle\" font-size=\"8\" fill=\"#831843\">उभयचर</text><text x=\"-10\" y=\"-42\" text-anchor=\"middle\" font-size=\"7.8\" fill=\"#4c1d95\">स्तनी</text><text x=\"0\" y=\"76\" text-anchor=\"middle\" font-size=\"10.5\" font-weight=\"bold\" fill=\"#1e293b\">(B) कशेरुकी</text></g><g transform=\"translate(565, 108)\"><circle r=\"58\" fill=\"#dcfce7\" stroke=\"#15803d\" stroke-width=\"1.5\"></circle><path d=\"M 0,0 L 0,-58 A 58,58 0 0,1 26,52 Z\" fill=\"#4ade80\" stroke=\"#166534\" stroke-width=\"1.2\"></path><path d=\"M 0,0 L 26,52 A 58,58 0 0,1 -54,22 Z\" fill=\"#a78bfa\" stroke=\"#5b21b6\" stroke-width=\"1.2\"></path><path d=\"M 0,0 L -54,22 A 58,58 0 0,1 -42,-40 Z\" fill=\"#67e8f9\" stroke=\"#0e7490\" stroke-width=\"1.2\"></path><path d=\"M 0,0 L -42,-40 A 58,58 0 0,1 0,-58 Z\" fill=\"#fde68a\" stroke=\"#b45309\" stroke-width=\"1.2\"></path><text x=\"24\" y=\"-4\" text-anchor=\"middle\" font-size=\"9.5\" font-weight=\"bold\" fill=\"#14532d\">आवृतबीजी</text><text x=\"-10\" y=\"36\" text-anchor=\"middle\" font-size=\"9.5\" font-weight=\"bold\" fill=\"#3b0764\">कवक</text><text x=\"-35\" y=\"-5\" text-anchor=\"middle\" font-size=\"8.5\" fill=\"#164e63\">शैवाल</text><text x=\"-14\" y=\"-36\" text-anchor=\"middle\" font-size=\"8\" fill=\"#78350f\">मॉस/फर्न</text><text x=\"0\" y=\"76\" text-anchor=\"middle\" font-size=\"10.5\" font-weight=\"bold\" fill=\"#1e293b\">(C) पादप समूह</text></g></svg></div>\n<div class=\"diagram-caption flex flex-wrap items-center justify-between gap-2\"><span class=\"flex-1 text-center\">चित्र 15.2: अलेक्जेंडर वॉन हम्बोल्ट का जातीय-क्षेत्र संबंध (S = CAᶻ अतिपरवलय व log S = log C + Z log A सीधी रेखा)</span></div></div><div data-pdf-block=\"true\" data-pdf-gap=\"1.5\" class=\"box-ncert print-avoid-break\"><span class=\"box-title\">पारितंत्र में जातीय विविधता का महत्व</span>• <b>डेविड टिलमैन (David Tilman) के प्रयोग:</b> जिन भूखंडों में अधिक जातियाँ थीं, उनमें वर्ष-दर-वर्ष कुल जैवभार में कम परिवर्तन हुआ (अधिक <b>स्थिरता</b>) और <b>उत्पादकता</b> भी अधिक रही।<br/>• <b>रिवेट पॉपर परिकल्पना (Rivet Popper Hypothesis — पॉल एहरलिच):</b> पारितंत्र एक <b>हवाई जहाज</b> है और जातियाँ उसे जोड़ने वाले <b>कीलक (Rivets)</b> हैं। यदि यात्री एक-एक कीलक निकालें तो शुरू में उड़ान पर असर नहीं दिखता, पर यदि <b>पंखों के कीलक (Keystone Species)</b> हट जाएँ तो पूरा पारितंत्र ध्वस्त हो सकता है!</div><div class=\"diagram-svg-wrap\" style=\"display:block\"><svg viewBox=\"0 0 680 188\" class=\"w-full h-auto bg-white\"><rect x=\"0\" y=\"0\" width=\"680\" height=\"188\" fill=\"#ffffff\"></rect><text x=\"340\" y=\"19\" text-anchor=\"middle\" font-size=\"12\" font-weight=\"bold\" fill=\"#1e293b\">जैव विविधता संरक्षण रणनीतियाँ एवं प्रमुख अंतर्राष्ट्रीय दिवस</text><rect x=\"18\" y=\"32\" width=\"312\" height=\"82\" rx=\"8\" fill=\"#ecfdf5\" stroke=\"#059669\" stroke-width=\"1.5\"></rect><text x=\"174\" y=\"50\" text-anchor=\"middle\" font-size=\"11\" font-weight=\"bold\" fill=\"#065f46\">स्वस्थाने (In-situ) — प्राकृतिक आवास में</text><text x=\"174\" y=\"67\" text-anchor=\"middle\" font-size=\"9.5\" fill=\"#047857\">• राष्ट्रीय उद्यान (जिम कॉर्बेट 1936, येलोस्टोन 1872)</text><text x=\"174\" y=\"82\" text-anchor=\"middle\" font-size=\"9.5\" fill=\"#047857\">• वन्यजीव अभयारण्य • 14 जैवमंडल आरक्षित क्षेत्र</text><text x=\"174\" y=\"97\" text-anchor=\"middle\" font-size=\"9.5\" fill=\"#047857\">• 34 हॉटस्पॉट (भारत में 3) • पवित्र उपवन</text><rect x=\"350\" y=\"32\" width=\"312\" height=\"82\" rx=\"8\" fill=\"#eff6ff\" stroke=\"#2563eb\" stroke-width=\"1.5\"></rect><text x=\"506\" y=\"50\" text-anchor=\"middle\" font-size=\"11\" font-weight=\"bold\" fill=\"#1e40af\">बाह्यस्थाने (Ex-situ) — कृत्रिम सुरक्षित स्थान में</text><text x=\"506\" y=\"67\" text-anchor=\"middle\" font-size=\"9.5\" fill=\"#1d4ed8\">• वनस्पति उद्यान एवं प्राणी उद्यान (चिड़ियाघर)</text><text x=\"506\" y=\"82\" text-anchor=\"middle\" font-size=\"9.5\" fill=\"#1d4ed8\">• बीज बैंक एवं जीन बैंक • वन्यजीव सफारी पार्क</text><text x=\"506\" y=\"97\" text-anchor=\"middle\" font-size=\"9.5\" fill=\"#1d4ed8\">• क्रायोप्रिजर्वेशन (−196°C द्रव नाइट्रोजन)</text><rect x=\"18\" y=\"126\" width=\"644\" height=\"50\" rx=\"8\" fill=\"#fefce8\" stroke=\"#ca8a04\" stroke-width=\"1.4\"></rect><text x=\"340\" y=\"144\" text-anchor=\"middle\" font-size=\"10.5\" font-weight=\"bold\" fill=\"#854d0e\">परीक्षा हेतु 4 महत्वपूर्ण दिवस (1-Mark Quick Revision):</text><text x=\"340\" y=\"164\" text-anchor=\"middle\" font-size=\"9.8\" font-weight=\"bold\" fill=\"#713f12\">21 मार्च: विश्व वानिकी दिवस  |  5 जून: विश्व पर्यावरण दिवस  |  3 अक्टूबर: विश्व प्राणी दिवस  |  3 दिसंबर: विश्व संरक्षण दिवस</text></svg></div><div class=\"table-scroll-wrap\" data-section=\"tables\"><table class=\"bio-table\"><thead><tr><th style=\"width:50%\">स्वस्थाने संरक्षण (In-situ Conservation)</th><th style=\"width:50%\">बाह्यस्थाने संरक्षण (Ex-situ Conservation)</th></tr></thead><tbody><tr><td>जीवों को उनके <b>प्राकृतिक आवास के अंदर ही</b> सुरक्षित रखना (जैसे बाघ को बचाने हेतु पूरा जंगल बचाना)।</td><td>संकटग्रस्त जीवों को प्राकृतिक आवास से निकालकर <b>मानव-निर्मित सुरक्षित स्थान</b> में संरक्षित करना।</td></tr><tr><td><b>उदाहरण:</b> <b>राष्ट्रीय उद्यान</b> (केंद्र व राज्य नियंत्रण; शिकार, चराई व निजी स्वामित्व पूर्णतः वर्जित), <b>वन्यजीव अभयारण्य</b> (राज्य नियंत्रण; केवल वन्यजीव संरक्षण, सीमित चराई/लकड़ी अनुमति), <b>34 जैव विविधता हॉटस्पॉट</b> (भारत में 3: पश्चिमी घाट-श्रीलंका, इंडो-बर्मा, हिमालय), <b>14 जैवमंडल आरक्षित क्षेत्र</b>, <b>पवित्र उपवन</b>।</td><td><b>उदाहरण:</b> <b>वनस्पति उद्यान (Botanical Gardens)</b>, <b>प्राणी उद्यान / चिड़ियाघर (Zoos)</b>, <b>वन्यजीव सफारी पार्क</b>, <b>बीज बैंक</b>, ऊतक संवर्धन तथा <b>निम्नताप परिरक्षण (Cryopreservation — −196°C द्रव नाइट्रोजन में युग्मक/बीज संरक्षण)</b>।</td></tr></tbody></table></div><div class=\"table-scroll-wrap\" data-section=\"tables\"><table class=\"bio-table\"><thead><tr><th style=\"width:27%\">जीव समूह</th><th style=\"width:23%\">अनुमानित संख्या</th><th style=\"width:27%\">जीव समूह</th><th style=\"width:23%\">अनुमानित संख्या</th></tr></thead><tbody><tr><td><b>उच्च पादप (Higher Plants)</b></td><td>2,70,000</td><td><b>कीट (Insects — सर्वाधिक)</b></td><td><b>10,25,000</b></td></tr><tr><td><b>कशेरुकी (कुल)</b> — मछलियाँ</td><td><b>53,239</b> (26,959)</td><td><b>मोलस्का (Mollusca)</b></td><td>70,000</td></tr><tr><td>पक्षी / सरीसृप</td><td>9,700 / 7,150</td><td><b>क्रस्टेशियन (Crustaceans)</b></td><td>43,000</td></tr><tr><td>उभयचर / स्तनधारी</td><td>4,780 / 4,650</td><td><b>प्रोटोजोआ / कृमि</b></td><td>40,000 / 25,000</td></tr><tr><td><b>कवक (Fungi)</b></td><td>72,000</td><td><b>शैवाल (Algae)</b></td><td>40,000</td></tr><tr><td><b>जीवाणु (नीलहरित शैवाल सहित)</b></td><td>40,000</td><td><b>विषाणु / अन्य अकशेरुकी</b></td><td>1,550 / 1,10,000</td></tr></tbody></table></div></section>\n<section class=\"ncert-subtopic\" data-topic-code=\"15.4\" data-section=\"theory\"><h2>15.4 जैव विविधता संरक्षण (स्वस्थाने एवं बाह्यस्थाने) (Biodiversity Conservation (In-situ &amp; Ex-situ))</h2>\n<p class=\"ncert-concept-lead\">In-situ: 34 Hotspots (Western Ghats, Indo-Burma, Himalaya), Sacred groves, National Parks; Ex-situ: Cryopreservation, Seed banks; Rio Earth Summit 1992.</p>\n<ul><li>स्वस्थाने संरक्षण (In-situ — जीव को उसी के प्राकृतिक जंगल/घर में बचाना): जीवमंडल आरक्षित क्षेत्र (14), राष्ट्रीय उद्यान (90), वन्यजीव अभयारण्य (448), पवित्र उपवन (मेघालय की खासी-जैंतिया पहाड़ी, अरावली, पश्चिमी घाट) और जैव विविधता हॉटस्पॉट।</li><li>दुनिया में कुल 34 जैव विविधता हॉटस्पॉट (संकल्पना: नॉर्मन मायर्स) हैं जो धरती की 2% से भी कम जमीन में हैं। भारत में 3 हॉटस्पॉट हैं: पश्चिमी घाट व श्रीलंका, इंडो-बर्मा और हिमालय।</li><li>बाह्यस्थाने संरक्षण (Ex-situ — संकट वाले जीव को जंगल से बाहर लाकर सुरक्षित जगह बचाना): चिड़ियाघर, वनस्पति उद्यान, सफारी पार्क, बीज बैंक और निम्नताप परिरक्षण (Cryopreservation — −196°C पर तरल नाइट्रोजन में शुक्राणु, अंडाणु या बीज सुरक्षित रखना)।</li></ul>\n<ul><li><strong>जैव विविधता हॉटस्पॉट (तप्त स्थल) (Biodiversity Hotspots):</strong> ऐसे खास इलाके जहाँ बहुत ज्यादा जातियाँ हों, ऐसी जातियाँ हों जो दुनिया में कहीं और न मिलती हों (स्थानिकता), और जिन पर खत्म होने का भारी खतरा हो।</li><li><strong>निम्नताप परिरक्षण (Cryopreservation):</strong> खत्म होने की कगार पर खड़े जीवों के युग्मकों, बीजों या ऊतकों को −196°C पर तरल (द्रव) नाइट्रोजन में सालों तक जिंदा सुरक्षित रखने की तकनीक।</li><li><strong>पवित्र उपवन (Sacred Groves):</strong> धार्मिक आस्था और परंपरा के नाम पर बचाए गए जंगलों के ऐसे हिस्से जहाँ स्थानीय लोग किसी पेड़ को काटने या जानवर को मारने नहीं देते।</li></ul>\n<div class=\"ncert-intext-box\" data-pdf-block>\n    <div class=\"ncert-intext-head\">✏️ NCERT पाठगत प्रश्न (In-Text 15.4)</div>\n    <div class=\"ncert-intext-q\">स्वस्थाने (In-situ) एवं बाह्यस्थाने (Ex-situ) संरक्षण में उदाहरण सहित अंतर लिखें।</div>\n    <details class=\"ncert-sol-toggle\">\n      <summary>✓ संक्षिप्त उत्तर देखें</summary>\n      <div class=\"ncert-intext-ans\">स्वस्थाने: जीवों का उनके प्राकृतिक आवास में ही संरक्षण (34 हॉटस्पॉट, राष्ट्रीय उद्यान, अभयारण्य, पवित्र उपवन)। बाह्यस्थाने: संकटापन्न जीवों को प्राकृतिक आवास से बाहर विशेष केंद्र में संरक्षण (चिड़ियाघर, वनस्पति उद्यान, बीज बैंक, −196°C क्रायोप्रिजर्वेशन)।</div>\n    </details>\n  </div><div class=\"vvi-box\" data-section=\"vvi\"><h3>परीक्षा-उपयोगी मुख्य तथ्य (Board VVI One-Liners)</h3><ul><li>भारत के पास दुनिया की सिर्फ 2.4% जमीन है, लेकिन दुनिया की कुल जैव विविधता का 8.1% भारत में मिलता है (भारत दुनिया के 12 सबसे समृद्ध महाविविधता देशों में शामिल है)।</li><li>1992 में रियो डी जेनेरियो (ब्राजील) में \"पृथ्वी सम्मेलन\" (Earth Summit) और 2002 में जोहान्सबर्ग (दक्षिण अफ्रीका) में \"विश्व शिखर सम्मेलन\" हुआ था।</li><li>डेविड टिलमैन के प्रयोगों ने साबित किया कि जिस जमीन पर ज्यादा तरह के पौधे होते हैं, वहाँ हर साल पैदावार ज्यादा और स्थिर रहती है।</li><li>काजीरंगा राष्ट्रीय उद्यान (असम) एक सींग वाले गैंडे के लिए, गिर (गुजरात) एशियाई शेर के लिए और वाल्मीकि टाइगर रिजर्व हमारे बिहार (पश्चिम चंपारण) में है।</li></ul></div></section>\n<section class=\"ncert-subtopic ncert-examples-sec\" data-topic-code=\"15.EX\" data-section=\"theory\">\n    <h2>📘 NCERT हल किए गए उदाहरण (Solved Examples — अध्याय 15)</h2>\n    <p class=\"ncert-sec-intro\">बोर्ड परीक्षा में पूरे अंक पाने हेतु चरण-दर-चरण हल, सूत्र एवं व्यंजक:</p>\n    \n      <div class=\"ncert-example-card\" data-pdf-block>\n        <div class=\"ncert-example-head\">\n          <span class=\"ncert-ex-num\">उदाहरण 15.1</span>\n          <span class=\"ncert-ex-tag\">विस्तृत उदाहरण / व्यंजक</span>\n        </div>\n        <div class=\"ncert-example-q\">जैव विविधता क्या है? इसके तीन स्तरों, क्षति के कारणों एवं संरक्षण की विधियों का विस्तार से वर्णन करें।</div>\n        <div class=\"ncert-example-sol\">\n          <div class=\"ncert-sol-label\">चरण-दर-चरण हल:</div>\n          <ol><li>तीन स्तर: आनुवंशिक विविधता (हिमालय में राउवोल्फिया वोमिटोरिया का रिसर्पीन, भारत में >50,000 धान किस्में), जातीय विविधता एवं पारिस्थितिक विविधता।</li><li>क्षति के 4 कारण (दुष्ट चौकड़ी): आवासीय क्षति व विखंडन, अतिदोहन, विदेशी आक्रमण, सहविलुप्तता।</li><li>संरक्षण: स्वस्थाने (हॉटस्पॉट, बायोस्फीयर रिजर्व, राष्ट्रीय उद्यान, अभयारण्य, पवित्र उपवन) तथा बाह्यस्थाने (चिड़ियाघर, वनस्पति उद्यान, बीज बैंक, −196°C क्रायोप्रिजर्वेशन)।</li></ol>\n        </div>\n      </div>\n      <div class=\"ncert-example-card\" data-pdf-block>\n        <div class=\"ncert-example-head\">\n          <span class=\"ncert-ex-num\">उदाहरण 15.2</span>\n          <span class=\"ncert-ex-tag\">विस्तृत उदाहरण / व्यंजक</span>\n        </div>\n        <div class=\"ncert-example-q\">जाति-क्षेत्र संबंध (Species-Area Relationship) को ग्राफ व समीकरण द्वारा समझाएँ तथा जैव विविधता संरक्षण के प्रमुख तर्क लिखें।</div>\n        <div class=\"ncert-example-sol\">\n          <div class=\"ncert-sol-label\">चरण-दर-चरण हल:</div>\n          <ol><li>हम्बोल्ट का प्रेक्षण: क्षेत्र बढ़ाने पर जाति समृद्धि एक सीमा तक बढ़ती है — आयताकार अतिपरवलय (S = CAᶻ) एवं लॉग पैमाने पर सीधी रेखा (log S = log C + Z log A)।</li><li>संरक्षण के 3 कारण: (1) संकीर्ण रूप से उपयोगी (भोजन, औषधि — 25% दवाएँ पादपों से), (2) व्यापक रूप से उपयोगी (अमेजन से 20% O₂, परागण), (3) नैतिक तर्क (हर जाति का आंतरिक मूल्य)।</li></ol>\n        </div>\n      </div>\n      <div class=\"ncert-example-card\" data-pdf-block>\n        <div class=\"ncert-example-head\">\n          <span class=\"ncert-ex-num\">उदाहरण 15.3</span>\n          <span class=\"ncert-ex-tag\">हल किया गया NCERT उदाहरण</span>\n        </div>\n        <div class=\"ncert-example-q\">जैव विविधता क्षति के चार मुख्य कारण (\"दुष्ट चौकड़ी / The Evil Quartet\") कौन से हैं?</div>\n        <div class=\"ncert-example-sol\">\n          <div class=\"ncert-sol-label\">चरण-दर-चरण हल:</div>\n          <ol><li>1. आवासीय क्षति एवं विखंडन (सबसे प्रमुख कारण — जैसे अमेजन वर्षावन कटाई)।</li><li>2. अतिदोहन (स्टेलर समुद्री गाय, पैसेंजर कबूतर का विलोपन)।</li><li>3. विदेशी जातियों का आक्रमण (विक्टोरिया झील में नील पर्च, गाजर घास, जलकुंभी)।</li><li>4. सहविलुप्तता (परपोषी के विलुप्त होने पर उस पर आश्रित परजीवी/परागणकारी का विलुप्त होना)।</li></ol>\n        </div>\n      </div>\n      <div class=\"ncert-example-card\" data-pdf-block>\n        <div class=\"ncert-example-head\">\n          <span class=\"ncert-ex-num\">उदाहरण 15.4</span>\n          <span class=\"ncert-ex-tag\">हल किया गया NCERT उदाहरण</span>\n        </div>\n        <div class=\"ncert-example-q\">स्वस्थाने (In-situ) एवं बाह्यस्थाने (Ex-situ) संरक्षण में उदाहरण सहित अंतर लिखें।</div>\n        <div class=\"ncert-example-sol\">\n          <div class=\"ncert-sol-label\">चरण-दर-चरण हल:</div>\n          <ol><li>स्वस्थाने: जीवों का उनके प्राकृतिक आवास में ही संरक्षण (34 हॉटस्पॉट, राष्ट्रीय उद्यान, अभयारण्य, पवित्र उपवन)।</li><li>बाह्यस्थाने: संकटापन्न जीवों को प्राकृतिक आवास से बाहर विशेष केंद्र में संरक्षण (चिड़ियाघर, वनस्पति उद्यान, बीज बैंक, −196°C क्रायोप्रिजर्वेशन)।</li></ol>\n        </div>\n      </div>\n  </section>\n<section class=\"ncert-subtopic ncert-exercise-sec\" data-topic-code=\"15.EXER\" data-section=\"theory\">\n    <h2>🏁 NCERT अंतिम अभ्यास प्रश्नोत्तर (Final Chapter-End Exercise — अध्याय 15)</h2>\n    <p class=\"ncert-sec-intro\">संपूर्ण बोर्ड-स्तरीय उत्तर देखने के लिए किसी भी NCERT अभ्यास प्रश्न पर टैप करें:</p>\n    \n      <div class=\"ncert-exercise-card\" data-pdf-block>\n        <div class=\"ncert-ex-q-row\">\n          <span class=\"ncert-ex-code\">Q 15.1</span>\n          <span class=\"ncert-ex-marks\">NCERT अभ्यास · लघु (2 अंक)</span>\n        </div>\n        <div class=\"ncert-ex-q-text\">जैव विविधता क्षति के चार मुख्य कारण (\"दुष्ट चौकड़ी / The Evil Quartet\") कौन से हैं?</div>\n        <details class=\"ncert-sol-toggle\">\n          <summary>✓ संपूर्ण हल देखें</summary>\n          <ul class=\"ncert-sol-list\"><li>1. आवासीय क्षति एवं विखंडन (सबसे प्रमुख कारण — जैसे अमेजन वर्षावन कटाई)।</li><li>2. अतिदोहन (स्टेलर समुद्री गाय, पैसेंजर कबूतर का विलोपन)।</li><li>3. विदेशी जातियों का आक्रमण (विक्टोरिया झील में नील पर्च, गाजर घास, जलकुंभी)।</li><li>4. सहविलुप्तता (परपोषी के विलुप्त होने पर उस पर आश्रित परजीवी/परागणकारी का विलुप्त होना)।</li></ul>\n        </details>\n      </div>\n      <div class=\"ncert-exercise-card\" data-pdf-block>\n        <div class=\"ncert-ex-q-row\">\n          <span class=\"ncert-ex-code\">Q 15.2</span>\n          <span class=\"ncert-ex-marks\">NCERT अभ्यास · लघु (2 अंक)</span>\n        </div>\n        <div class=\"ncert-ex-q-text\">स्वस्थाने (In-situ) एवं बाह्यस्थाने (Ex-situ) संरक्षण में उदाहरण सहित अंतर लिखें।</div>\n        <details class=\"ncert-sol-toggle\">\n          <summary>✓ संपूर्ण हल देखें</summary>\n          <ul class=\"ncert-sol-list\"><li>स्वस्थाने: जीवों का उनके प्राकृतिक आवास में ही संरक्षण (34 हॉटस्पॉट, राष्ट्रीय उद्यान, अभयारण्य, पवित्र उपवन)।</li><li>बाह्यस्थाने: संकटापन्न जीवों को प्राकृतिक आवास से बाहर विशेष केंद्र में संरक्षण (चिड़ियाघर, वनस्पति उद्यान, बीज बैंक, −196°C क्रायोप्रिजर्वेशन)।</li></ul>\n        </details>\n      </div>\n      <div class=\"ncert-exercise-card\" data-pdf-block>\n        <div class=\"ncert-ex-q-row\">\n          <span class=\"ncert-ex-code\">Q 15.3</span>\n          <span class=\"ncert-ex-marks\">NCERT अभ्यास · लघु (2 अंक)</span>\n        </div>\n        <div class=\"ncert-ex-q-text\">पवित्र उपवन (Sacred Groves) तथा रिवेट पॉपर परिकल्पना (Rivet Popper Hypothesis) क्या हैं?</div>\n        <details class=\"ncert-sol-toggle\">\n          <summary>✓ संपूर्ण हल देखें</summary>\n          <ul class=\"ncert-sol-list\"><li>पवित्र उपवन: धार्मिक व सांस्कृतिक परंपरा से संरक्षित वन खंड (मेघालय की खासी-जयंतिया, राजस्थान की अरावली, पश्चिमी घाट)।</li><li>रिवेट पॉपर परिकल्पना (पॉल एहरलिच): वायुयान के पंखों के कील (मुख्य जातियाँ) हटाने से पूरा परितंत्र संकट में आ जाता है।</li></ul>\n        </details>\n      </div>\n      <div class=\"ncert-exercise-card\" data-pdf-block>\n        <div class=\"ncert-ex-q-row\">\n          <span class=\"ncert-ex-code\">Q 15.4</span>\n          <span class=\"ncert-ex-marks\">NCERT अभ्यास · लघु (2 अंक)</span>\n        </div>\n        <div class=\"ncert-ex-q-text\">उष्णकटिबंधीय क्षेत्रों में जैव विविधता सर्वाधिक क्यों पाई जाती है?</div>\n        <details class=\"ncert-sol-toggle\">\n          <summary>✓ संपूर्ण हल देखें</summary>\n          <ul class=\"ncert-sol-list\"><li>(1) लाख वर्षों से अबाधित (हिमनद रहित) समय, (2) कम मौसमी परिवर्तन व स्थिर पर्यावरण, (3) अधिक सौर ऊर्जा उपलब्धता जिससे उत्पादकता उच्च रहती है।</li></ul>\n        </details>\n      </div>\n      <div class=\"ncert-exercise-card\" data-pdf-block>\n        <div class=\"ncert-ex-q-row\">\n          <span class=\"ncert-ex-code\">Q 15.5</span>\n          <span class=\"ncert-ex-marks\">NCERT अभ्यास · लघु (2 अंक)</span>\n        </div>\n        <div class=\"ncert-ex-q-text\">रेड डाटा पुस्तक (Red Data Book) क्या है? राष्ट्रीय उद्यान व वन्यजीव अभयारण्य में दो अंतर लिखें।</div>\n        <details class=\"ncert-sol-toggle\">\n          <summary>✓ संपूर्ण हल देखें</summary>\n          <ul class=\"ncert-sol-list\"><li>रेड डाटा पुस्तक IUCN द्वारा प्रकाशित दस्तावेज है जिसमें संकटग्रस्त व विलुप्तप्राय जीवों का विवरण होता है (भारत में ZSI व BSI सर्वेक्षण करते हैं)।</li><li>राष्ट्रीय उद्यान में वन्यजीव व पारितंत्र दोनों संरक्षित होते हैं (चराई/शिकार पूर्ण वर्जित); अभयारण्य में केवल वन्यजीव संरक्षण व सीमित चराई की अनुमति होती है।</li></ul>\n        </details>\n      </div>\n      <div class=\"ncert-exercise-card\" data-pdf-block>\n        <div class=\"ncert-ex-q-row\">\n          <span class=\"ncert-ex-code\">Q 15.6</span>\n          <span class=\"ncert-ex-marks\">NCERT अभ्यास · लघु (2 अंक)</span>\n        </div>\n        <div class=\"ncert-ex-q-text\">निम्नताप परिरक्षण (Cryopreservation) क्या है? जैव विविधता संरक्षण में इसका महत्व लिखें।</div>\n        <details class=\"ncert-sol-toggle\">\n          <summary>✓ संपूर्ण हल देखें</summary>\n          <ul class=\"ncert-sol-list\"><li>संकटग्रस्त जातियों के युग्मकों, बीजों व भ्रूणों को −196°C पर द्रव नाइट्रोजन में दीर्घकाल तक जीवित व जननक्षम सुरक्षित रखना क्रायोप्रिजर्वेशन है।</li><li>यह बाह्यस्थाने (Ex-situ) संरक्षण की अत्यंत प्रभावी विधि है जिससे विलुप्तप्राय जीवों का जीन पूल बचाया जाता है।</li></ul>\n        </details>\n      </div>\n      <div class=\"ncert-exercise-card\" data-pdf-block>\n        <div class=\"ncert-ex-q-row\">\n          <span class=\"ncert-ex-code\">Q 15.7</span>\n          <span class=\"ncert-ex-marks\">NCERT अभ्यास · दीर्घ (5 अंक)</span>\n        </div>\n        <div class=\"ncert-ex-q-text\">जैव विविधता क्या है? इसके तीन स्तरों, क्षति के कारणों एवं संरक्षण की विधियों का विस्तार से वर्णन करें।</div>\n        <details class=\"ncert-sol-toggle\">\n          <summary>✓ संपूर्ण हल देखें</summary>\n          <ul class=\"ncert-sol-list\"><li>तीन स्तर: आनुवंशिक विविधता (हिमालय में राउवोल्फिया वोमिटोरिया का रिसर्पीन, भारत में >50,000 धान किस्में), जातीय विविधता एवं पारिस्थितिक विविधता।</li><li>क्षति के 4 कारण (दुष्ट चौकड़ी): आवासीय क्षति व विखंडन, अतिदोहन, विदेशी आक्रमण, सहविलुप्तता।</li><li>संरक्षण: स्वस्थाने (हॉटस्पॉट, बायोस्फीयर रिजर्व, राष्ट्रीय उद्यान, अभयारण्य, पवित्र उपवन) तथा बाह्यस्थाने (चिड़ियाघर, वनस्पति उद्यान, बीज बैंक, −196°C क्रायोप्रिजर्वेशन)।</li></ul>\n        </details>\n      </div>\n      <div class=\"ncert-exercise-card\" data-pdf-block>\n        <div class=\"ncert-ex-q-row\">\n          <span class=\"ncert-ex-code\">Q 15.8</span>\n          <span class=\"ncert-ex-marks\">NCERT अभ्यास · दीर्घ (5 अंक)</span>\n        </div>\n        <div class=\"ncert-ex-q-text\">जाति-क्षेत्र संबंध (Species-Area Relationship) को ग्राफ व समीकरण द्वारा समझाएँ तथा जैव विविधता संरक्षण के प्रमुख तर्क लिखें।</div>\n        <details class=\"ncert-sol-toggle\">\n          <summary>✓ संपूर्ण हल देखें</summary>\n          <ul class=\"ncert-sol-list\"><li>हम्बोल्ट का प्रेक्षण: क्षेत्र बढ़ाने पर जाति समृद्धि एक सीमा तक बढ़ती है — आयताकार अतिपरवलय (S = CAᶻ) एवं लॉग पैमाने पर सीधी रेखा (log S = log C + Z log A)।</li><li>संरक्षण के 3 कारण: (1) संकीर्ण रूप से उपयोगी (भोजन, औषधि — 25% दवाएँ पादपों से), (2) व्यापक रूप से उपयोगी (अमेजन से 20% O₂, परागण), (3) नैतिक तर्क (हर जाति का आंतरिक मूल्य)।</li></ul>\n        </details>\n      </div>\n  </section>",
   "unitLabelEn": "Unit X · Ecology",
   "overviewEn": "Genetic, species, and ecological diversity, latitudinal gradient, species-area relationship (log S = log C + Z log A), Evil Quartet causes of extinction, and In-situ vs Ex-situ conservation.",
   "keyPointGroupsEn": [
@@ -622,6 +729,17 @@
     "mcqs": [
       {
         "id": "ch15-e1",
+        "chapterId": 15,
+        "chapterTitle": "अध्याय 15",
+        "chapterTitleEn": "Chapter 15",
+        "topicId": "biology-15-t1",
+        "subTopicId": "biology-15-t1-s1",
+        "topicCode": "15.1.1",
+        "layer": 2,
+        "level": "L2",
+        "difficulty": "ncert",
+        "source": "ncert",
+        "year": "Expected 2027",
         "question": "पूर्वी अफ्रीका की विक्टोरिया झील में किस विदेशी मछली के प्रवेश से 200 से अधिक देशज सिक्लिड मछलियाँ विलुप्त हो गईं?",
         "questionEn": "Introduction of which alien fish into Lake Victoria in East Africa caused the extinction of over 200 native cichlid fish species?",
         "options": [
@@ -638,12 +756,21 @@
         ],
         "correctIndex": 0,
         "explanation": "विक्टोरिया झील में नील पर्च (Nile Perch) के प्रवेश से 200+ देशज सिक्लिड मछलियाँ विलुप्त हो गईं।",
-        "explanationEn": "Nile Perch introduced into Lake Victoria led to the extinction of >200 indigenous cichlid fish species.",
-        "year": "Expected 2027",
-        "variants": []
+        "explanationEn": "Nile Perch introduced into Lake Victoria led to the extinction of >200 indigenous cichlid fish species."
       },
       {
         "id": "ch15-e2",
+        "chapterId": 15,
+        "chapterTitle": "अध्याय 15",
+        "chapterTitleEn": "Chapter 15",
+        "topicId": "biology-15-t1",
+        "subTopicId": "biology-15-t1-s2",
+        "topicCode": "15.1.2",
+        "layer": 2,
+        "level": "L2",
+        "difficulty": "ncert",
+        "source": "ncert",
+        "year": "Expected 2027",
         "question": "उष्णकटिबंधीय वनों में फलाहारी पक्षियों व स्तनधारियों के लिए जाति-क्षेत्र समीकरण में Z (ढाल) का मान होता है:",
         "questionEn": "For frugivorous birds and mammals in tropical forests, the slope Z in the species-area equation is:",
         "options": [
@@ -660,9 +787,7 @@
         ],
         "correctIndex": 2,
         "explanation": "महाद्वीपों के लिए Z = 0.6–1.2 तथा उष्णकटिबंधीय फलाहारी पक्षियों व स्तनधारियों के लिए Z = 1.15 होता है।",
-        "explanationEn": "For entire continents Z ranges from 0.6–1.2, and for tropical frugivorous birds & mammals Z = 1.15.",
-        "year": "Expected 2027",
-        "variants": []
+        "explanationEn": "For entire continents Z ranges from 0.6–1.2, and for tropical frugivorous birds & mammals Z = 1.15."
       }
     ],
     "shortQuestions": [

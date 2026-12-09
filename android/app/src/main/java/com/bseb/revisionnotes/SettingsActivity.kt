@@ -170,10 +170,16 @@ class SettingsActivity : AppCompatActivity() {
         setupStudyPreferencesCard()
         setupReadingPreferences()
         setupOfflineAiModelCard()
+        setupFocusShieldAndWidgetCard()
         setupBackupStorageCard()
         setupGitHubUpdaterCard()
         runUiSafely("Apply settings localization") { applyMediumLocalization() }
         runUiSafely("Apply settings theme") { applyCurrentThemePalette() }
+    }
+
+    override fun onResume() {
+        super.onResume()
+        runUiSafely("Refresh Focus Shield status") { refreshFocusShieldUi() }
     }
 
     override fun onConfigurationChanged(newConfig: Configuration) {
@@ -451,7 +457,16 @@ class SettingsActivity : AppCompatActivity() {
 
     private fun setupOfflineAiModelCard() {
         syncFloatingAiSwitchUi()
+        syncAiTierToggleUi()
         refreshOfflineAiModelUi()
+
+        binding.aiTierToggleGroup.addOnButtonCheckedListener { _, checkedId, isChecked ->
+            if (!isChecked || isUpdatingToggleUi) return@addOnButtonCheckedListener
+            val tier = if (checkedId == R.id.btnAiTierStandard) AiModelTier.STANDARD else AiModelTier.LITE
+            OfflineAiTutorEngine.setSelectedTier(this, tier)
+            refreshOfflineAiModelUi()
+            applyCurrentThemePalette()
+        }
 
         binding.switchFloatingAiBubble.setOnCheckedChangeListener { _, isChecked ->
             if (isUpdatingToggleUi) return@setOnCheckedChangeListener
@@ -557,10 +572,107 @@ class SettingsActivity : AppCompatActivity() {
         isUpdatingToggleUi = false
     }
 
+    private fun syncAiTierToggleUi() {
+        isUpdatingToggleUi = true
+        val tier = OfflineAiTutorEngine.getSelectedTier(this)
+        binding.aiTierToggleGroup.check(
+            if (tier == AiModelTier.STANDARD) R.id.btnAiTierStandard else R.id.btnAiTierLite
+        )
+        isUpdatingToggleUi = false
+    }
+
+    private fun setupFocusShieldAndWidgetCard() {
+        refreshFocusShieldUi()
+
+        binding.switchFocusShieldMaster.setOnCheckedChangeListener { _, checked ->
+            if (isUpdatingToggleUi) return@setOnCheckedChangeListener
+            AppPreferences.setFocusShieldEnabled(this, checked)
+            refreshFocusShieldUi()
+            if (checked && !ReelBlockerAccessibilityService.isServiceEnabled(this)) {
+                Toast.makeText(
+                    this,
+                    "Now tap 'Enable Focus Shield Accessibility Permission' below to activate blocking.",
+                    Toast.LENGTH_LONG
+                ).show()
+            }
+        }
+        binding.switchBlockInstaReels.setOnCheckedChangeListener { _, checked ->
+            if (isUpdatingToggleUi) return@setOnCheckedChangeListener
+            AppPreferences.setBlockInstaReelsEnabled(this, checked)
+        }
+        binding.switchBlockYtShorts.setOnCheckedChangeListener { _, checked ->
+            if (isUpdatingToggleUi) return@setOnCheckedChangeListener
+            AppPreferences.setBlockYtShortsEnabled(this, checked)
+        }
+        binding.switchFocusShieldAutoTimer.setOnCheckedChangeListener { _, checked ->
+            if (isUpdatingToggleUi) return@setOnCheckedChangeListener
+            AppPreferences.setFocusShieldAutoTimerEnabled(this, checked)
+        }
+        binding.btnEnableFocusShieldAccessibility.setOnClickListener {
+            runUiSafely("Open Accessibility Settings") {
+                val isEn = AppPreferences.getStudyMedium(this) == StudyMedium.ENGLISH
+                Toast.makeText(
+                    this,
+                    if (isEn) "Find 'BSEB Focus Shield' under Downloaded Apps and turn it ON."
+                    else "Downloaded Apps में 'BSEB Focus Shield' चुनें और चालू करें।",
+                    Toast.LENGTH_LONG
+                ).show()
+                ReelBlockerAccessibilityService.openAccessibilitySettings(this)
+            }
+        }
+        binding.btnPinCountdownWidgetSettings.setOnClickListener {
+            runUiSafely("Pin Countdown Widget") {
+                val isEn = AppPreferences.getStudyMedium(this) == StudyMedium.ENGLISH
+                val pinned = ExamCountdownWidgetProvider.requestPinWidget(this)
+                if (pinned) {
+                    Toast.makeText(
+                        this,
+                        if (isEn) "📌 Confirm on your Home Screen to place the BSEB 2027 Widget!"
+                        else "📌 विजेट जोड़ने के लिए होम स्क्रीन पर पुष्टि करें!",
+                        Toast.LENGTH_LONG
+                    ).show()
+                } else {
+                    MaterialAlertDialogBuilder(this)
+                        .setTitle(if (isEn) "Add Countdown Widget" else "काउंटडाउन विजेट जोड़ें")
+                        .setMessage(
+                            if (isEn) "Long-press an empty space on your Home Screen → tap 'Widgets' → select 'BSEB Topper Studio' → drag 'BSEB 2027 Exam Countdown' onto your screen."
+                            else "होम स्क्रीन पर खाली जगह को देर तक दबाएँ → 'Widgets' चुनें → 'BSEB Topper Studio' से 'BSEB 2027 Exam Countdown' रखें।"
+                        )
+                        .setPositiveButton("OK", null)
+                        .show()
+                }
+            }
+        }
+    }
+
+    private fun refreshFocusShieldUi() {
+        val isEn = AppPreferences.getStudyMedium(this) == StudyMedium.ENGLISH
+        val serviceOn = ReelBlockerAccessibilityService.isServiceEnabled(this)
+        val shieldOn = AppPreferences.isFocusShieldEnabled(this)
+        val blockedCount = AppPreferences.getFocusShieldBlockedCount(this)
+        isUpdatingToggleUi = true
+        binding.switchFocusShieldMaster.isChecked = shieldOn
+        binding.switchBlockInstaReels.isChecked = AppPreferences.isBlockInstaReelsEnabled(this)
+        binding.switchBlockYtShorts.isChecked = AppPreferences.isBlockYtShortsEnabled(this)
+        binding.switchFocusShieldAutoTimer.isChecked = AppPreferences.isFocusShieldAutoTimerEnabled(this)
+        isUpdatingToggleUi = false
+        binding.tvFocusShieldStatus.text = when {
+            serviceOn && shieldOn -> if (isEn) "ACTIVE · $blockedCount blocked" else "सक्रिय · $blockedCount ब्लॉक"
+            serviceOn -> if (isEn) "READY" else "तैयार"
+            else -> if (isEn) "SETUP NEEDED" else "अनुमति ज़रूरी"
+        }
+        binding.btnEnableFocusShieldAccessibility.text = if (serviceOn) {
+            if (isEn) "✓ Accessibility Active · Open Settings" else "✓ Accessibility सक्रिय · सेटिंग्स खोलें"
+        } else {
+            if (isEn) "🔐 Enable Focus Shield Accessibility Permission" else "🔐 फोकस शील्ड Accessibility अनुमति दें"
+        }
+    }
+
     private fun startOfflineAiModelDownload() {
         refreshOfflineAiModelUi()
+        val chosenTier = OfflineAiTutorEngine.getSelectedTier(this)
         lifecycleScope.launch {
-            val result = OfflineAiTutorEngine.startOrResumeDownload(this@SettingsActivity) { snap ->
+            val result = OfflineAiTutorEngine.startOrResumeDownload(this@SettingsActivity, chosenTier) { snap ->
                 runOnUiThread {
                     if (!isFinishing && !isDestroyed) {
                         applyOfflineAiModelSnapshot(snap)
@@ -588,13 +700,17 @@ class SettingsActivity : AppCompatActivity() {
 
     private fun applyOfflineAiModelSnapshot(snap: AiModelStatusSnapshot) {
         val isEn = AppPreferences.getStudyMedium(this) == StudyMedium.ENGLISH
+        val mb = snap.approxMb
         binding.tvAiModelStatusBadge.text = snap.statusLabel
         when (snap.state) {
             AiModelState.RULE_BASED_ACTIVE -> {
                 binding.progressAiModel.visibility = View.GONE
                 binding.btnDownloadAiModel.isEnabled = true
-                binding.btnDownloadAiModel.text =
-                    if (isEn) "⬇️ Download Small AI Model (~350 MB)" else "⬇️ स्मॉल AI मॉडल डाउनलोड करें (~350 MB)"
+                binding.btnDownloadAiModel.text = if (snap.modelTier == "standard") {
+                    if (isEn) "⬇️ Download Standard AI (~${mb} MB)" else "⬇️ स्टैंडर्ड AI डाउनलोड करें (~${mb} MB)"
+                } else {
+                    if (isEn) "⚡ Download Ultra-Fast Lite AI (~${mb} MB)" else "⚡ अल्ट्रा-फ़ास्ट लाइट AI डाउनलोड करें (~${mb} MB)"
+                }
                 binding.btnRemoveAiModel.visibility = View.GONE
             }
             AiModelState.DOWNLOADING -> {
@@ -619,7 +735,7 @@ class SettingsActivity : AppCompatActivity() {
                 binding.progressAiModel.visibility = View.GONE
                 binding.btnDownloadAiModel.isEnabled = true
                 binding.btnDownloadAiModel.text =
-                    if (isEn) "✓ Ready · Offline Active" else "✓ तैयार · ऑफ़लाइन सक्रिय"
+                    if (isEn) "✓ Ready · ${snap.modelTier.uppercase()} Offline Active" else "✓ तैयार · ${snap.modelTier.uppercase()} ऑफ़लाइन सक्रिय"
                 binding.btnRemoveAiModel.visibility = View.VISIBLE
             }
         }
@@ -1276,6 +1392,7 @@ class SettingsActivity : AppCompatActivity() {
             binding.cardStudyPrefs,
             binding.cardReadingPrefs,
             binding.cardOfflineAiModel,
+            binding.cardFocusShield,
             binding.cardBackupStorage,
             binding.cardUpdates
         ).forEach { card ->
@@ -1288,6 +1405,7 @@ class SettingsActivity : AppCompatActivity() {
             binding.tvStudyHeading,
             binding.tvReadingPrefsHeading,
             binding.tvAiModelHeading,
+            binding.tvFocusShieldHeading,
             binding.tvBackupHeading,
             binding.tvUpdatesHeading,
             binding.tvReleaseTitle
@@ -1300,6 +1418,7 @@ class SettingsActivity : AppCompatActivity() {
             binding.tvActiveSubjectsLbl,
             binding.tvEvaluatorLbl,
             binding.tvAiModelDesc,
+            binding.tvFocusShieldDesc,
             binding.tvStorageUsage,
             binding.tvOtaBundleVersion,
             binding.tvOtaLastSynced,
@@ -1310,6 +1429,7 @@ class SettingsActivity : AppCompatActivity() {
         ).forEach { it.setTextColor(textSecondary) }
 
         binding.tvAiModelStatusBadge.setTextColor(accentText)
+        binding.tvFocusShieldStatus.setTextColor(accentText)
         binding.tvInstalledVersion.setTextColor(accentText)
         binding.tvReleaseSize.setTextColor(accentText)
         binding.tvUpdateStatusBadge.setTextColor(accentText)
@@ -1321,7 +1441,11 @@ class SettingsActivity : AppCompatActivity() {
         listOf(
             binding.switchKeepScreenAwake,
             binding.switchHapticFeedback,
-            binding.switchFloatingAiBubble
+            binding.switchFloatingAiBubble,
+            binding.switchFocusShieldMaster,
+            binding.switchBlockInstaReels,
+            binding.switchBlockYtShorts,
+            binding.switchFocusShieldAutoTimer
         ).forEach { toggle ->
             toggle.setTextColor(textPrimary)
             toggle.thumbTintList = ColorStateList.valueOf(accentText)
@@ -1355,7 +1479,21 @@ class SettingsActivity : AppCompatActivity() {
             Color.WHITE
         )
 
+        styleSegmentedGroup(
+            listOf(binding.btnAiTierLite, binding.btnAiTierStandard),
+            binding.aiTierToggleGroup.checkedButtonId,
+            releaseBoxBg,
+            cardStroke,
+            textPrimary,
+            accentSolidBg,
+            Color.WHITE
+        )
+
         binding.btnDownloadAiModel.backgroundTintList = ColorStateList.valueOf(accentSolidBg)
+        binding.btnEnableFocusShieldAccessibility.backgroundTintList = ColorStateList.valueOf(accentSolidBg)
+        binding.btnPinCountdownWidgetSettings.backgroundTintList = ColorStateList.valueOf(releaseBoxBg)
+        binding.btnPinCountdownWidgetSettings.setTextColor(accentText)
+        binding.btnPinCountdownWidgetSettings.strokeColor = ColorStateList.valueOf(accentText)
         binding.btnLaunchFloatingTutor.backgroundTintList = ColorStateList.valueOf(releaseBoxBg)
         binding.btnLaunchFloatingTutor.setTextColor(accentText)
         binding.btnLaunchFloatingTutor.strokeColor = ColorStateList.valueOf(accentText)

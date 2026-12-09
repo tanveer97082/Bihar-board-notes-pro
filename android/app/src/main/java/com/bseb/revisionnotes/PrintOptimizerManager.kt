@@ -152,6 +152,7 @@ object PrintOptimizerManager {
             if (!state.includeTables) add("hide-tables")
             if (!state.includeDiagrams) add("hide-diagrams")
             if (!state.includeVvi) add("hide-vvi")
+            if (!state.includeSolvedExamples) add("hide-solved-examples")
             if (!state.includeObjectivePyqs) add("hide-objective-pyqs")
             if (!state.includeShortPyqs) add("hide-short-pyqs")
             if (!state.includeLongPyqs) add("hide-long-pyqs")
@@ -473,7 +474,12 @@ object PrintOptimizerManager {
                 buildStructuredChapterHtml(chapter, isUrdu = isUrdu, useEnglish = false, focusedTopics = focusedTopics)
             }
         }
-        val theory = sanitizeMathHtml(rawTheory)
+        val theory = sanitizeMathHtml(rawTheory).replace(
+            Regex("""(<div\b[^>]*class="[^"]*table-scroll-wrap[^"]*"[^>]*>[\s\S]*?</div>)|(<table\b[\s\S]*?</table>)""", RegexOption.IGNORE_CASE)
+        ) { mr ->
+            if (mr.groupValues[1].isNotEmpty()) mr.groupValues[1]
+            else """<div class="table-scroll-wrap" data-section="tables">${mr.groupValues[2]}</div>"""
+        }
         val topicFocusHtml = buildTopicFocusBannerAndSpotlightHtml(chapter, focusedTopics, isUrdu, useEnglish)
         val isPhysics = subject.id == "physics"
         val isMath = subject.id == "mathematics"
@@ -1731,6 +1737,9 @@ object PrintOptimizerManager {
             .hide-vvi .theory-content .vvi-box,
             .hide-vvi .theory-content .vvi-callout,
             .hide-vvi .theory-content .vvi-alert { display: none !important; }
+            .hide-solved-examples .theory-content .ncert-examples-sec,
+            .hide-solved-examples .theory-content .ncert-exercise-sec,
+            .hide-solved-examples .theory-content .ncert-intext-box { display: none !important; }
             .content-filter-empty { display: none !important; }
             sub, sup { font-size: 0.74em; line-height: 0; position: relative; vertical-align: baseline; }
             sup { top: -0.42em; }
@@ -1745,28 +1754,47 @@ object PrintOptimizerManager {
               font-family: 'Cambria Math', 'STIX Two Math', 'Noto Sans Devanagari', Georgia, serif;
               font-weight: 700;
             }
+            .table-scroll-wrap {
+              width: 100%;
+              overflow-x: auto;
+              -webkit-overflow-scrolling: touch;
+              margin: 8px 0;
+            }
+            .table-scroll-wrap table { width: 100%; border-collapse: collapse; margin: 0; }
+            .table-scroll-wrap th, .table-scroll-wrap td {
+              border: 0.8px solid #94a3b8;
+              padding: 8px 10px;
+              text-align: left;
+              vertical-align: top;
+            }
+            .table-scroll-wrap th { background: #e0f2fe; color: #0c4a6e; font-weight: 700; }
+            .theory-content svg, .diagram-card svg, .diagram-slot svg {
+              max-width: 100%;
+              height: auto;
+              display: block;
+              margin: 12px auto;
+            }
             .math-vec {
-              position: relative;
-              display: inline-block;
+              display: inline-flex;
+              flex-direction: column;
+              align-items: center;
+              justify-content: flex-end;
               font-style: italic;
               font-weight: 700;
               padding: 0 0.08em;
-              margin-top: 0.24em;
-              line-height: 1.05;
+              line-height: 1;
               vertical-align: baseline;
               direction: ltr;
               unicode-bidi: isolate;
             }
             .math-vec::before {
               content: "→";
-              position: absolute;
-              left: 50%;
-              top: -0.66em;
-              transform: translateX(-50%) scaleX(0.86);
+              display: block;
               font-style: normal;
               font-weight: 700;
-              font-size: 0.68em;
-              line-height: 1;
+              font-size: 0.62em;
+              line-height: 0.55;
+              margin-bottom: 0.05em;
               color: currentColor;
               pointer-events: none;
               white-space: nowrap;

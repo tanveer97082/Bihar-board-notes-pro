@@ -71,9 +71,26 @@
   "mcqs": [
     {
       "id": "eng05-m1",
+      "chapterId": 5,
+      "chapterTitle": "अध्याय 5",
+      "chapterTitleEn": "Chapter 5",
+      "topicId": "english-5-t1",
+      "subTopicId": "english-5-t1-s1",
+      "topicCode": "5.1.1",
+      "layer": 2,
+      "level": "L2",
+      "difficulty": "ncert",
+      "source": "ncert",
       "year": "BSEB 2012, 2016, 2020, 2024",
       "question": "'The Soldier' is a patriotic ______ of 14 lines by Rupert Brooke.",
+      "questionEn": "'The Soldier' is a patriotic ______ of 14 lines by Rupert Brooke.",
       "options": [
+        "sonnet",
+        "ballad",
+        "elegy",
+        "ode"
+      ],
+      "optionsEn": [
         "sonnet",
         "ballad",
         "elegy",
@@ -81,21 +98,30 @@
       ],
       "correctIndex": 0,
       "explanation": "A 14-line poem is called a sonnet.",
-      "variants": [],
-      "questionEn": "'The Soldier' is a patriotic ______ of 14 lines by Rupert Brooke.",
-      "optionsEn": [
-        "sonnet",
-        "ballad",
-        "elegy",
-        "ode"
-      ],
       "explanationEn": "A 14-line poem is called a sonnet."
     },
     {
       "id": "eng05-m2",
+      "chapterId": 5,
+      "chapterTitle": "अध्याय 5",
+      "chapterTitleEn": "Chapter 5",
+      "topicId": "english-5-t1",
+      "subTopicId": "english-5-t1-s2",
+      "topicCode": "5.1.2",
+      "layer": 2,
+      "level": "L2",
+      "difficulty": "ncert",
+      "source": "ncert",
       "year": "BSEB 2013, 2017, 2021, 2025",
       "question": "Macavity is called the 'Hidden Paw' and the ______ of Crime.",
+      "questionEn": "Macavity is called the 'Hidden Paw' and the ______ of Crime.",
       "options": [
+        "Napoleon",
+        "Alexander",
+        "Caesar",
+        "Hitler"
+      ],
+      "optionsEn": [
         "Napoleon",
         "Alexander",
         "Caesar",
@@ -103,21 +129,30 @@
       ],
       "correctIndex": 0,
       "explanation": "T. S. Eliot calls Macavity 'the Napoleon of Crime'.",
-      "variants": [],
-      "questionEn": "Macavity is called the 'Hidden Paw' and the ______ of Crime.",
-      "optionsEn": [
-        "Napoleon",
-        "Alexander",
-        "Caesar",
-        "Hitler"
-      ],
       "explanationEn": "T. S. Eliot calls Macavity 'the Napoleon of Crime'."
     },
     {
       "id": "eng05-m3",
+      "chapterId": 5,
+      "chapterTitle": "अध्याय 5",
+      "chapterTitleEn": "Chapter 5",
+      "topicId": "english-5-t1",
+      "subTopicId": "english-5-t1-s3",
+      "topicCode": "5.1.3",
+      "layer": 2,
+      "level": "L2",
+      "difficulty": "ncert",
+      "source": "ncert",
       "year": "BSEB 2014, 2018, 2022, 2026",
       "question": "Keki N. Daruwalla belongs to the ______ religion.",
+      "questionEn": "Keki N. Daruwalla belongs to the ______ religion.",
       "options": [
+        "Zoroastrian (Parsi)",
+        "Hindu",
+        "Christian",
+        "Buddhist"
+      ],
+      "optionsEn": [
         "Zoroastrian (Parsi)",
         "Hindu",
         "Christian",
@@ -125,21 +160,30 @@
       ],
       "correctIndex": 0,
       "explanation": "Daruwalla is a Zoroastrian (Parsi) who disposes of the dead in the Tower of Silence.",
-      "variants": [],
-      "questionEn": "Keki N. Daruwalla belongs to the ______ religion.",
-      "optionsEn": [
-        "Zoroastrian (Parsi)",
-        "Hindu",
-        "Christian",
-        "Buddhist"
-      ],
       "explanationEn": "Daruwalla is a Zoroastrian (Parsi) who disposes of the dead in the Tower of Silence."
     },
     {
       "id": "eng05-m4",
+      "chapterId": 5,
+      "chapterTitle": "अध्याय 5",
+      "chapterTitleEn": "Chapter 5",
+      "topicId": "english-5-t2",
+      "subTopicId": "english-5-t2-s1",
+      "topicCode": "5.2.1",
+      "layer": 2,
+      "level": "L2",
+      "difficulty": "ncert",
+      "source": "ncert",
       "year": "BSEB 2015, 2019, 2023",
       "question": "In D. H. Lawrence's 'Snake', the poet came to the water-trough wearing:",
+      "questionEn": "In D. H. Lawrence's 'Snake', the poet came to the water-trough wearing:",
       "options": [
+        "pyjamas",
+        "a coat",
+        "a uniform",
+        "a raincoat"
+      ],
+      "optionsEn": [
         "pyjamas",
         "a coat",
         "a uniform",
@@ -147,21 +191,30 @@
       ],
       "correctIndex": 0,
       "explanation": "He came down on a hot day in his pyjamas carrying a pitcher.",
-      "variants": [],
-      "questionEn": "In D. H. Lawrence's 'Snake', the poet came to the water-trough wearing:",
-      "optionsEn": [
-        "pyjamas",
-        "a coat",
-        "a uniform",
-        "a raincoat"
-      ],
       "explanationEn": "He came down on a hot day in his pyjamas carrying a pitcher."
     },
     {
       "id": "eng05-m5",
+      "chapterId": 5,
+      "chapterTitle": "अध्याय 5",
+      "chapterTitleEn": "Chapter 5",
+      "topicId": "english-5-t2",
+      "subTopicId": "english-5-t2-s2",
+      "topicCode": "5.2.2",
+      "layer": 2,
+      "level": "L2",
+      "difficulty": "ncert",
+      "source": "ncert",
       "year": "BSEB 2016, 2020, 2024",
       "question": "'My Grandmother's House' is an autobiographical poem written by:",
+      "questionEn": "'My Grandmother's House' is an autobiographical poem written by:",
       "options": [
+        "Kamala Das",
+        "Sarojini Naidu",
+        "Toru Dutt",
+        "Mahadevi Verma"
+      ],
+      "optionsEn": [
         "Kamala Das",
         "Sarojini Naidu",
         "Toru Dutt",
@@ -169,21 +222,30 @@
       ],
       "correctIndex": 0,
       "explanation": "Kamala Das wrote 'My Grandmother's House'.",
-      "variants": [],
-      "questionEn": "'My Grandmother's House' is an autobiographical poem written by:",
-      "optionsEn": [
-        "Kamala Das",
-        "Sarojini Naidu",
-        "Toru Dutt",
-        "Mahadevi Verma"
-      ],
       "explanationEn": "Kamala Das wrote 'My Grandmother's House'."
     },
     {
       "id": "eng05-u1",
+      "chapterId": 5,
+      "chapterTitle": "अध्याय 5",
+      "chapterTitleEn": "Chapter 5",
+      "topicId": "english-5-t1",
+      "subTopicId": "english-5-t1-s1",
+      "topicCode": "5.1.1",
+      "layer": 2,
+      "level": "L2",
+      "difficulty": "ncert",
+      "source": "ncert",
       "year": "BSEB 2021",
       "question": "How many times does the word 'England' or 'English' occur in 'The Soldier'?",
+      "questionEn": "How many times does the word 'England' or 'English' occur in 'The Soldier'?",
       "options": [
+        "6 times (England 4 + English 2)",
+        "2 times",
+        "10 times",
+        "1 time"
+      ],
+      "optionsEn": [
         "6 times (England 4 + English 2)",
         "2 times",
         "10 times",
@@ -191,21 +253,30 @@
       ],
       "correctIndex": 0,
       "explanation": "'England' appears 4 times and 'English' 2 times (total 6).",
-      "variants": [],
-      "questionEn": "How many times does the word 'England' or 'English' occur in 'The Soldier'?",
-      "optionsEn": [
-        "6 times (England 4 + English 2)",
-        "2 times",
-        "10 times",
-        "1 time"
-      ],
       "explanationEn": "'England' appears 4 times and 'English' 2 times (total 6)."
     },
     {
       "id": "eng05-u2",
+      "chapterId": 5,
+      "chapterTitle": "अध्याय 5",
+      "chapterTitleEn": "Chapter 5",
+      "topicId": "english-5-t2",
+      "subTopicId": "english-5-t2-s1",
+      "topicCode": "5.2.1",
+      "layer": 2,
+      "level": "L2",
+      "difficulty": "ncert",
+      "source": "ncert",
       "year": "BSEB 2023",
       "question": "Which volcano is mentioned in the poem 'Snake'?",
+      "questionEn": "Which volcano is mentioned in the poem 'Snake'?",
       "options": [
+        "Etna (Sicily)",
+        "Vesuvius",
+        "Fuji",
+        "Krakatoa"
+      ],
+      "optionsEn": [
         "Etna (Sicily)",
         "Vesuvius",
         "Fuji",
@@ -213,21 +284,30 @@
       ],
       "correctIndex": 0,
       "explanation": "Lawrence mentions 'Sicilian July, with Etna smoking'.",
-      "variants": [],
-      "questionEn": "Which volcano is mentioned in the poem 'Snake'?",
-      "optionsEn": [
-        "Etna (Sicily)",
-        "Vesuvius",
-        "Fuji",
-        "Krakatoa"
-      ],
       "explanationEn": "Lawrence mentions 'Sicilian July, with Etna smoking'."
     },
     {
       "id": "eng05-u3",
+      "chapterId": 5,
+      "chapterTitle": "अध्याय 5",
+      "chapterTitleEn": "Chapter 5",
+      "topicId": "english-5-t1",
+      "subTopicId": "english-5-t1-s2",
+      "topicCode": "5.1.2",
+      "layer": 2,
+      "level": "L2",
+      "difficulty": "ncert",
+      "source": "ncert",
       "year": "BSEB 2025",
       "question": "T. S. Eliot was awarded the Nobel Prize in Literature in:",
+      "questionEn": "T. S. Eliot was awarded the Nobel Prize in Literature in:",
       "options": [
+        "1948",
+        "1950",
+        "1938",
+        "1964"
+      ],
+      "optionsEn": [
         "1948",
         "1950",
         "1938",
@@ -235,20 +315,21 @@
       ],
       "correctIndex": 0,
       "explanation": "T. S. Eliot won the Nobel Prize in Literature in 1948.",
-      "variants": [],
-      "questionEn": "T. S. Eliot was awarded the Nobel Prize in Literature in:",
-      "optionsEn": [
-        "1948",
-        "1950",
-        "1938",
-        "1964"
-      ],
       "explanationEn": "T. S. Eliot won the Nobel Prize in Literature in 1948."
     },
     {
       "id": "eng5-m9",
+      "chapterId": 5,
+      "chapterTitle": "अध्याय 5",
+      "chapterTitleEn": "Chapter 5",
+      "topicId": "english-5-t1",
+      "subTopicId": "english-5-t1-s1",
+      "topicCode": "5.1.1",
+      "layer": 2,
+      "level": "L2",
+      "difficulty": "ncert",
+      "source": "ncert",
       "year": "BSEB 2016, 2021, 2025",
-      "variants": [],
       "question": "\"The Soldier\" by Rupert Brooke is a:",
       "questionEn": "\"The Soldier\" by Rupert Brooke is a:",
       "options": [
@@ -269,8 +350,17 @@
     },
     {
       "id": "eng5-m10",
+      "chapterId": 5,
+      "chapterTitle": "अध्याय 5",
+      "chapterTitleEn": "Chapter 5",
+      "topicId": "english-5-t1",
+      "subTopicId": "english-5-t1-s2",
+      "topicCode": "5.1.2",
+      "layer": 2,
+      "level": "L2",
+      "difficulty": "ncert",
+      "source": "ncert",
       "year": "BSEB 2017, 2022",
-      "variants": [],
       "question": "T.S. Eliot calls Macavity the \"____ of Crime\":",
       "questionEn": "T.S. Eliot calls Macavity the \"____ of Crime\":",
       "options": [
@@ -291,8 +381,17 @@
     },
     {
       "id": "eng5-m11",
+      "chapterId": 5,
+      "chapterTitle": "अध्याय 5",
+      "chapterTitleEn": "Chapter 5",
+      "topicId": "english-5-t1",
+      "subTopicId": "english-5-t1-s3",
+      "topicCode": "5.1.3",
+      "layer": 2,
+      "level": "L2",
+      "difficulty": "ncert",
+      "source": "ncert",
       "year": "BSEB 2018, 2024",
-      "variants": [],
       "question": "Keki N. Daruwalla is a follower of which religion?",
       "questionEn": "Keki N. Daruwalla belongs to which religion?",
       "options": [
@@ -313,8 +412,17 @@
     },
     {
       "id": "eng5-m12",
+      "chapterId": 5,
+      "chapterTitle": "अध्याय 5",
+      "chapterTitleEn": "Chapter 5",
+      "topicId": "english-5-t2",
+      "subTopicId": "english-5-t2-s1",
+      "topicCode": "5.2.1",
+      "layer": 2,
+      "level": "L2",
+      "difficulty": "ncert",
+      "source": "ncert",
       "year": "BSEB 2019, 2025",
-      "variants": [],
       "question": "In \"My Grandmother's House\", snakes moved among ____ after the grandmother died:",
       "questionEn": "In \"My Grandmother's House\", snakes moved among ____ after her death:",
       "options": [
@@ -458,9 +566,26 @@
     "mcqs": [
       {
         "id": "eng05-e1",
+        "chapterId": 5,
+        "chapterTitle": "अध्याय 5",
+        "chapterTitleEn": "Chapter 5",
+        "topicId": "english-5-t2",
+        "subTopicId": "english-5-t2-s1",
+        "topicCode": "5.2.1",
+        "layer": 2,
+        "level": "L2",
+        "difficulty": "ncert",
+        "source": "ncert",
         "year": "2027 Expected",
         "question": "What colour was the snake in D. H. Lawrence's poem 'Snake'?",
+        "questionEn": "What colour was the snake in D. H. Lawrence's poem 'Snake'?",
         "options": [
+          "Yellow-brown (earth-golden)",
+          "Jet black",
+          "Bright green",
+          "Pure white"
+        ],
+        "optionsEn": [
           "Yellow-brown (earth-golden)",
           "Jet black",
           "Bright green",
@@ -468,14 +593,6 @@
         ],
         "correctIndex": 0,
         "explanation": "In Sicily, black snakes are innocent while gold/yellow-brown ones are venomous.",
-        "variants": [],
-        "questionEn": "What colour was the snake in D. H. Lawrence's poem 'Snake'?",
-        "optionsEn": [
-          "Yellow-brown (earth-golden)",
-          "Jet black",
-          "Bright green",
-          "Pure white"
-        ],
         "explanationEn": "In Sicily, black snakes are innocent while gold/yellow-brown ones are venomous."
       }
     ],

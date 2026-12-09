@@ -25,9 +25,12 @@ import {
   getLocalDateKey,
   extractChapterSvgDiagrams,
   buildMaskedDiagramQuiz,
+  buildInteractiveDiagramSvg,
+  getDiagramPartNote,
   buildLastHourSubjectDigest,
   buildLastHourA4PrintHtml,
   type SpacedCardRecord,
+  type DiagramLabMode,
 } from './data/examMasteryTools';
 import {
   type NcertTopic,
@@ -39,6 +42,10 @@ import {
   prioritizeItemsByTopicScope,
   getSelectedTopicBadges,
   countSelectedHierarchy,
+  expandHierarchyDraftSelection,
+  computeTreeSelectionStates,
+  toggleHierarchyNodeSelection,
+  compactHierarchySelectionForApply,
 } from './data/topicTaxonomyTools';
 
 interface UnitModel {
@@ -1137,6 +1144,12 @@ interface StoredSettings {
   studentName: string;
   studentAvatar: string;
   dailyTargetGoal: number;
+  targetBoardScore: number;
+  aiModelTier: 'lite' | 'standard';
+  focusShieldEnabled: boolean;
+  focusShieldBlockInstaReels: boolean;
+  focusShieldBlockYtShorts: boolean;
+  focusShieldAutoTimer: boolean;
 }
 
 interface CustomSnapFlashcard {
@@ -1222,6 +1235,12 @@ function loadSettings(): StoredSettings {
     studentName: 'Tanveer',
     studentAvatar: 'scholar',
     dailyTargetGoal: 25,
+    targetBoardScore: 90,
+    aiModelTier: 'lite',
+    focusShieldEnabled: false,
+    focusShieldBlockInstaReels: true,
+    focusShieldBlockYtShorts: true,
+    focusShieldAutoTimer: true,
   };
   try {
     const raw = localStorage.getItem(PREFS_KEY);
@@ -1240,6 +1259,9 @@ function loadSettings(): StoredSettings {
     const savedAvatar = typeof parsed.studentAvatar === 'string' && parsed.studentAvatar.trim() ? parsed.studentAvatar.trim().slice(0, 24) : 'scholar';
     const rawGoal = Number(parsed.dailyTargetGoal);
     const dailyTargetGoal = Number.isFinite(rawGoal) && rawGoal >= 10 && rawGoal <= 100 ? Math.round(rawGoal) : 25;
+    const rawTargetScore = Number(parsed.targetBoardScore);
+    const targetBoardScore = [75, 85, 90, 95].includes(rawTargetScore) ? rawTargetScore : 90;
+    const aiModelTier: 'lite' | 'standard' = parsed.aiModelTier === 'standard' ? 'standard' : 'lite';
     return {
       ...defaults,
       ...parsed,
@@ -1253,6 +1275,12 @@ function loadSettings(): StoredSettings {
       studentName: savedName,
       studentAvatar: savedAvatar,
       dailyTargetGoal,
+      targetBoardScore,
+      aiModelTier,
+      focusShieldEnabled: Boolean(parsed.focusShieldEnabled),
+      focusShieldBlockInstaReels: parsed.focusShieldBlockInstaReels !== false,
+      focusShieldBlockYtShorts: parsed.focusShieldBlockYtShorts !== false,
+      focusShieldAutoTimer: parsed.focusShieldAutoTimer !== false,
       enabledSubjects: sanitizeEnabledSubjects(parsed.enabledSubjects, lang),
     };
   } catch {
@@ -1580,6 +1608,16 @@ const state = {
   printModalOpen: false,
   inlinePrintBarOpen: false,
   settingsModalOpen: false,
+  profileModalOpen: false,
+  profileToastText: '',
+  profileDraft: {
+    studentName: initialSettings.studentName || 'Tanveer',
+    studentAvatar: initialSettings.studentAvatar || 'scholar',
+    targetBoardScore: initialSettings.targetBoardScore || 90,
+    studyMedium: initialSettings.studyMedium as StudyMedium,
+    enabledSubjects: [...initialSettings.enabledSubjects],
+    dailyTargetGoal: initialSettings.dailyTargetGoal || 25,
+  },
   settingsDropdownOpen: null as null | 'theme' | 'medium' | 'subjects' | 'evaluator' | 'target',
   settingsVersionTapCount: 0,
   settingsCrashLogUnlocked: false,
@@ -1628,7 +1666,7 @@ const state = {
   dashAnalyticsTab: 'mastery' as 'mastery' | 'topics' | 'trend' | 'focus',
   dashExpandedMasterySub: '' as string,
   onboardingOpen: !isOnboardingDone(),
-  onboardingStep: 1 as 1 | 2 | 3 | 4,
+  onboardingStep: 1 as 1 | 2 | 3 | 4 | 5,
   onboardingStepDir: 'next' as 'next' | 'prev',
   onboardingDraft: {
     studentName: initialSettings.studentName || 'Tanveer',
@@ -1639,6 +1677,7 @@ const state = {
     dailyTargetGoal: initialSettings.dailyTargetGoal || 25,
     cardsGoal: 15,
     chaptersGoal: 1,
+    aiModelTier: initialSettings.aiModelTier as 'lite' | 'standard',
   },
   seenHistory: loadSeenHistory(),
   bookmarks: loadBookmarks(),
@@ -1737,11 +1776,15 @@ const state = {
   aiModelStatusLabel: 'Not Downloaded',
   aiModelProgress: 0,
   aiModelDownloadedMb: 0,
-  aiModelTotalMb: 350,
+  aiModelTotalMb: initialSettings.aiModelTier === 'standard' ? 350 : 180,
+  aiModelTier: initialSettings.aiModelTier as 'lite' | 'standard',
+  focusShieldAccessibilityActive: false,
+  focusShieldBlockedCount: 0,
   countdownSubjectId: initialSettings.defaultSubjectId || 'biology',
   activeStudyDates: loadActiveStudyDates(),
   notices: noticeSyncManager.loadCachedNotices() as BsebOfficialNotice[],
   noticesDrawerOpen: false,
+  noticesActiveTab: 'notices' as 'notices' | 'updates',
   noticesCategoryFilter: 'all' as NoticeCategoryFilter,
   noticesSeenIds: loadSeenNoticeIds(),
   noticesLoading: false,
@@ -1755,7 +1798,23 @@ const state = {
   omrDrawerOpen: false,
   omrFilter: 'all' as 'all' | 'marked' | 'unmarked' | 'extra',
   qrDiagramIdx: 0,
+  qrDiagramMode: 'explore' as DiagramLabMode,
   qrDiagramRevealed: {} as Record<string, Record<number, boolean>>,
+  qrDiagramActivePin: {} as Record<string, number>,
+  qrDiagramMatchSelectedPin: {} as Record<string, number | null>,
+  qrDiagramMatchMatched: {} as Record<string, Record<number, boolean>>,
+  qrDiagramMatchWrong: {} as Record<string, { pin: number; labelNum: number } | null>,
+  qrDiagramMatchMistakes: {} as Record<string, number>,
+  qrDiagramQuizState: {} as Record<
+    string,
+    {
+      order: number[];
+      idx: number;
+      results: Record<number, 'correct' | 'wrong'>;
+      chosenOpt: number | null;
+      score: number;
+    }
+  >,
   qrDueIdx: 0,
   qrDueFlipped: false,
   autoGradeFeedback: {} as Record<string, string>,
@@ -1824,11 +1883,16 @@ const state = {
   qrAutoPlayHandle: null as number | null,
   qrMatch: null as MatchRoundState | null,
 
-  // 4-Layer Multi-Layered Target Mode (Easy -> Moderate -> Board VVI -> Hard)
+  // 4-Layer Multi-Layered Target Mode + Smart Test Builder
   targetLayerMode: 'progressive' as 'progressive' | 'blend',
   targetActiveLayer: 1 as 1 | 2 | 3 | 4,
-  targetDailyGoal: initialSettings.dailyTargetGoal || 25,
+  targetDailyGoal: [10, 20, 35, 50, 70].includes(initialSettings.dailyTargetGoal) ? initialSettings.dailyTargetGoal : 20,
   targetBlend: { l1: 25, l2: 30, l3: 30, l4: 15 },
+  testHubScopeOpen: false,
+  testBuilderPreset: '' as '' | 'weak' | 'unseen' | 'board_vvi' | 'blitz',
+  testBuilderFormat: 'mcq' as 'mcq' | 'mcq_ar' | 'full_subj',
+  testBuilderGrading: 'instant' as 'instant' | 'exam',
+  testBuilderTimer: 'auto' as 'auto' | 'custom_15' | 'custom_30' | 'custom_60' | 'untimed',
 
   // Upgraded Mobile-First Custom Model Test Builder
   builderSubjectId: 'biology',
@@ -2778,7 +2842,7 @@ function buildStructuredNotesHtml(chapter: ChapterModel, isUrdu = false, useEn =
 
   if (htmlSource && chBadges.length === 0) {
     let svgIdx = 0;
-    return sanitizeMathHtml(htmlSource).replace(/<svg[\s\S]*?<\/svg>/gi, (svgBlock) => {
+    const withSvgs = sanitizeMathHtml(htmlSource).replace(/<svg[\s\S]*?<\/svg>/gi, (svgBlock) => {
       const slotId = `${state.activeSubjectId}-ch${chapter.id}-svg-${svgIdx++}`;
       const customImg = state.customDiagramImages.get(slotId);
       const visual = customImg
@@ -2786,6 +2850,14 @@ function buildStructuredNotesHtml(chapter: ChapterModel, isUrdu = false, useEn =
         : svgBlock;
       return `<div class="diagram-slot" data-section="diagrams" data-slot="${slotId}">${visual}</div>`;
     });
+    // Ensure every <table> is wrapped in .table-scroll-wrap for clean horizontal scrolling on mobile
+    return withSvgs.replace(
+      /(<div\b[^>]*class="[^"]*table-scroll-wrap[^"]*"[^>]*>[\s\S]*?<\/div>)|(<table\b[\s\S]*?<\/table>)/gi,
+      (match, alreadyWrapped, rawTable) => {
+        if (alreadyWrapped) return alreadyWrapped;
+        return `<div class="table-scroll-wrap" data-section="tables">${rawTable}</div>`;
+      },
+    );
   }
 
   const out: string[] = [];
@@ -2863,11 +2935,11 @@ function buildStructuredNotesHtml(chapter: ChapterModel, isUrdu = false, useEn =
 
   if (tbl && tbl.headers.length > 0) {
     out.push(
-      `<div data-section="tables"><h3>${escMath(tbl.title)}</h3><table><thead><tr>${tbl.headers
+      `<div data-section="tables"><h3>${escMath(tbl.title)}</h3><div class="table-scroll-wrap"><table><thead><tr>${tbl.headers
         .map((h) => `<th>${escMath(h)}</th>`)
         .join('')}</tr></thead><tbody>${tbl.rows
         .map((row) => `<tr>${row.map((cell) => `<td>${escMath(cell)}</td>`).join('')}</tr>`)
-        .join('')}</tbody></table></div>`,
+        .join('')}</tbody></table></div></div>`,
     );
   }
 
@@ -2907,34 +2979,6 @@ interface ChapterTopicSection {
   chapterId?: number;
 }
 
-function extractCombinedStudyTopics(
-  chapters: ChapterModel[],
-  isUrdu: boolean,
-  useEn: boolean,
-): ChapterTopicSection[] {
-  if (chapters.length === 1) {
-    return extractChapterTopics(chapters[0], isUrdu, useEn).map((t, idx) => ({
-      ...t,
-      index: idx,
-      chapterId: chapters[0].id,
-    }));
-  }
-  const combined: ChapterTopicSection[] = [];
-  for (const ch of chapters) {
-    const chTopics = extractChapterTopics(ch, isUrdu, useEn);
-    const chTag = isUrdu ? `سبق ${ch.id}` : useEn ? `Ch ${ch.id}` : `अध्याय ${ch.id}`;
-    for (const t of chTopics) {
-      combined.push({
-        index: combined.length,
-        title: `${chTag} · ${t.title}`,
-        html: t.html,
-        plainText: t.plainText,
-        chapterId: ch.id,
-      });
-    }
-  }
-  return combined;
-}
 
 function extractChapterTopics(
   chapter: ChapterModel,
@@ -3485,38 +3529,29 @@ function buildNotesReaderBarHtml(
   const activeUnit = sub.units.find((u) => u.id === state.activeUnitId) || sub.units[0];
 
   let pickerLabel = '';
-  if (state.activeScope === 'book') {
-    pickerLabel = isUrdu
-      ? `${sub.nameHindi} · مکمل کتاب`
+  if (activeCh) {
+    const chShort = isUrdu
+      ? activeCh.titleHindi
       : useEn
-        ? `${sub.nameEnglish} · Full Book`
-        : `${sub.nameHindi} · पूरी पुस्तक`;
-  } else if (state.activeScope === 'custom' && state.activeSelectedChapterIds.size > 0) {
-    pickerLabel = isUrdu
-      ? `${sub.nameHindi} · ${state.activeSelectedChapterIds.size} اسباق`
+        ? activeCh.titleEnglish || activeCh.titleHindi
+        : activeCh.titleHindi;
+    const chPrefix = isUrdu
+      ? `سبق ${activeCh.id}`
       : useEn
-        ? `${sub.nameEnglish} · ${state.activeSelectedChapterIds.size} Chapters`
-        : `${sub.nameHindi} · ${state.activeSelectedChapterIds.size} अध्याय`;
+        ? `Ch ${activeCh.id}`
+        : `अध्याय ${activeCh.id}`;
+    pickerLabel =
+      topicMeta && topicMeta.total > 1
+        ? `${chPrefix} · ${ui('Topic', 'टॉपिक')} ${topicMeta.currentIdx + 1}/${topicMeta.total} · ${chShort}`
+        : `${chPrefix}. ${chShort}`;
   } else if (state.activeScope === 'unit' && activeUnit) {
     pickerLabel = isUrdu
       ? `${activeUnit.roman}: ${activeUnit.titleHindi}`
       : useEn
         ? `Unit ${activeUnit.roman}: ${activeUnit.titleEnglish || activeUnit.titleHindi}`
         : `इकाई ${activeUnit.roman}: ${activeUnit.titleHindi}`;
-  } else if (activeCh) {
-    const chShort = isUrdu
-      ? activeCh.titleHindi
-      : useEn
-        ? activeCh.titleEnglish || activeCh.titleHindi
-        : activeCh.titleHindi;
-    pickerLabel =
-      topicMeta && topicMeta.total > 1
-        ? `${ui('Topic', 'टॉपिक')} ${topicMeta.currentIdx + 1}/${topicMeta.total} · ${chShort}`
-        : isUrdu
-          ? `سبق ${activeCh.id}. ${chShort}`
-          : useEn
-            ? `Ch ${activeCh.id}. ${chShort}`
-            : `अध्याय ${activeCh.id}. ${chShort}`;
+  } else {
+    pickerLabel = useEn ? sub.nameEnglish : sub.nameHindi;
   }
   const notesTopicBadges = getSelectedTopicBadges(
     state.topicTaxonomy,
@@ -3669,18 +3704,7 @@ function cycleStudyReadingTheme(): void {
 
 function getDisplayStudentName(): string {
   const clean = String(state.settings.studentName || '').trim();
-  return clean || ui('Student', 'विद्यार्थी');
-}
-
-function renderSubHeaderQuickActionsHtml(): string {
-  const unread = getUnreadNoticesCount();
-  return `
-    <div class="subhdr-quick-actions no-print">
-      <button type="button" class="subhdr-icon-btn" data-quick-open-drawer="1" aria-label="${ui('Open Navigation Menu', 'नेविगेशन मेन्यू खोलें')}" title="${ui('Menu, Notices & Settings', 'मेन्यू, सूचनाएँ और सेटिंग्स')}">
-        ☰${unread > 0 ? `<span class="subhdr-badge">${unread > 9 ? '9+' : unread}</span>` : ''}
-      </button>
-    </div>
-  `;
+  return clean || 'Tanveer';
 }
 
 function renderEbooksSubpageHtml(subjectId: string): string {
@@ -3766,7 +3790,6 @@ function renderNotesTabHtml(): string {
           <button type="button" class="notes-mode-btn ${state.notesTopMode === 'notes' ? 'active' : ''}" data-notes-top-mode="notes">📝 ${ui('A4 Chapter Notes', 'A4 चैप्टर नोट्स')}</button>
           <button type="button" class="notes-mode-btn ${state.notesTopMode === 'ebooks' ? 'active' : ''}" data-notes-top-mode="ebooks">📚 ${ui('NCERT / BSEB E-Books', 'NCERT / BSEB ई-बुक')}</button>
         </div>
-        ${renderSubHeaderQuickActionsHtml()}
       </div>
     `;
 
@@ -3979,17 +4002,47 @@ function renderNotesTabHtml(): string {
 
   const isUrdu = sub.id === 'urdu';
   const useEn = useEnglishFor(sub.id);
-  const chapters = getSelectedChapters(sub);
+  const scopeChapters = getSelectedChapters(sub);
+  // Always load ONE chapter at a time in interactive reading to prevent 15-chapter / 189-topic DOM dumps
+  const navChapters = scopeChapters.length > 1 ? scopeChapters : sub.chapters;
+  const currentChapter =
+    scopeChapters.find((c) => c.id === state.activeChapterId) || scopeChapters[0] || sub.chapters[0];
+  if (currentChapter) {
+    state.activeChapterId = currentChapter.id;
+    state.activeUnitId = currentChapter.unitId;
+  }
+  const navIdx = currentChapter ? Math.max(0, navChapters.findIndex((c) => c.id === currentChapter.id)) : 0;
+  const prevNavCh = navIdx > 0 ? navChapters[navIdx - 1] : null;
+  const nextNavCh = navIdx >= 0 && navIdx < navChapters.length - 1 ? navChapters[navIdx + 1] : null;
+
   const p = state.print;
   const effCols = p.columnCount === 3 && p.orientation === 'landscape' ? 3 : p.columnCount >= 2 ? 2 : 1;
   const canProgressiveTopics =
-    chapters.length >= 1 && !state.notesPrintFriendly && !state.chapterSearchOpen;
-  const singleTopics = canProgressiveTopics ? extractCombinedStudyTopics(chapters, isUrdu, useEn) : [];
+    Boolean(currentChapter) && !state.notesPrintFriendly && !state.chapterSearchOpen;
+  const singleTopics = canProgressiveTopics && currentChapter
+    ? extractChapterTopics(currentChapter, isUrdu, useEn).map((t, idx) => ({
+        ...t,
+        index: idx,
+        chapterId: currentChapter.id,
+      }))
+    : [];
   const topicModeActive = Boolean(canProgressiveTopics && state.notesTopicMode && singleTopics.length > 1);
   const safeTopicIdx = singleTopics.length > 0 ? Math.max(0, Math.min(state.notesActiveTopicIdx, singleTopics.length - 1)) : 0;
   if (state.notesActiveTopicIdx !== safeTopicIdx) state.notesActiveTopicIdx = safeTopicIdx;
-  const activeTopicChapter =
-    chapters.find((c) => c.id === singleTopics[safeTopicIdx]?.chapterId) || chapters[0] || null;
+  const activeTopicChapter = currentChapter || null;
+
+  const chapterSwitcherHtml =
+    navChapters.length > 1 && currentChapter && !state.notesPrintFriendly
+      ? `<nav class="chapter-switcher-bar no-print" aria-label="${ui('Chapter Navigation', 'अध्याय नेविगेशन')}">
+           <button type="button" class="chapter-switch-btn" ${prevNavCh ? `data-switch-reader-chapter="${prevNavCh.id}" data-switch-reader-unit="${esc(prevNavCh.unitId)}"` : 'disabled'}>
+             ← ${ui('Previous Chapter', 'पिछला अध्याय')}
+           </button>
+           <span class="chapter-switch-meta">${isUrdu ? `سبق ${navIdx + 1} / ${navChapters.length}` : ui(`Ch ${navIdx + 1} / ${navChapters.length}`, `अध्याय ${navIdx + 1} / ${navChapters.length}`)}</span>
+           <button type="button" class="chapter-switch-btn primary" ${nextNavCh ? `data-switch-reader-chapter="${nextNavCh.id}" data-switch-reader-unit="${esc(nextNavCh.unitId)}"` : 'disabled'}>
+             ${ui('Next Chapter', 'अगला अध्याय')} →
+           </button>
+         </nav>`
+      : '';
 
   const sheetClasses = [
     'a4-sheet',
@@ -4037,7 +4090,7 @@ function renderNotesTabHtml(): string {
             <span class="topic-step-pct">${pctDone}%</span>
           </div>
           <button type="button" class="topic-mode-toggle-btn" id="btnToggleTopicReaderMode">
-            📄 ${chapters.length > 1 ? ui('Full Scroll View', 'पूर्ण स्क्रॉल दृश्य') : ui('Full Chapter Scroll', 'पूरा अध्याय स्क्रॉल')}
+            📄 ${ui('Full Chapter Scroll', 'पूरा अध्याय स्क्रॉल')}
           </button>
         </div>
         <div class="topic-progress-track">
@@ -4095,25 +4148,30 @@ function renderNotesTabHtml(): string {
               ? isCurrentPassed
                 ? `✓ ${ui('Chapter Completed', 'अध्याय पूर्ण हुआ')}`
                 : `⚡ ${ui('Recall Check & Complete', 'रिकॉल जाँच व पूर्ण करें')} →`
-              : isCurrentPassed
-                ? `${ui('Next Topic', 'अगला टॉपिक')} →`
-                : `⚡ ${ui('Next Topic', 'अगला टॉपिक')} →`
+              : `${ui('Next Topic', 'अगला टॉपिक')} →`
           }
         </button>
       </div>
+      ${chapterSwitcherHtml}
     `;
   } else {
     const topicToggleBanner =
       canProgressiveTopics && singleTopics.length > 1
         ? `<div class="topic-fullscroll-bar no-print">
-             <span>📄 ${chapters.length > 1 ? ui('Full Scroll View', 'पूर्ण स्क्रॉल दृश्य') : ui('Full Chapter Scroll Mode', 'पूरा अध्याय स्क्रॉल मोड')} (${singleTopics.length} ${ui('Topics', 'टॉपिक')})</span>
+             <span>📄 ${ui('Full Chapter Scroll Mode', 'पूरा अध्याय स्क्रॉल मोड')} (${singleTopics.length} ${ui('Topics', 'टॉपिक')})</span>
              <button type="button" class="topic-mode-toggle-btn active" id="btnToggleTopicReaderMode">📑 ${ui('Topic-by-Topic Mode', 'टॉपिक-दर-टॉपिक मोड')}</button>
            </div>`
         : '';
 
+    const chaptersToRender = state.notesPrintFriendly
+      ? scopeChapters
+      : currentChapter
+        ? [currentChapter]
+        : scopeChapters.slice(0, 1);
+
     sheetsHtml =
       topicToggleBanner +
-      chapters
+      chaptersToRender
         .map((ch) => {
           const notesHtml = buildStructuredNotesHtml(ch, isUrdu, useEn);
           const pyqHtml = buildChapterPyqFlowHtml(ch, isUrdu, useEn);
@@ -4151,7 +4209,8 @@ function renderNotesTabHtml(): string {
             </article>
           `;
         })
-        .join('');
+        .join('') +
+      chapterSwitcherHtml;
   }
 
   const activeReadCh = sub.chapters.find((c) => c.id === state.activeChapterId) || sub.chapters[0];
@@ -5685,14 +5744,268 @@ function renderRevisionTabHtml(): string {
     } else {
       if (state.qrDiagramIdx >= diagrams.length) state.qrDiagramIdx = 0;
       const diag = diagrams[state.qrDiagramIdx] || diagrams[0];
-      const revealedMap = state.qrDiagramRevealed[diag.id] || {};
-      const masked = buildMaskedDiagramQuiz(diag.svgRaw, revealedMap);
-      const revealedCount = masked.labels.filter((l) => revealedMap[l.num]).length;
+      const diagMode: DiagramLabMode = state.qrDiagramMode || 'explore';
+
+      // Extract labels cleanly via initial probe
+      const baseLabels = buildInteractiveDiagramSvg(diag.svgRaw, { mode: 'explore' }).labels;
+      const totalParts = baseLabels.length;
+
+      // Initialize per-diagram state cleanly on demand
+      if (!state.qrDiagramActivePin[diag.id] && baseLabels.length > 0) {
+        state.qrDiagramActivePin[diag.id] = baseLabels[0].num;
+      }
+      if (!state.qrDiagramMatchMatched[diag.id]) state.qrDiagramMatchMatched[diag.id] = {};
+      const matchedMap = state.qrDiagramMatchMatched[diag.id];
+      const unmatchedNums = baseLabels.filter((l) => !matchedMap[l.num]).map((l) => l.num);
+
+      if (diagMode === 'match') {
+        const curSel = state.qrDiagramMatchSelectedPin[diag.id];
+        if (!curSel || matchedMap[curSel]) {
+          state.qrDiagramMatchSelectedPin[diag.id] = unmatchedNums.length > 0 ? unmatchedNums[0] : null;
+        }
+      }
+
+      // Initialize Quiz state deterministically for this diagram
+      let qz = state.qrDiagramQuizState[diag.id];
+      if (!qz || qz.order.length !== totalParts) {
+        const seed = diag.id.split('').reduce((acc, ch) => acc + ch.charCodeAt(0), 0) + 17;
+        qz = {
+          order: seededShuffle(
+            baseLabels.map((l) => l.num),
+            seed,
+          ),
+          idx: 0,
+          results: {},
+          chosenOpt: null,
+          score: 0,
+        };
+        state.qrDiagramQuizState[diag.id] = qz;
+      }
+
+      const activeQuizTargetPin =
+        diagMode === 'quiz' && qz.idx < qz.order.length ? qz.order[qz.idx] : null;
+      const wrongMatchInfo = state.qrDiagramMatchWrong[diag.id] || null;
+
+      const rendered = buildInteractiveDiagramSvg(diag.svgRaw, {
+        mode: diagMode,
+        activePin:
+          diagMode === 'explore'
+            ? state.qrDiagramActivePin[diag.id] || null
+            : diagMode === 'match'
+              ? state.qrDiagramMatchSelectedPin[diag.id] || null
+              : null,
+        matchedPins: matchedMap,
+        wrongPin: diagMode === 'match' && wrongMatchInfo ? wrongMatchInfo.pin : null,
+        quizTargetPin: activeQuizTargetPin,
+        quizResults: qz.results,
+      });
+
+      const matchedCount = baseLabels.filter((l) => matchedMap[l.num]).length;
+      const quizAnsweredCount = Object.keys(qz.results).length;
+      const diagTitle = useEnQr && diag.titleEn ? diag.titleEn : diag.title;
+
+      // Mode-specific interactive bottom panel
+      let labPanelHtml = '';
+      if (diagMode === 'explore') {
+        const selPin = state.qrDiagramActivePin[diag.id] || (baseLabels[0]?.num ?? 1);
+        const selLbl = baseLabels.find((l) => l.num === selPin) || baseLabels[0];
+        const note = selLbl ? getDiagramPartNote(selLbl.text, state.qrSubjectId, useEnQr) : null;
+        labPanelHtml = `
+          ${
+            note
+              ? `<div class="diag-inspect-card" role="region" aria-live="polite">
+                  <div class="diag-inspect-head">
+                    <span class="diag-inspect-badge">${selPin}</span>
+                    <strong>${esc(note.title)}</strong>
+                    <span class="diag-inspect-tag">NCERT ${esc(diag.caption || `Ch ${diag.chapterId}`)}</span>
+                  </div>
+                  <p class="diag-inspect-fn">${esc(note.fn)}</p>
+                  <div class="diag-inspect-tip">💡 ${esc(note.examTip)}</div>
+                </div>`
+              : ''
+          }
+          <div class="diag-part-pills" role="list">
+            ${baseLabels
+              .map(
+                (lbl) => `
+              <button type="button" class="diag-pin-chip ${lbl.num === selPin ? 'active-inspect' : ''}" data-diagram-pin="${lbl.num}" data-diag-id="${esc(diag.id)}">
+                <span class="diag-pin-badge">${lbl.num}</span>
+                <span>${esc(lbl.text)}</span>
+              </button>`,
+              )
+              .join('')}
+          </div>
+        `;
+      } else if (diagMode === 'match') {
+        const allMatched = totalParts > 0 && matchedCount === totalParts;
+        const mistakes = state.qrDiagramMatchMistakes[diag.id] || 0;
+        const matchAcc = totalParts > 0 ? Math.max(0, Math.round((totalParts / Math.max(totalParts, totalParts + mistakes)) * 100)) : 100;
+        const selectedPin = state.qrDiagramMatchSelectedPin[diag.id] || null;
+        const shuffledLabels = seededShuffle(
+          baseLabels,
+          diag.id.split('').reduce((a, c) => a + c.charCodeAt(0), 0) + 53,
+        );
+
+        labPanelHtml = allMatched
+          ? `
+            <div class="diag-complete-banner success">
+              <div class="diag-complete-head">
+                <div>
+                  <div class="diag-complete-title">🎉 ${ui(`All ${totalParts}/${totalParts} Parts Matched!`, `सभी ${totalParts}/${totalParts} भाग सही मिले!`)}</div>
+                  <div class="diag-complete-sub">${ui(`Accuracy: ${matchAcc}% · Zero mistakes mastery ready for 5M Board Diagram`, `सटीकता: ${matchAcc}% · 5M बोर्ड आरेख के लिए पूर्ण तैयार`)}</div>
+                </div>
+                <span class="diag-acc-pill">${matchAcc}%</span>
+              </div>
+              <div class="diag-complete-badges">
+                ${baseLabels
+                  .map((l) => `<span class="diag-matched-tag">✓ (${l.num}) ${esc(l.text)}</span>`)
+                  .join('')}
+              </div>
+              <div class="diag-complete-actions">
+                <button type="button" class="btn btn-sm" id="btnDiagReset" data-diag-id="${esc(diag.id)}">↻ ${ui('Retry', 'पुनः प्रयास')}</button>
+                <button type="button" class="btn btn-primary btn-sm" id="btnDiagNext" data-diag-total="${diagrams.length}">${ui('Next Diagram →', 'अगला आरेख →')}</button>
+              </div>
+            </div>
+          `
+          : `
+            <div class="diag-match-instruction">
+              <span>${
+                selectedPin
+                  ? ui(
+                      `Pin (${selectedPin}) selected — tap the matching NCERT label below:`,
+                      `पिन (${selectedPin}) चयनित — नीचे इसका सही NCERT लेबल टैप करें:`,
+                    )
+                  : ui('Tap any numbered pin on the diagram, then tap its matching label.', 'आरेख पर किसी नंबर पिन पर टैप करें, फिर उसका सही लेबल चुनें।')
+              }</span>
+              <span class="diag-progress-pill">${matchedCount}/${totalParts} ✓</span>
+            </div>
+            <div class="diag-pin-slot-row">
+              ${baseLabels
+                .map((l) => {
+                  const isM = !!matchedMap[l.num];
+                  const isSel = selectedPin === l.num;
+                  const isW = wrongMatchInfo?.pin === l.num;
+                  return `<button type="button" class="diag-slot-btn ${isM ? 'is-matched' : ''} ${isSel ? 'is-selected' : ''} ${isW ? 'is-wrong-shake' : ''}" data-diagram-pin="${l.num}" data-diag-id="${esc(diag.id)}">${isM ? `✓ ${l.num}` : `Pin ${l.num}`}</button>`;
+                })
+                .join('')}
+            </div>
+            <div class="diagram-pins-grid">
+              ${shuffledLabels
+                .map((lbl) => {
+                  const isM = !!matchedMap[lbl.num];
+                  const isW = wrongMatchInfo?.labelNum === lbl.num;
+                  return `<button type="button" class="diag-match-pill ${isM ? 'is-matched' : ''} ${isW ? 'is-wrong-shake' : ''}" data-diag-match-label="${lbl.num}" data-diag-id="${esc(diag.id)}">
+                    <span class="diag-match-icon">${isM ? '✓' : isW ? '✕' : '•'}</span>
+                    <span>${esc(lbl.text)}</span>
+                  </button>`;
+                })
+                .join('')}
+            </div>
+          `;
+      } else {
+        // Diagram Quiz Mode
+        const quizDone = totalParts > 0 && quizAnsweredCount >= totalParts;
+        const quizPct = totalParts > 0 ? Math.round((qz.score / totalParts) * 100) : 0;
+
+        if (quizDone) {
+          const missedLabels = baseLabels.filter((l) => qz.results[l.num] === 'wrong');
+          labPanelHtml = `
+            <div class="diag-complete-banner ${quizPct >= 75 ? 'success' : 'review'}">
+              <div class="diag-complete-head">
+                <div>
+                  <div class="diag-complete-title">🏆 ${ui(`Diagram Quiz Complete · Score ${qz.score}/${totalParts}`, `आरेख क्विज़ पूर्ण · स्कोर ${qz.score}/${totalParts}`)}</div>
+                  <div class="diag-complete-sub">${
+                    missedLabels.length > 0
+                      ? ui(
+                          `${missedLabels.length} missed part(s) logged to Weak Topics for smart revision.`,
+                          `${missedLabels.length} छूटे भाग Weak Topics में सेव किए गए।`,
+                        )
+                      : ui('Perfect recall! You nailed every single NCERT label.', 'शानदार! आपने हर NCERT लेबल बिल्कुल सही पहचाना।')
+                  }</div>
+                </div>
+                <span class="diag-acc-pill">${quizPct}%</span>
+              </div>
+              <div class="diag-complete-badges">
+                ${baseLabels
+                  .map((l) => {
+                    const ok = qz.results[l.num] === 'correct';
+                    return `<span class="${ok ? 'diag-matched-tag' : 'diag-missed-tag'}">${ok ? '✓' : '✕'} (${l.num}) ${esc(l.text)}</span>`;
+                  })
+                  .join('')}
+              </div>
+              <div class="diag-complete-actions">
+                <button type="button" class="btn btn-sm" id="btnDiagReset" data-diag-id="${esc(diag.id)}">↻ ${ui('Retry Quiz', 'पुनः क्विज़')}</button>
+                <button type="button" class="btn btn-primary btn-sm" id="btnDiagNext" data-diag-total="${diagrams.length}">${ui('Next Diagram →', 'अगला आरेख →')}</button>
+              </div>
+            </div>
+          `;
+        } else if (activeQuizTargetPin !== null) {
+          const targetLbl = baseLabels.find((l) => l.num === activeQuizTargetPin) || baseLabels[0];
+          const distractors = seededShuffle(
+            baseLabels.filter((l) => l.num !== targetLbl.num),
+            activeQuizTargetPin * 31 + diag.id.length * 13,
+          ).slice(0, 3);
+          const quizOpts = seededShuffle([targetLbl, ...distractors], activeQuizTargetPin * 17 + 9);
+          const answeredState = qz.results[targetLbl.num] || null;
+          const note = getDiagramPartNote(targetLbl.text, state.qrSubjectId, useEnQr);
+
+          labPanelHtml = `
+            <div class="diag-quiz-box">
+              <div class="diag-quiz-prompt-row">
+                <span class="diag-quiz-qnum">Q ${qz.idx + 1}/${totalParts}</span>
+                <span class="diag-quiz-prompt">${ui('Identify the pulsing (?) structure highlighted on the diagram:', 'आरेख पर चमकती (?) संरचना को पहचानें:')}</span>
+                <span class="diag-quiz-score">${ui('Score', 'स्कोर')}: <strong>${qz.score}/${quizAnsweredCount}</strong></span>
+              </div>
+              <div class="diag-quiz-opts">
+                ${quizOpts
+                  .map((opt) => {
+                    let cls = '';
+                    if (answeredState) {
+                      if (opt.num === targetLbl.num) cls = 'is-correct';
+                      else if (qz.chosenOpt === opt.num) cls = 'is-wrong';
+                    }
+                    return `<button type="button" class="diag-quiz-opt ${cls}" data-diag-quiz-opt="${opt.num}" data-diag-quiz-target="${targetLbl.num}" data-diag-id="${esc(diag.id)}" data-diag-ch="${diag.chapterId}" data-diag-target-text="${esc(targetLbl.text)}">
+                      <span>${esc(opt.text)}</span>
+                      ${answeredState && opt.num === targetLbl.num ? '<span class="diag-opt-mark">✓</span>' : ''}
+                      ${answeredState && qz.chosenOpt === opt.num && opt.num !== targetLbl.num ? '<span class="diag-opt-mark">✕</span>' : ''}
+                    </button>`;
+                  })
+                  .join('')}
+              </div>
+              ${
+                answeredState
+                  ? `<div class="diag-quiz-feedback ${answeredState === 'correct' ? 'is-correct' : 'is-wrong'}">
+                      <div style="font-weight:800;margin-bottom:3px;">${
+                        answeredState === 'correct'
+                          ? `✓ ${ui('Correct!', 'बिल्कुल सही!')} — ${esc(targetLbl.text)}`
+                          : `✕ ${ui('Correct Answer:', 'सही उत्तर:')} ${esc(targetLbl.text)} ${ui('(Added to Weak Topics)', '(Weak Topics में जोड़ा गया)')}`
+                      }</div>
+                      <div style="font-size:11.6px;line-height:1.45;">${esc(note.fn)}</div>
+                      <div style="margin-top:8px;display:flex;justify-content:flex-end;">
+                        <button type="button" class="btn btn-primary btn-sm" id="btnDiagQuizNext" data-diag-id="${esc(diag.id)}">${
+                          qz.idx + 1 < totalParts ? ui('Next Part →', 'अगला भाग →') : ui('View Quiz Result →', 'परिणाम देखें →')
+                        }</button>
+                      </div>
+                    </div>`
+                  : ''
+              }
+            </div>
+          `;
+        }
+      }
+
       bodyHtml = `
         <div class="qr-stat-strip">
-          <span>🔬 <strong>${esc(useEnQr && diag.titleEn ? diag.titleEn : diag.title)}</strong></span>
-          <span>${ui('Recalled', 'पहचाने')}: <strong style="color:var(--ok);">${revealedCount}/${masked.labels.length}</strong></span>
+          <span>🔬 <strong>${esc(diagTitle)}</strong></span>
+          <span style="font-variant-numeric:tabular-nums;">${
+            diagMode === 'explore'
+              ? `${totalParts} ${ui('Parts', 'भाग')}`
+              : diagMode === 'match'
+                ? `${ui('Matched', 'मिले')}: <strong style="color:#10b981;">${matchedCount}/${totalParts}</strong>`
+                : `${ui('Score', 'स्कोर')}: <strong style="color:#10b981;">${qz.score}/${totalParts}</strong>`
+          }</span>
         </div>
+
         <div class="diagram-picker-strip">
           ${diagrams
             .slice(0, 14)
@@ -5702,24 +6015,19 @@ function renderRevisionTabHtml(): string {
             )
             .join('')}
         </div>
-        <div class="diagram-quiz-stage" data-diag-id="${esc(diag.id)}">
-          ${masked.maskedSvg}
+
+        <div class="diag-mode-bar" role="tablist" aria-label="${ui('Diagram Lab Modes', 'डायग्राम लैब मोड')}">
+          <button type="button" class="diag-mode-btn ${diagMode === 'explore' ? 'active' : ''}" data-diag-mode="explore">🔍 ${ui('Explore Parts', 'भाग जानें')}</button>
+          <button type="button" class="diag-mode-btn ${diagMode === 'match' ? 'active' : ''}" data-diag-mode="match">🧩 ${ui('Match Labels', 'लेबल मिलाएँ')}</button>
+          <button type="button" class="diag-mode-btn ${diagMode === 'quiz' ? 'active' : ''}" data-diag-mode="quiz">🎯 ${ui('Diagram Quiz', 'आरेख क्विज़')}</button>
+          <button type="button" class="diag-mode-reset" id="btnDiagResetTop" data-diag-id="${esc(diag.id)}" title="${ui('Reset Diagram', 'रीसेट')}">↻ ${ui('Reset', 'रीसेट')}</button>
         </div>
-        <div style="display:flex;justify-content:space-between;align-items:center;gap:6px;flex-wrap:wrap;margin:8px 0;">
-          <span style="font-size:11.2px;color:var(--muted);">${ui('Tap any numbered pin (1), (2), (3) on the diagram or below to test & reveal its NCERT label.', 'सही NCERT लेबल जाँचने के लिए आरेख या नीचे दिए गए नंबर पिन (1), (2), (3) पर टैप करें।')}</span>
-          <div style="display:flex;gap:6px;">
-            <button type="button" class="btn btn-sm" id="btnDiagRevealAll" data-diag-id="${esc(diag.id)}" data-diag-count="${masked.labels.length}">👁️ ${ui('Reveal All', 'सभी दिखाएं')}</button>
-            <button type="button" class="btn btn-sm" id="btnDiagReset" data-diag-id="${esc(diag.id)}">↻ ${ui('Hide & Retest', 'छुपाएं व पुनः जाँचें')}</button>
-          </div>
+
+        <div class="diagram-quiz-stage" data-diag-id="${esc(diag.id)}" data-diag-mode="${diagMode}">
+          ${rendered.maskedSvg}
         </div>
-        <div class="diagram-pins-grid">
-          ${masked.labels
-            .map((lbl) => {
-              const rev = !!revealedMap[lbl.num];
-              return `<button type="button" class="diag-pin-chip ${rev ? 'revealed' : ''}" data-diagram-pin="${lbl.num}" data-diag-id="${esc(diag.id)}"><span class="diag-pin-badge">${lbl.num}</span><span>${rev ? esc(lbl.text) : ui('Tap to reveal label', 'लेबल देखने के लिए टैप करें')}</span></button>`;
-            })
-            .join('')}
-        </div>
+
+        ${labPanelHtml}
       `;
     }
   } else if (state.qrMode === 'last_hour') {
@@ -6182,7 +6490,6 @@ function renderRevisionTabHtml(): string {
           <div class="subhdr-title">⚡ ${ui('Quick Revision Studio', 'क्विक रिवीज़न स्टूडियो')}</div>
           <div class="subhdr-sub">${activeChapters.length} ${ui('Ch Scope', 'अध्याय')} · ${topicRows.length} ${ui('Topics', 'टॉपिक')}</div>
         </div>
-        ${renderSubHeaderQuickActionsHtml()}
       </div>
 
       <div class="qr-controls-row" style="margin-bottom:8px;">
@@ -6377,7 +6684,7 @@ function renderDashboardTabHtml(): string {
 
   let html = `<div class="portal-wrap dash-ambient-canvas">`;
 
-  // 1. Glassmorphic Greeting Header Bar (Avatar + Greeting + Glowing Streak Pill)
+  // 1. Clean Greeting Header Bar (Avatar + Greeting; live streak pill lives in top-right header)
   html += `
     <div class="dash-greeting-card" aria-label="${ui('Student Greeting', 'छात्र अभिवादन')}">
       <div class="dash-user-lockup">
@@ -6387,10 +6694,6 @@ function renderDashboardTabHtml(): string {
           <div class="dash-greeting-sub">${ui('BSEB Class 12 Board 2027 · Stay consistent for 90%+', 'BSEB कक्षा 12 बोर्ड 2027 · 90%+ लक्ष्य के लिए रोज़ अभ्यास करें')}</div>
         </div>
       </div>
-      <button type="button" class="dash-streak-glow-pill" id="btnHeroStreakPill" aria-label="${ui('Open Study Streak Breakdown', 'अध्ययन स्ट्रीक विवरण खोलें')}">
-        <span>🔥</span>
-        <span>${Math.max(1, kpi.streak)} ${ui('Day Streak', 'दिन स्ट्रीक')}</span>
-      </button>
     </div>
   `;
 
@@ -6497,77 +6800,53 @@ function renderDashboardTabHtml(): string {
 
   let analyticsBodyHtml = '';
   if (state.dashAnalyticsTab === 'mastery') {
-    const chartH = Math.max(110, subs.length * 32 + 18);
-    const barRowsSvg = subs
-      .map((s, idx) => {
-        const done = getSubjectCompletedChaptersCount(s.id);
-        const total = Math.max(1, s.chapterSummaries.length);
-        const pct = Math.round((done / total) * 100);
-        const y = 12 + idx * 32;
-        const fillW = Math.max(4, Math.round((pct / 100) * 320));
-        const fillCol = pct >= 75 ? 'var(--ok)' : pct >= 40 ? 'var(--brand)' : 'var(--warn)';
-        const shortName = formatSubjectDisplayName(s).slice(0, 14);
-        return `
-          <text x="0" y="${y + 13}" fill="var(--ink)" font-size="11.5" font-weight="700">${esc(shortName)}</text>
-          <rect x="112" y="${y + 3}" width="320" height="12" rx="6" fill="var(--border)" opacity="0.55"></rect>
-          <rect x="112" y="${y + 3}" width="${pct > 0 ? fillW : 0}" height="12" rx="6" fill="${fillCol}"></rect>
-          <text x="442" y="${y + 13}" fill="var(--muted)" font-size="11" font-weight="800">${done}/${total} (${pct}%)</text>
-        `;
-      })
-      .join('');
-
     analyticsBodyHtml = `
-      <div class="dash-svg-chart-wrap">
-        <div class="dash-svg-chart-head">
-          <span class="dash-svg-chart-title">${ui('Subject Completion Comparison', 'विषयवार अध्याय प्रगति')}</span>
+      <div class="dash-mastery-unified-card">
+        <div class="dash-mastery-unified-head">
+          <span class="dash-svg-chart-title">${ui('Subject Progress & Units', 'विषयवार अध्याय प्रगति')}</span>
           <span class="dash-svg-chart-meta">${chProg.completed}/${chProg.total} ${ui('Chapters', 'अध्याय')} · ${syllabusPct}%</span>
         </div>
-        <svg viewBox="0 0 520 ${chartH}" role="img" aria-label="${ui('Subject Mastery Bar Chart', 'विषय दक्षता बार चार्ट')}">
-          ${barRowsSvg}
-        </svg>
-      </div>
-      <div style="margin-bottom:6px;">
-        <span style="font-size:11.4px;color:var(--muted);">${ui('Tap any subject below to inspect NCERT unit progress', 'इकाईवार प्रगति देखने के लिए किसी भी विषय पर टैप करें')}</span>
-      </div>
-      <div>
-        ${subs
-          .map((s) => {
-            const done = getSubjectCompletedChaptersCount(s.id);
-            const total = s.chapterSummaries.length;
-            const pct = total > 0 ? Math.round((done / total) * 100) : 0;
-            const subTestStat = state.analytics.subjectStats[s.id];
-            const isExp = state.dashExpandedMasterySub === s.id;
-            const barCls = pct >= 75 ? 'high' : pct >= 40 ? 'mid' : 'low';
-            return `
-              <div class="mastery-subject-row" data-toggle-mastery-sub="${esc(s.id)}">
-                <div class="mastery-sub-top">
-                  <span>${esc(formatSubjectDisplayName(s))} ${isExp ? '▴' : '▾'}</span>
-                  <span style="font-variant-numeric:tabular-nums;color:var(--brand);">${done}/${total} Ch (${pct}%)${subTestStat ? ` · Avg ${subTestStat.avgPct}%` : ''}</span>
+        <div class="dash-mastery-unified-hint">${ui('Tap any subject to expand its NCERT unit progress', 'इकाईवार प्रगति देखने के लिए किसी भी विषय पर टैप करें')}</div>
+        <div>
+          ${subs
+            .map((s) => {
+              const done = getSubjectCompletedChaptersCount(s.id);
+              const total = s.chapterSummaries.length;
+              const pct = total > 0 ? Math.round((done / total) * 100) : 0;
+              const subTestStat = state.analytics.subjectStats[s.id];
+              const isExp = state.dashExpandedMasterySub === s.id;
+              const barCls = pct >= 75 ? 'high' : pct >= 40 ? 'mid' : 'low';
+              return `
+                <div class="mastery-subject-row ${isExp ? 'expanded' : ''}" data-toggle-mastery-sub="${esc(s.id)}" role="button" tabindex="0" aria-expanded="${isExp ? 'true' : 'false'}">
+                  <div class="mastery-sub-top">
+                    <span>${esc(formatSubjectDisplayName(s))} ${isExp ? '▴' : '▾'}</span>
+                    <span style="font-variant-numeric:tabular-nums;color:var(--brand);">${done}/${total} · ${pct}%${subTestStat ? ` · Avg ${subTestStat.avgPct}%` : ''}</span>
+                  </div>
+                  <div class="bar-track" style="margin:0;"><div class="bar-fill ${barCls}" style="width:${pct}%;"></div></div>
+                  ${
+                    isExp
+                      ? `<div class="mastery-unit-list">
+                          ${s.units
+                            .map((u) => {
+                              const uDone = u.chapterIds.filter((cid) => isChapterCompleted(s.id, cid)).length;
+                              const uPct = u.chapterIds.length > 0 ? Math.round((uDone / u.chapterIds.length) * 100) : 0;
+                              const uLbl = useEnglishFor(s.id) && u.titleEnglish ? u.titleEnglish : u.titleHindi;
+                              return `
+                                <div class="mastery-unit-item">
+                                  <span><strong>${esc(u.roman)}:</strong> ${esc(uLbl)}</span>
+                                  <span style="font-variant-numeric:tabular-nums;font-weight:800;color:${uPct >= 75 ? 'var(--ok)' : 'var(--muted)'};">${uDone}/${u.chapterIds.length} (${uPct}%)</span>
+                                </div>
+                              `;
+                            })
+                            .join('')}
+                        </div>`
+                      : ''
+                  }
                 </div>
-                <div class="bar-track" style="margin:0;"><div class="bar-fill ${barCls}" style="width:${pct}%;"></div></div>
-                ${
-                  isExp
-                    ? `<div class="mastery-unit-list">
-                        ${s.units
-                          .map((u) => {
-                            const uDone = u.chapterIds.filter((cid) => isChapterCompleted(s.id, cid)).length;
-                            const uPct = u.chapterIds.length > 0 ? Math.round((uDone / u.chapterIds.length) * 100) : 0;
-                            const uLbl = useEnglishFor(s.id) && u.titleEnglish ? u.titleEnglish : u.titleHindi;
-                            return `
-                              <div class="mastery-unit-item">
-                                <span><strong>${esc(u.roman)}:</strong> ${esc(uLbl)}</span>
-                                <span style="font-variant-numeric:tabular-nums;font-weight:800;color:${uPct >= 75 ? 'var(--ok)' : 'var(--muted)'};">${uDone}/${u.chapterIds.length} (${uPct}%)</span>
-                              </div>
-                            `;
-                          })
-                          .join('')}
-                      </div>`
-                    : ''
-                }
-              </div>
-            `;
-          })
-          .join('')}
+              `;
+            })
+            .join('')}
+        </div>
       </div>
     `;
   } else if (state.dashAnalyticsTab === 'topics') {
@@ -6875,10 +7154,10 @@ function stopCbtTimer(): void {
 function startCbtTimer(): void {
   stopCbtTimer();
   const active = state.activeTest;
-  if (!active || active.submitted || active.practiceMode === 'instant') return;
+  if (!active || active.submitted || active.practiceMode === 'instant' || active.durationMinutes <= 0) return;
   state.timerHandle = window.setInterval(() => {
     const t = state.activeTest;
-    if (!t || t.submitted || t.practiceMode === 'instant') {
+    if (!t || t.submitted || t.practiceMode === 'instant' || t.durationMinutes <= 0) {
       stopCbtTimer();
       return;
     }
@@ -8074,7 +8353,6 @@ function renderTestsTabHtml(): string {
             <div class="subhdr-title">📝 ${ui('Live Test & 2027 Exam Sets', 'लाइव टेस्ट व 2027 परीक्षा सेट')}</div>
             <div class="subhdr-sub">${ui('Select a Subject to start', 'शुरू करने के लिए विषय चुनें')}</div>
           </div>
-          ${renderSubHeaderQuickActionsHtml()}
         </div>
 
         <div class="test-sub-grid">
@@ -8214,14 +8492,26 @@ function renderTestsTabHtml(): string {
       if (state.testHubSubTab === 'setup2027') return item.year === 2027;
       return item.category === state.testHubSubTab;
     });
+    const bestScoreForTitle = (titleStr: string): number | null => {
+      const needle = titleStr.toLowerCase().slice(0, 28);
+      const matches = (state.analytics.history || []).filter(
+        (h) => h.subjectId === sub.id && (h.title || '').toLowerCase().includes(needle),
+      );
+      if (!matches.length) return null;
+      return Math.max(...matches.map((m) => Number(m.percentage || 0)));
+    };
     listHtml = `
       <div class="paper-grid">
         ${filteredSets
           .map((p) => {
+            const bestPct = bestScoreForTitle(p.title);
             return `
               <div class="paper-card ${isUr ? 'rtl-urdu' : ''}" ${isUr ? 'dir="rtl" lang="ur"' : ''}>
                 <div>
-                  <div class="paper-year" style="font-size:11.2px;font-weight:800;color:var(--brand);">${esc(p.categoryLabel)} · ${p.year} · ${p.totalMarks}M · ${p.durationMinutes === 195 ? '3h 15m' : `${p.durationMinutes}m`}</div>
+                  <div style="display:flex;align-items:center;justify-content:space-between;gap:6px;flex-wrap:wrap;">
+                    <div class="paper-year" style="font-size:11.2px;font-weight:800;color:var(--brand);">${esc(p.categoryLabel)} · ${p.year} · ${p.totalMarks}M · ${p.durationMinutes === 195 ? '3h 15m' : `${p.durationMinutes}m`}</div>
+                    ${bestPct !== null ? `<span class="best-score-badge">🏆 ${ui('Best', 'सर्वश्रेष्ठ')} ${bestPct}%</span>` : ''}
+                  </div>
                   <div class="paper-card-title" style="margin-top:4px;">${esc(p.title)}</div>
                   <div class="paper-card-pattern" style="margin-top:4px;">${esc(p.patternLabel)}</div>
                   ${p.predictedTopics.length ? `<div style="font-size:11.4px;color:var(--muted);margin-top:6px;"><strong>${isUr ? 'اہم عنوانات:' : ui('Focus:', 'मुख्य विषय:')}</strong> ${esc(p.predictedTopics.join(' · '))}</div>` : ''}
@@ -8241,34 +8531,102 @@ function renderTestsTabHtml(): string {
     `;
   }
 
+  // Compute live available + unseen MCQ counts for the exact selected Unit/Chapter/Topic/Sub-Topic scope
+  const loadedSubFull = state.subjectCache.get(sub.id);
+  const loadedExtra = state.practiceExtraBank[sub.id];
+  let liveAvailCount = 0;
+  let liveUnseenCount = 0;
+  const scopeChSet = state.testHubSelectedChapters;
+  const hasHubTopicScope =
+    state.testHubSelectedTopicIds.size > 0 || state.testHubSelectedSubTopicIds.size > 0;
+  const seenKey = `mcq_${sub.id}`;
+  if (loadedSubFull || loadedExtra) {
+    const uniqKeys = new Set<string>();
+    const scopedPool: McqItem[] = [];
+    const pushCandidate = (m: McqItem, fallbackCid?: number) => {
+      const k = (m.question || '').trim().toLowerCase().slice(0, 80);
+      if (!k || uniqKeys.has(k)) return;
+      uniqKeys.add(k);
+      scopedPool.push(m.chapterId ? m : { ...m, chapterId: fallbackCid });
+    };
+    (loadedExtra?.mcqs || []).forEach((m) => {
+      if (scopeChSet.size === 0 || (m.chapterId && scopeChSet.has(m.chapterId))) pushCandidate(m, m.chapterId);
+    });
+    (loadedSubFull?.chapters || []).forEach((ch) => {
+      if (scopeChSet.size === 0 || scopeChSet.has(ch.id)) {
+        (ch.mcqs || []).forEach((m) => pushCandidate(m, ch.id));
+        (ch.expected2027?.mcqs || []).forEach((m) => pushCandidate(m, ch.id));
+      }
+    });
+    const effectivePool = hasHubTopicScope
+      ? prioritizeItemsByTopicScope(
+          scopedPool,
+          (m) => `${m.question || ''} ${m.questionEn || ''} ${(m.options || []).join(' ')} ${m.explanation || ''}`,
+          (m) => m.chapterId,
+          state.topicTaxonomy,
+          sub.id,
+          state.testHubSelectedTopicIds,
+          state.testHubSelectedSubTopicIds,
+        ).matched
+      : scopedPool;
+    liveAvailCount = effectivePool.length;
+    liveUnseenCount = effectivePool.filter((m) => {
+      const idKey = m.id || (m.question || '').slice(0, 64);
+      return getSeenTimestamp(seenKey, idKey) === 0;
+    }).length;
+  } else {
+    liveAvailCount = (scopeChSet.size > 0 ? scopeChSet.size : sub.chapterSummaries.length) * 18;
+    liveUnseenCount = liveAvailCount;
+  }
+
+  const hubTreeStates = computeTreeSelectionStates(
+    state.topicTaxonomy,
+    sub.id,
+    sub.units,
+    state.testHubSelectedChapters,
+    state.testHubSelectedTopicIds,
+    state.testHubSelectedSubTopicIds,
+  );
+
+  const subBoardHistory = (state.analytics.history || []).filter((h) => h.subjectId === sub.id);
+  const subBestPct = subBoardHistory.length > 0 ? Math.max(...subBoardHistory.map((h) => Number(h.percentage || 0))) : null;
+  const resumableForSub =
+    state.analytics.resumableTest &&
+    !state.analytics.resumableTest.submitted &&
+    state.analytics.resumableTest.subjectId === sub.id
+      ? state.analytics.resumableTest
+      : null;
+
+  const isFullScope = selectedChCount === 0 && testTopicBadges.length === 0;
+  const activePreset = state.testBuilderPreset || '';
+
   return `
     <div class="portal-wrap">
-      <div class="test-hub-header">
-        <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;width:100%;">
-          <div style="display:flex;align-items:center;gap:10px;min-width:0;flex:1;">
-            <button type="button" class="btn btn-sm" id="btnTestBackSubjects">← ${ui('All Subjects', 'सभी विषय')}</button>
-            <div style="min-width:0;">
-              <div style="font-size:15px;font-weight:800;color:var(--ink);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${esc(isUr ? 'اردو (Urdu)' : `${sub.nameHindi} (${sub.nameEnglish})`)}</div>
-              <div style="font-size:11.6px;color:var(--muted);font-variant-numeric:tabular-nums;">${bp.totalMarks} ${ui('Marks', 'अंक')} · 3h 15m (195m) · ${bp.mcqTotal}→${bp.mcqCap} MCQ · ${bp.shortTotal}→${bp.shortCap} (2M) · ${bp.longTotal}→${bp.longCap} (5M)</div>
-            </div>
-          </div>
-          ${renderSubHeaderQuickActionsHtml()}
+      <!-- Clean Single-Row Subject Header -->
+      <div class="test-hub-compact-hdr">
+        <button type="button" class="th-back-btn" id="btnTestBackSubjects" aria-label="${ui('Back to Subjects', 'विषयों पर वापस')}">‹</button>
+        <div class="th-title-wrap">
+          <div class="th-title-main">${esc(isUr ? 'اردو (Urdu)' : `${useEn ? sub.nameEnglish : sub.nameHindi}`)}</div>
+          <span class="th-mastery-pill" title="${ui('Chapters tested & accuracy', 'पूर्ण अध्याय व सटीकता')}">${prog.completedCount}/${prog.totalChapters}${prog.avgAccuracy > 0 ? ` · ${prog.avgAccuracy}%` : ''}</span>
         </div>
-        <button type="button" class="btn btn-sm" id="btnTestHubPrintScope">📄 ${ui('Print Selected A4 Paper', 'चयनित A4 पेपर प्रिंट')}</button>
-        <div class="sub-progress-wrap" style="margin-top:4px;">
-          <div class="sub-progress-head">
-            <span>${ui('Chapters Completed in Tests', 'टेस्ट में पूर्ण अध्याय')}: ${prog.completedCount} / ${prog.totalChapters}${prog.avgAccuracy > 0 ? ` · ${ui('Avg Accuracy', 'औसत सटीकता')}: ${prog.avgAccuracy}%` : ''}</span>
-            <span class="sub-progress-pct">${prog.pct}%</span>
-          </div>
-          <div class="sub-progress-track">
-            <div class="sub-progress-fill ${prog.pct >= 100 ? 'complete' : ''}" style="width:${prog.pct}%;"></div>
-          </div>
-        </div>
+        <button type="button" class="th-print-btn" id="btnTestHubPrintScope" title="${ui('Print Selected A4 Paper', 'A4 पेपर प्रिंट करें')}" aria-label="${ui('Print Paper', 'पेपर प्रिंट')}">🖨</button>
       </div>
+
+      ${
+        resumableForSub
+          ? `<div class="th-resume-banner">
+              <div style="min-width:0;flex:1;">
+                <div style="font-size:12px;font-weight:800;color:var(--brand-dark);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">⏸ ${esc(resumableForSub.title)}</div>
+                <div style="font-size:11px;color:var(--muted);">${Object.keys(resumableForSub.mcqAnswers || {}).length}/${resumableForSub.mcqs.length} ${ui('answered', 'हल')}${resumableForSub.durationMinutes > 0 ? ` · ⏱ ${Math.max(1, Math.ceil(resumableForSub.remainingSec / 60))}m ${ui('left', 'शेष')}` : ''}</div>
+              </div>
+              <button type="button" class="btn btn-primary btn-sm" id="btnHubResumeTest">▶ ${ui('Resume', 'जारी रखें')}</button>
+            </div>`
+          : ''
+      }
 
       <div class="test-panel-seg" role="tablist" aria-label="${ui('Test Sections', 'टेस्ट अनुभाग')}">
         <button type="button" class="test-panel-seg-btn ${state.testHubPanel === 'practice' ? 'active' : ''}" data-test-hub-panel="practice">
-          🎯 ${ui('Question Practice & Live Exam', 'प्रश्न अभ्यास व लाइव परीक्षा')}
+          🎯 ${ui('Smart Practice & Exam', 'स्मार्ट अभ्यास व परीक्षा')}
         </button>
         <button type="button" class="test-panel-seg-btn ${state.testHubPanel === 'series' ? 'active' : ''}" data-test-hub-panel="series">
           📚 ${ui('Test Series & Papers', 'टेस्ट सीरीज़ व पेपर')} (${subCatalog.length})
@@ -8278,185 +8636,196 @@ function renderTestsTabHtml(): string {
       ${
         state.testHubPanel === 'practice'
           ? `
-      <div class="panel-card">
-        <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:8px;">
-          <div>
-            <div style="font-size:13.8px;font-weight:800;color:var(--brand-dark);">${ui('Unit → Chapter → Topic → Sub-Topic Test Builder', 'इकाई → अध्याय → टॉपिक → उप-टॉपिक टेस्ट बिल्डर')}</div>
-            <div style="font-size:11.6px;color:var(--muted);">${ui('Scope:', 'दायरा:')} <strong>${esc(scopeLabel)}</strong></div>
-          </div>
-          <div style="display:flex;gap:6px;flex-wrap:wrap;">
-            <button type="button" class="btn btn-primary btn-sm" id="btnOpenTestsHierarchyPicker">🎯 ${ui('Multi-Topic & Sub-Topic Picker', 'मल्टी-टॉपिक व उप-टॉपिक चुनें')}</button>
-            <button type="button" class="btn btn-sm" id="btnHubSelectAllCh">${ui('Full Syllabus', 'पूर्ण पाठ्यक्रम')}</button>
-            ${selectedChCount > 0 || testTopicBadges.length > 0 ? `<button type="button" class="btn btn-sm" id="btnHubClearCh">${ui('Clear', 'साफ करें')}</button>` : ''}
-          </div>
+      <!-- Compact Collapsible Scope Picker -->
+      <div class="test-scope-card">
+        <div class="test-scope-toggle-bar">
+          <button type="button" class="scope-seg-pill ${isFullScope && !state.testHubScopeOpen ? 'active' : ''}" id="btnHubSelectAllCh">
+            🌐 ${ui(`Full Syllabus (${sub.chapterSummaries.length} Ch)`, `पूर्ण पाठ्यक्रम (${sub.chapterSummaries.length} Ch)`)}
+          </button>
+          <button type="button" class="scope-seg-pill ${!isFullScope || state.testHubScopeOpen ? 'active' : ''}" id="btnToggleTestScope">
+            🎯 ${isFullScope ? ui('Pick Units / Chapters / Sub-Topics', 'इकाई / अध्याय / उप-टॉपिक चुनें') : esc(scopeLabel)} ${state.testHubScopeOpen ? '▴' : '▾'}
+          </button>
         </div>
+
         ${
           testTopicBadges.length > 0
-            ? `<div class="active-scope-banner">
+            ? `<div class="active-scope-banner" style="margin-top:8px;">
                  <div style="min-width:0;flex:1;">
-                   <div style="font-size:11.2px;font-weight:800;color:var(--brand-dark);margin-bottom:4px;">🎯 ${ui('Selected NCERT Topics & Sub-Topics for Practice / Mock', 'अभ्यास व मॉक टेस्ट के लिए चयनित NCERT टॉपिक / उप-टॉपिक')} (${testTopicBadges.length})</div>
                    <div class="active-scope-pills">
-                     ${testTopicBadges.slice(0, 8).map((b) => `<span class="scope-chip-pill">${esc(b.label)}</span>`).join('')}
-                     ${testTopicBadges.length > 8 ? `<span class="scope-chip-pill">+${testTopicBadges.length - 8}</span>` : ''}
+                     ${testTopicBadges.slice(0, 6).map((b) => `<span class="scope-chip-pill">${esc(b.label)}</span>`).join('')}
+                     ${testTopicBadges.length > 6 ? `<span class="scope-chip-pill">+${testTopicBadges.length - 6}</span>` : ''}
                    </div>
                  </div>
-                 <button type="button" class="btn btn-sm" id="btnClearTestsMultiTopics">✕ ${ui('Clear Topics', 'टॉपिक साफ़')}</button>
+                 <button type="button" class="btn btn-sm" id="btnClearTestsMultiTopics">✕</button>
                </div>`
             : ''
         }
 
-        <div class="${isUr ? 'rtl-urdu' : ''}" ${isUr ? 'dir="rtl" lang="ur"' : ''} style="display:flex;flex-direction:column;gap:8px;">
-          ${sub.units
-            .map((unit) => {
-              const unitChapters = sub.chapterSummaries.filter((c) => unit.chapterIds.includes(c.id));
-              const expanded = state.testHubExpandedUnits.has(unit.id);
-              const selectedInUnit = unitChapters.filter((c) => state.testHubSelectedChapters.has(c.id)).length;
-              const testedInUnit = unitChapters.filter((c) => Boolean(prog.byChapter[c.id])).length;
-              const allInUnitSelected = unitChapters.length > 0 && selectedInUnit === unitChapters.length;
-              const unitTitle = isUr
-                ? `${unit.roman} — ${unit.titleHindi}`
-                : `${unit.roman} · ${useEn && unit.titleEnglish ? unit.titleEnglish : unit.titleHindi}`;
-              return `
-                <div class="unit-accordion">
-                  <div class="unit-check-row">
-                    <input type="checkbox" class="hub-unit-check" data-hub-unit="${esc(unit.id)}" ${allInUnitSelected ? 'checked' : ''} aria-label="${esc(unitTitle)}" />
-                    <button type="button" class="unit-expand-btn" data-toggle-hub-unit="${esc(unit.id)}">
-                      <div>
-                        <div style="font-size:13px;font-weight:800;color:var(--ink);">${esc(unitTitle)}</div>
-                        <div style="font-size:11.2px;color:var(--muted);">${unitChapters.length} ${ui('Chapters', 'अध्याय')} · ${testedInUnit}/${unitChapters.length} ${ui('Tested', 'पूर्ण')} · ${esc(unit.bsebWeightage)}${selectedInUnit > 0 ? ` · ${selectedInUnit} ${ui('selected', 'चयनित')}` : ''}</div>
-                      </div>
-                      <span style="font-size:12px;color:var(--muted);font-weight:800;">${expanded ? '▲' : '▼'}</span>
-                    </button>
+        ${
+          state.testHubScopeOpen
+            ? `<div class="test-scope-drawer">
+                <div class="test-scope-drawer-bar">
+                  <span style="font-size:11.2px;font-weight:700;color:var(--muted);">📊 ${liveAvailCount} ${ui('Qs available in scope', 'प्रश्न उपलब्ध')}</span>
+                  <div style="display:flex;gap:6px;flex-wrap:wrap;">
+                    <button type="button" class="btn btn-sm" id="btnOpenTestsHierarchyPicker">🔬 ${ui('Sub-Topics', 'उप-टॉपिक')}</button>
+                    <button type="button" class="btn btn-sm" id="btnHubSelectEveryCh">${ui('Select All', 'सभी चुनें')}</button>
+                    ${!isFullScope ? `<button type="button" class="btn btn-sm" id="btnHubClearCh">${ui('Clear', 'साफ')}</button>` : ''}
                   </div>
-                  ${
-                    expanded
-                      ? `<div class="unit-acc-body">
-                          ${unitChapters
-                            .map((ch) => {
-                              const checked = state.testHubSelectedChapters.has(ch.id);
-                              const chProg = prog.byChapter[ch.id];
-                              const chTagCls = chProg
-                                ? chProg.pct >= 75
-                                  ? 'strong'
-                                  : chProg.pct >= 50
-                                    ? 'practice'
-                                    : 'weak'
-                                : '';
-                              const chName = isUr
-                                ? `سبق ${ch.id}: ${ch.titleHindi}`
-                                : `Ch ${ch.id}: ${useEn && ch.titleEnglish ? ch.titleEnglish : ch.titleHindi}`;
-                              return `
-                                <label class="ch-check-item" data-sub-id="${esc(sub.id)}">
-                                  <span class="ch-check-main">
-                                    <input type="checkbox" class="hub-ch-check" value="${ch.id}" ${checked ? 'checked' : ''} />
-                                    ${renderSubjectIndicatorBadgeHtml(sub.id, useEn)}
-                                    <span><strong>${esc(chName)}</strong> <span style="color:var(--muted);font-size:11.2px;">· ${esc(ch.bsebMarksRange)}</span></span>
-                                  </span>
-                                  ${chProg ? `<span class="ch-done-tag ${chTagCls}">✓ ${chProg.pct}%</span>` : ''}
-                                </label>
-                              `;
-                            })
-                            .join('')}
-                        </div>`
-                      : ''
-                  }
                 </div>
-              `;
-            })
-            .join('')}
+                <div class="test-scope-scroll ${isUr ? 'rtl-urdu' : ''}" ${isUr ? 'dir="rtl" lang="ur"' : ''} style="display:flex;flex-direction:column;gap:6px;max-height:300px;overflow-y:auto;padding-right:2px;">
+                  ${sub.units
+                    .map((unit) => {
+                      const unitChapters = sub.chapterSummaries.filter((c) => unit.chapterIds.includes(c.id));
+                      const expanded = state.testHubExpandedUnits.has(unit.id);
+                      const uState = hubTreeStates.units.get(unit.id);
+                      const selectedInUnit = unitChapters.filter((c) => {
+                        const cs = hubTreeStates.chapters.get(c.id);
+                        return Boolean(cs?.checked || cs?.indeterminate || state.testHubSelectedChapters.has(c.id));
+                      }).length;
+                      const allInUnitSelected = Boolean(uState?.checked);
+                      const unitIndet = Boolean(uState?.indeterminate);
+                      const unitTitle = isUr
+                        ? `${unit.roman} — ${unit.titleHindi}`
+                        : `${unit.roman} · ${useEn && unit.titleEnglish ? unit.titleEnglish : unit.titleHindi}`;
+                      return `
+                        <div class="unit-accordion compact">
+                          <div class="unit-check-row">
+                            <input type="checkbox" class="hub-unit-check" data-hub-unit="${esc(unit.id)}" ${allInUnitSelected ? 'checked' : ''} ${unitIndet ? 'data-indeterminate="true"' : ''} aria-label="${esc(unitTitle)}" />
+                            <button type="button" class="unit-expand-btn" data-toggle-hub-unit="${esc(unit.id)}">
+                              <div>
+                                <div style="font-size:12.4px;font-weight:800;color:var(--ink);">${esc(unitTitle)}</div>
+                                <div style="font-size:10.8px;color:var(--muted);">${unitChapters.length} Ch · ${esc(unit.bsebWeightage)}${selectedInUnit > 0 ? ` · ${selectedInUnit} ${ui('selected', 'चयनित')}` : ''}</div>
+                              </div>
+                              <span style="font-size:11px;color:var(--muted);font-weight:800;">${expanded ? '▲' : '▼'}</span>
+                            </button>
+                          </div>
+                          ${
+                            expanded
+                              ? `<div class="unit-acc-body">
+                                  ${unitChapters
+                                    .map((ch) => {
+                                      const chSt = hubTreeStates.chapters.get(ch.id);
+                                      const checked = Boolean(chSt?.checked);
+                                      const chIndet = Boolean(chSt?.indeterminate);
+                                      const chProg = prog.byChapter[ch.id];
+                                      const chName = isUr
+                                        ? `سبق ${ch.id}: ${ch.titleHindi}`
+                                        : `Ch ${ch.id}: ${useEn && ch.titleEnglish ? ch.titleEnglish : ch.titleHindi}`;
+                                      return `
+                                        <label class="ch-check-item" data-sub-id="${esc(sub.id)}">
+                                          <span class="ch-check-main">
+                                            <input type="checkbox" class="hub-ch-check" value="${ch.id}" ${checked ? 'checked' : ''} ${chIndet ? 'data-indeterminate="true"' : ''} />
+                                            <span><strong>${esc(chName)}</strong>${chIndet && chSt ? ` <small style="color:var(--brand);font-weight:700;">(${chSt.selectedCount}/${chSt.totalCount})</small>` : ''}</span>
+                                          </span>
+                                          ${chProg ? `<span class="ch-done-tag ${chProg.pct >= 75 ? 'strong' : chProg.pct >= 50 ? 'practice' : 'weak'}">✓ ${chProg.pct}%</span>` : ''}
+                                        </label>
+                                      `;
+                                    })
+                                    .join('')}
+                                </div>`
+                              : ''
+                          }
+                        </div>
+                      `;
+                    })
+                    .join('')}
+                </div>
+              </div>`
+            : ''
+        }
+      </div>
+
+      <!-- Next-Level Smart Test Builder Card -->
+      <section class="smart-builder-card" aria-label="${ui('Smart Test Builder', 'स्मार्ट टेस्ट बिल्डर')}">
+        <div class="sb-section-label">${ui('1-Tap Smart Presets', '1-टैप स्मार्ट प्रीसेट')}</div>
+        <div class="sb-preset-rail">
+          <button type="button" class="sb-preset-pill ${activePreset === 'weak' ? 'active' : ''}" data-sb-preset="weak">⚡ ${ui('Weak Topics Fix', 'कमज़ोर टॉपिक सुधार')}</button>
+          <button type="button" class="sb-preset-pill ${activePreset === 'unseen' ? 'active' : ''}" data-sb-preset="unseen">🆕 ${ui('Unseen Only', 'केवल नए प्रश्न')}</button>
+          <button type="button" class="sb-preset-pill ${activePreset === 'board_vvi' ? 'active' : ''}" data-sb-preset="board_vvi">🔥 ${ui('2011–2026 Board VVI', '2011–2026 बोर्ड VVI')}</button>
+          <button type="button" class="sb-preset-pill ${activePreset === 'blitz' ? 'active' : ''}" data-sb-preset="blitz">⏱ ${ui('15-Min Blitz', '15-मिनट ब्लिट्ज़')}</button>
         </div>
 
-        <!-- Multi-Layered Target Mode (Easy -> Moderate -> Board VVI -> Hard) -->
-        <section class="target-layer-card" aria-label="${ui('Multi-Layered Target Mode', '4-लेयर टारगेट प्रैक्टिस मोड')}">
-          <div class="target-layer-head">
-            <div>
-              <div class="target-layer-title">🎯 ${ui('Multi-Layered Target Mode', '4-लेयर टारगेट प्रैक्टिस मोड')}</div>
-              <div style="font-size:11.2px;color:var(--muted);margin-top:2px;">
-                ${ui('Progress Easy → Hard or blend custom layers into your daily target (Anti-Repeat ON)', 'आसान → कठिन लेयर क्रम से अभ्यास करें या कस्टम मिश्रण बनाएं (एंटी-रिपीट चालू)')}
-              </div>
-            </div>
-            <div style="display:flex;gap:5px;">
-              <button type="button" class="btn btn-sm ${state.targetLayerMode === 'progressive' ? 'btn-primary' : ''}" data-target-mode="progressive">${ui('Layer-by-Layer', 'लेयर-दर-लेयर')}</button>
-              <button type="button" class="btn btn-sm ${state.targetLayerMode === 'blend' ? 'btn-primary' : ''}" data-target-mode="blend">${ui('Custom Blend', 'कस्टम ब्लेंड')}</button>
+        <div class="sb-section-label" style="margin-top:10px;">${ui('Difficulty Layer', 'कठिनाई स्तर')}</div>
+        <div class="sb-layer-pills">
+          <button type="button" class="sb-pill ${state.targetLayerMode === 'progressive' && state.targetActiveLayer === 1 ? 'active' : ''}" data-sb-layer="1">L1 ${ui('Easy', 'आसान')}</button>
+          <button type="button" class="sb-pill ${state.targetLayerMode === 'progressive' && state.targetActiveLayer === 2 ? 'active' : ''}" data-sb-layer="2">L2 ${ui('NCERT', 'NCERT')}</button>
+          <button type="button" class="sb-pill ${state.targetLayerMode === 'progressive' && state.targetActiveLayer === 3 ? 'active' : ''}" data-sb-layer="3">L3 ${ui('Board VVI', 'बोर्ड VVI')}</button>
+          <button type="button" class="sb-pill ${state.targetLayerMode === 'progressive' && state.targetActiveLayer === 4 ? 'active' : ''}" data-sb-layer="4">L4 ${ui('Hard/HOTS', 'कठिन/HOTS')}</button>
+          <button type="button" class="sb-pill ${state.targetLayerMode === 'blend' ? 'active' : ''}" data-sb-layer="blend">⚖️ ${ui('Smart Blend', 'स्मार्ट ब्लेंड')}</button>
+        </div>
+
+        ${
+          state.targetLayerMode === 'blend'
+            ? `<div class="target-blend-panel" style="margin-top:8px;">
+                <div class="target-slider-row"><label>L1 ${ui('Easy', 'आसान')}</label><input type="range" min="0" max="100" step="5" value="${state.targetBlend.l1}" data-blend-layer="l1" /><span>${state.targetBlend.l1}%</span></div>
+                <div class="target-slider-row"><label>L2 ${ui('NCERT', 'NCERT')}</label><input type="range" min="0" max="100" step="5" value="${state.targetBlend.l2}" data-blend-layer="l2" /><span>${state.targetBlend.l2}%</span></div>
+                <div class="target-slider-row"><label>L3 ${ui('Board VVI', 'बोर्ड VVI')}</label><input type="range" min="0" max="100" step="5" value="${state.targetBlend.l3}" data-blend-layer="l3" /><span>${state.targetBlend.l3}%</span></div>
+                <div class="target-slider-row"><label>L4 ${ui('Hard/HOTS', 'कठिन')}</label><input type="range" min="0" max="100" step="5" value="${state.targetBlend.l4}" data-blend-layer="l4" /><span>${state.targetBlend.l4}%</span></div>
+              </div>`
+            : ''
+        }
+
+        <div class="sb-config-grid">
+          <div class="sb-config-block">
+            <div class="sb-config-lbl">${ui('Question Format', 'प्रश्न प्रारूप')}</div>
+            <div class="sb-chip-row">
+              <button type="button" class="sb-mini-chip ${state.testBuilderFormat === 'mcq' ? 'active' : ''}" data-sb-format="mcq">${ui('MCQs Only', 'केवल MCQ')}</button>
+              <button type="button" class="sb-mini-chip ${state.testBuilderFormat === 'mcq_ar' ? 'active' : ''}" data-sb-format="mcq_ar">${ui('MCQs + A-R', 'MCQ + A-R')}</button>
+              <button type="button" class="sb-mini-chip ${state.testBuilderFormat === 'full_subj' ? 'active' : ''}" data-sb-format="full_subj">${ui('Full + 2M/5M', 'पूर्ण + 2M/5M')}</button>
             </div>
           </div>
 
-          ${
-            state.targetLayerMode === 'progressive'
-              ? `
-            <div class="target-layer-grid">
-              <button type="button" class="target-layer-btn ${state.targetActiveLayer === 1 ? 'active' : ''}" data-target-layer="1">
-                <div class="tl-badge">L1 · ${ui('Easy / Foundation', 'आसान / नींव')}</div>
-                <div class="tl-title">${ui('Definitions & SI Units', 'परिभाषाएँ व SI मात्रक')}</div>
-                <div class="tl-sub">${ui('Direct NCERT recall & core basics', 'सीधे NCERT परिभाषा व मूल सूत्र')}</div>
-              </button>
-              <button type="button" class="target-layer-btn ${state.targetActiveLayer === 2 ? 'active' : ''}" data-target-layer="2">
-                <div class="tl-badge">L2 · ${ui('Moderate / Concept', 'मध्यम / अवधारणा')}</div>
-                <div class="tl-title">${ui('NCERT Line-by-Line', 'NCERT लाइन-दर-लाइन')}</div>
-                <div class="tl-sub">${ui('Conceptual & diagram understanding', 'अवधारणात्मक व चित्र आधारित प्रश्न')}</div>
-              </button>
-              <button type="button" class="target-layer-btn ${state.targetActiveLayer === 3 ? 'active' : ''}" data-target-layer="3">
-                <div class="tl-badge">L3 · ${ui('Board VVI / PYQ', 'बोर्ड VVI / PYQ')}</div>
-                <div class="tl-title">${ui('2011–2026 Repeated', '2011–2026 सर्वाधिक दोहराए')}</div>
-                <div class="tl-sub">${ui('High-frequency Bihar Board questions', 'बिहार बोर्ड में बार-बार पूछे प्रश्न')}</div>
-              </button>
-              <button type="button" class="target-layer-btn ${state.targetActiveLayer === 4 ? 'active' : ''}" data-target-layer="4">
-                <div class="tl-badge">L4 · ${ui('Hard / HOTS', 'कठिन / HOTS')}</div>
-                <div class="tl-title">${ui('Numericals & A-R', 'आंकिक व अभिकथन-कारण')}</div>
-                <div class="tl-sub">${ui('Multi-step HOTS & tricky exceptions', 'कठिन आंकिक व NCERT अपवाद')}</div>
-              </button>
+          <div class="sb-config-block">
+            <div class="sb-config-lbl">${ui('Grading Mode', 'मूल्यांकन मोड')}</div>
+            <div class="sb-chip-row">
+              <button type="button" class="sb-mini-chip ${state.testBuilderGrading === 'instant' ? 'active' : ''}" data-sb-grading="instant">⚡ ${ui('Instant Feedback', 'तुरंत उत्तर')}</button>
+              <button type="button" class="sb-mini-chip ${state.testBuilderGrading === 'exam' ? 'active' : ''}" data-sb-grading="exam">📋 ${ui('Exam Simulation', 'परीक्षा सिमुलेशन')}</button>
             </div>
-          `
-              : `
-            <div class="target-blend-panel">
-              <div class="target-slider-row">
-                <label>L1 ${ui('Easy', 'आसान')}</label>
-                <input type="range" min="0" max="100" step="5" value="${state.targetBlend.l1}" data-blend-layer="l1" />
-                <span>${state.targetBlend.l1}%</span>
-              </div>
-              <div class="target-slider-row">
-                <label>L2 ${ui('Moderate', 'मध्यम')}</label>
-                <input type="range" min="0" max="100" step="5" value="${state.targetBlend.l2}" data-blend-layer="l2" />
-                <span>${state.targetBlend.l2}%</span>
-              </div>
-              <div class="target-slider-row">
-                <label>L3 ${ui('Board VVI', 'बोर्ड VVI')}</label>
-                <input type="range" min="0" max="100" step="5" value="${state.targetBlend.l3}" data-blend-layer="l3" />
-                <span>${state.targetBlend.l3}%</span>
-              </div>
-              <div class="target-slider-row">
-                <label>L4 ${ui('Hard/HOTS', 'कठिन/HOTS')}</label>
-                <input type="range" min="0" max="100" step="5" value="${state.targetBlend.l4}" data-blend-layer="l4" />
-                <span>${state.targetBlend.l4}%</span>
-              </div>
-            </div>
-          `
-          }
+          </div>
 
-          <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;margin-top:10px;">
-            <div style="display:flex;align-items:center;gap:5px;flex-wrap:wrap;">
-              <span style="font-size:11.4px;font-weight:800;color:var(--muted);">${ui('Daily Target:', 'दैनिक लक्ष्य:')}</span>
-              ${[15, 25, 40, 60]
+          <div class="sb-config-block">
+            <div class="sb-config-lbl">${ui('Question Count', 'प्रश्नों की संख्या')}</div>
+            <div class="sb-chip-row">
+              ${[10, 20, 35, 50, 70]
                 .map(
                   (cnt) =>
-                    `<button type="button" class="btn btn-sm ${state.targetDailyGoal === cnt ? 'btn-primary' : ''}" data-target-goal="${cnt}" style="min-height:30px;padding:3px 9px;">${cnt} Q</button>`,
+                    `<button type="button" class="sb-mini-chip ${state.targetDailyGoal === cnt ? 'active' : ''}" data-target-goal="${cnt}">${cnt} Q</button>`,
                 )
                 .join('')}
             </div>
-            <button type="button" class="btn btn-primary btn-sm" id="btnLaunchLayeredTarget">🚀 ${ui(`Start ${state.targetDailyGoal}-Q Target`, `${state.targetDailyGoal}-प्रश्न टारगेट शुरू करें`)}</button>
           </div>
-        </section>
 
-        <div class="test-mode-grid test-mode-grid-2">
-          <button type="button" class="test-mode-card primary-mode" id="btnHubLaunchBoard">
-            <span class="test-mode-title">🎯 ${ui('Live Board Exam', 'लाइव बोर्ड परीक्षा')}</span>
-            <span class="test-mode-sub">${bp.totalMarks}M · 3h 15m · ${bp.mcqTotal}→${bp.mcqCap} MCQ · ${bp.shortTotal}→${bp.shortCap} (2M) · ${bp.longTotal}→${bp.longCap} (5M)</span>
-          </button>
-          <button type="button" class="test-mode-card" id="btnHubLaunchPractice">
-            <span class="test-mode-title">⚡ ${ui('Question Practice', 'प्रश्न अभ्यास')}</span>
-            <span class="test-mode-sub">${ui('Instant answer key & explanation for selected scope', 'चयनित अध्यायों का तुरंत उत्तर व व्याख्या अभ्यास')}</span>
-          </button>
+          <div class="sb-config-block">
+            <div class="sb-config-lbl">${ui('Timer', 'समय सीमा')}</div>
+            <div class="sb-chip-row">
+              <button type="button" class="sb-mini-chip ${state.testBuilderTimer === 'auto' ? 'active' : ''}" data-sb-timer="auto">${ui('Auto Pace', 'ऑटो')}</button>
+              <button type="button" class="sb-mini-chip ${state.testBuilderTimer === 'custom_15' ? 'active' : ''}" data-sb-timer="custom_15">15m</button>
+              <button type="button" class="sb-mini-chip ${state.testBuilderTimer === 'custom_30' ? 'active' : ''}" data-sb-timer="custom_30">30m</button>
+              <button type="button" class="sb-mini-chip ${state.testBuilderTimer === 'custom_60' ? 'active' : ''}" data-sb-timer="custom_60">60m</button>
+              <button type="button" class="sb-mini-chip ${state.testBuilderTimer === 'untimed' ? 'active' : ''}" data-sb-timer="untimed">∞ ${ui('Untimed', 'असीमित')}</button>
+            </div>
+          </div>
         </div>
+
+        <div class="sb-launch-footer">
+          <span class="sb-unseen-badge">✨ ${liveUnseenCount} ${ui('unseen questions ready', 'नए प्रश्न तैयार')}</span>
+          <button type="button" class="btn btn-primary sb-start-cta" id="btnLaunchLayeredTarget">🚀 ${ui('Start Custom Test', 'कस्टम टेस्ट शुरू करें')}</button>
+        </div>
+      </section>
+
+      <!-- Clean Live Board Exam & Official Series Quick Cards -->
+      <div class="test-mode-grid test-mode-grid-2" style="margin-top:10px;">
+        <button type="button" class="test-mode-card primary-mode" id="btnHubLaunchBoard">
+          <div style="display:flex;align-items:center;justify-content:space-between;gap:6px;width:100%;">
+            <span class="test-mode-title">🎯 ${ui(`Live ${bp.totalMarks}M Board Exam`, `लाइव ${bp.totalMarks}M बोर्ड परीक्षा`)}</span>
+            ${subBestPct !== null ? `<span class="best-score-badge">🏆 ${subBestPct}%</span>` : ''}
+          </div>
+          <span class="test-mode-sub">3h 15m · ${bp.mcqTotal}→${bp.mcqCap} MCQ · ${bp.shortTotal}→${bp.shortCap} (2M) · ${bp.longTotal}→${bp.longCap} (5M)</span>
+        </button>
+        <button type="button" class="test-mode-card" data-test-hub-panel="series">
+          <span class="test-mode-title">📚 ${ui('2018–2027 Official Papers', '2018–2027 मॉडल व बोर्ड पेपर')}</span>
+          <span class="test-mode-sub">${subCatalog.length} ${ui('BSEB Setup, Model & Sent-Up Sets', 'सेटअप, मॉडल व सेंट-अप सेट्स')} →</span>
+        </button>
       </div>
       `
           : `
@@ -9024,6 +9393,11 @@ function renderSettingsModalHtml(): string {
       ? enabledNames.join(', ')
       : `${enabledNames.length} ${ui('Subjects Active', 'सक्रिय विषय')} (${enabledNames.slice(0, 2).join(', ')}…)`;
 
+  const selectedTier = state.aiModelTier || s.aiModelTier || 'lite';
+  const tierSizeMb = selectedTier === 'standard' ? 350 : 180;
+  const tierShortLabel = selectedTier === 'standard' ? ui('Standard (~350 MB)', 'स्टैंडर्ड (~350 MB)') : ui('Ultra-Fast Lite (~180 MB)', 'अल्ट्रा-फ़ास्ट लाइट (~180 MB)');
+  const shieldActiveNow = s.focusShieldEnabled || (s.focusShieldAutoTimer && state.focusTimer.running);
+
   return `
     <div class="modal-backdrop ${state.settingsModalOpen ? 'open' : ''}" id="settingsModalBackdrop">
       <div class="settings-modal settings-compact" role="dialog" aria-label="${ui('Settings', 'सेटिंग्स')}">
@@ -9034,31 +9408,24 @@ function renderSettingsModalHtml(): string {
 
         ${state.settingsToastText ? `<div class="settings-toast">${esc(state.settingsToastText)}</div>` : ''}
 
-        <!-- 0. Student Profile Name -->
+        <!-- 0. Quick Shortcuts: Dedicated Student Profile + Onboarding Wizard -->
         <div class="settings-card">
-          <div class="settings-card-head">
-            <h3>${ui('Student Profile Name', 'विद्यार्थी का नाम')}</h3>
-          </div>
-          <div style="display:flex;gap:8px;align-items:center;">
-            <input
-              type="text"
-              id="inputSettingsStudentName"
-              maxlength="48"
-              value="${esc(state.settings.studentName)}"
-              placeholder="${ui('Enter your name (e.g., Tanveer)', 'अपना नाम लिखें (जैसे: Tanveer)')}"
-              style="flex:1;min-height:40px;padding:8px 11px;border-radius:9px;border:1px solid var(--border);background:var(--bg);color:var(--ink);font:inherit;font-size:13.2px;"
-            />
-            <button type="button" class="btn btn-primary btn-sm" id="btnSaveStudentName" style="min-height:40px;white-space:nowrap;">${ui('Save', 'सहेजें')}</button>
-          </div>
-          <div style="margin-top:8px;display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;">
-            <span style="font-size:11.4px;color:var(--muted);">
-              ${ui('Daily Target:', 'दैनिक लक्ष्य:')} <strong>${state.targetPlan.questionsGoal} Q/day · 🔀 ${ui('Auto-Shuffle', 'ऑटो-शफ़ल')}</strong>
-            </span>
-            <button type="button" class="btn btn-sm" id="btnRelaunchOnboardingWizard">✨ ${ui('Onboarding Wizard', 'सेटअप विज़ार्ड')}</button>
+          <div style="display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;">
+            <div style="display:flex;align-items:center;gap:10px;min-width:0;flex:1;">
+              ${renderStudentAvatarSvg(s.studentAvatar || 'scholar', 'sm')}
+              <div style="min-width:0;">
+                <div style="font-size:13.2px;font-weight:900;color:var(--ink);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${esc(getDisplayStudentName())}</div>
+                <div style="font-size:11.2px;color:var(--muted);">${ui('Target', 'लक्ष्य')} ${s.targetBoardScore || 90}%+ · ${state.targetPlan.questionsGoal} Q/day</div>
+              </div>
+            </div>
+            <div style="display:flex;gap:6px;flex-wrap:wrap;">
+              <button type="button" class="btn btn-primary btn-sm" id="btnSettingsOpenProfile">👤 ${ui('Edit Profile', 'प्रोफ़ाइल बदलें')}</button>
+              <button type="button" class="btn btn-sm" id="btnRelaunchOnboardingWizard">✨ ${ui('Setup Wizard', 'सेटअप विज़ार्ड')}</button>
+            </div>
           </div>
         </div>
 
-        <!-- 0B. Daily Target Setup Wizard (Moved cleanly into Settings with Auto-Shuffle Subject) -->
+        <!-- 0B. Daily Target Setup Wizard -->
         <div class="settings-card">
           <div class="settings-card-head">
             <h3>🎯 ${ui('Daily Target Setup Wizard', 'दैनिक लक्ष्य सेटअप विज़ार्ड')}</h3>
@@ -9140,7 +9507,7 @@ function renderSettingsModalHtml(): string {
           </div>
         </div>
 
-        <!-- 2. Active Subjects & Study Medium (Clean Dropdown Selectors) -->
+        <!-- 2. Active Subjects & Study Medium -->
         <div class="settings-card">
           <div class="settings-card-head">
             <h3>${ui('Active Subjects & Study Medium', 'सक्रिय विषय एवं अध्ययन माध्यम')}</h3>
@@ -9198,11 +9565,11 @@ function renderSettingsModalHtml(): string {
                 s.subjectiveEvaluator === 'small_ai'
                   ? ui(
                       state.aiModelState === 'SMALL_MODEL_ACTIVE'
-                        ? 'Small On-Device AI Model (~350 MB)'
-                        : 'Small On-Device AI (Fallback: Rubric)',
+                        ? `On-Device AI (${tierShortLabel})`
+                        : 'On-Device AI (Fallback: Rubric)',
                       state.aiModelState === 'SMALL_MODEL_ACTIVE'
-                        ? 'स्मॉल ऑन-डिवाइस AI मॉडल (~350 MB)'
-                        : 'स्मॉल ऑन-डिवाइस AI (फ़ॉलबैक: रुब्रिक)',
+                        ? `ऑन-डिवाइस AI (${tierShortLabel})`
+                        : 'ऑन-डिवाइस AI (फ़ॉलबैक: रुब्रिक)',
                     )
                   : ui('NCERT Rubric (0 MB)', 'NCERT रुब्रिक (0 MB)'),
               )}</span>
@@ -9221,11 +9588,11 @@ function renderSettingsModalHtml(): string {
                   </button>
                   <button type="button" class="dd-choice-row ${s.subjectiveEvaluator === 'small_ai' ? 'active' : ''}" data-def-evaluator="small_ai">
                     <span style="text-align:left;">
-                      ${ui('Small On-Device AI Model (~350 MB)', 'स्मॉल ऑन-डिवाइस AI मॉडल (~350 MB)')}
+                      ${ui('On-Device AI Model (~180–350 MB)', 'ऑन-डिवाइस AI मॉडल (~180–350 MB)')}
                       <span class="settings-eval-meta">${
                         state.aiModelState === 'SMALL_MODEL_ACTIVE'
                           ? ui('Active · Deep semantic feedback + rubric scoring', 'सक्रिय · गहरा AI मूल्यांकन + रुब्रिक अंकन')
-                          : ui('Download model below to enable (auto-falls back to Rubric)', 'नीचे मॉडल डाउनलोड करें (तब तक रुब्रिक सक्रिय)')
+                          : ui('Download Lite or Standard model below (auto-falls back to Rubric)', 'नीचे लाइट या स्टैंडर्ड मॉडल डाउनलोड करें (तब तक रुब्रिक सक्रिय)')
                       }</span>
                     </span>
                     <span>${s.subjectiveEvaluator === 'small_ai' ? '✓' : ''}</span>
@@ -9235,10 +9602,10 @@ function renderSettingsModalHtml(): string {
           }
         </div>
 
-        <!-- 2B. Compact Offline AI Tutor & Floating Window (Zero Base APK Bloat) -->
+        <!-- 2B. Compact Offline AI Tutor & Model Tier Downloader -->
         <div class="settings-card">
           <div class="settings-card-head">
-            <h3>🧠 ${ui('Offline AI Tutor & Floating Window', 'ऑफ़लाइन AI ट्यूटर व फ़्लोटिंग विंडो')}</h3>
+            <h3>🧠 ${ui('Offline AI Tutor & Model Tier', 'ऑफ़लाइन AI ट्यूटर व मॉडल चयन')}</h3>
             <span class="ai-model-status-pill ${state.aiModelState === 'SMALL_MODEL_ACTIVE' ? 'active' : ''}">${esc(state.aiModelStatusLabel)}</span>
           </div>
           <label class="settings-toggle-row" for="switchSettingsFloatingAi">
@@ -9251,19 +9618,30 @@ function renderSettingsModalHtml(): string {
               <span class="toggle-slider"></span>
             </span>
           </label>
-          <div class="ai-model-desc">
-            ${ui(
-              'Instant offline NCERT Aasan Bhasha simplifier works immediately (0 MB). Optional ~350 MB quantized small model (Qwen2.5-0.5B-Instruct) downloads on demand into filesDir/ai_models/ with pause/delete support.',
-              'तुरंत काम करने वाला ऑफ़लाइन NCERT आसान भाषा सिम्प्लिफ़ायर अभी सक्रिय है (0 MB)। वैकल्पिक ~350 MB छोटा AI मॉडल ज़रूरत पर filesDir/ai_models/ में डाउनलोड होता है (पॉज़/डिलीट सुविधा सहित)।',
-            )}
+
+          <div class="ai-tier-grid" role="radiogroup" aria-label="${ui('Select Offline AI Model Tier', 'ऑफ़लाइन AI मॉडल चुनें')}">
+            <button type="button" class="ai-tier-card ${selectedTier === 'lite' ? 'active' : ''}" data-ai-tier="lite" ${state.aiModelState === 'DOWNLOADING' ? 'disabled' : ''}>
+              <div class="ai-tier-head">
+                <span class="ai-tier-title">⚡ ${ui('Ultra-Fast Lite', 'अल्ट्रा-फ़ास्ट लाइट')}</span>
+                <span class="ai-tier-rec">${ui('Recommended', 'अनुशंसित')}</span>
+              </div>
+              <div class="ai-tier-meta">~180 MB · Q4 Quantized · ${ui('Instant explanations', 'तुरंत आसान व्याख्या')}</div>
+            </button>
+            <button type="button" class="ai-tier-card ${selectedTier === 'standard' ? 'active' : ''}" data-ai-tier="standard" ${state.aiModelState === 'DOWNLOADING' ? 'disabled' : ''}>
+              <div class="ai-tier-head">
+                <span class="ai-tier-title">🧠 ${ui('Standard AI', 'स्टैंडर्ड AI')}</span>
+              </div>
+              <div class="ai-tier-meta">~350 MB · Q8 Precision · ${ui('Deeper derivations', 'गहन उत्तर व व्युत्पत्ति')}</div>
+            </button>
           </div>
+
           ${
             state.aiModelState === 'DOWNLOADING' || state.aiModelState === 'PAUSED'
               ? `<div class="ai-model-progress-track">
                    <div class="ai-model-progress-fill" style="width:${Math.min(100, Math.max(4, state.aiModelProgress))}%;"></div>
                  </div>
-                 <div style="font-size:11px;font-weight:700;color:var(--brand);margin-bottom:8px;">
-                   ${state.aiModelState === 'PAUSED' ? ui('Paused', 'रुका हुआ') : ui('Downloading', 'डाउनलोड हो रहा है')} · ${state.aiModelProgress}% (${state.aiModelDownloadedMb} / ${state.aiModelTotalMb} MB)
+                 <div style="font-size:11.2px;font-weight:700;color:var(--brand);margin-bottom:8px;">
+                   ${state.aiModelState === 'PAUSED' ? ui('Paused', 'रुका हुआ') : ui('Downloading', 'डाउनलोड हो रहा है')} · ${state.aiModelProgress}% (${state.aiModelDownloadedMb} / ${state.aiModelTotalMb || tierSizeMb} MB)
                  </div>`
               : ''
           }
@@ -9273,12 +9651,12 @@ function renderSettingsModalHtml(): string {
                 ? `<button type="button" class="btn btn-sm" id="btnAiModelPause">⏸ ${ui('Pause', 'रोकें')}</button>
                    <button type="button" class="btn btn-sm settings-danger-btn" id="btnAiModelRemove">🗑 ${ui('Cancel / Remove', 'रद्द करें')}</button>`
                 : state.aiModelState === 'PAUSED'
-                  ? `<button type="button" class="btn btn-primary btn-sm" id="btnAiModelDownload">▶ ${ui('Resume (~350 MB)', 'जारी रखें')}</button>
+                  ? `<button type="button" class="btn btn-primary btn-sm" id="btnAiModelDownload">▶ ${ui(`Resume (~${tierSizeMb} MB)`, `जारी रखें (~${tierSizeMb} MB)`)}</button>
                      <button type="button" class="btn btn-sm settings-danger-btn" id="btnAiModelRemove">🗑 ${ui('Remove', 'हटाएं')}</button>`
                   : state.aiModelState === 'SMALL_MODEL_ACTIVE'
                     ? `<button type="button" class="btn btn-ok btn-sm" id="btnSettingsLaunchFloatingAi">🤖 ${ui('Open AI Tutor', 'AI ट्यूटर खोलें')}</button>
-                       <button type="button" class="btn btn-sm settings-danger-btn" id="btnAiModelRemove">🗑 ${ui('Remove (~350 MB)', 'मॉडल हटाएं')}</button>`
-                    : `<button type="button" class="btn btn-primary btn-sm" style="grid-column:1/-1;" id="btnAiModelDownload">⬇️ ${ui('Download Small AI Model (~350 MB)', 'छोटा AI मॉडल डाउनलोड करें (~350 MB)')}</button>`
+                       <button type="button" class="btn btn-sm settings-danger-btn" id="btnAiModelRemove">🗑 ${ui(`Remove (~${state.aiModelTotalMb || tierSizeMb} MB)`, 'मॉडल हटाएं')}</button>`
+                    : `<button type="button" class="btn btn-primary btn-sm" style="grid-column:1/-1;" id="btnAiModelDownload">⬇️ ${ui(`Download ${tierShortLabel}`, `${tierShortLabel} डाउनलोड करें`)}</button>`
             }
             ${
               state.aiModelState !== 'SMALL_MODEL_ACTIVE'
@@ -9288,10 +9666,86 @@ function renderSettingsModalHtml(): string {
           </div>
         </div>
 
+        <!-- 2C. Focus Shield (Block Instagram Reels & YouTube Shorts + Android Quick Tile & Countdown Widget) -->
+        <div class="settings-card focus-shield-card">
+          <div class="settings-card-head">
+            <h3>🛡️ ${ui('Focus Shield (Block Insta Reels & YT Shorts)', 'फ़ोकस शील्ड (इंस्टा रील्स व YT शॉर्ट्स ब्लॉकर)')}</h3>
+            <span class="ai-model-status-pill ${shieldActiveNow ? 'active' : ''}">
+              ${shieldActiveNow ? ui('Active', 'सक्रिय') : ui('Off', 'बंद')}
+            </span>
+          </div>
+
+          <label class="settings-toggle-row" for="switchFocusShieldMaster">
+            <div class="settings-toggle-text">
+              <span class="settings-toggle-title">${ui('Master Focus Shield', 'मास्टर फ़ोकस शील्ड')}</span>
+              <span class="settings-toggle-sub">${ui('Instantly blocks short-form distraction feeds while keeping your study apps smooth.', 'शॉर्ट वीडियो भटकाव रोकता है जबकि पढ़ाई के वीडियो व नोट्स सामान्य चलते हैं।')}</span>
+            </div>
+            <span class="toggle-switch">
+              <input type="checkbox" id="switchFocusShieldMaster" ${s.focusShieldEnabled ? 'checked' : ''} />
+              <span class="toggle-slider"></span>
+            </span>
+          </label>
+
+          <label class="settings-toggle-row" for="switchFocusShieldInsta">
+            <div class="settings-toggle-text">
+              <span class="settings-toggle-title">📵 ${ui('Block Instagram Reels', 'Instagram Reels ब्लॉक करें')}</span>
+              <span class="settings-toggle-sub">${ui('Auto-exits Reels feed when scrolling is detected.', 'रील्स फ़ीड खुलते ही तुरंत बाहर निकालता है।')}</span>
+            </div>
+            <span class="toggle-switch">
+              <input type="checkbox" id="switchFocusShieldInsta" ${s.focusShieldBlockInstaReels ? 'checked' : ''} />
+              <span class="toggle-slider"></span>
+            </span>
+          </label>
+
+          <label class="settings-toggle-row" for="switchFocusShieldYt">
+            <div class="settings-toggle-text">
+              <span class="settings-toggle-title">▶️ ${ui('Block YouTube Shorts Only', 'केवल YouTube Shorts ब्लॉक करें')}</span>
+              <span class="settings-toggle-sub">${ui('Strictly blocks Shorts shelf/player — regular YouTube study lectures remain 100% accessible.', 'केवल Shorts रोकता है — सामान्य YouTube पढ़ाई के वीडियो 100% चलते रहेंगे।')}</span>
+            </div>
+            <span class="toggle-switch">
+              <input type="checkbox" id="switchFocusShieldYt" ${s.focusShieldBlockYtShorts ? 'checked' : ''} />
+              <span class="toggle-slider"></span>
+            </span>
+          </label>
+
+          <label class="settings-toggle-row" for="switchFocusShieldAutoTimer">
+            <div class="settings-toggle-text">
+              <span class="settings-toggle-title">⏱ ${ui('Auto-Enable During Focus Timer', 'फ़ोकस टाइमर के दौरान स्वतः चालू')}</span>
+              <span class="settings-toggle-sub">${ui('Turns on Focus Shield automatically whenever a chapter Focus Session runs.', 'अध्याय फ़ोकस टाइमर चलते ही शील्ड अपने आप सक्रिय हो जाएगी।')}</span>
+            </div>
+            <span class="toggle-switch">
+              <input type="checkbox" id="switchFocusShieldAutoTimer" ${s.focusShieldAutoTimer ? 'checked' : ''} />
+              <span class="toggle-slider"></span>
+            </span>
+          </label>
+
+          <div class="focus-shield-guide">
+            <div class="focus-shield-guide-line">
+              <span>${
+                state.focusShieldAccessibilityActive
+                  ? `✅ ${ui('Android Accessibility Service Connected', 'Android एक्सेसिबिलिटी सेवा सक्रिय है')}`
+                  : `🔐 ${ui('Android Accessibility permission needed for system-wide blocking', 'सिस्टम-वाइड ब्लॉकिंग के लिए Android एक्सेसिबिलिटी अनुमति ज़रूरी है')}`
+              }</span>
+              ${state.focusShieldBlockedCount > 0 ? `<span class="tabular-nums">· ${state.focusShieldBlockedCount} ${ui('blocked', 'रोके गए')}</span>` : ''}
+            </div>
+            <div class="focus-shield-tile-tip">
+              🎛️ ${ui(
+                'Quick Control Panel Tile: Pull down your Android notification shade → Edit Tiles → drag “BSEB Focus Shield” for 1-tap toggle anytime.',
+                'क्विक कंट्रोल पैनल टाइल: Android नोटिफ़िकेशन पैनल नीचे खींचें → Edit Tiles → “BSEB Focus Shield” जोड़ें और 1-टैप में चालू/बंद करें।',
+              )}
+            </div>
+          </div>
+
+          <div class="settings-grid-2" style="margin-top:8px;">
+            <button type="button" class="btn btn-primary btn-sm" id="btnSettingsEnableFocusShieldPerm">🔐 ${ui('Enable Accessibility', 'एक्सेसिबिलिटी सेटअप')}</button>
+            <button type="button" class="btn btn-sm" id="btnSettingsPinWidget">📌 ${ui('Add Home Widget', 'होम स्क्रीन विजेट जोड़ें')}</button>
+          </div>
+        </div>
+
         <!-- 3. Backup, Restore & Storage -->
         <div class="settings-card">
           <div class="settings-card-head">
-            <h3>🛡️ ${ui('Backup, Restore & Storage', 'बैकअप, रिस्टोर व स्टोरेज')}</h3>
+            <h3>💾 ${ui('Backup, Restore & Storage', 'बैकअप, रिस्टोर व स्टोरेज')}</h3>
           </div>
           <input type="file" id="hiddenWebRestoreInput" accept=".json,application/json" style="display:none;" />
           <div class="settings-grid-2">
@@ -9365,6 +9819,233 @@ function renderSettingsModalHtml(): string {
   `;
 }
 
+function openStudentProfileModal(): void {
+  const bridge = getNativeBridge();
+  if (bridge && typeof bridge.openStudentProfile === 'function') {
+    try {
+      bridge.openStudentProfile();
+      return;
+    } catch {
+      // fall through to web profile modal
+    }
+  }
+  state.profileDraft = {
+    studentName: state.settings.studentName || 'Tanveer',
+    studentAvatar: state.settings.studentAvatar || 'scholar',
+    targetBoardScore: state.settings.targetBoardScore || 90,
+    studyMedium: state.settings.studyMedium,
+    enabledSubjects: [...state.settings.enabledSubjects],
+    dailyTargetGoal: state.settings.dailyTargetGoal || 25,
+  };
+  state.profileToastText = '';
+  state.navDrawerOpen = false;
+  state.settingsModalOpen = false;
+  state.profileModalOpen = true;
+  renderApp();
+}
+
+function renderStudentProfileModalHtml(): string {
+  if (!state.profileModalOpen) return '';
+  const d = state.profileDraft;
+  const isEn = state.settings.studyMedium === 'en';
+  const kpi = computeDashboardStats();
+  const chProg = getOverallChapterCompletionProgress();
+  const streak = Math.max(1, kpi.streak || 1);
+  const testsTaken = (state.analytics.history || []).length;
+  const avgAccuracy = Math.round(kpi.avgAccuracy || 0);
+  const totalFocusMins = Object.values(state.focusStore.byChapter || {}).reduce((acc, v) => acc + (v.totalMinutes || 0), 0);
+
+  const badges: Array<{ icon: string; title: string; sub: string; unlocked: boolean }> = [
+    {
+      icon: '🔥',
+      title: ui(`${streak}-Day Streak`, `${streak}-दिन स्ट्रीक`),
+      sub: streak >= 7 ? ui('Consistency Star', 'निरंतरता सितारा') : ui('Keep studying daily', 'रोज़ अभ्यास जारी रखें'),
+      unlocked: streak >= 1,
+    },
+    {
+      icon: '📖',
+      title: ui(`${chProg.completed} Chapters`, `${chProg.completed} अध्याय पूर्ण`),
+      sub: `${chProg.pct}% ${ui('Syllabus', 'पाठ्यक्रम')}`,
+      unlocked: chProg.completed >= 1,
+    },
+    {
+      icon: '📝',
+      title: ui(`${testsTaken} Tests`, `${testsTaken} टेस्ट दिए`),
+      sub: avgAccuracy > 0 ? `${avgAccuracy}% ${ui('Avg', 'औसत')}` : ui('Start 1st mock', 'पहला मॉक दें'),
+      unlocked: testsTaken >= 1,
+    },
+    {
+      icon: '🎯',
+      title: ui(`${d.targetBoardScore}%+ Goal`, `${d.targetBoardScore}%+ लक्ष्य`),
+      sub: totalFocusMins > 0 ? `${totalFocusMins}m ${ui('focused', 'फ़ोकस')}` : ui('BSEB 2027 Topper', 'BSEB 2027 टॉपर'),
+      unlocked: true,
+    },
+  ];
+
+  const scoreChoices = [
+    { val: 75, label: '75%+', tag: ui('First Div.', 'प्रथम श्रेणी') },
+    { val: 85, label: '85%+', tag: ui('Distinction', 'डिस्टिंक्शन') },
+    { val: 90, label: '90%+', tag: ui('State Topper', 'स्टेट टॉपर') },
+    { val: 95, label: '95%+', tag: ui('Rank 1 Aim', 'रैंक 1 लक्ष्य') },
+  ];
+  const goalChoices = [15, 25, 40, 60];
+
+  const subjectChoices = [
+    { id: 'biology', label: ui('🧬 Biology', '🧬 जीव विज्ञान') },
+    { id: 'physics', label: ui('⚡ Physics', '⚡ भौतिकी') },
+    { id: 'chemistry', label: ui('🧪 Chemistry', '🧪 रसायन') },
+    { id: 'mathematics', label: ui('📐 Maths', '📐 गणित') },
+    { id: 'english', label: ui('📘 English', '📘 अंग्रेज़ी') },
+    { id: 'hindi', label: ui('📙 Hindi', '📙 हिंदी') },
+    { id: 'urdu', label: ui('📗 Urdu', '📗 उर्दू') },
+  ];
+
+  return `
+    <div class="modal-backdrop open no-print" id="studentProfileBackdrop">
+      <div class="settings-modal profile-modal" role="dialog" aria-modal="true" aria-label="${ui('Student Profile', 'विद्यार्थी प्रोफ़ाइल')}">
+        <div class="modal-head" style="margin-bottom:8px;">
+          <div class="modal-title">👤 ${ui('Student Profile', 'विद्यार्थी प्रोफ़ाइल')}</div>
+          <button type="button" class="modal-close" id="btnCloseStudentProfile" aria-label="${ui('Close', 'बंद करें')}">✕</button>
+        </div>
+
+        ${state.profileToastText ? `<div class="settings-toast">${esc(state.profileToastText)}</div>` : ''}
+
+        <!-- Profile Hero + Lifetime Streak Summary -->
+        <div class="profile-hero-card">
+          <div class="profile-hero-top">
+            ${renderStudentAvatarSvg(d.studentAvatar || 'scholar')}
+            <div style="min-width:0;flex:1;">
+              <div class="profile-hero-name">${esc(d.studentName.trim() || 'Tanveer')}</div>
+              <div class="profile-hero-meta">
+                BSEB Class 12 (2027) · ${d.studyMedium === 'en' ? 'English Medium' : 'हिंदी माध्यम'} · 🎯 ${d.targetBoardScore}%+
+              </div>
+              <div class="profile-hero-stats tabular-nums">
+                <span>🔥 ${streak}d ${ui('Streak', 'स्ट्रीक')}</span>
+                <span>·</span>
+                <span>📖 ${chProg.completed}/${chProg.total} Ch</span>
+                <span>·</span>
+                <span>📝 ${testsTaken} ${ui('Tests', 'टेस्ट')}</span>
+              </div>
+            </div>
+          </div>
+
+          <div class="profile-badges-grid">
+            ${badges
+              .map(
+                (b) => `
+                  <div class="profile-badge-tile ${b.unlocked ? 'unlocked' : 'locked'}">
+                    <span class="profile-badge-ico">${b.icon}</span>
+                    <div class="profile-badge-title">${esc(b.title)}</div>
+                    <div class="profile-badge-sub">${esc(b.sub)}</div>
+                  </div>
+                `,
+              )
+              .join('')}
+          </div>
+        </div>
+
+        <!-- Edit Name & Avatar -->
+        <div class="settings-card">
+          <div class="settings-card-head">
+            <h3>✏️ ${ui('Name & Study Avatar', 'नाम व स्टडी अवतार')}</h3>
+          </div>
+          <input
+            type="text"
+            id="inputProfileStudentName"
+            maxlength="48"
+            value="${esc(d.studentName)}"
+            placeholder="${ui('Enter your name (e.g., Tanveer)', 'अपना नाम लिखें (जैसे: Tanveer)')}"
+            style="width:100%;min-height:42px;padding:8px 12px;border-radius:10px;border:1.5px solid var(--border);background:var(--bg);color:var(--ink);font:inherit;font-size:14px;font-weight:700;margin-bottom:10px;"
+          />
+          <div class="avatar-picker-grid" role="radiogroup" aria-label="${ui('Choose Avatar', 'अवतार चुनें')}">
+            ${STUDENT_AVATARS.map((av) => {
+              const on = (d.studentAvatar || 'scholar') === av.id;
+              return `
+                <button type="button" class="avatar-picker-btn ${on ? 'active' : ''}" data-profile-avatar="${av.id}" aria-pressed="${on ? 'true' : 'false'}">
+                  ${renderStudentAvatarSvg(av.id, 'sm')}
+                  <span class="avatar-picker-label">${esc(isEn ? av.labelEn : av.labelHi)}</span>
+                </button>
+              `;
+            }).join('')}
+          </div>
+        </div>
+
+        <!-- Target Board Score & Study Medium -->
+        <div class="settings-card">
+          <div class="settings-card-head">
+            <h3>🏆 ${ui('Target Board Score (BSEB 2027)', 'बोर्ड परीक्षा लक्ष्य (BSEB 2027)')}</h3>
+          </div>
+          <div class="profile-score-grid">
+            ${scoreChoices
+              .map(
+                (sc) => `
+                  <button type="button" class="profile-choice-btn ${d.targetBoardScore === sc.val ? 'active' : ''}" data-profile-score="${sc.val}">
+                    <span class="profile-choice-main tabular-nums">${sc.label}</span>
+                    <span class="profile-choice-sub">${esc(sc.tag)}</span>
+                  </button>
+                `,
+              )
+              .join('')}
+          </div>
+
+          <div class="settings-card-head" style="margin-top:12px;">
+            <h3>🌐 ${ui('Study Medium', 'अध्ययन माध्यम')}</h3>
+          </div>
+          <div class="settings-grid-2">
+            <button type="button" class="profile-choice-btn ${d.studyMedium === 'hi' ? 'active' : ''}" data-profile-medium="hi">
+              <span class="profile-choice-main">हिंदी माध्यम</span>
+              <span class="profile-choice-sub">BSEB Hindi</span>
+            </button>
+            <button type="button" class="profile-choice-btn ${d.studyMedium === 'en' ? 'active' : ''}" data-profile-medium="en">
+              <span class="profile-choice-main">English Medium</span>
+              <span class="profile-choice-sub">NCERT English</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- Active Subjects & Daily Goal -->
+        <div class="settings-card">
+          <div class="settings-card-head">
+            <h3>📚 ${ui('Active Subjects', 'सक्रिय विषय')}</h3>
+            <span class="settings-inline-status">${d.enabledSubjects.length} ${ui('selected', 'चयनित')}</span>
+          </div>
+          <div class="profile-subject-grid">
+            ${subjectChoices
+              .map((sc) => {
+                const active = d.enabledSubjects.includes(sc.id);
+                return `<button type="button" class="profile-sub-chip ${active ? 'active' : ''}" data-profile-sub="${sc.id}">${active ? '✓ ' : ''}${esc(sc.label)}</button>`;
+              })
+              .join('')}
+          </div>
+
+          <div class="settings-card-head" style="margin-top:12px;">
+            <h3>🎯 ${ui('Daily Study Goal', 'दैनिक अभ्यास लक्ष्य')}</h3>
+          </div>
+          <div class="scale-seg-4" role="radiogroup" aria-label="${ui('Daily Questions Goal', 'दैनिक प्रश्न लक्ष्य')}">
+            ${goalChoices
+              .map(
+                (g) =>
+                  `<button type="button" class="scale-seg-btn ${d.dailyTargetGoal === g ? 'active' : ''}" data-profile-goal="${g}">${g} Qs</button>`,
+              )
+              .join('')}
+          </div>
+        </div>
+
+        <!-- Home Screen Countdown Widget & Save Actions -->
+        <div class="settings-card">
+          <div class="settings-grid-2">
+            <button type="button" class="btn btn-sm" id="btnProfilePinWidget">📌 ${ui('Add Countdown Widget', 'काउंटडाउन विजेट जोड़ें')}</button>
+            <button type="button" class="btn btn-sm" id="btnProfileOpenSettings">⚙ ${ui('App Settings', 'ऐप सेटिंग्स')}</button>
+          </div>
+          <button type="button" class="btn btn-primary" id="btnSaveStudentProfile" style="width:100%;margin-top:8px;min-height:44px;font-weight:800;">
+            ✓ ${ui('Save Student Profile', 'विद्यार्थी प्रोफ़ाइल सहेजें')}
+          </button>
+        </div>
+      </div>
+    </div>
+  `;
+}
+
 function renderPrintStudioModalHtml(): string {
   const p = state.print;
   const isLand = p.orientation === 'landscape';
@@ -9386,6 +10067,17 @@ function renderPrintStudioModalHtml(): string {
   const boardVviChecked = Boolean(p.includeVvi || p.includeShortPyqs || p.includeLongPyqs);
   const mcqsChecked = Boolean(p.includeObjectivePyqs);
   const includeAnswerKeyAtEnd = !p.hideAnswers;
+  const activeUnitIdsForSub = new Set((subSummary?.units || []).map((u) => u.id));
+  const validCheckedUnitsCount = Array.from(checkedUnits).filter((id) => activeUnitIdsForSub.has(id)).length;
+  const selectedSectionsCount = [
+    p.includeTheory,
+    p.includeTables,
+    p.includeDiagrams,
+    p.includeSolvedExamples,
+    boardVviChecked,
+    mcqsChecked,
+  ].filter(Boolean).length;
+  const exportDisabled = selectedSectionsCount === 0 || (scopeMode === 'units' && validCheckedUnitsCount === 0);
 
   // Calculate custom chapter/topic summary
   const customChCount =
@@ -9457,7 +10149,10 @@ function renderPrintStudioModalHtml(): string {
           </div>
 
           <div class="studio-group">
-            <div class="studio-lbl"><span>2. ${ui('Required Sections Checklist', 'PDF में शामिल करने वाले भाग')}</span></div>
+            <div class="studio-lbl">
+              <span>2. ${ui('Required Sections Checklist', 'PDF में शामिल करने वाले भाग')}</span>
+              <span class="pdf-sec-count-badge">${selectedSectionsCount}/6</span>
+            </div>
             <div class="pdf-section-checklist">
               <label class="pdf-check-card ${p.includeTheory ? 'checked' : ''}">
                 <input type="checkbox" id="chkPdfTheory" ${p.includeTheory ? 'checked' : ''} />
@@ -9492,6 +10187,11 @@ function renderPrintStudioModalHtml(): string {
                   : ''
               }
             </div>
+            ${
+              selectedSectionsCount === 0
+                ? `<div class="pdf-validation-hint">${ui('Select at least 1 section above to build your A4 PDF.', 'A4 PDF बनाने के लिए ऊपर से कम से कम 1 भाग चुनें।')}</div>`
+                : ''
+            }
           </div>
 
           <div class="studio-group" style="margin-bottom:0;">
@@ -9514,8 +10214,8 @@ function renderPrintStudioModalHtml(): string {
         </div>
 
         <div class="pdf-builder-footer">
-          <button type="button" class="btn btn-primary" id="btnModalExportPdf">📥 ${ui('Generate & Download A4 PDF', 'A4 PDF बनाएँ व डाउनलोड करें')}</button>
-          <button type="button" class="btn btn-ok" id="btnModalSharePdf">📤 ${ui('Share PDF', 'PDF शेयर करें')}</button>
+          <button type="button" class="btn btn-primary" id="btnModalExportPdf" ${exportDisabled ? 'disabled' : ''}>📥 ${ui('Generate & Download A4 PDF', 'A4 PDF बनाएँ व डाउनलोड करें')}</button>
+          <button type="button" class="btn btn-ok" id="btnModalSharePdf" ${exportDisabled ? 'disabled' : ''}>📤 ${ui('Share PDF', 'PDF शेयर करें')}</button>
         </div>
       </div>
     </div>
@@ -9701,20 +10401,40 @@ function openNotesHierarchySheet(opts?: { lockedSubject?: boolean; returnToPdfBu
       ? subSummary.nameEnglish
       : subSummary.nameHindi;
 
+  const validChIds = new Set(subSummary.chapterSummaries.map((c) => c.id));
+  const matchesSubjectId = (id: string) =>
+    id.startsWith(`${subSummary.id}-`) || id.startsWith(`${subSummary.id}:`);
+  const scopedTopics = Array.from(state.activeSelectedTopicIds).filter(matchesSubjectId);
+  const scopedSubTopics = Array.from(state.activeSelectedSubTopicIds).filter(matchesSubjectId);
+
   let initialIds: number[] = [];
   if (state.activeScope === 'custom' && state.activeSelectedChapterIds.size > 0) {
-    initialIds = Array.from(state.activeSelectedChapterIds).filter((id) =>
-      subSummary.chapterSummaries.some((c) => c.id === id),
-    );
-  } else if (state.activeScope === 'book') {
+    initialIds = Array.from(state.activeSelectedChapterIds).filter((id) => validChIds.has(id));
+  } else if (state.activeScope === 'book' && state.notesViewMode === 'reader') {
     initialIds = subSummary.chapterSummaries.map((c) => c.id);
   } else if (state.activeScope === 'unit') {
     const unit = subSummary.units.find((u) => u.id === state.activeUnitId);
     initialIds = unit ? [...unit.chapterIds] : [];
-  } else if (state.notesViewMode === 'reader') {
-    if (subSummary.chapterSummaries.some((c) => c.id === state.activeChapterId)) {
-      initialIds = [state.activeChapterId];
+  } else if (state.notesViewMode === 'reader' && validChIds.has(state.activeChapterId)) {
+    initialIds = [state.activeChapterId];
+  }
+
+  const expandedDraft = expandHierarchyDraftSelection(
+    state.topicTaxonomy,
+    subSummary.id,
+    initialIds,
+    scopedTopics,
+    scopedSubTopics,
+  );
+
+  const initialExpandedUnits = new Set<string>();
+  for (const u of subSummary.units) {
+    if (u.chapterIds.some((cid) => expandedDraft.selectedChapterIds.includes(cid))) {
+      initialExpandedUnits.add(u.id);
     }
+  }
+  if (initialExpandedUnits.size === 0 && subSummary.units[0]) {
+    initialExpandedUnits.add(subSummary.units[0].id);
   }
 
   state.sheetPicker = {
@@ -9732,18 +10452,18 @@ function openNotesHierarchySheet(opts?: { lockedSubject?: boolean; returnToPdfBu
     subjectId: subSummary.id,
     lockedSubject: isLocked,
     returnToPdfBuilder: returnToPdf,
-    selectedChapterIds: initialIds,
-    selectedTopicIds: Array.from(state.activeSelectedTopicIds),
-    selectedSubTopicIds: Array.from(state.activeSelectedSubTopicIds),
-    expandedUnitIds: subSummary.units.slice(0, 1).map((u) => u.id),
-    expandedChapterIds: initialIds.slice(0, 1),
+    selectedChapterIds: expandedDraft.selectedChapterIds,
+    selectedTopicIds: expandedDraft.selectedTopicIds,
+    selectedSubTopicIds: expandedDraft.selectedSubTopicIds,
+    expandedUnitIds: Array.from(initialExpandedUnits),
+    expandedChapterIds: expandedDraft.selectedChapterIds.slice(0, 1),
     expandedTopicIds: [],
   };
   renderApp();
   if (!state.subjectCache.has(subSummary.id)) {
     void ensureSubjectLoaded(subSummary.id).then(() => {
       if (state.sheetPicker && state.sheetPicker.subjectId === subSummary.id) {
-        renderApp();
+        rerenderPreservingScroll('.bs-list');
       }
     });
   }
@@ -9757,6 +10477,18 @@ function openQrHierarchySheet(): void {
     state.qrSelectedChapters.size > 0
       ? Array.from(state.qrSelectedChapters)
       : [state.qrChapterId || subSummary.chapterSummaries[0]?.id || 1];
+  const expandedDraft = expandHierarchyDraftSelection(
+    state.topicTaxonomy,
+    subSummary.id,
+    initialIds,
+    state.qrSelectedTopicIds,
+    state.qrSelectedSubTopicIds,
+  );
+  const expUnits = new Set<string>();
+  subSummary.units.forEach((u) => {
+    if (u.chapterIds.some((cid) => expandedDraft.selectedChapterIds.includes(cid))) expUnits.add(u.id);
+  });
+  if (expUnits.size === 0 && subSummary.units[0]) expUnits.add(subSummary.units[0].id);
 
   state.sheetPicker = {
     mode: 'hierarchy',
@@ -9767,11 +10499,11 @@ function openQrHierarchySheet(): void {
     selectedValue: '',
     options: [],
     subjectId: subSummary.id,
-    selectedChapterIds: initialIds,
-    selectedTopicIds: Array.from(state.qrSelectedTopicIds),
-    selectedSubTopicIds: Array.from(state.qrSelectedSubTopicIds),
-    expandedUnitIds: subSummary.units.slice(0, 1).map((u) => u.id),
-    expandedChapterIds: initialIds.slice(0, 1),
+    selectedChapterIds: expandedDraft.selectedChapterIds,
+    selectedTopicIds: expandedDraft.selectedTopicIds,
+    selectedSubTopicIds: expandedDraft.selectedSubTopicIds,
+    expandedUnitIds: Array.from(expUnits),
+    expandedChapterIds: expandedDraft.selectedChapterIds.slice(0, 1),
     expandedTopicIds: [],
   };
   renderApp();
@@ -9785,6 +10517,18 @@ function openTestsHierarchySheet(): void {
     state.testHubSelectedChapters.size > 0
       ? Array.from(state.testHubSelectedChapters)
       : [];
+  const expandedDraft = expandHierarchyDraftSelection(
+    state.topicTaxonomy,
+    subSummary.id,
+    initialIds,
+    state.testHubSelectedTopicIds,
+    state.testHubSelectedSubTopicIds,
+  );
+  const expUnits = new Set<string>(state.testHubExpandedUnits);
+  subSummary.units.forEach((u) => {
+    if (u.chapterIds.some((cid) => expandedDraft.selectedChapterIds.includes(cid))) expUnits.add(u.id);
+  });
+  if (expUnits.size === 0 && subSummary.units[0]) expUnits.add(subSummary.units[0].id);
 
   state.sheetPicker = {
     mode: 'hierarchy',
@@ -9795,11 +10539,11 @@ function openTestsHierarchySheet(): void {
     selectedValue: '',
     options: [],
     subjectId: subSummary.id,
-    selectedChapterIds: initialIds,
-    selectedTopicIds: Array.from(state.testHubSelectedTopicIds),
-    selectedSubTopicIds: Array.from(state.testHubSelectedSubTopicIds),
-    expandedUnitIds: subSummary.units.slice(0, 1).map((u) => u.id),
-    expandedChapterIds: initialIds.slice(0, 1),
+    selectedChapterIds: expandedDraft.selectedChapterIds,
+    selectedTopicIds: expandedDraft.selectedTopicIds,
+    selectedSubTopicIds: expandedDraft.selectedSubTopicIds,
+    expandedUnitIds: Array.from(expUnits),
+    expandedChapterIds: expandedDraft.selectedChapterIds.slice(0, 1),
     expandedTopicIds: [],
   };
   renderApp();
@@ -9935,6 +10679,14 @@ function renderBottomSheetPickerHtml(): string {
     selectedTopicSet,
     selectedSubTopicSet,
   );
+  const treeStates = computeTreeSelectionStates(
+    state.topicTaxonomy,
+    activeSubId,
+    subSummary?.units || [],
+    selectedSet,
+    selectedTopicSet,
+    selectedSubTopicSet,
+  );
 
   const unitsHtml = (subSummary?.units || [])
     .map((u) => {
@@ -9967,8 +10719,14 @@ function renderBottomSheetPickerHtml(): string {
         : unitChs;
       if (q && matchedChs.length === 0) return '';
 
-      const allChecked = unitChs.length > 0 && unitChs.every((c) => selectedSet.has(c.id));
-      const someChecked = unitChs.some((c) => selectedSet.has(c.id));
+      const uState = treeStates.units.get(u.id);
+      const allChecked = Boolean(uState?.checked);
+      const unitIndet = Boolean(uState?.indeterminate);
+      const activeChInUnit = unitChs.filter((c) => {
+        const cs = treeStates.chapters.get(c.id);
+        return Boolean(cs?.checked || cs?.indeterminate || selectedSet.has(c.id));
+      }).length;
+      const someChecked = activeChInUnit > 0;
       const isExpanded = q ? true : expandedUnitSet.has(u.id);
       const unitLbl = isUr
         ? `${u.roman}: ${u.titleHindi}`
@@ -9979,11 +10737,11 @@ function renderBottomSheetPickerHtml(): string {
       return `
         <div class="bs-unit-group ${isUr ? 'rtl-urdu' : ''}" ${isUr ? 'dir="rtl" lang="ur"' : ''}>
           <div class="bs-unit-head">
-            <input type="checkbox" data-bs-unit-check="${esc(u.id)}" ${allChecked ? 'checked' : ''} style="width:17px;height:17px;accent-color:var(--brand);flex-shrink:0;" />
+            <input type="checkbox" data-bs-unit-check="${esc(u.id)}" ${allChecked ? 'checked' : ''} ${unitIndet ? 'data-indeterminate="true"' : ''} style="width:17px;height:17px;accent-color:var(--brand);flex-shrink:0;" />
             <button type="button" class="bs-unit-toggle" data-bs-toggle-unit="${esc(u.id)}">
               <span style="flex:1;min-width:0;">${esc(unitLbl)}</span>
               <span style="font-size:11px;color:${someChecked ? 'var(--brand)' : 'var(--muted)'};flex-shrink:0;">
-                ${unitChs.filter((c) => selectedSet.has(c.id)).length}/${unitChs.length} ${isExpanded ? '▴' : '▾'}
+                ${activeChInUnit}/${unitChs.length} ${isExpanded ? '▴' : '▾'}
               </span>
             </button>
           </div>
@@ -9995,11 +10753,13 @@ function renderBottomSheetPickerHtml(): string {
                       const chFull = loadedSub?.chapters.find((c) => c.id === ch.id);
                       const chTopics = getChapterNcertTopics(state.topicTaxonomy, activeSubId, ch.id, chFull);
                       const chExpanded = q ? chTopics.length > 0 : expandedChSet.has(ch.id);
-                      const pickedTopicsInCh = chTopics.filter(
-                        (t) =>
-                          selectedTopicSet.has(t.id) ||
-                          (t.subTopics || []).some((st) => selectedSubTopicSet.has(st.id)),
-                      ).length;
+                      const chSt = treeStates.chapters.get(ch.id);
+                      const chChecked = Boolean(chSt?.checked);
+                      const chIndet = Boolean(chSt?.indeterminate);
+                      const pickedTopicsInCh = chTopics.filter((t) => {
+                        const ts = treeStates.topics.get(t.id);
+                        return Boolean(ts?.checked || ts?.indeterminate);
+                      }).length;
                       const chLbl = isUr
                         ? `سبق ${ch.id}. ${ch.titleHindi}`
                         : useEn
@@ -10013,15 +10773,15 @@ function renderBottomSheetPickerHtml(): string {
                                 .map((t) => {
                                   const subsList = t.subTopics || [];
                                   const tExpanded = q ? subsList.length > 0 : expandedTopicSet.has(t.id);
-                                  const pickedSubsCount = subsList.filter((st) => selectedSubTopicSet.has(st.id)).length;
-                                  const tChecked =
-                                    selectedTopicSet.has(t.id) ||
-                                    (subsList.length > 0 && pickedSubsCount === subsList.length);
+                                  const tSt = treeStates.topics.get(t.id);
+                                  const tChecked = Boolean(tSt?.checked);
+                                  const tIndet = Boolean(tSt?.indeterminate);
+                                  const pickedSubsCount = tSt?.selectedCount || 0;
                                   const tTitle = useEn ? t.titleEn : t.titleHi || t.titleEn;
                                   return `
                                     <div class="bs-topic-wrap">
                                       <div class="bs-topic-head">
-                                        <input type="checkbox" data-bs-topic-check="${esc(t.id)}" data-bs-topic-ch="${ch.id}" ${tChecked ? 'checked' : ''} style="width:15px;height:15px;accent-color:var(--brand);flex-shrink:0;" />
+                                        <input type="checkbox" data-bs-topic-check="${esc(t.id)}" data-bs-topic-ch="${ch.id}" ${tChecked ? 'checked' : ''} ${tIndet ? 'data-indeterminate="true"' : ''} style="width:15px;height:15px;accent-color:var(--brand);flex-shrink:0;" />
                                         <button type="button" class="bs-topic-toggle" data-bs-toggle-topic="${esc(t.id)}">
                                           <span class="bs-topic-code">${esc(t.code)}</span>
                                           <span style="flex:1;min-width:0;">${esc(tTitle)}</span>
@@ -10038,7 +10798,7 @@ function renderBottomSheetPickerHtml(): string {
                                               ${subsList
                                                 .map((st) => {
                                                   const stTitle = useEn ? st.titleEn : st.titleHi || st.titleEn;
-                                                  const stChecked = selectedSubTopicSet.has(st.id);
+                                                  const stChecked = selectedSubTopicSet.has(st.id) || tChecked;
                                                   return `
                                                     <label class="bs-subtopic-row">
                                                       <input type="checkbox" data-bs-subtopic-check="${esc(st.id)}" data-bs-subtopic-topic="${esc(t.id)}" data-bs-subtopic-ch="${ch.id}" ${stChecked ? 'checked' : ''} />
@@ -10062,7 +10822,7 @@ function renderBottomSheetPickerHtml(): string {
                         <div class="bs-ch-wrap" data-sub-id="${esc(activeSubId)}">
                           <div class="bs-ch-head">
                             <label class="bs-ch-row" style="flex:1;min-width:0;">
-                              <input type="checkbox" data-bs-ch-check="${ch.id}" ${selectedSet.has(ch.id) ? 'checked' : ''} />
+                              <input type="checkbox" data-bs-ch-check="${ch.id}" ${chChecked ? 'checked' : ''} ${chIndet ? 'data-indeterminate="true"' : ''} />
                               ${renderSubjectIndicatorBadgeHtml(activeSubId, useEn)}
                               <span style="flex:1;min-width:0;">${esc(chLbl)}</span>
                             </label>
@@ -10254,13 +11014,25 @@ interface NativeAndroidBridge {
   isSpeaking?: () => boolean;
   getCustomFlashcardsJson?: () => string;
   saveCustomFlashcardsJson?: (json: string) => void;
-  downloadOfflineAiModel?: (action?: string) => string;
+  downloadOfflineAiModel?: (action?: string, tierId?: string) => string;
   getOfflineAiModelStatus?: () => string;
+  getAiModelTier?: () => string;
+  setAiModelTier?: (tierId: string) => string;
   explainInAasanBhasha?: (text: string, medium: string, requestId: string) => string;
   captureAndRecognizeAnswer?: (callbackId?: string) => void;
   captureScreenAreaOcr?: (leftRatio: number, topRatio: number, widthRatio: number, heightRatio: number) => void;
   getStudentName?: () => string;
   setStudentName?: (name: string) => void;
+  openStudentProfile?: () => void;
+  getTargetBoardScore?: () => number;
+  setTargetBoardScore?: (score: number) => void;
+  pinExamCountdownWidget?: () => string;
+  syncWidgetTargetProgress?: (doneCount: number) => void;
+  getFocusShieldConfigJson?: () => string;
+  setFocusShieldConfig?: (enabled: boolean, blockInsta: boolean, blockYt: boolean, autoTimer: boolean) => string;
+  openFocusShieldAccessibilitySettings?: () => void;
+  setFocusTimerActive?: (active: boolean) => void;
+  getOtaReleaseInfoJson?: () => string;
   evaluateSubjectiveAnswer?: (
     callbackId: string,
     questionText: string,
@@ -10281,6 +11053,16 @@ function getNativeBridge(): NativeAndroidBridge | undefined {
   return (window as unknown as { AndroidBridge?: NativeAndroidBridge }).AndroidBridge;
 }
 
+let webAiModelSimTimer: number | null = null;
+let lastSyncedWidgetTargetCount = -1;
+
+function stopWebAiModelSimTimer(): void {
+  if (webAiModelSimTimer !== null) {
+    window.clearInterval(webAiModelSimTimer);
+    webAiModelSimTimer = null;
+  }
+}
+
 function applyAiModelStatusPayload(raw: unknown): void {
   try {
     const data = (typeof raw === 'string' ? JSON.parse(raw) : raw) as {
@@ -10289,6 +11071,8 @@ function applyAiModelStatusPayload(raw: unknown): void {
       progress?: number | string;
       downloadedMb?: number | string;
       totalMb?: number | string;
+      modelTier?: string;
+      approxMb?: number | string;
     };
     if (!data || typeof data !== 'object') return;
     const st = data.state;
@@ -10300,11 +11084,174 @@ function applyAiModelStatusPayload(raw: unknown): void {
     if (Number.isFinite(prog)) state.aiModelProgress = Math.max(0, Math.min(100, Math.round(prog)));
     const dlMb = Number(data.downloadedMb);
     if (Number.isFinite(dlMb)) state.aiModelDownloadedMb = Math.max(0, Math.round(dlMb));
-    const totMb = Number(data.totalMb);
+    const totMb = Number(data.totalMb || data.approxMb);
     if (Number.isFinite(totMb) && totMb > 0) state.aiModelTotalMb = Math.round(totMb);
+    if (data.modelTier === 'lite' || data.modelTier === 'standard') {
+      state.aiModelTier = data.modelTier;
+      state.settings.aiModelTier = data.modelTier;
+    }
   } catch {
     // ignore malformed bridge payloads
   }
+}
+
+function controlOfflineAiModelDownload(action: 'start' | 'pause' | 'remove', tierOverride?: 'lite' | 'standard'): void {
+  const tier: 'lite' | 'standard' = tierOverride || state.aiModelTier || state.settings.aiModelTier || 'lite';
+  state.aiModelTier = tier;
+  state.settings.aiModelTier = tier;
+  state.onboardingDraft.aiModelTier = tier;
+  saveSettings(state.settings);
+
+  const bridge = getNativeBridge();
+  if (bridge && typeof bridge.downloadOfflineAiModel === 'function') {
+    try {
+      const res = bridge.downloadOfflineAiModel(action, tier);
+      if (res) applyAiModelStatusPayload(res);
+    } catch {
+      state.settingsToastText = ui('Could not update Android model download.', 'मॉडल डाउनलोड अपडेट नहीं हो सका।');
+    }
+    renderApp();
+    return;
+  }
+
+  // Interactive Web Preview Downloader (supports Start, Pause, Resume, Remove with live progress)
+  const targetMb = tier === 'standard' ? 350 : 180;
+  state.aiModelTotalMb = targetMb;
+
+  if (action === 'pause') {
+    stopWebAiModelSimTimer();
+    state.aiModelState = 'PAUSED';
+    state.aiModelStatusLabel = ui(`Paused (${state.aiModelProgress}%)`, `रुका हुआ (${state.aiModelProgress}%)`);
+    renderApp();
+    return;
+  }
+
+  if (action === 'remove') {
+    stopWebAiModelSimTimer();
+    state.aiModelState = 'RULE_BASED_ACTIVE';
+    state.aiModelStatusLabel = ui('Not Downloaded', 'डाउनलोड नहीं');
+    state.aiModelProgress = 0;
+    state.aiModelDownloadedMb = 0;
+    state.settingsToastText = ui(
+      'AI model removed. Instant offline NCERT simplifier remains active.',
+      'AI मॉडल हटा दिया गया। ऑफ़लाइन NCERT सिम्प्लिफ़ायर सक्रिय है।',
+    );
+    renderApp();
+    return;
+  }
+
+  // action === 'start' (or resume)
+  stopWebAiModelSimTimer();
+  state.aiModelState = 'DOWNLOADING';
+  if (state.aiModelProgress >= 100) {
+    state.aiModelProgress = 0;
+    state.aiModelDownloadedMb = 0;
+  }
+  state.aiModelStatusLabel = ui(
+    `Downloading ${tier === 'standard' ? 'Standard' : 'Lite'} (${state.aiModelProgress}%)`,
+    `डाउनलोड (${state.aiModelProgress}%)`,
+  );
+  renderApp();
+
+  webAiModelSimTimer = window.setInterval(() => {
+    if (state.aiModelState !== 'DOWNLOADING') {
+      stopWebAiModelSimTimer();
+      return;
+    }
+    const stepMb = tier === 'standard' ? 22 : 18;
+    state.aiModelDownloadedMb = Math.min(targetMb, state.aiModelDownloadedMb + stepMb);
+    state.aiModelProgress = Math.min(100, Math.round((state.aiModelDownloadedMb / targetMb) * 100));
+    if (state.aiModelProgress >= 100) {
+      stopWebAiModelSimTimer();
+      state.aiModelState = 'SMALL_MODEL_ACTIVE';
+      state.aiModelStatusLabel = tier === 'standard' ? ui('Standard Ready (350 MB)', 'स्टैंडर्ड तैयार (350 MB)') : ui('Lite Ready (180 MB)', 'लाइट तैयार (180 MB)');
+      triggerCompletionPop(
+        tier === 'standard'
+          ? ui('✓ Standard Offline AI Model Ready!', '✓ स्टैंडर्ड ऑफ़लाइन AI मॉडल तैयार!')
+          : ui('⚡ Ultra-Fast Lite AI Model Ready!', '⚡ अल्ट्रा-फ़ास्ट लाइट AI मॉडल तैयार!'),
+      );
+    } else {
+      state.aiModelStatusLabel = ui(
+        `Downloading (${state.aiModelProgress}%)`,
+        `डाउनलोड (${state.aiModelProgress}%)`,
+      );
+    }
+    renderApp();
+  }, 260);
+}
+
+function syncFocusShieldConfigWithNative(push: boolean): void {
+  const bridge = getNativeBridge();
+  if (!bridge) return;
+  try {
+    const raw = push && typeof bridge.setFocusShieldConfig === 'function'
+      ? bridge.setFocusShieldConfig(
+          state.settings.focusShieldEnabled,
+          state.settings.focusShieldBlockInstaReels,
+          state.settings.focusShieldBlockYtShorts,
+          state.settings.focusShieldAutoTimer,
+        )
+      : typeof bridge.getFocusShieldConfigJson === 'function'
+        ? bridge.getFocusShieldConfigJson()
+        : '';
+    if (!raw) return;
+    const parsed = JSON.parse(raw) as {
+      enabled?: boolean;
+      blockInstaReels?: boolean;
+      blockYtShorts?: boolean;
+      autoTimer?: boolean;
+      accessibilityActive?: boolean;
+      blockedCount?: number;
+    };
+    if (!push && typeof parsed.enabled === 'boolean') {
+      state.settings.focusShieldEnabled = parsed.enabled;
+      if (typeof parsed.blockInstaReels === 'boolean') state.settings.focusShieldBlockInstaReels = parsed.blockInstaReels;
+      if (typeof parsed.blockYtShorts === 'boolean') state.settings.focusShieldBlockYtShorts = parsed.blockYtShorts;
+      if (typeof parsed.autoTimer === 'boolean') state.settings.focusShieldAutoTimer = parsed.autoTimer;
+    }
+    if (typeof parsed.accessibilityActive === 'boolean') {
+      state.focusShieldAccessibilityActive = parsed.accessibilityActive;
+    }
+    if (typeof parsed.blockedCount === 'number') {
+      state.focusShieldBlockedCount = parsed.blockedCount;
+    }
+  } catch {
+    // ignore bridge sync errors on web
+  }
+}
+
+function triggerPinCountdownWidget(targetToast: 'profile' | 'settings'): void {
+  const bridge = getNativeBridge();
+  let msg = '';
+  if (bridge && typeof bridge.pinExamCountdownWidget === 'function') {
+    try {
+      const res = bridge.pinExamCountdownWidget();
+      if (res === 'pin_requested') {
+        msg = ui(
+          '📌 Home Screen Widget prompt opened! Tap "Add" to pin your BSEB 2027 Countdown Widget.',
+          '📌 होम स्क्रीन विजेट प्रॉम्प्ट खुल गया है! BSEB 2027 काउंटडाउन विजेट जोड़ने के लिए "Add" दबाएँ।',
+        );
+      } else {
+        msg = ui(
+          'Long-press your Android Home Screen → Widgets → choose "BSEB 2027 Countdown".',
+          'अपने Android होम स्क्रीन पर लॉन्ग-प्रेस करें → Widgets → "BSEB 2027 Countdown" चुनें।',
+        );
+      }
+    } catch {
+      msg = ui(
+        'Long-press your Android Home Screen → Widgets → choose "BSEB 2027 Countdown".',
+        'अपने Android होम स्क्रीन पर लॉन्ग-प्रेस करें → Widgets → "BSEB 2027 Countdown" चुनें।',
+      );
+    }
+  } else {
+    msg = ui(
+      'On Android APK: Tap here or long-press Home Screen → Widgets → "BSEB 2027 Countdown" (shows live exam countdown + Today\'s X/3 Target).',
+      'Android APK में: यहाँ टैप करें या होम स्क्रीन पर लॉन्ग-प्रेस → Widgets → "BSEB 2027 Countdown" जोड़ें।',
+    );
+  }
+  if (targetToast === 'profile') state.profileToastText = msg;
+  else state.settingsToastText = msg;
+  renderApp();
 }
 
 function explainConceptOfflineAasanBhasha(rawText: string, medium: StudyMedium): string {
@@ -10643,6 +11590,7 @@ function renderNoticeDrawerHtml(): string {
   const isEn = state.settings.studyMedium === 'en';
   const seenSet = new Set(state.noticesSeenIds);
   const unreadTotal = state.notices.filter((n) => !seenSet.has(n.id)).length;
+  const activeTab = state.noticesActiveTab || 'notices';
 
   const categories: Array<{ key: NoticeCategoryFilter; labelEn: string; labelHi: string }> = [
     { key: 'all', labelEn: 'All Notices', labelHi: 'सभी सूचनाएँ' },
@@ -10664,68 +11612,180 @@ function renderNoticeDrawerHtml(): string {
 
   const syncedLabel = state.noticesLastSynced
     ? state.noticesLastSynced.slice(0, 10)
-    : '2026-12-08';
+    : '2026-12-09';
+
+  const appVerDisplay = state.appVersion.versionName
+    ? `v${state.appVersion.versionName.replace(/^[vV]/, '')}${state.appVersion.versionCode ? ` (Build ${state.appVersion.versionCode})` : ''}`
+    : 'v2027.3';
+  const otaVerDisplay = state.appVersion.otaBundleVersion || '2027.03-offline';
+  const otaFilesCount = state.appVersion.otaFileCount || 42;
+
+  const releaseHighlights: Array<{ icon: string; titleEn: string; titleHi: string; descEn: string; descHi: string; tag: string }> = [
+    {
+      icon: '👤',
+      titleEn: 'Dedicated Student Profile Section',
+      titleHi: 'समर्पित विद्यार्थी प्रोफ़ाइल सेक्शन',
+      descEn: 'Separated from Settings — customize your Name, Avatar, Target Board Score (90%+), Active Subjects, Daily Goal & Lifetime Study Badges.',
+      descHi: 'सेटिंग्स से अलग स्वच्छ प्रोफ़ाइल — अपना नाम, अवतार, बोर्ड लक्ष्य (90%+), सक्रिय विषय, दैनिक लक्ष्य और स्टडी बैज देखें व संपादित करें।',
+      tag: 'NEW',
+    },
+    {
+      icon: '⚡',
+      titleEn: 'Ultra-Fast Lite AI Model (~180 MB) in Setup Wizard',
+      titleHi: 'सेटअप विज़ार्ड में अल्ट्रा-फ़ास्ट लाइट AI मॉडल (~180 MB)',
+      descEn: 'Download the recommended ~180 MB quantized fast-inference AI tutor (or ~350 MB Standard) right during setup with Pause/Resume or Skip for Now.',
+      descHi: 'पहली बार सेटअप में ही अनुशंसित ~180 MB लाइट AI ट्यूटर (या ~350 MB स्टैंडर्ड) डाउनलोड करें — पॉज़/रिज़्यूम और Skip विकल्प के साथ।',
+      tag: 'AI',
+    },
+    {
+      icon: '📌',
+      titleEn: 'Android Home Screen Exam Countdown Widget',
+      titleHi: 'Android होम स्क्रीन परीक्षा काउंटडाउन विजेट',
+      descEn: 'Pin live BSEB Class 12 Exam 2027 Countdown (Days · Hours · Mins), next exam date & Today\'s 3-Step Target (X/3) straight to your home screen.',
+      descHi: 'अपने फ़ोन के होम स्क्रीन पर लाइव BSEB 2027 काउंटडाउन (दिन · घंटे · मिनट), अगली परीक्षा तिथि और आज का 3-चरणीय लक्ष्य (X/3) पिन करें।',
+      tag: 'WIDGET',
+    },
+    {
+      icon: '🛡️',
+      titleEn: 'Focus Shield (Insta Reels & YT Shorts Blocker + Quick Tile)',
+      titleHi: 'फ़ोकस शील्ड (इंस्टा रील्स व YT शॉर्ट्स ब्लॉकर + क्विक टाइल)',
+      descEn: 'Block distracting Instagram Reels and YouTube Shorts while keeping regular YouTube study lectures accessible, with a 1-tap Android Quick Settings Tile.',
+      descHi: 'इंस्टाग्राम रील्स और यूट्यूब शॉर्ट्स ब्लॉक करें जबकि सामान्य यूट्यूब पढ़ाई वीडियो चलते रहें — फ़ोन के क्विक पैनल से 1-टैप नियंत्रण।',
+      tag: 'FOCUS',
+    },
+    {
+      icon: '🔬',
+      titleEn: 'Interactive NCERT Diagram Lab & Clean Math Engine',
+      titleHi: 'इंटरैक्टिव NCERT डायग्राम लैब व स्वच्छ गणित समीकरण',
+      descEn: 'Explore parts, Match Labels with emerald/rose instant feedback, Diagram Quiz mode, and textbook-grade vector & subscript rendering.',
+      descHi: 'डायग्राम भाग पहचानें, रंग-कोडित लेबल मैचिंग, डायग्राम क्विज़ और साफ़ NCERT पुस्तक-स्तरीय सूत्र।',
+      tag: 'CORE',
+    },
+  ];
 
   return `
     <div class="notice-drawer-backdrop no-print" id="noticeDrawerBackdrop">
-      <div class="notice-drawer-card" role="dialog" aria-modal="true" aria-label="${ui('Official BSEB 2027 Notice Board', 'आधिकारिक BSEB 2027 सूचना पट्ट')}">
+      <div class="notice-drawer-card" role="dialog" aria-modal="true" aria-label="${ui('Notifications & Updates', 'सूचनाएँ एवं अपडेट')}">
         <div class="notice-drawer-head">
           <div style="min-width:0;flex:1;">
-            <div class="notice-drawer-title">🔔 ${ui('Official BSEB 2027 Notice Board', 'आधिकारिक BSEB 2027 सूचना पट्ट')}</div>
+            <div class="notice-drawer-title">🔔 ${ui('Notifications & Updates', 'सूचनाएँ एवं सिस्टम अपडेट')}</div>
             <div class="notice-drawer-sub">${ui(
-              `Class 12 (2027 Batch) · Official circulars Sep 2026+ · Synced ${syncedLabel}`,
-              `कक्षा 12 (2027 बैच) · सितंबर 2026+ आधिकारिक परिपत्र · सिंक ${syncedLabel}`,
+              `BSEB Class 12 (2027 Batch) · App ${appVerDisplay} · Synced ${syncedLabel}`,
+              `BSEB कक्षा 12 (2027 बैच) · ऐप ${appVerDisplay} · सिंक ${syncedLabel}`,
             )}</div>
           </div>
           <div class="notice-head-actions">
             ${
-              unreadTotal > 0
-                ? `<button type="button" class="btn btn-sm" id="btnMarkAllNoticesRead">✓ ${ui('Mark All Read', 'सभी पढ़ा चिह्नित करें')}</button>`
+              activeTab === 'notices' && unreadTotal > 0
+                ? `<button type="button" class="btn btn-sm" id="btnMarkAllNoticesRead">✓ ${ui('Mark Read', 'पढ़ा मानें')}</button>`
                 : ''
             }
-            <button type="button" class="btn btn-sm" id="btnRefreshNotices" title="${ui('Sync Official BSEB Circulars', 'आधिकारिक BSEB सूचना सिंक करें')}" ${state.noticesLoading ? 'disabled' : ''}>${state.noticesLoading ? '⏳' : '🔄'}</button>
+            ${
+              activeTab === 'notices'
+                ? `<button type="button" class="btn btn-sm" id="btnRefreshNotices" title="${ui('Sync Official BSEB Circulars', 'आधिकारिक BSEB सूचना सिंक करें')}" ${state.noticesLoading ? 'disabled' : ''}>${state.noticesLoading ? '⏳' : '🔄'}</button>`
+                : ''
+            }
             <button type="button" class="modal-close" id="btnCloseNoticeDrawer" aria-label="${ui('Close', 'बंद करें')}">✕</button>
           </div>
         </div>
-        <div class="notice-filter-bar" role="tablist" aria-label="${ui('Filter official notices by category', 'श्रेणी के अनुसार सूचनाएँ फ़िल्टर करें')}">
-          ${categories
-            .map((c) => {
-              const cnt = countForCat(c.key);
-              const active = state.noticesCategoryFilter === c.key;
-              return `<button type="button" role="tab" aria-selected="${active}" class="notice-filter-btn ${active ? 'active' : ''}" data-notice-cat="${c.key}">${esc(isEn ? c.labelEn : c.labelHi)} (${cnt})</button>`;
-            })
-            .join('')}
+
+        <!-- 2-Tab Segmented Switcher: BSEB Board Notices | System & Feature Updates -->
+        <div class="notice-top-tabs" role="tablist" aria-label="${ui('Notification Sections', 'सूचना अनुभाग')}">
+          <button type="button" role="tab" aria-selected="${activeTab === 'notices'}" class="notice-top-tab ${activeTab === 'notices' ? 'active' : ''}" data-notice-tab="notices">
+            📋 ${ui('BSEB Board Notices', 'BSEB बोर्ड सूचनाएँ')}${unreadTotal > 0 ? ` (${unreadTotal})` : ''}
+          </button>
+          <button type="button" role="tab" aria-selected="${activeTab === 'updates'}" class="notice-top-tab ${activeTab === 'updates' ? 'active' : ''}" data-notice-tab="updates">
+            🚀 ${ui('System & Feature Updates', 'सिस्टम व नए फ़ीचर्स')}
+          </button>
         </div>
-        <div class="notice-drawer-body">
-          ${
-            visibleNotices.length === 0
-              ? `<div class="notice-empty-state">${ui(
-                  'No official BSEB 2027 circulars in this category yet. Tap 🔄 to refresh.',
-                  'इस श्रेणी में अभी कोई आधिकारिक BSEB 2027 परिपत्र नहीं है। ताज़ा करने के लिए 🔄 दबाएँ।',
-                )}</div>`
-              : visibleNotices
-                  .map((n) => {
-                    const isUnread = !seenSet.has(n.id);
-                    const targetUrl = n.pdfUrl || n.url || 'https://biharboardonline.bihar.gov.in/';
-                    const sourceHost = n.officialSource || 'biharboardonline.bihar.gov.in';
-                    return `
-                      <article class="notice-item ${isUnread ? 'unread' : ''}" data-notice-read="${esc(n.id)}">
-                        <div class="notice-meta">
-                          <span>${esc(n.circularNo)} · ${esc(n.category)}${isUnread ? ` · ${ui('NEW', 'नया')}` : ''}</span>
-                          <span class="tabular-nums">${esc(n.issuedDate)}</span>
-                        </div>
-                        <div class="notice-title">${esc(isEn ? n.titleEn : n.titleHi)}</div>
-                        <div class="notice-summary">${esc(isEn ? n.summaryEn : n.summaryHi)}</div>
-                        <div class="notice-actions-row">
-                          <span class="notice-source-text">${esc(sourceHost)}</span>
-                          <a href="${esc(targetUrl)}" target="_blank" rel="noopener noreferrer" class="btn btn-sm notice-open-link" data-notice-open-id="${esc(n.id)}">🔗 ${ui('Official Portal / PDF', 'आधिकारिक पोर्टल / PDF')}</a>
-                        </div>
-                      </article>
-                    `;
+
+        ${
+          activeTab === 'notices'
+            ? `
+              <div class="notice-filter-bar" role="tablist" aria-label="${ui('Filter official notices by category', 'श्रेणी के अनुसार सूचनाएँ फ़िल्टर करें')}">
+                ${categories
+                  .map((c) => {
+                    const cnt = countForCat(c.key);
+                    const active = state.noticesCategoryFilter === c.key;
+                    return `<button type="button" role="tab" aria-selected="${active}" class="notice-filter-btn ${active ? 'active' : ''}" data-notice-cat="${c.key}">${esc(isEn ? c.labelEn : c.labelHi)} (${cnt})</button>`;
                   })
-                  .join('')
-          }
-        </div>
+                  .join('')}
+              </div>
+              <div class="notice-drawer-body">
+                ${
+                  visibleNotices.length === 0
+                    ? `<div class="notice-empty-state">${ui(
+                        'No official BSEB 2027 circulars in this category yet. Tap 🔄 to refresh.',
+                        'इस श्रेणी में अभी कोई आधिकारिक BSEB 2027 परिपत्र नहीं है। ताज़ा करने के लिए 🔄 दबाएँ।',
+                      )}</div>`
+                    : visibleNotices
+                        .map((n) => {
+                          const isUnread = !seenSet.has(n.id);
+                          const targetUrl = n.pdfUrl || n.url || 'https://biharboardonline.bihar.gov.in/';
+                          const sourceHost = n.officialSource || 'biharboardonline.bihar.gov.in';
+                          return `
+                            <article class="notice-item ${isUnread ? 'unread' : ''}" data-notice-read="${esc(n.id)}">
+                              <div class="notice-meta">
+                                <span>${esc(n.circularNo)} · ${esc(n.category)}${isUnread ? ` · ${ui('NEW', 'नया')}` : ''}</span>
+                                <span class="tabular-nums">${esc(n.issuedDate)}</span>
+                              </div>
+                              <div class="notice-title">${esc(isEn ? n.titleEn : n.titleHi)}</div>
+                              <div class="notice-summary">${esc(isEn ? n.summaryEn : n.summaryHi)}</div>
+                              <div class="notice-actions-row">
+                                <span class="notice-source-text">${esc(sourceHost)}</span>
+                                <a href="${esc(targetUrl)}" target="_blank" rel="noopener noreferrer" class="btn btn-sm notice-open-link" data-notice-open-id="${esc(n.id)}">🔗 ${ui('Official Portal / PDF', 'आधिकारिक पोर्टल / PDF')}</a>
+                              </div>
+                            </article>
+                          `;
+                        })
+                        .join('')
+                }
+              </div>
+            `
+            : `
+              <div class="notice-drawer-body">
+                <div class="updates-version-hero">
+                  <div class="updates-ver-top">
+                    <div>
+                      <div class="updates-ver-label">${ui('Installed Version & OTA Bundle', 'इंस्टॉल वर्ज़न व OTA बंडल')}</div>
+                      <div class="updates-ver-val tabular-nums">${esc(appVerDisplay)} · OTA ${esc(otaVerDisplay)}</div>
+                      <div class="updates-ver-meta">${otaFilesCount} ${ui('verified offline study assets synced', 'सत्यापित ऑफ़लाइन अध्ययन फ़ाइलें तैयार')}</div>
+                    </div>
+                  </div>
+                  ${
+                    state.otaChecking || state.otaProgress > 0
+                      ? `<div class="ota-progress-track" style="margin-top:10px;"><div class="ota-progress-fill" style="width:${Math.min(100, Math.max(8, state.otaProgress))}%;"></div></div>`
+                      : ''
+                  }
+                  ${
+                    state.otaStatusText
+                      ? `<div class="updates-ota-status">${esc(state.otaStatusText)}</div>`
+                      : ''
+                  }
+                  <button type="button" class="btn btn-primary" id="btnNoticesCheckOta" style="width:100%;margin-top:10px;min-height:42px;font-weight:800;" ${state.otaChecking ? 'disabled' : ''}>
+                    ${state.otaChecking ? `⏳ ${ui('Checking & Applying OTA Update...', 'OTA अपडेट जांचा व लागू किया जा रहा...')}` : `🔄 ${ui('Check & Apply OTA Update', 'OTA अपडेट जांचें और लागू करें')}`}
+                  </button>
+                </div>
+
+                <div class="updates-section-title">${ui("What's New in This Release", 'इस अपडेट में क्या नया है')}</div>
+                <div class="updates-release-list">
+                  ${releaseHighlights
+                    .map(
+                      (item) => `
+                        <article class="update-release-card">
+                          <div class="update-release-head">
+                            <span class="update-release-title">${item.icon} ${esc(isEn ? item.titleEn : item.titleHi)}</span>
+                            <span class="update-release-tag">${esc(item.tag)}</span>
+                          </div>
+                          <p class="update-release-desc">${esc(isEn ? item.descEn : item.descHi)}</p>
+                        </article>
+                      `,
+                    )
+                    .join('')}
+                </div>
+              </div>
+            `
+        }
       </div>
     </div>
   `;
@@ -10939,36 +11999,44 @@ function renderScreenCropOverlayHtml(): string {
 
 function renderNavDrawerHtml(): string {
   const studentDisplay = getDisplayStudentName();
-  const initialChar = (studentDisplay.trim().charAt(0) || 'S').toUpperCase();
   const unreadNotices = getUnreadNoticesCount();
   const visibleBookmarks = state.bookmarks.filter((bm) => isSubjectEnabled(bm.subjectId));
   const themeMeta = getQuickThemeToggleMeta();
-  const mediumText = state.settings.studyMedium === 'en' ? 'BSEB Class 12 · English Medium' : 'BSEB कक्षा 12 · हिंदी माध्यम';
+  const mediumText = state.settings.studyMedium === 'en' ? `Target ${state.settings.targetBoardScore || 90}%+ · English Medium` : `लक्ष्य ${state.settings.targetBoardScore || 90}%+ · हिंदी माध्यम`;
 
   return `
     <div class="nav-drawer-backdrop ${state.navDrawerOpen ? 'open' : ''} no-print" id="navDrawerBackdrop" aria-hidden="${state.navDrawerOpen ? 'false' : 'true'}">
       <aside class="nav-drawer-panel" role="dialog" aria-label="${ui('Navigation Menu', 'नेविगेशन मेन्यू')}">
         <div class="nav-drawer-head">
-          <div class="nav-drawer-profile">
-            <div class="nav-drawer-avatar" aria-hidden="true">${esc(initialChar)}</div>
-            <div style="min-width:0;flex:1;">
+          <button type="button" class="nav-drawer-profile nav-drawer-profile-btn" id="btnNavDrawerProfileCard" aria-label="${ui('Open Student Profile', 'विद्यार्थी प्रोफ़ाइल खोलें')}">
+            ${renderStudentAvatarSvg(state.settings.studentAvatar || 'scholar', 'sm')}
+            <div style="min-width:0;flex:1;text-align:left;">
               <div class="nav-drawer-name">${esc(studentDisplay)}</div>
               <div class="nav-drawer-meta">${esc(mediumText)}</div>
             </div>
-          </div>
+            <span class="nav-drawer-profile-edit">›</span>
+          </button>
           <button type="button" class="btn btn-sm" id="btnCloseNavDrawer" aria-label="${ui('Close Menu', 'मेन्यू बंद करें')}">✕</button>
         </div>
 
         <div class="nav-drawer-body">
-          <div class="nav-drawer-section-label">${ui('Study Tools', 'अध्ययन उपकरण')}</div>
+          <div class="nav-drawer-section-label">${ui('Account & Study Tools', 'खाता एवं अध्ययन उपकरण')}</div>
+
+          <button type="button" class="nav-drawer-item" id="btnNavDrawerProfile">
+            <span class="nav-drawer-item-left">
+              <span class="nav-drawer-ico">👤</span>
+              <span>${ui('Student Profile', 'प्रोफ़ाइल')}</span>
+            </span>
+            <span class="nav-drawer-item-meta">${state.settings.targetBoardScore || 90}%+ →</span>
+          </button>
 
           <button type="button" class="nav-drawer-item" id="btnNavDrawerNotices">
             <span class="nav-drawer-item-left">
               <span class="nav-drawer-ico">🔔</span>
-              <span>${ui('Official BSEB 2027 Notices', 'आधिकारिक BSEB 2027 सूचनाएँ')}</span>
+              <span>${ui('Notices & Feature Updates', 'सूचनाएँ व सिस्टम अपडेट')}</span>
             </span>
             <span class="nav-drawer-item-meta ${unreadNotices > 0 ? 'alert' : ''}">
-              ${unreadNotices > 0 ? `${unreadNotices} ${ui('new', 'नई')}` : ui('Up to date', 'अपडेटेड')}
+              ${unreadNotices > 0 ? `${unreadNotices} ${ui('new', 'नई')}` : ui('Updates', 'अपडेट')}
             </span>
           </button>
 
@@ -11033,7 +12101,7 @@ function renderNavDrawerHtml(): string {
           <button type="button" class="nav-drawer-item" id="btnNavDrawerSettings">
             <span class="nav-drawer-item-left">
               <span class="nav-drawer-ico">⚙</span>
-              <span>${ui('Settings & Profile', 'सेटिंग्स एवं प्रोफ़ाइल')}</span>
+              <span>${ui('Settings', 'सेटिंग्स')}</span>
             </span>
             <span class="nav-drawer-item-meta">→</span>
           </button>
@@ -11439,6 +12507,11 @@ function stopFocusTimerInterval(): void {
     state.focusTimer.handle = null;
   }
   state.focusTimer.running = false;
+  try {
+    getNativeBridge()?.setFocusTimerActive?.(false);
+  } catch {
+    // ignore bridge error
+  }
 }
 
 function logChapterFocusSession(autoCompleted: boolean): void {
@@ -11492,6 +12565,11 @@ function startFocusCountdown(subjectId: string, chapterId: number, chapterTitle:
       }
     }
     ft.running = true;
+    try {
+      getNativeBridge()?.setFocusTimerActive?.(true);
+    } catch {
+      // ignore bridge error
+    }
     ft.handle = window.setInterval(() => {
       if (!state.focusTimer.running) {
         stopFocusTimerInterval();
@@ -12224,7 +13302,8 @@ function renderOnboardingWizardModalHtml(): string {
   const draft = state.onboardingDraft;
   const isEn = draft.studyMedium === 'en';
   const t = (en: string, hi: string) => (isEn ? en : hi);
-  const progressPct = Math.round((step / 4) * 100);
+  const totalSteps = 5;
+  const progressPct = Math.round((step / totalSteps) * 100);
   const stageDirCls = state.onboardingStepDir === 'prev' ? 'dir-prev' : 'dir-next';
 
   const subjectOptions = [
@@ -12257,6 +13336,9 @@ function renderOnboardingWizardModalHtml(): string {
         : qGoal >= 20
           ? t('🎯 Board 85%+', '🎯 बोर्ड 85%+')
           : t('⚡ Steady Starter', '⚡ संतुलित शुरुआत');
+
+  const aiTier = draft.aiModelTier || state.aiModelTier || 'lite';
+  const aiTargetMb = aiTier === 'standard' ? 350 : 180;
 
   let stepContent = '';
   if (step === 1) {
@@ -12293,7 +13375,7 @@ function renderOnboardingWizardModalHtml(): string {
   } else if (step === 2) {
     stepContent = `
       <div class="onboarding-title">🌐 ${t('Choose Your Study Medium', 'अपना अध्ययन माध्यम चुनें')}</div>
-      <div class="onboarding-sub">${t('Switch medium anytime in Settings without losing progress.', 'आप सेटिंग्स से कभी भी माध्यम बदल सकते हैं।')}</div>
+      <div class="onboarding-sub">${t('Switch medium anytime in Profile or Settings without losing progress.', 'आप प्रोफ़ाइल या सेटिंग्स से कभी भी माध्यम बदल सकते हैं।')}</div>
       <div class="onboarding-choice-grid">
         <button type="button" class="onboarding-choice-btn ${draft.studyMedium === 'hi' ? 'active' : ''}" data-ob-medium="hi">
           <div style="font-size:15px;font-weight:900;">हिंदी माध्यम</div>
@@ -12323,7 +13405,7 @@ function renderOnboardingWizardModalHtml(): string {
           .join('')}
       </div>
     `;
-  } else {
+  } else if (step === 4) {
     stepContent = `
       <div class="onboarding-title">🎨 ${t('Theme & Target Intensity', 'थीम और दैनिक अभ्यास तीव्रता')}</div>
       <div class="onboarding-sub">${t('Choose your study theme and drag sliders to set daily targets.', 'स्टडी थीम चुनें और स्लाइडर से दैनिक अभ्यास लक्ष्य तय करें।')}</div>
@@ -12372,13 +13454,73 @@ function renderOnboardingWizardModalHtml(): string {
         </div>
       </div>
     `;
+  } else {
+    stepContent = `
+      <div class="onboarding-title">⚡ ${t('Fast On-Device AI Tutor (Optional)', 'ऑफ़लाइन AI ट्यूटर डाउनलोड करें (वैकल्पिक)')}</div>
+      <div class="onboarding-sub">${t(
+        'Get instant offline NCERT explanations even without internet. You can also skip and download later in Settings.',
+        'बिना इंटरनेट के तुरंत NCERT आसान व्याख्या पाएँ। आप अभी Skip करके बाद में सेटिंग्स से भी डाउनलोड कर सकते हैं।',
+      )}</div>
+
+      <div class="ai-tier-grid" role="radiogroup" aria-label="${t('Choose On-Device AI Model', 'ऑफ़लाइन AI मॉडल चुनें')}">
+        <button type="button" class="ai-tier-card ${aiTier === 'lite' ? 'active' : ''}" data-ob-ai-tier="lite" ${state.aiModelState === 'DOWNLOADING' ? 'disabled' : ''}>
+          <div class="ai-tier-head">
+            <span class="ai-tier-title">⚡ ${t('Ultra-Fast Lite AI', 'अल्ट्रा-फ़ास्ट लाइट AI')}</span>
+            <span class="ai-tier-rec">${t('Recommended', 'अनुशंसित')}</span>
+          </div>
+          <div class="ai-tier-meta">~180 MB · ${t('Quantized fast-inference model for instant explanations', 'त्वरित व्याख्या के लिए हल्का क्वांटाइज़्ड मॉडल')}</div>
+        </button>
+        <button type="button" class="ai-tier-card ${aiTier === 'standard' ? 'active' : ''}" data-ob-ai-tier="standard" ${state.aiModelState === 'DOWNLOADING' ? 'disabled' : ''}>
+          <div class="ai-tier-head">
+            <span class="ai-tier-title">🧠 ${t('Standard AI Model', 'स्टैंडर्ड AI मॉडल')}</span>
+          </div>
+          <div class="ai-tier-meta">~350 MB · ${t('Higher precision for long 5-mark answers & derivations', 'लंबे 5-अंक उत्तरों व व्युत्पत्तियों के लिए उच्च सटीकता')}</div>
+        </button>
+      </div>
+
+      <div class="ob-ai-download-box">
+        <div class="ob-ai-dl-head">
+          <span style="font-size:12px;font-weight:800;color:var(--ink);">${aiTier === 'standard' ? t('Standard AI (~350 MB)', 'स्टैंडर्ड AI (~350 MB)') : t('Ultra-Fast Lite AI (~180 MB)', 'अल्ट्रा-फ़ास्ट लाइट AI (~180 MB)')}</span>
+          <span class="ai-model-status-pill ${state.aiModelState === 'SMALL_MODEL_ACTIVE' ? 'active' : ''}">${esc(state.aiModelStatusLabel)}</span>
+        </div>
+
+        ${
+          state.aiModelState === 'DOWNLOADING' || state.aiModelState === 'PAUSED' || state.aiModelState === 'SMALL_MODEL_ACTIVE'
+            ? `<div class="ai-model-progress-track" style="margin-top:8px;">
+                 <div class="ai-model-progress-fill" style="width:${state.aiModelState === 'SMALL_MODEL_ACTIVE' ? 100 : Math.min(100, Math.max(4, state.aiModelProgress))}%;"></div>
+               </div>
+               <div style="font-size:11.2px;font-weight:700;color:var(--brand);margin-bottom:8px;" class="tabular-nums">
+                 ${
+                   state.aiModelState === 'SMALL_MODEL_ACTIVE'
+                     ? t(`✓ Ready offline (${state.aiModelTotalMb || aiTargetMb} MB)`, `✓ ऑफ़लाइन तैयार (${state.aiModelTotalMb || aiTargetMb} MB)`)
+                     : `${state.aiModelState === 'PAUSED' ? t('Paused', 'रुका हुआ') : t('Downloading', 'डाउनलोड हो रहा है')} · ${state.aiModelProgress}% (${state.aiModelDownloadedMb} / ${state.aiModelTotalMb || aiTargetMb} MB)`
+                 }
+               </div>`
+            : ''
+        }
+
+        <div class="settings-grid-2" style="margin-top:8px;">
+          ${
+            state.aiModelState === 'DOWNLOADING'
+              ? `<button type="button" class="btn btn-sm" id="btnObAiPause">⏸ ${t('Pause', 'रोकें')}</button>
+                 <button type="button" class="btn btn-sm settings-danger-btn" id="btnObAiRemove">✕ ${t('Cancel', 'रद्द करें')}</button>`
+              : state.aiModelState === 'PAUSED'
+                ? `<button type="button" class="btn btn-primary btn-sm" id="btnObAiStart">▶ ${t('Resume Download', 'जारी रखें')}</button>
+                   <button type="button" class="btn btn-sm settings-danger-btn" id="btnObAiRemove">🗑 ${t('Remove', 'हटाएं')}</button>`
+                : state.aiModelState === 'SMALL_MODEL_ACTIVE'
+                  ? `<button type="button" class="btn btn-ok btn-sm" style="grid-column:1/-1;" disabled>✓ ${t('Offline AI Model Installed', 'ऑफ़लाइन AI मॉडल इंस्टॉल हो गया')}</button>`
+                  : `<button type="button" class="btn btn-primary btn-sm" style="grid-column:1/-1;min-height:42px;" id="btnObAiStart">⬇️ ${t(`Download ${aiTier === 'standard' ? 'Standard (~350 MB)' : 'Ultra-Fast Lite (~180 MB)'}`, `${aiTier === 'standard' ? 'स्टैंडर्ड (~350 MB)' : 'अल्ट्रा-फ़ास्ट लाइट (~180 MB)'} डाउनलोड करें`)}</button>`
+          }
+        </div>
+      </div>
+    `;
   }
 
   return `
     <div class="onboarding-backdrop no-print" id="onboardingWizardBackdrop" role="dialog" aria-modal="true" aria-label="${t('Quick Personalization Setup', 'त्वरित पर्सनलाइजेशन सेटअप')}">
       <div class="onboarding-modal">
         <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:8px;">
-          <span style="font-size:11.4px;font-weight:900;color:var(--brand);letter-spacing:0.03em;">${t(`Step ${step} of 4`, `चरण ${step} / 4`)} · ${progressPct}%</span>
+          <span style="font-size:11.4px;font-weight:900;color:var(--brand);letter-spacing:0.03em;">${t(`Step ${step} of ${totalSteps}`, `चरण ${step} / ${totalSteps}`)} · ${progressPct}%</span>
           <button type="button" class="btn btn-sm" id="btnOnboardingSkip" style="padding:3px 9px;min-height:28px;font-size:11px;">${t('Skip', 'छोड़ें')}</button>
         </div>
         <div class="onboarding-progress-track">
@@ -12389,11 +13531,18 @@ function renderOnboardingWizardModalHtml(): string {
         </div>
         <div class="onboarding-footer">
           ${step > 1 ? `<button type="button" class="btn btn-sm" id="btnOnboardingPrev">← ${t('Back', 'पीछे')}</button>` : '<span></span>'}
-          ${
-            step < 4
-              ? `<button type="button" class="btn btn-primary btn-sm" id="btnOnboardingNext">${t('Continue →', 'आगे बढ़ें →')}</button>`
-              : `<button type="button" class="btn btn-primary btn-sm" id="btnOnboardingFinish">✓ ${t('Start Studying', 'पढ़ाई शुरू करें')}</button>`
-          }
+          <div style="display:flex;gap:8px;align-items:center;">
+            ${
+              step === totalSteps && state.aiModelState !== 'SMALL_MODEL_ACTIVE'
+                ? `<button type="button" class="btn btn-sm" id="btnOnboardingAiSkipFinish">${t('Skip for Now', 'अभी छोड़ें')}</button>`
+                : ''
+            }
+            ${
+              step < totalSteps
+                ? `<button type="button" class="btn btn-primary btn-sm" id="btnOnboardingNext">${t('Continue →', 'आगे बढ़ें →')}</button>`
+                : `<button type="button" class="btn btn-primary btn-sm" id="btnOnboardingFinish">✓ ${t('Start Studying', 'पढ़ाई शुरू करें')}</button>`
+            }
+          </div>
         </div>
       </div>
     </div>
@@ -12458,10 +13607,55 @@ async function launchLayeredTargetPractice(
     if (matched.length > 0) scopedPool = matched;
   }
 
-  const goal = Math.max(10, Math.min(70, state.targetDailyGoal || 25));
+  const goal = Math.max(10, Math.min(70, state.targetDailyGoal || 20));
   const mcqScopeKey = `mcq_${subjectId}`;
+  const preset = state.testBuilderPreset || '';
+
+  // Apply 1-Tap Smart Preset prioritization / filtering
+  let workingPool = scopedPool;
+  let presetLabel = '';
+  if (preset === 'weak') {
+    const weakChIds = new Set<number>();
+    Object.values(state.quickRev.topicStats || {}).forEach((st) => {
+      if (st.subjectId === subjectId && ((st.errors || 0) > 0 || (st.total > 0 && st.correct / st.total < 0.7))) {
+        weakChIds.add(st.chapterId);
+      }
+    });
+    Object.values(state.analytics.chapterStats || {}).forEach((cs) => {
+      if (cs.subjectId === subjectId && cs.total > 0 && cs.correct / cs.total < 0.75) {
+        weakChIds.add(cs.chapterId);
+      }
+    });
+    if (weakChIds.size > 0) {
+      const weakMatched = scopedPool.filter((m) => m.chapterId && weakChIds.has(m.chapterId));
+      if (weakMatched.length >= Math.min(8, goal)) workingPool = weakMatched;
+    }
+    presetLabel = ui('Weak Topics Fix', 'कमज़ोर टॉपिक सुधार');
+  } else if (preset === 'unseen') {
+    const unseenOnly = scopedPool.filter((m) => getSeenTimestamp(mcqScopeKey, m.id || (m.question || '').slice(0, 64)) === 0);
+    if (unseenOnly.length > 0) workingPool = unseenOnly;
+    presetLabel = ui('Unseen Only', 'केवल नए प्रश्न');
+  } else if (preset === 'board_vvi') {
+    const vviOnly = scopedPool.filter((m) => classifyMcqLayer(m) === 3 || m._source === 'pyq' || m._source === 'expected2027' || Boolean(m.year));
+    if (vviOnly.length >= Math.min(10, goal)) workingPool = vviOnly;
+    presetLabel = ui('2011–2026 Board VVI', '2011–2026 बोर्ड VVI');
+  } else if (preset === 'blitz') {
+    const numFactRe = /\d|unit|si|formula|law|value|ratio|नियम|मात्रक|मान|सूत्र|अभिक्रिया/i;
+    const blitzOnly = scopedPool.filter((m) => numFactRe.test(`${m.question || ''} ${m.questionEn || ''}`));
+    if (blitzOnly.length >= Math.min(10, goal)) workingPool = blitzOnly;
+    presetLabel = ui('15-Min Blitz', '15-मिनट ब्लिट्ज़');
+  }
+
+  // Format filter boost for Assertion-Reason
+  if (state.testBuilderFormat === 'mcq_ar') {
+    const arRe = /assertion|reason|statement|कथन|कारण|अभिकथन|सत्य|असत्य|correct|incorrect/i;
+    const arFirst = workingPool.filter((m) => arRe.test(`${m.question || ''} ${m.questionEn || ''}`));
+    const arRest = workingPool.filter((m) => !arRe.test(`${m.question || ''} ${m.questionEn || ''}`));
+    workingPool = [...arFirst, ...arRest];
+  }
+
   const byLayer: Record<1 | 2 | 3 | 4, McqItem[]> = { 1: [], 2: [], 3: [], 4: [] };
-  scopedPool.forEach((m) => {
+  workingPool.forEach((m) => {
     const l = classifyMcqLayer(m);
     byLayer[l].push(m);
   });
@@ -12479,11 +13673,30 @@ async function launchLayeredTargetPractice(
 
   let picked: McqItem[] = [];
   let titleSuffix = '';
-  if (state.targetLayerMode === 'progressive') {
+  if (presetLabel) {
+    const { ordered } = sortByAntiRepetition(
+      workingPool,
+      mcqScopeKey,
+      (m) => m.id || (m.question || '').slice(0, 64),
+      Date.now() + 131,
+    );
+    picked = ordered.slice(0, goal);
+    if (picked.length < goal) {
+      const pickedIds = new Set(picked.map((m) => m.id || m.question));
+      const { ordered: fill } = sortByAntiRepetition(
+        scopedPool.filter((m) => !pickedIds.has(m.id || m.question)),
+        mcqScopeKey,
+        (m) => m.id || (m.question || '').slice(0, 64),
+        Date.now() + 277,
+      );
+      picked = [...picked, ...fill.slice(0, goal - picked.length)];
+    }
+    titleSuffix = presetLabel;
+  } else if (state.targetLayerMode === 'progressive') {
     const activeL = state.targetActiveLayer;
     const layerNames: Record<1 | 2 | 3 | 4, string> = {
       1: ui('L1 Easy Foundation', 'L1 आसान नींव'),
-      2: ui('L2 Moderate Concept', 'L2 मध्यम अवधारणा'),
+      2: ui('L2 NCERT Concept', 'L2 NCERT अवधारणा'),
       3: ui('L3 Board VVI / PYQ', 'L3 बोर्ड VVI / PYQ'),
       4: ui('L4 Hard / HOTS', 'L4 कठिन / HOTS'),
     };
@@ -12506,7 +13719,7 @@ async function launchLayeredTargetPractice(
     const c2 = Math.round((goal * b.l2) / sum);
     const c3 = Math.round((goal * b.l3) / sum);
     const c4 = Math.max(0, goal - c1 - c2 - c3);
-    titleSuffix = ui(`Custom Blend (${b.l1}/${b.l2}/${b.l3}/${b.l4})`, `कस्टम ब्लेंड (${b.l1}/${b.l2}/${b.l3}/${b.l4})`);
+    titleSuffix = ui(`Smart Blend (${b.l1}/${b.l2}/${b.l3}/${b.l4})`, `स्मार्ट ब्लेंड (${b.l1}/${b.l2}/${b.l3}/${b.l4})`);
     picked = [...pickLayer(1, c1), ...pickLayer(2, c2), ...pickLayer(3, c3), ...pickLayer(4, c4)];
     if (picked.length < goal) {
       const pickedIds = new Set(picked.map((m) => m.id || m.question));
@@ -12520,25 +13733,50 @@ async function launchLayeredTargetPractice(
     }
   }
 
+  // Optional 2M & 5M Subjective questions when Full Subjective + Objective format is chosen
+  let shortPicked: SubjectiveItem[] = [];
+  let longPicked: SubjectiveItem[] = [];
+  if (state.testBuilderFormat === 'full_subj') {
+    const allShorts: SubjectiveItem[] = [];
+    const allLongs: SubjectiveItem[] = [];
+    poolChapters.forEach((ch) => {
+      (ch.shortQuestions || []).forEach((q) => allShorts.push({ ...q, chapterId: ch.id, chapterTitle: ch.titleHindi }));
+      (ch.expected2027?.shortQuestions || []).forEach((q) => allShorts.push({ ...q, chapterId: ch.id, chapterTitle: ch.titleHindi }));
+      (ch.longQuestions || []).forEach((q) => allLongs.push({ ...q, chapterId: ch.id, chapterTitle: ch.titleHindi }));
+      (ch.expected2027?.longQuestions || []).forEach((q) => allLongs.push({ ...q, chapterId: ch.id, chapterTitle: ch.titleHindi }));
+    });
+    shortPicked = seededShuffle(allShorts, Date.now() + 55).slice(0, Math.min(8, allShorts.length));
+    longPicked = seededShuffle(allLongs, Date.now() + 89).slice(0, Math.min(3, allLongs.length));
+  }
+
   recordSeenBatch(
     mcqScopeKey,
     picked.map((m) => m.id || (m.question || '').slice(0, 64)),
   );
 
+  // Resolve timer duration
+  let durationMin = Math.max(10, Math.round(picked.length * 1.1) + shortPicked.length * 3 + longPicked.length * 7);
+  if (state.testBuilderTimer === 'custom_15' || preset === 'blitz') durationMin = 15;
+  else if (state.testBuilderTimer === 'custom_30') durationMin = 30;
+  else if (state.testBuilderTimer === 'custom_60') durationMin = 60;
+  else if (state.testBuilderTimer === 'untimed') durationMin = 0;
+
+  const pMode: PracticeMode = state.testBuilderGrading === 'exam' ? 'timed' : 'instant';
+
   const session: ActiveTestSession = {
     id: `target-${Date.now()}`,
     subjectId,
     subjectHindi: sub.nameHindi,
-    title: `🎯 ${titleSuffix} · ${sub.nameHindi} (${picked.length} Q)`,
-    durationMinutes: Math.max(15, Math.round(picked.length * 1.1)),
-    remainingSec: Math.max(15, Math.round(picked.length * 1.1)) * 60,
-    practiceMode: 'instant',
+    title: `🎯 ${titleSuffix} · ${sub.nameHindi} (${picked.length} Q${shortPicked.length ? ` + ${shortPicked.length}S/${longPicked.length}L` : ''})`,
+    durationMinutes: durationMin,
+    remainingSec: durationMin * 60,
+    practiceMode: pMode,
     mcqChoiceCap: picked.length,
-    shortChoiceCap: 0,
-    longChoiceCap: 0,
+    shortChoiceCap: shortPicked.length,
+    longChoiceCap: longPicked.length,
     mcqs: picked,
-    shortQuestions: [],
-    longQuestions: [],
+    shortQuestions: shortPicked,
+    longQuestions: longPicked,
     mcqAnswers: {},
     shortDrafts: {},
     shortScores: {},
@@ -12557,6 +13795,16 @@ async function launchLayeredTargetPractice(
   persistAnalytics();
   recordTodayStudyActivity();
   renderApp();
+  if (pMode === 'timed' && durationMin > 0) startCbtTimer();
+}
+
+function rerenderPreservingScroll(selector: string): void {
+  const prevScrollTop = document.querySelector<HTMLElement>(selector)?.scrollTop ?? 0;
+  renderApp();
+  const nextEl = document.querySelector<HTMLElement>(selector);
+  if (nextEl && prevScrollTop > 0) {
+    nextEl.scrollTop = prevScrollTop;
+  }
 }
 
 function renderApp(): void {
@@ -12579,18 +13827,28 @@ function renderApp(): void {
   const dashKpiForHeader = computeDashboardStats();
   const streakCountHeader = Math.max(1, dashKpiForHeader.streak || 1);
   const targetHeaderStatus = getTodayTargetStatus();
+  if (targetHeaderStatus.stepsDoneCount !== lastSyncedWidgetTargetCount) {
+    lastSyncedWidgetTargetCount = targetHeaderStatus.stepsDoneCount;
+    try {
+      getNativeBridge()?.syncWidgetTargetProgress?.(targetHeaderStatus.stepsDoneCount);
+    } catch {
+      // ignore bridge sync errors
+    }
+  }
 
-  // Top Header Rule: Clean personalized header with ☰ Navigation Drawer + User's Name + Top-Right Target & Streak Controls
+  // Top Header Rule: Shown ONLY on main Dashboard — ☰ Navigation Drawer + Student's Name (opens Profile) + Top-Right Target & 🔥 Streak Badge
   const topBarHtml =
     state.tab === 'dashboard'
       ? `
       <header class="top-bar no-print">
-        <div class="top-bar-left" style="display:flex;align-items:center;gap:9px;">
+        <div class="top-bar-left" style="display:flex;align-items:center;gap:9px;min-width:0;flex:1;">
           <button type="button" class="topbar-menu-btn" id="btnOpenNavDrawer" aria-label="${ui('Open Navigation Menu', 'नेविगेशन मेन्यू खोलें')}" title="${ui('Menu, Notices, AI Tutor & Settings', 'मेन्यू, सूचनाएँ, AI ट्यूटर और सेटिंग्स')}">
             ☰${unreadNotices > 0 ? `<span class="topbar-badge">${unreadNotices > 9 ? '9+' : unreadNotices}</span>` : ''}
           </button>
-          ${renderStudentAvatarSvg(state.settings.studentAvatar || 'scholar', 'sm')}
-          <div class="top-bar-user-name">${esc(getDisplayStudentName())}</div>
+          <button type="button" class="top-bar-user-trigger" id="btnTopBarUserName" aria-label="${ui('Open Student Profile', 'विद्यार्थी प्रोफ़ाइल खोलें')}">
+            ${renderStudentAvatarSvg(state.settings.studentAvatar || 'scholar', 'sm')}
+            <span class="top-bar-user-name">${esc(getDisplayStudentName())}</span>
+          </button>
         </div>
         <div class="topbar-right-actions">
           <button type="button" class="topbar-target-btn ${targetHeaderStatus.stepsDoneCount === 3 ? 'complete' : ''}" id="btnTopBarTarget" aria-label="${ui("Today's Target & Setup Wizard", 'आज का लक्ष्य व सेटअप विज़ार्ड')}" title="${ui("Tap to view or setup Today's 3-Step Target", 'आज का 3-चरणीय लक्ष्य देखने या सेटअप करने के लिए टैप करें')}">
@@ -12643,6 +13901,7 @@ function renderApp(): void {
       ${renderNavDrawerHtml()}
       ${renderPrintStudioModalHtml()}
       ${renderSettingsModalHtml()}
+      ${renderStudentProfileModalHtml()}
       ${renderShareApkModalHtml()}
       ${renderUnifiedUpdateModalHtml()}
       ${renderBottomSheetPickerHtml()}
@@ -12661,6 +13920,9 @@ function renderApp(): void {
     <div class="print-paper-only" id="printPaperHost"></div>
   `;
 
+  document.querySelectorAll<HTMLInputElement>('input[type="checkbox"][data-indeterminate="true"]').forEach((cb) => {
+    cb.indeterminate = true;
+  });
   bindEvents();
   if (state.tab === 'dashboard') {
     mountDashboardD3Charts();
@@ -12929,6 +14191,10 @@ function bindEvents(): void {
     renderApp();
   };
   document.getElementById('btnOpenNavDrawer')?.addEventListener('click', openNavDrawer);
+  document.getElementById('btnTopBarUserName')?.addEventListener('click', openStudentProfileModal);
+  document.getElementById('btnNavDrawerProfileCard')?.addEventListener('click', openStudentProfileModal);
+  document.getElementById('btnNavDrawerProfile')?.addEventListener('click', openStudentProfileModal);
+  document.getElementById('btnSettingsOpenProfile')?.addEventListener('click', openStudentProfileModal);
   document.querySelectorAll<HTMLButtonElement>('[data-quick-open-drawer]').forEach((btn) => {
     btn.addEventListener('click', openNavDrawer);
   });
@@ -13005,36 +14271,115 @@ function bindEvents(): void {
   });
   document.getElementById('btnNavDrawerSettings')?.addEventListener('click', () => {
     state.navDrawerOpen = false;
+    syncFocusShieldConfigWithNative(false);
     state.settingsModalOpen = true;
     renderApp();
   });
 
-  // Settings: Student Profile Name save
-  const saveStudentProfileName = () => {
-    const inp = document.getElementById('inputSettingsStudentName') as HTMLInputElement | null;
-    if (!inp) return;
-    const clean = inp.value.trim().slice(0, 48);
-    state.settings.studentName = clean;
-    saveSettings(state.settings);
-    const bridge = getNativeBridge();
-    if (bridge && typeof bridge.setStudentName === 'function') {
-      try {
-        bridge.setStudentName(clean);
-      } catch {
-        // ignore bridge error
-      }
-    }
-    state.settingsToastText = clean
-      ? ui(`Profile name updated to "${clean}"`, `नाम "${clean}" सहेजा गया`)
-      : ui('Profile name cleared (using default label)', 'प्रोफ़ाइल नाम साफ़ किया गया');
+  // Dedicated Student Profile Modal events
+  const closeStudentProfile = () => {
+    state.profileModalOpen = false;
     renderApp();
   };
-  document.getElementById('btnSaveStudentName')?.addEventListener('click', saveStudentProfileName);
-  document.getElementById('inputSettingsStudentName')?.addEventListener('keydown', (e) => {
-    if (e.key === 'Enter') {
-      e.preventDefault();
-      saveStudentProfileName();
+  document.getElementById('btnCloseStudentProfile')?.addEventListener('click', closeStudentProfile);
+  document.getElementById('studentProfileBackdrop')?.addEventListener('click', (e) => {
+    if (e.target === e.currentTarget) closeStudentProfile();
+  });
+  const profNameInput = document.getElementById('inputProfileStudentName') as HTMLInputElement | null;
+  if (profNameInput) {
+    profNameInput.addEventListener('input', () => {
+      state.profileDraft.studentName = profNameInput.value.slice(0, 48);
+    });
+  }
+  document.querySelectorAll<HTMLButtonElement>('[data-profile-avatar]').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      state.profileDraft.studentAvatar = btn.dataset.profileAvatar || 'scholar';
+      renderApp();
+    });
+  });
+  document.querySelectorAll<HTMLButtonElement>('[data-profile-score]').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      const sc = Number(btn.dataset.profileScore || 90);
+      if ([75, 85, 90, 95].includes(sc)) {
+        state.profileDraft.targetBoardScore = sc;
+        renderApp();
+      }
+    });
+  });
+  document.querySelectorAll<HTMLButtonElement>('[data-profile-medium]').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      state.profileDraft.studyMedium = btn.dataset.profileMedium === 'en' ? 'en' : 'hi';
+      renderApp();
+    });
+  });
+  document.querySelectorAll<HTMLButtonElement>('[data-profile-sub]').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      const sid = btn.dataset.profileSub || '';
+      if (!sid) return;
+      const cur = new Set(state.profileDraft.enabledSubjects);
+      if (cur.has(sid)) {
+        if (cur.size > 1) cur.delete(sid);
+      } else {
+        cur.add(sid);
+      }
+      state.profileDraft.enabledSubjects = Array.from(cur);
+      renderApp();
+    });
+  });
+  document.querySelectorAll<HTMLButtonElement>('[data-profile-goal]').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      const g = Number(btn.dataset.profileGoal || 25);
+      if ([15, 25, 40, 60].includes(g)) {
+        state.profileDraft.dailyTargetGoal = g;
+        renderApp();
+      }
+    });
+  });
+  document.getElementById('btnProfilePinWidget')?.addEventListener('click', () => {
+    triggerPinCountdownWidget('profile');
+  });
+  document.getElementById('btnProfileOpenSettings')?.addEventListener('click', () => {
+    state.profileModalOpen = false;
+    syncFocusShieldConfigWithNative(false);
+    state.settingsModalOpen = true;
+    renderApp();
+  });
+  document.getElementById('btnSaveStudentProfile')?.addEventListener('click', () => {
+    const d = state.profileDraft;
+    const cleanName = d.studentName.trim().slice(0, 48) || 'Tanveer';
+    const langSub: ActiveLanguageSubject = d.enabledSubjects.includes('urdu') && !d.enabledSubjects.includes('hindi') ? 'urdu' : 'hindi';
+    const enabled = sanitizeEnabledSubjects(d.enabledSubjects, langSub);
+    state.settings.studentName = cleanName;
+    state.settings.studentAvatar = d.studentAvatar || 'scholar';
+    state.settings.targetBoardScore = d.targetBoardScore || 90;
+    state.settings.studyMedium = d.studyMedium;
+    state.settings.activeLanguageSubject = langSub;
+    state.settings.enabledSubjects = enabled;
+    state.settings.dailyTargetGoal = d.dailyTargetGoal || 25;
+    state.targetDailyGoal = state.settings.dailyTargetGoal;
+    const snappedQ = ([15, 25, 40, 60].includes(state.settings.dailyTargetGoal) ? state.settings.dailyTargetGoal : 25) as 15 | 25 | 40 | 60;
+    state.targetPlan = {
+      ...state.targetPlan,
+      questionsGoal: snappedQ,
+      pacePreset: snappedQ >= 40 ? 'topper' : snappedQ <= 15 ? 'sprint' : 'standard',
+    };
+    saveDailyTargetPlan(state.targetPlan);
+    if (!enabled.includes(state.activeSubjectId)) {
+      state.activeSubjectId = enabled[0] || 'biology';
+      state.qrSubjectId = state.activeSubjectId;
+      state.boardSubId = state.activeSubjectId;
     }
+    saveSettings(state.settings);
+    const bridge = getNativeBridge();
+    try {
+      bridge?.setStudentName?.(cleanName);
+      bridge?.setTargetBoardScore?.(state.settings.targetBoardScore);
+    } catch {
+      // ignore bridge error
+    }
+    state.profileModalOpen = false;
+    triggerCompletionPop(ui(`✓ Profile saved — Aiming ${state.settings.targetBoardScore}%+!`, `✓ प्रोफ़ाइल सहेजी गई — लक्ष्य ${state.settings.targetBoardScore}%+!`));
+    renderApp();
   });
 
   document.getElementById('btnOpenSettings')?.addEventListener('click', () => {
@@ -13300,6 +14645,14 @@ function bindEvents(): void {
     }
   });
 
+  document.querySelectorAll<HTMLButtonElement>('[data-notice-tab]').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      const t = btn.dataset.noticeTab === 'updates' ? 'updates' : 'notices';
+      state.noticesActiveTab = t;
+      renderApp();
+    });
+  });
+
   document.getElementById('btnRefreshNotices')?.addEventListener('click', () => {
     void loadOfficialNotices(true);
   });
@@ -13465,61 +14818,78 @@ function bindEvents(): void {
     openOrToggleFloatingAi(true);
   });
 
-  document.getElementById('btnAiModelDownload')?.addEventListener('click', () => {
-    const bridge = getNativeBridge();
-    if (bridge && typeof bridge.downloadOfflineAiModel === 'function') {
+  document.querySelectorAll<HTMLButtonElement>('[data-ai-tier]').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      const tier: 'lite' | 'standard' = btn.dataset.aiTier === 'standard' ? 'standard' : 'lite';
+      state.aiModelTier = tier;
+      state.settings.aiModelTier = tier;
+      state.aiModelTotalMb = tier === 'standard' ? 350 : 180;
+      saveSettings(state.settings);
       try {
-        const res = bridge.downloadOfflineAiModel('start');
+        const res = getNativeBridge()?.setAiModelTier?.(tier);
         if (res) applyAiModelStatusPayload(res);
       } catch {
-        state.settingsToastText = ui('Could not start Android model download.', 'मॉडल डाउनलोड प्रारंभ नहीं हो सका।');
+        // ignore bridge error
       }
       renderApp();
-      return;
-    }
-    state.settingsToastText = ui(
-      'Small AI Model (~350 MB) downloads into filesDir/ai_models/ inside the Android APK. Instant Rule-Based Tutor is already active here!',
-      '~350 MB छोटा AI मॉडल Android APK में filesDir/ai_models/ में डाउनलोड होता है। यहाँ रूल-बेस्ड ट्यूटर पहले से सक्रिय है!',
-    );
-    renderApp();
+    });
+  });
+
+  document.getElementById('btnAiModelDownload')?.addEventListener('click', () => {
+    controlOfflineAiModelDownload('start');
   });
 
   document.getElementById('btnAiModelPause')?.addEventListener('click', () => {
-    const bridge = getNativeBridge();
-    if (bridge && typeof bridge.downloadOfflineAiModel === 'function') {
-      try {
-        const res = bridge.downloadOfflineAiModel('pause');
-        if (res) applyAiModelStatusPayload(res);
-      } catch {
-        // ignore
-      }
-    } else {
-      state.aiModelState = 'PAUSED';
-      state.aiModelStatusLabel = `Paused (${state.aiModelProgress}%)`;
-    }
-    renderApp();
+    controlOfflineAiModelDownload('pause');
   });
 
   document.getElementById('btnAiModelRemove')?.addEventListener('click', () => {
+    controlOfflineAiModelDownload('remove');
+  });
+
+  // Focus Shield Settings (Block Insta Reels & YT Shorts + Home Widget)
+  const applyFocusShieldToggle = () => {
+    saveSettings(state.settings);
+    syncFocusShieldConfigWithNative(true);
+    renderApp();
+  };
+  document.getElementById('switchFocusShieldMaster')?.addEventListener('change', (ev) => {
+    state.settings.focusShieldEnabled = Boolean((ev.currentTarget as HTMLInputElement).checked);
+    state.settingsToastText = state.settings.focusShieldEnabled
+      ? ui('🛡️ Focus Shield enabled for Instagram Reels & YouTube Shorts.', '🛡️ फ़ोकस शील्ड सक्रिय हो गया है।')
+      : ui('Focus Shield paused.', 'फ़ोकस शील्ड बंद किया गया।');
+    applyFocusShieldToggle();
+  });
+  document.getElementById('switchFocusShieldInsta')?.addEventListener('change', (ev) => {
+    state.settings.focusShieldBlockInstaReels = Boolean((ev.currentTarget as HTMLInputElement).checked);
+    applyFocusShieldToggle();
+  });
+  document.getElementById('switchFocusShieldYt')?.addEventListener('change', (ev) => {
+    state.settings.focusShieldBlockYtShorts = Boolean((ev.currentTarget as HTMLInputElement).checked);
+    applyFocusShieldToggle();
+  });
+  document.getElementById('switchFocusShieldAutoTimer')?.addEventListener('change', (ev) => {
+    state.settings.focusShieldAutoTimer = Boolean((ev.currentTarget as HTMLInputElement).checked);
+    applyFocusShieldToggle();
+  });
+  document.getElementById('btnSettingsEnableFocusShieldPerm')?.addEventListener('click', () => {
     const bridge = getNativeBridge();
-    if (bridge && typeof bridge.downloadOfflineAiModel === 'function') {
+    if (bridge && typeof bridge.openFocusShieldAccessibilitySettings === 'function') {
       try {
-        const res = bridge.downloadOfflineAiModel('remove');
-        if (res) applyAiModelStatusPayload(res);
+        bridge.openFocusShieldAccessibilitySettings();
+        return;
       } catch {
-        // ignore
+        // fallback toast below
       }
-    } else {
-      state.aiModelState = 'RULE_BASED_ACTIVE';
-      state.aiModelStatusLabel = 'Not Downloaded';
-      state.aiModelProgress = 0;
-      state.aiModelDownloadedMb = 0;
     }
     state.settingsToastText = ui(
-      'Small AI model removed. Instant offline NCERT simplifier remains active.',
-      'छोटा AI मॉडल हटा दिया गया। ऑफ़लाइन NCERT सिम्प्लिफ़ायर सक्रिय है।',
+      'On Android APK: Opens Settings → Accessibility → Installed Apps → "BSEB Focus Shield" (blocks Insta Reels & YT Shorts only; regular YouTube stays open).',
+      'Android APK में: सेटिंग्स → Accessibility → "BSEB Focus Shield" चालू करें (केवल रील्स व शॉर्ट्स ब्लॉक होंगे, सामान्य YouTube चलता रहेगा)।',
     );
     renderApp();
+  });
+  document.getElementById('btnSettingsPinWidget')?.addEventListener('click', () => {
+    triggerPinCountdownWidget('settings');
   });
 
   document.getElementById('btnFloatingAiOpacity')?.addEventListener('click', () => {
@@ -14005,6 +15375,9 @@ function bindEvents(): void {
   document.getElementById('btnWebOtaCheck')?.addEventListener('click', () => {
     void triggerLiveOtaSync();
   });
+  document.getElementById('btnNoticesCheckOta')?.addEventListener('click', () => {
+    void triggerLiveOtaSync();
+  });
   document.getElementById('btnWebExportBackup')?.addEventListener('click', () => {
     try {
       const payload = {
@@ -14203,7 +15576,7 @@ function bindEvents(): void {
       if (set.has(uid)) set.delete(uid);
       else set.add(uid);
       state.sheetPicker.expandedUnitIds = Array.from(set);
-      renderApp();
+      rerenderPreservingScroll('.bs-list');
     });
   });
   document.querySelectorAll<HTMLButtonElement>('[data-bs-toggle-ch]').forEach((btn) => {
@@ -14214,7 +15587,7 @@ function bindEvents(): void {
       if (set.has(cid)) set.delete(cid);
       else set.add(cid);
       state.sheetPicker.expandedChapterIds = Array.from(set);
-      renderApp();
+      rerenderPreservingScroll('.bs-list');
     });
   });
   document.querySelectorAll<HTMLButtonElement>('[data-bs-toggle-topic]').forEach((btn) => {
@@ -14225,7 +15598,7 @@ function bindEvents(): void {
       if (set.has(tid)) set.delete(tid);
       else set.add(tid);
       state.sheetPicker.expandedTopicIds = Array.from(set);
-      renderApp();
+      rerenderPreservingScroll('.bs-list');
     });
   });
   document.querySelectorAll<HTMLInputElement>('[data-bs-unit-check]').forEach((cb) => {
@@ -14234,26 +15607,21 @@ function bindEvents(): void {
       const uid = cb.dataset.bsUnitCheck || '';
       const subId = state.sheetPicker.subjectId || state.activeSubjectId;
       const subSum = state.subjectsIndex.find((s) => s.id === subId);
-      const unit = subSum?.units.find((u) => u.id === uid);
-      if (!unit) return;
-      const chSet = new Set<number>(state.sheetPicker.selectedChapterIds || []);
-      const tSet = new Set<string>(state.sheetPicker.selectedTopicIds || []);
-      const sSet = new Set<string>(state.sheetPicker.selectedSubTopicIds || []);
-      if (cb.checked) {
-        unit.chapterIds.forEach((id) => chSet.add(id));
-      } else {
-        unit.chapterIds.forEach((id) => {
-          chSet.delete(id);
-          getChapterNcertTopics(state.topicTaxonomy, subId, id).forEach((t) => {
-            tSet.delete(t.id);
-            (t.subTopics || []).forEach((st) => sSet.delete(st.id));
-          });
-        });
-      }
-      state.sheetPicker.selectedChapterIds = Array.from(chSet);
-      state.sheetPicker.selectedTopicIds = Array.from(tSet);
-      state.sheetPicker.selectedSubTopicIds = Array.from(sSet);
-      renderApp();
+      const next = toggleHierarchyNodeSelection(
+        state.topicTaxonomy,
+        subId,
+        subSum?.units || [],
+        {
+          selectedChapterIds: state.sheetPicker.selectedChapterIds || [],
+          selectedTopicIds: state.sheetPicker.selectedTopicIds || [],
+          selectedSubTopicIds: state.sheetPicker.selectedSubTopicIds || [],
+        },
+        { kind: 'unit', unitId: uid, checked: cb.checked },
+      );
+      state.sheetPicker.selectedChapterIds = next.selectedChapterIds;
+      state.sheetPicker.selectedTopicIds = next.selectedTopicIds;
+      state.sheetPicker.selectedSubTopicIds = next.selectedSubTopicIds;
+      rerenderPreservingScroll('.bs-list');
     });
   });
   document.querySelectorAll<HTMLInputElement>('[data-bs-ch-check]').forEach((cb) => {
@@ -14261,22 +15629,22 @@ function bindEvents(): void {
       if (!state.sheetPicker || state.sheetPicker.mode !== 'hierarchy') return;
       const cid = Number(cb.dataset.bsChCheck || 0);
       const subId = state.sheetPicker.subjectId || state.activeSubjectId;
-      const chSet = new Set<number>(state.sheetPicker.selectedChapterIds || []);
-      const tSet = new Set<string>(state.sheetPicker.selectedTopicIds || []);
-      const sSet = new Set<string>(state.sheetPicker.selectedSubTopicIds || []);
-      if (cb.checked) {
-        chSet.add(cid);
-      } else {
-        chSet.delete(cid);
-        getChapterNcertTopics(state.topicTaxonomy, subId, cid).forEach((t) => {
-          tSet.delete(t.id);
-          (t.subTopics || []).forEach((st) => sSet.delete(st.id));
-        });
-      }
-      state.sheetPicker.selectedChapterIds = Array.from(chSet);
-      state.sheetPicker.selectedTopicIds = Array.from(tSet);
-      state.sheetPicker.selectedSubTopicIds = Array.from(sSet);
-      renderApp();
+      const subSum = state.subjectsIndex.find((s) => s.id === subId);
+      const next = toggleHierarchyNodeSelection(
+        state.topicTaxonomy,
+        subId,
+        subSum?.units || [],
+        {
+          selectedChapterIds: state.sheetPicker.selectedChapterIds || [],
+          selectedTopicIds: state.sheetPicker.selectedTopicIds || [],
+          selectedSubTopicIds: state.sheetPicker.selectedSubTopicIds || [],
+        },
+        { kind: 'chapter', chapterId: cid, checked: cb.checked },
+      );
+      state.sheetPicker.selectedChapterIds = next.selectedChapterIds;
+      state.sheetPicker.selectedTopicIds = next.selectedTopicIds;
+      state.sheetPicker.selectedSubTopicIds = next.selectedSubTopicIds;
+      rerenderPreservingScroll('.bs-list');
     });
   });
   document.querySelectorAll<HTMLInputElement>('[data-bs-topic-check]').forEach((cb) => {
@@ -14285,22 +15653,22 @@ function bindEvents(): void {
       const tid = cb.dataset.bsTopicCheck || '';
       const cid = Number(cb.dataset.bsTopicCh || 0);
       const subId = state.sheetPicker.subjectId || state.activeSubjectId;
-      const chSet = new Set<number>(state.sheetPicker.selectedChapterIds || []);
-      const tSet = new Set<string>(state.sheetPicker.selectedTopicIds || []);
-      const sSet = new Set<string>(state.sheetPicker.selectedSubTopicIds || []);
-      const topicObj = getChapterNcertTopics(state.topicTaxonomy, subId, cid).find((t) => t.id === tid);
-      if (cb.checked) {
-        if (cid > 0) chSet.add(cid);
-        tSet.add(tid);
-        (topicObj?.subTopics || []).forEach((st) => sSet.add(st.id));
-      } else {
-        tSet.delete(tid);
-        (topicObj?.subTopics || []).forEach((st) => sSet.delete(st.id));
-      }
-      state.sheetPicker.selectedChapterIds = Array.from(chSet);
-      state.sheetPicker.selectedTopicIds = Array.from(tSet);
-      state.sheetPicker.selectedSubTopicIds = Array.from(sSet);
-      renderApp();
+      const subSum = state.subjectsIndex.find((s) => s.id === subId);
+      const next = toggleHierarchyNodeSelection(
+        state.topicTaxonomy,
+        subId,
+        subSum?.units || [],
+        {
+          selectedChapterIds: state.sheetPicker.selectedChapterIds || [],
+          selectedTopicIds: state.sheetPicker.selectedTopicIds || [],
+          selectedSubTopicIds: state.sheetPicker.selectedSubTopicIds || [],
+        },
+        { kind: 'topic', chapterId: cid, topicId: tid, checked: cb.checked },
+      );
+      state.sheetPicker.selectedChapterIds = next.selectedChapterIds;
+      state.sheetPicker.selectedTopicIds = next.selectedTopicIds;
+      state.sheetPicker.selectedSubTopicIds = next.selectedSubTopicIds;
+      rerenderPreservingScroll('.bs-list');
     });
   });
   document.querySelectorAll<HTMLInputElement>('[data-bs-subtopic-check]').forEach((cb) => {
@@ -14310,39 +15678,46 @@ function bindEvents(): void {
       const tid = cb.dataset.bsSubtopicTopic || '';
       const cid = Number(cb.dataset.bsSubtopicCh || 0);
       const subId = state.sheetPicker.subjectId || state.activeSubjectId;
-      const chSet = new Set<number>(state.sheetPicker.selectedChapterIds || []);
-      const tSet = new Set<string>(state.sheetPicker.selectedTopicIds || []);
-      const sSet = new Set<string>(state.sheetPicker.selectedSubTopicIds || []);
-      const topicObj = getChapterNcertTopics(state.topicTaxonomy, subId, cid).find((t) => t.id === tid);
-      if (cb.checked) {
-        if (cid > 0) chSet.add(cid);
-        sSet.add(sid);
-        const allSubsPicked = (topicObj?.subTopics || []).every((st) => sSet.has(st.id));
-        if (allSubsPicked && tid) tSet.add(tid);
-      } else {
-        sSet.delete(sid);
-        if (tid) tSet.delete(tid);
-      }
-      state.sheetPicker.selectedChapterIds = Array.from(chSet);
-      state.sheetPicker.selectedTopicIds = Array.from(tSet);
-      state.sheetPicker.selectedSubTopicIds = Array.from(sSet);
-      renderApp();
+      const subSum = state.subjectsIndex.find((s) => s.id === subId);
+      const next = toggleHierarchyNodeSelection(
+        state.topicTaxonomy,
+        subId,
+        subSum?.units || [],
+        {
+          selectedChapterIds: state.sheetPicker.selectedChapterIds || [],
+          selectedTopicIds: state.sheetPicker.selectedTopicIds || [],
+          selectedSubTopicIds: state.sheetPicker.selectedSubTopicIds || [],
+        },
+        { kind: 'subtopic', chapterId: cid, topicId: tid, subTopicId: sid, checked: cb.checked },
+      );
+      state.sheetPicker.selectedChapterIds = next.selectedChapterIds;
+      state.sheetPicker.selectedTopicIds = next.selectedTopicIds;
+      state.sheetPicker.selectedSubTopicIds = next.selectedSubTopicIds;
+      rerenderPreservingScroll('.bs-list');
     });
   });
   document.getElementById('btnBsHierarchyAll')?.addEventListener('click', () => {
     if (!state.sheetPicker || state.sheetPicker.mode !== 'hierarchy') return;
-    const subSum = state.subjectsIndex.find((s) => s.id === state.sheetPicker?.subjectId);
-    state.sheetPicker.selectedChapterIds = (subSum?.chapterSummaries || []).map((c) => c.id);
-    state.sheetPicker.selectedTopicIds = [];
-    state.sheetPicker.selectedSubTopicIds = [];
-    renderApp();
+    const subId = state.sheetPicker.subjectId || state.activeSubjectId;
+    const subSum = state.subjectsIndex.find((s) => s.id === subId);
+    const allExpanded = expandHierarchyDraftSelection(
+      state.topicTaxonomy,
+      subId,
+      (subSum?.chapterSummaries || []).map((c) => c.id),
+      [],
+      [],
+    );
+    state.sheetPicker.selectedChapterIds = allExpanded.selectedChapterIds;
+    state.sheetPicker.selectedTopicIds = allExpanded.selectedTopicIds;
+    state.sheetPicker.selectedSubTopicIds = allExpanded.selectedSubTopicIds;
+    rerenderPreservingScroll('.bs-list');
   });
   document.getElementById('btnBsHierarchyClear')?.addEventListener('click', () => {
     if (!state.sheetPicker || state.sheetPicker.mode !== 'hierarchy') return;
     state.sheetPicker.selectedChapterIds = [];
     state.sheetPicker.selectedTopicIds = [];
     state.sheetPicker.selectedSubTopicIds = [];
-    renderApp();
+    rerenderPreservingScroll('.bs-list');
   });
   document.getElementById('btnBsHierarchyApply')?.addEventListener('click', async () => {
     const sp = state.sheetPicker;
@@ -14354,9 +15729,14 @@ function bindEvents(): void {
         : sp.target === 'testsHierarchy'
           ? state.testHubSubjectId || state.activeSubjectId
           : state.activeSubjectId);
-    const picked = Array.from(new Set(sp.selectedChapterIds || [])).sort((a, b) => a - b);
-    const pickedTopics = Array.from(new Set(sp.selectedTopicIds || []));
-    const pickedSubTopics = Array.from(new Set(sp.selectedSubTopicIds || []));
+    const compacted = compactHierarchySelectionForApply(state.topicTaxonomy, subId, {
+      selectedChapterIds: sp.selectedChapterIds || [],
+      selectedTopicIds: sp.selectedTopicIds || [],
+      selectedSubTopicIds: sp.selectedSubTopicIds || [],
+    });
+    const picked = compacted.selectedChapterIds;
+    const pickedTopics = compacted.selectedTopicIds;
+    const pickedSubTopics = compacted.selectedSubTopicIds;
     if (picked.length === 0 && sp.target !== 'testsHierarchy') return;
     state.sheetPicker = null;
     if (sp.target === 'testsHierarchy') {
@@ -14364,6 +15744,7 @@ function bindEvents(): void {
       state.testHubSelectedChapters = new Set(picked);
       state.testHubSelectedTopicIds = new Set(pickedTopics);
       state.testHubSelectedSubTopicIds = new Set(pickedSubTopics);
+      await Promise.all([ensureSubjectLoaded(subId), ensurePracticeExtraBankLoaded(subId)]);
       renderApp();
       return;
     }
@@ -14469,15 +15850,15 @@ function bindEvents(): void {
   document.getElementById('btnNextTopicRecallGate')?.addEventListener('click', () => {
     const sub = state.subjectCache.get(state.activeSubjectId);
     if (!sub) return;
-    const chapters = getSelectedChapters(sub);
-    if (chapters.length === 0) return;
+    const scopeChapters = getSelectedChapters(sub);
+    const ch = scopeChapters.find((c) => c.id === state.activeChapterId) || scopeChapters[0] || sub.chapters[0];
+    if (!ch) return;
     const isUrdu = sub.id === 'urdu';
     const useEn = useEnglishFor(sub.id);
-    const topics = extractCombinedStudyTopics(chapters, isUrdu, useEn);
+    const topics = extractChapterTopics(ch, isUrdu, useEn).map((t, i) => ({ ...t, index: i, chapterId: ch.id }));
     const idx = Math.max(0, Math.min(state.notesActiveTopicIdx, topics.length - 1));
     const activeTopic = topics[idx];
     if (!activeTopic) return;
-    const ch = chapters.find((c) => c.id === activeTopic.chapterId) || chapters[0];
     const passedKey = `${sub.id}:${ch.id}:${idx}`;
     if (state.notesPassedTopicKeys.has(passedKey)) {
       if (idx < topics.length - 1) {
@@ -14539,16 +15920,36 @@ function bindEvents(): void {
       renderApp();
     });
   });
+  document.querySelectorAll<HTMLButtonElement>('[data-switch-reader-chapter]').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      const nextChId = Number(btn.dataset.switchReaderChapter || 1);
+      const nextUnitId = btn.dataset.switchReaderUnit || state.activeUnitId;
+      stopTopicRecallTimer();
+      state.topicRecallGate = null;
+      state.activeChapterId = nextChId;
+      state.activeUnitId = nextUnitId;
+      state.notesActiveTopicIdx = 0;
+      state.notesTopicMode = true;
+      renderApp();
+      document.getElementById('mainViewport')?.scrollTo(0, 0);
+    });
+  });
   document.querySelectorAll<HTMLButtonElement>('[data-open-notes-unit]').forEach((btn) => {
     btn.addEventListener('click', async () => {
       const uid = btn.dataset.openNotesUnit || '';
+      const loaded = await ensureSubjectLoaded(state.activeSubjectId);
+      const unitObj = loaded.units.find((u) => u.id === uid);
       state.activeUnitId = uid;
       state.activeScope = 'unit';
+      if (unitObj && unitObj.chapterIds.length > 0) {
+        state.activeChapterId = unitObj.chapterIds[0];
+      }
+      state.notesTopicMode = true;
       state.notesActiveTopicIdx = 0;
+      state.notesPrintFriendly = false;
       state.activeSelectedTopicIds.clear();
       state.activeSelectedSubTopicIds.clear();
       state.notesViewMode = 'reader';
-      await ensureSubjectLoaded(state.activeSubjectId);
       renderApp();
       document.getElementById('mainViewport')?.scrollTo(0, 0);
     });
@@ -14558,7 +15959,9 @@ function bindEvents(): void {
       state.activeChapterId = Number(btn.dataset.openNotesChapter || 1);
       state.activeUnitId = btn.dataset.openNotesChapterUnit || state.activeUnitId;
       state.activeScope = 'single';
+      state.notesTopicMode = true;
       state.notesActiveTopicIdx = 0;
+      state.notesPrintFriendly = false;
       state.notesToolsDrawerOpen = false;
       state.activeSelectedTopicIds.clear();
       state.activeSelectedSubTopicIds.clear();
@@ -14569,11 +15972,18 @@ function bindEvents(): void {
     });
   });
   document.getElementById('btnNotesOpenFullBook')?.addEventListener('click', async () => {
+    const loaded = await ensureSubjectLoaded(state.activeSubjectId);
     state.activeScope = 'book';
+    if (loaded.chapters[0]) {
+      state.activeChapterId = loaded.chapters[0].id;
+      state.activeUnitId = loaded.chapters[0].unitId;
+    }
+    state.notesTopicMode = true;
+    state.notesActiveTopicIdx = 0;
+    state.notesPrintFriendly = false;
     state.activeSelectedTopicIds.clear();
     state.activeSelectedSubTopicIds.clear();
     state.notesViewMode = 'reader';
-    await ensureSubjectLoaded(state.activeSubjectId);
     renderApp();
     document.getElementById('mainViewport')?.scrollTo(0, 0);
   });
@@ -14587,8 +15997,12 @@ function bindEvents(): void {
   });
   document.getElementById('btnOpenNotesPdfBuilder')?.addEventListener('click', () => {
     const subSum = state.subjectsIndex.find((s) => s.id === state.activeSubjectId);
-    if (subSum && state.pdfBuilderUnitIds.size === 0 && subSum.units[0]) {
-      state.pdfBuilderUnitIds.add(subSum.units[0].id);
+    if (subSum) {
+      const validIds = new Set(subSum.units.map((u) => u.id));
+      state.pdfBuilderUnitIds = new Set(Array.from(state.pdfBuilderUnitIds).filter((id) => validIds.has(id)));
+      if (state.pdfBuilderUnitIds.size === 0 && subSum.units[0]) {
+        state.pdfBuilderUnitIds.add(subSum.units[0].id);
+      }
     }
     state.printModalOpen = true;
     renderApp();
@@ -15438,7 +16852,7 @@ function bindEvents(): void {
       state.print.orientation = orient;
       if (orient === 'portrait' && state.print.columnCount === 3) state.print.columnCount = 2;
       savePrintState(state.print);
-      renderApp();
+      rerenderPreservingScroll('.pdf-builder-scroll');
     });
   });
 
@@ -15448,7 +16862,7 @@ function bindEvents(): void {
       state.print.columnCount = cols;
       if (cols === 3) state.print.orientation = 'landscape';
       savePrintState(state.print);
-      renderApp();
+      rerenderPreservingScroll('.pdf-builder-scroll');
     });
   });
 
@@ -15456,7 +16870,7 @@ function bindEvents(): void {
     btn.addEventListener('click', () => {
       state.print.inkMode = btn.dataset.ink as 'full' | 'eco' | 'bw';
       savePrintState(state.print);
-      renderApp();
+      rerenderPreservingScroll('.pdf-builder-scroll');
     });
   });
 
@@ -15573,11 +16987,17 @@ function bindEvents(): void {
     btn.addEventListener('click', () => {
       const next = (btn.dataset.pdfScope as 'book' | 'units' | 'custom') || 'book';
       state.pdfBuilderScope = next;
-      if (next === 'units' && state.pdfBuilderUnitIds.size === 0) {
+      if (next === 'units') {
         const subSum = state.subjectsIndex.find((s) => s.id === state.activeSubjectId);
-        if (subSum?.units[0]) state.pdfBuilderUnitIds.add(subSum.units[0].id);
+        if (subSum) {
+          const validIds = new Set(subSum.units.map((u) => u.id));
+          state.pdfBuilderUnitIds = new Set(Array.from(state.pdfBuilderUnitIds).filter((id) => validIds.has(id)));
+          if (state.pdfBuilderUnitIds.size === 0 && subSum.units[0]) {
+            state.pdfBuilderUnitIds.add(subSum.units[0].id);
+          }
+        }
       }
-      renderApp();
+      rerenderPreservingScroll('.pdf-builder-scroll');
     });
   });
   document.querySelectorAll<HTMLInputElement>('[data-pdf-unit-check]').forEach((chk) => {
@@ -15586,7 +17006,7 @@ function bindEvents(): void {
       if (!uid) return;
       if (chk.checked) state.pdfBuilderUnitIds.add(uid);
       else state.pdfBuilderUnitIds.delete(uid);
-      renderApp();
+      rerenderPreservingScroll('.pdf-builder-scroll');
     });
   });
   document.getElementById('btnPdfPickCustomTopics')?.addEventListener('click', () => {
@@ -15597,22 +17017,22 @@ function bindEvents(): void {
   (document.getElementById('chkPdfTheory') as HTMLInputElement | null)?.addEventListener('change', (e) => {
     state.print.includeTheory = (e.target as HTMLInputElement).checked;
     savePrintState(state.print);
-    renderApp();
+    rerenderPreservingScroll('.pdf-builder-scroll');
   });
   (document.getElementById('chkPdfTables') as HTMLInputElement | null)?.addEventListener('change', (e) => {
     state.print.includeTables = (e.target as HTMLInputElement).checked;
     savePrintState(state.print);
-    renderApp();
+    rerenderPreservingScroll('.pdf-builder-scroll');
   });
   (document.getElementById('chkPdfDiagrams') as HTMLInputElement | null)?.addEventListener('change', (e) => {
     state.print.includeDiagrams = (e.target as HTMLInputElement).checked;
     savePrintState(state.print);
-    renderApp();
+    rerenderPreservingScroll('.pdf-builder-scroll');
   });
   (document.getElementById('chkPdfSolvedExamples') as HTMLInputElement | null)?.addEventListener('change', (e) => {
     state.print.includeSolvedExamples = (e.target as HTMLInputElement).checked;
     savePrintState(state.print);
-    renderApp();
+    rerenderPreservingScroll('.pdf-builder-scroll');
   });
   (document.getElementById('chkPdfBoardVvi') as HTMLInputElement | null)?.addEventListener('change', (e) => {
     const checked = (e.target as HTMLInputElement).checked;
@@ -15621,17 +17041,17 @@ function bindEvents(): void {
     state.print.includeLongPyqs = checked;
     state.print.includeExpected2027 = checked;
     savePrintState(state.print);
-    renderApp();
+    rerenderPreservingScroll('.pdf-builder-scroll');
   });
   (document.getElementById('chkPdfMcqs') as HTMLInputElement | null)?.addEventListener('change', (e) => {
     state.print.includeObjectivePyqs = (e.target as HTMLInputElement).checked;
     savePrintState(state.print);
-    renderApp();
+    rerenderPreservingScroll('.pdf-builder-scroll');
   });
   (document.getElementById('chkPdfAnswerKeyEnd') as HTMLInputElement | null)?.addEventListener('change', (e) => {
     state.print.hideAnswers = !(e.target as HTMLInputElement).checked;
     savePrintState(state.print);
-    renderApp();
+    rerenderPreservingScroll('.pdf-builder-scroll');
   });
 
   const applyPdfBuilderScopeAndExport = async (mode: 'download' | 'share') => {
@@ -15673,8 +17093,8 @@ function bindEvents(): void {
     state.printModalOpen = false;
     state.tab = 'notes';
     state.notesViewMode = 'reader';
-    state.notesTopicMode = false;
-    state.notesPrintFriendly = false;
+    state.notesTopicMode = true;
+    state.notesPrintFriendly = true;
     savePrintState(state.print);
     renderApp();
     if (mode === 'download') {
@@ -16129,39 +17549,117 @@ function bindEvents(): void {
     });
   });
 
-  // Diagram Label Quiz Events (SVG pins & numbered recall buttons)
+  // Interactive NCERT Diagram Lab Events (Explore Parts / Match Labels / Diagram Quiz / Reset / Next)
+  const resetDiagramById = (diagId: string) => {
+    if (!diagId) return;
+    state.qrDiagramRevealed[diagId] = {};
+    state.qrDiagramMatchMatched[diagId] = {};
+    state.qrDiagramMatchSelectedPin[diagId] = null;
+    state.qrDiagramMatchWrong[diagId] = null;
+    state.qrDiagramMatchMistakes[diagId] = 0;
+    delete state.qrDiagramQuizState[diagId];
+    renderApp();
+  };
+
   document.querySelectorAll<HTMLButtonElement>('[data-diag-select]').forEach((btn) => {
     btn.addEventListener('click', () => {
       state.qrDiagramIdx = Number(btn.dataset.diagSelect || 0);
       renderApp();
     });
   });
+
+  document.querySelectorAll<HTMLButtonElement>('[data-diag-mode]').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      const m = btn.dataset.diagMode as DiagramLabMode;
+      if (m === 'explore' || m === 'match' || m === 'quiz') {
+        state.qrDiagramMode = m;
+        renderApp();
+      }
+    });
+  });
+
   document.querySelectorAll<Element>('[data-diagram-pin]').forEach((el) => {
     el.addEventListener('click', () => {
       const pinNum = Number(el.getAttribute('data-diagram-pin') || 0);
       const host = el.closest('[data-diag-id]') as HTMLElement | null;
       const diagId = el.getAttribute('data-diag-id') || host?.getAttribute('data-diag-id') || '';
       if (!pinNum || !diagId) return;
-      if (!state.qrDiagramRevealed[diagId]) state.qrDiagramRevealed[diagId] = {};
-      state.qrDiagramRevealed[diagId][pinNum] = !state.qrDiagramRevealed[diagId][pinNum];
+      if (state.qrDiagramMode === 'explore') {
+        state.qrDiagramActivePin[diagId] = pinNum;
+        renderApp();
+      } else if (state.qrDiagramMode === 'match') {
+        const matchedMap = state.qrDiagramMatchMatched[diagId] || {};
+        if (!matchedMap[pinNum]) {
+          state.qrDiagramMatchSelectedPin[diagId] = pinNum;
+          state.qrDiagramMatchWrong[diagId] = null;
+          renderApp();
+        }
+      }
+    });
+  });
+
+  document.querySelectorAll<HTMLButtonElement>('[data-diag-match-label]').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      const labelNum = Number(btn.dataset.diagMatchLabel || 0);
+      const diagId = btn.dataset.diagId || '';
+      if (!labelNum || !diagId) return;
+      if (!state.qrDiagramMatchMatched[diagId]) state.qrDiagramMatchMatched[diagId] = {};
+      const matchedMap = state.qrDiagramMatchMatched[diagId];
+      if (matchedMap[labelNum]) return;
+      const targetPin = state.qrDiagramMatchSelectedPin[diagId];
+      if (!targetPin) return;
+      if (targetPin === labelNum) {
+        matchedMap[labelNum] = true;
+        state.qrDiagramMatchWrong[diagId] = null;
+        state.qrDiagramMatchSelectedPin[diagId] = null;
+        recordTodayStudyActivity();
+      } else {
+        state.qrDiagramMatchWrong[diagId] = { pin: targetPin, labelNum };
+        state.qrDiagramMatchMistakes[diagId] = (state.qrDiagramMatchMistakes[diagId] || 0) + 1;
+      }
       renderApp();
     });
   });
-  document.getElementById('btnDiagRevealAll')?.addEventListener('click', (e) => {
-    const el = e.currentTarget as HTMLButtonElement;
-    const diagId = el.dataset.diagId || '';
-    const cnt = Number(el.dataset.diagCount || 0);
-    if (!diagId) return;
-    const map: Record<number, boolean> = {};
-    for (let i = 1; i <= cnt; i++) map[i] = true;
-    state.qrDiagramRevealed[diagId] = map;
+
+  document.querySelectorAll<HTMLButtonElement>('[data-diag-quiz-opt]').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      const optNum = Number(btn.dataset.diagQuizOpt || 0);
+      const targetNum = Number(btn.dataset.diagQuizTarget || 0);
+      const diagId = btn.dataset.diagId || '';
+      const chId = Number(btn.dataset.diagCh || 1);
+      const targetText = btn.dataset.diagTargetText || `Diagram Part ${targetNum}`;
+      const qz = state.qrDiagramQuizState[diagId];
+      if (!qz || qz.results[targetNum]) return;
+      const isCorrect = optNum === targetNum;
+      qz.chosenOpt = optNum;
+      qz.results[targetNum] = isCorrect ? 'correct' : 'wrong';
+      if (isCorrect) qz.score += 1;
+      recordTopicAttempt(state.qrSubjectId, chId, `Diagram: ${targetText}`, isCorrect, {
+        lastSource: 'rev',
+      });
+      recordTodayStudyActivity();
+      renderApp();
+    });
+  });
+
+  document.getElementById('btnDiagQuizNext')?.addEventListener('click', (e) => {
+    const diagId = (e.currentTarget as HTMLButtonElement).dataset.diagId || '';
+    const qz = state.qrDiagramQuizState[diagId];
+    if (!qz) return;
+    qz.idx += 1;
+    qz.chosenOpt = null;
     renderApp();
   });
+
   document.getElementById('btnDiagReset')?.addEventListener('click', (e) => {
-    const el = e.currentTarget as HTMLButtonElement;
-    const diagId = el.dataset.diagId || '';
-    if (!diagId) return;
-    state.qrDiagramRevealed[diagId] = {};
+    resetDiagramById((e.currentTarget as HTMLButtonElement).dataset.diagId || '');
+  });
+  document.getElementById('btnDiagResetTop')?.addEventListener('click', (e) => {
+    resetDiagramById((e.currentTarget as HTMLButtonElement).dataset.diagId || '');
+  });
+  document.getElementById('btnDiagNext')?.addEventListener('click', (e) => {
+    const total = Number((e.currentTarget as HTMLButtonElement).dataset.diagTotal || 1);
+    state.qrDiagramIdx = (state.qrDiagramIdx + 1) % Math.max(1, total);
     renderApp();
   });
 
@@ -16438,11 +17936,16 @@ function bindEvents(): void {
       state.testHubSubjectId = subId;
       state.testHubPanel = 'practice';
       state.testHubSubTab = 'setup2027';
+      state.testHubScopeOpen = false;
       state.testHubSelectedChapters.clear();
       state.testHubSelectedTopicIds.clear();
       state.testHubSelectedSubTopicIds.clear();
       state.testHubExpandedUnits.clear();
-      await ensureModelPapersLoaded();
+      await Promise.all([
+        ensureModelPapersLoaded(),
+        ensureSubjectLoaded(subId),
+        ensurePracticeExtraBankLoaded(subId),
+      ]);
       renderApp();
     });
   });
@@ -16468,30 +17971,63 @@ function bindEvents(): void {
       const uid = btn.dataset.toggleHubUnit || '';
       if (state.testHubExpandedUnits.has(uid)) state.testHubExpandedUnits.delete(uid);
       else state.testHubExpandedUnits.add(uid);
-      renderApp();
+      rerenderPreservingScroll('.test-scope-scroll');
     });
   });
 
   document.querySelectorAll<HTMLInputElement>('.hub-unit-check').forEach((cb) => {
     cb.addEventListener('change', () => {
       const uid = cb.dataset.hubUnit || '';
-      const sub = state.subjectsIndex.find((s) => s.id === state.testHubSubjectId);
-      const unit = sub?.units.find((u) => u.id === uid);
-      if (!unit) return;
-      unit.chapterIds.forEach((cid) => {
-        if (cb.checked) state.testHubSelectedChapters.add(cid);
-        else state.testHubSelectedChapters.delete(cid);
-      });
-      renderApp();
+      const subId = state.testHubSubjectId || state.activeSubjectId;
+      const sub = state.subjectsIndex.find((s) => s.id === subId);
+      if (!sub) return;
+      const next = compactHierarchySelectionForApply(
+        state.topicTaxonomy,
+        subId,
+        toggleHierarchyNodeSelection(
+          state.topicTaxonomy,
+          subId,
+          sub.units,
+          {
+            selectedChapterIds: Array.from(state.testHubSelectedChapters),
+            selectedTopicIds: Array.from(state.testHubSelectedTopicIds),
+            selectedSubTopicIds: Array.from(state.testHubSelectedSubTopicIds),
+          },
+          { kind: 'unit', unitId: uid, checked: cb.checked },
+        ),
+      );
+      state.testHubSelectedChapters = new Set(next.selectedChapterIds);
+      state.testHubSelectedTopicIds = new Set(next.selectedTopicIds);
+      state.testHubSelectedSubTopicIds = new Set(next.selectedSubTopicIds);
+      rerenderPreservingScroll('.test-scope-scroll');
     });
   });
 
   document.querySelectorAll<HTMLInputElement>('.hub-ch-check').forEach((cb) => {
     cb.addEventListener('change', () => {
       const cid = Number(cb.value);
-      if (cb.checked) state.testHubSelectedChapters.add(cid);
-      else state.testHubSelectedChapters.delete(cid);
-      renderApp();
+      const subId = state.testHubSubjectId || state.activeSubjectId;
+      const sub = state.subjectsIndex.find((s) => s.id === subId);
+      if (!sub) return;
+      const next = compactHierarchySelectionForApply(
+        state.topicTaxonomy,
+        subId,
+        toggleHierarchyNodeSelection(
+          state.topicTaxonomy,
+          subId,
+          sub.units,
+          {
+            selectedChapterIds: Array.from(state.testHubSelectedChapters),
+            selectedTopicIds: Array.from(state.testHubSelectedTopicIds),
+            selectedSubTopicIds: Array.from(state.testHubSelectedSubTopicIds),
+          },
+          { kind: 'chapter', chapterId: cid, checked: cb.checked },
+        ),
+      );
+      state.testHubSelectedChapters = new Set(next.selectedChapterIds);
+      state.testHubSelectedTopicIds = new Set(next.selectedTopicIds);
+      state.testHubSelectedSubTopicIds = new Set(next.selectedSubTopicIds);
+      rerenderPreservingScroll('.test-scope-scroll');
     });
   });
 
@@ -16502,10 +18038,23 @@ function bindEvents(): void {
     renderApp();
   });
 
+  document.getElementById('btnToggleTestScope')?.addEventListener('click', () => {
+    state.testHubScopeOpen = !state.testHubScopeOpen;
+    renderApp();
+  });
+
   document.getElementById('btnHubSelectAllCh')?.addEventListener('click', () => {
     state.testHubSelectedChapters.clear();
     state.testHubSelectedTopicIds.clear();
     state.testHubSelectedSubTopicIds.clear();
+    state.testHubScopeOpen = false;
+    renderApp();
+  });
+
+  document.getElementById('btnHubSelectEveryCh')?.addEventListener('click', () => {
+    const sub = state.subjectsIndex.find((s) => s.id === state.testHubSubjectId);
+    if (!sub) return;
+    sub.chapterSummaries.forEach((c) => state.testHubSelectedChapters.add(c.id));
     renderApp();
   });
 
@@ -16514,6 +18063,14 @@ function bindEvents(): void {
     state.testHubSelectedTopicIds.clear();
     state.testHubSelectedSubTopicIds.clear();
     renderApp();
+  });
+
+  document.getElementById('btnHubResumeTest')?.addEventListener('click', () => {
+    if (!state.analytics.resumableTest) return;
+    state.activeTest = state.analytics.resumableTest;
+    state.activeSection = 'A';
+    renderApp();
+    if (state.activeTest.practiceMode === 'timed' && state.activeTest.durationMinutes > 0) startCbtTimer();
   });
 
   document.getElementById('btnHubLaunchBoard')?.addEventListener('click', async () => {
@@ -16544,31 +18101,74 @@ function bindEvents(): void {
     );
   });
 
-  // 4-Layer Multi-Layered Target Mode controls
-  document.querySelectorAll<HTMLButtonElement>('[data-target-mode]').forEach((btn) => {
+  // Smart Test Builder controls (1-Tap Presets, Difficulty Pills, Format, Grading, Count, Timer)
+  document.querySelectorAll<HTMLButtonElement>('[data-sb-preset]').forEach((btn) => {
     btn.addEventListener('click', () => {
-      state.targetLayerMode = btn.dataset.targetMode === 'blend' ? 'blend' : 'progressive';
+      const p = btn.dataset.sbPreset as '' | 'weak' | 'unseen' | 'board_vvi' | 'blitz';
+      state.testBuilderPreset = state.testBuilderPreset === p ? '' : p;
+      if (state.testBuilderPreset === 'blitz') {
+        state.testBuilderTimer = 'custom_15';
+        state.targetDailyGoal = 20;
+      } else if (state.testBuilderPreset === 'board_vvi') {
+        state.targetLayerMode = 'progressive';
+        state.targetActiveLayer = 3;
+      }
       renderApp();
     });
   });
-  document.querySelectorAll<HTMLButtonElement>('[data-target-layer]').forEach((btn) => {
+
+  document.querySelectorAll<HTMLButtonElement>('[data-sb-layer]').forEach((btn) => {
     btn.addEventListener('click', () => {
-      const n = Number(btn.dataset.targetLayer);
-      if (n === 1 || n === 2 || n === 3 || n === 4) {
-        state.targetActiveLayer = n;
+      const v = btn.dataset.sbLayer || '1';
+      state.testBuilderPreset = '';
+      if (v === 'blend') {
+        state.targetLayerMode = 'blend';
+      } else {
+        const n = Number(v);
+        if (n === 1 || n === 2 || n === 3 || n === 4) {
+          state.targetLayerMode = 'progressive';
+          state.targetActiveLayer = n;
+        }
+      }
+      renderApp();
+    });
+  });
+
+  document.querySelectorAll<HTMLButtonElement>('[data-sb-format]').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      const f = btn.dataset.sbFormat as 'mcq' | 'mcq_ar' | 'full_subj';
+      if (f === 'mcq' || f === 'mcq_ar' || f === 'full_subj') {
+        state.testBuilderFormat = f;
         renderApp();
       }
     });
   });
+
+  document.querySelectorAll<HTMLButtonElement>('[data-sb-grading]').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      state.testBuilderGrading = btn.dataset.sbGrading === 'exam' ? 'exam' : 'instant';
+      renderApp();
+    });
+  });
+
+  document.querySelectorAll<HTMLButtonElement>('[data-sb-timer]').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      const tVal = btn.dataset.sbTimer as 'auto' | 'custom_15' | 'custom_30' | 'custom_60' | 'untimed';
+      state.testBuilderTimer = tVal || 'auto';
+      renderApp();
+    });
+  });
+
   document.querySelectorAll<HTMLButtonElement>('[data-target-goal]').forEach((btn) => {
     btn.addEventListener('click', () => {
-      const g = Number(btn.dataset.targetGoal || 25);
+      const g = Number(btn.dataset.targetGoal || 20);
       state.targetDailyGoal = g;
       state.settings.dailyTargetGoal = g;
       saveSettings(state.settings);
       renderApp();
     });
   });
+
   document.querySelectorAll<HTMLInputElement>('[data-blend-layer]').forEach((inp) => {
     inp.addEventListener('input', () => {
       const key = inp.dataset.blendLayer as 'l1' | 'l2' | 'l3' | 'l4';
@@ -16579,6 +18179,7 @@ function bindEvents(): void {
       }
     });
   });
+
   document.getElementById('btnLaunchLayeredTarget')?.addEventListener('click', async () => {
     const subId = state.testHubSubjectId || 'biology';
     await launchLayeredTargetPractice(
@@ -16586,31 +18187,6 @@ function bindEvents(): void {
       Array.from(state.testHubSelectedChapters),
       Array.from(state.testHubSelectedTopicIds),
       Array.from(state.testHubSelectedSubTopicIds),
-    );
-  });
-
-  document.getElementById('btnHubLaunchPractice')?.addEventListener('click', async () => {
-    const subId = state.testHubSubjectId || 'biology';
-    const sub = state.subjectsIndex.find((s) => s.id === subId);
-    const chIds = Array.from(state.testHubSelectedChapters);
-    const topicIds = Array.from(state.testHubSelectedTopicIds);
-    const subTopicIds = Array.from(state.testHubSelectedSubTopicIds);
-    const topicSuffix =
-      topicIds.length + subTopicIds.length > 0 ? ` · ${topicIds.length + subTopicIds.length} Topics` : '';
-    const title = `Question Practice — ${sub?.nameHindi || subId}${chIds.length ? ` (Ch ${chIds.join(', ')}${topicSuffix})` : ' (Full Syllabus)'}`;
-    await startCustomTest(
-      subId,
-      chIds,
-      chIds.length ? 30 : 40,
-      chIds.length ? 8 : 10,
-      chIds.length ? 3 : 4,
-      45,
-      false,
-      title,
-      'vvi',
-      'instant',
-      topicIds,
-      subTopicIds,
     );
   });
 
@@ -17254,7 +18830,7 @@ function bindEvents(): void {
     });
   });
 
-  // 4-Step First-Time Onboarding Wizard (Smooth Animations + Custom Avatars + Interactive Intensity Sliders)
+  // 5-Step First-Time Onboarding Wizard (Avatars + Medium + Subjects + Theme/Targets + Fast Offline AI Downloader)
   document.getElementById('btnRelaunchOnboardingWizard')?.addEventListener('click', () => {
     state.settingsModalOpen = false;
     state.onboardingStep = 1;
@@ -17268,6 +18844,7 @@ function bindEvents(): void {
       dailyTargetGoal: state.settings.dailyTargetGoal || 25,
       cardsGoal: state.targetPlan.cardsGoal || 15,
       chaptersGoal: state.targetPlan.chaptersGoal || 1,
+      aiModelTier: state.settings.aiModelTier || 'lite',
     };
     state.onboardingOpen = true;
     renderApp();
@@ -17314,6 +18891,32 @@ function bindEvents(): void {
         renderApp();
       }
     });
+  });
+  document.querySelectorAll<HTMLButtonElement>('[data-ob-ai-tier]').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      const tier: 'lite' | 'standard' = btn.dataset.obAiTier === 'standard' ? 'standard' : 'lite';
+      state.onboardingDraft.aiModelTier = tier;
+      state.aiModelTier = tier;
+      state.settings.aiModelTier = tier;
+      state.aiModelTotalMb = tier === 'standard' ? 350 : 180;
+      saveSettings(state.settings);
+      try {
+        const res = getNativeBridge()?.setAiModelTier?.(tier);
+        if (res) applyAiModelStatusPayload(res);
+      } catch {
+        // ignore bridge error
+      }
+      renderApp();
+    });
+  });
+  document.getElementById('btnObAiStart')?.addEventListener('click', () => {
+    controlOfflineAiModelDownload('start', state.onboardingDraft.aiModelTier || 'lite');
+  });
+  document.getElementById('btnObAiPause')?.addEventListener('click', () => {
+    controlOfflineAiModelDownload('pause', state.onboardingDraft.aiModelTier || 'lite');
+  });
+  document.getElementById('btnObAiRemove')?.addEventListener('click', () => {
+    controlOfflineAiModelDownload('remove', state.onboardingDraft.aiModelTier || 'lite');
   });
 
   const syncObSliderPreview = () => {
@@ -17366,14 +18969,14 @@ function bindEvents(): void {
   document.getElementById('btnOnboardingPrev')?.addEventListener('click', () => {
     if (state.onboardingStep > 1) {
       state.onboardingStepDir = 'prev';
-      state.onboardingStep = (state.onboardingStep - 1) as 1 | 2 | 3 | 4;
+      state.onboardingStep = (state.onboardingStep - 1) as 1 | 2 | 3 | 4 | 5;
       renderApp();
     }
   });
   document.getElementById('btnOnboardingNext')?.addEventListener('click', () => {
-    if (state.onboardingStep < 4) {
+    if (state.onboardingStep < 5) {
       state.onboardingStepDir = 'next';
-      state.onboardingStep = (state.onboardingStep + 1) as 1 | 2 | 3 | 4;
+      state.onboardingStep = (state.onboardingStep + 1) as 1 | 2 | 3 | 4 | 5;
       renderApp();
     }
   });
@@ -17382,7 +18985,7 @@ function bindEvents(): void {
     state.onboardingOpen = false;
     renderApp();
   });
-  document.getElementById('btnOnboardingFinish')?.addEventListener('click', () => {
+  const finishOnboardingSetup = () => {
     const d = state.onboardingDraft;
     const cleanName = d.studentName.trim().slice(0, 48) || 'Tanveer';
     const langSub: ActiveLanguageSubject = d.enabledSubjects.includes('urdu') && !d.enabledSubjects.includes('hindi') ? 'urdu' : 'hindi';
@@ -17394,6 +18997,7 @@ function bindEvents(): void {
     state.settings.enabledSubjects = enabled;
     state.settings.themeMode = d.themeMode;
     state.settings.dailyTargetGoal = d.dailyTargetGoal;
+    state.settings.aiModelTier = d.aiModelTier || 'lite';
     state.targetDailyGoal = d.dailyTargetGoal;
     const snappedQ = (d.dailyTargetGoal >= 50 ? 60 : d.dailyTargetGoal >= 33 ? 40 : d.dailyTargetGoal >= 20 ? 25 : 15) as 15 | 25 | 40 | 60;
     const snappedCards = (d.cardsGoal >= 25 ? 30 : d.cardsGoal >= 15 ? 20 : 10) as 10 | 20 | 30;
@@ -17412,12 +19016,19 @@ function bindEvents(): void {
       state.boardSubId = state.activeSubjectId;
     }
     saveSettings(state.settings);
+    try {
+      getNativeBridge()?.setStudentName?.(cleanName);
+    } catch {
+      // ignore bridge error
+    }
     applyDocumentTheme(state.settings.themeMode, state.settings.accentColor, state.settings.uiScale);
     markOnboardingDone();
     state.onboardingOpen = false;
-    triggerCompletionPop(ui(`Welcome, ${cleanName}! Ready for 90%+`, `स्वागत है, ${cleanName}! 90%+ तैयारी शुरू`));
+    triggerCompletionPop(ui(`Welcome, ${cleanName}! Ready for ${state.settings.targetBoardScore || 90}%+`, `स्वागत है, ${cleanName}! ${state.settings.targetBoardScore || 90}%+ तैयारी शुरू`));
     renderApp();
-  });
+  };
+  document.getElementById('btnOnboardingFinish')?.addEventListener('click', finishOnboardingSetup);
+  document.getElementById('btnOnboardingAiSkipFinish')?.addEventListener('click', finishOnboardingSetup);
 }
 
 async function loadAppVersionInfo(): Promise<void> {
@@ -17427,6 +19038,11 @@ async function loadAppVersionInfo(): Promise<void> {
     if (bridge && typeof bridge.getOfflineAiModelStatus === 'function') {
       applyAiModelStatusPayload(bridge.getOfflineAiModelStatus());
     }
+    if (bridge && typeof bridge.getTargetBoardScore === 'function') {
+      const sc = Number(bridge.getTargetBoardScore());
+      if ([75, 85, 90, 95].includes(sc)) state.settings.targetBoardScore = sc;
+    }
+    syncFocusShieldConfigWithNative(false);
     if (bridge && typeof bridge.getAppVersionInfo === 'function') {
       const parsed = JSON.parse(bridge.getAppVersionInfo() || '{}') as Partial<AppVersionInfo>;
       if (parsed.versionName) state.appVersion.versionName = String(parsed.versionName);

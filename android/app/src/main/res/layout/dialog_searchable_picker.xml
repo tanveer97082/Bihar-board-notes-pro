@@ -38,6 +38,47 @@
             android:textStyle="bold" />
     </LinearLayout>
 
+    <!-- Subject-Locked Custom Study Banner with Live Counter Pill -->
+    <LinearLayout
+        android:id="@+id/pickerLockedSubjectBar"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="8dp"
+        android:gravity="center_vertical"
+        android:orientation="horizontal"
+        android:paddingStart="10dp"
+        android:paddingEnd="10dp"
+        android:paddingTop="7dp"
+        android:paddingBottom="7dp"
+        android:visibility="gone">
+
+        <TextView
+            android:id="@+id/tvPickerLockedSubName"
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_weight="1"
+            android:ellipsize="end"
+            android:maxLines="1"
+            android:text="Biology"
+            android:textColor="@color/text_primary_light"
+            android:textSize="13sp"
+            android:textStyle="bold" />
+
+        <TextView
+            android:id="@+id/tvPickerLiveTopicsPill"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginStart="8dp"
+            android:paddingStart="10dp"
+            android:paddingEnd="10dp"
+            android:paddingTop="4dp"
+            android:paddingBottom="4dp"
+            android:text="0 Topics Selected"
+            android:textColor="@color/brand_topbar"
+            android:textSize="11sp"
+            android:textStyle="bold" />
+    </LinearLayout>
+
     <!-- Subject Selector Pills -->
     <HorizontalScrollView
         android:id="@+id/pickerSubjectChipsScroll"
@@ -71,6 +112,7 @@
 
     <!-- Hierarchical Units & Chapters Checklist -->
     <ScrollView
+        android:id="@+id/pickerItemsScroll"
         android:layout_width="match_parent"
         android:layout_height="320dp"
         android:layout_marginTop="8dp"

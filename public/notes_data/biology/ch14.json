@@ -121,36 +121,57 @@
   "mcqs": [
     {
       "id": "ch14-m1",
+      "chapterId": 14,
+      "chapterTitle": "अध्याय 14",
+      "chapterTitleEn": "Chapter 14",
+      "topicId": "biology-14-t5",
+      "subTopicId": "biology-14-t5-s1",
+      "topicCode": "14.5.1",
+      "layer": 2,
+      "level": "L2",
+      "difficulty": "ncert",
+      "source": "ncert",
       "year": "BSEB 2011, 2015, 2019, 2022, 2025",
       "question": "निम्नलिखित में से कौन-सा पारिस्थितिक पिरामिड सदैव सीधा (Always Upright) होता है?",
-      "variants": [
-        {
-          "question": "समुद्री परितंत्र में जैवभार (Biomass) का पिरामिड कैसा होता है?",
-          "year": "BSEB 2014, 2018, 2023, 2026"
-        }
-      ],
+      "questionEn": "Which of the following ecological pyramids is Always Upright?",
       "options": [
         "संख्या का पिरामिड",
         "जैवभार का पिरामिड (समुद्र में उल्टा)",
         "ऊर्जा का पिरामिड (सदैव सीधा)",
         "इनमें से कोई नहीं"
       ],
-      "correctIndex": 2,
-      "explanation": "लिंडमान के 10% नियम के कारण प्रत्येक पोषी स्तर पर ऊर्जा घटती है, अतः ऊर्जा का पिरामिड सदैव सीधा होता है।",
-      "questionEn": "Which of the following ecological pyramids is Always Upright?",
       "optionsEn": [
         "Pyramid of Number",
         "Pyramid of Biomass (inverted in sea)",
         "Pyramid of Energy (Always upright)",
         "None of these"
       ],
+      "correctIndex": 2,
+      "explanation": "लिंडमान के 10% नियम के कारण प्रत्येक पोषी स्तर पर ऊर्जा घटती है, अतः ऊर्जा का पिरामिड सदैव सीधा होता है।",
       "explanationEn": "Due to Lindeman's 10% law, energy decreases at every successive trophic level, so the pyramid of energy is always upright."
     },
     {
       "id": "ch14-m2",
+      "chapterId": 14,
+      "chapterTitle": "अध्याय 14",
+      "chapterTitleEn": "Chapter 14",
+      "topicId": "biology-14-t2",
+      "subTopicId": "biology-14-t2-s1",
+      "topicCode": "14.2.1",
+      "layer": 2,
+      "level": "L2",
+      "difficulty": "ncert",
+      "source": "ncert",
       "year": "BSEB 2012, 2016, 2020, 2024",
       "question": "नेट प्राथमिक उत्पादकता (NPP), सकल प्राथमिक उत्पादकता (GPP) तथा श्वसन हानि (R) के बीच सही संबंध है:",
+      "questionEn": "The correct relationship between Net Primary Productivity (NPP), Gross Primary Productivity (GPP), and Respiration loss (R) is:",
       "options": [
+        "NPP = GPP + R",
+        "NPP = GPP − R",
+        "GPP = NPP − R",
+        "NPP = R − GPP"
+      ],
+      "optionsEn": [
         "NPP = GPP + R",
         "NPP = GPP − R",
         "GPP = NPP − R",
@@ -158,194 +179,269 @@
       ],
       "correctIndex": 1,
       "explanation": "पौधों के श्वसन व्यय (R) को सकल उत्पादकता (GPP) से घटाने पर परपोषियों हेतु उपलब्ध NPP प्राप्त होती है।",
-      "questionEn": "The correct relationship between Net Primary Productivity (NPP), Gross Primary Productivity (GPP), and Respiration loss (R) is:",
-      "optionsEn": [
-        "NPP = GPP + R",
-        "NPP = GPP − R",
-        "GPP = NPP − R",
-        "NPP = R − GPP"
-      ],
-      "explanationEn": "Subtracting plant respiratory losses (R) from gross productivity (GPP) yields NPP available to heterotrophs.",
-      "variants": []
+      "explanationEn": "Subtracting plant respiratory losses (R) from gross productivity (GPP) yields NPP available to heterotrophs."
     },
     {
       "id": "ch14-m3",
+      "chapterId": 14,
+      "chapterTitle": "अध्याय 14",
+      "chapterTitleEn": "Chapter 14",
+      "topicId": "biology-14-t4",
+      "subTopicId": "biology-14-t4-s1",
+      "topicCode": "14.4.1",
+      "layer": 2,
+      "level": "L2",
+      "difficulty": "ncert",
+      "source": "ncert",
       "year": "BSEB 2013, 2017, 2021, 2024",
       "question": "परितंत्र में ऊर्जा प्रवाह के 10% नियम का प्रतिपादन किसने किया?",
+      "questionEn": "Who proposed the 10% Law of energy flow in an ecosystem?",
       "options": [
         "ओडम",
         "रेमंड लिंडमान (1942)",
         "टैन्सले",
         "रॉबर्ट कॉन्स्टैंजा"
       ],
-      "correctIndex": 1,
-      "explanation": "लिंडमान के 10% नियम अनुसार एक पोषी स्तर से अगले पोषी स्तर में केवल 10% ऊर्जा स्थानांतरित होती है।",
-      "questionEn": "Who proposed the 10% Law of energy flow in an ecosystem?",
       "optionsEn": [
         "Odum",
         "Raymond Lindeman (1942)",
         "Tansley",
         "Robert Constanza"
       ],
-      "explanationEn": "According to Lindeman's 10% Law, only 10% of energy is transferred from one trophic level to the next.",
-      "variants": []
+      "correctIndex": 1,
+      "explanation": "लिंडमान के 10% नियम अनुसार एक पोषी स्तर से अगले पोषी स्तर में केवल 10% ऊर्जा स्थानांतरित होती है।",
+      "explanationEn": "According to Lindeman's 10% Law, only 10% of energy is transferred from one trophic level to the next."
     },
     {
       "id": "ch14-m4",
+      "chapterId": 14,
+      "chapterTitle": "अध्याय 14",
+      "chapterTitleEn": "Chapter 14",
+      "topicId": "biology-14-t8",
+      "subTopicId": "biology-14-t8-s1",
+      "topicCode": "14.8.1",
+      "layer": 2,
+      "level": "L2",
+      "difficulty": "ncert",
+      "source": "ncert",
       "year": "BSEB 2012, 2017, 2020, 2023",
       "question": "पारिस्थितिक तंत्र (Ecosystem) शब्द सर्वप्रथम किसने दिया?",
+      "questionEn": "Who first coined the term 'Ecosystem'?",
       "options": [
         "ए. जी. टैन्सले (1935)",
         "हैकैल",
         "डार्विन",
         "मेंडल"
       ],
-      "correctIndex": 0,
-      "explanation": "ए. जी. टैन्सले ने 1935 में इकोसिस्टम (परितंत्र) शब्द प्रतिपादित किया।",
-      "questionEn": "Who first coined the term 'Ecosystem'?",
       "optionsEn": [
         "A. G. Tansley (1935)",
         "Haeckel",
         "Darwin",
         "Mendel"
       ],
-      "explanationEn": "A. G. Tansley coined the term Ecosystem in 1935.",
-      "variants": []
+      "correctIndex": 0,
+      "explanation": "ए. जी. टैन्सले ने 1935 में इकोसिस्टम (परितंत्र) शब्द प्रतिपादित किया।",
+      "explanationEn": "A. G. Tansley coined the term Ecosystem in 1935."
     },
     {
       "id": "ch14-m5",
+      "chapterId": 14,
+      "chapterTitle": "अध्याय 14",
+      "chapterTitleEn": "Chapter 14",
+      "topicId": "biology-14-t6",
+      "subTopicId": "biology-14-t6-s1",
+      "topicCode": "14.6.1",
+      "layer": 2,
+      "level": "L2",
+      "difficulty": "ncert",
+      "source": "ncert",
       "year": "BSEB 2014, 2018, 2022, 2025",
       "question": "नग्न चट्टानों पर प्राथमिक पादप अनुक्रमण (Xerarch Succession) की अग्रणी (Pioneer) जाति कौन-सी होती है?",
+      "questionEn": "Which is the pioneer species in primary plant succession on bare rocks (Xerarch Succession)?",
       "options": [
         "लाइकेन (Lichens)",
         "बड़े वृक्ष",
         "पादपप्लवक",
         "घास"
       ],
-      "correctIndex": 0,
-      "explanation": "नग्न चट्टान पर लाइकेन अम्ल स्रावित कर चट्टान गलाते व मृदा बनाते हैं; जलारंभी में अग्रणी जाति पादपप्लवक होती है।",
-      "questionEn": "Which is the pioneer species in primary plant succession on bare rocks (Xerarch Succession)?",
       "optionsEn": [
         "Lichens",
         "Large trees",
         "Phytoplanktons",
         "Grasses"
       ],
-      "explanationEn": "On bare rocks, lichens secrete acids to weather rock and form soil; in hydrarch succession, phytoplanktons are pioneers.",
-      "variants": []
+      "correctIndex": 0,
+      "explanation": "नग्न चट्टान पर लाइकेन अम्ल स्रावित कर चट्टान गलाते व मृदा बनाते हैं; जलारंभी में अग्रणी जाति पादपप्लवक होती है।",
+      "explanationEn": "On bare rocks, lichens secrete acids to weather rock and form soil; in hydrarch succession, phytoplanktons are pioneers."
     },
     {
       "id": "ch14-m6",
+      "chapterId": 14,
+      "chapterTitle": "अध्याय 14",
+      "chapterTitleEn": "Chapter 14",
+      "topicId": "biology-14-t7",
+      "subTopicId": "biology-14-t7-s1",
+      "topicCode": "14.7.1",
+      "layer": 2,
+      "level": "L2",
+      "difficulty": "ncert",
+      "source": "ncert",
       "year": "BSEB 2013, 2018, 2021, 2025",
       "question": "फॉस्फोरस चक्र (अवसादी चक्र) का प्राकृतिक भंडार मुख्यतः कहाँ होता है?",
+      "questionEn": "Where is the natural reservoir of the Phosphorus cycle (sedimentary cycle) mainly located?",
       "options": [
         "वायुमंडल में",
         "चट्टानों में (फॉस्फेट के रूप में)",
         "बादलों में",
         "ओजोन परत में"
       ],
-      "correctIndex": 1,
-      "explanation": "कार्बन व नाइट्रोजन गैसीय चक्र हैं जबकि फॉस्फोरस व सल्फर अवसादी चक्र हैं जिनका भंडार भूपर्पटी की चट्टानों में है।",
-      "questionEn": "Where is the natural reservoir of the Phosphorus cycle (sedimentary cycle) mainly located?",
       "optionsEn": [
         "In the atmosphere",
         "In rocks (as phosphates)",
         "In clouds",
         "In the ozone layer"
       ],
-      "explanationEn": "Carbon and nitrogen are gaseous cycles, whereas phosphorus and sulphur are sedimentary cycles stored in Earth's crust rocks.",
-      "variants": []
+      "correctIndex": 1,
+      "explanation": "कार्बन व नाइट्रोजन गैसीय चक्र हैं जबकि फॉस्फोरस व सल्फर अवसादी चक्र हैं जिनका भंडार भूपर्पटी की चट्टानों में है।",
+      "explanationEn": "Carbon and nitrogen are gaseous cycles, whereas phosphorus and sulphur are sedimentary cycles stored in Earth's crust rocks."
     },
     {
       "id": "ch14-m7",
+      "chapterId": 14,
+      "chapterTitle": "अध्याय 14",
+      "chapterTitleEn": "Chapter 14",
+      "topicId": "biology-14-t6",
+      "subTopicId": "biology-14-t6-s1",
+      "topicCode": "14.6.1",
+      "layer": 2,
+      "level": "L2",
+      "difficulty": "ncert",
+      "source": "ncert",
       "year": "BSEB 2015, 2019, 2023, 2026",
       "question": "पादप प्रकाश संश्लेषण के लिए आपतित प्रकाश संश्लेषी सक्रिय विकिरण (PAR) का कितना प्रतिशत ग्रहण करते हैं?",
+      "questionEn": "What percentage of incident Photosynthetically Active Radiation (PAR) do plants capture for photosynthesis?",
       "options": [
         "2 से 10 प्रतिशत",
         "50 प्रतिशत",
         "80 प्रतिशत",
         "100 प्रतिशत"
       ],
-      "correctIndex": 0,
-      "explanation": "कुल सौर विकिरण का <50% PAR होता है और पादप केवल 2–10% PAR का ही स्थिरीकरण करते हैं।",
-      "questionEn": "What percentage of incident Photosynthetically Active Radiation (PAR) do plants capture for photosynthesis?",
       "optionsEn": [
         "2 to 10 percent",
         "50 percent",
         "80 percent",
         "100 percent"
       ],
-      "explanationEn": "Less than 50% of total solar radiation is PAR, and plants capture only 2–10% of PAR.",
-      "variants": []
+      "correctIndex": 0,
+      "explanation": "कुल सौर विकिरण का <50% PAR होता है और पादप केवल 2–10% PAR का ही स्थिरीकरण करते हैं।",
+      "explanationEn": "Less than 50% of total solar radiation is PAR, and plants capture only 2–10% of PAR."
     },
     {
       "id": "ch14-m8",
+      "chapterId": 14,
+      "chapterTitle": "अध्याय 14",
+      "chapterTitleEn": "Chapter 14",
+      "topicId": "biology-14-t3",
+      "subTopicId": "biology-14-t3-s1",
+      "topicCode": "14.3.1",
+      "layer": 2,
+      "level": "L2",
+      "difficulty": "ncert",
+      "source": "ncert",
       "year": "BSEB 2014, 2019, 2022",
       "question": "अपरद (Detritus) को छोटे कणों में तोड़ने वाला प्रमुख अपरदाहारी जीव (किसान का मित्र) है:",
+      "questionEn": "Which major detritivore (farmer's friend) breaks down detritus into smaller particles?",
       "options": [
         "केंचुआ (Earthworm)",
         "शेर",
         "हिरण",
         "बाज"
       ],
-      "correctIndex": 0,
-      "explanation": "केंचुआ अपघटन के प्रथम चरण खंडन (Fragmentation) में मृत कार्बनिक पदार्थों को छोटे कणों में तोड़ता है।",
-      "questionEn": "Which major detritivore (farmer's friend) breaks down detritus into smaller particles?",
       "optionsEn": [
         "Earthworm",
         "Lion",
         "Deer",
         "Hawk"
       ],
-      "explanationEn": "Earthworms break down dead organic matter into smaller particles during Fragmentation, the first step of decomposition.",
-      "variants": []
+      "correctIndex": 0,
+      "explanation": "केंचुआ अपघटन के प्रथम चरण खंडन (Fragmentation) में मृत कार्बनिक पदार्थों को छोटे कणों में तोड़ता है।",
+      "explanationEn": "Earthworms break down dead organic matter into smaller particles during Fragmentation, the first step of decomposition."
     },
     {
       "id": "ch14-m9",
+      "chapterId": 14,
+      "chapterTitle": "अध्याय 14",
+      "chapterTitleEn": "Chapter 14",
+      "topicId": "biology-14-t8",
+      "subTopicId": "biology-14-t8-s1",
+      "topicCode": "14.8.1",
+      "layer": 2,
+      "level": "L2",
+      "difficulty": "ncert",
+      "source": "ncert",
       "year": "BSEB 2013, 2017, 2021, 2025",
       "question": "रॉबर्ट कॉन्स्टैंजा के अनुसार प्रकृति की पारितंत्र सेवाओं का वार्षिक औसत मूल्य कितना आँका गया है?",
+      "questionEn": "According to Robert Constanza, what is the estimated average annual value of nature's ecosystem services?",
       "options": [
         "18 ट्रिलियन अमेरिकी डॉलर",
         "33 ट्रिलियन अमेरिकी डॉलर (वैश्विक GNP का लगभग दोगुना)",
         "100 ट्रिलियन अमेरिकी डॉलर",
         "5 ट्रिलियन अमेरिकी डॉलर"
       ],
-      "correctIndex": 1,
-      "explanation": "रॉबर्ट कॉन्स्टैंजा ने पारितंत्र सेवाओं का मूल्य 33 ट्रिलियन US आँका, जो वैश्विक GNP (18 ट्रिलियन US) का लगभग दोगुना है।",
-      "questionEn": "According to Robert Constanza, what is the estimated average annual value of nature's ecosystem services?",
       "optionsEn": [
         "18 Trillion US Dollars",
         "33 Trillion US Dollars (nearly twice global GNP)",
         "100 Trillion US Dollars",
         "5 Trillion US Dollars"
       ],
-      "explanationEn": "Robert Constanza estimated ecosystem services at 33 trillion US , nearly double the global GNP of 18 trillion US.",
-      "variants": []
+      "correctIndex": 1,
+      "explanation": "रॉबर्ट कॉन्स्टैंजा ने पारितंत्र सेवाओं का मूल्य 33 ट्रिलियन US आँका, जो वैश्विक GNP (18 ट्रिलियन US) का लगभग दोगुना है।",
+      "explanationEn": "Robert Constanza estimated ecosystem services at 33 trillion US , nearly double the global GNP of 18 trillion US."
     },
     {
       "id": "ch14-m10",
+      "chapterId": 14,
+      "chapterTitle": "अध्याय 14",
+      "chapterTitleEn": "Chapter 14",
+      "topicId": "biology-14-t6",
+      "subTopicId": "biology-14-t6-s1",
+      "topicCode": "14.6.1",
+      "layer": 2,
+      "level": "L2",
+      "difficulty": "ncert",
+      "source": "ncert",
       "year": "BSEB 2015, 2019, 2023, 2026",
       "question": "जल में होने वाले पादप अनुक्रमण (Hydrarch Succession) तथा नग्न चट्टान (Xerarch) दोनों किस चरम अवस्था की ओर अग्रसर होते हैं?",
+      "questionEn": "Both Hydrarch succession (in water) and Xerarch succession (on bare rock) lead to which climax condition?",
       "options": [
         "समोद्भिद (Mesic) चरम वन अवस्था",
         "मरुस्थल अवस्था",
         "समुद्र अवस्था",
         "बर्फ अवस्था"
       ],
-      "correctIndex": 0,
-      "explanation": "जलक्रमण (अग्रगामी: पादप प्लवक) व मरुक्रमण (अग्रगामी: लाइकेन) दोनों मध्यम जल वाली समोद्भिद (Mesic) वन अवस्था में पहुँचते हैं।",
-      "questionEn": "Both Hydrarch succession (in water) and Xerarch succession (on bare rock) lead to which climax condition?",
       "optionsEn": [
         "Mesic climax forest condition",
         "Desert condition",
         "Ocean condition",
         "Ice condition"
       ],
-      "explanationEn": "Both hydrarch (pioneer: phytoplankton) and xerarch (pioneer: lichens) progress towards medium-water mesic forest conditions.",
-      "variants": []
+      "correctIndex": 0,
+      "explanation": "जलक्रमण (अग्रगामी: पादप प्लवक) व मरुक्रमण (अग्रगामी: लाइकेन) दोनों मध्यम जल वाली समोद्भिद (Mesic) वन अवस्था में पहुँचते हैं।",
+      "explanationEn": "Both hydrarch (pioneer: phytoplankton) and xerarch (pioneer: lichens) progress towards medium-water mesic forest conditions."
     },
     {
       "id": "ch14-m11",
+      "chapterId": 14,
+      "chapterTitle": "अध्याय 14",
+      "chapterTitleEn": "Chapter 14",
+      "topicId": "biology-14-t5",
+      "subTopicId": "biology-14-t5-s1",
+      "topicCode": "14.5.1",
+      "layer": 2,
+      "level": "L2",
+      "difficulty": "ncert",
+      "source": "ncert",
+      "year": "BSEB 2021",
       "question": "समुद्री पारितंत्र में जीवभार का पिरामिड (Pyramid of Biomass) कैसा होता है?",
       "questionEn": "What is the shape of the Pyramid of Biomass in a sea/marine ecosystem?",
       "options": [
@@ -362,12 +458,21 @@
       ],
       "correctIndex": 1,
       "explanation": "समुद्र में मछलियों का जैवभार पादपप्लवकों के जैवभार से अधिक होता है, अतः पिरामिड उल्टा बनता है।",
-      "explanationEn": "In the sea, biomass of fishes far exceeds that of phytoplanktons, producing an inverted pyramid.",
-      "year": "BSEB 2021",
-      "variants": []
+      "explanationEn": "In the sea, biomass of fishes far exceeds that of phytoplanktons, producing an inverted pyramid."
     },
     {
       "id": "ch14-m12",
+      "chapterId": 14,
+      "chapterTitle": "अध्याय 14",
+      "chapterTitleEn": "Chapter 14",
+      "topicId": "biology-14-t3",
+      "subTopicId": "biology-14-t3-s1",
+      "topicCode": "14.3.1",
+      "layer": 2,
+      "level": "L2",
+      "difficulty": "ncert",
+      "source": "ncert",
+      "year": "BSEB 2023",
       "question": "अपघटन (Decomposition) के पाँचों चरणों का सही क्रम क्या है?",
       "questionEn": "What is the correct sequence of the five steps of Decomposition?",
       "options": [
@@ -384,12 +489,21 @@
       ],
       "correctIndex": 0,
       "explanation": "सही क्रम: खंडन, निक्षालन, अपचयन, ह्यूमसभवन और अंत में खनिजीकरण।",
-      "explanationEn": "Correct sequence: Fragmentation, Leaching, Catabolism, Humification, and finally Mineralisation.",
-      "year": "BSEB 2023",
-      "variants": []
+      "explanationEn": "Correct sequence: Fragmentation, Leaching, Catabolism, Humification, and finally Mineralisation."
     },
     {
       "id": "ch14-m13",
+      "chapterId": 14,
+      "chapterTitle": "अध्याय 14",
+      "chapterTitleEn": "Chapter 14",
+      "topicId": "biology-14-t7",
+      "subTopicId": "biology-14-t7-s1",
+      "topicCode": "14.7.1",
+      "layer": 2,
+      "level": "L2",
+      "difficulty": "ncert",
+      "source": "ncert",
+      "year": "BSEB 2025",
       "question": "हरे पौधे प्रतिवर्ष प्रकाश संश्लेषण द्वारा लगभग कितना कार्बन स्थिर करते हैं?",
       "questionEn": "Approximately how much carbon is fixed annually by green plants through photosynthesis?",
       "options": [
@@ -406,9 +520,7 @@
       ],
       "correctIndex": 0,
       "explanation": "एक आकलन के अनुसार जीवमंडल में प्रतिवर्ष लगभग 4 × 10¹³ kg कार्बन प्रकाश संश्लेषण से स्थिर होता है।",
-      "explanationEn": "Approximately 4 × 10¹³ kg of carbon is fixed in the biosphere annually through photosynthesis.",
-      "year": "BSEB 2025",
-      "variants": []
+      "explanationEn": "Approximately 4 × 10¹³ kg of carbon is fixed in the biosphere annually through photosynthesis."
     }
   ],
   "shortQuestions": [
@@ -635,6 +747,17 @@
     "mcqs": [
       {
         "id": "ch14-e1",
+        "chapterId": 14,
+        "chapterTitle": "अध्याय 14",
+        "chapterTitleEn": "Chapter 14",
+        "topicId": "biology-14-t4",
+        "subTopicId": "biology-14-t4-s1",
+        "topicCode": "14.4.1",
+        "layer": 2,
+        "level": "L2",
+        "difficulty": "ncert",
+        "source": "ncert",
+        "year": "Expected 2027",
         "question": "यदि उत्पादकों (घास) के पास 10,000 J ऊर्जा है, तो तृतीयक उपभोक्ता (बाज — T₄) तक कितनी ऊर्जा पहुँचेगी?",
         "questionEn": "If producers (grass) contain 10,000 J of energy, how much energy will reach the tertiary consumer (hawk — T₄)?",
         "options": [
@@ -651,12 +774,21 @@
         ],
         "correctIndex": 2,
         "explanation": "10% नियम: T₁ (10,000 J) → T₂ (1,000 J) → T₃ (100 J) → T₄ (10 J)।",
-        "explanationEn": "10% Law: T₁ (10,000 J) → T₂ (1,000 J) → T₃ (100 J) → T₄ (10 J).",
-        "year": "Expected 2027",
-        "variants": []
+        "explanationEn": "10% Law: T₁ (10,000 J) → T₂ (1,000 J) → T₃ (100 J) → T₄ (10 J)."
       },
       {
         "id": "ch14-e2",
+        "chapterId": 14,
+        "chapterTitle": "अध्याय 14",
+        "chapterTitleEn": "Chapter 14",
+        "topicId": "biology-14-t7",
+        "subTopicId": "biology-14-t7-s1",
+        "topicCode": "14.7.1",
+        "layer": 2,
+        "level": "L2",
+        "difficulty": "ncert",
+        "source": "ncert",
+        "year": "Expected 2027",
         "question": "निम्नलिखित में से कौन-सा एक अवसादी पोषक चक्र (Sedimentary Nutrient Cycle) है?",
         "questionEn": "Which of the following is a Sedimentary Nutrient Cycle?",
         "options": [
@@ -673,9 +805,7 @@
         ],
         "correctIndex": 2,
         "explanation": "फॉस्फोरस व सल्फर अवसादी चक्र हैं जिनका भंडार भूपर्पटी की चट्टानों में होता है।",
-        "explanationEn": "Phosphorus and sulphur are sedimentary cycles whose reservoirs lie in Earth's crust.",
-        "year": "Expected 2027",
-        "variants": []
+        "explanationEn": "Phosphorus and sulphur are sedimentary cycles whose reservoirs lie in Earth's crust."
       }
     ],
     "shortQuestions": [
