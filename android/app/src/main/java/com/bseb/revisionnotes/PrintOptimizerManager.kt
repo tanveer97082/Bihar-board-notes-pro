@@ -200,8 +200,62 @@ object PrintOptimizerManager {
         sb.append("</div>")
 
         sb.append("</div>")
-        sb.append("<script>").append(buildInlineScript(state, safePxPerMmX)).append("</script>")
+        if (chapters.size == 1 && !state.realPhysicalScale) {
+            sb.append(buildMobileTopicRecallDataTag(subject, chapters.first(), isUrdu, useEnglish))
+        }
+        sb.append("<script>").append(buildInlineScript(state, safePxPerMmX, chapters.size == 1 && !state.realPhysicalScale)).append("</script>")
         sb.append("</body></html>")
+        return sb.toString()
+    }
+
+    private fun jsonEscape(value: String): String {
+        val out = StringBuilder(value.length + 12)
+        for (ch in value) {
+            when (ch) {
+                '\\' -> out.append("\\\\")
+                '"' -> out.append("\\\"")
+                '\n' -> out.append("\\n")
+                '\r' -> out.append("\\r")
+                '\t' -> out.append("\\t")
+                '<' -> out.append("\\u003C")
+                '>' -> out.append("\\u003E")
+                else -> out.append(ch)
+            }
+        }
+        return out.toString()
+    }
+
+    private fun buildMobileTopicRecallDataTag(
+        subject: SubjectFullModel,
+        chapter: ChapterModel,
+        isUrdu: Boolean,
+        useEnglish: Boolean
+    ): String {
+        val sb = StringBuilder(4096)
+        sb.append("<script id=\"mobileTopicRecallData\" type=\"application/json\">{\"subjectId\":\"")
+            .append(jsonEscape(subject.id))
+            .append("\",\"chapterId\":").append(chapter.id)
+            .append(",\"isUrdu\":").append(isUrdu)
+            .append(",\"useEnglish\":").append(useEnglish)
+            .append(",\"mcqs\":[")
+        val mcqs = chapter.mcqs.take(40)
+        mcqs.forEachIndexed { idx, m ->
+            if (idx > 0) sb.append(',')
+            val qText = if (useEnglish && m.questionEnglish.isNotBlank()) m.questionEnglish else m.question
+            val opts = if (useEnglish && m.optionsEnglish.size == 4) m.optionsEnglish else m.options
+            val expl = if (useEnglish && m.explanationEnglish.isNotBlank()) m.explanationEnglish else m.explanation
+            sb.append("{\"q\":\"").append(jsonEscape(escapeHtml(qText)))
+                .append("\",\"opts\":[")
+            opts.forEachIndexed { oi, o ->
+                if (oi > 0) sb.append(',')
+                sb.append('"').append(jsonEscape(escapeHtml(o))).append('"')
+            }
+            sb.append("],\"ans\":").append(m.correctIndex.coerceIn(0, 3))
+                .append(",\"expl\":\"").append(jsonEscape(escapeHtml(expl)))
+                .append("\",\"year\":\"").append(jsonEscape(m.year))
+                .append("\"}");
+        }
+        sb.append("]}</script>")
         return sb.toString()
     }
 
@@ -808,7 +862,7 @@ object PrintOptimizerManager {
                 val qText = if (useEnglish && m.questionEn.isNotBlank()) m.questionEn else m.question
                 val optsList = if (useEnglish && m.optionsEn.size >= 2) m.optionsEn else m.options
                 val expText = if (useEnglish && m.explanationEn.isNotBlank()) m.explanationEn else m.explanation
-                sb.append("<div class=\"pyq-item pyq-mcq\" data-pdf-block>")
+                sb.append("<div class=\"pyq-item pyq-mcq\" data-pool=\"pyq\" data-correct-idx=\"${m.correctIndex}\" data-pdf-block>")
                 sb.append("<div class=\"pyq-q\"><strong>$qTag ${idx + 1}.</strong> ${escapeHtml(qText)} <span class=\"yr-tag\" dir=\"ltr\">${formatYearBadge(m.year)}</span></div>")
                 if (!useEnglish) {
                     for (v in m.variants) {
@@ -915,7 +969,7 @@ object PrintOptimizerManager {
             val optsList = if (useEnglish && m.optionsEn.size >= 2) m.optionsEn else m.options
             val expText = if (useEnglish && m.explanationEn.isNotBlank()) m.explanationEn else m.explanation
             val tag = if (isUrdu) "متوقع MCQ" else "2027 MCQ"
-            sb.append("<div class=\"pyq-item expected-2027-item\" data-section=\"expected2027\" data-pdf-block>")
+            sb.append("<div class=\"pyq-item expected-2027-item\" data-pool=\"exp2027\" data-correct-idx=\"${m.correctIndex}\" data-section=\"expected2027\" data-pdf-block>")
             sb.append("<div class=\"pyq-q\"><strong>$tag ${idx + 1}.</strong> ${escapeHtml(qText)} <span class=\"yr-tag\" dir=\"ltr\">[2027 Expected]</span></div>")
             sb.append("<div class=\"pyq-opts\">")
             for ((oIdx, opt) in optsList.withIndex()) {
@@ -1691,17 +1745,191 @@ object PrintOptimizerManager {
               font-family: 'Cambria Math', 'STIX Two Math', 'Noto Sans Devanagari', Georgia, serif;
               font-weight: 700;
             }
+            .math-vec {
+              position: relative;
+              display: inline-block;
+              font-style: italic;
+              font-weight: 700;
+              padding: 0 0.08em;
+              margin-top: 0.24em;
+              line-height: 1.05;
+              vertical-align: baseline;
+              direction: ltr;
+              unicode-bidi: isolate;
+            }
+            .math-vec::before {
+              content: "→";
+              position: absolute;
+              left: 50%;
+              top: -0.66em;
+              transform: translateX(-50%) scaleX(0.86);
+              font-style: normal;
+              font-weight: 700;
+              font-size: 0.68em;
+              line-height: 1;
+              color: currentColor;
+              pointer-events: none;
+              white-space: nowrap;
+            }
             .math-frac {
               display: inline-flex;
               flex-direction: column;
               align-items: center;
               vertical-align: middle;
               margin: 0 2px;
-              line-height: 1.05;
+              line-height: 1.08;
               font-size: 0.9em;
+              direction: ltr;
+              unicode-bidi: isolate;
             }
-            .math-frac .math-num { border-bottom: 1px solid #0f172a; padding: 0 3px 1px; }
+            .math-frac .math-num { border-bottom: 1.1px solid #0f172a; padding: 0 3px 1px; }
             .math-frac .math-den { padding: 1px 3px 0; }
+            .math-eq-callout {
+              display: block;
+              margin: 10px auto;
+              padding: 10px 14px;
+              border-radius: 10px;
+              background: #f0fdfa;
+              border: 1px solid #99f6e4;
+              border-left: 3.5px solid #0f4c5c;
+              text-align: center;
+              font-weight: 700;
+              line-height: 1.65;
+              overflow-x: auto;
+              break-inside: avoid;
+            }
+
+            /* Mobile Single-Column Progressive Topic Reader & Timed Active-Recall Gate */
+            .topic-mobile-shell { display: none; }
+            @media screen and (max-width: 767px) {
+              body.mobile-topic-active .viewport-wrap { display: none !important; }
+              body.mobile-topic-active .topic-mobile-shell {
+                display: block;
+                width: 100%;
+                max-width: 100%;
+                margin: 0 auto;
+                padding: 10px 10px 88px;
+                background: #f4f7f9;
+                color: #0f172a;
+                font-size: 16.5px;
+                line-height: 1.72;
+                box-sizing: border-box;
+              }
+              body.mobile-topic-active.is-urdu-doc .topic-mobile-shell {
+                font-size: 17.5px;
+                line-height: 1.98;
+              }
+              .tm-stepper-card {
+                background: #ffffff;
+                border: 1px solid #dbe4ea;
+                border-radius: 14px;
+                padding: 12px 14px;
+                margin-bottom: 10px;
+                box-shadow: 0 2px 8px rgba(15, 23, 42, 0.05);
+              }
+              .tm-stepper-top { display: flex; justify-content: space-between; align-items: flex-start; gap: 8px; flex-wrap: wrap; margin-bottom: 8px; }
+              .tm-kicker { font-size: 11px; font-weight: 800; color: #0f4c5c; text-transform: uppercase; letter-spacing: 0.03em; }
+              .tm-title { font-size: 15px; font-weight: 900; color: #0f172a; line-height: 1.35; margin-top: 2px; }
+              .tm-toggle-btn {
+                border: 1px solid #cbd5e1; background: #f8fafc; color: #0f4c5c;
+                border-radius: 999px; padding: 6px 11px; font-size: 11.5px; font-weight: 800; cursor: pointer;
+              }
+              .tm-prog-track { height: 6px; border-radius: 999px; background: #e2e8f0; overflow: hidden; margin-bottom: 9px; }
+              .tm-prog-fill { height: 100%; background: linear-gradient(90deg, #0f4c5c, #14b8a6); border-radius: 999px; transition: width 0.25s ease; }
+              .tm-pills { display: flex; gap: 6px; overflow-x: auto; padding-bottom: 2px; }
+              .tm-pill {
+                flex-shrink: 0; border: 1px solid #cbd5e1; background: #f8fafc; color: #334155;
+                border-radius: 999px; padding: 5px 10px; font-size: 11.5px; font-weight: 700; cursor: pointer;
+              }
+              .tm-pill.active { background: #0f4c5c; border-color: #0f4c5c; color: #ffffff; font-weight: 800; }
+              .tm-pill.passed:not(.active) { background: #ecfdf5; border-color: #10b981; color: #047857; }
+              .tm-sheet {
+                background: #ffffff; border: 1px solid #dbe4ea; border-radius: 14px;
+                padding: 16px 16px 24px; font-size: 16.5px; line-height: 1.72; color: #111827;
+                box-shadow: 0 2px 10px rgba(15, 23, 42, 0.06); overflow-x: hidden;
+              }
+              .tm-sheet h2, .tm-sheet h3 { color: #0f4c5c; font-size: 1.16em; line-height: 1.38; margin: 14px 0 8px; border-bottom: 1.5px solid #cbd5e1; padding-bottom: 4px; }
+              .tm-sheet h2:first-child { margin-top: 0; border-bottom-color: #0f4c5c; }
+              .tm-sheet p, .tm-sheet li { margin: 7px 0; }
+              .tm-sheet ul, .tm-sheet ol { padding-inline-start: 20px; }
+              .tm-sheet table { display: block; width: 100%; overflow-x: auto; border-collapse: collapse; margin: 10px 0; font-size: 0.9em; }
+              .tm-sheet th, .tm-sheet td { border: 1px solid #94a3b8; padding: 6px 8px; }
+              .tm-sheet th { background: #eef6f8; color: #0f4c5c; }
+              .tm-sheet svg, .tm-sheet img { max-width: 100% !important; height: auto !important; }
+              .tm-sheet .ncert-intext-box { margin: 12px 0; padding: 11px 13px; border-radius: 11px; border: 1px solid #cbd5e1; background: #eef6f8; }
+              .tm-sheet .ncert-intext-head { font-size: 0.9em; font-weight: 800; color: #0f4c5c; margin-bottom: 5px; }
+              .tm-sheet .ncert-example-card, .tm-sheet .ncert-exercise-card { margin: 11px 0; padding: 12px 13px; border-radius: 11px; border: 1px solid #dbe4ea; background: #f8fafc; }
+              .tm-sheet .ncert-example-title, .tm-sheet .ncert-exercise-q { font-weight: 700; color: #0f172a; margin-bottom: 7px; line-height: 1.54; }
+              .tm-sheet .ncert-sol-toggle { margin-top: 7px; border-radius: 8px; border: 1px solid #cbd5e1; background: #ffffff; overflow: hidden; }
+              .tm-sheet .ncert-sol-toggle > summary { list-style: none; cursor: pointer; padding: 8px 11px; min-height: 38px; display: flex; align-items: center; justify-content: space-between; font-size: 0.88em; font-weight: 800; color: #0f4c5c; }
+              .tm-sheet .ncert-sol-toggle > summary::-webkit-details-marker { display: none; }
+              .tm-sheet .ncert-sol-body { padding: 8px 11px 10px; border-top: 1px dashed #cbd5e1; font-size: 0.92em; line-height: 1.62; color: #1e293b; }
+              .tm-quiz-scorebar { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 8px; padding: 10px 12px; margin: 10px 0 12px; border-radius: 11px; border: 1px solid #cbd5e1; background: #eef6f8; }
+              .tm-quiz-score-val { font-size: 12.8px; font-weight: 800; color: #0f4c5c; }
+              .tm-quiz-score-hint { font-size: 11.2px; color: #475569; font-weight: 600; display: block; margin-top: 2px; }
+              .tm-quiz-reset-btn { min-height: 34px; padding: 5px 11px; border-radius: 8px; border: 1px solid #cbd5e1; background: #ffffff; color: #0f172a; font-size: 11.8px; font-weight: 800; cursor: pointer; }
+              .tm-quiz-card { margin: 10px 0; padding: 13px; border-radius: 12px; border: 1px solid #dbe4ea; background: #ffffff; }
+              .tm-quiz-card.ok { border-color: #10b981; }
+              .tm-quiz-card.bad { border-color: #ef4444; }
+              .tm-quiz-q { font-size: 0.96em; font-weight: 700; line-height: 1.54; color: #0f172a; margin-bottom: 9px; }
+              .tm-quiz-opts { display: flex; flex-direction: column; gap: 7px; }
+              .tm-quiz-opt { width: 100%; min-height: 44px; padding: 9px 11px; border-radius: 9px; border: 1px solid #cbd5e1; background: #f8fafc; color: #0f172a; font-size: 0.92em; font-weight: 600; text-align: left; display: flex; align-items: center; gap: 8px; cursor: pointer; }
+              body.is-urdu-doc .tm-quiz-opt { text-align: right; }
+              .tm-quiz-opt.correct { border-color: #10b981; background: #ecfdf5; }
+              .tm-quiz-opt.wrong { border-color: #ef4444; background: #fef2f2; }
+              .tm-quiz-opt.dimmed { opacity: 0.62; }
+              .tm-quiz-letter { width: 24px; height: 24px; min-width: 24px; border-radius: 6px; border: 1px solid #cbd5e1; background: #ffffff; color: #0f4c5c; font-size: 11.5px; font-weight: 800; display: inline-flex; align-items: center; justify-content: center; }
+              .tm-quiz-opt.correct .tm-quiz-letter { background: #10b981; border-color: #10b981; color: #ffffff; }
+              .tm-quiz-opt.wrong .tm-quiz-letter { background: #ef4444; border-color: #ef4444; color: #ffffff; }
+              .tm-quiz-expl { margin-top: 9px; padding: 9px 11px; border-radius: 9px; border: 1px solid #cbd5e1; font-size: 0.88em; line-height: 1.54; color: #0f172a; }
+              .tm-quiz-expl.ok { border-color: #10b981; background: #ecfdf5; }
+              .tm-quiz-expl.bad { border-color: #ef4444; background: #fef2f2; }
+              .tm-bottom-nav {
+                display: flex; align-items: center; gap: 10px; margin-top: 12px;
+                background: #ffffff; border: 1px solid #dbe4ea; border-radius: 14px; padding: 10px 12px;
+              }
+              .tm-prev-btn {
+                min-height: 44px; padding: 8px 14px; border-radius: 10px; border: 1px solid #cbd5e1;
+                background: #f8fafc; color: #0f172a; font-size: 12.5px; font-weight: 800; cursor: pointer;
+              }
+              .tm-prev-btn:disabled { opacity: 0.45; }
+              .tm-next-btn {
+                flex: 1; min-height: 44px; padding: 9px 14px; border-radius: 10px; border: none;
+                background: #0f4c5c; color: #ffffff; font-size: 13px; font-weight: 900; cursor: pointer;
+              }
+              .tm-recall-backdrop {
+                position: fixed; inset: 0; z-index: 9999; background: rgba(15, 23, 42, 0.74);
+                display: flex; align-items: center; justify-content: center; padding: 12px;
+              }
+              .tm-recall-modal {
+                width: 100%; max-width: 480px; max-height: 92vh; overflow-y: auto;
+                background: #ffffff; color: #0f172a; border-radius: 16px; padding: 16px;
+                box-shadow: 0 22px 54px rgba(0, 0, 0, 0.36); display: flex; flex-direction: column; gap: 11px;
+              }
+              .tm-recall-timer-row {
+                display: flex; align-items: center; gap: 11px; background: #f8fafc;
+                border: 1px solid #e2e8f0; border-radius: 12px; padding: 9px 11px;
+              }
+              .tm-ring-box { position: relative; width: 50px; height: 50px; flex-shrink: 0; }
+              .tm-ring-box svg { width: 50px; height: 50px; transform: rotate(-90deg); }
+              .tm-ring-txt { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; font-size: 12px; font-weight: 900; }
+              .tm-bar-track { width: 100%; height: 7px; border-radius: 999px; background: #e2e8f0; overflow: hidden; margin-top: 6px; }
+              .tm-bar-fill { height: 100%; border-radius: 999px; background: #0f4c5c; transition: width 0.35s linear; }
+              .tm-opt {
+                width: 100%; min-height: 44px; padding: 10px 12px; border-radius: 11px;
+                border: 1.5px solid #cbd5e1; background: #f8fafc; color: #0f172a;
+                font-size: 13.8px; font-weight: 700; text-align: left; cursor: pointer;
+              }
+              .tm-opt.correct { border-color: #10b981; background: #ecfdf5; }
+              .tm-opt.wrong { border-color: #ef4444; background: #fef2f2; }
+              .tm-fb { padding: 9px 11px; border-radius: 10px; font-size: 12.8px; line-height: 1.48; border-left: 3.5px solid #0f4c5c; background: #f8fafc; }
+              .tm-fb.ok { border-left-color: #10b981; background: #ecfdf5; }
+              .tm-fb.bad { border-left-color: #ef4444; background: #fef2f2; }
+              .tm-foot { display: flex; justify-content: space-between; align-items: center; gap: 8px; padding-top: 6px; border-top: 1px solid #e2e8f0; }
+              .tm-skip { border: none; background: transparent; color: #64748b; text-decoration: underline; font-size: 12px; font-weight: 700; cursor: pointer; }
+            }
+            body.pdf-export-capture .topic-mobile-shell,
+            @media print { .topic-mobile-shell { display: none !important; } }
             .smart-reference-box {
               box-sizing: border-box;
               width: 100%;
@@ -1929,7 +2157,7 @@ object PrintOptimizerManager {
         """.trimIndent()
     }
 
-    private fun buildInlineScript(state: PrintOptimizerState, cssPxPerMmX: Float): String {
+    private fun buildInlineScript(state: PrintOptimizerState, cssPxPerMmX: Float, enableMobileTopicMode: Boolean = false): String {
         val wMm = state.orientation.widthMm
         val hMm = state.orientation.heightMm
         val cols = state.effectiveColumns
@@ -2323,6 +2551,9 @@ object PrintOptimizerManager {
               updateFitPageScale();
               window.notesPaginationPageCount = pages.length;
               window.notesPaginationReady = true;
+              if (typeof window.__initMobileTopicReader === 'function') {
+                window.__initMobileTopicReader();
+              }
             }
             window.addEventListener('resize', updateFitPageScale);
             window.addEventListener('load', function() {
@@ -2336,12 +2567,502 @@ object PrintOptimizerManager {
               if (document.fonts && document.fonts.ready) document.fonts.ready.then(run, run);
               else run();
             });
+            ${if (enableMobileTopicMode) buildMobileTopicReaderInlineJs() else ""}
+        """.trimIndent()
+    }
+
+    private fun buildMobileTopicReaderInlineJs(): String {
+        return """
+            (function() {
+              var rawEl = document.getElementById('mobileTopicRecallData');
+              if (!rawEl) return;
+              var meta = null;
+              try { meta = JSON.parse(rawEl.textContent || '{}'); } catch (e) { return; }
+              if (!meta || !meta.subjectId) return;
+
+              var initialTopics = [];
+              var fullChapterBodyHtml = '';
+              (function captureTopicsBeforePaginate() {
+                var sheet = document.querySelector('.a4-sheet');
+                if (!sheet) return;
+                var src = sheet.querySelector('.notes-body-source');
+                if (!src) return;
+                fullChapterBodyHtml = src.innerHTML;
+                var ncertSecs = Array.from(src.querySelectorAll('section.ncert-subtopic'));
+                if (ncertSecs.length > 0) {
+                  var pyqHtmlParts = [];
+                  ncertSecs.forEach(function(sec, sIdx) {
+                    var h = sec.querySelector('h2, h3');
+                    var ttl = (h ? h.textContent : ('Topic ' + (sIdx + 1))).replace(/\s+/g, ' ').trim().slice(0, 76);
+                    initialTopics.push({ title: ttl, html: sec.outerHTML });
+                  });
+                  Array.from(src.children).forEach(function(el) {
+                    if (el.matches && (el.matches('section.ncert-subtopic') || el.querySelector('section.ncert-subtopic'))) return;
+                    if (el.classList && (el.classList.contains('pyq-banner') || el.classList.contains('pyq-mcq') || el.classList.contains('pyq-short') || el.classList.contains('pyq-long') || el.classList.contains('pyq-item') || el.classList.contains('pyq-subj-item') || el.classList.contains('expected-2027-banner') || el.classList.contains('expected-2027-item'))) {
+                      pyqHtmlParts.push(el.outerHTML);
+                    } else if (el.getAttribute && el.getAttribute('data-section') === 'expected2027') {
+                      pyqHtmlParts.push(el.outerHTML);
+                    }
+                  });
+                  if (pyqHtmlParts.length > 0) {
+                    initialTopics.push({
+                      title: meta.isUrdu ? '⚡ انٹرایکٹو MCQ کوئز اور بورڈ PYQs' : (meta.useEnglish ? '⚡ Interactive MCQ Quiz & Board PYQs' : '⚡ इंटरएक्टिव MCQ क्विज़ एवं बोर्ड PYQ'),
+                      html: pyqHtmlParts.join('')
+                    });
+                  }
+                } else {
+                  var children = Array.from(src.children);
+                  var current = null;
+                  var idx = 0;
+                  children.forEach(function(el) {
+                    var tag = el.tagName ? el.tagName.toUpperCase() : '';
+                    var isHeading = tag === 'H2' || (el.classList && (el.classList.contains('sec-banner') || el.classList.contains('pyq-banner')));
+                    var nestedH2 = (!isHeading && el.querySelector) ? el.querySelector(':scope > h2, :scope > h3') : null;
+                    if (isHeading) {
+                      if (current && current.html.trim()) initialTopics.push(current);
+                      idx += 1;
+                      current = { title: (el.textContent || ('Topic ' + idx)).trim().slice(0, 72), html: el.outerHTML };
+                    } else if (nestedH2 && tag === 'SECTION') {
+                      if (current && current.html.trim()) initialTopics.push(current);
+                      idx += 1;
+                      current = { title: (nestedH2.textContent || ('Topic ' + idx)).trim().slice(0, 72), html: el.outerHTML };
+                    } else {
+                      if (!current) {
+                        idx += 1;
+                        current = { title: meta.useEnglish ? 'Overview & Core Concepts' : 'अध्याय परिचय व मुख्य अवधारणाएँ', html: '' };
+                      }
+                      current.html += el.outerHTML;
+                    }
+                  });
+                  if (current && current.html.trim()) initialTopics.push(current);
+                }
+                if (initialTopics.length < 2 && fullChapterBodyHtml.trim()) {
+                  initialTopics = [{ title: meta.useEnglish ? 'Complete Chapter' : 'संपूर्ण अध्याय', html: fullChapterBodyHtml }];
+                }
+              })();
+
+              function getRecallSeconds(subjectId, level) {
+                if (subjectId === 'physics' || subjectId === 'mathematics') {
+                  return level === 'hard' ? 45 : (level === 'moderate' ? 30 : 20);
+                }
+                if (subjectId === 'chemistry') {
+                  return level === 'hard' ? 35 : (level === 'moderate' ? 25 : 15);
+                }
+                return level === 'hard' ? 25 : (level === 'moderate' ? 18 : 12);
+              }
+
+              function classifyLevel(qObj) {
+                var txt = ((qObj.q || '') + ' ' + (qObj.expl || '')).replace(/<[^>]*>/g, ' ').toLowerCase();
+                if (/numerical|calculate|find the value|assertion|reason|कथन|कारण|गणना|मान ज्ञात|\d+\s*(cm|m|kg|v|a|ohm|mol|ev|hz|k|j)/.test(txt)) return 'hard';
+                if (/why|mechanism|compare|statement|because|क्यों|क्रियाविधि|तुलना|कथन|अंतर/.test(txt) || txt.length > 95) return 'moderate';
+                return 'easy';
+              }
+
+              function levelLabel(subjectId, level, useEn) {
+                if (subjectId === 'physics' || subjectId === 'mathematics') {
+                  if (level === 'hard') return useEn ? 'Hard · Numerical' : 'कठिन · न्यूमेरिकल';
+                  if (level === 'moderate') return useEn ? 'Moderate · Conceptual' : 'मध्यम · अवधारणा';
+                  return useEn ? 'Easy · Formula' : 'आसान · सूत्र';
+                }
+                if (subjectId === 'chemistry') {
+                  if (level === 'hard') return useEn ? 'Hard · Numerical' : 'कठिन · न्यूमेरिकल';
+                  if (level === 'moderate') return useEn ? 'Moderate · Mechanism' : 'मध्यम · क्रियाविधि';
+                  return useEn ? 'Easy · Fact' : 'आसान · तथ्य';
+                }
+                if (level === 'hard') return useEn ? 'Hard · Assertion-Reason' : 'कठिन · कथन-कारण';
+                if (level === 'moderate') return useEn ? 'Moderate · Statement' : 'मध्यम · कथन';
+                return useEn ? 'Easy · Direct NCERT' : 'आसान · सीधा NCERT';
+              }
+
+              window.__initMobileTopicReader = function() {
+                if (!initialTopics.length) return;
+                if (window.innerWidth > 767) return;
+                if (document.getElementById('topicMobileShell')) return;
+
+                if (meta.isUrdu) document.body.classList.add('is-urdu-doc');
+                document.body.classList.add('mobile-topic-active');
+
+                var shell = document.createElement('div');
+                shell.id = 'topicMobileShell';
+                shell.className = 'topic-mobile-shell';
+                document.body.insertBefore(shell, document.body.firstChild);
+
+                var state = {
+                  topicMode: initialTopics.length > 1,
+                  activeIdx: 0,
+                  passed: {},
+                  gate: null,
+                  timer: null
+                };
+
+                function stopTimer() {
+                  if (state.timer) { clearInterval(state.timer); state.timer = null; }
+                }
+
+                function pickQuestionsForTopic(topicObj, tIdx) {
+                  var pool = Array.isArray(meta.mcqs) ? meta.mcqs : [];
+                  if (!pool.length) return [];
+                  var words = (topicObj.title || '').toLowerCase().replace(/[^a-z0-9\u0900-\u097f\u0600-\u06ff]+/g, ' ').split(/\s+/).filter(function(w) { return w.length > 3; });
+                  var scored = pool.map(function(m, i) {
+                    var hay = ((m.q || '') + ' ' + (m.expl || '')).toLowerCase();
+                    var s = 0;
+                    words.forEach(function(w) { if (hay.indexOf(w) !== -1) s += 3; });
+                    return { m: m, s: s, i: i };
+                  }).sort(function(a, b) { return b.s - a.s; });
+                  var sliceStart = (tIdx * 2) % pool.length;
+                  var picked = scored.filter(function(x) { return x.s > 0; }).slice(0, 3).map(function(x) { return x.m; });
+                  for (var k = 0; picked.length < Math.min(3, pool.length) && k < pool.length; k++) {
+                    var cand = pool[(sliceStart + k) % pool.length];
+                    if (picked.indexOf(cand) === -1) picked.push(cand);
+                  }
+                  return picked.slice(0, 3).map(function(m) {
+                    var lvl = classifyLevel(m);
+                    return {
+                      q: m.q, opts: m.opts || [], ans: m.ans || 0, expl: m.expl || '',
+                      level: lvl, sec: getRecallSeconds(meta.subjectId, lvl)
+                    };
+                  });
+                }
+
+                function startGateTimer() {
+                  stopTimer();
+                  if (!state.gate || state.gate.answered) return;
+                  state.timer = setInterval(function() {
+                    if (!state.gate || state.gate.answered) { stopTimer(); return; }
+                    state.gate.rem = Math.max(0, state.gate.rem - 1);
+                    if (state.gate.rem <= 0) {
+                      state.gate.answered = true;
+                      state.gate.timedOut = true;
+                      state.gate.picked = -1;
+                      stopTimer();
+                      render();
+                      return;
+                    }
+                    var ringFg = shell.querySelector('#tmRingFg');
+                    var ringTxt = shell.querySelector('#tmRingTxt');
+                    var barFill = shell.querySelector('#tmBarFill');
+                    var pct = state.gate.tot > 0 ? Math.max(0, Math.min(100, (state.gate.rem / state.gate.tot) * 100)) : 0;
+                    var col = pct <= 28 ? '#dc2626' : (pct <= 55 ? '#d97706' : '#0f4c5c');
+                    if (ringFg) {
+                      ringFg.setAttribute('stroke-dashoffset', (131.95 * (1 - pct / 100)).toFixed(1));
+                      ringFg.setAttribute('stroke', col);
+                    }
+                    if (ringTxt) ringTxt.textContent = state.gate.rem + 's';
+                    if (barFill) {
+                      barFill.style.width = pct.toFixed(1) + '%';
+                      barFill.style.background = col;
+                    }
+                  }, 1000);
+                }
+
+                function openGate(nextIdx) {
+                  var topic = initialTopics[state.activeIdx];
+                  var qs = pickQuestionsForTopic(topic, state.activeIdx);
+                  if (!qs.length) {
+                    state.passed[state.activeIdx] = true;
+                    state.activeIdx = nextIdx;
+                    render();
+                    window.scrollTo(0, 0);
+                    return;
+                  }
+                  state.gate = {
+                    nextIdx: nextIdx,
+                    topicTitle: topic.title,
+                    qs: qs,
+                    qIdx: 0,
+                    rem: qs[0].sec,
+                    tot: qs[0].sec,
+                    answered: false,
+                    timedOut: false,
+                    picked: -1
+                  };
+                  render();
+                  startGateTimer();
+                }
+
+                function render() {
+                  var useEn = !!meta.useEnglish;
+                  var total = initialTopics.length;
+                  var cur = initialTopics[state.activeIdx] || initialTopics[0];
+                  var progPct = Math.round(((state.activeIdx + 1) / Math.max(1, total)) * 100);
+                  var html = '';
+
+                  if (state.topicMode && total > 1) {
+                    html += '<div class="tm-stepper-card">';
+                    html += '<div class="tm-stepper-top"><div>';
+                    html += '<div class="tm-kicker">' + (useEn ? 'Topic ' + (state.activeIdx + 1) + ' of ' + total : 'टॉपिक ' + (state.activeIdx + 1) + ' / ' + total) + '</div>';
+                    html += '<div class="tm-title">' + cur.title + '</div></div>';
+                    html += '<button type="button" class="tm-toggle-btn" id="tmToggleFull">' + (useEn ? '📄 Full Chapter Scroll' : '📄 पूरा अध्याय स्क्रॉल') + '</button></div>';
+                    html += '<div class="tm-prog-track"><div class="tm-prog-fill" style="width:' + progPct + '%"></div></div>';
+                    html += '<div class="tm-pills">';
+                    initialTopics.forEach(function(tp, ti) {
+                      var cls = 'tm-pill' + (ti === state.activeIdx ? ' active' : '') + (state.passed[ti] ? ' passed' : '');
+                      html += '<button type="button" class="' + cls + '" data-tm-idx="' + ti + '">' + (state.passed[ti] ? '✓ ' : (ti + 1) + '. ') + tp.title.slice(0, 22) + '</button>';
+                    });
+                    html += '</div></div>';
+                    html += '<div class="tm-sheet">' + cur.html + '</div>';
+                    html += '<div class="tm-bottom-nav">';
+                    html += '<button type="button" class="tm-prev-btn" id="tmPrev" ' + (state.activeIdx <= 0 ? 'disabled' : '') + '>← ' + (useEn ? 'Previous' : 'पिछला') + '</button>';
+                    html += '<button type="button" class="tm-next-btn" id="tmNext">' + (state.activeIdx + 1 < total ? (useEn ? '⚡ Next Topic (Recall Check) →' : '⚡ अगला टॉपिक (रिकॉल जाँच) →') : (useEn ? '🎯 Complete Chapter Recall →' : '🎯 अध्याय रिकॉल पूरा करें →')) + '</button>';
+                    html += '</div>';
+                  } else {
+                    html += '<div class="tm-stepper-card" style="display:flex;justify-content:space-between;align-items:center;gap:8px;">';
+                    html += '<span class="tm-kicker">' + (useEn ? '📄 Full Chapter 1-Column Scroll' : '📄 संपूर्ण अध्याय 1-कॉलम व्यू') + '</span>';
+                    if (total > 1) {
+                      html += '<button type="button" class="tm-toggle-btn" id="tmToggleFull">' + (useEn ? '🧭 Topic-by-Topic Mode' : '🧭 टॉपिक-दर-टॉपिक मोड') + '</button>';
+                    }
+                    html += '</div>';
+                    html += '<div class="tm-sheet">' + fullChapterBodyHtml + '</div>';
+                  }
+
+                  if (state.gate) {
+                    var g = state.gate;
+                    var q = g.qs[g.qIdx];
+                    var pct = g.tot > 0 ? Math.max(0, Math.min(100, (g.rem / g.tot) * 100)) : 0;
+                    var col = pct <= 28 ? '#dc2626' : (pct <= 55 ? '#d97706' : '#0f4c5c');
+                    var dash = (131.95 * (1 - pct / 100)).toFixed(1);
+                    var labels = ['A', 'B', 'C', 'D'];
+                    html += '<div class="tm-recall-backdrop"><div class="tm-recall-modal">';
+                    html += '<div style="display:flex;justify-content:space-between;align-items:flex-start;gap:8px;"><div>';
+                    html += '<div class="tm-kicker">⚡ ' + (useEn ? 'Timed Active-Recall Gate' : 'टाइम्ड एक्टिव-रिकॉल गेट') + '</div>';
+                    html += '<div class="tm-title">' + g.topicTitle + '</div></div>';
+                    html += '<button type="button" class="tm-toggle-btn" id="tmCloseGate">✕</button></div>';
+                    html += '<div class="tm-recall-timer-row">';
+                    html += '<div class="tm-ring-box"><svg viewBox="0 0 48 48"><circle cx="24" cy="24" r="21" fill="none" stroke="#e2e8f0" stroke-width="4.5"/><circle id="tmRingFg" cx="24" cy="24" r="21" fill="none" stroke="' + col + '" stroke-width="4.5" stroke-linecap="round" stroke-dasharray="131.95" stroke-dashoffset="' + dash + '"/></svg><span id="tmRingTxt" class="tm-ring-txt">' + g.rem + 's</span></div>';
+                    html += '<div style="flex:1;min-width:0;"><div style="display:flex;justify-content:space-between;font-size:11.5px;font-weight:800;color:#0f4c5c;"><span>' + levelLabel(meta.subjectId, q.level, useEn) + '</span><span>Q' + (g.qIdx + 1) + '/' + g.qs.length + '</span></div>';
+                    html += '<div class="tm-bar-track"><div id="tmBarFill" class="tm-bar-fill" style="width:' + pct.toFixed(1) + '%;background:' + col + ';"></div></div></div></div>';
+                    html += '<div style="font-size:15px;font-weight:800;line-height:1.52;">' + q.q + '</div>';
+                    html += '<div style="display:flex;flex-direction:column;gap:8px;">';
+                    q.opts.forEach(function(opt, oi) {
+                      var oCls = 'tm-opt';
+                      if (g.answered) {
+                        if (oi === q.ans) oCls += ' correct';
+                        else if (oi === g.picked) oCls += ' wrong';
+                      }
+                      html += '<button type="button" class="' + oCls + '" data-tm-opt="' + oi + '"' + (g.answered ? ' disabled' : '') + '><strong>(' + (labels[oi] || oi) + ')</strong> ' + opt + '</button>';
+                    });
+                    html += '</div>';
+                    if (g.answered) {
+                      var ok = g.picked === q.ans;
+                      html += '<div class="tm-fb ' + (ok ? 'ok' : 'bad') + '"><strong>' + (ok ? (useEn ? '✓ Correct Recall!' : '✓ बिल्कुल सही!') : (g.timedOut ? (useEn ? '⏱ Time Up!' : '⏱ समय समाप्त!') : (useEn ? '✕ Incorrect' : '✕ गलत उत्तर'))) + '</strong>';
+                      if (q.expl) html += '<div style="margin-top:4px;font-size:12.2px;color:#334155;">' + q.expl + '</div>';
+                      html += '</div>';
+                    }
+                    html += '<div class="tm-foot"><button type="button" class="tm-skip" id="tmSkipGate">' + (useEn ? 'Skip to Topic →' : 'सीधे टॉपिक पर जाएं →') + '</button>';
+                    if (g.answered) {
+                      html += '<button type="button" class="tm-next-btn" style="flex:0 0 auto;min-height:38px;padding:7px 14px;" id="tmGateContinue">' + (g.qIdx + 1 < g.qs.length ? (useEn ? 'Next Q →' : 'अगला प्रश्न →') : (useEn ? 'Continue →' : 'आगे बढ़ें →')) + '</button>';
+                    }
+                    html += '</div></div></div>';
+                  }
+
+                  shell.innerHTML = html;
+
+                  // Transform all static .pyq-item MCQs inside the sheet into Interactive Tap-to-Attempt Quiz Cards
+                  (function hydrateInteractiveMcqQuizzes() {
+                    var sheetEl = shell.querySelector('.tm-sheet');
+                    if (!sheetEl) return;
+                    var pyqItems = Array.from(sheetEl.querySelectorAll('.pyq-item'));
+                    if (!pyqItems.length) return;
+                    if (!state.quizAnswers) state.quizAnswers = {};
+                    var labels = meta.isUrdu ? ['الف', 'ب', 'ج', 'د'] : ['A', 'B', 'C', 'D'];
+                    var firstItem = pyqItems[0];
+                    var scoreBar = document.createElement('div');
+                    scoreBar.className = 'tm-quiz-scorebar';
+                    firstItem.parentNode.insertBefore(scoreBar, firstItem);
+
+                    function updateScoreBar() {
+                      var attempted = 0, correct = 0;
+                      pyqItems.forEach(function(item, qIdx) {
+                        var chosen = state.quizAnswers[qIdx];
+                        var ansIdx = parseInt(item.getAttribute('data-correct-idx') || '0', 10);
+                        if (typeof chosen === 'number') {
+                          attempted++;
+                          if (chosen === ansIdx) correct++;
+                        }
+                      });
+                      var scTxt = meta.isUrdu
+                        ? '⚡ اسکور: ' + correct + ' / ' + attempted + ' · حل شدہ: ' + attempted + '/' + pyqItems.length
+                        : (useEn ? '⚡ Score: ' + correct + ' / ' + attempted + ' · Attempted: ' + attempted + '/' + pyqItems.length
+                                 : '⚡ स्कोर: ' + correct + ' / ' + attempted + ' · हल: ' + attempted + '/' + pyqItems.length);
+                      var hintTxt = meta.isUrdu
+                        ? 'جواب جانچنے کے لیے کسی آپشن پر ٹیپ کریں'
+                        : (useEn ? 'Tap any option to check your answer' : 'उत्तर जांचने के लिए किसी भी विकल्प पर टैप करें');
+                      var rstTxt = meta.isUrdu ? '↺ دوبارہ شروع' : (useEn ? '↺ Reset Quiz' : '↺ रीसेट क्विज़');
+                      scoreBar.innerHTML = '<div><div class="tm-quiz-score-val">' + scTxt + '</div><span class="tm-quiz-score-hint">' + hintTxt + '</span></div>'
+                        + '<button type="button" class="tm-quiz-reset-btn" id="tmQuizResetBtn">' + rstTxt + '</button>';
+                      var rstBtn = scoreBar.querySelector('#tmQuizResetBtn');
+                      if (rstBtn) {
+                        rstBtn.onclick = function() {
+                          state.quizAnswers = {};
+                          var sy = window.scrollY;
+                          render();
+                          window.scrollTo(0, sy);
+                        };
+                      }
+                    }
+
+                    pyqItems.forEach(function(item, qIdx) {
+                      var qEl = item.querySelector('.pyq-q');
+                      var optsSpans = Array.from(item.querySelectorAll('.pyq-opts > span'));
+                      var ansEl = item.querySelector('.pyq-direct-ans');
+                      var ansIdx = parseInt(item.getAttribute('data-correct-idx') || '0', 10);
+                      if (isNaN(ansIdx) || ansIdx < 0) ansIdx = 0;
+                      var explHtml = ansEl ? ansEl.innerHTML : '';
+                      var chosen = state.quizAnswers[qIdx];
+                      var isAnswered = typeof chosen === 'number';
+                      var isRight = isAnswered && chosen === ansIdx;
+
+                      var card = document.createElement('div');
+                      card.className = 'tm-quiz-card' + (isAnswered ? (isRight ? ' ok' : ' bad') : '');
+
+                      var qDiv = document.createElement('div');
+                      qDiv.className = 'tm-quiz-q';
+                      qDiv.innerHTML = qEl ? qEl.innerHTML : '';
+                      card.appendChild(qDiv);
+
+                      var optsDiv = document.createElement('div');
+                      optsDiv.className = 'tm-quiz-opts';
+                      optsSpans.forEach(function(sp, oi) {
+                        var rawHtml = sp.innerHTML.replace(/^\s*<strong>[^<]*<\/strong>\s*/i, '');
+                        var btn = document.createElement('button');
+                        btn.type = 'button';
+                        var cls = 'tm-quiz-opt';
+                        var statusTag = '';
+                        if (isAnswered) {
+                          if (oi === ansIdx) {
+                            cls += ' correct';
+                            statusTag = '<span style="margin-inline-start:auto;font-size:11.5px;font-weight:800;color:#047857;">✓</span>';
+                          } else if (oi === chosen) {
+                            cls += ' wrong';
+                            statusTag = '<span style="margin-inline-start:auto;font-size:11.5px;font-weight:800;color:#b91c1c;">✕</span>';
+                          } else {
+                            cls += ' dimmed';
+                          }
+                        }
+                        btn.className = cls;
+                        btn.innerHTML = '<span class="tm-quiz-letter">' + (labels[oi] || String.fromCharCode(65 + oi)) + '</span><span style="flex:1;min-width:0;">' + rawHtml + '</span>' + statusTag;
+                        if (!isAnswered) {
+                          btn.onclick = function() {
+                            state.quizAnswers[qIdx] = oi;
+                            if (oi !== ansIdx) {
+                              try {
+                                var qTxtPlain = (qEl ? qEl.textContent : '').trim();
+                                var key = 'bseb_quickrev_state_v1';
+                                var qr = JSON.parse(localStorage.getItem(key) || '{}');
+                                if (!Array.isArray(qr.mistakes)) qr.mistakes = [];
+                                var mId = meta.subjectId + '_' + (meta.chapterId || 1) + '_' + qIdx;
+                                qr.mistakes = qr.mistakes.filter(function(x) { return x && x.id !== mId; });
+                                qr.mistakes.unshift({
+                                  id: mId,
+                                  subjectId: meta.subjectId,
+                                  chapterId: meta.chapterId || 1,
+                                  kind: 'mcq',
+                                  question: qTxtPlain,
+                                  options: optsSpans.map(function(s) { return (s.textContent || '').trim(); }),
+                                  correctIndex: ansIdx,
+                                  explanation: ansEl ? (ansEl.textContent || '').trim() : '',
+                                  missedAt: Date.now()
+                                });
+                                qr.mistakes = qr.mistakes.slice(0, 80);
+                                localStorage.setItem(key, JSON.stringify(qr));
+                              } catch (e) {}
+                            }
+                            var sy = window.scrollY;
+                            render();
+                            window.scrollTo(0, sy);
+                          };
+                        }
+                        optsDiv.appendChild(btn);
+                      });
+                      card.appendChild(optsDiv);
+
+                      if (isAnswered) {
+                        var explDiv = document.createElement('div');
+                        explDiv.className = 'tm-quiz-expl ' + (isRight ? 'ok' : 'bad');
+                        var headTxt = isRight
+                          ? (meta.isUrdu ? '✓ بالکل درست جواب!' : (useEn ? '✓ Correct Answer!' : '✓ बिल्कुल सही उत्तर!'))
+                          : (meta.isUrdu ? '✕ غلط جواب' : (useEn ? '✕ Incorrect' : '✕ गलत उत्तर'));
+                        var mistakeHint = !isRight
+                          ? '<div style="margin-top:5px;font-size:11.2px;font-weight:700;color:#b91c1c;">📕 ' + (meta.isUrdu ? 'غلطی بک میں محفوظ کر دیا گیا' : (useEn ? 'Logged to Weak Topics & Mistake Book' : 'कमज़ोर टॉपिक व मिस्टेक बुक में दर्ज')) + '</div>'
+                          : '';
+                        explDiv.innerHTML = '<div style="font-weight:800;margin-bottom:4px;">' + headTxt + '</div><div>' + explHtml + '</div>' + mistakeHint;
+                        card.appendChild(explDiv);
+                      }
+
+                      item.parentNode.replaceChild(card, item);
+                    });
+
+                    updateScoreBar();
+                  })();
+
+                  var tog = shell.querySelector('#tmToggleFull');
+                  if (tog) tog.onclick = function() { state.topicMode = !state.topicMode; render(); window.scrollTo(0, 0); };
+                  shell.querySelectorAll('[data-tm-idx]').forEach(function(btn) {
+                    btn.onclick = function() { state.activeIdx = Number(btn.getAttribute('data-tm-idx')) || 0; render(); window.scrollTo(0, 0); };
+                  });
+                  var prev = shell.querySelector('#tmPrev');
+                  if (prev) prev.onclick = function() { if (state.activeIdx > 0) { state.activeIdx -= 1; render(); window.scrollTo(0, 0); } };
+                  var next = shell.querySelector('#tmNext');
+                  if (next) next.onclick = function() {
+                    var targetIdx = state.activeIdx + 1 < initialTopics.length ? state.activeIdx + 1 : state.activeIdx;
+                    openGate(targetIdx);
+                  };
+                  shell.querySelectorAll('[data-tm-opt]').forEach(function(btn) {
+                    btn.onclick = function() {
+                      if (!state.gate || state.gate.answered) return;
+                      stopTimer();
+                      state.gate.picked = Number(btn.getAttribute('data-tm-opt'));
+                      state.gate.answered = true;
+                      render();
+                    };
+                  });
+                  var closeG = shell.querySelector('#tmCloseGate');
+                  if (closeG) closeG.onclick = function() { stopTimer(); state.gate = null; render(); };
+                  var skipG = shell.querySelector('#tmSkipGate');
+                  if (skipG) skipG.onclick = function() {
+                    stopTimer();
+                    var nxt = state.gate ? state.gate.nextIdx : state.activeIdx;
+                    state.gate = null;
+                    state.activeIdx = nxt;
+                    render();
+                    window.scrollTo(0, 0);
+                  };
+                  var contG = shell.querySelector('#tmGateContinue');
+                  if (contG) contG.onclick = function() {
+                    if (!state.gate) return;
+                    if (state.gate.qIdx + 1 < state.gate.qs.length) {
+                      state.gate.qIdx += 1;
+                      var nq = state.gate.qs[state.gate.qIdx];
+                      state.gate.rem = nq.sec;
+                      state.gate.tot = nq.sec;
+                      state.gate.answered = false;
+                      state.gate.timedOut = false;
+                      state.gate.picked = -1;
+                      render();
+                      startGateTimer();
+                    } else {
+                      stopTimer();
+                      state.passed[state.activeIdx] = true;
+                      var nxt = state.gate.nextIdx;
+                      state.gate = null;
+                      state.activeIdx = nxt;
+                      render();
+                      window.scrollTo(0, 0);
+                    }
+                  };
+                }
+
+                render();
+              };
+            })();
         """.trimIndent()
     }
 
     private val rawLatexDetectRegex = Regex(
-        """\$[^$\n]{1,260}\$|\\⃗tau|\\%|\\(?:frac|vec|hat|bar|overline|sqrt|text|mathrm|mathbf|operatorname|mathbb|xrightarrow|varepsilon|epsilon|alpha|beta|gamma|Delta|delta|rho|sigma|omega|theta|phi|Phi|lambda|mu|nu|tau|pi|oint|int|sum|infty|times|cdot|pm|leq|le|geq|ge|neq|ne|approx|propto|Rightarrow|rightarrow|to|rightleftharpoons|circ|AA|sin|cos|tan|log|ln)\b|\*\*[^*\n]{1,220}\*\*|[A-Za-zΦΔεμλσρθωΩαβγτΛχ°⃗]_(?:\{[^{}]{1,16}\}|1/2|[A-Za-z0-9+-]{1,12}(?![A-Za-z0-9_]))|[A-Za-z0-9)\]]\^(?:\{[^{}]{1,14}\}|[-+]?[A-Za-z0-9]{1,8}(?![A-Za-z0-9]))"""
+        """\u20D7|\$[^$\n]{1,260}\$|\\%|\\(?:frac|vec|hat|bar|overline|sqrt|text|mathrm|mathbf|operatorname|mathbb|xrightarrow|varepsilon|epsilon|alpha|beta|gamma|Delta|delta|rho|sigma|omega|theta|phi|Phi|lambda|mu|nu|tau|pi|oint|int|sum|infty|times|cdot|pm|leq|le|geq|ge|neq|ne|approx|propto|Rightarrow|rightarrow|to|rightleftharpoons|circ|AA|sin|cos|tan|log|ln)\b|\*\*[^*\n]{1,220}\*\*|[A-Za-zΦΔεμλσρθωΩαβγτΛχ°]_(?:\{[^{}]{1,16}\}|1/2|[A-Za-z0-9+-]{1,12}(?![A-Za-z0-9_]))|[A-Za-z0-9)\]]\^(?:\{[^{}]{1,14}\}|[-+]?[A-Za-z0-9]{1,8}(?![A-Za-z0-9]))"""
     )
+
+    private val combiningVecTokenRegex = Regex("""(d[A-Za-z]|[A-Za-z]{1,2}|[τμωαβγΔΦΩρσλ])\u20D7""")
 
     private fun convertLatexSnippet(expr: String, allowHtml: Boolean = false): String {
         val supMap = mapOf(
@@ -2358,14 +3079,22 @@ object PrintOptimizerManager {
             't' to 'ₜ', 'u' to 'ᵤ', 'v' to 'ᵥ', 'x' to 'ₓ'
         )
         var s = expr
-            .replace("\\⃗tau", "τ\u20D7")
+            .replace("\\\u20D7tau", if (allowHtml) """<span class="math-vec">τ</span>""" else "τ")
+            .replace(combiningVecTokenRegex) { m ->
+                val v = m.groupValues[1]
+                if (allowHtml) """<span class="math-vec">$v</span>""" else v
+            }
+            .replace("\u20D7", "")
             .replace("\\%", "%")
             .replace(Regex("""\\(?:text|mathrm|mathbf|operatorname)\{([^{}]*)\}"""), "$1")
             .replace(Regex("""\\xrightarrow\{([^{}]*)\}""")) { m ->
                 val lbl = m.groupValues[1].trim()
                 if (lbl.isNotEmpty()) " —($lbl)→ " else " → "
             }
-            .replace(Regex("""\\vec\{([^{}]+)\}""")) { m -> "${m.groupValues[1].trim()}\u20D7" }
+            .replace(Regex("""\\vec\{([^{}]+)\}""")) { m ->
+                val v = m.groupValues[1].trim()
+                if (allowHtml) """<span class="math-vec">$v</span>""" else v
+            }
             .replace(Regex("""\\hat\{([^{}]+)\}""")) { m -> "${m.groupValues[1].trim()}\u0302" }
             .replace(Regex("""\\(?:bar|overline)\{([^{}]+)\}""")) { m -> "${m.groupValues[1].trim()}\u0304" }
             .replace(Regex("""\\(?:d|t)?frac\{([^{}]+)\}\{([^{}]+)\}""")) { m ->
@@ -2438,7 +3167,7 @@ object PrintOptimizerManager {
             else if (v.all { it in supMap }) base + v.map { supMap[it]!! }.joinToString("")
             else "$base^$v"
         }
-        s = s.replace(Regex("""([A-Za-zΦΔεμλσρθωΩαβγτΛχ°⃗])_(?:\{([^{}]{1,16})\}|(1/2|[A-Za-z0-9+-]{1,12})(?![A-Za-z0-9_]))""")) { m ->
+        s = s.replace(Regex("""([A-Za-zΦΔεμλσρθωΩαβγτΛχ°])_(?:\{([^{}]{1,16})\}|(1/2|[A-Za-z0-9+-]{1,12})(?![A-Za-z0-9_]))""")) { m ->
             val base = m.groupValues[1]
             val v = (m.groupValues[2].ifEmpty { m.groupValues[3] }).trim()
             if (v == "1/2") if (allowHtml) "${base}<sub>1/2</sub>" else "${base}₁/₂"
@@ -2446,7 +3175,7 @@ object PrintOptimizerManager {
             else if (v.all { it in subMap }) base + v.map { subMap[it]!! }.joinToString("")
             else "${base}_$v"
         }
-        return s.replace(Regex("""\\([{}])"""), "$1").replace(Regex("""p⃗×\s*E⃗"""), "p⃗ × E⃗").replace(Regex("""\s{2,}"""), " ").trim()
+        return s.replace(Regex("""\\([{}])"""), "$1").replace(Regex("""\s{2,}"""), " ").trim()
     }
 
     private fun sanitizeMathPlain(text: String, allowHtml: Boolean = false): String {
@@ -2477,7 +3206,7 @@ object PrintOptimizerManager {
                 if (match.range.first > last) {
                     val slice = seg.substring(last, match.range.first)
                     finalOut.append(
-                        if (subSupDepth > 0) slice.replace("\\%", "%").replace("\\⃗tau", "τ\u20D7")
+                        if (subSupDepth > 0) slice.replace("\\%", "%").replace("\\\u20D7tau", "τ").replace("\u20D7", "")
                         else sanitizeMathPlain(slice, allowHtml)
                     )
                 }
@@ -2490,7 +3219,7 @@ object PrintOptimizerManager {
             if (last < seg.length) {
                 val tail = seg.substring(last)
                 finalOut.append(
-                    if (subSupDepth > 0) tail.replace("\\%", "%").replace("\\⃗tau", "τ\u20D7")
+                    if (subSupDepth > 0) tail.replace("\\%", "%").replace("\\\u20D7tau", "τ").replace("\u20D7", "")
                     else sanitizeMathPlain(tail, allowHtml)
                 )
             }
@@ -2505,13 +3234,11 @@ object PrintOptimizerManager {
     }
 
     private fun escapeHtml(text: String): String {
-        val escaped = sanitizeMathPlain(text, false)
+        val escapedRaw = text
             .replace("&", "&amp;")
             .replace("<", "&lt;")
             .replace(">", "&gt;")
             .replace("\"", "&quot;")
-        return escaped
-            .replace(Regex("""([A-Za-zΦΔεμλσρθωΩαβγτΛχ°⃗])_(1/2|[A-Za-z0-9+-]{1,12})(?![A-Za-z0-9_])"""), "$1<sub>$2</sub>")
-            .replace(Regex("""([A-Za-z0-9)\]])\^([-+]?[A-Za-z0-9]{1,8})(?![A-Za-z0-9])"""), "$1<sup>$2</sup>")
+        return sanitizeMathPlain(escapedRaw, true)
     }
 }

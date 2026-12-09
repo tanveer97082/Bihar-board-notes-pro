@@ -1913,7 +1913,23 @@
     .unit-expand-btn { flex: 1; min-height: 40px; border: none; background: transparent; color: var(--ink); font-family: inherit; text-align: left; display: flex; align-items: center; justify-content: space-between; gap: 8px; cursor: pointer; padding: 0; }
     .unit-acc-body { background: var(--bg); }
     .ch-check-item { display: flex; align-items: center; justify-content: space-between; gap: 8px; min-height: 44px; padding: 8px 10px; border-top: 1px solid var(--border); cursor: pointer; font-size: 12.6px; }
-    .ch-check-main { display: flex; align-items: center; gap: 9px; flex: 1; }
+    .ch-check-main { display: flex; align-items: center; gap: 8px; flex: 1; min-width: 0; }
+    .sub-ind-badge { --sub-accent: var(--brand); --sub-tint: rgba(15, 76, 92, 0.1); --sub-border: rgba(15, 76, 92, 0.3); --sub-ink: #0F4C5C; display: inline-flex; align-items: center; gap: 4px; padding: 2px 6px; border-radius: 6px; border: 1px solid var(--sub-border); background: var(--sub-tint); color: var(--sub-ink); font-size: 10.2px; font-weight: 800; line-height: 1.3; letter-spacing: 0.02em; white-space: nowrap; flex-shrink: 0; }
+    .sub-ind-swatch { width: 6px; height: 6px; border-radius: 2px; background: var(--sub-accent); flex-shrink: 0; }
+    .sub-ind-physics { --sub-accent: #0284C7; --sub-tint: rgba(14,165,233,0.12); --sub-border: rgba(14,165,233,0.34); --sub-ink: #0369A1; }
+    .sub-ind-chemistry { --sub-accent: #7C3AED; --sub-tint: rgba(139,92,246,0.12); --sub-border: rgba(139,92,246,0.34); --sub-ink: #6D28D9; }
+    .sub-ind-biology { --sub-accent: #059669; --sub-tint: rgba(16,185,129,0.12); --sub-border: rgba(16,185,129,0.34); --sub-ink: #047857; }
+    .sub-ind-mathematics { --sub-accent: #D97706; --sub-tint: rgba(245,158,11,0.14); --sub-border: rgba(245,158,11,0.38); --sub-ink: #B45309; }
+    .sub-ind-english { --sub-accent: #E11D48; --sub-tint: rgba(244,63,94,0.12); --sub-border: rgba(244,63,94,0.34); --sub-ink: #BE123C; }
+    .sub-ind-hindi { --sub-accent: #EA580C; --sub-tint: rgba(234,88,12,0.12); --sub-border: rgba(234,88,12,0.34); --sub-ink: #C2410C; }
+    .sub-ind-urdu { --sub-accent: #0D9488; --sub-tint: rgba(20,184,166,0.12); --sub-border: rgba(20,184,166,0.34); --sub-ink: #0F766E; }
+    body.dark .sub-ind-physics { --sub-accent: #38BDF8; --sub-tint: rgba(14,165,233,0.18); --sub-border: rgba(56,189,248,0.42); --sub-ink: #7DD3FC; }
+    body.dark .sub-ind-chemistry { --sub-accent: #A78BFA; --sub-tint: rgba(139,92,246,0.18); --sub-border: rgba(167,139,250,0.42); --sub-ink: #DDD6FE; }
+    body.dark .sub-ind-biology { --sub-accent: #34D399; --sub-tint: rgba(16,185,129,0.18); --sub-border: rgba(52,211,153,0.42); --sub-ink: #6EE7B7; }
+    body.dark .sub-ind-mathematics { --sub-accent: #FBBF24; --sub-tint: rgba(245,158,11,0.18); --sub-border: rgba(251,191,36,0.42); --sub-ink: #FDE68A; }
+    body.dark .sub-ind-english { --sub-accent: #FB7185; --sub-tint: rgba(244,63,94,0.18); --sub-border: rgba(251,113,133,0.42); --sub-ink: #FECDD3; }
+    body.dark .sub-ind-hindi { --sub-accent: #FB923C; --sub-tint: rgba(234,88,12,0.18); --sub-border: rgba(251,146,60,0.42); --sub-ink: #FED7AA; }
+    body.dark .sub-ind-urdu { --sub-accent: #2DD4BF; --sub-tint: rgba(20,184,166,0.18); --sub-border: rgba(45,212,191,0.42); --sub-ink: #99F6E4; }
     .hub-ch-check { width: 17px; height: 17px; accent-color: var(--brand); flex-shrink: 0; }
     .ch-done-tag { font-size: 10.6px; font-weight: 800; padding: 2px 7px; border-radius: 6px; white-space: nowrap; font-variant-numeric: tabular-nums; }
     .ch-done-tag.strong { background: var(--ok-soft); color: var(--ok); }
@@ -2635,7 +2651,7 @@
     .continue-study-title { font-size: 13.4px; font-weight: 900; color: var(--ink); }
     .continue-study-list { display: flex; flex-direction: column; gap: 7px; }
     .continue-study-item { display: flex; align-items: center; justify-content: space-between; gap: 9px; padding: 9px 10px; border-radius: 11px; border: 1px solid var(--glass-border); background: var(--bg); }
-    .continue-study-badge { font-size: 9.8px; font-weight: 800; color: var(--brand); text-transform: uppercase; letter-spacing: 0.02em; margin-bottom: 2px; }
+    .continue-study-badge { display: inline-flex; align-items: center; gap: 6px; font-size: 9.8px; font-weight: 800; color: var(--brand); letter-spacing: 0.02em; margin-bottom: 3px; }
     .continue-study-empty { font-size: 11.6px; color: var(--muted); line-height: 1.42; padding: 4px 2px; }
     .dash-hero-overview { display: flex; flex-direction: column; gap: 11px; background: var(--glass-bg); -webkit-backdrop-filter: blur(16px); backdrop-filter: blur(16px); border: 1px solid var(--glass-border); box-shadow: var(--glass-shadow), inset 0 1px 0 var(--glass-highlight); border-radius: 16px; padding: 13px; margin-bottom: 12px; }
     .dash-greeting-row { display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap; padding-bottom: 10px; border-bottom: 1px solid var(--glass-border); }
@@ -2773,6 +2789,54 @@
         max-width: 100%;
         border-radius: 14px;
       }
+    }
+    .math-vec {
+      position: relative;
+      display: inline-block;
+      font-style: italic;
+      font-weight: 700;
+      padding: 0 0.08em;
+      margin-top: 0.24em;
+      line-height: 1.05;
+      vertical-align: baseline;
+      direction: ltr;
+      unicode-bidi: isolate;
+    }
+    .math-vec::before {
+      content: "→";
+      position: absolute;
+      left: 50%;
+      top: -0.66em;
+      transform: translateX(-50%) scaleX(0.86);
+      font-style: normal;
+      font-weight: 700;
+      font-size: 0.68em;
+      line-height: 1;
+      color: currentColor;
+      pointer-events: none;
+      white-space: nowrap;
+    }
+    .math-frac {
+      display: inline-flex;
+      flex-direction: column;
+      align-items: center;
+      vertical-align: middle;
+      margin: 0 0.16em;
+      line-height: 1.08;
+      font-size: 0.88em;
+      direction: ltr;
+      unicode-bidi: isolate;
+    }
+    .math-frac .math-num {
+      display: block;
+      border-bottom: 1.15px solid currentColor;
+      padding: 0 0.24em 0.08em;
+      text-align: center;
+    }
+    .math-frac .math-den {
+      display: block;
+      padding: 0.08em 0.24em 0;
+      text-align: center;
     }
   </style>
 </head>
@@ -5229,8 +5293,24 @@
         return `<svg viewBox="0 0 48 48" aria-hidden="true"><rect width="48" height="48" rx="14" fill="${av.bg}"/>${av.svg}</svg>`;
       }
       function getPortalSubjectAccent(subjectId) {
-        const map = { biology: '#0D9488', physics: '#2563EB', chemistry: '#EA580C', mathematics: '#7C3AED', english: '#0284C7', hindi: '#D97706', urdu: '#059669' };
+        const map = { biology: '#059669', physics: '#0284C7', chemistry: '#7C3AED', mathematics: '#D97706', english: '#E11D48', hindi: '#EA580C', urdu: '#0D9488' };
         return map[subjectId] || '#0F4C5C';
+      }
+      function renderPortalSubjectBadge(subjectId, useEn) {
+        const id = String(subjectId || '').toLowerCase();
+        const map = {
+          physics: { en: 'PHY', hi: 'भौतिकी' },
+          chemistry: { en: 'CHEM', hi: 'रसायन' },
+          biology: { en: 'BIO', hi: 'जीव' },
+          mathematics: { en: 'MATH', hi: 'गणित' },
+          english: { en: 'ENG', hi: 'ENG' },
+          hindi: { en: 'HIN', hi: 'हिंदी' },
+          urdu: { en: 'URD', hi: 'اردو' }
+        };
+        const info = map[id] || { en: id.slice(0, 4).toUpperCase() || 'SUB', hi: id.slice(0, 4).toUpperCase() || 'विषय' };
+        const lbl = id === 'urdu' ? info.hi : (useEn ? info.en : info.hi);
+        const cls = map[id] ? `sub-ind-${id}` : '';
+        return `<span class="sub-ind-badge ${cls}"><span class="sub-ind-swatch" aria-hidden="true"></span>${esc(lbl)}</span>`;
       }
       function getPortalGreeting(isEn) {
         const hr = new Date().getHours();
@@ -7832,22 +7912,26 @@
 
       const _MATH_SUP = {'0':'⁰','1':'¹','2':'²','3':'³','4':'⁴','5':'⁵','6':'⁶','7':'⁷','8':'⁸','9':'⁹','+':'⁺','-':'⁻','n':'ⁿ','i':'ⁱ','T':'ᵀ','°':'°'};
       const _MATH_SUB = {'0':'₀','1':'₁','2':'₂','3':'₃','4':'₄','5':'₅','6':'₆','7':'₇','8':'₈','9':'₉','+':'₊','-':'₋','a':'ₐ','e':'ₑ','h':'ₕ','i':'ᵢ','j':'ⱼ','k':'ₖ','l':'ₗ','m':'ₘ','n':'ₙ','o':'ₒ','p':'ₚ','r':'ᵣ','s':'ₛ','t':'ₜ','u':'ᵤ','v':'ᵥ','x':'ₓ'};
-      const _RAW_LATEX_RE = /\$[^$\n]{1,260}\$|\\⃗tau|\\%|\\(?:frac|vec|hat|bar|overline|sqrt|text|mathrm|mathbf|operatorname|mathbb|xrightarrow|varepsilon|epsilon|alpha|beta|gamma|Delta|delta|rho|sigma|omega|theta|phi|Phi|lambda|mu|nu|tau|pi|oint|int|sum|infty|times|cdot|pm|leq|le|geq|ge|neq|ne|approx|propto|Rightarrow|rightarrow|to|rightleftharpoons|circ|AA|sin|cos|tan|log|ln)\b|\*\*[^*\n]{1,220}\*\*|[A-Za-zΦΔεμλσρθωΩαβγτΛχ°⃗]_(?:\{[^{}]{1,16}\}|1\/2|[A-Za-z0-9+-]{1,12}(?![A-Za-z0-9_]))|[A-Za-z0-9)\]]\^(?:\{[^{}]{1,14}\}|[-+]?[A-Za-z0-9]{1,8}(?![A-Za-z0-9]))/;
-      function sanitizeMathPlain(raw) {
-        if (!raw || !_RAW_LATEX_RE.test(raw)) return raw;
-        const conv = (expr) => expr
-          .replace(/\\⃗tau/g, 'τ\u20D7')
+      const _RAW_LATEX_RE = /\u20D7|\$[^$\n]{1,260}\$|\\(?:frac|vec|hat|bar|overline|sqrt|text|mathrm|mathbf|operatorname|mathbb|xrightarrow|varepsilon|epsilon|alpha|beta|gamma|Delta|delta|rho|sigma|omega|theta|phi|Phi|lambda|mu|nu|tau|pi|oint|int|sum|infty|times|cdot|pm|leq|le|geq|ge|neq|ne|approx|propto|Rightarrow|rightarrow|to|rightleftharpoons|circ|AA|sin|cos|tan|log|ln)\b|\\%|\*\*[^*\n]{1,220}\*\*|[A-Za-zΦΔεμλσρθωΩαβγτΛχ°]_(?:\{[^{}]{1,16}\}|1\/2|[A-Za-z0-9+-]{1,12}(?![A-Za-z0-9_]))|[A-Za-z0-9)\]]\^(?:\{[^{}]{1,14}\}|[-+]?[A-Za-z0-9]{1,8}(?![A-Za-z0-9]))/;
+      const _VEC_COMBINING_RE = /(d[A-Za-z]|[A-Za-z]{1,2}|[τμωαβγΔΦΩρσλ])\u20D7/g;
+      function _convMathCore(expr, allowHtml) {
+        return expr
+          .replace(/\\\u20D7tau/g, allowHtml ? '<span class="math-vec">τ</span>' : 'τ')
+          .replace(_VEC_COMBINING_RE, (_, v) => allowHtml ? `<span class="math-vec">${v}</span>` : v)
+          .replace(/\u20D7/g, '')
           .replace(/\\%/g, '%')
           .replace(/\\(?:text|mathrm|mathbf|operatorname)\{([^{}]*)\}/g, '$1')
           .replace(/\\mathbb\{([A-Z])\}/g, (_, c) => ({R:'ℝ',N:'ℕ',Z:'ℤ',Q:'ℚ',C:'ℂ'}[c] || c))
           .replace(/\\xrightarrow\{([^{}]*)\}/g, (_, l) => l.trim() ? ' —(' + l.trim() + ')→ ' : ' → ')
-          .replace(/\\vec\{([^{}]+)\}/g, (_, v) => v.trim() + '\u20D7')
+          .replace(/\\vec\{([^{}]+)\}/g, (_, v) => allowHtml ? `<span class="math-vec">${v.trim()}</span>` : v.trim())
           .replace(/\\hat\{([^{}]+)\}/g, (_, v) => ({i:'î',j:'ĵ',k:'k̂',n:'n̂',r:'r̂'}[v.trim()] || v.trim() + '\u0302'))
           .replace(/\\(?:bar|overline)\{([^{}]+)\}/g, (_, v) => v.trim() + '\u0304')
           .replace(/\\(?:d|t)?frac\{([^{}]+)\}\{([^{}]+)\}/g, (_, n, d) => {
-            const k = n.trim() + '/' + d.trim();
+            const nt = n.trim(), dt = d.trim();
+            const k = nt + '/' + dt;
             if (k === '1/2') return '½'; if (k === '1/4') return '¼'; if (k === '3/4') return '¾';
-            return (/[+\-\s]/.test(n.trim()) ? '(' + n.trim() + ')' : n.trim()) + '/' + (/[+\-\s/*·×]/.test(d.trim()) ? '(' + d.trim() + ')' : d.trim());
+            if (allowHtml) return `<span class="math-frac"><span class="math-num">${nt}</span><span class="math-den">${dt}</span></span>`;
+            return (/[+\-\s]/.test(nt) ? '(' + nt + ')' : nt) + '/' + (/[+\-\s/*·×]/.test(dt) ? '(' + dt + ')' : dt);
           })
           .replace(/\\sqrt\{([^{}]+)\}/g, (_, v) => /^[a-zA-Z0-9πλμ]+$/.test(v.trim()) ? '√' + v.trim() : '√(' + v.trim() + ')')
           .replace(/\\rightleftharpoons\b/g, '⇌').replace(/\\Leftrightarrow\b|\\iff\b/g, '⇔').replace(/\\leftrightarrow\b/g, '↔')
@@ -7863,25 +7947,31 @@
           .replace(/\\circ\b/g, '°').replace(/\\AA\b/g, 'Å').replace(/\\cap\b/g, '∩').replace(/\\cup\b/g, '∪')
           .replace(/\\in\b/g, '∈').replace(/\\(sin|cos|tan|cot|sec|csc|log|ln|lim)\b/g, '$1')
           .replace(/\\(?:left|right)\b/g, '').replace(/\\[,;: ]/g, ' ').replace(/\\!/g, '')
-          .replace(/\*\*([^*\n]{1,220}?)\*\*/g, '$1')
+          .replace(/\*\*([^*\n]{1,220}?)\*\*/g, allowHtml ? '<strong>$1</strong>' : '$1')
           .replace(/([A-Za-z0-9)\]])\^(?:\{([^{}]{1,14})\}|([-+]?[A-Za-z0-9°]{1,8})(?![A-Za-z0-9]))/g, (m, base, g, c) => {
             const val = (g || c || '').trim();
+            if (val === '°') return base + '°';
+            if (allowHtml) return `${base}<sup>${val}</sup>`;
             const chars = [...val];
             return chars.every(ch => _MATH_SUP[ch]) ? base + chars.map(ch => _MATH_SUP[ch]).join('') : base + '^' + val;
           })
-          .replace(/([A-Za-zΦΔεμλσρθωΩαβγτΛχ°⃗])_(?:\{([^{}]{1,16})\}|(1\/2|[A-Za-z0-9+-]{1,12})(?![A-Za-z0-9_]))/g, (m, base, g, c) => {
+          .replace(/([A-Za-zΦΔεμλσρθωΩαβγτΛχ°])_(?:\{([^{}]{1,16})\}|(1\/2|[A-Za-z0-9+-]{1,12})(?![A-Za-z0-9_]))/g, (m, base, g, c) => {
             const val = (g || c || '').trim();
-            if (val === '1/2') return base + '₁/₂';
+            if (val === '1/2') return allowHtml ? `${base}<sub>1/2</sub>` : base + '₁/₂';
+            if (allowHtml) return `${base}<sub>${val}</sub>`;
             const chars = [...val];
             return chars.every(ch => _MATH_SUB[ch]) ? base + chars.map(ch => _MATH_SUB[ch]).join('') : base + '_' + val;
           })
-          .replace(/\\([{}])/g, '$1').replace(/p⃗×\s*E⃗/g, 'p⃗ × E⃗').replace(/\s{2,}/g, ' ').trim();
-        let out = raw.replace(/\$\$([\s\S]+?)\$\$/g, (_, e) => conv(e)).replace(/\$([^$\n]{1,260}?)\$/g, (_, e) => conv(e));
-        return _RAW_LATEX_RE.test(out) ? conv(out) : out;
+          .replace(/\\([{}])/g, '$1').replace(/\s{2,}/g, ' ').trim();
+      }
+      function sanitizeMathPlain(raw, allowHtml) {
+        if (!raw || !_RAW_LATEX_RE.test(raw)) return raw;
+        let out = raw.replace(/\$\$([\s\S]+?)\$\$/g, (_, e) => _convMathCore(e, !!allowHtml)).replace(/\$([^$\n]{1,260}?)\$/g, (_, e) => _convMathCore(e, !!allowHtml));
+        return _RAW_LATEX_RE.test(out) ? _convMathCore(out, !!allowHtml) : out;
       }
 
       function esc(str) {
-        return sanitizeMathPlain(String(str == null ? '' : str))
+        return sanitizeMathPlain(String(str == null ? '' : str), false)
           .replace(/&/g, '&amp;')
           .replace(/</g, '&lt;')
           .replace(/>/g, '&gt;')
@@ -7889,9 +7979,12 @@
       }
 
       function escMath(str) {
-        return esc(str)
-          .replace(/([A-Za-zΦΔεμλσρθωΩαβγτΛχ°⃗])_(1\/2|[A-Za-z0-9+-]{1,12})(?![A-Za-z0-9_])/g, '$1<sub>$2</sub>')
-          .replace(/([A-Za-z0-9)\]])\^([-+]?[A-Za-z0-9]{1,8})(?![A-Za-z0-9])/g, '$1<sup>$2</sup>');
+        const escapedRaw = String(str == null ? '' : str)
+          .replace(/&/g, '&amp;')
+          .replace(/</g, '&lt;')
+          .replace(/>/g, '&gt;')
+          .replace(/"/g, '&quot;');
+        return sanitizeMathPlain(escapedRaw, true);
       }
 
       function subjectSummaryById(id) {
@@ -8228,6 +8321,11 @@
   .ans-key { margin-top: 8px; padding-top: 8px; border-top: 1.5px solid #0F172A; font-size: 10.8px; }
   .ak-subj { margin-top: 4px; font-size: 10.4px; color: #1E293B; }
   .qp-footer { margin-top: 12px; border-top: 1px solid #CBD5E1; padding-top: 5px; font-size: 10px; color: #475569; display: flex; justify-content: space-between; }
+  .math-vec { position: relative; display: inline-block; font-style: italic; font-weight: 700; padding: 0 0.08em; margin-top: 0.22em; line-height: 1.05; }
+  .math-vec::before { content: "→"; position: absolute; left: 50%; top: -0.66em; transform: translateX(-50%) scaleX(0.86); font-style: normal; font-size: 0.68em; line-height: 1; }
+  .math-frac { display: inline-flex; flex-direction: column; align-items: center; vertical-align: middle; margin: 0 0.14em; line-height: 1.08; font-size: 0.88em; }
+  .math-frac .math-num { border-bottom: 1px solid currentColor; padding: 0 0.2em 0.06em; }
+  .math-frac .math-den { padding: 0.06em 0.2em 0; }
 </style>
 </head>
 <body>
@@ -8987,9 +9085,9 @@
         midwayNotes.slice(0, 3).forEach(it => {
           const isUrN = it.subjectId === 'urdu';
           continueItems.push(`
-            <div class="continue-study-item">
+            <div class="continue-study-item" data-sub-id="${esc(it.subjectId)}">
               <div ${isUrN ? 'class="rtl-urdu" dir="rtl" lang="ur" style="min-width:0;flex:1;"' : 'style="min-width:0;flex:1;"'}>
-                <div class="continue-study-badge">📖 ${t('Reading in Progress', 'अधूरा अध्याय पठन')}</div>
+                <div class="continue-study-badge">${renderPortalSubjectBadge(it.subjectId, useEnglishFor(it.subjectId))} <span>${t('Reading in Progress', 'अधूरा अध्याय पठन')}</span></div>
                 <div style="font-weight:800;font-size:12.4px;color:var(--ink);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${isUrN ? `${esc(it.subjectName || 'उर्दू')} · سبق ${it.chapterId}: ${esc(it.chapterTitle || '')}` : `${esc(it.subjectName || it.subjectId)} · Ch ${it.chapterId}: ${esc(it.chapterTitle || '')}`}</div>
               </div>
               <div style="display:flex;gap:6px;flex-shrink:0;">
@@ -9003,9 +9101,9 @@
         if (validMidwayRev) {
           const revSubObj = subjectSummaryById(validMidwayRev.subjectId);
           continueItems.push(`
-            <div class="continue-study-item">
+            <div class="continue-study-item" data-sub-id="${esc(validMidwayRev.subjectId)}">
               <div style="min-width:0;flex:1;">
-                <div class="continue-study-badge">⚡ ${t('Unfinished Revision', 'अधूरा रिवीज़न')}</div>
+                <div class="continue-study-badge">${renderPortalSubjectBadge(validMidwayRev.subjectId, useEnglishFor(validMidwayRev.subjectId))} <span>${t('Unfinished Revision', 'अधूरा रिवीज़न')}</span></div>
                 <div style="font-weight:800;font-size:12.4px;color:var(--ink);">${esc(revSubObj ? subjectShortLabel(revSubObj) : validMidwayRev.subjectId)} · Ch ${validMidwayRev.chapterId}</div>
                 <div style="font-size:10.8px;color:var(--muted);margin-top:2px;">${t('Card', 'कार्ड')} ${(validMidwayRev.currentIdx || 0) + 1} / ${validMidwayRev.total}</div>
               </div>
@@ -10561,9 +10659,10 @@
                         const chTagCls = chProg ? (chProg.pct >= 75 ? 'strong' : chProg.pct >= 50 ? 'practice' : 'weak') : '';
                         const chName = isUr ? `سبق ${ch.id}: ${ch.titleHindi}` : `Ch ${ch.id}: ${chapterDisplayTitle(ch, useEn)}`;
                         return `
-                          <label class="ch-check-item">
+                          <label class="ch-check-item" data-sub-id="${esc(sub.id)}">
                             <span class="ch-check-main">
                               <input type="checkbox" class="hub-ch-check" value="${ch.id}" ${checked ? 'checked' : ''} />
+                              ${renderPortalSubjectBadge(sub.id, useEn)}
                               <span><strong>${esc(chName)}</strong> <span style="color:var(--muted);font-size:11.2px;">· ${esc(ch.bsebMarksRange || '')}</span></span>
                             </span>
                             ${chProg ? `<span class="ch-done-tag ${chTagCls}">✓ ${chProg.pct}%</span>` : ''}

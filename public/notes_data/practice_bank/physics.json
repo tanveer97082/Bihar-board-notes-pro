@@ -195,23 +195,23 @@
     {
       "id": "pb-physics-m3",
       "year": "BSEB 2011, 2015, 2019, 2023, 2026",
-      "question": "एकसमान वैद्युत क्षेत्र E⃗ में रखे वैद्युत द्विध्रुव (p⃗) पर लगने वाला बल आघूर्ण (τ⃗) होता है:",
+      "question": "एकसमान वैद्युत क्षेत्र \\vec{E} में रखे वैद्युत द्विध्रुव (\\vec{p}) पर लगने वाला बल आघूर्ण (\\vec{τ}) होता है:",
       "options": [
-        "τ⃗ = p⃗ × E⃗",
-        "τ⃗ = p⃗ · E⃗",
-        "τ⃗ = E⃗ × p⃗",
+        "\\vec{τ} = \\vec{p} × \\vec{E}",
+        "\\vec{τ} = \\vec{p} · \\vec{E}",
+        "\\vec{τ} = \\vec{E} × \\vec{p}",
         "τ = p / E"
       ],
       "correctIndex": 0,
-      "explanation": "बल आघूर्ण τ = pE sinθ, सदिश रूप में τ⃗ = p⃗ × E⃗ (θ = 90° पर अधिकतम pE)।",
-      "questionEn": "Torque (τ⃗) experienced by an electric dipole (p⃗) placed in a uniform electric field E⃗ is:",
+      "explanation": "बल आघूर्ण τ = pE sinθ, सदिश रूप में \\vec{τ} = \\vec{p} × \\vec{E} (θ = 90° पर अधिकतम pE)।",
+      "questionEn": "Torque (\\vec{τ}) experienced by an electric dipole (\\vec{p}) placed in a uniform electric field \\vec{E} is:",
       "optionsEn": [
-        "τ⃗ = p⃗ × E⃗",
-        "τ⃗ = p⃗ · E⃗",
-        "τ⃗ = E⃗ × p⃗",
+        "\\vec{τ} = \\vec{p} × \\vec{E}",
+        "\\vec{τ} = \\vec{p} · \\vec{E}",
+        "\\vec{τ} = \\vec{E} × \\vec{p}",
         "τ = p / E"
       ],
-      "explanationEn": "Torque τ = pE sinθ, in vector form τ⃗ = p⃗ × E⃗ (maximum pE at θ = 90°).",
+      "explanationEn": "Torque τ = pE sinθ, in vector form \\vec{τ} = \\vec{p} × \\vec{E} (maximum pE at θ = 90°).",
       "variants": [],
       "chapterId": 1,
       "chapterTitle": "विद्युत आवेश तथा क्षेत्र",
@@ -520,8 +520,8 @@
       "id": "pb-physics-m15",
       "year": "Expected 2027",
       "variants": [],
-      "question": "वैद्युत द्विध्रुव आघूर्ण p⃗ को एकसमान वैद्युत क्षेत्र E⃗ में स्थायी संतुलन (θ = 0°) से अस्थायी संतुलन (θ = 180°) तक घुमाने में किया गया कार्य होता है:",
-      "questionEn": "Work done in rotating an electric dipole p⃗ from stable equilibrium (θ = 0°) to unstable equilibrium (θ = 180°) in uniform field E⃗ is:",
+      "question": "वैद्युत द्विध्रुव आघूर्ण \\vec{p} को एकसमान वैद्युत क्षेत्र \\vec{E} में स्थायी संतुलन (θ = 0°) से अस्थायी संतुलन (θ = 180°) तक घुमाने में किया गया कार्य होता है:",
+      "questionEn": "Work done in rotating an electric dipole \\vec{p} from stable equilibrium (θ = 0°) to unstable equilibrium (θ = 180°) in uniform field \\vec{E} is:",
       "options": [
         "pE",
         "2pE",
@@ -1198,11 +1198,11 @@
       "marks": 2,
       "question": "वैद्युत फ्लक्स (Electric Flux) को परिभाषित करें तथा इसका SI मात्रक व विमा लिखें।",
       "answerPoints": [
-        "वैद्युत क्षेत्र में स्थित किसी पृष्ठ से अभिलंबवत् गुजरने वाली कुल वैद्युत बल रेखाओं की संख्या को वैद्युत फ्लक्स (Φ_E = E⃗·A⃗ = EA cosθ) कहते हैं। इसका SI मात्रक N·m²/C (या Volt·meter) तथा विमा [ML³T⁻³A⁻¹] है।"
+        "वैद्युत क्षेत्र में स्थित किसी पृष्ठ से अभिलंबवत् गुजरने वाली कुल वैद्युत बल रेखाओं की संख्या को वैद्युत फ्लक्स (Φ_E = \\vec{E}·\\vec{A} = EA cosθ) कहते हैं। इसका SI मात्रक N·m²/C (या Volt·meter) तथा विमा [ML³T⁻³A⁻¹] है।"
       ],
       "questionEn": "Define electric flux and write its SI unit and dimensional formula.",
       "answerPointsEn": [
-        "Total number of electric field lines passing normally through a surface in an electric field is electric flux (Φ_E = E⃗·A⃗ = EA cosθ). SI unit: N·m²/C (or V·m), dimensions: [ML³T⁻³A⁻¹]."
+        "Total number of electric field lines passing normally through a surface in an electric field is electric flux (Φ_E = \\vec{E}·\\vec{A} = EA cosθ). SI unit: N·m²/C (or V·m), dimensions: [ML³T⁻³A⁻¹]."
       ],
       "variants": [],
       "chapterId": 1,
@@ -1236,11 +1236,11 @@
       "marks": 2,
       "question": "स्थिरवैद्युतिकी में गाउस का प्रमेय (Gauss's Theorem) लिखें।",
       "answerPoints": [
-        "गाउस के प्रमेय के अनुसार, निर्वात में किसी बंद काल्पनिक पृष्ठ (गॉसीय पृष्ठ) से गुजरने वाला कुल वैद्युत फ्लक्स (Φ_E) उस पृष्ठ के भीतर उपस्थित कुल आवेश (Σq) का 1/ε₀ गुना होता है, अर्थात् Φ_E = ∮ E⃗·dA⃗ = Σq / ε₀।"
+        "गाउस के प्रमेय के अनुसार, निर्वात में किसी बंद काल्पनिक पृष्ठ (गॉसीय पृष्ठ) से गुजरने वाला कुल वैद्युत फ्लक्स (Φ_E) उस पृष्ठ के भीतर उपस्थित कुल आवेश (Σq) का 1/ε₀ गुना होता है, अर्थात् Φ_E = ∮ \\vec{E}·\\vec{dA} = Σq / ε₀।"
       ],
       "questionEn": "State Gauss's theorem in electrostatics.",
       "answerPointsEn": [
-        "According to Gauss's theorem, total electric flux through any closed Gaussian surface in vacuum equals 1/ε₀ times the net charge enclosed within it: Φ_E = ∮ E⃗·dA⃗ = Σq / ε₀."
+        "According to Gauss's theorem, total electric flux through any closed Gaussian surface in vacuum equals 1/ε₀ times the net charge enclosed within it: Φ_E = ∮ \\vec{E}·\\vec{dA} = Σq / ε₀."
       ],
       "variants": [],
       "chapterId": 1,
@@ -1443,12 +1443,12 @@
       "marks": 5,
       "question": "गाउस के प्रमेय को लिखें तथा इसकी सहायता से अनंत लंबाई के एकसमान आवेशित सीधे तार के कारण किसी बिंदु पर वैद्युत क्षेत्र की तीव्रता का व्यंजक प्राप्त करें।",
       "answerPoints": [
-        "प्रमेय: किसी बंद पृष्ठ से गुजरने वाला कुल वैद्युत फ्लक्स Φ_E = ∮ E⃗·dA⃗ = q / ε₀।",
+        "प्रमेय: किसी बंद पृष्ठ से गुजरने वाला कुल वैद्युत फ्लक्स Φ_E = ∮ \\vec{E}·\\vec{dA} = q / ε₀।",
         "व्युत्पत्ति: रेखीय आवेश घनत्व λ वाले अनंत तार से r दूरी पर l लंबाई का बेलनाकार गॉसीय पृष्ठ खींचने पर दोनों समतल सिरों से फ्लक्स शून्य (θ = 90°) तथा वक्र पृष्ठ से Φ_E = E(2πrl) प्राप्त होता है। गाउस नियम से E(2πrl) = λl / ε₀ ⇒ E = λ / (2πε₀r) = (1/4πε₀) · (2λ / r)।"
       ],
       "questionEn": "State Gauss's theorem and use it to derive the electric field due to an infinitely long uniformly charged straight wire.",
       "answerPointsEn": [
-        "Theorem: Total electric flux through a closed surface Φ_E = ∮ E⃗·dA⃗ = q/ε₀.",
+        "Theorem: Total electric flux through a closed surface Φ_E = ∮ \\vec{E}·\\vec{dA} = q/ε₀.",
         "Derivation: Consider a coaxial cylindrical Gaussian surface of radius r and length l around the wire (linear charge density λ). Flux through flat ends is zero (θ=90°) and curved surface gives Φ_E = E(2πrl). By Gauss's law, E(2πrl) = λl/ε₀ ⇒ E = λ/(2πε₀r)."
       ],
       "variants": [],

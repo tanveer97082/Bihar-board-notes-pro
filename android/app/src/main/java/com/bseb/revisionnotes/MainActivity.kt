@@ -1156,12 +1156,10 @@ class MainActivity : AppCompatActivity() {
         binding.btnJumpTables.text = if (isEn) "Tables & SVGs" else "सारणी व चित्र"
         binding.btnJumpPyqs.text = if (isEn) "2011–2026 PYQs" else "2011–2026 PYQ"
         binding.btnToggleChapterSearch.text = if (isEn) "🔍 Search" else "🔍 खोजें"
-        val drawerOpen = binding.notesToolsDrawer.visibility == View.VISIBLE
-        binding.btnToggleNotesToolsDrawer.text = if (isEn) {
-            if (drawerOpen) "🎛️ Tools ▴" else "🎛️ Tools ▾"
-        } else {
-            if (drawerOpen) "🎛️ टूल्स ▴" else "🎛️ टूल्स ▾"
-        }
+        binding.btnNotesBackToUnits.text = "‹"
+        binding.btnToggleFullScreen.text = if (isEn) "⛶ Full Screen" else "⛶ फ़ुल स्क्रीन"
+        binding.btnToggleNotesToolsDrawer.visibility = View.GONE
+        binding.notesToolsDrawer.visibility = View.GONE
         refreshTopBarStreakBadge()
         binding.etChapterSearchInput.hint = if (isEn) "Search inside chapter..." else "अध्याय में खोजें..."
         binding.btnExitFullScreen.text = if (isEn) "✕ Exit Full Screen" else "✕ फुल स्क्रीन बंद करें"
@@ -1671,21 +1669,86 @@ class MainActivity : AppCompatActivity() {
                         }
                         chCardInner.addView(chDivider)
 
-                        // Marks/weightage pill row
+                        // Subject indicator badge + Marks/weightage metadata row
+                        val metaRow = LinearLayout(this).apply {
+                            orientation = LinearLayout.HORIZONTAL
+                            gravity = Gravity.CENTER_VERTICAL
+                            layoutParams = LinearLayout.LayoutParams(
+                                LinearLayout.LayoutParams.MATCH_PARENT,
+                                LinearLayout.LayoutParams.WRAP_CONTENT
+                            ).apply { bottomMargin = (8 * dp).roundToInt() }
+                        }
+
+                        val (subBadgeLabel, subBadgeBg, subBadgeInk) = when (summary.id.lowercase()) {
+                            "physics" -> Triple(
+                                if (useEnglish) "● PHY" else "● भौतिकी",
+                                Color.parseColor(if (dark) "#0C2D48" else "#E0F2FE"),
+                                Color.parseColor(if (dark) "#7DD3FC" else "#0369A1")
+                            )
+                            "chemistry" -> Triple(
+                                if (useEnglish) "● CHEM" else "● रसायन",
+                                Color.parseColor(if (dark) "#241645" else "#EDE9FE"),
+                                Color.parseColor(if (dark) "#DDD6FE" else "#6D28D9")
+                            )
+                            "biology" -> Triple(
+                                if (useEnglish) "● BIO" else "● जीव",
+                                Color.parseColor(if (dark) "#063529" else "#D1FAE5"),
+                                Color.parseColor(if (dark) "#6EE7B7" else "#047857")
+                            )
+                            "mathematics" -> Triple(
+                                if (useEnglish) "● MATH" else "● गणित",
+                                Color.parseColor(if (dark) "#3B2606" else "#FEF3C7"),
+                                Color.parseColor(if (dark) "#FDE68A" else "#B45309")
+                            )
+                            "english" -> Triple(
+                                "● ENG",
+                                Color.parseColor(if (dark) "#3F0D1D" else "#FFE4E6"),
+                                Color.parseColor(if (dark) "#FECDD3" else "#BE123C")
+                            )
+                            "hindi" -> Triple(
+                                if (useEnglish) "● HIN" else "● हिंदी",
+                                Color.parseColor(if (dark) "#3D1808" else "#FFEDD5"),
+                                Color.parseColor(if (dark) "#FED7AA" else "#C2410C")
+                            )
+                            "urdu" -> Triple(
+                                "● اردو",
+                                Color.parseColor(if (dark) "#062F2C" else "#CCFBF1"),
+                                Color.parseColor(if (dark) "#99F6E4" else "#0F766E")
+                            )
+                            else -> Triple(
+                                "● ${summary.shortCode}",
+                                accentSoftBg,
+                                accentInk
+                            )
+                        }
+
+                        val subBadgeView = TextView(this).apply {
+                            text = subBadgeLabel
+                            setTextColor(subBadgeInk)
+                            background = android.graphics.drawable.GradientDrawable().apply {
+                                setColor(subBadgeBg)
+                                cornerRadius = 6 * dp
+                                setStroke((1 * dp).roundToInt().coerceAtLeast(1), subBadgeInk)
+                            }
+                            setTextSize(TypedValue.COMPLEX_UNIT_SP, 10.4f)
+                            setTypeface(null, Typeface.BOLD)
+                            setPadding((7 * dp).roundToInt(), (2 * dp).roundToInt(), (7 * dp).roundToInt(), (2 * dp).roundToInt())
+                            layoutParams = LinearLayout.LayoutParams(
+                                LinearLayout.LayoutParams.WRAP_CONTENT,
+                                LinearLayout.LayoutParams.WRAP_CONTENT
+                            ).apply { marginEnd = (8 * dp).roundToInt() }
+                        }
+                        metaRow.addView(subBadgeView)
+
                         val marksText = if (ch.bsebMarksRange.isNotBlank()) "${ch.bsebMarksRange} · NCERT" else "NCERT"
                         val marksPill = TextView(this).apply {
                             text = marksText
                             setTextColor(secondaryInk)
-                            setBackgroundColor(pillBg)
-                            setTextSize(TypedValue.COMPLEX_UNIT_SP, 11f)
+                            setTextSize(TypedValue.COMPLEX_UNIT_SP, 11.2f)
                             setTypeface(null, Typeface.BOLD)
-                            setPadding((9 * dp).roundToInt(), (4 * dp).roundToInt(), (9 * dp).roundToInt(), (4 * dp).roundToInt())
-                            layoutParams = LinearLayout.LayoutParams(
-                                LinearLayout.LayoutParams.WRAP_CONTENT,
-                                LinearLayout.LayoutParams.WRAP_CONTENT
-                            ).apply { bottomMargin = (8 * dp).roundToInt() }
                         }
-                        chCardInner.addView(marksPill)
+                        metaRow.addView(marksPill)
+                        chCardInner.addView(metaRow)
 
                         // BOTTOM ROW ACTIONS: equal-width ⚡ 10-Q Quiz + 📖 Read → (40dp+ touch targets)
                         val actionRow = LinearLayout(this).apply {
@@ -1978,16 +2041,8 @@ class MainActivity : AppCompatActivity() {
             }
         }
 
-        setSafeClickListener(binding.btnToggleNotesToolsDrawer, "Toggle Notes Tools Drawer") {
-            val isEn = printState.studyMedium == StudyMedium.ENGLISH
-            val nextOpen = binding.notesToolsDrawer.visibility != View.VISIBLE
-            binding.notesToolsDrawer.visibility = if (nextOpen) View.VISIBLE else View.GONE
-            binding.btnToggleNotesToolsDrawer.text = if (isEn) {
-                if (nextOpen) "🎛️ Tools ▴" else "🎛️ Tools ▾"
-            } else {
-                if (nextOpen) "🎛️ टूल्स ▴" else "🎛️ टूल्स ▾"
-            }
-        }
+        binding.btnToggleNotesToolsDrawer.visibility = View.GONE
+        binding.notesToolsDrawer.visibility = View.GONE
 
         binding.etChapterSearchInput.addTextChangedListener(object : TextWatcher {
             override fun beforeTextChanged(s: CharSequence?, start: Int, count: Int, after: Int) = Unit

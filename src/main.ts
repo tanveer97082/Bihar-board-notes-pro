@@ -430,6 +430,7 @@ interface PrintState {
   includeTheory: boolean;
   includeDiagrams: boolean;
   includeTables: boolean;
+  includeSolvedExamples: boolean;
   includeVvi: boolean;
   includeObjectivePyqs: boolean;
   includeShortPyqs: boolean;
@@ -533,6 +534,8 @@ interface BottomSheetState {
   options: BottomSheetOption[];
   // For Subject -> Unit -> Multi-Chapter -> Multi-Topic -> Multi-Sub-Topic hierarchy picker
   subjectId?: string;
+  lockedSubject?: boolean;
+  returnToPdfBuilder?: boolean;
   selectedChapterIds?: number[];
   expandedUnitIds?: string[];
   selectedTopicIds?: string[];
@@ -992,6 +995,12 @@ function isChapterCompleted(subjectId: string, chapterId: number): boolean {
   return Boolean(state.completedChapters[chapterCompletionKey(subjectId, chapterId)]);
 }
 
+function setChapterCompleted(subjectId: string, chapterId: number, done: boolean): boolean {
+  const already = isChapterCompleted(subjectId, chapterId);
+  if (already === done) return already;
+  return toggleChapterCompleted(subjectId, chapterId);
+}
+
 function toggleChapterCompleted(subjectId: string, chapterId: number): boolean {
   const key = chapterCompletionKey(subjectId, chapterId);
   const next = { ...state.completedChapters };
@@ -1448,10 +1457,27 @@ function getSubjectAccentColor(subjectId: string): string {
     chemistry: '#8B5CF6',
     mathematics: '#F59E0B',
     english: '#F43F5E',
-    hindi: '#14B8A6',
+    hindi: '#EA580C',
     urdu: '#14B8A6',
   };
   return map[subjectId] || 'var(--brand)';
+}
+
+function renderSubjectIndicatorBadgeHtml(subjectId: string, useEn = false): string {
+  const id = (subjectId || '').toLowerCase();
+  const labels: Record<string, { en: string; hi: string }> = {
+    physics: { en: 'PHY', hi: 'भौतिकी' },
+    chemistry: { en: 'CHEM', hi: 'रसायन' },
+    biology: { en: 'BIO', hi: 'जीव' },
+    mathematics: { en: 'MATH', hi: 'गणित' },
+    english: { en: 'ENG', hi: 'ENG' },
+    hindi: { en: 'HIN', hi: 'हिंदी' },
+    urdu: { en: 'URD', hi: 'اردو' },
+  };
+  const info = labels[id] || { en: id.slice(0, 4).toUpperCase() || 'SUB', hi: id.slice(0, 4).toUpperCase() || 'विषय' };
+  const text = id === 'urdu' ? info.hi : useEn ? info.en : info.hi;
+  const safeKey = labels[id] ? id : 'default';
+  return `<span class="sub-ind-badge sub-ind-${safeKey}" aria-label="${esc(info.en)}"><span class="sub-ind-swatch" aria-hidden="true"></span>${esc(text)}</span>`;
 }
 
 function getTimeOfDayGreeting(): string {
@@ -1473,6 +1499,7 @@ function loadSavedPrintState(settings: StoredSettings): PrintState {
     includeTheory: true,
     includeDiagrams: true,
     includeTables: true,
+    includeSolvedExamples: true,
     includeVvi: true,
     includeObjectivePyqs: true,
     includeShortPyqs: true,
@@ -1566,6 +1593,32 @@ const state = {
   chapterSearchQuery: '',
   chapterSearchMatchLabel: '',
   notesToolsDrawerOpen: false,
+  notesTopicMode: true,
+  notesActiveTopicIdx: 0,
+  notesPassedTopicKeys: new Set<string>(),
+  notesInteractiveQuizAnswers: {} as Record<string, number>,
+  topicRecallGate: null as null | {
+    subjectId: string;
+    chapterId: number;
+    topicIdx: number;
+    totalTopics: number;
+    topicTitle: string;
+    isFinalTopic: boolean;
+    questions: Array<{
+      mcq: McqItem;
+      level: 'easy' | 'moderate' | 'hard';
+      levelLabel: string;
+      timeLimitSec: number;
+    }>;
+    currentIndex: number;
+    remainingSec: number;
+    selectedOpt: number | null;
+    timedOut: boolean;
+    correctCount: number;
+    missedCount: number;
+    finished: boolean;
+  },
+  topicRecallTimerHandle: null as number | null,
   streakModalOpen: false,
   targetModalOpen: false,
   targetWizardOpen: false,
@@ -1731,6 +1784,8 @@ const state = {
   notesPrintFriendly: false,
   customDiagramImages: new Map<string, string>(),
   sheetPicker: null as BottomSheetState | null,
+  pdfBuilderScope: 'book' as 'book' | 'units' | 'custom',
+  pdfBuilderUnitIds: new Set<string>(),
 
   print: loadSavedPrintState(initialSettings),
 
@@ -1870,16 +1925,24 @@ const MATH_CMD_MAP: ReadonlyArray<readonly [RegExp, string]> = [
   [/\\(sin|cos|tan|cot|sec|csc|log|ln|lim|exp)\b/g, '$1'],
   [/\\(?:left|right)\b/g, ''], [/\\[,;: ]/g, ' '], [/\\!/g, ''],
 ];
-const HAS_RAW_LATEX_RE = /\$[^$\n]{1,260}\$|\\⃗tau|\\%|\\(?:frac|dfrac|tfrac|vec|hat|bar|overline|sqrt|text|mathrm|mathbf|operatorname|mathbb|xrightarrow|varepsilon|epsilon|alpha|beta|gamma|Delta|delta|rho|sigma|omega|theta|phi|Phi|lambda|mu|nu|tau|pi|oint|int|sum|infty|times|cdot|pm|leq|le|geq|ge|neq|ne|approx|propto|Rightarrow|rightarrow|to|rightleftharpoons|circ|AA|sin|cos|tan|log|ln)\b|\*\*[^*\n]{1,220}\*\*|[A-Za-zΦΔεμλσρθωΩαβγτΛχ°⃗]_(?:\{[^{}]{1,16}\}|1\/2|[A-Za-z0-9+-]{1,12}(?![A-Za-z0-9_]))|[A-Za-z0-9)\]]\^(?:\{[^{}]{1,14}\}|[-+]?[A-Za-z0-9]{1,8}(?![A-Za-z0-9]))/;
+const HAS_RAW_LATEX_RE = /\u20D7|\$[^$\n]{1,260}\$|\\(?:frac|dfrac|tfrac|vec|hat|bar|overline|sqrt|text|mathrm|mathbf|operatorname|mathbb|xrightarrow|varepsilon|epsilon|alpha|beta|gamma|Delta|delta|rho|sigma|omega|theta|phi|Phi|lambda|mu|nu|tau|pi|oint|int|sum|infty|times|cdot|pm|leq|le|geq|ge|neq|ne|approx|propto|Rightarrow|rightarrow|to|rightleftharpoons|circ|AA|sin|cos|tan|log|ln)\b|\*\*[^*\n]{1,220}\*\*|[A-Za-zΦΔεμλσρθωΩαβγτΛχ°]_(?:\{[^{}]{1,16}\}|1\/2|[A-Za-z0-9+-]{1,12}(?![A-Za-z0-9_]))|[A-Za-z0-9)\]]\^(?:\{[^{}]{1,14}\}|[-+]?[A-Za-z0-9]{1,8}(?![A-Za-z0-9]))/;
+const COMBINING_VEC_TOKEN_RE = /(?:d[A-Za-z]|Δ[A-Za-z]|[A-Za-zΦΔεμλσρθωΩαβγτΛχ])\u20D7/g;
 
 function convertLatexInline(expr: string, allowHtml: boolean): string {
   let s = expr
-    .replace(/\\⃗tau/g, 'τ\u20D7')
+    .replace(/\\\u20D7tau/g, allowHtml ? '<span class="math-vec">τ</span>' : 'τ')
     .replace(/\\%/g, '%')
     .replace(/\\(?:text|mathrm|mathbf|operatorname)\{([^{}]*)\}/g, '$1')
     .replace(/\\mathbb\{([A-Z])\}/g, (_, c: string) => ({ R: 'ℝ', N: 'ℕ', Z: 'ℤ', Q: 'ℚ', C: 'ℂ' }[c] || c))
     .replace(/\\xrightarrow\{([^{}]*)\}/g, (_, l: string) => (l.trim() ? ` —(${l.trim()})→ ` : ' → '))
-    .replace(/\\vec\{([^{}]+)\}/g, (_, v: string) => `${v.trim()}\u20D7`)
+    .replace(/\\vec\{([^{}]+)\}/g, (_, v: string) =>
+      allowHtml ? `<span class="math-vec">${v.trim()}</span>` : v.trim(),
+    )
+    .replace(COMBINING_VEC_TOKEN_RE, (m: string) => {
+      const base = m.slice(0, -1);
+      return allowHtml ? `<span class="math-vec">${base}</span>` : base;
+    })
+    .replace(/\u20D7/g, '')
     .replace(/\\hat\{([^{}]+)\}/g, (_, v: string) => ({ i: 'î', j: 'ĵ', k: 'k̂', n: 'n̂', r: 'r̂' }[v.trim()] || `${v.trim()}\u0302`))
     .replace(/\\(?:bar|overline)\{([^{}]+)\}/g, (_, v: string) => `${v.trim()}\u0304`)
     .replace(/\\(?:d|t)?frac\{([^{}]+)\}\{([^{}]+)\}/g, (_, n: string, d: string) => {
@@ -1909,7 +1972,7 @@ function convertLatexInline(expr: string, allowHtml: boolean): string {
     if (allowHtml) return `${base}<sup>${val}</sup>`;
     return `${base}${chars.every((c) => MATH_SUP_MAP[c]) ? chars.map((c) => MATH_SUP_MAP[c]).join('') : `^${val}`}`;
   });
-  s = s.replace(/([A-Za-zΦΔεμλσρθωΩαβγτΛχ°⃗])_(?:\{([^{}]{1,16})\}|(1\/2|[A-Za-z0-9+-]{1,12})(?![A-Za-z0-9_]))/g, (_, base: string, grp?: string, ch?: string) => {
+  s = s.replace(/([A-Za-zΦΔεμλσρθωΩαβγτΛχ°])_(?:\{([^{}]{1,16})\}|(1\/2|[A-Za-z0-9+-]{1,12})(?![A-Za-z0-9_]))/g, (_, base: string, grp?: string, ch?: string) => {
     const val = (grp ?? ch ?? '').trim();
     if (val === '1/2') return allowHtml ? `${base}<sub>1/2</sub>` : `${base}₁/₂`;
     const chars = [...val];
@@ -1919,24 +1982,36 @@ function convertLatexInline(expr: string, allowHtml: boolean): string {
     if (allowHtml) return `${base}<sub>${val}</sub>`;
     return `${base}${chars.every((c) => MATH_SUB_MAP[c]) ? chars.map((c) => MATH_SUB_MAP[c]).join('') : `_${val}`}`;
   });
-  return s.replace(/\\([{}])/g, '$1').replace(/p⃗×\s*E⃗/g, 'p⃗ × E⃗').replace(/\s{2,}/g, ' ').trim();
+  if (allowHtml) {
+    // Convert common raw ASCII formula fractions (e.g. Σq / ε₀, q₁q₂ / (4πε₀r²), F / q₀) into crisp stacked fractions
+    s = s.replace(
+      /(<span class="math-vec">[^<]+<\/span>|[ΣΔΦ]?[A-Za-zλσμqF][₀₁₂0-9]*)\s*\/\s*(\([0-9A-Za-zπε₀₁₂²³⁴rσλ\s·×]+\)|2?ε[₀0]|q[₀0]|4πε[₀0]r²)/g,
+      (_, num: string, den: string) => {
+        const cleanDen = den.startsWith('(') && den.endsWith(')') ? den.slice(1, -1) : den;
+        return `<span class="math-frac"><span class="math-num">${num}</span><span class="math-den">${cleanDen}</span></span>`;
+      },
+    );
+  }
+  return s.replace(/\\([{}])/g, '$1').replace(/\s{2,}/g, ' ').trim();
 }
 
 function sanitizeMathText(raw: string, allowHtml = false): string {
-  if (!raw || !HAS_RAW_LATEX_RE.test(raw)) return raw;
+  if (!raw) return raw;
+  const needsPass = HAS_RAW_LATEX_RE.test(raw) || raw.includes('\u20D7');
+  if (!needsPass) return raw;
   let out = raw
     .replace(/\$\$([\s\S]+?)\$\$/g, (_, e: string) => convertLatexInline(e, allowHtml))
     .replace(/\$([^$\n]{1,260}?)\$/g, (_, e: string) => convertLatexInline(e, allowHtml));
-  if (HAS_RAW_LATEX_RE.test(out)) {
+  if (HAS_RAW_LATEX_RE.test(out) || out.includes('\u20D7')) {
     out = convertLatexInline(out, allowHtml);
   }
-  return out;
+  return out.replace(/\u20D7/g, '');
 }
 
 function sanitizeMathHtml(html: string): string {
   if (!html) return html;
   let cleaned = html.replace(/<div class="diagram-(?:tools|controls)[^"]*"[^>]*>[\s\S]*?<\/div>/gi, '');
-  if (!HAS_RAW_LATEX_RE.test(cleaned)) return cleaned;
+  if (!HAS_RAW_LATEX_RE.test(cleaned) && !cleaned.includes('\u20D7')) return cleaned;
   const tagRe = /<\/?[a-zA-Z][a-zA-Z0-9-]*(?:\s+(?:[^"'<>]|"[^"]*"|'[^']*')*)?\s*\/?>/g;
   return cleaned
     .split(/(<svg\b[\s\S]*?<\/svg>)/gi)
@@ -1950,7 +2025,10 @@ function sanitizeMathHtml(html: string): string {
       while ((m = tagRe.exec(part)) !== null) {
         if (m.index > last) {
           const slice = part.slice(last, m.index);
-          res += subSupDepth > 0 ? slice.replace(/\\%/g, '%').replace(/\\⃗tau/g, 'τ\u20D7') : sanitizeMathText(slice, allowHtml);
+          res +=
+            subSupDepth > 0
+              ? slice.replace(/\\%/g, '%').replace(/\u20D7/g, '')
+              : sanitizeMathText(slice, allowHtml);
         }
         const tag = m[0];
         if (/^<(?:sub|sup)\b/i.test(tag)) subSupDepth++;
@@ -1960,7 +2038,10 @@ function sanitizeMathHtml(html: string): string {
       }
       if (last < part.length) {
         const tail = part.slice(last);
-        res += subSupDepth > 0 ? tail.replace(/\\%/g, '%').replace(/\\⃗tau/g, 'τ\u20D7') : sanitizeMathText(tail, allowHtml);
+        res +=
+          subSupDepth > 0
+            ? tail.replace(/\\%/g, '%').replace(/\u20D7/g, '')
+            : sanitizeMathText(tail, allowHtml);
       }
       return res;
     })
@@ -1977,10 +2058,12 @@ function esc(value: unknown): string {
 }
 
 function escMath(value: unknown): string {
-  const escaped = esc(value);
-  return escaped
-    .replace(/([A-Za-zΦΔεμλσρθωΩαβγτΛχ°⃗])_(1\/2|[A-Za-z0-9+-]{1,12})(?![A-Za-z0-9_])/g, '$1<sub>$2</sub>')
-    .replace(/([A-Za-z0-9)\]])\^([-+]?[A-Za-z0-9]{1,8})(?![A-Za-z0-9])/g, '$1<sup>$2</sup>');
+  const escaped = String(value ?? '')
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;');
+  return sanitizeMathText(escaped, true);
 }
 
 function isHundredMarkSubject(subjectId: string): boolean {
@@ -2257,6 +2340,161 @@ function getBrandMiniLogoSvg(): string {
 
 // ==================== A4 NOTES RENDERER ====================
 
+function buildInteractiveMcqQuizHtml(
+  chapter: ChapterModel,
+  mcqs: McqItem[],
+  poolKey: 'pyq' | 'exp2027',
+  isUrdu: boolean,
+  useEn: boolean,
+  labels: string[],
+  qPrefix: string,
+  defaultYearTag?: string,
+): string {
+  const prefix = `${state.activeSubjectId}_${chapter.id}_${poolKey}_`;
+  let attemptedCount = 0;
+  let correctCount = 0;
+  mcqs.forEach((m, idx) => {
+    const chosen = state.notesInteractiveQuizAnswers[`${prefix}${idx}`];
+    if (typeof chosen === 'number') {
+      attemptedCount++;
+      if (chosen === m.correctIndex) correctCount++;
+    }
+  });
+
+  const scoreLabel = isUrdu
+    ? `اسکور: ${correctCount} / ${attemptedCount} · حل شدہ: ${attemptedCount}/${mcqs.length}`
+    : useEn
+      ? `Score: ${correctCount} / ${attemptedCount} · Attempted: ${attemptedCount}/${mcqs.length}`
+      : `स्कोर: ${correctCount} / ${attemptedCount} · हल: ${attemptedCount}/${mcqs.length}`;
+  const resetLabel = isUrdu ? '↺ دوبارہ شروع' : useEn ? '↺ Reset Quiz' : '↺ रीसेट क्विज़';
+  const tapHint = isUrdu
+    ? 'جواب دیکھنے کے لیے کسی آپشن پر ٹیپ کریں'
+    : useEn
+      ? 'Tap any option to check your answer'
+      : 'उत्तर जांचने के लिए किसी भी विकल्प पर टैप करें';
+
+  const cardsHtml = mcqs
+    .map((m, idx) => {
+      const cardKey = `${prefix}${idx}`;
+      const selectedIdx = state.notesInteractiveQuizAnswers[cardKey];
+      const isAnswered = typeof selectedIdx === 'number';
+      const isRight = isAnswered && selectedIdx === m.correctIndex;
+      const opts = resolveMcqOptions(m, useEn);
+      const expl = resolveMcqExplanation(m, useEn);
+      const yrTag = m.year ? `[${esc(m.year)}]` : defaultYearTag ? `[${esc(defaultYearTag)}]` : '';
+      const altHtml =
+        useEn
+          ? ''
+          : (m.variants || [])
+              .map(
+                (v) =>
+                  `<div class="alt-q">${isUrdu ? '↳ یا: ' : '↳ या: '}${escMath(v.question)} ${
+                    v.year ? `<span class="yr-tag">[${esc(v.year)}]</span>` : ''
+                  }</div>`,
+              )
+              .join('');
+
+      const optsHtml = opts
+        .map((opt, oi) => {
+          let cls = 'notes-quiz-opt';
+          let badge = '';
+          if (isAnswered) {
+            if (oi === m.correctIndex) {
+              cls += ' correct';
+              badge = `<span class="notes-quiz-opt-status correct">✓ ${isUrdu ? 'درست' : useEn ? 'Correct' : 'सही'}</span>`;
+            } else if (oi === selectedIdx) {
+              cls += ' wrong';
+              badge = `<span class="notes-quiz-opt-status wrong">✕ ${isUrdu ? 'غلط' : useEn ? 'Wrong' : 'गलत'}</span>`;
+            } else {
+              cls += ' dimmed';
+            }
+          }
+          return `
+            <button
+              type="button"
+              class="${cls}"
+              data-notes-quiz-opt="1"
+              data-notes-quiz-key="${esc(cardKey)}"
+              data-notes-quiz-pool="${poolKey}"
+              data-notes-quiz-ch="${chapter.id}"
+              data-notes-quiz-qidx="${idx}"
+              data-notes-quiz-optidx="${oi}"
+              ${isAnswered ? 'aria-disabled="true"' : ''}
+            >
+              <span class="notes-quiz-opt-letter">${labels[oi] || String.fromCharCode(65 + oi)}</span>
+              <span class="notes-quiz-opt-text">${escMath(opt)}</span>
+              ${badge}
+            </button>
+          `;
+        })
+        .join('');
+
+      const ansLabel = labels[m.correctIndex] || (isUrdu ? 'الف' : 'A');
+      const ansText = opts[m.correctIndex] || '';
+      const explHtml = isAnswered
+        ? `
+          <div class="notes-quiz-expl ${isRight ? 'is-correct' : 'is-wrong'}">
+            <div class="notes-quiz-expl-head">
+              ${
+                isRight
+                  ? isUrdu
+                    ? '✓ بالکل درست جواب!'
+                    : useEn
+                      ? '✓ Correct Answer!'
+                      : '✓ बिल्कुल सही उत्तर!'
+                  : isUrdu
+                    ? `✕ غلط — درست جواب: (${ansLabel}) ${escMath(ansText)}`
+                    : useEn
+                      ? `✕ Incorrect — Correct Answer: (${ansLabel}) ${escMath(ansText)}`
+                      : `✕ गलत — सही उत्तर: (${ansLabel}) ${escMath(ansText)}`
+              }
+            </div>
+            ${expl ? `<div class="notes-quiz-expl-body">${escMath(expl)}</div>` : ''}
+            ${
+              !isRight
+                ? `<div class="notes-quiz-mistake-note">📕 ${
+                    isUrdu
+                      ? 'کمزور عنوانات اور غلطی بک میں محفوظ کر دیا گیا'
+                      : useEn
+                        ? 'Logged automatically to Weak Topics & Mistake Book'
+                        : 'कमज़ोर टॉपिक व मिस्टेक बुक में स्वतः दर्ज हो गया'
+                  }</div>`
+                : ''
+            }
+          </div>
+        `
+        : '';
+
+      return `
+        <div class="notes-quiz-card ${isAnswered ? (isRight ? 'answered-correct' : 'answered-wrong') : ''}">
+          <div class="notes-quiz-q">${qPrefix}${idx + 1}. ${escMath(resolveMcqQuestion(m, useEn))} ${
+            yrTag ? `<span class="yr-tag">${yrTag}</span>` : ''
+          }</div>
+          ${altHtml}
+          <div class="notes-quiz-opts">${optsHtml}</div>
+          ${explHtml}
+          <div class="print-only-ans">${isUrdu ? 'جواب:' : useEn ? 'Ans:' : 'उत्तर:'} (${ansLabel}) ${escMath(ansText)}${
+            expl ? ` — ${escMath(expl)}` : ''
+          }</div>
+        </div>
+      `;
+    })
+    .join('');
+
+  return `
+    <div class="notes-quiz-shell">
+      <div class="notes-quiz-scorebar no-print">
+        <div class="notes-quiz-score-meta">
+          <span class="notes-quiz-score-val">⚡ ${scoreLabel}</span>
+          <span class="notes-quiz-score-hint">${tapHint}</span>
+        </div>
+        <button type="button" class="notes-quiz-reset-btn" data-notes-quiz-reset="${esc(prefix)}">${resetLabel}</button>
+      </div>
+      ${cardsHtml}
+    </div>
+  `;
+}
+
 function buildChapterPyqFlowHtml(chapter: ChapterModel, isUrdu = false, useEn = false): string {
   const parts: string[] = [];
   const p = state.print;
@@ -2311,47 +2549,26 @@ function buildChapterPyqFlowHtml(chapter: ChapterModel, isUrdu = false, useEn = 
     parts.push(
       `<div class="pyq-section-title">${
         isUrdu
-          ? `معروضی سوالات (Objective MCQs · BSEB 2011–2026${filterBadge})`
+          ? `⚡ انٹرایکٹو معروضی کوئز (Interactive MCQs · BSEB 2011–2026${filterBadge})`
           : useEn
-            ? `Objective MCQs · BSEB 2011–2026${filterBadge}`
-            : `वस्तुनिष्ठ प्रश्न (Objective MCQs · BSEB 2011–2026${filterBadge})`
+            ? `⚡ Interactive Objective Quiz · BSEB 2011–2026${filterBadge}`
+            : `⚡ इंटरएक्टिव वस्तुनिष्ठ क्विज़ (Interactive MCQs · BSEB 2011–2026${filterBadge})`
       }</div>`,
     );
     if (mcqs.length === 0) {
       parts.push(`<div class="pyq-empty-notice">${emptyNoticeText('Objective MCQs', 'वस्तुनिष्ठ प्रश्न')}</div>`);
     } else {
-      mcqs.forEach((m, idx) => {
-        const opts = resolveMcqOptions(m, useEn);
-        const expl = resolveMcqExplanation(m, useEn);
-        const altHtml =
-          useEn
-            ? ''
-            : (m.variants || [])
-                .map(
-                  (v) =>
-                    `<div class="alt-q">${isUrdu ? '↳ یا: ' : '↳ या: '}${esc(v.question)} ${
-                      v.year ? `<span class="yr-tag">[${esc(v.year)}]</span>` : ''
-                    }</div>`,
-                )
-                .join('');
-        const optsHtml = opts
-          .map((opt, oi) => `<div><strong>(${labels[oi] || oi})</strong> ${esc(opt)}</div>`)
-          .join('');
-        const ansLabel = labels[m.correctIndex] || (isUrdu ? 'الف' : 'A');
-        const ansText = opts[m.correctIndex] || '';
-        parts.push(`
-          <div class="mcq-compact">
-            <div class="mcq-q-line">${isUrdu ? `سوال ${idx + 1}. ` : `Q${idx + 1}. `}${esc(resolveMcqQuestion(m, useEn))} ${
-              m.year ? `<span class="yr-tag">[${esc(m.year)}]</span>` : ''
-            }</div>
-            ${altHtml}
-            <div class="mcq-opts-grid">${optsHtml}</div>
-            <div class="mcq-ans-line">${isUrdu ? 'جواب:' : useEn ? 'Ans:' : 'उत्तर:'} (${ansLabel}) ${esc(ansText)}${
-              expl ? ` — ${esc(expl)}` : ''
-            }</div>
-          </div>
-        `);
-      });
+      parts.push(
+        buildInteractiveMcqQuizHtml(
+          chapter,
+          mcqs,
+          'pyq',
+          isUrdu,
+          useEn,
+          labels,
+          isUrdu ? 'سوال ' : 'Q',
+        ),
+      );
     }
   }
 
@@ -2380,18 +2597,18 @@ function buildChapterPyqFlowHtml(chapter: ChapterModel, isUrdu = false, useEn = 
             : (s.variants || [])
                 .map(
                   (v) =>
-                    `<div class="alt-q">${isUrdu ? '↳ یا: ' : '↳ या: '}${esc(v.question)} ${
+                    `<div class="alt-q">${isUrdu ? '↳ یا: ' : '↳ या: '}${escMath(v.question)} ${
                       v.year ? `<span class="yr-tag">[${esc(v.year)}]</span>` : ''
                     }</div>`,
                 )
                 .join('');
         parts.push(`
           <div class="subj-compact">
-            <div class="subj-q">${isUrdu ? `مختصر ${idx + 1}. ` : `S${idx + 1}. `}${esc(resolveSubjQuestion(s, useEn))} ${
+            <div class="subj-q">${isUrdu ? `مختصر ${idx + 1}. ` : `S${idx + 1}. `}${escMath(resolveSubjQuestion(s, useEn))} ${
               s.year ? `<span class="yr-tag">[${esc(s.year)}]</span>` : ''
             }</div>
             ${altHtml}
-            <ul class="subj-ans">${resolveSubjPoints(s, useEn).map((pt) => `<li>${esc(pt)}</li>`).join('')}</ul>
+            <ul class="subj-ans">${resolveSubjPoints(s, useEn).map((pt) => `<li>${escMath(pt)}</li>`).join('')}</ul>
           </div>
         `);
       });
@@ -2423,18 +2640,18 @@ function buildChapterPyqFlowHtml(chapter: ChapterModel, isUrdu = false, useEn = 
             : (l.variants || [])
                 .map(
                   (v) =>
-                    `<div class="alt-q">${isUrdu ? '↳ یا: ' : '↳ या: '}${esc(v.question)} ${
+                    `<div class="alt-q">${isUrdu ? '↳ یا: ' : '↳ या: '}${escMath(v.question)} ${
                       v.year ? `<span class="yr-tag">[${esc(v.year)}]</span>` : ''
                     }</div>`,
                 )
                 .join('');
         parts.push(`
           <div class="subj-compact">
-            <div class="subj-q">${isUrdu ? `طویل ${idx + 1}. ` : `L${idx + 1}. `}${esc(resolveSubjQuestion(l, useEn))} ${
+            <div class="subj-q">${isUrdu ? `طویل ${idx + 1}. ` : `L${idx + 1}. `}${escMath(resolveSubjQuestion(l, useEn))} ${
               l.year ? `<span class="yr-tag">[${esc(l.year)}]</span>` : ''
             }</div>
             ${altHtml}
-            <ul class="subj-ans">${resolveSubjPoints(l, useEn).map((pt) => `<li>${esc(pt)}</li>`).join('')}</ul>
+            <ul class="subj-ans">${resolveSubjPoints(l, useEn).map((pt) => `<li>${escMath(pt)}</li>`).join('')}</ul>
           </div>
         `);
       });
@@ -2494,32 +2711,34 @@ function buildExpected2027Html(chapter: ChapterModel, isUrdu = false, useEn = fa
       ? exp.titleEn || '🎯 2027 Board Expected / High-Probability Questions'
       : exp.title || '🎯 2027 बोर्ड संभावित / अति महत्वपूर्ण प्रश्न (Expected 2027)';
 
-  const chunks: string[] = [`<div class="expected-2027-box" data-section="expected2027"><h3>${esc(heading)}</h3>`];
-  expMcqs.forEach((m, i) => {
-    const opts = resolveMcqOptions(m, useEn);
-    const expl = resolveMcqExplanation(m, useEn);
-    const optsHtml = opts.map((o, oi) => `<div><strong>(${labels[oi] || oi})</strong> ${esc(o)}</div>`).join('');
-    chunks.push(`
-      <div class="mcq-compact">
-        <div class="mcq-q-line">${isUrdu ? `متوقع ${i + 1}. ` : `E${i + 1}. `}${esc(resolveMcqQuestion(m, useEn))} <span class="yr-tag">[2027 Expected]</span></div>
-        <div class="mcq-opts-grid">${optsHtml}</div>
-        <div class="mcq-ans-line">${isUrdu ? 'جواب:' : useEn ? 'Ans:' : 'उत्तर:'} (${labels[m.correctIndex] || 'A'}) ${esc(opts[m.correctIndex] || '')}${expl ? ` — ${esc(expl)}` : ''}</div>
-      </div>
-    `);
-  });
+  const chunks: string[] = [`<div class="expected-2027-box" data-section="expected2027"><h3>${escMath(heading)}</h3>`];
+  if (expMcqs.length > 0) {
+    chunks.push(
+      buildInteractiveMcqQuizHtml(
+        chapter,
+        expMcqs,
+        'exp2027',
+        isUrdu,
+        useEn,
+        labels,
+        isUrdu ? 'متوقع ' : 'E',
+        '2027 Expected',
+      ),
+    );
+  }
   expShorts.forEach((s, i) => {
     chunks.push(`
       <div class="subj-compact">
-        <div class="subj-q">${isUrdu ? `متوقع مختصر ${i + 1}. ` : `ES${i + 1}. `}${esc(resolveSubjQuestion(s, useEn))} <span class="yr-tag">[2M · 2027 Expected]</span></div>
-        <ul class="subj-ans">${resolveSubjPoints(s, useEn).map((pt) => `<li>${esc(pt)}</li>`).join('')}</ul>
+        <div class="subj-q">${isUrdu ? `متوقع مختصر ${i + 1}. ` : `ES${i + 1}. `}${escMath(resolveSubjQuestion(s, useEn))} <span class="yr-tag">[2M · 2027 Expected]</span></div>
+        <ul class="subj-ans">${resolveSubjPoints(s, useEn).map((pt) => `<li>${escMath(pt)}</li>`).join('')}</ul>
       </div>
     `);
   });
   expLongs.forEach((l, i) => {
     chunks.push(`
       <div class="subj-compact">
-        <div class="subj-q">${isUrdu ? `متوقع طویل ${i + 1}. ` : `EL${i + 1}. `}${esc(resolveSubjQuestion(l, useEn))} <span class="yr-tag">[5M · 2027 Expected]</span></div>
-        <ul class="subj-ans">${resolveSubjPoints(l, useEn).map((pt) => `<li>${esc(pt)}</li>`).join('')}</ul>
+        <div class="subj-q">${isUrdu ? `متوقع طویل ${i + 1}. ` : `EL${i + 1}. `}${escMath(resolveSubjQuestion(l, useEn))} <span class="yr-tag">[5M · 2027 Expected]</span></div>
+        <ul class="subj-ans">${resolveSubjPoints(l, useEn).map((pt) => `<li>${escMath(pt)}</li>`).join('')}</ul>
       </div>
     `);
   });
@@ -2611,11 +2830,11 @@ function buildStructuredNotesHtml(chapter: ChapterModel, isUrdu = false, useEn =
   const theoryChunks: string[] = [];
   if (overview) {
     theoryChunks.push(
-      `<p><strong>${isUrdu ? 'سبق کا خلاصہ:' : useEn ? 'Chapter Overview:' : 'अध्याय सारांश:'}</strong> ${esc(overview)}</p>`,
+      `<p><strong>${isUrdu ? 'سبق کا خلاصہ:' : useEn ? 'Chapter Overview:' : 'अध्याय सारांश:'}</strong> ${escMath(overview)}</p>`,
     );
   }
   keyGroups.forEach((grp) => {
-    const grpHtml = `<h3>${esc(grp.heading)}</h3><ul>${grp.points.map((pt) => `<li>${esc(pt)}</li>`).join('')}</ul>`;
+    const grpHtml = `<h3>${escMath(grp.heading)}</h3><ul>${grp.points.map((pt) => `<li>${escMath(pt)}</li>`).join('')}</ul>`;
     theoryChunks.push(chBadges.length > 0 ? `<div class="topic-focused-section">${grpHtml}</div>` : grpHtml);
   });
   if (!useEn && chapter.definitions && chapter.definitions.length > 0) {
@@ -2634,7 +2853,7 @@ function buildStructuredNotesHtml(chapter: ChapterModel, isUrdu = false, useEn =
         : chapter.definitions;
     theoryChunks.push(`<h3>${isUrdu ? 'اہم اصطلاحات و تعریفات' : 'प्रमुख परिभाषाएँ एवं शब्दावली'}</h3><ul>`);
     filteredDefs.forEach((d) => {
-      theoryChunks.push(`<li><strong>${esc(d.term)} (${esc(d.englishTerm)}):</strong> ${esc(d.definition)}</li>`);
+      theoryChunks.push(`<li><strong>${escMath(d.term)} (${escMath(d.englishTerm)}):</strong> ${escMath(d.definition)}</li>`);
     });
     theoryChunks.push(`</ul>`);
   }
@@ -2644,10 +2863,10 @@ function buildStructuredNotesHtml(chapter: ChapterModel, isUrdu = false, useEn =
 
   if (tbl && tbl.headers.length > 0) {
     out.push(
-      `<div data-section="tables"><h3>${esc(tbl.title)}</h3><table><thead><tr>${tbl.headers
-        .map((h) => `<th>${esc(h)}</th>`)
+      `<div data-section="tables"><h3>${escMath(tbl.title)}</h3><table><thead><tr>${tbl.headers
+        .map((h) => `<th>${escMath(h)}</th>`)
         .join('')}</tr></thead><tbody>${tbl.rows
-        .map((row) => `<tr>${row.map((cell) => `<td>${esc(cell)}</td>`).join('')}</tr>`)
+        .map((row) => `<tr>${row.map((cell) => `<td>${escMath(cell)}</td>`).join('')}</tr>`)
         .join('')}</tbody></table></div>`,
     );
   }
@@ -2660,7 +2879,7 @@ function buildStructuredNotesHtml(chapter: ChapterModel, isUrdu = false, useEn =
           : useEn
             ? 'VVI Exam Facts & High-Yield One-Liners'
             : 'परीक्षा-उपयोगी मुख्य तथ्य (Board One-Liners)'
-      }</h3><ul>${facts.map((f) => `<li>${esc(f)}</li>`).join('')}</ul></div>`,
+      }</h3><ul>${facts.map((f) => `<li>${escMath(f)}</li>`).join('')}</ul></div>`,
     );
   }
   return out.join('');
@@ -2680,32 +2899,604 @@ function getVisibleSubjects(): SubjectSummary[] {
   return state.subjectsIndex.filter((s) => isSubjectEnabled(s.id));
 }
 
-function buildNotesReaderBarHtml(sub: SubjectFull): string {
+interface ChapterTopicSection {
+  index: number;
+  title: string;
+  html: string;
+  plainText: string;
+  chapterId?: number;
+}
+
+function extractCombinedStudyTopics(
+  chapters: ChapterModel[],
+  isUrdu: boolean,
+  useEn: boolean,
+): ChapterTopicSection[] {
+  if (chapters.length === 1) {
+    return extractChapterTopics(chapters[0], isUrdu, useEn).map((t, idx) => ({
+      ...t,
+      index: idx,
+      chapterId: chapters[0].id,
+    }));
+  }
+  const combined: ChapterTopicSection[] = [];
+  for (const ch of chapters) {
+    const chTopics = extractChapterTopics(ch, isUrdu, useEn);
+    const chTag = isUrdu ? `سبق ${ch.id}` : useEn ? `Ch ${ch.id}` : `अध्याय ${ch.id}`;
+    for (const t of chTopics) {
+      combined.push({
+        index: combined.length,
+        title: `${chTag} · ${t.title}`,
+        html: t.html,
+        plainText: t.plainText,
+        chapterId: ch.id,
+      });
+    }
+  }
+  return combined;
+}
+
+function extractChapterTopics(
+  chapter: ChapterModel,
+  isUrdu: boolean,
+  useEn: boolean,
+): ChapterTopicSection[] {
+  const notesHtml = buildStructuredNotesHtml(chapter, isUrdu, useEn);
+  const pyqHtml = buildChapterPyqFlowHtml(chapter, isUrdu, useEn);
+  const exp2027Html = buildExpected2027Html(chapter, isUrdu, useEn);
+
+  const fallbackTitle = isUrdu
+    ? chapter.titleHindi
+    : useEn
+      ? chapter.titleEnglish || chapter.titleHindi
+      : chapter.titleHindi;
+
+  const topics: ChapterTopicSection[] = [];
+  if (typeof document !== 'undefined') {
+    const host = document.createElement('div');
+    host.innerHTML = notesHtml;
+
+    // 1. Primary path: official NCERT numbered sub-topic sections (<section class="ncert-subtopic">)
+    const ncertSections = Array.from(host.querySelectorAll(':scope > section.ncert-subtopic, section.ncert-subtopic'));
+    if (ncertSections.length > 0) {
+      const seen = new Set<Element>();
+      const orderedSections: Element[] = [];
+      ncertSections.forEach((sec) => {
+        if (!seen.has(sec)) {
+          seen.add(sec);
+          orderedSections.push(sec);
+        }
+      });
+
+      // Collect any non-section trailing blocks (like standalone VVI box or tables outside sections)
+      const trailingExtras: string[] = [];
+      Array.from(host.children).forEach((child) => {
+        if (!child.matches('section.ncert-subtopic') && !child.querySelector('section.ncert-subtopic')) {
+          const outer = child.outerHTML.trim();
+          if (outer) trailingExtras.push(outer);
+        }
+      });
+
+      orderedSections.forEach((sec, idx) => {
+        const headingEl = sec.querySelector('h2, h3');
+        const title =
+          (headingEl?.textContent || '').replace(/\s+/g, ' ').trim() ||
+          `${ui('Topic', 'टॉपिक')} ${idx + 1}`;
+        const plain = (sec.textContent || '').replace(/\s+/g, ' ').trim();
+        topics.push({
+          index: topics.length,
+          title,
+          html: sec.outerHTML,
+          plainText: plain,
+        });
+      });
+
+      if (trailingExtras.length > 0 && topics.length > 0) {
+        // Attach trailing VVI / summary box to the last theory sub-topic (before Solved Examples / Exercise)
+        let targetIdx = topics.length - 1;
+        for (let i = topics.length - 1; i >= 0; i--) {
+          if (!topics[i].html.includes('ncert-examples-sec') && !topics[i].html.includes('ncert-exercise-sec')) {
+            targetIdx = i;
+            break;
+          }
+        }
+        topics[targetIdx].html += trailingExtras.join('');
+      }
+    } else {
+      // 2. Fallback path: split cleanly on H2/H3 without collapsing sections into 3 buckets
+      const flatNodes: ChildNode[] = [];
+      Array.from(host.childNodes).forEach((node) => {
+        if (
+          node.nodeType === Node.ELEMENT_NODE &&
+          (node as HTMLElement).tagName === 'DIV' &&
+          (node as HTMLElement).getAttribute('data-section') === 'theory'
+        ) {
+          Array.from(node.childNodes).forEach((child) => flatNodes.push(child));
+        } else {
+          flatNodes.push(node);
+        }
+      });
+
+      let preambleHtml = '';
+      let curTitle = '';
+      let curParts: string[] = [];
+
+      const flushCurrent = () => {
+        const html = curParts.join('').trim();
+        if (!html) return;
+        const tmp = document.createElement('div');
+        tmp.innerHTML = html;
+        const plain = (tmp.textContent || '').replace(/\s+/g, ' ').trim();
+        topics.push({
+          index: topics.length,
+          title: curTitle || `${ui('Topic', 'टॉपिक')} ${topics.length + 1}`,
+          html,
+          plainText: plain,
+        });
+        curParts = [];
+      };
+
+      flatNodes.forEach((node) => {
+        if (node.nodeType === Node.TEXT_NODE) {
+          const txt = (node.textContent || '').trim();
+          if (!txt) return;
+          if (!curTitle) preambleHtml += `<p>${escMath(txt)}</p>`;
+          else curParts.push(txt);
+          return;
+        }
+        if (node.nodeType !== Node.ELEMENT_NODE) return;
+        const el = node as HTMLElement;
+        const outer = el.outerHTML;
+        if (el.tagName === 'H2' || el.tagName === 'H3') {
+          const headingText = (el.textContent || '').replace(/\s+/g, ' ').trim();
+          if (curTitle && curParts.length > 0) {
+            flushCurrent();
+          } else if (!curTitle && preambleHtml) {
+            curParts.push(preambleHtml);
+            preambleHtml = '';
+          }
+          curTitle = headingText || fallbackTitle;
+          curParts.push(outer);
+        } else {
+          if (!curTitle) preambleHtml += outer;
+          else curParts.push(outer);
+        }
+      });
+
+      if (curTitle || curParts.length > 0) {
+        if (preambleHtml) curParts.unshift(preambleHtml);
+        flushCurrent();
+      } else if (preambleHtml) {
+        const tmp = document.createElement('div');
+        tmp.innerHTML = preambleHtml;
+        topics.push({
+          index: 0,
+          title: fallbackTitle,
+          html: preambleHtml,
+          plainText: (tmp.textContent || '').replace(/\s+/g, ' ').trim(),
+        });
+      }
+    }
+  }
+
+  if (topics.length === 0) {
+    topics.push({
+      index: 0,
+      title: fallbackTitle,
+      html: notesHtml,
+      plainText: fallbackTitle,
+    });
+  }
+
+  const pyqCombined = `${pyqHtml}${exp2027Html}`.trim();
+  if (pyqCombined) {
+    topics.push({
+      index: topics.length,
+      title: isUrdu
+        ? '⚡ انٹرایکٹو MCQ کوئز اور بورڈ PYQs'
+        : useEn
+          ? '⚡ Interactive MCQ Quiz & Board PYQs'
+          : '⚡ इंटरएक्टिव MCQ क्विज़ एवं बोर्ड PYQ',
+      html: pyqCombined,
+      plainText: `${fallbackTitle} interactive mcq quiz board pyq 2027 expected`,
+    });
+  }
+
+  return topics.map((t, i) => ({ ...t, index: i }));
+}
+
+function getAdaptiveRecallSeconds(subjectId: string, level: 'easy' | 'moderate' | 'hard'): number {
+  if (subjectId === 'physics' || subjectId === 'mathematics') {
+    return level === 'easy' ? 20 : level === 'moderate' ? 30 : 45;
+  }
+  if (subjectId === 'chemistry') {
+    return level === 'easy' ? 15 : level === 'moderate' ? 25 : 35;
+  }
+  return level === 'easy' ? 12 : level === 'moderate' ? 18 : 25;
+}
+
+function getRecallLevelDisplay(subjectId: string, level: 'easy' | 'moderate' | 'hard', useEn: boolean): string {
+  if (subjectId === 'physics' || subjectId === 'mathematics') {
+    if (level === 'easy') return useEn ? 'Easy · Formula' : 'सरल · सूत्र';
+    if (level === 'moderate') return useEn ? 'Moderate · Conceptual' : 'मध्यम · अवधारणा';
+    return useEn ? 'Hard · Numerical' : 'कठिन · आंकिक';
+  }
+  if (subjectId === 'chemistry') {
+    if (level === 'easy') return useEn ? 'Easy · Fact' : 'सरल · तथ्य';
+    if (level === 'moderate') return useEn ? 'Moderate · Mechanism' : 'मध्यम · क्रियाविधि';
+    return useEn ? 'Hard · Numerical' : 'कठिन · आंकिक';
+  }
+  if (level === 'easy') return useEn ? 'Easy · Direct NCERT' : 'सरल · सीधा NCERT';
+  if (level === 'moderate') return useEn ? 'Moderate · Statement' : 'मध्यम · कथन';
+  return useEn ? 'Hard · Assertion-Reason' : 'कठिन · अभिकथन-कारण';
+}
+
+function classifyQuestionRecallLevel(
+  mcq: McqItem,
+  subjectId: string,
+  slotIdx: number,
+): 'easy' | 'moderate' | 'hard' {
+  const txt = `${mcq.question || ''} ${mcq.questionEn || ''} ${(mcq.options || []).join(' ')}`.toLowerCase();
+  if (
+    /assertion|reason|अभिकथन|कारण|calculate|numerical|find the value|यदि .* तो|मान ज्ञात|10\^|10⁻|10⁹|μc|m\/s|mol\/l|ph =/.test(
+      txt,
+    )
+  ) {
+    return 'hard';
+  }
+  if (
+    /si unit|si मात्रक|विमा|dimension|formula|सूत्र|definition|परिभाषा|father of|जनक|discovered|खोज/.test(txt)
+  ) {
+    return 'easy';
+  }
+  if (subjectId === 'physics' || subjectId === 'mathematics' || subjectId === 'chemistry') {
+    return slotIdx === 0 ? 'easy' : slotIdx === 1 ? 'moderate' : 'hard';
+  }
+  return slotIdx === 0 ? 'easy' : slotIdx === 1 ? 'moderate' : 'hard';
+}
+
+function buildTopicRecallQuestions(
+  sub: SubjectFull,
+  ch: ChapterModel,
+  topic: ChapterTopicSection,
+  useEn: boolean,
+): Array<{
+  mcq: McqItem;
+  level: 'easy' | 'moderate' | 'hard';
+  levelLabel: string;
+  timeLimitSec: number;
+}> {
+  const pool: McqItem[] = [...(ch.mcqs || []), ...(ch.expected2027?.mcqs || [])];
+  const topicWords = `${topic.title} ${topic.plainText.slice(0, 500)}`
+    .toLowerCase()
+    .replace(/[^\p{L}\p{N}\s]/gu, ' ')
+    .split(/\s+/)
+    .filter((w) => w.length >= 3);
+  const wordSet = new Set(topicWords);
+
+  const scored = pool.map((m, i) => {
+    const qStr = `${m.question || ''} ${m.questionEn || ''} ${(m.options || []).join(' ')} ${m.explanation || ''}`.toLowerCase();
+    let score = 0;
+    wordSet.forEach((w) => {
+      if (qStr.includes(w)) score += w.length >= 5 ? 3 : 1;
+    });
+    // Slight rotational offset per topic so consecutive topics pull distinct questions
+    const rotBonus = ((i + topic.index * 3) % Math.max(1, pool.length)) === 0 ? 1 : 0;
+    return { m, score: score + rotBonus, idx: i };
+  });
+
+  scored.sort((a, b) => b.score - a.score || a.idx - b.idx);
+
+  const chosen: McqItem[] = [];
+  const seenQ = new Set<string>();
+  for (const item of scored) {
+    const key = (item.m.question || item.m.questionEn || '').slice(0, 60);
+    if (seenQ.has(key)) continue;
+    seenQ.add(key);
+    chosen.push(item.m);
+    if (chosen.length >= 3) break;
+  }
+
+  // Fallback synthesis from definitions / facts if chapter has fewer than 2 MCQs
+  if (chosen.length < 2 && (ch.definitions?.length || ch.importantFacts?.length)) {
+    const defs = ch.definitions || [];
+    for (let i = 0; i < defs.length && chosen.length < 2; i++) {
+      const d = defs[i];
+      const distractors = defs
+        .filter((_, j) => j !== i)
+        .slice(0, 3)
+        .map((x) => `${x.term} (${x.englishTerm})`);
+      while (distractors.length < 3) distractors.push(`NCERT Concept ${distractors.length + 1}`);
+      chosen.push({
+        id: `recall-syn-${sub.id}-${ch.id}-${topic.index}-${i}`,
+        year: 'NCERT Recall',
+        question: `निम्न परिभाषा किस पद से संबंधित है: "${d.definition.slice(0, 110)}"?`,
+        questionEn: `Which NCERT concept matches: "${d.definition.slice(0, 110)}"?`,
+        options: [`${d.term} (${d.englishTerm})`, ...distractors],
+        optionsEn: [`${d.englishTerm || d.term}`, ...distractors],
+        correctIndex: 0,
+        explanation: `${d.term}: ${d.definition}`,
+        explanationEn: `${d.englishTerm || d.term}: ${d.definition}`,
+      });
+    }
+  }
+
+  return chosen.slice(0, 3).map((mcq, slotIdx) => {
+    const level = classifyQuestionRecallLevel(mcq, sub.id, slotIdx);
+    return {
+      mcq,
+      level,
+      levelLabel: getRecallLevelDisplay(sub.id, level, useEn),
+      timeLimitSec: getAdaptiveRecallSeconds(sub.id, level),
+    };
+  });
+}
+
+function stopTopicRecallTimer(): void {
+  if (state.topicRecallTimerHandle !== null) {
+    window.clearInterval(state.topicRecallTimerHandle);
+    state.topicRecallTimerHandle = null;
+  }
+}
+
+function logTopicRecallOutcome(
+  subjectId: string,
+  chapterId: number,
+  topicTitle: string,
+  mcq: McqItem,
+  isCorrect: boolean,
+): void {
+  const subSummary = state.subjectsIndex.find((s) => s.id === subjectId);
+  const chSummary = subSummary?.chapterSummaries.find((c) => c.id === chapterId);
+  const key = `${subjectId}_${chapterId}`;
+  const existing = state.analytics.chapterStats[key] || {
+    subjectId,
+    subjectHindi: subSummary?.nameHindi || subjectId,
+    chapterId,
+    chapterTitle: chSummary?.titleHindi || `Ch ${chapterId}`,
+    correct: 0,
+    total: 0,
+  };
+  existing.total += 1;
+  if (isCorrect) existing.correct += 1;
+  state.analytics.chapterStats[key] = existing;
+  persistAnalytics();
+
+  if (!isCorrect) {
+    recordQuickRevMistake(subjectId, chapterId, mcq, {
+      subTopicLabel: topicTitle,
+    });
+  }
+}
+
+function startTopicRecallCountdown(): void {
+  stopTopicRecallTimer();
+  state.topicRecallTimerHandle = window.setInterval(() => {
+    const gate = state.topicRecallGate;
+    if (!gate || gate.finished || gate.selectedOpt !== null || gate.timedOut) {
+      stopTopicRecallTimer();
+      return;
+    }
+    gate.remainingSec = Math.max(0, gate.remainingSec - 1);
+    const curQ = gate.questions[gate.currentIndex];
+    const totalSec = curQ?.timeLimitSec || 20;
+    const pct = Math.max(0, Math.min(100, Math.round((gate.remainingSec / totalSec) * 100)));
+
+    // Update circular ring & urgency bar smoothly in DOM without full re-render
+    const secEl = document.getElementById('recallTimerSec');
+    const ringEl = document.getElementById('recallTimerRingFg') as SVGCircleElement | null;
+    const barEl = document.getElementById('recallTimerBarFill');
+    const urgency = pct <= 20 ? 'danger' : pct <= 40 ? 'warn' : 'ok';
+    if (secEl) secEl.textContent = `${gate.remainingSec}s`;
+    if (ringEl) {
+      const circ = 2 * Math.PI * 22;
+      ringEl.style.strokeDashoffset = String(circ * (1 - gate.remainingSec / totalSec));
+      ringEl.setAttribute('data-urgency', urgency);
+    }
+    if (barEl) {
+      barEl.style.width = `${pct}%`;
+      barEl.setAttribute('data-urgency', urgency);
+    }
+
+    if (gate.remainingSec <= 0) {
+      stopTopicRecallTimer();
+      gate.timedOut = true;
+      gate.missedCount += 1;
+      if (curQ) {
+        logTopicRecallOutcome(gate.subjectId, gate.chapterId, gate.topicTitle, curQ.mcq, false);
+      }
+      renderApp();
+    }
+  }, 1000);
+}
+
+function openTopicRecallGate(
+  sub: SubjectFull,
+  ch: ChapterModel,
+  topic: ChapterTopicSection,
+  totalTopics: number,
+): void {
+  const useEn = useEnglishFor(sub.id);
+  const questions = buildTopicRecallQuestions(sub, ch, topic, useEn);
+  const isFinalTopic = topic.index >= totalTopics - 1;
+  if (questions.length === 0) {
+    // No recall items available -> advance smoothly
+    state.notesPassedTopicKeys.add(`${sub.id}:${ch.id}:${topic.index}`);
+    if (!isFinalTopic) {
+      state.notesActiveTopicIdx = Math.min(totalTopics - 1, topic.index + 1);
+    } else {
+      setChapterCompleted(sub.id, ch.id, true);
+    }
+    renderApp();
+    document.getElementById('mainViewport')?.scrollTo(0, 0);
+    return;
+  }
+
+  state.topicRecallGate = {
+    subjectId: sub.id,
+    chapterId: ch.id,
+    topicIdx: topic.index,
+    totalTopics,
+    topicTitle: topic.title,
+    isFinalTopic,
+    questions,
+    currentIndex: 0,
+    remainingSec: questions[0].timeLimitSec,
+    selectedOpt: null,
+    timedOut: false,
+    correctCount: 0,
+    missedCount: 0,
+    finished: false,
+  };
+  renderApp();
+  startTopicRecallCountdown();
+}
+
+function completeTopicRecallAndAdvance(): void {
+  const gate = state.topicRecallGate;
+  stopTopicRecallTimer();
+  if (!gate) return;
+  state.notesPassedTopicKeys.add(`${gate.subjectId}:${gate.chapterId}:${gate.topicIdx}`);
+  if (gate.isFinalTopic) {
+    setChapterCompleted(gate.subjectId, gate.chapterId, true);
+  } else {
+    state.notesActiveTopicIdx = Math.min(gate.totalTopics - 1, gate.topicIdx + 1);
+  }
+  state.topicRecallGate = null;
+  renderApp();
+  document.getElementById('mainViewport')?.scrollTo(0, 0);
+}
+
+function renderTopicRecallGateModalHtml(): string {
+  const gate = state.topicRecallGate;
+  if (!gate) return '';
+  const isUrdu = gate.subjectId === 'urdu';
+  const useEn = useEnglishFor(gate.subjectId);
+  const subSummary = state.subjectsIndex.find((s) => s.id === gate.subjectId);
+  const subLabel = subSummary ? formatSubjectDisplayName(subSummary) : gate.subjectId;
+  const cur = gate.questions[gate.currentIndex];
+  if (!cur) return '';
+
+  const totalSec = cur.timeLimitSec;
+  const pct = Math.max(0, Math.min(100, Math.round((gate.remainingSec / totalSec) * 100)));
+  const urgency = pct <= 20 ? 'danger' : pct <= 40 ? 'warn' : 'ok';
+  const circ = 2 * Math.PI * 22;
+  const dashOffset = circ * (1 - gate.remainingSec / totalSec);
+
+  const qText = resolveMcqQuestion(cur.mcq, useEn);
+  const opts = resolveMcqOptions(cur.mcq, useEn);
+  const expl = resolveMcqExplanation(cur.mcq, useEn);
+  const labels = isUrdu ? ['الف', 'ب', 'ج', 'د'] : ['A', 'B', 'C', 'D'];
+  const answered = gate.selectedOpt !== null || gate.timedOut;
+  const isCorrect = gate.selectedOpt === cur.mcq.correctIndex && !gate.timedOut;
+  const isLastQ = gate.currentIndex >= gate.questions.length - 1;
+
+  return `
+    <div class="recall-gate-backdrop no-print" id="topicRecallBackdrop" role="dialog" aria-modal="true" aria-label="${ui('Active Recall Check', 'एक्टिव-रिकॉल जाँच')}">
+      <div class="recall-gate-modal ${isUrdu ? 'rtl-urdu' : ''}" ${isUrdu ? 'dir="rtl" lang="ur"' : ''}>
+        <div class="recall-gate-head">
+          <div class="recall-gate-head-info">
+            <div class="recall-gate-kicker">⚡ ${ui('Quick Active-Recall Check', 'त्वरित एक्टिव-रिकॉल जाँच')} · ${gate.currentIndex + 1}/${gate.questions.length}</div>
+            <div class="recall-gate-topic">${escMath(gate.topicTitle)}</div>
+            <div class="recall-gate-meta">
+              <span class="recall-level-pill ${cur.level}">${esc(subLabel)} · ${esc(cur.levelLabel)} · ${totalSec}s</span>
+            </div>
+          </div>
+          <div class="recall-ring-wrap" aria-label="${gate.remainingSec} seconds remaining">
+            <svg viewBox="0 0 52 52" class="recall-ring-svg">
+              <circle cx="26" cy="26" r="22" class="recall-ring-bg"></circle>
+              <circle cx="26" cy="26" r="22" class="recall-ring-fg" id="recallTimerRingFg" data-urgency="${urgency}" stroke-dasharray="${circ.toFixed(1)}" stroke-dashoffset="${dashOffset.toFixed(1)}"></circle>
+            </svg>
+            <span class="recall-ring-sec" id="recallTimerSec">${gate.remainingSec}s</span>
+          </div>
+        </div>
+
+        <div class="recall-bar-track">
+          <div class="recall-bar-fill" id="recallTimerBarFill" data-urgency="${urgency}" style="width:${pct}%;"></div>
+        </div>
+
+        <div class="recall-q-text">${escMath(qText)}</div>
+
+        <div class="recall-opts-list">
+          ${opts
+            .map((opt, oi) => {
+              let cls = 'recall-opt-btn';
+              if (answered) {
+                if (oi === cur.mcq.correctIndex) cls += ' correct';
+                else if (oi === gate.selectedOpt) cls += ' wrong';
+              }
+              return `
+                <button type="button" class="${cls}" data-recall-opt="${oi}" ${answered ? 'disabled' : ''}>
+                  <span class="recall-opt-tag">${labels[oi] || oi}</span>
+                  <span class="recall-opt-txt">${escMath(opt)}</span>
+                </button>
+              `;
+            })
+            .join('')}
+        </div>
+
+        ${
+          answered
+            ? `<div class="recall-feedback ${isCorrect ? 'ok' : 'bad'}">
+                <div class="recall-feedback-title">
+                  ${
+                    gate.timedOut
+                      ? `⏱ ${ui("Time's up! Logged to Weak Topics & Mistake Book.", 'समय समाप्त! कमजोर टॉपिक और मिस्टेक बुक में दर्ज किया गया।')}`
+                      : isCorrect
+                        ? `✅ ${ui('Correct! Concept locked in.', 'सही उत्तर! कॉन्सेप्ट पक्का हो गया।')}`
+                        : `✕ ${ui('Needs revision — Logged to Weak Topics & Mistake Book.', 'रिवीज़न आवश्यक — कमजोर टॉपिक और मिस्टेक बुक में दर्ज किया गया।')}`
+                  }
+                </div>
+                ${expl ? `<div class="recall-feedback-expl">${escMath(expl)}</div>` : ''}
+              </div>`
+            : ''
+        }
+
+        <div class="recall-gate-foot">
+          <button type="button" class="recall-skip-link" id="btnRecallSkipToTopic">
+            ${gate.isFinalTopic ? ui('Skip & Finish →', 'छोड़ें और समाप्त करें →') : ui('Skip to Topic →', 'सीधे अगले टॉपिक पर जाएँ →')}
+          </button>
+          ${
+            answered
+              ? `<button type="button" class="btn btn-primary recall-next-btn" id="btnRecallNextStep">
+                  ${
+                    isLastQ
+                      ? gate.isFinalTopic
+                        ? ui('✓ Finish Chapter', '✓ अध्याय पूर्ण करें')
+                        : `${ui('Unlock Next Topic', 'अगला टॉपिक खोलें')} →`
+                      : `${ui('Next Question', 'अगला प्रश्न')} →`
+                  }
+                </button>`
+              : `<button type="button" class="btn btn-sm" id="btnRecallCloseOnly">${ui('Back to Reading', 'पढ़ने लौटें')}</button>`
+          }
+        </div>
+      </div>
+    </div>
+  `;
+}
+
+function buildNotesReaderBarHtml(
+  sub: SubjectFull,
+  topicMeta?: { currentIdx: number; total: number } | null,
+): string {
   const isUrdu = sub.id === 'urdu';
   const useEn = useEnglishFor(sub.id);
   const activeCh = sub.chapters.find((c) => c.id === state.activeChapterId) || sub.chapters[0];
   const activeUnit = sub.units.find((u) => u.id === state.activeUnitId) || sub.units[0];
-  const activeChapterNum = activeCh?.id || state.activeChapterId;
-  const isBookmarked = state.bookmarks.some(
-    (b) => b.subjectId === sub.id && b.chapterId === activeChapterNum,
-  );
-  const isCompleted = isChapterCompleted(sub.id, activeChapterNum);
-  const p = state.print;
-  const pyqsOn = p.includeObjectivePyqs || p.includeShortPyqs || p.includeLongPyqs;
 
   let pickerLabel = '';
   if (state.activeScope === 'book') {
     pickerLabel = isUrdu
-      ? `${sub.nameHindi} · مکمل کتاب (${sub.chapters.length})`
+      ? `${sub.nameHindi} · مکمل کتاب`
       : useEn
-        ? `${sub.nameEnglish} · Full Book (${sub.chapters.length} Ch)`
-        : `${sub.nameHindi} · पूरी पुस्तक (${sub.chapters.length} अध्याय)`;
+        ? `${sub.nameEnglish} · Full Book`
+        : `${sub.nameHindi} · पूरी पुस्तक`;
   } else if (state.activeScope === 'custom' && state.activeSelectedChapterIds.size > 0) {
     pickerLabel = isUrdu
-      ? `${sub.nameHindi} · ${state.activeSelectedChapterIds.size} منتخب اسباق`
+      ? `${sub.nameHindi} · ${state.activeSelectedChapterIds.size} اسباق`
       : useEn
-        ? `${sub.nameEnglish} · ${state.activeSelectedChapterIds.size} Selected Chapters`
-        : `${sub.nameHindi} · ${state.activeSelectedChapterIds.size} चयनित अध्याय`;
+        ? `${sub.nameEnglish} · ${state.activeSelectedChapterIds.size} Chapters`
+        : `${sub.nameHindi} · ${state.activeSelectedChapterIds.size} अध्याय`;
   } else if (state.activeScope === 'unit' && activeUnit) {
     pickerLabel = isUrdu
       ? `${activeUnit.roman}: ${activeUnit.titleHindi}`
@@ -2713,11 +3504,19 @@ function buildNotesReaderBarHtml(sub: SubjectFull): string {
         ? `Unit ${activeUnit.roman}: ${activeUnit.titleEnglish || activeUnit.titleHindi}`
         : `इकाई ${activeUnit.roman}: ${activeUnit.titleHindi}`;
   } else if (activeCh) {
-    pickerLabel = isUrdu
-      ? `سبق ${activeCh.id}. ${activeCh.titleHindi}`
+    const chShort = isUrdu
+      ? activeCh.titleHindi
       : useEn
-        ? `Ch ${activeCh.id}. ${activeCh.titleEnglish || activeCh.titleHindi}`
-        : `अध्याय ${activeCh.id}. ${activeCh.titleHindi}`;
+        ? activeCh.titleEnglish || activeCh.titleHindi
+        : activeCh.titleHindi;
+    pickerLabel =
+      topicMeta && topicMeta.total > 1
+        ? `${ui('Topic', 'टॉपिक')} ${topicMeta.currentIdx + 1}/${topicMeta.total} · ${chShort}`
+        : isUrdu
+          ? `سبق ${activeCh.id}. ${chShort}`
+          : useEn
+            ? `Ch ${activeCh.id}. ${chShort}`
+            : `अध्याय ${activeCh.id}. ${chShort}`;
   }
   const notesTopicBadges = getSelectedTopicBadges(
     state.topicTaxonomy,
@@ -2727,148 +3526,31 @@ function buildNotesReaderBarHtml(sub: SubjectFull): string {
     useEn,
   );
   if (notesTopicBadges.length > 0) {
-    pickerLabel += ` · 🎯 ${notesTopicBadges.length} ${ui('Topics', 'टॉपिक')}`;
+    pickerLabel += ` · 🎯 ${notesTopicBadges.length}`;
   }
 
-  const inlinePrintBarHtml = state.inlinePrintBarOpen
-    ? `
-      <div class="inline-print-bar" id="inlinePrintControlBar">
-        <div class="inline-print-row">
-          <div class="inline-seg-group" aria-label="Font Size">
-            <button type="button" class="inline-seg-btn" id="btnInlineFontMinus">A-</button>
-            <span class="inline-size-val">${p.fontSizePx}px</span>
-            <button type="button" class="inline-seg-btn" id="btnInlineFontPlus">A+</button>
-          </div>
-          <div class="inline-seg-group" aria-label="Font Style">
-            <button type="button" class="inline-seg-btn ${!p.useHandwrittenFont ? 'active' : ''}" data-font-style="clean">${ui('Textbook', 'टेक्स्टबुक')}</button>
-            <button type="button" class="inline-seg-btn ${p.useHandwrittenFont ? 'active' : ''}" data-font-style="kalam">${ui('Kalam', 'कलम')}</button>
-          </div>
-          <div class="inline-seg-group" aria-label="Line Spacing">
-            <button type="button" class="inline-seg-btn ${p.lineHeight <= 1.3 ? 'active' : ''}" data-lh="1.25">${ui('Compact', 'सघन')}</button>
-            <button type="button" class="inline-seg-btn ${p.lineHeight > 1.3 && p.lineHeight < 1.55 ? 'active' : ''}" data-lh="1.4">${ui('Standard', 'सामान्य')}</button>
-            <button type="button" class="inline-seg-btn ${p.lineHeight >= 1.55 ? 'active' : ''}" data-lh="1.6">${ui('Airy', 'खुला')}</button>
-          </div>
-        </div>
-        <div class="inline-print-row">
-          <div class="inline-seg-group" aria-label="PYQ Filter">
-            <button type="button" class="inline-seg-btn ${p.pyqFilterMode === 'all' ? 'active' : ''}" data-pyq-filter="all">${ui('All PYQs', 'सभी PYQ')}</button>
-            <button type="button" class="inline-seg-btn ${p.pyqFilterMode === 'repeated_vvi' ? 'active' : ''}" data-pyq-filter="repeated_vvi">${ui('Repeated VVI', 'दोहराए VVI')}</button>
-            <button type="button" class="inline-seg-btn ${p.pyqFilterMode === 'unique_only' ? 'active' : ''}" data-pyq-filter="unique_only">${ui('Unique', 'अद्वितीय')}</button>
-          </div>
-        </div>
-        <div class="inline-print-row">
-          <button type="button" class="inline-toggle-btn ${p.includeTheory ? 'active' : ''}" data-inline-toggle="theory">${p.includeTheory ? '✓ ' : ''}${ui('Theory', 'थ्योरी')}</button>
-          <button type="button" class="inline-toggle-btn ${p.includeDiagrams ? 'active' : ''}" data-inline-toggle="diagrams">${p.includeDiagrams ? '✓ ' : ''}${ui('Diagrams', 'चित्र')}</button>
-          <button type="button" class="inline-toggle-btn ${p.includeTables ? 'active' : ''}" data-inline-toggle="tables">${p.includeTables ? '✓ ' : ''}${ui('Tables', 'तालिकाएँ')}</button>
-          <button type="button" class="inline-toggle-btn ${p.includeVvi ? 'active' : ''}" data-inline-toggle="vvi">${p.includeVvi ? '✓ ' : ''}VVI</button>
-          <button type="button" class="inline-toggle-btn ${pyqsOn ? 'active' : ''}" data-inline-toggle="pyqs">${pyqsOn ? '✓ ' : ''}PYQs</button>
-          <button type="button" class="inline-toggle-btn ${p.includeExpected2027 ? 'active' : ''}" data-inline-toggle="expected2027">${p.includeExpected2027 ? '✓ ' : ''}2027</button>
-          <button type="button" class="inline-toggle-btn ${p.hideAnswers ? 'active' : ''}" data-inline-toggle="hideAns">${p.hideAnswers ? '✓ ' : ''}${ui('Hide Ans', 'उत्तर छुपाएं')}</button>
-        </div>
-      </div>
-    `
-    : '';
-
   return `
-    <section class="notes-control-strip no-print" aria-label="Notes Reader Controls">
-      <div class="notes-dropdown-row" style="grid-template-columns:auto 1fr auto auto;">
-        <button type="button" class="btn btn-sm" id="btnNotesBackToUnits" title="${ui('Back to Units', 'इकाइयों पर वापस जाएं')}">← ${ui('Units', 'इकाई')}</button>
-        <button type="button" class="picker-trigger ${isUrdu ? 'rtl-urdu' : ''}" id="btnOpenNotesHierarchyPicker" ${isUrdu ? 'dir="rtl" lang="ur"' : ''}>
+    <section class="notes-control-strip notes-reader-minimal-bar no-print" aria-label="Notes Reader Controls">
+      <div class="reader-single-row">
+        <button type="button" class="reader-icon-btn" id="btnNotesBackToUnits" aria-label="${ui('Back to Units', 'इकाइयों पर वापस जाएं')}" title="${ui('Back to Units', 'इकाइयों पर वापस जाएं')}">‹</button>
+        <button type="button" class="reader-topic-pill ${isUrdu ? 'rtl-urdu' : ''}" id="btnOpenNotesHierarchyPicker" ${isUrdu ? 'dir="rtl" lang="ur"' : ''}>
           <span class="picker-trigger-text">${esc(pickerLabel)}</span>
           <span class="picker-trigger-caret">▾</span>
         </button>
-        <button type="button" class="btn btn-sm" id="btnToggleNotesFullScreen" title="${ui('Full-Screen Reading Mode', 'फुल-स्क्रीन रीडिंग मोड')}">⛶ ${ui('Read', 'फुल स्क्रीन')}</button>
-        ${renderSubHeaderQuickActionsHtml()}
+        <button type="button" class="reader-pdf-btn" id="btnQuickDownloadPdf" aria-label="${ui('Download PDF', 'PDF डाउनलोड करें')}" title="${ui('Save A4 PDF', 'A4 PDF सेव करें')}">📥 PDF</button>
       </div>
-
-      <div class="notes-toolbar-4" role="toolbar" aria-label="${ui('Notes Actions', 'नोट्स टूल्स')}">
-        <button type="button" class="utility-btn primary" id="btnQuickDownloadPdf" title="${ui('Direct Silent Save PDF', 'सीधा PDF सेव करें')}">📥 ${ui('PDF', 'PDF')}</button>
-        <button type="button" class="utility-btn" id="btnQuickSharePdf" title="${ui('Share PDF', 'PDF शेयर करें')}">📤 ${ui('Share', 'शेयर')}</button>
-        <button type="button" class="utility-btn ${state.chapterSearchOpen ? 'accent' : ''}" id="btnToggleChapterSearch" title="${ui('In-Chapter Search', 'अध्याय में खोजें')}">🔍 ${ui('Search', 'खोजें')}</button>
-        <button type="button" class="utility-btn ${state.notesToolsDrawerOpen ? 'primary' : 'accent'}" id="btnToggleNotesToolsDrawer" aria-expanded="${state.notesToolsDrawerOpen ? 'true' : 'false'}">🎛️ ${ui('Tools', 'टूल्स')} ${state.notesToolsDrawerOpen ? '▴' : '▾'}</button>
-      </div>
-      ${
-        state.notesToolsDrawerOpen
-          ? `<div class="notes-tools-drawer" role="region" aria-label="${ui('Study & Print Tools', 'अध्ययन व प्रिंट टूल्स')}">
-              <button type="button" class="utility-btn primary" id="btnOpenChapterQuizNotes" title="${ui('Start 10-Question NCERT Chapter MCQ Quiz', '10-प्रश्न NCERT अध्याय MCQ क्विज़ शुरू करें')}">✓ ${ui('10-Q Quiz', '10-Q क्विज़')}</button>
-              <button type="button" class="utility-btn ${state.focusTimer.notesOpen || state.focusTimer.running ? 'primary' : 'accent'}" id="btnToggleNotesFocusTimer" title="${ui('Chapter Focus Countdown Timer & Session Tracker', 'अध्याय फ़ोकस टाइमर और सेशन ट्रैकर')}">${state.focusTimer.running ? `⏱ ${formatFocusClock(state.focusTimer.remainingSec)}` : `⏱ ${ui('Focus Timer', 'फ़ोकस टाइमर')}`}</button>
-              <button type="button" class="utility-btn ${state.notesAudioBarOpen || (state.ttsPlaying && state.ttsActiveSource === 'notes') ? 'primary' : 'accent'}" id="btnToggleNotesAudio" title="${ui('Offline Read-Aloud Audio Player', 'ऑफ़लाइन वॉइस रीडर (सुनें)')}">${state.ttsPlaying && state.ttsActiveSource === 'notes' ? `⏹ ${ui('Stop Audio', 'रोकें')}` : `🔊 ${ui('Listen', 'सुनें')}`}</button>
-              <button type="button" class="utility-btn accent" id="btnOpenFormulaSheetNotes" title="${ui('1-Page Exam-Day Formula & Diagram Pocket Sheet', '1-पेज ऑल-फ़ॉर्मूला पॉकेट शीट')}">📐 ${ui('Formula Sheet', 'फ़ॉर्मूला शीट')}</button>
-              <button type="button" class="utility-btn" id="btnOpenSnapFlashcardNotes" title="${ui('Scan Photo to Personal Flashcard', 'फ़ोटो स्कैन कर पर्सनल फ्लैशकार्ड बनाएं')}">📷 ${ui('Snap Card', 'स्नैप कार्ड')}</button>
-              <button type="button" class="utility-btn ${state.inlinePrintBarOpen ? 'primary' : ''}" id="btnToggleInlinePrint">📖 ${ui('Reading Controls', 'पठन नियंत्रण')} ${state.inlinePrintBarOpen ? '▴' : '▾'}</button>
-              <button type="button" class="utility-btn primary" id="btnNotesPrintStudio">🖨️ ${ui('Print Studio', 'प्रिंट स्टूडियो')}</button>
-              <button type="button" class="utility-btn ${state.notesPrintFriendly ? 'primary' : ''}" id="btnTogglePrintFriendly" aria-pressed="${state.notesPrintFriendly ? 'true' : 'false'}" title="${ui('Clean A4 Print-Friendly View', 'साफ़ A4 प्रिंट-फ्रेंडली व्यू')}">📄 ${ui('Print View', 'प्रिंट व्यू')}</button>
-              <button type="button" class="utility-btn ${isCompleted ? 'completed' : ''}" id="btnToggleChapterComplete" aria-pressed="${isCompleted ? 'true' : 'false'}">${isCompleted ? (isUrdu ? '✓ مکمل' : ui('✓ Complete', '✓ पूर्ण')) : (isUrdu ? '○ مکمل کریں' : ui('✓ Mark Done', '✓ पूर्ण'))}</button>
-              <button type="button" class="utility-btn ${isBookmarked ? 'bookmarked' : ''}" id="btnBookmarkChapter">${isBookmarked ? ui('★ Saved', '★ सहेजा') : ui('☆ Bookmark', '☆ बुकमार्क')}</button>
-              <button type="button" class="utility-btn" data-notes-jump="pyqs">🎯 ${ui('PYQs', 'PYQ')}</button>
-            </div>`
-          : ''
-      }
-      ${
-        state.notesAudioBarOpen
-          ? `<div class="tts-audio-bar" role="region" aria-label="${ui('Offline Revision Notes Audio Player', 'ऑफ़लाइन ऑडियो रीडर')}">
-              <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
-                <button type="button" class="btn btn-primary btn-sm" id="btnNotesTtsPlayStop">
-                  ${state.ttsPlaying && state.ttsActiveSource === 'notes' ? `⏹ ${ui('Stop Reading', 'पढ़ना रोकें')}` : `▶ ${ui('Read Notes Aloud', 'नोट्स सुनें (ऑफ़लाइन)')}`}
-                </button>
-                <span style="font-size:11.2px;font-weight:700;color:var(--brand-dark);">
-                  ${isUrdu ? 'اردو / ہندی آف لائن آڈیو' : ui('Offline Voice · Hindi / English / Urdu', 'ऑफ़लाइन आवाज़ · हिंदी / इंग्लिश / उर्दू')}
-                </span>
-              </div>
-              <div class="tts-speed-group" aria-label="Playback Speed">
-                <span style="font-size:10.8px;font-weight:800;color:var(--muted);margin-right:2px;">${ui('Speed:', 'गति:')}</span>
-                ${[0.85, 1.0, 1.25]
-                  .map(
-                    (spd) =>
-                      `<button type="button" class="tts-speed-btn ${Math.abs(state.settings.ttsSpeechRate - spd) < 0.05 ? 'active' : ''}" data-tts-rate="${spd}">${spd === 1 ? '1.0x' : `${spd}x`}</button>`,
-                  )
-                  .join('')}
-              </div>
-            </div>`
-          : ''
-      }
-      ${
-        state.focusTimer.notesOpen || state.focusTimer.running
-          ? renderChapterFocusBarHtml(
-              sub.id,
-              activeChapterNum || 1,
-              activeCh
-                ? isUrdu
-                  ? `سبق ${activeCh.id}: ${activeCh.titleHindi}`
-                  : useEn
-                    ? `Ch ${activeCh.id}: ${activeCh.titleEnglish || activeCh.titleHindi}`
-                    : `अध्याय ${activeCh.id}: ${activeCh.titleHindi}`
-                : `Ch ${activeChapterNum || 1}`,
-            )
-          : ''
-      }
       ${state.pdfStatusToast ? `<div style="margin-top:6px;padding:6px 10px;border-radius:8px;background:var(--brand-soft);color:var(--brand-dark);font-size:11.6px;font-weight:700;">${esc(state.pdfStatusToast)}</div>` : ''}
-
       ${
         notesTopicBadges.length > 0
           ? `<div class="active-scope-banner" style="margin-top:8px;margin-bottom:0;">
               <div style="min-width:0;flex:1;">
-                <div style="font-size:11.2px;font-weight:800;color:var(--brand-dark);margin-bottom:4px;">🎯 ${ui('Active NCERT Topic / Sub-Topic Filter (Applies to Reading & A4 PDF Export)', 'सक्रिय NCERT टॉपिक / उप-टॉपिक फ़िल्टर (पठन व A4 PDF दोनों पर लागू)')}</div>
+                <div style="font-size:11.2px;font-weight:800;color:var(--brand-dark);margin-bottom:4px;">🎯 ${ui('Active NCERT Topic / Sub-Topic Filter', 'सक्रिय NCERT टॉपिक / उप-टॉपिक फ़िल्टर')}</div>
                 <div class="active-scope-pills">
                   ${notesTopicBadges.slice(0, 8).map((b) => `<span class="scope-chip-pill">${esc(b.label)}</span>`).join('')}
                   ${notesTopicBadges.length > 8 ? `<span class="scope-chip-pill">+${notesTopicBadges.length - 8}</span>` : ''}
                 </div>
               </div>
               <button type="button" class="btn btn-sm" id="btnClearNotesTopicFilter">✕ ${ui('Clear', 'साफ़')}</button>
-            </div>`
-          : ''
-      }
-
-      ${inlinePrintBarHtml}
-
-      ${
-        state.chapterSearchOpen
-          ? `<div class="chapter-search-bar">
-              <input type="text" id="chapterSearchInput" placeholder="${ui('Search inside chapter...', 'अध्याय में खोजें...')}" value="${esc(state.chapterSearchQuery)}" />
-              <span id="chapterSearchCount" style="font-size:11px;color:var(--muted);white-space:nowrap;">${esc(state.chapterSearchMatchLabel)}</span>
-              <button type="button" class="btn btn-sm" id="btnChapterSearchPrev" style="padding:3px 7px;">▲</button>
-              <button type="button" class="btn btn-sm" id="btnChapterSearchNext" style="padding:3px 7px;">▼</button>
-              <button type="button" class="btn btn-sm" id="btnChapterSearchClose" style="padding:3px 7px;">✕</button>
             </div>`
           : ''
       }
@@ -3022,12 +3704,11 @@ function renderEbooksSubpageHtml(subjectId: string): string {
 
   return `
     <div class="portal-wrap notes-units-wrap">
-      <div class="notes-subhdr-sticky">
+      <div class="notes-subhdr-sticky notes-subhdr-clean">
         <button type="button" class="notes-subhdr-back" id="btnEbookSubpageBack" aria-label="${ui('Back to Subjects', 'विषयों पर वापस जाएँ')}" title="${ui('Back to Subjects', 'विषयों पर वापस जाएँ')}">‹</button>
         <div class="notes-subhdr-title-wrap">
           <h1 class="notes-subhdr-title">${esc(subjectTitle)}</h1>
         </div>
-        ${renderSubHeaderQuickActionsHtml()}
       </div>
       <div class="notes-units-subtitle">
         ${esc(mediumText)} · ${chapters.length} ${ui('Chapters', 'अध्याय')}${rationalizedCount > 0 ? ` · +${rationalizedCount} BSEB Archive` : ''}
@@ -3045,9 +3726,9 @@ function renderEbooksSubpageHtml(subjectId: string): string {
                   const downloaded = isOfficialEbookAvailableOffline(ebookId);
                   const downloading = state.downloadingEbookIds.has(ebookId);
                   return `
-                    <div class="ebook-chapter-row">
+                    <div class="ebook-chapter-row" data-sub-id="${esc(subjectId)}">
                       <div class="ebook-chapter-info">
-                        <div class="ebook-chapter-name">${ui(`Ch ${ch.ch}`, `अध्याय ${ch.ch}`)}. ${esc(chTitle)}</div>
+                        <div class="ebook-chapter-name">${renderSubjectIndicatorBadgeHtml(subjectId, useEnTitle)} <span>${ui(`Ch ${ch.ch}`, `अध्याय ${ch.ch}`)}. ${esc(chTitle)}</span></div>
                         ${
                           ch.bsebRationalized
                             ? `<span class="ebook-rationalized-tag">${ui('BSEB Official Archive · NCERT Deleted Chapter', 'BSEB आधिकारिक अभिलेख · NCERT से हटाया अध्याय')}</span>`
@@ -3188,23 +3869,21 @@ function renderNotesTabHtml(): string {
 
     return `
       <div class="portal-wrap notes-units-wrap">
-        <div class="notes-subhdr-sticky">
+        <div class="notes-subhdr-sticky notes-subhdr-with-pills">
           <button type="button" class="notes-subhdr-back" id="btnNotesBackToSubjects" aria-label="${ui('Back to Subjects', 'विषयों पर वापस जाएँ')}" title="${ui('Back to Subjects', 'विषयों पर वापस जाएँ')}">‹</button>
           <div class="notes-subhdr-title-wrap">
             <h1 class="notes-subhdr-title">${esc(subTitle)}</h1>
           </div>
-          ${renderSubHeaderQuickActionsHtml()}
-        </div>
-
-        <div class="notes-action-bar-2col">
-          <button type="button" class="notes-action-tile" id="btnOpenNotesHierarchyPicker">
-            <span aria-hidden="true">☑</span>
-            <span>${ui('Multi-Topic / Chapter', 'मल्टी-टॉपिक / अध्याय')}</span>
-          </button>
-          <button type="button" class="notes-action-tile primary" id="btnNotesOpenFullBook">
-            <span aria-hidden="true">📚</span>
-            <span>${ui('Full Book', 'पूरी पुस्तक')}</span>
-          </button>
+          <div class="notes-subhdr-actions">
+            <button type="button" class="notes-hdr-pill" id="btnOpenNotesHierarchyPicker" title="${ui('Select multiple chapters or NCERT topics to study', 'एकाधिक अध्याय या NCERT टॉपिक चुनें')}">
+              <span aria-hidden="true">🎯</span>
+              <span>${ui('Custom Study', 'कस्टम अध्ययन')}</span>
+            </button>
+            <button type="button" class="notes-hdr-pill primary" id="btnOpenNotesPdfBuilder" title="${ui('Build custom A4 PDF with selected sections', 'चुने हुए भागों के साथ कस्टम A4 PDF बनाएँ')}">
+              <span aria-hidden="true">📄</span>
+              <span>${ui('PDF Builder', 'PDF स्टूडियो')}</span>
+            </button>
+          </div>
         </div>
 
         <div class="notes-units-subtitle">
@@ -3255,7 +3934,7 @@ function renderNotesTabHtml(): string {
                                   ? `⚡ ${ui('10-Q Quiz', '10-Q क्विज़')} · ${bestRec.bestScore}/${bestRec.total}`
                                   : `⚡ ${ui('10-Q Quiz', '10-Q क्विज़')}`;
                                 return `
-                                  <div class="unit-ch-card ${chDone ? 'completed' : ''}">
+                                  <div class="unit-ch-card ${chDone ? 'completed' : ''}" data-sub-id="${esc(subSummary.id)}">
                                     <button type="button" class="unit-ch-card-top" data-open-notes-chapter="${ch.id}" data-open-notes-chapter-unit="${esc(u.id)}">
                                       <span class="unit-ch-card-title">${chDone ? '<span class="ch-check-icon" aria-hidden="true">✓</span> ' : ''}${esc(chLabel)}</span>
                                       ${
@@ -3268,7 +3947,10 @@ function renderNotesTabHtml(): string {
                                       }
                                     </button>
                                     <div class="unit-ch-card-bottom">
-                                      <span class="unit-ch-marks-pill">${esc(marksPillText)}</span>
+                                      <div class="unit-ch-meta-group">
+                                        ${renderSubjectIndicatorBadgeHtml(subSummary.id, useEn)}
+                                        <span class="unit-ch-marks-meta">${esc(marksPillText)}</span>
+                                      </div>
                                       <div class="unit-ch-card-actions">
                                         <button type="button" class="unit-ch-quiz-btn" data-start-chapter-quiz-sub="${esc(subSummary.id)}" data-start-chapter-quiz-ch="${ch.id}" title="${ui('Take 10-Question NCERT Chapter MCQ Quiz', '10-प्रश्न NCERT अध्याय MCQ क्विज़ दें')}">${esc(quizBtnLabel)}</button>
                                         <button type="button" class="unit-ch-read-btn" data-open-notes-chapter="${ch.id}" data-open-notes-chapter-unit="${esc(u.id)}">📖 ${ui('Read →', 'पढ़ें →')}</button>
@@ -3291,7 +3973,7 @@ function renderNotesTabHtml(): string {
     `;
   }
 
-  // LEVEL 3: ACTIVE DOCUMENT READER (Print & Full-Screen controls revealed only here!)
+  // LEVEL 3: DISTRACTION-FREE TOPIC-BY-TOPIC PROGRESSIVE READER (with Full Chapter Scroll Toggle)
   const sub = state.subjectCache.get(state.activeSubjectId);
   if (!sub) return `<div class="portal-wrap"><div class="panel-card">${ui('Loading subject notes...', 'अध्याय नोट्स लोड हो रहे हैं...')}</div></div>`;
 
@@ -3300,17 +3982,28 @@ function renderNotesTabHtml(): string {
   const chapters = getSelectedChapters(sub);
   const p = state.print;
   const effCols = p.columnCount === 3 && p.orientation === 'landscape' ? 3 : p.columnCount >= 2 ? 2 : 1;
+  const canProgressiveTopics =
+    chapters.length >= 1 && !state.notesPrintFriendly && !state.chapterSearchOpen;
+  const singleTopics = canProgressiveTopics ? extractCombinedStudyTopics(chapters, isUrdu, useEn) : [];
+  const topicModeActive = Boolean(canProgressiveTopics && state.notesTopicMode && singleTopics.length > 1);
+  const safeTopicIdx = singleTopics.length > 0 ? Math.max(0, Math.min(state.notesActiveTopicIdx, singleTopics.length - 1)) : 0;
+  if (state.notesActiveTopicIdx !== safeTopicIdx) state.notesActiveTopicIdx = safeTopicIdx;
+  const activeTopicChapter =
+    chapters.find((c) => c.id === singleTopics[safeTopicIdx]?.chapterId) || chapters[0] || null;
+
   const sheetClasses = [
     'a4-sheet',
+    topicModeActive ? 'topic-progressive-sheet' : '',
     isUrdu ? 'rtl-urdu' : '',
     !isUrdu && p.useHandwrittenFont ? 'handwritten-kalam' : '',
     p.orientation === 'landscape' ? 'orient-landscape' : 'orient-portrait',
-    effCols === 3 ? 'cols-3' : effCols === 2 ? 'cols-2' : '',
+    !topicModeActive && effCols === 3 ? 'cols-3' : !topicModeActive && effCols === 2 ? 'cols-2' : '',
     p.inkMode === 'eco' ? 'eco-color-mode' : p.inkMode === 'bw' ? 'bw-mode' : '',
     p.hideAnswers ? 'hide-answers' : '',
     !p.includeTheory ? 'hide-theory' : '',
     !p.includeDiagrams ? 'hide-diagrams' : '',
     !p.includeTables ? 'hide-tables' : '',
+    !p.includeSolvedExamples ? 'hide-solved-examples' : '',
     !p.includeVvi ? 'hide-vvi' : '',
     !p.includeExpected2027 ? 'hide-expected2027' : '',
     !p.includePageHeader ? 'hide-page-header' : '',
@@ -3321,45 +4014,145 @@ function renderNotesTabHtml(): string {
   const effectiveLh = isUrdu ? Math.max(1.92, p.lineHeight) : p.lineHeight;
   const sheetStyle = `--notes-font:${p.fontSizePx}px;--notes-lh:${effectiveLh};--notes-pad:${p.marginMm}mm;`;
 
-  const sheetsHtml = chapters
-    .map((ch) => {
-      const notesHtml = buildStructuredNotesHtml(ch, isUrdu, useEn);
-      const pyqHtml = buildChapterPyqFlowHtml(ch, isUrdu, useEn);
-      const exp2027Html = buildExpected2027Html(ch, isUrdu, useEn);
-      const unitLbl = useEn && ch.unitLabelEn ? ch.unitLabelEn : ch.unitLabel || '';
-      const headingText = isUrdu
-        ? `سبق ${ch.id}: ${esc(ch.titleHindi)}`
-        : useEn
-          ? `Chapter ${ch.id}: ${esc(ch.titleEnglish || ch.titleHindi)}`
-          : `अध्याय ${ch.id}: ${esc(ch.titleHindi)}`;
-      const subHeading = useEn ? ch.titleHindi : ch.titleEnglish;
-      const chDone = isChapterCompleted(sub.id, ch.id);
-      return `
-        <article class="${sheetClasses}" ${isUrdu ? 'dir="rtl" lang="ur"' : ''} style="${sheetStyle}">
-          <header class="ch-banner">
-            <div class="ch-banner-top">
-              <span>${useEn ? esc(sub.nameEnglish) : `${esc(sub.nameHindi)} (${esc(sub.nameEnglish)})`} · ${esc(unitLbl)}</span>
-              <span>BSEB Class 12${useEn ? ' (English Medium)' : ''} · ${esc(ch.bsebMarksRange || sub.totalMarksLabel)}</span>
-            </div>
-            <div class="ch-banner-head-row">
-              <div style="min-width:0;flex:1;">
-                <h1>${headingText}</h1>
-                <div class="ch-banner-en">${esc(subHeading)}</div>
-              </div>
-              <button type="button" class="ch-banner-complete-btn no-print ${chDone ? 'completed' : ''}" data-toggle-ch-complete-sub="${esc(sub.id)}" data-toggle-ch-complete-ch="${ch.id}" aria-pressed="${chDone ? 'true' : 'false'}">
-                ${chDone ? (isUrdu ? '✓ مکمل' : ui('✓ Complete', '✓ पूर्ण')) : (isUrdu ? '○ مکمل کریں' : ui('○ Mark Complete', '○ पूर्ण करें'))}
-              </button>
-            </div>
-          </header>
-          <div class="notes-body-source">
-            ${notesHtml}
-            ${pyqHtml}
-            ${exp2027Html}
+  let sheetsHtml = '';
+  if (topicModeActive && activeTopicChapter) {
+    const singleCh = activeTopicChapter;
+    const activeTopic = singleTopics[safeTopicIdx];
+    const unitLbl = useEn && singleCh.unitLabelEn ? singleCh.unitLabelEn : singleCh.unitLabel || '';
+    const headingText = isUrdu
+      ? `سبق ${singleCh.id}: ${esc(singleCh.titleHindi)}`
+      : useEn
+        ? `Chapter ${singleCh.id}: ${esc(singleCh.titleEnglish || singleCh.titleHindi)}`
+        : `अध्याय ${singleCh.id}: ${esc(singleCh.titleHindi)}`;
+    const chDone = isChapterCompleted(sub.id, singleCh.id);
+    const pctDone = Math.round(((safeTopicIdx + 1) / singleTopics.length) * 100);
+    const isFinalTopic = safeTopicIdx >= singleTopics.length - 1;
+    const isCurrentPassed = state.notesPassedTopicKeys.has(`${sub.id}:${singleCh.id}:${safeTopicIdx}`);
+
+    sheetsHtml = `
+      <div class="topic-stepper-card no-print">
+        <div class="topic-stepper-top">
+          <div class="topic-stepper-label">
+            <span class="topic-step-count">${ui('Topic', 'टॉपिक')} ${safeTopicIdx + 1} ${ui('of', 'में से')} ${singleTopics.length}</span>
+            <span class="topic-step-pct">${pctDone}%</span>
           </div>
-        </article>
-      `;
-    })
-    .join('');
+          <button type="button" class="topic-mode-toggle-btn" id="btnToggleTopicReaderMode">
+            📄 ${chapters.length > 1 ? ui('Full Scroll View', 'पूर्ण स्क्रॉल दृश्य') : ui('Full Chapter Scroll', 'पूरा अध्याय स्क्रॉल')}
+          </button>
+        </div>
+        <div class="topic-progress-track">
+          <div class="topic-progress-fill" style="width:${pctDone}%;"></div>
+        </div>
+        <div class="topic-pills-rail" role="tablist" aria-label="${ui('Chapter Topics', 'अध्याय के टॉपिक')}">
+          ${singleTopics
+            .map((t, idx) => {
+              const passed = state.notesPassedTopicKeys.has(`${sub.id}:${singleCh.id}:${idx}`);
+              const shortT = t.title.slice(0, 30);
+              return `
+                <button type="button" class="topic-pill-btn ${idx === safeTopicIdx ? 'active' : ''} ${passed ? 'passed' : ''}" data-select-topic-idx="${idx}" title="${esc(t.title)}">
+                  <span>${passed ? '✓' : idx + 1}</span>
+                  <span class="topic-pill-txt">${esc(shortT)}${t.title.length > 30 ? '…' : ''}</span>
+                </button>
+              `;
+            })
+            .join('')}
+        </div>
+      </div>
+
+      <article class="${sheetClasses}" ${isUrdu ? 'dir="rtl" lang="ur"' : ''} style="${sheetStyle}">
+        ${
+          safeTopicIdx === 0
+            ? `<header class="ch-banner">
+                <div class="ch-banner-top">
+                  <span>${useEn ? esc(sub.nameEnglish) : `${esc(sub.nameHindi)} (${esc(sub.nameEnglish)})`} · ${esc(unitLbl)}</span>
+                  <span>BSEB Class 12 · ${esc(singleCh.bsebMarksRange || sub.totalMarksLabel)}</span>
+                </div>
+                <div class="ch-banner-head-row">
+                  <div style="min-width:0;flex:1;">
+                    <h1>${headingText}</h1>
+                  </div>
+                  <button type="button" class="ch-banner-complete-btn no-print ${chDone ? 'completed' : ''}" data-toggle-ch-complete-sub="${esc(sub.id)}" data-toggle-ch-complete-ch="${singleCh.id}" aria-pressed="${chDone ? 'true' : 'false'}">
+                    ${chDone ? (isUrdu ? '✓ مکمل' : ui('✓ Complete', '✓ पूर्ण')) : (isUrdu ? '○ مکمل کریں' : ui('○ Mark Complete', '○ पूर्ण करें'))}
+                  </button>
+                </div>
+              </header>`
+            : ''
+        }
+        <div class="notes-body-source topic-focused-body">
+          ${activeTopic.html}
+        </div>
+      </article>
+
+      <div class="topic-bottom-nav no-print">
+        ${
+          safeTopicIdx > 0
+            ? `<button type="button" class="topic-nav-prev" id="btnPrevTopicStep">← ${ui('Previous', 'पिछला')}</button>`
+            : `<span class="topic-nav-hint">⚡ ${ui('Timed Active-Recall unlocks next topic', 'अगले टॉपिक से पहले त्वरित रिकॉल जाँच')}</span>`
+        }
+        <button type="button" class="topic-nav-next" id="btnNextTopicRecallGate">
+          ${
+            isFinalTopic
+              ? isCurrentPassed
+                ? `✓ ${ui('Chapter Completed', 'अध्याय पूर्ण हुआ')}`
+                : `⚡ ${ui('Recall Check & Complete', 'रिकॉल जाँच व पूर्ण करें')} →`
+              : isCurrentPassed
+                ? `${ui('Next Topic', 'अगला टॉपिक')} →`
+                : `⚡ ${ui('Next Topic', 'अगला टॉपिक')} →`
+          }
+        </button>
+      </div>
+    `;
+  } else {
+    const topicToggleBanner =
+      canProgressiveTopics && singleTopics.length > 1
+        ? `<div class="topic-fullscroll-bar no-print">
+             <span>📄 ${chapters.length > 1 ? ui('Full Scroll View', 'पूर्ण स्क्रॉल दृश्य') : ui('Full Chapter Scroll Mode', 'पूरा अध्याय स्क्रॉल मोड')} (${singleTopics.length} ${ui('Topics', 'टॉपिक')})</span>
+             <button type="button" class="topic-mode-toggle-btn active" id="btnToggleTopicReaderMode">📑 ${ui('Topic-by-Topic Mode', 'टॉपिक-दर-टॉपिक मोड')}</button>
+           </div>`
+        : '';
+
+    sheetsHtml =
+      topicToggleBanner +
+      chapters
+        .map((ch) => {
+          const notesHtml = buildStructuredNotesHtml(ch, isUrdu, useEn);
+          const pyqHtml = buildChapterPyqFlowHtml(ch, isUrdu, useEn);
+          const exp2027Html = buildExpected2027Html(ch, isUrdu, useEn);
+          const unitLbl = useEn && ch.unitLabelEn ? ch.unitLabelEn : ch.unitLabel || '';
+          const headingText = isUrdu
+            ? `سبق ${ch.id}: ${esc(ch.titleHindi)}`
+            : useEn
+              ? `Chapter ${ch.id}: ${esc(ch.titleEnglish || ch.titleHindi)}`
+              : `अध्याय ${ch.id}: ${esc(ch.titleHindi)}`;
+          const subHeading = useEn ? ch.titleHindi : ch.titleEnglish;
+          const chDone = isChapterCompleted(sub.id, ch.id);
+          return `
+            <article class="${sheetClasses}" ${isUrdu ? 'dir="rtl" lang="ur"' : ''} style="${sheetStyle}">
+              <header class="ch-banner">
+                <div class="ch-banner-top">
+                  <span>${useEn ? esc(sub.nameEnglish) : `${esc(sub.nameHindi)} (${esc(sub.nameEnglish)})`} · ${esc(unitLbl)}</span>
+                  <span>BSEB Class 12${useEn ? ' (English Medium)' : ''} · ${esc(ch.bsebMarksRange || sub.totalMarksLabel)}</span>
+                </div>
+                <div class="ch-banner-head-row">
+                  <div style="min-width:0;flex:1;">
+                    <h1>${headingText}</h1>
+                    <div class="ch-banner-en">${esc(subHeading)}</div>
+                  </div>
+                  <button type="button" class="ch-banner-complete-btn no-print ${chDone ? 'completed' : ''}" data-toggle-ch-complete-sub="${esc(sub.id)}" data-toggle-ch-complete-ch="${ch.id}" aria-pressed="${chDone ? 'true' : 'false'}">
+                    ${chDone ? (isUrdu ? '✓ مکمل' : ui('✓ Complete', '✓ पूर्ण')) : (isUrdu ? '○ مکمل کریں' : ui('○ Mark Complete', '○ पूर्ण करें'))}
+                  </button>
+                </div>
+              </header>
+              <div class="notes-body-source">
+                ${notesHtml}
+                ${pyqHtml}
+                ${exp2027Html}
+              </div>
+            </article>
+          `;
+        })
+        .join('');
+  }
 
   const activeReadCh = sub.chapters.find((c) => c.id === state.activeChapterId) || sub.chapters[0];
   if (activeReadCh && !isChapterCompleted(sub.id, activeReadCh.id)) {
@@ -3369,7 +4162,10 @@ function renderNotesTabHtml(): string {
     recordInProgressNote(sub.id, activeReadCh.id, formatSubjectDisplayName(sub), chLabel);
   }
 
-  const controlStripHtml = buildNotesReaderBarHtml(sub);
+  const controlStripHtml = buildNotesReaderBarHtml(
+    sub,
+    topicModeActive ? { currentIdx: safeTopicIdx, total: singleTopics.length } : null,
+  );
   const printFriendlyBar = state.notesPrintFriendly
     ? `<div class="print-friendly-floatbar no-print" role="toolbar" aria-label="${ui('Print-Friendly Controls', 'प्रिंट-फ्रेंडली नियंत्रण')}">
          <span class="pf-bar-label">📄 ${ui('A4 Print-Friendly Layout', 'A4 प्रिंट-फ्रेंडली लेआउट')}</span>
@@ -5106,10 +5902,10 @@ function renderRevisionTabHtml(): string {
                        .slice(0, 3)
                        .map((m) => {
                          const opts = resolveMcqOptions(m, useEnQr);
-                         return `<li><strong>${esc(resolveMcqQuestion(m, useEnQr))}</strong> → ${esc(opts[m.correctIndex] || '')}</li>`;
+                         return `<li><strong>${escMath(resolveMcqQuestion(m, useEnQr))}</strong> → ${escMath(opts[m.correctIndex] || '')}</li>`;
                        })
                        .join('')}
-                     ${expShorts.slice(0, 2).map((s) => `<li><strong>2M:</strong> ${esc(resolveSubjQuestion(s, useEnQr))}</li>`).join('')}
+                     ${expShorts.slice(0, 2).map((s) => `<li><strong>2M:</strong> ${escMath(resolveSubjQuestion(s, useEnQr))}</li>`).join('')}
                    </ul>`
                 : ''
             }
@@ -6010,9 +6806,9 @@ function renderDashboardTabHtml(): string {
   activeMidwayNotes.slice(0, 3).forEach((it) => {
     const isUrNote = it.subjectId === 'urdu';
     continueItemsHtml.push(`
-      <div class="continue-study-item">
+      <div class="continue-study-item" data-sub-id="${esc(it.subjectId)}">
         <div ${isUrNote ? 'class="rtl-urdu" dir="rtl" lang="ur" style="min-width:0;flex:1;"' : 'style="min-width:0;flex:1;"'}>
-          <div class="continue-study-badge">📖 ${ui('Reading in Progress', 'अधूरा अध्याय पठन')}</div>
+          <div class="continue-study-badge">${renderSubjectIndicatorBadgeHtml(it.subjectId, useEnglishFor(it.subjectId))} <span>${ui('Reading in Progress', 'अधूरा अध्याय पठन')}</span></div>
           <div style="font-weight:800;font-size:12.8px;color:var(--ink);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${isUrNote ? `${esc(it.subjectName)} · سبق ${it.chapterId}: ${esc(it.chapterTitle)}` : `${esc(it.subjectName)} · Ch ${it.chapterId}: ${esc(it.chapterTitle)}`}</div>
         </div>
         <div style="display:flex;gap:6px;flex-shrink:0;">
@@ -6027,9 +6823,9 @@ function renderDashboardTabHtml(): string {
     const revSub = subs.find((s) => s.id === activeMidwayRev.subjectId);
     const revSubLbl = revSub ? formatSubjectDisplayName(revSub) : activeMidwayRev.subjectId;
     continueItemsHtml.push(`
-      <div class="continue-study-item">
+      <div class="continue-study-item" data-sub-id="${esc(activeMidwayRev.subjectId)}">
         <div style="min-width:0;flex:1;">
-          <div class="continue-study-badge">⚡ ${ui('Unfinished Revision', 'अधूरा रिवीज़न')}</div>
+          <div class="continue-study-badge">${renderSubjectIndicatorBadgeHtml(activeMidwayRev.subjectId, useEnglishFor(activeMidwayRev.subjectId))} <span>${ui('Unfinished Revision', 'अधूरा रिवीज़न')}</span></div>
           <div style="font-weight:800;font-size:12.8px;color:var(--ink);">${esc(revSubLbl)} · Ch ${activeMidwayRev.chapterId}</div>
           <div style="font-size:11px;color:var(--muted);margin-top:2px;">${ui('Card', 'कार्ड')} ${activeMidwayRev.currentIdx + 1} / ${activeMidwayRev.total}</div>
         </div>
@@ -6680,15 +7476,15 @@ function printTestSessionAsA4Paper(session: ActiveTestSession): void {
       const optsAlt = showBoth ? (enPrimary && optsEn ? optsHi : optsEn) : null;
       return `
       <div style="padding:4px 0;border-bottom:0.5px dotted #CBD5E1;break-inside:avoid;">
-        <div style="font-weight:700;">${isUrdu ? `سوال ${i + 1}. ` : `Q${i + 1}. `}${esc(qMain)} ${
+        <div style="font-weight:700;">${isUrdu ? `سوال ${i + 1}. ` : `Q${i + 1}. `}${escMath(qMain)} ${
           m.year ? `<span style="font-size:0.84em;color:#475569;direction:ltr;unicode-bidi:embed;">[${esc(m.year)}]</span>` : ''
         }</div>
-        ${qAlt && qAlt !== qMain ? `<div style="font-size:0.92em;color:#334155;margin-top:1px;">${esc(qAlt)}</div>` : ''}
+        ${qAlt && qAlt !== qMain ? `<div style="font-size:0.92em;color:#334155;margin-top:1px;">${escMath(qAlt)}</div>` : ''}
         <div style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:2px 8px;margin-top:3px;font-weight:600;">
           ${optsMain
             .map(
               (o, oi) =>
-                `<div><strong>(${labels[oi] || oi})</strong> ${esc(o)}${optsAlt && optsAlt[oi] && optsAlt[oi] !== o ? ` <span style="color:#475569;font-weight:400;">/ ${esc(optsAlt[oi])}</span>` : ''}</div>`,
+                `<div><strong>(${labels[oi] || oi})</strong> ${escMath(o)}${optsAlt && optsAlt[oi] && optsAlt[oi] !== o ? ` <span style="color:#475569;font-weight:400;">/ ${escMath(optsAlt[oi])}</span>` : ''}</div>`,
             )
             .join('')}
         </div>
@@ -6703,8 +7499,8 @@ function printTestSessionAsA4Paper(session: ActiveTestSession): void {
       const qMain = showBoth ? (enPrimary && qEn ? qEn : qHi) : resolveSubjQuestion(s, useEn);
       const qAlt = showBoth ? (enPrimary && qEn ? qHi : qEn) : '';
       return `<div style="padding:5px 0;border-bottom:0.5px dotted #CBD5E1;break-inside:avoid;">
-        <div style="font-weight:700;">${isUrdu ? `مختصر ${i + 1}. ` : `S${i + 1}. `}${esc(qMain)} <span style="font-size:0.86em;color:#475569;">[2 Marks]</span></div>
-        ${qAlt && qAlt !== qMain ? `<div style="font-size:0.92em;color:#334155;margin-top:1px;">${esc(qAlt)}</div>` : ''}
+        <div style="font-weight:700;">${isUrdu ? `مختصر ${i + 1}. ` : `S${i + 1}. `}${escMath(qMain)} <span style="font-size:0.86em;color:#475569;">[2 Marks]</span></div>
+        ${qAlt && qAlt !== qMain ? `<div style="font-size:0.92em;color:#334155;margin-top:1px;">${escMath(qAlt)}</div>` : ''}
       </div>`;
     })
     .join('');
@@ -7550,9 +8346,10 @@ function renderTestsTabHtml(): string {
                                 ? `سبق ${ch.id}: ${ch.titleHindi}`
                                 : `Ch ${ch.id}: ${useEn && ch.titleEnglish ? ch.titleEnglish : ch.titleHindi}`;
                               return `
-                                <label class="ch-check-item">
+                                <label class="ch-check-item" data-sub-id="${esc(sub.id)}">
                                   <span class="ch-check-main">
                                     <input type="checkbox" class="hub-ch-check" value="${ch.id}" ${checked ? 'checked' : ''} />
+                                    ${renderSubjectIndicatorBadgeHtml(sub.id, useEn)}
                                     <span><strong>${esc(chName)}</strong> <span style="color:var(--muted);font-size:11.2px;">· ${esc(ch.bsebMarksRange)}</span></span>
                                   </span>
                                   ${chProg ? `<span class="ch-done-tag ${chTagCls}">✓ ${chProg.pct}%</span>` : ''}
@@ -8571,63 +9368,154 @@ function renderSettingsModalHtml(): string {
 function renderPrintStudioModalHtml(): string {
   const p = state.print;
   const isLand = p.orientation === 'landscape';
+  const subs = getVisibleSubjects();
+  const subSummary = subs.find((s) => s.id === state.activeSubjectId) || subs[0];
+  const isUrdu = subSummary?.id === 'urdu';
+  const useEn = subSummary ? useEnglishFor(subSummary.id) : false;
+  const subLabel = subSummary
+    ? isUrdu
+      ? subSummary.nameHindi
+      : useEn
+        ? subSummary.nameEnglish
+        : subSummary.nameHindi
+    : ui('Subject', 'विषय');
 
-  // Compact A4 Print & PDF Export Studio (Reading controls live separately in 📖 Reading Controls bar!)
+  const scopeMode = state.pdfBuilderScope || 'book';
+  const checkedUnits = state.pdfBuilderUnitIds;
+  const totalBookCh = subSummary?.chapterSummaries.length || 0;
+  const boardVviChecked = Boolean(p.includeVvi || p.includeShortPyqs || p.includeLongPyqs);
+  const mcqsChecked = Boolean(p.includeObjectivePyqs);
+  const includeAnswerKeyAtEnd = !p.hideAnswers;
+
+  // Calculate custom chapter/topic summary
+  const customChCount =
+    state.activeSelectedChapterIds.size > 0
+      ? state.activeSelectedChapterIds.size
+      : state.activeScope === 'single'
+        ? 1
+        : totalBookCh;
+  const customTopicCount = state.activeSelectedTopicIds.size;
+
+  const unitsChecklistHtml =
+    scopeMode === 'units' && subSummary
+      ? `<div class="pdf-unit-checklist">
+           ${subSummary.units
+             .map((u) => {
+               const checked = checkedUnits.has(u.id);
+               const uTitle = isUrdu
+                 ? `${u.roman}: ${u.titleHindi}`
+                 : useEn
+                   ? `Unit ${u.roman}: ${u.titleEnglish || u.titleHindi}`
+                   : `इकाई ${u.roman}: ${u.titleHindi}`;
+               return `
+                 <label class="pdf-unit-item ${checked ? 'checked' : ''}">
+                   <input type="checkbox" data-pdf-unit-check="${esc(u.id)}" ${checked ? 'checked' : ''} />
+                   <span class="pdf-unit-item-title">${esc(uTitle)}</span>
+                   <span class="pdf-unit-item-meta">${u.chapterIds.length} ${ui('Ch', 'अध्याय')}</span>
+                 </label>
+               `;
+             })
+             .join('')}
+         </div>`
+      : '';
+
+  const customPickerRowHtml =
+    scopeMode === 'custom'
+      ? `<div class="pdf-custom-scope-card">
+           <div class="pdf-custom-scope-info">
+             <strong>${customChCount} ${ui('Chapters', 'अध्याय')}${customTopicCount > 0 ? ` · ${customTopicCount} ${ui('Topics', 'टॉपिक')}` : ''}</strong>
+             <span>${ui('Strictly locked to', 'केवल चयनित विषय:')} ${esc(subLabel)}</span>
+           </div>
+           <button type="button" class="btn btn-sm" id="btnPdfPickCustomTopics">✏️ ${ui('Select Chapters / Topics', 'अध्याय / टॉपिक चुनें')}</button>
+         </div>`
+      : '';
+
   return `
     <div class="modal-backdrop ${state.printModalOpen ? 'open' : ''}" id="printModalBackdrop">
-      <div class="print-modal" role="dialog" aria-label="${ui('Print & A4 PDF Studio', 'प्रिंट एवं A4 PDF स्टूडियो')}">
-        <div class="print-modal-topbar">
-          <div style="display:flex;align-items:center;justify-content:space-between;width:100%;gap:8px;">
-            <div class="modal-title">🖨️ ${ui('Print & A4 PDF Studio', 'प्रिंट एवं A4 PDF स्टूडियो')}</div>
-            <button type="button" class="modal-close" id="btnClosePrintModal">✕</button>
+      <div class="print-modal pdf-builder-drawer" role="dialog" aria-label="${ui('Custom A4 PDF Builder', 'कस्टम A4 PDF स्टूडियो')}">
+        <div class="pdf-builder-header">
+          <div class="pdf-builder-title-wrap">
+            <div class="modal-title">📄 ${ui('Custom A4 PDF Builder', 'कस्टम A4 PDF स्टूडियो')}</div>
+            <div class="pdf-builder-sub-row">
+              ${subSummary ? renderSubjectIndicatorBadgeHtml(subSummary.id, useEn) : ''}
+              <span>${esc(subLabel)} · ${totalBookCh} ${ui('Chapters', 'अध्याय')}</span>
+            </div>
           </div>
-          <div class="print-topbar-actions" style="width:100%;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px;">
-            <button type="button" class="btn btn-primary btn-sm" id="btnModalExportPdf">📥 ${ui('Download A4 PDF', 'A4 PDF डाउनलोड')}</button>
-            <button type="button" class="btn btn-ok btn-sm" id="btnModalSharePdf">📤 ${ui('Share Notes PDF', 'नोट्स PDF शेयर')}</button>
-            <button type="button" class="btn btn-sm" style="grid-column:1/-1;" id="btnModalSystemPrint">🖨️ ${ui('System Print', 'सिस्टम प्रिंट')}</button>
+          <button type="button" class="modal-close" id="btnClosePrintModal" aria-label="${ui('Close', 'बंद करें')}">✕</button>
+        </div>
+
+        <div class="pdf-builder-scroll">
+          <div class="studio-group">
+            <div class="studio-lbl"><span>1. ${ui('Content Scope', 'सामग्री का दायरा')}</span></div>
+            <div class="pdf-scope-pills">
+              <button type="button" class="opt-chip-btn ${scopeMode === 'book' ? 'active' : ''}" data-pdf-scope="book">📚 ${ui('Full Subject Book', 'पूरी पुस्तक')}</button>
+              <button type="button" class="opt-chip-btn ${scopeMode === 'units' ? 'active' : ''}" data-pdf-scope="units">📑 ${ui('Specific Unit(s)', 'चुनी इकाई')}</button>
+              <button type="button" class="opt-chip-btn ${scopeMode === 'custom' ? 'active' : ''}" data-pdf-scope="custom">🎯 ${ui('Selected Chapters / Topics', 'चुने अध्याय / टॉपिक')}</button>
+            </div>
+            ${unitsChecklistHtml}
+            ${customPickerRowHtml}
+          </div>
+
+          <div class="studio-group">
+            <div class="studio-lbl"><span>2. ${ui('Required Sections Checklist', 'PDF में शामिल करने वाले भाग')}</span></div>
+            <div class="pdf-section-checklist">
+              <label class="pdf-check-card ${p.includeTheory ? 'checked' : ''}">
+                <input type="checkbox" id="chkPdfTheory" ${p.includeTheory ? 'checked' : ''} />
+                <span class="pdf-check-text">${ui('NCERT Core Theory & Definitions', 'NCERT मुख्य थ्योरी व परिभाषाएँ')}</span>
+              </label>
+              <label class="pdf-check-card ${p.includeTables ? 'checked' : ''}">
+                <input type="checkbox" id="chkPdfTables" ${p.includeTables ? 'checked' : ''} />
+                <span class="pdf-check-text">${ui('Key Formulas, Laws & Summary Tables', 'प्रमुख सूत्र, नियम व सारांश तालिकाएँ')}</span>
+              </label>
+              <label class="pdf-check-card ${p.includeDiagrams ? 'checked' : ''}">
+                <input type="checkbox" id="chkPdfDiagrams" ${p.includeDiagrams ? 'checked' : ''} />
+                <span class="pdf-check-text">${ui('Labeled SVG Diagrams', 'नामांकित SVG चित्र (Diagrams)')}</span>
+              </label>
+              <label class="pdf-check-card ${p.includeSolvedExamples ? 'checked' : ''}">
+                <input type="checkbox" id="chkPdfSolvedExamples" ${p.includeSolvedExamples ? 'checked' : ''} />
+                <span class="pdf-check-text">${ui('NCERT Solved Examples & In-Text Questions', 'NCERT हल उदाहरण व पाठ्यनिहित प्रश्न')}</span>
+              </label>
+              <label class="pdf-check-card ${boardVviChecked ? 'checked' : ''}">
+                <input type="checkbox" id="chkPdfBoardVvi" ${boardVviChecked ? 'checked' : ''} />
+                <span class="pdf-check-text">${ui('Board VVI Short (2M) & Long (5M) Answers', 'बोर्ड VVI लघु (2M) व दीर्घ (5M) उत्तर')}</span>
+              </label>
+              <label class="pdf-check-card ${mcqsChecked ? 'checked' : ''}">
+                <input type="checkbox" id="chkPdfMcqs" ${mcqsChecked ? 'checked' : ''} />
+                <span class="pdf-check-text">${ui('Chapter MCQs & PYQs', 'अध्याय वस्तुनिष्ठ (MCQs) व PYQs')}</span>
+              </label>
+              ${
+                mcqsChecked
+                  ? `<label class="pdf-check-subcard ${includeAnswerKeyAtEnd ? 'checked' : ''}">
+                       <input type="checkbox" id="chkPdfAnswerKeyEnd" ${includeAnswerKeyAtEnd ? 'checked' : ''} />
+                       <span>${ui('Include Answer Key at End', 'अंत में उत्तर कुंजी (Answer Key) शामिल करें')}</span>
+                     </label>`
+                  : ''
+              }
+            </div>
+          </div>
+
+          <div class="studio-group" style="margin-bottom:0;">
+            <div class="studio-lbl"><span>3. ${ui('Print Layout', 'प्रिंट लेआउट')}</span></div>
+            <div class="pdf-layout-grid">
+              <div class="btn-row btn-row-2">
+                <button type="button" class="opt-chip-btn ${!isLand ? 'active' : ''}" data-orient="portrait">📄 ${ui('Portrait', 'पोर्ट्रेट')}</button>
+                <button type="button" class="opt-chip-btn ${isLand ? 'active' : ''}" data-orient="landscape">🖼️ ${ui('Landscape', 'लैंडस्केप')}</button>
+              </div>
+              <div class="btn-row btn-row-2">
+                <button type="button" class="opt-chip-btn ${p.columnCount === 1 ? 'active' : ''}" data-cols="1">${ui('1 Column', '1 कॉलम')}</button>
+                <button type="button" class="opt-chip-btn ${p.columnCount >= 2 ? 'active' : ''}" data-cols="2">${ui('2 Columns', '2 कॉलम')}</button>
+              </div>
+              <div class="btn-row btn-row-2">
+                <button type="button" class="opt-chip-btn ${p.inkMode !== 'bw' ? 'active' : ''}" data-ink="full">🎨 ${ui('Full Color', 'पूर्ण रंग')}</button>
+                <button type="button" class="opt-chip-btn ${p.inkMode === 'bw' ? 'active' : ''}" data-ink="bw">🖨️ ${ui('Ink-Saver B&W', 'इंक-सेवर B&W')}</button>
+              </div>
+            </div>
           </div>
         </div>
 
-        <div class="studio-group">
-          <div class="studio-lbl"><span>${ui('Quick A4 Presets', 'त्वरित A4 प्रीसेट')}</span></div>
-          <div class="btn-row btn-row-3">
-            <button type="button" class="opt-chip-btn" data-preset="pocket">${ui('Pocket Compact', 'पॉकेट कॉम्पैक्ट')}</button>
-            <button type="button" class="opt-chip-btn" data-preset="exam">${ui('Exam Print', 'एग्ज़ाम प्रिंट')}</button>
-            <button type="button" class="opt-chip-btn" data-preset="large">${ui('Large Print', 'बड़ा प्रिंट')}</button>
-          </div>
-        </div>
-
-        <div class="studio-group">
-          <div class="studio-lbl"><span>${ui('Paper Orientation & Columns', 'पेज अभिविन्यास व कॉलम')}</span></div>
-          <div class="btn-row btn-row-2" style="margin-bottom:6px;">
-            <button type="button" class="opt-chip-btn ${!isLand ? 'active' : ''}" data-orient="portrait">${ui('Portrait', 'पोर्ट्रेट')} (A4)</button>
-            <button type="button" class="opt-chip-btn ${isLand ? 'active' : ''}" data-orient="landscape">${ui('Landscape', 'लैंडस्केप')} (A4)</button>
-          </div>
-          <div class="btn-row btn-row-3">
-            <button type="button" class="opt-chip-btn ${p.columnCount === 1 ? 'active' : ''}" data-cols="1">1-Column</button>
-            <button type="button" class="opt-chip-btn ${p.columnCount === 2 ? 'active' : ''}" data-cols="2">2-Column</button>
-            <button type="button" class="opt-chip-btn ${p.columnCount === 3 && isLand ? 'active' : ''}" data-cols="3" ${!isLand ? 'disabled' : ''}>3-Col (Land)</button>
-          </div>
-        </div>
-
-        <div class="studio-group">
-          <div class="studio-lbl"><span>${ui('Page Margins & Ink Mode', 'पेज मार्जिन व स्याही मोड')}</span></div>
-          <div class="btn-row btn-row-3" style="margin-bottom:6px;">
-            <button type="button" class="opt-chip-btn ${p.marginMm <= 5 ? 'active' : ''}" data-margin="4">4mm</button>
-            <button type="button" class="opt-chip-btn ${p.marginMm > 5 && p.marginMm < 12 ? 'active' : ''}" data-margin="8">8mm</button>
-            <button type="button" class="opt-chip-btn ${p.marginMm >= 12 ? 'active' : ''}" data-margin="14">14mm</button>
-          </div>
-          <div class="btn-row btn-row-3">
-            <button type="button" class="opt-chip-btn ${p.inkMode === 'full' ? 'active' : ''}" data-ink="full">${ui('Full Color', 'पूर्ण रंग')}</button>
-            <button type="button" class="opt-chip-btn ${p.inkMode === 'eco' ? 'active' : ''}" data-ink="eco">${ui('Eco-Color', 'इको-कलर')}</button>
-            <button type="button" class="opt-chip-btn ${p.inkMode === 'bw' ? 'active' : ''}" data-ink="bw">${ui('Pure B&W', 'शुद्ध B&W')}</button>
-          </div>
-        </div>
-
-        <div class="studio-group" style="margin-bottom:0;">
-          <div class="check-row">
-            <label><input type="checkbox" id="chkShowHeader" ${p.includePageHeader ? 'checked' : ''} /> ${ui('Show A4 Page Header', 'A4 पेज हेडर दिखाएँ')}</label>
-          </div>
+        <div class="pdf-builder-footer">
+          <button type="button" class="btn btn-primary" id="btnModalExportPdf">📥 ${ui('Generate & Download A4 PDF', 'A4 PDF बनाएँ व डाउनलोड करें')}</button>
+          <button type="button" class="btn btn-ok" id="btnModalSharePdf">📤 ${ui('Share PDF', 'PDF शेयर करें')}</button>
         </div>
       </div>
     </div>
@@ -8798,32 +9686,52 @@ function openBottomSheet(target: string): void {
   renderApp();
 }
 
-function openNotesHierarchySheet(): void {
+function openNotesHierarchySheet(opts?: { lockedSubject?: boolean; returnToPdfBuilder?: boolean }): void {
   const subs = getVisibleSubjects();
   const subSummary = subs.find((s) => s.id === state.activeSubjectId) || subs[0];
   if (!subSummary) return;
 
+  const isLocked = opts?.lockedSubject !== false;
+  const returnToPdf = Boolean(opts?.returnToPdfBuilder);
+  const isUrdu = subSummary.id === 'urdu';
+  const useEn = useEnglishFor(subSummary.id);
+  const subTitle = isUrdu
+    ? subSummary.nameHindi
+    : useEn
+      ? subSummary.nameEnglish
+      : subSummary.nameHindi;
+
   let initialIds: number[] = [];
   if (state.activeScope === 'custom' && state.activeSelectedChapterIds.size > 0) {
-    initialIds = Array.from(state.activeSelectedChapterIds);
+    initialIds = Array.from(state.activeSelectedChapterIds).filter((id) =>
+      subSummary.chapterSummaries.some((c) => c.id === id),
+    );
   } else if (state.activeScope === 'book') {
     initialIds = subSummary.chapterSummaries.map((c) => c.id);
   } else if (state.activeScope === 'unit') {
     const unit = subSummary.units.find((u) => u.id === state.activeUnitId);
     initialIds = unit ? [...unit.chapterIds] : [];
   } else if (state.notesViewMode === 'reader') {
-    initialIds = [state.activeChapterId];
+    if (subSummary.chapterSummaries.some((c) => c.id === state.activeChapterId)) {
+      initialIds = [state.activeChapterId];
+    }
   }
 
   state.sheetPicker = {
     mode: 'hierarchy',
     target: 'notesHierarchy',
-    title: ui('Select Subject, Units, Chapters, Topics & Sub-Topics', 'विषय, इकाई, अध्याय, टॉपिक व उप-टॉपिक चुनें'),
+    title: isLocked
+      ? returnToPdf
+        ? `${subTitle} — ${ui('Select Chapters / Topics for PDF', 'PDF हेतु अध्याय / टॉपिक चुनें')}`
+        : `${subTitle} — ${ui('Custom Study', 'कस्टम अध्ययन')}`
+      : ui('Select Subject, Units, Chapters, Topics & Sub-Topics', 'विषय, इकाई, अध्याय, टॉपिक व उप-टॉपिक चुनें'),
     searchable: true,
     searchQuery: '',
     selectedValue: '',
     options: [],
     subjectId: subSummary.id,
+    lockedSubject: isLocked,
+    returnToPdfBuilder: returnToPdf,
     selectedChapterIds: initialIds,
     selectedTopicIds: Array.from(state.activeSelectedTopicIds),
     selectedSubTopicIds: Array.from(state.activeSelectedSubTopicIds),
@@ -8832,6 +9740,13 @@ function openNotesHierarchySheet(): void {
     expandedTopicIds: [],
   };
   renderApp();
+  if (!state.subjectCache.has(subSummary.id)) {
+    void ensureSubjectLoaded(subSummary.id).then(() => {
+      if (state.sheetPicker && state.sheetPicker.subjectId === subSummary.id) {
+        renderApp();
+      }
+    });
+  }
 }
 
 function openQrHierarchySheet(): void {
@@ -9144,10 +10059,11 @@ function renderBottomSheetPickerHtml(): string {
                           : '';
 
                       return `
-                        <div class="bs-ch-wrap">
+                        <div class="bs-ch-wrap" data-sub-id="${esc(activeSubId)}">
                           <div class="bs-ch-head">
                             <label class="bs-ch-row" style="flex:1;min-width:0;">
                               <input type="checkbox" data-bs-ch-check="${ch.id}" ${selectedSet.has(ch.id) ? 'checked' : ''} />
+                              ${renderSubjectIndicatorBadgeHtml(activeSubId, useEn)}
                               <span style="flex:1;min-width:0;">${esc(chLbl)}</span>
                             </label>
                             ${
@@ -9171,6 +10087,15 @@ function renderBottomSheetPickerHtml(): string {
     .join('');
 
   const applyDisabled = sp.target === 'testsHierarchy' ? false : selectedSet.size === 0;
+  // Compute effective selected NCERT topic count (specific topics if picked for a chapter, else all NCERT topics in that selected chapter)
+  let effectiveTopicsCount = 0;
+  for (const chId of selectedSet) {
+    const chFull = loadedSub?.chapters.find((c) => c.id === chId);
+    const chTopics = getChapterNcertTopics(state.topicTaxonomy, activeSubId, chId, chFull);
+    const pickedInCh = chTopics.filter((t) => selectedTopicSet.has(t.id)).length;
+    effectiveTopicsCount += pickedInCh > 0 ? pickedInCh : Math.max(1, chTopics.length);
+  }
+
   const applySummary =
     counts.subTopicsCount > 0
       ? `${counts.chaptersCount} Ch · ${counts.topicsCount}T · ${counts.subTopicsCount}S`
@@ -9180,6 +10105,21 @@ function renderBottomSheetPickerHtml(): string {
           ? `${counts.chaptersCount} Ch`
           : ui('Full Syllabus', 'पूर्ण पाठ्यक्रम');
 
+  const isLockedCustomStudy = Boolean(sp.lockedSubject);
+  const lockedSubName = subSummary
+    ? isUr
+      ? subSummary.nameHindi
+      : useEn
+        ? subSummary.nameEnglish
+        : subSummary.nameHindi
+    : '';
+  const applyBtnLabel =
+    sp.target === 'notesHierarchy' && isLockedCustomStudy
+      ? sp.returnToPdfBuilder
+        ? `✓ ${ui('Use in PDF Builder', 'PDF स्टूडियो में लागू करें')} (${counts.chaptersCount} ${ui('Ch', 'अध्याय')})`
+        : `📖 ${ui('Start Focused Reading', 'फोकस्ड रीडिंग शुरू करें')}`
+      : `✓ ${ui('Apply', 'लागू करें')} (${esc(applySummary)})`;
+
   return `
     <div class="bs-backdrop" id="bsBackdrop">
       <div class="bs-sheet" role="dialog" aria-label="${esc(sp.title)}">
@@ -9188,22 +10128,32 @@ function renderBottomSheetPickerHtml(): string {
           <div class="bs-title">${esc(sp.title)}</div>
           <button type="button" class="modal-close" id="btnCloseBs">✕</button>
         </div>
-        <div class="bs-sub-strip">
-          ${subs
-            .map(
-              (s) =>
-                `<button type="button" class="bs-sub-chip ${s.id === activeSubId ? 'active' : ''}" data-bs-sub="${esc(s.id)}">${esc(s.id === 'urdu' ? s.nameHindi : useEnglishFor(s.id) ? s.nameEnglish : s.nameHindi)}</button>`,
-            )
-            .join('')}
-        </div>
+        ${
+          isLockedCustomStudy
+            ? `<div class="bs-locked-sub-bar" data-sub-id="${esc(activeSubId)}">
+                 <div class="bs-locked-sub-left">
+                   ${renderSubjectIndicatorBadgeHtml(activeSubId, useEn)}
+                   <span class="bs-locked-sub-name">${esc(lockedSubName)}</span>
+                 </div>
+                 <span class="bs-live-topics-pill">${effectiveTopicsCount} ${ui('Topics Selected', 'टॉपिक चुने गए')}</span>
+               </div>`
+            : `<div class="bs-sub-strip">
+                 ${subs
+                   .map(
+                     (s) =>
+                       `<button type="button" class="bs-sub-chip ${s.id === activeSubId ? 'active' : ''}" data-bs-sub="${esc(s.id)}">${esc(s.id === 'urdu' ? s.nameHindi : useEnglishFor(s.id) ? s.nameEnglish : s.nameHindi)}</button>`,
+                   )
+                   .join('')}
+               </div>`
+        }
         <div class="bs-search-wrap">
           <input type="text" class="bs-search-input" id="bsSearchInput" placeholder="${ui('Search units, chapters, NCERT topics or sub-topics...', 'इकाई, अध्याय, NCERT टॉपिक या उप-टॉपिक खोजें...')}" value="${esc(sp.searchQuery)}" />
         </div>
         <div class="bs-scope-summary">
           <span class="scope-count-badge">${counts.unitsCount} ${ui('Units', 'इकाई')}</span>
           <span class="scope-count-badge">${counts.chaptersCount} ${ui('Ch', 'अध्याय')}</span>
-          <span class="scope-count-badge">${counts.topicsCount} ${ui('Topics', 'टॉपिक')}</span>
-          <span class="scope-count-badge">${counts.subTopicsCount} ${ui('Sub-Topics', 'उप-टॉपिक')}</span>
+          <span class="scope-count-badge">${effectiveTopicsCount} ${ui('Topics', 'टॉपिक')}</span>
+          ${counts.subTopicsCount > 0 ? `<span class="scope-count-badge">${counts.subTopicsCount} ${ui('Sub-Topics', 'उप-टॉपिक')}</span>` : ''}
         </div>
         <div class="bs-list">
           ${unitsHtml || `<div style="padding:18px;text-align:center;color:var(--muted);font-size:12.5px;">${ui('No matching chapters or topics.', 'कोई अध्याय या टॉपिक नहीं मिला।')}</div>`}
@@ -9214,7 +10164,7 @@ function renderBottomSheetPickerHtml(): string {
             <button type="button" class="btn btn-sm" id="btnBsHierarchyClear">${ui('Clear', 'साफ')}</button>
           </div>
           <button type="button" class="btn btn-primary btn-sm" id="btnBsHierarchyApply" ${applyDisabled ? 'disabled' : ''}>
-            ✓ ${ui('Apply', 'लागू करें')} (${esc(applySummary)})
+            ${applyBtnLabel}
           </button>
         </div>
       </div>
@@ -11700,6 +12650,7 @@ function renderApp(): void {
       ${renderSnapFlashcardModalHtml()}
       ${renderFormulaPocketSheetModalHtml()}
       ${renderChapterQuizModalHtml()}
+      ${renderTopicRecallGateModalHtml()}
       ${renderStreakBreakdownModalHtml()}
       ${renderTargetSetupModalHtml()}
       ${renderOnboardingWizardModalHtml()}
@@ -13230,7 +14181,7 @@ function bindEvents(): void {
   });
   document.querySelectorAll<HTMLButtonElement>('[data-bs-sub]').forEach((btn) => {
     btn.addEventListener('click', () => {
-      if (!state.sheetPicker || state.sheetPicker.mode !== 'hierarchy') return;
+      if (!state.sheetPicker || state.sheetPicker.mode !== 'hierarchy' || state.sheetPicker.lockedSubject) return;
       const nextSubId = btn.dataset.bsSub || 'biology';
       const subSum = state.subjectsIndex.find((s) => s.id === nextSubId);
       state.sheetPicker.subjectId = nextSubId;
@@ -13454,6 +14405,16 @@ function bindEvents(): void {
       state.activeChapterId = picked[0];
       state.activeSelectedChapterIds = new Set(picked);
     }
+    if (sp.returnToPdfBuilder) {
+      state.pdfBuilderScope = 'custom';
+      state.printModalOpen = true;
+      renderApp();
+      return;
+    }
+    state.notesTopicMode = true;
+    state.notesActiveTopicIdx = 0;
+    state.notesPrintFriendly = false;
+    state.chapterSearchOpen = false;
     state.notesViewMode = 'reader';
     renderApp();
     document.getElementById('mainViewport')?.scrollTo(0, 0);
@@ -13479,10 +14440,95 @@ function bindEvents(): void {
     renderApp();
   });
   document.getElementById('btnNotesBackToUnits')?.addEventListener('click', () => {
+    stopTopicRecallTimer();
+    state.topicRecallGate = null;
     state.notesViewMode = 'units';
     state.notesFullScreen = false;
     state.inlinePrintBarOpen = false;
     state.chapterSearchOpen = false;
+    state.notesToolsDrawerOpen = false;
+    renderApp();
+  });
+  document.getElementById('btnToggleTopicReaderMode')?.addEventListener('click', () => {
+    state.notesTopicMode = !state.notesTopicMode;
+    renderApp();
+    document.getElementById('mainViewport')?.scrollTo(0, 0);
+  });
+  document.querySelectorAll<HTMLButtonElement>('[data-select-topic-idx]').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      state.notesActiveTopicIdx = Math.max(0, Number(btn.dataset.selectTopicIdx || 0));
+      renderApp();
+      document.getElementById('mainViewport')?.scrollTo(0, 0);
+    });
+  });
+  document.getElementById('btnPrevTopicStep')?.addEventListener('click', () => {
+    state.notesActiveTopicIdx = Math.max(0, state.notesActiveTopicIdx - 1);
+    renderApp();
+    document.getElementById('mainViewport')?.scrollTo(0, 0);
+  });
+  document.getElementById('btnNextTopicRecallGate')?.addEventListener('click', () => {
+    const sub = state.subjectCache.get(state.activeSubjectId);
+    if (!sub) return;
+    const chapters = getSelectedChapters(sub);
+    if (chapters.length === 0) return;
+    const isUrdu = sub.id === 'urdu';
+    const useEn = useEnglishFor(sub.id);
+    const topics = extractCombinedStudyTopics(chapters, isUrdu, useEn);
+    const idx = Math.max(0, Math.min(state.notesActiveTopicIdx, topics.length - 1));
+    const activeTopic = topics[idx];
+    if (!activeTopic) return;
+    const ch = chapters.find((c) => c.id === activeTopic.chapterId) || chapters[0];
+    const passedKey = `${sub.id}:${ch.id}:${idx}`;
+    if (state.notesPassedTopicKeys.has(passedKey)) {
+      if (idx < topics.length - 1) {
+        state.notesActiveTopicIdx = idx + 1;
+        renderApp();
+        document.getElementById('mainViewport')?.scrollTo(0, 0);
+      } else {
+        setChapterCompleted(sub.id, ch.id, true);
+        renderApp();
+      }
+      return;
+    }
+    openTopicRecallGate(sub, ch, activeTopic, topics.length);
+  });
+  document.querySelectorAll<HTMLButtonElement>('[data-recall-opt]').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      const gate = state.topicRecallGate;
+      if (!gate || gate.selectedOpt !== null || gate.timedOut) return;
+      stopTopicRecallTimer();
+      const chosen = Number(btn.dataset.recallOpt || 0);
+      gate.selectedOpt = chosen;
+      const cur = gate.questions[gate.currentIndex];
+      const ok = Boolean(cur && chosen === cur.mcq.correctIndex);
+      if (ok) gate.correctCount += 1;
+      else gate.missedCount += 1;
+      if (cur) {
+        logTopicRecallOutcome(gate.subjectId, gate.chapterId, gate.topicTitle, cur.mcq, ok);
+      }
+      renderApp();
+    });
+  });
+  document.getElementById('btnRecallNextStep')?.addEventListener('click', () => {
+    const gate = state.topicRecallGate;
+    if (!gate) return;
+    if (gate.currentIndex < gate.questions.length - 1) {
+      gate.currentIndex += 1;
+      gate.selectedOpt = null;
+      gate.timedOut = false;
+      gate.remainingSec = gate.questions[gate.currentIndex].timeLimitSec;
+      renderApp();
+      startTopicRecallCountdown();
+    } else {
+      completeTopicRecallAndAdvance();
+    }
+  });
+  document.getElementById('btnRecallSkipToTopic')?.addEventListener('click', () => {
+    completeTopicRecallAndAdvance();
+  });
+  document.getElementById('btnRecallCloseOnly')?.addEventListener('click', () => {
+    stopTopicRecallTimer();
+    state.topicRecallGate = null;
     renderApp();
   });
   document.querySelectorAll<HTMLButtonElement>('[data-toggle-notes-unit]').forEach((btn) => {
@@ -13498,6 +14544,7 @@ function bindEvents(): void {
       const uid = btn.dataset.openNotesUnit || '';
       state.activeUnitId = uid;
       state.activeScope = 'unit';
+      state.notesActiveTopicIdx = 0;
       state.activeSelectedTopicIds.clear();
       state.activeSelectedSubTopicIds.clear();
       state.notesViewMode = 'reader';
@@ -13511,6 +14558,8 @@ function bindEvents(): void {
       state.activeChapterId = Number(btn.dataset.openNotesChapter || 1);
       state.activeUnitId = btn.dataset.openNotesChapterUnit || state.activeUnitId;
       state.activeScope = 'single';
+      state.notesActiveTopicIdx = 0;
+      state.notesToolsDrawerOpen = false;
       state.activeSelectedTopicIds.clear();
       state.activeSelectedSubTopicIds.clear();
       state.notesViewMode = 'reader';
@@ -13533,7 +14582,17 @@ function bindEvents(): void {
     state.activeSelectedSubTopicIds.clear();
     renderApp();
   });
-  document.getElementById('btnOpenNotesHierarchyPicker')?.addEventListener('click', openNotesHierarchySheet);
+  document.getElementById('btnOpenNotesHierarchyPicker')?.addEventListener('click', () => {
+    openNotesHierarchySheet({ lockedSubject: true, returnToPdfBuilder: false });
+  });
+  document.getElementById('btnOpenNotesPdfBuilder')?.addEventListener('click', () => {
+    const subSum = state.subjectsIndex.find((s) => s.id === state.activeSubjectId);
+    if (subSum && state.pdfBuilderUnitIds.size === 0 && subSum.units[0]) {
+      state.pdfBuilderUnitIds.add(subSum.units[0].id);
+    }
+    state.printModalOpen = true;
+    renderApp();
+  });
   document.getElementById('btnToggleNotesFullScreen')?.addEventListener('click', () => {
     state.notesFullScreen = !state.notesFullScreen;
     if (state.notesFullScreen) state.notesPrintFriendly = false;
@@ -14078,9 +15137,68 @@ function bindEvents(): void {
     setTtsSpeechRate(rates[(idx + 1) % rates.length]);
   });
 
-  document.getElementById('btnToggleNotesToolsDrawer')?.addEventListener('click', () => {
-    state.notesToolsDrawerOpen = !state.notesToolsDrawerOpen;
-    renderApp();
+  // Interactive Tap-to-Attempt MCQ Quiz Cards inside Notes Reader
+  document.querySelectorAll<HTMLButtonElement>('[data-notes-quiz-opt]').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      const cardKey = btn.dataset.notesQuizKey || '';
+      const pool = btn.dataset.notesQuizPool as 'pyq' | 'exp2027' | undefined;
+      const chId = Number(btn.dataset.notesQuizCh || '0');
+      const qIdx = Number(btn.dataset.notesQuizQidx || '-1');
+      const optIdx = Number(btn.dataset.notesQuizOptidx || '-1');
+      if (!cardKey || qIdx < 0 || optIdx < 0) return;
+      if (typeof state.notesInteractiveQuizAnswers[cardKey] === 'number') return;
+
+      state.notesInteractiveQuizAnswers[cardKey] = optIdx;
+
+      const sub = state.subjectCache.get(state.activeSubjectId);
+      const ch = sub?.chapters.find((c) => c.id === chId);
+      if (ch) {
+        const hasNotesTopicFilter =
+          state.activeSelectedTopicIds.size > 0 || state.activeSelectedSubTopicIds.size > 0;
+        const filterList = (arr: McqItem[]): McqItem[] =>
+          hasNotesTopicFilter
+            ? filterItemsByTopicScope(
+                arr,
+                (m) => `${m.question || ''} ${m.questionEn || ''} ${(m.options || []).join(' ')} ${m.explanation || ''} ${m.explanationEn || ''}`,
+                () => ch.id,
+                state.topicTaxonomy,
+                state.activeSubjectId,
+                state.activeSelectedTopicIds,
+                state.activeSelectedSubTopicIds,
+                0,
+              )
+            : arr;
+
+        let mcq: McqItem | undefined;
+        if (pool === 'exp2027') {
+          mcq = filterList(ch.expected2027?.mcqs || [])[qIdx];
+        } else {
+          mcq = filterList(ch.mcqs || []).filter((m) =>
+            matchesPyqFilter(state.print.pyqFilterMode, m.year, m.variants),
+          )[qIdx];
+        }
+        if (mcq && optIdx !== mcq.correctIndex) {
+          recordQuickRevMistake(state.activeSubjectId, ch.id, mcq);
+        }
+      }
+
+      const scrollY = window.scrollY;
+      renderApp();
+      window.scrollTo({ top: scrollY, behavior: 'instant' as ScrollBehavior });
+    });
+  });
+
+  document.querySelectorAll<HTMLButtonElement>('[data-notes-quiz-reset]').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      const prefix = btn.dataset.notesQuizReset || '';
+      if (!prefix) return;
+      Object.keys(state.notesInteractiveQuizAnswers).forEach((k) => {
+        if (k.startsWith(prefix)) delete state.notesInteractiveQuizAnswers[k];
+      });
+      const scrollY = window.scrollY;
+      renderApp();
+      window.scrollTo({ top: scrollY, behavior: 'instant' as ScrollBehavior });
+    });
   });
 
   document.getElementById('btnToggleChapterSearch')?.addEventListener('click', () => {
@@ -14451,22 +15569,129 @@ function bindEvents(): void {
     savePrintState(state.print);
     renderApp();
   });
-  (document.getElementById('chkShowHeader') as HTMLInputElement | null)?.addEventListener('change', (e) => {
-    state.print.includePageHeader = (e.target as HTMLInputElement).checked;
+  document.querySelectorAll<HTMLButtonElement>('[data-pdf-scope]').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      const next = (btn.dataset.pdfScope as 'book' | 'units' | 'custom') || 'book';
+      state.pdfBuilderScope = next;
+      if (next === 'units' && state.pdfBuilderUnitIds.size === 0) {
+        const subSum = state.subjectsIndex.find((s) => s.id === state.activeSubjectId);
+        if (subSum?.units[0]) state.pdfBuilderUnitIds.add(subSum.units[0].id);
+      }
+      renderApp();
+    });
+  });
+  document.querySelectorAll<HTMLInputElement>('[data-pdf-unit-check]').forEach((chk) => {
+    chk.addEventListener('change', () => {
+      const uid = chk.dataset.pdfUnitCheck || '';
+      if (!uid) return;
+      if (chk.checked) state.pdfBuilderUnitIds.add(uid);
+      else state.pdfBuilderUnitIds.delete(uid);
+      renderApp();
+    });
+  });
+  document.getElementById('btnPdfPickCustomTopics')?.addEventListener('click', () => {
+    state.printModalOpen = false;
+    openNotesHierarchySheet({ lockedSubject: true, returnToPdfBuilder: true });
+  });
+
+  (document.getElementById('chkPdfTheory') as HTMLInputElement | null)?.addEventListener('change', (e) => {
+    state.print.includeTheory = (e.target as HTMLInputElement).checked;
     savePrintState(state.print);
     renderApp();
   });
-  document.getElementById('btnModalExportPdf')?.addEventListener('click', () => {
+  (document.getElementById('chkPdfTables') as HTMLInputElement | null)?.addEventListener('change', (e) => {
+    state.print.includeTables = (e.target as HTMLInputElement).checked;
+    savePrintState(state.print);
+    renderApp();
+  });
+  (document.getElementById('chkPdfDiagrams') as HTMLInputElement | null)?.addEventListener('change', (e) => {
+    state.print.includeDiagrams = (e.target as HTMLInputElement).checked;
+    savePrintState(state.print);
+    renderApp();
+  });
+  (document.getElementById('chkPdfSolvedExamples') as HTMLInputElement | null)?.addEventListener('change', (e) => {
+    state.print.includeSolvedExamples = (e.target as HTMLInputElement).checked;
+    savePrintState(state.print);
+    renderApp();
+  });
+  (document.getElementById('chkPdfBoardVvi') as HTMLInputElement | null)?.addEventListener('change', (e) => {
+    const checked = (e.target as HTMLInputElement).checked;
+    state.print.includeVvi = checked;
+    state.print.includeShortPyqs = checked;
+    state.print.includeLongPyqs = checked;
+    state.print.includeExpected2027 = checked;
+    savePrintState(state.print);
+    renderApp();
+  });
+  (document.getElementById('chkPdfMcqs') as HTMLInputElement | null)?.addEventListener('change', (e) => {
+    state.print.includeObjectivePyqs = (e.target as HTMLInputElement).checked;
+    savePrintState(state.print);
+    renderApp();
+  });
+  (document.getElementById('chkPdfAnswerKeyEnd') as HTMLInputElement | null)?.addEventListener('change', (e) => {
+    state.print.hideAnswers = !(e.target as HTMLInputElement).checked;
+    savePrintState(state.print);
+    renderApp();
+  });
+
+  const applyPdfBuilderScopeAndExport = async (mode: 'download' | 'share') => {
+    const loaded = await ensureSubjectLoaded(state.activeSubjectId);
+    const scopeMode = state.pdfBuilderScope || 'book';
+    if (scopeMode === 'book') {
+      state.activeScope = 'book';
+      state.activeSelectedChapterIds = new Set(loaded.chapters.map((c) => c.id));
+      state.activeSelectedTopicIds.clear();
+      state.activeSelectedSubTopicIds.clear();
+    } else if (scopeMode === 'units') {
+      const pickedUnitIds = Array.from(state.pdfBuilderUnitIds);
+      const unitChapterIds: number[] = [];
+      for (const u of loaded.units) {
+        if (pickedUnitIds.includes(u.id)) unitChapterIds.push(...u.chapterIds);
+      }
+      if (unitChapterIds.length > 0) {
+        state.activeScope = 'custom';
+        state.activeSelectedChapterIds = new Set(unitChapterIds);
+        state.activeChapterId = unitChapterIds[0];
+        state.activeSelectedTopicIds.clear();
+        state.activeSelectedSubTopicIds.clear();
+      } else {
+        state.activeScope = 'book';
+        state.activeSelectedChapterIds = new Set(loaded.chapters.map((c) => c.id));
+      }
+    } else {
+      if (state.activeSelectedChapterIds.size === 0 && loaded.chapters[0]) {
+        state.activeScope = 'single';
+        state.activeChapterId = loaded.chapters[0].id;
+        state.activeSelectedChapterIds = new Set([loaded.chapters[0].id]);
+      } else if (state.activeSelectedChapterIds.size === 1) {
+        state.activeScope = 'single';
+        state.activeChapterId = Array.from(state.activeSelectedChapterIds)[0];
+      } else {
+        state.activeScope = 'custom';
+      }
+    }
     state.printModalOpen = false;
-    triggerDirectNotesPdfDownload();
+    state.tab = 'notes';
+    state.notesViewMode = 'reader';
+    state.notesTopicMode = false;
+    state.notesPrintFriendly = false;
+    savePrintState(state.print);
+    renderApp();
+    if (mode === 'download') {
+      triggerDirectNotesPdfDownload();
+    } else {
+      void triggerShareNotesPdf();
+    }
+  };
+
+  document.getElementById('btnModalExportPdf')?.addEventListener('click', () => {
+    void applyPdfBuilderScopeAndExport('download');
   });
   document.getElementById('btnModalSharePdf')?.addEventListener('click', () => {
-    state.printModalOpen = false;
-    void triggerShareNotesPdf();
+    void applyPdfBuilderScopeAndExport('share');
   });
   document.getElementById('btnModalSystemPrint')?.addEventListener('click', () => {
-    state.printModalOpen = false;
-    triggerPrintExport();
+    void applyPdfBuilderScopeAndExport('download');
   });
 
   // Notes Tab: Replace Diagram with NCERT Photo + Exit 1:1 Ruler

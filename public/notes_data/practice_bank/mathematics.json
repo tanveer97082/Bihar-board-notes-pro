@@ -28,23 +28,23 @@
       "chapterTitle": "सदिश बीजगणित",
       "chapterTitleEn": "Vector Algebra",
       "year": "2027 High-Probability",
-      "question": "यदि दो सदिश a⃗ तथा b⃗ परस्पर लंबवत (Perpendicular) हों, तो a⃗ · b⃗ का मान होगा:",
-      "questionEn": "If two vectors a⃗ and b⃗ are perpendicular to each other, then a⃗ · b⃗ equals:",
+      "question": "यदि दो सदिश \\vec{a} तथा \\vec{b} परस्पर लंबवत (Perpendicular) हों, तो \\vec{a} · \\vec{b} का मान होगा:",
+      "questionEn": "If two vectors \\vec{a} and \\vec{b} are perpendicular to each other, then \\vec{a} · \\vec{b} equals:",
       "options": [
         "1",
         "−1",
         "0",
-        "|a⃗||b⃗|"
+        "|\\vec{a}||\\vec{b}|"
       ],
       "optionsEn": [
         "1",
         "−1",
         "0",
-        "|a⃗||b⃗|"
+        "|\\vec{a}||\\vec{b}|"
       ],
       "correctIndex": 2,
-      "explanation": "a⃗ · b⃗ = |a⃗||b⃗| cos90° = 0।",
-      "explanationEn": "Since θ = 90°, a⃗ · b⃗ = |a⃗||b⃗| cos90° = 0."
+      "explanation": "\\vec{a} · \\vec{b} = |\\vec{a}||\\vec{b}| cos90° = 0।",
+      "explanationEn": "Since θ = 90°, \\vec{a} · \\vec{b} = |\\vec{a}||\\vec{b}| cos90° = 0."
     },
     {
       "chapterId": 9,
@@ -1141,14 +1141,14 @@
       "chapterTitleEn": "Vector Algebra",
       "year": "2027 High-Probability",
       "marks": 2,
-      "question": "सदिश a⃗ = 2î + 3ĵ + 2k̂ का सदिश b⃗ = î + 2ĵ + k̂ पर प्रक्षेप (Projection) ज्ञात करें।",
-      "questionEn": "Find the projection of vector a⃗ = 2î + 3ĵ + 2k̂ on vector b⃗ = î + 2ĵ + k̂.",
+      "question": "सदिश \\vec{a} = 2î + 3ĵ + 2k̂ का सदिश \\vec{b} = î + 2ĵ + k̂ पर प्रक्षेप (Projection) ज्ञात करें।",
+      "questionEn": "Find the projection of vector \\vec{a} = 2î + 3ĵ + 2k̂ on vector \\vec{b} = î + 2ĵ + k̂.",
       "answerPoints": [
-        "प्रक्षेप = (a⃗ · b⃗) / |b⃗| = (2×1 + 3×2 + 2×1) / √(1² + 2² + 1²)।",
+        "प्रक्षेप = (\\vec{a} · \\vec{b}) / |\\vec{b}| = (2×1 + 3×2 + 2×1) / √(1² + 2² + 1²)।",
         "अतः प्रक्षेप = (2 + 6 + 2) / √6 = 10 / √6 = (5√6) / 3।"
       ],
       "answerPointsEn": [
-        "Projection = (a⃗ · b⃗) / |b⃗| = (2×1 + 3×2 + 2×1) / √(1² + 2² + 1²).",
+        "Projection = (\\vec{a} · \\vec{b}) / |\\vec{b}| = (2×1 + 3×2 + 2×1) / √(1² + 2² + 1²).",
         "Thus Projection = 10 / √6 = (5√6) / 3."
       ]
     },

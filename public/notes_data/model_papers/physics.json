@@ -215,23 +215,23 @@
       {
         "id": "bseb-physics-2027-m9",
         "year": "BSEB 2011, 2015, 2019, 2023, 2026",
-        "question": "एकसमान वैद्युत क्षेत्र E⃗ में रखे वैद्युत द्विध्रुव (p⃗) पर लगने वाला बल आघूर्ण (τ⃗) होता है:",
+        "question": "एकसमान वैद्युत क्षेत्र \\vec{E} में रखे वैद्युत द्विध्रुव (\\vec{p}) पर लगने वाला बल आघूर्ण (\\vec{τ}) होता है:",
         "options": [
-          "τ⃗ = p⃗ × E⃗",
-          "τ⃗ = p⃗ · E⃗",
-          "τ⃗ = E⃗ × p⃗",
+          "\\vec{τ} = \\vec{p} × \\vec{E}",
+          "\\vec{τ} = \\vec{p} · \\vec{E}",
+          "\\vec{τ} = \\vec{E} × \\vec{p}",
           "τ = p / E"
         ],
         "correctIndex": 0,
-        "explanation": "बल आघूर्ण τ = pE sinθ, सदिश रूप में τ⃗ = p⃗ × E⃗ (θ = 90° पर अधिकतम pE)।",
-        "questionEn": "Torque (τ⃗) experienced by an electric dipole (p⃗) placed in a uniform electric field E⃗ is:",
+        "explanation": "बल आघूर्ण τ = pE sinθ, सदिश रूप में \\vec{τ} = \\vec{p} × \\vec{E} (θ = 90° पर अधिकतम pE)।",
+        "questionEn": "Torque (\\vec{τ}) experienced by an electric dipole (\\vec{p}) placed in a uniform electric field \\vec{E} is:",
         "optionsEn": [
-          "τ⃗ = p⃗ × E⃗",
-          "τ⃗ = p⃗ · E⃗",
-          "τ⃗ = E⃗ × p⃗",
+          "\\vec{τ} = \\vec{p} × \\vec{E}",
+          "\\vec{τ} = \\vec{p} · \\vec{E}",
+          "\\vec{τ} = \\vec{E} × \\vec{p}",
           "τ = p / E"
         ],
-        "explanationEn": "Torque τ = pE sinθ, in vector form τ⃗ = p⃗ × E⃗ (maximum pE at θ = 90°).",
+        "explanationEn": "Torque τ = pE sinθ, in vector form \\vec{τ} = \\vec{p} × \\vec{E} (maximum pE at θ = 90°).",
         "variants": [],
         "chapterId": 1,
         "chapterTitle": "विद्युत आवेश तथा क्षेत्र",
@@ -540,8 +540,8 @@
         "id": "bseb-physics-2027-m21",
         "year": "Expected 2027",
         "variants": [],
-        "question": "वैद्युत द्विध्रुव आघूर्ण p⃗ को एकसमान वैद्युत क्षेत्र E⃗ में स्थायी संतुलन (θ = 0°) से अस्थायी संतुलन (θ = 180°) तक घुमाने में किया गया कार्य होता है:",
-        "questionEn": "Work done in rotating an electric dipole p⃗ from stable equilibrium (θ = 0°) to unstable equilibrium (θ = 180°) in uniform field E⃗ is:",
+        "question": "वैद्युत द्विध्रुव आघूर्ण \\vec{p} को एकसमान वैद्युत क्षेत्र \\vec{E} में स्थायी संतुलन (θ = 0°) से अस्थायी संतुलन (θ = 180°) तक घुमाने में किया गया कार्य होता है:",
+        "questionEn": "Work done in rotating an electric dipole \\vec{p} from stable equilibrium (θ = 0°) to unstable equilibrium (θ = 180°) in uniform field \\vec{E} is:",
         "options": [
           "pE",
           "2pE",
@@ -1634,8 +1634,8 @@
         "id": "bseb-physics-2027-m63",
         "year": "Expected 2027",
         "variants": [],
-        "question": "यदि कोई आवेशित कण चुंबकीय क्षेत्र B⃗ से θ कोण (0° < θ < 90°) पर प्रवेश करे, तो उसका पथ होगा:",
-        "questionEn": "If a charged particle enters a uniform magnetic field B⃗ at an angle θ (0° < θ < 90°), its path is:",
+        "question": "यदि कोई आवेशित कण चुंबकीय क्षेत्र \\vec{B} से θ कोण (0° < θ < 90°) पर प्रवेश करे, तो उसका पथ होगा:",
+        "questionEn": "If a charged particle enters a uniform magnetic field \\vec{B} at an angle θ (0° < θ < 90°), its path is:",
         "options": [
           "कुंडलिनी (Helical)",
           "वृत्ताकार",
@@ -1920,11 +1920,11 @@
         "marks": 2,
         "question": "वैद्युत फ्लक्स (Electric Flux) को परिभाषित करें तथा इसका SI मात्रक व विमा लिखें।",
         "answerPoints": [
-          "वैद्युत क्षेत्र में स्थित किसी पृष्ठ से अभिलंबवत् गुजरने वाली कुल वैद्युत बल रेखाओं की संख्या को वैद्युत फ्लक्स (Φ_E = E⃗·A⃗ = EA cosθ) कहते हैं। इसका SI मात्रक N·m²/C (या Volt·meter) तथा विमा [ML³T⁻³A⁻¹] है।"
+          "वैद्युत क्षेत्र में स्थित किसी पृष्ठ से अभिलंबवत् गुजरने वाली कुल वैद्युत बल रेखाओं की संख्या को वैद्युत फ्लक्स (Φ_E = \\vec{E}·\\vec{A} = EA cosθ) कहते हैं। इसका SI मात्रक N·m²/C (या Volt·meter) तथा विमा [ML³T⁻³A⁻¹] है।"
         ],
         "questionEn": "Define electric flux and write its SI unit and dimensional formula.",
         "answerPointsEn": [
-          "Total number of electric field lines passing normally through a surface in an electric field is electric flux (Φ_E = E⃗·A⃗ = EA cosθ). SI unit: N·m²/C (or V·m), dimensions: [ML³T⁻³A⁻¹]."
+          "Total number of electric field lines passing normally through a surface in an electric field is electric flux (Φ_E = \\vec{E}·\\vec{A} = EA cosθ). SI unit: N·m²/C (or V·m), dimensions: [ML³T⁻³A⁻¹]."
         ],
         "variants": [],
         "chapterId": 1,
@@ -1958,11 +1958,11 @@
         "marks": 2,
         "question": "स्थिरवैद्युतिकी में गाउस का प्रमेय (Gauss's Theorem) लिखें।",
         "answerPoints": [
-          "गाउस के प्रमेय के अनुसार, निर्वात में किसी बंद काल्पनिक पृष्ठ (गॉसीय पृष्ठ) से गुजरने वाला कुल वैद्युत फ्लक्स (Φ_E) उस पृष्ठ के भीतर उपस्थित कुल आवेश (Σq) का 1/ε₀ गुना होता है, अर्थात् Φ_E = ∮ E⃗·dA⃗ = Σq / ε₀।"
+          "गाउस के प्रमेय के अनुसार, निर्वात में किसी बंद काल्पनिक पृष्ठ (गॉसीय पृष्ठ) से गुजरने वाला कुल वैद्युत फ्लक्स (Φ_E) उस पृष्ठ के भीतर उपस्थित कुल आवेश (Σq) का 1/ε₀ गुना होता है, अर्थात् Φ_E = ∮ \\vec{E}·\\vec{dA} = Σq / ε₀।"
         ],
         "questionEn": "State Gauss's theorem in electrostatics.",
         "answerPointsEn": [
-          "According to Gauss's theorem, total electric flux through any closed Gaussian surface in vacuum equals 1/ε₀ times the net charge enclosed within it: Φ_E = ∮ E⃗·dA⃗ = Σq / ε₀."
+          "According to Gauss's theorem, total electric flux through any closed Gaussian surface in vacuum equals 1/ε₀ times the net charge enclosed within it: Φ_E = ∮ \\vec{E}·\\vec{dA} = Σq / ε₀."
         ],
         "variants": [],
         "chapterId": 1,
@@ -2152,11 +2152,11 @@
         "marks": 2,
         "question": "लॉरेंज बल (Lorentz Force) क्या है? यह अधिकतम एवं न्यूनतम कब होता है?",
         "answerPoints": [
-          "वैद्युत क्षेत्र E⃗ तथा चुंबकीय क्षेत्र B⃗ दोनों की उपस्थिति में गतिमान आवेश q पर लगने वाला कुल बल लॉरेंज बल कहलाता है: F⃗ = q[E⃗ + (v⃗ × B⃗)]। चुंबकीय बल (qvB sinθ) θ = 90° पर अधिकतम (qvB) तथा θ = 0° या 180° पर शून्य होता है।"
+          "वैद्युत क्षेत्र \\vec{E} तथा चुंबकीय क्षेत्र \\vec{B} दोनों की उपस्थिति में गतिमान आवेश q पर लगने वाला कुल बल लॉरेंज बल कहलाता है: \\vec{F} = q[\\vec{E} + (\\vec{v} × \\vec{B})]। चुंबकीय बल (qvB sinθ) θ = 90° पर अधिकतम (qvB) तथा θ = 0° या 180° पर शून्य होता है।"
         ],
         "questionEn": "What is Lorentz force? When is magnetic force maximum and minimum?",
         "answerPointsEn": [
-          "Total force on moving charge q in E⃗ and B⃗ is F⃗ = q[E⃗ + (v⃗ × B⃗)]. Magnetic force qvB sinθ is max (qvB) at θ=90° and zero at θ=0° or 180°."
+          "Total force on moving charge q in \\vec{E} and \\vec{B} is \\vec{F} = q[\\vec{E} + (\\vec{v} × \\vec{B})]. Magnetic force qvB sinθ is max (qvB) at θ=90° and zero at θ=0° or 180°."
         ],
         "variants": [],
         "chapterId": 4,
@@ -2186,16 +2186,16 @@
         "question": "मैक्सवेल के चारों विद्युतचुंबकीय समीकरणों को लिखें।",
         "questionEn": "Write Maxwell's four electromagnetic equations.",
         "answerPoints": [
-          "1. ∮ E⃗·dA⃗ = q/ε₀ (गाउस का वैद्युत नियम)",
-          "2. ∮ B⃗·dA⃗ = 0 (गाउस का चुंबकीय नियम)",
-          "3. ∮ E⃗·dl⃗ = -dΦB/dt (फैराडे नियम)",
-          "4. ∮ B⃗·dl⃗ = μ₀(Ic + ε₀ dΦE/dt) (ऐम्पियर-मैक्सवेल नियम)"
+          "1. ∮ \\vec{E}·\\vec{dA} = q/ε₀ (गाउस का वैद्युत नियम)",
+          "2. ∮ \\vec{B}·\\vec{dA} = 0 (गाउस का चुंबकीय नियम)",
+          "3. ∮ \\vec{E}·\\vec{dl} = -dΦB/dt (फैराडे नियम)",
+          "4. ∮ \\vec{B}·\\vec{dl} = μ₀(Ic + ε₀ dΦE/dt) (ऐम्पियर-मैक्सवेल नियम)"
         ],
         "answerPointsEn": [
-          "1. ∮ E⃗·dA⃗ = q/ε₀ (Gauss's law in electrostatics)",
-          "2. ∮ B⃗·dA⃗ = 0 (Gauss's law in magnetism)",
-          "3. ∮ E⃗·dl⃗ = -dΦB/dt (Faraday's law)",
-          "4. ∮ B⃗·dl⃗ = μ₀(Ic + ε₀ dΦE/dt) (Ampere-Maxwell law)"
+          "1. ∮ \\vec{E}·\\vec{dA} = q/ε₀ (Gauss's law in electrostatics)",
+          "2. ∮ \\vec{B}·\\vec{dA} = 0 (Gauss's law in magnetism)",
+          "3. ∮ \\vec{E}·\\vec{dl} = -dΦB/dt (Faraday's law)",
+          "4. ∮ \\vec{B}·\\vec{dl} = μ₀(Ic + ε₀ dΦE/dt) (Ampere-Maxwell law)"
         ],
         "chapterId": 8,
         "chapterTitle": "विद्युतचुंबकीय तरंगें",
@@ -2273,12 +2273,12 @@
         "marks": 5,
         "question": "गाउस के प्रमेय को लिखें तथा इसकी सहायता से अनंत लंबाई के एकसमान आवेशित सीधे तार के कारण किसी बिंदु पर वैद्युत क्षेत्र की तीव्रता का व्यंजक प्राप्त करें।",
         "answerPoints": [
-          "प्रमेय: किसी बंद पृष्ठ से गुजरने वाला कुल वैद्युत फ्लक्स Φ_E = ∮ E⃗·dA⃗ = q / ε₀।",
+          "प्रमेय: किसी बंद पृष्ठ से गुजरने वाला कुल वैद्युत फ्लक्स Φ_E = ∮ \\vec{E}·\\vec{dA} = q / ε₀।",
           "व्युत्पत्ति: रेखीय आवेश घनत्व λ वाले अनंत तार से r दूरी पर l लंबाई का बेलनाकार गॉसीय पृष्ठ खींचने पर दोनों समतल सिरों से फ्लक्स शून्य (θ = 90°) तथा वक्र पृष्ठ से Φ_E = E(2πrl) प्राप्त होता है। गाउस नियम से E(2πrl) = λl / ε₀ ⇒ E = λ / (2πε₀r) = (1/4πε₀) · (2λ / r)।"
         ],
         "questionEn": "State Gauss's theorem and use it to derive the electric field due to an infinitely long uniformly charged straight wire.",
         "answerPointsEn": [
-          "Theorem: Total electric flux through a closed surface Φ_E = ∮ E⃗·dA⃗ = q/ε₀.",
+          "Theorem: Total electric flux through a closed surface Φ_E = ∮ \\vec{E}·\\vec{dA} = q/ε₀.",
           "Derivation: Consider a coaxial cylindrical Gaussian surface of radius r and length l around the wire (linear charge density λ). Flux through flat ends is zero (θ=90°) and curved surface gives Φ_E = E(2πrl). By Gauss's law, E(2πrl) = λl/ε₀ ⇒ E = λ/(2πε₀r)."
         ],
         "variants": [],
@@ -3151,8 +3151,8 @@
         "id": "bseb-physics-2026-m32",
         "year": "Expected 2027",
         "variants": [],
-        "question": "यदि कोई आवेशित कण चुंबकीय क्षेत्र B⃗ से θ कोण (0° < θ < 90°) पर प्रवेश करे, तो उसका पथ होगा:",
-        "questionEn": "If a charged particle enters a uniform magnetic field B⃗ at an angle θ (0° < θ < 90°), its path is:",
+        "question": "यदि कोई आवेशित कण चुंबकीय क्षेत्र \\vec{B} से θ कोण (0° < θ < 90°) पर प्रवेश करे, तो उसका पथ होगा:",
+        "questionEn": "If a charged particle enters a uniform magnetic field \\vec{B} at an angle θ (0° < θ < 90°), its path is:",
         "options": [
           "कुंडलिनी (Helical)",
           "वृत्ताकार",
@@ -3325,23 +3325,23 @@
       {
         "id": "bseb-physics-2026-m39",
         "year": "BSEB 2011, 2015, 2019, 2023, 2026",
-        "question": "एकसमान वैद्युत क्षेत्र E⃗ में रखे वैद्युत द्विध्रुव (p⃗) पर लगने वाला बल आघूर्ण (τ⃗) होता है:",
+        "question": "एकसमान वैद्युत क्षेत्र \\vec{E} में रखे वैद्युत द्विध्रुव (\\vec{p}) पर लगने वाला बल आघूर्ण (\\vec{τ}) होता है:",
         "options": [
-          "τ⃗ = p⃗ × E⃗",
-          "τ⃗ = p⃗ · E⃗",
-          "τ⃗ = E⃗ × p⃗",
+          "\\vec{τ} = \\vec{p} × \\vec{E}",
+          "\\vec{τ} = \\vec{p} · \\vec{E}",
+          "\\vec{τ} = \\vec{E} × \\vec{p}",
           "τ = p / E"
         ],
         "correctIndex": 0,
-        "explanation": "बल आघूर्ण τ = pE sinθ, सदिश रूप में τ⃗ = p⃗ × E⃗ (θ = 90° पर अधिकतम pE)।",
-        "questionEn": "Torque (τ⃗) experienced by an electric dipole (p⃗) placed in a uniform electric field E⃗ is:",
+        "explanation": "बल आघूर्ण τ = pE sinθ, सदिश रूप में \\vec{τ} = \\vec{p} × \\vec{E} (θ = 90° पर अधिकतम pE)।",
+        "questionEn": "Torque (\\vec{τ}) experienced by an electric dipole (\\vec{p}) placed in a uniform electric field \\vec{E} is:",
         "optionsEn": [
-          "τ⃗ = p⃗ × E⃗",
-          "τ⃗ = p⃗ · E⃗",
-          "τ⃗ = E⃗ × p⃗",
+          "\\vec{τ} = \\vec{p} × \\vec{E}",
+          "\\vec{τ} = \\vec{p} · \\vec{E}",
+          "\\vec{τ} = \\vec{E} × \\vec{p}",
           "τ = p / E"
         ],
-        "explanationEn": "Torque τ = pE sinθ, in vector form τ⃗ = p⃗ × E⃗ (maximum pE at θ = 90°).",
+        "explanationEn": "Torque τ = pE sinθ, in vector form \\vec{τ} = \\vec{p} × \\vec{E} (maximum pE at θ = 90°).",
         "variants": [],
         "chapterId": 1,
         "chapterTitle": "विद्युत आवेश तथा क्षेत्र",
@@ -3604,16 +3604,16 @@
         "question": "चुंबकत्व में गाउस का नियम (Gauss's Law for Magnetism) व्यक्त किया जाता है:",
         "questionEn": "Gauss's law for magnetism is expressed as:",
         "options": [
-          "∮ B⃗·dA⃗ = 0",
-          "∮ B⃗·dA⃗ = μ₀I",
-          "∮ B⃗·dl⃗ = 0",
-          "∮ B⃗·dA⃗ = m/μ₀"
+          "∮ \\vec{B}·\\vec{dA} = 0",
+          "∮ \\vec{B}·\\vec{dA} = μ₀I",
+          "∮ \\vec{B}·\\vec{dl} = 0",
+          "∮ \\vec{B}·\\vec{dA} = m/μ₀"
         ],
         "optionsEn": [
-          "∮ B⃗·dA⃗ = 0",
-          "∮ B⃗·dA⃗ = μ₀I",
-          "∮ B⃗·dl⃗ = 0",
-          "∮ B⃗·dA⃗ = m/μ₀"
+          "∮ \\vec{B}·\\vec{dA} = 0",
+          "∮ \\vec{B}·\\vec{dA} = μ₀I",
+          "∮ \\vec{B}·\\vec{dl} = 0",
+          "∮ \\vec{B}·\\vec{dA} = m/μ₀"
         ],
         "correctIndex": 0,
         "explanation": "एकल चुंबकीय ध्रुव का अस्तित्व नहीं होता, अतः बंद पृष्ठ से कुल चुंबकीय फ्लक्स सदैव शून्य होता है।",
@@ -3677,21 +3677,21 @@
         "year": "BSEB 2013, 2017, 2021, 2025",
         "question": "लॉरेंज बल (Lorentz Force) का सही सदिश व्यंजक है:",
         "options": [
-          "F⃗ = q[E⃗ + (v⃗ × B⃗)]",
-          "F⃗ = q[E⃗ + (B⃗ × v⃗)]",
-          "F⃗ = q(E⃗ · B⃗)",
-          "F⃗ = I(l⃗ × B⃗)"
+          "\\vec{F} = q[\\vec{E} + (\\vec{v} × \\vec{B})]",
+          "\\vec{F} = q[\\vec{E} + (\\vec{B} × \\vec{v})]",
+          "\\vec{F} = q(\\vec{E} · \\vec{B})",
+          "\\vec{F} = I(\\vec{l} × \\vec{B})"
         ],
         "correctIndex": 0,
-        "explanation": "वैद्युत बल qE⃗ तथा चुंबकीय बल q(v⃗ × B⃗) का सदिश योग लॉरेंज बल कहलाता है।",
+        "explanation": "वैद्युत बल \\vec{qE} तथा चुंबकीय बल q(\\vec{v} × \\vec{B}) का सदिश योग लॉरेंज बल कहलाता है।",
         "questionEn": "The correct vector expression for Lorentz force is:",
         "optionsEn": [
-          "F⃗ = q[E⃗ + (v⃗ × B⃗)]",
-          "F⃗ = q[E⃗ + (B⃗ × v⃗)]",
-          "F⃗ = q(E⃗ · B⃗)",
-          "F⃗ = I(l⃗ × B⃗)"
+          "\\vec{F} = q[\\vec{E} + (\\vec{v} × \\vec{B})]",
+          "\\vec{F} = q[\\vec{E} + (\\vec{B} × \\vec{v})]",
+          "\\vec{F} = q(\\vec{E} · \\vec{B})",
+          "\\vec{F} = I(\\vec{l} × \\vec{B})"
         ],
-        "explanationEn": "Lorentz force is the vector sum of electric force qE⃗ and magnetic force q(v⃗ × B⃗).",
+        "explanationEn": "Lorentz force is the vector sum of electric force \\vec{qE} and magnetic force q(\\vec{v} × \\vec{B}).",
         "variants": [],
         "chapterId": 4,
         "chapterTitle": "गतिमान आवेश और चुंबकत्व",
@@ -4008,7 +4008,7 @@
           "यांत्रिक तरंग"
         ],
         "correctIndex": 0,
-        "explanation": "वैद्युत चुम्बकीय तरंगों में E⃗ तथा B⃗ दोनों तरंग संचरण की दिशा के लंबवत् कंपन करते हैं, अतः ये अनुप्रस्थ होती हैं।",
+        "explanation": "वैद्युत चुम्बकीय तरंगों में \\vec{E} तथा \\vec{B} दोनों तरंग संचरण की दिशा के लंबवत् कंपन करते हैं, अतः ये अनुप्रस्थ होती हैं।",
         "questionEn": "The nature of electromagnetic waves is:",
         "optionsEn": [
           "Purely transverse",
@@ -4016,7 +4016,7 @@
           "Both transverse and longitudinal",
           "Mechanical wave"
         ],
-        "explanationEn": "Both E⃗ and B⃗ oscillate perpendicular to propagation direction, so EM waves are purely transverse.",
+        "explanationEn": "Both \\vec{E} and \\vec{B} oscillate perpendicular to propagation direction, so EM waves are purely transverse.",
         "variants": [],
         "chapterId": 8,
         "chapterTitle": "विद्युतचुंबकीय तरंगें",
@@ -4236,11 +4236,11 @@
         "marks": 2,
         "question": "लॉरेंज बल (Lorentz Force) क्या है? यह अधिकतम एवं न्यूनतम कब होता है?",
         "answerPoints": [
-          "वैद्युत क्षेत्र E⃗ तथा चुंबकीय क्षेत्र B⃗ दोनों की उपस्थिति में गतिमान आवेश q पर लगने वाला कुल बल लॉरेंज बल कहलाता है: F⃗ = q[E⃗ + (v⃗ × B⃗)]। चुंबकीय बल (qvB sinθ) θ = 90° पर अधिकतम (qvB) तथा θ = 0° या 180° पर शून्य होता है।"
+          "वैद्युत क्षेत्र \\vec{E} तथा चुंबकीय क्षेत्र \\vec{B} दोनों की उपस्थिति में गतिमान आवेश q पर लगने वाला कुल बल लॉरेंज बल कहलाता है: \\vec{F} = q[\\vec{E} + (\\vec{v} × \\vec{B})]। चुंबकीय बल (qvB sinθ) θ = 90° पर अधिकतम (qvB) तथा θ = 0° या 180° पर शून्य होता है।"
         ],
         "questionEn": "What is Lorentz force? When is magnetic force maximum and minimum?",
         "answerPointsEn": [
-          "Total force on moving charge q in E⃗ and B⃗ is F⃗ = q[E⃗ + (v⃗ × B⃗)]. Magnetic force qvB sinθ is max (qvB) at θ=90° and zero at θ=0° or 180°."
+          "Total force on moving charge q in \\vec{E} and \\vec{B} is \\vec{F} = q[\\vec{E} + (\\vec{v} × \\vec{B})]. Magnetic force qvB sinθ is max (qvB) at θ=90° and zero at θ=0° or 180°."
         ],
         "variants": [],
         "chapterId": 4,
@@ -4293,16 +4293,16 @@
         "question": "मैक्सवेल के चारों विद्युतचुंबकीय समीकरणों को लिखें।",
         "questionEn": "Write Maxwell's four electromagnetic equations.",
         "answerPoints": [
-          "1. ∮ E⃗·dA⃗ = q/ε₀ (गाउस का वैद्युत नियम)",
-          "2. ∮ B⃗·dA⃗ = 0 (गाउस का चुंबकीय नियम)",
-          "3. ∮ E⃗·dl⃗ = -dΦB/dt (फैराडे नियम)",
-          "4. ∮ B⃗·dl⃗ = μ₀(Ic + ε₀ dΦE/dt) (ऐम्पियर-मैक्सवेल नियम)"
+          "1. ∮ \\vec{E}·\\vec{dA} = q/ε₀ (गाउस का वैद्युत नियम)",
+          "2. ∮ \\vec{B}·\\vec{dA} = 0 (गाउस का चुंबकीय नियम)",
+          "3. ∮ \\vec{E}·\\vec{dl} = -dΦB/dt (फैराडे नियम)",
+          "4. ∮ \\vec{B}·\\vec{dl} = μ₀(Ic + ε₀ dΦE/dt) (ऐम्पियर-मैक्सवेल नियम)"
         ],
         "answerPointsEn": [
-          "1. ∮ E⃗·dA⃗ = q/ε₀ (Gauss's law in electrostatics)",
-          "2. ∮ B⃗·dA⃗ = 0 (Gauss's law in magnetism)",
-          "3. ∮ E⃗·dl⃗ = -dΦB/dt (Faraday's law)",
-          "4. ∮ B⃗·dl⃗ = μ₀(Ic + ε₀ dΦE/dt) (Ampere-Maxwell law)"
+          "1. ∮ \\vec{E}·\\vec{dA} = q/ε₀ (Gauss's law in electrostatics)",
+          "2. ∮ \\vec{B}·\\vec{dA} = 0 (Gauss's law in magnetism)",
+          "3. ∮ \\vec{E}·\\vec{dl} = -dΦB/dt (Faraday's law)",
+          "4. ∮ \\vec{B}·\\vec{dl} = μ₀(Ic + ε₀ dΦE/dt) (Ampere-Maxwell law)"
         ],
         "chapterId": 8,
         "chapterTitle": "विद्युतचुंबकीय तरंगें",
@@ -4880,7 +4880,7 @@
           "यांत्रिक तरंग"
         ],
         "correctIndex": 0,
-        "explanation": "वैद्युत चुम्बकीय तरंगों में E⃗ तथा B⃗ दोनों तरंग संचरण की दिशा के लंबवत् कंपन करते हैं, अतः ये अनुप्रस्थ होती हैं।",
+        "explanation": "वैद्युत चुम्बकीय तरंगों में \\vec{E} तथा \\vec{B} दोनों तरंग संचरण की दिशा के लंबवत् कंपन करते हैं, अतः ये अनुप्रस्थ होती हैं।",
         "questionEn": "The nature of electromagnetic waves is:",
         "optionsEn": [
           "Purely transverse",
@@ -4888,7 +4888,7 @@
           "Both transverse and longitudinal",
           "Mechanical wave"
         ],
-        "explanationEn": "Both E⃗ and B⃗ oscillate perpendicular to propagation direction, so EM waves are purely transverse.",
+        "explanationEn": "Both \\vec{E} and \\vec{B} oscillate perpendicular to propagation direction, so EM waves are purely transverse.",
         "variants": [],
         "chapterId": 8,
         "chapterTitle": "विद्युतचुंबकीय तरंगें",
@@ -5349,21 +5349,21 @@
         "year": "BSEB 2013, 2017, 2021, 2025",
         "question": "लॉरेंज बल (Lorentz Force) का सही सदिश व्यंजक है:",
         "options": [
-          "F⃗ = q[E⃗ + (v⃗ × B⃗)]",
-          "F⃗ = q[E⃗ + (B⃗ × v⃗)]",
-          "F⃗ = q(E⃗ · B⃗)",
-          "F⃗ = I(l⃗ × B⃗)"
+          "\\vec{F} = q[\\vec{E} + (\\vec{v} × \\vec{B})]",
+          "\\vec{F} = q[\\vec{E} + (\\vec{B} × \\vec{v})]",
+          "\\vec{F} = q(\\vec{E} · \\vec{B})",
+          "\\vec{F} = I(\\vec{l} × \\vec{B})"
         ],
         "correctIndex": 0,
-        "explanation": "वैद्युत बल qE⃗ तथा चुंबकीय बल q(v⃗ × B⃗) का सदिश योग लॉरेंज बल कहलाता है।",
+        "explanation": "वैद्युत बल \\vec{qE} तथा चुंबकीय बल q(\\vec{v} × \\vec{B}) का सदिश योग लॉरेंज बल कहलाता है।",
         "questionEn": "The correct vector expression for Lorentz force is:",
         "optionsEn": [
-          "F⃗ = q[E⃗ + (v⃗ × B⃗)]",
-          "F⃗ = q[E⃗ + (B⃗ × v⃗)]",
-          "F⃗ = q(E⃗ · B⃗)",
-          "F⃗ = I(l⃗ × B⃗)"
+          "\\vec{F} = q[\\vec{E} + (\\vec{v} × \\vec{B})]",
+          "\\vec{F} = q[\\vec{E} + (\\vec{B} × \\vec{v})]",
+          "\\vec{F} = q(\\vec{E} · \\vec{B})",
+          "\\vec{F} = I(\\vec{l} × \\vec{B})"
         ],
-        "explanationEn": "Lorentz force is the vector sum of electric force qE⃗ and magnetic force q(v⃗ × B⃗).",
+        "explanationEn": "Lorentz force is the vector sum of electric force \\vec{qE} and magnetic force q(\\vec{v} × \\vec{B}).",
         "variants": [],
         "chapterId": 4,
         "chapterTitle": "गतिमान आवेश और चुंबकत्व",
@@ -6467,11 +6467,11 @@
         "marks": 2,
         "question": "लॉरेंज बल (Lorentz Force) क्या है? यह अधिकतम एवं न्यूनतम कब होता है?",
         "answerPoints": [
-          "वैद्युत क्षेत्र E⃗ तथा चुंबकीय क्षेत्र B⃗ दोनों की उपस्थिति में गतिमान आवेश q पर लगने वाला कुल बल लॉरेंज बल कहलाता है: F⃗ = q[E⃗ + (v⃗ × B⃗)]। चुंबकीय बल (qvB sinθ) θ = 90° पर अधिकतम (qvB) तथा θ = 0° या 180° पर शून्य होता है।"
+          "वैद्युत क्षेत्र \\vec{E} तथा चुंबकीय क्षेत्र \\vec{B} दोनों की उपस्थिति में गतिमान आवेश q पर लगने वाला कुल बल लॉरेंज बल कहलाता है: \\vec{F} = q[\\vec{E} + (\\vec{v} × \\vec{B})]। चुंबकीय बल (qvB sinθ) θ = 90° पर अधिकतम (qvB) तथा θ = 0° या 180° पर शून्य होता है।"
         ],
         "questionEn": "What is Lorentz force? When is magnetic force maximum and minimum?",
         "answerPointsEn": [
-          "Total force on moving charge q in E⃗ and B⃗ is F⃗ = q[E⃗ + (v⃗ × B⃗)]. Magnetic force qvB sinθ is max (qvB) at θ=90° and zero at θ=0° or 180°."
+          "Total force on moving charge q in \\vec{E} and \\vec{B} is \\vec{F} = q[\\vec{E} + (\\vec{v} × \\vec{B})]. Magnetic force qvB sinθ is max (qvB) at θ=90° and zero at θ=0° or 180°."
         ],
         "variants": [],
         "chapterId": 4,
@@ -6519,11 +6519,11 @@
         "marks": 2,
         "question": "ऐम्पियर का परिपथीय नियम (Ampere's Circuital Law) लिखें।",
         "answerPoints": [
-          "निर्वात में किसी बंद वक्र के अनुदिश चुंबकीय क्षेत्र B⃗ का रेखीय समाकलन उस वक्र द्वारा परिबद्ध कुल विद्युत धारा (I) का μ₀ गुना होता है, अर्थात् ∮ B⃗ · dl⃗ = μ₀I।"
+          "निर्वात में किसी बंद वक्र के अनुदिश चुंबकीय क्षेत्र \\vec{B} का रेखीय समाकलन उस वक्र द्वारा परिबद्ध कुल विद्युत धारा (I) का μ₀ गुना होता है, अर्थात् ∮ \\vec{B} · \\vec{dl} = μ₀I।"
         ],
         "questionEn": "State Ampere's circuital law.",
         "answerPointsEn": [
-          "Line integral of magnetic field B⃗ around any closed path in vacuum equals μ₀ times net current enclosed: ∮ B⃗·dl⃗ = μ₀I."
+          "Line integral of magnetic field \\vec{B} around any closed path in vacuum equals μ₀ times net current enclosed: ∮ \\vec{B}·\\vec{dl} = μ₀I."
         ],
         "variants": [],
         "chapterId": 4,
@@ -6627,11 +6627,11 @@
         "marks": 2,
         "question": "वैद्युत फ्लक्स (Electric Flux) को परिभाषित करें तथा इसका SI मात्रक व विमा लिखें।",
         "answerPoints": [
-          "वैद्युत क्षेत्र में स्थित किसी पृष्ठ से अभिलंबवत् गुजरने वाली कुल वैद्युत बल रेखाओं की संख्या को वैद्युत फ्लक्स (Φ_E = E⃗·A⃗ = EA cosθ) कहते हैं। इसका SI मात्रक N·m²/C (या Volt·meter) तथा विमा [ML³T⁻³A⁻¹] है।"
+          "वैद्युत क्षेत्र में स्थित किसी पृष्ठ से अभिलंबवत् गुजरने वाली कुल वैद्युत बल रेखाओं की संख्या को वैद्युत फ्लक्स (Φ_E = \\vec{E}·\\vec{A} = EA cosθ) कहते हैं। इसका SI मात्रक N·m²/C (या Volt·meter) तथा विमा [ML³T⁻³A⁻¹] है।"
         ],
         "questionEn": "Define electric flux and write its SI unit and dimensional formula.",
         "answerPointsEn": [
-          "Total number of electric field lines passing normally through a surface in an electric field is electric flux (Φ_E = E⃗·A⃗ = EA cosθ). SI unit: N·m²/C (or V·m), dimensions: [ML³T⁻³A⁻¹]."
+          "Total number of electric field lines passing normally through a surface in an electric field is electric flux (Φ_E = \\vec{E}·\\vec{A} = EA cosθ). SI unit: N·m²/C (or V·m), dimensions: [ML³T⁻³A⁻¹]."
         ],
         "variants": [],
         "chapterId": 1,
@@ -6663,14 +6663,14 @@
         "question": "वैद्युत चुम्बकीय तरंगों के किन्हीं चार प्रमुख गुणों को लिखें।",
         "answerPoints": [
           "1. ये त्वरित आवेशित कणों द्वारा उत्पन्न होती हैं और इनके संचरण के लिए माध्यम की आवश्यकता नहीं होती।",
-          "2. इनकी प्रकृति अनुप्रस्थ होती है (E⃗, B⃗ तथा संचरण दिशा परस्पर लंबवत्)।",
+          "2. इनकी प्रकृति अनुप्रस्थ होती है (\\vec{E}, \\vec{B} तथा संचरण दिशा परस्पर लंबवत्)।",
           "3. निर्वात में इनकी चाल c = 1 / √(μ₀ε₀) = 3 × 10⁸ m/s होती है।",
           "4. ये विद्युत उदासीन होती हैं और वैद्युत या चुम्बकीय क्षेत्र से विक्षेपित नहीं होतीं।"
         ],
         "questionEn": "Write any four important properties of electromagnetic waves.",
         "answerPointsEn": [
           "1. Produced by accelerated charges and require no medium.",
-          "2. Strictly transverse (E⃗, B⃗, and propagation mutually perpendicular).",
+          "2. Strictly transverse (\\vec{E}, \\vec{B}, and propagation mutually perpendicular).",
           "3. Travel in vacuum at speed c = 1/√(μ₀ε₀) = 3×10⁸ m/s.",
           "4. Electrically neutral; undeflected by electric or magnetic fields."
         ],
@@ -6704,11 +6704,11 @@
         "marks": 2,
         "question": "बायो-सेवर्ट का नियम (Biot-Savart Law) लिखें तथा इसका सदिश रूप दें।",
         "answerPoints": [
-          "धारावाही चालक के सूक्ष्म अल्पांश dl में I धारा प्रवाहित होने पर r दूरी व θ कोण पर स्थित बिंदु P पर उत्पन्न चुंबकीय क्षेत्र dB = (μ₀ / 4π) · (I·dl·sinθ / r²)। सदिश रूप: dB⃗ = (μ₀ / 4π) · [I(dl⃗ × r⃗) / r³]।"
+          "धारावाही चालक के सूक्ष्म अल्पांश dl में I धारा प्रवाहित होने पर r दूरी व θ कोण पर स्थित बिंदु P पर उत्पन्न चुंबकीय क्षेत्र dB = (μ₀ / 4π) · (I·dl·sinθ / r²)। सदिश रूप: \\vec{dB} = (μ₀ / 4π) · [I(\\vec{dl} × \\vec{r}) / r³]।"
         ],
         "questionEn": "State Biot-Savart law and write its vector form.",
         "answerPointsEn": [
-          "Magnetic field dB due to current element I·dl at distance r and angle θ is dB = (μ₀/4π)·(I·dl·sinθ/r²). Vector form: dB⃗ = (μ₀/4π)·[I(dl⃗ × r⃗)/r³]."
+          "Magnetic field dB due to current element I·dl at distance r and angle θ is dB = (μ₀/4π)·(I·dl·sinθ/r²). Vector form: \\vec{dB} = (μ₀/4π)·[I(\\vec{dl} × \\vec{r})/r³]."
         ],
         "variants": [],
         "chapterId": 4,
@@ -6794,12 +6794,12 @@
         "marks": 5,
         "question": "गाउस के प्रमेय को लिखें तथा इसकी सहायता से अनंत लंबाई के एकसमान आवेशित सीधे तार के कारण किसी बिंदु पर वैद्युत क्षेत्र की तीव्रता का व्यंजक प्राप्त करें।",
         "answerPoints": [
-          "प्रमेय: किसी बंद पृष्ठ से गुजरने वाला कुल वैद्युत फ्लक्स Φ_E = ∮ E⃗·dA⃗ = q / ε₀।",
+          "प्रमेय: किसी बंद पृष्ठ से गुजरने वाला कुल वैद्युत फ्लक्स Φ_E = ∮ \\vec{E}·\\vec{dA} = q / ε₀।",
           "व्युत्पत्ति: रेखीय आवेश घनत्व λ वाले अनंत तार से r दूरी पर l लंबाई का बेलनाकार गॉसीय पृष्ठ खींचने पर दोनों समतल सिरों से फ्लक्स शून्य (θ = 90°) तथा वक्र पृष्ठ से Φ_E = E(2πrl) प्राप्त होता है। गाउस नियम से E(2πrl) = λl / ε₀ ⇒ E = λ / (2πε₀r) = (1/4πε₀) · (2λ / r)।"
         ],
         "questionEn": "State Gauss's theorem and use it to derive the electric field due to an infinitely long uniformly charged straight wire.",
         "answerPointsEn": [
-          "Theorem: Total electric flux through a closed surface Φ_E = ∮ E⃗·dA⃗ = q/ε₀.",
+          "Theorem: Total electric flux through a closed surface Φ_E = ∮ \\vec{E}·\\vec{dA} = q/ε₀.",
           "Derivation: Consider a coaxial cylindrical Gaussian surface of radius r and length l around the wire (linear charge density λ). Flux through flat ends is zero (θ=90°) and curved surface gives Φ_E = E(2πrl). By Gauss's law, E(2πrl) = λl/ε₀ ⇒ E = λ/(2πε₀r)."
         ],
         "variants": [],
@@ -6874,8 +6874,8 @@
         "id": "bseb-physics-2024-m1",
         "year": "Expected 2027",
         "variants": [],
-        "question": "वैद्युत द्विध्रुव आघूर्ण p⃗ को एकसमान वैद्युत क्षेत्र E⃗ में स्थायी संतुलन (θ = 0°) से अस्थायी संतुलन (θ = 180°) तक घुमाने में किया गया कार्य होता है:",
-        "questionEn": "Work done in rotating an electric dipole p⃗ from stable equilibrium (θ = 0°) to unstable equilibrium (θ = 180°) in uniform field E⃗ is:",
+        "question": "वैद्युत द्विध्रुव आघूर्ण \\vec{p} को एकसमान वैद्युत क्षेत्र \\vec{E} में स्थायी संतुलन (θ = 0°) से अस्थायी संतुलन (θ = 180°) तक घुमाने में किया गया कार्य होता है:",
+        "questionEn": "Work done in rotating an electric dipole \\vec{p} from stable equilibrium (θ = 0°) to unstable equilibrium (θ = 180°) in uniform field \\vec{E} is:",
         "options": [
           "pE",
           "2pE",
@@ -7027,16 +7027,16 @@
         "question": "चुंबकत्व में गाउस का नियम (Gauss's Law for Magnetism) व्यक्त किया जाता है:",
         "questionEn": "Gauss's law for magnetism is expressed as:",
         "options": [
-          "∮ B⃗·dA⃗ = 0",
-          "∮ B⃗·dA⃗ = μ₀I",
-          "∮ B⃗·dl⃗ = 0",
-          "∮ B⃗·dA⃗ = m/μ₀"
+          "∮ \\vec{B}·\\vec{dA} = 0",
+          "∮ \\vec{B}·\\vec{dA} = μ₀I",
+          "∮ \\vec{B}·\\vec{dl} = 0",
+          "∮ \\vec{B}·\\vec{dA} = m/μ₀"
         ],
         "optionsEn": [
-          "∮ B⃗·dA⃗ = 0",
-          "∮ B⃗·dA⃗ = μ₀I",
-          "∮ B⃗·dl⃗ = 0",
-          "∮ B⃗·dA⃗ = m/μ₀"
+          "∮ \\vec{B}·\\vec{dA} = 0",
+          "∮ \\vec{B}·\\vec{dA} = μ₀I",
+          "∮ \\vec{B}·\\vec{dl} = 0",
+          "∮ \\vec{B}·\\vec{dA} = m/μ₀"
         ],
         "correctIndex": 0,
         "explanation": "एकल चुंबकीय ध्रुव का अस्तित्व नहीं होता, अतः बंद पृष्ठ से कुल चुंबकीय फ्लक्स सदैव शून्य होता है।",
@@ -8474,8 +8474,8 @@
         "id": "bseb-physics-2024-m65",
         "year": "Expected 2027",
         "variants": [],
-        "question": "यदि कोई आवेशित कण चुंबकीय क्षेत्र B⃗ से θ कोण (0° < θ < 90°) पर प्रवेश करे, तो उसका पथ होगा:",
-        "questionEn": "If a charged particle enters a uniform magnetic field B⃗ at an angle θ (0° < θ < 90°), its path is:",
+        "question": "यदि कोई आवेशित कण चुंबकीय क्षेत्र \\vec{B} से θ कोण (0° < θ < 90°) पर प्रवेश करे, तो उसका पथ होगा:",
+        "questionEn": "If a charged particle enters a uniform magnetic field \\vec{B} at an angle θ (0° < θ < 90°), its path is:",
         "options": [
           "कुंडलिनी (Helical)",
           "वृत्ताकार",
@@ -8682,11 +8682,11 @@
         "marks": 2,
         "question": "ऐम्पियर का परिपथीय नियम (Ampere's Circuital Law) लिखें।",
         "answerPoints": [
-          "निर्वात में किसी बंद वक्र के अनुदिश चुंबकीय क्षेत्र B⃗ का रेखीय समाकलन उस वक्र द्वारा परिबद्ध कुल विद्युत धारा (I) का μ₀ गुना होता है, अर्थात् ∮ B⃗ · dl⃗ = μ₀I।"
+          "निर्वात में किसी बंद वक्र के अनुदिश चुंबकीय क्षेत्र \\vec{B} का रेखीय समाकलन उस वक्र द्वारा परिबद्ध कुल विद्युत धारा (I) का μ₀ गुना होता है, अर्थात् ∮ \\vec{B} · \\vec{dl} = μ₀I।"
         ],
         "questionEn": "State Ampere's circuital law.",
         "answerPointsEn": [
-          "Line integral of magnetic field B⃗ around any closed path in vacuum equals μ₀ times net current enclosed: ∮ B⃗·dl⃗ = μ₀I."
+          "Line integral of magnetic field \\vec{B} around any closed path in vacuum equals μ₀ times net current enclosed: ∮ \\vec{B}·\\vec{dl} = μ₀I."
         ],
         "variants": [],
         "chapterId": 4,
@@ -9041,12 +9041,12 @@
         "marks": 5,
         "question": "गाउस के प्रमेय को लिखें तथा इसकी सहायता से अनंत लंबाई के एकसमान आवेशित सीधे तार के कारण किसी बिंदु पर वैद्युत क्षेत्र की तीव्रता का व्यंजक प्राप्त करें।",
         "answerPoints": [
-          "प्रमेय: किसी बंद पृष्ठ से गुजरने वाला कुल वैद्युत फ्लक्स Φ_E = ∮ E⃗·dA⃗ = q / ε₀।",
+          "प्रमेय: किसी बंद पृष्ठ से गुजरने वाला कुल वैद्युत फ्लक्स Φ_E = ∮ \\vec{E}·\\vec{dA} = q / ε₀।",
           "व्युत्पत्ति: रेखीय आवेश घनत्व λ वाले अनंत तार से r दूरी पर l लंबाई का बेलनाकार गॉसीय पृष्ठ खींचने पर दोनों समतल सिरों से फ्लक्स शून्य (θ = 90°) तथा वक्र पृष्ठ से Φ_E = E(2πrl) प्राप्त होता है। गाउस नियम से E(2πrl) = λl / ε₀ ⇒ E = λ / (2πε₀r) = (1/4πε₀) · (2λ / r)।"
         ],
         "questionEn": "State Gauss's theorem and use it to derive the electric field due to an infinitely long uniformly charged straight wire.",
         "answerPointsEn": [
-          "Theorem: Total electric flux through a closed surface Φ_E = ∮ E⃗·dA⃗ = q/ε₀.",
+          "Theorem: Total electric flux through a closed surface Φ_E = ∮ \\vec{E}·\\vec{dA} = q/ε₀.",
           "Derivation: Consider a coaxial cylindrical Gaussian surface of radius r and length l around the wire (linear charge density λ). Flux through flat ends is zero (θ=90°) and curved surface gives Φ_E = E(2πrl). By Gauss's law, E(2πrl) = λl/ε₀ ⇒ E = λ/(2πε₀r)."
         ],
         "variants": [],
@@ -9188,21 +9188,21 @@
         "year": "BSEB 2013, 2017, 2021, 2025",
         "question": "लॉरेंज बल (Lorentz Force) का सही सदिश व्यंजक है:",
         "options": [
-          "F⃗ = q[E⃗ + (v⃗ × B⃗)]",
-          "F⃗ = q[E⃗ + (B⃗ × v⃗)]",
-          "F⃗ = q(E⃗ · B⃗)",
-          "F⃗ = I(l⃗ × B⃗)"
+          "\\vec{F} = q[\\vec{E} + (\\vec{v} × \\vec{B})]",
+          "\\vec{F} = q[\\vec{E} + (\\vec{B} × \\vec{v})]",
+          "\\vec{F} = q(\\vec{E} · \\vec{B})",
+          "\\vec{F} = I(\\vec{l} × \\vec{B})"
         ],
         "correctIndex": 0,
-        "explanation": "वैद्युत बल qE⃗ तथा चुंबकीय बल q(v⃗ × B⃗) का सदिश योग लॉरेंज बल कहलाता है।",
+        "explanation": "वैद्युत बल \\vec{qE} तथा चुंबकीय बल q(\\vec{v} × \\vec{B}) का सदिश योग लॉरेंज बल कहलाता है।",
         "questionEn": "The correct vector expression for Lorentz force is:",
         "optionsEn": [
-          "F⃗ = q[E⃗ + (v⃗ × B⃗)]",
-          "F⃗ = q[E⃗ + (B⃗ × v⃗)]",
-          "F⃗ = q(E⃗ · B⃗)",
-          "F⃗ = I(l⃗ × B⃗)"
+          "\\vec{F} = q[\\vec{E} + (\\vec{v} × \\vec{B})]",
+          "\\vec{F} = q[\\vec{E} + (\\vec{B} × \\vec{v})]",
+          "\\vec{F} = q(\\vec{E} · \\vec{B})",
+          "\\vec{F} = I(\\vec{l} × \\vec{B})"
         ],
-        "explanationEn": "Lorentz force is the vector sum of electric force qE⃗ and magnetic force q(v⃗ × B⃗).",
+        "explanationEn": "Lorentz force is the vector sum of electric force \\vec{qE} and magnetic force q(\\vec{v} × \\vec{B}).",
         "variants": [],
         "chapterId": 4,
         "chapterTitle": "गतिमान आवेश और चुंबकत्व",
@@ -9862,8 +9862,8 @@
         "id": "bseb-physics-2023-m31",
         "year": "Expected 2027",
         "variants": [],
-        "question": "यदि कोई आवेशित कण चुंबकीय क्षेत्र B⃗ से θ कोण (0° < θ < 90°) पर प्रवेश करे, तो उसका पथ होगा:",
-        "questionEn": "If a charged particle enters a uniform magnetic field B⃗ at an angle θ (0° < θ < 90°), its path is:",
+        "question": "यदि कोई आवेशित कण चुंबकीय क्षेत्र \\vec{B} से θ कोण (0° < θ < 90°) पर प्रवेश करे, तो उसका पथ होगा:",
+        "questionEn": "If a charged particle enters a uniform magnetic field \\vec{B} at an angle θ (0° < θ < 90°), its path is:",
         "options": [
           "कुंडलिनी (Helical)",
           "वृत्ताकार",
@@ -10883,11 +10883,11 @@
         "marks": 2,
         "question": "बायो-सेवर्ट का नियम (Biot-Savart Law) लिखें तथा इसका सदिश रूप दें।",
         "answerPoints": [
-          "धारावाही चालक के सूक्ष्म अल्पांश dl में I धारा प्रवाहित होने पर r दूरी व θ कोण पर स्थित बिंदु P पर उत्पन्न चुंबकीय क्षेत्र dB = (μ₀ / 4π) · (I·dl·sinθ / r²)। सदिश रूप: dB⃗ = (μ₀ / 4π) · [I(dl⃗ × r⃗) / r³]।"
+          "धारावाही चालक के सूक्ष्म अल्पांश dl में I धारा प्रवाहित होने पर r दूरी व θ कोण पर स्थित बिंदु P पर उत्पन्न चुंबकीय क्षेत्र dB = (μ₀ / 4π) · (I·dl·sinθ / r²)। सदिश रूप: \\vec{dB} = (μ₀ / 4π) · [I(\\vec{dl} × \\vec{r}) / r³]।"
         ],
         "questionEn": "State Biot-Savart law and write its vector form.",
         "answerPointsEn": [
-          "Magnetic field dB due to current element I·dl at distance r and angle θ is dB = (μ₀/4π)·(I·dl·sinθ/r²). Vector form: dB⃗ = (μ₀/4π)·[I(dl⃗ × r⃗)/r³]."
+          "Magnetic field dB due to current element I·dl at distance r and angle θ is dB = (μ₀/4π)·(I·dl·sinθ/r²). Vector form: \\vec{dB} = (μ₀/4π)·[I(\\vec{dl} × \\vec{r})/r³]."
         ],
         "variants": [],
         "chapterId": 4,
@@ -11249,10 +11249,10 @@
         "question": "ऐम्पियर के परिपथीय नियम को लिखें तथा इसकी सहायता से लंबी धारावाही परिनालिका के भीतर चुंबकीय क्षेत्र का व्यंजक (B = μ₀nI) प्राप्त करें।",
         "questionEn": "State Ampere's circuital law and use it to derive the magnetic field inside a long solenoid (B = μ₀nI).",
         "answerPoints": [
-          "नियम: ∮ B⃗·dl⃗ = μ₀I। आयताकार बंद पथ abcd (लंबाई l, प्रति इकाई फेरे n) पर ∮ B⃗·dl⃗ = Bl + 0 + 0 + 0 = Bl। परिबद्ध धारा = (nl)I। अतः Bl = μ₀(nl)I ⇒ B = μ₀nI।"
+          "नियम: ∮ \\vec{B}·\\vec{dl} = μ₀I। आयताकार बंद पथ abcd (लंबाई l, प्रति इकाई फेरे n) पर ∮ \\vec{B}·\\vec{dl} = Bl + 0 + 0 + 0 = Bl। परिबद्ध धारा = (nl)I। अतः Bl = μ₀(nl)I ⇒ B = μ₀nI।"
         ],
         "answerPointsEn": [
-          "Law: ∮ B⃗·dl⃗ = μ₀I. For rectangular Amperian loop abcd of length l, ∮ B⃗·dl⃗ = Bl (other sides yield 0). Enclosed current = (nl)I. Hence Bl = μ₀(nl)I ⇒ B = μ₀nI."
+          "Law: ∮ \\vec{B}·\\vec{dl} = μ₀I. For rectangular Amperian loop abcd of length l, ∮ \\vec{B}·\\vec{dl} = Bl (other sides yield 0). Enclosed current = (nl)I. Hence Bl = μ₀(nl)I ⇒ B = μ₀nI."
         ],
         "chapterId": 4,
         "chapterTitle": "गतिमान आवेश और चुंबकत्व",
@@ -11280,12 +11280,12 @@
         "marks": 5,
         "question": "गाउस के प्रमेय को लिखें तथा इसकी सहायता से अनंत लंबाई के एकसमान आवेशित सीधे तार के कारण किसी बिंदु पर वैद्युत क्षेत्र की तीव्रता का व्यंजक प्राप्त करें।",
         "answerPoints": [
-          "प्रमेय: किसी बंद पृष्ठ से गुजरने वाला कुल वैद्युत फ्लक्स Φ_E = ∮ E⃗·dA⃗ = q / ε₀।",
+          "प्रमेय: किसी बंद पृष्ठ से गुजरने वाला कुल वैद्युत फ्लक्स Φ_E = ∮ \\vec{E}·\\vec{dA} = q / ε₀।",
           "व्युत्पत्ति: रेखीय आवेश घनत्व λ वाले अनंत तार से r दूरी पर l लंबाई का बेलनाकार गॉसीय पृष्ठ खींचने पर दोनों समतल सिरों से फ्लक्स शून्य (θ = 90°) तथा वक्र पृष्ठ से Φ_E = E(2πrl) प्राप्त होता है। गाउस नियम से E(2πrl) = λl / ε₀ ⇒ E = λ / (2πε₀r) = (1/4πε₀) · (2λ / r)।"
         ],
         "questionEn": "State Gauss's theorem and use it to derive the electric field due to an infinitely long uniformly charged straight wire.",
         "answerPointsEn": [
-          "Theorem: Total electric flux through a closed surface Φ_E = ∮ E⃗·dA⃗ = q/ε₀.",
+          "Theorem: Total electric flux through a closed surface Φ_E = ∮ \\vec{E}·\\vec{dA} = q/ε₀.",
           "Derivation: Consider a coaxial cylindrical Gaussian surface of radius r and length l around the wire (linear charge density λ). Flux through flat ends is zero (θ=90°) and curved surface gives Φ_E = E(2πrl). By Gauss's law, E(2πrl) = λl/ε₀ ⇒ E = λ/(2πε₀r)."
         ],
         "variants": [],
@@ -11433,8 +11433,8 @@
         "id": "bseb-physics-2022-m4",
         "year": "Expected 2027",
         "variants": [],
-        "question": "यदि कोई आवेशित कण चुंबकीय क्षेत्र B⃗ से θ कोण (0° < θ < 90°) पर प्रवेश करे, तो उसका पथ होगा:",
-        "questionEn": "If a charged particle enters a uniform magnetic field B⃗ at an angle θ (0° < θ < 90°), its path is:",
+        "question": "यदि कोई आवेशित कण चुंबकीय क्षेत्र \\vec{B} से θ कोण (0° < θ < 90°) पर प्रवेश करे, तो उसका पथ होगा:",
+        "questionEn": "If a charged particle enters a uniform magnetic field \\vec{B} at an angle θ (0° < θ < 90°), its path is:",
         "options": [
           "कुंडलिनी (Helical)",
           "वृत्ताकार",
@@ -11983,8 +11983,8 @@
         "id": "bseb-physics-2022-m26",
         "year": "Expected 2027",
         "variants": [],
-        "question": "वैद्युत द्विध्रुव आघूर्ण p⃗ को एकसमान वैद्युत क्षेत्र E⃗ में स्थायी संतुलन (θ = 0°) से अस्थायी संतुलन (θ = 180°) तक घुमाने में किया गया कार्य होता है:",
-        "questionEn": "Work done in rotating an electric dipole p⃗ from stable equilibrium (θ = 0°) to unstable equilibrium (θ = 180°) in uniform field E⃗ is:",
+        "question": "वैद्युत द्विध्रुव आघूर्ण \\vec{p} को एकसमान वैद्युत क्षेत्र \\vec{E} में स्थायी संतुलन (θ = 0°) से अस्थायी संतुलन (θ = 180°) तक घुमाने में किया गया कार्य होता है:",
+        "questionEn": "Work done in rotating an electric dipole \\vec{p} from stable equilibrium (θ = 0°) to unstable equilibrium (θ = 180°) in uniform field \\vec{E} is:",
         "options": [
           "pE",
           "2pE",
@@ -12159,21 +12159,21 @@
         "year": "BSEB 2013, 2017, 2021, 2025",
         "question": "लॉरेंज बल (Lorentz Force) का सही सदिश व्यंजक है:",
         "options": [
-          "F⃗ = q[E⃗ + (v⃗ × B⃗)]",
-          "F⃗ = q[E⃗ + (B⃗ × v⃗)]",
-          "F⃗ = q(E⃗ · B⃗)",
-          "F⃗ = I(l⃗ × B⃗)"
+          "\\vec{F} = q[\\vec{E} + (\\vec{v} × \\vec{B})]",
+          "\\vec{F} = q[\\vec{E} + (\\vec{B} × \\vec{v})]",
+          "\\vec{F} = q(\\vec{E} · \\vec{B})",
+          "\\vec{F} = I(\\vec{l} × \\vec{B})"
         ],
         "correctIndex": 0,
-        "explanation": "वैद्युत बल qE⃗ तथा चुंबकीय बल q(v⃗ × B⃗) का सदिश योग लॉरेंज बल कहलाता है।",
+        "explanation": "वैद्युत बल \\vec{qE} तथा चुंबकीय बल q(\\vec{v} × \\vec{B}) का सदिश योग लॉरेंज बल कहलाता है।",
         "questionEn": "The correct vector expression for Lorentz force is:",
         "optionsEn": [
-          "F⃗ = q[E⃗ + (v⃗ × B⃗)]",
-          "F⃗ = q[E⃗ + (B⃗ × v⃗)]",
-          "F⃗ = q(E⃗ · B⃗)",
-          "F⃗ = I(l⃗ × B⃗)"
+          "\\vec{F} = q[\\vec{E} + (\\vec{v} × \\vec{B})]",
+          "\\vec{F} = q[\\vec{E} + (\\vec{B} × \\vec{v})]",
+          "\\vec{F} = q(\\vec{E} · \\vec{B})",
+          "\\vec{F} = I(\\vec{l} × \\vec{B})"
         ],
-        "explanationEn": "Lorentz force is the vector sum of electric force qE⃗ and magnetic force q(v⃗ × B⃗).",
+        "explanationEn": "Lorentz force is the vector sum of electric force \\vec{qE} and magnetic force q(\\vec{v} × \\vec{B}).",
         "variants": [],
         "chapterId": 4,
         "chapterTitle": "गतिमान आवेश और चुंबकत्व",
@@ -12507,23 +12507,23 @@
       {
         "id": "bseb-physics-2022-m47",
         "year": "BSEB 2011, 2015, 2019, 2023, 2026",
-        "question": "एकसमान वैद्युत क्षेत्र E⃗ में रखे वैद्युत द्विध्रुव (p⃗) पर लगने वाला बल आघूर्ण (τ⃗) होता है:",
+        "question": "एकसमान वैद्युत क्षेत्र \\vec{E} में रखे वैद्युत द्विध्रुव (\\vec{p}) पर लगने वाला बल आघूर्ण (\\vec{τ}) होता है:",
         "options": [
-          "τ⃗ = p⃗ × E⃗",
-          "τ⃗ = p⃗ · E⃗",
-          "τ⃗ = E⃗ × p⃗",
+          "\\vec{τ} = \\vec{p} × \\vec{E}",
+          "\\vec{τ} = \\vec{p} · \\vec{E}",
+          "\\vec{τ} = \\vec{E} × \\vec{p}",
           "τ = p / E"
         ],
         "correctIndex": 0,
-        "explanation": "बल आघूर्ण τ = pE sinθ, सदिश रूप में τ⃗ = p⃗ × E⃗ (θ = 90° पर अधिकतम pE)।",
-        "questionEn": "Torque (τ⃗) experienced by an electric dipole (p⃗) placed in a uniform electric field E⃗ is:",
+        "explanation": "बल आघूर्ण τ = pE sinθ, सदिश रूप में \\vec{τ} = \\vec{p} × \\vec{E} (θ = 90° पर अधिकतम pE)।",
+        "questionEn": "Torque (\\vec{τ}) experienced by an electric dipole (\\vec{p}) placed in a uniform electric field \\vec{E} is:",
         "optionsEn": [
-          "τ⃗ = p⃗ × E⃗",
-          "τ⃗ = p⃗ · E⃗",
-          "τ⃗ = E⃗ × p⃗",
+          "\\vec{τ} = \\vec{p} × \\vec{E}",
+          "\\vec{τ} = \\vec{p} · \\vec{E}",
+          "\\vec{τ} = \\vec{E} × \\vec{p}",
           "τ = p / E"
         ],
-        "explanationEn": "Torque τ = pE sinθ, in vector form τ⃗ = p⃗ × E⃗ (maximum pE at θ = 90°).",
+        "explanationEn": "Torque τ = pE sinθ, in vector form \\vec{τ} = \\vec{p} × \\vec{E} (maximum pE at θ = 90°).",
         "variants": [],
         "chapterId": 1,
         "chapterTitle": "विद्युत आवेश तथा क्षेत्र",
@@ -13112,11 +13112,11 @@
         "marks": 2,
         "question": "लॉरेंज बल (Lorentz Force) क्या है? यह अधिकतम एवं न्यूनतम कब होता है?",
         "answerPoints": [
-          "वैद्युत क्षेत्र E⃗ तथा चुंबकीय क्षेत्र B⃗ दोनों की उपस्थिति में गतिमान आवेश q पर लगने वाला कुल बल लॉरेंज बल कहलाता है: F⃗ = q[E⃗ + (v⃗ × B⃗)]। चुंबकीय बल (qvB sinθ) θ = 90° पर अधिकतम (qvB) तथा θ = 0° या 180° पर शून्य होता है।"
+          "वैद्युत क्षेत्र \\vec{E} तथा चुंबकीय क्षेत्र \\vec{B} दोनों की उपस्थिति में गतिमान आवेश q पर लगने वाला कुल बल लॉरेंज बल कहलाता है: \\vec{F} = q[\\vec{E} + (\\vec{v} × \\vec{B})]। चुंबकीय बल (qvB sinθ) θ = 90° पर अधिकतम (qvB) तथा θ = 0° या 180° पर शून्य होता है।"
         ],
         "questionEn": "What is Lorentz force? When is magnetic force maximum and minimum?",
         "answerPointsEn": [
-          "Total force on moving charge q in E⃗ and B⃗ is F⃗ = q[E⃗ + (v⃗ × B⃗)]. Magnetic force qvB sinθ is max (qvB) at θ=90° and zero at θ=0° or 180°."
+          "Total force on moving charge q in \\vec{E} and \\vec{B} is \\vec{F} = q[\\vec{E} + (\\vec{v} × \\vec{B})]. Magnetic force qvB sinθ is max (qvB) at θ=90° and zero at θ=0° or 180°."
         ],
         "variants": [],
         "chapterId": 4,
@@ -13307,11 +13307,11 @@
         "marks": 2,
         "question": "स्थिरवैद्युतिकी में गाउस का प्रमेय (Gauss's Theorem) लिखें।",
         "answerPoints": [
-          "गाउस के प्रमेय के अनुसार, निर्वात में किसी बंद काल्पनिक पृष्ठ (गॉसीय पृष्ठ) से गुजरने वाला कुल वैद्युत फ्लक्स (Φ_E) उस पृष्ठ के भीतर उपस्थित कुल आवेश (Σq) का 1/ε₀ गुना होता है, अर्थात् Φ_E = ∮ E⃗·dA⃗ = Σq / ε₀।"
+          "गाउस के प्रमेय के अनुसार, निर्वात में किसी बंद काल्पनिक पृष्ठ (गॉसीय पृष्ठ) से गुजरने वाला कुल वैद्युत फ्लक्स (Φ_E) उस पृष्ठ के भीतर उपस्थित कुल आवेश (Σq) का 1/ε₀ गुना होता है, अर्थात् Φ_E = ∮ \\vec{E}·\\vec{dA} = Σq / ε₀।"
         ],
         "questionEn": "State Gauss's theorem in electrostatics.",
         "answerPointsEn": [
-          "According to Gauss's theorem, total electric flux through any closed Gaussian surface in vacuum equals 1/ε₀ times the net charge enclosed within it: Φ_E = ∮ E⃗·dA⃗ = Σq / ε₀."
+          "According to Gauss's theorem, total electric flux through any closed Gaussian surface in vacuum equals 1/ε₀ times the net charge enclosed within it: Φ_E = ∮ \\vec{E}·\\vec{dA} = Σq / ε₀."
         ],
         "variants": [],
         "chapterId": 1,
@@ -13411,11 +13411,11 @@
         "marks": 2,
         "question": "ऐम्पियर का परिपथीय नियम (Ampere's Circuital Law) लिखें।",
         "answerPoints": [
-          "निर्वात में किसी बंद वक्र के अनुदिश चुंबकीय क्षेत्र B⃗ का रेखीय समाकलन उस वक्र द्वारा परिबद्ध कुल विद्युत धारा (I) का μ₀ गुना होता है, अर्थात् ∮ B⃗ · dl⃗ = μ₀I।"
+          "निर्वात में किसी बंद वक्र के अनुदिश चुंबकीय क्षेत्र \\vec{B} का रेखीय समाकलन उस वक्र द्वारा परिबद्ध कुल विद्युत धारा (I) का μ₀ गुना होता है, अर्थात् ∮ \\vec{B} · \\vec{dl} = μ₀I।"
         ],
         "questionEn": "State Ampere's circuital law.",
         "answerPointsEn": [
-          "Line integral of magnetic field B⃗ around any closed path in vacuum equals μ₀ times net current enclosed: ∮ B⃗·dl⃗ = μ₀I."
+          "Line integral of magnetic field \\vec{B} around any closed path in vacuum equals μ₀ times net current enclosed: ∮ \\vec{B}·\\vec{dl} = μ₀I."
         ],
         "variants": [],
         "chapterId": 4,
@@ -14853,23 +14853,23 @@
       {
         "id": "bseb-physics-2021-m51",
         "year": "BSEB 2011, 2015, 2019, 2023, 2026",
-        "question": "एकसमान वैद्युत क्षेत्र E⃗ में रखे वैद्युत द्विध्रुव (p⃗) पर लगने वाला बल आघूर्ण (τ⃗) होता है:",
+        "question": "एकसमान वैद्युत क्षेत्र \\vec{E} में रखे वैद्युत द्विध्रुव (\\vec{p}) पर लगने वाला बल आघूर्ण (\\vec{τ}) होता है:",
         "options": [
-          "τ⃗ = p⃗ × E⃗",
-          "τ⃗ = p⃗ · E⃗",
-          "τ⃗ = E⃗ × p⃗",
+          "\\vec{τ} = \\vec{p} × \\vec{E}",
+          "\\vec{τ} = \\vec{p} · \\vec{E}",
+          "\\vec{τ} = \\vec{E} × \\vec{p}",
           "τ = p / E"
         ],
         "correctIndex": 0,
-        "explanation": "बल आघूर्ण τ = pE sinθ, सदिश रूप में τ⃗ = p⃗ × E⃗ (θ = 90° पर अधिकतम pE)।",
-        "questionEn": "Torque (τ⃗) experienced by an electric dipole (p⃗) placed in a uniform electric field E⃗ is:",
+        "explanation": "बल आघूर्ण τ = pE sinθ, सदिश रूप में \\vec{τ} = \\vec{p} × \\vec{E} (θ = 90° पर अधिकतम pE)।",
+        "questionEn": "Torque (\\vec{τ}) experienced by an electric dipole (\\vec{p}) placed in a uniform electric field \\vec{E} is:",
         "optionsEn": [
-          "τ⃗ = p⃗ × E⃗",
-          "τ⃗ = p⃗ · E⃗",
-          "τ⃗ = E⃗ × p⃗",
+          "\\vec{τ} = \\vec{p} × \\vec{E}",
+          "\\vec{τ} = \\vec{p} · \\vec{E}",
+          "\\vec{τ} = \\vec{E} × \\vec{p}",
           "τ = p / E"
         ],
-        "explanationEn": "Torque τ = pE sinθ, in vector form τ⃗ = p⃗ × E⃗ (maximum pE at θ = 90°).",
+        "explanationEn": "Torque τ = pE sinθ, in vector form \\vec{τ} = \\vec{p} × \\vec{E} (maximum pE at θ = 90°).",
         "variants": [],
         "chapterId": 1,
         "chapterTitle": "विद्युत आवेश तथा क्षेत्र",
@@ -15005,21 +15005,21 @@
         "year": "BSEB 2013, 2017, 2021, 2025",
         "question": "लॉरेंज बल (Lorentz Force) का सही सदिश व्यंजक है:",
         "options": [
-          "F⃗ = q[E⃗ + (v⃗ × B⃗)]",
-          "F⃗ = q[E⃗ + (B⃗ × v⃗)]",
-          "F⃗ = q(E⃗ · B⃗)",
-          "F⃗ = I(l⃗ × B⃗)"
+          "\\vec{F} = q[\\vec{E} + (\\vec{v} × \\vec{B})]",
+          "\\vec{F} = q[\\vec{E} + (\\vec{B} × \\vec{v})]",
+          "\\vec{F} = q(\\vec{E} · \\vec{B})",
+          "\\vec{F} = I(\\vec{l} × \\vec{B})"
         ],
         "correctIndex": 0,
-        "explanation": "वैद्युत बल qE⃗ तथा चुंबकीय बल q(v⃗ × B⃗) का सदिश योग लॉरेंज बल कहलाता है।",
+        "explanation": "वैद्युत बल \\vec{qE} तथा चुंबकीय बल q(\\vec{v} × \\vec{B}) का सदिश योग लॉरेंज बल कहलाता है।",
         "questionEn": "The correct vector expression for Lorentz force is:",
         "optionsEn": [
-          "F⃗ = q[E⃗ + (v⃗ × B⃗)]",
-          "F⃗ = q[E⃗ + (B⃗ × v⃗)]",
-          "F⃗ = q(E⃗ · B⃗)",
-          "F⃗ = I(l⃗ × B⃗)"
+          "\\vec{F} = q[\\vec{E} + (\\vec{v} × \\vec{B})]",
+          "\\vec{F} = q[\\vec{E} + (\\vec{B} × \\vec{v})]",
+          "\\vec{F} = q(\\vec{E} · \\vec{B})",
+          "\\vec{F} = I(\\vec{l} × \\vec{B})"
         ],
-        "explanationEn": "Lorentz force is the vector sum of electric force qE⃗ and magnetic force q(v⃗ × B⃗).",
+        "explanationEn": "Lorentz force is the vector sum of electric force \\vec{qE} and magnetic force q(\\vec{v} × \\vec{B}).",
         "variants": [],
         "chapterId": 4,
         "chapterTitle": "गतिमान आवेश और चुंबकत्व",
@@ -15431,14 +15431,14 @@
         "question": "वैद्युत चुम्बकीय तरंगों के किन्हीं चार प्रमुख गुणों को लिखें।",
         "answerPoints": [
           "1. ये त्वरित आवेशित कणों द्वारा उत्पन्न होती हैं और इनके संचरण के लिए माध्यम की आवश्यकता नहीं होती।",
-          "2. इनकी प्रकृति अनुप्रस्थ होती है (E⃗, B⃗ तथा संचरण दिशा परस्पर लंबवत्)।",
+          "2. इनकी प्रकृति अनुप्रस्थ होती है (\\vec{E}, \\vec{B} तथा संचरण दिशा परस्पर लंबवत्)।",
           "3. निर्वात में इनकी चाल c = 1 / √(μ₀ε₀) = 3 × 10⁸ m/s होती है।",
           "4. ये विद्युत उदासीन होती हैं और वैद्युत या चुम्बकीय क्षेत्र से विक्षेपित नहीं होतीं।"
         ],
         "questionEn": "Write any four important properties of electromagnetic waves.",
         "answerPointsEn": [
           "1. Produced by accelerated charges and require no medium.",
-          "2. Strictly transverse (E⃗, B⃗, and propagation mutually perpendicular).",
+          "2. Strictly transverse (\\vec{E}, \\vec{B}, and propagation mutually perpendicular).",
           "3. Travel in vacuum at speed c = 1/√(μ₀ε₀) = 3×10⁸ m/s.",
           "4. Electrically neutral; undeflected by electric or magnetic fields."
         ],
@@ -15454,16 +15454,16 @@
         "question": "मैक्सवेल के चारों विद्युतचुंबकीय समीकरणों को लिखें।",
         "questionEn": "Write Maxwell's four electromagnetic equations.",
         "answerPoints": [
-          "1. ∮ E⃗·dA⃗ = q/ε₀ (गाउस का वैद्युत नियम)",
-          "2. ∮ B⃗·dA⃗ = 0 (गाउस का चुंबकीय नियम)",
-          "3. ∮ E⃗·dl⃗ = -dΦB/dt (फैराडे नियम)",
-          "4. ∮ B⃗·dl⃗ = μ₀(Ic + ε₀ dΦE/dt) (ऐम्पियर-मैक्सवेल नियम)"
+          "1. ∮ \\vec{E}·\\vec{dA} = q/ε₀ (गाउस का वैद्युत नियम)",
+          "2. ∮ \\vec{B}·\\vec{dA} = 0 (गाउस का चुंबकीय नियम)",
+          "3. ∮ \\vec{E}·\\vec{dl} = -dΦB/dt (फैराडे नियम)",
+          "4. ∮ \\vec{B}·\\vec{dl} = μ₀(Ic + ε₀ dΦE/dt) (ऐम्पियर-मैक्सवेल नियम)"
         ],
         "answerPointsEn": [
-          "1. ∮ E⃗·dA⃗ = q/ε₀ (Gauss's law in electrostatics)",
-          "2. ∮ B⃗·dA⃗ = 0 (Gauss's law in magnetism)",
-          "3. ∮ E⃗·dl⃗ = -dΦB/dt (Faraday's law)",
-          "4. ∮ B⃗·dl⃗ = μ₀(Ic + ε₀ dΦE/dt) (Ampere-Maxwell law)"
+          "1. ∮ \\vec{E}·\\vec{dA} = q/ε₀ (Gauss's law in electrostatics)",
+          "2. ∮ \\vec{B}·\\vec{dA} = 0 (Gauss's law in magnetism)",
+          "3. ∮ \\vec{E}·\\vec{dl} = -dΦB/dt (Faraday's law)",
+          "4. ∮ \\vec{B}·\\vec{dl} = μ₀(Ic + ε₀ dΦE/dt) (Ampere-Maxwell law)"
         ],
         "chapterId": 8,
         "chapterTitle": "विद्युतचुंबकीय तरंगें",
@@ -15624,11 +15624,11 @@
         "marks": 2,
         "question": "वैद्युत फ्लक्स (Electric Flux) को परिभाषित करें तथा इसका SI मात्रक व विमा लिखें।",
         "answerPoints": [
-          "वैद्युत क्षेत्र में स्थित किसी पृष्ठ से अभिलंबवत् गुजरने वाली कुल वैद्युत बल रेखाओं की संख्या को वैद्युत फ्लक्स (Φ_E = E⃗·A⃗ = EA cosθ) कहते हैं। इसका SI मात्रक N·m²/C (या Volt·meter) तथा विमा [ML³T⁻³A⁻¹] है।"
+          "वैद्युत क्षेत्र में स्थित किसी पृष्ठ से अभिलंबवत् गुजरने वाली कुल वैद्युत बल रेखाओं की संख्या को वैद्युत फ्लक्स (Φ_E = \\vec{E}·\\vec{A} = EA cosθ) कहते हैं। इसका SI मात्रक N·m²/C (या Volt·meter) तथा विमा [ML³T⁻³A⁻¹] है।"
         ],
         "questionEn": "Define electric flux and write its SI unit and dimensional formula.",
         "answerPointsEn": [
-          "Total number of electric field lines passing normally through a surface in an electric field is electric flux (Φ_E = E⃗·A⃗ = EA cosθ). SI unit: N·m²/C (or V·m), dimensions: [ML³T⁻³A⁻¹]."
+          "Total number of electric field lines passing normally through a surface in an electric field is electric flux (Φ_E = \\vec{E}·\\vec{A} = EA cosθ). SI unit: N·m²/C (or V·m), dimensions: [ML³T⁻³A⁻¹]."
         ],
         "variants": [],
         "chapterId": 1,
@@ -15794,12 +15794,12 @@
         "marks": 5,
         "question": "गाउस के प्रमेय को लिखें तथा इसकी सहायता से अनंत लंबाई के एकसमान आवेशित सीधे तार के कारण किसी बिंदु पर वैद्युत क्षेत्र की तीव्रता का व्यंजक प्राप्त करें।",
         "answerPoints": [
-          "प्रमेय: किसी बंद पृष्ठ से गुजरने वाला कुल वैद्युत फ्लक्स Φ_E = ∮ E⃗·dA⃗ = q / ε₀।",
+          "प्रमेय: किसी बंद पृष्ठ से गुजरने वाला कुल वैद्युत फ्लक्स Φ_E = ∮ \\vec{E}·\\vec{dA} = q / ε₀।",
           "व्युत्पत्ति: रेखीय आवेश घनत्व λ वाले अनंत तार से r दूरी पर l लंबाई का बेलनाकार गॉसीय पृष्ठ खींचने पर दोनों समतल सिरों से फ्लक्स शून्य (θ = 90°) तथा वक्र पृष्ठ से Φ_E = E(2πrl) प्राप्त होता है। गाउस नियम से E(2πrl) = λl / ε₀ ⇒ E = λ / (2πε₀r) = (1/4πε₀) · (2λ / r)।"
         ],
         "questionEn": "State Gauss's theorem and use it to derive the electric field due to an infinitely long uniformly charged straight wire.",
         "answerPointsEn": [
-          "Theorem: Total electric flux through a closed surface Φ_E = ∮ E⃗·dA⃗ = q/ε₀.",
+          "Theorem: Total electric flux through a closed surface Φ_E = ∮ \\vec{E}·\\vec{dA} = q/ε₀.",
           "Derivation: Consider a coaxial cylindrical Gaussian surface of radius r and length l around the wire (linear charge density λ). Flux through flat ends is zero (θ=90°) and curved surface gives Φ_E = E(2πrl). By Gauss's law, E(2πrl) = λl/ε₀ ⇒ E = λ/(2πε₀r)."
         ],
         "variants": [],
@@ -16418,8 +16418,8 @@
         "id": "bseb-physics-2020-m23",
         "year": "Expected 2027",
         "variants": [],
-        "question": "वैद्युत द्विध्रुव आघूर्ण p⃗ को एकसमान वैद्युत क्षेत्र E⃗ में स्थायी संतुलन (θ = 0°) से अस्थायी संतुलन (θ = 180°) तक घुमाने में किया गया कार्य होता है:",
-        "questionEn": "Work done in rotating an electric dipole p⃗ from stable equilibrium (θ = 0°) to unstable equilibrium (θ = 180°) in uniform field E⃗ is:",
+        "question": "वैद्युत द्विध्रुव आघूर्ण \\vec{p} को एकसमान वैद्युत क्षेत्र \\vec{E} में स्थायी संतुलन (θ = 0°) से अस्थायी संतुलन (θ = 180°) तक घुमाने में किया गया कार्य होता है:",
+        "questionEn": "Work done in rotating an electric dipole \\vec{p} from stable equilibrium (θ = 0°) to unstable equilibrium (θ = 180°) in uniform field \\vec{E} is:",
         "options": [
           "pE",
           "2pE",
@@ -16594,21 +16594,21 @@
         "year": "BSEB 2013, 2017, 2021, 2025",
         "question": "लॉरेंज बल (Lorentz Force) का सही सदिश व्यंजक है:",
         "options": [
-          "F⃗ = q[E⃗ + (v⃗ × B⃗)]",
-          "F⃗ = q[E⃗ + (B⃗ × v⃗)]",
-          "F⃗ = q(E⃗ · B⃗)",
-          "F⃗ = I(l⃗ × B⃗)"
+          "\\vec{F} = q[\\vec{E} + (\\vec{v} × \\vec{B})]",
+          "\\vec{F} = q[\\vec{E} + (\\vec{B} × \\vec{v})]",
+          "\\vec{F} = q(\\vec{E} · \\vec{B})",
+          "\\vec{F} = I(\\vec{l} × \\vec{B})"
         ],
         "correctIndex": 0,
-        "explanation": "वैद्युत बल qE⃗ तथा चुंबकीय बल q(v⃗ × B⃗) का सदिश योग लॉरेंज बल कहलाता है।",
+        "explanation": "वैद्युत बल \\vec{qE} तथा चुंबकीय बल q(\\vec{v} × \\vec{B}) का सदिश योग लॉरेंज बल कहलाता है।",
         "questionEn": "The correct vector expression for Lorentz force is:",
         "optionsEn": [
-          "F⃗ = q[E⃗ + (v⃗ × B⃗)]",
-          "F⃗ = q[E⃗ + (B⃗ × v⃗)]",
-          "F⃗ = q(E⃗ · B⃗)",
-          "F⃗ = I(l⃗ × B⃗)"
+          "\\vec{F} = q[\\vec{E} + (\\vec{v} × \\vec{B})]",
+          "\\vec{F} = q[\\vec{E} + (\\vec{B} × \\vec{v})]",
+          "\\vec{F} = q(\\vec{E} · \\vec{B})",
+          "\\vec{F} = I(\\vec{l} × \\vec{B})"
         ],
-        "explanationEn": "Lorentz force is the vector sum of electric force qE⃗ and magnetic force q(v⃗ × B⃗).",
+        "explanationEn": "Lorentz force is the vector sum of electric force \\vec{qE} and magnetic force q(\\vec{v} × \\vec{B}).",
         "variants": [],
         "chapterId": 4,
         "chapterTitle": "गतिमान आवेश और चुंबकत्व",
@@ -16996,16 +16996,16 @@
         "question": "चुंबकत्व में गाउस का नियम (Gauss's Law for Magnetism) व्यक्त किया जाता है:",
         "questionEn": "Gauss's law for magnetism is expressed as:",
         "options": [
-          "∮ B⃗·dA⃗ = 0",
-          "∮ B⃗·dA⃗ = μ₀I",
-          "∮ B⃗·dl⃗ = 0",
-          "∮ B⃗·dA⃗ = m/μ₀"
+          "∮ \\vec{B}·\\vec{dA} = 0",
+          "∮ \\vec{B}·\\vec{dA} = μ₀I",
+          "∮ \\vec{B}·\\vec{dl} = 0",
+          "∮ \\vec{B}·\\vec{dA} = m/μ₀"
         ],
         "optionsEn": [
-          "∮ B⃗·dA⃗ = 0",
-          "∮ B⃗·dA⃗ = μ₀I",
-          "∮ B⃗·dl⃗ = 0",
-          "∮ B⃗·dA⃗ = m/μ₀"
+          "∮ \\vec{B}·\\vec{dA} = 0",
+          "∮ \\vec{B}·\\vec{dA} = μ₀I",
+          "∮ \\vec{B}·\\vec{dl} = 0",
+          "∮ \\vec{B}·\\vec{dA} = m/μ₀"
         ],
         "correctIndex": 0,
         "explanation": "एकल चुंबकीय ध्रुव का अस्तित्व नहीं होता, अतः बंद पृष्ठ से कुल चुंबकीय फ्लक्स सदैव शून्य होता है।",
@@ -17100,7 +17100,7 @@
           "यांत्रिक तरंग"
         ],
         "correctIndex": 0,
-        "explanation": "वैद्युत चुम्बकीय तरंगों में E⃗ तथा B⃗ दोनों तरंग संचरण की दिशा के लंबवत् कंपन करते हैं, अतः ये अनुप्रस्थ होती हैं।",
+        "explanation": "वैद्युत चुम्बकीय तरंगों में \\vec{E} तथा \\vec{B} दोनों तरंग संचरण की दिशा के लंबवत् कंपन करते हैं, अतः ये अनुप्रस्थ होती हैं।",
         "questionEn": "The nature of electromagnetic waves is:",
         "optionsEn": [
           "Purely transverse",
@@ -17108,7 +17108,7 @@
           "Both transverse and longitudinal",
           "Mechanical wave"
         ],
-        "explanationEn": "Both E⃗ and B⃗ oscillate perpendicular to propagation direction, so EM waves are purely transverse.",
+        "explanationEn": "Both \\vec{E} and \\vec{B} oscillate perpendicular to propagation direction, so EM waves are purely transverse.",
         "variants": [],
         "chapterId": 8,
         "chapterTitle": "विद्युतचुंबकीय तरंगें",
@@ -17119,21 +17119,21 @@
         "year": "BSEB 2014, 2018, 2022, 2026",
         "question": "वैद्युत चुम्बकीय तरंग के संचरण की दिशा होती है:",
         "options": [
-          "E⃗ × B⃗ के समानांतर",
-          "B⃗ × E⃗ के समानांतर",
-          "E⃗ के समानांतर",
-          "B⃗ के समानांतर"
+          "\\vec{E} × \\vec{B} के समानांतर",
+          "\\vec{B} × \\vec{E} के समानांतर",
+          "\\vec{E} के समानांतर",
+          "\\vec{B} के समानांतर"
         ],
         "correctIndex": 0,
-        "explanation": "पॉइंटिंग सदिश S⃗ = (1/μ₀)(E⃗ × B⃗) के अनुसार तरंग संचरण की दिशा E⃗ × B⃗ के अनुदिश होती है।",
+        "explanation": "पॉइंटिंग सदिश \\vec{S} = (1/μ₀)(\\vec{E} × \\vec{B}) के अनुसार तरंग संचरण की दिशा \\vec{E} × \\vec{B} के अनुदिश होती है।",
         "questionEn": "The direction of propagation of an electromagnetic wave is:",
         "optionsEn": [
-          "Parallel to E⃗ × B⃗",
-          "Parallel to B⃗ × E⃗",
-          "Parallel to E⃗",
-          "Parallel to B⃗"
+          "Parallel to \\vec{E} × \\vec{B}",
+          "Parallel to \\vec{B} × \\vec{E}",
+          "Parallel to \\vec{E}",
+          "Parallel to \\vec{B}"
         ],
-        "explanationEn": "By Poynting vector S⃗ = (1/μ₀)(E⃗ × B⃗), propagation is along E⃗ × B⃗.",
+        "explanationEn": "By Poynting vector \\vec{S} = (1/μ₀)(\\vec{E} × \\vec{B}), propagation is along \\vec{E} × \\vec{B}.",
         "variants": [],
         "chapterId": 8,
         "chapterTitle": "विद्युतचुंबकीय तरंगें",
@@ -17887,14 +17887,14 @@
         "question": "वैद्युत चुम्बकीय तरंगों के किन्हीं चार प्रमुख गुणों को लिखें।",
         "answerPoints": [
           "1. ये त्वरित आवेशित कणों द्वारा उत्पन्न होती हैं और इनके संचरण के लिए माध्यम की आवश्यकता नहीं होती।",
-          "2. इनकी प्रकृति अनुप्रस्थ होती है (E⃗, B⃗ तथा संचरण दिशा परस्पर लंबवत्)।",
+          "2. इनकी प्रकृति अनुप्रस्थ होती है (\\vec{E}, \\vec{B} तथा संचरण दिशा परस्पर लंबवत्)।",
           "3. निर्वात में इनकी चाल c = 1 / √(μ₀ε₀) = 3 × 10⁸ m/s होती है।",
           "4. ये विद्युत उदासीन होती हैं और वैद्युत या चुम्बकीय क्षेत्र से विक्षेपित नहीं होतीं।"
         ],
         "questionEn": "Write any four important properties of electromagnetic waves.",
         "answerPointsEn": [
           "1. Produced by accelerated charges and require no medium.",
-          "2. Strictly transverse (E⃗, B⃗, and propagation mutually perpendicular).",
+          "2. Strictly transverse (\\vec{E}, \\vec{B}, and propagation mutually perpendicular).",
           "3. Travel in vacuum at speed c = 1/√(μ₀ε₀) = 3×10⁸ m/s.",
           "4. Electrically neutral; undeflected by electric or magnetic fields."
         ],
@@ -18030,12 +18030,12 @@
         "marks": 5,
         "question": "गाउस के प्रमेय को लिखें तथा इसकी सहायता से अनंत लंबाई के एकसमान आवेशित सीधे तार के कारण किसी बिंदु पर वैद्युत क्षेत्र की तीव्रता का व्यंजक प्राप्त करें।",
         "answerPoints": [
-          "प्रमेय: किसी बंद पृष्ठ से गुजरने वाला कुल वैद्युत फ्लक्स Φ_E = ∮ E⃗·dA⃗ = q / ε₀।",
+          "प्रमेय: किसी बंद पृष्ठ से गुजरने वाला कुल वैद्युत फ्लक्स Φ_E = ∮ \\vec{E}·\\vec{dA} = q / ε₀।",
           "व्युत्पत्ति: रेखीय आवेश घनत्व λ वाले अनंत तार से r दूरी पर l लंबाई का बेलनाकार गॉसीय पृष्ठ खींचने पर दोनों समतल सिरों से फ्लक्स शून्य (θ = 90°) तथा वक्र पृष्ठ से Φ_E = E(2πrl) प्राप्त होता है। गाउस नियम से E(2πrl) = λl / ε₀ ⇒ E = λ / (2πε₀r) = (1/4πε₀) · (2λ / r)।"
         ],
         "questionEn": "State Gauss's theorem and use it to derive the electric field due to an infinitely long uniformly charged straight wire.",
         "answerPointsEn": [
-          "Theorem: Total electric flux through a closed surface Φ_E = ∮ E⃗·dA⃗ = q/ε₀.",
+          "Theorem: Total electric flux through a closed surface Φ_E = ∮ \\vec{E}·\\vec{dA} = q/ε₀.",
           "Derivation: Consider a coaxial cylindrical Gaussian surface of radius r and length l around the wire (linear charge density λ). Flux through flat ends is zero (θ=90°) and curved surface gives Φ_E = E(2πrl). By Gauss's law, E(2πrl) = λl/ε₀ ⇒ E = λ/(2πε₀r)."
         ],
         "variants": [],
@@ -18233,21 +18233,21 @@
         "year": "BSEB 2014, 2018, 2022, 2026",
         "question": "वैद्युत चुम्बकीय तरंग के संचरण की दिशा होती है:",
         "options": [
-          "E⃗ × B⃗ के समानांतर",
-          "B⃗ × E⃗ के समानांतर",
-          "E⃗ के समानांतर",
-          "B⃗ के समानांतर"
+          "\\vec{E} × \\vec{B} के समानांतर",
+          "\\vec{B} × \\vec{E} के समानांतर",
+          "\\vec{E} के समानांतर",
+          "\\vec{B} के समानांतर"
         ],
         "correctIndex": 0,
-        "explanation": "पॉइंटिंग सदिश S⃗ = (1/μ₀)(E⃗ × B⃗) के अनुसार तरंग संचरण की दिशा E⃗ × B⃗ के अनुदिश होती है।",
+        "explanation": "पॉइंटिंग सदिश \\vec{S} = (1/μ₀)(\\vec{E} × \\vec{B}) के अनुसार तरंग संचरण की दिशा \\vec{E} × \\vec{B} के अनुदिश होती है।",
         "questionEn": "The direction of propagation of an electromagnetic wave is:",
         "optionsEn": [
-          "Parallel to E⃗ × B⃗",
-          "Parallel to B⃗ × E⃗",
-          "Parallel to E⃗",
-          "Parallel to B⃗"
+          "Parallel to \\vec{E} × \\vec{B}",
+          "Parallel to \\vec{B} × \\vec{E}",
+          "Parallel to \\vec{E}",
+          "Parallel to \\vec{B}"
         ],
-        "explanationEn": "By Poynting vector S⃗ = (1/μ₀)(E⃗ × B⃗), propagation is along E⃗ × B⃗.",
+        "explanationEn": "By Poynting vector \\vec{S} = (1/μ₀)(\\vec{E} × \\vec{B}), propagation is along \\vec{E} × \\vec{B}.",
         "variants": [],
         "chapterId": 8,
         "chapterTitle": "विद्युतचुंबकीय तरंगें",
@@ -18481,23 +18481,23 @@
       {
         "id": "bseb-physics-2019-m16",
         "year": "BSEB 2011, 2015, 2019, 2023, 2026",
-        "question": "एकसमान वैद्युत क्षेत्र E⃗ में रखे वैद्युत द्विध्रुव (p⃗) पर लगने वाला बल आघूर्ण (τ⃗) होता है:",
+        "question": "एकसमान वैद्युत क्षेत्र \\vec{E} में रखे वैद्युत द्विध्रुव (\\vec{p}) पर लगने वाला बल आघूर्ण (\\vec{τ}) होता है:",
         "options": [
-          "τ⃗ = p⃗ × E⃗",
-          "τ⃗ = p⃗ · E⃗",
-          "τ⃗ = E⃗ × p⃗",
+          "\\vec{τ} = \\vec{p} × \\vec{E}",
+          "\\vec{τ} = \\vec{p} · \\vec{E}",
+          "\\vec{τ} = \\vec{E} × \\vec{p}",
           "τ = p / E"
         ],
         "correctIndex": 0,
-        "explanation": "बल आघूर्ण τ = pE sinθ, सदिश रूप में τ⃗ = p⃗ × E⃗ (θ = 90° पर अधिकतम pE)।",
-        "questionEn": "Torque (τ⃗) experienced by an electric dipole (p⃗) placed in a uniform electric field E⃗ is:",
+        "explanation": "बल आघूर्ण τ = pE sinθ, सदिश रूप में \\vec{τ} = \\vec{p} × \\vec{E} (θ = 90° पर अधिकतम pE)।",
+        "questionEn": "Torque (\\vec{τ}) experienced by an electric dipole (\\vec{p}) placed in a uniform electric field \\vec{E} is:",
         "optionsEn": [
-          "τ⃗ = p⃗ × E⃗",
-          "τ⃗ = p⃗ · E⃗",
-          "τ⃗ = E⃗ × p⃗",
+          "\\vec{τ} = \\vec{p} × \\vec{E}",
+          "\\vec{τ} = \\vec{p} · \\vec{E}",
+          "\\vec{τ} = \\vec{E} × \\vec{p}",
           "τ = p / E"
         ],
-        "explanationEn": "Torque τ = pE sinθ, in vector form τ⃗ = p⃗ × E⃗ (maximum pE at θ = 90°).",
+        "explanationEn": "Torque τ = pE sinθ, in vector form \\vec{τ} = \\vec{p} × \\vec{E} (maximum pE at θ = 90°).",
         "variants": [],
         "chapterId": 1,
         "chapterTitle": "विद्युत आवेश तथा क्षेत्र",
@@ -19714,7 +19714,7 @@
           "यांत्रिक तरंग"
         ],
         "correctIndex": 0,
-        "explanation": "वैद्युत चुम्बकीय तरंगों में E⃗ तथा B⃗ दोनों तरंग संचरण की दिशा के लंबवत् कंपन करते हैं, अतः ये अनुप्रस्थ होती हैं।",
+        "explanation": "वैद्युत चुम्बकीय तरंगों में \\vec{E} तथा \\vec{B} दोनों तरंग संचरण की दिशा के लंबवत् कंपन करते हैं, अतः ये अनुप्रस्थ होती हैं।",
         "questionEn": "The nature of electromagnetic waves is:",
         "optionsEn": [
           "Purely transverse",
@@ -19722,7 +19722,7 @@
           "Both transverse and longitudinal",
           "Mechanical wave"
         ],
-        "explanationEn": "Both E⃗ and B⃗ oscillate perpendicular to propagation direction, so EM waves are purely transverse.",
+        "explanationEn": "Both \\vec{E} and \\vec{B} oscillate perpendicular to propagation direction, so EM waves are purely transverse.",
         "variants": [],
         "chapterId": 8,
         "chapterTitle": "विद्युतचुंबकीय तरंगें",
@@ -20117,14 +20117,14 @@
         "question": "वैद्युत चुम्बकीय तरंगों के किन्हीं चार प्रमुख गुणों को लिखें।",
         "answerPoints": [
           "1. ये त्वरित आवेशित कणों द्वारा उत्पन्न होती हैं और इनके संचरण के लिए माध्यम की आवश्यकता नहीं होती।",
-          "2. इनकी प्रकृति अनुप्रस्थ होती है (E⃗, B⃗ तथा संचरण दिशा परस्पर लंबवत्)।",
+          "2. इनकी प्रकृति अनुप्रस्थ होती है (\\vec{E}, \\vec{B} तथा संचरण दिशा परस्पर लंबवत्)।",
           "3. निर्वात में इनकी चाल c = 1 / √(μ₀ε₀) = 3 × 10⁸ m/s होती है।",
           "4. ये विद्युत उदासीन होती हैं और वैद्युत या चुम्बकीय क्षेत्र से विक्षेपित नहीं होतीं।"
         ],
         "questionEn": "Write any four important properties of electromagnetic waves.",
         "answerPointsEn": [
           "1. Produced by accelerated charges and require no medium.",
-          "2. Strictly transverse (E⃗, B⃗, and propagation mutually perpendicular).",
+          "2. Strictly transverse (\\vec{E}, \\vec{B}, and propagation mutually perpendicular).",
           "3. Travel in vacuum at speed c = 1/√(μ₀ε₀) = 3×10⁸ m/s.",
           "4. Electrically neutral; undeflected by electric or magnetic fields."
         ],
@@ -20191,11 +20191,11 @@
         "marks": 2,
         "question": "स्थिरवैद्युतिकी में गाउस का प्रमेय (Gauss's Theorem) लिखें।",
         "answerPoints": [
-          "गाउस के प्रमेय के अनुसार, निर्वात में किसी बंद काल्पनिक पृष्ठ (गॉसीय पृष्ठ) से गुजरने वाला कुल वैद्युत फ्लक्स (Φ_E) उस पृष्ठ के भीतर उपस्थित कुल आवेश (Σq) का 1/ε₀ गुना होता है, अर्थात् Φ_E = ∮ E⃗·dA⃗ = Σq / ε₀।"
+          "गाउस के प्रमेय के अनुसार, निर्वात में किसी बंद काल्पनिक पृष्ठ (गॉसीय पृष्ठ) से गुजरने वाला कुल वैद्युत फ्लक्स (Φ_E) उस पृष्ठ के भीतर उपस्थित कुल आवेश (Σq) का 1/ε₀ गुना होता है, अर्थात् Φ_E = ∮ \\vec{E}·\\vec{dA} = Σq / ε₀।"
         ],
         "questionEn": "State Gauss's theorem in electrostatics.",
         "answerPointsEn": [
-          "According to Gauss's theorem, total electric flux through any closed Gaussian surface in vacuum equals 1/ε₀ times the net charge enclosed within it: Φ_E = ∮ E⃗·dA⃗ = Σq / ε₀."
+          "According to Gauss's theorem, total electric flux through any closed Gaussian surface in vacuum equals 1/ε₀ times the net charge enclosed within it: Φ_E = ∮ \\vec{E}·\\vec{dA} = Σq / ε₀."
         ],
         "variants": [],
         "chapterId": 1,
@@ -21107,7 +21107,7 @@
           "यांत्रिक तरंग"
         ],
         "correctIndex": 0,
-        "explanation": "वैद्युत चुम्बकीय तरंगों में E⃗ तथा B⃗ दोनों तरंग संचरण की दिशा के लंबवत् कंपन करते हैं, अतः ये अनुप्रस्थ होती हैं।",
+        "explanation": "वैद्युत चुम्बकीय तरंगों में \\vec{E} तथा \\vec{B} दोनों तरंग संचरण की दिशा के लंबवत् कंपन करते हैं, अतः ये अनुप्रस्थ होती हैं।",
         "questionEn": "The nature of electromagnetic waves is:",
         "optionsEn": [
           "Purely transverse",
@@ -21115,7 +21115,7 @@
           "Both transverse and longitudinal",
           "Mechanical wave"
         ],
-        "explanationEn": "Both E⃗ and B⃗ oscillate perpendicular to propagation direction, so EM waves are purely transverse.",
+        "explanationEn": "Both \\vec{E} and \\vec{B} oscillate perpendicular to propagation direction, so EM waves are purely transverse.",
         "variants": [],
         "chapterId": 8,
         "chapterTitle": "विद्युतचुंबकीय तरंगें",
@@ -21178,16 +21178,16 @@
         "question": "चुंबकत्व में गाउस का नियम (Gauss's Law for Magnetism) व्यक्त किया जाता है:",
         "questionEn": "Gauss's law for magnetism is expressed as:",
         "options": [
-          "∮ B⃗·dA⃗ = 0",
-          "∮ B⃗·dA⃗ = μ₀I",
-          "∮ B⃗·dl⃗ = 0",
-          "∮ B⃗·dA⃗ = m/μ₀"
+          "∮ \\vec{B}·\\vec{dA} = 0",
+          "∮ \\vec{B}·\\vec{dA} = μ₀I",
+          "∮ \\vec{B}·\\vec{dl} = 0",
+          "∮ \\vec{B}·\\vec{dA} = m/μ₀"
         ],
         "optionsEn": [
-          "∮ B⃗·dA⃗ = 0",
-          "∮ B⃗·dA⃗ = μ₀I",
-          "∮ B⃗·dl⃗ = 0",
-          "∮ B⃗·dA⃗ = m/μ₀"
+          "∮ \\vec{B}·\\vec{dA} = 0",
+          "∮ \\vec{B}·\\vec{dA} = μ₀I",
+          "∮ \\vec{B}·\\vec{dl} = 0",
+          "∮ \\vec{B}·\\vec{dA} = m/μ₀"
         ],
         "correctIndex": 0,
         "explanation": "एकल चुंबकीय ध्रुव का अस्तित्व नहीं होता, अतः बंद पृष्ठ से कुल चुंबकीय फ्लक्स सदैव शून्य होता है।",
@@ -21376,21 +21376,21 @@
         "year": "BSEB 2014, 2018, 2022, 2026",
         "question": "वैद्युत चुम्बकीय तरंग के संचरण की दिशा होती है:",
         "options": [
-          "E⃗ × B⃗ के समानांतर",
-          "B⃗ × E⃗ के समानांतर",
-          "E⃗ के समानांतर",
-          "B⃗ के समानांतर"
+          "\\vec{E} × \\vec{B} के समानांतर",
+          "\\vec{B} × \\vec{E} के समानांतर",
+          "\\vec{E} के समानांतर",
+          "\\vec{B} के समानांतर"
         ],
         "correctIndex": 0,
-        "explanation": "पॉइंटिंग सदिश S⃗ = (1/μ₀)(E⃗ × B⃗) के अनुसार तरंग संचरण की दिशा E⃗ × B⃗ के अनुदिश होती है।",
+        "explanation": "पॉइंटिंग सदिश \\vec{S} = (1/μ₀)(\\vec{E} × \\vec{B}) के अनुसार तरंग संचरण की दिशा \\vec{E} × \\vec{B} के अनुदिश होती है।",
         "questionEn": "The direction of propagation of an electromagnetic wave is:",
         "optionsEn": [
-          "Parallel to E⃗ × B⃗",
-          "Parallel to B⃗ × E⃗",
-          "Parallel to E⃗",
-          "Parallel to B⃗"
+          "Parallel to \\vec{E} × \\vec{B}",
+          "Parallel to \\vec{B} × \\vec{E}",
+          "Parallel to \\vec{E}",
+          "Parallel to \\vec{B}"
         ],
-        "explanationEn": "By Poynting vector S⃗ = (1/μ₀)(E⃗ × B⃗), propagation is along E⃗ × B⃗.",
+        "explanationEn": "By Poynting vector \\vec{S} = (1/μ₀)(\\vec{E} × \\vec{B}), propagation is along \\vec{E} × \\vec{B}.",
         "variants": [],
         "chapterId": 8,
         "chapterTitle": "विद्युतचुंबकीय तरंगें",
@@ -22105,16 +22105,16 @@
         "question": "मैक्सवेल के चारों विद्युतचुंबकीय समीकरणों को लिखें।",
         "questionEn": "Write Maxwell's four electromagnetic equations.",
         "answerPoints": [
-          "1. ∮ E⃗·dA⃗ = q/ε₀ (गाउस का वैद्युत नियम)",
-          "2. ∮ B⃗·dA⃗ = 0 (गाउस का चुंबकीय नियम)",
-          "3. ∮ E⃗·dl⃗ = -dΦB/dt (फैराडे नियम)",
-          "4. ∮ B⃗·dl⃗ = μ₀(Ic + ε₀ dΦE/dt) (ऐम्पियर-मैक्सवेल नियम)"
+          "1. ∮ \\vec{E}·\\vec{dA} = q/ε₀ (गाउस का वैद्युत नियम)",
+          "2. ∮ \\vec{B}·\\vec{dA} = 0 (गाउस का चुंबकीय नियम)",
+          "3. ∮ \\vec{E}·\\vec{dl} = -dΦB/dt (फैराडे नियम)",
+          "4. ∮ \\vec{B}·\\vec{dl} = μ₀(Ic + ε₀ dΦE/dt) (ऐम्पियर-मैक्सवेल नियम)"
         ],
         "answerPointsEn": [
-          "1. ∮ E⃗·dA⃗ = q/ε₀ (Gauss's law in electrostatics)",
-          "2. ∮ B⃗·dA⃗ = 0 (Gauss's law in magnetism)",
-          "3. ∮ E⃗·dl⃗ = -dΦB/dt (Faraday's law)",
-          "4. ∮ B⃗·dl⃗ = μ₀(Ic + ε₀ dΦE/dt) (Ampere-Maxwell law)"
+          "1. ∮ \\vec{E}·\\vec{dA} = q/ε₀ (Gauss's law in electrostatics)",
+          "2. ∮ \\vec{B}·\\vec{dA} = 0 (Gauss's law in magnetism)",
+          "3. ∮ \\vec{E}·\\vec{dl} = -dΦB/dt (Faraday's law)",
+          "4. ∮ \\vec{B}·\\vec{dl} = μ₀(Ic + ε₀ dΦE/dt) (Ampere-Maxwell law)"
         ],
         "chapterId": 8,
         "chapterTitle": "विद्युतचुंबकीय तरंगें",
@@ -22233,11 +22233,11 @@
         "marks": 2,
         "question": "ऐम्पियर का परिपथीय नियम (Ampere's Circuital Law) लिखें।",
         "answerPoints": [
-          "निर्वात में किसी बंद वक्र के अनुदिश चुंबकीय क्षेत्र B⃗ का रेखीय समाकलन उस वक्र द्वारा परिबद्ध कुल विद्युत धारा (I) का μ₀ गुना होता है, अर्थात् ∮ B⃗ · dl⃗ = μ₀I।"
+          "निर्वात में किसी बंद वक्र के अनुदिश चुंबकीय क्षेत्र \\vec{B} का रेखीय समाकलन उस वक्र द्वारा परिबद्ध कुल विद्युत धारा (I) का μ₀ गुना होता है, अर्थात् ∮ \\vec{B} · \\vec{dl} = μ₀I।"
         ],
         "questionEn": "State Ampere's circuital law.",
         "answerPointsEn": [
-          "Line integral of magnetic field B⃗ around any closed path in vacuum equals μ₀ times net current enclosed: ∮ B⃗·dl⃗ = μ₀I."
+          "Line integral of magnetic field \\vec{B} around any closed path in vacuum equals μ₀ times net current enclosed: ∮ \\vec{B}·\\vec{dl} = μ₀I."
         ],
         "variants": [],
         "chapterId": 4,
@@ -22575,10 +22575,10 @@
         "question": "ऐम्पियर के परिपथीय नियम को लिखें तथा इसकी सहायता से लंबी धारावाही परिनालिका के भीतर चुंबकीय क्षेत्र का व्यंजक (B = μ₀nI) प्राप्त करें।",
         "questionEn": "State Ampere's circuital law and use it to derive the magnetic field inside a long solenoid (B = μ₀nI).",
         "answerPoints": [
-          "नियम: ∮ B⃗·dl⃗ = μ₀I। आयताकार बंद पथ abcd (लंबाई l, प्रति इकाई फेरे n) पर ∮ B⃗·dl⃗ = Bl + 0 + 0 + 0 = Bl। परिबद्ध धारा = (nl)I। अतः Bl = μ₀(nl)I ⇒ B = μ₀nI।"
+          "नियम: ∮ \\vec{B}·\\vec{dl} = μ₀I। आयताकार बंद पथ abcd (लंबाई l, प्रति इकाई फेरे n) पर ∮ \\vec{B}·\\vec{dl} = Bl + 0 + 0 + 0 = Bl। परिबद्ध धारा = (nl)I। अतः Bl = μ₀(nl)I ⇒ B = μ₀nI।"
         ],
         "answerPointsEn": [
-          "Law: ∮ B⃗·dl⃗ = μ₀I. For rectangular Amperian loop abcd of length l, ∮ B⃗·dl⃗ = Bl (other sides yield 0). Enclosed current = (nl)I. Hence Bl = μ₀(nl)I ⇒ B = μ₀nI."
+          "Law: ∮ \\vec{B}·\\vec{dl} = μ₀I. For rectangular Amperian loop abcd of length l, ∮ \\vec{B}·\\vec{dl} = Bl (other sides yield 0). Enclosed current = (nl)I. Hence Bl = μ₀(nl)I ⇒ B = μ₀nI."
         ],
         "chapterId": 4,
         "chapterTitle": "गतिमान आवेश और चुंबकत्व",
