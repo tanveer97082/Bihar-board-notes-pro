@@ -3021,18 +3021,16 @@ function renderEbooksSubpageHtml(subjectId: string): string {
             : 'हिंदी माध्यम';
 
   return `
-    <div class="portal-wrap">
-      <div class="ebook-subpage-topbar">
-        <div class="ebook-subpage-nav-row">
-          <button type="button" class="ebook-back-btn" id="btnEbookSubpageBack" aria-label="${ui('All Subjects', 'सभी विषय')}">
-            ← ${ui('All Subjects (सभी विषय)', 'सभी विषय (All Subjects)')}
-          </button>
-          ${renderSubHeaderQuickActionsHtml()}
+    <div class="portal-wrap notes-units-wrap">
+      <div class="notes-subhdr-sticky">
+        <button type="button" class="notes-subhdr-back" id="btnEbookSubpageBack" aria-label="${ui('Back to Subjects', 'विषयों पर वापस जाएँ')}" title="${ui('Back to Subjects', 'विषयों पर वापस जाएँ')}">‹</button>
+        <div class="notes-subhdr-title-wrap">
+          <h1 class="notes-subhdr-title">${esc(subjectTitle)}</h1>
         </div>
-        <div class="ebook-subpage-title-block">
-          <div class="ebook-subpage-title">${esc(subjectTitle)}</div>
-          <div class="ebook-subpage-meta">${esc(mediumText)} · ${chapters.length} ${ui('Chapters', 'अध्याय')}${rationalizedCount > 0 ? ` · +${rationalizedCount} BSEB Archive` : ''}</div>
-        </div>
+        ${renderSubHeaderQuickActionsHtml()}
+      </div>
+      <div class="notes-units-subtitle">
+        ${esc(mediumText)} · ${chapters.length} ${ui('Chapters', 'अध्याय')}${rationalizedCount > 0 ? ` · +${rationalizedCount} BSEB Archive` : ''}
       </div>
       ${
         chapters.length === 0
@@ -3058,7 +3056,7 @@ function renderEbooksSubpageHtml(subjectId: string): string {
                       </div>
                       ${
                         downloaded
-                          ? `<button type="button" class="btn btn-sm btn-view-pdf" data-ebook-view="${esc(ebookId)}" data-ebook-url="${esc(pdfUrl)}">👁️ ${ui('Open PDF', 'Open PDF')}</button>`
+                          ? `<button type="button" class="btn btn-sm btn-view-pdf" data-ebook-view="${esc(ebookId)}" data-ebook-url="${esc(pdfUrl)}">👁️ ${ui('Open PDF', 'PDF खोलें')}</button>`
                           : `<button type="button" class="btn btn-sm btn-primary" data-ebook-dl="${esc(ebookId)}" data-ebook-url="${esc(pdfUrl)}" data-ebook-title="${esc(chTitle)}" ${downloading ? 'disabled' : ''}>${downloading ? '⏳ ...' : `⬇️ ${ui('Download', 'डाउनलोड')}`}</button>`
                       }
                     </div>
@@ -3189,81 +3187,106 @@ function renderNotesTabHtml(): string {
         : subSummary.nameHindi;
 
     return `
-      <div class="portal-wrap">
-        <div class="notes-browse-head">
-          <div style="display:flex;align-items:center;gap:8px;min-width:0;">
-            <button type="button" class="btn btn-sm" id="btnNotesBackToSubjects">← ${ui('Subjects', 'विषय')}</button>
-            <strong style="font-size:15px;color:var(--ink);">${esc(subTitle)}</strong>
+      <div class="portal-wrap notes-units-wrap">
+        <div class="notes-subhdr-sticky">
+          <button type="button" class="notes-subhdr-back" id="btnNotesBackToSubjects" aria-label="${ui('Back to Subjects', 'विषयों पर वापस जाएँ')}" title="${ui('Back to Subjects', 'विषयों पर वापस जाएँ')}">‹</button>
+          <div class="notes-subhdr-title-wrap">
+            <h1 class="notes-subhdr-title">${esc(subTitle)}</h1>
           </div>
-          <div style="display:flex;gap:6px;flex-wrap:wrap;align-items:center;">
-            <button type="button" class="btn btn-sm" id="btnOpenNotesHierarchyPicker">☑ ${ui('Multi-Topic / Chapter', 'मल्टी-टॉपिक / अध्याय')}</button>
-            <button type="button" class="btn btn-primary btn-sm" id="btnNotesOpenFullBook">📚 ${ui('Full Book', 'पूरी पुस्तक')}</button>
-            ${renderSubHeaderQuickActionsHtml()}
-          </div>
+          ${renderSubHeaderQuickActionsHtml()}
         </div>
-        <div style="font-size:11.6px;color:var(--muted);margin-bottom:10px;">
+
+        <div class="notes-action-bar-2col">
+          <button type="button" class="notes-action-tile" id="btnOpenNotesHierarchyPicker">
+            <span aria-hidden="true">☑</span>
+            <span>${ui('Multi-Topic / Chapter', 'मल्टी-टॉपिक / अध्याय')}</span>
+          </button>
+          <button type="button" class="notes-action-tile primary" id="btnNotesOpenFullBook">
+            <span aria-hidden="true">📚</span>
+            <span>${ui('Full Book', 'पूरी पुस्तक')}</span>
+          </button>
+        </div>
+
+        <div class="notes-units-subtitle">
           ${ui('Tap any Unit to expand its chapters, or open a full Unit directly.', 'अध्याय देखने के लिए किसी भी इकाई पर टैप करें, या पूरी इकाई खोलें।')}
         </div>
-        ${subSummary.units
-          .map((u) => {
-            const expanded = state.notesExpandedUnits.has(u.id);
-            const unitChapters = subSummary.chapterSummaries.filter((ch) => u.chapterIds.includes(ch.id));
-            const unitDoneCount = unitChapters.filter((ch) => isChapterCompleted(subSummary.id, ch.id)).length;
-            const unitTitle = isUrdu
-              ? `${u.roman}: ${u.titleHindi}`
-              : useEn
-                ? `Unit ${u.roman}: ${u.titleEnglish || u.titleHindi}`
-                : `इकाई ${u.roman}: ${u.titleHindi}`;
-            return `
-              <div class="unit-accordion ${isUrdu ? 'rtl-urdu' : ''}" ${isUrdu ? 'dir="rtl" lang="ur"' : ''}>
-                <button type="button" class="unit-acc-head" data-toggle-notes-unit="${esc(u.id)}" aria-expanded="${expanded ? 'true' : 'false'}">
-                  <div style="min-width:0;flex:1;">
-                    <div class="unit-acc-title">${esc(unitTitle)}</div>
-                    <div class="unit-acc-meta">${unitChapters.length} ${ui('Chapters', 'अध्याय')}${u.bsebWeightage ? ` · ${esc(u.bsebWeightage)}` : ''}${unitDoneCount > 0 ? ` · <span class="ch-complete-inline">✓ ${unitDoneCount}/${unitChapters.length} ${isUrdu ? 'مکمل' : ui('Complete', 'पूर्ण')}</span>` : ''}</div>
-                  </div>
-                  <span style="font-size:13px;font-weight:800;color:var(--brand);flex-shrink:0;">${expanded ? '▴' : '▾'}</span>
-                </button>
-                ${
-                  expanded
-                    ? `<div class="unit-acc-body">
-                        <div style="display:flex;justify-content:flex-end;margin-bottom:8px;">
-                          <button type="button" class="btn btn-sm btn-primary" data-open-notes-unit="${esc(u.id)}">📖 ${ui('Open Complete Unit', 'पूरी इकाई खोलें')}</button>
-                        </div>
-                        ${unitChapters
-                          .map((ch) => {
-                            const chDone = isChapterCompleted(subSummary.id, ch.id);
-                            const chLabel = isUrdu
-                              ? `سبق ${ch.id}. ${ch.titleHindi}`
-                              : useEn
-                                ? `Ch ${ch.id}. ${ch.titleEnglish || ch.titleHindi}`
-                                : `अध्याय ${ch.id}. ${ch.titleHindi}`;
-                            const bestRec = state.chapterQuizScores[`${subSummary.id}:${ch.id}`];
-                            const focusStat = getChapterFocusStat(subSummary.id, ch.id);
-                            const quizBtnLabel = bestRec
-                              ? `${ui('10-Q Quiz', '10-Q क्विज़')} · ${bestRec.bestScore}/${bestRec.total}`
-                              : ui('10-Q Quiz', '10-Q क्विज़');
-                            return `
-                              <div class="unit-ch-row">
-                                <button type="button" class="unit-ch-item ${chDone ? 'completed' : ''}" data-open-notes-chapter="${ch.id}" data-open-notes-chapter-unit="${esc(u.id)}">
-                                  <span class="unit-ch-label">${chDone ? '<span class="ch-check-icon" aria-hidden="true">✓</span> ' : ''}${esc(chLabel)}</span>
-                                  <span class="unit-ch-right">
-                                    ${focusStat.totalMinutes > 0 ? `<span class="focus-ch-inline-time">⏱ ${focusStat.totalMinutes}m</span>` : ''}
-                                    ${chDone ? `<span class="ch-complete-badge">✓ ${isUrdu ? 'مکمل' : ui('Complete', 'पूर्ण')}</span>` : ''}
-                                    <span style="font-size:11px;color:var(--muted);flex-shrink:0;">${esc(ch.bsebMarksRange || '')} →</span>
-                                  </span>
-                                </button>
-                                <button type="button" class="unit-ch-quiz-btn" data-start-chapter-quiz-sub="${esc(subSummary.id)}" data-start-chapter-quiz-ch="${ch.id}" title="${ui('Take 10-Question NCERT Chapter MCQ Quiz', '10-प्रश्न NCERT अध्याय MCQ क्विज़ दें')}">${esc(quizBtnLabel)}</button>
-                              </div>
-                            `;
-                          })
-                          .join('')}
-                      </div>`
-                    : ''
-                }
-              </div>
-            `;
-          })
-          .join('')}
+
+        <div class="unit-accordion-list">
+          ${subSummary.units
+            .map((u) => {
+              const expanded = state.notesExpandedUnits.has(u.id);
+              const unitChapters = subSummary.chapterSummaries.filter((ch) => u.chapterIds.includes(ch.id));
+              const unitDoneCount = unitChapters.filter((ch) => isChapterCompleted(subSummary.id, ch.id)).length;
+              const unitTitle = isUrdu
+                ? `${u.roman}: ${u.titleHindi}`
+                : useEn
+                  ? `Unit ${u.roman}: ${u.titleEnglish || u.titleHindi}`
+                  : `इकाई ${u.roman}: ${u.titleHindi}`;
+              return `
+                <div class="unit-accordion ${expanded ? 'expanded' : ''} ${isUrdu ? 'rtl-urdu' : ''}" ${isUrdu ? 'dir="rtl" lang="ur"' : ''}>
+                  <button type="button" class="unit-acc-head" data-toggle-notes-unit="${esc(u.id)}" aria-expanded="${expanded ? 'true' : 'false'}">
+                    <div class="unit-acc-head-info">
+                      <div class="unit-acc-title">${esc(unitTitle)}</div>
+                      <div class="unit-acc-meta">${unitChapters.length} ${ui('Chapters', 'अध्याय')}${u.bsebWeightage ? ` · ${esc(u.bsebWeightage)}` : ''}${unitDoneCount > 0 ? ` · <span class="ch-complete-inline">✓ ${unitDoneCount}/${unitChapters.length} ${isUrdu ? 'مکمل' : ui('Complete', 'पूर्ण')}</span>` : ''}</div>
+                    </div>
+                    <span class="unit-acc-chevron" aria-hidden="true">${expanded ? '▴' : '▾'}</span>
+                  </button>
+                  ${
+                    expanded
+                      ? `<div class="unit-acc-body">
+                          <div class="unit-full-row">
+                            <button type="button" class="unit-full-pill" data-open-notes-unit="${esc(u.id)}">📖 ${ui('Full Unit', 'पूरी इकाई')}</button>
+                          </div>
+                          <div class="unit-ch-list">
+                            ${unitChapters
+                              .map((ch) => {
+                                const chDone = isChapterCompleted(subSummary.id, ch.id);
+                                const chLabel = isUrdu
+                                  ? `سبق ${ch.id}. ${ch.titleHindi}`
+                                  : useEn
+                                    ? `Ch ${ch.id}. ${ch.titleEnglish || ch.titleHindi}`
+                                    : `अध्याय ${ch.id}. ${ch.titleHindi}`;
+                                const bestRec = state.chapterQuizScores[`${subSummary.id}:${ch.id}`];
+                                const focusStat = getChapterFocusStat(subSummary.id, ch.id);
+                                const marksPillText = ch.bsebMarksRange
+                                  ? `${ch.bsebMarksRange} · NCERT`
+                                  : 'NCERT';
+                                const quizBtnLabel = bestRec
+                                  ? `⚡ ${ui('10-Q Quiz', '10-Q क्विज़')} · ${bestRec.bestScore}/${bestRec.total}`
+                                  : `⚡ ${ui('10-Q Quiz', '10-Q क्विज़')}`;
+                                return `
+                                  <div class="unit-ch-card ${chDone ? 'completed' : ''}">
+                                    <button type="button" class="unit-ch-card-top" data-open-notes-chapter="${ch.id}" data-open-notes-chapter-unit="${esc(u.id)}">
+                                      <span class="unit-ch-card-title">${chDone ? '<span class="ch-check-icon" aria-hidden="true">✓</span> ' : ''}${esc(chLabel)}</span>
+                                      ${
+                                        chDone || focusStat.totalMinutes > 0
+                                          ? `<span class="unit-ch-card-status">
+                                              ${focusStat.totalMinutes > 0 ? `<span class="focus-ch-inline-time">⏱ ${focusStat.totalMinutes}m</span>` : ''}
+                                              ${chDone ? `<span class="ch-complete-badge">✓ ${isUrdu ? 'مکمل' : ui('Complete', 'पूर्ण')}</span>` : ''}
+                                            </span>`
+                                          : ''
+                                      }
+                                    </button>
+                                    <div class="unit-ch-card-bottom">
+                                      <span class="unit-ch-marks-pill">${esc(marksPillText)}</span>
+                                      <div class="unit-ch-card-actions">
+                                        <button type="button" class="unit-ch-quiz-btn" data-start-chapter-quiz-sub="${esc(subSummary.id)}" data-start-chapter-quiz-ch="${ch.id}" title="${ui('Take 10-Question NCERT Chapter MCQ Quiz', '10-प्रश्न NCERT अध्याय MCQ क्विज़ दें')}">${esc(quizBtnLabel)}</button>
+                                        <button type="button" class="unit-ch-read-btn" data-open-notes-chapter="${ch.id}" data-open-notes-chapter-unit="${esc(u.id)}">📖 ${ui('Read →', 'पढ़ें →')}</button>
+                                      </div>
+                                    </div>
+                                  </div>
+                                `;
+                              })
+                              .join('')}
+                          </div>
+                        </div>`
+                      : ''
+                  }
+                </div>
+              `;
+            })
+            .join('')}
+        </div>
       </div>
     `;
   }

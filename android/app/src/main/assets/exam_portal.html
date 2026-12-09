@@ -2711,6 +2711,69 @@
       .onboarding-backdrop, .onboarding-modal, .onboarding-step-stage.dir-next, .onboarding-step-stage.dir-prev, .dash-streak-glow-pill { animation: none !important; }
       .onboarding-progress-fill { transition: none !important; }
     }
+
+    /* ==================== FULL-APP MOBILE VIEWPORT & SPACING AUDIT (360px - 430px) ==================== */
+    html, body {
+      max-width: 100%;
+      overflow-x: hidden;
+    }
+    .page-wrap {
+      max-width: 980px;
+      width: 100%;
+      margin: 0 auto;
+      padding: 14px 14px 88px;
+      overflow-x: hidden;
+    }
+    .card,
+    .dash-greeting-card,
+    .continue-study-card,
+    .dash-hero-overview,
+    .dash-analytics-card,
+    .target-studio-card,
+    .paper-card,
+    .q-card,
+    .rev-card,
+    .kpi-tile {
+      border-radius: 14px;
+    }
+    .card,
+    .dash-greeting-card,
+    .continue-study-card,
+    .dash-hero-overview,
+    .target-studio-card {
+      margin-bottom: 12px;
+    }
+    .section-heading {
+      margin: 14px 0 10px;
+    }
+    @media (max-width: 480px) {
+      .page-wrap {
+        padding: 14px 14px 88px;
+      }
+      .btn,
+      .opt-btn,
+      .ch-chip,
+      .target-wizard-chip,
+      .continue-study-item .btn {
+        min-height: 40px;
+      }
+      .continue-study-item {
+        flex-direction: column;
+        align-items: stretch;
+        gap: 8px;
+      }
+      .continue-study-item .btn {
+        width: 100%;
+        justify-content: center;
+      }
+      .onboarding-modal,
+      .modal-card,
+      .sheet-card {
+        width: calc(100vw - 20px);
+        max-width: 100%;
+        border-radius: 14px;
+      }
+    }
   </style>
 </head>
 <body>

@@ -9923,6 +9923,583 @@ html[data-theme="high-contrast"] .dash-ambient-canvas::before {
   }
 }
 
+/* ==================== MOBILE & RESPONSIVE LAYOUT OVERHAUL (360px - 430px AUDIT) ==================== */
+html,
+body {
+  max-width: 100%;
+  overflow-x: hidden;
+}
+
+.app-shell {
+  max-width: 100%;
+  overflow-x: hidden;
+}
+
+.main-viewport {
+  overflow-x: hidden;
+  overflow-y: auto;
+  -webkit-overflow-scrolling: touch;
+}
+
+/* Consistent container side-padding (14px) and 88px bottom clearance for fixed bottom nav + floating AI bubble */
+.portal-wrap {
+  max-width: 1020px;
+  width: 100%;
+  margin: 0 auto;
+  padding: 14px 14px 88px;
+  box-sizing: border-box;
+  overflow-x: hidden;
+}
+
+.portal-wrap.notes-units-wrap {
+  padding-top: 0;
+}
+
+.notes-stage-wrap {
+  padding-bottom: 88px;
+  max-width: 100%;
+}
+
+/* Standardized card hierarchy (14px border-radius, 12px vertical rhythm) */
+.panel-card,
+.kpi-card,
+.resume-banner,
+.dash-chapter-progress-card,
+.notes-sub-card,
+.ebook-chapter-row,
+.rev-card,
+.test-card,
+.cbt-q-card {
+  border-radius: 14px;
+}
+
+.panel-card,
+.resume-banner,
+.dash-chapter-progress-card {
+  margin-bottom: 12px;
+}
+
+.section-bar {
+  margin: 12px 0 10px;
+}
+
+/* ==================== NOTES & E-BOOKS DECLUTTERED STICKY SUB-HEADER & 2-COLUMN ACTION BAR ==================== */
+.notes-subhdr-sticky {
+  position: sticky;
+  top: 0;
+  z-index: 28;
+  display: grid;
+  grid-template-columns: 40px minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 10px;
+  margin: 0 -14px 12px;
+  padding: 10px 14px;
+  background: var(--bg-card, var(--card));
+  border-bottom: 1px solid var(--border-subtle, var(--border));
+  box-shadow: 0 2px 10px rgba(15, 23, 42, 0.06);
+}
+
+.notes-subhdr-back {
+  width: 40px;
+  height: 40px;
+  min-width: 40px;
+  min-height: 40px;
+  border-radius: 12px;
+  border: 1px solid var(--border-subtle, var(--border));
+  background: var(--bg-elevated, var(--bg));
+  color: var(--ink);
+  font-family: inherit;
+  font-size: 22px;
+  font-weight: 700;
+  line-height: 1;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  padding: 0 0 2px;
+  transition: background 0.15s ease, border-color 0.15s ease;
+}
+
+.notes-subhdr-back:hover,
+.notes-subhdr-back:focus-visible {
+  border-color: var(--brand);
+  background: var(--brand-soft);
+  color: var(--brand-dark);
+  outline: none;
+}
+
+.notes-subhdr-title-wrap {
+  min-width: 0;
+  display: flex;
+  align-items: center;
+}
+
+.notes-subhdr-title {
+  margin: 0;
+  font-size: 16.5px;
+  font-weight: 900;
+  color: var(--ink);
+  line-height: 1.25;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  letter-spacing: -0.01em;
+}
+
+.notes-subhdr-sticky .subhdr-icon-btn {
+  width: 40px;
+  height: 40px;
+  min-width: 40px;
+  min-height: 40px;
+  border-radius: 12px;
+}
+
+/* Equal-width 2-column action bar directly below subject sticky header */
+.notes-action-bar-2col {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+  margin-bottom: 12px;
+}
+
+.notes-action-tile {
+  min-height: 42px;
+  padding: 9px 10px;
+  border-radius: 12px;
+  border: 1px solid var(--border-subtle, var(--border));
+  background: var(--bg-card, var(--card));
+  color: var(--ink);
+  font-family: inherit;
+  font-size: 12.2px;
+  font-weight: 800;
+  line-height: 1.2;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  text-align: center;
+  cursor: pointer;
+  min-width: 0;
+  transition: background 0.16s ease, border-color 0.16s ease, transform 0.12s ease;
+}
+
+.notes-action-tile span:last-child {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.notes-action-tile:hover {
+  border-color: var(--brand);
+  background: var(--brand-soft);
+}
+
+.notes-action-tile.primary {
+  background: var(--brand);
+  border-color: var(--brand);
+  color: #FFFFFF;
+}
+
+html[data-theme="high-contrast"] .notes-action-tile.primary {
+  color: #000000;
+}
+
+.notes-action-tile.primary:hover {
+  filter: brightness(1.06);
+}
+
+.notes-units-subtitle {
+  font-size: 12px;
+  color: var(--muted);
+  line-height: 1.45;
+  margin-bottom: 12px;
+}
+
+/* ==================== CLEAN UNIT ACCORDION CARDS & 2-ROW CHAPTER CARDS ==================== */
+.unit-accordion-list {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.unit-accordion {
+  background: var(--bg-card, var(--card));
+  border: 1px solid var(--border-subtle, var(--border));
+  border-radius: 14px;
+  margin-bottom: 0;
+  overflow: hidden;
+  transition: border-color 0.16s ease, box-shadow 0.16s ease;
+}
+
+.unit-accordion.expanded {
+  border-color: var(--brand);
+  box-shadow: 0 4px 14px rgba(15, 76, 92, 0.08);
+}
+
+.unit-acc-head {
+  width: 100%;
+  min-height: 56px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 14px 16px;
+  background: transparent;
+  border: none;
+  color: var(--ink);
+  font-family: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+
+.unit-acc-head-info {
+  min-width: 0;
+  flex: 1;
+}
+
+.unit-acc-title {
+  font-size: 14px;
+  font-weight: 800;
+  color: var(--ink);
+  line-height: 1.38;
+  word-break: break-word;
+}
+
+.unit-acc-meta {
+  font-size: 11.6px;
+  color: var(--muted);
+  margin-top: 3px;
+  line-height: 1.35;
+}
+
+.unit-acc-chevron {
+  width: 28px;
+  height: 28px;
+  border-radius: 8px;
+  background: var(--brand-soft);
+  color: var(--brand-dark);
+  font-size: 13px;
+  font-weight: 900;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+.unit-acc-body {
+  border-top: 1px solid var(--border-subtle, var(--border));
+  padding: 12px 14px 14px;
+  background: var(--bg);
+}
+
+.unit-full-row {
+  display: flex;
+  justify-content: flex-end;
+  margin-bottom: 10px;
+}
+
+.unit-full-pill {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+  min-height: 36px;
+  padding: 6px 13px;
+  border-radius: 999px;
+  border: 1px solid var(--brand);
+  background: var(--brand-soft);
+  color: var(--brand-dark);
+  font-family: inherit;
+  font-size: 11.8px;
+  font-weight: 800;
+  cursor: pointer;
+  white-space: nowrap;
+  transition: background 0.15s ease, color 0.15s ease;
+}
+
+.unit-full-pill:hover {
+  background: var(--brand);
+  color: #FFFFFF;
+}
+
+html[data-theme="high-contrast"] .unit-full-pill:hover {
+  color: #000000;
+}
+
+.unit-ch-list {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+/* 2-Tier Chapter Card: unobstructed full-width title on Top Row + Marks pill & Quiz/Read buttons on Bottom Row */
+.unit-ch-card {
+  background: var(--bg-card, var(--card));
+  border: 1px solid var(--border-subtle, var(--border));
+  border-radius: 14px;
+  padding: 12px 13px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  transition: border-color 0.16s ease, box-shadow 0.16s ease;
+}
+
+.unit-ch-card:hover {
+  border-color: var(--brand);
+}
+
+.unit-ch-card.completed {
+  border-color: rgba(16, 185, 129, 0.45);
+  background: var(--ok-soft, #F0FDF4);
+}
+
+.unit-ch-card-top {
+  width: 100%;
+  border: none;
+  background: transparent;
+  padding: 0;
+  margin: 0;
+  text-align: left;
+  font-family: inherit;
+  color: var(--ink);
+  cursor: pointer;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 6px;
+}
+
+.rtl-urdu .unit-ch-card-top {
+  text-align: right;
+  align-items: flex-end;
+}
+
+.unit-ch-card-title {
+  display: block;
+  width: 100%;
+  font-size: 13.8px;
+  font-weight: 800;
+  line-height: 1.42;
+  color: var(--ink);
+  white-space: normal;
+  word-break: break-word;
+}
+
+.unit-ch-card-status {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+}
+
+.unit-ch-card-bottom {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 8px;
+  padding-top: 8px;
+  border-top: 1px dashed var(--border-subtle, var(--border));
+}
+
+.unit-ch-marks-pill {
+  display: inline-flex;
+  align-items: center;
+  padding: 4px 9px;
+  border-radius: 999px;
+  background: var(--bg-elevated, var(--bg));
+  border: 1px solid var(--border-subtle, var(--border));
+  color: var(--muted);
+  font-size: 11px;
+  font-weight: 700;
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+}
+
+.unit-ch-card-actions {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  margin-left: auto;
+  flex-wrap: wrap;
+}
+
+.rtl-urdu .unit-ch-card-actions {
+  margin-left: 0;
+  margin-right: auto;
+}
+
+.unit-ch-card .unit-ch-quiz-btn,
+.unit-ch-read-btn {
+  min-height: 40px;
+  padding: 7px 12px;
+  border-radius: 10px;
+  font-family: inherit;
+  font-size: 11.8px;
+  font-weight: 800;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  white-space: nowrap;
+  cursor: pointer;
+  transition: background 0.15s ease, border-color 0.15s ease, color 0.15s ease;
+}
+
+.unit-ch-card .unit-ch-quiz-btn {
+  border: 1px solid var(--border-subtle, var(--border));
+  background: var(--bg-elevated, var(--bg));
+  color: var(--brand-dark);
+}
+
+.unit-ch-card .unit-ch-quiz-btn:hover {
+  background: var(--brand-soft);
+  border-color: var(--brand);
+}
+
+.unit-ch-read-btn {
+  border: 1px solid var(--brand);
+  background: var(--brand);
+  color: #FFFFFF;
+}
+
+html[data-theme="high-contrast"] .unit-ch-read-btn {
+  color: #000000;
+}
+
+.unit-ch-read-btn:hover {
+  filter: brightness(1.06);
+}
+
+/* ==================== 360px - 430px MOBILE VIEWPORT TOUCH TARGETS & OVERFLOW GUARD ==================== */
+@media (max-width: 480px) {
+  .portal-wrap {
+    padding: 14px 14px 88px;
+  }
+
+  .portal-wrap.notes-units-wrap {
+    padding-top: 0;
+  }
+
+  .btn,
+  .btn-sm,
+  .notes-mode-btn,
+  .opt-chip-btn,
+  .ebook-chapter-row .btn,
+  .continue-study-item .btn {
+    min-height: 40px;
+  }
+
+  .notes-mode-switch-row {
+    gap: 8px;
+    margin-bottom: 12px;
+  }
+
+  .notes-mode-btn {
+    font-size: 11.8px;
+    padding: 8px 8px;
+  }
+
+  .notes-subject-grid {
+    gap: 10px;
+  }
+
+  .notes-sub-card {
+    padding: 13px 14px;
+    border-radius: 14px;
+  }
+
+  .ebook-chapter-row {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 10px;
+    padding: 13px 14px;
+  }
+
+  .ebook-chapter-row .btn {
+    width: 100%;
+    justify-content: center;
+  }
+
+  .unit-ch-card-bottom {
+    gap: 8px;
+  }
+
+  .unit-ch-card-actions {
+    width: 100%;
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 8px;
+    margin-left: 0;
+  }
+
+  .unit-ch-card .unit-ch-quiz-btn,
+  .unit-ch-read-btn {
+    width: 100%;
+    padding: 8px 8px;
+    font-size: 11.6px;
+  }
+
+  .nav-drawer-panel {
+    width: min(86vw, 320px);
+    max-width: calc(100vw - 24px);
+  }
+
+  .nav-drawer-item {
+    min-height: 44px;
+  }
+
+  .modal-card,
+  .cq-shell,
+  .onboarding-modal,
+  .settings-modal,
+  .sheet-panel {
+    width: calc(100vw - 20px);
+    max-width: 100%;
+    border-radius: 14px;
+  }
+
+  .modal-backdrop,
+  .cq-backdrop {
+    padding: 10px;
+  }
+
+  .continue-study-item {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 8px;
+  }
+
+  .continue-study-item .btn {
+    width: 100%;
+    justify-content: center;
+  }
+
+  .dash-greeting-card,
+  .continue-study-card,
+  .dash-hero-overview,
+  .dash-analytics-card {
+    border-radius: 14px;
+    margin-bottom: 12px;
+  }
+}
+
+@media (max-width: 375px) {
+  .notes-action-tile {
+    font-size: 11.3px;
+    padding: 8px 6px;
+    gap: 4px;
+  }
+
+  .unit-acc-head {
+    padding: 13px 14px;
+  }
+
+  .unit-acc-body {
+    padding: 10px 12px 12px;
+  }
+}
+
 
 
 
