@@ -1322,7 +1322,7 @@ function loadSettings(): StoredSettings {
     studyMedium: 'hi',
     activeLanguageSubject: 'hindi',
     subjectiveEvaluator: 'rubric',
-    floatingAiBubbleEnabled: false,
+    floatingAiBubbleEnabled: true,
     ttsSpeechRate: 1.0,
     useHandwrittenFont: false,
     pyqFilterMode: 'all',
@@ -1364,7 +1364,7 @@ function loadSettings(): StoredSettings {
       uiScale,
       activeLanguageSubject: lang,
       subjectiveEvaluator: evalMode,
-      floatingAiBubbleEnabled: Boolean(parsed.floatingAiBubbleEnabled),
+      floatingAiBubbleEnabled: parsed.floatingAiBubbleEnabled !== false,
       ttsSpeechRate: ttsRate,
       studentName: savedName,
       studentAvatar: savedAvatar,
@@ -1847,11 +1847,39 @@ const state = {
   } as AppVersionInfo,
   pdfStatusToast: '',
   floatingAiOpen: initialSettings.floatingAiBubbleEnabled,
-  floatingAiMinimized: initialSettings.floatingAiBubbleEnabled,
+  floatingAiMinimized: true,
+  floatingAiFullscreen: false,
   floatingAiInput: '',
   floatingAiOutput: '',
   floatingAiBusy: false,
   floatingAiStatus: '',
+  floatingAiMessages: [] as Array<{
+    id: string;
+    role: 'user' | 'ai';
+    text: string;
+    isUrdu?: boolean;
+    promptTag?: string;
+    savedCard?: boolean;
+    copied?: boolean;
+  }>,
+  floatingAiBubbleDock: (() => {
+    try {
+      const raw = localStorage.getItem('bseb_floating_ai_dock_v1');
+      if (raw) {
+        const parsed = JSON.parse(raw) as { side?: string; y?: number | null };
+        return {
+          side: (parsed.side === 'left' ? 'left' : 'right') as 'left' | 'right',
+          y: typeof parsed.y === 'number' && Number.isFinite(parsed.y) ? parsed.y : null,
+        };
+      }
+    } catch {
+      // ignore storage errors
+    }
+    return { side: 'right' as 'left' | 'right', y: null as number | null };
+  })(),
+  floatingAiVoiceListening: false,
+  floatingAiVoiceInterim: '',
+  floatingAiSpeakingMsgId: '',
   floatingAiPos: null as null | { x: number; y: number },
   floatingAiSize: null as null | { w: number; h: number },
   floatingAiOpacityIdx: 0,
@@ -12509,6 +12537,7 @@ interface NativeAndroidBridge {
   setThemeMode?: (mode: string) => string;
   cycleStudyTheme?: () => string;
   toggleFloatingAiTutor?: (action?: string) => string;
+  openSettings?: () => void;
   isFloatingAiBubbleEnabled?: () => boolean;
   setFloatingAiBubbleEnabled?: (enabled: boolean) => void;
   speakText?: (text: string, langCode: string, rate: number) => void;
@@ -12980,6 +13009,23 @@ function registerNativeAiCallbacks(): void {
     }
   };
   win.onNativeVoiceDictationState = (callbackId: string, status: string, detail?: string) => {
+    if (callbackId === 'floating_tutor') {
+      if (status === 'listening') {
+        state.floatingAiVoiceListening = true;
+        state.floatingAiVoiceInterim = '';
+        state.floatingAiStatus = ui('🎙️ Listening… speak in Hindi, English, or Urdu', '🎙️ सुन रहे हैं… हिंदी, English या उर्दू में बोलें');
+      } else if (status === 'stopped') {
+        state.floatingAiVoiceListening = false;
+        state.floatingAiVoiceInterim = '';
+        state.floatingAiStatus = '';
+      } else if (status === 'error') {
+        state.floatingAiVoiceListening = false;
+        state.floatingAiVoiceInterim = '';
+        state.floatingAiStatus = detail || ui('Voice input paused — tap 🎙️ to retry.', 'वॉइस इनपुट रुका — पुनः बोलने के लिए 🎙️ दबाएँ।');
+      }
+      renderApp();
+      return;
+    }
     if (status === 'listening') {
       state.cbtVoiceActiveKey = callbackId || state.cbtVoiceActiveKey;
       state.cbtVoiceStatus = ui('Listening… tap again to stop', 'सुन रहे हैं… रोकने के लिए फिर टैप करें');
@@ -12997,6 +13043,20 @@ function registerNativeAiCallbacks(): void {
   win.onNativeVoiceDictationResult = (callbackId: string, transcript: string, isFinal?: boolean) => {
     const text = String(transcript || '').trim();
     if (!text) return;
+    if (callbackId === 'floating_tutor') {
+      if (isFinal) {
+        state.floatingAiVoiceListening = false;
+        state.floatingAiVoiceInterim = '';
+        state.floatingAiInput = state.floatingAiInput.trim() ? `${state.floatingAiInput.trim()} ${text}` : text;
+        state.floatingAiStatus = ui('✓ Voice captured! Tap ➤ to ask.', '✓ आवाज़ लिख ली गई! पूछने के लिए ➤ दबाएँ।');
+        renderApp();
+      } else {
+        state.floatingAiVoiceInterim = text;
+        const stEl = document.getElementById('faiStatusBar');
+        if (stEl) stEl.textContent = `🎙️ ${text}`;
+      }
+      return;
+    }
     if (isFinal) {
       state.cbtVoiceInterim = '';
       appendDictatedTranscriptToDraft(callbackId || state.cbtVoiceActiveKey, text);
@@ -13072,14 +13132,10 @@ function registerNativeAiCallbacks(): void {
       state.floatingAiOpen = true;
       state.floatingAiMinimized = false;
       if (cleaned) {
-        state.floatingAiInput = cleaned;
-        state.floatingAiStatus = containsUrduScript(cleaned)
-          ? ui('✓ Urdu (RTL) OCR text scanned!', '✓ उर्दू (RTL) OCR टेक्स्ट स्कैन हो गया!')
-          : ui('✓ Text scanned via ML Kit OCR (Hindi + English + Urdu)', '✓ OCR से टेक्स्ट स्कैन हो गया (हिंदी + English + Urdu)');
-        if (callbackId === 'screen_crop_tutor') {
-          triggerFloatingAiExplainCurrentQuery();
-          return;
-        }
+        state.floatingAiInput = '';
+        state.floatingAiStatus = '';
+        sendFloatingAiMessage(cleaned, 'ocr');
+        return;
       } else {
         state.floatingAiStatus = ui('No text detected — try clearer lighting.', 'टेक्स्ट नहीं मिला — कृपया स्पष्ट फ़ोटो लें।');
       }
@@ -13133,12 +13189,22 @@ function registerNativeAiCallbacks(): void {
   };
   win.onAasanBhashaResult = (_requestId: string, answer: string) => {
     state.floatingAiBusy = false;
-    state.floatingAiOutput = String(answer || '').trim();
-    state.floatingAiStatus =
-      state.aiModelState === 'SMALL_MODEL_ACTIVE'
-        ? ui('Small On-Device AI Model Active', 'ऑन-डिवाइस छोटा AI मॉडल सक्रिय')
-        : ui('Instant Offline NCERT Simplifier', 'तुरंत ऑफ़लाइन NCERT सिम्प्लिफ़ायर');
+    const reply = String(answer || '').trim();
+    if (reply) {
+      state.floatingAiOutput = reply;
+      state.floatingAiMessages.push({
+        id: `ai_${Date.now()}_${Math.random().toString(36).slice(2, 6)}`,
+        role: 'ai',
+        text: reply,
+        isUrdu: containsUrduScript(reply),
+      });
+      if (state.floatingAiMessages.length > 40) {
+        state.floatingAiMessages = state.floatingAiMessages.slice(-40);
+      }
+    }
+    state.floatingAiStatus = '';
     renderApp();
+    scrollFloatingAiFeedToBottom();
   };
 }
 
@@ -13384,44 +13450,553 @@ function renderNoticeDrawerHtml(): string {
   `;
 }
 
-function triggerFloatingAiExplainCurrentQuery(): void {
-  const query = state.floatingAiInput.trim();
-  if (!query) {
-    state.floatingAiStatus = ui(
-      'Enter or scan a formula, derivation, or question first.',
-      'पहले कोई सूत्र, व्युत्पत्ति या प्रश्न लिखें या स्कैन करें।',
-    );
-    renderApp();
-    return;
+let activeFloatingAiSpeechRec: WebSpeechRecognitionLike | null = null;
+
+interface FloatingAiActiveContext {
+  subjectId: string;
+  subjectName: string;
+  chapterId: number;
+  chapterTitle: string;
+  chapterObj: ChapterModel | null;
+  activeTopicOrQuestion: string;
+  isUrdu: boolean;
+}
+
+function persistFloatingAiDock(): void {
+  try {
+    localStorage.setItem('bseb_floating_ai_dock_v1', JSON.stringify(state.floatingAiBubbleDock));
+  } catch {
+    // ignore storage errors
   }
+}
+
+function scrollFloatingAiFeedToBottom(): void {
+  requestAnimationFrame(() => {
+    const feed = document.getElementById('faiChatFeed');
+    if (feed) feed.scrollTop = feed.scrollHeight;
+  });
+}
+
+function getActiveFloatingAiContext(): FloatingAiActiveContext {
+  const isEn = state.settings.studyMedium === 'en';
+  let subjectId = state.activeSubjectId || state.settings.defaultSubjectId || 'biology';
+  let chapterId = state.activeChapterId || 1;
+  if (state.tab === 'revision') {
+    subjectId = state.qrSubjectId || subjectId;
+    chapterId = state.qrChapterId || 1;
+  } else if (state.tab === 'tests') {
+    subjectId = state.activeTest?.subjectId || state.testHubSubjectId || subjectId;
+    chapterId = 1;
+  }
+  const subSummary = state.subjectsIndex.find((s) => s.id === subjectId) || state.subjectsIndex[0];
+  if (subSummary) subjectId = subSummary.id;
+  const fullSub = state.subjectCache.get(subjectId) || null;
+  const chapterObj =
+    fullSub?.chapters.find((c) => c.id === chapterId) || fullSub?.chapters[0] || null;
+  const chSum =
+    subSummary?.chapterSummaries.find((c) => c.id === chapterId) ||
+    subSummary?.chapterSummaries[0] ||
+    null;
+  const isUrdu = subjectId === 'urdu';
+  const subjectName = subSummary
+    ? isUrdu
+      ? subSummary.nameHindi || 'اردو'
+      : isEn
+        ? subSummary.nameEnglish
+        : subSummary.nameHindi
+    : subjectId;
+  const chapterTitle = chapterObj
+    ? isUrdu
+      ? chapterObj.titleHindi || chapterObj.titleEnglish
+      : isEn
+        ? chapterObj.titleEnglish || chapterObj.titleHindi
+        : chapterObj.titleHindi || chapterObj.titleEnglish
+    : chSum
+      ? isUrdu
+        ? chSum.titleHindi || chSum.titleEnglish
+        : isEn
+          ? chSum.titleEnglish || chSum.titleHindi
+          : chSum.titleHindi || chSum.titleEnglish
+      : '';
+  let activeTopicOrQuestion = '';
+  if (chapterObj) {
+    const firstDef = chapterObj.definitions?.[0];
+    if (firstDef) {
+      activeTopicOrQuestion = isEn ? firstDef.englishTerm || firstDef.term : firstDef.term || firstDef.englishTerm;
+    } else {
+      activeTopicOrQuestion = chapterTitle;
+    }
+  }
+  return {
+    subjectId,
+    subjectName,
+    chapterId: chapterObj?.id || chSum?.id || chapterId || 1,
+    chapterTitle,
+    chapterObj,
+    activeTopicOrQuestion,
+    isUrdu,
+  };
+}
+
+function formatAiInlineMarkdown(raw: string): string {
+  // Convert vector notations (\vec{E}, E⃗, F⃗, etc.) before escaping
+  const withVecTokens = raw
+    .replace(/\\vec\{([A-Za-z0-9_']+)\}/g, '@@VEC_START@@$1@@VEC_END@@')
+    .replace(/([A-Za-z])\u20D7/g, '@@VEC_START@@$1@@VEC_END@@');
+  let html = escMath(withVecTokens);
+  html = html.replace(/@@VEC_START@@(.*?)@@VEC_END@@/g, '<span class="math-vec">$1</span>');
+  html = html.replace(/`([^`]+)`/g, '<code>$1</code>');
+  html = html.replace(/\*\*([^*]+)\*\*/g, '<strong>$1</strong>');
+  html = html.replace(/\*([^*]+)\*/g, '<em>$1</em>');
+  return html;
+}
+
+function formatAiChatMarkdownHtml(rawText: string): string {
+  const lines = String(rawText || '').replace(/\r\n/g, '\n').split('\n');
+  const out: string[] = [];
+  let inUl = false;
+  let inOl = false;
+  const closeLists = () => {
+    if (inUl) {
+      out.push('</ul>');
+      inUl = false;
+    }
+    if (inOl) {
+      out.push('</ol>');
+      inOl = false;
+    }
+  };
+  for (const rawLine of lines) {
+    const line = rawLine.trim();
+    if (!line) {
+      closeLists();
+      continue;
+    }
+    if (/^#{1,4}\s+/.test(line)) {
+      closeLists();
+      out.push(`<h4>${formatAiInlineMarkdown(line.replace(/^#{1,4}\s+/, ''))}</h4>`);
+      continue;
+    }
+    if (/^[-•*]\s+/.test(line)) {
+      if (inOl) {
+        out.push('</ol>');
+        inOl = false;
+      }
+      if (!inUl) {
+        out.push('<ul>');
+        inUl = true;
+      }
+      out.push(`<li>${formatAiInlineMarkdown(line.replace(/^[-•*]\s+/, ''))}</li>`);
+      continue;
+    }
+    if (/^\d+[.)]\s+/.test(line)) {
+      if (inUl) {
+        out.push('</ul>');
+        inUl = false;
+      }
+      if (!inOl) {
+        out.push('<ol>');
+        inOl = true;
+      }
+      out.push(`<li>${formatAiInlineMarkdown(line.replace(/^\d+[.)]\s+/, ''))}</li>`);
+      continue;
+    }
+    closeLists();
+    out.push(`<p>${formatAiInlineMarkdown(line)}</p>`);
+  }
+  closeLists();
+  return out.join('') || `<p>${escMath(rawText)}</p>`;
+}
+
+function generateContextAwareOfflineAiReply(
+  query: string,
+  modeTag: string | undefined,
+  ctx: FloatingAiActiveContext,
+): string {
+  const isEn = state.settings.studyMedium === 'en' && !ctx.isUrdu;
+  const isUr = ctx.isUrdu || containsUrduScript(query);
+  const ch = ctx.chapterObj;
+  const chLabel = ctx.chapterTitle || ctx.subjectName;
+  const defs = ch?.definitions || [];
+  const facts = (isEn && ch?.importantFactsEn?.length ? ch.importantFactsEn : ch?.importantFacts) || [];
+  const kpGroups = (isEn && ch?.keyPointGroupsEn?.length ? ch.keyPointGroupsEn : ch?.keyPointGroups) || [];
+  const flatPoints = kpGroups.flatMap((g) => g.points || []).filter(Boolean);
+  const shorts = ch?.shortQuestions || [];
+  const longs = ch?.longQuestions || [];
+  const mcqs = ch?.mcqs || [];
+
+  if (modeTag === 'two_mark') {
+    const sample = shorts[0];
+    if (sample) {
+      const qTxt = (isEn && sample.questionEn) || sample.question;
+      const pts = (isEn && sample.answerPointsEn?.length ? sample.answerPointsEn : sample.answerPoints) || [];
+      const ans = (isEn && sample.answerEn) || sample.answer || '';
+      if (isUr) {
+        return `### ✍️ 2 نمبر کا بورڈ جواب (${chLabel})\n**سوال:** ${qTxt}\n\n${pts.length ? pts.slice(0, 3).map((p, i) => `${i + 1}. ${p}`).join('\n') : ans}\n\n**🎯 BSEB بورڈ ٹپ:** 2 نمبر کے سوال میں 2–3 مختصر اور واضح نکات یا فارمولا ضرور لکھیں۔`;
+      }
+      return isEn
+        ? `### ✍️ 2-Mark BSEB Answer — ${chLabel}\n**Q:** ${qTxt}\n\n${pts.length ? pts.slice(0, 3).map((p, i) => `${i + 1}. ${p}`).join('\n') : ans}\n\n**🎯 Board Tip:** Keep 2-mark answers within 35–45 words with 1 crisp definition + 1 formula or example.`
+        : `### ✍️ 2-अंक का BSEB बोर्ड उत्तर — ${chLabel}\n**प्रश्न:** ${qTxt}\n\n${pts.length ? pts.slice(0, 3).map((p, i) => `${i + 1}. ${p}`).join('\n') : ans}\n\n**🎯 बोर्ड टिप:** 2-अंक के उत्तर 35–45 शब्दों में 2–3 बुलेट पॉइंट्स और 1 सूत्र/उदाहरण के साथ लिखें।`;
+    }
+    const baseDef = defs[0];
+    if (baseDef) {
+      return isEn
+        ? `### ✍️ 2-Mark Answer Format (${chLabel})\n**Definition (${baseDef.englishTerm || baseDef.term}):** ${baseDef.definition}\n- **Key Point:** ${facts[0] || flatPoints[0] || 'Write the governing NCERT law/formula with SI units.'}\n- **Exam Tip:** Underline the key term and box the final formula.`
+        : `### ✍️ 2-अंक का बोर्ड उत्तर (${chLabel})\n**परिभाषा (${baseDef.term}):** ${baseDef.definition}\n- **मुख्य बिंदु:** ${facts[0] || flatPoints[0] || 'संबंधित NCERT नियम/सूत्र और SI मात्रक स्पष्ट लिखें।'}\n- **बोर्ड टिप:** मुख्य शब्द को रेखांकित करें और सूत्र को बॉक्स में बंद करें।`;
+    }
+  }
+
+  if (modeTag === 'five_mark') {
+    const sample = longs[0];
+    if (sample) {
+      const qTxt = (isEn && sample.questionEn) || sample.question;
+      const pts = (isEn && sample.answerPointsEn?.length ? sample.answerPointsEn : sample.answerPoints) || [];
+      const ans = (isEn && sample.answerEn) || sample.answer || '';
+      if (isUr) {
+        return `### 📝 5 نمبر کا مکمل بورڈ فارمیٹ (${chLabel})\n**سوال:** ${qTxt}\n\n1. **تعارف / اصول:** ${pts[0] || ans.slice(0, 140)}\n2. **تفصیلی وضاحت:** ${pts[1] || flatPoints[0] || 'NCERT کے اہم مراحل ترتیب سے لکھیں۔'}\n3. **اہم نکات / مثال:** ${pts[2] || facts[0] || 'مناسب خاکہ (Diagram) یا مساوات شامل کریں۔'}\n4. **نتیجہ:** آخری جواب یا فارمولا واضح طور پر نمایاں کریں۔`;
+      }
+      return isEn
+        ? `### 📝 5-Mark Board Format — ${chLabel}\n**Q:** ${qTxt}\n\n1. **Introduction & Principle:** ${pts[0] || ans.slice(0, 150) || 'Define the core NCERT principle clearly.'}\n2. **Step-by-Step Derivation / Process:**\n${(pts.slice(1, 4).length ? pts.slice(1, 4) : flatPoints.slice(0, 3)).map((p) => `- ${p}`).join('\n') || '- Present numbered steps with clean equations.'}\n3. **Diagram & Labelling:** Draw a neat labelled pencil diagram (carries 1–1.5 marks).\n4. **Conclusion / SI Unit:** Box the final relation or summary line.`
+        : `### 📝 5-अंक का BSEB बोर्ड उत्तर फॉर्मेट — ${chLabel}\n**प्रश्न:** ${qTxt}\n\n1. **परिचय व सिद्धांत:** ${pts[0] || ans.slice(0, 150) || 'मुख्य NCERT सिद्धांत की सटीक परिभाषा लिखें।'}\n2. **क्रमबद्ध व्याख्या / व्युत्पत्ति:**\n${(pts.slice(1, 4).length ? pts.slice(1, 4) : flatPoints.slice(0, 3)).map((p) => `- ${p}`).join('\n') || '- मुख्य चरणों को क्रमांकित बिंदुओं में लिखें।'}\n3. **नामांकित चित्र (Diagram):** पेंसिल से स्वच्छ नामांकित चित्र बनाएँ (1–1.5 अंक सुरक्षित)।\n4. **अंतिम निष्कर्ष / SI मात्रक:** अंतिम सूत्र या परिणाम को बॉक्स में लिखें।`;
+    }
+  }
+
+  if (modeTag === 'trick') {
+    const picks = (facts.length ? facts : flatPoints).slice(0, 3);
+    if (isUr) {
+      return `### ⚡ یاد رکھنے کی آسان ٹرک (${chLabel})\n${picks.length ? picks.map((p, i) => `${i + 1}. **کلیدی نکتہ:** ${p}`).join('\n') : '- مشکل تصور کو **سبب → عمل → نتیجہ** کے 3 حصوں میں تقسیم کریں۔'}\n\n**🧠 میموری ہیک:** باب کے اہم اصطلاحات کے پہلے حروف سے ایک مختصر کوڈ بنائیں اور سونے سے پہلے 60 سیکنڈ دہرائیں۔`;
+    }
+    return isEn
+      ? `### ⚡ Memory Trick — ${chLabel}\n${picks.length ? picks.map((p, i) => `${i + 1}. **Anchor:** ${p}`).join('\n') : '- Break the topic into **Cause → Mechanism → Result**.'}\n\n**🧠 Quick Recall Hack:** Turn the key terms into a 3-word story hook, recall the formula from units (` + '`Unit → Formula`' + `), and do a 60-second eyes-closed recall.`
+      : `### ⚡ याद रखने की आसान ट्रिक — ${chLabel}\n${picks.length ? picks.map((p, i) => `${i + 1}. **मुख्य सूत्र/तथ्य:** ${p}`).join('\n') : '- किसी भी कठिन विषय को **कारण → प्रक्रिया → परिणाम** में बाँटकर याद करें।'}\n\n**🧠 मेमोरी हैक:** मुख्य शब्दों के पहले अक्षरों से छोटा कोड बनाएँ और रात में 60 सेकंड आँखें बंद कर दोहराएँ।`;
+  }
+
+  if (modeTag === 'mcqs') {
+    const picked = mcqs.slice(0, 3);
+    if (picked.length > 0) {
+      const letters = ['A', 'B', 'C', 'D'];
+      const blocks = picked.map((m, idx) => {
+        const qTxt = (isEn && m.questionEn) || m.question;
+        const opts = (isEn && m.optionsEn?.length ? m.optionsEn : m.options) || [];
+        const ansLetter = letters[m.correctIndex] || 'A';
+        const ansVal = opts[m.correctIndex] || '';
+        return `${idx + 1}. **${qTxt}**\n   - ${opts.map((o, oi) => `(${letters[oi] || oi + 1}) ${o}`).join(' · ')}\n   - **${isUr ? 'جواب' : isEn ? 'Answer' : 'उत्तर'}:** (${ansLetter}) ${ansVal}`;
+      });
+      return `### ❓ 3 Quick Practice MCQs — ${chLabel}\n${blocks.join('\n\n')}`;
+    }
+    return isEn
+      ? `### ❓ 3 Quick Revision Check Questions — ${chLabel}\n1. What is the core NCERT definition/law of **${chLabel}**?\n2. Write the SI unit and governing formula/example from **${chLabel}**.\n3. Name one high-frequency BSEB 2027 board application of **${chLabel}**.\n\n*Tip: Open any chapter in Notes to load its full MCQ bank automatically.*`
+      : `### ❓ 3 त्वरित अभ्यास प्रश्न — ${chLabel}\n1. **${chLabel}** का मुख्य NCERT नियम या परिभाषा क्या है?\n2. **${chLabel}** से संबंधित प्रमुख सूत्र/SI मात्रक या उदाहरण लिखें।\n3. **${chLabel}** का बिहार बोर्ड 2027 में संभावित मुख्य अनुप्रयोग कौन-सा है?\n\n*टिप: अध्याय के वास्तविक MCQs लोड करने के लिए Notes में अध्याय खोलें।*`;
+  }
+
+  if (modeTag === 'explain' && ch) {
+    const overview = (isEn && ch.overviewEn) || ch.overview || '';
+    const topPts = (flatPoints.length ? flatPoints : facts).slice(0, 3);
+    if (overview || topPts.length) {
+      if (isUr) {
+        return `### 💡 آسان زبان میں خلاصہ — ${chLabel}\n${overview ? overview.slice(0, 260) : ''}\n\n${topPts.map((p, i) => `${i + 1}. ${p}`).join('\n')}\n\n**🎯 بورڈ ٹپ:** اس باب سے مختصر تعریفیں اور اہم نکات امتحان میں بار بار آتے ہیں۔`;
+      }
+      return isEn
+        ? `### 💡 Simple Explanation — ${chLabel}\n${overview ? overview.slice(0, 280) : `Let's break down **${chLabel}** in plain steps.`}\n\n**🪜 Key Takeaways:**\n${topPts.map((p, i) => `${i + 1}. ${p}`).join('\n')}\n\n**🎯 BSEB Tip:** Revise the bold definitions and formulas here for guaranteed 2-mark & objective questions.`
+        : `### 💡 आसान भाषा में समझें — ${chLabel}\n${overview ? overview.slice(0, 280) : `आइए **${chLabel}** को सरल चरणों में समझते हैं।`}\n\n**🪜 मुख्य बिंदु:**\n${topPts.map((p, i) => `${i + 1}. ${p}`).join('\n')}\n\n**🎯 बोर्ड टिप:** इस अध्याय की मुख्य परिभाषाएँ और सूत्र 1-अंक व 2-अंक प्रश्नों के लिए अति महत्वपूर्ण हैं।`;
+    }
+  }
+
+  // Freeform or OCR question: check chapter definitions/questions first for direct match
+  const qLower = query.toLowerCase();
+  if (ch) {
+    const matchedDef = defs.find(
+      (d) =>
+        (d.term && qLower.includes(d.term.toLowerCase())) ||
+        (d.englishTerm && qLower.includes(d.englishTerm.toLowerCase())),
+    );
+    if (matchedDef) {
+      return isEn
+        ? `### 💡 ${matchedDef.englishTerm || matchedDef.term}\n**Simple Definition:** ${matchedDef.definition}\n\n**📚 Chapter:** ${chLabel}\n**🎯 Exam Tip:** Write this exact NCERT wording + 1 supporting example or formula for full marks.`
+        : `### 💡 ${matchedDef.term} (${matchedDef.englishTerm || ''})\n**आसान परिभाषा:** ${matchedDef.definition}\n\n**📚 अध्याय:** ${chLabel}\n**🎯 बोर्ड टिप:** पूर्ण अंकों के लिए परिभाषा के साथ 1 उदाहरण या सूत्र अवश्य लिखें।`;
+    }
+  }
+
+  return explainConceptOfflineAasanBhasha(query, isUr ? 'hi' : state.settings.studyMedium);
+}
+
+function sendFloatingAiMessage(rawQuery: string, modeTag?: string): void {
+  const query = String(rawQuery || '').trim();
+  const ctx = getActiveFloatingAiContext();
+  const effectiveQuery =
+    query ||
+    (modeTag === 'explain'
+      ? ui(`Explain ${ctx.chapterTitle || ctx.subjectName} simply`, `${ctx.chapterTitle || ctx.subjectName} को आसान भाषा में समझाओ`)
+      : modeTag === 'two_mark'
+        ? ui(`Write a 2-mark board answer from ${ctx.chapterTitle || ctx.subjectName}`, `${ctx.chapterTitle || ctx.subjectName} से 2-अंक का बोर्ड उत्तर लिखो`)
+        : modeTag === 'five_mark'
+          ? ui(`Write a 5-mark board format answer from ${ctx.chapterTitle || ctx.subjectName}`, `${ctx.chapterTitle || ctx.subjectName} से 5-अंक का बोर्ड उत्तर फॉर्मेट लिखो`)
+          : modeTag === 'trick'
+            ? ui(`Give a memory trick for ${ctx.chapterTitle || ctx.subjectName}`, `${ctx.chapterTitle || ctx.subjectName} की याद रखने की ट्रिक बताओ`)
+            : modeTag === 'mcqs'
+              ? ui(`Ask 3 practice MCQs on ${ctx.chapterTitle || ctx.subjectName}`, `${ctx.chapterTitle || ctx.subjectName} पर 3 अभ्यास MCQ पूछो`)
+              : '');
+  if (!effectiveQuery) return;
+
+  const isUr = ctx.isUrdu || containsUrduScript(effectiveQuery);
+  const userMsgId = `u_${Date.now()}_${Math.random().toString(36).slice(2, 5)}`;
+  state.floatingAiMessages.push({
+    id: userMsgId,
+    role: 'user',
+    text: modeTag === 'ocr' ? `📷 ${effectiveQuery}` : effectiveQuery,
+    isUrdu: isUr,
+    promptTag: modeTag,
+  });
+  if (state.floatingAiMessages.length > 40) {
+    state.floatingAiMessages = state.floatingAiMessages.slice(-40);
+  }
+  state.floatingAiInput = '';
+  state.floatingAiStatus = '';
+
   const bridge = getNativeBridge();
-  if (bridge && typeof bridge.explainInAasanBhasha === 'function') {
+  const shouldUseLocalModel =
+    state.aiModelState === 'SMALL_MODEL_ACTIVE' &&
+    bridge &&
+    typeof bridge.explainInAasanBhasha === 'function' &&
+    (!modeTag || modeTag === 'ocr' || modeTag === 'explain');
+
+  if (shouldUseLocalModel && bridge?.explainInAasanBhasha) {
     state.floatingAiBusy = true;
-    state.floatingAiStatus =
-      state.aiModelState === 'SMALL_MODEL_ACTIVE'
-        ? ui('Thinking with Small On-Device AI Model...', 'ऑन-डिवाइस छोटे AI मॉडल से उत्तर तैयार हो रहा है...')
-        : ui('Simplifying in Aasan Bhasha...', 'आसान भाषा में सरल उत्तर तैयार हो रहा है...');
     renderApp();
+    scrollFloatingAiFeedToBottom();
     try {
       const reqId = `req_${Date.now()}`;
-      const syncReply = bridge.explainInAasanBhasha(query, state.settings.studyMedium, reqId);
+      const promptWithCtx = ctx.chapterTitle
+        ? `[${ctx.subjectName} - ${ctx.chapterTitle}] ${effectiveQuery}`
+        : effectiveQuery;
+      const syncReply = bridge.explainInAasanBhasha(promptWithCtx, isUr ? 'ur' : state.settings.studyMedium, reqId);
       if (syncReply && syncReply !== 'PENDING') {
         state.floatingAiBusy = false;
         state.floatingAiOutput = syncReply;
+        state.floatingAiMessages.push({
+          id: `ai_${Date.now()}_${Math.random().toString(36).slice(2, 6)}`,
+          role: 'ai',
+          text: syncReply,
+          isUrdu: containsUrduScript(syncReply),
+        });
         renderApp();
+        scrollFloatingAiFeedToBottom();
       }
       return;
     } catch {
       state.floatingAiBusy = false;
     }
   }
+
+  const reply = generateContextAwareOfflineAiReply(effectiveQuery, modeTag, ctx);
   state.floatingAiBusy = false;
-  state.floatingAiOutput = explainConceptOfflineAasanBhasha(query, state.settings.studyMedium);
-  state.floatingAiStatus = ui(
-    '✓ Explained in Aasan Bhasha (Instant Offline Tutor)',
-    '✓ आसान भाषा में समझाया गया (ऑफ़लाइन ट्यूटर)',
-  );
+  state.floatingAiOutput = reply;
+  state.floatingAiMessages.push({
+    id: `ai_${Date.now()}_${Math.random().toString(36).slice(2, 6)}`,
+    role: 'ai',
+    text: reply,
+    isUrdu: containsUrduScript(reply) || isUr,
+    promptTag: modeTag,
+  });
   renderApp();
+  scrollFloatingAiFeedToBottom();
+}
+
+function stopFloatingAiVoiceInput(silent = false): void {
+  const wasActive = state.floatingAiVoiceListening;
+  state.floatingAiVoiceListening = false;
+  state.floatingAiVoiceInterim = '';
+  if (activeFloatingAiSpeechRec) {
+    try {
+      activeFloatingAiSpeechRec.onend = null;
+      activeFloatingAiSpeechRec.stop();
+    } catch {
+      // ignore
+    }
+    activeFloatingAiSpeechRec = null;
+  }
+  try {
+    getNativeBridge()?.stopVoiceDictation?.();
+  } catch {
+    // ignore
+  }
+  if (!silent && wasActive) {
+    state.floatingAiStatus = '';
+    renderApp();
+  }
+}
+
+function toggleFloatingAiVoiceInput(): void {
+  if (state.floatingAiVoiceListening) {
+    stopFloatingAiVoiceInput(false);
+    return;
+  }
+  const ctx = getActiveFloatingAiContext();
+  const langCode = ctx.isUrdu ? 'ur-IN' : state.settings.studyMedium === 'en' ? 'en-IN' : 'hi-IN';
+  const bridge = getNativeBridge();
+  if (bridge && typeof bridge.startVoiceDictation === 'function') {
+    state.floatingAiVoiceListening = true;
+    state.floatingAiStatus = ui('🎙️ Listening… tap 🎙️ again to stop', '🎙️ सुन रहे हैं… रोकने के लिए 🎙️ फिर दबाएँ');
+    renderApp();
+    try {
+      bridge.startVoiceDictation('floating_tutor', langCode);
+      return;
+    } catch {
+      state.floatingAiVoiceListening = false;
+    }
+  }
+
+  const winSpeech = window as unknown as {
+    SpeechRecognition?: new () => WebSpeechRecognitionLike;
+    webkitSpeechRecognition?: new () => WebSpeechRecognitionLike;
+  };
+  const Ctor = winSpeech.SpeechRecognition || winSpeech.webkitSpeechRecognition;
+  if (!Ctor) {
+    state.floatingAiStatus = ui(
+      'Voice Ask requires Chrome/Edge or the Android app — type or use 📷 OCR instead.',
+      'वॉइस इनपुट के लिए Chrome/Edge या Android ऐप चाहिए — टाइप करें या 📷 OCR उपयोग करें।',
+    );
+    renderApp();
+    return;
+  }
+
+  try {
+    const rec = new Ctor();
+    rec.lang = langCode;
+    rec.continuous = false;
+    rec.interimResults = true;
+    rec.onstart = () => {
+      state.floatingAiVoiceListening = true;
+      state.floatingAiStatus = ui('🎙️ Listening… speak your doubt clearly', '🎙️ सुन रहे हैं… अपना प्रश्न स्पष्ट बोलें');
+      renderApp();
+    };
+    rec.onresult = (ev) => {
+      let interim = '';
+      let finalChunk = '';
+      for (let i = ev.resultIndex; i < ev.results.length; i++) {
+        const res = ev.results[i];
+        const seg = res?.[0]?.transcript || '';
+        if (res.isFinal) finalChunk += `${seg} `;
+        else interim += seg;
+      }
+      if (finalChunk.trim()) {
+        state.floatingAiInput = state.floatingAiInput.trim()
+          ? `${state.floatingAiInput.trim()} ${finalChunk.trim()}`
+          : finalChunk.trim();
+      }
+      state.floatingAiVoiceInterim = interim.trim();
+      const inp = document.getElementById('floatingAiInput') as HTMLTextAreaElement | null;
+      if (inp && finalChunk.trim()) {
+        inp.value = state.floatingAiInput;
+      }
+      const stEl = document.getElementById('faiStatusBar');
+      if (stEl && interim.trim()) stEl.textContent = `🎙️ ${interim.trim()}`;
+    };
+    rec.onerror = () => {
+      state.floatingAiVoiceListening = false;
+      activeFloatingAiSpeechRec = null;
+      state.floatingAiStatus = ui('Voice paused — tap 🎙️ to retry.', 'आवाज़ नहीं मिली — पुनः 🎙️ दबाएँ।');
+      renderApp();
+    };
+    rec.onend = () => {
+      state.floatingAiVoiceListening = false;
+      activeFloatingAiSpeechRec = null;
+      if (state.floatingAiInput.trim()) {
+        state.floatingAiStatus = ui('✓ Voice captured! Tap ➤ to ask.', '✓ प्रश्न लिख लिया गया! भेजने के लिए ➤ दबाएँ।');
+      } else {
+        state.floatingAiStatus = '';
+      }
+      renderApp();
+    };
+    activeFloatingAiSpeechRec = rec;
+    rec.start();
+  } catch {
+    state.floatingAiVoiceListening = false;
+    state.floatingAiStatus = ui('Could not start microphone.', 'माइक्रोफ़ोन प्रारंभ नहीं हो सका।');
+    renderApp();
+  }
+}
+
+function saveAiMessageToFlashcards(msgId: string, anchorEl?: HTMLElement | null): void {
+  const idx = state.floatingAiMessages.findIndex((m) => m.id === msgId);
+  if (idx < 0) return;
+  const aiMsg = state.floatingAiMessages[idx];
+  const prevUser = [...state.floatingAiMessages.slice(0, idx)].reverse().find((m) => m.role === 'user');
+  const ctx = getActiveFloatingAiContext();
+  const cleanFront = (prevUser?.text || ctx.chapterTitle || ctx.subjectName)
+    .replace(/^📷\s*/, '')
+    .replace(/\s+/g, ' ')
+    .trim()
+    .slice(0, 140);
+  const cleanBack = aiMsg.text
+    .replace(/[#*`]/g, '')
+    .trim()
+    .slice(0, 650);
+  const newCard: CustomSnapFlashcard = {
+    id: `ai_fc_${Date.now()}`,
+    subjectId: ctx.subjectId,
+    chapterId: ctx.chapterId,
+    front: cleanFront || ctx.subjectName,
+    back: cleanBack,
+    isUrdu: Boolean(aiMsg.isUrdu || containsUrduScript(`${cleanFront} ${cleanBack}`)),
+    createdAt: Date.now(),
+  };
+  state.customFlashcards = [newCard, ...state.customFlashcards].slice(0, 120);
+  saveCustomSnapFlashcards(state.customFlashcards);
+  aiMsg.savedCard = true;
+  state.floatingAiStatus = ui(
+    `✓ Saved to Flashcards (${ctx.subjectName})!`,
+    `✓ फ़्लैशकार्ड में सहेजा गया (${ctx.subjectName})!`,
+  );
+  triggerCompletionPop(ui('Saved to Flashcards!', 'फ़्लैशकार्ड में सहेजा गया!'));
+  renderApp();
+}
+
+function copyAiMessageText(msgId: string): void {
+  const msg = state.floatingAiMessages.find((m) => m.id === msgId);
+  if (!msg) return;
+  const plain = msg.text.replace(/^#{1,4}\s+/gm, '').replace(/\*\*/g, '').trim();
+  const markCopied = () => {
+    msg.copied = true;
+    renderApp();
+    window.setTimeout(() => {
+      msg.copied = false;
+      if (state.floatingAiOpen && !state.floatingAiMinimized) renderApp();
+    }, 1800);
+  };
+  if (navigator.clipboard && typeof navigator.clipboard.writeText === 'function') {
+    navigator.clipboard.writeText(plain).then(markCopied).catch(markCopied);
+  } else {
+    markCopied();
+  }
+}
+
+function toggleSpeakAiMessage(msgId: string): void {
+  const msg = state.floatingAiMessages.find((m) => m.id === msgId);
+  if (!msg) return;
+  const srcKey = `floating_ai_${msgId}`;
+  if (state.ttsPlaying && state.ttsActiveSource === srcKey) {
+    state.floatingAiSpeakingMsgId = '';
+    stopSpeechReadAloud();
+    return;
+  }
+  const plain = msg.text.replace(/[#*`]/g, '').replace(/\s+/g, ' ').trim();
+  if (!plain) return;
+  state.floatingAiSpeakingMsgId = msgId;
+  speakTextOffline(plain, msg.isUrdu ? 'ur' : '', srcKey);
+}
+
+function triggerFloatingAiExplainCurrentQuery(): void {
+  const q = state.floatingAiInput.trim();
+  if (!q) {
+    state.floatingAiStatus = ui(
+      'Type a doubt, snap a question with 📷, or tap a quick chip below.',
+      'अपना प्रश्न लिखें, 📷 से स्कैन करें या नीचे दिए गए क्विक चिप दबाएँ।',
+    );
+    renderApp();
+    return;
+  }
+  sendFloatingAiMessage(q);
 }
 
 function extractTextInsideScreenRect(crop: { x: number; y: number; w: number; h: number }): string {
@@ -14650,80 +15225,141 @@ function renderTestHistoryAnalyticsModalHtml(): string {
 
 function renderFloatingAiTutorHtml(): string {
   if (!state.floatingAiOpen || state.screenCrop.active) return '';
-  const opacitySteps = [1, 0.88, 0.75];
-  const curOpacity = opacitySteps[state.floatingAiOpacityIdx % opacitySteps.length] ?? 1;
-  const posStyle = state.floatingAiPos
-    ? `left:${Math.round(state.floatingAiPos.x)}px;top:${Math.round(state.floatingAiPos.y)}px;right:auto;bottom:auto;`
-    : '';
-  const sizeStyle = state.floatingAiSize
-    ? `width:${Math.round(state.floatingAiSize.w)}px;height:${Math.round(state.floatingAiSize.h)}px;max-height:84vh;`
-    : '';
+  const isLocalReady = state.aiModelState === 'SMALL_MODEL_ACTIVE';
+
   if (state.floatingAiMinimized) {
+    const dock = state.floatingAiBubbleDock;
+    const dockClass = dock.side === 'left' ? 'docked-left' : 'docked-right';
+    const horizStyle = dock.side === 'left' ? 'left:10px;right:auto;' : 'right:10px;left:auto;';
+    const vertStyle =
+      typeof dock.y === 'number' && Number.isFinite(dock.y)
+        ? `top:${Math.round(dock.y)}px;bottom:auto;`
+        : 'bottom:84px;top:auto;';
+    const statusTitle = isLocalReady
+      ? ui('On-device Lite AI ready — tap to ask', 'ऑन-डिवाइस Lite AI तैयार — पूछने के लिए टैप करें')
+      : ui('Fast Offline Smart Engine — tap to ask', 'तेज़ ऑफ़लाइन स्मार्ट इंजन — पूछने के लिए टैप करें');
     return `
-      <button type="button" class="floating-ai-bubble no-print" id="floatingAiBubble" style="${posStyle}" aria-label="${ui('Open Floating AI Explainer', 'फ़्लोटिंग AI ट्यूटर खोलें')}" title="${ui('Aasan Bhasha Tutor (Drag or Tap)', 'आसान भाषा ट्यूटर (खींचें या टैप करें)')}">
-        ${renderCleanAiIconSvg(24)}
+      <button type="button" class="floating-ai-bubble ${dockClass} no-print" id="floatingAiBubble" style="${horizStyle}${vertStyle}" aria-label="${ui('Open BSEB AI Tutor', 'BSEB AI ट्यूटर खोलें')}" title="${esc(statusTitle)}">
+        <span class="floating-ai-bubble-emoji" aria-hidden="true">🤖</span>
+        <span class="floating-ai-bubble-label">AI</span>
+        <span class="floating-ai-status-dot ${isLocalReady ? 'is-local' : 'is-smart'}" aria-hidden="true"></span>
       </button>
     `;
   }
-  const engineBadge =
-    state.aiModelState === 'SMALL_MODEL_ACTIVE'
-      ? ui('Ready · Offline Active', 'तैयार · ऑफ़लाइन सक्रिय')
-      : ui('Instant Offline NCERT Simplifier', 'तुरंत ऑफ़लाइन NCERT सिम्प्लिफ़ायर');
-  const isInputUrdu = containsUrduScript(state.floatingAiInput);
-  const isOutUrdu = containsUrduScript(state.floatingAiOutput);
-  const isReadingTutor = state.ttsPlaying && state.ttsActiveSource === 'floating_ai';
-  const speedLbl = state.settings.ttsSpeechRate === 1 ? '1.0x' : `${state.settings.ttsSpeechRate}x`;
+
+  const ctx = getActiveFloatingAiContext();
+  const contextLabel = ctx.chapterTitle
+    ? `${ctx.subjectName} · Ch ${ctx.chapterId}: ${ctx.chapterTitle}`
+    : ctx.subjectName;
+  const isInputUrdu = containsUrduScript(state.floatingAiInput) || ctx.isUrdu;
+
+  const messagesHtml = state.floatingAiMessages.length
+    ? state.floatingAiMessages
+        .map((msg) => {
+          const rtlClass = msg.isUrdu ? 'rtl-urdu' : '';
+          const rtlAttrs = msg.isUrdu ? 'dir="rtl" lang="ur"' : '';
+          if (msg.role === 'user') {
+            return `
+              <div class="fai-msg-row user">
+                <div class="fai-msg-bubble ${rtlClass}" ${rtlAttrs}>${esc(msg.text)}</div>
+              </div>
+            `;
+          }
+          const isSpeakingThis = state.ttsPlaying && state.ttsActiveSource === `floating_ai_${msg.id}`;
+          return `
+            <div class="fai-msg-row ai">
+              <div class="fai-msg-bubble ${rtlClass}" ${rtlAttrs}>${formatAiChatMarkdownHtml(msg.text)}</div>
+              <div class="fai-msg-tools">
+                <button type="button" class="fai-tool-btn ${isSpeakingThis ? 'is-active' : ''}" data-fai-speak="${esc(msg.id)}">
+                  ${isSpeakingThis ? `⏹ ${ui('Stop', 'रोकें')}` : `🔊 ${ui('Listen', 'सुनें')}`}
+                </button>
+                <button type="button" class="fai-tool-btn ${msg.copied ? 'is-done' : ''}" data-fai-copy="${esc(msg.id)}">
+                  ${msg.copied ? `✓ ${ui('Copied', 'कॉपी हुआ')}` : `📋 ${ui('Copy', 'कॉपी')}`}
+                </button>
+                <button type="button" class="fai-tool-btn ${msg.savedCard ? 'is-done' : ''}" data-fai-save-fc="${esc(msg.id)}">
+                  ${msg.savedCard ? `✓ ${ui('Saved', 'सहेजा गया')}` : `🃏 ${ui('Save to Flashcards', 'फ़्लैशकार्ड में सहेजें')}`}
+                </button>
+              </div>
+            </div>
+          `;
+        })
+        .join('')
+    : `
+      <div class="fai-welcome-card">
+        <div class="fai-welcome-icon" aria-hidden="true">🤖</div>
+        <div class="fai-welcome-title">${ui('Ask Anything About Class 12 BSEB', 'कक्षा 12 BSEB का कोई भी प्रश्न पूछें')}</div>
+        <div class="fai-welcome-sub">${esc(
+          ui(
+            `Tap a quick study chip below for ${ctx.chapterTitle || ctx.subjectName}, snap a question photo with 📷, or speak your doubt with 🎙️.`,
+            `${ctx.chapterTitle || ctx.subjectName} के लिए नीचे दिए गए चिप दबाएँ, 📷 से प्रश्न स्कैन करें या 🎙️ से बोलकर पूछें।`,
+          ),
+        )}</div>
+      </div>
+    `;
+
+  const typingHtml = state.floatingAiBusy
+    ? `
+      <div class="fai-msg-row ai">
+        <div class="fai-msg-bubble">
+          <div class="fai-typing-dots" aria-label="${ui('Thinking', 'उत्तर तैयार हो रहा है')}">
+            <span></span><span></span><span></span>
+          </div>
+        </div>
+      </div>
+    `
+    : '';
 
   return `
-    <section class="floating-ai-panel no-print" id="floatingAiPanel" style="${posStyle}${sizeStyle}opacity:${curOpacity};" role="dialog" aria-label="${ui('Floating AI Explainer', 'फ़्लोटिंग AI एक्सप्लेनर')}">
-      <div class="floating-ai-head" id="floatingAiDragHead">
-        <div class="floating-ai-title-wrap">
-          <div class="floating-ai-title">${renderCleanAiIconSvg(16)}<span>${ui('Aasan Bhasha AI Tutor', 'आसान भाषा AI ट्यूटर')}</span></div>
-          <div class="floating-ai-sub">${esc(engineBadge)}</div>
+    <div class="floating-ai-backdrop no-print" id="floatingAiBackdrop"></div>
+    <section class="floating-ai-drawer ${state.floatingAiFullscreen ? 'is-fullscreen' : ''} no-print" id="floatingAiPanel" role="dialog" aria-modal="true" aria-label="${ui('BSEB AI Tutor', 'BSEB AI ट्यूटर')}">
+      <div class="fai-sheet-grabber" aria-hidden="true"></div>
+      <header class="fai-drawer-head">
+        <div class="fai-head-left">
+          <div class="fai-head-title-row">
+            <span class="fai-head-title">🤖 ${ui('BSEB AI Tutor', 'BSEB AI ट्यूटर')}</span>
+            ${
+              isLocalReady
+                ? `<span class="fai-model-badge is-local" title="${ui('On-device AI model active', 'ऑन-डिवाइस AI मॉडल सक्रिय')}">⚡ Lite AI</span>`
+                : `<button type="button" class="fai-model-badge is-setup" id="btnFloatingAiSetupModel" title="${ui('Configure offline on-device AI model', 'ऑफ़लाइन AI मॉडल सेटअप करें')}">⚙️ ${ui('Setup Model', 'मॉडल सेटअप')}</button>`
+            }
+          </div>
+          <div class="fai-context-pill" title="${esc(contextLabel)}">
+            <span class="fai-context-dot" aria-hidden="true"></span>
+            <span>${esc(contextLabel)}</span>
+          </div>
         </div>
-        <div class="floating-ai-head-btns">
-          <button type="button" class="floating-ai-head-btn" id="btnFloatingAiOpacity" title="${ui(`Window Opacity (${Math.round(curOpacity * 100)}%)`, `पारदर्शिता (${Math.round(curOpacity * 100)}%)`)}">◐</button>
-          <button type="button" class="floating-ai-head-btn" id="btnFloatingAiMin" title="${ui('Minimize to bubble', 'बबल में छोटा करें')}">—</button>
-          <button type="button" class="floating-ai-head-btn" id="btnFloatingAiClose" title="${ui('Close', 'बंद करें')}">✕</button>
+        <div class="fai-head-actions">
+          <button type="button" class="fai-icon-btn" id="btnFloatingAiClear" title="${ui('Clear chat', 'चैट साफ़ करें')}" aria-label="${ui('Clear chat', 'चैट साफ़ करें')}">🧹</button>
+          <button type="button" class="fai-icon-btn" id="btnFloatingAiExpand" title="${state.floatingAiFullscreen ? ui('Exit fullscreen', 'फ़ुलस्क्रीन बंद करें') : ui('Expand fullscreen', 'फ़ुलस्क्रीन खोलें')}" aria-label="${ui('Toggle fullscreen', 'फ़ुलस्क्रीन बदलें')}">${state.floatingAiFullscreen ? '⤡' : '⤢'}</button>
+          <button type="button" class="fai-icon-btn" id="btnFloatingAiMin" title="${ui('Minimize to bubble', 'बबल में छोटा करें')}" aria-label="${ui('Minimize', 'छोटा करें')}">✕</button>
         </div>
+      </header>
+
+      <div class="fai-chat-feed" id="faiChatFeed">
+        ${messagesHtml}
+        ${typingHtml}
       </div>
-      <div class="floating-ai-body" style="flex:1 1 auto;min-height:0;">
+
+      ${state.floatingAiStatus ? `<div class="fai-status-bar" id="faiStatusBar">${esc(state.floatingAiStatus)}</div>` : ''}
+
+      <div class="fai-prompt-rail" role="toolbar" aria-label="${ui('Quick study prompts', 'त्वरित अध्ययन विकल्प')}">
+        <button type="button" class="fai-prompt-chip" data-fai-chip="explain">💡 ${ui('Explain Simply', 'आसान भाषा में')}</button>
+        <button type="button" class="fai-prompt-chip" data-fai-chip="two_mark">✍️ ${ui('2-Mark Answer', '2-अंक उत्तर')}</button>
+        <button type="button" class="fai-prompt-chip" data-fai-chip="five_mark">📝 ${ui('5-Mark Board Format', '5-अंक बोर्ड फॉर्मेट')}</button>
+        <button type="button" class="fai-prompt-chip" data-fai-chip="trick">⚡ ${ui('Memory Trick', 'याद करने की ट्रिक')}</button>
+        <button type="button" class="fai-prompt-chip" data-fai-chip="mcqs">❓ ${ui('Ask 3 MCQs', '3 MCQ पूछो')}</button>
+      </div>
+
+      <div class="fai-composer">
         <input type="file" id="floatingAiWebOcrInput" accept="image/*" capture="environment" style="display:none;" />
-        <button type="button" class="btn btn-primary btn-sm floating-ai-select-area-btn" id="btnFloatingAiSelectArea">
-          ✂️ ${ui('Select Screen Area', 'स्क्रीन क्षेत्र चुनें (Crop & Ask)')}
-        </button>
-        <textarea class="floating-ai-input ${isInputUrdu ? 'rtl-urdu' : ''}" id="floatingAiInput" ${isInputUrdu ? 'dir="rtl" lang="ur"' : ''} placeholder="${ui(
-          'Crop any area with ✂️ Select Screen Area, scan via 📷 OCR, or type a question...',
-          '✂️ स्क्रीन क्षेत्र चुनें, 📷 OCR Scan करें या कोई सूत्र/प्रश्न लिखें...',
+        <button type="button" class="fai-composer-btn" id="btnFloatingAiOcr" title="${ui('Snap Question (OCR)', 'प्रश्न स्कैन करें (OCR)')}" aria-label="${ui('Snap Question OCR', 'प्रश्न OCR स्कैन')}">📷</button>
+        <button type="button" class="fai-composer-btn" id="btnFloatingAiSelectArea" title="${ui('Crop Screen Area', 'स्क्रीन भाग चुनें')}" aria-label="${ui('Crop Screen Area', 'स्क्रीन भाग चुनें')}">✂️</button>
+        <button type="button" class="fai-composer-btn ${state.floatingAiVoiceListening ? 'is-listening' : ''}" id="btnFloatingAiVoice" title="${ui('Voice Ask (Hindi / English / Urdu)', 'बोलकर पूछें (हिंदी / English / उर्दू)')}" aria-label="${ui('Voice Ask', 'बोलकर पूछें')}">${state.floatingAiVoiceListening ? '⏹' : '🎙️'}</button>
+        <textarea class="fai-composer-input ${isInputUrdu ? 'rtl-urdu' : ''}" id="floatingAiInput" rows="1" ${isInputUrdu ? 'dir="rtl" lang="ur"' : ''} placeholder="${ui(
+          'Ask any Class 12 doubt, formula, or question...',
+          'कक्षा 12 का कोई भी प्रश्न या सूत्र पूछें...',
         )}">${esc(state.floatingAiInput)}</textarea>
-        <div class="floating-ai-actions">
-          <div class="floating-ai-capture-row">
-            <button type="button" class="btn btn-sm" id="btnFloatingAiOcr">📷 ${ui('OCR (HI/EN/UR)', 'OCR स्कैन')}</button>
-            <button type="button" class="btn btn-sm" id="btnFloatingAiGrab">📋 ${ui('Grab Text', 'टेक्स्ट लें')}</button>
-          </div>
-          <button type="button" class="btn btn-primary btn-sm" id="btnFloatingAiExplain" ${state.floatingAiBusy ? 'disabled' : ''}>
-            ${state.floatingAiBusy ? `⏳ ${ui('Explaining...', 'समझा रहा है...')}` : `💡 ${ui('Aasan Bhasha Mein Samjhao', 'आसान भाषा में समझाओ')}`}
-          </button>
-          <div class="floating-ai-capture-row">
-            <button type="button" class="btn btn-sm" id="btnFloatingAiListen">${isReadingTutor ? `⏹ ${ui('Stop Audio', 'रोकें')}` : `🔊 ${ui('Listen / सुनें', 'सुनें')}`}</button>
-            <button type="button" class="btn btn-sm" id="btnFloatingAiSpeed">⚡ ${speedLbl}</button>
-          </div>
-        </div>
-        ${state.floatingAiStatus ? `<div class="floating-ai-status">${esc(state.floatingAiStatus)}</div>` : ''}
-        ${
-          state.floatingAiOutput
-            ? `<div class="floating-ai-output ${isOutUrdu ? 'rtl-urdu' : ''}" ${isOutUrdu ? 'dir="rtl" lang="ur"' : ''}>${esc(state.floatingAiOutput)}</div>`
-            : `<div class="floating-ai-output" style="color:var(--muted);">${esc(
-                ui(
-                  'Tip: Tap ✂️ Select Screen Area to crop any formula, diagram label, or question right on screen and get an instant Aasan Bhasha explanation.',
-                  'टिप: स्क्रीन पर किसी भी सूत्र या प्रश्न को चुनने के लिए ✂️ स्क्रीन क्षेत्र चुनें दबाएँ और तुरंत आसान भाषा में समझें।',
-                ),
-              )}</div>`
-        }
-      </div>
-      <div class="floating-ai-footer">
-        <span>${ui('Drag header · ↘ resize', 'हेडर से मूव · ↘ आकार')} (${Math.round(curOpacity * 100)}%)</span>
-        <span class="floating-ai-resize-handle" id="floatingAiResizeHandle" title="${ui('Drag to resize', 'आकार बदलने के लिए खींचें')}">↘</span>
+        <button type="button" class="fai-send-btn" id="btnFloatingAiExplain" ${state.floatingAiBusy ? 'disabled' : ''} title="${ui('Send', 'भेजें')}" aria-label="${ui('Send message', 'संदेश भेजें')}">➤</button>
       </div>
     </section>
   `;
@@ -18196,54 +18832,94 @@ function bindEvents(): void {
     triggerPinCountdownWidget('settings');
   });
 
-  document.getElementById('btnFloatingAiOpacity')?.addEventListener('click', () => {
-    state.floatingAiOpacityIdx = (state.floatingAiOpacityIdx + 1) % 3;
-    renderApp();
-  });
-  document.getElementById('btnFloatingAiMin')?.addEventListener('click', () => {
+  const minimizeFloatingAiDrawer = () => {
+    stopFloatingAiVoiceInput(true);
     state.floatingAiMinimized = true;
+    state.floatingAiFullscreen = false;
     renderApp();
+  };
+  document.getElementById('floatingAiBackdrop')?.addEventListener('click', minimizeFloatingAiDrawer);
+  document.getElementById('btnFloatingAiMin')?.addEventListener('click', minimizeFloatingAiDrawer);
+  document.getElementById('btnFloatingAiExpand')?.addEventListener('click', () => {
+    state.floatingAiFullscreen = !state.floatingAiFullscreen;
+    renderApp();
+    scrollFloatingAiFeedToBottom();
   });
-  document.getElementById('btnFloatingAiClose')?.addEventListener('click', () => {
-    state.floatingAiOpen = false;
-    state.floatingAiMinimized = false;
-    state.settings.floatingAiBubbleEnabled = false;
-    saveSettings(state.settings);
+  document.getElementById('btnFloatingAiClear')?.addEventListener('click', () => {
     stopSpeechReadAloud(true);
+    stopFloatingAiVoiceInput(true);
+    state.floatingAiMessages = [];
+    state.floatingAiOutput = '';
+    state.floatingAiStatus = '';
     renderApp();
   });
-  document.getElementById('btnFloatingAiListen')?.addEventListener('click', () => {
-    if (state.ttsPlaying && state.ttsActiveSource === 'floating_ai') {
-      stopSpeechReadAloud();
-      return;
+  document.getElementById('btnFloatingAiSetupModel')?.addEventListener('click', () => {
+    const bridge = getNativeBridge();
+    if (bridge && typeof bridge.openSettings === 'function') {
+      try {
+        bridge.openSettings();
+        return;
+      } catch {
+        // fallback to web Settings modal
+      }
     }
-    const textToRead = (state.floatingAiOutput || state.floatingAiInput || '').trim();
-    if (textToRead) {
-      speakTextOffline(textToRead, '', 'floating_ai');
-    }
+    state.floatingAiMinimized = true;
+    state.floatingAiFullscreen = false;
+    state.settingsModalOpen = true;
+    renderApp();
   });
-  document.getElementById('btnFloatingAiSpeed')?.addEventListener('click', () => {
-    const rates = [0.85, 1.0, 1.25];
-    const idx = rates.findIndex((r) => Math.abs(r - state.settings.ttsSpeechRate) < 0.05);
-    const next = rates[(idx + 1) % rates.length];
-    setTtsSpeechRate(next);
-    if (state.ttsPlaying && state.ttsActiveSource === 'floating_ai') {
-      const txt = (state.floatingAiOutput || state.floatingAiInput || '').trim();
-      if (txt) speakTextOffline(txt, '', 'floating_ai');
-    }
+
+  document.querySelectorAll<HTMLButtonElement>('[data-fai-chip]').forEach((chipBtn) => {
+    chipBtn.addEventListener('click', () => {
+      const modeTag = chipBtn.dataset.faiChip || 'explain';
+      sendFloatingAiMessage(state.floatingAiInput.trim(), modeTag);
+    });
   });
+
+  document.querySelectorAll<HTMLButtonElement>('[data-fai-speak]').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      const id = btn.dataset.faiSpeak || '';
+      if (id) toggleSpeakAiMessage(id);
+    });
+  });
+  document.querySelectorAll<HTMLButtonElement>('[data-fai-copy]').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      const id = btn.dataset.faiCopy || '';
+      if (id) copyAiMessageText(id);
+    });
+  });
+  document.querySelectorAll<HTMLButtonElement>('[data-fai-save-fc]').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      const id = btn.dataset.faiSaveFc || '';
+      if (id) saveAiMessageToFlashcards(id, btn);
+    });
+  });
+
   const floatingAiInputEl = document.getElementById('floatingAiInput') as HTMLTextAreaElement | null;
   if (floatingAiInputEl) {
+    const autoResizeFaiInput = () => {
+      floatingAiInputEl.style.height = 'auto';
+      floatingAiInputEl.style.height = `${Math.min(112, Math.max(40, floatingAiInputEl.scrollHeight))}px`;
+    };
+    autoResizeFaiInput();
     floatingAiInputEl.addEventListener('input', () => {
       state.floatingAiInput = floatingAiInputEl.value;
+      autoResizeFaiInput();
+    });
+    floatingAiInputEl.addEventListener('keydown', (ev) => {
+      if (ev.key === 'Enter' && !ev.shiftKey) {
+        ev.preventDefault();
+        triggerFloatingAiExplainCurrentQuery();
+      }
     });
   }
+
   const floatingAiFileInput = document.getElementById('floatingAiWebOcrInput') as HTMLInputElement | null;
   if (floatingAiFileInput) {
     floatingAiFileInput.addEventListener('change', async () => {
       const file = floatingAiFileInput.files?.[0];
       if (!file) return;
-      state.floatingAiStatus = ui('Scanning image with OCR...', 'इमेज से टेक्स्ट स्कैन हो रहा है...');
+      state.floatingAiStatus = ui('📷 Scanning question with OCR...', '📷 प्रश्न को OCR से स्कैन किया जा रहा है...');
       renderApp();
       let extracted = '';
       try {
@@ -18260,23 +18936,24 @@ function bindEvents(): void {
         // fallback below
       }
       if (extracted) {
-        state.floatingAiInput = extracted;
-        state.floatingAiStatus = ui('✓ Text recognized from photo! Tap Explain.', '✓ फ़ोटो से टेक्स्ट स्कैन हो गया! अब समझाओ दबाएँ।');
+        state.floatingAiStatus = '';
+        sendFloatingAiMessage(extracted, 'ocr');
       } else {
         state.floatingAiStatus = ui(
-          `📷 Photo loaded (${file.name}). Full ML Kit Hindi+English OCR runs on Android APK — or type/paste text above.`,
-          `📷 फ़ोटो लोड हुई (${file.name})। पूर्ण ML Kit हिंदी+English OCR Android APK में चलता है — या ऊपर टेक्स्ट लिखें/पेस्ट करें।`,
+          `📷 Photo loaded (${file.name}). Full ML Kit Hindi+English+Urdu OCR runs in the Android app — or type/speak your question below.`,
+          `📷 फ़ोटो लोड हुई (${file.name})। पूर्ण ML Kit हिंदी+English+उर्दू OCR Android ऐप में चलता है — या नीचे लिखें/बोलें।`,
         );
+        renderApp();
       }
-      renderApp();
     });
   }
+
   document.getElementById('btnFloatingAiOcr')?.addEventListener('click', () => {
     const bridge = getNativeBridge();
     if (bridge && typeof bridge.captureAndRecognizeAnswer === 'function') {
       state.floatingAiStatus = ui(
-        'Opening ML Kit OCR Scanner (Hindi + English)...',
-        'ML Kit OCR स्कैनर खुल रहा है (हिंदी + English)...',
+        '📷 Opening ML Kit OCR Scanner (Hindi + English + Urdu)...',
+        '📷 ML Kit OCR स्कैनर खुल रहा है (हिंदी + English + उर्दू)...',
       );
       renderApp();
       try {
@@ -18293,29 +18970,14 @@ function bindEvents(): void {
     }
     const captured = captureVisibleScreenTextForTutor();
     if (captured) {
-      state.floatingAiInput = captured;
-      state.floatingAiStatus = ui('✓ Captured text from active screen', '✓ वर्तमान स्क्रीन से टेक्स्ट कैप्चर हो गया');
+      sendFloatingAiMessage(captured, 'ocr');
     }
-    renderApp();
-  });
-  document.getElementById('btnFloatingAiGrab')?.addEventListener('click', () => {
-    const captured = captureVisibleScreenTextForTutor();
-    if (captured) {
-      state.floatingAiInput = captured;
-      state.floatingAiStatus = ui(
-        '✓ Captured selected/screen text! Tap Explain Simply.',
-        '✓ चयनित/स्क्रीन टेक्स्ट कैप्चर हो गया! अब समझाओ दबाएँ।',
-      );
-    } else {
-      state.floatingAiStatus = ui(
-        'Highlight any paragraph or question on screen, then tap ✂️ Grab Text.',
-        'स्क्रीन पर कोई भी पैराग्राफ़ या प्रश्न चुनें, फिर ✂️ टेक्स्ट लें दबाएँ।',
-      );
-    }
-    renderApp();
   });
   document.getElementById('btnFloatingAiSelectArea')?.addEventListener('click', () => {
     startScreenAreaCropSelection();
+  });
+  document.getElementById('btnFloatingAiVoice')?.addEventListener('click', () => {
+    toggleFloatingAiVoiceInput();
   });
   document.getElementById('btnFloatingAiExplain')?.addEventListener('click', () => {
     triggerFloatingAiExplainCurrentQuery();
@@ -18511,17 +19173,18 @@ function bindEvents(): void {
       if (!dragging) return;
       const dx = ev.clientX - startX;
       const dy = ev.clientY - startY;
-      if (Math.abs(dx) > 4 || Math.abs(dy) > 4) moved = true;
+      if (Math.abs(dx) > 5 || Math.abs(dy) > 5) moved = true;
       if (!moved) return;
-      const maxX = Math.max(8, window.innerWidth - boxEl.offsetWidth - 8);
-      const maxY = Math.max(8, window.innerHeight - boxEl.offsetHeight - 8);
-      const nx = Math.min(maxX, Math.max(8, origX + dx));
-      const ny = Math.min(maxY, Math.max(8, origY + dy));
+      boxEl.classList.remove('is-snapping');
+      const maxX = Math.max(10, window.innerWidth - boxEl.offsetWidth - 10);
+      const minY = 14;
+      const maxY = Math.max(minY, window.innerHeight - boxEl.offsetHeight - 84);
+      const nx = Math.min(maxX, Math.max(10, origX + dx));
+      const ny = Math.min(maxY, Math.max(minY, origY + dy));
       boxEl.style.left = `${Math.round(nx)}px`;
       boxEl.style.top = `${Math.round(ny)}px`;
       boxEl.style.right = 'auto';
       boxEl.style.bottom = 'auto';
-      state.floatingAiPos = { x: nx, y: ny };
     });
     const endDrag = () => {
       if (!dragging) return;
@@ -18529,56 +19192,31 @@ function bindEvents(): void {
       if (isBubble && !moved) {
         state.floatingAiMinimized = false;
         renderApp();
+        scrollFloatingAiFeedToBottom();
+        return;
+      }
+      if (isBubble && moved) {
+        const rect = boxEl.getBoundingClientRect();
+        const centerX = rect.left + rect.width / 2;
+        const snapSide: 'left' | 'right' = centerX < window.innerWidth / 2 ? 'left' : 'right';
+        const targetLeft = snapSide === 'left' ? 10 : Math.max(10, window.innerWidth - rect.width - 10);
+        const clampedY = Math.min(Math.max(14, rect.top), Math.max(14, window.innerHeight - rect.height - 84));
+        boxEl.classList.add('is-snapping');
+        boxEl.classList.toggle('docked-left', snapSide === 'left');
+        boxEl.classList.toggle('docked-right', snapSide === 'right');
+        boxEl.style.left = `${Math.round(targetLeft)}px`;
+        boxEl.style.top = `${Math.round(clampedY)}px`;
+        boxEl.style.right = 'auto';
+        boxEl.style.bottom = 'auto';
+        state.floatingAiBubbleDock = { side: snapSide, y: Math.round(clampedY) };
+        persistFloatingAiDock();
       }
     };
     handleEl.addEventListener('pointerup', endDrag);
     handleEl.addEventListener('pointercancel', endDrag);
   };
-  const attachFloatingResize = (handleEl: HTMLElement | null, boxEl: HTMLElement | null): void => {
-    if (!handleEl || !boxEl) return;
-    let resizing = false;
-    let startX = 0;
-    let startY = 0;
-    let origW = 0;
-    let origH = 0;
-    handleEl.addEventListener('pointerdown', (ev) => {
-      ev.stopPropagation();
-      resizing = true;
-      const rect = boxEl.getBoundingClientRect();
-      startX = ev.clientX;
-      startY = ev.clientY;
-      origW = rect.width;
-      origH = rect.height;
-      try {
-        handleEl.setPointerCapture(ev.pointerId);
-      } catch {
-        // ignore
-      }
-    });
-    handleEl.addEventListener('pointermove', (ev) => {
-      if (!resizing) return;
-      const maxW = Math.min(540, Math.max(260, window.innerWidth - 16));
-      const maxH = Math.min(640, Math.max(290, Math.round(window.innerHeight * 0.84)));
-      const nw = Math.min(maxW, Math.max(260, origW + (ev.clientX - startX)));
-      const nh = Math.min(maxH, Math.max(290, origH + (ev.clientY - startY)));
-      boxEl.style.width = `${Math.round(nw)}px`;
-      boxEl.style.height = `${Math.round(nh)}px`;
-      boxEl.style.maxHeight = '84vh';
-      state.floatingAiSize = { w: nw, h: nh };
-    });
-    const endResize = () => {
-      resizing = false;
-    };
-    handleEl.addEventListener('pointerup', endResize);
-    handleEl.addEventListener('pointercancel', endResize);
-  };
   const bubbleEl = document.getElementById('floatingAiBubble');
-  const panelEl = document.getElementById('floatingAiPanel');
-  const dragHeadEl = document.getElementById('floatingAiDragHead');
-  const resizeHandleEl = document.getElementById('floatingAiResizeHandle');
   if (bubbleEl) attachFloatingDrag(bubbleEl, bubbleEl, true);
-  if (dragHeadEl && panelEl) attachFloatingDrag(dragHeadEl, panelEl, false);
-  if (resizeHandleEl && panelEl) attachFloatingResize(resizeHandleEl, panelEl);
   const triggerLiveOtaSync = async (): Promise<void> => {
     if (state.otaChecking) return;
     state.otaChecking = true;

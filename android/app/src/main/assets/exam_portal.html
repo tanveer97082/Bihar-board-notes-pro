@@ -2267,28 +2267,82 @@
     .active-scope-pills { display: flex; flex-wrap: wrap; gap: 5px; flex: 1; min-width: 0; }
     .scope-chip-pill { display: inline-flex; align-items: center; gap: 4px; padding: 3px 7px; border-radius: 6px; border: 1px solid var(--border); background: var(--card); color: var(--ink); font-size: 10.6px; font-weight: 700; }
 
-    /* Draggable & Resizable Floating AI Explainer ("Aasan Bhasha Tutor") */
-    .fai-bubble { position: fixed; right: 14px; bottom: 16px; z-index: 1200; width: 48px; height: 48px; border-radius: 50%; border: 1.5px solid rgba(255,255,255,0.28); background: linear-gradient(135deg, var(--brand) 0%, var(--brand-dark, var(--brand)) 100%); color: #fff; display: inline-flex; align-items: center; justify-content: center; box-shadow: 0 10px 22px rgba(15,23,42,0.26), 0 2px 6px rgba(0,0,0,0.16); cursor: grab; touch-action: none; user-select: none; }
-    .fai-panel { position: fixed; right: 12px; bottom: 14px; z-index: 1210; width: min(348px, calc(100vw - 24px)); max-height: min(76vh, 520px); display: flex; flex-direction: column; border-radius: 15px; border: 1.5px solid var(--border); background: var(--card); color: var(--ink); box-shadow: 0 14px 36px rgba(0,0,0,0.28); overflow: hidden; }
-    .fai-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 9px 11px; background: var(--brand); color: #fff; cursor: grab; touch-action: none; user-select: none; }
-    html[data-theme="high-contrast"] .fai-head, html[data-theme="high-contrast"] .fai-bubble { color: #000; }
-    html[data-theme="high-contrast"] .fai-hbtn { color: #000; border-color: rgba(0,0,0,0.35); background: rgba(0,0,0,0.12); }
-    html[data-theme="high-contrast"] .fai-btn-primary, html[data-theme="high-contrast"] .test-panel-btn.active { color: #000; font-weight: 800; }
-    .fai-title { display: inline-flex; align-items: center; gap: 6px; font-size: 12.6px; font-weight: 800; line-height: 1.2; }
-    .fai-sub { font-size: 10px; opacity: 0.9; line-height: 1.2; }
-    .fai-hbtns { display: inline-flex; gap: 5px; }
-    .fai-hbtn { width: 27px; height: 27px; border-radius: 7px; border: 1px solid rgba(255,255,255,0.28); background: rgba(255,255,255,0.16); color: #fff; font-size: 13px; font-weight: 800; cursor: pointer; }
-    .fai-body { padding: 10px; display: flex; flex-direction: column; gap: 7px; overflow-y: auto; flex: 1 1 auto; min-height: 0; }
-    .fai-input { width: 100%; min-height: 60px; max-height: 112px; resize: vertical; padding: 8px 9px; border-radius: 9px; border: 1px solid var(--border); background: var(--bg); color: var(--ink); font-family: inherit; font-size: 12.2px; line-height: 1.45; box-sizing: border-box; }
-    .fai-capture-row { display: grid; grid-template-columns: 1.15fr 0.85fr; gap: 6px; }
-    .fai-actions { display: flex; flex-direction: column; gap: 6px; }
-    .fai-btn { min-height: 34px; padding: 6px 9px; border-radius: 9px; border: 1px solid var(--border); background: var(--surface-subtle); color: var(--ink); font-family: inherit; font-size: 11.4px; font-weight: 800; cursor: pointer; }
+    /* Sleek Edge-Snapping Draggable Floating AI Pill & Bottom-Sheet Chat Drawer */
+    .fai-bubble { position: fixed; right: 12px; bottom: 84px; z-index: 1200; min-height: 44px; padding: 0 14px 0 11px; border-radius: 999px; border: 1.5px solid rgba(255,255,255,0.24); background: linear-gradient(135deg, var(--brand) 0%, var(--brand-dark, var(--brand)) 100%); color: #fff; display: inline-flex; align-items: center; gap: 7px; font-family: inherit; font-size: 13px; font-weight: 800; letter-spacing: 0.01em; box-shadow: 0 10px 26px rgba(15,23,42,0.28), 0 2px 8px rgba(0,0,0,0.16); cursor: grab; touch-action: none; user-select: none; transition: transform 0.16s ease, box-shadow 0.16s ease; }
+    .fai-bubble.is-snapping { transition: left 0.28s cubic-bezier(0.22,1,0.36,1), top 0.28s cubic-bezier(0.22,1,0.36,1), transform 0.16s ease, box-shadow 0.16s ease; }
+    .fai-bubble.docked-left { border-top-left-radius: 14px; border-bottom-left-radius: 14px; }
+    .fai-bubble.docked-right { border-top-right-radius: 14px; border-bottom-right-radius: 14px; }
+    .fai-bubble:active { cursor: grabbing; transform: scale(0.95); }
+    .fai-bubble-emoji { font-size: 17px; line-height: 1; }
+    .fai-bubble-label { font-size: 12.6px; font-weight: 800; line-height: 1; }
+    .fai-status-dot { width: 8px; height: 8px; border-radius: 50%; flex-shrink: 0; border: 1.5px solid rgba(255,255,255,0.9); box-shadow: 0 0 0 2px rgba(0,0,0,0.12); }
+    .fai-status-dot.is-local { background: #22C55E; box-shadow: 0 0 8px rgba(34,197,94,0.85); }
+    .fai-status-dot.is-smart { background: #38BDF8; box-shadow: 0 0 8px rgba(56,189,248,0.85); }
+    @keyframes faiBackdropFade { from { opacity: 0; } to { opacity: 1; } }
+    @keyframes faiDrawerSlideUp { from { transform: translate(-50%, 36px); opacity: 0; } to { transform: translate(-50%, 0); opacity: 1; } }
+    @keyframes faiVoicePulse { 0%, 100% { box-shadow: 0 0 0 0 rgba(239,68,68,0.45); } 50% { box-shadow: 0 0 0 7px rgba(239,68,68,0); } }
+    @keyframes faiDotBounce { 0%, 80%, 100% { transform: scale(0.65); opacity: 0.45; } 40% { transform: scale(1); opacity: 1; } }
+    .fai-backdrop { position: fixed; inset: 0; z-index: 1205; background: rgba(15,23,42,0.48); backdrop-filter: blur(3px); animation: faiBackdropFade 0.18s ease; }
+    .fai-drawer { position: fixed; left: 50%; bottom: 0; transform: translateX(-50%); z-index: 1210; width: min(640px, 100vw); height: min(80dvh, 660px); max-height: 92dvh; display: flex; flex-direction: column; border-radius: 24px 24px 0 0; border: 1px solid var(--border); border-bottom: none; background: var(--card); color: var(--ink); box-shadow: 0 -14px 42px rgba(0,0,0,0.28); overflow: hidden; animation: faiDrawerSlideUp 0.24s cubic-bezier(0.22,1,0.36,1); }
+    .fai-drawer.is-fullscreen { width: 100vw; height: 100dvh; max-height: 100dvh; border-radius: 0; border: none; }
+    .fai-sheet-grabber { width: 38px; height: 4px; border-radius: 999px; background: var(--border); margin: 8px auto 2px; flex-shrink: 0; }
+    .fai-drawer.is-fullscreen .fai-sheet-grabber { display: none; }
+    .fai-drawer-head { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 10px 14px 11px; border-bottom: 1px solid var(--border); background: var(--card); flex-shrink: 0; }
+    .fai-head-left { display: flex; flex-direction: column; gap: 4px; min-width: 0; flex: 1 1 auto; }
+    .fai-head-title-row { display: flex; align-items: center; gap: 7px; flex-wrap: wrap; }
+    .fai-head-title { font-size: 14.5px; font-weight: 800; color: var(--ink); letter-spacing: -0.01em; line-height: 1.2; }
+    .fai-model-badge { display: inline-flex; align-items: center; gap: 4px; padding: 2px 8px; border-radius: 999px; font-size: 10.6px; font-weight: 800; line-height: 1.3; border: 1px solid var(--border); background: var(--surface-subtle, var(--bg)); color: var(--ink); cursor: pointer; }
+    .fai-model-badge.is-local { border-color: rgba(34,197,94,0.45); background: rgba(34,197,94,0.12); color: #16A34A; cursor: default; }
+    html[data-theme="amoled"] .fai-model-badge.is-local, html[data-theme="navy"] .fai-model-badge.is-local, html[data-theme="forest"] .fai-model-badge.is-local, html[data-theme="high-contrast"] .fai-model-badge.is-local { color: #4ADE80; }
+    .fai-model-badge.is-setup { border-color: rgba(59,130,246,0.45); background: rgba(59,130,246,0.12); color: var(--brand); }
+    .fai-context-pill { display: inline-flex; align-items: center; gap: 5px; max-width: 100%; font-size: 11.4px; font-weight: 700; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .fai-context-dot { width: 6px; height: 6px; border-radius: 50%; background: var(--brand); flex-shrink: 0; }
+    .fai-head-actions { display: inline-flex; align-items: center; gap: 6px; flex-shrink: 0; }
+    .fai-icon-btn { min-width: 34px; height: 34px; padding: 0 8px; border-radius: 10px; border: 1px solid var(--border); background: var(--bg); color: var(--ink); font-family: inherit; font-size: 13px; font-weight: 700; cursor: pointer; display: inline-flex; align-items: center; justify-content: center; }
+    .fai-chat-feed { flex: 1 1 auto; min-height: 0; overflow-y: auto; padding: 14px 14px 12px; background: var(--bg); display: flex; flex-direction: column; gap: 12px; scroll-behavior: smooth; }
+    .fai-welcome-card { margin: auto 0; padding: 18px 16px; border-radius: 16px; border: 1px solid var(--border); background: var(--card); text-align: center; display: flex; flex-direction: column; align-items: center; gap: 7px; }
+    .fai-welcome-icon { width: 44px; height: 44px; border-radius: 14px; background: rgba(59,130,246,0.12); color: var(--brand); display: inline-flex; align-items: center; justify-content: center; font-size: 22px; }
+    .fai-welcome-title { font-size: 14.5px; font-weight: 800; color: var(--ink); }
+    .fai-welcome-sub { font-size: 12.2px; line-height: 1.5; color: var(--muted); max-width: 420px; }
+    .fai-msg-row { display: flex; flex-direction: column; gap: 5px; width: 100%; }
+    .fai-msg-row.user { align-items: flex-end; }
+    .fai-msg-row.ai { align-items: flex-start; }
+    .fai-msg-bubble { max-width: 90%; padding: 10px 13px; font-size: 13px; line-height: 1.58; word-break: break-word; }
+    .fai-msg-row.user .fai-msg-bubble { background: var(--brand); color: #fff; border-radius: 18px 18px 4px 18px; box-shadow: 0 3px 10px rgba(15,23,42,0.12); }
+    .fai-msg-row.ai .fai-msg-bubble { max-width: 95%; background: var(--card); color: var(--ink); border: 1px solid var(--border); border-radius: 18px 18px 18px 4px; box-shadow: 0 2px 8px rgba(15,23,42,0.06); }
+    .fai-msg-bubble.rtl-urdu { direction: rtl; text-align: right; font-family: "Noto Nastaliq Urdu", "Jameel Noori Nastaleeq", serif; line-height: 2.05; font-size: 13.8px; }
+    .fai-msg-bubble p { margin: 0 0 6px; }
+    .fai-msg-bubble p:last-child { margin-bottom: 0; }
+    .fai-msg-bubble h4 { margin: 6px 0 4px; font-size: 13.2px; font-weight: 800; color: var(--brand); }
+    .fai-msg-bubble h4:first-child { margin-top: 0; }
+    .fai-msg-bubble ul, .fai-msg-bubble ol { margin: 4px 0 6px; padding-inline-start: 18px; }
+    .fai-msg-bubble li { margin-bottom: 3px; }
+    .fai-msg-bubble code { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: 0.92em; padding: 1px 5px; border-radius: 5px; background: var(--bg); border: 1px solid var(--border); }
+    .fai-msg-tools { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; padding-left: 2px; }
+    .fai-tool-btn { display: inline-flex; align-items: center; gap: 4px; min-height: 30px; padding: 4px 10px; border-radius: 9px; border: 1px solid var(--border); background: var(--card); color: var(--muted); font-family: inherit; font-size: 11.2px; font-weight: 700; cursor: pointer; }
+    .fai-tool-btn.is-active { color: var(--brand); border-color: var(--brand); background: rgba(59,130,246,0.1); }
+    .fai-tool-btn.is-done { color: #16A34A; border-color: rgba(34,197,94,0.45); background: rgba(34,197,94,0.1); }
+    html[data-theme="amoled"] .fai-tool-btn.is-done, html[data-theme="navy"] .fai-tool-btn.is-done, html[data-theme="forest"] .fai-tool-btn.is-done { color: #4ADE80; }
+    .fai-typing-dots { display: inline-flex; align-items: center; gap: 5px; padding: 4px 2px; }
+    .fai-typing-dots span { width: 7px; height: 7px; border-radius: 50%; background: var(--brand); animation: faiDotBounce 1.1s infinite ease-in-out; }
+    .fai-typing-dots span:nth-child(2) { animation-delay: 0.16s; }
+    .fai-typing-dots span:nth-child(3) { animation-delay: 0.32s; }
+    .fai-status-bar { padding: 5px 14px; font-size: 11.4px; font-weight: 700; color: var(--brand); background: var(--surface-subtle, var(--card)); border-top: 1px solid var(--border); flex-shrink: 0; }
+    .fai-prompt-rail { display: flex; align-items: center; gap: 7px; padding: 8px 12px 6px; border-top: 1px solid var(--border); background: var(--card); overflow-x: auto; scrollbar-width: none; flex-shrink: 0; }
+    .fai-prompt-rail::-webkit-scrollbar { display: none; }
+    .fai-prompt-chip { flex: 0 0 auto; min-height: 32px; padding: 5px 11px; border-radius: 999px; border: 1px solid var(--border); background: var(--bg); color: var(--ink); font-family: inherit; font-size: 11.6px; font-weight: 700; white-space: nowrap; cursor: pointer; }
+    .fai-composer { display: flex; align-items: flex-end; gap: 7px; padding: 8px 12px calc(10px + env(safe-area-inset-bottom, 0px)); background: var(--card); border-top: 1px solid var(--border); flex-shrink: 0; }
+    .fai-composer-btn { width: 40px; height: 40px; border-radius: 12px; border: 1px solid var(--border); background: var(--bg); color: var(--ink); font-size: 17px; cursor: pointer; display: inline-flex; align-items: center; justify-content: center; flex-shrink: 0; }
+    .fai-composer-btn.is-listening { border-color: #EF4444; background: rgba(239,68,68,0.14); color: #EF4444; animation: faiVoicePulse 1.2s infinite; }
+    .fai-composer-input { flex: 1 1 auto; min-width: 0; min-height: 40px; max-height: 112px; resize: none; padding: 9px 12px; border-radius: 14px; border: 1px solid var(--border); background: var(--bg); color: var(--ink); font-family: inherit; font-size: 13px; line-height: 1.42; box-sizing: border-box; overflow-y: auto; }
+    .fai-composer-input:focus { outline: none; border-color: var(--brand); }
+    .fai-send-btn { width: 40px; height: 40px; border-radius: 12px; border: 1px solid var(--brand); background: var(--brand); color: #fff; font-size: 16px; font-weight: 800; cursor: pointer; display: inline-flex; align-items: center; justify-content: center; flex-shrink: 0; }
+    .fai-send-btn:disabled { opacity: 0.5; cursor: not-allowed; }
+    .fai-btn { min-height: 34px; padding: 6px 10px; border-radius: 9px; border: 1px solid var(--border); background: var(--surface-subtle); color: var(--ink); font-family: inherit; font-size: 11.6px; font-weight: 800; cursor: pointer; }
     .fai-btn-primary { background: var(--brand); border-color: var(--brand); color: #fff; }
-    .fai-status { font-size: 10.8px; font-weight: 700; color: var(--brand-dark); }
-    .fai-output { background: var(--bg); border: 1px solid var(--border); border-radius: 9px; padding: 8px 9px; font-size: 12px; line-height: 1.52; color: var(--ink); white-space: pre-wrap; word-break: break-word; min-height: 95px; max-height: 240px; overflow-y: auto; flex: 1 1 auto; }
-    .fai-footer { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 4px 10px 6px; border-top: 1px solid var(--border); background: var(--surface-subtle); font-size: 10px; color: var(--muted); user-select: none; }
-    .fai-resize { width: 25px; height: 23px; border-radius: 6px; border: 1px solid var(--border); background: var(--card); color: var(--ink); font-size: 13px; font-weight: 800; display: inline-flex; align-items: center; justify-content: center; cursor: nwse-resize; touch-action: none; }
-    @media print { .fai-bubble, .fai-panel { display: none !important; } }
+    html[data-theme="high-contrast"] .fai-bubble, html[data-theme="high-contrast"] .fai-msg-row.user .fai-msg-bubble, html[data-theme="high-contrast"] .fai-send-btn, html[data-theme="high-contrast"] .fai-btn-primary, html[data-theme="high-contrast"] .test-panel-btn.active { background: #FACC15; color: #000; font-weight: 800; border-color: #FEF08A; }
+    @media (prefers-reduced-motion: reduce) { .fai-bubble, .fai-bubble.is-snapping, .fai-backdrop, .fai-drawer, .fai-composer-btn.is-listening, .fai-typing-dots span { animation: none !important; transition: none !important; } }
+    @media print { .fai-bubble, .fai-backdrop, .fai-drawer { display: none !important; } }
     /* BSEB 50% OMR Rule, Diagram Label Quiz, Last-Hour Sheet & Today's 3-Step Target */
     .bseb-excess-alert { background: rgba(217,119,6,0.13); border: 1.5px solid #D97706; color: var(--ink); border-radius: 9px; padding: 8px 10px; margin-bottom: 10px; font-size: 11.6px; line-height: 1.45; display: flex; flex-direction: column; gap: 2px; }
     .q-card.q-card-extra { border-color: #D97706 !important; border-style: dashed !important; }
@@ -15623,479 +15677,839 @@
         try { if (typeof portalFocusTimer !== 'undefined' && portalFocusTimer && portalFocusTimer.handle) { clearInterval(portalFocusTimer.handle); portalFocusTimer.handle = null; } } catch (_e) {}
       });
 
-      // ==================== IN-APP FLOATING AI EXPLAINER + OCR ("AASAN BHASHA TUTOR") ====================
+      // ==================== SLEEK EDGE-SNAPPING FLOATING AI TUTOR + CHAT DRAWER ====================
       (function initPortalFloatingAiTutor() {
-        const opacitySteps = [1, 0.88, 0.75];
         let initialOpen = true;
         try {
           if (window.AndroidBridge && typeof window.AndroidBridge.isFloatingAiBubbleEnabled === 'function') {
             initialOpen = Boolean(window.AndroidBridge.isFloatingAiBubbleEnabled());
           }
         } catch (_e) {}
+
+        function loadDockPos() {
+          try {
+            const raw = localStorage.getItem('bseb_floating_ai_dock_v1');
+            if (raw) {
+              const parsed = JSON.parse(raw);
+              return {
+                side: parsed && parsed.side === 'left' ? 'left' : 'right',
+                y: parsed && typeof parsed.y === 'number' && Number.isFinite(parsed.y) ? parsed.y : null
+              };
+            }
+          } catch (_e) {}
+          return { side: 'right', y: null };
+        }
+
+        function saveDockPos(dock) {
+          try { localStorage.setItem('bseb_floating_ai_dock_v1', JSON.stringify(dock)); } catch (_e) {}
+        }
+
         const fai = {
           open: initialOpen,
           minimized: true,
+          fullscreen: false,
           busy: false,
           input: '',
-          output: '',
           status: '',
-          modelLabel: 'Instant Offline NCERT Simplifier',
-          pos: null,
-          size: null,
-          opacityIdx: 0,
+          localModelReady: false,
+          modelLabel: 'Fast Offline Smart Engine',
+          messages: [],
+          dock: loadDockPos(),
+          voiceListening: false,
+          speechRec: null
         };
         const host = document.createElement('div');
         host.id = 'portalFloatingAiHost';
         document.body.appendChild(host);
 
         function refreshModelBadge() {
+          fai.localModelReady = false;
+          fai.modelLabel = studyMedium === 'en' ? 'Fast Offline Smart Engine' : 'तेज़ ऑफ़लाइन स्मार्ट इंजन';
           try {
             if (window.AndroidBridge && typeof window.AndroidBridge.getOfflineAiModelStatus === 'function') {
               const info = JSON.parse(window.AndroidBridge.getOfflineAiModelStatus() || '{}');
-              if (info && info.statusLabel) fai.modelLabel = String(info.statusLabel);
+              if (info) {
+                if (info.state === 'SMALL_MODEL_ACTIVE' || info.isReady || info.ready) {
+                  fai.localModelReady = true;
+                }
+                if (info.statusLabel) fai.modelLabel = String(info.statusLabel);
+              }
             }
-          } catch (e) {}
+          } catch (_e) {}
         }
 
-        function simplifyOfflinePortal(text) {
+        function getPortalAiContext() {
+          const isEn = studyMedium === 'en';
+          let subId = qrSubjectId || (subjectsIndex[0] && subjectsIndex[0].id) || 'biology';
+          let chId = qrChapterId || 1;
+          if (MODE === 'tests' && activeTest && activeTest.subjectId) {
+            subId = activeTest.subjectId;
+          }
+          const subSum = subjectsIndex.find(function (s) { return s.id === subId; }) || subjectsIndex[0] || null;
+          if (subSum) subId = subSum.id;
+          const fullSub = subjectChapterCache.get(subId) || null;
+          const chObj = (fullSub && fullSub.chapters && (fullSub.chapters.find(function (c) { return c.id === chId; }) || fullSub.chapters[0])) || null;
+          const chSum = (subSum && subSum.chapterSummaries && (subSum.chapterSummaries.find(function (c) { return c.id === chId; }) || subSum.chapterSummaries[0])) || null;
+          const isUrdu = subId === 'urdu';
+          const subjectName = subSum
+            ? (isUrdu ? (subSum.nameHindi || 'اردو') : (isEn ? subSum.nameEnglish : subSum.nameHindi))
+            : subId;
+          const chapterTitle = chObj
+            ? (isUrdu ? (chObj.titleHindi || chObj.titleEnglish) : (isEn ? (chObj.titleEnglish || chObj.titleHindi) : (chObj.titleHindi || chObj.titleEnglish)))
+            : (chSum ? (isUrdu ? (chSum.titleHindi || chSum.titleEnglish) : (isEn ? (chSum.titleEnglish || chSum.titleHindi) : (chSum.titleHindi || chSum.titleEnglish))) : '');
+          return {
+            subjectId: subId,
+            subjectName: subjectName,
+            chapterId: (chObj && chObj.id) || (chSum && chSum.id) || chId || 1,
+            chapterTitle: chapterTitle,
+            chapterObj: chObj,
+            isUrdu: isUrdu
+          };
+        }
+
+        function formatPortalInlineMd(raw) {
+          const withVec = String(raw || '')
+            .replace(/\\vec\{([A-Za-z0-9_']+)\}/g, '@@VEC_S@@$1@@VEC_E@@')
+            .replace(/([A-Za-z])\u20D7/g, '@@VEC_S@@$1@@VEC_E@@');
+          let html = escMath(withVec);
+          html = html.replace(/@@VEC_S@@(.*?)@@VEC_E@@/g, '<span class="math-vec">$1</span>');
+          html = html.replace(/`([^`]+)`/g, '<code>$1</code>');
+          html = html.replace(/\*\*([^*]+)\*\*/g, '<strong>$1</strong>');
+          html = html.replace(/\*([^*]+)\*/g, '<em>$1</em>');
+          return html;
+        }
+
+        function formatPortalChatMd(rawText) {
+          const lines = String(rawText || '').replace(/\r\n/g, '\n').split('\n');
+          const out = [];
+          let inUl = false, inOl = false;
+          function closeLists() {
+            if (inUl) { out.push('</ul>'); inUl = false; }
+            if (inOl) { out.push('</ol>'); inOl = false; }
+          }
+          for (let i = 0; i < lines.length; i++) {
+            const line = lines[i].trim();
+            if (!line) { closeLists(); continue; }
+            if (/^#{1,4}\s+/.test(line)) {
+              closeLists();
+              out.push('<h4>' + formatPortalInlineMd(line.replace(/^#{1,4}\s+/, '')) + '</h4>');
+              continue;
+            }
+            if (/^[-•*]\s+/.test(line)) {
+              if (inOl) { out.push('</ol>'); inOl = false; }
+              if (!inUl) { out.push('<ul>'); inUl = true; }
+              out.push('<li>' + formatPortalInlineMd(line.replace(/^[-•*]\s+/, '')) + '</li>');
+              continue;
+            }
+            if (/^\d+[.)]\s+/.test(line)) {
+              if (inUl) { out.push('</ul>'); inUl = false; }
+              if (!inOl) { out.push('<ol>'); inOl = true; }
+              out.push('<li>' + formatPortalInlineMd(line.replace(/^\d+[.)]\s+/, '')) + '</li>');
+              continue;
+            }
+            closeLists();
+            out.push('<p>' + formatPortalInlineMd(line) + '</p>');
+          }
+          closeLists();
+          return out.join('') || '<p>' + escMath(rawText) + '</p>';
+        }
+
+        function simplifyOfflinePortal(text, modeTag, ctx) {
           const clean = String(text || '').replace(/\s+/g, ' ').trim();
           const q = clean.toLowerCase();
-          const isEn = studyMedium === 'en';
-          if (!clean) {
-            return isEn
-              ? 'Type or scan a formula/question first, then tap Explain Simply.'
-              : 'कृपया पहले कोई सूत्र या प्रश्न लिखें या 📷 OCR Scan करें।';
+          const isEn = studyMedium === 'en' && !(ctx && ctx.isUrdu);
+          const isUr = (ctx && ctx.isUrdu) || containsUrduScript(clean);
+          const ch = ctx && ctx.chapterObj;
+          const chLabel = (ctx && (ctx.chapterTitle || ctx.subjectName)) || 'Class 12 BSEB';
+          const defs = (ch && ch.definitions) || [];
+          const facts = (ch && ((isEn && ch.importantFactsEn && ch.importantFactsEn.length) ? ch.importantFactsEn : ch.importantFacts)) || [];
+          const kpGroups = (ch && ((isEn && ch.keyPointGroupsEn && ch.keyPointGroupsEn.length) ? ch.keyPointGroupsEn : ch.keyPointGroups)) || [];
+          const flatPts = [];
+          for (let g = 0; g < kpGroups.length; g++) {
+            const pts = kpGroups[g].points || [];
+            for (let p = 0; p < pts.length; p++) if (pts[p]) flatPts.push(pts[p]);
           }
-          if (containsUrduScript(clean)) {
+          const shorts = (ch && ch.shortQuestions) || [];
+          const longs = (ch && ch.longQuestions) || [];
+          const mcqs = (ch && ch.mcqs) || [];
+
+          if (modeTag === 'two_mark') {
+            const s = shorts[0];
+            if (s) {
+              const qTxt = (isEn && s.questionEn) || s.question;
+              const pts = (isEn && s.answerPointsEn && s.answerPointsEn.length ? s.answerPointsEn : s.answerPoints) || [];
+              const ans = (isEn && s.answerEn) || s.answer || '';
+              if (isUr) {
+                return '### ✍️ 2 نمبر کا بورڈ جواب (' + chLabel + ')\n**سوال:** ' + qTxt + '\n\n' + (pts.length ? pts.slice(0, 3).map(function (p, i) { return (i + 1) + '. ' + p; }).join('\n') : ans) + '\n\n**🎯 BSEB ٹپ:** 2 نمبر کے سوال میں 2–3 مختصر نکات یا فارمولا ضرور لکھیں۔';
+              }
+              return isEn
+                ? '### ✍️ 2-Mark BSEB Answer — ' + chLabel + '\n**Q:** ' + qTxt + '\n\n' + (pts.length ? pts.slice(0, 3).map(function (p, i) { return (i + 1) + '. ' + p; }).join('\n') : ans) + '\n\n**🎯 Board Tip:** Keep 2-mark answers within 35–45 words with 1 crisp definition + 1 formula/example.'
+                : '### ✍️ 2-अंक का BSEB बोर्ड उत्तर — ' + chLabel + '\n**प्रश्न:** ' + qTxt + '\n\n' + (pts.length ? pts.slice(0, 3).map(function (p, i) { return (i + 1) + '. ' + p; }).join('\n') : ans) + '\n\n**🎯 बोर्ड टिप:** 2-अंक उत्तर 35–45 शब्दों में 2–3 बुलेट पॉइंट्स और 1 सूत्र/उदाहरण के साथ लिखें।';
+            }
+          }
+
+          if (modeTag === 'five_mark') {
+            const l = longs[0];
+            if (l) {
+              const qTxt = (isEn && l.questionEn) || l.question;
+              const pts = (isEn && l.answerPointsEn && l.answerPointsEn.length ? l.answerPointsEn : l.answerPoints) || [];
+              const ans = (isEn && l.answerEn) || l.answer || '';
+              const mid = (pts.slice(1, 4).length ? pts.slice(1, 4) : flatPts.slice(0, 3));
+              if (isUr) {
+                return '### 📝 5 نمبر کا مکمل بورڈ فارمیٹ (' + chLabel + ')\n**سوال:** ' + qTxt + '\n\n1. **تعارف / اصول:** ' + (pts[0] || ans.slice(0, 140)) + '\n2. **تفصیلی مراحل:**\n' + (mid.length ? mid.map(function (p) { return '- ' + p; }).join('\n') : '- NCERT نکات ترتیب سے لکھیں۔') + '\n3. **نتیجہ:** آخری جواب اور کلیدی الفاظ واضح لکھیں۔';
+              }
+              return isEn
+                ? '### 📝 5-Mark Board Format — ' + chLabel + '\n**Q:** ' + qTxt + '\n\n1. **Introduction & Principle:** ' + (pts[0] || ans.slice(0, 150) || 'Define the core NCERT principle.') + '\n2. **Step-by-Step Derivation / Process:**\n' + (mid.length ? mid.map(function (p) { return '- ' + p; }).join('\n') : '- Write numbered logical steps.') + '\n3. **Diagram:** Draw a neat labelled pencil diagram (1–1.5 marks).\n4. **Conclusion / SI Unit:** Box the final relation.'
+                : '### 📝 5-अंक का BSEB बोर्ड उत्तर फॉर्मेट — ' + chLabel + '\n**प्रश्न:** ' + qTxt + '\n\n1. **परिचय व सिद्धांत:** ' + (pts[0] || ans.slice(0, 150) || 'मुख्य NCERT सिद्धांत की परिभाषा लिखें।') + '\n2. **क्रमबद्ध व्याख्या:**\n' + (mid.length ? mid.map(function (p) { return '- ' + p; }).join('\n') : '- मुख्य चरणों को क्रमांकित बिंदुओं में लिखें।') + '\n3. **नामांकित चित्र:** पेंसिल से स्वच्छ नामांकित चित्र बनाएँ (1–1.5 अंक)।\n4. **निष्कर्ष / SI मात्रक:** अंतिम सूत्र को बॉक्स में बंद करें।';
+            }
+          }
+
+          if (modeTag === 'trick') {
+            const picks = (facts.length ? facts : flatPts).slice(0, 3);
+            if (isUr) {
+              return '### ⚡ یاد رکھنے کی آسان ٹرک (' + chLabel + ')\n' + (picks.length ? picks.map(function (p, i) { return (i + 1) + '. **کلیدی نکتہ:** ' + p; }).join('\n') : '- موضوع کو **سبب → عمل → نتیجہ** میں تقسیم کریں۔') + '\n\n**🧠 میموری ہیک:** کلیدی اصطلاحات کے پہلے حروف سے مختصر کوڈ بنائیں اور سونے سے پہلے 60 سیکنڈ دہرائیں۔';
+            }
+            return isEn
+              ? '### ⚡ Memory Trick — ' + chLabel + '\n' + (picks.length ? picks.map(function (p, i) { return (i + 1) + '. **Anchor:** ' + p; }).join('\n') : '- Split into **Cause → Mechanism → Result**.') + '\n\n**🧠 Quick Recall Hack:** Turn the keywords into a 3-word story hook and recall the formula from units (`Unit → Formula`).'
+              : '### ⚡ याद रखने की आसान ट्रिक — ' + chLabel + '\n' + (picks.length ? picks.map(function (p, i) { return (i + 1) + '. **मुख्य तथ्य:** ' + p; }).join('\n') : '- किसी भी कठिन विषय को **कारण → प्रक्रिया → परिणाम** में बाँटकर समझें।') + '\n\n**🧠 मेमोरी हैक:** मुख्य शब्दों के पहले अक्षरों से छोटा कोड बनाएँ और रात में 60 सेकंड आँखें बंद कर दोहराएँ।';
+          }
+
+          if (modeTag === 'mcqs') {
+            const picked = mcqs.slice(0, 3);
+            if (picked.length > 0) {
+              const letters = ['A', 'B', 'C', 'D'];
+              const blocks = picked.map(function (m, idx) {
+                const qTxt = (isEn && m.questionEn) || m.question;
+                const opts = (isEn && m.optionsEn && m.optionsEn.length ? m.optionsEn : m.options) || [];
+                const ansL = letters[m.correctIndex] || 'A';
+                const ansV = opts[m.correctIndex] || '';
+                return (idx + 1) + '. **' + qTxt + '**\n   - ' + opts.map(function (o, oi) { return '(' + (letters[oi] || (oi + 1)) + ') ' + o; }).join(' · ') + '\n   - **' + (isUr ? 'جواب' : isEn ? 'Answer' : 'उत्तर') + ':** (' + ansL + ') ' + ansV;
+              });
+              return '### ❓ 3 Quick Practice MCQs — ' + chLabel + '\n' + blocks.join('\n\n');
+            }
+            return isEn
+              ? '### ❓ 3 Quick Check Questions — ' + chLabel + '\n1. State the core NCERT definition/law of **' + chLabel + '**.\n2. Write the key SI unit and formula from **' + chLabel + '**.\n3. Mention one high-frequency BSEB 2027 board application.'
+              : '### ❓ 3 त्वरित अभ्यास प्रश्न — ' + chLabel + '\n1. **' + chLabel + '** का मुख्य NCERT नियम या परिभाषा क्या है?\n2. इस अध्याय से प्रमुख सूत्र और SI मात्रक लिखें।\n3. बिहार बोर्ड 2027 में इसका मुख्य अनुप्रयोग क्या है?';
+          }
+
+          if (modeTag === 'explain' && ch) {
+            const overview = (isEn && ch.overviewEn) || ch.overview || '';
+            const topPts = (flatPts.length ? flatPts : facts).slice(0, 3);
+            if (overview || topPts.length) {
+              if (isUr) {
+                return '### 💡 آسان اردو خلاصہ — ' + chLabel + '\n' + (overview ? overview.slice(0, 260) : '') + '\n\n' + topPts.map(function (p, i) { return (i + 1) + '. ' + p; }).join('\n');
+              }
+              return isEn
+                ? '### 💡 Simple Explanation — ' + chLabel + '\n' + (overview ? overview.slice(0, 280) : '') + '\n\n**🪜 Key Takeaways:**\n' + topPts.map(function (p, i) { return (i + 1) + '. ' + p; }).join('\n')
+                : '### 💡 आसान भाषा में समझें — ' + chLabel + '\n' + (overview ? overview.slice(0, 280) : '') + '\n\n**🪜 मुख्य बिंदु:**\n' + topPts.map(function (p, i) { return (i + 1) + '. ' + p; }).join('\n');
+            }
+          }
+
+          if (isUr) {
             const urPrev = clean.length > 130 ? clean.slice(0, 130) + '…' : clean;
-            return '💡 آسان اردو وضاحت:\n"' + urPrev + '"\n\n🪜 مرحلہ وار سمجھیں:\n1. سوال میں دیے گئے کلیدی نکات یا فارمولا کی علامتیں الگ لکھیں۔\n2. مرکزی NCERT اصول کو 1–2 آسان جملوں میں بیان کریں۔\n3. روزمرہ مثال کے ساتھ آخری نتیجہ نمایاں کریں۔\n\n🎯 BSEB بورڈ ٹپ: صاف خط اور کلیدی الفاظ کے نیچے لکیر کھینچیں۔';
+            return '### 💡 آسان اردو وضاحت\n"' + urPrev + '"\n\n1. سوال میں دیے گئے کلیدی نکات یا فارمولا کی علامتیں الگ لکھیں۔\n2. مرکزی NCERT اصول کو 1–2 آسان جملوں میں بیان کریں۔\n3. روزمرہ مثال کے ساتھ آخری نتیجہ نمایاں کریں۔\n\n**🎯 BSEB بورڈ ٹپ:** صاف خط اور کلیدی الفاظ کے نیچے لکیر کھینچیں۔';
           }
           if (q.includes('coulomb') || q.includes('कूलॉम') || q.includes('कूलंब')) {
             return isEn
-              ? '💡 Simple Meaning: Two charges attract or repel with F = (1/4πε₀)(q₁q₂/r²).\n🪜 Steps: 1) Bigger charges → bigger force. 2) Double distance → 1/4 force.\n🏠 Example: Like two magnets held near vs far.\n🎯 BSEB Tip: Write ε₀ unit (C² N⁻¹ m⁻²).'
-              : '💡 आसान मतलब: दो आवेश एक-दूसरे पर F = (1/4πε₀)(q₁q₂/r²) बल लगाते हैं।\n🪜 स्टेप्स: 1) आवेश बढ़ने पर बल बढ़ता है। 2) दूरी दोगुनी होने पर बल 1/4 हो जाता है।\n🏠 उदाहरण: दो चुंबक पास लाने पर ज़ोर से खिंचते हैं।\n🎯 BSEB टिप: ε₀ का मात्रक (C² N⁻¹ m⁻²) ज़रूर लिखें।';
+              ? '### 💡 Coulomb’s Law Made Simple\nTwo point charges attract or repel with **F = (1/4πε₀)(q₁q₂/r²)** (vector form: `\\vec{F}`).\n- Bigger charges → stronger force.\n- Double the distance → 1/4 the force.\n- **🎯 BSEB Tip:** Write ε₀ unit (`C² N⁻¹ m⁻²`) clearly.'
+              : '### 💡 कूलॉम का नियम (आसान भाषा में)\nदो बिंदु आवेशों के बीच बल **F = (1/4πε₀)(q₁q₂/r²)** होता है (सदिश रूप: `\\vec{F}`)।\n- आवेश बढ़ने पर बल बढ़ता है।\n- दूरी दोगुनी होने पर बल 1/4 हो जाता है।\n- **🎯 BSEB टिप:** ε₀ का मात्रक (`C² N⁻¹ m⁻²`) ज़रूर लिखें।';
           }
           if (q.includes('ohm') || q.includes('ओम') || q.includes('kirchhoff') || q.includes('किरचॉफ')) {
             return isEn
-              ? '💡 Simple Meaning: V = I×R — Voltage pushes current, Resistance slows it.\n🪜 Steps: KCL = charge conservation; KVL = energy conservation.\n🏠 Example: Water pressure (V), flow (I), narrow pipe (R).\n🎯 BSEB Tip: KCL/KVL conservation laws are frequent 1-mark MCQs.'
-              : '💡 आसान मतलब: V = I×R — वोल्टेज धारा को धक्का देता है और प्रतिरोध रोकता है।\n🪜 स्टेप्स: KCL = आवेश संरक्षण; KVL = ऊर्जा संरक्षण।\n🏠 उदाहरण: पानी का प्रेशर (V), बहाव (I), संकरा पाइप (R)।\n🎯 BSEB टिप: KCL और KVL का संरक्षण सिद्धांत हर साल MCQ में आता है।';
+              ? '### 💡 Ohm & Kirchhoff Laws\n**V = I × R** — Voltage pushes current, Resistance slows it.\n- **KCL:** Conservation of Charge.\n- **KVL:** Conservation of Energy.\n- **🎯 BSEB Tip:** KCL/KVL conservation laws are top 1-mark MCQs.'
+              : '### 💡 ओम व किरचॉफ के नियम\n**V = I × R** — वोल्टेज धारा को धक्का देता है और प्रतिरोध रोकता है।\n- **KCL:** आवेश संरक्षण सिद्धांत।\n- **KVL:** ऊर्जा संरक्षण सिद्धांत।\n- **🎯 BSEB टिप:** KCL/KVL संरक्षण नियम हर साल MCQ में आता है।';
           }
           if (q.includes('dna') || q.includes('rna') || q.includes('अनुलेखन') || q.includes('प्रतिकृति')) {
             return isEn
-              ? '💡 Simple Meaning: DNA → mRNA (Transcription) → Protein (Translation).\n🪜 Steps: 1) DNA makes copy (5′→3′). 2) mRNA carries message to ribosome. 3) Start codon AUG begins protein.\n🏠 Example: Photocopying a recipe page (mRNA) from a book (DNA) to cook (Protein).'
-              : '💡 आसान मतलब: DNA → mRNA (अनुलेखन) → प्रोटीन (अनुवादन)।\n🪜 स्टेप्स: 1) DNA की अर्ध-संरक्षी प्रतिकृति। 2) mRNA संदेश राइबोसोम तक लाता है। 3) AUG प्रारंभ कोडॉन है।\n🏠 उदाहरण: किताब (DNA) से एक पेज की कॉपी (mRNA) लेकर खाना (प्रोटीन) बनाना।';
+              ? '### 💡 Central Dogma (DNA → RNA → Protein)\n1. **Replication:** Semi-conservative DNA copy (5′→3′).\n2. **Transcription:** DNA → mRNA.\n3. **Translation:** mRNA → Protein (Start codon **AUG**).'
+              : '### 💡 सेंट्रल डोग्मा (DNA → RNA → प्रोटीन)\n1. **प्रतिकृति:** DNA की अर्ध-संरक्षी कॉपी (5′→3′)।\n2. **अनुलेखन:** DNA से mRNA बनना।\n3. **अनुवादन:** राइबोसोम पर प्रोटीन बनना (**AUG** प्रारंभ कोडॉन)।';
+          }
+          if (ch && defs.length) {
+            const matched = defs.find(function (d) {
+              return (d.term && q.includes(d.term.toLowerCase())) || (d.englishTerm && q.includes(d.englishTerm.toLowerCase()));
+            });
+            if (matched) {
+              return '### 💡 ' + (isEn ? (matched.englishTerm || matched.term) : matched.term) + '\n' + matched.definition + '\n\n**🎯 BSEB Tip:** ' + (isEn ? 'Add 1 formula or example for full marks.' : 'पूर्ण अंकों के लिए 1 उदाहरण या सूत्र जोड़ें।');
+            }
           }
           const preview = clean.length > 130 ? clean.slice(0, 130) + '…' : clean;
           return isEn
-            ? '💡 Simple Meaning:\n"' + preview + '"\n\n🪜 Step-by-Step:\n1. Identify given data & formula symbols with SI units.\n2. State the core NCERT principle in 1–2 crisp lines.\n3. Solve step-by-step & box the final answer.\n\n🏠 Analogy: Split into Cause → Process → Result so you understand without rote memorizing.'
-            : '💡 आसान भाषा में मतलब:\n"' + preview + '"\n\n🪜 स्टेप-बाय-स्टेप समझें:\n1. प्रश्न में दिए गए मान और सूत्र के प्रतीकों के SI मात्रक लिखें।\n2. मुख्य NCERT सिद्धांत को 1–2 सरल पंक्तियों में जोड़ें।\n3. चरणबद्ध हल कर अंतिम उत्तर को बॉक्स में लिखें।\n\n🏠 उदाहरण: कठिन विषय को "कारण → प्रक्रिया → परिणाम" में बाँटकर समझें।';
+            ? '### 💡 Simple Explanation\n"' + preview + '"\n\n1. Identify given values and formula symbols with SI units.\n2. State the core NCERT principle in 1–2 crisp lines.\n3. Solve step-by-step and box the final answer.'
+            : '### 💡 आसान भाषा में समझें\n"' + preview + '"\n\n1. प्रश्न में दिए मान व सूत्र के प्रतीकों के SI मात्रक लिखें।\n2. मुख्य NCERT सिद्धांत को 1–2 सरल पंक्तियों में लिखें।\n3. चरणबद्ध हल कर अंतिम उत्तर को बॉक्स में लिखें।';
         }
 
-        function capturePortalText() {
-          const sel = window.getSelection ? String(window.getSelection()).trim() : '';
-          if (sel.length >= 3) return sel.slice(0, 400);
-          const appEl = document.getElementById('app');
-          if (!appEl) return '';
-          const node = appEl.querySelector('.q-card-title, .fc-front, .fc-back, .card-title, h2, h3, p');
-          return ((node && node.textContent) || appEl.textContent || '').replace(/\s+/g, ' ').trim().slice(0, 260);
-        }
-
-        function bindDrag(handleEl, boxEl, isBubble) {
-          if (!handleEl || !boxEl) return;
-          let dragging = false, moved = false, sx = 0, sy = 0, ox = 0, oy = 0;
-          handleEl.addEventListener('pointerdown', function (ev) {
-            if (!isBubble && ev.target && ev.target.closest && ev.target.closest('button')) return;
-            dragging = true; moved = false;
-            const r = boxEl.getBoundingClientRect();
-            sx = ev.clientX; sy = ev.clientY; ox = r.left; oy = r.top;
-            try { handleEl.setPointerCapture(ev.pointerId); } catch (e) {}
+        function scrollFaiFeed() {
+          requestAnimationFrame(function () {
+            const feed = document.getElementById('faiChatFeed');
+            if (feed) feed.scrollTop = feed.scrollHeight;
           });
-          handleEl.addEventListener('pointermove', function (ev) {
+        }
+
+        function stopPortalVoice(silent) {
+          const was = fai.voiceListening;
+          fai.voiceListening = false;
+          if (fai.speechRec) {
+            try { fai.speechRec.onend = null; fai.speechRec.stop(); } catch (_e) {}
+            fai.speechRec = null;
+          }
+          try {
+            if (window.AndroidBridge && typeof window.AndroidBridge.stopVoiceDictation === 'function') {
+              window.AndroidBridge.stopVoiceDictation();
+            }
+          } catch (_e) {}
+          if (!silent && was) {
+            fai.status = '';
+            renderFai();
+          }
+        }
+
+        function togglePortalVoice() {
+          if (fai.voiceListening) {
+            stopPortalVoice(false);
+            return;
+          }
+          const ctx = getPortalAiContext();
+          const isEn = studyMedium === 'en';
+          const langCode = ctx.isUrdu ? 'ur-IN' : (isEn ? 'en-IN' : 'hi-IN');
+          if (window.AndroidBridge && typeof window.AndroidBridge.startVoiceDictation === 'function') {
+            fai.voiceListening = true;
+            fai.status = isEn ? '🎙️ Listening… tap 🎙️ again to stop' : '🎙️ सुन रहे हैं… रोकने के लिए 🎙️ दबाएँ';
+            renderFai();
+            try {
+              window.AndroidBridge.startVoiceDictation('floating_tutor', langCode);
+              return;
+            } catch (_e) { fai.voiceListening = false; }
+          }
+          const Ctor = window.SpeechRecognition || window.webkitSpeechRecognition;
+          if (!Ctor) {
+            fai.status = isEn ? 'Voice Ask requires Android mic permission or Chrome.' : 'बोलकर पूछने के लिए माइक अनुमति आवश्यक है।';
+            renderFai();
+            return;
+          }
+          try {
+            const rec = new Ctor();
+            rec.lang = langCode;
+            rec.continuous = false;
+            rec.interimResults = true;
+            rec.onstart = function () {
+              fai.voiceListening = true;
+              fai.status = isEn ? '🎙️ Listening… speak clearly' : '🎙️ सुन रहे हैं… स्पष्ट बोलें';
+              renderFai();
+            };
+            rec.onresult = function (ev) {
+              let fin = '', inter = '';
+              for (let i = ev.resultIndex; i < ev.results.length; i++) {
+                const r = ev.results[i];
+                const seg = (r && r[0] && r[0].transcript) || '';
+                if (r.isFinal) fin += seg + ' ';
+                else inter += seg;
+              }
+              if (fin.trim()) {
+                fai.input = fai.input.trim() ? (fai.input.trim() + ' ' + fin.trim()) : fin.trim();
+                const inpEl = document.getElementById('faiInput');
+                if (inpEl) inpEl.value = fai.input;
+              }
+              const stEl = document.getElementById('faiStatusBar');
+              if (stEl && inter.trim()) stEl.textContent = '🎙️ ' + inter.trim();
+            };
+            rec.onerror = function () {
+              fai.voiceListening = false;
+              fai.speechRec = null;
+              fai.status = isEn ? 'Voice paused — tap 🎙️ to retry.' : 'आवाज़ नहीं मिली — पुनः 🎙️ दबाएँ।';
+              renderFai();
+            };
+            rec.onend = function () {
+              fai.voiceListening = false;
+              fai.speechRec = null;
+              fai.status = fai.input.trim() ? (isEn ? '✓ Voice captured! Tap ➤ to ask.' : '✓ प्रश्न लिख लिया गया! भेजने के लिए ➤ दबाएँ।') : '';
+              renderFai();
+            };
+            fai.speechRec = rec;
+            rec.start();
+          } catch (_e) {
+            fai.voiceListening = false;
+            renderFai();
+          }
+        }
+
+        function sendPortalAiMessage(rawQuery, modeTag) {
+          const isEn = studyMedium === 'en';
+          const ctx = getPortalAiContext();
+          const trimmed = String(rawQuery || '').trim();
+          const chLabel = ctx.chapterTitle || ctx.subjectName;
+          const q = trimmed || (
+            modeTag === 'explain' ? (isEn ? 'Explain ' + chLabel + ' simply' : chLabel + ' को आसान भाषा में समझाओ') :
+            modeTag === 'two_mark' ? (isEn ? 'Write a 2-mark board answer from ' + chLabel : chLabel + ' से 2-अंक का बोर्ड उत्तर लिखो') :
+            modeTag === 'five_mark' ? (isEn ? 'Write a 5-mark board format answer from ' + chLabel : chLabel + ' से 5-अंक का बोर्ड उत्तर फॉर्मेट लिखो') :
+            modeTag === 'trick' ? (isEn ? 'Give a memory trick for ' + chLabel : chLabel + ' की याद रखने की ट्रिक बताओ') :
+            modeTag === 'mcqs' ? (isEn ? 'Ask 3 practice MCQs on ' + chLabel : chLabel + ' पर 3 अभ्यास MCQ पूछो') : ''
+          );
+          if (!q) return;
+
+          const isUr = ctx.isUrdu || containsUrduScript(q);
+          fai.messages.push({
+            id: 'u_' + Date.now() + '_' + Math.random().toString(36).slice(2, 5),
+            role: 'user',
+            text: modeTag === 'ocr' ? ('📷 ' + q) : q,
+            isUrdu: isUr
+          });
+          if (fai.messages.length > 40) fai.messages = fai.messages.slice(-40);
+          fai.input = '';
+          fai.status = '';
+
+          refreshModelBadge();
+          const shouldCallLocal = fai.localModelReady && window.AndroidBridge && typeof window.AndroidBridge.explainInAasanBhasha === 'function' && (!modeTag || modeTag === 'ocr' || modeTag === 'explain');
+          if (shouldCallLocal) {
+            fai.busy = true;
+            renderFai();
+            scrollFaiFeed();
+            try {
+              const ctxPrompt = ctx.chapterTitle ? ('[' + ctx.subjectName + ' - ' + ctx.chapterTitle + '] ' + q) : q;
+              const res = window.AndroidBridge.explainInAasanBhasha(ctxPrompt, isUr ? 'ur' : studyMedium, 'portal_' + Date.now());
+              if (res && res !== 'PENDING') {
+                fai.busy = false;
+                fai.messages.push({
+                  id: 'ai_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6),
+                  role: 'ai',
+                  text: String(res).trim(),
+                  isUrdu: containsUrduScript(res) || isUr
+                });
+                renderFai();
+                scrollFaiFeed();
+              }
+              return;
+            } catch (_e) { fai.busy = false; }
+          }
+
+          const reply = simplifyOfflinePortal(q, modeTag, ctx);
+          fai.busy = false;
+          fai.messages.push({
+            id: 'ai_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6),
+            role: 'ai',
+            text: reply,
+            isUrdu: containsUrduScript(reply) || isUr
+          });
+          renderFai();
+          scrollFaiFeed();
+        }
+
+        function bindEdgeSnapDrag(bubbleEl) {
+          if (!bubbleEl) return;
+          let dragging = false, moved = false, sx = 0, sy = 0, ox = 0, oy = 0;
+          bubbleEl.addEventListener('pointerdown', function (ev) {
+            dragging = true; moved = false;
+            const r = bubbleEl.getBoundingClientRect();
+            sx = ev.clientX; sy = ev.clientY; ox = r.left; oy = r.top;
+            bubbleEl.classList.remove('is-snapping');
+            try { bubbleEl.setPointerCapture(ev.pointerId); } catch (_e) {}
+          });
+          bubbleEl.addEventListener('pointermove', function (ev) {
             if (!dragging) return;
             const dx = ev.clientX - sx, dy = ev.clientY - sy;
-            if (Math.abs(dx) > 4 || Math.abs(dy) > 4) moved = true;
+            if (Math.abs(dx) > 5 || Math.abs(dy) > 5) moved = true;
             if (!moved) return;
-            const mx = Math.max(8, window.innerWidth - boxEl.offsetWidth - 8);
-            const my = Math.max(8, window.innerHeight - boxEl.offsetHeight - 8);
-            const nx = Math.min(mx, Math.max(8, ox + dx));
-            const ny = Math.min(my, Math.max(8, oy + dy));
-            boxEl.style.left = Math.round(nx) + 'px';
-            boxEl.style.top = Math.round(ny) + 'px';
-            boxEl.style.right = 'auto';
-            boxEl.style.bottom = 'auto';
-            fai.pos = { x: nx, y: ny };
+            const maxX = Math.max(10, window.innerWidth - bubbleEl.offsetWidth - 10);
+            const maxY = Math.max(14, window.innerHeight - bubbleEl.offsetHeight - 84);
+            const nx = Math.min(maxX, Math.max(10, ox + dx));
+            const ny = Math.min(maxY, Math.max(14, oy + dy));
+            bubbleEl.style.left = Math.round(nx) + 'px';
+            bubbleEl.style.top = Math.round(ny) + 'px';
+            bubbleEl.style.right = 'auto';
+            bubbleEl.style.bottom = 'auto';
           });
           const end = function () {
             if (!dragging) return;
             dragging = false;
-            if (isBubble && !moved) {
+            if (!moved) {
               fai.minimized = false;
               renderFai();
+              scrollFaiFeed();
+              return;
             }
+            const r = bubbleEl.getBoundingClientRect();
+            const side = (r.left + r.width / 2) < (window.innerWidth / 2) ? 'left' : 'right';
+            const targetLeft = side === 'left' ? 10 : Math.max(10, window.innerWidth - r.width - 10);
+            const clampedY = Math.min(Math.max(14, r.top), Math.max(14, window.innerHeight - r.height - 84));
+            bubbleEl.classList.add('is-snapping');
+            bubbleEl.classList.toggle('docked-left', side === 'left');
+            bubbleEl.classList.toggle('docked-right', side === 'right');
+            bubbleEl.style.left = Math.round(targetLeft) + 'px';
+            bubbleEl.style.top = Math.round(clampedY) + 'px';
+            bubbleEl.style.right = 'auto';
+            bubbleEl.style.bottom = 'auto';
+            fai.dock = { side: side, y: Math.round(clampedY) };
+            saveDockPos(fai.dock);
           };
-          handleEl.addEventListener('pointerup', end);
-          handleEl.addEventListener('pointercancel', end);
+          bubbleEl.addEventListener('pointerup', end);
+          bubbleEl.addEventListener('pointercancel', end);
         }
 
-        function bindResize(handleEl, boxEl) {
-          if (!handleEl || !boxEl) return;
-          let resizing = false, sx = 0, sy = 0, ow = 0, oh = 0;
-          handleEl.addEventListener('pointerdown', function (ev) {
-            ev.stopPropagation();
-            resizing = true;
-            const r = boxEl.getBoundingClientRect();
-            sx = ev.clientX; sy = ev.clientY; ow = r.width; oh = r.height;
-            try { handleEl.setPointerCapture(ev.pointerId); } catch (e) {}
+        function extractPortalRectText(rect) {
+          const left = rect.x, top = rect.y, right = rect.x + rect.w, bottom = rect.y + rect.h;
+          function hits(r) {
+            if (!r || r.width <= 0 || r.height <= 0) return false;
+            const ow = Math.min(right, r.right) - Math.max(left, r.left);
+            const oh = Math.min(bottom, r.bottom) - Math.max(top, r.top);
+            if (ow <= 0 || oh <= 0) return false;
+            const minA = Math.max(1, Math.min(r.width * r.height, rect.w * rect.h));
+            return (ow * oh >= minA * 0.25) || (ow >= 6 && oh >= 6);
+          }
+          const frags = [];
+          const rootNode = document.getElementById('app') || document.body;
+          const walker = document.createTreeWalker(rootNode, NodeFilter.SHOW_TEXT);
+          const range = document.createRange();
+          let node = walker.nextNode();
+          while (node) {
+            const raw = node.textContent || '';
+            if (raw.trim()) {
+              const par = node.parentElement;
+              if (par && !par.closest('.screen-crop-overlay, .fai-drawer, .fai-backdrop, .fai-bubble, script, style')) {
+                const st = window.getComputedStyle(par);
+                if (st.display !== 'none' && st.visibility !== 'hidden') {
+                  range.selectNodeContents(node);
+                  const fr = range.getBoundingClientRect();
+                  if (hits(fr)) {
+                    frags.push({ text: raw.replace(/\s+/g, ' ').trim(), top: fr.top, left: fr.left });
+                  }
+                }
+              }
+            }
+            node = walker.nextNode();
+          }
+          if (!frags.length) return '';
+          const isUr = containsUrduScript(frags.map(function (f) { return f.text; }).join(' '));
+          frags.sort(function (a, b) {
+            if (Math.abs(a.top - b.top) > 10) return a.top - b.top;
+            return isUr ? b.left - a.left : a.left - b.left;
           });
-          handleEl.addEventListener('pointermove', function (ev) {
-            if (!resizing) return;
-            const maxW = Math.min(520, Math.max(255, window.innerWidth - 16));
-            const maxH = Math.min(620, Math.max(280, Math.round(window.innerHeight * 0.82)));
-            const nw = Math.min(maxW, Math.max(255, ow + (ev.clientX - sx)));
-            const nh = Math.min(maxH, Math.max(280, oh + (ev.clientY - sy)));
-            boxEl.style.width = Math.round(nw) + 'px';
-            boxEl.style.height = Math.round(nh) + 'px';
-            boxEl.style.maxHeight = '82vh';
-            fai.size = { w: nw, h: nh };
+          return frags.map(function (f) { return f.text; }).join(' ').trim().slice(0, 1400);
+        }
+
+        function openPortalScreenCropOverlay() {
+          const isEn = studyMedium === 'en';
+          const existing = document.getElementById('portalScreenCropOverlay');
+          if (existing) existing.remove();
+          const vw = window.innerWidth || 360;
+          const vh = window.innerHeight || 640;
+          const crop = {
+            w: Math.round(Math.min(Math.max(vw * 0.78, 210), vw - 28)),
+            h: Math.round(Math.min(Math.max(vh * 0.28, 124), vh - 150)),
+            x: 0,
+            y: 0
+          };
+          crop.x = Math.round((vw - crop.w) / 2);
+          crop.y = Math.round(Math.max(64, (vh - crop.h) / 2 - 20));
+          const drawerEl = document.getElementById('faiDrawer');
+          const bgEl = document.getElementById('faiBackdrop');
+          if (drawerEl) drawerEl.style.display = 'none';
+          if (bgEl) bgEl.style.display = 'none';
+
+          const ov = document.createElement('div');
+          ov.id = 'portalScreenCropOverlay';
+          ov.className = 'screen-crop-overlay';
+          ov.innerHTML =
+            '<div class="screen-crop-shade" data-cs="top"></div>' +
+            '<div class="screen-crop-shade" data-cs="bottom"></div>' +
+            '<div class="screen-crop-shade" data-cs="left"></div>' +
+            '<div class="screen-crop-shade" data-cs="right"></div>' +
+            '<div class="screen-crop-hint">✂️ ' + (isEn ? 'Drag box or handles to frame text' : 'टेक्स्ट चुनने के लिए बॉक्स या कोने खींचें') + ' · <span id="pCropDims"></span></div>' +
+            '<div class="screen-crop-box" id="pCropBox">' +
+              '<div class="screen-crop-grid-h1"></div><div class="screen-crop-grid-h2"></div><div class="screen-crop-grid-v1"></div><div class="screen-crop-grid-v2"></div>' +
+              '<div class="screen-crop-handle" data-handle="nw"></div><div class="screen-crop-handle" data-handle="ne"></div>' +
+              '<div class="screen-crop-handle" data-handle="sw"></div><div class="screen-crop-handle" data-handle="se"></div>' +
+              '<div class="screen-crop-handle" data-handle="n"></div><div class="screen-crop-handle" data-handle="s"></div>' +
+              '<div class="screen-crop-handle" data-handle="w"></div><div class="screen-crop-handle" data-handle="e"></div>' +
+            '</div>' +
+            '<div class="screen-crop-toolbar">' +
+              '<button type="button" class="fai-btn" id="pCropCancel">' + (isEn ? 'Cancel' : 'रद्द करें') + '</button>' +
+              '<button type="button" class="fai-btn fai-btn-primary" id="pCropConfirm">✓ ' + (isEn ? 'Ask AI About Selection' : 'चयनित भाग AI से पूछें') + '</button>' +
+            '</div>';
+          document.body.appendChild(ov);
+
+          const box = ov.querySelector('#pCropBox');
+          const dims = ov.querySelector('#pCropDims');
+          const shT = ov.querySelector('[data-cs="top"]');
+          const shB = ov.querySelector('[data-cs="bottom"]');
+          const shL = ov.querySelector('[data-cs="left"]');
+          const shR = ov.querySelector('[data-cs="right"]');
+          function sync() {
+            const curVw = window.innerWidth || 360, curVh = window.innerHeight || 640;
+            box.style.left = crop.x + 'px'; box.style.top = crop.y + 'px';
+            box.style.width = crop.w + 'px'; box.style.height = crop.h + 'px';
+            shT.style.cssText = 'left:0;top:0;width:100vw;height:' + Math.max(0, crop.y) + 'px;';
+            shB.style.cssText = 'left:0;top:' + Math.min(curVh, crop.y + crop.h) + 'px;width:100vw;height:' + Math.max(0, curVh - (crop.y + crop.h)) + 'px;';
+            shL.style.cssText = 'left:0;top:' + crop.y + 'px;width:' + Math.max(0, crop.x) + 'px;height:' + Math.max(0, crop.h) + 'px;';
+            shR.style.cssText = 'left:' + Math.min(curVw, crop.x + crop.w) + 'px;top:' + crop.y + 'px;width:' + Math.max(0, curVw - (crop.x + crop.w)) + 'px;height:' + Math.max(0, crop.h) + 'px;';
+            dims.textContent = Math.round(crop.w) + ' × ' + Math.round(crop.h) + ' px';
+          }
+          sync();
+
+          let mode = '', sx = 0, sy = 0, orig = null;
+          box.addEventListener('pointerdown', function (ev) {
+            const hEl = ev.target && ev.target.closest ? ev.target.closest('[data-handle]') : null;
+            mode = (hEl && hEl.getAttribute('data-handle')) || 'move';
+            sx = ev.clientX; sy = ev.clientY;
+            orig = { x: crop.x, y: crop.y, w: crop.w, h: crop.h };
+            try { box.setPointerCapture(ev.pointerId); } catch (_e) {}
+            ev.preventDefault();
           });
-          const end = function () { resizing = false; };
-          handleEl.addEventListener('pointerup', end);
-          handleEl.addEventListener('pointercancel', end);
+          box.addEventListener('pointermove', function (ev) {
+            if (!mode || !orig) return;
+            const dx = ev.clientX - sx, dy = ev.clientY - sy;
+            const curVw = window.innerWidth || 360, curVh = window.innerHeight || 640;
+            const minW = 70, minH = 42, pad = 8;
+            let nx = orig.x, ny = orig.y, nw = orig.w, nh = orig.h;
+            if (mode === 'move') {
+              nx = Math.max(pad, Math.min(curVw - nw - pad, orig.x + dx));
+              ny = Math.max(pad, Math.min(curVh - nh - pad, orig.y + dy));
+            } else {
+              if (mode.indexOf('e') !== -1) nw = Math.max(minW, Math.min(curVw - orig.x - pad, orig.w + dx));
+              if (mode.indexOf('s') !== -1) nh = Math.max(minH, Math.min(curVh - orig.y - pad, orig.h + dy));
+              if (mode.indexOf('w') !== -1) { nx = Math.max(pad, Math.min(orig.x + orig.w - minW, orig.x + dx)); nw = orig.x + orig.w - nx; }
+              if (mode.indexOf('n') !== -1) { ny = Math.max(pad, Math.min(orig.y + orig.h - minH, orig.y + dy)); nh = orig.y + orig.h - ny; }
+            }
+            crop.x = Math.round(nx); crop.y = Math.round(ny); crop.w = Math.round(nw); crop.h = Math.round(nh);
+            sync();
+          });
+          box.addEventListener('pointerup', function () { mode = ''; });
+          box.addEventListener('pointercancel', function () { mode = ''; });
+
+          ov.querySelector('#pCropCancel').onclick = function () { ov.remove(); renderFai(); };
+          ov.querySelector('#pCropConfirm').onclick = function () {
+            const curVw = Math.max(1, window.innerWidth || 360);
+            const curVh = Math.max(1, window.innerHeight || 640);
+            const extracted = extractPortalRectText(crop);
+            ov.remove();
+            fai.open = true;
+            fai.minimized = false;
+            if (extracted) {
+              sendPortalAiMessage(extracted, 'ocr');
+              return;
+            }
+            if (window.AndroidBridge && typeof window.AndroidBridge.captureScreenAreaOcr === 'function') {
+              fai.status = isEn ? '🔍 Running ML Kit / Urdu OCR on selected area...' : '🔍 चयनित भाग पर ML Kit / उर्दू OCR चल रहा है...';
+              renderFai();
+              try { window.AndroidBridge.captureScreenAreaOcr(crop.x / curVw, crop.y / curVh, crop.w / curVw, crop.h / curVh); return; } catch (_e) {}
+            }
+            fai.status = isEn ? 'No text found inside selection. Try 📷 Snap Question.' : 'इस भाग में टेक्स्ट नहीं मिला। कृपया 📷 प्रश्न स्कैन उपयोग करें।';
+            renderFai();
+          };
         }
 
         function renderFai() {
           refreshModelBadge();
           if (!fai.open || isPortalExamActive()) { host.innerHTML = ''; return; }
-          const curOpacity = opacitySteps[fai.opacityIdx % opacitySteps.length] || 1;
-          const posStyle = fai.pos ? ('left:' + Math.round(fai.pos.x) + 'px;top:' + Math.round(fai.pos.y) + 'px;right:auto;bottom:auto;') : '';
-          const sizeStyle = fai.size ? ('width:' + Math.round(fai.size.w) + 'px;height:' + Math.round(fai.size.h) + 'px;max-height:82vh;') : '';
-          const cleanAiSvg = function (sz) {
-            return '<svg width="' + sz + '" height="' + sz + '" viewBox="0 0 24 24" fill="none" aria-hidden="true" style="display:inline-block;flex-shrink:0;"><path d="M12 2.4L14.42 9.08L21.1 11.5L14.42 13.92L12 20.6L9.58 13.92L2.9 11.5L9.58 9.08L12 2.4Z" fill="currentColor"/><path d="M18.9 3.4L19.78 5.62L22 6.5L19.78 7.38L18.9 9.6L18.02 7.38L15.8 6.5L18.02 5.62L18.9 3.4Z" fill="currentColor" opacity="0.88"/></svg>';
-          };
+          const isEn = studyMedium === 'en';
           if (fai.minimized) {
-            host.innerHTML = '<button type="button" class="fai-bubble" id="faiBubble" style="' + posStyle + '" aria-label="Aasan Bhasha Tutor">' + cleanAiSvg(22) + '</button>';
-            const b = document.getElementById('faiBubble');
-            bindDrag(b, b, true);
+            const dockClass = fai.dock.side === 'left' ? 'docked-left' : 'docked-right';
+            const hStyle = fai.dock.side === 'left' ? 'left:10px;right:auto;' : 'right:10px;left:auto;';
+            const vStyle = typeof fai.dock.y === 'number' && Number.isFinite(fai.dock.y)
+              ? ('top:' + Math.round(fai.dock.y) + 'px;bottom:auto;')
+              : 'bottom:84px;top:auto;';
+            host.innerHTML =
+              '<button type="button" class="fai-bubble ' + dockClass + '" id="faiBubble" style="' + hStyle + vStyle + '" aria-label="Open BSEB AI Tutor">' +
+                '<span class="fai-bubble-emoji" aria-hidden="true">🤖</span>' +
+                '<span class="fai-bubble-label">AI</span>' +
+                '<span class="fai-status-dot ' + (fai.localModelReady ? 'is-local' : 'is-smart') + '" aria-hidden="true"></span>' +
+              '</button>';
+            bindEdgeSnapDrag(document.getElementById('faiBubble'));
             return;
           }
-          const isEn = studyMedium === 'en';
-          const isInpUr = containsUrduScript(fai.input);
-          const isOutUr = containsUrduScript(fai.output);
-          const isSpeakingFai = portalTtsPlaying && portalTtsSource === 'floating_ai';
+
+          const ctx = getPortalAiContext();
+          const ctxLabel = ctx.chapterTitle ? (ctx.subjectName + ' · Ch ' + ctx.chapterId + ': ' + ctx.chapterTitle) : ctx.subjectName;
+          const isInpUr = containsUrduScript(fai.input) || ctx.isUrdu;
+
+          const msgsHtml = fai.messages.length
+            ? fai.messages.map(function (m) {
+                const rtlCls = m.isUrdu ? ' rtl-urdu' : '';
+                const rtlAttr = m.isUrdu ? ' dir="rtl" lang="ur"' : '';
+                if (m.role === 'user') {
+                  return '<div class="fai-msg-row user"><div class="fai-msg-bubble' + rtlCls + '"' + rtlAttr + '>' + esc(m.text) + '</div></div>';
+                }
+                const speakingThis = portalTtsPlaying && portalTtsSource === ('floating_ai_' + m.id);
+                return (
+                  '<div class="fai-msg-row ai">' +
+                    '<div class="fai-msg-bubble' + rtlCls + '"' + rtlAttr + '>' + formatPortalChatMd(m.text) + '</div>' +
+                    '<div class="fai-msg-tools">' +
+                      '<button type="button" class="fai-tool-btn' + (speakingThis ? ' is-active' : '') + '" data-pfai-speak="' + esc(m.id) + '">' + (speakingThis ? ('⏹ ' + (isEn ? 'Stop' : 'रोकें')) : ('🔊 ' + (isEn ? 'Listen' : 'सुनें'))) + '</button>' +
+                      '<button type="button" class="fai-tool-btn' + (m.copied ? ' is-done' : '') + '" data-pfai-copy="' + esc(m.id) + '">' + (m.copied ? ('✓ ' + (isEn ? 'Copied' : 'कॉपी हुआ')) : ('📋 ' + (isEn ? 'Copy' : 'कॉपी'))) + '</button>' +
+                      '<button type="button" class="fai-tool-btn' + (m.savedCard ? ' is-done' : '') + '" data-pfai-save="' + esc(m.id) + '">' + (m.savedCard ? ('✓ ' + (isEn ? 'Saved' : 'सहेजा गया')) : ('🃏 ' + (isEn ? 'Save to Flashcards' : 'फ़्लैशकार्ड में सहेजें'))) + '</button>' +
+                    '</div>' +
+                  '</div>'
+                );
+              }).join('')
+            : '<div class="fai-welcome-card">' +
+                '<div class="fai-welcome-icon" aria-hidden="true">🤖</div>' +
+                '<div class="fai-welcome-title">' + (isEn ? 'Ask Anything About Class 12 BSEB' : 'कक्षा 12 BSEB का कोई भी प्रश्न पूछें') + '</div>' +
+                '<div class="fai-welcome-sub">' + esc(isEn ? ('Tap a quick chip below for ' + (ctx.chapterTitle || ctx.subjectName) + ', snap a photo with 📷, or speak your doubt with 🎙️.') : ((ctx.chapterTitle || ctx.subjectName) + ' के लिए नीचे दिए गए चिप दबाएँ, 📷 से प्रश्न स्कैन करें या 🎙️ से बोलकर पूछें।')) + '</div>' +
+              '</div>';
+
+          const typingHtml = fai.busy
+            ? '<div class="fai-msg-row ai"><div class="fai-msg-bubble"><div class="fai-typing-dots"><span></span><span></span><span></span></div></div></div>'
+            : '';
+
           host.innerHTML =
-            '<section class="fai-panel" id="faiPanel" style="' + posStyle + sizeStyle + 'opacity:' + curOpacity + ';">' +
-              '<div class="fai-head" id="faiHead">' +
-                '<div>' +
-                  '<div class="fai-title">' + cleanAiSvg(15) + '<span>' + (isEn ? 'Aasan Bhasha AI Tutor' : 'आसान भाषा AI ट्यूटर') + '</span></div>' +
-                  '<div class="fai-sub">' + esc(fai.modelLabel) + '</div>' +
+            '<div class="fai-backdrop" id="faiBackdrop"></div>' +
+            '<section class="fai-drawer' + (fai.fullscreen ? ' is-fullscreen' : '') + '" id="faiDrawer" role="dialog" aria-modal="true" aria-label="BSEB AI Tutor">' +
+              '<div class="fai-sheet-grabber" aria-hidden="true"></div>' +
+              '<header class="fai-drawer-head">' +
+                '<div class="fai-head-left">' +
+                  '<div class="fai-head-title-row">' +
+                    '<span class="fai-head-title">🤖 ' + (isEn ? 'BSEB AI Tutor' : 'BSEB AI ट्यूटर') + '</span>' +
+                    (fai.localModelReady
+                      ? '<span class="fai-model-badge is-local">⚡ Lite AI</span>'
+                      : '<button type="button" class="fai-model-badge is-setup" id="faiSetupModel">⚙️ ' + (isEn ? 'Setup Model' : 'मॉडल सेटअप') + '</button>') +
+                  '</div>' +
+                  '<div class="fai-context-pill" title="' + esc(ctxLabel) + '"><span class="fai-context-dot"></span><span>' + esc(ctxLabel) + '</span></div>' +
                 '</div>' +
-                '<div class="fai-hbtns">' +
-                  '<button type="button" class="fai-hbtn" id="faiOpacity" title="Opacity (' + Math.round(curOpacity * 100) + '%)">◐</button>' +
-                  '<button type="button" class="fai-hbtn" id="faiMin" title="Minimize">—</button>' +
-                  '<button type="button" class="fai-hbtn" id="faiClose" title="Close">✕</button>' +
+                '<div class="fai-head-actions">' +
+                  '<button type="button" class="fai-icon-btn" id="faiClear" title="' + (isEn ? 'Clear chat' : 'चैट साफ़ करें') + '">🧹</button>' +
+                  '<button type="button" class="fai-icon-btn" id="faiExpand" title="' + (fai.fullscreen ? 'Exit fullscreen' : 'Fullscreen') + '">' + (fai.fullscreen ? '⤡' : '⤢') + '</button>' +
+                  '<button type="button" class="fai-icon-btn" id="faiMin" title="' + (isEn ? 'Minimize' : 'बंद करें') + '">✕</button>' +
                 '</div>' +
+              '</header>' +
+              '<div class="fai-chat-feed" id="faiChatFeed">' + msgsHtml + typingHtml + '</div>' +
+              (fai.status ? '<div class="fai-status-bar" id="faiStatusBar">' + esc(fai.status) + '</div>' : '') +
+              '<div class="fai-prompt-rail">' +
+                '<button type="button" class="fai-prompt-chip" data-pfai-chip="explain">💡 ' + (isEn ? 'Explain Simply' : 'आसान भाषा में') + '</button>' +
+                '<button type="button" class="fai-prompt-chip" data-pfai-chip="two_mark">✍️ ' + (isEn ? '2-Mark Answer' : '2-अंक उत्तर') + '</button>' +
+                '<button type="button" class="fai-prompt-chip" data-pfai-chip="five_mark">📝 ' + (isEn ? '5-Mark Board Format' : '5-अंक बोर्ड फॉर्मेट') + '</button>' +
+                '<button type="button" class="fai-prompt-chip" data-pfai-chip="trick">⚡ ' + (isEn ? 'Memory Trick' : 'याद करने की ट्रिक') + '</button>' +
+                '<button type="button" class="fai-prompt-chip" data-pfai-chip="mcqs">❓ ' + (isEn ? 'Ask 3 MCQs' : '3 MCQ पूछो') + '</button>' +
               '</div>' +
-              '<div class="fai-body">' +
+              '<div class="fai-composer">' +
                 '<input type="file" id="faiWebOcrFile" accept="image/*" capture="environment" style="display:none;" />' +
-                '<button type="button" class="fai-btn fai-btn-primary" id="faiSelectArea" style="width:100%;">✂️ ' + (isEn ? 'Select Screen Area' : 'स्क्रीन क्षेत्र चुनें (Crop & Ask)') + '</button>' +
-                '<textarea class="fai-input' + (isInpUr ? ' rtl-urdu' : '') + '" id="faiInput" dir="' + (isInpUr ? 'rtl' : 'ltr') + '"' + (isInpUr ? ' lang="ur"' : '') + ' placeholder="' + (isEn ? 'Tap ✂️ Select Screen Area, 📷 OCR Scan, or type a question...' : '✂️ स्क्रीन क्षेत्र चुनें, 📷 OCR Scan करें या प्रश्न लिखें...') + '">' + esc(fai.input) + '</textarea>' +
-                '<div class="fai-actions">' +
-                  '<div class="fai-capture-row">' +
-                    '<button type="button" class="fai-btn" id="faiOcr">📷 ' + (isEn ? 'OCR (Hi/En/Ur)' : 'OCR स्कैन') + '</button>' +
-                    '<button type="button" class="fai-btn" id="faiGrab">📋 ' + (isEn ? 'Grab Text' : 'टेक्स्ट लें') + '</button>' +
-                  '</div>' +
-                  '<div class="fai-capture-row">' +
-                    '<button type="button" class="fai-btn" id="faiListen">' + (isSpeakingFai ? '⏹ ' + (isEn ? 'Stop' : 'रोकें') : '🔊 ' + (isEn ? 'Listen / सुनें' : 'सुनें')) + '</button>' +
-                    '<button type="button" class="fai-btn" id="faiSpeed">⚡ ' + portalTtsRate + 'x</button>' +
-                  '</div>' +
-                  '<button type="button" class="fai-btn fai-btn-primary" id="faiExplain"' + (fai.busy ? ' disabled' : '') + '>' +
-                    (fai.busy ? '⏳ ' + (isEn ? 'Explaining...' : 'समझा रहा है...') : '💡 ' + (isEn ? 'Aasan Bhasha Mein Samjhao' : 'आसान भाषा में समझाओ')) +
-                  '</button>' +
-                '</div>' +
-                (fai.status ? '<div class="fai-status">' + esc(fai.status) + '</div>' : '') +
-                '<div class="fai-output' + (isOutUr ? ' rtl-urdu' : '') + '" dir="' + (isOutUr ? 'rtl' : 'ltr') + '"' + (isOutUr ? ' lang="ur"' : '') + '>' + esc(fai.output || (isEn ? 'Tap ✂️ Select Screen Area to crop any question/formula right on screen and get an instant Aasan Bhasha explanation.' : 'स्क्रीन पर किसी भी सूत्र या प्रश्न को चुनने के लिए ✂️ स्क्रीन क्षेत्र चुनें दबाएँ और तुरंत आसान भाषा में समझें।')) + '</div>' +
-              '</div>' +
-              '<div class="fai-footer">' +
-                '<span>' + (isEn ? 'Drag header · ↘ resize' : 'हेडर से मूव · ↘ आकार') + ' (' + Math.round(curOpacity * 100) + '%)</span>' +
-                '<span class="fai-resize" id="faiResize" title="Resize">↘</span>' +
+                '<button type="button" class="fai-composer-btn" id="faiOcr" title="' + (isEn ? 'Snap Question (OCR)' : 'प्रश्न स्कैन करें (OCR)') + '">📷</button>' +
+                '<button type="button" class="fai-composer-btn" id="faiSelectArea" title="' + (isEn ? 'Crop Screen Area' : 'स्क्रीन भाग चुनें') + '">✂️</button>' +
+                '<button type="button" class="fai-composer-btn' + (fai.voiceListening ? ' is-listening' : '') + '" id="faiVoice" title="' + (isEn ? 'Voice Ask' : 'बोलकर पूछें') + '">' + (fai.voiceListening ? '⏹' : '🎙️') + '</button>' +
+                '<textarea class="fai-composer-input' + (isInpUr ? ' rtl-urdu' : '') + '" id="faiInput" rows="1"' + (isInpUr ? ' dir="rtl" lang="ur"' : '') + ' placeholder="' + (isEn ? 'Ask any Class 12 doubt, formula, or question...' : 'कक्षा 12 का कोई भी प्रश्न या सूत्र पूछें...') + '">' + esc(fai.input) + '</textarea>' +
+                '<button type="button" class="fai-send-btn" id="faiSend"' + (fai.busy ? ' disabled' : '') + ' title="' + (isEn ? 'Send' : 'भेजें') + '">➤</button>' +
               '</div>' +
             '</section>';
 
-          function runFaiExplainNow() {
-            const q = String(fai.input || '').trim();
-            if (!q) {
-              fai.status = isEn ? 'Enter or scan text first.' : 'पहले टेक्स्ट लिखें या स्कैन करें।';
-              renderFai();
-              return;
-            }
-            const reqLang = containsUrduScript(q) ? 'ur' : studyMedium;
-            if (window.AndroidBridge && typeof window.AndroidBridge.explainInAasanBhasha === 'function') {
-              fai.busy = true;
-              fai.status = isEn ? 'Generating simple explanation...' : 'आसान भाषा में उत्तर तैयार हो रहा है...';
-              renderFai();
-              try {
-                const res = window.AndroidBridge.explainInAasanBhasha(q, reqLang, 'portal_' + Date.now());
-                if (res && res !== 'PENDING') {
-                  fai.busy = false;
-                  fai.output = res;
-                  renderFai();
-                }
-                return;
-              } catch (e) { fai.busy = false; }
-            }
-            fai.busy = false;
-            fai.output = simplifyOfflinePortal(q);
-            fai.status = isEn ? '✓ Explained in Aasan Bhasha' : '✓ आसान भाषा में समझाया गया';
+          function minimizeDrawer() {
+            stopPortalVoice(true);
+            fai.minimized = true;
+            fai.fullscreen = false;
             renderFai();
           }
-
-          function extractPortalRectText(rect) {
-            const left = rect.x, top = rect.y, right = rect.x + rect.w, bottom = rect.y + rect.h;
-            function hits(r) {
-              if (!r || r.width <= 0 || r.height <= 0) return false;
-              const ow = Math.min(right, r.right) - Math.max(left, r.left);
-              const oh = Math.min(bottom, r.bottom) - Math.max(top, r.top);
-              if (ow <= 0 || oh <= 0) return false;
-              const minA = Math.max(1, Math.min(r.width * r.height, rect.w * rect.h));
-              return (ow * oh >= minA * 0.25) || (ow >= 6 && oh >= 6);
-            }
-            const frags = [];
-            const rootNode = document.getElementById('app') || document.body;
-            const walker = document.createTreeWalker(rootNode, NodeFilter.SHOW_TEXT);
-            const range = document.createRange();
-            let node = walker.nextNode();
-            while (node) {
-              const raw = node.textContent || '';
-              if (raw.trim()) {
-                const par = node.parentElement;
-                if (par && !par.closest('.screen-crop-overlay, .fai-panel, .fai-bubble, script, style')) {
-                  const st = window.getComputedStyle(par);
-                  if (st.display !== 'none' && st.visibility !== 'hidden') {
-                    range.selectNodeContents(node);
-                    const fr = range.getBoundingClientRect();
-                    if (hits(fr)) {
-                      if (fr.left >= left - 4 && fr.right <= right + 4 && fr.top >= top - 4 && fr.bottom <= bottom + 4) {
-                        frags.push({ text: raw.replace(/\s+/g, ' ').trim(), top: fr.top, left: fr.left });
-                      } else {
-                        const tokRe = /\S+/g;
-                        let m = tokRe.exec(raw);
-                        const words = [];
-                        let ft = fr.top, fl = fr.left;
-                        while (m) {
-                          range.setStart(node, m.index);
-                          range.setEnd(node, m.index + m[0].length);
-                          const wr = range.getBoundingClientRect();
-                          if (hits(wr)) {
-                            if (!words.length) { ft = wr.top; fl = wr.left; }
-                            words.push(m[0]);
-                          }
-                          m = tokRe.exec(raw);
-                        }
-                        if (words.length) frags.push({ text: words.join(' '), top: ft, left: fl });
-                      }
-                    }
-                  }
-                }
-              }
-              node = walker.nextNode();
-            }
-            if (!frags.length) return '';
-            const isUr = containsUrduScript(frags.map(f => f.text).join(' '));
-            frags.sort(function (a, b) {
-              if (Math.abs(a.top - b.top) > 10) return a.top - b.top;
-              return isUr ? b.left - a.left : a.left - b.left;
-            });
-            const lines = [];
-            let cur = [];
-            let lt = frags[0].top;
-            for (let i = 0; i < frags.length; i++) {
-              if (Math.abs(frags[i].top - lt) > 12) {
-                if (cur.length) lines.push(cur.join(' '));
-                cur = [frags[i].text];
-                lt = frags[i].top;
-              } else {
-                cur.push(frags[i].text);
-              }
-            }
-            if (cur.length) lines.push(cur.join(' '));
-            return lines.join('\n').trim().slice(0, 1400);
-          }
-
-          function openPortalScreenCropOverlay() {
-            const existing = document.getElementById('portalScreenCropOverlay');
-            if (existing) existing.remove();
-            const vw = window.innerWidth || 360;
-            const vh = window.innerHeight || 640;
-            const crop = {
-              w: Math.round(Math.min(Math.max(vw * 0.78, 210), vw - 28)),
-              h: Math.round(Math.min(Math.max(vh * 0.28, 124), vh - 150)),
-              x: 0,
-              y: 0
-            };
-            crop.x = Math.round((vw - crop.w) / 2);
-            crop.y = Math.round(Math.max(64, (vh - crop.h) / 2 - 20));
-
-            const panelEl = document.getElementById('faiPanel');
-            if (panelEl) panelEl.style.display = 'none';
-
-            const ov = document.createElement('div');
-            ov.id = 'portalScreenCropOverlay';
-            ov.className = 'screen-crop-overlay';
-            ov.innerHTML =
-              '<div class="screen-crop-shade" data-cs="top"></div>' +
-              '<div class="screen-crop-shade" data-cs="bottom"></div>' +
-              '<div class="screen-crop-shade" data-cs="left"></div>' +
-              '<div class="screen-crop-shade" data-cs="right"></div>' +
-              '<div class="screen-crop-hint">✂️ ' + (isEn ? 'Drag box or handles to frame text' : 'टेक्स्ट चुनने के लिए बॉक्स या कोने खींचें') + ' · <span id="pCropDims"></span></div>' +
-              '<div class="screen-crop-box" id="pCropBox">' +
-                '<div class="screen-crop-grid-h1"></div><div class="screen-crop-grid-h2"></div><div class="screen-crop-grid-v1"></div><div class="screen-crop-grid-v2"></div>' +
-                '<div class="screen-crop-handle" data-handle="nw"></div><div class="screen-crop-handle" data-handle="ne"></div>' +
-                '<div class="screen-crop-handle" data-handle="sw"></div><div class="screen-crop-handle" data-handle="se"></div>' +
-                '<div class="screen-crop-handle" data-handle="n"></div><div class="screen-crop-handle" data-handle="s"></div>' +
-                '<div class="screen-crop-handle" data-handle="w"></div><div class="screen-crop-handle" data-handle="e"></div>' +
-              '</div>' +
-              '<div class="screen-crop-toolbar">' +
-                '<button type="button" class="fai-btn" id="pCropCancel">' + (isEn ? 'Cancel' : 'रद्द करें') + '</button>' +
-                '<button type="button" class="fai-btn fai-btn-primary" id="pCropConfirm">✓ ' + (isEn ? 'Ask AI About Selection' : 'चयनित भाग AI से पूछें') + '</button>' +
-              '</div>';
-            document.body.appendChild(ov);
-
-            const box = ov.querySelector('#pCropBox');
-            const dims = ov.querySelector('#pCropDims');
-            const shT = ov.querySelector('[data-cs="top"]');
-            const shB = ov.querySelector('[data-cs="bottom"]');
-            const shL = ov.querySelector('[data-cs="left"]');
-            const shR = ov.querySelector('[data-cs="right"]');
-
-            function sync() {
-              const curVw = window.innerWidth || 360;
-              const curVh = window.innerHeight || 640;
-              box.style.left = crop.x + 'px';
-              box.style.top = crop.y + 'px';
-              box.style.width = crop.w + 'px';
-              box.style.height = crop.h + 'px';
-              shT.style.cssText = 'left:0;top:0;width:100vw;height:' + Math.max(0, crop.y) + 'px;';
-              shB.style.cssText = 'left:0;top:' + Math.min(curVh, crop.y + crop.h) + 'px;width:100vw;height:' + Math.max(0, curVh - (crop.y + crop.h)) + 'px;';
-              shL.style.cssText = 'left:0;top:' + crop.y + 'px;width:' + Math.max(0, crop.x) + 'px;height:' + Math.max(0, crop.h) + 'px;';
-              shR.style.cssText = 'left:' + Math.min(curVw, crop.x + crop.w) + 'px;top:' + crop.y + 'px;width:' + Math.max(0, curVw - (crop.x + crop.w)) + 'px;height:' + Math.max(0, crop.h) + 'px;';
-              dims.textContent = Math.round(crop.w) + ' × ' + Math.round(crop.h) + ' px';
-            }
-            sync();
-
-            let mode = '', sx = 0, sy = 0, orig = null;
-            box.addEventListener('pointerdown', function (ev) {
-              const hEl = ev.target && ev.target.closest ? ev.target.closest('[data-handle]') : null;
-              mode = (hEl && hEl.getAttribute('data-handle')) || 'move';
-              sx = ev.clientX; sy = ev.clientY;
-              orig = { x: crop.x, y: crop.y, w: crop.w, h: crop.h };
-              try { box.setPointerCapture(ev.pointerId); } catch (_e) {}
-              ev.preventDefault();
-            });
-            box.addEventListener('pointermove', function (ev) {
-              if (!mode || !orig) return;
-              const dx = ev.clientX - sx, dy = ev.clientY - sy;
-              const curVw = window.innerWidth || 360, curVh = window.innerHeight || 640;
-              const minW = 70, minH = 42, pad = 8;
-              let nx = orig.x, ny = orig.y, nw = orig.w, nh = orig.h;
-              if (mode === 'move') {
-                nx = Math.max(pad, Math.min(curVw - nw - pad, orig.x + dx));
-                ny = Math.max(pad, Math.min(curVh - nh - pad, orig.y + dy));
-              } else {
-                if (mode.indexOf('e') !== -1) nw = Math.max(minW, Math.min(curVw - orig.x - pad, orig.w + dx));
-                if (mode.indexOf('s') !== -1) nh = Math.max(minH, Math.min(curVh - orig.y - pad, orig.h + dy));
-                if (mode.indexOf('w') !== -1) { nx = Math.max(pad, Math.min(orig.x + orig.w - minW, orig.x + dx)); nw = orig.x + orig.w - nx; }
-                if (mode.indexOf('n') !== -1) { ny = Math.max(pad, Math.min(orig.y + orig.h - minH, orig.y + dy)); nh = orig.y + orig.h - ny; }
-              }
-              crop.x = Math.round(nx); crop.y = Math.round(ny); crop.w = Math.round(nw); crop.h = Math.round(nh);
-              sync();
-            });
-            box.addEventListener('pointerup', function () { mode = ''; });
-            box.addEventListener('pointercancel', function () { mode = ''; });
-
-            ov.querySelector('#pCropCancel').onclick = function () {
-              ov.remove();
-              renderFai();
-            };
-            ov.querySelector('#pCropConfirm').onclick = function () {
-              const curVw = Math.max(1, window.innerWidth || 360);
-              const curVh = Math.max(1, window.innerHeight || 640);
-              const extracted = extractPortalRectText(crop);
-              ov.remove();
-              fai.open = true;
-              fai.minimized = false;
-              if (extracted) {
-                fai.input = extracted;
-                fai.status = isEn ? '✓ Cropped area extracted — explaining...' : '✓ चयनित क्षेत्र निकाला गया — समझाया जा रहा है...';
-                runFaiExplainNow();
-                return;
-              }
-              if (window.AndroidBridge && typeof window.AndroidBridge.captureScreenAreaOcr === 'function') {
-                fai.status = isEn ? '🔍 Running ML Kit / Urdu OCR on selected area...' : '🔍 चयनित भाग पर ML Kit / उर्दू OCR चल रहा है...';
-                renderFai();
-                try {
-                  window.AndroidBridge.captureScreenAreaOcr(crop.x / curVw, crop.y / curVh, crop.w / curVw, crop.h / curVh);
-                  return;
-                } catch (_e) {}
-              }
-              fai.status = isEn ? 'No text found inside selection. Frame text or use 📷 OCR.' : 'इस भाग में टेक्स्ट नहीं मिला। कृपया टेक्स्ट फ्रेम करें या 📷 OCR उपयोग करें।';
-              renderFai();
-            };
-          }
-
-          const panelNode = document.getElementById('faiPanel');
-          bindDrag(document.getElementById('faiHead'), panelNode, false);
-          bindResize(document.getElementById('faiResize'), panelNode);
-          const inp = document.getElementById('faiInput');
-          if (inp) inp.addEventListener('input', function () { fai.input = inp.value; });
-          const selectAreaBtn = document.getElementById('faiSelectArea');
-          if (selectAreaBtn) selectAreaBtn.addEventListener('click', openPortalScreenCropOverlay);
-          const opBtn = document.getElementById('faiOpacity');
-          if (opBtn) opBtn.addEventListener('click', function () { fai.opacityIdx = (fai.opacityIdx + 1) % opacitySteps.length; renderFai(); });
+          const bd = document.getElementById('faiBackdrop');
+          if (bd) bd.addEventListener('click', minimizeDrawer);
           const minBtn = document.getElementById('faiMin');
-          if (minBtn) minBtn.addEventListener('click', function () { fai.minimized = true; renderFai(); });
-          const closeBtn = document.getElementById('faiClose');
-          if (closeBtn) closeBtn.addEventListener('click', function () {
-            fai.open = false;
+          if (minBtn) minBtn.addEventListener('click', minimizeDrawer);
+          const expToggle = document.getElementById('faiExpand');
+          if (expToggle) expToggle.addEventListener('click', function () { fai.fullscreen = !fai.fullscreen; renderFai(); scrollFaiFeed(); });
+          const clearBtn = document.getElementById('faiClear');
+          if (clearBtn) clearBtn.addEventListener('click', function () {
             stopSpeechReadAloud();
-            try {
-              if (window.AndroidBridge && typeof window.AndroidBridge.setFloatingAiBubbleEnabled === 'function') {
-                window.AndroidBridge.setFloatingAiBubbleEnabled(false);
-              }
-            } catch (_e) {}
+            stopPortalVoice(true);
+            fai.messages = [];
+            fai.status = '';
             renderFai();
           });
-          const listenBtn = document.getElementById('faiListen');
-          if (listenBtn) {
-            listenBtn.addEventListener('click', function () {
-              if (portalTtsPlaying && portalTtsSource === 'floating_ai') {
+          const setupBtn = document.getElementById('faiSetupModel');
+          if (setupBtn) setupBtn.addEventListener('click', function () {
+            if (window.AndroidBridge && typeof window.AndroidBridge.openSettings === 'function') {
+              window.AndroidBridge.openSettings();
+            } else if (window.AndroidBridge && typeof window.AndroidBridge.openSettingsFromWeb === 'function') {
+              window.AndroidBridge.openSettingsFromWeb();
+            }
+          });
+
+          host.querySelectorAll('[data-pfai-chip]').forEach(function (chip) {
+            chip.addEventListener('click', function () {
+              sendPortalAiMessage(fai.input, chip.getAttribute('data-pfai-chip') || 'explain');
+            });
+          });
+          host.querySelectorAll('[data-pfai-speak]').forEach(function (btn) {
+            btn.addEventListener('click', function () {
+              const id = btn.getAttribute('data-pfai-speak');
+              const m = fai.messages.find(function (x) { return x.id === id; });
+              if (!m) return;
+              const srcKey = 'floating_ai_' + m.id;
+              if (portalTtsPlaying && portalTtsSource === srcKey) {
                 stopSpeechReadAloud();
                 renderFai();
                 return;
               }
-              const toSpeak = String(fai.output || fai.input || '').trim();
-              if (!toSpeak) {
-                fai.status = isEn ? 'Generate or scan text first to listen.' : 'सुनने के लिए पहले टेक्स्ट स्कैन करें या उत्तर प्राप्त करें।';
+              const plain = String(m.text || '').replace(/[#*`]/g, '').replace(/\s+/g, ' ').trim();
+              if (!plain) return;
+              const lang = m.isUrdu ? 'ur' : (isEn ? 'en' : 'hi');
+              speakPortalOffline(plain, lang, srcKey);
+              renderFai();
+            });
+          });
+          host.querySelectorAll('[data-pfai-copy]').forEach(function (btn) {
+            btn.addEventListener('click', function () {
+              const id = btn.getAttribute('data-pfai-copy');
+              const m = fai.messages.find(function (x) { return x.id === id; });
+              if (!m) return;
+              const plain = String(m.text || '').replace(/^#{1,4}\s+/gm, '').replace(/\*\*/g, '').trim();
+              function done() {
+                m.copied = true;
                 renderFai();
-                return;
+                setTimeout(function () { m.copied = false; if (fai.open && !fai.minimized) renderFai(); }, 1800);
               }
-              const lang = containsUrduScript(toSpeak) ? 'ur' : (isEn ? 'en' : 'hi');
-              speakPortalOffline(toSpeak, lang, 'floating_ai');
+              if (navigator.clipboard && typeof navigator.clipboard.writeText === 'function') {
+                navigator.clipboard.writeText(plain).then(done).catch(done);
+              } else {
+                done();
+              }
+            });
+          });
+          host.querySelectorAll('[data-pfai-save]').forEach(function (btn) {
+            btn.addEventListener('click', function () {
+              const id = btn.getAttribute('data-pfai-save');
+              const idx = fai.messages.findIndex(function (x) { return x.id === id; });
+              if (idx < 0) return;
+              const aiM = fai.messages[idx];
+              let prevU = null;
+              for (let k = idx - 1; k >= 0; k--) {
+                if (fai.messages[k].role === 'user') { prevU = fai.messages[k]; break; }
+              }
+              const curCtx = getPortalAiContext();
+              const front = String((prevU && prevU.text) || curCtx.chapterTitle || curCtx.subjectName).replace(/^📷\s*/, '').replace(/\s+/g, ' ').trim().slice(0, 140);
+              const back = String(aiM.text || '').replace(/[#*`]/g, '').trim().slice(0, 650);
+              const list = loadCustomFlashcardsPortal();
+              list.unshift({
+                id: 'ai_fc_' + Date.now(),
+                subjectId: curCtx.subjectId,
+                chapterId: curCtx.chapterId,
+                front: front || curCtx.subjectName,
+                back: back,
+                isUrdu: Boolean(aiM.isUrdu || containsUrduScript(front + ' ' + back)),
+                createdAt: Date.now()
+              });
+              saveCustomFlashcardsPortal(list);
+              aiM.savedCard = true;
+              fai.status = isEn ? ('✓ Saved to Flashcards (' + curCtx.subjectName + ')!') : ('✓ फ़्लैशकार्ड में सहेजा गया (' + curCtx.subjectName + ')!');
               renderFai();
             });
-          }
-          const speedBtn = document.getElementById('faiSpeed');
-          if (speedBtn) {
-            speedBtn.addEventListener('click', function () {
-              cyclePortalTtsRate();
-              renderFai();
+          });
+
+          const inp = document.getElementById('faiInput');
+          if (inp) {
+            function autoSize() {
+              inp.style.height = 'auto';
+              inp.style.height = Math.min(112, Math.max(40, inp.scrollHeight)) + 'px';
+            }
+            autoSize();
+            inp.addEventListener('input', function () { fai.input = inp.value; autoSize(); });
+            inp.addEventListener('keydown', function (ev) {
+              if (ev.key === 'Enter' && !ev.shiftKey) {
+                ev.preventDefault();
+                if (fai.input.trim()) sendPortalAiMessage(fai.input);
+              }
             });
           }
+
           const webOcrFile = document.getElementById('faiWebOcrFile');
           if (webOcrFile) {
             webOcrFile.addEventListener('change', async function () {
               const file = webOcrFile.files && webOcrFile.files[0];
               if (!file) return;
-              fai.status = isEn ? 'Scanning photo...' : 'फ़ोटो स्कैन हो रही है...';
+              fai.status = isEn ? '📷 Scanning question photo...' : '📷 प्रश्न की फ़ोटो स्कैन हो रही है...';
               renderFai();
               let found = '';
               try {
@@ -16106,49 +16520,39 @@
                 }
               } catch (_e) {}
               if (found) {
-                fai.input = found;
-                fai.status = isEn ? '✓ OCR text ready! Tap Explain.' : '✓ OCR टेक्स्ट तैयार! अब समझाओ दबाएँ।';
+                sendPortalAiMessage(found, 'ocr');
               } else {
-                fai.status = isEn ? '📷 Photo loaded. Full Hindi/English/Urdu OCR runs on Android APK.' : '📷 फ़ोटो लोड हुई। पूर्ण OCR Android APK में चलता है।';
+                fai.status = isEn ? '📷 Photo loaded. Full ML Kit OCR runs in the Android app.' : '📷 फ़ोटो लोड हुई। पूर्ण ML Kit OCR Android ऐप में चलता है।';
+                renderFai();
               }
-              renderFai();
             });
           }
           const ocrBtn = document.getElementById('faiOcr');
           if (ocrBtn) {
             ocrBtn.addEventListener('click', function () {
               if (window.AndroidBridge && typeof window.AndroidBridge.captureAndRecognizeAnswer === 'function') {
-                fai.status = isEn ? 'Opening OCR Scanner (Hindi, English & Urdu)...' : 'OCR स्कैनर (हिंदी / English / उर्दू) खुल रहा है...';
+                fai.status = isEn ? '📷 Opening OCR Scanner (Hindi / English / Urdu)...' : '📷 OCR स्कैनर खुल रहा है (हिंदी / English / उर्दू)...';
                 renderFai();
-                try { window.AndroidBridge.captureAndRecognizeAnswer('floating_tutor'); return; } catch (e) {}
+                try { window.AndroidBridge.captureAndRecognizeAnswer('floating_tutor'); return; } catch (_e) {}
               }
-              if (webOcrFile) { webOcrFile.value = ''; webOcrFile.click(); return; }
-              const txt = capturePortalText();
-              if (txt) {
-                fai.input = txt;
-                fai.status = isEn ? '✓ Captured from active screen' : '✓ स्क्रीन से टेक्स्ट कैप्चर हो गया';
-              }
-              renderFai();
+              if (webOcrFile) { webOcrFile.value = ''; webOcrFile.click(); }
             });
           }
-          const grabBtn = document.getElementById('faiGrab');
-          if (grabBtn) {
-            grabBtn.addEventListener('click', function () {
-              const txt = capturePortalText();
-              if (txt) {
-                fai.input = txt;
-                fai.status = isEn ? '✓ Captured selected/screen text' : '✓ स्क्रीन/चयनित टेक्स्ट कैप्चर हो गया';
-              } else {
-                fai.status = isEn ? 'Select text on screen first.' : 'पहले स्क्रीन पर टेक्स्ट चुनें।';
-              }
+          const selectAreaBtn = document.getElementById('faiSelectArea');
+          if (selectAreaBtn) selectAreaBtn.addEventListener('click', openPortalScreenCropOverlay);
+          const voiceBtn = document.getElementById('faiVoice');
+          if (voiceBtn) voiceBtn.addEventListener('click', togglePortalVoice);
+          const sendBtn = document.getElementById('faiSend');
+          if (sendBtn) sendBtn.addEventListener('click', function () {
+            if (fai.input.trim()) sendPortalAiMessage(fai.input);
+            else {
+              fai.status = isEn ? 'Type a doubt, snap with 📷, or tap a quick chip.' : 'अपना प्रश्न लिखें, 📷 से स्कैन करें या चिप दबाएँ।';
               renderFai();
-            });
-          }
-          const expBtn = document.getElementById('faiExplain');
-          if (expBtn) {
-            expBtn.addEventListener('click', runFaiExplainNow);
-          }
-          window.__faiExplainNow = runFaiExplainNow;
+            }
+          });
+          window.__faiExplainNow = function () {
+            if (fai.input.trim()) sendPortalAiMessage(fai.input);
+          };
         }
 
         const prevOcrCb = window.onNativeOcrResult;
@@ -16157,12 +16561,12 @@
           if (callbackId === 'snap_flashcard') {
             snapModalOpen = true;
             if (cleaned) {
-              const lines = cleaned.split(/\r?\n/).map(l => l.trim()).filter(Boolean);
+              const lines = cleaned.split(/\r?\n/).map(function (l) { return l.trim(); }).filter(Boolean);
               if (!snapFront.trim() && lines.length >= 2) {
                 snapFront = lines[0].slice(0, 140);
                 snapBack = lines.slice(1).join('\n');
               } else {
-                snapBack = snapBack.trim() ? `${snapBack.trim()}\n${cleaned}` : cleaned;
+                snapBack = snapBack.trim() ? (snapBack.trim() + '\n' + cleaned) : cleaned;
               }
               snapStatus = containsUrduScript(cleaned)
                 ? t('✓ Urdu (RTL) OCR scanned! Edit & save.', '✓ उर्दू (RTL) OCR स्कैन पूरा! संपादित कर सहेजें।')
@@ -16201,19 +16605,30 @@
           if (callbackId === 'screen_crop_tutor' || callbackId === 'floating_tutor' || !callbackId) {
             fai.open = true;
             fai.minimized = false;
-            fai.input = cleaned;
-            fai.status = fai.input
-              ? (containsUrduScript(fai.input) ? '✓ Urdu (RTL) OCR Text Ready' : '✓ OCR Text Ready (Hindi / English / Urdu)')
-              : 'No text recognized.';
-            renderFai();
-            if (callbackId === 'screen_crop_tutor' && cleaned && typeof window.__faiExplainNow === 'function') {
-              window.__faiExplainNow();
+            if (cleaned) {
+              fai.input = '';
+              fai.status = '';
+              sendPortalAiMessage(cleaned, 'ocr');
+            } else {
+              fai.status = studyMedium === 'en' ? 'No text detected — try clearer lighting.' : 'टेक्स्ट नहीं मिला — कृपया स्पष्ट फ़ोटो लें।';
+              renderFai();
             }
             return;
           }
           if (typeof prevOcrCb === 'function') prevOcrCb(callbackId, text);
         };
         window.onNativeVoiceDictationState = function (callbackId, listening, statusText) {
+          if (callbackId === 'floating_tutor') {
+            const isListeningFai = listening === true || listening === 'listening';
+            fai.voiceListening = isListeningFai;
+            if (isListeningFai) {
+              fai.status = studyMedium === 'en' ? '🎙️ Listening… speak in Hindi, English, or Urdu' : '🎙️ सुन रहे हैं… हिंदी, English या उर्दू में बोलें';
+            } else {
+              fai.status = statusText ? String(statusText) : '';
+            }
+            renderFai();
+            return;
+          }
           const isListening = Boolean(listening);
           if (isListening) {
             cbtVoiceActiveKey = String(callbackId || cbtVoiceActiveKey || '');
@@ -16228,8 +16643,21 @@
           if (activeTest && !activeTest.submitted) renderLiveCbt();
         };
         window.onNativeVoiceDictationResult = function (callbackId, transcript, isFinal) {
-          if (!activeTest || activeTest.submitted || !callbackId) return;
           const clean = String(transcript || '').trim();
+          if (callbackId === 'floating_tutor') {
+            if (!clean) return;
+            if (isFinal) {
+              fai.voiceListening = false;
+              fai.input = fai.input.trim() ? (fai.input.trim() + ' ' + clean) : clean;
+              fai.status = studyMedium === 'en' ? '✓ Voice captured! Tap ➤ to ask.' : '✓ प्रश्न लिख लिया गया! भेजने के लिए ➤ दबाएँ।';
+              renderFai();
+            } else {
+              const stEl = document.getElementById('faiStatusBar');
+              if (stEl) stEl.textContent = '🎙️ ' + clean;
+            }
+            return;
+          }
+          if (!activeTest || activeTest.submitted || !callbackId) return;
           const isShort = callbackId.indexOf('short_') === 0;
           const isLong = callbackId.indexOf('long_') === 0;
           if (!isShort && !isLong) return;
@@ -16343,9 +16771,19 @@
         };
         window.onAasanBhashaResult = function (_reqId, answer) {
           fai.busy = false;
-          fai.output = String(answer || '').trim();
-          fai.status = '✓ ' + fai.modelLabel;
+          const reply = String(answer || '').trim();
+          if (reply) {
+            fai.messages.push({
+              id: 'ai_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6),
+              role: 'ai',
+              text: reply,
+              isUrdu: containsUrduScript(reply)
+            });
+            if (fai.messages.length > 40) fai.messages = fai.messages.slice(-40);
+          }
+          fai.status = '';
           renderFai();
+          scrollFaiFeed();
         };
         window.onOfflineAiModelStatus = function (payload) {
           refreshPortalAiModelStatusFromBridge(payload);
@@ -16359,6 +16797,8 @@
           fai.open = next;
           if (!next) {
             fai.minimized = true;
+            fai.fullscreen = false;
+            stopPortalVoice(true);
             stopSpeechReadAloud();
           }
           renderFai();
@@ -16367,6 +16807,7 @@
           fai.open = true;
           fai.minimized = false;
           renderFai();
+          scrollFaiFeed();
         };
 
         window.__refreshPortalFai = renderFai;

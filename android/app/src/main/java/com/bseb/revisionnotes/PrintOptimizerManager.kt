@@ -242,9 +242,9 @@ object PrintOptimizerManager {
         val mcqs = chapter.mcqs.take(40)
         mcqs.forEachIndexed { idx, m ->
             if (idx > 0) sb.append(',')
-            val qText = if (useEnglish && m.questionEnglish.isNotBlank()) m.questionEnglish else m.question
-            val opts = if (useEnglish && m.optionsEnglish.size == 4) m.optionsEnglish else m.options
-            val expl = if (useEnglish && m.explanationEnglish.isNotBlank()) m.explanationEnglish else m.explanation
+            val qText = if (useEnglish && m.questionEn.isNotBlank()) m.questionEn else m.question
+            val opts = if (useEnglish && m.optionsEn.size == 4) m.optionsEn else m.options
+            val expl = if (useEnglish && m.explanationEn.isNotBlank()) m.explanationEn else m.explanation
             sb.append("{\"q\":\"").append(jsonEscape(escapeHtml(qText)))
                 .append("\",\"opts\":[")
             opts.forEachIndexed { oi, o ->
