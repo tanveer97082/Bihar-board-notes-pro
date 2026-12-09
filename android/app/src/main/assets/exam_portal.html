@@ -2552,17 +2552,157 @@
     .focus-bar-track { width: 100%; max-width: 26px; height: 64px; border-radius: 6px; background: var(--bg); border: 1px solid var(--border); display: flex; align-items: flex-end; overflow: hidden; }
     .focus-bar-fill { width: 100%; background: var(--brand); border-radius: 5px 5px 0 0; min-height: 2px; }
     .focus-bar-day { font-size: 10.2px; font-weight: 800; color: var(--ink); }
-    .onboarding-backdrop { position: fixed; inset: 0; background: rgba(2, 6, 23, 0.72); z-index: 2100; display: flex; align-items: center; justify-content: center; padding: 14px; }
-    .onboarding-modal { width: 100%; max-width: 460px; max-height: 90vh; overflow-y: auto; border-radius: 16px; border: 1px solid var(--border); background: var(--card); color: var(--ink); padding: 16px; box-shadow: 0 22px 60px rgba(0, 0, 0, 0.44); }
-    .onboarding-steps-bar { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; margin-bottom: 12px; }
-    .onboarding-step-seg { height: 5px; border-radius: 999px; background: var(--border); }
-    .onboarding-step-seg.done { background: var(--brand); }
+    :root {
+      --glass-bg: rgba(255, 255, 255, 0.78);
+      --glass-bg-strong: rgba(255, 255, 255, 0.90);
+      --glass-border: rgba(15, 76, 92, 0.14);
+      --glass-highlight: rgba(255, 255, 255, 0.92);
+      --glass-shadow: 0 12px 32px -12px rgba(15, 23, 42, 0.14), 0 2px 6px rgba(15, 23, 42, 0.05);
+      --streak-glow: rgba(245, 158, 11, 0.42);
+      --streak-glow-soft: rgba(245, 158, 11, 0.14);
+    }
+    html[data-theme="sepia"] {
+      --glass-bg: rgba(252, 248, 238, 0.84);
+      --glass-bg-strong: rgba(252, 248, 238, 0.94);
+      --glass-border: rgba(154, 52, 18, 0.18);
+      --glass-highlight: rgba(255, 251, 240, 0.9);
+      --glass-shadow: 0 12px 28px -12px rgba(68, 43, 18, 0.16), 0 2px 6px rgba(68, 43, 18, 0.06);
+      --streak-glow: rgba(217, 119, 6, 0.40);
+      --streak-glow-soft: rgba(217, 119, 6, 0.16);
+    }
+    html[data-theme="amoled"], html[data-theme="navy"], html[data-theme="forest"] {
+      --glass-bg: rgba(17, 24, 39, 0.68);
+      --glass-bg-strong: rgba(15, 23, 42, 0.86);
+      --glass-border: rgba(148, 163, 184, 0.18);
+      --glass-highlight: rgba(255, 255, 255, 0.08);
+      --glass-shadow: 0 16px 38px -14px rgba(0, 0, 0, 0.65), inset 0 1px 0 rgba(255, 255, 255, 0.06);
+      --streak-glow: rgba(251, 146, 60, 0.56);
+      --streak-glow-soft: rgba(251, 146, 60, 0.18);
+    }
+    html[data-theme="amoled"] {
+      --glass-bg: rgba(13, 15, 19, 0.82);
+      --glass-bg-strong: rgba(10, 12, 16, 0.94);
+    }
+    html[data-theme="high-contrast"] {
+      --glass-bg: #050505;
+      --glass-bg-strong: #000000;
+      --glass-border: #FACC15;
+      --glass-highlight: #FACC15;
+      --glass-shadow: 0 0 0 1px #FACC15;
+      --streak-glow: rgba(250, 204, 21, 0.6);
+      --streak-glow-soft: rgba(250, 204, 21, 0.18);
+    }
+    @keyframes obFadeIn { from { opacity: 0; } to { opacity: 1; } }
+    @keyframes obModalRise { from { opacity: 0; transform: translateY(14px) scale(0.97); } to { opacity: 1; transform: translateY(0) scale(1); } }
+    @keyframes obSlideNext { from { opacity: 0; transform: translateX(20px); } to { opacity: 1; transform: translateX(0); } }
+    @keyframes obSlidePrev { from { opacity: 0; transform: translateX(-20px); } to { opacity: 1; transform: translateX(0); } }
+    @keyframes streakAuraPulse {
+      0%, 100% { box-shadow: 0 0 0 1px var(--streak-glow), 0 0 14px var(--streak-glow-soft); }
+      50% { box-shadow: 0 0 0 2px var(--streak-glow), 0 0 22px var(--streak-glow); }
+    }
+    .onboarding-backdrop { position: fixed; inset: 0; background: rgba(2, 6, 23, 0.70); -webkit-backdrop-filter: blur(10px); backdrop-filter: blur(10px); z-index: 2100; display: flex; align-items: center; justify-content: center; padding: 14px; animation: obFadeIn 220ms ease-out; }
+    .onboarding-modal { width: 100%; max-width: 470px; max-height: 90vh; overflow-y: auto; border-radius: 18px; border: 1px solid var(--glass-border); background: var(--glass-bg-strong); -webkit-backdrop-filter: blur(20px); backdrop-filter: blur(20px); color: var(--ink); padding: 17px; box-shadow: 0 26px 68px rgba(0, 0, 0, 0.44), inset 0 1px 0 var(--glass-highlight); animation: obModalRise 260ms cubic-bezier(0.22, 1, 0.36, 1); }
+    .onboarding-progress-track { height: 6px; border-radius: 999px; background: var(--border); overflow: hidden; margin-bottom: 12px; }
+    .onboarding-progress-fill { height: 100%; border-radius: 999px; background: linear-gradient(90deg, var(--brand) 0%, #14B8A6 100%); transition: width 320ms cubic-bezier(0.22, 1, 0.36, 1); }
+    .onboarding-step-stage { min-height: 196px; }
+    .onboarding-step-stage.dir-next { animation: obSlideNext 260ms cubic-bezier(0.22, 1, 0.36, 1); }
+    .onboarding-step-stage.dir-prev { animation: obSlidePrev 260ms cubic-bezier(0.22, 1, 0.36, 1); }
     .onboarding-title { font-size: 16.5px; font-weight: 900; color: var(--ink); margin-bottom: 4px; }
     .onboarding-sub { font-size: 12px; color: var(--muted); margin-bottom: 12px; line-height: 1.4; }
     .onboarding-choice-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
-    .onboarding-choice-btn { padding: 10px; border-radius: 10px; border: 1.5px solid var(--border); background: var(--bg); color: var(--ink); font: inherit; text-align: left; cursor: pointer; }
-    .onboarding-choice-btn.active { border-color: var(--brand); background: var(--brand-soft); }
+    .onboarding-choice-btn { padding: 10px; border-radius: 11px; border: 1.5px solid var(--border); background: var(--bg); color: var(--ink); font: inherit; text-align: left; cursor: pointer; transition: border-color 140ms ease, background 140ms ease, transform 120ms ease; }
+    .onboarding-choice-btn.active { border-color: var(--brand); background: var(--brand-soft); box-shadow: 0 0 0 2px rgba(15, 76, 92, 0.14); }
     .onboarding-footer { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-top: 14px; padding-top: 10px; border-top: 1px solid var(--border); }
+    .avatar-picker-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; margin-top: 10px; }
+    .avatar-picker-btn { display: flex; flex-direction: column; align-items: center; gap: 4px; padding: 8px 4px; border-radius: 12px; border: 1.5px solid var(--border); background: var(--bg); color: var(--ink); cursor: pointer; font: inherit; transition: transform 140ms ease, border-color 140ms ease, background 140ms ease; }
+    .avatar-picker-btn.active { border-color: var(--brand); background: var(--brand-soft); box-shadow: 0 0 0 2px rgba(20, 184, 166, 0.22); }
+    .avatar-picker-btn svg { width: 38px; height: 38px; display: block; }
+    .avatar-picker-lbl { font-size: 10px; font-weight: 800; color: var(--muted); white-space: nowrap; }
+    .avatar-picker-btn.active .avatar-picker-lbl { color: var(--brand); }
+    .ob-slider-card { padding: 10px 12px; border-radius: 12px; border: 1px solid var(--border); background: var(--bg); margin-bottom: 8px; }
+    .ob-slider-header { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 6px; }
+    .ob-slider-title { font-size: 11.8px; font-weight: 800; color: var(--ink); }
+    .ob-slider-val { font-size: 12.2px; font-weight: 900; color: var(--brand); font-variant-numeric: tabular-nums; }
+    .ob-range-input { -webkit-appearance: none; appearance: none; width: 100%; height: 6px; border-radius: 999px; background: var(--border); outline: none; cursor: pointer; }
+    .ob-range-input::-webkit-slider-thumb { -webkit-appearance: none; appearance: none; width: 20px; height: 20px; border-radius: 50%; background: var(--brand); border: 2.5px solid var(--card); box-shadow: 0 2px 8px rgba(15, 76, 92, 0.35); cursor: pointer; }
+    .ob-tier-banner { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 8px 11px; border-radius: 10px; background: var(--brand-soft); border: 1px solid var(--brand); font-size: 11.3px; font-weight: 800; color: var(--ink); margin-top: 4px; font-variant-numeric: tabular-nums; }
+    .dash-ambient-canvas { position: relative; isolation: isolate; }
+    .dash-ambient-canvas::before { content: ""; position: absolute; top: -18px; left: -12px; right: -12px; height: 210px; z-index: -1; pointer-events: none; background: radial-gradient(circle at 14% 24%, rgba(20, 184, 166, 0.16), transparent 56%), radial-gradient(circle at 88% 18%, rgba(245, 158, 11, 0.14), transparent 54%); }
+    html[data-theme="high-contrast"] .dash-ambient-canvas::before { display: none; }
+    .dash-hero-overview { display: flex; flex-direction: column; gap: 11px; background: var(--glass-bg); -webkit-backdrop-filter: blur(16px); backdrop-filter: blur(16px); border: 1px solid var(--glass-border); box-shadow: var(--glass-shadow), inset 0 1px 0 var(--glass-highlight); border-radius: 16px; padding: 13px; margin-bottom: 12px; }
+    .dash-greeting-row { display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap; padding-bottom: 10px; border-bottom: 1px solid var(--glass-border); }
+    .dash-greeting-id { display: flex; align-items: center; gap: 10px; min-width: 0; }
+    .avatar-badge { width: 42px; height: 42px; border-radius: 13px; border: 1.5px solid var(--glass-border); background: var(--brand-soft); display: inline-flex; align-items: center; justify-content: center; flex-shrink: 0; overflow: hidden; box-shadow: 0 4px 12px rgba(15, 76, 92, 0.16); }
+    .avatar-badge svg { width: 100%; height: 100%; display: block; }
+    .dash-greeting-kicker { font-size: 10.6px; font-weight: 800; color: var(--brand); letter-spacing: 0.2px; }
+    .dash-greeting-name { font-size: 16px; font-weight: 900; color: var(--ink); line-height: 1.2; }
+    .dash-streak-glow-pill { display: inline-flex; align-items: center; gap: 6px; padding: 6px 11px; border-radius: 999px; border: 1.5px solid rgba(245, 158, 11, 0.56); background: linear-gradient(135deg, rgba(245, 158, 11, 0.18), rgba(234, 88, 12, 0.10)); color: var(--ink); font: inherit; font-size: 11.6px; font-weight: 900; cursor: pointer; font-variant-numeric: tabular-nums; animation: streakAuraPulse 2.8s ease-in-out infinite; }
+    .dash-streak-glow-pill .flame { filter: drop-shadow(0 0 6px var(--streak-glow)); }
+    .dash-hero-grid-inner { display: grid; grid-template-columns: 150px minmax(0, 1fr); gap: 10px; align-items: center; }
+    @media (max-width: 480px) { .dash-hero-grid-inner { grid-template-columns: 1fr; gap: 9px; } }
+    .dash-readiness-ring-box { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 5px; padding-right: 8px; border-right: 1px solid var(--glass-border); }
+    @media (max-width: 480px) { .dash-readiness-ring-box { flex-direction: row; justify-content: flex-start; gap: 12px; border-right: none; border-bottom: 1px solid var(--glass-border); padding: 0 0 9px 0; } }
+    .dash-ring-svg { width: 82px; height: 82px; flex-shrink: 0; }
+    .dash-ring-title { font-size: 12.2px; font-weight: 800; color: var(--ink); }
+    .dash-ring-sub { font-size: 10.6px; color: var(--muted); font-variant-numeric: tabular-nums; }
+    .dash-kpi-grid-4 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 7px; }
+    .dash-kpi-cell { padding: 8px 10px; border-radius: 11px; background: var(--bg); border: 1px solid var(--glass-border); display: flex; flex-direction: column; gap: 2px; text-align: left; font: inherit; color: inherit; }
+    .dash-kpi-cell.interactive { cursor: pointer; }
+    .dash-kpi-val { font-size: 18px; font-weight: 900; color: var(--ink); line-height: 1.15; font-variant-numeric: tabular-nums; }
+    .dash-kpi-val.brand { color: var(--brand); }
+    .dash-kpi-val.ok { color: var(--ok); }
+    .dash-kpi-lbl { font-size: 10.6px; font-weight: 700; color: var(--muted); }
+    .dash-section-header { display: flex; align-items: baseline; justify-content: space-between; gap: 8px; margin: 4px 0 8px; }
+    .dash-section-title { font-size: 13.8px; font-weight: 900; color: var(--ink); }
+    .dash-section-sub { font-size: 10.8px; font-weight: 700; color: var(--muted); font-variant-numeric: tabular-nums; }
+    .subject-hierarchy-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 9px; margin-bottom: 12px; }
+    @media (max-width: 390px) { .subject-hierarchy-grid { grid-template-columns: 1fr; } }
+    .subject-glass-tile { position: relative; overflow: hidden; border-radius: 14px; padding: 11px; background: var(--glass-bg); -webkit-backdrop-filter: blur(14px); backdrop-filter: blur(14px); border: 1px solid var(--glass-border); box-shadow: var(--glass-shadow), inset 0 1px 0 var(--glass-highlight); display: flex; flex-direction: column; gap: 8px; }
+    .subject-glass-tile::before { content: ""; position: absolute; top: 0; left: 0; right: 0; height: 3px; background: var(--sub-accent, var(--brand)); }
+    .subject-glass-top { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+    .subject-glass-name { font-size: 13px; font-weight: 900; color: var(--ink); line-height: 1.2; }
+    .subject-glass-meta { font-size: 10.4px; font-weight: 700; color: var(--muted); margin-top: 2px; font-variant-numeric: tabular-nums; }
+    .subject-ring-mini { width: 42px; height: 42px; flex-shrink: 0; }
+    .subject-glass-actions { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 6px; margin-top: auto; }
+    .subject-glass-actions .btn { min-height: 30px; padding: 4px 6px; font-size: 10.8px; justify-content: center; }
+    .dash-analytics-card { background: var(--glass-bg); -webkit-backdrop-filter: blur(16px); backdrop-filter: blur(16px); border: 1px solid var(--glass-border); box-shadow: var(--glass-shadow), inset 0 1px 0 var(--glass-highlight); }
+    .dash-svg-chart-wrap { width: 100%; border-radius: 10px; padding: 10px; background: var(--bg); border: 1px solid var(--border); margin-bottom: 9px; overflow: hidden; }
+    .dash-svg-chart-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap; margin-bottom: 7px; }
+    .dash-svg-chart-title { font-size: 11.8px; font-weight: 800; color: var(--ink); }
+    .dash-svg-chart-meta { font-size: 10.6px; font-weight: 700; color: var(--muted); font-variant-numeric: tabular-nums; }
+    .dash-svg-chart-wrap svg { width: 100%; height: auto; display: block; }
+    .topic-meter-track { height: 5px; width: 100%; border-radius: 999px; background: var(--border); overflow: hidden; margin-top: 4px; }
+    .topic-meter-fill { height: 100%; border-radius: 999px; }
+    .topic-meter-fill.weak { background: var(--danger); }
+    .topic-meter-fill.mid { background: #D97706; }
+    .topic-meter-fill.strong { background: var(--ok); }
+    .target-studio-card { background: var(--glass-bg); -webkit-backdrop-filter: blur(16px); backdrop-filter: blur(16px); border: 1px solid var(--glass-border); box-shadow: var(--glass-shadow), inset 0 1px 0 var(--glass-highlight); border-radius: 16px; padding: 13px; margin-bottom: 12px; }
+    .target-wizard-top-strip { display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap; padding: 8px 10px; border-radius: 10px; background: var(--bg); border: 1px solid var(--border); margin-bottom: 10px; }
+    .target-wizard-plan-meta { font-size: 11px; color: var(--muted); line-height: 1.38; font-variant-numeric: tabular-nums; }
+    .target-wizard-plan-meta strong { color: var(--ink); }
+    .target-wizard-panel { border-radius: 11px; padding: 10px; background: var(--bg); border: 1px solid var(--brand); margin-bottom: 10px; }
+    .target-wizard-step-label { font-size: 10.8px; font-weight: 800; color: var(--brand); margin-bottom: 5px; }
+    .target-wizard-chips { display: flex; flex-wrap: wrap; gap: 5px; margin-bottom: 9px; }
+    .target-wizard-chip { border: 1px solid var(--border); background: var(--card); color: var(--ink); font: inherit; font-size: 11px; font-weight: 700; padding: 5px 9px; min-height: 30px; border-radius: 8px; cursor: pointer; white-space: nowrap; }
+    .target-wizard-chip.active { background: var(--brand); border-color: var(--brand); color: #fff; }
+    .target-studio-header { display: flex; align-items: center; gap: 10px; margin-bottom: 10px; }
+    .target-ring-mini { width: 52px; height: 52px; flex-shrink: 0; }
+    .target-steps-timeline { display: flex; flex-direction: column; gap: 7px; }
+    .target-step-card { display: flex; align-items: center; gap: 9px; padding: 9px 10px; border-radius: 11px; border: 1px solid var(--glass-border); background: var(--bg); }
+    .target-step-card.done { border-color: var(--ok); background: var(--ok-soft); }
+    .target-step-badge { width: 27px; height: 27px; border-radius: 50%; border: 1.5px solid var(--brand); color: var(--brand); font-size: 11.5px; font-weight: 900; display: inline-flex; align-items: center; justify-content: center; flex-shrink: 0; }
+    .target-step-card.done .target-step-badge { background: var(--ok); border-color: var(--ok); color: #fff; }
+    .target-step-body { min-width: 0; flex: 1; }
+    .target-step-title { font-size: 12.2px; font-weight: 800; color: var(--ink); display: flex; align-items: center; justify-content: space-between; gap: 6px; }
+    .target-step-sub { font-size: 10.6px; color: var(--muted); margin-top: 2px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .target-step-mini-bar { height: 4px; border-radius: 999px; background: var(--border); overflow: hidden; margin-top: 4px; }
+    .target-step-mini-fill { height: 100%; border-radius: 999px; background: var(--brand); }
+    .target-step-card.done .target-step-mini-fill { background: var(--ok); }
+    .streak-day.active .streak-day-dot { box-shadow: 0 0 12px var(--streak-glow); }
+    @media (prefers-reduced-motion: reduce) {
+      .onboarding-backdrop, .onboarding-modal, .onboarding-step-stage.dir-next, .onboarding-step-stage.dir-prev, .dash-streak-glow-pill { animation: none !important; }
+      .onboarding-progress-fill { transition: none !important; }
+    }
   </style>
 </head>
 <body>
@@ -2910,6 +3050,7 @@
           const d = new Date(today.getFullYear(), today.getMonth(), today.getDate() - off);
           const iso = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
           out.push({
+            iso,
             dayShort: studyMedium === 'en' ? daysEn[d.getDay()] : daysHi[d.getDay()],
             dateNum: d.getDate(),
             active: activeSet.has(iso) || off === 0,
@@ -4918,9 +5059,45 @@
         } catch (_e) { return 25; }
       })();
       const targetBlend = { l1: 25, l2: 30, l3: 30, l4: 15 };
+      const PORTAL_TARGET_PLAN_KEY = 'bseb_daily_target_plan_v1';
+      let portalTargetPlan = (function () {
+        const def = { focusSubjectId: 'auto', chaptersGoal: 1, cardsGoal: 10, questionsGoal: targetDailyGoal || 25, practiceLayer: 3, pacePreset: 'standard' };
+        try {
+          const raw = localStorage.getItem(PORTAL_TARGET_PLAN_KEY);
+          if (!raw) return def;
+          const p = JSON.parse(raw);
+          return {
+            focusSubjectId: (p && p.focusSubjectId) ? String(p.focusSubjectId) : 'auto',
+            chaptersGoal: [1, 2, 3].includes(Number(p && p.chaptersGoal)) ? Number(p.chaptersGoal) : 1,
+            cardsGoal: [10, 20, 30].includes(Number(p && p.cardsGoal)) ? Number(p.cardsGoal) : 10,
+            questionsGoal: [15, 25, 40, 60].includes(Number(p && p.questionsGoal)) ? Number(p.questionsGoal) : (targetDailyGoal || 25),
+            practiceLayer: [0, 1, 2, 3, 4].includes(Number(p && p.practiceLayer)) ? Number(p.practiceLayer) : 3,
+            pacePreset: (p && (p.pacePreset === 'sprint' || p.pacePreset === 'topper')) ? p.pacePreset : 'standard'
+          };
+        } catch (_e) { return def; }
+      })();
+      function savePortalTargetPlan() {
+        try {
+          localStorage.setItem(PORTAL_TARGET_PLAN_KEY, JSON.stringify(portalTargetPlan));
+          localStorage.setItem('bseb_daily_target_goal_v1', String(portalTargetPlan.questionsGoal || 25));
+        } catch (_e) {}
+        targetDailyGoal = portalTargetPlan.questionsGoal || 25;
+        if (window.AndroidBridge && window.AndroidBridge.setDailyTargetGoal) {
+          window.AndroidBridge.setDailyTargetGoal(targetDailyGoal);
+        }
+      }
+      function getPortalTargetLayerLabel(l) {
+        if (l === 1) return t('L1 Easy', 'L1 आसान');
+        if (l === 2) return t('L2 Moderate', 'L2 मध्यम');
+        if (l === 3) return t('L3 Board VVI', 'L3 बोर्ड VVI');
+        if (l === 4) return t('L4 Hard', 'L4 कठिन');
+        return t('Mix L1–L4', 'मिश्रण L1–L4');
+      }
       let dashAnalyticsTab = 'mastery';
       let dashExpandedMasterySub = '';
       let portalStreakModalOpen = false;
+      let portalTargetModalOpen = false;
+      let portalTargetWizardOpen = false;
       let portalOnboardingOpen = (function () {
         if (MODE !== 'dashboard') return false;
         try {
@@ -4930,7 +5107,40 @@
           return localStorage.getItem(PORTAL_OB_KEY) !== '1';
         } catch (_e) { return false; }
       })();
+      const PORTAL_AVATARS = [
+        { id: 'scholar', labelEn: 'Scholar', labelHi: 'विद्वान', bg: '#0F4C5C', fg: '#E0F2FE', svg: '<path d="M24 10L6 18l18 8 18-8-18-8z" fill="#38BDF8"/><path d="M13 22v9c0 3 5 6 11 6s11-3 11-6v-9l-11 5-11-5z" fill="#E0F2FE"/><path d="M40 20v11" stroke="#FACC15" stroke-width="2.5" stroke-linecap="round"/>' },
+        { id: 'bio', labelEn: 'Bio Lab', labelHi: 'जीव विज्ञान', bg: '#065F46', fg: '#D1FAE5', svg: '<path d="M16 10c0 10 16 10 16 20M32 10c0 10-16 10-16 20" stroke="#34D399" stroke-width="3" fill="none" stroke-linecap="round"/><line x1="17" y1="15" x2="31" y2="15" stroke="#A7F3D0" stroke-width="2.2"/><line x1="19" y1="20" x2="29" y2="20" stroke="#A7F3D0" stroke-width="2.2"/><line x1="17" y1="25" x2="31" y2="25" stroke="#A7F3D0" stroke-width="2.2"/><circle cx="24" cy="36" r="3" fill="#6EE7B7"/>' },
+        { id: 'physics', labelEn: 'Atom', labelHi: 'भौतिकी', bg: '#1E3A8A', fg: '#DBEAFE', svg: '<ellipse cx="24" cy="24" rx="15" ry="6.5" fill="none" stroke="#60A5FA" stroke-width="2.2" transform="rotate(30 24 24)"/><ellipse cx="24" cy="24" rx="15" ry="6.5" fill="none" stroke="#38BDF8" stroke-width="2.2" transform="rotate(-30 24 24)"/><ellipse cx="24" cy="24" rx="15" ry="6.5" fill="none" stroke="#93C5FD" stroke-width="2.2" transform="rotate(90 24 24)"/><circle cx="24" cy="24" r="3.6" fill="#FACC15"/>' },
+        { id: 'chem', labelEn: 'Flask', labelHi: 'रसायन', bg: '#7C2D12', fg: '#FFEDD5', svg: '<path d="M19 10h10M21 10v8l-9 15a3 3 0 0 0 2.6 4.5h18.8A3 3 0 0 0 36 33l-9-15v-8" fill="none" stroke="#FDBA74" stroke-width="2.6" stroke-linejoin="round"/><path d="M15.5 29h17l3.2 5.2a1.8 1.8 0 0 1-1.5 2.8H13.8a1.8 1.8 0 0 1-1.5-2.8L15.5 29z" fill="#FB923C"/><circle cx="22" cy="25" r="1.6" fill="#FEF08A"/><circle cx="27" cy="22" r="1.3" fill="#FEF08A"/>' },
+        { id: 'math', labelEn: 'Maths', labelHi: 'गणित', bg: '#4C1D95', fg: '#EDE9FE', svg: '<text x="24" y="31" text-anchor="middle" fill="#C4B5FD" font-size="22" font-weight="900" font-family="serif">&pi;</text><circle cx="13" cy="14" r="2.2" fill="#F472B6"/><circle cx="35" cy="34" r="2.2" fill="#38BDF8"/>' },
+        { id: 'rocket', labelEn: 'Topper', labelHi: 'टॉपर', bg: '#9A3412', fg: '#FEF3C7', svg: '<path d="M24 9c6 5 8 12 8 19l-8 4-8-4c0-7 2-14 8-19z" fill="#FEF3C7"/><circle cx="24" cy="20" r="3.2" fill="#0F4C5C"/><path d="M16 25l-5 5 5 1M32 25l5 5-5 1" fill="#FB923C"/><path d="M21 33l3 6 3-6" fill="#FACC15"/>' },
+        { id: 'book', labelEn: 'NCERT', labelHi: 'NCERT', bg: '#0E7490', fg: '#CFFAFE', svg: '<path d="M10 14c5-2 10-1 14 2 4-3 9-4 14-2v20c-5-2-10-1-14 2-4-3-9-4-14-2V14z" fill="#ECFEFF"/><line x1="24" y1="16" x2="24" y2="36" stroke="#0E7490" stroke-width="2.2"/>' },
+        { id: 'owl', labelEn: 'Night Owl', labelHi: 'रात्रि अध्ययन', bg: '#1F2937', fg: '#FDE68A', svg: '<circle cx="24" cy="25" r="13" fill="#374151"/><circle cx="18.5" cy="23" r="4.5" fill="#FEF3C7"/><circle cx="29.5" cy="23" r="4.5" fill="#FEF3C7"/><circle cx="18.5" cy="23" r="2" fill="#111827"/><circle cx="29.5" cy="23" r="2" fill="#111827"/><path d="M22 28l2 3 2-3z" fill="#F59E0B"/>' }
+      ];
+      function renderPortalAvatarSvg(avatarId) {
+        const av = PORTAL_AVATARS.find(a => a.id === avatarId) || PORTAL_AVATARS[0];
+        return `<svg viewBox="0 0 48 48" aria-hidden="true"><rect width="48" height="48" rx="14" fill="${av.bg}"/>${av.svg}</svg>`;
+      }
+      function getPortalSubjectAccent(subjectId) {
+        const map = { biology: '#0D9488', physics: '#2563EB', chemistry: '#EA580C', mathematics: '#7C3AED', english: '#0284C7', hindi: '#D97706', urdu: '#059669' };
+        return map[subjectId] || '#0F4C5C';
+      }
+      function getPortalGreeting(isEn) {
+        const hr = new Date().getHours();
+        if (hr < 12) return isEn ? 'Good morning' : 'सुप्रभात';
+        if (hr < 17) return isEn ? 'Good afternoon' : 'नमस्कार';
+        return isEn ? 'Good evening' : 'शुभ संध्या';
+      }
+      let portalStudentAvatar = (function () {
+        try {
+          if (window.AndroidBridge && window.AndroidBridge.getStudentAvatar) {
+            return window.AndroidBridge.getStudentAvatar() || 'scholar';
+          }
+          return localStorage.getItem('bseb_student_avatar_v1') || 'scholar';
+        } catch (_e) { return 'scholar'; }
+      })();
       let portalOnboardingStep = 1;
+      let portalOnboardingStepDir = 'next';
       const portalOnboardingDraft = {
         studentName: (function () {
           try {
@@ -4940,10 +5150,13 @@
           } catch (_e) {}
           return 'Tanveer';
         })(),
+        studentAvatar: portalStudentAvatar,
         studyMedium: studyMedium === 'en' ? 'en' : 'hi',
         enabledSubjects: ['biology', 'physics', 'chemistry', 'mathematics', 'english', 'hindi'],
         themeMode: document.documentElement.getAttribute('data-theme') || 'light',
-        dailyTargetGoal: targetDailyGoal
+        dailyTargetGoal: targetDailyGoal,
+        cardsGoal: portalTargetPlan.cardsGoal || 20,
+        chaptersGoal: portalTargetPlan.chaptersGoal || 1
       };
 
       function loadPortalSeenHistory() {
@@ -8336,27 +8549,80 @@
         const resumable = analytics.resumableTest;
         const completedChaptersMap = loadCompletedChaptersMap();
         const chProg = getOverallCompletedChaptersProgress(completedChaptersMap, subs);
+        const dpToday = getDailyProgressPortal();
+        const step1Done = (dpToday.chaptersDone && dpToday.chaptersDone.length >= portalTargetPlan.chaptersGoal);
+        const step2Done = (dpToday.cardsReviewed || 0) >= portalTargetPlan.cardsGoal;
+        const step3Done = (dpToday.testsDone || 0) >= 1;
+        const stepsDone = (step1Done ? 1 : 0) + (step2Done ? 1 : 0) + (step3Done ? 1 : 0);
+        if (window.AndroidBridge && window.AndroidBridge.updateTopBarTargetBadge) {
+          try { window.AndroidBridge.updateTopBarTargetBadge(stepsDone, 3); } catch (_e) {}
+        }
+        const syllabusPct = chProg.total > 0 ? Math.round((chProg.completed / chProg.total) * 100) : 0;
+        const ringR = 34;
+        const ringCirc = 2 * Math.PI * ringR;
+        const ringOffset = ringCirc * (1 - syllabusPct / 100);
 
-        let html = '';
+        const studentDisplayName = (function () {
+          try {
+            if (window.AndroidBridge && window.AndroidBridge.getStudentName) {
+              return (window.AndroidBridge.getStudentName() || '').trim() || 'Tanveer';
+            }
+          } catch (_e) {}
+          return (portalOnboardingDraft.studentName || 'Tanveer').trim();
+        })();
+        const streakCount = Math.max(1, kpi.streakDays || 1);
 
-        // 1. Compact 4-Metric Analytics Strip
+        let html = '<div class="dash-ambient-canvas">';
+
+        // 1. Glassmorphic Hero Card: Personalized Avatar Greeting + Glowing Streak + Board Readiness Ring + 4-Metric Overview
         html += `
-          <div class="kpi-strip-4">
-            <div class="kpi-tile">
-              <div class="kpi-tile-val" style="color:var(--brand);">${kpi.totalTests > 0 ? kpi.avgAccuracy + '%' : '0%'}</div>
-              <div class="kpi-tile-lbl">${t('Accuracy', 'सटीकता')}</div>
+          <div class="dash-hero-overview">
+            <div class="dash-greeting-row">
+              <div class="dash-greeting-id">
+                <span class="avatar-badge">${renderPortalAvatarSvg(portalStudentAvatar)}</span>
+                <div style="min-width:0;">
+                  <div class="dash-greeting-kicker">${getPortalGreeting(studyMedium === 'en')} · ${t('Class 12 BSEB 2027', 'कक्षा 12 BSEB 2027')}</div>
+                  <div class="dash-greeting-name">${esc(studentDisplayName)}</div>
+                </div>
+              </div>
+              <button type="button" class="dash-streak-glow-pill" id="btnPortalHeroStreak">
+                <span class="flame">🔥</span>
+                <span>${streakCount} ${t('Day Streak', 'दिन स्ट्रीक')}</span>
+              </button>
             </div>
-            <div class="kpi-tile">
-              <div class="kpi-tile-val">${kpi.totalTests}</div>
-              <div class="kpi-tile-lbl">${t('Tests Taken', 'टेस्ट')}</div>
-            </div>
-            <div class="kpi-tile">
-              <div class="kpi-tile-val">${kpi.masteredQ}</div>
-              <div class="kpi-tile-lbl">${t('Solved', 'हल प्रश्न')}</div>
-            </div>
-            <div class="kpi-tile">
-              <div class="kpi-tile-val">${Math.max(1, kpi.streakDays)}d</div>
-              <div class="kpi-tile-lbl">${t('Streak', 'स्ट्रीक')}</div>
+            <div class="dash-hero-grid-inner">
+              <div class="dash-readiness-ring-box">
+                <svg class="dash-ring-svg" viewBox="0 0 84 84">
+                  <circle cx="42" cy="42" r="${ringR}" fill="none" stroke="var(--border)" stroke-width="7"></circle>
+                  <circle cx="42" cy="42" r="${ringR}" fill="none" stroke="var(--brand)" stroke-width="7" stroke-linecap="round"
+                    stroke-dasharray="${ringCirc.toFixed(1)}" stroke-dashoffset="${ringOffset.toFixed(1)}"
+                    transform="rotate(-90 42 42)"></circle>
+                  <text x="42" y="40" text-anchor="middle" fill="var(--ink)" font-size="15" font-weight="900">${syllabusPct}%</text>
+                  <text x="42" y="53" text-anchor="middle" fill="var(--muted)" font-size="8" font-weight="700">${t('SYLLABUS', 'सिलेबस')}</text>
+                </svg>
+                <div>
+                  <div class="dash-ring-title">${t('Board Readiness', 'बोर्ड तैयारी')}</div>
+                  <div class="dash-ring-sub">${chProg.completed}/${chProg.total} ${t('chapters done', 'अध्याय पूर्ण')}</div>
+                </div>
+              </div>
+              <div class="dash-kpi-grid-4">
+                <div class="dash-kpi-cell">
+                  <div class="dash-kpi-val brand">${kpi.totalTests > 0 ? kpi.avgAccuracy + '%' : '0%'}</div>
+                  <div class="dash-kpi-lbl">${t('Avg Accuracy', 'औसत सटीकता')}</div>
+                </div>
+                <div class="dash-kpi-cell">
+                  <div class="dash-kpi-val">${kpi.totalTests}</div>
+                  <div class="dash-kpi-lbl">${t('Tests Taken', 'पूर्ण टेस्ट')}</div>
+                </div>
+                <div class="dash-kpi-cell">
+                  <div class="dash-kpi-val">${kpi.masteredQ}</div>
+                  <div class="dash-kpi-lbl">${t('Questions Solved', 'हल प्रश्न')}</div>
+                </div>
+                <button type="button" class="dash-kpi-cell interactive" id="btnPortalKpiTarget">
+                  <div class="dash-kpi-val ${stepsDone === 3 ? 'ok' : 'brand'}">${stepsDone}/3</div>
+                  <div class="dash-kpi-lbl">🎯 ${t("Today's Target", 'आज का लक्ष्य')} · ${t('Setup', 'सेटअप')}</div>
+                </button>
+              </div>
             </div>
           </div>
         `;
@@ -8393,7 +8659,48 @@
           </section>
         `;
 
-        // 3. 4-Method Interactive Dashboard Analytics Hub
+        // 2.5 Visual Subject Hierarchy Glass Grid
+        if (subs.length > 0) {
+          html += `
+            <div class="dash-section-header">
+              <span class="dash-section-title">📚 ${t('Your Class 12 Subjects', 'आपके कक्षा 12 विषय')}</span>
+              <span class="dash-section-sub">${subs.length} ${t('active', 'सक्रिय')}</span>
+            </div>
+            <section class="subject-hierarchy-grid">
+              ${subs.map(sub => {
+                const subChs = sub.chapterSummaries || [];
+                const totalC = subChs.length;
+                const doneC = subChs.filter(c => completedChaptersMap[`${sub.id}_${c.id}`]).length;
+                const pctC = totalC > 0 ? Math.round((doneC / totalC) * 100) : 0;
+                const nextCh = subChs.find(c => !completedChaptersMap[`${sub.id}_${c.id}`]) || subChs[0];
+                const accent = getPortalSubjectAccent(sub.id);
+                const rS = 16, circS = 2 * Math.PI * rS, offS = circS * (1 - pctC / 100);
+                return `
+                  <article class="subject-glass-tile" style="--sub-accent:${accent};">
+                    <div class="subject-glass-top">
+                      <div style="min-width:0;">
+                        <div class="subject-glass-name">${esc(formatSubjectName(sub))}</div>
+                        <div class="subject-glass-meta">${doneC}/${totalC} ${t('ch', 'अध्याय')} · ${sub.units || 0} ${t('units', 'इकाई')}</div>
+                      </div>
+                      <svg class="subject-ring-mini" viewBox="0 0 42 42" aria-label="${pctC}%">
+                        <circle cx="21" cy="21" r="${rS}" fill="none" stroke="var(--border)" stroke-width="4"></circle>
+                        <circle cx="21" cy="21" r="${rS}" fill="none" stroke="${accent}" stroke-width="4" stroke-linecap="round"
+                          stroke-dasharray="${circS.toFixed(1)}" stroke-dashoffset="${offS.toFixed(1)}" transform="rotate(-90 21 21)"></circle>
+                        <text x="21" y="24.5" text-anchor="middle" fill="var(--ink)" font-size="9.5" font-weight="900">${pctC}%</text>
+                      </svg>
+                    </div>
+                    <div class="subject-glass-actions">
+                      <button type="button" class="btn btn-sm" data-portal-sub-notes="${esc(sub.id)}" data-portal-sub-ch="${nextCh ? nextCh.id : 1}">📖 ${t('Notes', 'नोट्स')}</button>
+                      <button type="button" class="btn btn-sm btn-primary" data-portal-sub-practice="${esc(sub.id)}">🎯 ${t('Practice', 'अभ्यास')}</button>
+                    </div>
+                  </article>
+                `;
+              }).join('')}
+            </section>
+          `;
+        }
+
+        // 3. Enhanced Visual 4-Method Interactive Dashboard Analytics Hub (Crisp Inline SVG Visuals)
         const topicRows = Object.values((quickRev && quickRev.topicStats) || {}).filter(x => x && isSubjectEnabled(x.subjectId) && x.total > 0);
         const scoredTopics = topicRows.map(x => Object.assign({}, x, { pct: Math.round((x.correct / Math.max(1, x.total)) * 100) }));
         const weakestTopics = scoredTopics.filter(x => x.pct < 75).sort((a, b) => a.pct - b.pct || b.total - a.total).slice(0, 6);
@@ -8406,13 +8713,36 @@
           return { label: d.dayShort, mins, active: d.active, isToday: d.isToday };
         });
         const totalFocusMinsWeek = focusByDay.reduce((a, b) => a + b.mins, 0);
-        const maxFocusDay = Math.max(25, ...focusByDay.map(d => d.mins));
+        const activeDaysWeek = focusByDay.filter(d => d.active || d.mins > 0).length;
+        const maxFocusDay = Math.max(30, ...focusByDay.map(d => d.mins));
 
         let analyticsBody = '';
         if (dashAnalyticsTab === 'mastery') {
+          const chartH = Math.max(106, subs.length * 30 + 16);
+          const barSvg = subs.map((s, idx) => {
+            const done = getSubjectCompletedChaptersCount(s.id);
+            const tot = Math.max(1, (s.chapterSummaries || []).length);
+            const pct = Math.round((done / tot) * 100);
+            const y = 10 + idx * 30;
+            const fillW = Math.max(4, Math.round((pct / 100) * 300));
+            const fillCol = pct >= 75 ? 'var(--ok)' : pct >= 40 ? 'var(--brand)' : '#D97706';
+            return `
+              <text x="0" y="${y + 12}" fill="var(--ink)" font-size="11" font-weight="700">${esc(subjectShortLabel(s).slice(0, 13))}</text>
+              <rect x="108" y="${y + 2}" width="300" height="12" rx="6" fill="var(--border)" opacity="0.55"></rect>
+              <rect x="108" y="${y + 2}" width="${pct > 0 ? fillW : 0}" height="12" rx="6" fill="${fillCol}"></rect>
+              <text x="416" y="${y + 12}" fill="var(--muted)" font-size="10.5" font-weight="800">${done}/${tot} (${pct}%)</text>
+            `;
+          }).join('');
           analyticsBody = `
-            <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:8px;">
-              <span style="font-size:11.5px;color:var(--muted);">${chProg.completed}/${chProg.total} ${t('chapters completed · tap subject to expand units', 'अध्याय पूर्ण · इकाइयाँ देखने के लिए विषय टैप करें')}</span>
+            <div class="dash-svg-chart-wrap">
+              <div class="dash-svg-chart-head">
+                <span class="dash-svg-chart-title">${t('Subject Completion Comparison', 'विषयवार अध्याय प्रगति')}</span>
+                <span class="dash-svg-chart-meta">${chProg.completed}/${chProg.total} Ch · ${syllabusPct}%</span>
+              </div>
+              <svg viewBox="0 0 500 ${chartH}">${barSvg}</svg>
+            </div>
+            <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:6px;">
+              <span style="font-size:11.2px;color:var(--muted);">${t('Tap subject below to expand units', 'इकाइयाँ देखने के लिए विषय टैप करें')}</span>
               <button type="button" class="btn btn-sm" data-action="open-notes" data-sub="${esc(boardSubId || 'biology')}" data-ch="1">📖 ${t('Notes', 'नोट्स')}</button>
             </div>
             ${subs.map(s => {
@@ -8437,7 +8767,6 @@
                   </div>` : ''}
                 </div>`;
             }).join('')}
-            <div id="d3ChapterChartHost" class="d3-chart-host" style="margin-top:8px;"></div>
           `;
         } else if (dashAnalyticsTab === 'topics') {
           analyticsBody = `
@@ -8445,42 +8774,104 @@
               <div class="topic-rank-col">
                 <div class="topic-rank-head weak">⚠ ${t('Weakest NCERT Topics', 'कमजोर NCERT विषय')} (${weakestTopics.length})</div>
                 ${weakestTopics.length === 0
-                  ? `<div style="font-size:11.5px;color:var(--muted);padding:6px 0;">${t('No weak topics yet. Attempt quizzes to detect gaps.', 'अभी कोई कमजोर विषय नहीं। क्विज़ अभ्यास से कमजोर विषय दिखेंगे।')}</div>`
-                  : weakestTopics.map(x => `<div class="topic-rank-item"><div><div style="font-weight:700;">${esc(x.topic)}</div><div style="font-size:10.4px;color:var(--muted);">${esc(x.subjectId.toUpperCase())} · Ch ${x.chapterId} · ${x.correct}/${x.total}</div></div><span style="font-weight:900;color:var(--danger);">${x.pct}%</span></div>`).join('')}
+                  ? `<div style="font-size:11.5px;color:var(--muted);padding:8px 0;">${t('No weak topics yet. Attempt quizzes to detect gaps.', 'अभी कोई कमजोर विषय नहीं। क्विज़ अभ्यास से कमजोर विषय दिखेंगे।')}</div>`
+                  : weakestTopics.map(x => `
+                    <div class="topic-rank-item">
+                      <div style="min-width:0;flex:1;">
+                        <div style="font-weight:700;">${esc(x.topic)}</div>
+                        <div style="font-size:10.4px;color:var(--muted);">${esc(x.subjectId.toUpperCase())} · Ch ${x.chapterId} · ${x.correct}/${x.total}</div>
+                        <div class="topic-meter-track"><div class="topic-meter-fill ${x.pct < 50 ? 'weak' : 'mid'}" style="width:${Math.max(8, x.pct)}%;"></div></div>
+                      </div>
+                      <div style="display:flex;align-items:center;gap:5px;flex-shrink:0;">
+                        <span style="font-weight:900;color:var(--danger);">${x.pct}%</span>
+                        <button type="button" class="btn btn-sm" data-portal-weak-fix-sub="${esc(x.subjectId)}" data-portal-weak-fix-ch="${x.chapterId}" style="padding:3px 7px;font-size:10.4px;">${t('Fix', 'अभ्यास')}</button>
+                      </div>
+                    </div>`).join('')}
               </div>
               <div class="topic-rank-col">
                 <div class="topic-rank-head strong">🏆 ${t('Strongest NCERT Topics', 'सबसे मज़बूत NCERT विषय')} (${strongestTopics.length})</div>
                 ${strongestTopics.length === 0
-                  ? `<div style="font-size:11.5px;color:var(--muted);padding:6px 0;">${t('Score 75%+ on topics to build your mastery list.', '75%+ स्कोर करते ही मज़बूत विषय यहाँ जुड़ेंगे।')}</div>`
-                  : strongestTopics.map(x => `<div class="topic-rank-item"><div><div style="font-weight:700;">${esc(x.topic)}</div><div style="font-size:10.4px;color:var(--muted);">${esc(x.subjectId.toUpperCase())} · Ch ${x.chapterId} · ${x.correct}/${x.total}</div></div><span style="font-weight:900;color:var(--ok);">${x.pct}%</span></div>`).join('')}
+                  ? `<div style="font-size:11.5px;color:var(--muted);padding:8px 0;">${t('Score 75%+ on topics to build your mastery list.', '75%+ स्कोर करते ही मज़बूत विषय यहाँ जुड़ेंगे।')}</div>`
+                  : strongestTopics.map(x => `
+                    <div class="topic-rank-item">
+                      <div style="min-width:0;flex:1;">
+                        <div style="font-weight:700;">${esc(x.topic)}</div>
+                        <div style="font-size:10.4px;color:var(--muted);">${esc(x.subjectId.toUpperCase())} · Ch ${x.chapterId} · ${x.correct}/${x.total}</div>
+                        <div class="topic-meter-track"><div class="topic-meter-fill strong" style="width:${x.pct}%;"></div></div>
+                      </div>
+                      <span style="font-weight:900;color:var(--ok);">${x.pct}%</span>
+                    </div>`).join('')}
               </div>
             </div>
           `;
         } else if (dashAnalyticsTab === 'trend') {
+          const enabledHist = (analytics.history || []).filter(h => h && isSubjectEnabled(h.subjectId));
           const histSubs = [];
-          (analytics.history || []).forEach(h => {
-            if (h && isSubjectEnabled(h.subjectId) && histSubs.indexOf(h.subjectId) === -1) histSubs.push(h.subjectId);
-          });
+          enabledHist.forEach(h => { if (histSubs.indexOf(h.subjectId) === -1) histSubs.push(h.subjectId); });
+          const fHist = (dashTrendSubject === 'all' ? enabledHist : enabledHist.filter(h => h.subjectId === dashTrendSubject)).slice(0, 10).reverse();
+          let trendSvg = '';
+          if (fHist.length === 0) {
+            trendSvg = `
+              <div class="dash-svg-chart-wrap" style="text-align:center;padding:18px 12px;">
+                <div style="font-size:12.8px;font-weight:800;margin-bottom:4px;">${t('No test attempts recorded yet', 'अभी तक कोई टेस्ट दर्ज नहीं है')}</div>
+                <div style="font-size:11.2px;color:var(--muted);margin-bottom:9px;">${t('Complete a practice set to chart your score against the 75% board distinction goal.', '75% लक्ष्य के विरुद्ध स्कोर ग्राफ़ देखने के लिए पहला प्रैक्टिस सेट पूरा करें।')}</div>
+                <button type="button" class="btn btn-primary btn-sm" id="btnPortalTrendStart">🎯 ${t('Start Target Practice', 'टारगेट अभ्यास शुरू करें')}</button>
+              </div>
+            `;
+          } else {
+            const W = 500, H = 165, pL = 32, pR = 16, pT = 18, pB = 26, pW = W - pL - pR, pH = H - pT - pB;
+            const pts = fHist.map((h, i) => ({
+              x: fHist.length === 1 ? pL + pW / 2 : pL + (i / (fHist.length - 1)) * pW,
+              y: pT + pH * (1 - Math.max(0, Math.min(100, Number(h.percentage) || 0)) / 100),
+              pct: Math.max(0, Math.min(100, Number(h.percentage) || 0)),
+              lbl: `#${i + 1}`
+            }));
+            const y75 = pT + pH * 0.25;
+            const lp = pts.map((p, i) => `${i === 0 ? 'M' : 'L'} ${p.x.toFixed(1)} ${p.y.toFixed(1)}`).join(' ');
+            const ap = pts.length > 1 ? `${lp} L ${pts[pts.length - 1].x.toFixed(1)} ${(pT + pH).toFixed(1)} L ${pts[0].x.toFixed(1)} ${(pT + pH).toFixed(1)} Z` : '';
+            trendSvg = `
+              <div class="dash-svg-chart-wrap">
+                <div class="dash-svg-chart-head">
+                  <span class="dash-svg-chart-title">${t('Score Trajectory', 'स्कोर प्रगति ग्राफ़')} (${fHist.length})</span>
+                  <span class="dash-svg-chart-meta">${t('Latest:', 'नवीनतम:')} <strong style="color:var(--brand);">${pts[pts.length - 1].pct}%</strong> · 75% ${t('Target', 'लक्ष्य')}</span>
+                </div>
+                <svg viewBox="0 0 ${W} ${H}">
+                  <defs><linearGradient id="pTrendGrad" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="var(--brand)" stop-opacity="0.28"></stop><stop offset="100%" stop-color="var(--brand)" stop-opacity="0.02"></stop></linearGradient></defs>
+                  <line x1="${pL}" y1="${y75.toFixed(1)}" x2="${W - pR}" y2="${y75.toFixed(1)}" stroke="var(--ok)" stroke-width="1.2" stroke-dasharray="4 4"></line>
+                  ${ap ? `<path d="${ap}" fill="url(#pTrendGrad)"></path>` : ''}
+                  ${pts.length > 1 ? `<path d="${lp}" fill="none" stroke="var(--brand)" stroke-width="2.5" stroke-linecap="round"></path>` : ''}
+                  ${pts.map(p => `<circle cx="${p.x.toFixed(1)}" cy="${p.y.toFixed(1)}" r="4.2" fill="var(--card)" stroke="var(--brand)" stroke-width="2.4"></circle><text x="${p.x.toFixed(1)}" y="${(p.y - 8).toFixed(1)}" text-anchor="middle" fill="var(--ink)" font-size="9.8" font-weight="800">${p.pct}%</text><text x="${p.x.toFixed(1)}" y="${H - 6}" text-anchor="middle" fill="var(--muted)" font-size="9.5" font-weight="700">${p.lbl}</text>`).join('')}
+                </svg>
+              </div>
+            `;
+          }
           analyticsBody = `
-            <div class="dash-d3-sub" style="margin-bottom:6px;">${t('Score trajectory across tests · 75% mastery benchmark', 'समय के साथ स्कोर प्रगति · 75% बोर्ड लक्ष्य')}</div>
-            ${histSubs.length > 1 ? `<div class="d3-trend-filters"><button type="button" class="d3-filter-chip ${dashTrendSubject === 'all' ? 'active' : ''}" data-dash-trend-sub="all">${t('All', 'सभी')}</button>${histSubs.map(sid => {
+            ${histSubs.length > 1 ? `<div class="d3-trend-filters" style="margin-bottom:7px;"><button type="button" class="d3-filter-chip ${dashTrendSubject === 'all' ? 'active' : ''}" data-dash-trend-sub="all">${t('All', 'सभी')}</button>${histSubs.map(sid => {
               const sObj = subs.find(x => x.id === sid);
-              const lbl = sObj ? subjectShortLabel(sObj) : sid;
-              return `<button type="button" class="d3-filter-chip ${dashTrendSubject === sid ? 'active' : ''}" data-dash-trend-sub="${esc(sid)}">${esc(lbl)}</button>`;
+              return `<button type="button" class="d3-filter-chip ${dashTrendSubject === sid ? 'active' : ''}" data-dash-trend-sub="${esc(sid)}">${esc(sObj ? subjectShortLabel(sObj) : sid)}</button>`;
             }).join('')}</div>` : ''}
-            <div id="d3TrendChartHost" class="d3-chart-host"></div>
+            ${trendSvg}
           `;
         } else {
+          const W = 500, H = 152, pL = 22, pR = 14, pT = 22, pB = 24, pW = W - pL - pR, pH = H - pT - pB, cW = pW / 7;
+          const goalY = pT + pH * (1 - Math.min(1, 30 / maxFocusDay));
           analyticsBody = `
-            <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:4px;">
-              <span style="font-size:12px;font-weight:800;">⏱ ${t('7-Day Focus Time & Consistency', '7-दिवसीय फ़ोकस समय और निरंतरता')}</span>
-              <span style="font-size:11.5px;font-weight:800;color:var(--brand);">${totalFocusMinsWeek} ${t('min this week', 'मिनट इस सप्ताह')} · 🔥 ${Math.max(1, kpi.streakDays)}d</span>
-            </div>
-            <div class="focus-bars-7">
-              ${focusByDay.map(d => {
-                const pct = d.mins > 0 ? Math.max(14, Math.round((d.mins / maxFocusDay) * 100)) : (d.active ? 10 : 4);
-                return `<div class="focus-bar-col"><span class="focus-bar-val">${d.mins > 0 ? `${d.mins}m` : (d.active ? '✓' : '0')}</span><div class="focus-bar-track"><div class="focus-bar-fill" style="height:${pct}%;opacity:${d.mins > 0 ? 1 : (d.active ? 0.55 : 0.2)};"></div></div><span class="focus-bar-day">${esc(d.label)}</span></div>`;
-              }).join('')}
+            <div class="dash-svg-chart-wrap" style="margin-bottom:0;">
+              <div class="dash-svg-chart-head">
+                <span class="dash-svg-chart-title">⏱ ${t('7-Day Focus Minutes', '7-दिवसीय फ़ोकस समय')}</span>
+                <span class="dash-svg-chart-meta">${totalFocusMinsWeek} ${t('min/wk', 'मिनट/सप्ताह')} · ${activeDaysWeek}/7 ${t('active', 'सक्रिय')}</span>
+              </div>
+              <svg viewBox="0 0 ${W} ${H}">
+                <line x1="${pL}" y1="${goalY.toFixed(1)}" x2="${W - pR}" y2="${goalY.toFixed(1)}" stroke="var(--brand)" stroke-width="1" stroke-dasharray="4 4" opacity="0.55"></line>
+                ${focusByDay.map((d, i) => {
+                  const cx = pL + i * cW + cW / 2;
+                  const bW = Math.min(32, cW * 0.52);
+                  const hPx = d.mins > 0 ? Math.max(12, Math.round((d.mins / maxFocusDay) * pH)) : (d.active ? 10 : 4);
+                  const y = pT + pH - hPx;
+                  const fill = d.isToday ? 'var(--brand)' : (d.mins > 0 ? 'var(--ok)' : 'var(--border)');
+                  return `<rect x="${(cx - bW / 2).toFixed(1)}" y="${y.toFixed(1)}" width="${bW.toFixed(1)}" height="${hPx}" rx="5" fill="${fill}" opacity="${d.mins > 0 || d.active ? 1 : 0.45}"></rect><text x="${cx.toFixed(1)}" y="${(y - 5).toFixed(1)}" text-anchor="middle" fill="var(--ink)" font-size="9.6" font-weight="800">${d.mins > 0 ? `${d.mins}m` : (d.active ? '✓' : '0')}</text><text x="${cx.toFixed(1)}" y="${H - 6}" text-anchor="middle" fill="${d.isToday ? 'var(--brand)' : 'var(--muted)'}" font-size="10" font-weight="${d.isToday ? 900 : 700}">${esc(d.label)}</text>`;
+                }).join('')}
+              </svg>
             </div>
           `;
         }
@@ -8489,9 +8880,9 @@
           <section class="dash-analytics-card">
             <div class="dash-analytics-tabs" role="tablist">
               <button type="button" class="dash-analytics-tab ${dashAnalyticsTab === 'mastery' ? 'active' : ''}" data-dash-analytics-tab="mastery">📊 ${t('Subject Mastery', 'विषय दक्षता')}</button>
-              <button type="button" class="dash-analytics-tab ${dashAnalyticsTab === 'topics' ? 'active' : ''}" data-dash-analytics-tab="topics">🎯 ${t('Weak vs Strong', 'कमजोर बनाम मज़बूत')}</button>
+              <button type="button" class="dash-analytics-tab ${dashAnalyticsTab === 'topics' ? 'active' : ''}" data-dash-analytics-tab="topics">🎯 ${t('Weak vs Strong', 'कमजोर / मज़बूत')}</button>
               <button type="button" class="dash-analytics-tab ${dashAnalyticsTab === 'trend' ? 'active' : ''}" data-dash-analytics-tab="trend">📈 ${t('Score Trend', 'स्कोर ट्रेंड')}</button>
-              <button type="button" class="dash-analytics-tab ${dashAnalyticsTab === 'focus' ? 'active' : ''}" data-dash-analytics-tab="focus">⏱ ${t('Focus & Streak', 'फ़ोकस व स्ट्रीक')}</button>
+              <button type="button" class="dash-analytics-tab ${dashAnalyticsTab === 'focus' ? 'active' : ''}" data-dash-analytics-tab="focus">⏱ ${t('Focus Time', 'फ़ोकस समय')}</button>
             </div>
             ${analyticsBody}
           </section>
@@ -8514,12 +8905,12 @@
             </div>`;
         }
 
-        // 4. Saved Chapter Bookmarks + Quick Revision Launch Card
+        // Quick Revision Launch Card
         html += `
           <button type="button" class="dash-rev-shortcut" id="btnDashJumpRevision">
             <div style="min-width:0;flex:1;">
               <div style="font-size:13.5px;font-weight:800;color:var(--ink);">⚡ ${t('Quick Revision Studio (9 Modes)', 'क्विक रिवीज़न स्टूडियो (9 मोड)')}</div>
-              <div style="font-size:11.2px;color:var(--muted);margin-top:2px;">${t('Flashcards, 5-Min Sheet, 10-Q Sprint, Weak Topics, Mistakes, Auto-Play, Match, Formula Drill & Fill-Blanks', 'फ्लैशकार्ड, 5-मिनट शीट, स्प्रिंट, कमज़ोर टॉपिक, मिस्टेक बुक, ऑटो-प्ले, मिलान, सूत्र व रिक्त स्थान')}</div>
+              <div style="font-size:11.2px;color:var(--muted);margin-top:2px;">${t('Bio NCERT Flashcards, 5-Min Sheet, 10-Q Sprint, Weak Topics, Mistakes, Auto-Play & Match', 'बायो फ्लैशकार्ड, 5-मिनट शीट, स्प्रिंट, कमज़ोर टॉपिक, मिस्टेक बुक, ऑटो-प्ले व मिलान')}</div>
             </div>
             <span style="font-size:12px;font-weight:800;color:var(--brand);flex-shrink:0;">${t('Open', 'खोलें')} →</span>
           </button>
@@ -8563,74 +8954,83 @@
           html += '</div>';
         }
 
-        // Smart Daily Revision Planner ("Today's 3-Step Target") + 7-Day Study Streak
-        const dpToday = getDailyProgressPortal();
+        // Enhanced Today's 3-Step Target + Setup Wizard directly on top of Target (Duplicate 7-Day Streak card removed!)
         const dueTodayCnt = buildDueQueuePortal().length;
-        const cdSubObj = subs.find(s => s.id === activeCd.subjectId) || subs[0];
-        const cdChs = (cdSubObj && cdSubObj.chapterSummaries) ? cdSubObj.chapterSummaries : [];
-        const nextUnreadCh = cdChs.find(c => !completedChaptersMap[`${cdSubObj.id}_${c.id}`]) || cdChs[0];
-        const remChCount = cdChs.filter(c => !completedChaptersMap[`${cdSubObj.id}_${c.id}`]).length;
-        const step1Done = (dpToday.chaptersDone && dpToday.chaptersDone.length >= 1) || chProg.completed > 0 && dpToday.chaptersDone.length >= 1;
-        const step2Done = (dpToday.cardsReviewed || 0) >= 10;
-        const step3Done = (dpToday.testsDone || 0) >= 1;
-        const stepsDone = (step1Done ? 1 : 0) + (step2Done ? 1 : 0) + (step3Done ? 1 : 0);
+        const targetSubObj = (portalTargetPlan.focusSubjectId !== 'auto' ? subs.find(s => s.id === portalTargetPlan.focusSubjectId) : null) || subs.find(s => s.id === activeCd.subjectId) || subs[0];
+        const cdChs = (targetSubObj && targetSubObj.chapterSummaries) ? targetSubObj.chapterSummaries : [];
+        const nextUnreadCh = cdChs.find(c => !completedChaptersMap[`${targetSubObj.id}_${c.id}`]) || cdChs[0];
+        const remChCount = cdChs.filter(c => !completedChaptersMap[`${targetSubObj.id}_${c.id}`]).length;
+        const chDoneToday = (dpToday.chaptersDone && dpToday.chaptersDone.length) || 0;
+        const cardsDoneToday = dpToday.cardsReviewed || 0;
+        const step1Pct = Math.min(100, Math.round((chDoneToday / portalTargetPlan.chaptersGoal) * 100));
+        const step2Pct = Math.min(100, Math.round((cardsDoneToday / portalTargetPlan.cardsGoal) * 100));
+        const miniR = 20, miniCirc = 2 * Math.PI * miniR, miniOffset = miniCirc * (1 - stepsDone / 3);
+        const focusLbl = portalTargetPlan.focusSubjectId === 'auto'
+          ? `${t('Auto', 'ऑटो')} (${targetSubObj ? subjectShortLabel(targetSubObj) : 'Biology'})`
+          : (targetSubObj ? subjectShortLabel(targetSubObj) : portalTargetPlan.focusSubjectId);
+
         html += `
-          <section class="daily-target-card">
-            <div class="daily-target-head">
-              <div>
-                <div style="font-size:13px;font-weight:900;color:var(--ink);">🎯 ${t("Today's 3-Step Target", 'आज का 3-चरणीय लक्ष्य')}</div>
+          <section class="target-studio-card">
+            <div class="target-wizard-top-strip">
+              <div class="target-wizard-plan-meta">
+                <strong>⚙️ ${t('Target Plan:', 'लक्ष्य योजना:')}</strong>
+                ${esc(focusLbl)} · ${portalTargetPlan.chaptersGoal} Ch · ${portalTargetPlan.cardsGoal} ${t('Cards', 'कार्ड')} · ${portalTargetPlan.questionsGoal} Qs (${esc(getPortalTargetLayerLabel(portalTargetPlan.practiceLayer))})
+              </div>
+              <button type="button" class="btn btn-sm ${portalTargetWizardOpen ? 'btn-primary' : ''}" id="btnPortalToggleTargetWizard">
+                ${portalTargetWizardOpen ? `✕ ${t('Close Wizard', 'बंद करें')}` : `⚙️ ${t('Setup Wizard', 'लक्ष्य सेटअप')}`}
+              </button>
+            </div>
+            ${portalTargetWizardOpen ? renderPortalTargetWizardControlsHtml(subs, false) : ''}
+
+            <div class="target-studio-header">
+              <svg class="target-ring-mini" viewBox="0 0 52 52">
+                <circle cx="26" cy="26" r="${miniR}" fill="none" stroke="var(--border)" stroke-width="5"></circle>
+                <circle cx="26" cy="26" r="${miniR}" fill="none" stroke="${stepsDone === 3 ? 'var(--ok)' : 'var(--brand)'}" stroke-width="5" stroke-linecap="round"
+                  stroke-dasharray="${miniCirc.toFixed(1)}" stroke-dashoffset="${miniOffset.toFixed(1)}"
+                  transform="rotate(-90 26 26)"></circle>
+                <text x="26" y="30" text-anchor="middle" fill="var(--ink)" font-size="12" font-weight="900">${stepsDone}/3</text>
+              </svg>
+              <div style="min-width:0;flex:1;">
+                <div style="font-size:13.5px;font-weight:900;color:var(--ink);">🎯 ${t("Today's 3-Step Target", 'आज का 3-चरणीय लक्ष्य')}</div>
                 <div style="font-size:10.8px;color:var(--muted);">${cdParts.days}d · ${remChCount} ${t('chapters remaining', 'अध्याय शेष')}</div>
               </div>
-              <span class="daily-target-pill ${stepsDone === 3 ? 'done' : ''}">${stepsDone}/3 ${t('Done', 'पूर्ण')}</span>
             </div>
-            <div class="daily-target-list">
-              <div class="daily-target-row ${step1Done ? 'done' : ''}">
-                <span class="dt-check">${step1Done ? '✓' : '1'}</span>
-                <div style="min-width:0;flex:1;">
-                  <div class="dt-title">${t('1 Unread Chapter', '1 अपठित अध्याय पढ़ें')}</div>
-                  <div class="dt-sub">${esc(nextUnreadCh ? `${cdSubObj ? formatSubjectName(cdSubObj) : ''} · Ch ${nextUnreadCh.id}: ${chapterDisplayTitle(nextUnreadCh, useEnglishFor(cdSubObj ? cdSubObj.id : 'biology'))}` : t('All chapters read!', 'सभी अध्याय पूर्ण!'))}</div>
-                </div>
-                <button type="button" class="btn btn-sm" id="btnPortalDaily1" data-dt-sub="${esc(cdSubObj ? cdSubObj.id : 'biology')}" data-dt-ch="${nextUnreadCh ? nextUnreadCh.id : 1}">📖 ${t('Open', 'खोलें')}</button>
-              </div>
-              <div class="daily-target-row ${step2Done ? 'done' : ''}">
-                <span class="dt-check">${step2Done ? '✓' : '2'}</span>
-                <div style="min-width:0;flex:1;">
-                  <div class="dt-title">${t('10 Weak / Due Cards', '10 कमजोर / देय कार्ड')}</div>
-                  <div class="dt-sub">${dpToday.cardsReviewed || 0}/10 ${t('today', 'आज')}${dueTodayCnt > 0 ? ` · ⏰ ${dueTodayCnt} ${t('Due', 'देय')}` : ''}</div>
-                </div>
-                <button type="button" class="btn btn-sm ${dueTodayCnt > 0 && !step2Done ? 'btn-primary' : ''}" id="btnPortalDaily2" data-dt-sub="${esc(cdSubObj ? cdSubObj.id : 'biology')}">⚡ ${dueTodayCnt > 0 ? t('Due', 'देय') : t('Start', 'शुरू')}</button>
-              </div>
-              <div class="daily-target-row ${step3Done ? 'done' : ''}">
-                <span class="dt-check">${step3Done ? '✓' : '3'}</span>
-                <div style="min-width:0;flex:1;">
-                  <div class="dt-title">${t('1 Mini Practice Set', '1 मिनी प्रैक्टिस सेट')}</div>
-                  <div class="dt-sub">${step3Done ? t(`${dpToday.testsDone} test done today`, `आज ${dpToday.testsDone} टेस्ट पूर्ण`) : t('15-Q quick board check', '15-प्रश्न त्वरित बोर्ड जाँच')}</div>
-                </div>
-                <button type="button" class="btn btn-sm" id="btnPortalDaily3" data-dt-sub="${esc(cdSubObj ? cdSubObj.id : 'biology')}">🎯 ${t('Start', 'शुरू')}</button>
-              </div>
-            </div>
-          </section>
 
-          <section class="streak-card">
-            <div class="streak-head">
-              <div>
-                <div class="streak-title">🔥 ${t('7-Day Study Streak', '7-दिन स्टडी स्ट्रीक')}</div>
-                <div class="streak-meta">${Math.max(1, kpi.streakDays)} ${t('day active streak · stay consistent!', 'दिन लगातार अभ्यास · रोज़ पढ़ाई जारी रखें!')}</div>
-              </div>
-              <span style="font-size:12px;font-weight:800;color:var(--brand);">${streakDays7.filter(d => d.active).length}/7</span>
-            </div>
-            <div class="streak-days">
-              ${streakDays7.map(d => `
-                <div class="streak-day ${d.active ? 'active' : ''} ${d.isToday ? 'today' : ''}">
-                  <span class="streak-day-lbl">${esc(d.dayShort)}</span>
-                  <span class="streak-day-dot">${d.active ? '✓' : d.dateNum}</span>
+            <div class="target-steps-timeline">
+              <div class="target-step-card ${step1Done ? 'done' : ''}">
+                <span class="target-step-badge">${step1Done ? '✓' : '1'}</span>
+                <div class="target-step-body">
+                  <div class="target-step-title"><span>${t(`Read ${portalTargetPlan.chaptersGoal} Unread Chapter`, `${portalTargetPlan.chaptersGoal} अपठित अध्याय पढ़ें`)}</span><span style="font-size:10.8px;color:var(--brand);">${chDoneToday}/${portalTargetPlan.chaptersGoal}</span></div>
+                  <div class="target-step-sub">${esc(nextUnreadCh ? `${targetSubObj ? formatSubjectName(targetSubObj) : ''} · Ch ${nextUnreadCh.id}: ${chapterDisplayTitle(nextUnreadCh, useEnglishFor(targetSubObj ? targetSubObj.id : 'biology'))}` : t('All chapters read!', 'सभी अध्याय पूर्ण!'))}</div>
+                  <div class="target-step-mini-bar"><div class="target-step-mini-fill" style="width:${step1Pct}%;"></div></div>
                 </div>
-              `).join('')}
+                <button type="button" class="btn btn-sm" id="btnPortalDaily1" data-dt-sub="${esc(targetSubObj ? targetSubObj.id : 'biology')}" data-dt-ch="${nextUnreadCh ? nextUnreadCh.id : 1}">📖 ${t('Open', 'खोलें')}</button>
+              </div>
+
+              <div class="target-step-card ${step2Done ? 'done' : ''}">
+                <span class="target-step-badge">${step2Done ? '✓' : '2'}</span>
+                <div class="target-step-body">
+                  <div class="target-step-title"><span>${t(`Revise ${portalTargetPlan.cardsGoal} Weak / Due Cards`, `${portalTargetPlan.cardsGoal} कमजोर / देय कार्ड`)}</span><span style="font-size:10.8px;color:var(--brand);">${cardsDoneToday}/${portalTargetPlan.cardsGoal}</span></div>
+                  <div class="target-step-sub">${dueTodayCnt > 0 ? `⏰ ${dueTodayCnt} ${t('Due Today', 'आज देय')}` : t('Active recall flashcards & NCERT definitions', 'फ्लैशकार्ड व NCERT परिभाषाएँ')}</div>
+                  <div class="target-step-mini-bar"><div class="target-step-mini-fill" style="width:${step2Pct}%;"></div></div>
+                </div>
+                <button type="button" class="btn btn-sm ${dueTodayCnt > 0 && !step2Done ? 'btn-primary' : ''}" id="btnPortalDaily2" data-dt-sub="${esc(targetSubObj ? targetSubObj.id : 'biology')}">⚡ ${dueTodayCnt > 0 ? t('Due', 'देय') : t('Start', 'शुरू')}</button>
+              </div>
+
+              <div class="target-step-card ${step3Done ? 'done' : ''}">
+                <span class="target-step-badge">${step3Done ? '✓' : '3'}</span>
+                <div class="target-step-body">
+                  <div class="target-step-title"><span>${t(`${portalTargetPlan.questionsGoal}-Q Target Practice`, `${portalTargetPlan.questionsGoal}-प्रश्न टारगेट अभ्यास`)}</span><span style="font-size:10.8px;color:var(--brand);">${step3Done ? t('Done', 'पूर्ण') : esc(getPortalTargetLayerLabel(portalTargetPlan.practiceLayer))}</span></div>
+                  <div class="target-step-sub">${step3Done ? t(`${dpToday.testsDone} test done today`, `आज ${dpToday.testsDone} टेस्ट पूर्ण`) : t('Anti-repetition NCERT & PYQ drill', 'बिना दोहराव NCERT व PYQ अभ्यास')}</div>
+                  <div class="target-step-mini-bar"><div class="target-step-mini-fill" style="width:${step3Done ? 100 : 0}%;"></div></div>
+                </div>
+                <button type="button" class="btn btn-sm btn-primary" id="btnPortalDaily3" data-dt-sub="${esc(targetSubObj ? targetSubObj.id : 'biology')}">🎯 ${t('Launch', 'शुरू')}</button>
+              </div>
             </div>
           </section>
         `;
 
-        // 7. Recent Test History
+        // Recent Test History
         if (analytics.history && analytics.history.length > 0) {
           html += `
             <div class="section-heading">
@@ -8654,20 +9054,21 @@
             </div>`;
         }
 
+        html += '</div>';
         html += renderBottomSheetHtml();
         html += renderPortalStreakModalHtml();
+        html += renderPortalTargetModalHtml(subs, stepsDone, chDoneToday, cardsDoneToday, step3Done);
         html += renderPortalOnboardingWizardHtml();
         document.getElementById('app').innerHTML = html;
         bindDashboardEvents();
         bindBottomSheetEvents();
-        mountOfflineDashboardCharts();
       }
 
       function renderPortalStreakModalHtml() {
         if (!portalStreakModalOpen) return '';
-        const kpi = computeKpis();
+        const kpi = computeOverallStats();
         const dp = getDailyProgressPortal();
-        const streak7 = getRollingSevenDayStreakPortal(studyMedium === 'en');
+        const streak7 = getSevenDayStreakPortal();
         const solvedToday = (dp.cardsReviewed || 0) + (dp.testsDone || 0) * 10;
         const pct = Math.min(100, Math.round((solvedToday / Math.max(1, targetDailyGoal)) * 100));
         return `
@@ -8716,12 +9117,29 @@
           { id: 'navy', lbl: obT('Midnight Navy', 'मिडनाइट नेवी') },
           { id: 'forest', lbl: obT('Forest Slate', 'फॉरेस्ट स्लेट') }
         ];
+        const qGoal = Math.max(10, Math.min(60, Number(d.dailyTargetGoal) || 25));
+        const cGoal = Math.max(10, Math.min(40, Number(d.cardsGoal) || 20));
+        const chGoal = Math.max(1, Math.min(3, Number(d.chaptersGoal) || 1));
+        const estMins = Math.round(qGoal * 1.1 + cGoal * 0.5 + chGoal * 20);
+        const tierLbl = qGoal >= 45 ? obT('🏆 Rank-1 Sprint', '🏆 रैंक-1 स्प्रिंट')
+          : qGoal >= 30 ? obT('🔥 Topper 90%+', '🔥 टॉपर 90%+')
+          : qGoal >= 20 ? obT('🎯 Board 85%+', '🎯 बोर्ड 85%+')
+          : obT('🌱 Steady Starter', '🌱 नियमित शुरुआत');
         let body = '';
         if (step === 1) {
           body = `
-            <div class="onboarding-title">👋 ${obT('Welcome! Your Name?', 'स्वागत है! आपका नाम?')}</div>
-            <div class="onboarding-sub">${obT('Shown in your personalized top bar.', 'आपके शीर्ष बार में दिखाई देगा।')}</div>
-            <input type="text" id="inputPortalObName" maxlength="36" value="${esc(d.studentName)}" placeholder="Tanveer" style="width:100%;min-height:42px;padding:9px 11px;border-radius:10px;border:1.5px solid var(--brand);background:var(--bg);color:var(--ink);font:inherit;font-size:15px;font-weight:700;" />
+            <div class="onboarding-title">👋 ${obT('Welcome! Profile & Avatar', 'स्वागत है! नाम और अवतार')}</div>
+            <div class="onboarding-sub">${obT('Pick an avatar and your name for the personalized study dashboard.', 'अपने पर्सनलाइज़्ड डैशबोर्ड के लिए नाम और अवतार चुनें।')}</div>
+            <input type="text" id="inputPortalObName" maxlength="36" value="${esc(d.studentName)}" placeholder="Tanveer" style="width:100%;min-height:42px;padding:9px 11px;border-radius:11px;border:1.5px solid var(--brand);background:var(--bg);color:var(--ink);font:inherit;font-size:15px;font-weight:700;" />
+            <div style="font-size:11px;font-weight:800;color:var(--muted);margin-top:10px;">${obT('Choose Study Avatar', 'अध्ययन अवतार चुनें')}</div>
+            <div class="avatar-picker-grid">
+              ${PORTAL_AVATARS.map(av => `
+                <button type="button" class="avatar-picker-btn ${d.studentAvatar === av.id ? 'active' : ''}" data-p-ob-avatar="${av.id}">
+                  ${renderPortalAvatarSvg(av.id)}
+                  <span class="avatar-picker-lbl">${esc(obT(av.labelEn, av.labelHi))}</span>
+                </button>
+              `).join('')}
+            </div>
           `;
         } else if (step === 2) {
           body = `
@@ -8742,12 +9160,34 @@
           `;
         } else {
           body = `
-            <div class="onboarding-title">🎨 ${obT('Theme & Daily Target', 'थीम और दैनिक लक्ष्य')}</div>
+            <div class="onboarding-title">🎛️ ${obT('Theme & Target Intensity', 'थीम और दैनिक लक्ष्य तीव्रता')}</div>
             <div class="onboarding-choice-grid" style="margin-bottom:10px;">
               ${themeOpts.map(th => `<button type="button" class="onboarding-choice-btn ${d.themeMode === th.id ? 'active' : ''}" data-p-ob-theme="${th.id}"><strong>${esc(th.lbl)}</strong></button>`).join('')}
             </div>
-            <div class="onboarding-choice-grid">
-              ${[15, 25, 40, 60].map(g => `<button type="button" class="onboarding-choice-btn ${d.dailyTargetGoal === g ? 'active' : ''}" data-p-ob-goal="${g}"><strong>${g} ${obT('Qs / day', 'प्रश्न / दिन')}</strong></button>`).join('')}
+            <div class="ob-slider-card">
+              <div class="ob-slider-header">
+                <span class="ob-slider-title">🎯 ${obT('Daily Practice Questions', 'दैनिक अभ्यास प्रश्न')}</span>
+                <span class="ob-slider-val" id="pObValQuestions">${qGoal} ${obT('Qs/day', 'प्रश्न/दिन')}</span>
+              </div>
+              <input type="range" class="ob-range-input" id="sliderPortalObQuestions" min="10" max="60" step="5" value="${qGoal}" />
+            </div>
+            <div class="ob-slider-card">
+              <div class="ob-slider-header">
+                <span class="ob-slider-title">⚡ ${obT('Revision Flashcards', 'रिवीजन फ्लैशकार्ड')}</span>
+                <span class="ob-slider-val" id="pObValCards">${cGoal} ${obT('cards/day', 'कार्ड/दिन')}</span>
+              </div>
+              <input type="range" class="ob-range-input" id="sliderPortalObCards" min="10" max="40" step="5" value="${cGoal}" />
+            </div>
+            <div class="ob-slider-card">
+              <div class="ob-slider-header">
+                <span class="ob-slider-title">📖 ${obT('Unread Chapters Goal', 'अपठित अध्याय लक्ष्य')}</span>
+                <span class="ob-slider-val" id="pObValChapters">${chGoal} ${obT('ch/day', 'अध्याय/दिन')}</span>
+              </div>
+              <input type="range" class="ob-range-input" id="sliderPortalObChapters" min="1" max="3" step="1" value="${chGoal}" />
+            </div>
+            <div class="ob-tier-banner">
+              <span id="pObTierLabel">${tierLbl}</span>
+              <span id="pObEstTime">⏱ ~${estMins} ${obT('min / day', 'मिनट / दिन')}</span>
             </div>
           `;
         }
@@ -8758,8 +9198,8 @@
                 <span style="font-size:11px;font-weight:900;color:var(--brand);">${obT(`STEP ${step} OF 4`, `चरण ${step} / 4`)}</span>
                 <button type="button" class="btn btn-sm" id="btnPortalObSkip">${obT('Skip', 'छोड़ें')}</button>
               </div>
-              <div class="onboarding-steps-bar">${[1, 2, 3, 4].map(n => `<div class="onboarding-step-seg ${n <= step ? 'done' : ''}"></div>`).join('')}</div>
-              ${body}
+              <div class="onboarding-progress-track"><div class="onboarding-progress-fill" style="width:${step * 25}%;"></div></div>
+              <div class="onboarding-step-stage dir-${portalOnboardingStepDir}">${body}</div>
               <div class="onboarding-footer">
                 ${step > 1 ? `<button type="button" class="btn btn-sm" id="btnPortalObPrev">← ${obT('Back', 'पीछे')}</button>` : '<span></span>'}
                 ${step < 4 ? `<button type="button" class="btn btn-primary btn-sm" id="btnPortalObNext">${obT('Continue →', 'आगे बढ़ें →')}</button>` : `<button type="button" class="btn btn-primary btn-sm" id="btnPortalObFinish">✓ ${obT('Start Studying', 'शुरू करें')}</button>`}
@@ -8769,8 +9209,68 @@
         `;
       }
 
+      function renderPortalTargetWizardControlsHtml(subs, isModal) {
+        const p = portalTargetPlan;
+        return `
+          <div class="target-wizard-panel">
+            <div class="target-wizard-step-label">1. ${t('Quick Pace Preset', 'त्वरित अभ्यास गति')}</div>
+            <div class="target-wizard-chips">
+              <button type="button" class="target-wizard-chip ${p.pacePreset === 'sprint' ? 'active' : ''}" data-ptw-preset="sprint">⚡ ${t('30m Sprint (15Q)', '30m स्प्रिंट (15Q)')}</button>
+              <button type="button" class="target-wizard-chip ${p.pacePreset === 'standard' ? 'active' : ''}" data-ptw-preset="standard">🎯 ${t('60m Standard (25Q)', '60m मानक (25Q)')}</button>
+              <button type="button" class="target-wizard-chip ${p.pacePreset === 'topper' ? 'active' : ''}" data-ptw-preset="topper">🏆 ${t('90m Topper (40Q)', '90m टॉपर (40Q)')}</button>
+            </div>
+            <div class="target-wizard-step-label">2. ${t('Focus Subject', 'आज का मुख्य विषय')}</div>
+            <div class="target-wizard-chips">
+              <button type="button" class="target-wizard-chip ${p.focusSubjectId === 'auto' ? 'active' : ''}" data-ptw-sub="auto">✨ ${t('Auto', 'ऑटो')}</button>
+              ${subs.map(s => `<button type="button" class="target-wizard-chip ${p.focusSubjectId === s.id ? 'active' : ''}" data-ptw-sub="${esc(s.id)}">${esc(subjectShortLabel(s))}</button>`).join('')}
+            </div>
+            <div class="target-wizard-step-label">3. ${t('Daily Volume & Layer', 'दैनिक लक्ष्य व स्तर')}</div>
+            <div class="target-wizard-chips">
+              ${[1, 2, 3].map(n => `<button type="button" class="target-wizard-chip ${p.chaptersGoal === n ? 'active' : ''}" data-ptw-ch="${n}">${n} Ch</button>`).join('')}
+              ${[10, 20, 30].map(n => `<button type="button" class="target-wizard-chip ${p.cardsGoal === n ? 'active' : ''}" data-ptw-cards="${n}">${n} ${t('Cards', 'कार्ड')}</button>`).join('')}
+              ${[15, 25, 40, 60].map(n => `<button type="button" class="target-wizard-chip ${p.questionsGoal === n ? 'active' : ''}" data-ptw-qs="${n}">${n} Q</button>`).join('')}
+            </div>
+            <div class="target-wizard-chips">
+              ${[0, 1, 2, 3, 4].map(l => `<button type="button" class="target-wizard-chip ${p.practiceLayer === l ? 'active' : ''}" data-ptw-layer="${l}">${esc(getPortalTargetLayerLabel(l))}</button>`).join('')}
+            </div>
+            <div style="display:flex;justify-content:flex-end;">
+              <button type="button" class="btn btn-primary btn-sm" id="${isModal ? 'btnPortalApplyTargetModal' : 'btnPortalSaveTargetWizard'}">✓ ${t('Apply Target Plan', 'लक्ष्य योजना लागू करें')}</button>
+            </div>
+          </div>
+        `;
+      }
+
+      function renderPortalTargetModalHtml(subs, stepsDone, chDone, cardsDone, step3Done) {
+        if (!portalTargetModalOpen) return '';
+        const p = portalTargetPlan;
+        return `
+          <div class="onboarding-backdrop" id="portalTargetBackdrop">
+            <div class="onboarding-modal">
+              <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:10px;">
+                <div style="font-size:15px;font-weight:900;">🎯 ${t("Today's Target & Setup Wizard", 'आज का लक्ष्य व सेटअप विज़ार्ड')} (${stepsDone}/3)</div>
+                <button type="button" class="btn btn-sm" id="btnClosePortalTarget">✕</button>
+              </div>
+              <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin-bottom:10px;text-align:center;">
+                <div style="padding:7px 4px;border-radius:8px;border:1px solid var(--border);background:var(--bg);"><div style="font-weight:900;color:var(--brand);">${chDone}/${p.chaptersGoal}</div><div style="font-size:10.4px;color:var(--muted);">${t('Chapters', 'अध्याय')}</div></div>
+                <div style="padding:7px 4px;border-radius:8px;border:1px solid var(--border);background:var(--bg);"><div style="font-weight:900;color:var(--brand);">${cardsDone}/${p.cardsGoal}</div><div style="font-size:10.4px;color:var(--muted);">${t('Cards', 'कार्ड')}</div></div>
+                <div style="padding:7px 4px;border-radius:8px;border:1px solid var(--border);background:var(--bg);"><div style="font-weight:900;color:var(--brand);">${step3Done ? '✓' : p.questionsGoal + 'Q'}</div><div style="font-size:10.4px;color:var(--muted);">${t('Practice', 'अभ्यास')}</div></div>
+              </div>
+              ${renderPortalTargetWizardControlsHtml(subs, true)}
+              <div style="display:flex;justify-content:flex-end;margin-top:8px;">
+                <button type="button" class="btn btn-sm" id="btnPortalTargetLaunchNow">🚀 ${t('Launch Target Practice Now', 'अभी अभ्यास शुरू करें')}</button>
+              </div>
+            </div>
+          </div>
+        `;
+      }
+
       window.openStreakBreakdownModal = function () {
         portalStreakModalOpen = true;
+        if (MODE === 'dashboard') renderDashboard();
+      };
+
+      window.openTargetSetupModal = function () {
+        portalTargetModalOpen = true;
         if (MODE === 'dashboard') renderDashboard();
       };
 
@@ -8951,17 +9451,88 @@
             renderDashboard();
           };
         });
+        const heroStreakBtn = document.getElementById('btnPortalHeroStreak');
+        if (heroStreakBtn) heroStreakBtn.onclick = function () { portalStreakModalOpen = true; renderDashboard(); };
+        document.querySelectorAll('[data-portal-sub-notes]').forEach(b => {
+          b.onclick = function () {
+            const sid = this.getAttribute('data-portal-sub-notes') || 'biology';
+            const cid = Number(this.getAttribute('data-portal-sub-ch') || 1);
+            if (window.AndroidBridge && window.AndroidBridge.openChapterNotes) {
+              window.AndroidBridge.openChapterNotes(sid, cid);
+            }
+          };
+        });
+        document.querySelectorAll('[data-portal-sub-practice]').forEach(b => {
+          b.onclick = function () {
+            const sid = this.getAttribute('data-portal-sub-practice') || 'biology';
+            launchInTestsTab({ type: 'custom', subjectId: sid, chapterIds: [], mcqCount: portalTargetPlan.questionsGoal || 25, shortCount: 0, longCount: 0, durationMin: Math.max(15, portalTargetPlan.questionsGoal || 25), difficulty: 'board', practiceMode: 'instant' });
+          };
+        });
         const closeStreakBtn = document.getElementById('btnClosePortalStreak');
         if (closeStreakBtn) closeStreakBtn.onclick = function () { portalStreakModalOpen = false; renderDashboard(); };
         const streakPracticeBtn = document.getElementById('btnStreakPracticeNow');
         if (streakPracticeBtn) {
           streakPracticeBtn.onclick = function () {
             portalStreakModalOpen = false;
-            launchInTestsTab({ type: 'custom', subjectId: boardSubId || 'biology', chapterIds: [], mcqCount: targetDailyGoal, shortCount: 0, longCount: 0, durationMin: 30, difficulty: 'board', practiceMode: 'instant' });
+            portalTargetModalOpen = true;
+            renderDashboard();
           };
         }
+        const kpiTargetBtn = document.getElementById('btnPortalKpiTarget');
+        if (kpiTargetBtn) kpiTargetBtn.onclick = function () { portalTargetModalOpen = true; renderDashboard(); };
+        const closeTargetBtn = document.getElementById('btnClosePortalTarget');
+        if (closeTargetBtn) closeTargetBtn.onclick = function () { portalTargetModalOpen = false; renderDashboard(); };
+        const toggleWizBtn = document.getElementById('btnPortalToggleTargetWizard');
+        if (toggleWizBtn) toggleWizBtn.onclick = function () { portalTargetWizardOpen = !portalTargetWizardOpen; renderDashboard(); };
+        document.querySelectorAll('[data-ptw-preset]').forEach(b => {
+          b.onclick = function () {
+            const p = this.getAttribute('data-ptw-preset');
+            if (p === 'sprint') { portalTargetPlan.pacePreset = 'sprint'; portalTargetPlan.chaptersGoal = 1; portalTargetPlan.cardsGoal = 10; portalTargetPlan.questionsGoal = 15; }
+            else if (p === 'topper') { portalTargetPlan.pacePreset = 'topper'; portalTargetPlan.chaptersGoal = 2; portalTargetPlan.cardsGoal = 30; portalTargetPlan.questionsGoal = 40; }
+            else { portalTargetPlan.pacePreset = 'standard'; portalTargetPlan.chaptersGoal = 1; portalTargetPlan.cardsGoal = 20; portalTargetPlan.questionsGoal = 25; }
+            savePortalTargetPlan();
+            renderDashboard();
+          };
+        });
+        document.querySelectorAll('[data-ptw-sub]').forEach(b => { b.onclick = function () { portalTargetPlan.focusSubjectId = this.getAttribute('data-ptw-sub') || 'auto'; savePortalTargetPlan(); renderDashboard(); }; });
+        document.querySelectorAll('[data-ptw-ch]').forEach(b => { b.onclick = function () { portalTargetPlan.chaptersGoal = Number(this.getAttribute('data-ptw-ch') || 1); savePortalTargetPlan(); renderDashboard(); }; });
+        document.querySelectorAll('[data-ptw-cards]').forEach(b => { b.onclick = function () { portalTargetPlan.cardsGoal = Number(this.getAttribute('data-ptw-cards') || 10); savePortalTargetPlan(); renderDashboard(); }; });
+        document.querySelectorAll('[data-ptw-qs]').forEach(b => { b.onclick = function () { portalTargetPlan.questionsGoal = Number(this.getAttribute('data-ptw-qs') || 25); savePortalTargetPlan(); renderDashboard(); }; });
+        document.querySelectorAll('[data-ptw-layer]').forEach(b => { b.onclick = function () { portalTargetPlan.practiceLayer = Number(this.getAttribute('data-ptw-layer') || 3); savePortalTargetPlan(); renderDashboard(); }; });
+        const saveTwBtn = document.getElementById('btnPortalSaveTargetWizard');
+        if (saveTwBtn) saveTwBtn.onclick = function () { savePortalTargetPlan(); portalTargetWizardOpen = false; renderDashboard(); };
+        const applyTwModal = document.getElementById('btnPortalApplyTargetModal');
+        if (applyTwModal) applyTwModal.onclick = function () { savePortalTargetPlan(); portalTargetModalOpen = false; renderDashboard(); };
+        const launchTargetModal = document.getElementById('btnPortalTargetLaunchNow');
+        if (launchTargetModal) {
+          launchTargetModal.onclick = function () {
+            portalTargetModalOpen = false;
+            const sid = (portalTargetPlan.focusSubjectId && portalTargetPlan.focusSubjectId !== 'auto') ? portalTargetPlan.focusSubjectId : (countdownSubjectId || boardSubId || 'biology');
+            const diffMap = { 0: 'board', 1: 'easy', 2: 'moderate', 3: 'board', 4: 'hard' };
+            launchInTestsTab({ type: 'custom', subjectId: sid, chapterIds: [], mcqCount: portalTargetPlan.questionsGoal || 25, shortCount: 0, longCount: 0, durationMin: Math.max(15, portalTargetPlan.questionsGoal || 25), difficulty: diffMap[portalTargetPlan.practiceLayer] || 'board', practiceMode: 'instant' });
+          };
+        }
+        const trendStartBtn = document.getElementById('btnPortalTrendStart');
+        if (trendStartBtn) {
+          trendStartBtn.onclick = function () {
+            launchInTestsTab({ type: 'custom', subjectId: countdownSubjectId || boardSubId || 'biology', chapterIds: [], mcqCount: portalTargetPlan.questionsGoal || 25, shortCount: 0, longCount: 0, durationMin: 25, difficulty: 'board', practiceMode: 'instant' });
+          };
+        }
+        document.querySelectorAll('[data-portal-weak-fix-sub]').forEach(b => {
+          b.onclick = function () {
+            const sid = this.getAttribute('data-portal-weak-fix-sub') || 'biology';
+            const cid = Number(this.getAttribute('data-portal-weak-fix-ch') || 0);
+            launchInTestsTab({ type: 'custom', subjectId: sid, chapterIds: cid > 0 ? [cid] : [], mcqCount: 15, shortCount: 0, longCount: 0, durationMin: 18, difficulty: 'board', practiceMode: 'instant' });
+          };
+        });
         const obNameEl = document.getElementById('inputPortalObName');
         if (obNameEl) obNameEl.oninput = function () { portalOnboardingDraft.studentName = this.value.slice(0, 36); };
+        document.querySelectorAll('[data-p-ob-avatar]').forEach(b => {
+          b.onclick = function () {
+            portalOnboardingDraft.studentAvatar = this.getAttribute('data-p-ob-avatar') || 'scholar';
+            renderDashboard();
+          };
+        });
         document.querySelectorAll('[data-p-ob-med]').forEach(b => { b.onclick = function () { portalOnboardingDraft.studyMedium = this.getAttribute('data-p-ob-med') === 'en' ? 'en' : 'hi'; renderDashboard(); }; });
         document.querySelectorAll('[data-p-ob-sub]').forEach(b => {
           b.onclick = function () {
@@ -8978,16 +9549,38 @@
             renderDashboard();
           };
         });
-        document.querySelectorAll('[data-p-ob-goal]').forEach(b => {
-          b.onclick = function () {
-            portalOnboardingDraft.dailyTargetGoal = Number(this.getAttribute('data-p-ob-goal') || 25);
-            renderDashboard();
-          };
-        });
+        const syncPortalObIntensityReadout = function () {
+          const isEnOb = portalOnboardingDraft.studyMedium === 'en';
+          const qVal = Number(portalOnboardingDraft.dailyTargetGoal) || 25;
+          const cVal = Number(portalOnboardingDraft.cardsGoal) || 20;
+          const chVal = Number(portalOnboardingDraft.chaptersGoal) || 1;
+          const elQ = document.getElementById('pObValQuestions');
+          const elC = document.getElementById('pObValCards');
+          const elCh = document.getElementById('pObValChapters');
+          const elTier = document.getElementById('pObTierLabel');
+          const elEst = document.getElementById('pObEstTime');
+          if (elQ) elQ.textContent = `${qVal} ${isEnOb ? 'Qs/day' : 'प्रश्न/दिन'}`;
+          if (elC) elC.textContent = `${cVal} ${isEnOb ? 'cards/day' : 'कार्ड/दिन'}`;
+          if (elCh) elCh.textContent = `${chVal} ${isEnOb ? 'ch/day' : 'अध्याय/दिन'}`;
+          const est = Math.round(qVal * 1.1 + cVal * 0.5 + chVal * 20);
+          if (elTier) {
+            elTier.textContent = qVal >= 45 ? (isEnOb ? '🏆 Rank-1 Sprint' : '🏆 रैंक-1 स्प्रिंट')
+              : qVal >= 30 ? (isEnOb ? '🔥 Topper 90%+' : '🔥 टॉपर 90%+')
+              : qVal >= 20 ? (isEnOb ? '🎯 Board 85%+' : '🎯 बोर्ड 85%+')
+              : (isEnOb ? '🌱 Steady Starter' : '🌱 नियमित शुरुआत');
+          }
+          if (elEst) elEst.textContent = `⏱ ~${est} ${isEnOb ? 'min / day' : 'मिनट / दिन'}`;
+        };
+        const slQ = document.getElementById('sliderPortalObQuestions');
+        if (slQ) slQ.oninput = function () { portalOnboardingDraft.dailyTargetGoal = Number(this.value) || 25; syncPortalObIntensityReadout(); };
+        const slC = document.getElementById('sliderPortalObCards');
+        if (slC) slC.oninput = function () { portalOnboardingDraft.cardsGoal = Number(this.value) || 20; syncPortalObIntensityReadout(); };
+        const slCh = document.getElementById('sliderPortalObChapters');
+        if (slCh) slCh.oninput = function () { portalOnboardingDraft.chaptersGoal = Number(this.value) || 1; syncPortalObIntensityReadout(); };
         const obPrev = document.getElementById('btnPortalObPrev');
-        if (obPrev) obPrev.onclick = function () { if (portalOnboardingStep > 1) { portalOnboardingStep--; renderDashboard(); } };
+        if (obPrev) obPrev.onclick = function () { if (portalOnboardingStep > 1) { portalOnboardingStepDir = 'prev'; portalOnboardingStep--; renderDashboard(); } };
         const obNext = document.getElementById('btnPortalObNext');
-        if (obNext) obNext.onclick = function () { if (portalOnboardingStep < 4) { portalOnboardingStep++; renderDashboard(); } };
+        if (obNext) obNext.onclick = function () { if (portalOnboardingStep < 4) { portalOnboardingStepDir = 'next'; portalOnboardingStep++; renderDashboard(); } };
         const obSkip = document.getElementById('btnPortalObSkip');
         if (obSkip) {
           obSkip.onclick = function () {
@@ -9001,10 +9594,17 @@
         if (obFinish) {
           obFinish.onclick = function () {
             portalOnboardingOpen = false;
+            portalStudentAvatar = portalOnboardingDraft.studentAvatar || 'scholar';
             targetDailyGoal = portalOnboardingDraft.dailyTargetGoal || 25;
+            portalTargetPlan.questionsGoal = targetDailyGoal;
+            portalTargetPlan.cardsGoal = portalOnboardingDraft.cardsGoal || 20;
+            portalTargetPlan.chaptersGoal = portalOnboardingDraft.chaptersGoal || 1;
+            portalTargetPlan.pacePreset = targetDailyGoal >= 35 ? 'topper' : targetDailyGoal <= 15 ? 'sprint' : 'standard';
+            savePortalTargetPlan();
             try {
               localStorage.setItem(PORTAL_OB_KEY, '1');
               localStorage.setItem('bseb_daily_target_goal_v1', String(targetDailyGoal));
+              localStorage.setItem('bseb_student_avatar_v1', portalStudentAvatar);
             } catch (_e) {}
             if (window.AndroidBridge && window.AndroidBridge.applyOnboardingWizardJson) {
               window.AndroidBridge.applyOnboardingWizardJson(JSON.stringify(portalOnboardingDraft));
@@ -9044,15 +9644,16 @@
         if (btnD3) {
           btnD3.onclick = function () {
             const sid = this.getAttribute('data-dt-sub') || 'biology';
+            const diffMap = { 0: 'board', 1: 'easy', 2: 'moderate', 3: 'board', 4: 'hard' };
             launchInTestsTab({
               type: 'custom',
               subjectId: sid,
               chapterIds: [],
-              mcqCount: 15,
-              shortCount: 4,
-              longCount: 1,
-              durationMin: 30,
-              difficulty: 'board',
+              mcqCount: portalTargetPlan.questionsGoal || 25,
+              shortCount: 0,
+              longCount: 0,
+              durationMin: Math.max(15, portalTargetPlan.questionsGoal || 25),
+              difficulty: diffMap[portalTargetPlan.practiceLayer] || 'board',
               practiceMode: 'instant'
             });
           };

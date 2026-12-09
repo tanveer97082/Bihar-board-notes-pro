@@ -118,6 +118,7 @@ object AppPreferences {
     private const val KEY_TTS_SPEECH_RATE = "tts_speech_rate"
     private const val KEY_CUSTOM_FLASHCARDS_JSON = "custom_snap_flashcards_v1"
     private const val KEY_STUDENT_NAME = "student_profile_name"
+    private const val KEY_STUDENT_AVATAR = "student_profile_avatar"
     private const val KEY_DAILY_TARGET_GOAL = "daily_target_goal_q"
     private const val KEY_ONBOARDING_DONE = "bseb_onboarding_done"
     private val CORE_SUBJECT_IDS = setOf("biology", "physics", "chemistry", "mathematics", "hindi", "english", "urdu")
@@ -933,5 +934,14 @@ object AppPreferences {
 
     fun setOnboardingDone(context: Context, done: Boolean) {
         prefs(context).edit().putBoolean(KEY_ONBOARDING_DONE, done).apply()
+    }
+
+    fun getStudentAvatar(context: Context): String {
+        return prefs(context).getString(KEY_STUDENT_AVATAR, "scholar") ?: "scholar"
+    }
+
+    fun setStudentAvatar(context: Context, avatarId: String) {
+        val clean = avatarId.trim().ifBlank { "scholar" }.take(24)
+        prefs(context).edit().putString(KEY_STUDENT_AVATAR, clean).apply()
     }
 }

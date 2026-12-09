@@ -92,6 +92,26 @@
             android:visibility="gone" />
 
         <com.google.android.material.button.MaterialButton
+            android:id="@+id/btnTopBarTarget"
+            style="@style/Widget.Material3.Button.OutlinedButton"
+            android:layout_width="wrap_content"
+            android:layout_height="30dp"
+            android:layout_marginEnd="6dp"
+            android:insetTop="0dp"
+            android:insetBottom="0dp"
+            android:minWidth="0dp"
+            android:paddingStart="9dp"
+            android:paddingEnd="9dp"
+            android:text="🎯 0/3"
+            android:textColor="@color/pure_white"
+            android:textSize="11.5sp"
+            android:textStyle="bold"
+            app:backgroundTint="#28FFFFFF"
+            app:cornerRadius="999dp"
+            app:strokeColor="#66FFFFFF"
+            app:strokeWidth="1dp" />
+
+        <com.google.android.material.button.MaterialButton
             android:id="@+id/btnTopBarStreak"
             style="@style/Widget.Material3.Button.OutlinedButton"
             android:layout_width="wrap_content"

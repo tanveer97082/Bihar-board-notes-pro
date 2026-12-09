@@ -1040,6 +1040,17 @@ class MainActivity : AppCompatActivity() {
         setSafeClickListener(binding.btnToggleFloatingAi, "Toggle Floating AI Explainer") {
             handleToggleFloatingAiTutor("")
         }
+        setSafeClickListener(binding.btnTopBarTarget, "Open Daily Target Setup") {
+            if (binding.bottomNav.selectedItemId != R.id.nav_dashboard) {
+                binding.bottomNav.selectedItemId = R.id.nav_dashboard
+            }
+            if (dashboardWebViewReady) {
+                binding.dashboardWebView.evaluateJavascript(
+                    "if (window.openTargetSetupModal) window.openTargetSetupModal();",
+                    null
+                )
+            }
+        }
         setSafeClickListener(binding.btnTopBarStreak, "Open Study Streak Breakdown") {
             if (binding.bottomNav.selectedItemId != R.id.nav_dashboard) {
                 binding.bottomNav.selectedItemId = R.id.nav_dashboard
@@ -1055,6 +1066,7 @@ class MainActivity : AppCompatActivity() {
             openSettingsScreen()
         }
         refreshTopBarStreakBadge()
+        refreshTopBarTargetBadge(0, 3)
         val installBannerClick: () -> Unit = {
             val ready = GitHubUpdater.getDownloadedReadyApk(this)
             if (ready != null) {
@@ -1076,6 +1088,12 @@ class MainActivity : AppCompatActivity() {
             1
         }
         binding.btnTopBarStreak.text = "🔥 ${streak}d"
+    }
+
+    private fun refreshTopBarTargetBadge(done: Int, total: Int) {
+        val safeTotal = total.coerceAtLeast(1)
+        val safeDone = done.coerceIn(0, safeTotal)
+        binding.btnTopBarTarget.text = if (safeDone >= safeTotal) "🎯 ✓" else "🎯 ${safeDone}/${safeTotal}"
     }
 
     private fun shareInstalledApkFromMain() {
@@ -4407,11 +4425,30 @@ class MainActivity : AppCompatActivity() {
         }
 
         @JavascriptInterface
+        fun updateTopBarTargetBadge(done: Int, total: Int) {
+            runOnUiThread {
+                if (!isFinishing && !isDestroyed) {
+                    refreshTopBarTargetBadge(done, total)
+                }
+            }
+        }
+
+        @JavascriptInterface
+        fun getStudentAvatar(): String = AppPreferences.getStudentAvatar(this@MainActivity)
+
+        @JavascriptInterface
+        fun setStudentAvatar(avatarId: String?) {
+            AppPreferences.setStudentAvatar(this@MainActivity, avatarId ?: "scholar")
+        }
+
+        @JavascriptInterface
         fun applyOnboardingWizardJson(payloadJson: String?) {
             try {
                 val obj = JSONObject(payloadJson ?: "{}")
                 val name = obj.optString("studentName", "").trim().take(36)
                 if (name.isNotBlank()) AppPreferences.setStudentName(this@MainActivity, name)
+                val avatar = obj.optString("studentAvatar", "").trim().take(24)
+                if (avatar.isNotBlank()) AppPreferences.setStudentAvatar(this@MainActivity, avatar)
                 val med = obj.optString("studyMedium", "hi")
                 val medEnum = StudyMedium.fromPref(med)
                 AppPreferences.setStudyMedium(this@MainActivity, medEnum)
