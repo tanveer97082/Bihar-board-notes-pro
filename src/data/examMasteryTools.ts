@@ -820,12 +820,13 @@ export function buildInteractiveDiagramSvg(
   }
 
   try {
+    const safeSvgRaw = svgRaw.replace(/&(?!amp;|lt;|gt;|quot;|apos;|#\d+;|#x[0-9a-fA-F]+;)/g, '&amp;');
     const parser = new DOMParser();
-    const doc = parser.parseFromString(svgRaw, 'image/svg+xml');
+    const doc = parser.parseFromString(safeSvgRaw, 'image/svg+xml');
     const svgEl = doc.querySelector('svg');
-    if (!svgEl) return { maskedSvg: svgRaw, labels };
+    if (!svgEl || doc.querySelector('parsererror')) return { maskedSvg: svgRaw, labels };
 
-    svgEl.setAttribute('style', 'width:100%;height:auto;max-height:360px;display:block;pointer-events:auto;user-select:none;');
+    svgEl.setAttribute('style', 'width:100%;height:auto;max-height:360px;display:block;pointer-events:auto;user-select:none;position:relative;z-index:5;');
     const textNodes = Array.from(svgEl.querySelectorAll('text'));
     let pinNum = 0;
 
@@ -858,22 +859,35 @@ export function buildInteractiveDiagramSvg(
         `diag-pin-group${isActive ? ' is-selected is-active' : ''}${isMatched || quizRes === 'correct' ? ' is-matched is-correct' : ''}${isWrong || quizRes === 'wrong' ? ' is-wrong is-wrong-shake' : ''}${isQuizTarget ? ' is-target' : ''}`,
       );
       g.setAttribute('data-diagram-pin', String(currentPin));
+      g.setAttribute('role', 'button');
+      g.setAttribute('tabindex', '0');
+      g.setAttribute('aria-label', `Pin ${currentPin}`);
       if (opts.diagId) g.setAttribute('data-diag-id', opts.diagId);
       g.setAttribute('style', 'cursor:pointer;pointer-events:all;');
 
-      // Large transparent hit area for reliable finger taps on mobile
-      const hit = doc.createElementNS(svgNS, 'circle');
-      hit.setAttribute('cx', String(pinX));
-      hit.setAttribute('cy', String(pinY));
-      hit.setAttribute('r', '22');
-      hit.setAttribute('fill', 'transparent');
-      hit.setAttribute('pointer-events', 'all');
-      g.appendChild(hit);
+      const attachPinMeta = (el: Element) => {
+        el.setAttribute('data-diagram-pin', String(currentPin));
+        if (opts.diagId) el.setAttribute('data-diag-id', opts.diagId);
+      };
+
+      const appendHitArea = (cx: number, cy: number, r = 24) => {
+        const hit = doc.createElementNS(svgNS, 'circle');
+        hit.setAttribute('class', 'diag-hit-area');
+        hit.setAttribute('cx', String(cx));
+        hit.setAttribute('cy', String(cy));
+        hit.setAttribute('r', String(r));
+        hit.setAttribute('fill', 'transparent');
+        hit.setAttribute('stroke', 'none');
+        hit.setAttribute('pointer-events', 'all');
+        hit.setAttribute('style', 'cursor:pointer;pointer-events:all;');
+        attachPinMeta(hit);
+        g.appendChild(hit);
+      };
 
       if (opts.mode === 'explore') {
-        // Explore mode: keep label crisp + clickable numbered badge; highlight selected part in Indigo/Blue
         const badgeX = anchor === 'end' ? xAttr + 14 : Math.max(16, xAttr - 14);
         const badgeY = pinY;
+        appendHitArea(badgeX, badgeY, 22);
 
         if (isActive) {
           const halo = doc.createElementNS(svgNS, 'circle');
@@ -884,16 +898,20 @@ export function buildInteractiveDiagramSvg(
           halo.setAttribute('stroke', '#3b82f6');
           halo.setAttribute('stroke-width', '2');
           halo.setAttribute('class', 'diag-pulse-ring');
+          halo.setAttribute('pointer-events', 'none');
           g.appendChild(halo);
         }
 
         const circle = doc.createElementNS(svgNS, 'circle');
+        circle.setAttribute('class', 'diag-pin-circle');
         circle.setAttribute('cx', String(badgeX));
         circle.setAttribute('cy', String(badgeY));
-        circle.setAttribute('r', '10.5');
+        circle.setAttribute('r', '11');
         circle.setAttribute('fill', isActive ? '#3b82f6' : '#0f4c5c');
         circle.setAttribute('stroke', '#ffffff');
         circle.setAttribute('stroke-width', '1.8');
+        circle.setAttribute('pointer-events', 'all');
+        attachPinMeta(circle);
         g.appendChild(circle);
 
         const numTxt = doc.createElementNS(svgNS, 'text');
@@ -911,6 +929,7 @@ export function buildInteractiveDiagramSvg(
         lblClone.setAttribute('fill', isActive ? '#1d4ed8' : node.getAttribute('fill') || '#0f172a');
         lblClone.setAttribute('font-weight', isActive ? '800' : '600');
         lblClone.setAttribute('style', 'cursor:pointer;pointer-events:all;');
+        attachPinMeta(lblClone);
         if (isActive) {
           lblClone.setAttribute('text-decoration', 'underline');
         }
@@ -920,15 +939,18 @@ export function buildInteractiveDiagramSvg(
         if (isMatched) {
           const badgeX = Math.max(15, xAttr - 13);
           const halo = doc.createElementNS(svgNS, 'circle');
+          halo.setAttribute('class', 'diag-matched-halo');
           halo.setAttribute('cx', String(badgeX));
           halo.setAttribute('cy', String(pinY));
           halo.setAttribute('r', '13.5');
           halo.setAttribute('fill', 'rgba(16,185,129,0.22)');
           halo.setAttribute('stroke', '#059669');
           halo.setAttribute('stroke-width', '1.5');
+          halo.setAttribute('pointer-events', 'none');
           g.appendChild(halo);
 
           const badge = doc.createElementNS(svgNS, 'circle');
+          badge.setAttribute('class', 'diag-pin-circle is-matched');
           badge.setAttribute('cx', String(badgeX));
           badge.setAttribute('cy', String(pinY));
           badge.setAttribute('r', '10.5');
@@ -944,6 +966,7 @@ export function buildInteractiveDiagramSvg(
           chk.setAttribute('font-size', '10.5');
           chk.setAttribute('font-weight', '900');
           chk.setAttribute('fill', '#ffffff');
+          chk.setAttribute('pointer-events', 'none');
           chk.textContent = '✓';
           g.appendChild(chk);
 
@@ -952,25 +975,31 @@ export function buildInteractiveDiagramSvg(
           lblClone.setAttribute('font-weight', '800');
           g.appendChild(lblClone);
         } else {
+          appendHitArea(pinX, pinY, 25);
+
           if (isActive || isWrong) {
             const ring = doc.createElementNS(svgNS, 'circle');
             ring.setAttribute('cx', String(pinX));
             ring.setAttribute('cy', String(pinY));
-            ring.setAttribute('r', '18.5');
+            ring.setAttribute('r', '19');
             ring.setAttribute('fill', isWrong ? 'rgba(239,68,68,0.26)' : 'rgba(59,130,246,0.24)');
             ring.setAttribute('stroke', isWrong ? '#ef4444' : '#3b82f6');
             ring.setAttribute('stroke-width', '2.4');
             ring.setAttribute('class', 'diag-pulse-ring');
+            ring.setAttribute('pointer-events', 'none');
             g.appendChild(ring);
           }
 
           const circle = doc.createElementNS(svgNS, 'circle');
+          circle.setAttribute('class', 'diag-pin-circle');
           circle.setAttribute('cx', String(pinX));
           circle.setAttribute('cy', String(pinY));
-          circle.setAttribute('r', '13.5');
+          circle.setAttribute('r', '14');
           circle.setAttribute('fill', isWrong ? '#ef4444' : isActive ? '#3b82f6' : '#0f4c5c');
           circle.setAttribute('stroke', '#ffffff');
           circle.setAttribute('stroke-width', '2.2');
+          circle.setAttribute('pointer-events', 'all');
+          attachPinMeta(circle);
           g.appendChild(circle);
 
           const numTxt = doc.createElementNS(svgNS, 'text');
@@ -990,6 +1019,7 @@ export function buildInteractiveDiagramSvg(
         if (quizRes === 'correct' || quizRes === 'wrong') {
           const isOk = quizRes === 'correct';
           const badge = doc.createElementNS(svgNS, 'circle');
+          badge.setAttribute('class', 'diag-pin-circle');
           badge.setAttribute('cx', String(Math.max(15, xAttr - 13)));
           badge.setAttribute('cy', String(pinY));
           badge.setAttribute('r', '10');
@@ -1005,6 +1035,7 @@ export function buildInteractiveDiagramSvg(
           mark.setAttribute('font-size', '10');
           mark.setAttribute('font-weight', '900');
           mark.setAttribute('fill', '#ffffff');
+          mark.setAttribute('pointer-events', 'none');
           mark.textContent = isOk ? '✓' : '✕';
           g.appendChild(mark);
 
@@ -1013,6 +1044,7 @@ export function buildInteractiveDiagramSvg(
           lblClone.setAttribute('font-weight', '800');
           g.appendChild(lblClone);
         } else {
+          appendHitArea(pinX, pinY, 22);
           if (isQuizTarget) {
             const pulse = doc.createElementNS(svgNS, 'circle');
             pulse.setAttribute('cx', String(pinX));
@@ -1022,16 +1054,19 @@ export function buildInteractiveDiagramSvg(
             pulse.setAttribute('stroke', '#f59e0b');
             pulse.setAttribute('stroke-width', '2.5');
             pulse.setAttribute('class', 'diag-pulse-ring');
+            pulse.setAttribute('pointer-events', 'none');
             g.appendChild(pulse);
           }
 
           const circle = doc.createElementNS(svgNS, 'circle');
+          circle.setAttribute('class', 'diag-pin-circle');
           circle.setAttribute('cx', String(pinX));
           circle.setAttribute('cy', String(pinY));
           circle.setAttribute('r', isQuizTarget ? '14.5' : '11.5');
           circle.setAttribute('fill', isQuizTarget ? '#f59e0b' : '#64748b');
           circle.setAttribute('stroke', '#ffffff');
           circle.setAttribute('stroke-width', '2.2');
+          attachPinMeta(circle);
           g.appendChild(circle);
 
           const numTxt = doc.createElementNS(svgNS, 'text');

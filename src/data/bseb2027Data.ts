@@ -325,10 +325,10 @@ export function autoGradeSubjectiveAnswer(
   const lengthBonus = cleanAns.length >= safeMax * 26 ? 0.06 : 0;
 
   const combined = Math.min(1, pointRatio * 0.58 + kwRatio * 0.28 + eqBonus + diagExBonus + defBonus + lengthBonus);
-  // Step-wise integer marks (0..2 for 2M, 0..5 for 5M)
-  const rawScore = Math.round(combined * safeMax);
-  const minFloor = cleanAns.length >= 22 && (matchedPoints >= 1 || matchedKeywords >= 2) ? 1 : 0;
-  const score = Math.max(minFloor, Math.min(safeMax, rawScore));
+  // Fair step-wise half-mark precision (e.g. 0.5, 1, 1.5, 2 for 2M; 0.5..5 for 5M)
+  const rawHalfScore = Math.round(combined * safeMax * 2) / 2;
+  const minFloor = cleanAns.length >= 20 && (matchedPoints >= 1 || matchedKeywords >= 2) ? 0.5 : 0;
+  const score = Math.max(minFloor, Math.min(safeMax, rawHalfScore));
   const percentage = Math.round((score / safeMax) * 100);
 
   return {
@@ -345,8 +345,8 @@ export function autoGradeSubjectiveAnswer(
       equationsUnits: hasEquationsUnits,
       diagramsExamples: hasDiagramsExamples,
     },
-    feedback: `${matchedPoints}/${pts.length} NCERT points matched (${Math.round(kwRatio * 100)}% terms)${
-      missedPoints.length > 0 ? ` · ${missedPoints.length} missed` : ' · Full NCERT rubric covered!'
+    feedback: `${matchedPoints}/${pts.length} NCERT points matched (${Math.round(kwRatio * 100)}% concepts)${
+      missedPoints.length > 0 ? ` · ${missedPoints.length} point(s) missed` : ' · Full NCERT rubric covered!'
     }`,
   };
 }

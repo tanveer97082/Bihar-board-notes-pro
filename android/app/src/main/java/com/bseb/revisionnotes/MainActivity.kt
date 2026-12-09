@@ -22,11 +22,17 @@ import android.graphics.RectF
 import android.graphics.Typeface
 import android.graphics.drawable.ColorDrawable
 import android.graphics.drawable.GradientDrawable
+import android.app.ActivityManager
+import android.net.ConnectivityManager
+import android.net.NetworkCapabilities
 import android.net.Uri
 import android.os.Build
 import android.os.Bundle
 import android.os.Environment
 import android.provider.Settings
+import android.speech.RecognitionListener
+import android.speech.RecognizerIntent
+import android.speech.SpeechRecognizer
 import android.text.Editable
 import android.text.TextWatcher
 import android.util.Base64
@@ -63,6 +69,7 @@ import androidx.core.app.NotificationCompat
 import androidx.core.app.NotificationManagerCompat
 import androidx.core.content.ContextCompat
 import androidx.core.content.FileProvider
+import androidx.core.view.WindowInsetsCompat
 import androidx.core.view.WindowInsetsControllerCompat
 import androidx.lifecycle.lifecycleScope
 import androidx.webkit.WebSettingsCompat
@@ -139,6 +146,19 @@ class MainActivity : AppCompatActivity() {
     private val downloadingEbookIds = HashSet<String>()
     private var ebookDownloadReceiverRegistered: Boolean = false
     private var isFullScreenReading: Boolean = false
+    private var isExamModeActive: Boolean = false
+    private var isExamLockActive: Boolean = false
+    private var dndModifiedForExam: Boolean = false
+    private var previousDndFilter: Int = NotificationManager.INTERRUPTION_FILTER_ALL
+    private var suppressExamFocusViolationForPicker: Boolean = false
+    private var floatingAiPausedForExam: Boolean = false
+    private var speechRecognizer: SpeechRecognizer? = null
+    private var activeVoiceCallbackId: String = ""
+    private var pendingVoiceCallbackId: String = ""
+    private var pendingVoiceLangCode: String = "hi-IN"
+    private var isVoiceListening: Boolean = false
+    private var pendingOpenTestHistoryHub: Boolean = false
+    private var cachedCompletedTestsCount: Int = 0
 
     private val ebookDownloadReceiver = object : BroadcastReceiver() {
         override fun onReceive(context: Context?, intent: Intent?) {
@@ -274,6 +294,22 @@ class MainActivity : AppCompatActivity() {
                 Toast.LENGTH_SHORT
             ).show()
             ocrGalleryPickerLauncher.launch("image/*")
+        }
+    }
+
+    private val audioPermissionLauncher = registerForActivityResult(
+        ActivityResultContracts.RequestPermission()
+    ) { granted: Boolean ->
+        val cbId = pendingVoiceCallbackId
+        val lang = pendingVoiceLangCode
+        pendingVoiceCallbackId = ""
+        if (granted && cbId.isNotBlank()) {
+            launchNativeSpeechRecognizer(cbId, lang)
+        } else if (cbId.isNotBlank()) {
+            broadcastJsEvent(
+                "if (window.onNativeVoiceDictationState) window.onNativeVoiceDictationState(${JSONObject.quote(cbId)}, 'error', 'Microphone permission denied');"
+            )
+            Toast.makeText(this, "Microphone permission is required for voice dictation.", Toast.LENGTH_SHORT).show()
         }
     }
 
@@ -422,13 +458,31 @@ class MainActivity : AppCompatActivity() {
             runCatching { unregisterReceiver(ebookDownloadReceiver) }
             ebookDownloadReceiverRegistered = false
         }
+        stopNativeVoiceDictation(notifyJs = false)
+        exitNativeExamLockMode()
         OfflineTtsManager.stop()
         tempPrintWebView = null
         super.onDestroy()
     }
 
+    override fun onPause() {
+        super.onPause()
+        if (isExamModeActive && !suppressExamFocusViolationForPicker && !isChangingConfigurations) {
+            broadcastJsEvent(
+                "if (typeof window.onNativeExamFocusLost === 'function') window.onNativeExamFocusLost('app_switched');"
+            )
+        }
+    }
+
     override fun onResume() {
         super.onResume()
+        suppressExamFocusViolationForPicker = false
+        if (isExamLockActive) {
+            applyImmersiveExamSystemBars(true)
+        }
+        broadcastJsEvent(
+            "if (typeof window.onNativeExamEnvStatus === 'function') window.onNativeExamEnvStatus(${JSONObject.quote(buildExamEnvironmentStatusJson())});"
+        )
         val savedMedium = AppPreferences.getStudyMedium(this)
         val savedLangSubject = AppPreferences.getActiveLanguageSubject(this)
         val savedHandwritten = AppPreferences.isHandwrittenFontEnabled(this)
@@ -951,6 +1005,13 @@ class MainActivity : AppCompatActivity() {
                     pendingTestLaunchPayload = null
                     dispatchTestLaunchJs(pending)
                 }
+                if (pendingOpenTestHistoryHub) {
+                    pendingOpenTestHistoryHub = false
+                    view?.evaluateJavascript(
+                        "if (typeof window.openTestHistoryHub === 'function') window.openTestHistoryHub();",
+                        null
+                    )
+                }
             }
 
             override fun onReceivedError(
@@ -1283,7 +1344,7 @@ class MainActivity : AppCompatActivity() {
     }
 
     private fun updateTopBarVisibility() {
-        val showTopBar = activeTabId == R.id.nav_dashboard && !isFullScreenReading
+        val showTopBar = activeTabId == R.id.nav_dashboard && !isFullScreenReading && !isExamModeActive
         binding.topAppBar.visibility = if (showTopBar) View.VISIBLE else View.GONE
         val topPad = if (showTopBar || isFullScreenReading) 0 else lastStatusBarTopInset
         binding.tabContentContainer.setPadding(0, topPad, 0, 0)
@@ -1294,10 +1355,298 @@ class MainActivity : AppCompatActivity() {
         }
     }
 
+    private fun applyImmersiveExamSystemBars(hide: Boolean) {
+        val controller = WindowInsetsControllerCompat(window, window.decorView)
+        if (hide) {
+            controller.systemBarsBehavior = WindowInsetsControllerCompat.BEHAVIOR_SHOW_TRANSIENT_BARS_BY_SWIPE
+            controller.hide(WindowInsetsCompat.Type.systemBars())
+        } else {
+            controller.show(WindowInsetsCompat.Type.systemBars())
+        }
+    }
+
+    private fun buildExamEnvironmentStatusJson(): String {
+        var isOnline = false
+        var networkType = "none"
+        runCatching {
+            val cm = getSystemService(Context.CONNECTIVITY_SERVICE) as? ConnectivityManager
+            if (cm != null) {
+                if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M) {
+                    val net = cm.activeNetwork
+                    val caps = if (net != null) cm.getNetworkCapabilities(net) else null
+                    if (caps != null && caps.hasCapability(NetworkCapabilities.NET_CAPABILITY_INTERNET)) {
+                        isOnline = true
+                        networkType = when {
+                            caps.hasTransport(NetworkCapabilities.TRANSPORT_WIFI) -> "wifi"
+                            caps.hasTransport(NetworkCapabilities.TRANSPORT_CELLULAR) -> "cellular"
+                            else -> "other"
+                        }
+                    }
+                } else {
+                    @Suppress("DEPRECATION")
+                    val info = cm.activeNetworkInfo
+                    if (info != null && info.isConnected) {
+                        isOnline = true
+                        networkType = info.typeName.orEmpty().lowercase(Locale.ROOT)
+                    }
+                }
+            }
+        }
+        val dndGranted = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M) {
+            runCatching {
+                val nm = getSystemService(Context.NOTIFICATION_SERVICE) as? NotificationManager
+                nm?.isNotificationPolicyAccessGranted == true
+            }.getOrDefault(false)
+        } else {
+            true
+        }
+        val dndActive = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M) {
+            runCatching {
+                val nm = getSystemService(Context.NOTIFICATION_SERVICE) as? NotificationManager
+                val f = nm?.currentInterruptionFilter ?: NotificationManager.INTERRUPTION_FILTER_ALL
+                f != NotificationManager.INTERRUPTION_FILTER_ALL && f != NotificationManager.INTERRUPTION_FILTER_UNKNOWN
+            }.getOrDefault(false)
+        } else {
+            false
+        }
+        val screenPinned = runCatching {
+            val am = getSystemService(Context.ACTIVITY_SERVICE) as? ActivityManager
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M) {
+                am?.lockTaskModeState != ActivityManager.LOCK_TASK_MODE_NONE
+            } else {
+                @Suppress("DEPRECATION")
+                am?.isInLockTaskMode == true
+            }
+        }.getOrDefault(false)
+        return JSONObject().apply {
+            put("isOnline", isOnline)
+            put("networkType", networkType)
+            put("dndGranted", dndGranted)
+            put("dndActive", dndActive)
+            put("screenPinned", screenPinned)
+            put("fullscreenActive", isExamLockActive)
+            put("isLocked", isExamLockActive)
+            put("isNativeAndroid", true)
+        }.toString()
+    }
+
+    private fun enterNativeExamLockMode(enableScreenPinning: Boolean, enableDnd: Boolean) {
+        isExamLockActive = true
+        applyExamModeUi(true)
+        applyImmersiveExamSystemBars(true)
+        if (enableDnd && Build.VERSION.SDK_INT >= Build.VERSION_CODES.M) {
+            runCatching {
+                val nm = getSystemService(Context.NOTIFICATION_SERVICE) as? NotificationManager
+                if (nm != null && nm.isNotificationPolicyAccessGranted) {
+                    if (!dndModifiedForExam) {
+                        previousDndFilter = nm.currentInterruptionFilter
+                    }
+                    nm.setInterruptionFilter(NotificationManager.INTERRUPTION_FILTER_ALARMS)
+                    dndModifiedForExam = true
+                }
+            }
+        }
+        if (enableScreenPinning) {
+            runCatching {
+                val am = getSystemService(Context.ACTIVITY_SERVICE) as? ActivityManager
+                val alreadyPinned = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M) {
+                    am?.lockTaskModeState != ActivityManager.LOCK_TASK_MODE_NONE
+                } else {
+                    @Suppress("DEPRECATION")
+                    am?.isInLockTaskMode == true
+                }
+                if (!alreadyPinned) {
+                    startLockTask()
+                }
+            }
+        }
+        broadcastJsEvent(
+            "if (typeof window.onNativeExamEnvStatus === 'function') window.onNativeExamEnvStatus(${JSONObject.quote(buildExamEnvironmentStatusJson())});"
+        )
+    }
+
+    private fun exitNativeExamLockMode() {
+        val wasLocked = isExamLockActive
+        isExamLockActive = false
+        applyImmersiveExamSystemBars(false)
+        runCatching {
+            val am = getSystemService(Context.ACTIVITY_SERVICE) as? ActivityManager
+            val isPinned = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M) {
+                am?.lockTaskModeState != ActivityManager.LOCK_TASK_MODE_NONE
+            } else {
+                @Suppress("DEPRECATION")
+                am?.isInLockTaskMode == true
+            }
+            if (isPinned) {
+                stopLockTask()
+            }
+        }
+        if (dndModifiedForExam && Build.VERSION.SDK_INT >= Build.VERSION_CODES.M) {
+            runCatching {
+                val nm = getSystemService(Context.NOTIFICATION_SERVICE) as? NotificationManager
+                if (nm != null && nm.isNotificationPolicyAccessGranted) {
+                    nm.setInterruptionFilter(previousDndFilter)
+                }
+            }
+            dndModifiedForExam = false
+        }
+        if (wasLocked) {
+            applyExamModeUi(false)
+        }
+        broadcastJsEvent(
+            "if (typeof window.onNativeExamEnvStatus === 'function') window.onNativeExamEnvStatus(${JSONObject.quote(buildExamEnvironmentStatusJson())});"
+        )
+    }
+
+    private fun applyExamModeUi(active: Boolean) {
+        isExamModeActive = active
+        updateTopBarVisibility()
+        binding.bottomNav.visibility = if (active || isFullScreenReading) View.GONE else View.VISIBLE
+        if (active) {
+            window.addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON)
+            applyImmersiveExamSystemBars(true)
+            if (FloatingAiTutorService.isRunning) {
+                floatingAiPausedForExam = true
+                FloatingAiTutorService.stop(this)
+            }
+            inAppTutorDialog?.dismiss()
+        } else {
+            stopNativeVoiceDictation(notifyJs = false)
+            if (isExamLockActive) {
+                exitNativeExamLockMode()
+            } else {
+                applyImmersiveExamSystemBars(false)
+            }
+            updateKeepScreenAwake()
+            if (floatingAiPausedForExam) {
+                floatingAiPausedForExam = false
+                if (AppPreferences.isFloatingAiBubbleEnabled(this) &&
+                    (Build.VERSION.SDK_INT < Build.VERSION_CODES.M || Settings.canDrawOverlays(this))
+                ) {
+                    FloatingAiTutorService.start(this, "")
+                }
+            }
+        }
+    }
+
+    private fun startNativeVoiceDictation(callbackId: String, langCode: String) {
+        val safeLang = langCode.trim().ifBlank { "hi-IN" }
+        if (!SpeechRecognizer.isRecognitionAvailable(this)) {
+            broadcastJsEvent(
+                "if (window.onNativeVoiceDictationState) window.onNativeVoiceDictationState(${JSONObject.quote(callbackId)}, 'error', 'Speech recognition not available on this device');"
+            )
+            return
+        }
+        val granted = ContextCompat.checkSelfPermission(this, Manifest.permission.RECORD_AUDIO) == PackageManager.PERMISSION_GRANTED
+        if (!granted) {
+            pendingVoiceCallbackId = callbackId
+            pendingVoiceLangCode = safeLang
+            audioPermissionLauncher.launch(Manifest.permission.RECORD_AUDIO)
+            return
+        }
+        launchNativeSpeechRecognizer(callbackId, safeLang)
+    }
+
+    private fun launchNativeSpeechRecognizer(callbackId: String, langCode: String) {
+        stopNativeVoiceDictation(notifyJs = false)
+        activeVoiceCallbackId = callbackId
+        isVoiceListening = true
+        try {
+            val recognizer = SpeechRecognizer.createSpeechRecognizer(this)
+            speechRecognizer = recognizer
+            recognizer.setRecognitionListener(object : RecognitionListener {
+                override fun onReadyForSpeech(params: Bundle?) {
+                    broadcastJsEvent(
+                        "if (window.onNativeVoiceDictationState) window.onNativeVoiceDictationState(${JSONObject.quote(callbackId)}, 'listening', '');"
+                    )
+                }
+
+                override fun onBeginningOfSpeech() {}
+                override fun onRmsChanged(rmsdB: Float) {}
+                override fun onBufferReceived(buffer: ByteArray?) {}
+                override fun onEndOfSpeech() {}
+
+                override fun onError(error: Int) {
+                    val msg = when (error) {
+                        SpeechRecognizer.ERROR_AUDIO -> "Audio recording error"
+                        SpeechRecognizer.ERROR_NO_MATCH -> "No speech recognized — try speaking clearly"
+                        SpeechRecognizer.ERROR_SPEECH_TIMEOUT -> "No speech heard"
+                        SpeechRecognizer.ERROR_INSUFFICIENT_PERMISSIONS -> "Microphone permission required"
+                        SpeechRecognizer.ERROR_NETWORK, SpeechRecognizer.ERROR_NETWORK_TIMEOUT -> "Voice engine needs network or offline language pack"
+                        else -> "Voice dictation stopped"
+                    }
+                    isVoiceListening = false
+                    broadcastJsEvent(
+                        "if (window.onNativeVoiceDictationState) window.onNativeVoiceDictationState(${JSONObject.quote(callbackId)}, 'error', ${JSONObject.quote(msg)});"
+                    )
+                }
+
+                override fun onResults(results: Bundle?) {
+                    val matches = results?.getStringArrayList(SpeechRecognizer.RESULTS_RECOGNITION)
+                    val best = matches?.firstOrNull()?.trim().orEmpty()
+                    isVoiceListening = false
+                    if (best.isNotEmpty()) {
+                        broadcastJsEvent(
+                            "if (window.onNativeVoiceDictationResult) window.onNativeVoiceDictationResult(${JSONObject.quote(callbackId)}, ${JSONObject.quote(best)}, true);"
+                        )
+                    }
+                    broadcastJsEvent(
+                        "if (window.onNativeVoiceDictationState) window.onNativeVoiceDictationState(${JSONObject.quote(callbackId)}, 'stopped', '');"
+                    )
+                }
+
+                override fun onPartialResults(partialResults: Bundle?) {
+                    val matches = partialResults?.getStringArrayList(SpeechRecognizer.RESULTS_RECOGNITION)
+                    val partial = matches?.firstOrNull()?.trim().orEmpty()
+                    if (partial.isNotEmpty()) {
+                        broadcastJsEvent(
+                            "if (window.onNativeVoiceDictationResult) window.onNativeVoiceDictationResult(${JSONObject.quote(callbackId)}, ${JSONObject.quote(partial)}, false);"
+                        )
+                    }
+                }
+
+                override fun onEvent(eventType: Int, params: Bundle?) {}
+            })
+
+            val intent = Intent(RecognizerIntent.ACTION_RECOGNIZE_SPEECH).apply {
+                putExtra(RecognizerIntent.EXTRA_LANGUAGE_MODEL, RecognizerIntent.LANGUAGE_MODEL_FREE_FORM)
+                putExtra(RecognizerIntent.EXTRA_LANGUAGE, langCode)
+                putExtra(RecognizerIntent.EXTRA_LANGUAGE_PREFERENCE, langCode)
+                putExtra(RecognizerIntent.EXTRA_PARTIAL_RESULTS, true)
+                putExtra(RecognizerIntent.EXTRA_MAX_RESULTS, 1)
+                putExtra(RecognizerIntent.EXTRA_CALLING_PACKAGE, packageName)
+            }
+            recognizer.startListening(intent)
+        } catch (ex: Exception) {
+            Log.w("MainActivity", "SpeechRecognizer failed", ex)
+            isVoiceListening = false
+            broadcastJsEvent(
+                "if (window.onNativeVoiceDictationState) window.onNativeVoiceDictationState(${JSONObject.quote(callbackId)}, 'error', 'Unable to start voice dictation');"
+            )
+        }
+    }
+
+    private fun stopNativeVoiceDictation(notifyJs: Boolean = true) {
+        val prevCb = activeVoiceCallbackId
+        isVoiceListening = false
+        activeVoiceCallbackId = ""
+        speechRecognizer?.let { rec ->
+            runCatching { rec.stopListening() }
+            runCatching { rec.cancel() }
+            runCatching { rec.destroy() }
+        }
+        speechRecognizer = null
+        if (notifyJs && prevCb.isNotBlank()) {
+            broadcastJsEvent(
+                "if (window.onNativeVoiceDictationState) window.onNativeVoiceDictationState(${JSONObject.quote(prevCb)}, 'stopped', '');"
+            )
+        }
+    }
+
     private fun toggleFullScreenReadingMode(enabled: Boolean) {
         isFullScreenReading = enabled
         updateTopBarVisibility()
-        binding.bottomNav.visibility = if (enabled) View.GONE else View.VISIBLE
+        binding.bottomNav.visibility = if (enabled || isExamModeActive) View.GONE else View.VISIBLE
         binding.notesReaderControlBar.visibility = if (enabled) View.GONE else View.VISIBLE
         binding.notesControlDivider.visibility = if (enabled) View.GONE else View.VISIBLE
         binding.btnExitFullScreen.visibility = if (enabled) View.VISIBLE else View.GONE
@@ -3547,6 +3896,12 @@ class MainActivity : AppCompatActivity() {
         onBackPressedDispatcher.addCallback(this, object : OnBackPressedCallback(true) {
             override fun handleOnBackPressed() {
                 when {
+                    isExamModeActive -> {
+                        binding.testsWebView.evaluateJavascript(
+                            "if (window.onNativeExamBackPressed) window.onNativeExamBackPressed();",
+                            null
+                        )
+                    }
                     isFullScreenReading -> toggleFullScreenReadingMode(false)
                     binding.chapterSearchBar.visibility == View.VISIBLE -> closeChapterSearchBar()
                     activeTabId == R.id.nav_notes && notesMode == NotesMode.EBOOKS && activeEbookSubjectId != null -> openEbooksSubjectSubpage(null)
@@ -5012,9 +5367,154 @@ class MainActivity : AppCompatActivity() {
             val safeCallback = callbackId.orEmpty().ifBlank { "answer_ocr" }
             runOnUiThread {
                 if (isFinishing || isDestroyed) return@runOnUiThread
+                suppressExamFocusViolationForPicker = true
                 runUiSafely("Scan answer with ML Kit OCR") {
                     showOcrSourcePicker(safeCallback)
                 }
+            }
+        }
+
+        @JavascriptInterface
+        fun setExamMode(active: Boolean) {
+            runOnUiThread {
+                if (isFinishing || isDestroyed) return@runOnUiThread
+                applyExamModeUi(active)
+            }
+        }
+
+        @JavascriptInterface
+        fun enterExamLockMode() {
+            enterExamLockMode(true, true)
+        }
+
+        @JavascriptInterface
+        fun enterExamLockMode(enableScreenPinning: Boolean, enableDnd: Boolean) {
+            runOnUiThread {
+                if (isFinishing || isDestroyed) return@runOnUiThread
+                enterNativeExamLockMode(enableScreenPinning, enableDnd)
+            }
+        }
+
+        @JavascriptInterface
+        fun exitExamLockMode() {
+            runOnUiThread {
+                if (isFinishing || isDestroyed) return@runOnUiThread
+                exitNativeExamLockMode()
+            }
+        }
+
+        @JavascriptInterface
+        fun getExamEnvironmentStatus(): String {
+            return buildExamEnvironmentStatusJson()
+        }
+
+        @JavascriptInterface
+        fun openInternetConnectivityPanel() {
+            runOnUiThread {
+                if (isFinishing || isDestroyed) return@runOnUiThread
+                suppressExamFocusViolationForPicker = true
+                runCatching {
+                    val intent = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
+                        Intent(Settings.Panel.ACTION_INTERNET_CONNECTIVITY)
+                    } else {
+                        Intent(Settings.ACTION_WIRELESS_SETTINGS)
+                    }
+                    startActivity(intent)
+                }.onFailure {
+                    runCatching { startActivity(Intent(Settings.ACTION_AIRPLANE_MODE_SETTINGS)) }
+                }
+            }
+        }
+
+        @JavascriptInterface
+        fun openAirplaneModeSettings() {
+            runOnUiThread {
+                if (isFinishing || isDestroyed) return@runOnUiThread
+                suppressExamFocusViolationForPicker = true
+                runCatching {
+                    startActivity(Intent(Settings.ACTION_AIRPLANE_MODE_SETTINGS))
+                }.onFailure {
+                    runCatching { startActivity(Intent(Settings.ACTION_WIRELESS_SETTINGS)) }
+                }
+            }
+        }
+
+        @JavascriptInterface
+        fun openDndPermissionSettings() {
+            runOnUiThread {
+                if (isFinishing || isDestroyed) return@runOnUiThread
+                suppressExamFocusViolationForPicker = true
+                if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M) {
+                    runCatching {
+                        startActivity(Intent(Settings.ACTION_NOTIFICATION_POLICY_ACCESS_SETTINGS))
+                    }
+                }
+            }
+        }
+
+        @JavascriptInterface
+        fun enableDndNow() {
+            runOnUiThread {
+                if (isFinishing || isDestroyed) return@runOnUiThread
+                if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M) {
+                    val nm = getSystemService(Context.NOTIFICATION_SERVICE) as? NotificationManager
+                    if (nm != null && nm.isNotificationPolicyAccessGranted) {
+                        runCatching {
+                            if (!dndModifiedForExam) {
+                                previousDndFilter = nm.currentInterruptionFilter
+                            }
+                            nm.setInterruptionFilter(NotificationManager.INTERRUPTION_FILTER_ALARMS)
+                            dndModifiedForExam = true
+                        }
+                        broadcastJsEvent(
+                            "if (typeof window.onNativeExamEnvStatus === 'function') window.onNativeExamEnvStatus(${JSONObject.quote(buildExamEnvironmentStatusJson())});"
+                        )
+                    } else {
+                        suppressExamFocusViolationForPicker = true
+                        runCatching {
+                            startActivity(Intent(Settings.ACTION_NOTIFICATION_POLICY_ACCESS_SETTINGS))
+                        }
+                    }
+                }
+            }
+        }
+
+        @JavascriptInterface
+        fun syncCompletedTestsCount(count: Int) {
+            cachedCompletedTestsCount = count.coerceAtLeast(0)
+        }
+
+        @JavascriptInterface
+        fun openTestHistoryHub() {
+            runOnUiThread {
+                if (isFinishing || isDestroyed) return@runOnUiThread
+                pendingOpenTestHistoryHub = true
+                switchTab(R.id.nav_tests)
+                if (testsWebViewReady) {
+                    pendingOpenTestHistoryHub = false
+                    binding.testsWebView.evaluateJavascript(
+                        "if (typeof window.openTestHistoryHub === 'function') window.openTestHistoryHub();",
+                        null
+                    )
+                }
+            }
+        }
+
+        @JavascriptInterface
+        fun startVoiceDictation(callbackId: String?, langCode: String?) {
+            val safeCb = callbackId.orEmpty().ifBlank { "voice_subj" }
+            val safeLang = langCode.orEmpty().ifBlank { "hi-IN" }
+            runOnUiThread {
+                if (isFinishing || isDestroyed) return@runOnUiThread
+                startNativeVoiceDictation(safeCb, safeLang)
+            }
+        }
+
+        @JavascriptInterface
+        fun stopVoiceDictation() {
+            runOnUiThread {
+                if (isFinishing || isDestroyed) return@runOnUiThread
+                stopNativeVoiceDictation(notifyJs = true)
             }
         }
 
@@ -5034,8 +5534,7 @@ class MainActivity : AppCompatActivity() {
             }.getOrDefault(emptyList())
 
             lifecycleScope.launch {
-                val useSmallAi = AppPreferences.getSubjectiveEvaluator(this@MainActivity) == "small_ai" &&
-                    OfflineAiTutorEngine.isSmallModelReady(this@MainActivity)
+                val useSmallAi = OfflineAiTutorEngine.isSmallModelReady(this@MainActivity)
                 val resultObj = if (useSmallAi) {
                     OfflineAiTutorEngine.evaluateSubjectiveWithSmallAi(
                         context = this@MainActivity,
@@ -6262,7 +6761,32 @@ class MainActivity : AppCompatActivity() {
         aiCard.addView(aiActionRow)
         list.addView(aiCard)
 
-        // 3. 1-Page Formula Pocket Sheet
+        // 3. Test History & Performance Analytics Hub
+        val testsBadgeText = if (cachedCompletedTestsCount == 1) {
+            if (isEn) "1 Test" else "1 टेस्ट"
+        } else {
+            if (isEn) "$cachedCompletedTestsCount Tests" else "$cachedCompletedTestsCount टेस्ट"
+        }
+        list.addView(
+            makeItemCard(
+                icon = "📊",
+                title = if (isEn) "Test History & Analytics" else "टेस्ट इतिहास व विश्लेषण",
+                subtitle = if (isEn) "Scores, trends, weak chapters & AI review · $testsBadgeText" else "स्कोर, ट्रेंड, कमज़ोर अध्याय व AI समीक्षा · $testsBadgeText"
+            ) {
+                dialog.dismiss()
+                pendingOpenTestHistoryHub = true
+                switchTab(R.id.nav_tests)
+                if (testsWebViewReady) {
+                    pendingOpenTestHistoryHub = false
+                    binding.testsWebView.evaluateJavascript(
+                        "if (typeof window.openTestHistoryHub === 'function') window.openTestHistoryHub();",
+                        null
+                    )
+                }
+            }
+        )
+
+        // 4. 1-Page Formula Pocket Sheet
         list.addView(
             makeItemCard(
                 icon = "📐",
