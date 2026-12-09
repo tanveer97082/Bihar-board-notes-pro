@@ -5435,22 +5435,58 @@ function renderDashboardTabHtml(): string {
 
   let html = `<div class="portal-wrap dash-ambient-canvas">`;
 
-  // 1. Glassmorphic Hero Overview: Avatar Greeting + Glowing Streak Indicator + Board Readiness Ring + 4 Tabular KPIs
+  // 1. Glassmorphic Greeting Header Bar (Avatar + Greeting + Glowing Streak Pill)
+  html += `
+    <div class="dash-greeting-card" aria-label="${ui('Student Greeting', 'छात्र अभिवादन')}">
+      <div class="dash-user-lockup">
+        ${renderStudentAvatarSvg(state.settings.studentAvatar || 'scholar')}
+        <div style="min-width:0;">
+          <div class="dash-greeting-title">${esc(getTimeOfDayGreeting())}, ${esc(getDisplayStudentName())}</div>
+          <div class="dash-greeting-sub">${ui('BSEB Class 12 Board 2027 · Stay consistent for 90%+', 'BSEB कक्षा 12 बोर्ड 2027 · 90%+ लक्ष्य के लिए रोज़ अभ्यास करें')}</div>
+        </div>
+      </div>
+      <button type="button" class="dash-streak-glow-pill" id="btnHeroStreakPill" aria-label="${ui('Open Study Streak Breakdown', 'अध्ययन स्ट्रीक विवरण खोलें')}">
+        <span>🔥</span>
+        <span>${Math.max(1, kpi.streak)} ${ui('Day Streak', 'दिन स्ट्रीक')}</span>
+      </button>
+    </div>
+  `;
+
+  // 2. Live Subject-Wise BSEB Class 12 Board Exam 2027 Countdown Card (Directly below Greetings)
+  html += `
+    <section class="countdown-card" aria-label="${ui('BSEB 2027 Board Exam Countdown', 'BSEB 2027 बोर्ड परीक्षा उल्टी गिनती')}">
+      <div class="countdown-head">
+        <div class="countdown-title">⏳ ${ui('BSEB Class 12 Exam 2027 Countdown', 'BSEB कक्षा 12 परीक्षा 2027 काउंटडाउन')}</div>
+        <div class="countdown-date-meta">${esc(isEn ? activeSlot.dateLabelEn : activeSlot.dateLabelHi)} · ${esc(isEn ? activeSlot.shiftEn : activeSlot.shiftHi)}</div>
+      </div>
+      <div class="countdown-digits" id="bsebCountdownDigits">
+        <div class="countdown-unit">
+          <div class="countdown-num" id="cdDays">${String(cd.days).padStart(2, '0')}</div>
+          <div class="countdown-lbl">${ui('DAYS', 'दिन')}</div>
+        </div>
+        <div class="countdown-unit">
+          <div class="countdown-num" id="cdHours">${String(cd.hours).padStart(2, '0')}</div>
+          <div class="countdown-lbl">${ui('HOURS', 'घंटे')}</div>
+        </div>
+        <div class="countdown-unit">
+          <div class="countdown-num" id="cdMins">${String(cd.mins).padStart(2, '0')}</div>
+          <div class="countdown-lbl">${ui('MINS', 'मिनट')}</div>
+        </div>
+      </div>
+      <div class="countdown-sub-strip" role="tablist" aria-label="${ui('Exam Subject Timetable', 'परीक्षा विषय समय-सारणी')}">
+        ${countdownSlots
+          .map((slot) => {
+            const lbl = isEn ? slot.labelEn : slot.labelHi;
+            return `<button type="button" class="countdown-sub-btn ${slot.subjectId === activeSlot.subjectId ? 'active' : ''}" data-cd-sub="${esc(slot.subjectId)}">${esc(lbl)}</button>`;
+          })
+          .join('')}
+      </div>
+    </section>
+  `;
+
+  // 3. Glassmorphic Board Readiness Ring + 4 Tabular KPIs Overview
   html += `
     <div class="dash-hero-overview" aria-label="${ui('Board Readiness Overview', 'बोर्ड तैयारी सारांश')}">
-      <div class="dash-greeting-row">
-        <div class="dash-user-lockup">
-          ${renderStudentAvatarSvg(state.settings.studentAvatar || 'scholar')}
-          <div style="min-width:0;">
-            <div class="dash-greeting-title">${esc(getTimeOfDayGreeting())}, ${esc(getDisplayStudentName())}</div>
-            <div class="dash-greeting-sub">${ui('BSEB Class 12 Board 2027 · Stay consistent for 90%+', 'BSEB कक्षा 12 बोर्ड 2027 · 90%+ लक्ष्य के लिए रोज़ अभ्यास करें')}</div>
-          </div>
-        </div>
-        <button type="button" class="dash-streak-glow-pill" id="btnHeroStreakPill" aria-label="${ui('Open Study Streak Breakdown', 'अध्ययन स्ट्रीक विवरण खोलें')}">
-          <span>🔥</span>
-          <span>${Math.max(1, kpi.streak)} ${ui('Day Streak', 'दिन स्ट्रीक')}</span>
-        </button>
-      </div>
       <div class="dash-readiness-ring-box">
         <svg class="dash-ring-svg" viewBox="0 0 88 88" role="img" aria-label="${syllabusPct}% ${ui('syllabus completed', 'पाठ्यक्रम पूर्ण')}">
           <circle cx="44" cy="44" r="${ringR}" fill="none" stroke="var(--border)" stroke-width="7"></circle>
@@ -5484,80 +5520,6 @@ function renderDashboardTabHtml(): string {
         </button>
       </div>
     </div>
-  `;
-
-  // 1B. Visual Subject Hierarchy Glass Grid (Color-coded domain cards with micro progress rings & instant Notes/Practice actions)
-  html += `
-    <div class="dash-section-header">
-      <div class="dash-section-title">${ui('Your Class 12 Subjects', 'आपके कक्षा 12 के विषय')}</div>
-      <div class="dash-section-sub">${subs.length} ${ui('active subjects', 'सक्रिय विषय')} · ${chProg.completed}/${chProg.total} Ch</div>
-    </div>
-    <div class="subject-hierarchy-grid">
-      ${subs
-        .map((s) => {
-          const done = getSubjectCompletedChaptersCount(s.id);
-          const total = Math.max(1, s.chapterSummaries.length);
-          const pct = Math.round((done / total) * 100);
-          const accent = getSubjectAccentColor(s.id);
-          const sr = 15;
-          const sc = 2 * Math.PI * sr;
-          const so = sc * (1 - pct / 100);
-          const nextCh = s.chapterSummaries.find((c) => !isChapterCompleted(s.id, c.id)) || s.chapterSummaries[0];
-          return `
-            <div class="subject-glass-tile" style="--sub-accent:${accent};">
-              <div class="subject-glass-top">
-                <div style="min-width:0;">
-                  <div class="subject-glass-name">${esc(formatSubjectDisplayName(s))}</div>
-                  <div class="subject-glass-meta">${done}/${total} Ch · ${s.units.length} ${ui('Units', 'इकाई')}</div>
-                </div>
-                <svg width="38" height="38" viewBox="0 0 38 38" style="flex-shrink:0;" aria-hidden="true">
-                  <circle cx="19" cy="19" r="${sr}" fill="none" stroke="var(--border)" stroke-width="3.5"></circle>
-                  <circle cx="19" cy="19" r="${sr}" fill="none" stroke="${accent}" stroke-width="3.5" stroke-linecap="round"
-                    stroke-dasharray="${sc.toFixed(1)}" stroke-dashoffset="${so.toFixed(1)}" transform="rotate(-90 19 19)"></circle>
-                  <text x="19" y="22.5" text-anchor="middle" fill="var(--ink)" font-size="9.5" font-weight="900">${pct}%</text>
-                </svg>
-              </div>
-              <div class="subject-glass-actions">
-                <button type="button" class="btn btn-sm" data-open-notes-sub="${esc(s.id)}" data-open-notes-ch="${nextCh?.id || 1}">📖 ${ui('Notes', 'नोट्स')}</button>
-                <button type="button" class="btn btn-sm btn-primary" data-dash-sub-practice="${esc(s.id)}">🎯 ${ui('Practice', 'अभ्यास')}</button>
-              </div>
-            </div>
-          `;
-        })
-        .join('')}
-    </div>
-  `;
-
-  // 2. Section 1: Live Subject-Wise BSEB Class 12 Board Exam 2027 Countdown Card
-  html += `
-    <section class="countdown-card" aria-label="${ui('BSEB 2027 Board Exam Countdown', 'BSEB 2027 बोर्ड परीक्षा उल्टी गिनती')}">
-      <div class="countdown-head">
-        <div class="countdown-title">⏳ ${ui('BSEB Class 12 Exam 2027 Countdown', 'BSEB कक्षा 12 परीक्षा 2027 काउंटडाउन')}</div>
-        <div class="countdown-date-meta">${esc(isEn ? activeSlot.dateLabelEn : activeSlot.dateLabelHi)} · ${esc(isEn ? activeSlot.shiftEn : activeSlot.shiftHi)}</div>
-      </div>
-      <div class="countdown-digits" id="bsebCountdownDigits">
-        <div class="countdown-unit">
-          <div class="countdown-num" id="cdDays">${String(cd.days).padStart(2, '0')}</div>
-          <div class="countdown-lbl">${ui('DAYS', 'दिन')}</div>
-        </div>
-        <div class="countdown-unit">
-          <div class="countdown-num" id="cdHours">${String(cd.hours).padStart(2, '0')}</div>
-          <div class="countdown-lbl">${ui('HOURS', 'घंटे')}</div>
-        </div>
-        <div class="countdown-unit">
-          <div class="countdown-num" id="cdMins">${String(cd.mins).padStart(2, '0')}</div>
-          <div class="countdown-lbl">${ui('MINS', 'मिनट')}</div>
-        </div>
-      </div>
-      <div class="countdown-sub-strip" role="tablist" aria-label="${ui('Exam Subject Timetable', 'परीक्षा विषय समय-सारणी')}">
-        ${countdownSlots
-          .map((slot) => {
-            const lbl = isEn ? slot.labelEn : slot.labelHi;
-            return `<button type="button" class="countdown-sub-btn ${slot.subjectId === activeSlot.subjectId ? 'active' : ''}" data-cd-sub="${esc(slot.subjectId)}">${esc(lbl)}</button>`;
-          })
-          .join('')}
-      </div>
-    </section>
   `;
 
   // 3. Section 2: Enhanced Visual 4-Method Interactive Dashboard Analytics Hub (Crisp Inline SVG Visuals)

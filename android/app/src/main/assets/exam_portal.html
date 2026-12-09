@@ -2629,6 +2629,7 @@
     .dash-ambient-canvas { position: relative; isolation: isolate; }
     .dash-ambient-canvas::before { content: ""; position: absolute; top: -18px; left: -12px; right: -12px; height: 210px; z-index: -1; pointer-events: none; background: radial-gradient(circle at 14% 24%, rgba(20, 184, 166, 0.16), transparent 56%), radial-gradient(circle at 88% 18%, rgba(245, 158, 11, 0.14), transparent 54%); }
     html[data-theme="high-contrast"] .dash-ambient-canvas::before { display: none; }
+    .dash-greeting-card { display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap; background: var(--glass-bg); -webkit-backdrop-filter: blur(16px); backdrop-filter: blur(16px); border: 1px solid var(--glass-border); box-shadow: var(--glass-shadow), inset 0 1px 0 var(--glass-highlight); border-radius: 16px; padding: 12px 13px; margin-bottom: 11px; }
     .dash-hero-overview { display: flex; flex-direction: column; gap: 11px; background: var(--glass-bg); -webkit-backdrop-filter: blur(16px); backdrop-filter: blur(16px); border: 1px solid var(--glass-border); box-shadow: var(--glass-shadow), inset 0 1px 0 var(--glass-highlight); border-radius: 16px; padding: 13px; margin-bottom: 12px; }
     .dash-greeting-row { display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap; padding-bottom: 10px; border-bottom: 1px solid var(--glass-border); }
     .dash-greeting-id { display: flex; align-items: center; gap: 10px; min-width: 0; }
@@ -8574,22 +8575,58 @@
 
         let html = '<div class="dash-ambient-canvas">';
 
-        // 1. Glassmorphic Hero Card: Personalized Avatar Greeting + Glowing Streak + Board Readiness Ring + 4-Metric Overview
+        // 1. Glassmorphic Greeting Header Bar (Avatar + Greeting + Glowing Streak Pill)
+        html += `
+          <div class="dash-greeting-card">
+            <div class="dash-greeting-id">
+              <span class="avatar-badge">${renderPortalAvatarSvg(portalStudentAvatar)}</span>
+              <div style="min-width:0;">
+                <div class="dash-greeting-kicker">${getPortalGreeting(studyMedium === 'en')} · ${t('Class 12 BSEB 2027', 'कक्षा 12 BSEB 2027')}</div>
+                <div class="dash-greeting-name">${esc(studentDisplayName)}</div>
+              </div>
+            </div>
+            <button type="button" class="dash-streak-glow-pill" id="btnPortalHeroStreak">
+              <span class="flame">🔥</span>
+              <span>${streakCount} ${t('Day Streak', 'दिन स्ट्रीक')}</span>
+            </button>
+          </div>
+        `;
+
+        // 2. Live Subject-Wise BSEB Class 12 Board Exam 2027 Countdown Card (Directly below Greetings)
+        html += `
+          <section class="countdown-card">
+            <div class="countdown-head">
+              <div style="min-width:0;">
+                <div class="countdown-kicker">🎯 ${t('BSEB Class 12 Board Exam 2027', 'BSEB कक्षा 12 बोर्ड परीक्षा 2027')}</div>
+                <div class="countdown-sub">${esc(studyMedium === 'en' ? activeCd.labelEn : activeCd.labelHi)} · ${esc(studyMedium === 'en' ? activeCd.dateEn : activeCd.dateHi)}</div>
+              </div>
+              <span style="font-size:10.5px;font-weight:800;padding:3px 7px;border-radius:6px;background:rgba(255,255,255,0.16);white-space:nowrap;">${t('Feb 2027', 'फ़रवरी 2027')}</span>
+            </div>
+            <div class="countdown-grid">
+              <div class="countdown-box">
+                <div class="countdown-val" id="pCdDays">${cdParts.days}</div>
+                <div class="countdown-lbl">${t('DAYS', 'दिन')}</div>
+              </div>
+              <div class="countdown-box">
+                <div class="countdown-val" id="pCdHours">${String(cdParts.hours).padStart(2, '0')}</div>
+                <div class="countdown-lbl">${t('HOURS', 'घंटे')}</div>
+              </div>
+              <div class="countdown-box">
+                <div class="countdown-val" id="pCdMins">${String(cdParts.mins).padStart(2, '0')}</div>
+                <div class="countdown-lbl">${t('MINS', 'मिनट')}</div>
+              </div>
+            </div>
+            <div class="countdown-pills">
+              ${cdPills.map(item => `
+                <button type="button" class="countdown-pill ${item.subjectId === countdownSubjectId ? 'active' : ''}" data-cd-sub="${esc(item.subjectId)}">${esc(studyMedium === 'en' ? item.labelEn : item.labelHi)}</button>
+              `).join('')}
+            </div>
+          </section>
+        `;
+
+        // 3. Glassmorphic Board Readiness Ring + 4-Metric Overview
         html += `
           <div class="dash-hero-overview">
-            <div class="dash-greeting-row">
-              <div class="dash-greeting-id">
-                <span class="avatar-badge">${renderPortalAvatarSvg(portalStudentAvatar)}</span>
-                <div style="min-width:0;">
-                  <div class="dash-greeting-kicker">${getPortalGreeting(studyMedium === 'en')} · ${t('Class 12 BSEB 2027', 'कक्षा 12 BSEB 2027')}</div>
-                  <div class="dash-greeting-name">${esc(studentDisplayName)}</div>
-                </div>
-              </div>
-              <button type="button" class="dash-streak-glow-pill" id="btnPortalHeroStreak">
-                <span class="flame">🔥</span>
-                <span>${streakCount} ${t('Day Streak', 'दिन स्ट्रीक')}</span>
-              </button>
-            </div>
             <div class="dash-hero-grid-inner">
               <div class="dash-readiness-ring-box">
                 <svg class="dash-ring-svg" viewBox="0 0 84 84">
@@ -8626,79 +8663,6 @@
             </div>
           </div>
         `;
-
-        // 2. Live Subject-Wise BSEB Class 12 Board Exam 2027 Countdown Card
-        html += `
-          <section class="countdown-card">
-            <div class="countdown-head">
-              <div style="min-width:0;">
-                <div class="countdown-kicker">🎯 ${t('BSEB Class 12 Board Exam 2027', 'BSEB कक्षा 12 बोर्ड परीक्षा 2027')}</div>
-                <div class="countdown-sub">${esc(studyMedium === 'en' ? activeCd.labelEn : activeCd.labelHi)} · ${esc(studyMedium === 'en' ? activeCd.dateEn : activeCd.dateHi)}</div>
-              </div>
-              <span style="font-size:10.5px;font-weight:800;padding:3px 7px;border-radius:6px;background:rgba(255,255,255,0.16);white-space:nowrap;">${t('Feb 2027', 'फ़रवरी 2027')}</span>
-            </div>
-            <div class="countdown-grid">
-              <div class="countdown-box">
-                <div class="countdown-val" id="pCdDays">${cdParts.days}</div>
-                <div class="countdown-lbl">${t('DAYS', 'दिन')}</div>
-              </div>
-              <div class="countdown-box">
-                <div class="countdown-val" id="pCdHours">${String(cdParts.hours).padStart(2, '0')}</div>
-                <div class="countdown-lbl">${t('HOURS', 'घंटे')}</div>
-              </div>
-              <div class="countdown-box">
-                <div class="countdown-val" id="pCdMins">${String(cdParts.mins).padStart(2, '0')}</div>
-                <div class="countdown-lbl">${t('MINS', 'मिनट')}</div>
-              </div>
-            </div>
-            <div class="countdown-pills">
-              ${cdPills.map(item => `
-                <button type="button" class="countdown-pill ${item.subjectId === countdownSubjectId ? 'active' : ''}" data-cd-sub="${esc(item.subjectId)}">${esc(studyMedium === 'en' ? item.labelEn : item.labelHi)}</button>
-              `).join('')}
-            </div>
-          </section>
-        `;
-
-        // 2.5 Visual Subject Hierarchy Glass Grid
-        if (subs.length > 0) {
-          html += `
-            <div class="dash-section-header">
-              <span class="dash-section-title">📚 ${t('Your Class 12 Subjects', 'आपके कक्षा 12 विषय')}</span>
-              <span class="dash-section-sub">${subs.length} ${t('active', 'सक्रिय')}</span>
-            </div>
-            <section class="subject-hierarchy-grid">
-              ${subs.map(sub => {
-                const subChs = sub.chapterSummaries || [];
-                const totalC = subChs.length;
-                const doneC = subChs.filter(c => completedChaptersMap[`${sub.id}_${c.id}`]).length;
-                const pctC = totalC > 0 ? Math.round((doneC / totalC) * 100) : 0;
-                const nextCh = subChs.find(c => !completedChaptersMap[`${sub.id}_${c.id}`]) || subChs[0];
-                const accent = getPortalSubjectAccent(sub.id);
-                const rS = 16, circS = 2 * Math.PI * rS, offS = circS * (1 - pctC / 100);
-                return `
-                  <article class="subject-glass-tile" style="--sub-accent:${accent};">
-                    <div class="subject-glass-top">
-                      <div style="min-width:0;">
-                        <div class="subject-glass-name">${esc(formatSubjectName(sub))}</div>
-                        <div class="subject-glass-meta">${doneC}/${totalC} ${t('ch', 'अध्याय')} · ${sub.units || 0} ${t('units', 'इकाई')}</div>
-                      </div>
-                      <svg class="subject-ring-mini" viewBox="0 0 42 42" aria-label="${pctC}%">
-                        <circle cx="21" cy="21" r="${rS}" fill="none" stroke="var(--border)" stroke-width="4"></circle>
-                        <circle cx="21" cy="21" r="${rS}" fill="none" stroke="${accent}" stroke-width="4" stroke-linecap="round"
-                          stroke-dasharray="${circS.toFixed(1)}" stroke-dashoffset="${offS.toFixed(1)}" transform="rotate(-90 21 21)"></circle>
-                        <text x="21" y="24.5" text-anchor="middle" fill="var(--ink)" font-size="9.5" font-weight="900">${pctC}%</text>
-                      </svg>
-                    </div>
-                    <div class="subject-glass-actions">
-                      <button type="button" class="btn btn-sm" data-portal-sub-notes="${esc(sub.id)}" data-portal-sub-ch="${nextCh ? nextCh.id : 1}">📖 ${t('Notes', 'नोट्स')}</button>
-                      <button type="button" class="btn btn-sm btn-primary" data-portal-sub-practice="${esc(sub.id)}">🎯 ${t('Practice', 'अभ्यास')}</button>
-                    </div>
-                  </article>
-                `;
-              }).join('')}
-            </section>
-          `;
-        }
 
         // 3. Enhanced Visual 4-Method Interactive Dashboard Analytics Hub (Crisp Inline SVG Visuals)
         const topicRows = Object.values((quickRev && quickRev.topicStats) || {}).filter(x => x && isSubjectEnabled(x.subjectId) && x.total > 0);

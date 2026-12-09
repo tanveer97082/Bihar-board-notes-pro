@@ -9474,6 +9474,7 @@ html[data-theme="high-contrast"] .dash-ambient-canvas::before {
 
 /* Glassmorphic Card Surfaces */
 .dash-glass-card,
+.dash-greeting-card,
 .dash-hero-overview,
 .dash-analytics-card,
 .target-studio-card {
@@ -9482,6 +9483,17 @@ html[data-theme="high-contrast"] .dash-ambient-canvas::before {
   -webkit-backdrop-filter: blur(14px) saturate(135%);
   border: 1px solid var(--glass-border);
   box-shadow: var(--glass-highlight), var(--glass-shadow);
+}
+
+.dash-greeting-card {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+  padding: 13px 16px;
+  border-radius: 16px;
+  margin-bottom: 12px;
 }
 
 .dash-hero-overview {
