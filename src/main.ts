@@ -19957,7 +19957,7 @@ function renderOnboardingWizardModalHtml(): string {
       <div class="onboarding-modal">
         <div style="display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:10px;">
           ${renderAbhyasOsLogoHtml({ size: 32, showWordmark: true, showTagline: true })}
-          <button type="button" class="btn btn-sm" id="btnOnboardingSkip" style="padding:3px 9px;min-height:28px;font-size:11px;">${t('Skip', 'छोड़ें')}</button>
+          <button type="button" class="btn btn-sm" id="btnOnboardingSkip" style="padding:8px 16px;min-height:36px;font-size:12.5px;font-weight:700;">${t('Skip →', 'छोड़ें →')}</button>
         </div>
         <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:6px;">
           <span style="font-size:11.4px;font-weight:900;color:var(--brand);letter-spacing:0.03em;">${t(`Step ${step} of ${totalSteps}`, `चरण ${step} / ${totalSteps}`)} · ${progressPct}%</span>
@@ -27200,6 +27200,10 @@ async function loadAppVersionInfo(): Promise<void> {
 }
 
 async function init(): Promise<void> {
+  const rootEl = document.getElementById('app');
+  if (rootEl) {
+    rootEl.innerHTML = `<div style="position:fixed;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;background:#09090B;color:#FAFAFA;font-family:system-ui,sans-serif;text-align:center;padding:24px;"><div style="font-size:22px;font-weight:800;letter-spacing:.02em;">AbhyasOS</div><div style="width:38px;height:38px;border-radius:50%;border:4px solid #27272A;border-top-color:#2DD4BF;animation:abhyasos-spin 0.8s linear infinite;"></div><style>@keyframes abhyasos-spin{to{transform:rotate(360deg)}}</style><div style="font-size:14px;color:#A1A1AA;">Loading study notes… / नोट्स लोड हो रहे हैं…</div></div>`;
+  }
   try {
     state.subjectsIndex = normalizeSubjectsIndex(
       await fetchJson<unknown>('./notes_data/subjects_index.json'),
@@ -27226,7 +27230,6 @@ async function init(): Promise<void> {
       ensurePracticeExtraBankLoaded(validSub),
       ensureModelPapersLoaded(),
       loadAppVersionInfo(),
-      loadOfficialNotices(false),
       loadOfficialEbooksCatalog(),
       fetchJson<TopicTaxonomyMap>('./notes_data/topic_taxonomy.json')
         .then((tax) => {
@@ -27371,6 +27374,7 @@ async function init(): Promise<void> {
       },
     });
     renderApp();
+    void loadOfficialNotices(false);
     if (isOnboardingDone()) {
       window.setTimeout(() => {
         void runSilentPostSetupOtaSync();
