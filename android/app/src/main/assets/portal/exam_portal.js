@@ -3040,6 +3040,19 @@
   let portalLeaderboardEventId = '';
   let portalLeaderboardLoading = false;
   let portalLeaderboardData = { source: 'offline_cache', pendingQueueCount: 0, entries: [], myRank: -1, myEntry: null, myName: 'Student', myDistrict: 'Patna' };
+  let portalGoogleAuth = { configured: false, signedIn: false, uid: '', email: '', displayName: '', photoUrl: '' };
+  function refreshPortalGoogleAuthSync() {
+    try {
+      if (window.AndroidBridge && typeof window.AndroidBridge.getGoogleAuthStateJson === 'function') {
+        const parsed = JSON.parse(window.AndroidBridge.getGoogleAuthStateJson() || '{}');
+        if (parsed && typeof parsed.signedIn === 'boolean') portalGoogleAuth = parsed;
+      }
+    } catch (e) {}
+  }
+  window.onNativeGoogleAuthResult = function (payloadJson) {
+    try { portalGoogleAuth = JSON.parse(String(payloadJson || '{}')) || portalGoogleAuth; } catch (e) {}
+    if (MODE === 'dashboard') renderDashboard();
+  };
   let portalActiveLiveEventId = '';
   let portalLastSubmittedEventId = '';
   let portalLivePopupOpen = false;
@@ -3274,11 +3287,47 @@
     `;
   }
 
+  function renderPortalGoogleAuthCardHtml() {
+    refreshPortalGoogleAuthSync();
+    const a = portalGoogleAuth || {};
+    if (a.signedIn) {
+      const label = a.displayName || a.email || t('Google User', 'Google यूज़र');
+      return `
+        <section class="live-test-dash-card">
+          <div class="live-test-dash-top">
+            <div style="min-width:0;flex:1 1 200px;">
+              <div style="font-size:10.5px;font-weight:900;color:#2563eb;letter-spacing:0.35px;">☁️ ${t('PERSONAL CLOUD VAULT ACTIVE', 'पर्सनल क्लाउड वॉल्ट चालू')}</div>
+              <div style="font-weight:900;font-size:13.4px;margin-top:2px;">👤 ${esc(label)}</div>
+              <div style="font-size:11.2px;color:var(--muted);margin-top:2px;">${esc(a.email || '')} · ${t('Google account linked — same login as web app', 'Google खाता जुड़ा है — वेब ऐप वाला ही लॉगिन')}</div>
+            </div>
+            <div style="display:flex;gap:7px;flex-wrap:wrap;flex-shrink:0;">
+              <button type="button" class="btn btn-sm" id="btnPortalGoogleSignOut">${t('Sign Out', 'साइन आउट')}</button>
+            </div>
+          </div>
+        </section>
+      `;
+    }
+    return `
+      <section class="live-test-dash-card">
+        <div class="live-test-dash-top">
+          <div style="min-width:0;flex:1 1 200px;">
+            <div style="font-size:10.5px;font-weight:900;color:#2563eb;letter-spacing:0.35px;">☁️ ${t('PERSONAL CLOUD VAULT', 'पर्सनल क्लाउड वॉल्ट')}</div>
+            <div style="font-weight:900;font-size:13.4px;margin-top:2px;">${t('Sign in with Google', 'Google से साइन इन करें')}</div>
+            <div style="font-size:11.2px;color:var(--muted);margin-top:2px;">${t('Free personal Firebase cloud vault & All-India Topper access — same login as web app.', 'मुफ़्त पर्सनल Firebase क्लाउड वॉल्ट व ऑल-इंडिया टॉपर एक्सेस — वेब ऐप वाला ही लॉगिन।')}</div>
+          </div>
+          <div style="display:flex;gap:7px;flex-wrap:wrap;flex-shrink:0;">
+            <button type="button" class="btn btn-primary btn-sm" id="btnPortalGoogleSignIn">☁️ ${t('Sign in with Google', 'Google लॉगिन')}</button>
+          </div>
+        </div>
+      </section>
+    `;
+  }
+
   function renderPortalCommunityBannersHtml() {
     const bc = portalCommunityState.broadcastNotice;
     const ev = portalCommunityState.activeLiveEvent;
     const mods = Array.isArray(portalCommunityState.modularTests) ? portalCommunityState.modularTests : [];
-    let out = '';
+    let out = renderPortalGoogleAuthCardHtml();
     if (bc && bc.is_active && (bc.title || bc.message)) {
       out += `<section class="community-broadcast-banner"><div style="font-size:18px;">📢</div><div style="flex:1;min-width:0;"><div style="font-weight:900;font-size:12.6px;">${esc(bc.title || 'Notice')}</div>${bc.message ? `<div style="font-size:11.4px;color:var(--muted);margin-top:2px;">${esc(bc.message)}</div>` : ''}</div></section>`;
     }
@@ -3576,6 +3625,14 @@
   }
 
   function bindPortalCommunityEvents() {
+    const btnPortalGoogleSignIn = document.getElementById('btnPortalGoogleSignIn');
+    if (btnPortalGoogleSignIn) btnPortalGoogleSignIn.onclick = function () {
+      if (window.AndroidBridge && window.AndroidBridge.requestGoogleSignIn) window.AndroidBridge.requestGoogleSignIn();
+    };
+    const btnPortalGoogleSignOut = document.getElementById('btnPortalGoogleSignOut');
+    if (btnPortalGoogleSignOut) btnPortalGoogleSignOut.onclick = function () {
+      if (window.AndroidBridge && window.AndroidBridge.requestGoogleSignOut) window.AndroidBridge.requestGoogleSignOut();
+    };
     const openPortalLiveSylModal = function () {
       portalLiveSyllabusModalOpen = true;
       if (MODE === 'dashboard') renderDashboard();

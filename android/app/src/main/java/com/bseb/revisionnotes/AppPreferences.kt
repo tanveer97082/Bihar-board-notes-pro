@@ -155,6 +155,13 @@ object AppPreferences {
     internal const val KEY_OWNER_PIN_HASH = "master_owner_pin_sha256"
     internal const val KEY_OWNER_PIN_SALT = "master_owner_pin_salt"
     internal const val KEY_PENDING_NATIVE_CRASH_JSON = "pending_native_crash_report_v1"
+    internal const val KEY_GOOGLE_UID = "google_auth_uid_v1"
+    internal const val KEY_GOOGLE_EMAIL = "google_auth_email_v1"
+    internal const val KEY_GOOGLE_DISPLAY_NAME = "google_auth_display_name_v1"
+    internal const val KEY_GOOGLE_PHOTO_URL = "google_auth_photo_url_v1"
+    internal const val KEY_GOOGLE_ID_TOKEN = "google_auth_id_token_v1"
+    internal const val KEY_GOOGLE_REFRESH_TOKEN = "google_auth_refresh_token_v1"
+    internal const val KEY_GOOGLE_EXPIRY_MS = "google_auth_expiry_ms_v1"
 
     val BIHAR_DISTRICTS: List<String> = listOf(
         "Patna", "Gaya", "Muzaffarpur", "Bhagalpur", "Darbhanga", "Purnia", "Begusarai",

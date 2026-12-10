@@ -420,6 +420,10 @@ internal fun MainActivity.setupTopBar() {
             )
         }
     }
+    setSafeClickListener(binding.topAppBar.btnTopBarGoogleAuth, "Google Sign-In") {
+        handleGoogleAuthTopBarTap()
+    }
+    refreshGoogleAuthTopBarChip()
     setSafeClickListener(binding.topAppBar.btnOpenSettings, "Open Settings") {
         openSettingsScreen()
     }
@@ -455,6 +459,41 @@ internal fun MainActivity.refreshTopBarTargetBadge(done: Int, total: Int) {
     val safeTotal = total.coerceAtLeast(1)
     val safeDone = done.coerceIn(0, safeTotal)
     binding.topAppBar.btnTopBarTarget.text = if (safeDone >= safeTotal) "🎯 ✓" else "🎯 ${safeDone}/${safeTotal}"
+}
+
+
+internal fun MainActivity.refreshGoogleAuthTopBarChip() {
+    val user = GoogleSignInManager.currentUser(this)
+    binding.topAppBar.btnTopBarGoogleAuth.text = if (user != null) "✓" else "G"
+    binding.topAppBar.btnTopBarGoogleAuth.contentDescription =
+        user?.email?.ifBlank { "Google account" } ?: "Sign in with Google"
+}
+
+
+internal fun MainActivity.handleGoogleAuthTopBarTap() {
+    val host = this
+    if (!GoogleSignInManager.isConfigured()) {
+        showActionError("Google sign-in is not configured in this build.")
+        return
+    }
+    lifecycleScope.launch {
+        if (GoogleSignInManager.currentUser(host) != null) {
+            GoogleSignInManager.signOut(host)
+            refreshGoogleAuthTopBarChip()
+            pushNativeStateToWebViews()
+            showActionError("Signed out of Google")
+        } else {
+            val result = GoogleSignInManager.signIn(host)
+            refreshGoogleAuthTopBarChip()
+            pushNativeStateToWebViews()
+            result.onSuccess { user ->
+                showActionError("Welcome, ${user.displayName.ifBlank { user.email.ifBlank { "Student" } }}!")
+            }
+            result.onFailure { err ->
+                showActionError("Google sign-in failed: ${err.message ?: "Please try again"}")
+            }
+        }
+    }
 }
 
 

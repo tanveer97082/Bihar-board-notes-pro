@@ -1467,6 +1467,15 @@ class MainActivity : AppCompatActivity() {
 
         @JavascriptInterface
         fun closeActiveLiveTest() = bridgeCloseActiveLiveTest()
+
+        @JavascriptInterface
+        fun getGoogleAuthStateJson(): String = bridgeGetGoogleAuthState()
+
+        @JavascriptInterface
+        fun requestGoogleSignIn() = bridgeRequestGoogleSignIn()
+
+        @JavascriptInterface
+        fun requestGoogleSignOut() = bridgeRequestGoogleSignOut()
     }
 
 

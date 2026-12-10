@@ -319,3 +319,54 @@ internal fun MainActivity.bridgeCloseActiveLiveTest() {
         )
     }
 }
+
+internal fun MainActivity.bridgeGetGoogleAuthState(): String = try {
+    GoogleSignInManager.authStateJson(this)
+} catch (_: Exception) {
+    "{\"configured\":false,\"signedIn\":false}"
+}
+
+internal fun MainActivity.bridgeRequestGoogleSignIn() {
+    val host = this
+    lifecycleScope.launch {
+        val result = GoogleSignInManager.signIn(host)
+        val obj = runCatching { JSONObject(GoogleSignInManager.authStateJson(host)) }
+            .getOrDefault(JSONObject())
+        result.exceptionOrNull()?.let { obj.put("error", it.message ?: "Google sign-in failed") }
+        val payload = obj.toString()
+        if (!host.isFinishing && !host.isDestroyed) {
+            host.refreshGoogleAuthTopBarChip()
+            host.pushNativeStateToWebViews()
+            host.broadcastJsEvent(
+                "if (window.onNativeGoogleAuthResult) window.onNativeGoogleAuthResult(${JSONObject.quote(payload)});"
+            )
+        }
+        result.onSuccess { user ->
+            if (!host.isFinishing && !host.isDestroyed) {
+                host.showActionError(
+                    "Welcome, ${user.displayName.ifBlank { user.email.ifBlank { "Student" } }}!"
+                )
+            }
+        }
+        result.onFailure { err ->
+            if (!host.isFinishing && !host.isDestroyed) {
+                host.showActionError("Google sign-in failed: ${err.message ?: "Please try again"}")
+            }
+        }
+    }
+}
+
+internal fun MainActivity.bridgeRequestGoogleSignOut() {
+    val host = this
+    lifecycleScope.launch {
+        GoogleSignInManager.signOut(host)
+        val payload = GoogleSignInManager.authStateJson(host)
+        if (!host.isFinishing && !host.isDestroyed) {
+            host.refreshGoogleAuthTopBarChip()
+            host.pushNativeStateToWebViews()
+            host.broadcastJsEvent(
+                "if (window.onNativeGoogleAuthResult) window.onNativeGoogleAuthResult(${JSONObject.quote(payload)});"
+            )
+        }
+    }
+}

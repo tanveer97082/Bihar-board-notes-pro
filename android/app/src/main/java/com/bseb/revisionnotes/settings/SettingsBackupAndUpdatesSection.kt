@@ -241,6 +241,11 @@ internal fun SettingsActivity.setupGitHubUpdaterCard() {
         runUiSafely("Check OTA updates") { runManualOtaCheck() }
     }
 
+    binding.cardUpdates.btnGoogleAuth.setOnClickListener {
+        runUiSafely("Google sign-in") { runGoogleAuthToggle() }
+    }
+    refreshGoogleAuthUi()
+
     binding.cardUpdates.btnShareAppApk.setOnClickListener {
         runUiSafely("Share App APK") { shareInstalledApk() }
     }
@@ -257,6 +262,62 @@ internal fun SettingsActivity.setupGitHubUpdaterCard() {
     }
 }
 
+
+internal fun SettingsActivity.refreshGoogleAuthUi() {
+    val user = GoogleSignInManager.currentUser(this)
+    binding.cardUpdates.tvGoogleAuthStatus.visibility = View.VISIBLE
+    if (user != null) {
+        binding.cardUpdates.btnGoogleAuth.text = "👤 Signed in • Tap to Sign Out"
+        binding.cardUpdates.tvGoogleAuthStatus.text =
+            "Google: ${user.email.ifBlank { user.displayName.ifBlank { "Account linked" } }}"
+    } else {
+        binding.cardUpdates.btnGoogleAuth.text = "🔐 Sign in with Google"
+        binding.cardUpdates.tvGoogleAuthStatus.text = if (GoogleSignInManager.isConfigured()) {
+            "Personal Cloud Vault & cross-device sync (same login as web app)"
+        } else {
+            "Google sign-in is not configured in this build"
+        }
+    }
+}
+
+internal fun SettingsActivity.runGoogleAuthToggle() {
+    val hostActivity = this
+    if (!GoogleSignInManager.isConfigured()) {
+        Toast.makeText(hostActivity, "Google sign-in is not configured in this build.", Toast.LENGTH_LONG).show()
+        return
+    }
+    binding.cardUpdates.btnGoogleAuth.isEnabled = false
+    lifecycleScope.launch {
+        try {
+            if (GoogleSignInManager.currentUser(hostActivity) != null) {
+                GoogleSignInManager.signOut(hostActivity)
+                refreshGoogleAuthUi()
+                Toast.makeText(hostActivity, "Signed out of Google", Toast.LENGTH_SHORT).show()
+            } else {
+                val result = GoogleSignInManager.signIn(hostActivity)
+                refreshGoogleAuthUi()
+                result.onSuccess { user ->
+                    Toast.makeText(
+                        hostActivity,
+                        "Welcome, ${user.displayName.ifBlank { user.email.ifBlank { "Student" } }}!",
+                        Toast.LENGTH_SHORT
+                    ).show()
+                }
+                result.onFailure { err ->
+                    Toast.makeText(
+                        hostActivity,
+                        "Google sign-in failed: ${err.message ?: "Please try again"}",
+                        Toast.LENGTH_LONG
+                    ).show()
+                }
+            }
+        } finally {
+            if (!hostActivity.isFinishing && !hostActivity.isDestroyed) {
+                binding.cardUpdates.btnGoogleAuth.isEnabled = true
+            }
+        }
+    }
+}
 
 internal fun SettingsActivity.shareInstalledApk() {
     val hostActivity = this

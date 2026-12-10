@@ -313,6 +313,55 @@ internal fun MainActivity.showNavigationDrawerDialog() {
         }
     )
 
+    // 1b. Google Sign-In (Personal Cloud Vault identity, same login as web view)
+    run {
+        val googleUser = GoogleSignInManager.currentUser(hostActivity)
+        list.addView(
+            makeItemCard(
+                icon = if (googleUser != null) "👤" else "🔐",
+                title = googleUser?.email?.ifBlank { null }
+                    ?: if (isEn) "Sign in with Google" else "Google से साइन इन करें",
+                subtitle = if (googleUser != null) {
+                    if (isEn) "Google account • tap to sign out" else "Google खाता • साइन आउट के लिए टैप करें"
+                } else if (isEn) {
+                    "Personal Cloud Vault & cross-device sync"
+                } else {
+                    "पर्सनल क्लाउड वॉल्ट व सभी डिवाइस सिंक"
+                }
+            ) {
+                dialog.dismiss()
+                hostActivity.lifecycleScope.launch {
+                    if (googleUser != null) {
+                        GoogleSignInManager.signOut(hostActivity)
+                        hostActivity.refreshGoogleAuthTopBarChip()
+                        hostActivity.pushNativeStateToWebViews()
+                        Toast.makeText(
+                            hostActivity,
+                            if (isEn) "Signed out of Google" else "Google से साइन आउट",
+                            Toast.LENGTH_SHORT
+                        ).show()
+                    } else {
+                        val res = GoogleSignInManager.signIn(hostActivity)
+                        hostActivity.refreshGoogleAuthTopBarChip()
+                        hostActivity.pushNativeStateToWebViews()
+                        res.onSuccess { user ->
+                            Toast.makeText(
+                                hostActivity,
+                                "Welcome, ${user.displayName.ifBlank { user.email.ifBlank { "Student" } }}!",
+                                Toast.LENGTH_SHORT
+                            ).show()
+                        }
+                        res.onFailure { err ->
+                            hostActivity.showActionError(
+                                "Google sign-in failed: ${err.message ?: "Please try again"}"
+                            )
+                        }
+                    }
+                }
+            }
+        )
+    }
+
     // 2. Floating AI Tutor Switch + Open Tutor
     val aiCard = LinearLayout(this).apply {
         orientation = LinearLayout.VERTICAL

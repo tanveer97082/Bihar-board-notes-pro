@@ -80,6 +80,20 @@ android {
 
         buildConfigField("String", "MASTER_OWNER_PIN_HASH", "\"$masterOwnerPinHash\"")
 
+        // Firebase/Google config is read from the committed web applet config so the
+        // native Google sign-in (GoogleSignInManager) always uses the same project
+        // and web OAuth client as the web view. No google-services.json required.
+        val firebaseAppletConfigFile = rootProject.file("../firebase-applet-config.json")
+        val firebaseAppletConfigText =
+            if (firebaseAppletConfigFile.isFile) firebaseAppletConfigFile.readText() else ""
+        fun appletConfigValue(key: String): String =
+            Regex("\"$key\"\\s*:\\s*\"([^\"]*)\"").find(firebaseAppletConfigText)
+                ?.groupValues?.getOrNull(1).orEmpty()
+        buildConfigField("String", "GOOGLE_OAUTH_CLIENT_ID", "\"${appletConfigValue("oAuthClientId")}\"")
+        buildConfigField("String", "FIREBASE_API_KEY", "\"${appletConfigValue("apiKey")}\"")
+        buildConfigField("String", "FIREBASE_PROJECT_ID", "\"${appletConfigValue("projectId")}\"")
+        buildConfigField("String", "FIREBASE_APP_ID", "\"${appletConfigValue("appId")}\"")
+
         vectorDrawables {
             useSupportLibrary = true
         }
@@ -197,6 +211,13 @@ dependencies {
     implementation("androidx.activity:activity-ktx:1.9.3")
     implementation("androidx.lifecycle:lifecycle-runtime-ktx:2.8.7")
     implementation("org.jetbrains.kotlinx:kotlinx-coroutines-android:1.8.1")
+
+    // Native Google Sign-In (Credential Manager) for Personal Cloud Vault identity,
+    // synced with the web view Firebase login. The Google ID token is exchanged via
+    // Firebase Identity Toolkit REST — no google-services.json / Firebase SDK needed.
+    implementation("androidx.credentials:credentials:1.3.0")
+    implementation("androidx.credentials:credentials-play-services-auth:1.3.0")
+    implementation("com.google.android.libraries.identity.googleid:googleid:1.1.0")
 
     // On-device OCR (Unbundled Google Play Services ML Kit: Latin + Hindi Devanagari, zero base APK bloat)
     implementation("com.google.android.gms:play-services-mlkit-text-recognition:19.0.1")

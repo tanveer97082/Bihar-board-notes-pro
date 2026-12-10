@@ -61,6 +61,11 @@ object FirebaseCommunityStore {
             put("studentName", AppPreferences.getStudentName(appCtx))
             put("district", AppPreferences.getStudentDistrict(appCtx))
             put("firebaseConfigured", true)
+            GoogleSignInManager.currentUser(appCtx)?.let { gu ->
+                put("googleUid", gu.uid)
+                put("googleEmail", gu.email)
+                put("googleDisplayName", gu.displayName)
+            }
         }.toString()
     }
 
