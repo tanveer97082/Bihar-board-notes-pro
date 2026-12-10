@@ -31,11 +31,11 @@ service cloud.firestore {
       return resource.data;
     }
 
-    // Bootstrapped Owner Admin Email (matches VITE_ADMIN_EMAIL) — verified email required
+    // Bootstrapped Owner Admin Emails (matches VITE_ADMIN_EMAIL) — verified email required
     function isBootstrapAdmin() {
       return isVerified() &&
         request.auth.token.email is string &&
-        request.auth.token.email.lower() == 'tanveer25022@gmail.com';
+        request.auth.token.email.lower() in ['tanveeralam.lab@gmail.com', 'tanveer25022@gmail.com', 'admin.abhyasos@gmail.com'];
     }
 
     function callerUserExists() {

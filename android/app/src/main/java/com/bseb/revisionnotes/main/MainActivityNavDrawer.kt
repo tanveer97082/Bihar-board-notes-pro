@@ -318,11 +318,13 @@ internal fun MainActivity.showNavigationDrawerDialog() {
         val googleUser = GoogleSignInManager.currentUser(hostActivity)
         list.addView(
             makeItemCard(
-                icon = if (googleUser != null) "👤" else "🔐",
+                icon = if (googleUser != null && GoogleSignInManager.isAdmin(hostActivity)) "👑" else if (googleUser != null) "👤" else "🔐",
                 title = googleUser?.email?.ifBlank { null }
                     ?: if (isEn) "Sign in with Google" else "Google से साइन इन करें",
                 subtitle = if (googleUser != null) {
-                    if (isEn) "Google account • tap to sign out" else "Google खाता • साइन आउट के लिए टैप करें"
+                    if (GoogleSignInManager.isAdmin(hostActivity)) {
+                        if (isEn) "Owner/Admin • tap to sign out" else "मालिक/एडमिन • साइन आउट के लिए टैप करें"
+                    } else if (isEn) "Google account • tap to sign out" else "Google खाता • साइन आउट के लिए टैप करें"
                 } else if (isEn) {
                     "Personal Cloud Vault & cross-device sync"
                 } else {

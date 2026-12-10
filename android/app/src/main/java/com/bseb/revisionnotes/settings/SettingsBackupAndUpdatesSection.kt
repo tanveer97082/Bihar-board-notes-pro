@@ -267,13 +267,15 @@ internal fun SettingsActivity.refreshGoogleAuthUi() {
     val user = GoogleSignInManager.currentUser(this)
     binding.cardUpdates.tvGoogleAuthStatus.visibility = View.VISIBLE
     if (user != null) {
+        val isAdmin = GoogleSignInManager.isAdmin(this)
         binding.cardUpdates.btnGoogleAuth.text = "👤 Signed in • Tap to Sign Out"
         binding.cardUpdates.tvGoogleAuthStatus.text =
-            "Google: ${user.email.ifBlank { user.displayName.ifBlank { "Account linked" } }}"
+            (if (isAdmin) "👑 Admin" else "Google") + ": " +
+                user.email.ifBlank { user.displayName.ifBlank { "Account linked" } }
     } else {
         binding.cardUpdates.btnGoogleAuth.text = "🔐 Sign in with Google"
         binding.cardUpdates.tvGoogleAuthStatus.text = if (GoogleSignInManager.isConfigured()) {
-            "Personal Cloud Vault & cross-device sync (same login as web app)"
+            "Personal Cloud Vault & cross-device sync"
         } else {
             "Google sign-in is not configured in this build"
         }

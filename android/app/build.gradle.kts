@@ -93,6 +93,13 @@ android {
         buildConfigField("String", "FIREBASE_API_KEY", "\"${appletConfigValue("apiKey")}\"")
         buildConfigField("String", "FIREBASE_PROJECT_ID", "\"${appletConfigValue("projectId")}\"")
         buildConfigField("String", "FIREBASE_APP_ID", "\"${appletConfigValue("appId")}\"")
+        // Owner/admin emails (comma-separated, same list as web VITE_ADMIN_EMAIL secret).
+        // Empty at build time falls back to GOOGLE sign-in manager's built-in defaults.
+        buildConfigField(
+            "String",
+            "ADMIN_EMAILS",
+            "\"${(environment["ADMIN_EMAILS"] ?: "").replace("\\", "\\\\").replace("\"", "\\\"")}\""
+        )
 
         vectorDrawables {
             useSupportLibrary = true

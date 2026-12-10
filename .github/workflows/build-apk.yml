@@ -58,6 +58,7 @@ jobs:
       version_name: ${{ steps.version.outputs.android_version_name }}
     env:
       ANDROID_BUILD_NUMBER: ${{ github.run_number }}
+      ADMIN_EMAILS: ${{ secrets.VITE_ADMIN_EMAIL }}
 
     steps:
       - name: Checkout repository

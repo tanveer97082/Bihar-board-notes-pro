@@ -1476,6 +1476,14 @@ class MainActivity : AppCompatActivity() {
 
         @JavascriptInterface
         fun requestGoogleSignOut() = bridgeRequestGoogleSignOut()
+
+        @JavascriptInterface
+        fun requestEmailPasswordSignIn(email: String?, password: String?) =
+            bridgeRequestEmailPasswordSignIn(email, password)
+
+        @JavascriptInterface
+        fun requestEmailPasswordSignUp(email: String?, password: String?) =
+            bridgeRequestEmailPasswordSignUp(email, password)
     }
 
 

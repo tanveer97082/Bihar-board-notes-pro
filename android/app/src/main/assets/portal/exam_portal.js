@@ -3040,7 +3040,12 @@
   let portalLeaderboardEventId = '';
   let portalLeaderboardLoading = false;
   let portalLeaderboardData = { source: 'offline_cache', pendingQueueCount: 0, entries: [], myRank: -1, myEntry: null, myName: 'Student', myDistrict: 'Patna' };
-  let portalGoogleAuth = { configured: false, signedIn: false, uid: '', email: '', displayName: '', photoUrl: '' };
+  let portalGoogleAuth = { configured: false, signedIn: false, isAdmin: false, role: 'student', uid: '', email: '', displayName: '', photoUrl: '' };
+  let portalAuthModalOpen = false;
+  let portalAuthMode = 'signin';
+  let portalAuthBusy = false;
+  let portalAuthError = '';
+  let portalAuthEmailVal = '';
   function refreshPortalGoogleAuthSync() {
     try {
       if (window.AndroidBridge && typeof window.AndroidBridge.getGoogleAuthStateJson === 'function') {
@@ -3051,6 +3056,13 @@
   }
   window.onNativeGoogleAuthResult = function (payloadJson) {
     try { portalGoogleAuth = JSON.parse(String(payloadJson || '{}')) || portalGoogleAuth; } catch (e) {}
+    portalAuthBusy = false;
+    if (portalGoogleAuth && portalGoogleAuth.signedIn) {
+      portalAuthModalOpen = false;
+      portalAuthError = '';
+    } else if (portalGoogleAuth && portalGoogleAuth.error) {
+      portalAuthError = String(portalGoogleAuth.error);
+    }
     if (MODE === 'dashboard') renderDashboard();
   };
   let portalActiveLiveEventId = '';
@@ -3259,6 +3271,7 @@
 
   function renderPortalLiveTestPopupHtml() {
     if (!portalLivePopupOpen) return '';
+    refreshPortalGoogleAuthSync();
     const ev = portalCommunityState && portalCommunityState.activeLiveEvent;
     if (!ev || !ev.is_active) return '';
     const rem = formatPortalLiveRemaining(ev.ends_at);
@@ -3280,8 +3293,56 @@
           <div style="display:flex;gap:8px;flex-wrap:wrap;">
             <button type="button" class="btn btn-primary" style="flex:1;min-width:160px;" id="btnPortalLivePopupJoin">🚀 ${t('Join Live Test Now', 'अभी लाइव टेस्ट शुरू करें')}</button>
             <button type="button" class="btn" id="btnPortalLivePopupLater">${t('Later', 'बाद में')}</button>
-            <button type="button" class="btn btn-sm" id="btnPortalLivePopupEndLive">⏹ ${t('End Live', 'बंद करें')}</button>
+            ${portalGoogleAuth && portalGoogleAuth.isAdmin ? `<button type="button" class="btn btn-sm" id="btnPortalLivePopupEndLive">⏹ ${t('End Live', 'बंद करें')}</button>` : ''}
           </div>
+        </div>
+      </div>
+    `;
+  }
+
+  function renderPortalAuthModalHtml() {
+    if (!portalAuthModalOpen) return '';
+    refreshPortalGoogleAuthSync();
+    const a = portalGoogleAuth || {};
+    const isSignup = portalAuthMode === 'signup';
+    const busy = portalAuthBusy;
+    const inputStyle = 'width:100%;padding:10px 12px;border-radius:10px;border:1.5px solid var(--border);background:var(--bg);color:var(--ink);font:inherit;font-size:13.5px;';
+    const labelStyle = 'display:block;font-size:11.5px;font-weight:800;color:var(--muted);margin-bottom:5px;';
+    let body = '';
+    if (a.signedIn) {
+      const nm = a.displayName || a.email || t('Student', 'छात्र');
+      body = `
+        <div style="display:flex;align-items:center;gap:12px;margin-bottom:14px;">
+          <div style="width:46px;height:46px;border-radius:50%;background:#2563EB;color:#fff;display:flex;align-items:center;justify-content:center;font-size:19px;font-weight:900;flex-shrink:0;">${esc((nm.trim().charAt(0) || 'S').toUpperCase())}</div>
+          <div style="min-width:0;">
+            <div style="font-weight:900;font-size:15px;color:var(--ink);">${esc(nm)}${a.isAdmin ? ` <span style="padding:2px 9px;border-radius:999px;background:#FEF3C7;border:1px solid #FCD34D;color:#92400E;font-size:10px;font-weight:900;vertical-align:middle;">👑 ${t('ADMIN', 'एडमिन')}</span>` : ''}</div>
+            <div style="font-size:12px;color:var(--muted);">${esc(a.email || '')}</div>
+          </div>
+        </div>
+        <button type="button" class="btn btn-sm" id="btnPortalAuthSignOut" style="width:100%;">${t('Sign Out', 'साइन आउट')}</button>
+      `;
+    } else {
+      body = `
+        <button type="button" class="btn btn-primary" id="btnPortalAuthGoogle" style="width:100%;margin-bottom:12px;" ${busy ? 'disabled' : ''}>🔐 ${t('Continue with Google', 'Google से जारी रखें')}</button>
+        <div style="text-align:center;font-size:11px;color:var(--muted);margin-bottom:12px;">— ${t('or with email', 'या ईमेल से')} —</div>
+        <label style="${labelStyle}">${t('Email', 'ईमेल')}</label>
+        <input type="email" id="portalAuthEmail" value="${esc(portalAuthEmailVal || '')}" placeholder="you@example.com" autocomplete="email" style="${inputStyle}" />
+        <label style="${labelStyle}margin-top:12px;">${t('Password', 'पासवर्ड')}</label>
+        <input type="password" id="portalAuthPassword" placeholder="••••••••" autocomplete="${isSignup ? 'new-password' : 'current-password'}" style="${inputStyle}" />
+        ${portalAuthError ? `<div style="margin-top:12px;padding:9px 11px;border-radius:10px;background:rgba(220,38,38,0.10);border:1px solid rgba(220,38,38,0.35);color:#dc2626;font-size:12px;font-weight:700;">${esc(portalAuthError)}</div>` : ''}
+        <button type="button" class="btn btn-primary" id="btnPortalAuthSubmit" style="width:100%;margin-top:14px;" ${busy ? 'disabled' : ''}>${busy ? t('Please wait…', 'रुकें…') : isSignup ? t('Create Account', 'खाता बनाएं') : t('Sign In with Email', 'ईमेल से साइन इन करें')}</button>
+        <button type="button" class="btn btn-sm" id="btnPortalAuthToggleMode" style="width:100%;margin-top:8px;">${isSignup ? t('Already have an account? Sign in', 'खाता है? साइन इन करें') : t('New here? Create account', 'नए हैं? खाता बनाएं')}</button>
+        <div style="margin-top:10px;font-size:11px;color:var(--muted);text-align:center;">${t('Email login needs Email/Password provider enabled in Firebase Authentication.', 'ईमेल लॉगिन के लिए Firebase Authentication में Email/Password provider चालू होना चाहिए।')}</div>
+      `;
+    }
+    return `
+      <div class="onboarding-backdrop" id="portalAuthBackdrop" style="z-index:1700;">
+        <div class="onboarding-modal" style="max-width:420px;width:100%;">
+          <div style="display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:14px;">
+            <div style="font-weight:900;font-size:15.5px;color:var(--ink);">🔐 ${t('Account', 'खाता')}</div>
+            <button type="button" class="btn btn-sm" id="btnClosePortalAuth">✕</button>
+          </div>
+          ${body}
         </div>
       </div>
     `;
@@ -3290,37 +3351,28 @@
   function renderPortalGoogleAuthCardHtml() {
     refreshPortalGoogleAuthSync();
     const a = portalGoogleAuth || {};
+    const wrap = 'display:flex;align-items:center;gap:12px;padding:12px 14px;border:1px solid var(--border);border-radius:14px;background:var(--bg);margin-bottom:10px;';
     if (a.signedIn) {
-      const label = a.displayName || a.email || t('Google User', 'Google यूज़र');
-      return `
-        <section class="live-test-dash-card">
-          <div class="live-test-dash-top">
-            <div style="min-width:0;flex:1 1 200px;">
-              <div style="font-size:10.5px;font-weight:900;color:#2563eb;letter-spacing:0.35px;">☁️ ${t('PERSONAL CLOUD VAULT ACTIVE', 'पर्सनल क्लाउड वॉल्ट चालू')}</div>
-              <div style="font-weight:900;font-size:13.4px;margin-top:2px;">👤 ${esc(label)}</div>
-              <div style="font-size:11.2px;color:var(--muted);margin-top:2px;">${esc(a.email || '')} · ${t('Google account linked — same login as web app', 'Google खाता जुड़ा है — वेब ऐप वाला ही लॉगिन')}</div>
-            </div>
-            <div style="display:flex;gap:7px;flex-wrap:wrap;flex-shrink:0;">
-              <button type="button" class="btn btn-sm" id="btnPortalGoogleSignOut">${t('Sign Out', 'साइन आउट')}</button>
-            </div>
-          </div>
-        </section>
-      `;
-    }
-    return `
-      <section class="live-test-dash-card">
-        <div class="live-test-dash-top">
-          <div style="min-width:0;flex:1 1 200px;">
-            <div style="font-size:10.5px;font-weight:900;color:#2563eb;letter-spacing:0.35px;">☁️ ${t('PERSONAL CLOUD VAULT', 'पर्सनल क्लाउड वॉल्ट')}</div>
-            <div style="font-weight:900;font-size:13.4px;margin-top:2px;">${t('Sign in with Google', 'Google से साइन इन करें')}</div>
-            <div style="font-size:11.2px;color:var(--muted);margin-top:2px;">${t('Free personal Firebase cloud vault & All-India Topper access — same login as web app.', 'मुफ़्त पर्सनल Firebase क्लाउड वॉल्ट व ऑल-इंडिया टॉपर एक्सेस — वेब ऐप वाला ही लॉगिन।')}</div>
-          </div>
-          <div style="display:flex;gap:7px;flex-wrap:wrap;flex-shrink:0;">
-            <button type="button" class="btn btn-primary btn-sm" id="btnPortalGoogleSignIn">☁️ ${t('Sign in with Google', 'Google लॉगिन')}</button>
-          </div>
+      const name = a.displayName || a.email || t('Student', 'छात्र');
+      const initial = (name.trim().charAt(0) || 'S').toUpperCase();
+      const adminPill = a.isAdmin ? `<span style="display:inline-block;margin-left:7px;padding:2px 9px;border-radius:999px;background:#FEF3C7;border:1px solid #FCD34D;color:#92400E;font-size:10px;font-weight:900;vertical-align:middle;">👑 ${t('ADMIN', 'एडमिन')}</span>` : '';
+      return `<section style="${wrap}">
+        <div style="width:40px;height:40px;flex-shrink:0;border-radius:50%;background:#2563EB;color:#fff;display:flex;align-items:center;justify-content:center;font-size:17px;font-weight:900;">${esc(initial)}</div>
+        <div style="flex:1;min-width:0;">
+          <div style="font-weight:800;font-size:13.5px;color:var(--ink);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${esc(name)}${adminPill}</div>
+          <div style="font-size:11.5px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${esc(a.email || '')}</div>
         </div>
-      </section>
-    `;
+        <button type="button" class="btn btn-sm" id="btnPortalGoogleSignOut">${t('Sign Out', 'साइन आउट')}</button>
+      </section>`;
+    }
+    return `<section style="${wrap}">
+      <div style="width:40px;height:40px;flex-shrink:0;border-radius:50%;background:#2563EB;color:#fff;display:flex;align-items:center;justify-content:center;font-size:17px;font-weight:900;">G</div>
+      <div style="flex:1;min-width:0;">
+        <div style="font-weight:800;font-size:13.5px;color:var(--ink);">${t('Sign in to sync your study', 'अपनी पढ़ाई सिंक करने के लिए साइन इन करें')}</div>
+        <div style="font-size:11.5px;color:var(--muted);">${t('Google or email — your progress stays safe across devices.', 'Google या ईमेल — आपकी प्रगति सभी डिवाइसों पर सुरक्षित।')}</div>
+      </div>
+      <button type="button" class="btn btn-primary btn-sm" id="btnPortalOpenAuth">${t('Sign In', 'साइन इन')}</button>
+    </section>`;
   }
 
   function renderPortalCommunityBannersHtml() {
@@ -3351,7 +3403,7 @@
             <button type="button" class="btn btn-primary btn-sm" id="btnPortalJoinLiveMega">🚀 ${t('Join Live Test Now', 'अभी लाइव टेस्ट शुरू करें')}</button>
             <button type="button" class="btn btn-sm" id="btnPortalMegaOpenSyllabus">📋 ${t('Test Syllabus', 'टेस्ट सिलेबस')}</button>
             <button type="button" class="btn btn-sm sb-live-btn" id="btnPortalReopenLivePopup">🔔 ${t('Live Alert', 'लाइव अलर्ट')}</button>
-            <button type="button" class="btn btn-sm" id="btnPortalEndLiveMega">⏹ ${t('End', 'रोकें')}</button>
+            ${portalGoogleAuth && portalGoogleAuth.isAdmin ? `<button type="button" class="btn btn-sm" id="btnPortalEndLiveMega">⏹ ${t('End', 'रोकें')}</button>` : ''}
           </div>
         </section>
       `;
@@ -3632,6 +3684,56 @@
     const btnPortalGoogleSignOut = document.getElementById('btnPortalGoogleSignOut');
     if (btnPortalGoogleSignOut) btnPortalGoogleSignOut.onclick = function () {
       if (window.AndroidBridge && window.AndroidBridge.requestGoogleSignOut) window.AndroidBridge.requestGoogleSignOut();
+    };
+    const btnPortalOpenAuth = document.getElementById('btnPortalOpenAuth');
+    if (btnPortalOpenAuth) btnPortalOpenAuth.onclick = function () {
+      portalAuthModalOpen = true; portalAuthError = '';
+      if (MODE === 'dashboard') renderDashboard();
+    };
+    const btnClosePortalAuth = document.getElementById('btnClosePortalAuth');
+    if (btnClosePortalAuth) btnClosePortalAuth.onclick = function () {
+      portalAuthModalOpen = false; portalAuthBusy = false;
+      if (MODE === 'dashboard') renderDashboard();
+    };
+    const portalAuthBackdrop = document.getElementById('portalAuthBackdrop');
+    if (portalAuthBackdrop) portalAuthBackdrop.onclick = function (e) {
+      if (e.target === portalAuthBackdrop) { portalAuthModalOpen = false; portalAuthBusy = false; if (MODE === 'dashboard') renderDashboard(); }
+    };
+    const btnPortalAuthGoogle = document.getElementById('btnPortalAuthGoogle');
+    if (btnPortalAuthGoogle) btnPortalAuthGoogle.onclick = function () {
+      portalAuthBusy = true; portalAuthError = '';
+      if (MODE === 'dashboard') renderDashboard();
+      if (window.AndroidBridge && window.AndroidBridge.requestGoogleSignIn) window.AndroidBridge.requestGoogleSignIn();
+      else { portalAuthBusy = false; portalAuthError = t('Google sign-in is available inside the Android app.', 'Google साइन इन Android ऐप के अंदर उपलब्ध है।'); if (MODE === 'dashboard') renderDashboard(); }
+    };
+    const btnPortalAuthSignOut = document.getElementById('btnPortalAuthSignOut');
+    if (btnPortalAuthSignOut) btnPortalAuthSignOut.onclick = function () {
+      if (window.AndroidBridge && window.AndroidBridge.requestGoogleSignOut) window.AndroidBridge.requestGoogleSignOut();
+    };
+    const btnPortalAuthToggleMode = document.getElementById('btnPortalAuthToggleMode');
+    if (btnPortalAuthToggleMode) btnPortalAuthToggleMode.onclick = function () {
+      const em = document.getElementById('portalAuthEmail');
+      if (em) portalAuthEmailVal = em.value || '';
+      portalAuthMode = portalAuthMode === 'signup' ? 'signin' : 'signup';
+      portalAuthError = '';
+      if (MODE === 'dashboard') renderDashboard();
+    };
+    const btnPortalAuthSubmit = document.getElementById('btnPortalAuthSubmit');
+    if (btnPortalAuthSubmit) btnPortalAuthSubmit.onclick = function () {
+      const emEl = document.getElementById('portalAuthEmail');
+      const pwEl = document.getElementById('portalAuthPassword');
+      const emailVal = emEl ? String(emEl.value || '').trim() : '';
+      const pwVal = pwEl ? String(pwEl.value || '') : '';
+      portalAuthEmailVal = emailVal;
+      if (!emailVal || emailVal.indexOf('@') < 0 || emailVal.indexOf('.') < 0) { portalAuthError = t('Please enter a valid email address.', 'कृपया सही ईमेल डालें।'); if (MODE === 'dashboard') renderDashboard(); return; }
+      if (portalAuthMode === 'signup' && pwVal.length < 6) { portalAuthError = t('Password must be at least 6 characters.', 'पासवर्ड कम से कम 6 अक्षर का होना चाहिए।'); if (MODE === 'dashboard') renderDashboard(); return; }
+      if (!pwVal) { portalAuthError = t('Please enter your password.', 'कृपया अपना पासवर्ड डालें।'); if (MODE === 'dashboard') renderDashboard(); return; }
+      portalAuthBusy = true; portalAuthError = '';
+      if (MODE === 'dashboard') renderDashboard();
+      const bridge = window.AndroidBridge || {};
+      if (portalAuthMode === 'signup' && bridge.requestEmailPasswordSignUp) bridge.requestEmailPasswordSignUp(emailVal, pwVal);
+      else if (bridge.requestEmailPasswordSignIn) bridge.requestEmailPasswordSignIn(emailVal, pwVal);
+      else { portalAuthBusy = false; portalAuthError = t('Email sign-in is available inside the Android app.', 'ईमेल साइन इन Android ऐप के अंदर उपलब्ध है।'); if (MODE === 'dashboard') renderDashboard(); }
     };
     const openPortalLiveSylModal = function () {
       portalLiveSyllabusModalOpen = true;
@@ -8591,6 +8693,7 @@ ${subjKeyHtml ? `<div class="ans-key"><strong>${isUrdu ? 'مختصر اور طو
     html += renderPortalLeaderboardModalHtml();
     html += renderPortalLiveTestPopupHtml();
     html += renderPortalLiveSyllabusModalHtml();
+    html += renderPortalAuthModalHtml();
     html += renderPortalOnboardingWizardHtml();
     document.getElementById('app').innerHTML = html;
     bindDashboardEvents();

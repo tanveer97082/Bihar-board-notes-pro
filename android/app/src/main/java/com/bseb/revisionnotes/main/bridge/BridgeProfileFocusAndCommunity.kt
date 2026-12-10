@@ -370,3 +370,40 @@ internal fun MainActivity.bridgeRequestGoogleSignOut() {
         }
     }
 }
+
+internal fun MainActivity.bridgeRequestEmailPasswordSignIn(email: String?, password: String?) {
+    bridgeEmailPasswordAuth(email, password, signUp = false)
+}
+
+internal fun MainActivity.bridgeRequestEmailPasswordSignUp(email: String?, password: String?) {
+    bridgeEmailPasswordAuth(email, password, signUp = true)
+}
+
+private fun MainActivity.bridgeEmailPasswordAuth(email: String?, password: String?, signUp: Boolean) {
+    val host = this
+    val cleanEmail = email.orEmpty().trim()
+    val cleanPassword = password.orEmpty()
+    lifecycleScope.launch {
+        val result = if (signUp) {
+            GoogleSignInManager.signUpWithEmailPassword(host, cleanEmail, cleanPassword)
+        } else {
+            GoogleSignInManager.signInWithEmailPassword(host, cleanEmail, cleanPassword)
+        }
+        val obj = runCatching { JSONObject(GoogleSignInManager.authStateJson(host)) }
+            .getOrDefault(JSONObject())
+        result.exceptionOrNull()?.let { obj.put("error", it.message ?: "Email sign-in failed") }
+        val payload = obj.toString()
+        if (!host.isFinishing && !host.isDestroyed) {
+            host.refreshGoogleAuthTopBarChip()
+            host.pushNativeStateToWebViews()
+            host.broadcastJsEvent(
+                "if (window.onNativeGoogleAuthResult) window.onNativeGoogleAuthResult(${JSONObject.quote(payload)});"
+            )
+        }
+        result.onSuccess { user ->
+            if (!host.isFinishing && !host.isDestroyed) {
+                host.showActionError("Welcome, ${user.email.ifBlank { "Student" }}!")
+            }
+        }
+    }
+}

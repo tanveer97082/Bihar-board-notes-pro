@@ -65,6 +65,8 @@ object GoogleSignInManager {
         return JSONObject().apply {
             put("configured", isConfigured())
             put("signedIn", user != null)
+            put("isAdmin", isAdmin(context))
+            put("role", if (isAdmin(context)) "admin" else "student")
             if (user != null) {
                 put("uid", user.uid)
                 put("email", user.email)
@@ -72,6 +74,121 @@ object GoogleSignInManager {
                 put("photoUrl", user.photoUrl)
             }
         }.toString()
+    }
+
+    private val FALLBACK_ADMIN_EMAILS = listOf(
+        "tanveeralam.lab@gmail.com",
+        "tanveer25022@gmail.com",
+        "admin.abhyasos@gmail.com"
+    )
+
+    fun adminEmails(): List<String> {
+        val raw = BuildConfig.ADMIN_EMAILS.trim()
+        val parsed = if (raw.isBlank()) {
+            FALLBACK_ADMIN_EMAILS
+        } else {
+            raw.split(',', ' ', '\n', ';')
+                .map { it.trim().lowercase() }
+                .filter { it.isNotBlank() }
+        }
+        return parsed.ifEmpty { FALLBACK_ADMIN_EMAILS }
+    }
+
+    fun isAdmin(context: Context): Boolean {
+        val email = currentUser(context)?.email?.trim()?.lowercase().orEmpty()
+        return email.isNotBlank() && adminEmails().contains(email)
+    }
+
+    suspend fun signInWithEmailPassword(
+        context: Context,
+        email: String,
+        password: String
+    ): Result<GoogleUser> = emailPasswordAuth(context, signUp = false, email, password)
+
+    suspend fun signUpWithEmailPassword(
+        context: Context,
+        email: String,
+        password: String
+    ): Result<GoogleUser> = emailPasswordAuth(context, signUp = true, email, password)
+
+    private suspend fun emailPasswordAuth(
+        context: Context,
+        signUp: Boolean,
+        email: String,
+        password: String
+    ): Result<GoogleUser> {
+        val cleanEmail = email.trim().lowercase()
+        if (!cleanEmail.contains("@") || !cleanEmail.contains(".")) {
+            return Result.failure(IllegalStateException("Please enter a valid email address."))
+        }
+        if (signUp && password.length < 6) {
+            return Result.failure(
+                IllegalStateException("Password is too weak — use at least 6 characters.")
+            )
+        }
+        if (!isConfigured()) {
+            return Result.failure(
+                IllegalStateException("Email sign-in is not configured in this build.")
+            )
+        }
+        return try {
+            val user = withContext(Dispatchers.IO) {
+                val endpoint = if (signUp) {
+                    "https://identitytoolkit.googleapis.com/v1/accounts:signUp?key=${BuildConfig.FIREBASE_API_KEY}"
+                } else {
+                    "https://identitytoolkit.googleapis.com/v1/accounts:signInWithPassword?key=${BuildConfig.FIREBASE_API_KEY}"
+                }
+                val body = JSONObject().apply {
+                    put("email", cleanEmail)
+                    put("password", password)
+                    put("returnSecureToken", true)
+                }.toString()
+                val json = postJson(endpoint, body)
+                val uid = json.optString("localId").trim()
+                if (uid.isBlank()) {
+                    throw IllegalStateException(errorMessage(json, "Email sign-in returned no user id."))
+                }
+                saveTokens(context, json)
+                val existingName = AppPreferences.prefs(context)
+                    .getString(AppPreferences.KEY_GOOGLE_DISPLAY_NAME, "").orEmpty()
+                val resolvedName = json.optString("displayName").trim().ifBlank { existingName }
+                val resolvedEmail = json.optString("email").trim().ifBlank { cleanEmail }
+                AppPreferences.prefs(context).edit()
+                    .putString(AppPreferences.KEY_GOOGLE_UID, uid)
+                    .putString(AppPreferences.KEY_GOOGLE_EMAIL, resolvedEmail)
+                    .putString(AppPreferences.KEY_GOOGLE_DISPLAY_NAME, resolvedName)
+                    .putString(AppPreferences.KEY_GOOGLE_PHOTO_URL, "")
+                    .apply()
+                GoogleUser(uid, resolvedEmail, resolvedName, "")
+            }
+            Result.success(user)
+        } catch (ex: CancellationException) {
+            throw ex
+        } catch (ex: Exception) {
+            Log.e(TAG, if (signUp) "Email sign-up failed" else "Email sign-in failed", ex)
+            Result.failure(IllegalStateException(friendlyAuthError(ex)))
+        }
+    }
+
+    private fun friendlyAuthError(ex: Throwable): String {
+        val msg = (ex.message ?: "").uppercase()
+        return when {
+            msg.contains("OPERATION_NOT_ALLOWED") ->
+                "Email login is not enabled yet. Enable Email/Password provider in Firebase Authentication."
+            msg.contains("EMAIL_EXISTS") ->
+                "This email is already registered. Please sign in instead."
+            msg.contains("WEAK_PASSWORD") || msg.contains("PASSWORD_SHOULD_BE_AT_LEAST") ->
+                "Password is too weak — use at least 6 characters."
+            msg.contains("INVALID_LOGIN_CREDENTIALS") ||
+                msg.contains("INVALID_PASSWORD") ||
+                msg.contains("EMAIL_NOT_FOUND") ->
+                "Incorrect email or password."
+            msg.contains("USER_DISABLED") -> "This account has been disabled."
+            msg.contains("TOO_MANY_ATTEMPTS") ->
+                "Too many attempts. Please try again later."
+            msg.contains("INVALID_EMAIL") -> "Please enter a valid email address."
+            else -> ex.message ?: "Authentication failed. Please try again."
+        }
     }
 
     suspend fun signIn(activity: ComponentActivity): Result<GoogleUser> {

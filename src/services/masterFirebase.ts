@@ -150,7 +150,7 @@ export const GOOGLE_OAUTH_CLIENT_ID: string =
   readRuntimeEnv('VITE_GOOGLE_OAUTH_CLIENT_ID') || fallbackCfg.oAuthClientId || '';
 
 export const MASTER_ADMIN_EMAILS: string[] = (
-  readRuntimeEnv('VITE_ADMIN_EMAIL') || 'tanveeralam.lab@gmail.com,tanveer25022@gmail.com'
+  readRuntimeEnv('VITE_ADMIN_EMAIL') || 'tanveeralam.lab@gmail.com,tanveer25022@gmail.com,admin.abhyasos@gmail.com'
 )
   .split(/[,\s]+/)
   .map((e) => e.trim().toLowerCase())

@@ -200,7 +200,7 @@ internal fun MainActivity.applyLiveThemeToUi(pushToWebViews: Boolean = true) {
     binding.topAppBar.root.setBackgroundColor(topBarBg)
     binding.topAppBar.btnOpenNavDrawer.setTextColor(topBarInk)
     binding.topAppBar.tvTopBarTitle.setTextColor(topBarInk)
-    listOf(binding.topAppBar.btnTopBarTarget, binding.topAppBar.btnTopBarStreak, binding.topAppBar.btnTopBarLeaderboard).forEach { chip ->
+    listOf(binding.topAppBar.btnTopBarTarget, binding.topAppBar.btnTopBarStreak, binding.topAppBar.btnTopBarLeaderboard, binding.topAppBar.btnTopBarGoogleAuth).forEach { chip ->
         chip.backgroundTintList = ColorStateList.valueOf(chipBg)
         chip.setTextColor(topBarInk)
         chip.strokeColor = ColorStateList.valueOf(chipBorder)
@@ -464,7 +464,11 @@ internal fun MainActivity.refreshTopBarTargetBadge(done: Int, total: Int) {
 
 internal fun MainActivity.refreshGoogleAuthTopBarChip() {
     val user = GoogleSignInManager.currentUser(this)
-    binding.topAppBar.btnTopBarGoogleAuth.text = if (user != null) "✓" else "G"
+    binding.topAppBar.btnTopBarGoogleAuth.text = when {
+        user == null -> "G"
+        GoogleSignInManager.isAdmin(this) -> "👑"
+        else -> "✓"
+    }
     binding.topAppBar.btnTopBarGoogleAuth.contentDescription =
         user?.email?.ifBlank { "Google account" } ?: "Sign in with Google"
 }
