@@ -170,6 +170,12 @@ public final class PdfExportHelper {
             return;
         }
 
+        if (!webView.getSettings().getJavaScriptEnabled()) {
+            ensureWebViewMeasuredForPdf(activity, webView, isLandscape);
+            renderPagesFromSlices(activity, webView, isLandscape, null, onPdfReady, onError);
+            return;
+        }
+
         waitForPaginationReady(webView, 45, expectedPageCount -> {
             if (activity.isFinishing() || activity.isDestroyed()) return;
             collectPageRectsAndRender(activity, webView, isLandscape, onPdfReady, onError);
@@ -180,6 +186,18 @@ public final class PdfExportHelper {
         });
     }
 
+    private static void ensureWebViewMeasuredForPdf(Activity activity, WebView webView, boolean isLandscape) {
+        if (webView.getWidth() > 0 && webView.getHeight() > 0) return;
+        float density = activity.getResources().getDisplayMetrics().density;
+        if (density <= 0f) density = 1f;
+        int targetW = Math.round((isLandscape ? 1123f : 794f) * density);
+        int targetH = Math.round((isLandscape ? 794f : 1123f) * density);
+        int wSpec = android.view.View.MeasureSpec.makeMeasureSpec(targetW, android.view.View.MeasureSpec.EXACTLY);
+        int hSpec = android.view.View.MeasureSpec.makeMeasureSpec(targetH, android.view.View.MeasureSpec.EXACTLY);
+        webView.measure(wSpec, hSpec);
+        webView.layout(0, 0, targetW, targetH);
+    }
+
     private static void collectPageRectsAndRender(
             Activity activity,
             WebView webView,
@@ -187,6 +205,7 @@ public final class PdfExportHelper {
             Consumer<byte[]> onPdfReady,
             Consumer<String> onError
     ) {
+        ensureWebViewMeasuredForPdf(activity, webView, isLandscape);
         String measureJs =
                 "(function(){"
                         + "var pages = Array.from(document.querySelectorAll('.preview-page'));"
@@ -208,21 +227,40 @@ public final class PdfExportHelper {
 
         webView.evaluateJavascript(measureJs, rawResult -> {
             if (activity.isFinishing() || activity.isDestroyed()) return;
+            renderPagesFromSlices(activity, webView, isLandscape, rawResult, onPdfReady, onError);
+        });
+    }
+
+    private static void renderPagesFromSlices(
+            Activity activity,
+            WebView webView,
+            boolean isLandscape,
+            String rawResult,
+            Consumer<byte[]> onPdfReady,
+            Consumer<String> onError
+    ) {
             try {
-                String jsonStr = unquoteJsString(rawResult);
-                JSONObject meta = new JSONObject(jsonStr);
-                double docW = Math.max(1.0, meta.optDouble("docW", webView.getWidth()));
-                double docH = Math.max(1.0, meta.optDouble("docH", webView.getContentHeight()));
-                JSONArray rectsJson = meta.optJSONArray("rects");
-
-                int pageW = isLandscape ? A4_PORTRAIT_H_PT : A4_PORTRAIT_W_PT;
-                int pageH = isLandscape ? A4_PORTRAIT_W_PT : A4_PORTRAIT_H_PT;
-
+                ensureWebViewMeasuredForPdf(activity, webView, isLandscape);
+                int viewW = Math.max(1, webView.getWidth());
+                int viewH = Math.max(1, webView.getHeight());
                 @SuppressWarnings("deprecation")
                 float webScale = webView.getScale();
                 if (webScale <= 0f) {
                     webScale = activity.getResources().getDisplayMetrics().density;
                 }
+
+                double fallbackDocW = Math.max(1.0, viewW / Math.max(0.5f, webScale));
+                double fallbackDocH = Math.max(viewH / Math.max(0.5f, webScale), webView.getContentHeight());
+                JSONObject meta = new JSONObject();
+                if (rawResult != null && !"null".equals(rawResult.trim())) {
+                    meta = new JSONObject(unquoteJsString(rawResult));
+                }
+                double docW = Math.max(1.0, meta.optDouble("docW", fallbackDocW));
+                double docH = Math.max(1.0, meta.optDouble("docH", fallbackDocH));
+                JSONArray rectsJson = meta.optJSONArray("rects");
+
+                int pageW = isLandscape ? A4_PORTRAIT_H_PT : A4_PORTRAIT_W_PT;
+                int pageH = isLandscape ? A4_PORTRAIT_W_PT : A4_PORTRAIT_H_PT;
 
                 List<PageSlice> slices = new ArrayList<>();
                 if (rectsJson != null && rectsJson.length() > 0) {
@@ -250,8 +288,6 @@ public final class PdfExportHelper {
                     return;
                 }
 
-                int viewW = Math.max(1, webView.getWidth());
-                int viewH = Math.max(1, webView.getHeight());
                 int origScrollX = webView.getScrollX();
                 int origScrollY = webView.getScrollY();
 
@@ -307,7 +343,6 @@ public final class PdfExportHelper {
                     onError.accept("Could not render A4 PDF: " + (ex.getLocalizedMessage() != null ? ex.getLocalizedMessage() : "Unknown error"));
                 }
             }
-        });
     }
 
     private static String savePdfBytesToDownloads(Context context, String safeFileName, byte[] pdfBytes) throws IOException {
@@ -433,36 +468,12 @@ public final class PdfExportHelper {
         }
 
         String safeJob = jobName == null || jobName.trim().isEmpty() ? "BSEB_Topper_Studio_A4" : jobName;
+        if (!webView.getSettings().getJavaScriptEnabled()) {
+            launchAndroidPrintJob(activity, webView, safeJob, isLandscape, request, 1);
+            return;
+        }
         waitForPaginationReady(webView, 60, expectedPageCount -> {
-            if (activity.isFinishing() || activity.isDestroyed()) {
-                releasePrint(webView, request);
-                return;
-            }
-
-            try {
-                PrintManager printManager = (PrintManager) activity.getSystemService(Context.PRINT_SERVICE);
-                if (printManager == null) {
-                    Log.e(TAG, "Print service is unavailable");
-                    Toast.makeText(activity, "Android's print service is unavailable.", Toast.LENGTH_LONG).show();
-                    releasePrint(webView, request);
-                    return;
-                }
-
-                Log.i(TAG, "Printing paginated A4 document with " + expectedPageCount + " pages");
-                PrintDocumentAdapter adapter = webView.createPrintDocumentAdapter(safeJob);
-                request.job = printManager.print(safeJob, adapter, createA4PrintAttributes(isLandscape));
-                if (request.job == null) {
-                    Log.e(TAG, "Android's print service did not create a print job");
-                    Toast.makeText(activity, "Could not start the print job. Please try again.", Toast.LENGTH_LONG).show();
-                    releasePrint(webView, request);
-                    return;
-                }
-                monitorPrintJob(webView, request, activity);
-            } catch (RuntimeException ex) {
-                Log.e(TAG, "Could not start the A4 print job", ex);
-                Toast.makeText(activity, "Could not start printing. Close any open print dialog and try again.", Toast.LENGTH_LONG).show();
-                releasePrint(webView, request);
-            }
+            launchAndroidPrintJob(activity, webView, safeJob, isLandscape, request, expectedPageCount);
         }, () -> {
             releasePrint(webView, request);
             if (!activity.isFinishing() && !activity.isDestroyed()) {
@@ -473,6 +484,45 @@ public final class PdfExportHelper {
                 ).show();
             }
         });
+    }
+
+    private static void launchAndroidPrintJob(
+            Activity activity,
+            WebView webView,
+            String safeJob,
+            boolean isLandscape,
+            PrintRequest request,
+            int expectedPageCount
+    ) {
+        if (activity.isFinishing() || activity.isDestroyed()) {
+            releasePrint(webView, request);
+            return;
+        }
+
+        try {
+            PrintManager printManager = (PrintManager) activity.getSystemService(Context.PRINT_SERVICE);
+            if (printManager == null) {
+                Log.e(TAG, "Print service is unavailable");
+                Toast.makeText(activity, "Android's print service is unavailable.", Toast.LENGTH_LONG).show();
+                releasePrint(webView, request);
+                return;
+            }
+
+            Log.i(TAG, "Printing paginated A4 document with " + expectedPageCount + " pages");
+            PrintDocumentAdapter adapter = webView.createPrintDocumentAdapter(safeJob);
+            request.job = printManager.print(safeJob, adapter, createA4PrintAttributes(isLandscape));
+            if (request.job == null) {
+                Log.e(TAG, "Android's print service did not create a print job");
+                Toast.makeText(activity, "Could not start the print job. Please try again.", Toast.LENGTH_LONG).show();
+                releasePrint(webView, request);
+                return;
+            }
+            monitorPrintJob(webView, request, activity);
+        } catch (RuntimeException ex) {
+            Log.e(TAG, "Could not start the A4 print job", ex);
+            Toast.makeText(activity, "Could not start printing. Close any open print dialog and try again.", Toast.LENGTH_LONG).show();
+            releasePrint(webView, request);
+        }
     }
 
     private static void monitorPrintJob(WebView webView, PrintRequest request, Activity activity) {

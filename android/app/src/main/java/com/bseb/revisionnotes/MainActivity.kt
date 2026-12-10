@@ -172,40 +172,49 @@ class MainActivity : AppCompatActivity() {
             downloadingEbookIds.remove(ebookId)
 
             val dm = getSystemService(Context.DOWNLOAD_SERVICE) as? DownloadManager
-            var succeeded = isOfficialEbookDownloaded(ebookId)
-            var reasonText = "Download failed"
-            if (dm != null) {
-                runCatching {
-                    dm.query(DownloadManager.Query().setFilterById(downloadId))?.use { cursor ->
-                        if (cursor.moveToFirst()) {
-                            val statusCol = cursor.getColumnIndex(DownloadManager.COLUMN_STATUS)
-                            if (statusCol >= 0) {
-                                val st = cursor.getInt(statusCol)
-                                if (st == DownloadManager.STATUS_SUCCESSFUL) {
-                                    succeeded = true
-                                } else if (st == DownloadManager.STATUS_FAILED) {
-                                    succeeded = false
-                                    reasonText = "Download failed"
+            lifecycleScope.launch(Dispatchers.IO) {
+                var succeeded = isOfficialEbookDownloaded(ebookId)
+                var reasonText = "Download failed"
+                if (dm != null) {
+                    runCatching {
+                        dm.query(DownloadManager.Query().setFilterById(downloadId))?.use { cursor ->
+                            if (cursor.moveToFirst()) {
+                                val statusCol = cursor.getColumnIndex(DownloadManager.COLUMN_STATUS)
+                                val localUriCol = cursor.getColumnIndex(DownloadManager.COLUMN_LOCAL_URI)
+                                if (statusCol >= 0) {
+                                    val st = cursor.getInt(statusCol)
+                                    if (st == DownloadManager.STATUS_SUCCESSFUL) {
+                                        succeeded = true
+                                        if (!isOfficialEbookDownloaded(ebookId) && localUriCol >= 0) {
+                                            val localUriStr = cursor.getString(localUriCol).orEmpty()
+                                            if (localUriStr.isNotBlank()) {
+                                                copyDownloadedEbookUriToPrivate(ebookId, Uri.parse(localUriStr))
+                                            }
+                                        }
+                                    } else if (st == DownloadManager.STATUS_FAILED) {
+                                        succeeded = false
+                                        reasonText = "Download failed"
+                                    }
                                 }
                             }
                         }
                     }
                 }
-            }
 
-            runOnUiThread {
-                if (isFinishing || isDestroyed) return@runOnUiThread
-                val stStr = if (succeeded) "downloaded" else "error"
-                val detailStr = if (succeeded) "" else reasonText
-                broadcastJsEvent("if (window.onOfficialEbookStatus) window.onOfficialEbookStatus(${JSONObject.quote(ebookId)}, ${JSONObject.quote(stStr)}, ${JSONObject.quote(detailStr)});")
-                if (notesMode == NotesMode.EBOOKS && activeEbookSubjectId != null) {
-                    renderEbooksChaptersSubpage()
+                withContext(Dispatchers.Main) {
+                    if (isFinishing || isDestroyed) return@withContext
+                    val stStr = if (succeeded) "downloaded" else "error"
+                    val detailStr = if (succeeded) "" else reasonText
+                    broadcastJsEvent("if (window.onOfficialEbookStatus) window.onOfficialEbookStatus(${JSONObject.quote(ebookId)}, ${JSONObject.quote(stStr)}, ${JSONObject.quote(detailStr)});")
+                    if (notesMode == NotesMode.EBOOKS && activeEbookSubjectId != null) {
+                        renderEbooksChaptersSubpage()
+                    }
+                    Toast.makeText(
+                        this@MainActivity,
+                        if (succeeded) "✓ Ready: ${title.ifBlank { ebookId }}" else "E-Book download failed. Please retry.",
+                        Toast.LENGTH_SHORT
+                    ).show()
                 }
-                Toast.makeText(
-                    this@MainActivity,
-                    if (succeeded) "✓ Ready: ${title.ifBlank { ebookId }}" else "E-Book download failed. Please retry.",
-                    Toast.LENGTH_SHORT
-                ).show()
             }
         }
     }
@@ -503,6 +512,8 @@ class MainActivity : AppCompatActivity() {
         printState = refreshedPrintState
 
         runUiSafely("Refresh app UI") {
+            reconcileActiveEbookDownloads()
+            ExamCountdownWidgetProvider.updateAllWidgets(this)
             applyLiveThemeToUi()
             applyMediumLocalizationToChrome()
             updateChapterUnitPickerLabel()
@@ -5059,15 +5070,20 @@ class MainActivity : AppCompatActivity() {
                             }
 
                             override fun onPageFinished(view: WebView?, url: String?) {
-                                if (view != null) {
-                                    runUiSafely("Print practice paper") {
-                                        PdfExportHelper.printWebView(this@MainActivity, view, safeName, false)
-                                    }
+                                if (view != null && !isFinishing && !isDestroyed) {
+                                    view.postDelayed({
+                                        if (!isFinishing && !isDestroyed && tempPrintWebView === view) {
+                                            runUiSafely("Print practice paper") {
+                                                PdfExportHelper.printWebView(this@MainActivity, view, safeName, false)
+                                            }
+                                        }
+                                    }, 120L)
                                 }
                             }
                         }
                     }
                     tempPrintWebView = printWv
+                    attachOffscreenPrintWebView(printWv)
                     printWv.loadDataWithBaseURL("file:///android_asset/", html, "text/html", "UTF-8", null)
                 }
             }
@@ -5340,21 +5356,30 @@ class MainActivity : AppCompatActivity() {
 
                             override fun onPageFinished(view: WebView?, url: String?) {
                                 if (view != null && !isFinishing && !isDestroyed) {
-                                    PdfExportHelper.downloadWebViewPdfSilently(
-                                        this@MainActivity,
-                                        view,
-                                        safeName,
-                                        false,
-                                        { savedPath ->
-                                            Toast.makeText(this@MainActivity, "✓ Saved: $savedPath", Toast.LENGTH_LONG).show()
-                                        },
-                                        { err -> showActionError(err) }
-                                    )
+                                    view.postDelayed({
+                                        if (!isFinishing && !isDestroyed && tempPrintWebView === view) {
+                                            PdfExportHelper.downloadWebViewPdfSilently(
+                                                this@MainActivity,
+                                                view,
+                                                safeName,
+                                                false,
+                                                { savedPath ->
+                                                    if (tempPrintWebView === view) releaseTempPrintWebView()
+                                                    Toast.makeText(this@MainActivity, "✓ Saved: $savedPath", Toast.LENGTH_LONG).show()
+                                                },
+                                                { err ->
+                                                    if (tempPrintWebView === view) releaseTempPrintWebView()
+                                                    showActionError(err)
+                                                }
+                                            )
+                                        }
+                                    }, 120L)
                                 }
                             }
                         }
                     }
                     tempPrintWebView = pdfWv
+                    attachOffscreenPrintWebView(pdfWv)
                     pdfWv.loadDataWithBaseURL("file:///android_asset/", html, "text/html", "UTF-8", null)
                 }
             }
@@ -6049,6 +6074,22 @@ class MainActivity : AppCompatActivity() {
                 "{}"
             }
         }
+    }
+
+    private fun attachOffscreenPrintWebView(webView: WebView) {
+        val density = resources.displayMetrics.density.takeIf { it.isFinite() && it > 0f } ?: 1f
+        val a4W = (794f * density).roundToInt().coerceAtLeast(794)
+        val a4H = (1123f * density).roundToInt().coerceAtLeast(1123)
+        webView.visibility = View.INVISIBLE
+        webView.alpha = 0f
+        webView.isClickable = false
+        webView.isFocusable = false
+        val contentHost = findViewById<ViewGroup>(android.R.id.content)
+        contentHost?.addView(webView, 0, FrameLayout.LayoutParams(a4W, a4H))
+        val wSpec = View.MeasureSpec.makeMeasureSpec(a4W, View.MeasureSpec.EXACTLY)
+        val hSpec = View.MeasureSpec.makeMeasureSpec(a4H, View.MeasureSpec.EXACTLY)
+        webView.measure(wSpec, hSpec)
+        webView.layout(0, 0, a4W, a4H)
     }
 
     private fun releaseTempPrintWebView() {
@@ -7571,6 +7612,7 @@ class MainActivity : AppCompatActivity() {
     }
 
     private fun renderEbooksChaptersSubpage() {
+        reconcileActiveEbookDownloads()
         val sid = activeEbookSubjectId ?: return
         val catalog = loadOfficialEbooksCatalog() ?: return
         val subjectsObj = catalog.optJSONObject("subjects") ?: return
@@ -7727,6 +7769,66 @@ class MainActivity : AppCompatActivity() {
         val target = File(canonicalDir, "$safeId.pdf").canonicalFile
         require(target.parentFile == canonicalDir) { "Invalid ebook path" }
         return target
+    }
+
+    private fun copyDownloadedEbookUriToPrivate(ebookId: String, localUri: Uri) {
+        runCatching {
+            val dest = resolveOfficialEbookFile(ebookId)
+            dest.parentFile?.mkdirs()
+            val tmp = File(dest.parentFile, "${dest.name}.tmp")
+            contentResolver.openInputStream(localUri)?.use { input ->
+                FileOutputStream(tmp).use { output ->
+                    input.copyTo(output, bufferSize = 32768)
+                    output.flush()
+                }
+            }
+            if (tmp.isFile && tmp.length() > 1024L) {
+                if (dest.exists()) dest.delete()
+                if (!tmp.renameTo(dest)) {
+                    tmp.copyTo(dest, overwrite = true)
+                    tmp.delete()
+                }
+            } else {
+                tmp.delete()
+            }
+        }.onFailure { Log.w("MainActivity", "Could not copy downloaded ebook $ebookId", it) }
+    }
+
+    private fun reconcileActiveEbookDownloads() {
+        if (activeEbookDownloadIds.isEmpty()) return
+        val dm = getSystemService(Context.DOWNLOAD_SERVICE) as? DownloadManager ?: return
+        val finishedIds = ArrayList<Long>()
+        for ((dlId, entry) in activeEbookDownloadIds) {
+            val (ebookId, _) = entry
+            var stillActive = false
+            runCatching {
+                dm.query(DownloadManager.Query().setFilterById(dlId))?.use { cursor ->
+                    if (cursor.moveToFirst()) {
+                        val stCol = cursor.getColumnIndex(DownloadManager.COLUMN_STATUS)
+                        val st = if (stCol >= 0) cursor.getInt(stCol) else DownloadManager.STATUS_FAILED
+                        if (st == DownloadManager.STATUS_PENDING ||
+                            st == DownloadManager.STATUS_RUNNING ||
+                            st == DownloadManager.STATUS_PAUSED
+                        ) {
+                            stillActive = true
+                        } else if (st == DownloadManager.STATUS_SUCCESSFUL && !isOfficialEbookDownloaded(ebookId)) {
+                            val uriCol = cursor.getColumnIndex(DownloadManager.COLUMN_LOCAL_URI)
+                            val uriStr = if (uriCol >= 0) cursor.getString(uriCol).orEmpty() else ""
+                            if (uriStr.isNotBlank()) {
+                                lifecycleScope.launch(Dispatchers.IO) {
+                                    copyDownloadedEbookUriToPrivate(ebookId, Uri.parse(uriStr))
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+            if (!stillActive) {
+                finishedIds.add(dlId)
+                downloadingEbookIds.remove(ebookId)
+            }
+        }
+        finishedIds.forEach { activeEbookDownloadIds.remove(it) }
     }
 
     private fun isOfficialEbookDownloaded(ebookId: String): Boolean {
@@ -9337,12 +9439,20 @@ class MainActivity : AppCompatActivity() {
         lifecycleScope.launch(Dispatchers.IO) {
             try {
                 repository.clearCache()
+                officialEbooksCatalogJson = null
+                cachedTopicTaxonomyJson = null
+                cachedNoticesJson = null
                 val refreshedSummaries = repository.getSubjectSummaries()
                 withContext(Dispatchers.Main) {
                     if (isFinishing || isDestroyed) return@withContext
                     subjectSummaries = refreshedSummaries
                     renderNotesSubjectsLanding()
                     if (notesLevel == NotesLevel.UNITS) renderNotesUnitsBrowser()
+                    if (notesMode == NotesMode.EBOOKS) {
+                        if (activeEbookSubjectId != null) renderEbooksChaptersSubpage()
+                        else renderEbooksSubjectsLanding()
+                    }
+                    refreshOfficialNoticesBadgeAsync()
                     if (activeSubjectSummary != null && notesLevel == NotesLevel.READER) {
                         loadSelectedSubjectChapters()
                     }
