@@ -1400,7 +1400,8 @@ class MainActivity : AppCompatActivity() {
     private fun updateTopBarVisibility() {
         val showTopBar = activeTabId == R.id.nav_dashboard && !isFullScreenReading && !isExamModeActive
         binding.topAppBar.visibility = if (showTopBar) View.VISIBLE else View.GONE
-        val topPad = if (showTopBar || isFullScreenReading) 0 else lastStatusBarTopInset
+        val minExamTopPad = if (isExamModeActive) (8 * resources.displayMetrics.density).roundToInt() else 0
+        val topPad = if (showTopBar || isFullScreenReading) 0 else maxOf(lastStatusBarTopInset, minExamTopPad)
         binding.tabContentContainer.setPadding(0, topPad, 0, 0)
         val dark = AppPreferences.isDarkThemeActive(this)
         WindowInsetsControllerCompat(window, binding.rootContainer).apply {
@@ -1558,6 +1559,7 @@ class MainActivity : AppCompatActivity() {
         binding.bottomNav.visibility = if (active || isFullScreenReading) View.GONE else View.VISIBLE
         if (active) {
             window.addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON)
+            window.addFlags(WindowManager.LayoutParams.FLAG_SECURE)
             applyImmersiveExamSystemBars(true)
             if (FloatingAiTutorService.isRunning) {
                 floatingAiPausedForExam = true
@@ -1565,6 +1567,7 @@ class MainActivity : AppCompatActivity() {
             }
             inAppTutorDialog?.dismiss()
         } else {
+            window.clearFlags(WindowManager.LayoutParams.FLAG_SECURE)
             stopNativeVoiceDictation(notifyJs = false)
             if (isExamLockActive) {
                 exitNativeExamLockMode()

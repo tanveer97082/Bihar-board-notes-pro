@@ -3536,7 +3536,10 @@
     html[data-theme] .cbt-exam-shell[data-exam-theme="light"] .cbt-nav-btn:not(.is-primary):not(.is-mark),
     html[data-theme] .cbt-exam-shell[data-exam-theme="light"] .cbt-sec-tab:not(.active),
     html[data-theme] .cbt-exam-shell[data-exam-theme="light"] .cbt-palette-btn,
+    html[data-theme] .cbt-exam-shell[data-exam-theme="light"] .cbt-lang-toggle,
     html[data-theme] .cbt-exam-shell[data-exam-theme="light"] .cbt-timer-pill:not(.low) { background:#ffffff; color:#0f172a; border-color:#e2e8f0; }
+    html[data-theme] .cbt-exam-shell[data-exam-theme="light"] .cbt-lang-btn { color:#475569; background:transparent; }
+    html[data-theme] .cbt-exam-shell[data-exam-theme="light"] .cbt-lang-btn.active { background:#0f4c5c; color:#ffffff; }
     html[data-theme] .cbt-exam-shell[data-exam-theme="light"] .cbt-radio-card.is-selected { background:#e6f2f5; border-color:#0f4c5c; color:#0f172a; }
     html[data-theme] .cbt-exam-shell[data-exam-theme="light"] .cbt-sec-tab.active,
     html[data-theme] .cbt-exam-shell[data-exam-theme="light"] .cbt-nav-btn.is-primary { background:#0f4c5c; border-color:#0f4c5c; color:#ffffff; }
@@ -3560,7 +3563,13 @@
     html .cbt-exam-shell[data-exam-theme="dark"] .cbt-nav-btn:not(.is-primary):not(.is-mark),
     html .cbt-exam-shell[data-exam-theme="dark"] .cbt-sec-tab:not(.active),
     html .cbt-exam-shell[data-exam-theme="dark"] .cbt-palette-btn,
+    html .cbt-exam-shell[data-exam-theme="dark"] .cbt-lang-toggle,
+    html[data-theme] .cbt-exam-shell[data-exam-theme="dark"] .cbt-lang-toggle,
     html .cbt-exam-shell[data-exam-theme="dark"] .cbt-timer-pill:not(.low) { background:#0f172a; color:#f8fafc; border-color:#1e293b; }
+    html .cbt-exam-shell[data-exam-theme="dark"] .cbt-lang-btn,
+    html[data-theme] .cbt-exam-shell[data-exam-theme="dark"] .cbt-lang-btn { color:#94a3b8; background:transparent; }
+    html .cbt-exam-shell[data-exam-theme="dark"] .cbt-lang-btn.active,
+    html[data-theme] .cbt-exam-shell[data-exam-theme="dark"] .cbt-lang-btn.active { background:#0284c7; color:#ffffff; }
     html .cbt-exam-shell[data-exam-theme="dark"] .cbt-editor-ta { background:#020617; color:#f8fafc; border-color:#334155; }
     html .cbt-exam-shell[data-exam-theme="dark"] .cbt-radio-card.is-selected { background:rgba(56,189,248,.16); border-color:#38bdf8; color:#f8fafc; }
     html .cbt-exam-shell[data-exam-theme="dark"] .cbt-sec-tab.active,
@@ -9507,7 +9516,8 @@
               return;
             }
             if (act === 'sprint-start') {
-              requestLaunchSprintPortal(qrSubjectId, qrChapterId);
+              if (typeof exitExamLockPortal === 'function' && examLockEnteredPortal) exitExamLockPortal();
+              startRapidFireSprint(qrSubjectId, qrChapterId);
               return;
             }
             if (act === 'sprint-cancel') {
@@ -11277,6 +11287,17 @@
         };
       }
 
+      function getSubjectCompletedChaptersCount(subjectId) {
+        const subs = loadSubjectsIndex();
+        const sub = subs.find(s => s.id === subjectId);
+        if (!sub) return 0;
+        return getSubjectCompletedNotesCount(loadCompletedChaptersMap(), sub);
+      }
+
+      function getOverallChapterCompletionProgress() {
+        return getOverallCompletedChaptersProgress(loadCompletedChaptersMap(), loadSubjectsIndex());
+      }
+
       function renderDashboard() {
         const subs = loadSubjectsIndex();
         if ((!boardSubId || !isSubjectEnabled(boardSubId)) && subs[0]) {
@@ -11441,7 +11462,7 @@
                     <div class="bar-track" style="margin:0;"><div class="bar-fill ${pct >= 75 ? 'high' : pct >= 40 ? 'mid' : 'low'}" style="width:${pct}%;"></div></div>
                     ${isExp ? `<div class="mastery-unit-list">
                       ${(s.units || []).map(u => {
-                        const uDone = (u.chapterIds || []).filter(cid => completedChaptersMap[`${s.id}_${cid}`]).length;
+                        const uDone = (u.chapterIds || []).filter(cid => completedChaptersMap[`${s.id}:${cid}`]).length;
                         const uTot = (u.chapterIds || []).length;
                         const uPct = uTot > 0 ? Math.round((uDone / uTot) * 100) : 0;
                         return `<div class="mastery-unit-item"><span><strong>${esc(u.roman)}:</strong> ${esc(useEnglishFor(s.id) && u.titleEnglish ? u.titleEnglish : u.titleHindi)}</span><span style="font-weight:800;">${uDone}/${uTot} (${uPct}%)</span></div>`;
@@ -11575,7 +11596,7 @@
         const cardsDoneToday = dpToday.cardsReviewed || 0;
 
         // 4. Continue Where You Left Off — ONLY unfinished / midway reading, revision & practice items
-        const midwayNotes = loadPortalInProgressNotes().filter(it => it && isSubjectEnabled(it.subjectId) && !completedChaptersMap[`${it.subjectId}_${it.chapterId}`]);
+        const midwayNotes = loadPortalInProgressNotes().filter(it => it && isSubjectEnabled(it.subjectId) && !completedChaptersMap[`${it.subjectId}:${it.chapterId}`]);
         const midwayRev = loadPortalInProgressRev();
         const validMidwayRev = (midwayRev && isSubjectEnabled(midwayRev.subjectId)) ? midwayRev : null;
         const continueItems = [];
@@ -13091,8 +13112,8 @@
         const host = ensurePortalOverlayRoot();
         let html = '';
 
-        // 1. Pre-Exam Protection & Lock Shield Dialog
-        if (pendingExamPortal || pendingSprintPortal) {
+        // 1. Pre-Exam Protection & Lock Shield Dialog (hidden during Quick Revision)
+        if (PORTAL_MODE !== 'revision' && (pendingExamPortal || pendingSprintPortal)) {
           const s = pendingExamPortal;
           const sp = pendingSprintPortal;
           const env = examEnvPortal;

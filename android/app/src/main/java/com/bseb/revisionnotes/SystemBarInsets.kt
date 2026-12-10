@@ -30,6 +30,8 @@ internal object SystemBarInsets {
 
         ViewCompat.setOnApplyWindowInsetsListener(root) { _, insets ->
             val systemBars = insets.getInsets(WindowInsetsCompat.Type.systemBars())
+            val cutout = insets.getInsets(WindowInsetsCompat.Type.displayCutout())
+            val effectiveTopInset = maxOf(systemBars.top, cutout.top)
             val bottomInset = if (includeIme) {
                 maxOf(systemBars.bottom, insets.getInsets(WindowInsetsCompat.Type.ime()).bottom)
             } else systemBars.bottom
@@ -47,7 +49,7 @@ internal object SystemBarInsets {
                 bottomPaddingRight,
                 bottomPaddingBottom + bottomInset
             )
-            onTopInset?.invoke(systemBars.top)
+            onTopInset?.invoke(effectiveTopInset)
             insets
         }
         ViewCompat.requestApplyInsets(root)

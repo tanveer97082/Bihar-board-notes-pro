@@ -14478,6 +14478,7 @@ function renderNavDrawerHtml(): string {
 }
 
 function renderPreExamIntegrityModalHtml(): string {
+  if (state.tab === 'revision') return '';
   const s = state.pendingExamSession;
   const sp = state.pendingSprintLaunch;
   if (!s && !sp) return '';
@@ -22367,7 +22368,8 @@ function bindEvents(): void {
           }
           case 'sprint-start': {
             const chIds = state.qrSelectedChapters.size > 0 ? Array.from(state.qrSelectedChapters) : [state.qrChapterId];
-            requestLaunchSprintWithShield(state.qrSubjectId, chIds);
+            if (examLockCurrentlyEntered) exitExamLockShield();
+            void startWebRapidFireSprint(state.qrSubjectId, chIds);
             return;
           }
           case 'sprint-cancel': {
