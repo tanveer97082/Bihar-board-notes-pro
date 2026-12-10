@@ -48,6 +48,7 @@ import android.view.WindowManager
 import android.view.animation.OvershootInterpolator
 import android.webkit.JavascriptInterface
 import android.webkit.WebResourceRequest
+import android.webkit.WebResourceResponse
 import android.webkit.WebSettings
 import android.webkit.WebView
 import android.webkit.WebViewClient
@@ -91,6 +92,7 @@ import kotlinx.coroutines.withContext
 import org.json.JSONArray
 import org.json.JSONObject
 import java.io.BufferedInputStream
+import java.io.ByteArrayInputStream
 import java.io.ByteArrayOutputStream
 import java.io.File
 import java.io.FileOutputStream
@@ -837,6 +839,7 @@ class MainActivity : AppCompatActivity() {
             ws.loadWithOverviewMode = allowZoom
             ws.textZoom = 100
             ws.cacheMode = WebSettings.LOAD_NO_CACHE
+            ws.mixedContentMode = WebSettings.MIXED_CONTENT_NEVER_ALLOW
 
             if (forceLightOnly) {
                 if (WebViewFeature.isFeatureSupported(WebViewFeature.ALGORITHMIC_DARKENING)) {
@@ -852,18 +855,39 @@ class MainActivity : AppCompatActivity() {
 
         fun isAllowedLocalWebViewUrl(rawUrl: String): Boolean {
             if (rawUrl == "about:blank") return true
-            if (rawUrl.startsWith("file:///android_asset/")) {
-                return !rawUrl.contains("..") && !rawUrl.contains("\\") && !rawUrl.contains("\u0000")
+            val decoded = runCatching { Uri.decode(rawUrl) }.getOrDefault(rawUrl)
+            if (rawUrl.contains("..") || rawUrl.contains("\\") || rawUrl.contains("\u0000") ||
+                decoded.contains("..") || decoded.contains("\\") || decoded.contains("\u0000")
+            ) {
+                return false
             }
-            if (rawUrl.startsWith("file://")) {
-                return runCatching {
-                    val uriPath = Uri.parse(rawUrl).path ?: return@runCatching false
-                    val otaDir = File(filesDir, "ota_bundle").canonicalFile
-                    val target = File(uriPath).canonicalFile
-                    target.path.startsWith(otaDir.path + File.separator)
-                }.getOrDefault(false)
+            val parsed = runCatching { Uri.parse(rawUrl) }.getOrNull() ?: return false
+            if (!parsed.scheme.equals("file", ignoreCase = true)) return false
+            val uriPath = parsed.path ?: return false
+            if (uriPath == "/android_asset/" || uriPath.startsWith("/android_asset/")) {
+                return true
             }
-            return false
+            return runCatching {
+                val otaDir = File(filesDir, "ota_bundle").canonicalFile
+                val target = File(uriPath).canonicalFile
+                target.path.startsWith(otaDir.path + File.separator)
+            }.getOrDefault(false)
+        }
+
+        fun isSafeInlineImageDataUrl(rawUrl: String): Boolean {
+            val lower = rawUrl.trim().lowercase(Locale.US)
+            return lower.startsWith("data:image/png;base64,") ||
+                lower.startsWith("data:image/jpeg;base64,") ||
+                lower.startsWith("data:image/jpg;base64,") ||
+                lower.startsWith("data:image/webp;base64,")
+        }
+
+        fun shouldInterceptSafeWebViewRequest(request: WebResourceRequest?): WebResourceResponse? {
+            val rawUrl = request?.url?.toString()?.trim().orEmpty()
+            if (rawUrl.isEmpty() || isAllowedLocalWebViewUrl(rawUrl) || isSafeInlineImageDataUrl(rawUrl)) {
+                return null
+            }
+            return WebResourceResponse("text/plain", "utf-8", ByteArrayInputStream(ByteArray(0)))
         }
 
         fun handleSafeWebViewOverride(request: WebResourceRequest?): Boolean {
@@ -892,6 +916,9 @@ class MainActivity : AppCompatActivity() {
             override fun shouldOverrideUrlLoading(view: WebView?, request: WebResourceRequest?): Boolean =
                 handleSafeWebViewOverride(request)
 
+            override fun shouldInterceptRequest(view: WebView?, request: WebResourceRequest?): WebResourceResponse? =
+                shouldInterceptSafeWebViewRequest(request)
+
             override fun onRenderProcessGone(view: WebView?, detail: android.webkit.RenderProcessGoneDetail?): Boolean =
                 handleWebViewRendererGone(view, "Dashboard")
 
@@ -915,6 +942,9 @@ class MainActivity : AppCompatActivity() {
         binding.notesWebView.webViewClient = object : WebViewClient() {
             override fun shouldOverrideUrlLoading(view: WebView?, request: WebResourceRequest?): Boolean =
                 handleSafeWebViewOverride(request)
+
+            override fun shouldInterceptRequest(view: WebView?, request: WebResourceRequest?): WebResourceResponse? =
+                shouldInterceptSafeWebViewRequest(request)
 
             override fun onRenderProcessGone(view: WebView?, detail: android.webkit.RenderProcessGoneDetail?): Boolean =
                 handleWebViewRendererGone(view, "Notes")
@@ -949,6 +979,9 @@ class MainActivity : AppCompatActivity() {
         binding.revisionWebView.webViewClient = object : WebViewClient() {
             override fun shouldOverrideUrlLoading(view: WebView?, request: WebResourceRequest?): Boolean =
                 handleSafeWebViewOverride(request)
+
+            override fun shouldInterceptRequest(view: WebView?, request: WebResourceRequest?): WebResourceResponse? =
+                shouldInterceptSafeWebViewRequest(request)
 
             override fun onRenderProcessGone(view: WebView?, detail: android.webkit.RenderProcessGoneDetail?): Boolean =
                 handleWebViewRendererGone(view, "Revision")
@@ -990,6 +1023,9 @@ class MainActivity : AppCompatActivity() {
         binding.testsWebView.webViewClient = object : WebViewClient() {
             override fun shouldOverrideUrlLoading(view: WebView?, request: WebResourceRequest?): Boolean =
                 handleSafeWebViewOverride(request)
+
+            override fun shouldInterceptRequest(view: WebView?, request: WebResourceRequest?): WebResourceResponse? =
+                shouldInterceptSafeWebViewRequest(request)
 
             override fun onRenderProcessGone(view: WebView?, detail: android.webkit.RenderProcessGoneDetail?): Boolean =
                 handleWebViewRendererGone(view, "Practice sets")
@@ -4665,9 +4701,9 @@ class MainActivity : AppCompatActivity() {
         lifecycleScope.launch {
             try {
                 val imageData = withContext(Dispatchers.IO) {
-                    val mime = contentResolver.getType(uri)
-                        ?.takeIf { it.startsWith("image/") }
-                        ?: throw IllegalArgumentException("The selected file is not an image.")
+                    val mime = contentResolver.getType(uri)?.lowercase(Locale.US)
+                        ?.takeIf { it in setOf("image/png", "image/jpeg", "image/jpg", "image/webp") }
+                        ?: throw IllegalArgumentException("Only PNG, JPEG, or WebP images are supported.")
                     val bytes = contentResolver.openInputStream(uri)?.use { input ->
                         val buffer = ByteArrayOutputStream()
                         val chunk = ByteArray(8192)
@@ -4839,6 +4875,7 @@ class MainActivity : AppCompatActivity() {
 
         @JavascriptInterface
         fun savePrintSettingsJson(json: String) {
+            if (json.length > 100_000) return
             val updated = AppPreferences.savePrintSettingsJson(this@MainActivity, json)
             runOnUiThread {
                 if (isFinishing || isDestroyed) return@runOnUiThread
@@ -4867,6 +4904,7 @@ class MainActivity : AppCompatActivity() {
 
         @JavascriptInterface
         fun saveQuickRevisionJson(json: String) {
+            if (json.length > 2_000_000) return
             AppPreferences.saveQuickRevisionJson(this@MainActivity, json)
         }
 
@@ -4977,6 +5015,7 @@ class MainActivity : AppCompatActivity() {
                         showActionError("The practice paper is empty.")
                         return@runUiSafely
                     }
+                    releaseTempPrintWebView()
                     val safeName = sanitizeBridgePdfName(jobName, "BSEB_Practice_Paper_A4")
                     val printWv = WebView(this@MainActivity).apply {
                         setBackgroundColor(Color.WHITE)
@@ -4990,6 +5029,7 @@ class MainActivity : AppCompatActivity() {
                         settings.allowUniversalAccessFromFileURLs = false
                         @Suppress("DEPRECATION")
                         settings.savePassword = false
+                        settings.mixedContentMode = WebSettings.MIXED_CONTENT_NEVER_ALLOW
                         if (WebViewFeature.isFeatureSupported(WebViewFeature.ALGORITHMIC_DARKENING)) {
                             WebSettingsCompat.setAlgorithmicDarkeningAllowed(settings, false)
                         }
@@ -4998,6 +5038,11 @@ class MainActivity : AppCompatActivity() {
                             WebSettingsCompat.setForceDark(settings, WebSettingsCompat.FORCE_DARK_OFF)
                         }
                         webViewClient = object : WebViewClient() {
+                            override fun shouldOverrideUrlLoading(view: WebView?, request: WebResourceRequest?): Boolean = true
+
+                            override fun shouldInterceptRequest(view: WebView?, request: WebResourceRequest?): WebResourceResponse? =
+                                shouldInterceptOfflinePrintAsset(request)
+
                             override fun onRenderProcessGone(
                                 view: WebView?,
                                 detail: android.webkit.RenderProcessGoneDetail?
@@ -5040,6 +5085,7 @@ class MainActivity : AppCompatActivity() {
 
         @JavascriptInterface
         fun saveAnalyticsJson(json: String) {
+            if (json.length > 2_000_000) return
             AppPreferences.saveAnalyticsJson(this@MainActivity, json)
             runOnUiThread {
                 if (isFinishing || isDestroyed) return@runOnUiThread
@@ -5059,6 +5105,7 @@ class MainActivity : AppCompatActivity() {
 
         @JavascriptInterface
         fun saveBookmarksJson(json: String) {
+            if (json.length > 1_000_000) return
             AppPreferences.saveBookmarksJson(this@MainActivity, json)
             runOnUiThread {
                 if (isFinishing || isDestroyed) return@runOnUiThread
@@ -5094,6 +5141,7 @@ class MainActivity : AppCompatActivity() {
 
         @JavascriptInterface
         fun saveCompletedChaptersJson(json: String) {
+            if (json.length > 500_000) return
             AppPreferences.saveCompletedChaptersJson(this@MainActivity, json)
             runOnUiThread {
                 if (isFinishing || isDestroyed) return@runOnUiThread
@@ -5116,6 +5164,7 @@ class MainActivity : AppCompatActivity() {
 
         @JavascriptInterface
         fun saveSavedQuestionsJson(json: String) {
+            if (json.length > 2_000_000) return
             AppPreferences.saveSavedQuestionsJson(this@MainActivity, json)
         }
 
@@ -5269,6 +5318,7 @@ class MainActivity : AppCompatActivity() {
             runOnUiThread {
                 if (isFinishing || isDestroyed) return@runOnUiThread
                 runUiSafely("Save custom silent A4 PDF") {
+                    releaseTempPrintWebView()
                     val safeName = sanitizeBridgePdfName(fileName, "BSEB_Topper_Studio_A4.pdf")
                     val pdfWv = WebView(this@MainActivity).apply {
                         setBackgroundColor(Color.WHITE)
@@ -5281,7 +5331,13 @@ class MainActivity : AppCompatActivity() {
                         settings.allowUniversalAccessFromFileURLs = false
                         @Suppress("DEPRECATION")
                         settings.savePassword = false
+                        settings.mixedContentMode = WebSettings.MIXED_CONTENT_NEVER_ALLOW
                         webViewClient = object : WebViewClient() {
+                            override fun shouldOverrideUrlLoading(view: WebView?, request: WebResourceRequest?): Boolean = true
+
+                            override fun shouldInterceptRequest(view: WebView?, request: WebResourceRequest?): WebResourceResponse? =
+                                shouldInterceptOfflinePrintAsset(request)
+
                             override fun onPageFinished(view: WebView?, url: String?) {
                                 if (view != null && !isFinishing && !isDestroyed) {
                                     PdfExportHelper.downloadWebViewPdfSilently(
@@ -5778,7 +5834,7 @@ class MainActivity : AppCompatActivity() {
 
         @JavascriptInterface
         fun saveCustomFlashcardsJson(json: String?) {
-            if (!json.isNullOrBlank()) {
+            if (!json.isNullOrBlank() && json.length <= 2_000_000) {
                 AppPreferences.saveCustomFlashcardsJson(this@MainActivity, json)
             }
         }
@@ -5993,6 +6049,37 @@ class MainActivity : AppCompatActivity() {
                 "{}"
             }
         }
+    }
+
+    private fun releaseTempPrintWebView() {
+        tempPrintWebView?.let { existing ->
+            runCatching {
+                (existing.parent as? ViewGroup)?.removeView(existing)
+                existing.stopLoading()
+                existing.destroy()
+            }
+            tempPrintWebView = null
+        }
+    }
+
+    private fun shouldInterceptOfflinePrintAsset(request: WebResourceRequest?): WebResourceResponse? {
+        val rawUrl = request?.url?.toString()?.trim().orEmpty()
+        if (rawUrl.isEmpty() || rawUrl == "about:blank") return null
+        val decoded = runCatching { Uri.decode(rawUrl) }.getOrDefault(rawUrl)
+        val hasTraversal = rawUrl.contains("..") || rawUrl.contains("\\") || rawUrl.contains("\u0000") ||
+            decoded.contains("..") || decoded.contains("\\") || decoded.contains("\u0000")
+        if (!hasTraversal && rawUrl.startsWith("file:///android_asset/")) {
+            return null
+        }
+        val lower = rawUrl.lowercase(Locale.US)
+        if (lower.startsWith("data:image/png;base64,") ||
+            lower.startsWith("data:image/jpeg;base64,") ||
+            lower.startsWith("data:image/jpg;base64,") ||
+            lower.startsWith("data:image/webp;base64,")
+        ) {
+            return null
+        }
+        return WebResourceResponse("text/plain", "utf-8", ByteArrayInputStream(ByteArray(0)))
     }
 
     private fun broadcastJsEvent(script: String) {
@@ -7764,17 +7851,62 @@ class MainActivity : AppCompatActivity() {
         }
     }
 
+    private fun openHttpsWithAllowlistRedirects(
+        startUrl: String,
+        connectTimeoutMs: Int,
+        readTimeoutMs: Int,
+        userAgent: String = "BSEB-Topper-Studio-Android",
+        isAllowed: (String) -> Boolean
+    ): HttpURLConnection {
+        var currentUrl = startUrl
+        var redirects = 0
+        while (redirects < 5) {
+            require(isAllowed(currentUrl)) { "Blocked redirect to unapproved host." }
+            val parsed = URL(currentUrl)
+            val conn = (parsed.openConnection() as HttpURLConnection).apply {
+                requestMethod = "GET"
+                connectTimeout = connectTimeoutMs
+                readTimeout = readTimeoutMs
+                instanceFollowRedirects = false
+                setRequestProperty("User-Agent", userAgent)
+            }
+            val code = conn.responseCode
+            if (code in 301..308) {
+                val location = conn.getHeaderField("Location").orEmpty()
+                conn.disconnect()
+                if (location.isBlank()) throw IllegalStateException("Empty redirect location.")
+                currentUrl = URL(parsed, location).toString()
+                redirects++
+            } else {
+                return conn
+            }
+        }
+        throw IllegalStateException("Too many HTTP redirects.")
+    }
+
+    private fun readBoundedUtf8Text(conn: HttpURLConnection, maxChars: Int): String {
+        conn.inputStream.bufferedReader(Charsets.UTF_8).use { reader ->
+            val sb = StringBuilder()
+            val buf = CharArray(4096)
+            while (sb.length < maxChars) {
+                val toRead = minOf(buf.size, maxChars - sb.length)
+                val n = reader.read(buf, 0, toRead)
+                if (n <= 0) break
+                sb.append(buf, 0, n)
+            }
+            return sb.toString()
+        }
+    }
+
     private fun downloadVerifiedOfficialPdf(rawUrl: String, targetFile: File) {
         require(isOfficialEbookUrlAllowed(rawUrl)) { "Only official NCERT/BSEB HTTPS PDFs are permitted." }
-        val parsed = URL(rawUrl)
         val tmpFile = File(targetFile.parentFile, "${targetFile.name}.tmp")
-        val conn = (parsed.openConnection() as HttpURLConnection).apply {
-            requestMethod = "GET"
-            connectTimeout = 15000
-            readTimeout = 30000
-            instanceFollowRedirects = true
-            setRequestProperty("User-Agent", "BSEB-Topper-Studio-Android")
-        }
+        val conn = openHttpsWithAllowlistRedirects(
+            startUrl = rawUrl,
+            connectTimeoutMs = 15000,
+            readTimeoutMs = 30000,
+            isAllowed = ::isOfficialEbookUrlAllowed
+        )
         try {
             val status = conn.responseCode
             if (status !in 200..299) throw IllegalStateException("HTTP $status")
@@ -7831,7 +7963,7 @@ class MainActivity : AppCompatActivity() {
             val uri = Uri.parse(clean)
             val scheme = uri.scheme?.lowercase(Locale.US).orEmpty()
             val host = uri.host?.lowercase(Locale.US).orEmpty()
-            (scheme == "https" || scheme == "http") && (
+            scheme == "https" && (
                 host == "biharboardonline.bihar.gov.in" ||
                     host == "seniorsecondary.biharboardonline.com" ||
                     host == "secondary.biharboardonline.com" ||
@@ -8539,7 +8671,8 @@ class MainActivity : AppCompatActivity() {
                             updateNoticeBadgeFromPrefs(latestArr)
                         }
                         runCatching {
-                            startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(targetUrl)))
+                            val safeTarget = if (isOfficialBsebDomain(targetUrl)) targetUrl else "https://biharboardonline.bihar.gov.in/"
+                            startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(safeTarget)))
                         }.onFailure {
                             Toast.makeText(this@MainActivity, targetUrl, Toast.LENGTH_SHORT).show()
                         }
@@ -9016,19 +9149,25 @@ class MainActivity : AppCompatActivity() {
         val cacheFile = File(filesDir, "bseb_notices_cache.json")
         val combined = JSONArray()
 
-        // 1. Live verified BSEB 2027 official repository feed (CORS-free native HTTP)
+        // 1. Live verified BSEB 2027 official repository feed (CORS-free native HTTPS)
         val remoteFeedUrl =
             "https://raw.githubusercontent.com/tanveer97082/Bihar-board-notes-pro/main/public/notes_data/bseb_2027_notices.json"
         val fetched = runCatching {
-            val conn = (URL(remoteFeedUrl).openConnection() as HttpURLConnection).apply {
-                requestMethod = "GET"
-                connectTimeout = 5000
-                readTimeout = 5000
-                setRequestProperty("User-Agent", "BSEB-Topper-Studio-Android")
-            }
+            val conn = openHttpsWithAllowlistRedirects(
+                startUrl = remoteFeedUrl,
+                connectTimeoutMs = 5000,
+                readTimeoutMs = 5000,
+                isAllowed = { candidate ->
+                    runCatching {
+                        val u = URL(candidate)
+                        u.protocol.equals("https", ignoreCase = true) &&
+                            u.host.lowercase(Locale.US) in setOf("raw.githubusercontent.com", "github.com", "objects.githubusercontent.com")
+                    }.getOrDefault(false)
+                }
+            )
             try {
                 if (conn.responseCode in 200..299) {
-                    conn.inputStream.bufferedReader(Charsets.UTF_8).use { it.readText() }
+                    readBoundedUtf8Text(conn, 512_000)
                 } else null
             } finally {
                 conn.disconnect()
@@ -9045,16 +9184,15 @@ class MainActivity : AppCompatActivity() {
         // 2. Check official BSEB portal headlines for any brand-new 2027 Intermediate circulars
         runCatching {
             val portalUrl = "https://biharboardonline.bihar.gov.in/"
-            val conn = (URL(portalUrl).openConnection() as HttpURLConnection).apply {
-                requestMethod = "GET"
-                connectTimeout = 3500
-                readTimeout = 4000
-                instanceFollowRedirects = true
-                setRequestProperty("User-Agent", "BSEB-Topper-Studio-Android")
-            }
+            val conn = openHttpsWithAllowlistRedirects(
+                startUrl = portalUrl,
+                connectTimeoutMs = 3500,
+                readTimeoutMs = 4000,
+                isAllowed = ::isOfficialBsebDomain
+            )
             try {
-                if (conn.responseCode in 200..299) {
-                    val html = conn.inputStream.bufferedReader(Charsets.UTF_8).use { it.readText().take(90_000) }
+                if (conn.responseCode in 200..299 && isOfficialBsebDomain(conn.url.toString())) {
+                    val html = readBoundedUtf8Text(conn, 90_000)
                     val anchorRegex = Regex("<a[^>]+href=[\"']([^\"']+)[\"'][^>]*>([^<]{18,220})</a>", RegexOption.IGNORE_CASE)
                     var found = 0
                     for (m in anchorRegex.findAll(html)) {

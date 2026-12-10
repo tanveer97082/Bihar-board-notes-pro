@@ -2,6 +2,8 @@ package com.bseb.revisionnotes
 
 import android.content.Context
 import android.content.Intent
+import android.content.pm.ApplicationInfo
+import android.content.pm.PackageManager
 import android.net.Uri
 import android.os.Build
 import android.os.Environment
@@ -17,6 +19,7 @@ import java.io.FileOutputStream
 import java.io.InputStreamReader
 import java.net.HttpURLConnection
 import java.net.URL
+import java.security.MessageDigest
 import java.util.Locale
 
 data class GitHubReleaseInfo(
@@ -27,7 +30,8 @@ data class GitHubReleaseInfo(
     val publishedAt: String,
     val apkName: String,
     val apkDownloadUrl: String,
-    val apkSizeBytes: Long
+    val apkSizeBytes: Long,
+    val apkSha256: String = ""
 )
 
 sealed class UpdateCheckResult {
@@ -54,10 +58,14 @@ object GitHubUpdater {
     private const val LATEST_RELEASE_API =
         "https://api.github.com/repos/tanveer97082/Bihar-board-notes-pro/releases/latest"
     private const val STARTUP_CHECK_INTERVAL_MS = 6L * 60L * 60L * 1000L // 6 hours
+    private const val MAX_API_RESPONSE_CHARS = 1_000_000
+    private const val MAX_APK_BYTES = 200L * 1024L * 1024L
     private val ALLOWED_APK_HOSTS = setOf(
+        "api.github.com",
         "github.com",
         "objects.githubusercontent.com",
         "release-assets.githubusercontent.com",
+        "github-releases.githubusercontent.com",
         "codeload.github.com",
         "raw.githubusercontent.com"
     )
@@ -67,10 +75,44 @@ object GitHubUpdater {
             val u = URL(rawUrl)
             if (!u.protocol.equals("https", ignoreCase = true)) return false
             val host = u.host.lowercase(Locale.US)
-            host in ALLOWED_APK_HOSTS || host.endsWith(".githubusercontent.com")
+            host in ALLOWED_APK_HOSTS || host.endsWith(".release-assets.githubusercontent.com")
         } catch (_: Exception) {
             false
         }
+    }
+
+    private fun openFollowingHttpsRedirects(
+        startUrl: String,
+        headers: Map<String, String>,
+        connectTimeoutMs: Int,
+        readTimeoutMs: Int
+    ): HttpURLConnection {
+        var currentUrl = startUrl
+        var redirects = 0
+        while (redirects < 6) {
+            if (!isAllowedGitHubUrl(currentUrl)) {
+                throw IllegalStateException("Blocked request to untrusted host.")
+            }
+            val url = URL(currentUrl)
+            val conn = (url.openConnection() as HttpURLConnection).apply {
+                requestMethod = "GET"
+                connectTimeout = connectTimeoutMs
+                readTimeout = readTimeoutMs
+                instanceFollowRedirects = false
+                headers.forEach { (k, v) -> setRequestProperty(k, v) }
+            }
+            val code = conn.responseCode
+            if (code in 301..308) {
+                val location = conn.getHeaderField("Location").orEmpty()
+                conn.disconnect()
+                if (location.isBlank()) throw IllegalStateException("Empty redirect location.")
+                currentUrl = URL(url, location).toString()
+                redirects++
+            } else {
+                return conn
+            }
+        }
+        throw IllegalStateException("Too many redirects while contacting GitHub Releases.")
     }
 
     fun shouldRunStartupCheck(context: Context): Boolean {
@@ -82,17 +124,17 @@ object GitHubUpdater {
         var conn: HttpURLConnection? = null
         try {
             val installedVersion = context.applicationContext.getInstalledAppVersion()
-            val url = URL(LATEST_RELEASE_API)
-            conn = (url.openConnection() as HttpURLConnection).apply {
-                requestMethod = "GET"
-                connectTimeout = 12000
-                readTimeout = 12000
-                instanceFollowRedirects = true
-                setRequestProperty("Accept", "application/vnd.github+json")
-                setRequestProperty("User-Agent", "BSEB-Topper-Studio-Android/${installedVersion.name}")
-                setRequestProperty("Cache-Control", "no-cache")
-                setRequestProperty("Pragma", "no-cache")
-            }
+            conn = openFollowingHttpsRedirects(
+                startUrl = LATEST_RELEASE_API,
+                headers = mapOf(
+                    "Accept" to "application/vnd.github+json",
+                    "User-Agent" to "BSEB-Topper-Studio-Android/${installedVersion.name}",
+                    "Cache-Control" to "no-cache",
+                    "Pragma" to "no-cache"
+                ),
+                connectTimeoutMs = 12000,
+                readTimeoutMs = 12000
+            )
 
             val status = conn.responseCode
             if (status == 404) {
@@ -102,19 +144,35 @@ object GitHubUpdater {
                 return@withContext UpdateCheckResult.Error("GitHub API returned HTTP $status. Please try again later.")
             }
 
-            val body = BufferedReader(InputStreamReader(conn.inputStream, Charsets.UTF_8)).use { it.readText() }
+            val body = BufferedReader(InputStreamReader(conn.inputStream, Charsets.UTF_8)).use { reader ->
+                val sb = StringBuilder()
+                val buf = CharArray(4096)
+                var total = 0
+                while (true) {
+                    val n = reader.read(buf)
+                    if (n <= 0) break
+                    total += n
+                    if (total > MAX_API_RESPONSE_CHARS) {
+                        throw IllegalStateException("GitHub release metadata exceeds size limit.")
+                    }
+                    sb.append(buf, 0, n)
+                }
+                sb.toString()
+            }
             val json = JSONObject(body)
 
             val tagName = json.optString("tag_name").trim()
             val releaseName = json.optString("name").trim().ifEmpty { tagName }
             val releaseNotes = json.optString("body").trim().ifEmpty { "Latest stability improvements and offline Bihar Board content updates." }
-            val htmlUrl = json.optString("html_url").trim()
+            val rawHtmlUrl = json.optString("html_url").trim()
+            val htmlUrl = if (isAllowedGitHubUrl(rawHtmlUrl)) rawHtmlUrl else "https://github.com/tanveer97082/Bihar-board-notes-pro/releases"
             val publishedAt = json.optString("published_at").trim().take(10)
 
             val assets = json.optJSONArray("assets")
             var chosenApkName = ""
             var chosenApkUrl = ""
             var chosenApkSize = 0L
+            var chosenApkSha256 = ""
 
             if (assets != null) {
                 for (i in 0 until assets.length()) {
@@ -122,12 +180,18 @@ object GitHubUpdater {
                     val name = asset.optString("name")
                     val dlUrl = asset.optString("browser_download_url")
                     val size = asset.optLong("size", 0L)
+                    val digestRaw = asset.optString("digest").trim()
+                    val sha256 = if (digestRaw.startsWith("sha256:", ignoreCase = true)) {
+                        digestRaw.substringAfter(":").trim().lowercase(Locale.US)
+                            .takeIf { it.matches(Regex("^[0-9a-f]{64}$")) }.orEmpty()
+                    } else ""
                     if (name.lowercase(Locale.US).endsWith(".apk") && isAllowedGitHubUrl(dlUrl)) {
                         val isReleaseApk = !name.lowercase(Locale.US).contains("debug")
                         if (chosenApkUrl.isEmpty() || isReleaseApk) {
                             chosenApkName = name
                             chosenApkUrl = dlUrl
                             chosenApkSize = size
+                            chosenApkSha256 = sha256
                             if (isReleaseApk) break
                         }
                     }
@@ -160,7 +224,8 @@ object GitHubUpdater {
                     publishedAt = publishedAt,
                     apkName = chosenApkName,
                     apkDownloadUrl = chosenApkUrl,
-                    apkSizeBytes = chosenApkSize
+                    apkSizeBytes = chosenApkSize,
+                    apkSha256 = chosenApkSha256
                 )
             )
         } catch (ex: Exception) {
@@ -245,17 +310,14 @@ object GitHubUpdater {
                 .ifBlank { "bseb-notes-update.apk" }
             val outFile = File(updatesDir, safeFileName)
 
-            val url = URL(release.apkDownloadUrl)
-            conn = (url.openConnection() as HttpURLConnection).apply {
-                requestMethod = "GET"
-                connectTimeout = 15000
-                readTimeout = 30000
-                instanceFollowRedirects = true
-                setRequestProperty(
-                    "User-Agent",
-                    "BSEB-Topper-Studio-Android/${context.getInstalledAppVersion().name}"
-                )
-            }
+            conn = openFollowingHttpsRedirects(
+                startUrl = release.apkDownloadUrl,
+                headers = mapOf(
+                    "User-Agent" to "BSEB-Topper-Studio-Android/${context.getInstalledAppVersion().name}"
+                ),
+                connectTimeoutMs = 15000,
+                readTimeoutMs = 30000
+            )
 
             val status = conn.responseCode
             if (status !in 200..299) {
@@ -266,16 +328,24 @@ object GitHubUpdater {
             }
 
             val totalBytes = if (conn.contentLengthLong > 0L) conn.contentLengthLong else release.apkSizeBytes
+            if (totalBytes > MAX_APK_BYTES) {
+                return@withContext Result.failure(IllegalStateException("APK exceeds maximum allowed size limit."))
+            }
             var downloaded = 0L
             var lastReportedPct = -1
+            val shaDigest = MessageDigest.getInstance("SHA-256")
 
             BufferedInputStream(conn.inputStream).use { input ->
                 FileOutputStream(outFile).use { output ->
                     val buffer = ByteArray(16384)
                     var read: Int
                     while (input.read(buffer).also { read = it } != -1) {
-                        output.write(buffer, 0, read)
                         downloaded += read
+                        if (downloaded > MAX_APK_BYTES) {
+                            throw IllegalStateException("APK exceeds maximum allowed size limit.")
+                        }
+                        shaDigest.update(buffer, 0, read)
+                        output.write(buffer, 0, read)
                         val pct = if (totalBytes > 0L) {
                             ((downloaded * 100L) / totalBytes).toInt().coerceIn(0, 100)
                         } else {
@@ -292,9 +362,15 @@ object GitHubUpdater {
                 }
             }
 
-            if (!verifyApkIntegrity(outFile, conn.contentLengthLong)) {
+            val actualSha256 = shaDigest.digest().joinToString("") { "%02x".format(it) }
+            if (release.apkSha256.isNotBlank() && !actualSha256.equals(release.apkSha256, ignoreCase = true)) {
                 outFile.delete()
-                return@withContext Result.failure(IllegalStateException("Downloaded APK failed integrity check."))
+                return@withContext Result.failure(IllegalStateException("Downloaded APK SHA-256 digest mismatch."))
+            }
+
+            if (!verifyApkIntegrity(context, outFile, conn.contentLengthLong)) {
+                outFile.delete()
+                return@withContext Result.failure(IllegalStateException("Downloaded APK failed integrity or signature verification."))
             }
 
             Result.success(outFile)
@@ -305,7 +381,32 @@ object GitHubUpdater {
         }
     }
 
-    private fun verifyApkIntegrity(apkFile: File, expectedLength: Long): Boolean {
+    @Suppress("DEPRECATION")
+    private fun getInstalledSigningCertSha256(context: Context): Set<String> {
+        return try {
+            val pm = context.packageManager
+            val flags = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.P) {
+                PackageManager.GET_SIGNING_CERTIFICATES
+            } else {
+                PackageManager.GET_SIGNATURES
+            }
+            val pkgInfo = pm.getPackageInfo(context.packageName, flags)
+            val sigs = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.P) {
+                pkgInfo.signingInfo?.apkContentsSigners
+            } else {
+                pkgInfo.signatures
+            } ?: return emptySet()
+            sigs.map { sig ->
+                MessageDigest.getInstance("SHA-256").digest(sig.toByteArray())
+                    .joinToString("") { "%02x".format(it) }
+            }.toSet()
+        } catch (_: Exception) {
+            emptySet()
+        }
+    }
+
+    @Suppress("DEPRECATION")
+    private fun verifyApkIntegrity(context: Context, apkFile: File, expectedLength: Long): Boolean {
         if (!apkFile.isFile || apkFile.length() < 1024L) return false
         if (expectedLength > 0L && apkFile.length() != expectedLength) return false
         val header = ByteArray(4)
@@ -313,10 +414,46 @@ object GitHubUpdater {
             if (input.read(header) != 4) return false
         }
         // Valid APK is a ZIP archive starting with PK\x03\x04
-        return header[0] == 0x50.toByte() &&
+        val isZip = header[0] == 0x50.toByte() &&
             header[1] == 0x4B.toByte() &&
             header[2] == 0x03.toByte() &&
             header[3] == 0x04.toByte()
+        if (!isZip) return false
+
+        return try {
+            val pm = context.packageManager
+            val flags = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.P) {
+                PackageManager.GET_SIGNING_CERTIFICATES
+            } else {
+                PackageManager.GET_SIGNATURES
+            }
+            val archiveInfo = pm.getPackageArchiveInfo(apkFile.absolutePath, flags) ?: return false
+            if (archiveInfo.packageName != context.packageName) return false
+
+            val archiveSigs = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.P) {
+                archiveInfo.signingInfo?.apkContentsSigners
+            } else {
+                archiveInfo.signatures
+            } ?: return false
+            if (archiveSigs.isEmpty()) return false
+
+            val isInstalledDebuggable = (context.applicationInfo.flags and ApplicationInfo.FLAG_DEBUGGABLE) != 0
+            if (!isInstalledDebuggable) {
+                val installedCerts = getInstalledSigningCertSha256(context)
+                if (installedCerts.isNotEmpty()) {
+                    val archiveCerts = archiveSigs.map { sig ->
+                        MessageDigest.getInstance("SHA-256").digest(sig.toByteArray())
+                            .joinToString("") { "%02x".format(it) }
+                    }.toSet()
+                    if (archiveCerts.intersect(installedCerts).isEmpty()) {
+                        return false
+                    }
+                }
+            }
+            true
+        } catch (_: Exception) {
+            false
+        }
     }
 
     fun installApk(context: Context, apkFile: File): ApkInstallResult {

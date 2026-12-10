@@ -170,9 +170,6 @@ object PrintOptimizerManager {
         sb.append("<!DOCTYPE html><html ").append(htmlLangAttr).append("><head><meta charset=\"UTF-8\"/>")
         sb.append("<meta name=\"viewport\" content=\"").append(viewportContent).append("\"/>")
         sb.append("<meta name=\"color-scheme\" content=\"light only\"/>")
-        if (useHandwritten) {
-            sb.append("<link rel=\"stylesheet\" href=\"https://fonts.googleapis.com/css2?family=Kalam:wght@400;700&amp;display=swap\"/>")
-        }
         val docSubjectTitle = if (useEnglish) subject.nameEnglish else subject.nameHindi
         sb.append("<title>").append(escapeHtml(docSubjectTitle)).append(" — BSEB Topper Studio</title>")
         sb.append("<style>").append(buildCss(state, safePxPerMmX, safePxPerMmY, isUrdu, useHandwritten)).append("</style></head><body>")
@@ -1048,6 +1045,20 @@ object PrintOptimizerManager {
               font-family: 'Noto Nastaliq Urdu';
               src: url('file:///android_asset/fonts/NotoNastaliqUrdu.ttf') format('truetype');
               font-weight: 400 700;
+              font-style: normal;
+              font-display: swap;
+            }
+            @font-face {
+              font-family: 'Kalam';
+              src: url('file:///android_asset/fonts/Kalam-Regular.ttf') format('truetype');
+              font-weight: 400;
+              font-style: normal;
+              font-display: swap;
+            }
+            @font-face {
+              font-family: 'Kalam';
+              src: url('file:///android_asset/fonts/Kalam-Bold.ttf') format('truetype');
+              font-weight: 700;
               font-style: normal;
               font-display: swap;
             }

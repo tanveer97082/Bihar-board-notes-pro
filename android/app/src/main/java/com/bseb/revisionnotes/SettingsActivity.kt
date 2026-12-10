@@ -29,7 +29,6 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import java.io.File
-import java.io.InputStreamReader
 import java.io.OutputStreamWriter
 
 /**
@@ -133,7 +132,18 @@ class SettingsActivity : AppCompatActivity() {
             try {
                 val raw = withContext(Dispatchers.IO) {
                     contentResolver.openInputStream(uri)?.use { input ->
-                        InputStreamReader(input, Charsets.UTF_8).readText()
+                        val maxBytes = 5 * 1024 * 1024
+                        val out = java.io.ByteArrayOutputStream()
+                        val buf = ByteArray(8192)
+                        var total = 0
+                        while (true) {
+                            val read = input.read(buf)
+                            if (read == -1) break
+                            total += read
+                            require(total <= maxBytes) { "Backup file exceeds 5 MB limit." }
+                            out.write(buf, 0, read)
+                        }
+                        out.toString(Charsets.UTF_8.name())
                     } ?: throw IllegalStateException("Could not read the selected backup.")
                 }
                 withContext(Dispatchers.IO) {

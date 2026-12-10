@@ -36,8 +36,50 @@ object UrduOcrHelper {
     private val ALLOWED_HOSTS = setOf(
         "github.com",
         "raw.githubusercontent.com",
-        "objects.githubusercontent.com"
+        "objects.githubusercontent.com",
+        "release-assets.githubusercontent.com",
+        "github-releases.githubusercontent.com"
     )
+
+    private fun isAllowedOcrUrl(rawUrl: String): Boolean {
+        return try {
+            val url = URL(rawUrl)
+            if (!url.protocol.equals("https", ignoreCase = true)) return false
+            val host = url.host.lowercase(Locale.US)
+            host in ALLOWED_HOSTS || host.endsWith(".release-assets.githubusercontent.com")
+        } catch (_: Exception) {
+            false
+        }
+    }
+
+    private fun openFollowingHttpsRedirects(startUrl: String): HttpURLConnection {
+        var currentUrl = startUrl
+        var redirects = 0
+        while (redirects < 5) {
+            if (!isAllowedOcrUrl(currentUrl)) {
+                throw IllegalStateException("Blocked redirect to untrusted host")
+            }
+            val url = URL(currentUrl)
+            val conn = (url.openConnection() as HttpURLConnection).apply {
+                requestMethod = "GET"
+                connectTimeout = 15000
+                readTimeout = 30000
+                instanceFollowRedirects = false
+                setRequestProperty("User-Agent", "BSEB-Topper-Studio-Android-OCR")
+            }
+            val code = conn.responseCode
+            if (code in 301..308) {
+                val location = conn.getHeaderField("Location").orEmpty()
+                conn.disconnect()
+                if (location.isBlank()) throw IllegalStateException("Empty redirect location")
+                currentUrl = URL(url, location).toString()
+                redirects++
+            } else {
+                return conn
+            }
+        }
+        throw IllegalStateException("Too many redirects while downloading Urdu OCR model")
+    }
 
     private fun modelFile(context: Context): File {
         val tessDir = File(context.applicationContext.filesDir, TESSDATA_DIR)
@@ -104,23 +146,12 @@ object UrduOcrHelper {
         for (candidateUrl in MODEL_URLS) {
             var conn: HttpURLConnection? = null
             try {
-                val url = URL(candidateUrl)
-                require(url.protocol.equals("https", ignoreCase = true)) { "HTTPS required" }
-                require(url.host.lowercase(Locale.US) in ALLOWED_HOSTS) { "Untrusted host" }
-
-                conn = (url.openConnection() as HttpURLConnection).apply {
-                    requestMethod = "GET"
-                    connectTimeout = 15000
-                    readTimeout = 30000
-                    instanceFollowRedirects = true
-                    setRequestProperty("User-Agent", "BSEB-Topper-Studio-Android-OCR")
-                }
+                conn = openFollowingHttpsRedirects(candidateUrl)
                 val code = conn.responseCode
                 if (code !in 200..299) {
                     throw IllegalStateException("HTTP $code while downloading Urdu OCR data")
                 }
-                val finalHost = conn.url.host.lowercase(Locale.US)
-                if (finalHost !in ALLOWED_HOSTS && !finalHost.endsWith(".githubusercontent.com")) {
+                if (!isAllowedOcrUrl(conn.url.toString())) {
                     throw IllegalStateException("Blocked redirect to untrusted host")
                 }
 

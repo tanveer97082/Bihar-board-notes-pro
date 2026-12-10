@@ -77,6 +77,24 @@ android {
         }
     }
 
+    val hasAllSigning = keystorePath != null &&
+        keystorePassword != null &&
+        releaseKeyAlias != null &&
+        releaseKeyPassword != null
+    val hasAnySigning = keystorePath != null ||
+        keystorePassword != null ||
+        releaseKeyAlias != null ||
+        releaseKeyPassword != null
+
+    if (hasAnySigning && !hasAllSigning) {
+        throw GradleException(
+            "Incomplete release signing configuration. Set KEYSTORE_FILE, KEYSTORE_PASSWORD, KEY_ALIAS, and KEY_PASSWORD (or ANDROID_* equivalents)."
+        )
+    }
+    if (keystorePath != null && !file(keystorePath).isFile) {
+        throw GradleException("Configured release keystore file does not exist: $keystorePath")
+    }
+
     signingConfigs {
         create("release") {
             if (keystorePath != null) storeFile = file(keystorePath)
@@ -88,12 +106,13 @@ android {
 
     buildTypes {
         release {
-            isMinifyEnabled = false
+            isMinifyEnabled = true
+            isShrinkResources = true
             proguardFiles(
                 getDefaultProguardFile("proguard-android-optimize.txt"),
                 "proguard-rules.pro"
             )
-            if (keystorePath != null && keystorePassword != null && releaseKeyAlias != null && releaseKeyPassword != null) {
+            if (hasAllSigning) {
                 signingConfig = signingConfigs.getByName("release")
             }
         }
@@ -101,6 +120,21 @@ android {
             isMinifyEnabled = false
             applicationIdSuffix = ".debug"
         }
+    }
+
+    lint {
+        abortOnError = true
+        checkReleaseBuilds = true
+        warningsAsErrors = false
+        error += listOf(
+            "TrustAllX509TrustManager",
+            "BadHostnameVerifier",
+            "WebViewClientOnReceivedSslError",
+            "AllowBackup",
+            "WorldReadableFiles",
+            "WorldWriteableFiles",
+            "UnsafeProtectedBroadcastReceiver"
+        )
     }
 
     compileOptions {
