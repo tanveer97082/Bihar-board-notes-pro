@@ -64,6 +64,16 @@ object OtaBundleManager {
         return ver.ifBlank { "Bundled (Offline APK)" }
     }
 
+    fun hasLocalNotesData(context: Context): Boolean {
+        val otaIndex = safeResolveFile(bundleDir(context), "notes_data/subjects_index.json")
+        if (otaIndex != null && otaIndex.isFile && otaIndex.length() > 64) return true
+        return try {
+            context.assets.open("notes_data/subjects_index.json").use { true }
+        } catch (_: Exception) {
+            false
+        }
+    }
+
     /**
      * Resolves exam_portal.html from the verified OTA bundle when available,
      * falling back cleanly to the APK's bundled asset.

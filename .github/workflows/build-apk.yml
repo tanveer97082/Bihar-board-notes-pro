@@ -135,16 +135,23 @@ jobs:
 
           ./gradlew lintRelease assembleRelease --no-daemon --stacktrace
 
-          APK_FILE="app/build/outputs/apk/release/app-release.apk"
-          test -f "$APK_FILE"
-          "$ANDROID_HOME/build-tools/35.0.0/apksigner" verify --verbose --print-certs "$APK_FILE"
-
-          BADGING="$("$ANDROID_HOME/build-tools/35.0.0/aapt2" dump badging "$APK_FILE")"
-          echo "$BADGING" | grep -q "package: name='com.abhyasos.app'"
-          if echo "$BADGING" | grep -q "application-debuggable"; then
-            echo "::error::Refusing to publish a debuggable release APK."
+          shopt -s nullglob
+          APK_FILES=(app/build/outputs/apk/release/app-*-release.apk)
+          if [ ${#APK_FILES[@]} -eq 0 ]; then
+            echo "::error::No release APK files found in app/build/outputs/apk/release/"
             exit 1
           fi
+          for APK_FILE in "${APK_FILES[@]}"; do
+            test -f "$APK_FILE"
+            "$ANDROID_HOME/build-tools/35.0.0/apksigner" verify --verbose --print-certs "$APK_FILE"
+
+            BADGING="$("$ANDROID_HOME/build-tools/35.0.0/aapt2" dump badging "$APK_FILE")"
+            echo "$BADGING" | grep -q "package: name='com.abhyasos.app'"
+            if echo "$BADGING" | grep -q "application-debuggable"; then
+              echo "::error::Refusing to publish a debuggable release APK ($APK_FILE)."
+              exit 1
+            fi
+          done
 
       - name: Upload Android Lint Report
         if: always()
@@ -159,7 +166,7 @@ jobs:
         uses: actions/upload-artifact@v4
         with:
           name: bseb-notes-studio-release-apk
-          path: android/app/build/outputs/apk/release/app-release.apk
+          path: android/app/build/outputs/apk/release/app-*-release.apk
           retention-days: 30
 
   publish_release:
@@ -185,5 +192,5 @@ jobs:
             100% Native Android (Kotlin + Java + XML + Gradle) offline APK build for **BSEB Notes Studio**.
             - All 7 Class 12 Bihar Board subjects (Biology, Physics, Chemistry, Mathematics, Hindi, English, and authentic Nastaliq RTL Urdu) with Hindi/English study medium, Hindi/Urdu toggle, 2011–2026 PYQs, and 63 full-length 70M/100M BSEB Model Sets (strict 35/70 & 50/100 choice rules).
             - Compact mobile-first Test Dashboard, Quick Revision Studio, Pure-White Print Optimizer Studio, Direct APK Sharing, and Live OTA Push Updates with instant reload.
-          files: 'release-artifacts/app-release.apk'
+          files: 'release-artifacts/app-*-release.apk'
           make_latest: true

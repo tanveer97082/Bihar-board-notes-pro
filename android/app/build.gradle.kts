@@ -159,6 +159,19 @@ android {
         buildConfig = true
     }
 
+    splits {
+        abi {
+            isEnable = true
+            reset()
+            include("arm64-v8a", "armeabi-v7a")
+            isUniversalApk = false
+        }
+    }
+
+    androidResources {
+        ignoreAssetsPattern = "notes_data"
+    }
+
     packaging {
         jniLibs {
             pickFirsts += listOf("**/libc++_shared.so")
@@ -199,35 +212,19 @@ val bundledAssetsRootDir = layout.projectDirectory.dir("src/main/assets").asFile
 
 val verifyBundledWebAssets by tasks.registering {
     group = "verification"
-    description = "Verifies that exam_portal.html, fonts, and all 7 BSEB offline notes_data subjects exist before building APK."
+    description = "Verifies that exam_portal.html, portal assets, and fonts exist before building APK."
     val assetsRoot = bundledAssetsRootDir
     doLast {
         val requiredFiles = listOf(
             "exam_portal.html",
-            "fonts/NotoNastaliqUrdu.ttf",
-            "notes_data/subjects_index.json",
-            "notes_data/model_papers/index.json"
+            "portal/exam_portal.css",
+            "portal/exam_portal.js",
+            "fonts/NotoNastaliqUrdu.ttf"
         )
         requiredFiles.forEach { rel ->
             val f = File(assetsRoot, rel)
             if (!f.isFile || f.length() == 0L) {
                 throw GradleException("Missing or empty bundled Android asset: src/main/assets/$rel")
-            }
-        }
-        val requiredSubjects = listOf("biology", "physics", "chemistry", "mathematics", "hindi", "english", "urdu")
-        requiredSubjects.forEach { sub ->
-            val subDir = File(assetsRoot, "notes_data/$sub")
-            val jsonCount = subDir.listFiles()?.count { it.isFile && it.name.endsWith(".json") } ?: 0
-            if (jsonCount == 0) {
-                throw GradleException("Missing offline chapter JSONs in src/main/assets/notes_data/$sub")
-            }
-            val modelFile = File(assetsRoot, "notes_data/model_papers/$sub.json")
-            if (!modelFile.isFile || modelFile.length() == 0L) {
-                throw GradleException("Missing model paper bank: src/main/assets/notes_data/model_papers/$sub.json")
-            }
-            val practiceFile = File(assetsRoot, "notes_data/practice_bank/$sub.json")
-            if (!practiceFile.isFile || practiceFile.length() == 0L) {
-                throw GradleException("Missing practice bank: src/main/assets/notes_data/practice_bank/$sub.json")
             }
         }
     }

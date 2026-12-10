@@ -444,6 +444,19 @@ class MainActivity : AppCompatActivity() {
 
         lifecycleScope.launch {
             try {
+                if (!OtaBundleManager.hasLocalNotesData(this@MainActivity)) {
+                    Toast.makeText(
+                        this@MainActivity,
+                        "Downloading offline study materials (~5 MB)...",
+                        Toast.LENGTH_SHORT
+                    ).show()
+                    val syncRes = withContext(Dispatchers.IO) {
+                        OtaBundleManager.checkAndSyncOtaBundle(this@MainActivity)
+                    }
+                    if (syncRes.status == OtaSyncResult.Status.FAILED) {
+                        showActionError("Initial study data download failed. Check internet & reopen app.")
+                    }
+                }
                 val summaries = withContext(Dispatchers.IO) {
                     repository.getSubjectSummaries()
                 }

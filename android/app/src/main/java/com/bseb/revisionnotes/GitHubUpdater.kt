@@ -186,13 +186,20 @@ object GitHubUpdater {
                             .takeIf { it.matches(Regex("^[0-9a-f]{64}$")) }.orEmpty()
                     } else ""
                     if (name.lowercase(Locale.US).endsWith(".apk") && isAllowedGitHubUrl(dlUrl)) {
-                        val isReleaseApk = !name.lowercase(Locale.US).contains("debug")
-                        if (chosenApkUrl.isEmpty() || isReleaseApk) {
+                        val lowerName = name.lowercase(Locale.US)
+                        val isReleaseApk = !lowerName.contains("debug")
+                        val prefers64Bit = Build.SUPPORTED_64_BIT_ABIS.isNotEmpty()
+                        val matchesDeviceAbi = if (prefers64Bit) {
+                            lowerName.contains("arm64-v8a")
+                        } else {
+                            lowerName.contains("armeabi-v7a")
+                        }
+                        if (chosenApkUrl.isEmpty() || (isReleaseApk && matchesDeviceAbi)) {
                             chosenApkName = name
                             chosenApkUrl = dlUrl
                             chosenApkSize = size
                             chosenApkSha256 = sha256
-                            if (isReleaseApk) break
+                            if (isReleaseApk && matchesDeviceAbi) break
                         }
                     }
                 }
