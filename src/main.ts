@@ -57,11 +57,9 @@ import {
   type MasterUserProfile,
   type UserRole,
 } from './services/masterFirebase';
-import {
-  provisionStudentPersonalVault,
-  connectManualPersonalVault,
-  type ProvisioningOutcome,
-  type ProvisioningProgressEvent,
+import type {
+  ProvisioningOutcome,
+  ProvisioningProgressEvent,
 } from './services/byobProvisioner';
 import {
   connectStudentVault,
@@ -87,16 +85,7 @@ import {
   type TopperStrategyNote,
   type MentorDistrictStudent,
 } from './services/topperService';
-import {
-  fetchAdminUsersPage,
-  updateUserRoleAsAdmin,
-  inspectStudentPersonalVault,
-  closeActiveStudentVaultInspector,
-  fetchCrashReportsAsAdmin,
-  markCrashReportResolvedAsAdmin,
-  deleteCrashReportAsAdmin,
-  type InspectedStudentVaultData,
-} from './services/adminInspectorService';
+import type { InspectedStudentVaultData } from './services/adminInspectorService';
 import {
   installGlobalCrashCapture,
   buildManualGlitchDraft,
@@ -108,13 +97,17 @@ import {
 import {
   renderViewAsRoleBannerHtml,
   renderNavDrawerCloudSectionHtml,
-  renderByobOnboardingModalHtml,
-  renderTopperLoungeModalHtml,
-  renderMentorHubModalHtml,
-  renderAdminDashboardModalHtml,
   renderFirebaseVaultSettingsCardHtml,
   type FirebaseUiContext,
 } from './ui/firebaseCloudPanels';
+
+let firebaseCloudModalsCache: typeof import('./ui/firebaseCloudModals') | null = null;
+async function ensureFirebaseCloudModals(): Promise<typeof import('./ui/firebaseCloudModals')> {
+  if (!firebaseCloudModalsCache) {
+    firebaseCloudModalsCache = await import('./ui/firebaseCloudModals');
+  }
+  return firebaseCloudModalsCache;
+}
 import {
   renderAbhyasOsLogoHtml,
   ABHYAS_TRACK_CATEGORIES,
@@ -237,6 +230,30 @@ import {
   safeStorageSet,
   safeJsonParse,
 } from './utils/safeStorage';
+import {
+  classifyMcqLayer,
+  isHundredMarkSubject,
+  getBoardBlueprint,
+  supportsMediumToggle,
+  countDistinctYears,
+  matchesPyqFilter,
+  resolveMcqQuestion,
+  resolveMcqOptions,
+  resolveMcqExplanation,
+  hashStr,
+  seededShuffle,
+  normalizeSubjectsIndex,
+  readabilityLabel,
+} from './utils/bsebBlueprint';
+import {
+  hexToRgba,
+  pickContrastInkForHex,
+  THEME_PRESETS,
+  normalizeThemeMode,
+  resolveEffectiveThemeId,
+  getThemePresetMeta,
+  type ThemePresetMeta,
+} from './utils/themeRegistry';
 
 const LIVE_SYSTEM_EVENTS_LOG_KEY = 'abhyas_live_system_events_v1';
 
@@ -405,40 +422,6 @@ function markOnboardingDone(): void {
   } catch {
     // ignore
   }
-}
-
-function classifyMcqLayer(m: McqItem): 1 | 2 | 3 | 4 {
-  if (m.layer === 1 || m.layer === 2 || m.layer === 3 || m.layer === 4) return m.layer;
-  const src = String(m._source || m.source || '').toLowerCase();
-  const diff = String(m._difficulty || m.difficulty || '').toLowerCase();
-  const qText = `${m.question || ''} ${m.questionEn || ''}`.toLowerCase();
-  const yr = String(m.year || '');
-  if (
-    diff.includes('hard') ||
-    diff.includes('hots') ||
-    src.includes('hots') ||
-    /assertion|अभिकथन|calculate|गणना|numerical|evaluate|ज्ञात करें|मान ज्ञात/.test(qText)
-  ) {
-    return 4;
-  }
-  if (
-    diff === 'vvi' ||
-    src === 'expected2027' ||
-    src === 'pyq' ||
-    (m.variants && m.variants.length > 0) ||
-    yr.split(',').length >= 2 ||
-    /202[1-7]/.test(yr)
-  ) {
-    return 3;
-  }
-  if (
-    diff === 'easy' ||
-    diff === 'foundation' ||
-    /si\s*(unit|मात्रक)|मात्रक|इकाई|definition|परिभाषा|कहलाता है|is called|formula|सूत्र|खोज|discovered|father of/.test(qText)
-  ) {
-    return 1;
-  }
-  return 2;
 }
 
 function getTodayIsoLocal(): string {
@@ -1186,142 +1169,6 @@ function savePrintState(p: PrintState): void {
   }
 }
 
-function hexToRgba(hex: string, alpha: number): string {
-  const clean = hex.replace('#', '');
-  if (clean.length !== 6) return `rgba(15, 76, 92, ${alpha})`;
-  const r = parseInt(clean.slice(0, 2), 16);
-  const g = parseInt(clean.slice(2, 4), 16);
-  const b = parseInt(clean.slice(4, 6), 16);
-  return `rgba(${r}, ${g}, ${b}, ${alpha})`;
-}
-
-function pickContrastInkForHex(hex: string): string {
-  const clean = hex.replace('#', '');
-  if (clean.length !== 6) return '#FFFFFF';
-  const r = parseInt(clean.slice(0, 2), 16);
-  const g = parseInt(clean.slice(2, 4), 16);
-  const b = parseInt(clean.slice(4, 6), 16);
-  const luma = (0.299 * r + 0.587 * g + 0.114 * b) / 255;
-  return luma > 0.62 ? '#06131F' : '#FFFFFF';
-}
-
-interface ThemePresetMeta {
-  id: Exclude<ThemeMode, 'system'>;
-  icon: string;
-  labelEn: string;
-  labelHi: string;
-  shortEn: string;
-  shortHi: string;
-  bgHex: string;
-  cardHex: string;
-  accentPrimary: string;
-  accentSecondary: string;
-  statusBarHex: string;
-  isLight: boolean;
-}
-
-const THEME_PRESETS: ThemePresetMeta[] = [
-  {
-    id: 'abhyas-dark',
-    icon: '✦',
-    labelEn: 'AbhyasOS Obsidian Dark',
-    labelHi: 'AbhyasOS ऑब्सीडियन डार्क',
-    shortEn: 'Obsidian',
-    shortHi: 'ऑब्सीडियन',
-    bgHex: '#09090B',
-    cardHex: '#111318',
-    accentPrimary: '#2563EB',
-    accentSecondary: '#10B981',
-    statusBarHex: '#09090B',
-    isLight: false,
-  },
-  {
-    id: 'abhyas-light',
-    icon: '☀️',
-    labelEn: 'AbhyasOS Studio Light',
-    labelHi: 'AbhyasOS स्टूडियो लाइट',
-    shortEn: 'Studio Light',
-    shortHi: 'स्टूडियो लाइट',
-    bgHex: '#FFFFFF',
-    cardHex: '#F8FAFC',
-    accentPrimary: '#2563EB',
-    accentSecondary: '#059669',
-    statusBarHex: '#FFFFFF',
-    isLight: true,
-  },
-  {
-    id: 'editorial',
-    icon: '📜',
-    labelEn: 'Editorial Paper',
-    labelHi: 'एडिटोरियल पेपर',
-    shortEn: 'Editorial',
-    shortHi: 'एडिटोरियल',
-    bgHex: '#FAF8F5',
-    cardHex: '#FFFFFF',
-    accentPrimary: '#2563EB',
-    accentSecondary: '#059669',
-    statusBarHex: '#FAF8F5',
-    isLight: true,
-  },
-  {
-    id: 'sepia',
-    icon: '📖',
-    labelEn: 'Warm Sepia',
-    labelHi: 'वॉर्म सेपिया',
-    shortEn: 'Warm Sepia',
-    shortHi: 'वॉर्म सेपिया',
-    bgHex: '#F4ECD8',
-    cardHex: '#FBF6EA',
-    accentPrimary: '#1D4ED8',
-    accentSecondary: '#059669',
-    statusBarHex: '#F4ECD8',
-    isLight: true,
-  },
-  {
-    id: 'midnight',
-    icon: '🌑',
-    labelEn: 'Midnight Slate',
-    labelHi: 'मिडनाइट स्लेट',
-    shortEn: 'Midnight',
-    shortHi: 'मिडनाइट',
-    bgHex: '#0B1120',
-    cardHex: '#131C31',
-    accentPrimary: '#2563EB',
-    accentSecondary: '#10B981',
-    statusBarHex: '#0B1120',
-    isLight: false,
-  },
-];
-
-function normalizeThemeMode(raw: unknown): ThemeMode {
-  const clean = String(raw || '').trim().toLowerCase();
-  if (clean === 'abhyas-dark' || clean === 'amoled' || clean === 'cyber' || clean === 'forest' || clean === 'dark' || clean === 'high-contrast' || clean === 'high_contrast_dark') {
-    return 'abhyas-dark';
-  }
-  if (clean === 'abhyas-light' || clean === 'light') {
-    return 'abhyas-light';
-  }
-  if (clean === 'navy' || clean === 'midnight') return 'midnight';
-  if (clean === 'editorial' || clean === 'sepia' || clean === 'system') {
-    return clean;
-  }
-  return 'abhyas-dark';
-}
-
-function resolveEffectiveThemeId(mode: ThemeMode): Exclude<ThemeMode, 'system'> {
-  const norm = normalizeThemeMode(mode);
-  if (norm === 'system') {
-    const prefersDark = typeof window !== 'undefined' && window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches;
-    return prefersDark ? 'abhyas-dark' : 'abhyas-light';
-  }
-  return norm;
-}
-
-function getThemePresetMeta(mode: ThemeMode): ThemePresetMeta {
-  const resolved = resolveEffectiveThemeId(mode);
-  return THEME_PRESETS.find((t) => t.id === resolved) || THEME_PRESETS[0];
-}
-
 function syncThemeWithNativeAndroid(themeId: string, statusBarHex: string, isLightTheme: boolean): void {
   try {
     const bridge = (window as unknown as { AndroidBridge?: NativeAndroidBridge; NativeBridge?: NativeAndroidBridge }).AndroidBridge
@@ -2051,37 +1898,6 @@ function persistAnalytics(): void {
   queueFirebaseVaultSync();
 }
 
-function isHundredMarkSubject(subjectId: string): boolean {
-  return ['mathematics', 'hindi', 'english', 'urdu'].includes(subjectId);
-}
-
-function getBoardBlueprint(subjectId: string): BoardBlueprint {
-  const is100 = isHundredMarkSubject(subjectId);
-  return is100
-    ? {
-        is100: true,
-        totalMarks: 100,
-        durationMin: 195,
-        mcqTotal: 100,
-        mcqCap: 50,
-        shortTotal: 30,
-        shortCap: 15,
-        longTotal: 8,
-        longCap: 4,
-      }
-    : {
-        is100: false,
-        totalMarks: 70,
-        durationMin: 195,
-        mcqTotal: 70,
-        mcqCap: 35,
-        shortTotal: 20,
-        shortCap: 10,
-        longTotal: 6,
-        longCap: 3,
-      };
-}
-
 function ui(en: string, hi: string): string {
   return state.settings.studyMedium === 'en' ? en : hi;
 }
@@ -2100,43 +1916,8 @@ function formatSubjectOptionLabel(s: SubjectSummary): string {
     : `${s.nameHindi} (${s.nameEnglish})`;
 }
 
-function supportsMediumToggle(subjectId: string): boolean {
-  return ['biology', 'physics', 'chemistry', 'mathematics'].includes(subjectId);
-}
-
 function useEnglishFor(subjectId: string): boolean {
   return state.settings.studyMedium === 'en' && supportsMediumToggle(subjectId);
-}
-
-function countDistinctYears(yearText?: string, variants?: QuestionVariant[]): number {
-  const years = new Set<string>();
-  const scan = (txt?: string) => {
-    if (!txt) return;
-    const matches = txt.match(/\b(?:19|20)\d{2}\b/g);
-    if (matches) matches.forEach((y) => years.add(y));
-  };
-  scan(yearText);
-  (variants || []).forEach((v) => scan(v.year));
-  return years.size;
-}
-
-function matchesPyqFilter(mode: PyqFilterMode, yearText?: string, variants?: QuestionVariant[]): boolean {
-  if (mode === 'all') return true;
-  const distinct = countDistinctYears(yearText, variants);
-  if (mode === 'repeated_vvi') return distinct >= 2;
-  return distinct === 1;
-}
-
-function resolveMcqQuestion(m: McqItem, useEn: boolean): string {
-  return useEn && m.questionEn && m.questionEn.trim() ? m.questionEn : m.question;
-}
-
-function resolveMcqOptions(m: McqItem, useEn: boolean): string[] {
-  return useEn && Array.isArray(m.optionsEn) && m.optionsEn.length >= 2 ? m.optionsEn : m.options || [];
-}
-
-function resolveMcqExplanation(m: McqItem, useEn: boolean): string {
-  return useEn && m.explanationEn && m.explanationEn.trim() ? m.explanationEn : m.explanation || '';
 }
 
 function resolveSubjQuestion(s: SubjectiveItem, useEn: boolean): string {
@@ -2163,28 +1944,6 @@ function resolveSubjPoints(s: SubjectiveItem, useEn: boolean): string[] {
   return [];
 }
 
-function hashStr(str: string): number {
-  let h = 2166136261;
-  for (let i = 0; i < str.length; i++) {
-    h ^= str.charCodeAt(i);
-    h = Math.imul(h, 16777619);
-  }
-  return Math.abs(h) || 1;
-}
-
-function seededShuffle<T>(items: T[], seedInput: number): T[] {
-  const arr = [...items];
-  let seed = (seedInput >>> 0) || 12345;
-  for (let i = arr.length - 1; i > 0; i--) {
-    seed = (Math.imul(seed, 1664525) + 1013904223) >>> 0;
-    const j = seed % (i + 1);
-    const tmp = arr[i];
-    arr[i] = arr[j];
-    arr[j] = tmp;
-  }
-  return arr;
-}
-
 async function fetchJson<T>(url: string): Promise<T> {
   const res = await fetch(url);
   if (!res.ok) throw new Error(`HTTP ${res.status} for ${url}`);
@@ -2195,43 +1954,6 @@ async function fetchJson<T>(url: string): Promise<T> {
     const contentType = res.headers.get('content-type') || '';
     throw new Error(`Invalid JSON payload at ${url} (${contentType || 'unknown'})`);
   }
-}
-
-function normalizeSubjectsIndex(raw: unknown): SubjectSummary[] {
-  if (!Array.isArray(raw)) throw new Error('Invalid subjects index: expected a JSON array.');
-  return raw.map((entry: Record<string, unknown>) => {
-    const units = Array.isArray(entry.r)
-      ? entry.r.map((unit: unknown[]) => ({
-          id: String(unit[0] || ''),
-          roman: String(unit[1] || ''),
-          titleHindi: String(unit[2] || ''),
-          titleEnglish: String(unit[3] || ''),
-          bsebWeightage: String(unit[4] || ''),
-          chapterIds: Array.isArray(unit[5]) ? unit[5].map(Number) : [],
-        }))
-      : (entry.units as UnitModel[] | undefined) || [];
-    const chapterSummaries = Array.isArray(entry.c)
-      ? entry.c.map((chapter: Record<string, unknown>) => ({
-          id: Number(chapter.i),
-          unitId: String(chapter.u || ''),
-          unitLabel: String(chapter.l || ''),
-          titleHindi: String(chapter.h || ''),
-          titleEnglish: String(chapter.e || ''),
-          bsebMarksRange: String(chapter.m || ''),
-          file: String(chapter.f || ''),
-        }))
-      : (entry.chapterSummaries as ChapterSummary[] | undefined) || [];
-    return {
-      id: String(entry.i || entry.id || ''),
-      nameHindi: String(entry.h || entry.nameHindi || ''),
-      nameEnglish: String(entry.e || entry.nameEnglish || ''),
-      shortCode: String(entry.s || entry.shortCode || ''),
-      totalMarksLabel: String(entry.t || entry.totalMarksLabel || ''),
-      subtitleHindi: String(entry.u || entry.subtitleHindi || ''),
-      units,
-      chapterSummaries,
-    };
-  });
 }
 
 async function ensureSubjectLoaded(subjectId: string): Promise<SubjectFull> {
@@ -2295,14 +2017,6 @@ function getSelectedChapters(sub: SubjectFull): ChapterModel[] {
   }
   const single = sub.chapters.filter((ch) => ch.id === state.activeChapterId);
   return single.length ? single : sub.chapters.slice(0, 1);
-}
-
-function readabilityLabel(fontPx: number): string {
-  const f = fontPx.toFixed(1);
-  if (fontPx <= 9.5) return `${f}px — Pocket Cheat-Sheet`;
-  if (fontPx <= 11.5) return `${f}px — Ideal Exam Print`;
-  if (fontPx <= 13.5) return `${f}px — Comfortable Standard`;
-  return `${f}px — Large Print`;
 }
 
 function getActiveTabBarTitle(): string {
@@ -18586,8 +18300,10 @@ async function runByobOnboardingFlow(
     labelEn: 'Setting up your personal cloud study vault...',
     labelHi: 'आपका पर्सनल क्लाउड स्टडी वॉल्ट सेटअप हो रहा है...',
   };
+  await ensureFirebaseCloudModals();
   renderApp();
 
+  const { provisionStudentPersonalVault } = await import('./services/byobProvisioner');
   const outcome = await provisionStudentPersonalVault({
     uid: profile.uid,
     email: profile.email,
@@ -18665,7 +18381,10 @@ async function handleGoogleMasterSignOut(): Promise<void> {
     await activeVaultInspectorCleanup();
     activeVaultInspectorCleanup = null;
   }
-  await closeActiveStudentVaultInspector();
+  if (state.fb.inspectorOpen || activeVaultInspectorCleanup) {
+    const { closeActiveStudentVaultInspector } = await import('./services/adminInspectorService');
+    await closeActiveStudentVaultInspector();
+  }
   await disconnectStudentVault();
   await signOutMaster();
   state.fb.profile = null;
@@ -18712,6 +18431,7 @@ async function openTopperLoungeModal(initialTab: 'leaderboard' | 'hard_mock' | '
   state.fb.topperTab = initialTab;
   state.fb.topperNotes = getMyLocalTopperNotes();
   state.fb.selectedTopperAuthor = null;
+  await ensureFirebaseCloudModals();
   renderApp();
   if (state.fb.profile) {
     await refreshTopperLeaderboard();
@@ -18734,6 +18454,7 @@ async function openMentorHubModal(): Promise<void> {
   state.fb.mentorModalOpen = true;
   state.fb.mentorDistrictFilter =
     state.fb.profile.role === 'admin' ? state.fb.mentorDistrictFilter || 'all' : state.fb.profile.district;
+  await ensureFirebaseCloudModals();
   renderApp();
   await refreshMentorDistrictRoster();
 }
@@ -18765,7 +18486,10 @@ async function closeVaultInspectorCleanly(): Promise<void> {
     activeVaultInspectorCleanup = null;
     await fn();
   }
-  await closeActiveStudentVaultInspector();
+  if (state.fb.inspectorOpen || activeVaultInspectorCleanup) {
+    const { closeActiveStudentVaultInspector } = await import('./services/adminInspectorService');
+    await closeActiveStudentVaultInspector();
+  }
 }
 
 async function loadAdminCrashReports(): Promise<void> {
@@ -18773,6 +18497,7 @@ async function loadAdminCrashReports(): Promise<void> {
   state.fb.adminCrashLoading = true;
   state.fb.adminCrashError = '';
   renderApp();
+  const { fetchCrashReportsAsAdmin } = await import('./services/adminInspectorService');
   try {
     state.fb.adminCrashReports = await fetchCrashReportsAsAdmin(state.fb.profile, 50);
   } catch (err) {
@@ -18790,6 +18515,7 @@ async function openAdminDashboardModal(): Promise<void> {
   state.fb.adminCursorStack = [null];
   state.fb.adminToast = '';
   await closeVaultInspectorCleanly();
+  await ensureFirebaseCloudModals();
   renderApp();
   await Promise.all([loadAdminUsersPageAt(0), loadAdminCrashReports()]);
 }
@@ -18801,6 +18527,7 @@ async function loadAdminUsersPageAt(pageIdx: number): Promise<void> {
   renderApp();
   try {
     const cursor = state.fb.adminCursorStack[pageIdx] ?? null;
+    const { fetchAdminUsersPage } = await import('./services/adminInspectorService');
     const res = await fetchAdminUsersPage({
       callerProfile: state.fb.profile,
       filter: {
@@ -19099,6 +18826,7 @@ function bindFirebaseCloudEvents(): void {
       state.fb.adminError = '';
       renderApp();
       try {
+        const { updateUserRoleAsAdmin } = await import('./services/adminInspectorService');
         await updateUserRoleAsAdmin({
           callerProfile: state.fb.profile,
           targetUser: target,
@@ -19128,6 +18856,7 @@ function bindFirebaseCloudEvents(): void {
       state.fb.inspectorData = null;
       renderApp();
       try {
+        const { inspectStudentPersonalVault } = await import('./services/adminInspectorService');
         const res = await inspectStudentPersonalVault({
           callerProfile: state.fb.profile,
           student,
@@ -19178,6 +18907,7 @@ function bindFirebaseCloudEvents(): void {
       state.fb.adminCrashError = '';
       renderApp();
       try {
+        const { markCrashReportResolvedAsAdmin } = await import('./services/adminInspectorService');
         await markCrashReportResolvedAsAdmin({
           callerProfile: state.fb.profile,
           reportId: id,
@@ -19205,6 +18935,7 @@ function bindFirebaseCloudEvents(): void {
       state.fb.adminCrashError = '';
       renderApp();
       try {
+        const { deleteCrashReportAsAdmin } = await import('./services/adminInspectorService');
         await deleteCrashReportAsAdmin({
           callerProfile: state.fb.profile,
           reportId: id,
@@ -19250,6 +18981,7 @@ function bindFirebaseCloudEvents(): void {
     if (!state.fb.profile) return;
     try {
       const parsed = JSON.parse(state.fb.manualConfigDraft.trim());
+      const { connectManualPersonalVault } = await import('./services/byobProvisioner');
       const res = await connectManualPersonalVault(state.fb.profile.uid, parsed);
       if (!res.ok || !res.config) {
         state.fb.vaultSyncToast = res.error || ui('Invalid Firebase config JSON.', 'अमान्य Firebase कॉन्फ़िग JSON।');
@@ -20671,10 +20403,10 @@ function renderApp(): void {
       ${isLiveExamActive ? '' : renderLiveTestSyllabusModalHtml()}
       ${isLiveExamActive ? '' : renderTargetSetupModalHtml()}
       ${isLiveExamActive ? '' : renderOnboardingWizardModalHtml()}
-      ${isLiveExamActive ? '' : renderByobOnboardingModalHtml(buildFirebaseUiCtx())}
-      ${isLiveExamActive ? '' : renderTopperLoungeModalHtml(buildFirebaseUiCtx())}
-      ${isLiveExamActive ? '' : renderMentorHubModalHtml(buildFirebaseUiCtx())}
-      ${isLiveExamActive ? '' : renderAdminDashboardModalHtml(buildFirebaseUiCtx())}
+      ${isLiveExamActive || !firebaseCloudModalsCache ? '' : firebaseCloudModalsCache.renderByobOnboardingModalHtml(buildFirebaseUiCtx())}
+      ${isLiveExamActive || !firebaseCloudModalsCache ? '' : firebaseCloudModalsCache.renderTopperLoungeModalHtml(buildFirebaseUiCtx())}
+      ${isLiveExamActive || !firebaseCloudModalsCache ? '' : firebaseCloudModalsCache.renderMentorHubModalHtml(buildFirebaseUiCtx())}
+      ${isLiveExamActive || !firebaseCloudModalsCache ? '' : firebaseCloudModalsCache.renderAdminDashboardModalHtml(buildFirebaseUiCtx())}
       ${isLiveExamActive ? '' : renderFloatingAiTutorHtml()}
       ${isLiveExamActive ? '' : renderScreenCropOverlayHtml()}
       ${isLiveExamActive ? '' : renderInAppPdfModalHtml()}
@@ -27665,7 +27397,9 @@ async function init(): Promise<void> {
       unsubCommunitySync();
       unsubMasterAuthHandle?.();
       void disconnectStudentVault();
-      void closeActiveStudentVaultInspector();
+      if (state.fb.inspectorOpen || activeVaultInspectorCleanup) {
+        void import('./services/adminInspectorService').then((m) => m.closeActiveStudentVaultInspector());
+      }
       window.clearInterval(communityPollHandle);
       window.clearInterval(examCountdownHandle);
       stopQrAutoPlay();

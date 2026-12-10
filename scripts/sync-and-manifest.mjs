@@ -130,6 +130,9 @@ function syncOrCheckPublicNotes() {
 
 function buildManifestFiles() {
   const candidates = ['exam_portal.html'];
+  for (const rel of walkFiles(path.join(ASSETS_DIR, 'portal'))) {
+    candidates.push(`portal/${rel}`);
+  }
   for (const rel of walkFiles(ANDROID_NOTES_DIR)) {
     candidates.push(`notes_data/${rel}`);
   }

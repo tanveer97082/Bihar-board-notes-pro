@@ -107,7 +107,8 @@ function checkAndroidAndWebCode() {
   const androidFiles = walkSourceFiles('android/app/src/main/java', ['.kt', '.java']);
   const webFiles = walkSourceFiles('src', ['.ts', '.tsx', '.js', '.mjs']);
   const portalRel = 'android/app/src/main/assets/exam_portal.html';
-  const allCodeFiles = [...androidFiles, ...webFiles];
+  const portalAssetFiles = walkSourceFiles('android/app/src/main/assets/portal', ['.js', '.css', '.html']);
+  const allCodeFiles = [...androidFiles, ...webFiles, ...portalAssetFiles];
   if (fs.existsSync(path.join(ROOT, portalRel))) {
     allCodeFiles.push(portalRel);
   }
@@ -150,6 +151,12 @@ function checkAndroidAndWebCode() {
   const portalHtml = readText(portalRel);
   if (portalHtml && /fonts\.googleapis\.com|fonts\.gstatic\.com/.test(portalHtml)) {
     failures.push('exam_portal.html must not load external fonts.googleapis.com / fonts.gstatic.com stylesheets');
+  }
+  for (const rel of portalAssetFiles) {
+    const content = readText(rel);
+    if (content && /fonts\.googleapis\.com|fonts\.gstatic\.com/.test(content)) {
+      failures.push(`${rel} must not load external fonts.googleapis.com / fonts.gstatic.com stylesheets`);
+    }
   }
 
   // Check instanceFollowRedirects = true on security-sensitive Android HTTP clients
