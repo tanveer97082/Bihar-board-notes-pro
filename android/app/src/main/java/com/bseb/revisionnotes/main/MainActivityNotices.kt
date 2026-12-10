@@ -637,7 +637,7 @@ internal fun MainActivity.showOfficialBsebNoticesDrawer() {
             otaProgress.visibility = View.VISIBLE
             otaProgress.isIndeterminate = true
             lifecycleScope.launch(Dispatchers.IO) {
-                val res = OtaBundleManager.checkAndSyncOtaBundle(hostActivity) { done, total, label ->
+                val res = OtaBundleManager.checkAndSyncOtaBundle(hostActivity, forceRefresh = true) { done, total, label ->
                     runOnUiThread {
                         if (!isFinishing && !isDestroyed) {
                             otaProgress.isIndeterminate = false

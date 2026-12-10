@@ -83,6 +83,12 @@ android {
         vectorDrawables {
             useSupportLibrary = true
         }
+
+        // Single fat/universal APK for real phones only: both ARM ABIs in one APK.
+        // No x86 / x86_64 — those payloads are emulator-only and must never ship.
+        ndk {
+            abiFilters += listOf("arm64-v8a", "armeabi-v7a")
+        }
     }
 
     val hasAllSigning = keystorePath != null &&
@@ -159,14 +165,9 @@ android {
         buildConfig = true
     }
 
-    splits {
-        abi {
-            isEnable = true
-            reset()
-            include("arm64-v8a", "armeabi-v7a")
-            isUniversalApk = false
-        }
-    }
+    // No ABI splits: one universal APK containing arm64-v8a + armeabi-v7a is built
+    // (see ndk abiFilters in defaultConfig above). Reading material is synced via
+    // OTA on first launch, so per-ABI split APKs are unnecessary.
 
     androidResources {
         ignoreAssetsPattern = "notes_data"

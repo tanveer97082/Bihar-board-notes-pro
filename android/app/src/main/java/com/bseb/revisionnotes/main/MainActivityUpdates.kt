@@ -266,7 +266,7 @@ internal fun MainActivity.showUnifiedUpdatePopup(release: GitHubReleaseInfo, ota
         }
         .setNegativeButton("Sync OTA") { _, _ ->
             lifecycleScope.launch(Dispatchers.IO) {
-                val res = OtaBundleManager.checkAndSyncOtaBundle(hostActivity)
+                val res = OtaBundleManager.checkAndSyncOtaBundle(hostActivity, forceRefresh = true)
                 withContext(Dispatchers.Main) {
                     if (isFinishing || isDestroyed) return@withContext
                     if (res.status == OtaSyncResult.Status.UPDATED) {

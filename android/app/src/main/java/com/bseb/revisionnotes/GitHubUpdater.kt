@@ -189,11 +189,10 @@ object GitHubUpdater {
                         val lowerName = name.lowercase(Locale.US)
                         val isReleaseApk = !lowerName.contains("debug")
                         val prefers64Bit = Build.SUPPORTED_64_BIT_ABIS.isNotEmpty()
-                        val matchesDeviceAbi = if (prefers64Bit) {
-                            lowerName.contains("arm64-v8a")
-                        } else {
-                            lowerName.contains("armeabi-v7a")
-                        }
+                        // Single universal APK (arm64-v8a + armeabi-v7a) matches every real phone;
+                        // per-ABI split names keep matching their own devices as a fallback.
+                        val matchesDeviceAbi = lowerName.contains("universal") ||
+                            lowerName.contains(if (prefers64Bit) "arm64-v8a" else "armeabi-v7a")
                         if (chosenApkUrl.isEmpty() || (isReleaseApk && matchesDeviceAbi)) {
                             chosenApkName = name
                             chosenApkUrl = dlUrl

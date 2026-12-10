@@ -132,6 +132,7 @@ object OtaBundleManager {
     @Synchronized
     fun checkAndSyncOtaBundle(
         context: Context,
+        forceRefresh: Boolean = false,
         onProgress: ((done: Int, total: Int, currentFile: String) -> Unit)? = null
     ): OtaSyncResult {
         val installedVer = AppPreferences.getOtaBundleVersion(context)
@@ -165,7 +166,10 @@ object OtaBundleManager {
             }
             val bDir = bundleDir(context)
             val localHashes = loadLocalHashes(bDir)
-            if (installedVer == remoteVersion && localHashes.length() >= totalEntries && totalEntries > 0) {
+            // Manual refresh (forceRefresh) must never short-circuit on version alone: the
+            // per-file loop below re-verifies every on-disk SHA-256 and re-downloads any
+            // missing/corrupted reading material even when the bundle version is unchanged.
+            if (!forceRefresh && installedVer == remoteVersion && localHashes.length() >= totalEntries && totalEntries > 0) {
                 AppPreferences.setOtaLastSyncedMs(context, System.currentTimeMillis())
                 onProgress?.invoke(totalEntries, totalEntries, "Verified up to date")
                 return OtaSyncResult(

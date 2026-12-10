@@ -143,7 +143,7 @@ internal fun MainActivity.bridgeFetchOfficialBsebNotices(): String = try {
 internal fun MainActivity.bridgeApplyOtaUpdate() {
     val host = this
     lifecycleScope.launch(Dispatchers.IO) {
-        val res = OtaBundleManager.checkAndSyncOtaBundle(host)
+        val res = OtaBundleManager.checkAndSyncOtaBundle(host, forceRefresh = true)
         val payload = JSONObject().apply {
             put("status", res.status.name)
             put("message", res.message)

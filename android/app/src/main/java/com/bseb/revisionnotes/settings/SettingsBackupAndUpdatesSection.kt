@@ -304,7 +304,7 @@ internal fun SettingsActivity.runManualOtaCheck() {
     lifecycleScope.launch {
         try {
             val result = withContext(Dispatchers.IO) {
-                OtaBundleManager.checkAndSyncOtaBundle(hostActivity) { done, total, currentFile ->
+                OtaBundleManager.checkAndSyncOtaBundle(hostActivity, forceRefresh = true) { done, total, currentFile ->
                     runOnUiThread {
                         if (!isFinishing && !isDestroyed) {
                             if (total > 1) {
