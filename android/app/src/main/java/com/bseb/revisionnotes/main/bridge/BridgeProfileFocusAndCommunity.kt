@@ -335,6 +335,7 @@ internal fun MainActivity.bridgeRequestGoogleSignIn() {
         result.exceptionOrNull()?.let { obj.put("error", it.message ?: "Google sign-in failed") }
         val payload = obj.toString()
         if (!host.isFinishing && !host.isDestroyed) {
+            host.applyMediumLocalizationToChrome()
             host.refreshGoogleAuthTopBarChip()
             host.pushNativeStateToWebViews()
             host.broadcastJsEvent(
@@ -362,10 +363,11 @@ internal fun MainActivity.bridgeRequestGoogleSignOut() {
         GoogleSignInManager.signOut(host)
         val payload = GoogleSignInManager.authStateJson(host)
         if (!host.isFinishing && !host.isDestroyed) {
+            host.applyMediumLocalizationToChrome()
             host.refreshGoogleAuthTopBarChip()
             host.pushNativeStateToWebViews()
             host.broadcastJsEvent(
-                "if (window.onNativeGoogleAuthResult) window.onNativeGoogleAuthResult(${JSONObject.quote(payload)});"
+                "if (window.onNativeSignedOut) window.onNativeSignedOut(); if (window.onNativeGoogleAuthResult) window.onNativeGoogleAuthResult(${JSONObject.quote(payload)});"
             )
         }
     }
@@ -394,6 +396,7 @@ private fun MainActivity.bridgeEmailPasswordAuth(email: String?, password: Strin
         result.exceptionOrNull()?.let { obj.put("error", it.message ?: "Email sign-in failed") }
         val payload = obj.toString()
         if (!host.isFinishing && !host.isDestroyed) {
+            host.applyMediumLocalizationToChrome()
             host.refreshGoogleAuthTopBarChip()
             host.pushNativeStateToWebViews()
             host.broadcastJsEvent(
@@ -445,6 +448,7 @@ internal fun MainActivity.bridgeRequestPhoneVerifyCode(code: String?) {
         result.exceptionOrNull()?.let { obj.put("error", it.message ?: "OTP verify fail hua") }
         val payload = obj.toString()
         if (!host.isFinishing && !host.isDestroyed) {
+            host.applyMediumLocalizationToChrome()
             host.refreshGoogleAuthTopBarChip()
             host.pushNativeStateToWebViews()
             host.broadcastJsEvent(
@@ -486,6 +490,7 @@ internal fun MainActivity.bridgeLinkEmailPassword(email: String?, password: Stri
         result.exceptionOrNull()?.let { obj.put("error", it.message ?: "Email/password link fail hua") }
         val payload = obj.toString()
         if (!host.isFinishing && !host.isDestroyed) {
+            host.applyMediumLocalizationToChrome()
             host.refreshGoogleAuthTopBarChip()
             host.pushNativeStateToWebViews()
             host.broadcastJsEvent(
@@ -578,6 +583,7 @@ internal fun MainActivity.bridgeVerifyPhoneLinkCode(code: String?) {
         result.exceptionOrNull()?.let { obj.put("error", it.message ?: "Phone OTP verify fail hua") }
         val payload = obj.toString()
         if (!host.isFinishing && !host.isDestroyed) {
+            host.applyMediumLocalizationToChrome()
             host.refreshGoogleAuthTopBarChip()
             host.pushNativeStateToWebViews()
             host.broadcastJsEvent(
@@ -601,6 +607,7 @@ internal fun MainActivity.bridgeUnlinkProvider(providerId: String?) {
         result.exceptionOrNull()?.let { obj.put("error", it.message ?: "Unlink fail hua") }
         val payload = obj.toString()
         if (!host.isFinishing && !host.isDestroyed) {
+            host.applyMediumLocalizationToChrome()
             host.refreshGoogleAuthTopBarChip()
             host.pushNativeStateToWebViews()
             host.broadcastJsEvent(
@@ -699,6 +706,82 @@ internal fun MainActivity.bridgeAdminEndLiveTest(testId: String?) {
         }.onFailure {
             if (!host.isFinishing && !host.isDestroyed) {
                 host.showActionError(it.message ?: "Live test band nahi ho paya")
+            }
+        }
+    }
+}
+
+internal fun MainActivity.bridgeAdminPublishLiveTest(payloadJson: String?) {
+    val host = this
+    lifecycleScope.launch {
+        val obj = runCatching { JSONObject(payloadJson.orEmpty()) }.getOrDefault(JSONObject())
+        val result = com.bseb.revisionnotes.AdminPanelManager.publishLiveTest(
+            context = host,
+            title = obj.optString("title"),
+            subjectId = obj.optString("subjectId", "biology"),
+            pattern = obj.optString("pattern", "70m"),
+            durationMinutes = obj.optInt("durationMinutes", 60)
+        )
+        result.onSuccess {
+            if (!host.isFinishing && !host.isDestroyed) {
+                host.showActionError("Live Test launch ho gaya!")
+                bridgeAdminFetchDashboard()
+                val commJson = FirebaseCommunityStore.fetchLiveCommunityState(host).toString()
+                host.broadcastJsEvent(
+                    "if (window.onNativeCommunityStateResult) window.onNativeCommunityStateResult('admin_sync', ${JSONObject.quote(commJson)});"
+                )
+            }
+        }.onFailure {
+            if (!host.isFinishing && !host.isDestroyed) {
+                host.showActionError(it.message ?: "Live test launch fail hua")
+            }
+        }
+    }
+}
+
+internal fun MainActivity.bridgeAdminPublishBroadcast(payloadJson: String?) {
+    val host = this
+    lifecycleScope.launch {
+        val obj = runCatching { JSONObject(payloadJson.orEmpty()) }.getOrDefault(JSONObject())
+        val active = obj.optBoolean("active", true)
+        val result = com.bseb.revisionnotes.AdminPanelManager.publishBroadcastNotice(
+            context = host,
+            title = obj.optString("title"),
+            message = obj.optString("message"),
+            active = active
+        )
+        result.onSuccess {
+            if (!host.isFinishing && !host.isDestroyed) {
+                host.showActionError(if (active) "Admin notification sabhi users ko bhej di gayi!" else "Broadcast notice band kar diya gaya!")
+                bridgeAdminFetchDashboard()
+                val commJson = FirebaseCommunityStore.fetchLiveCommunityState(host).toString()
+                host.broadcastJsEvent(
+                    "if (window.onNativeCommunityStateResult) window.onNativeCommunityStateResult('admin_sync', ${JSONObject.quote(commJson)});"
+                )
+            }
+        }.onFailure {
+            if (!host.isFinishing && !host.isDestroyed) {
+                host.showActionError(it.message ?: "Notification publish fail hua")
+            }
+        }
+    }
+}
+
+internal fun MainActivity.bridgeAdminSaveQuestionOverride(payloadJson: String?) {
+    val host = this
+    lifecycleScope.launch {
+        val result = com.bseb.revisionnotes.AdminPanelManager.saveQuestionOverride(host, payloadJson.orEmpty())
+        result.onSuccess { overridesJson ->
+            if (!host.isFinishing && !host.isDestroyed) {
+                host.showActionError("Question update save ho gaya!")
+                host.broadcastJsEvent(
+                    "if (window.onNativeQuestionOverridesUpdated) window.onNativeQuestionOverridesUpdated(${JSONObject.quote(overridesJson)});"
+                )
+                bridgeAdminFetchDashboard()
+            }
+        }.onFailure {
+            if (!host.isFinishing && !host.isDestroyed) {
+                host.showActionError(it.message ?: "Question save fail hua")
             }
         }
     }

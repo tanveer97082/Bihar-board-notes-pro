@@ -1552,6 +1552,19 @@ class MainActivity : AppCompatActivity() {
 
         @JavascriptInterface
         fun adminEndLiveTest(testId: String?) = bridgeAdminEndLiveTest(testId)
+
+        @JavascriptInterface
+        fun adminPublishLiveTest(payloadJson: String?) = bridgeAdminPublishLiveTest(payloadJson)
+
+        @JavascriptInterface
+        fun adminPublishBroadcast(payloadJson: String?) = bridgeAdminPublishBroadcast(payloadJson)
+
+        @JavascriptInterface
+        fun adminSaveQuestionOverride(payloadJson: String?) = bridgeAdminSaveQuestionOverride(payloadJson)
+
+        @JavascriptInterface
+        fun getQuestionOverridesJson(): String =
+            com.bseb.revisionnotes.AdminPanelManager.getLocalQuestionOverridesJson(this@MainActivity)
     }
 
 

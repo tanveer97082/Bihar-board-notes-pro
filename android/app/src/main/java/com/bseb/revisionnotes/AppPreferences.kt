@@ -657,8 +657,8 @@ object AppPreferences {
 
     fun getStudentName(context: Context): String {
         val sp = prefs(context)
-        if (!sp.contains(KEY_STUDENT_NAME)) return "Tanveer"
-        return sp.getString(KEY_STUDENT_NAME, "").orEmpty().trim().take(48)
+        if (!sp.contains(KEY_STUDENT_NAME)) return "Student"
+        return sp.getString(KEY_STUDENT_NAME, "").orEmpty().trim().take(48).ifBlank { "Student" }
     }
 
     fun setStudentName(context: Context, name: String) {

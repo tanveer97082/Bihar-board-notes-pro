@@ -319,8 +319,12 @@ internal fun MainActivity.showNavigationDrawerDialog() {
         list.addView(
             makeItemCard(
                 icon = if (googleUser != null && GoogleSignInManager.isAdmin(hostActivity)) "👑" else if (googleUser != null) "👤" else "🔐",
-                title = googleUser?.email?.ifBlank { null }
-                    ?: if (isEn) "Sign in with Google" else "Google से साइन इन करें",
+                title = googleUser?.let {
+                    listOf(it.email.ifBlank { null }, it.phoneNumber.ifBlank { null })
+                        .filterNotNull()
+                        .joinToString(" • ")
+                        .ifBlank { it.displayName.ifBlank { "Student" } }
+                } ?: if (isEn) "Sign in with Google" else "Google से साइन इन करें",
                 subtitle = if (googleUser != null) {
                     if (GoogleSignInManager.isAdmin(hostActivity)) {
                         if (isEn) "Owner/Admin • tap to sign out" else "मालिक/एडमिन • साइन आउट के लिए टैप करें"
@@ -335,15 +339,18 @@ internal fun MainActivity.showNavigationDrawerDialog() {
                 hostActivity.lifecycleScope.launch {
                     if (googleUser != null) {
                         GoogleSignInManager.signOut(hostActivity)
+                        hostActivity.applyMediumLocalizationToChrome()
                         hostActivity.refreshGoogleAuthTopBarChip()
                         hostActivity.pushNativeStateToWebViews()
+                        hostActivity.broadcastJsEvent("if (window.onNativeSignedOut) window.onNativeSignedOut();")
                         Toast.makeText(
                             hostActivity,
-                            if (isEn) "Signed out of Google" else "Google से साइन आउट",
+                            if (isEn) "Signed out" else "साइन आउट हो गया",
                             Toast.LENGTH_SHORT
                         ).show()
                     } else {
                         val res = GoogleSignInManager.signIn(hostActivity)
+                        hostActivity.applyMediumLocalizationToChrome()
                         hostActivity.refreshGoogleAuthTopBarChip()
                         hostActivity.pushNativeStateToWebViews()
                         res.onSuccess { user ->

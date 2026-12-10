@@ -62,12 +62,18 @@ object GoogleSignInManager {
     @Volatile
     private var pendingPhoneResendToken: PhoneAuthProvider.ForceResendingToken? = null
 
+    @Volatile
+    private var pendingPhoneTargetNumber: String? = null
+
     data class GoogleUser(
         val uid: String,
         val email: String,
         val displayName: String,
-        val photoUrl: String
+        val photoUrl: String,
+        val phoneNumber: String = ""
     )
+
+    private const val PREF_GOOGLE_PHONE = "google_auth_phone"
 
     fun isConfigured(): Boolean =
         BuildConfig.GOOGLE_OAUTH_CLIENT_ID.isNotBlank() && BuildConfig.FIREBASE_API_KEY.isNotBlank()
@@ -80,7 +86,8 @@ object GoogleSignInManager {
             uid = uid,
             email = prefs.getString(AppPreferences.KEY_GOOGLE_EMAIL, "").orEmpty(),
             displayName = prefs.getString(AppPreferences.KEY_GOOGLE_DISPLAY_NAME, "").orEmpty(),
-            photoUrl = prefs.getString(AppPreferences.KEY_GOOGLE_PHOTO_URL, "").orEmpty()
+            photoUrl = prefs.getString(AppPreferences.KEY_GOOGLE_PHOTO_URL, "").orEmpty(),
+            phoneNumber = prefs.getString(PREF_GOOGLE_PHONE, "").orEmpty()
         )
     }
 
@@ -92,7 +99,10 @@ object GoogleSignInManager {
             ?.filter { it != "firebase" && it.isNotBlank() }
             ?.distinct()
             ?: emptyList()
-        val phoneNumber = fu?.phoneNumber.orEmpty()
+        val sdkPhone = fu?.phoneNumber?.takeIf { it.isNotBlank() }
+            ?: fu?.providerData?.firstOrNull { it.providerId == "phone" }?.phoneNumber
+            ?: ""
+        val phoneNumber = sdkPhone.ifBlank { user?.phoneNumber.orEmpty() }
         return JSONObject().apply {
             put("configured", isConfigured())
             put("signedIn", user != null)
@@ -244,8 +254,11 @@ object GoogleSignInManager {
                 "Aaj ke OTP ki limit poori ho gayi hai. Thodi der baad try karen."
             msg.contains("APP_NOT_AUTHORIZED") || msg.contains("APP_VERIFICATION") ||
                 msg.contains("RECAPTCHA") || msg.contains("PLAY_INTEGRITY") ||
-                msg.contains("SAFETYNET") || msg.contains("UNABLE_TO_VERIFY") ->
-                "Phone verification is device par fail hua. Real phone aur updated Play Services par try karen."
+                msg.contains("SAFETYNET") || msg.contains("UNABLE_TO_VERIFY") ||
+                msg.contains("MISSING_CLIENT_IDENTIFIER") ->
+                "Phone verification fail hua (${(ex as? com.google.firebase.auth.FirebaseAuthException)?.errorCode ?: "APP_VERIFY"}). Firebase Console me SHA-1/SHA-256 ya Play Integrity check karen."
+            msg.contains("BILLING_NOT_ENABLED") ->
+                "Firebase project me Phone Auth SMS quota/billing limit active hai."
             else -> ex.message ?: "Authentication failed. Please try again."
         }
     }
@@ -313,20 +326,74 @@ object GoogleSignInManager {
         val resolvedEmail = fu.email?.trim().orEmpty().ifBlank {
             prefs.getString(AppPreferences.KEY_GOOGLE_EMAIL, "").orEmpty()
         }
+        val resolvedPhone = fu.phoneNumber?.trim().orEmpty().ifBlank {
+            fu.providerData.firstOrNull { it.providerId == "phone" }?.phoneNumber?.trim().orEmpty()
+        }.ifBlank {
+            prefs.getString(PREF_GOOGLE_PHONE, "").orEmpty()
+        }
         val photoUrl = fu.photoUrl?.toString().orEmpty()
         val editor = prefs.edit()
             .putString(AppPreferences.KEY_GOOGLE_UID, fu.uid)
             .putString(AppPreferences.KEY_GOOGLE_EMAIL, resolvedEmail)
             .putString(AppPreferences.KEY_GOOGLE_DISPLAY_NAME, resolvedName)
             .putString(AppPreferences.KEY_GOOGLE_PHOTO_URL, photoUrl)
+            .putString(PREF_GOOGLE_PHONE, resolvedPhone)
             .putString(AppPreferences.KEY_GOOGLE_ID_TOKEN, tokenResult.token.orEmpty())
             .putLong(
                 AppPreferences.KEY_GOOGLE_EXPIRY_MS,
                 tokenResult.expirationTimestamp
                     ?: (System.currentTimeMillis() + 3600_000L)
             )
+        val curStudentName = prefs.getString(AppPreferences.KEY_STUDENT_NAME, "").orEmpty().trim()
+        if (resolvedName.isNotBlank() && (curStudentName.isBlank() || curStudentName.equals("Student", ignoreCase = true) || curStudentName.equals("Tanveer", ignoreCase = true))) {
+            editor.putString(AppPreferences.KEY_STUDENT_NAME, resolvedName.take(48))
+        }
         editor.apply()
-        return GoogleUser(fu.uid, resolvedEmail, resolvedName, photoUrl)
+        val idToken = tokenResult.token.orEmpty()
+        if (idToken.isNotBlank()) {
+            val isAdm = resolvedEmail.isNotBlank() && adminEmails().any { it.equals(resolvedEmail, ignoreCase = true) }
+            callbackScope.launch(Dispatchers.IO) {
+                upsertUserDocBestEffort(fu.uid, resolvedEmail, resolvedName, resolvedPhone, isAdm, idToken)
+            }
+        }
+        return GoogleUser(fu.uid, resolvedEmail, resolvedName, photoUrl, resolvedPhone)
+    }
+
+    private fun upsertUserDocBestEffort(
+        uid: String,
+        email: String,
+        name: String,
+        phone: String,
+        isAdminUser: Boolean,
+        idToken: String
+    ) {
+        try {
+            val projectId = BuildConfig.FIREBASE_PROJECT_ID.trim()
+            if (projectId.isBlank() || uid.isBlank()) return
+            val urlStr = "https://firestore.googleapis.com/v1/projects/$projectId/databases/(default)/documents/users/$uid" +
+                "?updateMask.fieldPaths=uid&updateMask.fieldPaths=email&updateMask.fieldPaths=name" +
+                "&updateMask.fieldPaths=phoneNumber&updateMask.fieldPaths=role&updateMask.fieldPaths=updatedAt"
+            val fields = JSONObject().apply {
+                put("uid", JSONObject().put("stringValue", uid))
+                put("email", JSONObject().put("stringValue", email))
+                put("name", JSONObject().put("stringValue", name.ifBlank { "Student" }))
+                put("phoneNumber", JSONObject().put("stringValue", phone))
+                put("role", JSONObject().put("stringValue", if (isAdminUser) "admin" else "student"))
+                put("updatedAt", JSONObject().put("integerValue", System.currentTimeMillis().toString()))
+            }
+            val body = JSONObject().put("fields", fields).toString()
+            val conn = (URL(urlStr).openConnection() as HttpURLConnection).apply {
+                requestMethod = "PATCH"
+                setRequestProperty("Authorization", "Bearer $idToken")
+                setRequestProperty("Content-Type", "application/json; charset=UTF-8")
+                connectTimeout = 8000
+                readTimeout = 8000
+                doOutput = true
+            }
+            OutputStreamWriter(conn.outputStream, Charsets.UTF_8).use { it.write(body) }
+            conn.responseCode
+        } catch (_: Exception) {
+        }
     }
 
     private suspend fun signInWithPhoneCredential(
@@ -541,16 +608,24 @@ object GoogleSignInManager {
             ) {
                 pendingPhoneVerificationId = verificationId
                 pendingPhoneResendToken = token
+                pendingPhoneTargetNumber = phone
                 onCodeSent()
             }
         }
-        val builder = PhoneAuthOptions.newBuilder(FirebaseAuth.getInstance())
-            .setPhoneNumber(phone)
-            .setTimeout(60L, TimeUnit.SECONDS)
-            .setActivity(activity)
-            .setCallbacks(callbacks)
-        pendingPhoneResendToken?.let { builder.setForceResendingToken(it) }
-        PhoneAuthProvider.verifyPhoneNumber(builder.build())
+        try {
+            val builder = PhoneAuthOptions.newBuilder(FirebaseAuth.getInstance())
+                .setPhoneNumber(phone)
+                .setTimeout(60L, TimeUnit.SECONDS)
+                .setActivity(activity)
+                .setCallbacks(callbacks)
+            if (pendingPhoneTargetNumber == phone) {
+                pendingPhoneResendToken?.let { builder.setForceResendingToken(it) }
+            }
+            PhoneAuthProvider.verifyPhoneNumber(builder.build())
+        } catch (ex: Exception) {
+            Log.e(TAG, "verifyPhoneNumber threw synchronously", ex)
+            onFailed(friendlyAuthError(ex))
+        }
     }
 
     suspend fun verifyPhoneLinkCode(context: Context, code: String): Result<GoogleUser> {
@@ -662,6 +737,7 @@ object GoogleSignInManager {
         try { FirebaseAuth.getInstance().signOut() } catch (_: Exception) { }
         pendingPhoneVerificationId = null
         pendingPhoneResendToken = null
+        pendingPhoneTargetNumber = null
         try {
             CredentialManager.create(context).clearCredentialState(ClearCredentialStateRequest())
         } catch (ex: CancellationException) {
@@ -675,9 +751,18 @@ object GoogleSignInManager {
             .remove(AppPreferences.KEY_GOOGLE_EMAIL)
             .remove(AppPreferences.KEY_GOOGLE_DISPLAY_NAME)
             .remove(AppPreferences.KEY_GOOGLE_PHOTO_URL)
+            .remove(PREF_GOOGLE_PHONE)
             .remove(AppPreferences.KEY_GOOGLE_ID_TOKEN)
             .remove(AppPreferences.KEY_GOOGLE_REFRESH_TOKEN)
             .remove(AppPreferences.KEY_GOOGLE_EXPIRY_MS)
+            .remove(AppPreferences.KEY_STUDENT_NAME)
+            .remove(AppPreferences.KEY_ANALYTICS_JSON)
+            .remove(AppPreferences.KEY_QUICK_REVISION_JSON)
+            .remove(AppPreferences.KEY_COMPLETED_CHAPTERS_JSON)
+            .remove(AppPreferences.KEY_BOOKMARKS_JSON)
+            .remove(AppPreferences.KEY_SAVED_QUESTIONS_JSON)
+            .remove(AppPreferences.KEY_WIDGET_TARGET_DATE)
+            .remove(AppPreferences.KEY_WIDGET_TARGET_DONE)
             .apply()
     }
 

@@ -45,7 +45,7 @@ internal fun SettingsActivity.applyMediumLocalization() {
     binding.cardAppearance.btnSelectAccent.text = if (isEn) "Accent: $accentStr ▾" else "एक्सेंट: $accentStr ▾"
     binding.cardAppearance.tvTextScaleLbl.text = if (isEn) "App Text Size & Display Scale" else "टेक्स्ट साइज व स्क्रीन स्केल"
 
-    binding.cardStudyPrefs.tvStudyHeading.text = if (isEn) "Profile, Medium & Active Subjects" else "प्रोफ़ाइल, माध्यम एवं सक्रिय विषय"
+    binding.cardStudyPrefs.tvStudyHeading.text = if (isEn) "2M / 5M Answer Evaluator" else "2M / 5M उत्तर मूल्यांकन"
     val profileName = AppPreferences.getStudentName(this).ifBlank { if (isEn) "Student" else "विद्यार्थी" }
     val profileDistrict = AppPreferences.getStudentDistrict(this)
     binding.cardStudyPrefs.tvStudentNameLbl.text = if (isEn) "Student Profile & District" else "विद्यार्थी प्रोफ़ाइल व जिला"

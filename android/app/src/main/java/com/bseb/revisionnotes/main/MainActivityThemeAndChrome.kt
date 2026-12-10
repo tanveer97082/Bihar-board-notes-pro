@@ -475,29 +475,17 @@ internal fun MainActivity.refreshGoogleAuthTopBarChip() {
 
 
 internal fun MainActivity.handleGoogleAuthTopBarTap() {
-    val host = this
-    if (!GoogleSignInManager.isConfigured()) {
-        showActionError("Google sign-in is not configured in this build.")
+    if (dashboardWebViewReady) {
+        if (activeTabId != R.id.nav_dashboard) {
+            binding.bottomNavigation.selectedItemId = R.id.nav_dashboard
+        }
+        binding.dashboardWebView.evaluateJavascript(
+            "if (window.openPortalAccountModal) window.openPortalAccountModal();",
+            null
+        )
         return
     }
-    lifecycleScope.launch {
-        if (GoogleSignInManager.currentUser(host) != null) {
-            GoogleSignInManager.signOut(host)
-            refreshGoogleAuthTopBarChip()
-            pushNativeStateToWebViews()
-            showActionError("Signed out of Google")
-        } else {
-            val result = GoogleSignInManager.signIn(host)
-            refreshGoogleAuthTopBarChip()
-            pushNativeStateToWebViews()
-            result.onSuccess { user ->
-                showActionError("Welcome, ${user.displayName.ifBlank { user.email.ifBlank { "Student" } }}!")
-            }
-            result.onFailure { err ->
-                showActionError("Google sign-in failed: ${err.message ?: "Please try again"}")
-            }
-        }
-    }
+    showStudentProfileDialog()
 }
 
 
@@ -529,8 +517,8 @@ internal fun MainActivity.shareInstalledApkFromMain() {
 internal fun MainActivity.applyMediumLocalizationToChrome() {
     val isEn = printState.studyMedium == StudyMedium.ENGLISH
     val displayUserName = AppPreferences.getStudentName(this).trim()
-        .ifBlank { "Tanveer" }
-    val firstName = displayUserName.split(Regex("\\s+")).firstOrNull()?.takeIf { it.isNotBlank() } ?: "Tanveer"
+        .ifBlank { "Student" }
+    val firstName = displayUserName.split(Regex("\\s+")).firstOrNull()?.takeIf { it.isNotBlank() } ?: "Student"
     val hour = java.util.Calendar.getInstance().get(java.util.Calendar.HOUR_OF_DAY)
     val greeting = if (isEn) {
         when {

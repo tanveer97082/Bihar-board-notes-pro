@@ -869,7 +869,7 @@ function loadSettings(): StoredSettings {
     ttsSpeechRate: 1.0,
     useHandwrittenFont: false,
     pyqFilterMode: 'all',
-    studentName: 'Tanveer',
+    studentName: 'Student',
     studentAvatar: 'scholar',
     dailyTargetGoal: 25,
     targetBoardScore: 90,
@@ -1297,7 +1297,7 @@ const state = {
   profileModalOpen: false,
   profileToastText: '',
   profileDraft: {
-    studentName: initialSettings.studentName || 'Tanveer',
+    studentName: initialSettings.studentName || 'Student',
     studentAvatar: initialSettings.studentAvatar || 'scholar',
     targetBoardScore: initialSettings.targetBoardScore || 90,
     studyMedium: initialSettings.studyMedium as StudyMedium,
@@ -1391,7 +1391,7 @@ const state = {
   onboardingStep: 1 as 1 | 2 | 3 | 4 | 5,
   onboardingStepDir: 'next' as 'next' | 'prev',
   onboardingDraft: {
-    studentName: initialSettings.studentName || 'Tanveer',
+    studentName: initialSettings.studentName || 'Student',
     studentDistrict: getLocalStudentDistrict(),
     studentAvatar: initialSettings.studentAvatar || 'scholar',
     studyMedium: initialSettings.studyMedium as StudyMedium,
@@ -3321,12 +3321,12 @@ function cycleStudyReadingTheme(): void {
 
 function getDisplayStudentName(): string {
   const clean = String(state.settings.studentName || '').trim();
-  return clean || 'Tanveer';
+  return clean || 'Student';
 }
 
 function getDisplayStudentFirstName(): string {
   const first = getDisplayStudentName().split(/\s+/).filter(Boolean)[0];
-  return first || 'Tanveer';
+  return first || 'Student';
 }
 
 function renderEbooksSubpageHtml(subjectId: string): string {
@@ -11349,7 +11349,7 @@ function openStudentProfileModal(): void {
     }
   }
   state.profileDraft = {
-    studentName: state.settings.studentName || 'Tanveer',
+    studentName: state.settings.studentName || 'Student',
     studentAvatar: state.settings.studentAvatar || 'scholar',
     targetBoardScore: state.settings.targetBoardScore || 90,
     studyMedium: state.settings.studyMedium,
@@ -11434,7 +11434,7 @@ function renderStudentProfileModalHtml(): string {
           <div class="profile-hero-top">
             ${renderStudentAvatarSvg(d.studentAvatar || 'scholar')}
             <div style="min-width:0;flex:1;">
-              <div class="profile-hero-name">${esc(d.studentName.trim() || 'Tanveer')}</div>
+              <div class="profile-hero-name">${esc(d.studentName.trim() || 'Student')}</div>
               <div class="profile-hero-meta">
                 BSEB Class 12 (2027) · ${d.studyMedium === 'en' ? 'English Medium' : 'हिंदी माध्यम'} · 🎯 ${d.targetBoardScore}%+
               </div>
@@ -11473,7 +11473,7 @@ function renderStudentProfileModalHtml(): string {
             id="inputProfileStudentName"
             maxlength="48"
             value="${esc(d.studentName)}"
-            placeholder="${ui('Enter your name (e.g., Tanveer)', 'अपना नाम लिखें (जैसे: Tanveer)')}"
+            placeholder="${ui('Enter your name (e.g., Student)', 'अपना नाम लिखें (जैसे: Student)')}"
             style="width:100%;min-height:42px;padding:8px 12px;border-radius:10px;border:1.5px solid var(--border);background:var(--bg);color:var(--ink);font:inherit;font-size:14px;font-weight:700;margin-bottom:10px;"
           />
           <div class="avatar-picker-grid" role="radiogroup" aria-label="${ui('Choose Avatar', 'अवतार चुनें')}">
@@ -19760,7 +19760,7 @@ function renderOnboardingWizardModalHtml(): string {
         id="inputOnboardingName"
         maxlength="48"
         value="${esc(draft.studentName)}"
-        placeholder="${t('e.g., Tanveer', 'जैसे: Tanveer')}"
+        placeholder="${t('e.g., Student', 'जैसे: Student')}"
         style="width:100%;min-height:42px;padding:9px 12px;border-radius:10px;border:1.5px solid var(--brand);background:var(--bg);color:var(--ink);font:inherit;font-size:14.5px;font-weight:700;margin-bottom:10px;"
       />
       <label style="display:block;font-size:11.6px;font-weight:800;color:var(--muted);margin-bottom:5px;">${t('District / City (Optional · For Rank List)', 'ज़िला / शहर (वैकल्पिक · रैंक सूची के लिए)')}</label>
@@ -21149,7 +21149,7 @@ function bindEvents(): void {
   });
   document.getElementById('btnSaveStudentProfile')?.addEventListener('click', () => {
     const d = state.profileDraft;
-    const cleanName = d.studentName.trim().slice(0, 48) || 'Tanveer';
+    const cleanName = d.studentName.trim().slice(0, 48) || 'Student';
     const langSub: ActiveLanguageSubject = d.enabledSubjects.includes('urdu') && !d.enabledSubjects.includes('hindi') ? 'urdu' : 'hindi';
     const enabled = sanitizeEnabledSubjects(d.enabledSubjects, langSub);
     state.settings.studentName = cleanName;
@@ -26908,7 +26908,7 @@ function bindEvents(): void {
     state.onboardingStep = 1;
     state.onboardingStepDir = 'next';
     state.onboardingDraft = {
-      studentName: state.settings.studentName || 'Tanveer',
+      studentName: state.settings.studentName || 'Student',
       studentDistrict: getLocalStudentDistrict(),
       studentAvatar: state.settings.studentAvatar || 'scholar',
       studyMedium: state.settings.studyMedium,
@@ -27078,7 +27078,7 @@ function bindEvents(): void {
   });
   const finishOnboardingSetup = () => {
     const d = state.onboardingDraft;
-    const cleanName = d.studentName.trim().slice(0, 48) || 'Tanveer';
+    const cleanName = d.studentName.trim().slice(0, 48) || 'Student';
     const enabled = sanitizeEnabledSubjects(d.enabledSubjects);
     state.activeTrackId = saveSelectedTrackId(d.targetTrackId || state.activeTrackId);
     state.settings.studentName = cleanName;

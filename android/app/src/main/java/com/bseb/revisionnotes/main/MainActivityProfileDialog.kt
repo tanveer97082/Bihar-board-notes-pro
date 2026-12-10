@@ -176,7 +176,7 @@ internal fun MainActivity.showStudentProfileDialog() {
     })
     val etName = EditText(this).apply {
         setText(AppPreferences.getStudentName(hostActivity))
-        hint = "Tanveer"
+        hint = if (isEn) "Enter your name (e.g., Student)" else "अपना नाम लिखें (जैसे: Student)"
         setTextColor(primaryInk)
         setHintTextColor(secondaryInk)
         background = GradientDrawable().apply {
@@ -194,6 +194,37 @@ internal fun MainActivity.showStudentProfileDialog() {
         }
     }
     body.addView(etName)
+
+    // Bihar District (for Leaderboard Rank)
+    val districts = AppPreferences.BIHAR_DISTRICTS
+    val currentDist = AppPreferences.getStudentDistrict(this)
+    body.addView(TextView(this).apply {
+        text = if (isEn) "Bihar District (for Leaderboard Rank)" else "बिहार जिला (लीडरबोर्ड रैंक के लिए)"
+        setTextColor(secondaryInk)
+        setTextSize(TypedValue.COMPLEX_UNIT_SP, 11.5f)
+        setTypeface(null, Typeface.BOLD)
+    })
+    val spDistrict = android.widget.Spinner(this).apply {
+        adapter = android.widget.ArrayAdapter(
+            hostActivity,
+            android.R.layout.simple_spinner_dropdown_item,
+            districts
+        )
+        setSelection(districts.indexOfFirst { it.equals(currentDist, ignoreCase = true) }.coerceAtLeast(0))
+        background = GradientDrawable().apply {
+            cornerRadius = 10 * dp
+            setColor(cardBg)
+            setStroke((1 * dp).roundToInt().coerceAtLeast(1), borderCol)
+        }
+        layoutParams = LinearLayout.LayoutParams(
+            LinearLayout.LayoutParams.MATCH_PARENT,
+            LinearLayout.LayoutParams.WRAP_CONTENT
+        ).apply {
+            topMargin = (4 * dp).roundToInt()
+            bottomMargin = (12 * dp).roundToInt()
+        }
+    }
+    body.addView(spDistrict)
 
     // Target Board Score (75% / 85% / 90%+ / 95%+)
     var selectedTargetScore = AppPreferences.getTargetBoardScore(this)
@@ -489,8 +520,10 @@ internal fun MainActivity.showStudentProfileDialog() {
             LinearLayout.LayoutParams.WRAP_CONTENT
         )
         setOnClickListener {
-            val cleanName = etName.text?.toString()?.trim().orEmpty().take(36).ifBlank { "Tanveer" }
+            val cleanName = etName.text?.toString()?.trim().orEmpty().take(36).ifBlank { "Student" }
+            val pickedDistrict = districts.getOrElse(spDistrict.selectedItemPosition) { "Patna" }
             AppPreferences.setStudentName(hostActivity, cleanName)
+            AppPreferences.setStudentDistrict(hostActivity, pickedDistrict)
             AppPreferences.setTargetBoardScore(hostActivity, selectedTargetScore)
             AppPreferences.setStudyMedium(hostActivity, selectedMedium)
             printState = printState.copy(studyMedium = selectedMedium)

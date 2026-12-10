@@ -103,7 +103,15 @@ object OtaBundleManager {
         val otaFile = safeResolveFile(bundleDir(context), relativePath)
         if (otaFile != null && otaFile.isFile && otaFile.canRead() && otaFile.length() > 0) {
             try {
-                return otaFile.readText(Charsets.UTF_8)
+                val text = otaFile.readText(Charsets.UTF_8)
+                val trimmed = text.trim()
+                val valid = if (relativePath.endsWith(".json", ignoreCase = true)) {
+                    (trimmed.startsWith("{") && trimmed.endsWith("}")) ||
+                        (trimmed.startsWith("[") && trimmed.endsWith("]"))
+                } else {
+                    trimmed.isNotEmpty()
+                }
+                if (valid) return text
             } catch (_: Exception) {
                 // Fall back to bundled APK asset below
             }

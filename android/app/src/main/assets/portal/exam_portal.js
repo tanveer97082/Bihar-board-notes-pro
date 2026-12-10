@@ -3064,6 +3064,28 @@
   let portalAdminData = { users: [], crashReports: [], liveTests: [] };
   let portalAdminSearch = '';
   let portalAdminVault = null;
+  let portalAdminQSub = 'biology';
+  let portalAdminQSearch = '';
+  let portalAdminEditQ = null;
+
+  function getAdminQuestionOverridesMap() {
+    try {
+      if (window.AndroidBridge && typeof window.AndroidBridge.getQuestionOverridesJson === 'function') {
+        return JSON.parse(window.AndroidBridge.getQuestionOverridesJson() || '{}') || {};
+      }
+    } catch (_e) {}
+    return {};
+  }
+
+  window.onNativeQuestionOverridesUpdated = function () {
+    try {
+      practiceExtraBank.clear();
+      subjectChapterCache.clear();
+    } catch (_e) {}
+    if (MODE === 'dashboard') renderDashboard();
+    else if (MODE === 'tests') renderTestsView();
+    else if (MODE === 'revision') renderRevisionView();
+  };
 
   window.onNativeAdminData = function (payloadJson) {
     portalAdminLoading = false;
@@ -3566,7 +3588,7 @@
         <div style="width:40px;height:40px;flex-shrink:0;border-radius:50%;background:#2563EB;color:#fff;display:flex;align-items:center;justify-content:center;font-size:17px;font-weight:900;">${esc(initial)}</div>
         <div style="flex:1;min-width:0;">
           <div style="font-weight:800;font-size:13.5px;color:var(--ink);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${esc(name)}${adminPill}</div>
-          <div style="font-size:11.5px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${esc(a.email || '')}</div>
+          <div style="font-size:11.5px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${esc(a.email || a.phoneNumber || '')}${a.email && a.phoneNumber ? ` · 📱 ${esc(String(a.phoneNumber))}` : ''}</div>
         </div>
         <div style="display:flex;gap:6px;flex-shrink:0;">
           ${a.isAdmin ? `<button type="button" class="btn btn-primary btn-sm" id="btnPortalOpenAdmin">👑 ${t('Admin', 'एडमिन')}</button>` : ''}
@@ -3635,25 +3657,123 @@
           }).join('') || `<div style="padding:16px;text-align:center;color:var(--muted);font-size:12.5px;">${t('No users found.', 'कोई यूज़र नहीं मिला।')}</div>`}
         </div>
       `;
-    } else if (portalAdminTab === 'tests') {
+    } else if (portalAdminTab === 'questions') {
+      const inputSm = 'width:100%;padding:7px 9px;border-radius:8px;border:1px solid var(--border);background:var(--bg);color:var(--ink);font:inherit;font-size:12px;';
+      const bank = loadPracticeExtraBank(portalAdminQSub) || { mcqs: [] };
+      const allMcqs = Array.isArray(bank.mcqs) ? bank.mcqs : [];
+      const qq = (portalAdminQSearch || '').trim().toLowerCase();
+      const filteredQs = qq
+        ? allMcqs.filter(function (m) {
+            return String(m.id || '').toLowerCase().includes(qq) ||
+              String(m.question || m.q || '').toLowerCase().includes(qq);
+          })
+        : allMcqs;
+      const shownQs = filteredQs.slice(0, 40);
+      const editForm = portalAdminEditQ ? `
+        <div style="padding:10px;border-radius:12px;border:1.5px solid #2563EB;background:rgba(37,99,235,0.06);margin-bottom:10px;">
+          <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px;">
+            <span style="font-weight:900;font-size:12px;color:var(--ink);">✏️ ${portalAdminEditQ.isCustom ? t('Add Question', 'नया प्रश्न जोड़ें') : t('Edit Question', 'प्रश्न अपडेट करें')}</span>
+            <button type="button" class="btn btn-sm" id="btnAdminCancelQEdit">✕</button>
+          </div>
+          <div style="display:flex;gap:6px;margin-bottom:6px;">
+            <input type="text" id="adminQEditId" value="${esc(portalAdminEditQ.id || '')}" placeholder="Question ID (e.g. BIO-PB-0001)" style="${inputSm}flex:2;" ${portalAdminEditQ.isCustom ? '' : 'readonly'} />
+            <input type="number" id="adminQEditCh" value="${esc(String(portalAdminEditQ.chapterId || 1))}" min="1" placeholder="Ch" style="${inputSm}width:60px;" />
+          </div>
+          <textarea id="adminQEditText" rows="2" placeholder="${t('Question text...', 'प्रश्न लिखें...')}" style="${inputSm}margin-bottom:6px;resize:vertical;">${esc(portalAdminEditQ.question || '')}</textarea>
+          ${[0, 1, 2, 3].map(function (idx) {
+            const opts = portalAdminEditQ.options || ['', '', '', ''];
+            return `<input type="text" id="adminQEditOpt_${idx}" value="${esc(opts[idx] || '')}" placeholder="Option ${String.fromCharCode(65 + idx)}" style="${inputSm}margin-bottom:4px;" />`;
+          }).join('')}
+          <div style="display:flex;gap:6px;margin-top:4px;margin-bottom:6px;align-items:center;">
+            <span style="font-size:11.5px;font-weight:700;color:var(--muted);">Ans:</span>
+            <select id="adminQEditAns" style="${inputSm}width:80px;">
+              ${[0, 1, 2, 3].map(function (idx) {
+                return `<option value="${idx}" ${Number(portalAdminEditQ.correctIndex || 0) === idx ? 'selected' : ''}>${String.fromCharCode(65 + idx)}</option>`;
+              }).join('')}
+            </select>
+            <input type="text" id="adminQEditExp" value="${esc(portalAdminEditQ.explanation || '')}" placeholder="${t('Explanation (optional)', 'व्याख्या (वैकल्पिक)')}" style="${inputSm}flex:1;" />
+          </div>
+          <button type="button" class="btn btn-primary btn-sm" id="btnAdminSaveQEdit" style="width:100%;">💾 ${t('Save Question Update', 'प्रश्न सेव करें')}</button>
+        </div>
+      ` : '';
       tabBody = `
-        <div style="max-height:340px;overflow-y:auto;display:flex;flex-direction:column;gap:8px;">
+        <div style="display:flex;gap:6px;margin-bottom:8px;">
+          <select id="adminQSubSelect" style="${inputSm}flex:1;">
+            ${['biology', 'physics', 'chemistry', 'mathematics', 'hindi', 'english', 'urdu'].map(function (sid) {
+              return `<option value="${sid}" ${portalAdminQSub === sid ? 'selected' : ''}>${sid.toUpperCase()}</option>`;
+            }).join('')}
+          </select>
+          <button type="button" class="btn btn-primary btn-sm" id="btnAdminAddNewQ">➕ ${t('New Q', 'नया प्रश्न')}</button>
+        </div>
+        <input type="text" id="adminQSearchInput" value="${esc(portalAdminQSearch || '')}" placeholder="${t('Search by Question ID or text...', 'Question ID या टेक्स्ट से खोजें...')}" style="${inputSm}margin-bottom:8px;" />
+        ${editForm}
+        <div style="font-size:11px;color:var(--muted);margin-bottom:6px;">${filteredQs.length} ${t('questions in', 'प्रश्न')} ${esc(portalAdminQSub.toUpperCase())} (${t('showing', 'दिख रहे हैं')} ${shownQs.length})</div>
+        <div style="max-height:240px;overflow-y:auto;display:flex;flex-direction:column;gap:6px;">
+          ${shownQs.map(function (m, i) {
+            const qid = m.id || (portalAdminQSub.slice(0, 3).toUpperCase() + '-PB-' + String(i + 1).padStart(4, '0'));
+            const qTxt = m.question || m.q || '';
+            return `<div style="padding:8px 10px;border-radius:10px;border:1px solid var(--border);background:var(--bg);display:flex;align-items:flex-start;justify-content:space-between;gap:8px;">
+              <div style="min-width:0;flex:1;">
+                <div style="display:flex;gap:6px;align-items:center;margin-bottom:2px;">
+                  <span style="padding:1px 6px;border-radius:6px;background:rgba(37,99,235,0.12);color:#2563EB;font-size:10px;font-weight:900;">${esc(qid)}</span>
+                  ${m.chapterId ? `<span style="font-size:10px;color:var(--muted);">Ch ${esc(String(m.chapterId))}</span>` : ''}
+                  ${m._overridden ? `<span style="font-size:10px;color:#16a34a;font-weight:800;">✓ Edited</span>` : ''}
+                </div>
+                <div style="font-size:11.5px;color:var(--ink);font-weight:600;line-height:1.35;">${esc(qTxt.slice(0, 120))}${qTxt.length > 120 ? '…' : ''}</div>
+              </div>
+              <button type="button" class="btn btn-sm" data-admin-edit-qid="${esc(qid)}">✏️</button>
+            </div>`;
+          }).join('') || `<div style="padding:12px;text-align:center;color:var(--muted);font-size:12px;">${t('No questions found.', 'कोई प्रश्न नहीं मिला।')}</div>`}
+        </div>
+      `;
+    } else if (portalAdminTab === 'tests') {
+      const inputSm = 'width:100%;padding:7px 9px;border-radius:8px;border:1px solid var(--border);background:var(--bg);color:var(--ink);font:inherit;font-size:12px;';
+      tabBody = `
+        <div style="padding:10px;border-radius:12px;border:1px solid var(--border);background:var(--surface-2, rgba(148,163,184,0.06));margin-bottom:10px;">
+          <div style="font-weight:900;font-size:12px;color:var(--ink);margin-bottom:6px;">🚀 ${t('Launch Live Mega Test', 'लाइव मेगा टेस्ट शुरू करें')}</div>
+          <input type="text" id="adminLiveTestTitle" placeholder="${t('Title (e.g. Sunday All-Bihar Mega Test)', 'शीर्षक')}" style="${inputSm}margin-bottom:6px;" />
+          <div style="display:flex;gap:6px;margin-bottom:6px;">
+            <select id="adminLiveTestSub" style="${inputSm}flex:1;">
+              ${['biology', 'physics', 'chemistry', 'mathematics', 'hindi', 'english', 'urdu'].map(function (sid) {
+                return `<option value="${sid}">${sid.toUpperCase()}</option>`;
+              }).join('')}
+            </select>
+            <select id="adminLiveTestPat" style="${inputSm}flex:1;">
+              <option value="70m">70M (35 Cap)</option>
+              <option value="100m">100M (50 Cap)</option>
+              <option value="chapter_sprint">Sprint (25Q)</option>
+            </select>
+            <input type="number" id="adminLiveTestDur" value="60" min="5" max="195" style="${inputSm}width:64px;" />
+          </div>
+          <button type="button" class="btn btn-primary btn-sm" id="btnAdminLaunchLive" style="width:100%;">🔴 ${t('Go Live Now', 'अभी लाइव करें')}</button>
+        </div>
+        <div style="max-height:180px;overflow-y:auto;display:flex;flex-direction:column;gap:8px;">
           ${tests.map(function (lt) {
             const tid = lt._docId || lt.id || '';
-            const isActive = lt.active === true || lt.status === 'live';
+            const isActive = lt.active === true || lt.status === 'live' || lt.is_active === true;
             return `<div style="padding:10px;border-radius:10px;border:1px solid var(--border);background:var(--bg);display:flex;align-items:center;justify-content:space-between;gap:8px;">
               <div style="min-width:0;flex:1;">
                 <div style="font-weight:800;font-size:12.5px;color:var(--ink);">${isActive ? '🔴 ' : ''}${esc(lt.title || tid)}</div>
-                <div style="font-size:11px;color:var(--muted);">${esc(lt.subject || '')} · ${esc(lt.status || (isActive ? 'live' : 'ended'))}</div>
+                <div style="font-size:11px;color:var(--muted);">${esc(lt.subject_id || lt.subject || '')} · ${esc(lt.status || (isActive ? 'live' : 'ended'))}</div>
               </div>
               ${isActive ? `<button type="button" class="btn btn-sm" data-admin-end-test="${esc(tid)}">⏹ ${t('End', 'रोकें')}</button>` : ''}
             </div>`;
-          }).join('') || `<div style="padding:16px;text-align:center;color:var(--muted);font-size:12.5px;">${t('No live mega tests found.', 'कोई लाइव टेस्ट नहीं मिला।')}</div>`}
+          }).join('') || `<div style="padding:12px;text-align:center;color:var(--muted);font-size:12px;">${t('No live mega tests found.', 'कोई लाइव टेस्ट नहीं मिला।')}</div>`}
         </div>
       `;
     } else {
+      const inputSm = 'width:100%;padding:7px 9px;border-radius:8px;border:1px solid var(--border);background:var(--bg);color:var(--ink);font:inherit;font-size:12px;';
       tabBody = `
-        <div style="max-height:340px;overflow-y:auto;display:flex;flex-direction:column;gap:8px;">
+        <div style="padding:10px;border-radius:12px;border:1px solid var(--border);background:var(--surface-2, rgba(148,163,184,0.06));margin-bottom:10px;">
+          <div style="font-weight:900;font-size:12px;color:var(--ink);margin-bottom:6px;">📢 ${t('Broadcast Announcement', 'सभी यूज़र्स को सूचना भेजें')}</div>
+          <input type="text" id="adminBcTitle" placeholder="${t('Title', 'शीर्षक')}" style="${inputSm}margin-bottom:6px;" />
+          <textarea id="adminBcMsg" rows="2" placeholder="${t('Message for all students...', 'संदेश...')}" style="${inputSm}margin-bottom:6px;resize:vertical;"></textarea>
+          <div style="display:flex;gap:6px;">
+            <button type="button" class="btn btn-primary btn-sm" id="btnAdminPushBc" style="flex:1;">📢 ${t('Push Notice', 'सूचना भेजें')}</button>
+            <button type="button" class="btn btn-sm" id="btnAdminClearBc">🔕 ${t('Clear', 'हटाएं')}</button>
+          </div>
+        </div>
+        <div style="max-height:190px;overflow-y:auto;display:flex;flex-direction:column;gap:8px;">
           ${crashes.map(function (c) {
             const cid = c._docId || c.id || '';
             const st = c.status || 'open';
@@ -3665,7 +3785,7 @@
               </div>
               <div style="font-size:11.5px;color:var(--muted);word-break:break-word;">${esc(c.message || c.error || cid)}</div>
             </div>`;
-          }).join('') || `<div style="padding:16px;text-align:center;color:var(--muted);font-size:12.5px;">${t('No crash reports.', 'कोई क्रैश रिपोर्ट नहीं।')}</div>`}
+          }).join('') || `<div style="padding:12px;text-align:center;color:var(--muted);font-size:12px;">${t('No crash reports.', 'कोई क्रैश रिपोर्ट नहीं।')}</div>`}
         </div>
       `;
     }
@@ -3681,10 +3801,11 @@
             </div>
           </div>
           ${portalAdminError ? `<div style="margin-bottom:10px;padding:8px 10px;border-radius:10px;background:rgba(220,38,38,0.10);color:#dc2626;font-size:12px;font-weight:700;">${esc(portalAdminError)}</div>` : ''}
-          <div style="display:flex;gap:6px;margin-bottom:12px;">
+          <div style="display:flex;gap:5px;margin-bottom:12px;flex-wrap:wrap;">
             <button type="button" class="btn btn-sm ${portalAdminTab === 'users' ? 'btn-primary' : ''}" id="btnAdminTab_users" style="flex:1;">👥 ${t('Users', 'यूज़र्स')} (${users.length})</button>
-            <button type="button" class="btn btn-sm ${portalAdminTab === 'tests' ? 'btn-primary' : ''}" id="btnAdminTab_tests" style="flex:1;">🔴 ${t('Tests', 'टेस्ट')} (${tests.length})</button>
-            <button type="button" class="btn btn-sm ${portalAdminTab === 'crashes' ? 'btn-primary' : ''}" id="btnAdminTab_crashes" style="flex:1;">🐞 ${t('Crashes', 'क्रैश')} (${crashes.length})</button>
+            <button type="button" class="btn btn-sm ${portalAdminTab === 'questions' ? 'btn-primary' : ''}" id="btnAdminTab_questions" style="flex:1;">📚 ${t('Questions', 'प्रश्न')}</button>
+            <button type="button" class="btn btn-sm ${portalAdminTab === 'tests' ? 'btn-primary' : ''}" id="btnAdminTab_tests" style="flex:1;">🔴 ${t('Live', 'लाइव')}</button>
+            <button type="button" class="btn btn-sm ${portalAdminTab === 'crashes' ? 'btn-primary' : ''}" id="btnAdminTab_crashes" style="flex:1;">🔔 ${t('Alerts', 'अलर्ट')} (${crashes.length})</button>
           </div>
           ${tabBody}
         </div>
@@ -4020,14 +4141,108 @@
     };
     const btnPortalAdminRefresh = document.getElementById('btnPortalAdminRefresh');
     if (btnPortalAdminRefresh) btnPortalAdminRefresh.onclick = openPortalAdminPanel;
-    ['users', 'tests', 'crashes'].forEach(function (tabId) {
+    ['users', 'questions', 'tests', 'crashes'].forEach(function (tabId) {
       const tabBtn = document.getElementById('btnAdminTab_' + tabId);
       if (tabBtn) tabBtn.onclick = function () {
         portalAdminTab = tabId;
         portalAdminVault = null;
+        portalAdminEditQ = null;
         if (MODE === 'dashboard') renderDashboard();
       };
     });
+    const adminQSubSelect = document.getElementById('adminQSubSelect');
+    if (adminQSubSelect) adminQSubSelect.onchange = function () {
+      portalAdminQSub = String(adminQSubSelect.value || 'biology');
+      portalAdminEditQ = null;
+      if (MODE === 'dashboard') renderDashboard();
+    };
+    const adminQSearchInput = document.getElementById('adminQSearchInput');
+    if (adminQSearchInput) adminQSearchInput.oninput = function (e) {
+      portalAdminQSearch = String(e.target.value || '');
+      if (MODE === 'dashboard') renderDashboard();
+    };
+    const btnAdminAddNewQ = document.getElementById('btnAdminAddNewQ');
+    if (btnAdminAddNewQ) btnAdminAddNewQ.onclick = function () {
+      const newId = portalAdminQSub.slice(0, 3).toUpperCase() + '-CUSTOM-' + String(Date.now()).slice(-4);
+      portalAdminEditQ = { id: newId, chapterId: 1, question: '', options: ['', '', '', ''], correctIndex: 0, explanation: '', isCustom: true };
+      if (MODE === 'dashboard') renderDashboard();
+    };
+    const btnAdminCancelQEdit = document.getElementById('btnAdminCancelQEdit');
+    if (btnAdminCancelQEdit) btnAdminCancelQEdit.onclick = function () {
+      portalAdminEditQ = null;
+      if (MODE === 'dashboard') renderDashboard();
+    };
+    document.querySelectorAll('[data-admin-edit-qid]').forEach(function (btn) {
+      btn.onclick = function () {
+        const qid = btn.getAttribute('data-admin-edit-qid');
+        const bank = loadPracticeExtraBank(portalAdminQSub) || { mcqs: [] };
+        const found = (bank.mcqs || []).find(function (m, idx) {
+          const mid = m.id || (portalAdminQSub.slice(0, 3).toUpperCase() + '-PB-' + String(idx + 1).padStart(4, '0'));
+          return mid === qid;
+        });
+        if (found) {
+          portalAdminEditQ = {
+            id: qid,
+            chapterId: found.chapterId || 1,
+            question: found.question || found.q || '',
+            options: Array.isArray(found.options) ? found.options.slice(0, 4) : ['', '', '', ''],
+            correctIndex: Number(found.correctIndex != null ? found.correctIndex : (found.ans || 0)),
+            explanation: found.explanation || found.exp || '',
+            isCustom: !!found.isCustom
+          };
+          if (MODE === 'dashboard') renderDashboard();
+        }
+      };
+    });
+    const btnAdminSaveQEdit = document.getElementById('btnAdminSaveQEdit');
+    if (btnAdminSaveQEdit) btnAdminSaveQEdit.onclick = function () {
+      const qid = (document.getElementById('adminQEditId') && document.getElementById('adminQEditId').value || '').trim();
+      const chId = Number(document.getElementById('adminQEditCh') && document.getElementById('adminQEditCh').value || 1);
+      const qTxt = (document.getElementById('adminQEditText') && document.getElementById('adminQEditText').value || '').trim();
+      const opts = [0, 1, 2, 3].map(function (i) {
+        return (document.getElementById('adminQEditOpt_' + i) && document.getElementById('adminQEditOpt_' + i).value || '').trim();
+      });
+      const ansIdx = Number(document.getElementById('adminQEditAns') && document.getElementById('adminQEditAns').value || 0);
+      const exp = (document.getElementById('adminQEditExp') && document.getElementById('adminQEditExp').value || '').trim();
+      if (!qid || !qTxt) return;
+      if (window.AndroidBridge && window.AndroidBridge.adminSaveQuestionOverride) {
+        window.AndroidBridge.adminSaveQuestionOverride(JSON.stringify({
+          subjectId: portalAdminQSub,
+          questionId: qid,
+          chapterId: chId,
+          question: qTxt,
+          options: opts,
+          correctIndex: ansIdx,
+          explanation: exp,
+          isCustom: !!(portalAdminEditQ && portalAdminEditQ.isCustom)
+        }));
+        portalAdminEditQ = null;
+      }
+    };
+    const btnAdminLaunchLive = document.getElementById('btnAdminLaunchLive');
+    if (btnAdminLaunchLive) btnAdminLaunchLive.onclick = function () {
+      const title = (document.getElementById('adminLiveTestTitle') && document.getElementById('adminLiveTestTitle').value || '').trim();
+      const sub = (document.getElementById('adminLiveTestSub') && document.getElementById('adminLiveTestSub').value || 'biology');
+      const pat = (document.getElementById('adminLiveTestPat') && document.getElementById('adminLiveTestPat').value || '70m');
+      const dur = Number(document.getElementById('adminLiveTestDur') && document.getElementById('adminLiveTestDur').value || 60);
+      if (window.AndroidBridge && window.AndroidBridge.adminPublishLiveTest) {
+        window.AndroidBridge.adminPublishLiveTest(JSON.stringify({ title: title, subjectId: sub, pattern: pat, durationMinutes: dur }));
+      }
+    };
+    const btnAdminPushBc = document.getElementById('btnAdminPushBc');
+    if (btnAdminPushBc) btnAdminPushBc.onclick = function () {
+      const title = (document.getElementById('adminBcTitle') && document.getElementById('adminBcTitle').value || '').trim();
+      const msg = (document.getElementById('adminBcMsg') && document.getElementById('adminBcMsg').value || '').trim();
+      if (window.AndroidBridge && window.AndroidBridge.adminPublishBroadcast) {
+        window.AndroidBridge.adminPublishBroadcast(JSON.stringify({ title: title, message: msg, active: true }));
+      }
+    };
+    const btnAdminClearBc = document.getElementById('btnAdminClearBc');
+    if (btnAdminClearBc) btnAdminClearBc.onclick = function () {
+      if (window.AndroidBridge && window.AndroidBridge.adminPublishBroadcast) {
+        window.AndroidBridge.adminPublishBroadcast(JSON.stringify({ title: '', message: '', active: false }));
+      }
+    };
     const adminSearchInput = document.getElementById('portalAdminSearchInput');
     if (adminSearchInput) adminSearchInput.oninput = function (e) {
       portalAdminSearch = String(e.target.value || '');
@@ -7788,6 +8003,48 @@
       const bank = parsed && typeof parsed === 'object' && !Array.isArray(parsed)
         ? parsed
         : { mcqs: [], shortQuestions: [], longQuestions: [] };
+      const prefix = subjectId.slice(0, 3).toUpperCase() + '-PB-';
+      const overridesAll = getAdminQuestionOverridesMap();
+      const subOverrides = (overridesAll && overridesAll[subjectId]) || {};
+      const seenIds = new Set();
+      if (Array.isArray(bank.mcqs)) {
+        bank.mcqs = bank.mcqs.map(function (m, idx) {
+          const qid = m.id || (prefix + String(idx + 1).padStart(4, '0'));
+          seenIds.add(qid);
+          const ov = subOverrides[qid];
+          if (ov) {
+            let ovOpts = m.options;
+            try { if (ov.optionsJson) ovOpts = JSON.parse(ov.optionsJson); } catch (_e) {}
+            return Object.assign({}, m, {
+              id: qid,
+              chapterId: ov.chapterId || m.chapterId || 1,
+              question: ov.question || m.question,
+              options: Array.isArray(ovOpts) && ovOpts.length ? ovOpts : m.options,
+              correctIndex: ov.correctIndex != null ? Number(ov.correctIndex) : m.correctIndex,
+              explanation: ov.explanation != null ? ov.explanation : m.explanation,
+              _overridden: true
+            });
+          }
+          return m.id ? m : Object.assign({}, m, { id: qid });
+        });
+        Object.keys(subOverrides).forEach(function (qid) {
+          if (seenIds.has(qid)) return;
+          const ov = subOverrides[qid];
+          if (!ov || !ov.question) return;
+          let ovOpts = [];
+          try { if (ov.optionsJson) ovOpts = JSON.parse(ov.optionsJson); } catch (_e) {}
+          bank.mcqs.unshift({
+            id: qid,
+            chapterId: ov.chapterId || 1,
+            question: ov.question,
+            options: Array.isArray(ovOpts) ? ovOpts : [],
+            correctIndex: Number(ov.correctIndex || 0),
+            explanation: ov.explanation || '',
+            isCustom: true,
+            _overridden: true
+          });
+        });
+      }
       practiceExtraBank.set(subjectId, bank);
       if (practiceExtraBank.size > 5) practiceExtraBank.delete(practiceExtraBank.keys().next().value);
       return bank;
