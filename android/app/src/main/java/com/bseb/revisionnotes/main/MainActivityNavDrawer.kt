@@ -504,7 +504,8 @@ internal fun MainActivity.showNavigationDrawerDialog() {
         DrawerThemeSwatch(AppThemeMode.LIGHT, "AbhyasOS Light", "स्टूडियो लाइट", "#FFFFFF", "#2563EB"),
         DrawerThemeSwatch(AppThemeMode.EDITORIAL, "Editorial", "एडिटोरियल", "#FAF8F5", "#2563EB"),
         DrawerThemeSwatch(AppThemeMode.SEPIA, "Sepia", "सेपिया", "#F4ECD8", "#1D4ED8"),
-        DrawerThemeSwatch(AppThemeMode.MIDNIGHT, "Midnight", "मिडनाइट", "#0B1120", "#10B981")
+        DrawerThemeSwatch(AppThemeMode.MIDNIGHT, "Midnight", "मिडनाइट", "#0B1120", "#10B981"),
+        DrawerThemeSwatch(AppThemeMode.CYBER, "Cyber High-Contrast", "साइबर हाई-कंट्रास्ट", "#050505", "#FACC15")
     )
     val themeBox = LinearLayout(this).apply {
         orientation = LinearLayout.VERTICAL
@@ -558,7 +559,7 @@ internal fun MainActivity.showNavigationDrawerDialog() {
             }
         }
         for (colIdx in 0..2) {
-            val sw = themeSwatches[rowIdx * 3 + colIdx]
+            val sw = themeSwatches.getOrNull(rowIdx * 3 + colIdx) ?: continue
             val isSelected = currentNormTheme == sw.mode
             val pill = LinearLayout(this).apply {
                 orientation = LinearLayout.HORIZONTAL
