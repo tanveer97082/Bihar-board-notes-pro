@@ -3057,6 +3057,61 @@
       }
     } catch (e) {}
   }
+  let portalAdminModalOpen = false;
+  let portalAdminTab = 'users';
+  let portalAdminLoading = false;
+  let portalAdminError = '';
+  let portalAdminData = { users: [], crashReports: [], liveTests: [] };
+  let portalAdminSearch = '';
+  let portalAdminVault = null;
+
+  window.onNativeAdminData = function (payloadJson) {
+    portalAdminLoading = false;
+    try {
+      const parsed = JSON.parse(String(payloadJson || '{}'));
+      if (parsed && parsed.error) {
+        portalAdminError = String(parsed.error);
+      } else {
+        portalAdminError = '';
+        portalAdminData = {
+          users: Array.isArray(parsed.users) ? parsed.users : [],
+          crashReports: Array.isArray(parsed.crashReports) ? parsed.crashReports : [],
+          liveTests: Array.isArray(parsed.liveTests) ? parsed.liveTests : []
+        };
+      }
+    } catch (_e) {
+      portalAdminError = 'Admin data parse error';
+    }
+    if (MODE === 'dashboard') renderDashboard();
+  };
+
+  window.onNativeAdminStudentVault = function (payloadJson) {
+    try {
+      const parsed = JSON.parse(String(payloadJson || '{}'));
+      if (parsed && parsed.error) {
+        portalAdminError = String(parsed.error);
+      } else {
+        portalAdminVault = parsed;
+      }
+    } catch (_e) {}
+    if (MODE === 'dashboard') renderDashboard();
+  };
+
+  function openPortalAdminPanel() {
+    if (!portalGoogleAuth || !portalGoogleAuth.isAdmin) return;
+    portalAdminModalOpen = true;
+    portalAdminLoading = true;
+    portalAdminError = '';
+    portalAdminVault = null;
+    if (window.AndroidBridge && window.AndroidBridge.adminFetchDashboard) {
+      window.AndroidBridge.adminFetchDashboard();
+    } else {
+      portalAdminLoading = false;
+      portalAdminError = 'Admin bridge unavailable';
+    }
+    if (MODE === 'dashboard') renderDashboard();
+  }
+
   let portalPhoneLinkStage = 'enter';
   let portalCloudSyncTimer = null;
 
@@ -3513,7 +3568,10 @@
           <div style="font-weight:800;font-size:13.5px;color:var(--ink);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${esc(name)}${adminPill}</div>
           <div style="font-size:11.5px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${esc(a.email || '')}</div>
         </div>
-        <button type="button" class="btn btn-sm" id="btnPortalGoogleSignOut">${t('Sign Out', 'साइन आउट')}</button>
+        <div style="display:flex;gap:6px;flex-shrink:0;">
+          ${a.isAdmin ? `<button type="button" class="btn btn-primary btn-sm" id="btnPortalOpenAdmin">👑 ${t('Admin', 'एडमिन')}</button>` : ''}
+          <button type="button" class="btn btn-sm" id="btnPortalOpenAuth">${t('Account', 'खाता')}</button>
+        </div>
       </section>`;
     }
     return `<section style="${wrap}">
@@ -3524,6 +3582,114 @@
       </div>
       <button type="button" class="btn btn-primary btn-sm" id="btnPortalOpenAuth">${t('Sign In', 'साइन इन')}</button>
     </section>`;
+  }
+
+  function renderPortalAdminModalHtml() {
+    if (!portalAdminModalOpen || !portalGoogleAuth || !portalGoogleAuth.isAdmin) return '';
+    const users = portalAdminData.users || [];
+    const crashes = portalAdminData.crashReports || [];
+    const tests = portalAdminData.liveTests || [];
+    const q = (portalAdminSearch || '').trim().toLowerCase();
+    const filteredUsers = q
+      ? users.filter(function (u) {
+          return String(u.email || '').toLowerCase().includes(q) ||
+            String(u.name || '').toLowerCase().includes(q) ||
+            String(u._docId || '').toLowerCase().includes(q);
+        })
+      : users;
+
+    let tabBody = '';
+    if (portalAdminLoading) {
+      tabBody = `<div style="padding:24px;text-align:center;color:var(--muted);font-size:13px;">⏳ ${t('Loading Firebase Admin data...', 'Firebase डेटा लोड हो रहा है...')}</div>`;
+    } else if (portalAdminTab === 'users') {
+      const vaultBox = portalAdminVault
+        ? portalAdminVault.loading
+          ? `<div style="padding:10px;border-radius:10px;background:var(--surface-2, rgba(148,163,184,0.08));margin-bottom:10px;font-size:12px;">⏳ Loading student vault...</div>`
+          : `<div style="padding:12px;border-radius:12px;border:1.5px solid #2563EB;background:rgba(37,99,235,0.06);margin-bottom:10px;">
+               <div style="font-weight:900;font-size:12.5px;color:var(--ink);margin-bottom:4px;">📊 Student Vault: ${esc(portalAdminVault.uid || '')}</div>
+               <div style="font-size:12px;color:var(--muted);">XP: <b>${esc(String((portalAdminVault.summary && portalAdminVault.summary.xp) || 0))}</b> · Streak: <b>${esc(String((portalAdminVault.summary && portalAdminVault.summary.streak) || 0))}</b> · Chapters: <b>${esc(String(portalAdminVault.completedChaptersCount || 0))}</b> · Bookmarks: <b>${esc(String(portalAdminVault.bookmarksCount || 0))}</b> · Tests: <b>${esc(String((portalAdminVault.testHistory || []).length))}</b></div>
+             </div>`
+        : '';
+      tabBody = `
+        <input type="text" id="portalAdminSearchInput" value="${esc(portalAdminSearch || '')}" placeholder="${t('Search by email, name, or UID...', 'ईमेल, नाम या UID से खोजें...')}" style="width:100%;padding:9px 11px;border-radius:10px;border:1.5px solid var(--border);background:var(--bg);color:var(--ink);font:inherit;font-size:13px;margin-bottom:10px;" />
+        ${vaultBox}
+        <div style="font-size:11.5px;color:var(--muted);margin-bottom:8px;">${filteredUsers.length} ${t('users', 'यूज़र')}</div>
+        <div style="max-height:320px;overflow-y:auto;display:flex;flex-direction:column;gap:8px;">
+          ${filteredUsers.map(function (u) {
+            const uid = u._docId || u.uid || '';
+            const role = u.role || 'student';
+            return `<div style="padding:10px;border-radius:10px;border:1px solid var(--border);background:var(--bg);display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;">
+              <div style="min-width:0;flex:1;">
+                <div style="font-weight:800;font-size:12.5px;color:var(--ink);overflow:hidden;text-overflow:ellipsis;">${esc(u.name || 'Student')} <span style="font-size:10.5px;color:var(--muted);">(${esc(role)})</span></div>
+                <div style="font-size:11px;color:var(--muted);overflow:hidden;text-overflow:ellipsis;">${esc(u.email || uid)}</div>
+              </div>
+              <div style="display:flex;gap:6px;align-items:center;">
+                <select data-admin-role-uid="${esc(uid)}" style="padding:4px 6px;border-radius:8px;border:1px solid var(--border);background:var(--bg);color:var(--ink);font-size:11.5px;">
+                  ${['student', 'topper', 'mentor', 'admin'].map(function (r) {
+                    return `<option value="${r}" ${role === r ? 'selected' : ''}>${r}</option>`;
+                  }).join('')}
+                </select>
+                <button type="button" class="btn btn-sm" data-admin-inspect="${esc(uid)}">🔍</button>
+              </div>
+            </div>`;
+          }).join('') || `<div style="padding:16px;text-align:center;color:var(--muted);font-size:12.5px;">${t('No users found.', 'कोई यूज़र नहीं मिला।')}</div>`}
+        </div>
+      `;
+    } else if (portalAdminTab === 'tests') {
+      tabBody = `
+        <div style="max-height:340px;overflow-y:auto;display:flex;flex-direction:column;gap:8px;">
+          ${tests.map(function (lt) {
+            const tid = lt._docId || lt.id || '';
+            const isActive = lt.active === true || lt.status === 'live';
+            return `<div style="padding:10px;border-radius:10px;border:1px solid var(--border);background:var(--bg);display:flex;align-items:center;justify-content:space-between;gap:8px;">
+              <div style="min-width:0;flex:1;">
+                <div style="font-weight:800;font-size:12.5px;color:var(--ink);">${isActive ? '🔴 ' : ''}${esc(lt.title || tid)}</div>
+                <div style="font-size:11px;color:var(--muted);">${esc(lt.subject || '')} · ${esc(lt.status || (isActive ? 'live' : 'ended'))}</div>
+              </div>
+              ${isActive ? `<button type="button" class="btn btn-sm" data-admin-end-test="${esc(tid)}">⏹ ${t('End', 'रोकें')}</button>` : ''}
+            </div>`;
+          }).join('') || `<div style="padding:16px;text-align:center;color:var(--muted);font-size:12.5px;">${t('No live mega tests found.', 'कोई लाइव टेस्ट नहीं मिला।')}</div>`}
+        </div>
+      `;
+    } else {
+      tabBody = `
+        <div style="max-height:340px;overflow-y:auto;display:flex;flex-direction:column;gap:8px;">
+          ${crashes.map(function (c) {
+            const cid = c._docId || c.id || '';
+            const st = c.status || 'open';
+            const nextSt = st === 'resolved' ? 'open' : 'resolved';
+            return `<div style="padding:10px;border-radius:10px;border:1px solid var(--border);background:var(--bg);">
+              <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:4px;">
+                <span style="font-weight:800;font-size:12px;color:var(--ink);">${esc(c.platform || 'android')} · ${esc(st)}</span>
+                <button type="button" class="btn btn-sm" data-admin-crash-id="${esc(cid)}" data-admin-crash-next="${nextSt}">${st === 'resolved' ? 'Reopen' : '✓ Resolve'}</button>
+              </div>
+              <div style="font-size:11.5px;color:var(--muted);word-break:break-word;">${esc(c.message || c.error || cid)}</div>
+            </div>`;
+          }).join('') || `<div style="padding:16px;text-align:center;color:var(--muted);font-size:12.5px;">${t('No crash reports.', 'कोई क्रैश रिपोर्ट नहीं।')}</div>`}
+        </div>
+      `;
+    }
+
+    return `
+      <div class="onboarding-backdrop" id="portalAdminBackdrop" style="z-index:1750;">
+        <div class="onboarding-modal" style="max-width:520px;width:100%;">
+          <div style="display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:10px;">
+            <div style="font-weight:900;font-size:15.5px;color:var(--ink);">👑 ${t('Admin Panel', 'एडमिन पैनल')}</div>
+            <div style="display:flex;gap:6px;">
+              <button type="button" class="btn btn-sm" id="btnPortalAdminRefresh">↻</button>
+              <button type="button" class="btn btn-sm" id="btnClosePortalAdmin">✕</button>
+            </div>
+          </div>
+          ${portalAdminError ? `<div style="margin-bottom:10px;padding:8px 10px;border-radius:10px;background:rgba(220,38,38,0.10);color:#dc2626;font-size:12px;font-weight:700;">${esc(portalAdminError)}</div>` : ''}
+          <div style="display:flex;gap:6px;margin-bottom:12px;">
+            <button type="button" class="btn btn-sm ${portalAdminTab === 'users' ? 'btn-primary' : ''}" id="btnAdminTab_users" style="flex:1;">👥 ${t('Users', 'यूज़र्स')} (${users.length})</button>
+            <button type="button" class="btn btn-sm ${portalAdminTab === 'tests' ? 'btn-primary' : ''}" id="btnAdminTab_tests" style="flex:1;">🔴 ${t('Tests', 'टेस्ट')} (${tests.length})</button>
+            <button type="button" class="btn btn-sm ${portalAdminTab === 'crashes' ? 'btn-primary' : ''}" id="btnAdminTab_crashes" style="flex:1;">🐞 ${t('Crashes', 'क्रैश')} (${crashes.length})</button>
+          </div>
+          ${tabBody}
+        </div>
+      </div>
+    `;
   }
 
   function renderPortalCommunityBannersHtml() {
@@ -3836,6 +4002,73 @@
     if (btnPortalGoogleSignOut) btnPortalGoogleSignOut.onclick = function () {
       if (window.AndroidBridge && window.AndroidBridge.requestGoogleSignOut) window.AndroidBridge.requestGoogleSignOut();
     };
+    const btnPortalOpenAdmin = document.getElementById('btnPortalOpenAdmin');
+    if (btnPortalOpenAdmin) btnPortalOpenAdmin.onclick = openPortalAdminPanel;
+    const btnClosePortalAdmin = document.getElementById('btnClosePortalAdmin');
+    if (btnClosePortalAdmin) btnClosePortalAdmin.onclick = function () {
+      portalAdminModalOpen = false;
+      portalAdminVault = null;
+      if (MODE === 'dashboard') renderDashboard();
+    };
+    const portalAdminBackdrop = document.getElementById('portalAdminBackdrop');
+    if (portalAdminBackdrop) portalAdminBackdrop.onclick = function (e) {
+      if (e.target === portalAdminBackdrop) {
+        portalAdminModalOpen = false;
+        portalAdminVault = null;
+        if (MODE === 'dashboard') renderDashboard();
+      }
+    };
+    const btnPortalAdminRefresh = document.getElementById('btnPortalAdminRefresh');
+    if (btnPortalAdminRefresh) btnPortalAdminRefresh.onclick = openPortalAdminPanel;
+    ['users', 'tests', 'crashes'].forEach(function (tabId) {
+      const tabBtn = document.getElementById('btnAdminTab_' + tabId);
+      if (tabBtn) tabBtn.onclick = function () {
+        portalAdminTab = tabId;
+        portalAdminVault = null;
+        if (MODE === 'dashboard') renderDashboard();
+      };
+    });
+    const adminSearchInput = document.getElementById('portalAdminSearchInput');
+    if (adminSearchInput) adminSearchInput.oninput = function (e) {
+      portalAdminSearch = String(e.target.value || '');
+      if (MODE === 'dashboard') renderDashboard();
+    };
+    document.querySelectorAll('[data-admin-inspect]').forEach(function (btn) {
+      btn.onclick = function () {
+        const uid = btn.getAttribute('data-admin-inspect');
+        if (uid && window.AndroidBridge && window.AndroidBridge.adminInspectStudent) {
+          portalAdminVault = { loading: true, uid: uid };
+          if (MODE === 'dashboard') renderDashboard();
+          window.AndroidBridge.adminInspectStudent(uid);
+        }
+      };
+    });
+    document.querySelectorAll('[data-admin-role-uid]').forEach(function (sel) {
+      sel.onchange = function () {
+        const uid = sel.getAttribute('data-admin-role-uid');
+        const role = sel.value;
+        if (uid && role && window.AndroidBridge && window.AndroidBridge.adminUpdateUserRole) {
+          window.AndroidBridge.adminUpdateUserRole(uid, role);
+        }
+      };
+    });
+    document.querySelectorAll('[data-admin-end-test]').forEach(function (btn) {
+      btn.onclick = function () {
+        const tid = btn.getAttribute('data-admin-end-test');
+        if (tid && window.AndroidBridge && window.AndroidBridge.adminEndLiveTest) {
+          window.AndroidBridge.adminEndLiveTest(tid);
+        }
+      };
+    });
+    document.querySelectorAll('[data-admin-crash-id]').forEach(function (btn) {
+      btn.onclick = function () {
+        const cid = btn.getAttribute('data-admin-crash-id');
+        const st = btn.getAttribute('data-admin-crash-next') || 'resolved';
+        if (cid && window.AndroidBridge && window.AndroidBridge.adminUpdateCrashStatus) {
+          window.AndroidBridge.adminUpdateCrashStatus(cid, st);
+        }
+      };
+    });
     const btnPortalOpenAuth = document.getElementById('btnPortalOpenAuth');
     if (btnPortalOpenAuth) btnPortalOpenAuth.onclick = function () {
       portalAuthModalOpen = true; portalAuthError = '';
@@ -8922,6 +9155,7 @@ ${subjKeyHtml ? `<div class="ans-key"><strong>${isUrdu ? 'مختصر اور طو
     html += renderPortalLiveTestPopupHtml();
     html += renderPortalLiveSyllabusModalHtml();
     html += renderPortalAuthModalHtml();
+    html += renderPortalAdminModalHtml();
     html += renderPortalOnboardingWizardHtml();
     document.getElementById('app').innerHTML = html;
     bindDashboardEvents();

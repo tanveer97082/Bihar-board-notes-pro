@@ -1537,6 +1537,21 @@ class MainActivity : AppCompatActivity() {
         @JavascriptInterface
         fun getCachedCloudVaultJson(): String =
             com.bseb.revisionnotes.CloudVaultSyncManager.getCachedSnapshotJson(this@MainActivity)
+
+        @JavascriptInterface
+        fun adminFetchDashboard() = bridgeAdminFetchDashboard()
+
+        @JavascriptInterface
+        fun adminInspectStudent(uid: String?) = bridgeAdminInspectStudent(uid)
+
+        @JavascriptInterface
+        fun adminUpdateUserRole(uid: String?, role: String?) = bridgeAdminUpdateUserRole(uid, role)
+
+        @JavascriptInterface
+        fun adminUpdateCrashStatus(reportId: String?, status: String?) = bridgeAdminUpdateCrashStatus(reportId, status)
+
+        @JavascriptInterface
+        fun adminEndLiveTest(testId: String?) = bridgeAdminEndLiveTest(testId)
     }
 
 

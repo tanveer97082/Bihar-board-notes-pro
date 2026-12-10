@@ -623,3 +623,83 @@ internal fun MainActivity.bridgeSyncCloudVault(localPayloadJson: String?) {
         }
     }
 }
+
+internal fun MainActivity.bridgeAdminFetchDashboard() {
+    val host = this
+    lifecycleScope.launch {
+        val result = com.bseb.revisionnotes.AdminPanelManager.fetchDashboardData(host)
+        val payload = result.getOrElse {
+            JSONObject().put("error", it.message ?: "Admin data load fail hua").toString()
+        }
+        if (!host.isFinishing && !host.isDestroyed) {
+            host.broadcastJsEvent(
+                "if (window.onNativeAdminData) window.onNativeAdminData(${JSONObject.quote(payload)});"
+            )
+        }
+    }
+}
+
+internal fun MainActivity.bridgeAdminInspectStudent(uid: String?) {
+    val host = this
+    lifecycleScope.launch {
+        val result = com.bseb.revisionnotes.AdminPanelManager.inspectStudentVault(host, uid.orEmpty())
+        val payload = result.getOrElse {
+            JSONObject().put("error", it.message ?: "Student vault load fail hua").toString()
+        }
+        if (!host.isFinishing && !host.isDestroyed) {
+            host.broadcastJsEvent(
+                "if (window.onNativeAdminStudentVault) window.onNativeAdminStudentVault(${JSONObject.quote(payload)});"
+            )
+        }
+    }
+}
+
+internal fun MainActivity.bridgeAdminUpdateUserRole(uid: String?, role: String?) {
+    val host = this
+    lifecycleScope.launch {
+        val result = com.bseb.revisionnotes.AdminPanelManager.updateUserRole(host, uid.orEmpty(), role.orEmpty())
+        result.onSuccess {
+            if (!host.isFinishing && !host.isDestroyed) {
+                host.showActionError("User role update ho gaya!")
+                bridgeAdminFetchDashboard()
+            }
+        }.onFailure {
+            if (!host.isFinishing && !host.isDestroyed) {
+                host.showActionError(it.message ?: "Role update fail hua")
+            }
+        }
+    }
+}
+
+internal fun MainActivity.bridgeAdminUpdateCrashStatus(reportId: String?, status: String?) {
+    val host = this
+    lifecycleScope.launch {
+        val result = com.bseb.revisionnotes.AdminPanelManager.updateCrashStatus(host, reportId.orEmpty(), status.orEmpty())
+        result.onSuccess {
+            if (!host.isFinishing && !host.isDestroyed) {
+                bridgeAdminFetchDashboard()
+            }
+        }.onFailure {
+            if (!host.isFinishing && !host.isDestroyed) {
+                host.showActionError(it.message ?: "Status update fail hua")
+            }
+        }
+    }
+}
+
+internal fun MainActivity.bridgeAdminEndLiveTest(testId: String?) {
+    val host = this
+    lifecycleScope.launch {
+        val result = com.bseb.revisionnotes.AdminPanelManager.endLiveTest(host, testId.orEmpty())
+        result.onSuccess {
+            if (!host.isFinishing && !host.isDestroyed) {
+                host.showActionError("Live test band kar diya gaya!")
+                bridgeAdminFetchDashboard()
+            }
+        }.onFailure {
+            if (!host.isFinishing && !host.isDestroyed) {
+                host.showActionError(it.message ?: "Live test band nahi ho paya")
+            }
+        }
+    }
+}
