@@ -131,6 +131,8 @@ object AppPreferences {
     private const val KEY_FOCUS_SHIELD_BLOCKED_COUNT = "focus_shield_blocked_count"
     private const val KEY_WIDGET_TARGET_DATE = "widget_target_date_key"
     private const val KEY_WIDGET_TARGET_DONE = "widget_target_done_count"
+    private const val KEY_WIDGET_SUBJECT_ID = "widget_countdown_subject_id"
+    private const val KEY_WIDGET_EXAM_DATE = "widget_countdown_exam_date"
     private const val KEY_DEVICE_UUID = "zero_login_device_uuid"
     private const val KEY_STUDENT_DISTRICT = "student_bihar_district"
     private const val KEY_PENDING_LEADERBOARD_QUEUE = "pending_leaderboard_queue_v1"
@@ -1053,14 +1055,18 @@ object AppPreferences {
     }
 
     fun getFocusShieldConfigJson(context: Context): String {
+        val autoTimer = isFocusShieldAutoTimerEnabled(context)
+        val a11yEnabled = ReelBlockerAccessibilityService.isServiceEnabled(context)
         return JSONObject().apply {
             put("enabled", isFocusShieldEnabled(context))
             put("effectiveActive", isFocusShieldEffectivelyActive(context))
             put("blockInstaReels", isBlockInstaReelsEnabled(context))
             put("blockYtShorts", isBlockYtShortsEnabled(context))
-            put("autoDuringFocusTimer", isFocusShieldAutoTimerEnabled(context))
+            put("autoDuringFocusTimer", autoTimer)
+            put("autoTimer", autoTimer)
             put("focusTimerActive", isFocusTimerActive(context))
-            put("accessibilityEnabled", ReelBlockerAccessibilityService.isServiceEnabled(context))
+            put("accessibilityEnabled", a11yEnabled)
+            put("accessibilityActive", a11yEnabled)
             put("blockedCount", getFocusShieldBlockedCount(context))
         }.toString()
     }
@@ -1078,6 +1084,19 @@ object AppPreferences {
             .putInt(KEY_WIDGET_TARGET_DONE, doneCount.coerceIn(0, 3))
             .apply()
         ExamCountdownWidgetProvider.updateAllWidgets(context)
+    }
+
+    fun getWidgetSubjectId(context: Context): String =
+        prefs(context).getString(KEY_WIDGET_SUBJECT_ID, "")?.trim().orEmpty()
+
+    fun getWidgetExamDate(context: Context): String =
+        prefs(context).getString(KEY_WIDGET_EXAM_DATE, "")?.trim().orEmpty()
+
+    fun setWidgetCountdownOverride(context: Context, subjectId: String, examDate: String) {
+        prefs(context).edit()
+            .putString(KEY_WIDGET_SUBJECT_ID, subjectId.trim().take(24))
+            .putString(KEY_WIDGET_EXAM_DATE, examDate.trim().take(48))
+            .apply()
     }
 
     @Synchronized

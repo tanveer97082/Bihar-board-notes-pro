@@ -24,6 +24,10 @@ import android.graphics.Typeface
 import android.graphics.drawable.ColorDrawable
 import android.graphics.drawable.GradientDrawable
 import android.app.ActivityManager
+import android.appwidget.AppWidgetManager
+import android.content.ComponentName
+import android.graphics.BitmapFactory
+import java.io.ByteArrayOutputStream
 import android.net.ConnectivityManager
 import android.net.NetworkCapabilities
 import android.net.Uri
@@ -256,6 +260,8 @@ class MainActivity : AppCompatActivity() {
     private var pendingOcrPhotoUri: Uri? = null
     private var pendingOcrCallbackId: String = ""
     private var pendingOcrUseUrdu: Boolean = false
+    private var lastOcrImageDataUrl: String = ""
+    private var lastExamFocusLostMs: Long = 0L
     private var pendingFloatingTutorText: String = ""
     private var inAppTutorDialog: BottomSheetDialog? = null
     private var inAppTutorInput: EditText? = null
@@ -486,13 +492,30 @@ class MainActivity : AppCompatActivity() {
         super.onDestroy()
     }
 
+    private fun notifyExamFocusLostIfActive(reason: String) {
+        if (!isExamModeActive || suppressExamFocusViolationForPicker || isChangingConfigurations) return
+        val now = android.os.SystemClock.elapsedRealtime()
+        if (now - lastExamFocusLostMs < 500L) return
+        lastExamFocusLostMs = now
+        val safeReason = reason.ifBlank { "app_switched" }
+        broadcastJsEvent(
+            "if (typeof window.onNativeExamFocusLost === 'function') window.onNativeExamFocusLost(${JSONObject.quote(safeReason)});"
+        )
+        val payload = JSONObject().apply { put("reason", safeReason) }.toString()
+        dispatchNativeBridgeEvent("EXAM_FOCUS_LOST", payload)
+    }
+
     override fun onPause() {
         super.onPause()
-        if (isExamModeActive && !suppressExamFocusViolationForPicker && !isChangingConfigurations) {
-            broadcastJsEvent(
-                "if (typeof window.onNativeExamFocusLost === 'function') window.onNativeExamFocusLost('app_switched');"
-            )
-            dispatchNativeBridgeEvent("EXAM_FOCUS_LOST", "{\"reason\":\"app_switched\"}")
+        notifyExamFocusLostIfActive("app_switched")
+    }
+
+    override fun onWindowFocusChanged(hasFocus: Boolean) {
+        super.onWindowFocusChanged(hasFocus)
+        if (!hasFocus) {
+            notifyExamFocusLostIfActive("window_focus_lost")
+        } else if (isExamLockActive) {
+            applyImmersiveExamSystemBars(true)
         }
     }
 
@@ -6285,8 +6308,25 @@ class MainActivity : AppCompatActivity() {
                 if (medRaw.isNotBlank()) {
                     AppPreferences.setStudyMedium(this@MainActivity, StudyMedium.fromPref(medRaw))
                 }
+                val subjectOverride = obj.optString("subjectId", obj.optString("nextSubjectId", "")).trim()
+                val examDateOverride = obj.optString("examDate", obj.optString("nextExamDate", "")).trim()
+                if (obj.has("subjectId") || obj.has("nextSubjectId") || obj.has("examDate") || obj.has("nextExamDate")) {
+                    AppPreferences.setWidgetCountdownOverride(this@MainActivity, subjectOverride, examDateOverride)
+                }
             }
             ExamCountdownWidgetProvider.updateAllWidgets(this@MainActivity)
+            runCatching {
+                val mgr = AppWidgetManager.getInstance(this@MainActivity)
+                val cn = ComponentName(this@MainActivity, ExamCountdownWidgetProvider::class.java)
+                val ids = mgr?.getAppWidgetIds(cn)
+                if (ids != null && ids.isNotEmpty()) {
+                    val updateIntent = Intent(this@MainActivity, ExamCountdownWidgetProvider::class.java).apply {
+                        action = AppWidgetManager.ACTION_APPWIDGET_UPDATE
+                        putExtra(AppWidgetManager.EXTRA_APPWIDGET_IDS, ids)
+                    }
+                    sendBroadcast(updateIntent)
+                }
+            }
         }
 
         @JavascriptInterface
@@ -6304,6 +6344,20 @@ class MainActivity : AppCompatActivity() {
         fun getFocusShieldConfigJson(): String = AppPreferences.getFocusShieldConfigJson(this@MainActivity)
 
         @JavascriptInterface
+        fun setFocusShieldConfig(
+            enabled: Boolean,
+            blockInsta: Boolean,
+            blockYt: Boolean,
+            autoTimer: Boolean
+        ): String {
+            AppPreferences.setFocusShieldEnabled(this@MainActivity, enabled)
+            AppPreferences.setBlockInstaReelsEnabled(this@MainActivity, blockInsta)
+            AppPreferences.setBlockYtShortsEnabled(this@MainActivity, blockYt)
+            AppPreferences.setFocusShieldAutoTimerEnabled(this@MainActivity, autoTimer)
+            return AppPreferences.getFocusShieldConfigJson(this@MainActivity)
+        }
+
+        @JavascriptInterface
         fun setFocusShieldConfig(configJson: String?) {
             runCatching {
                 val obj = JSONObject(configJson ?: "{}")
@@ -6311,6 +6365,7 @@ class MainActivity : AppCompatActivity() {
                 if (obj.has("blockInstaReels")) AppPreferences.setBlockInstaReelsEnabled(this@MainActivity, obj.optBoolean("blockInstaReels", true))
                 if (obj.has("blockYtShorts")) AppPreferences.setBlockYtShortsEnabled(this@MainActivity, obj.optBoolean("blockYtShorts", true))
                 if (obj.has("autoDuringFocusTimer")) AppPreferences.setFocusShieldAutoTimerEnabled(this@MainActivity, obj.optBoolean("autoDuringFocusTimer", true))
+                if (obj.has("autoTimer")) AppPreferences.setFocusShieldAutoTimerEnabled(this@MainActivity, obj.optBoolean("autoTimer", true))
             }
         }
 
@@ -6905,6 +6960,7 @@ class MainActivity : AppCompatActivity() {
         val bmp = Bitmap.createBitmap(w, h, Bitmap.Config.ARGB_8888)
         val canvas = Canvas(bmp)
         targetView.draw(canvas)
+        lastOcrImageDataUrl = encodeBitmapPreviewDataUrl(bmp)
         lifecycleScope.launch {
             try {
                 val text = MlKitOcrHelper.recognizeFromBitmap(bmp)
@@ -6916,6 +6972,41 @@ class MainActivity : AppCompatActivity() {
                 if (!bmp.isRecycled) bmp.recycle()
             }
         }
+    }
+
+    private fun encodeBitmapPreviewDataUrl(bitmap: Bitmap): String {
+        return runCatching {
+            val maxDim = 480f
+            val scale = minOf(maxDim / bitmap.width.coerceAtLeast(1), maxDim / bitmap.height.coerceAtLeast(1), 1f)
+            val targetW = (bitmap.width * scale).roundToInt().coerceAtLeast(1)
+            val targetH = (bitmap.height * scale).roundToInt().coerceAtLeast(1)
+            val scaled = if (scale < 1f) Bitmap.createScaledBitmap(bitmap, targetW, targetH, true) else bitmap
+            try {
+                val out = ByteArrayOutputStream()
+                scaled.compress(Bitmap.CompressFormat.JPEG, 70, out)
+                val b64 = Base64.encodeToString(out.toByteArray(), Base64.NO_WRAP)
+                "data:image/jpeg;base64,$b64"
+            } finally {
+                if (scaled !== bitmap && !scaled.isRecycled) scaled.recycle()
+            }
+        }.getOrDefault("")
+    }
+
+    private fun encodeUriPreviewDataUrl(uri: Uri): String {
+        return runCatching {
+            val bounds = BitmapFactory.Options().apply { inJustDecodeBounds = true }
+            contentResolver.openInputStream(uri)?.use { BitmapFactory.decodeStream(it, null, bounds) }
+            var sample = 1
+            while (bounds.outWidth / sample > 480 || bounds.outHeight / sample > 480) sample *= 2
+            val opts = BitmapFactory.Options().apply { inSampleSize = sample }
+            val bmp = contentResolver.openInputStream(uri)?.use { BitmapFactory.decodeStream(it, null, opts) }
+                ?: return@runCatching ""
+            try {
+                encodeBitmapPreviewDataUrl(bmp)
+            } finally {
+                if (!bmp.isRecycled) bmp.recycle()
+            }
+        }.getOrDefault("")
     }
 
     private fun runSelectedOcrOnUri(uri: Uri) {
@@ -6935,6 +7026,7 @@ class MainActivity : AppCompatActivity() {
         ).show()
         lifecycleScope.launch {
             try {
+                lastOcrImageDataUrl = withContext(Dispatchers.IO) { encodeUriPreviewDataUrl(uri) }
                 val text = UrduOcrHelper.recognizeUrduFromUri(this@MainActivity, uri) { statusMsg ->
                     runOnUiThread {
                         if (!isFinishing && !isDestroyed) {
@@ -6954,6 +7046,7 @@ class MainActivity : AppCompatActivity() {
         Toast.makeText(this, "🔍 Reading Hindi/English text with ML Kit OCR...", Toast.LENGTH_SHORT).show()
         lifecycleScope.launch {
             try {
+                lastOcrImageDataUrl = withContext(Dispatchers.IO) { encodeUriPreviewDataUrl(uri) }
                 val text = MlKitOcrHelper.recognizeFromUri(this@MainActivity, uri)
                 deliverOcrRecognizedText(text)
             } catch (ex: Exception) {
@@ -6967,6 +7060,8 @@ class MainActivity : AppCompatActivity() {
         if (isFinishing || isDestroyed) return
         val clean = recognized.trim()
         val cbId = pendingOcrCallbackId
+        val imageDataUrl = lastOcrImageDataUrl
+        lastOcrImageDataUrl = ""
         if (clean.isEmpty()) {
             Toast.makeText(this, "No readable text detected. Try closer framing.", Toast.LENGTH_LONG).show()
             return
@@ -7015,6 +7110,7 @@ class MainActivity : AppCompatActivity() {
         val ocrPayload = JSONObject().apply {
             put("callbackId", cbId)
             put("text", clean)
+            put("imageDataUrl", imageDataUrl)
         }.toString()
         dispatchNativeBridgeEvent("OCR_RESULT", ocrPayload)
     }
