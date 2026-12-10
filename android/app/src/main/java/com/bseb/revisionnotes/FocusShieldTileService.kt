@@ -1,5 +1,6 @@
 package com.bseb.revisionnotes
 
+import android.annotation.SuppressLint
 import android.app.PendingIntent
 import android.content.ComponentName
 import android.content.Context
@@ -29,6 +30,7 @@ class FocusShieldTileService : TileService() {
         refreshTileState()
     }
 
+    @SuppressLint("StartActivityAndCollapseDeprecated")
     override fun onClick() {
         super.onClick()
         val currentlyEnabled = AppPreferences.isFocusShieldEnabled(this)
