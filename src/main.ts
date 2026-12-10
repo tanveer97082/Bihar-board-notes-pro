@@ -48,6 +48,7 @@ import {
   buildLastHourA4PrintHtml,
   type SpacedCardRecord,
   type DiagramLabMode,
+  type DiagramQuizEntry,
 } from './data/examMasteryTools';
 import {
   type NcertTopic,
@@ -2023,6 +2024,10 @@ const state = {
       score: number;
     }
   >,
+  qrDiagramWholeSubject: false,
+  qrDiagramLabelAssign: {} as Record<string, Record<number, number>>,
+  qrDiagramLabelSelectedPin: {} as Record<string, number | null>,
+  qrDiagramLabelChecked: {} as Record<string, boolean>,
   qrDueIdx: 0,
   qrDueFlipped: false,
   autoGradeFeedback: {} as Record<string, string>,
@@ -4832,6 +4837,29 @@ function getQrActiveChapters(fullSub?: SubjectFull): ChapterModel[] {
   return single ? [single] : [];
 }
 
+const diagramEntriesCache = new Map<string, DiagramQuizEntry[]>();
+
+/**
+ * Diagram Lab scope: by default every chapter of the whole subject is included,
+ * so all NCERT diagrams are browsable. An explicit chapter selection narrows it,
+ * unless the "Whole Subject" chip is active.
+ */
+function getDiagramEntriesForCurrentScope(useEn: boolean): DiagramQuizEntry[] {
+  const sub = state.subjectCache.get(state.qrSubjectId);
+  if (!sub) return [];
+  const selected =
+    state.qrSelectedChapters.size > 0
+      ? sub.chapters.filter((c) => state.qrSelectedChapters.has(c.id))
+      : [];
+  const chapters = state.qrDiagramWholeSubject || selected.length === 0 ? sub.chapters : selected;
+  const cacheKey = `${state.qrSubjectId}|${useEn ? 'en' : 'hi'}|${chapters.map((c) => c.id).join(',')}`;
+  const cached = diagramEntriesCache.get(cacheKey);
+  if (cached) return cached;
+  const entries = extractChapterSvgDiagrams(state.qrSubjectId, chapters, useEn);
+  diagramEntriesCache.set(cacheKey, entries);
+  return entries;
+}
+
 function getChapterTopicList(chapter: ChapterModel, useEn: boolean, subjectIdOverride?: string): string[] {
   const sid = subjectIdOverride || state.qrSubjectId;
   const flatSubs = getFlatNcertSubTopics(state.topicTaxonomy, sid, chapter.id, useEn, chapter);
@@ -6109,12 +6137,7 @@ function renderRevisionTabHtml(): string {
       `;
     }
   } else if (state.qrMode === 'diagram_quiz') {
-    const scopedDiagChapters = activeChapters.length > 0 ? activeChapters : fullSub.chapters;
-    const allDiagrams = extractChapterSvgDiagrams(state.qrSubjectId, scopedDiagChapters, useEnQr);
-    const diagrams =
-      allDiagrams.length > 0
-        ? allDiagrams
-        : extractChapterSvgDiagrams(state.qrSubjectId, fullSub.chapters, useEnQr);
+    const diagrams = getDiagramEntriesForCurrentScope(useEnQr);
     if (diagrams.length === 0) {
       bodyHtml = `
         <div class="rapid-sheet-box" style="text-align:center;padding:16px 12px;">
@@ -6144,6 +6167,18 @@ function renderRevisionTabHtml(): string {
       }
       if (!state.qrDiagramMatchMatched[diag.id]) state.qrDiagramMatchMatched[diag.id] = {};
       const matchedMap = state.qrDiagramMatchMatched[diag.id];
+
+      // Multi-pin labeling state (all pins labeled at once, graded on Check)
+      if (!state.qrDiagramLabelAssign[diag.id]) state.qrDiagramLabelAssign[diag.id] = {};
+      const labelAssign = state.qrDiagramLabelAssign[diag.id];
+      const labelChecked = Boolean(state.qrDiagramLabelChecked[diag.id]);
+      const labelGrades: Record<number, 'correct' | 'wrong'> = {};
+      if (labelChecked) {
+        baseLabels.forEach((l) => {
+          labelGrades[l.num] = labelAssign[l.num] === l.num ? 'correct' : 'wrong';
+        });
+      }
+      const labelAssignedCount = Object.keys(labelAssign).length;
 
       if (diagMode === 'match') {
         const curSelPin = state.qrDiagramMatchSelectedPin[diag.id];
@@ -6185,11 +6220,15 @@ function renderRevisionTabHtml(): string {
             ? state.qrDiagramActivePin[diag.id] || null
             : diagMode === 'match'
               ? state.qrDiagramMatchSelectedPin[diag.id] || null
-              : null,
+              : diagMode === 'label'
+                ? state.qrDiagramLabelSelectedPin[diag.id] || null
+                : null,
         matchedPins: matchedMap,
         wrongPin: diagMode === 'match' && wrongMatchInfo ? wrongMatchInfo.pin : null,
         quizTargetPin: activeQuizTargetPin,
         quizResults: qz.results,
+        assignedLabels: diagMode === 'label' ? labelAssign : undefined,
+        labelGrades: diagMode === 'label' && labelChecked ? labelGrades : undefined,
       });
 
       const matchedCount = baseLabels.filter((l) => matchedMap[l.num]).length;
@@ -6328,6 +6367,95 @@ function renderRevisionTabHtml(): string {
                 .join('')}
             </div>
           `;
+      } else if (diagMode === 'label') {
+        // Multi-Pin Labeling Mode: every pin of the diagram is labeled at once
+        const selectedPin = state.qrDiagramLabelSelectedPin[diag.id] || null;
+        const correctCount = baseLabels.filter((l) => labelAssign[l.num] === l.num).length;
+        const scorePct = totalParts > 0 ? Math.round((correctCount / totalParts) * 100) : 0;
+        const shuffledLabels = seededShuffle(
+          baseLabels,
+          diag.id.split('').reduce((a, c) => a + c.charCodeAt(0), 0) + 71,
+        );
+        const findAssignedPin = (labelNum: number): number | null => {
+          const hit = Object.entries(labelAssign).find(([, ln]) => Number(ln) === labelNum);
+          return hit ? Number(hit[0]) : null;
+        };
+
+        labPanelHtml = labelChecked
+          ? `
+            <div class="diag-complete-banner ${scorePct >= 75 ? 'success' : 'review'}">
+              <div class="diag-complete-head">
+                <div>
+                  <div class="diag-complete-title">🏆 ${ui(`Multi-Pin Labeling Complete · Score ${correctCount}/${totalParts}`, `मल्टी-पिन लेबलिंग पूर्ण · स्कोर ${correctCount}/${totalParts}`)}</div>
+                  <div class="diag-complete-sub">${ui('All pins were labeled together. Missed parts are logged to Weak Topics.', 'सभी पिन एक साथ भरे गए। छूटे भाग Weak Topics में सेव हुए।')}</div>
+                </div>
+                <span class="diag-acc-pill">${scorePct}%</span>
+              </div>
+              <div class="diag-complete-badges">
+                ${baseLabels
+                  .map((l) => {
+                    const ok = labelAssign[l.num] === l.num;
+                    const chosen = labelAssign[l.num]
+                      ? baseLabels.find((b) => b.num === labelAssign[l.num])?.text || `Pin ${labelAssign[l.num]}`
+                      : ui('Not labeled', 'नहीं भरा');
+                    return `<span class="${ok ? 'diag-matched-tag' : 'diag-missed-tag'}">${ok ? '✓' : '✕'} (${l.num}) ${esc(l.text)}${
+                      ok ? '' : ` · ${ui('you chose:', 'आपने चुना:')} ${esc(chosen)}`
+                    }</span>`;
+                  })
+                  .join('')}
+              </div>
+              <div class="diag-complete-actions">
+                <button type="button" class="btn btn-sm" id="btnDiagReset" data-diag-id="${esc(diag.id)}">↻ ${ui('Retry Labeling', 'पुनः भरें')}</button>
+                <button type="button" class="btn btn-primary btn-sm" id="btnDiagNext" data-diag-total="${diagrams.length}">${ui('Next Diagram →', 'अगला आरेख →')}</button>
+              </div>
+            </div>
+          `
+          : `
+            <div class="diag-match-instruction">
+              <span>${
+                selectedPin
+                  ? ui(
+                      `Pin (${selectedPin}) selected — tap its correct label below:`,
+                      `पिन (${selectedPin}) चयनित — नीचे इसका सही लेबल टैप करें:`,
+                    )
+                  : ui(
+                      'Tap any numbered Pin on the diagram, then assign its label. Label every pin at once.',
+                      'आरेख पर कोई भी क्रमांकित पिन टैप करें, फिर उसका लेबल चुनें। सभी पिन एक साथ भरें।',
+                    )
+              }</span>
+              <span class="diag-progress-pill">${ui('Labeled', 'भरे')}: ${labelAssignedCount} / ${totalParts}</span>
+            </div>
+            <div class="diag-pin-slot-row">
+              ${baseLabels
+                .map((l) => {
+                  const assignedLbl = labelAssign[l.num];
+                  const isSel = selectedPin === l.num;
+                  return `<button type="button" class="diag-slot-btn ${assignedLbl ? 'is-assigned' : ''} ${isSel ? 'is-selected' : ''}" data-diagram-pin="${l.num}" data-diag-id="${esc(diag.id)}">${
+                    assignedLbl ? `✓ ${l.num} → ${assignedLbl}` : `Pin ${l.num}`
+                  }</button>`;
+                })
+                .join('')}
+            </div>
+            <div class="diagram-pins-grid">
+              ${shuffledLabels
+                .map((lbl) => {
+                  const assignedPin = findAssignedPin(lbl.num);
+                  return `<button type="button" class="diag-match-pill ${assignedPin ? 'is-assigned' : ''}" data-diagram-label="${lbl.num}" data-diag-match-label="${lbl.num}" data-diag-id="${esc(diag.id)}" data-diag-label-text="${esc(lbl.text)}">
+                    <span class="diag-match-icon">${assignedPin ? `→${assignedPin}` : '•'}</span>
+                    <span>${esc(lbl.text)}</span>
+                  </button>`;
+                })
+                .join('')}
+            </div>
+            <div class="diag-check-bar">
+              <button type="button" class="btn btn-primary btn-sm" id="btnDiagLabelCheck" data-diag-id="${esc(diag.id)}" ${labelAssignedCount < totalParts ? 'disabled' : ''}>✓ ${ui('Check Answers', 'उत्तर जाँचें')}</button>
+              <span class="diag-check-hint">${
+                labelAssignedCount < totalParts
+                  ? ui(`${totalParts - labelAssignedCount} pin(s) left`, `${totalParts - labelAssignedCount} पिन शेष`)
+                  : ui('All pins labeled — check now!', 'सभी पिन भरे — अब जाँचें!')
+              }</span>
+            </div>
+          `;
       } else {
         // Diagram Quiz Mode
         const quizDone = totalParts > 0 && quizAnsweredCount >= totalParts;
@@ -6428,16 +6556,22 @@ function renderRevisionTabHtml(): string {
               ? `${totalParts} ${ui('Parts', 'भाग')}`
               : diagMode === 'match'
                 ? `${ui('Matched', 'मिले')}: <strong style="color:#10b981;">${matchedCount}/${totalParts}</strong>`
-                : `${ui('Score', 'स्कोर')}: <strong style="color:#10b981;">${qz.score}/${totalParts}</strong>`
+                : diagMode === 'label'
+                  ? `${ui('Labeled', 'भरे')}: <strong style="color:#7c3aed;">${labelAssignedCount}/${totalParts}</strong>`
+                  : `${ui('Score', 'स्कोर')}: <strong style="color:#10b981;">${qz.score}/${totalParts}</strong>`
           }</span>
         </div>
 
         <div class="diagram-picker-strip">
+          ${
+            state.qrSelectedChapters.size > 0
+              ? `<button type="button" class="d3-filter-chip ${state.qrDiagramWholeSubject ? 'active' : ''}" data-diag-whole-subject="1" title="${ui('Browse diagrams from every chapter', 'हर अध्याय के आरेख देखें')}">📚 ${ui('Whole Subject', 'पूरा विषय')} (${diagrams.length})</button>`
+              : ''
+          }
           ${diagrams
-            .slice(0, 14)
             .map(
               (d, di) =>
-                `<button type="button" class="d3-filter-chip ${di === state.qrDiagramIdx ? 'active' : ''}" data-diag-select="${di}">${d.curated ? '⭐ ' : ''}${esc((useEnQr && d.titleEn ? d.titleEn : d.title).slice(0, 28))}</button>`,
+                `<button type="button" class="d3-filter-chip ${di === state.qrDiagramIdx ? 'active' : ''}" data-diag-select="${di}">${d.curated ? '⭐ ' : ''}Ch ${d.chapterId} · ${esc((useEnQr && d.titleEn ? d.titleEn : d.title).replace(/^Ch \d+:\s*/, '').slice(0, 26))}</button>`,
             )
             .join('')}
         </div>
@@ -6445,6 +6579,7 @@ function renderRevisionTabHtml(): string {
         <div class="diag-mode-bar" role="tablist" aria-label="${ui('Diagram Lab Modes', 'डायग्राम लैब मोड')}">
           <button type="button" class="diag-mode-btn ${diagMode === 'explore' ? 'active' : ''}" data-diag-mode="explore">🔍 ${ui('Explore Parts', 'भाग जानें')}</button>
           <button type="button" class="diag-mode-btn ${diagMode === 'match' ? 'active' : ''}" data-diag-mode="match">🧩 ${ui('Match Labels', 'लेबल मिलाएँ')}</button>
+          <button type="button" class="diag-mode-btn ${diagMode === 'label' ? 'active' : ''}" data-diag-mode="label">📌 ${ui('Label All Pins', 'सभी पिन भरें')}</button>
           <button type="button" class="diag-mode-btn ${diagMode === 'quiz' ? 'active' : ''}" data-diag-mode="quiz">🎯 ${ui('Diagram Quiz', 'आरेख क्विज़')}</button>
           <button type="button" class="diag-mode-reset" id="btnDiagResetTop" data-diag-id="${esc(diag.id)}" title="${ui('Reset Diagram', 'रीसेट')}">↻ ${ui('Reset', 'रीसेट')}</button>
         </div>
@@ -21747,6 +21882,9 @@ function bindEvents(): void {
       state.qrDiagramMatchMistakes[diagId] = 0;
       state.qrDiagramMatchLastMatched[diagId] = null;
       delete state.qrDiagramQuizState[diagId];
+      state.qrDiagramLabelAssign[diagId] = {};
+      state.qrDiagramLabelSelectedPin[diagId] = null;
+      state.qrDiagramLabelChecked[diagId] = false;
       renderApp();
     };
 
@@ -21964,6 +22102,7 @@ function bindEvents(): void {
         state.qrDiagramIdx = 0;
         state.qrSelectedChapters.clear();
         state.qrSelectedTopic = '';
+        state.qrDiagramWholeSubject = false;
         renderApp();
         if (!state.subjectCache.has(nextSub)) {
           void ensureSubjectLoaded(nextSub).then(() => renderApp());
@@ -21976,10 +22115,17 @@ function bindEvents(): void {
         renderApp();
         return;
       }
+      const diagWholeSubBtn = rawTarget.closest('[data-diag-whole-subject]') as HTMLElement | null;
+      if (diagWholeSubBtn) {
+        state.qrDiagramWholeSubject = !state.qrDiagramWholeSubject;
+        state.qrDiagramIdx = 0;
+        renderApp();
+        return;
+      }
       const diagModeBtn = rawTarget.closest('[data-diag-mode]') as HTMLElement | null;
       if (diagModeBtn) {
         const m = diagModeBtn.getAttribute('data-diag-mode') as DiagramLabMode;
-        if (m === 'explore' || m === 'match' || m === 'quiz') {
+        if (m === 'explore' || m === 'match' || m === 'label' || m === 'quiz') {
           state.qrDiagramMode = m;
           renderApp();
         }
@@ -22007,6 +22153,17 @@ function bindEvents(): void {
             state.qrDiagramMatchWrong[diagId] = null;
             renderApp();
           }
+        } else if (state.qrDiagramMode === 'label') {
+          if (state.qrDiagramLabelChecked[diagId]) return;
+          const assign = state.qrDiagramLabelAssign[diagId] || (state.qrDiagramLabelAssign[diagId] = {});
+          const cur = state.qrDiagramLabelSelectedPin[diagId] || null;
+          if (cur === pinNum && assign[pinNum]) {
+            delete assign[pinNum];
+            state.qrDiagramLabelSelectedPin[diagId] = null;
+          } else {
+            state.qrDiagramLabelSelectedPin[diagId] = cur === pinNum ? null : pinNum;
+          }
+          renderApp();
         }
         return;
       }
@@ -22020,6 +22177,19 @@ function bindEvents(): void {
         const diagId = diagLabelBtn.getAttribute('data-diag-id') || host?.getAttribute('data-diag-id') || '';
         const labelTxt = diagLabelBtn.getAttribute('data-diag-label-text') || '';
         if (!labelNum || !diagId) return;
+        if (state.qrDiagramMode === 'label') {
+          if (state.qrDiagramLabelChecked[diagId]) return;
+          const pin = state.qrDiagramLabelSelectedPin[diagId];
+          if (!pin) return;
+          const assign = state.qrDiagramLabelAssign[diagId] || (state.qrDiagramLabelAssign[diagId] = {});
+          Object.keys(assign).forEach((k) => {
+            if (Number(assign[Number(k)]) === labelNum) delete assign[Number(k)];
+          });
+          assign[pin] = labelNum;
+          state.qrDiagramLabelSelectedPin[diagId] = null;
+          renderApp();
+          return;
+        }
         const matchedMap = state.qrDiagramMatchMatched[diagId] || {};
         if (matchedMap[labelNum]) return;
         const pendingPin = state.qrDiagramMatchSelectedPin[diagId];
@@ -22062,6 +22232,29 @@ function bindEvents(): void {
         if (!qz) return;
         qz.idx += 1;
         qz.chosenOpt = null;
+        renderApp();
+        return;
+      }
+      const btnDiagLabelCheck = rawTarget.closest('#btnDiagLabelCheck') as HTMLElement | null;
+      if (btnDiagLabelCheck) {
+        const diagId = btnDiagLabelCheck.getAttribute('data-diag-id') || '';
+        if (!diagId) return;
+        const assign = state.qrDiagramLabelAssign[diagId] || {};
+        state.qrDiagramLabelChecked[diagId] = true;
+        state.qrDiagramLabelSelectedPin[diagId] = null;
+        const list = getDiagramEntriesForCurrentScope(useEnglishFor(state.qrSubjectId));
+        const dEntry = list.find((d) => d.id === diagId);
+        if (dEntry) {
+          const labels = buildInteractiveDiagramSvg(dEntry.svgRaw, { mode: 'explore', diagId }).labels;
+          labels.forEach((l) => {
+            recordTopicAttempt(state.qrSubjectId, dEntry.chapterId, `Diagram: ${l.text}`, assign[l.num] === l.num, {
+              lastSource: 'rev',
+            });
+          });
+        }
+        const correct = Object.keys(assign).filter((k) => Number(assign[Number(k)]) === Number(k)).length;
+        triggerCompletionPop(ui(`${correct} Pin(s) Correct!`, `${correct} पिन सही!`));
+        recordTodayStudyActivity();
         renderApp();
         return;
       }

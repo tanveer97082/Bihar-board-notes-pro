@@ -13768,7 +13768,7 @@ html[data-theme="forest"] .ncert-sol-toggle {
 /* ==================== INTERACTIVE NCERT DIAGRAM LAB ==================== */
 .diag-mode-bar {
   display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr)) auto;
+  grid-template-columns: repeat(4, minmax(0, 1fr)) auto;
   gap: 6px;
   margin: 8px 0 10px;
   align-items: stretch;
@@ -14091,6 +14091,29 @@ html[data-theme="high-contrast"] .diag-match-pill.is-wrong-shake {
   opacity: 1 !important;
   animation: diagWrongShake 0.42s ease !important;
   box-shadow: 0 2px 8px rgba(239, 68, 68, 0.3) !important;
+}
+
+.diag-slot-btn.is-assigned,
+.diag-match-pill.is-assigned {
+  border: 2px solid #7c3aed !important;
+  background: rgba(124, 58, 237, 0.16) !important;
+  color: inherit !important;
+  opacity: 1 !important;
+  box-shadow: 0 0 0 2px rgba(124, 58, 237, 0.14) !important;
+}
+
+.diag-check-bar {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+  margin-top: 10px;
+}
+
+.diag-check-hint {
+  font-size: 11.4px;
+  font-weight: 700;
+  color: var(--text-secondary);
 }
 
 .diag-match-tooltip {

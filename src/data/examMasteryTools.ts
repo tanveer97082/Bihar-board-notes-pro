@@ -767,7 +767,7 @@ export function extractChapterSvgDiagrams(
       const svgRegex = /<svg\b[\s\S]*?<\/svg>/gi;
       let match: RegExpExecArray | null;
       let localIdx = 0;
-      while ((match = svgRegex.exec(htmlSrc)) !== null && localIdx < 4) {
+      while ((match = svgRegex.exec(htmlSrc)) !== null) {
         const svgStr = match[0];
         const textMatches = svgStr.match(/<text\b[^>]*>[\s\S]*?<\/text>/gi) || [];
         if (textMatches.length < 3) continue;
@@ -793,7 +793,7 @@ export function extractChapterSvgDiagrams(
   return out;
 }
 
-export type DiagramLabMode = 'explore' | 'match' | 'quiz';
+export type DiagramLabMode = 'explore' | 'match' | 'label' | 'quiz';
 
 export interface InteractiveDiagramSvgOptions {
   mode: DiagramLabMode;
@@ -804,6 +804,10 @@ export interface InteractiveDiagramSvgOptions {
   quizTargetPin?: number | null;
   quizResults?: Record<number, 'correct' | 'wrong'>;
   revealedNums?: Record<number, boolean>;
+  /** Multi-pin labeling: pin number -> assigned label number */
+  assignedLabels?: Record<number, number>;
+  /** Multi-pin labeling: per-pin grade after Check Answers */
+  labelGrades?: Record<number, 'correct' | 'wrong'>;
 }
 
 /**
@@ -1013,6 +1017,81 @@ export function buildInteractiveDiagramSvg(
           numTxt.textContent = isWrong ? '✕' : String(currentPin);
           g.appendChild(numTxt);
         }
+        node.parentNode?.replaceChild(g, node);
+      } else if (opts.mode === 'label') {
+        // Multi-pin labeling: every pin is visible at once; assigned labels are violet,
+        // graded answers turn Emerald (correct) / Crimson (wrong).
+        const assignedTo = opts.assignedLabels?.[currentPin];
+        const grade = opts.labelGrades?.[currentPin];
+        const isOk = grade === 'correct';
+        const isBad = grade === 'wrong';
+        appendHitArea(pinX, pinY, 25);
+
+        if (isActive) {
+          const ring = doc.createElementNS(svgNS, 'circle');
+          ring.setAttribute('cx', String(pinX));
+          ring.setAttribute('cy', String(pinY));
+          ring.setAttribute('r', '19');
+          ring.setAttribute('fill', 'rgba(59,130,246,0.24)');
+          ring.setAttribute('stroke', '#3b82f6');
+          ring.setAttribute('stroke-width', '2.4');
+          ring.setAttribute('class', 'diag-pulse-ring');
+          ring.setAttribute('pointer-events', 'none');
+          g.appendChild(ring);
+        }
+
+        if (isOk || isBad) {
+          const halo = doc.createElementNS(svgNS, 'circle');
+          halo.setAttribute('class', 'diag-matched-halo');
+          halo.setAttribute('cx', String(pinX));
+          halo.setAttribute('cy', String(pinY));
+          halo.setAttribute('r', '16');
+          halo.setAttribute('fill', isOk ? 'rgba(16,185,129,0.22)' : 'rgba(239,68,68,0.22)');
+          halo.setAttribute('stroke', isOk ? '#059669' : '#dc2626');
+          halo.setAttribute('stroke-width', '1.8');
+          halo.setAttribute('pointer-events', 'none');
+          g.appendChild(halo);
+        }
+
+        const circle = doc.createElementNS(svgNS, 'circle');
+        circle.setAttribute('class', 'diag-pin-circle');
+        circle.setAttribute('cx', String(pinX));
+        circle.setAttribute('cy', String(pinY));
+        circle.setAttribute('r', isActive ? '14.5' : '12.5');
+        circle.setAttribute(
+          'fill',
+          isOk ? '#10b981' : isBad ? '#ef4444' : assignedTo ? '#7c3aed' : isActive ? '#3b82f6' : '#0f4c5c',
+        );
+        circle.setAttribute('stroke', '#ffffff');
+        circle.setAttribute('stroke-width', '2.2');
+        circle.setAttribute('pointer-events', 'all');
+        attachPinMeta(circle);
+        g.appendChild(circle);
+
+        const numTxt = doc.createElementNS(svgNS, 'text');
+        numTxt.setAttribute('x', String(pinX));
+        numTxt.setAttribute('y', String(pinY + 4));
+        numTxt.setAttribute('text-anchor', 'middle');
+        numTxt.setAttribute('font-size', '11');
+        numTxt.setAttribute('font-weight', '900');
+        numTxt.setAttribute('fill', '#ffffff');
+        numTxt.setAttribute('pointer-events', 'none');
+        numTxt.textContent = isOk ? '✓' : isBad ? '✕' : String(currentPin);
+        g.appendChild(numTxt);
+
+        if (assignedTo) {
+          const tag = doc.createElementNS(svgNS, 'text');
+          tag.setAttribute('x', String(pinX));
+          tag.setAttribute('y', String(pinY + 21));
+          tag.setAttribute('text-anchor', 'middle');
+          tag.setAttribute('font-size', '8.5');
+          tag.setAttribute('font-weight', '900');
+          tag.setAttribute('fill', isBad ? '#dc2626' : isOk ? '#047857' : '#6d28d9');
+          tag.setAttribute('pointer-events', 'none');
+          tag.textContent = `#${assignedTo}`;
+          g.appendChild(tag);
+        }
+
         node.parentNode?.replaceChild(g, node);
       } else {
         // Quiz mode: pulse active target pin with '?', color graded pins Emerald / Crimson
