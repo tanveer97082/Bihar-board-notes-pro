@@ -258,7 +258,8 @@ service cloud.firestore {
 
     // ==================== 2. ZERO-PII TOPPER SHOWCASE ====================
     match /topper_showcase/{uid} {
-      allow get: if isVerified() && isValidId(uid);
+      allow get: if isVerified() && isValidId(uid) &&
+        (isOwner(uid) || isAdmin() || resource.data.badgeUnlocked == true);
       allow list: if isVerified() && resource.data.badgeUnlocked == true;
 
       allow create: if isVerified() &&
