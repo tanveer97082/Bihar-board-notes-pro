@@ -4,13 +4,30 @@
     android:height="48dp"
     android:viewportWidth="108"
     android:viewportHeight="108">
+    <!-- Obsidian Round Badge (#09090B) with Slate Ring (#1E293B) -->
     <path
-        android:fillColor="#0F766E"
-        android:pathData="M54,4A50,50 0 1,1 53.99,4Z" />
+        android:fillColor="#1E293B"
+        android:pathData="M54,4a50,50 0 1,0 0,100a50,50 0 1,0 0,-100z" />
     <path
-        android:fillColor="#FFFFFF"
-        android:pathData="M32,26h44c3.3,0 6,2.7 6,6v44c0,3.3 -2.7,6 -6,6H32c-3.3,0 -6,-2.7 -6,-6V32C26,28.7 28.7,26 32,26z" />
+        android:fillColor="#09090B"
+        android:pathData="M54,7a47,47 0 1,0 0,94a47,47 0 1,0 0,-94z" />
+    <!-- Left Ascending Speed-Ribbon (#2563EB) -->
     <path
-        android:fillColor="#0F766E"
-        android:pathData="M36,38h36v5H36zM36,49h36v4H36zM36,59h28v4H36zM36,69h20v4H36z" />
+        android:fillColor="#2563EB"
+        android:pathData="M27,80 L49.5,30 L57.5,30 L37.5,80 Z" />
+    <!-- Right Intersecting Speed-Ribbon (#10B981) -->
+    <path
+        android:fillColor="#10B981"
+        android:pathData="M50.5,30 L58.5,30 L81,80 L70.5,80 Z" />
+    <!-- Crossbar Bridge -->
+    <path
+        android:fillColor="#06B6D4"
+        android:pathData="M42,60.5 L66,55.8 L68.5,62 L44.5,66.8 Z" />
+    <!-- Apex 4-Point North-Star Spark (#06B6D4) -->
+    <path
+        android:fillColor="#06B6D4"
+        android:pathData="M54,15 L56.3,22.8 L64,25 L56.3,27.2 L54,35 L51.7,27.2 L44,25 L51.7,22.8 Z" />
+    <path
+        android:fillColor="#ECFEFF"
+        android:pathData="M54,21.2 L55.1,23.9 L57.8,25 L55.1,26.1 L54,28.8 L52.9,26.1 L50.2,25 L52.9,23.9 Z" />
 </vector>

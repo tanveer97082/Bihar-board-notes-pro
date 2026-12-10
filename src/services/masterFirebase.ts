@@ -1,0 +1,634 @@
+import { initializeApp, getApps, getApp, type FirebaseApp } from 'firebase/app';
+import {
+  getAuth,
+  GoogleAuthProvider,
+  signInWithPopup,
+  signOut,
+  onAuthStateChanged,
+  type Auth,
+  type User,
+} from 'firebase/auth';
+import {
+  getFirestore,
+  initializeFirestore,
+  doc,
+  getDoc,
+  getDocFromServer,
+  setDoc,
+  updateDoc,
+  serverTimestamp,
+  type Firestore,
+  type Timestamp,
+} from 'firebase/firestore';
+import provisionedAppletConfig from '../../firebase-applet-config.json';
+
+export type UserRole = 'admin' | 'mentor' | 'topper' | 'student';
+export type StorageMode = 'personal_firebase' | 'local_fallback';
+
+export interface PersonalFirebaseConfig {
+  apiKey: string;
+  authDomain: string;
+  projectId: string;
+  storageBucket?: string;
+  messagingSenderId?: string;
+  appId: string;
+}
+
+export interface TopperStats {
+  avgScore: number;
+  streakDays: number;
+  badgeUnlocked: boolean;
+}
+
+export interface MasterUserProfile {
+  uid: string;
+  email: string;
+  name: string;
+  district: string;
+  state: string;
+  role: UserRole;
+  personalFirebaseConfig: PersonalFirebaseConfig | null;
+  storageMode: StorageMode;
+  topperStats: TopperStats;
+  createdAt?: Timestamp | string | null;
+  updatedAt?: Timestamp | string | null;
+}
+
+export interface MasterSignInResult {
+  user: User;
+  profile: MasterUserProfile;
+  oauthAccessToken: string | null;
+  hasCloudProvisionScope: boolean;
+  isFirstTimeSetup: boolean;
+}
+
+export enum OperationType {
+  CREATE = 'create',
+  UPDATE = 'update',
+  DELETE = 'delete',
+  LIST = 'list',
+  GET = 'get',
+  WRITE = 'write',
+}
+
+export interface FirestoreErrorInfo {
+  error: string;
+  operationType: OperationType;
+  path: string | null;
+  authInfo: {
+    userId?: string | null;
+    email?: string | null;
+    emailVerified?: boolean | null;
+    isAnonymous?: boolean | null;
+    tenantId?: string | null;
+    providerInfo?: {
+      providerId?: string | null;
+      email?: string | null;
+    }[];
+  };
+}
+
+function readRuntimeEnv(key: string): string {
+  try {
+    const metaEnv = (import.meta as unknown as { env?: Record<string, string | undefined> }).env;
+    const fromVite = metaEnv?.[key];
+    if (typeof fromVite === 'string' && fromVite.trim()) return fromVite.trim();
+  } catch {
+    // ignore in non-Vite runtimes
+  }
+  try {
+    const procEnv = (globalThis as unknown as { process?: { env?: Record<string, string | undefined> } }).process?.env;
+    const fromProc = procEnv?.[key];
+    if (typeof fromProc === 'string' && fromProc.trim()) return fromProc.trim();
+  } catch {
+    // ignore in browser without process shim
+  }
+  return '';
+}
+
+interface ProvisionedConfigShape {
+  apiKey?: string;
+  authDomain?: string;
+  projectId?: string;
+  storageBucket?: string;
+  messagingSenderId?: string;
+  appId?: string;
+  firestoreDatabaseId?: string;
+  oAuthClientId?: string;
+}
+
+const fallbackCfg = (provisionedAppletConfig || {}) as ProvisionedConfigShape;
+
+const envProjectId = readRuntimeEnv('VITE_FIREBASE_PROJECT_ID');
+const useEnvConfig = Boolean(
+  envProjectId &&
+    readRuntimeEnv('VITE_FIREBASE_API_KEY') &&
+    readRuntimeEnv('VITE_FIREBASE_APP_ID') &&
+    !envProjectId.startsWith('your-master-'),
+);
+
+export const MASTER_FIREBASE_CONFIG = {
+  apiKey: useEnvConfig ? readRuntimeEnv('VITE_FIREBASE_API_KEY') : (fallbackCfg.apiKey || ''),
+  authDomain: useEnvConfig
+    ? readRuntimeEnv('VITE_FIREBASE_AUTH_DOMAIN') || `${envProjectId}.firebaseapp.com`
+    : (fallbackCfg.authDomain || ''),
+  projectId: useEnvConfig ? envProjectId : (fallbackCfg.projectId || ''),
+  storageBucket: useEnvConfig
+    ? readRuntimeEnv('VITE_FIREBASE_STORAGE_BUCKET') || `${envProjectId}.firebasestorage.app`
+    : (fallbackCfg.storageBucket || ''),
+  messagingSenderId: useEnvConfig
+    ? readRuntimeEnv('VITE_FIREBASE_MESSAGING_SENDER_ID')
+    : (fallbackCfg.messagingSenderId || ''),
+  appId: useEnvConfig ? readRuntimeEnv('VITE_FIREBASE_APP_ID') : (fallbackCfg.appId || ''),
+};
+
+export const MASTER_FIRESTORE_DATABASE_ID: string =
+  readRuntimeEnv('VITE_FIREBASE_DATABASE_ID') ||
+  (!useEnvConfig ? (fallbackCfg.firestoreDatabaseId || '') : '');
+
+export const GOOGLE_OAUTH_CLIENT_ID: string =
+  readRuntimeEnv('VITE_GOOGLE_OAUTH_CLIENT_ID') || fallbackCfg.oAuthClientId || '';
+
+export const MASTER_ADMIN_EMAIL: string = (
+  readRuntimeEnv('VITE_ADMIN_EMAIL') || 'tanveer25022@gmail.com'
+).toLowerCase();
+
+export function isMasterFirebaseConfigured(): boolean {
+  return Boolean(
+    MASTER_FIREBASE_CONFIG.apiKey &&
+      MASTER_FIREBASE_CONFIG.projectId &&
+      MASTER_FIREBASE_CONFIG.appId,
+  );
+}
+
+export function initResilientFirestore(app: FirebaseApp, databaseId?: string): Firestore {
+  const settings = {
+    experimentalForceLongPolling: true,
+  };
+  try {
+    return databaseId
+      ? initializeFirestore(app, settings, databaseId)
+      : initializeFirestore(app, settings);
+  } catch {
+    return databaseId ? getFirestore(app, databaseId) : getFirestore(app);
+  }
+}
+
+let masterAppInstance: FirebaseApp | null = null;
+let masterAuthInstance: Auth | null = null;
+let masterDbInstance: Firestore | null = null;
+
+if (isMasterFirebaseConfigured()) {
+  masterAppInstance = getApps().some((a) => a.name === '[DEFAULT]')
+    ? getApp('[DEFAULT]')
+    : initializeApp(MASTER_FIREBASE_CONFIG);
+  masterAuthInstance = getAuth(masterAppInstance);
+  masterDbInstance = initResilientFirestore(
+    masterAppInstance,
+    MASTER_FIRESTORE_DATABASE_ID || undefined,
+  );
+}
+
+export const masterApp = masterAppInstance;
+export const masterAuth = masterAuthInstance;
+export const masterDb = masterDbInstance;
+
+export function handleFirestoreError(
+  error: unknown,
+  operationType: OperationType,
+  path: string | null,
+): never {
+  const user = masterAuth?.currentUser;
+  const errInfo: FirestoreErrorInfo = {
+    error: error instanceof Error ? error.message : String(error),
+    authInfo: {
+      userId: user?.uid ?? null,
+      email: user?.email ?? null,
+      emailVerified: user?.emailVerified ?? null,
+      isAnonymous: user?.isAnonymous ?? null,
+      tenantId: user?.tenantId ?? null,
+      providerInfo:
+        user?.providerData?.map((provider) => ({
+          providerId: provider.providerId,
+          email: provider.email,
+        })) || [],
+    },
+    operationType,
+    path,
+  };
+  console.error('Firestore Error:', JSON.stringify(errInfo));
+  throw new Error(JSON.stringify(errInfo));
+}
+
+async function testConnection(): Promise<void> {
+  if (!masterDb) return;
+  if (typeof navigator !== 'undefined' && navigator.onLine === false) {
+    return;
+  }
+  try {
+    await getDocFromServer(doc(masterDb, 'test', 'connection'));
+  } catch (error) {
+    if (error instanceof Error && error.message.includes('the client is offline')) {
+      console.warn('Firestore operating in offline-first mode until network reconnects.');
+    }
+  }
+}
+
+if (typeof window !== 'undefined' && masterDb) {
+  if (typeof navigator !== 'undefined' && navigator.onLine === false) {
+    window.addEventListener('online', () => {
+      void testConnection();
+    }, { once: true });
+  } else {
+    void testConnection();
+  }
+}
+
+export function isMasterAdminEmail(email: string | null | undefined): boolean {
+  if (!email) return false;
+  return email.trim().toLowerCase() === MASTER_ADMIN_EMAIL;
+}
+
+export function isValidPersonalConfig(raw: unknown): raw is PersonalFirebaseConfig {
+  if (!raw || typeof raw !== 'object') return false;
+  const c = raw as Record<string, unknown>;
+  return (
+    typeof c.apiKey === 'string' &&
+    c.apiKey.trim().length >= 16 &&
+    c.apiKey.trim().length <= 128 &&
+    typeof c.projectId === 'string' &&
+    /^[a-z][a-z0-9-]{4,38}$/.test(c.projectId.trim()) &&
+    typeof c.authDomain === 'string' &&
+    c.authDomain.trim().length >= 6 &&
+    c.authDomain.trim().length <= 140 &&
+    typeof c.appId === 'string' &&
+    c.appId.trim().length >= 10 &&
+    c.appId.trim().length <= 140
+  );
+}
+
+function sanitizePersonalConfig(raw: PersonalFirebaseConfig | null): PersonalFirebaseConfig | null {
+  if (!raw || !isValidPersonalConfig(raw)) return null;
+  return {
+    apiKey: raw.apiKey.trim().slice(0, 128),
+    authDomain: raw.authDomain.trim().slice(0, 140),
+    projectId: raw.projectId.trim().slice(0, 64),
+    storageBucket: (raw.storageBucket || `${raw.projectId.trim()}.firebasestorage.app`).trim().slice(0, 140),
+    messagingSenderId: (raw.messagingSenderId || '').trim().slice(0, 48),
+    appId: raw.appId.trim().slice(0, 140),
+  };
+}
+
+function buildProvider(includeCloudScopes: boolean): GoogleAuthProvider {
+  const provider = new GoogleAuthProvider();
+  provider.addScope('email');
+  provider.addScope('profile');
+  if (includeCloudScopes) {
+    provider.addScope('https://www.googleapis.com/auth/cloud-platform');
+    provider.addScope('https://www.googleapis.com/auth/firebase');
+  }
+  provider.setCustomParameters({
+    prompt: 'select_account',
+  });
+  return provider;
+}
+
+export function subscribeMasterAuth(callback: (user: User | null) => void): () => void {
+  if (!masterAuth) {
+    callback(null);
+    return () => {};
+  }
+  return onAuthStateChanged(masterAuth, callback);
+}
+
+export async function signInWithGoogleMaster(options?: {
+  district?: string;
+  state?: string;
+  requestByobScopes?: boolean;
+}): Promise<MasterSignInResult> {
+  if (!masterAuth || !masterDb) {
+    throw new Error('Master Firebase is not configured. Check VITE_FIREBASE_* environment variables.');
+  }
+
+  const wantCloudScopes = options?.requestByobScopes !== false;
+  let credResult;
+  let hasCloudProvisionScope = wantCloudScopes;
+
+  try {
+    credResult = await signInWithPopup(masterAuth, buildProvider(wantCloudScopes));
+  } catch (err) {
+    const code = (err as { code?: string })?.code || '';
+    // If OAuth verification or scope consent fails, retry cleanly with basic profile/email scopes
+    if (
+      wantCloudScopes &&
+      code !== 'auth/popup-closed-by-user' &&
+      code !== 'auth/cancelled-popup-request' &&
+      code !== 'auth/popup-blocked'
+    ) {
+      hasCloudProvisionScope = false;
+      credResult = await signInWithPopup(masterAuth, buildProvider(false));
+    } else {
+      throw err;
+    }
+  }
+
+  const oauthCred = GoogleAuthProvider.credentialFromResult(credResult);
+  const oauthAccessToken = oauthCred?.accessToken || null;
+  const user = credResult.user;
+
+  const { profile, createdNew } = await ensureMasterUserProfile(user, {
+    district: options?.district,
+    state: options?.state,
+  });
+
+  const isFirstTimeSetup =
+    createdNew ||
+    (!profile.personalFirebaseConfig && profile.storageMode !== 'personal_firebase');
+
+  return {
+    user,
+    profile,
+    oauthAccessToken,
+    hasCloudProvisionScope: Boolean(hasCloudProvisionScope && oauthAccessToken),
+    isFirstTimeSetup,
+  };
+}
+
+export async function ensureMasterUserProfile(
+  user: User,
+  defaults?: { district?: string; state?: string },
+): Promise<{ profile: MasterUserProfile; createdNew: boolean }> {
+  if (!masterDb) {
+    throw new Error('Master Firestore is unavailable.');
+  }
+  const userPath = `users/${user.uid}`;
+  const ref = doc(masterDb, 'users', user.uid);
+
+  let existingSnap;
+  try {
+    existingSnap = await getDoc(ref);
+  } catch (err) {
+    handleFirestoreError(err, OperationType.GET, userPath);
+  }
+
+  const emailLower = (user.email || '').trim().toLowerCase().slice(0, 140);
+  const isOwnerAdmin = Boolean(user.emailVerified && isMasterAdminEmail(emailLower));
+
+  if (existingSnap && existingSnap.exists()) {
+    const d = existingSnap.data() as Record<string, unknown>;
+    const existingRole = (d.role as UserRole) || 'student';
+    const resolvedRole: UserRole = isOwnerAdmin ? 'admin' : existingRole;
+
+    // Upgrade owner email to admin once if previously stored as student
+    if (isOwnerAdmin && existingRole !== 'admin') {
+      try {
+        await updateDoc(ref, {
+          role: 'admin',
+          updatedAt: serverTimestamp(),
+        });
+      } catch (err) {
+        console.warn('Could not auto-sync owner admin role:', err);
+      }
+    }
+
+    const rawStats = (d.topperStats || {}) as Partial<TopperStats>;
+    const profile: MasterUserProfile = {
+      uid: user.uid,
+      email: typeof d.email === 'string' ? d.email : emailLower,
+      name: typeof d.name === 'string' && d.name.trim() ? d.name : (user.displayName || 'Student').slice(0, 64),
+      district: typeof d.district === 'string' && d.district.trim() ? d.district : (defaults?.district || 'Patna').slice(0, 48),
+      state: typeof d.state === 'string' && d.state.trim() ? d.state : (defaults?.state || 'Bihar').slice(0, 48),
+      role: resolvedRole,
+      personalFirebaseConfig: isValidPersonalConfig(d.personalFirebaseConfig)
+        ? sanitizePersonalConfig(d.personalFirebaseConfig)
+        : null,
+      storageMode: d.storageMode === 'personal_firebase' && isValidPersonalConfig(d.personalFirebaseConfig)
+        ? 'personal_firebase'
+        : 'local_fallback',
+      topperStats: {
+        avgScore: Math.max(0, Math.min(100, Math.round(Number(rawStats.avgScore || 0)))),
+        streakDays: Math.max(1, Math.min(3650, Math.round(Number(rawStats.streakDays || 1)))),
+        badgeUnlocked: Boolean(rawStats.badgeUnlocked || resolvedRole === 'topper'),
+      },
+      createdAt: (d.createdAt as Timestamp | null) ?? null,
+      updatedAt: (d.updatedAt as Timestamp | null) ?? null,
+    };
+
+    void syncDistrictRosterSummary(profile);
+    return { profile, createdNew: false };
+  }
+
+  const initialRole: UserRole = isOwnerAdmin ? 'admin' : 'student';
+  const cleanName = (user.displayName || emailLower.split('@')[0] || 'Student').trim().slice(0, 64);
+  const cleanDistrict = (defaults?.district || 'Patna').trim().slice(0, 48);
+  const cleanState = (defaults?.state || 'Bihar').trim().slice(0, 48);
+
+  const newDoc = {
+    uid: user.uid,
+    email: emailLower,
+    name: cleanName,
+    district: cleanDistrict,
+    state: cleanState,
+    role: initialRole,
+    personalFirebaseConfig: null,
+    storageMode: 'local_fallback' as StorageMode,
+    topperStats: {
+      avgScore: 0,
+      streakDays: 1,
+      badgeUnlocked: false,
+    },
+    createdAt: serverTimestamp(),
+    updatedAt: serverTimestamp(),
+  };
+
+  try {
+    await setDoc(ref, newDoc);
+  } catch (err) {
+    handleFirestoreError(err, OperationType.CREATE, userPath);
+  }
+
+  const profile: MasterUserProfile = {
+    uid: user.uid,
+    email: emailLower,
+    name: cleanName,
+    district: cleanDistrict,
+    state: cleanState,
+    role: initialRole,
+    personalFirebaseConfig: null,
+    storageMode: 'local_fallback',
+    topperStats: { avgScore: 0, streakDays: 1, badgeUnlocked: false },
+    createdAt: new Date().toISOString(),
+    updatedAt: new Date().toISOString(),
+  };
+
+  void syncDistrictRosterSummary(profile);
+  return { profile, createdNew: true };
+}
+
+export async function savePersonalVaultConfigToMaster(
+  uid: string,
+  config: PersonalFirebaseConfig | null,
+  storageMode: StorageMode,
+): Promise<void> {
+  if (!masterDb) return;
+  const cleanConfig = storageMode === 'personal_firebase' ? sanitizePersonalConfig(config) : null;
+  const finalMode: StorageMode = cleanConfig ? 'personal_firebase' : 'local_fallback';
+  const userPath = `users/${uid}`;
+  try {
+    await updateDoc(doc(masterDb, 'users', uid), {
+      personalFirebaseConfig: cleanConfig,
+      storageMode: finalMode,
+      updatedAt: serverTimestamp(),
+    });
+  } catch (err) {
+    handleFirestoreError(err, OperationType.UPDATE, userPath);
+  }
+  try {
+    await updateDoc(doc(masterDb, 'district_roster', uid), {
+      storageMode: finalMode,
+      updatedAt: serverTimestamp(),
+    });
+  } catch {
+    // non-fatal if roster doc not created yet
+  }
+}
+
+export async function updateMasterUserLocation(
+  uid: string,
+  name: string,
+  district: string,
+  state = 'Bihar',
+): Promise<void> {
+  if (!masterDb) return;
+  const cleanName = name.trim().slice(0, 64) || 'Student';
+  const cleanDistrict = district.trim().slice(0, 48) || 'Patna';
+  const cleanState = state.trim().slice(0, 48) || 'Bihar';
+  const userPath = `users/${uid}`;
+  try {
+    await updateDoc(doc(masterDb, 'users', uid), {
+      name: cleanName,
+      district: cleanDistrict,
+      state: cleanState,
+      updatedAt: serverTimestamp(),
+    });
+  } catch (err) {
+    handleFirestoreError(err, OperationType.UPDATE, userPath);
+  }
+  try {
+    await updateDoc(doc(masterDb, 'district_roster', uid), {
+      name: cleanName,
+      district: cleanDistrict,
+      state: cleanState,
+      updatedAt: serverTimestamp(),
+    });
+  } catch {
+    // non-fatal
+  }
+}
+
+export async function updateMasterTopperMilestone(
+  profile: MasterUserProfile,
+  nextStats: TopperStats,
+  extras?: { completedChapters?: number; testsCount?: number; notesCount?: number },
+): Promise<boolean> {
+  if (!masterDb) return false;
+  const sanitized: TopperStats = {
+    avgScore: Math.max(0, Math.min(100, Math.round(nextStats.avgScore))),
+    streakDays: Math.max(1, Math.min(3650, Math.round(nextStats.streakDays))),
+    badgeUnlocked: Boolean(nextStats.badgeUnlocked || profile.role === 'topper'),
+  };
+
+  // Skip no-op writes to preserve Master Firestore free-tier quota
+  const prev = profile.topperStats;
+  const changed =
+    prev.avgScore !== sanitized.avgScore ||
+    prev.streakDays !== sanitized.streakDays ||
+    prev.badgeUnlocked !== sanitized.badgeUnlocked;
+
+  if (changed) {
+    const userPath = `users/${profile.uid}`;
+    try {
+      await updateDoc(doc(masterDb, 'users', profile.uid), {
+        topperStats: sanitized,
+        updatedAt: serverTimestamp(),
+      });
+    } catch (err) {
+      handleFirestoreError(err, OperationType.UPDATE, userPath);
+    }
+  }
+
+  await syncDistrictRosterSummary(
+    { ...profile, topperStats: sanitized },
+    extras?.completedChapters,
+    extras?.testsCount,
+  );
+
+  if (profile.role === 'topper' || profile.role === 'admin') {
+    await syncTopperShowcaseEntry({ ...profile, topperStats: sanitized }, extras?.notesCount);
+  }
+  return changed;
+}
+
+export async function syncDistrictRosterSummary(
+  profile: MasterUserProfile,
+  completedChapters = 0,
+  testsCount = 0,
+): Promise<void> {
+  if (!masterDb || !masterAuth?.currentUser) return;
+  if (masterAuth.currentUser.uid !== profile.uid && !isMasterAdminEmail(masterAuth.currentUser.email)) {
+    return;
+  }
+  const rosterPath = `district_roster/${profile.uid}`;
+  try {
+    await setDoc(
+      doc(masterDb, 'district_roster', profile.uid),
+      {
+        uid: profile.uid,
+        name: profile.name.slice(0, 64),
+        district: (profile.district || 'Patna').slice(0, 48),
+        state: (profile.state || 'Bihar').slice(0, 48),
+        role: profile.role,
+        avgScore: Math.max(0, Math.min(100, Math.round(profile.topperStats.avgScore || 0))),
+        streakDays: Math.max(1, Math.min(3650, Math.round(profile.topperStats.streakDays || 1))),
+        completedChapters: Math.max(0, Math.min(500, Math.round(completedChapters || 0))),
+        testsCount: Math.max(0, Math.min(5000, Math.round(testsCount || 0))),
+        storageMode: profile.storageMode,
+        updatedAt: serverTimestamp(),
+      },
+      { merge: true },
+    );
+  } catch (err) {
+    console.warn(`Roster sync skipped (${rosterPath}):`, err);
+  }
+}
+
+export async function syncTopperShowcaseEntry(
+  profile: MasterUserProfile,
+  notesCount?: number,
+): Promise<void> {
+  if (!masterDb || !masterAuth?.currentUser) return;
+  const payload: Record<string, unknown> = {
+    uid: profile.uid,
+    name: profile.name.slice(0, 64),
+    district: (profile.district || 'Patna').slice(0, 48),
+    state: (profile.state || 'Bihar').slice(0, 48),
+    avgScore: Math.max(0, Math.min(100, Math.round(profile.topperStats.avgScore || 0))),
+    streakDays: Math.max(1, Math.min(3650, Math.round(profile.topperStats.streakDays || 1))),
+    badgeUnlocked: true,
+    publicNotesConfig: profile.personalFirebaseConfig || null,
+    updatedAt: serverTimestamp(),
+  };
+  if (typeof notesCount === 'number') {
+    payload.notesCount = Math.max(0, Math.min(500, Math.round(notesCount)));
+  }
+  try {
+    await setDoc(doc(masterDb, 'topper_showcase', profile.uid), payload, { merge: true });
+  } catch (err) {
+    console.warn('Topper showcase sync skipped:', err);
+  }
+}
+
+export async function signOutMaster(): Promise<void> {
+  if (!masterAuth) return;
+  await signOut(masterAuth);
+}

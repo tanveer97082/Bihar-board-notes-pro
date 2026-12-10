@@ -21,5 +21,5 @@ dependencyResolutionManagement {
     }
 }
 
-rootProject.name = "BSEBNotesStudio"
+rootProject.name = "AbhyasOS"
 include(":app")

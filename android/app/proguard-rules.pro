@@ -17,7 +17,7 @@
 -keep class com.bseb.revisionnotes.MlKitOcrHelper { *; }
 -keep class com.bseb.revisionnotes.UrduOcrHelper { *; }
 -keep class com.bseb.revisionnotes.OfflineTtsManager { *; }
--keep class com.bseb.revisionnotes.SupabaseSyncManager { *; }
+-keep class com.bseb.revisionnotes.FirebaseCommunityStore { *; }
 -keep class com.bseb.revisionnotes.FloatingAiTutorService { *; }
 -keep class com.google.mediapipe.tasks.genai.** { *; }
 -keep class com.google.mediapipe.framework.** { *; }

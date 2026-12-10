@@ -18,10 +18,13 @@ enum class AppThemeMode(val prefValue: String) {
         fun fromPref(raw: String?): AppThemeMode {
             val clean = raw?.trim()?.lowercase().orEmpty()
             return when (clean) {
-                "navy" -> MIDNIGHT
-                "forest" -> AMOLED_DARK
-                "high-contrast" -> CYBER
-                else -> entries.firstOrNull { it.prefValue == clean } ?: LIGHT
+                "abhyas-dark", "amoled", "cyber", "forest", "dark", "high-contrast" -> AMOLED_DARK
+                "abhyas-light", "light" -> LIGHT
+                "navy", "midnight" -> MIDNIGHT
+                "editorial" -> EDITORIAL
+                "sepia" -> SEPIA
+                "system" -> SYSTEM
+                else -> AMOLED_DARK
             }
         }
     }
@@ -132,6 +135,9 @@ object AppPreferences {
     private const val KEY_FOCUS_SHIELD_ENABLED = "focus_shield_enabled"
     private const val KEY_BLOCK_INSTA_REELS = "focus_shield_block_insta_reels"
     private const val KEY_BLOCK_YT_SHORTS = "focus_shield_block_yt_shorts"
+    private const val KEY_BLOCK_YT_ENTERTAINMENT = "focus_shield_block_yt_entertainment"
+    private const val KEY_FOCUS_SHIELD_PIN_HASH = "focus_shield_pin_sha256"
+    private const val KEY_FOCUS_SHIELD_PIN_SALT = "focus_shield_pin_salt"
     private const val KEY_FOCUS_SHIELD_AUTO_TIMER = "focus_shield_auto_timer"
     private const val KEY_FOCUS_TIMER_ACTIVE = "focus_timer_running_now"
     private const val KEY_FOCUS_SHIELD_BLOCKED_COUNT = "focus_shield_blocked_count"
@@ -148,8 +154,7 @@ object AppPreferences {
     private const val KEY_CACHED_BROADCAST_NOTICE_JSON = "cached_broadcast_notice_v1"
     private const val KEY_OWNER_PIN_HASH = "master_owner_pin_sha256"
     private const val KEY_OWNER_PIN_SALT = "master_owner_pin_salt"
-    private const val KEY_SUPABASE_URL_OVERRIDE = "supabase_url_override"
-    private const val KEY_SUPABASE_ANON_KEY_OVERRIDE = "supabase_anon_key_override"
+    private const val KEY_PENDING_NATIVE_CRASH_JSON = "pending_native_crash_report_v1"
 
     val BIHAR_DISTRICTS: List<String> = listOf(
         "Patna", "Gaya", "Muzaffarpur", "Bhagalpur", "Darbhanga", "Purnia", "Begusarai",
@@ -446,7 +451,7 @@ object AppPreferences {
     }
 
     fun getThemeMode(context: Context): AppThemeMode {
-        return AppThemeMode.fromPref(prefs(context).getString(KEY_THEME_MODE, AppThemeMode.LIGHT.prefValue))
+        return AppThemeMode.fromPref(prefs(context).getString(KEY_THEME_MODE, "abhyas-dark"))
     }
 
     fun setThemeMode(context: Context, mode: AppThemeMode) {
@@ -469,8 +474,10 @@ object AppPreferences {
         return when (val m = getThemeMode(context)) {
             AppThemeMode.SYSTEM -> {
                 val nightFlags = context.resources.configuration.uiMode and Configuration.UI_MODE_NIGHT_MASK
-                if (nightFlags == Configuration.UI_MODE_NIGHT_YES) "amoled" else "light"
+                if (nightFlags == Configuration.UI_MODE_NIGHT_YES) "abhyas-dark" else "abhyas-light"
             }
+            AppThemeMode.AMOLED_DARK, AppThemeMode.CYBER -> "abhyas-dark"
+            AppThemeMode.LIGHT -> "abhyas-light"
             else -> m.prefValue
         }
     }
@@ -487,17 +494,16 @@ object AppPreferences {
     }
 
     /**
-     * Quick one-tap cycle across all 6 curated study themes:
-     * Editorial Paper -> Studio Light -> Warm Sepia -> Midnight Slate -> Pitch-Black AMOLED -> Cyber High-Contrast.
+     * Quick one-tap cycle across AbhyasOS themes:
+     * AbhyasOS Dark -> AbhyasOS Light -> Editorial Paper -> Warm Sepia -> Midnight Slate.
      */
     fun cycleStudyReadingTheme(context: Context): AppThemeMode {
         val next = when (getResolvedThemeKey(context)) {
-            "editorial" -> AppThemeMode.LIGHT
-            "light" -> AppThemeMode.SEPIA
+            "abhyas-dark", "amoled", "cyber" -> AppThemeMode.LIGHT
+            "abhyas-light", "light" -> AppThemeMode.EDITORIAL
+            "editorial" -> AppThemeMode.SEPIA
             "sepia" -> AppThemeMode.MIDNIGHT
-            "midnight", "navy" -> AppThemeMode.AMOLED_DARK
-            "amoled", "forest" -> AppThemeMode.CYBER
-            else -> AppThemeMode.EDITORIAL
+            else -> AppThemeMode.AMOLED_DARK
         }
         setThemeMode(context, next)
         return next
@@ -1030,6 +1036,56 @@ object AppPreferences {
         prefs(context).edit().putBoolean(KEY_BLOCK_YT_SHORTS, enabled).apply()
     }
 
+    fun isBlockYtEntertainmentEnabled(context: Context): Boolean {
+        return prefs(context).getBoolean(KEY_BLOCK_YT_ENTERTAINMENT, true)
+    }
+
+    fun setBlockYtEntertainmentEnabled(context: Context, enabled: Boolean) {
+        prefs(context).edit().putBoolean(KEY_BLOCK_YT_ENTERTAINMENT, enabled).apply()
+    }
+
+    private fun hashPinWithSalt(pin: String, salt: String): String {
+        val md = java.security.MessageDigest.getInstance("SHA-256")
+        val bytes = md.digest("$salt:$pin:bseb_focus_shield_v1".toByteArray(Charsets.UTF_8))
+        return bytes.joinToString("") { "%02x".format(it) }
+    }
+
+    fun hasFocusShieldPin(context: Context): Boolean {
+        return !prefs(context).getString(KEY_FOCUS_SHIELD_PIN_HASH, null).isNullOrBlank()
+    }
+
+    fun setFocusShieldPin(context: Context, rawPin: String?): Boolean {
+        val clean = rawPin?.trim().orEmpty()
+        if (clean.length !in 4..12) return false
+        val rng = java.security.SecureRandom()
+        val saltBytes = ByteArray(16)
+        rng.nextBytes(saltBytes)
+        val saltHex = saltBytes.joinToString("") { "%02x".format(it) }
+        val hashHex = hashPinWithSalt(clean, saltHex)
+        prefs(context).edit()
+            .putString(KEY_FOCUS_SHIELD_PIN_SALT, saltHex)
+            .putString(KEY_FOCUS_SHIELD_PIN_HASH, hashHex)
+            .apply()
+        return true
+    }
+
+    fun verifyFocusShieldPin(context: Context, candidatePin: String?): Boolean {
+        val clean = candidatePin?.trim().orEmpty()
+        if (clean.isEmpty()) return false
+        val sp = prefs(context)
+        val savedHash = sp.getString(KEY_FOCUS_SHIELD_PIN_HASH, null).orEmpty()
+        val savedSalt = sp.getString(KEY_FOCUS_SHIELD_PIN_SALT, null).orEmpty()
+        if (savedHash.isBlank() || savedSalt.isBlank()) {
+            // If user hasn't configured a custom PIN yet, allow default study key "2027"
+            return clean == "2027"
+        }
+        val computed = hashPinWithSalt(clean, savedSalt)
+        return java.security.MessageDigest.isEqual(
+            computed.toByteArray(Charsets.UTF_8),
+            savedHash.toByteArray(Charsets.UTF_8)
+        )
+    }
+
     fun isFocusShieldAutoTimerEnabled(context: Context): Boolean {
         return prefs(context).getBoolean(KEY_FOCUS_SHIELD_AUTO_TIMER, true)
     }
@@ -1071,6 +1127,8 @@ object AppPreferences {
             put("effectiveActive", isFocusShieldEffectivelyActive(context))
             put("blockInstaReels", isBlockInstaReelsEnabled(context))
             put("blockYtShorts", isBlockYtShortsEnabled(context))
+            put("blockYtEntertainment", isBlockYtEntertainmentEnabled(context))
+            put("hasPin", hasFocusShieldPin(context))
             put("autoDuringFocusTimer", autoTimer)
             put("autoTimer", autoTimer)
             put("focusTimerActive", isFocusTimerActive(context))
@@ -1197,19 +1255,19 @@ object AppPreferences {
             .apply()
     }
 
-    fun getSupabaseUrlOverride(context: Context): String {
-        return prefs(context).getString(KEY_SUPABASE_URL_OVERRIDE, "")?.trim().orEmpty()
+    fun getPendingNativeCrashJson(context: Context): String {
+        return prefs(context).getString(KEY_PENDING_NATIVE_CRASH_JSON, "")?.trim().orEmpty()
     }
 
-    fun setSupabaseUrlOverride(context: Context, url: String) {
-        prefs(context).edit().putString(KEY_SUPABASE_URL_OVERRIDE, url.trim()).apply()
+    fun savePendingNativeCrashJson(context: Context, json: String) {
+        prefs(context).edit()
+            .putString(KEY_PENDING_NATIVE_CRASH_JSON, json.take(12000))
+            .commit()
     }
 
-    fun getSupabaseAnonKeyOverride(context: Context): String {
-        return prefs(context).getString(KEY_SUPABASE_ANON_KEY_OVERRIDE, "")?.trim().orEmpty()
-    }
-
-    fun setSupabaseAnonKeyOverride(context: Context, key: String) {
-        prefs(context).edit().putString(KEY_SUPABASE_ANON_KEY_OVERRIDE, key.trim()).apply()
+    fun clearPendingNativeCrashJson(context: Context) {
+        prefs(context).edit()
+            .remove(KEY_PENDING_NATIVE_CRASH_JSON)
+            .apply()
     }
 }

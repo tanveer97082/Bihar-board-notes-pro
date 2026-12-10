@@ -206,6 +206,8 @@ function syncOrCheckOtaManifest() {
   }
 
   const manifest = {
+    appName: 'AbhyasOS',
+    tagline: 'Science & Entrance Operating System',
     bundleVersion: nextVersion,
     generatedAt: new Date().toISOString().replace(/\.\d{3}Z$/, 'Z'),
     repo: 'tanveer97082/Bihar-board-notes-pro',

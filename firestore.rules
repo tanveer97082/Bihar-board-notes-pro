@@ -1,0 +1,398 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // Pillar 1 / Phase 4 Global Safety Net: default deny everything
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    // ==================== GLOBAL HARDENED PRIMITIVES ====================
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isVerified() {
+      return isSignedIn() && request.auth.token.email_verified == true;
+    }
+
+    function isOwner(uid) {
+      return isSignedIn() && request.auth.uid == uid;
+    }
+
+    function isValidId(id) {
+      return id is string && id.size() >= 1 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    // Bootstrapped Owner Admin Email (matches VITE_ADMIN_EMAIL) — verified email required
+    function isBootstrapAdmin() {
+      return isVerified() &&
+        request.auth.token.email is string &&
+        request.auth.token.email.lower() == 'tanveer25022@gmail.com';
+    }
+
+    function callerUserExists() {
+      return isSignedIn() &&
+        exists(/databases/$(database)/documents/users/$(request.auth.uid));
+    }
+
+    function callerUserDoc() {
+      return get(/databases/$(database)/documents/users/$(request.auth.uid)).data;
+    }
+
+    function isAdmin() {
+      return isBootstrapAdmin() ||
+        (isVerified() && callerUserExists() && callerUserDoc().role == 'admin');
+    }
+
+    function isMentorUser() {
+      return isVerified() && callerUserExists() && callerUserDoc().role == 'mentor';
+    }
+
+    function isTopperOrAdminUser() {
+      return isAdmin() ||
+        (isVerified() && callerUserExists() && callerUserDoc().role == 'topper');
+    }
+
+    function callerDistrict() {
+      return callerUserDoc().district;
+    }
+
+    function callerRole() {
+      return callerUserDoc().role;
+    }
+
+    // ==================== VALIDATION BLUEPRINTS ====================
+    function isValidRole(role) {
+      return role is string && role in ['admin', 'mentor', 'topper', 'student'];
+    }
+
+    function isValidStorageMode(mode) {
+      return mode is string && mode in ['personal_firebase', 'local_fallback'];
+    }
+
+    function isValidPersonalConfig(cfg) {
+      return cfg == null || (
+        cfg is map &&
+        cfg.keys().hasAll(['apiKey', 'authDomain', 'projectId', 'appId']) &&
+        cfg.keys().hasOnly(['apiKey', 'authDomain', 'projectId', 'storageBucket', 'messagingSenderId', 'appId']) &&
+        cfg.apiKey is string && cfg.apiKey.size() >= 16 && cfg.apiKey.size() <= 128 &&
+        cfg.authDomain is string && cfg.authDomain.size() >= 6 && cfg.authDomain.size() <= 140 &&
+        cfg.projectId is string && cfg.projectId.size() >= 5 && cfg.projectId.size() <= 64 &&
+        cfg.appId is string && cfg.appId.size() >= 10 && cfg.appId.size() <= 140 &&
+        (!('storageBucket' in cfg) || (cfg.storageBucket is string && cfg.storageBucket.size() <= 140)) &&
+        (!('messagingSenderId' in cfg) || (cfg.messagingSenderId is string && cfg.messagingSenderId.size() <= 48))
+      );
+    }
+
+    function isValidTopperStats(stats) {
+      return stats is map &&
+        stats.keys().hasAll(['avgScore', 'streakDays', 'badgeUnlocked']) &&
+        stats.keys().hasOnly(['avgScore', 'streakDays', 'badgeUnlocked']) &&
+        stats.avgScore is number && stats.avgScore >= 0 && stats.avgScore <= 100 &&
+        stats.streakDays is number && stats.streakDays >= 0 && stats.streakDays <= 3650 &&
+        stats.badgeUnlocked is bool;
+    }
+
+    function isValidUserDirectory(data) {
+      return data.keys().hasAll(['uid', 'email', 'name', 'role', 'storageMode', 'topperStats', 'createdAt', 'updatedAt']) &&
+        data.keys().hasOnly([
+          'uid', 'email', 'name', 'district', 'state', 'role',
+          'personalFirebaseConfig', 'storageMode', 'topperStats', 'createdAt', 'updatedAt'
+        ]) &&
+        isValidId(data.uid) &&
+        data.email is string && data.email.size() >= 3 && data.email.size() <= 140 &&
+        data.name is string && data.name.size() >= 1 && data.name.size() <= 64 &&
+        (!('district' in data) || (data.district is string && data.district.size() <= 48)) &&
+        (!('state' in data) || (data.state is string && data.state.size() <= 48)) &&
+        isValidRole(data.role) &&
+        isValidStorageMode(data.storageMode) &&
+        (!('personalFirebaseConfig' in data) || isValidPersonalConfig(data.personalFirebaseConfig)) &&
+        isValidTopperStats(data.topperStats) &&
+        data.createdAt is timestamp &&
+        data.updatedAt is timestamp;
+    }
+
+    function isValidTopperShowcase(data) {
+      return data.keys().hasAll(['uid', 'name', 'district', 'state', 'avgScore', 'streakDays', 'badgeUnlocked', 'updatedAt']) &&
+        data.keys().hasOnly([
+          'uid', 'name', 'district', 'state', 'avgScore', 'streakDays',
+          'badgeUnlocked', 'notesCount', 'publicNotesConfig', 'updatedAt'
+        ]) &&
+        isValidId(data.uid) &&
+        data.name is string && data.name.size() >= 1 && data.name.size() <= 64 &&
+        data.district is string && data.district.size() <= 48 &&
+        data.state is string && data.state.size() <= 48 &&
+        data.avgScore is number && data.avgScore >= 0 && data.avgScore <= 100 &&
+        data.streakDays is number && data.streakDays >= 0 && data.streakDays <= 3650 &&
+        data.badgeUnlocked is bool &&
+        (!('notesCount' in data) || (data.notesCount is number && data.notesCount >= 0 && data.notesCount <= 500)) &&
+        (!('publicNotesConfig' in data) || isValidPersonalConfig(data.publicNotesConfig)) &&
+        data.updatedAt is timestamp;
+    }
+
+    function isValidDistrictRoster(data) {
+      return data.keys().hasAll(['uid', 'name', 'district', 'state', 'role', 'avgScore', 'streakDays', 'completedChapters', 'testsCount', 'storageMode', 'updatedAt']) &&
+        data.keys().hasOnly([
+          'uid', 'name', 'district', 'state', 'role', 'avgScore',
+          'streakDays', 'completedChapters', 'testsCount', 'storageMode', 'updatedAt'
+        ]) &&
+        isValidId(data.uid) &&
+        data.name is string && data.name.size() >= 1 && data.name.size() <= 64 &&
+        data.district is string && data.district.size() <= 48 &&
+        data.state is string && data.state.size() <= 48 &&
+        isValidRole(data.role) &&
+        data.avgScore is number && data.avgScore >= 0 && data.avgScore <= 100 &&
+        data.streakDays is number && data.streakDays >= 0 && data.streakDays <= 3650 &&
+        data.completedChapters is number && data.completedChapters >= 0 && data.completedChapters <= 500 &&
+        data.testsCount is number && data.testsCount >= 0 && data.testsCount <= 5000 &&
+        isValidStorageMode(data.storageMode) &&
+        data.updatedAt is timestamp;
+    }
+
+    function isValidCommunityConfig(data) {
+      return data.keys().hasAll(['is_active', 'updatedAt']) &&
+        data.keys().hasOnly([
+          'id', 'title', 'message', 'subject_id', 'pattern', 'chapters_csv',
+          'duration_minutes', 'starts_at', 'ends_at', 'is_active', 'updated_at', 'updatedAt'
+        ]) &&
+        data.is_active is bool &&
+        data.updatedAt is timestamp &&
+        (!('id' in data) || (data.id is string && data.id.size() <= 64)) &&
+        (!('title' in data) || (data.title is string && data.title.size() <= 140)) &&
+        (!('message' in data) || (data.message is string && data.message.size() <= 500)) &&
+        (!('subject_id' in data) || (data.subject_id is string && data.subject_id.size() <= 32)) &&
+        (!('pattern' in data) || (data.pattern is string && data.pattern.size() <= 32)) &&
+        (!('chapters_csv' in data) || (data.chapters_csv is string && data.chapters_csv.size() <= 120)) &&
+        (!('duration_minutes' in data) || (data.duration_minutes is number && data.duration_minutes >= 1 && data.duration_minutes <= 300)) &&
+        (!('starts_at' in data) || (data.starts_at is string && data.starts_at.size() <= 64)) &&
+        (!('ends_at' in data) || (data.ends_at is string && data.ends_at.size() <= 64)) &&
+        (!('updated_at' in data) || (data.updated_at is string && data.updated_at.size() <= 64));
+    }
+
+    function isValidCrashReport(data) {
+      return data.keys().hasAll([
+          'id', 'uid', 'userEmail', 'userName', 'message', 'stackTrace', 'userNote',
+          'screen', 'appVersion', 'deviceInfo', 'platform', 'source', 'status',
+          'createdAt', 'updatedAt'
+        ]) &&
+        data.keys().hasOnly([
+          'id', 'uid', 'userEmail', 'userName', 'message', 'stackTrace', 'userNote',
+          'screen', 'appVersion', 'deviceInfo', 'platform', 'source', 'status',
+          'createdAt', 'updatedAt'
+        ]) &&
+        isValidId(data.id) &&
+        isValidId(data.uid) &&
+        data.userEmail is string && data.userEmail.size() <= 140 &&
+        data.userName is string && data.userName.size() >= 1 && data.userName.size() <= 64 &&
+        data.message is string && data.message.size() >= 1 && data.message.size() <= 400 &&
+        data.stackTrace is string && data.stackTrace.size() <= 5000 &&
+        data.userNote is string && data.userNote.size() <= 600 &&
+        data.screen is string && data.screen.size() <= 96 &&
+        data.appVersion is string && data.appVersion.size() <= 48 &&
+        data.deviceInfo is string && data.deviceInfo.size() <= 280 &&
+        data.platform is string && data.platform in ['android_webview', 'web_mobile', 'web_desktop'] &&
+        data.source is string && data.source in ['js_error', 'promise_rejection', 'android_native', 'manual'] &&
+        data.status is string && data.status in ['open', 'resolved'] &&
+        data.createdAt is timestamp &&
+        data.updatedAt is timestamp;
+    }
+
+    // ==================== 1. MASTER USER DIRECTORY (PII ISOLATED) ====================
+    match /users/{uid} {
+      allow get: if isVerified() && isValidId(uid) && (isOwner(uid) || isAdmin());
+      allow list: if isVerified() && isAdmin();
+
+      allow create: if isVerified() &&
+        isValidId(uid) &&
+        isOwner(uid) &&
+        isValidUserDirectory(incoming()) &&
+        incoming().uid == request.auth.uid &&
+        incoming().email.lower() == request.auth.token.email.lower() &&
+        incoming().createdAt == request.time &&
+        incoming().updatedAt == request.time &&
+        (
+          (isBootstrapAdmin() && incoming().role == 'admin') ||
+          (!isBootstrapAdmin() && incoming().role == 'student')
+        );
+
+      allow update: if isVerified() &&
+        isValidId(uid) &&
+        isValidUserDirectory(incoming()) &&
+        incoming().uid == existing().uid &&
+        incoming().email == existing().email &&
+        incoming().createdAt == existing().createdAt &&
+        incoming().updatedAt == request.time &&
+        (
+          // Tier 1: Master Admin promotes/demotes role or milestone badge
+          (
+            isAdmin() &&
+            incoming().diff(existing()).affectedKeys().hasOnly(['role', 'topperStats', 'updatedAt'])
+          ) ||
+          // Tier 2: Owner updates profile, personal BYOB vault config, or milestone summary (role strictly immutable)
+          (
+            isOwner(uid) &&
+            incoming().role == existing().role &&
+            incoming().diff(existing()).affectedKeys().hasOnly([
+              'name', 'district', 'state', 'personalFirebaseConfig', 'storageMode', 'topperStats', 'updatedAt'
+            ])
+          ) ||
+          // Bootstrap Owner self-sync to admin role if previously created as student
+          (
+            isOwner(uid) &&
+            isBootstrapAdmin() &&
+            incoming().role == 'admin' &&
+            incoming().diff(existing()).affectedKeys().hasOnly(['role', 'updatedAt'])
+          )
+        );
+
+      allow delete: if false;
+    }
+
+    // ==================== 2. ZERO-PII TOPPER SHOWCASE ====================
+    match /topper_showcase/{uid} {
+      allow get: if isVerified() && isValidId(uid);
+      allow list: if isVerified() && resource.data.badgeUnlocked == true;
+
+      allow create: if isVerified() &&
+        isValidId(uid) &&
+        isValidTopperShowcase(incoming()) &&
+        incoming().uid == uid &&
+        incoming().updatedAt == request.time &&
+        (isAdmin() || (isOwner(uid) && isTopperOrAdminUser()));
+
+      allow update: if isVerified() &&
+        isValidId(uid) &&
+        isValidTopperShowcase(incoming()) &&
+        incoming().uid == existing().uid &&
+        incoming().updatedAt == request.time &&
+        (
+          isAdmin() ||
+          (
+            isOwner(uid) &&
+            isTopperOrAdminUser() &&
+            incoming().diff(existing()).affectedKeys().hasOnly([
+              'name', 'district', 'state', 'avgScore', 'streakDays', 'badgeUnlocked', 'notesCount', 'publicNotesConfig', 'updatedAt'
+            ])
+          )
+        );
+
+      allow delete: if isVerified() && isValidId(uid) && isAdmin();
+    }
+
+    // ==================== 3. ZERO-PII MENTOR DISTRICT ROSTER ====================
+    match /district_roster/{uid} {
+      allow get: if isVerified() &&
+        isValidId(uid) &&
+        (
+          isOwner(uid) ||
+          isAdmin() ||
+          (isMentorUser() && existing().district == callerDistrict())
+        );
+
+      allow list: if isVerified() &&
+        (
+          isAdmin() ||
+          (isMentorUser() && resource.data.district == callerDistrict())
+        );
+
+      allow create: if isVerified() &&
+        isValidId(uid) &&
+        isValidDistrictRoster(incoming()) &&
+        incoming().uid == uid &&
+        incoming().updatedAt == request.time &&
+        (
+          isAdmin() ||
+          (isOwner(uid) && incoming().role == callerRole())
+        );
+
+      allow update: if isVerified() &&
+        isValidId(uid) &&
+        isValidDistrictRoster(incoming()) &&
+        incoming().uid == existing().uid &&
+        incoming().updatedAt == request.time &&
+        (
+          (
+            isAdmin() &&
+            incoming().diff(existing()).affectedKeys().hasOnly([
+              'name', 'district', 'state', 'role', 'avgScore', 'streakDays',
+              'completedChapters', 'testsCount', 'storageMode', 'updatedAt'
+            ])
+          ) ||
+          (
+            isOwner(uid) &&
+            incoming().role == existing().role &&
+            incoming().diff(existing()).affectedKeys().hasOnly([
+              'name', 'district', 'state', 'avgScore', 'streakDays',
+              'completedChapters', 'testsCount', 'storageMode', 'updatedAt'
+            ])
+          )
+        );
+
+      allow delete: if isVerified() && isValidId(uid) && isAdmin();
+    }
+
+    // ==================== 4. COMMUNITY LIVE EVENTS & BROADCASTS ====================
+    match /community_config/{configId} {
+      allow get: if isVerified() &&
+        isValidId(configId) &&
+        configId in ['active_live_event', 'broadcast_notice'];
+
+      allow list: if false;
+
+      allow create: if isVerified() &&
+        isValidId(configId) &&
+        configId in ['active_live_event', 'broadcast_notice'] &&
+        isAdmin() &&
+        isValidCommunityConfig(incoming()) &&
+        incoming().updatedAt == request.time;
+
+      allow update: if isVerified() &&
+        isValidId(configId) &&
+        configId in ['active_live_event', 'broadcast_notice'] &&
+        isAdmin() &&
+        isValidCommunityConfig(incoming()) &&
+        incoming().updatedAt == request.time;
+
+      allow delete: if isVerified() &&
+        isValidId(configId) &&
+        isAdmin();
+    }
+
+    // ==================== 5. USER CRASH & GLITCH REPORTS (ADMIN TRIAGE ONLY) ====================
+    match /crash_reports/{reportId} {
+      allow get: if isVerified() && isValidId(reportId) && isAdmin();
+      allow list: if isVerified() && isAdmin();
+
+      allow create: if isVerified() &&
+        isValidId(reportId) &&
+        isValidCrashReport(incoming()) &&
+        incoming().id == reportId &&
+        incoming().uid == request.auth.uid &&
+        incoming().status == 'open' &&
+        incoming().createdAt == request.time &&
+        incoming().updatedAt == request.time;
+
+      allow update: if isVerified() &&
+        isValidId(reportId) &&
+        isAdmin() &&
+        isValidCrashReport(incoming()) &&
+        incoming().id == existing().id &&
+        incoming().uid == existing().uid &&
+        incoming().createdAt == existing().createdAt &&
+        incoming().updatedAt == request.time &&
+        incoming().diff(existing()).affectedKeys().hasOnly(['status', 'updatedAt']);
+
+      allow delete: if isVerified() &&
+        isValidId(reportId) &&
+        isAdmin();
+    }
+  }
+}

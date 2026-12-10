@@ -12,8 +12,12 @@ android/.idea/
 *.keystore
 release-apks/
 
-# Preview runner build outputs
+# Preview runner build outputs & local secrets
 node_modules/
 dist/
 .DS_Store
 *.log
+.env
+.env.local
+.env.*.local
+

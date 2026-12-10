@@ -1,6 +1,8 @@
 {
-  "bundleVersion": "2026.12.07-66",
-  "generatedAt": "2026-12-10T12:05:54Z",
+  "appName": "AbhyasOS",
+  "tagline": "Science & Entrance Operating System",
+  "bundleVersion": "2026.12.07-72",
+  "generatedAt": "2026-12-10T14:54:02Z",
   "repo": "tanveer97082/Bihar-board-notes-pro",
   "branch": "main",
   "fileCount": 99,
@@ -8,8 +10,8 @@
     {
       "path": "exam_portal.html",
       "sourcePath": "android/app/src/main/assets/exam_portal.html",
-      "sha256": "6fcb62f42c5a9dc34b31cd93f18cb4fe224b9317af14bd049f151bfb985c82ae",
-      "size": 1174500
+      "sha256": "fd7512098b06c3723c1d85989adb23e394fcf435e44887f314235536e3f60062",
+      "size": 1200252
     },
     {
       "path": "notes_data/biology/ch01.json",

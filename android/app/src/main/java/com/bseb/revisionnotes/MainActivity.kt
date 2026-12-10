@@ -18,11 +18,14 @@ import android.content.res.Configuration
 import android.graphics.Bitmap
 import android.graphics.Canvas
 import android.graphics.Color
+import android.graphics.ColorMatrix
+import android.graphics.ColorMatrixColorFilter
 import android.graphics.Paint
 import android.graphics.RectF
 import android.graphics.Typeface
 import android.graphics.drawable.ColorDrawable
 import android.graphics.drawable.GradientDrawable
+import android.graphics.pdf.PdfRenderer
 import android.app.ActivityManager
 import android.appwidget.AppWidgetManager
 import android.content.ComponentName
@@ -34,12 +37,14 @@ import android.net.Uri
 import android.os.Build
 import android.os.Bundle
 import android.os.Environment
+import android.os.ParcelFileDescriptor
 import android.provider.MediaStore
 import android.provider.Settings
 import android.speech.RecognitionListener
 import android.speech.RecognizerIntent
 import android.speech.SpeechRecognizer
 import android.text.Editable
+import android.text.InputType
 import android.text.TextWatcher
 import android.util.Base64
 import android.util.Log
@@ -63,6 +68,7 @@ import android.widget.CompoundButton
 import android.widget.EditText
 import android.widget.FrameLayout
 import android.widget.HorizontalScrollView
+import android.widget.ImageView
 import android.widget.LinearLayout
 import android.widget.ProgressBar
 import android.widget.ScrollView
@@ -169,6 +175,11 @@ class MainActivity : AppCompatActivity() {
     private var cachedCompletedTestsCount: Int = 0
     private var liveExamStatusBarOverride: Int? = null
     private var liveExamLightBarsOverride: Boolean? = null
+    private val activePdfLock = Any()
+    private var activePdfDescriptor: ParcelFileDescriptor? = null
+    private var activePdfRenderer: PdfRenderer? = null
+    private var activePdfEbookId: String? = null
+    private var activeInAppPdfDialog: Dialog? = null
 
     private fun isLightColorInt(color: Int): Boolean {
         val lum = (0.299 * Color.red(color) + 0.587 * Color.green(color) + 0.114 * Color.blue(color)) / 255.0
@@ -193,77 +204,61 @@ class MainActivity : AppCompatActivity() {
         val dark = AppPreferences.isDarkThemeActive(this)
         val customAccent = resolveCustomAccentOrNull()
         val topBarBg = when (themeKey) {
-            "cyber", "high-contrast" -> Color.parseColor("#050505")
-            "amoled", "forest" -> Color.BLACK
+            "abhyas-dark", "amoled", "cyber", "forest", "high-contrast" -> Color.parseColor("#09090B")
             "midnight", "navy" -> Color.parseColor("#0B1120")
             "sepia" -> customAccent ?: Color.parseColor("#F4ECD8")
             "editorial" -> customAccent ?: Color.parseColor("#FAF8F5")
             else -> customAccent ?: Color.parseColor("#FFFFFF")
         }
         val surfaceBg = when (themeKey) {
-            "cyber", "high-contrast" -> Color.parseColor("#050505")
-            "amoled", "forest" -> Color.BLACK
+            "abhyas-dark", "amoled", "cyber", "forest", "high-contrast" -> Color.parseColor("#09090B")
             "midnight", "navy" -> Color.parseColor("#0B1120")
             "sepia" -> Color.parseColor("#F4ECD8")
             "editorial" -> Color.parseColor("#FAF8F5")
-            else -> Color.parseColor("#FFFFFF")
+            else -> Color.parseColor("#F8FAFC")
         }
         val panelBg = when (themeKey) {
-            "cyber", "high-contrast" -> Color.parseColor("#0B0B0F")
-            "amoled", "forest" -> Color.parseColor("#0C0C0E")
+            "abhyas-dark", "amoled", "cyber", "forest", "high-contrast" -> Color.parseColor("#111318")
             "midnight", "navy" -> Color.parseColor("#131C31")
             "sepia" -> Color.parseColor("#FBF6EA")
             "editorial" -> Color.parseColor("#FFFFFF")
-            else -> Color.parseColor("#F8FAFC")
+            else -> Color.parseColor("#FFFFFF")
         }
         val inputBg = when (themeKey) {
-            "cyber", "high-contrast" -> Color.parseColor("#141419")
-            "amoled", "forest" -> Color.parseColor("#14161A")
+            "abhyas-dark", "amoled", "cyber", "forest", "high-contrast" -> Color.parseColor("#181B22")
             "midnight", "navy" -> Color.parseColor("#1B2742")
             "sepia" -> Color.parseColor("#EBE0C7")
             "editorial" -> Color.parseColor("#F3EFE8")
             else -> Color.parseColor("#F1F5F9")
         }
         val borderColor = when (themeKey) {
-            "cyber", "high-contrast" -> Color.parseColor("#FACC15")
-            "amoled", "forest" -> Color.parseColor("#1F1F23")
+            "abhyas-dark", "amoled", "cyber", "forest", "high-contrast" -> Color.parseColor("#1E2430")
             "midnight", "navy" -> Color.parseColor("#1E293B")
             "sepia" -> Color.parseColor("#DFD1B4")
             "editorial" -> Color.parseColor("#E7E5E4")
             else -> Color.parseColor("#E2E8F0")
         }
         val primaryInk = when (themeKey) {
-            "amoled", "forest", "cyber", "high-contrast" -> Color.WHITE
-            "midnight", "navy" -> Color.parseColor("#F8FAFC")
+            "abhyas-dark", "amoled", "cyber", "forest", "high-contrast", "midnight", "navy" -> Color.parseColor("#F8FAFC")
             "sepia" -> Color.parseColor("#3B2F2F")
             "editorial" -> Color.parseColor("#1C1917")
             else -> Color.parseColor("#0F172A")
         }
         val secondaryInk = when (themeKey) {
-            "cyber", "high-contrast" -> Color.parseColor("#E5E7EB")
-            "amoled", "forest" -> Color.parseColor("#A1A1AA")
-            "midnight", "navy" -> Color.parseColor("#94A3B8")
+            "abhyas-dark", "amoled", "cyber", "forest", "high-contrast", "midnight", "navy" -> Color.parseColor("#94A3B8")
             "sepia" -> Color.parseColor("#6B5748")
             "editorial" -> Color.parseColor("#57534E")
             else -> Color.parseColor("#475569")
         }
         val defaultAccent = when (themeKey) {
-            "cyber", "high-contrast" -> Color.parseColor("#FACC15")
-            "amoled", "forest" -> Color.parseColor("#10B981")
-            "midnight", "navy" -> Color.parseColor("#38BDF8")
-            "sepia" -> Color.parseColor("#B45309")
-            "editorial" -> Color.parseColor("#0F4C5C")
+            "abhyas-dark", "amoled", "cyber", "forest", "high-contrast" -> Color.parseColor("#2563EB")
+            "midnight", "navy" -> Color.parseColor("#3B82F6")
+            "sepia" -> Color.parseColor("#1D4ED8")
+            "editorial" -> Color.parseColor("#2563EB")
             else -> Color.parseColor("#2563EB")
         }
         val accentColor = customAccent ?: defaultAccent
-        val brandSolid = customAccent ?: when (themeKey) {
-            "cyber", "high-contrast" -> Color.parseColor("#DC2626")
-            "amoled", "forest" -> Color.parseColor("#059669")
-            "midnight", "navy" -> Color.parseColor("#2563EB")
-            "sepia" -> Color.parseColor("#B45309")
-            "editorial" -> Color.parseColor("#0F4C5C")
-            else -> Color.parseColor("#2563EB")
-        }
+        val brandSolid = customAccent ?: Color.parseColor("#2563EB")
         return NativeThemePalette(topBarBg, surfaceBg, panelBg, inputBg, borderColor, primaryInk, secondaryInk, accentColor, brandSolid, dark)
     }
 
@@ -460,7 +455,7 @@ class MainActivity : AppCompatActivity() {
                     is ApkInstallResult.NeedsUnknownSourcesPermission -> {
                         Toast.makeText(
                             this,
-                            "Please allow 'Install unknown apps' for BSEB Topper Studio to finish updating.",
+                            "Please allow 'Install unknown apps' for BSEB Saarthi to finish updating.",
                             Toast.LENGTH_LONG
                         ).show()
                     }
@@ -541,8 +536,7 @@ class MainActivity : AppCompatActivity() {
                 refreshUpdateReadyBanner()
                 runUnifiedStartupUpdateCheck()
                 lifecycleScope.launch(Dispatchers.IO) {
-                    SupabaseSyncManager.flushPendingQueue(this@MainActivity)
-                    val stateJson = SupabaseSyncManager.fetchLiveCommunityState(this@MainActivity).toString()
+                    val stateJson = FirebaseCommunityStore.fetchLiveCommunityState(this@MainActivity).toString()
                     broadcastJsEvent(
                         "if (window.onNativeCommunityStateResult) window.onNativeCommunityStateResult('startup', ${JSONObject.quote(stateJson)});"
                     )
@@ -586,6 +580,9 @@ class MainActivity : AppCompatActivity() {
         }
         stopNativeVoiceDictation(notifyJs = false)
         exitNativeExamLockMode()
+        closeActivePdfRendererSession()
+        runCatching { activeInAppPdfDialog?.dismiss() }
+        activeInAppPdfDialog = null
         OfflineTtsManager.stop()
         tempPrintWebView = null
         super.onDestroy()
@@ -688,8 +685,7 @@ class MainActivity : AppCompatActivity() {
                 binding.dashboardWebView.evaluateJavascript("if (window.refreshDashboard) window.refreshDashboard();", null)
             }
             lifecycleScope.launch(Dispatchers.IO) {
-                SupabaseSyncManager.flushPendingQueue(this@MainActivity)
-                val commJson = SupabaseSyncManager.fetchLiveCommunityState(this@MainActivity).toString()
+                val commJson = FirebaseCommunityStore.fetchLiveCommunityState(this@MainActivity).toString()
                 broadcastJsEvent(
                     "if (window.onNativeCommunityStateResult) window.onNativeCommunityStateResult('resume_sync', ${JSONObject.quote(commJson)});"
                 )
@@ -768,9 +764,8 @@ class MainActivity : AppCompatActivity() {
         binding.btnQuickThemeToggle.text = when (themeKey) {
             "editorial" -> "📜"
             "sepia" -> "📖"
-            "cyber", "high-contrast" -> "⚡"
             "midnight", "navy" -> "🌑"
-            "amoled", "forest" -> "🖤"
+            "abhyas-dark", "amoled", "cyber", "forest", "high-contrast" -> "✦"
             else -> "☀️"
         }
 
@@ -907,6 +902,19 @@ class MainActivity : AppCompatActivity() {
         )
         binding.bottomNav.itemIconTintList = navIconColors
         binding.bottomNav.itemTextColor = navIconColors
+
+        // Instant system bars synchronization across all 6 themes (no Activity recreate flicker)
+        if (liveExamStatusBarOverride == null) {
+            @Suppress("DEPRECATION")
+            run {
+                window.statusBarColor = topBarBg
+                window.navigationBarColor = panelBg
+            }
+            WindowInsetsControllerCompat(window, binding.rootContainer).apply {
+                isAppearanceLightStatusBars = isLightTopBar
+                isAppearanceLightNavigationBars = isLightColorInt(panelBg)
+            }
+        }
 
         val portalZoom = (AppPreferences.getUiScale(this) * 100f).toInt().coerceIn(85, 130)
         listOf(binding.dashboardWebView, binding.revisionWebView, binding.testsWebView).forEach { wv ->
@@ -1305,9 +1313,8 @@ class MainActivity : AppCompatActivity() {
                 AppThemeMode.EDITORIAL -> if (isEn) "📜 Editorial Paper" else "📜 एडिटोरियल पेपर थीम"
                 AppThemeMode.SEPIA -> if (isEn) "📖 Warm Sepia" else "📖 वॉर्म सेपिया थीम"
                 AppThemeMode.MIDNIGHT -> if (isEn) "🌑 Midnight Slate" else "🌑 मिडनाइट स्लेट थीम"
-                AppThemeMode.AMOLED_DARK -> if (isEn) "🖤 Pitch-Black AMOLED" else "🖤 पिच-ब्लैक AMOLED"
-                AppThemeMode.CYBER -> if (isEn) "⚡ Cyber High-Contrast" else "⚡ साइबर हाई-कंट्रास्ट"
-                else -> if (isEn) "☀️ Studio Light" else "☀️ स्टूडियो लाइट थीम"
+                AppThemeMode.AMOLED_DARK, AppThemeMode.CYBER -> if (isEn) "✦ AbhyasOS Obsidian Dark" else "✦ AbhyasOS ऑब्सीडियन डार्क"
+                else -> if (isEn) "☀️ AbhyasOS Studio Light" else "☀️ AbhyasOS स्टूडियो लाइट"
             }
             Toast.makeText(this, msg, Toast.LENGTH_SHORT).show()
         }
@@ -2863,7 +2870,7 @@ class MainActivity : AppCompatActivity() {
             put("deviceUuid", AppPreferences.getOrCreateDeviceUuid(this@MainActivity))
             put("studentName", AppPreferences.getStudentName(this@MainActivity))
             put("studentDistrict", AppPreferences.getStudentDistrict(this@MainActivity))
-            put("supabaseConfigured", SupabaseSyncManager.isConfigured(this@MainActivity))
+            put("firebaseConfigured", FirebaseCommunityStore.isConfigured(this@MainActivity))
         }
         return payload.toString()
     }
@@ -4845,9 +4852,9 @@ class MainActivity : AppCompatActivity() {
         Toast.makeText(
             this,
             if (printState.studyMedium == StudyMedium.ENGLISH) {
-                "Saving A4 PDF to Downloads/BSEB_Topper_Studio/…"
+                "Saving A4 PDF to Downloads/BSEB_Saarthi/…"
             } else {
-                "A4 PDF सीधे Downloads/BSEB_Topper_Studio/ में सेव हो रहा है…"
+                "A4 PDF सीधे Downloads/BSEB_Saarthi/ में सेव हो रहा है…"
             },
             Toast.LENGTH_SHORT
         ).show()
@@ -5046,10 +5053,11 @@ class MainActivity : AppCompatActivity() {
                         @Suppress("DEPRECATION")
                         run {
                             window.statusBarColor = parsedColor
+                            window.navigationBarColor = parsedColor
                         }
                         WindowInsetsControllerCompat(window, binding.rootContainer).apply {
                             isAppearanceLightStatusBars = isLightTheme
-                            isAppearanceLightNavigationBars = !AppPreferences.isDarkThemeActive(this@MainActivity)
+                            isAppearanceLightNavigationBars = isLightTheme
                         }
                     }
                 }
@@ -5560,6 +5568,43 @@ class MainActivity : AppCompatActivity() {
         }
 
         @JavascriptInterface
+        fun exportPdfReport(title: String?) {
+            printActiveWebView(title)
+        }
+
+        @JavascriptInterface
+        fun printActiveWebView(title: String?) {
+            runOnUiThread {
+                if (isFinishing || isDestroyed) return@runOnUiThread
+                runUiSafely("Open native PDF Print sheet") {
+                    val printManager = getSystemService(Context.PRINT_SERVICE) as? android.print.PrintManager
+                    if (printManager == null) {
+                        showActionError("Android Print Service is unavailable on this device.")
+                        return@runUiSafely
+                    }
+                    val safeTitle = sanitizeBridgePdfName(title.orEmpty(), "BSEB_Saarthi_A4_Report").removeSuffix(".pdf")
+                    val targetWebView = if (binding.notesContainer.visibility == View.VISIBLE && notesDocumentReady) {
+                        binding.notesWebView
+                    } else {
+                        binding.portalWebView
+                    }
+                    val adapter = targetWebView.createPrintDocumentAdapter(safeTitle)
+                    val mediaSize = if (printState.isLandscape && targetWebView == binding.notesWebView) {
+                        android.print.PrintAttributes.MediaSize.ISO_A4.asLandscape()
+                    } else {
+                        android.print.PrintAttributes.MediaSize.ISO_A4
+                    }
+                    val attrs = android.print.PrintAttributes.Builder()
+                        .setMediaSize(mediaSize)
+                        .setColorMode(android.print.PrintAttributes.COLOR_MODE_COLOR)
+                        .setMinMargins(android.print.PrintAttributes.Margins.NO_MARGINS)
+                        .build()
+                    printManager.print(safeTitle, adapter, attrs)
+                }
+            }
+        }
+
+        @JavascriptInterface
         fun exportA4PdfFromWeb() {
             runOnUiThread {
                 if (isFinishing || isDestroyed) return@runOnUiThread
@@ -5825,6 +5870,17 @@ class MainActivity : AppCompatActivity() {
         @JavascriptInterface
         fun getDeviceProtectionStatus(): String {
             return buildExamEnvironmentStatusJson()
+        }
+
+        @JavascriptInterface
+        fun getPendingNativeCrashJson(): String {
+            return AppPreferences.getPendingNativeCrashJson(this@MainActivity)
+        }
+
+        @JavascriptInterface
+        fun clearPendingNativeCrash(): Boolean {
+            CrashLog.clear(this@MainActivity)
+            return true
         }
 
         @JavascriptInterface
@@ -6493,9 +6549,44 @@ class MainActivity : AppCompatActivity() {
                 if (obj.has("enabled")) AppPreferences.setFocusShieldEnabled(this@MainActivity, obj.optBoolean("enabled"))
                 if (obj.has("blockInstaReels")) AppPreferences.setBlockInstaReelsEnabled(this@MainActivity, obj.optBoolean("blockInstaReels", true))
                 if (obj.has("blockYtShorts")) AppPreferences.setBlockYtShortsEnabled(this@MainActivity, obj.optBoolean("blockYtShorts", true))
+                if (obj.has("blockYtEntertainment")) AppPreferences.setBlockYtEntertainmentEnabled(this@MainActivity, obj.optBoolean("blockYtEntertainment", true))
                 if (obj.has("autoDuringFocusTimer")) AppPreferences.setFocusShieldAutoTimerEnabled(this@MainActivity, obj.optBoolean("autoDuringFocusTimer", true))
                 if (obj.has("autoTimer")) AppPreferences.setFocusShieldAutoTimerEnabled(this@MainActivity, obj.optBoolean("autoTimer", true))
             }
+        }
+
+        @JavascriptInterface
+        fun setFocusShieldBlockYtEntertainment(enabled: Boolean): String {
+            AppPreferences.setBlockYtEntertainmentEnabled(this@MainActivity, enabled)
+            return AppPreferences.getFocusShieldConfigJson(this@MainActivity)
+        }
+
+        @JavascriptInterface
+        fun setFocusShieldPin(rawPin: String?): Boolean {
+            return AppPreferences.setFocusShieldPin(this@MainActivity, rawPin)
+        }
+
+        @JavascriptInterface
+        fun hasFocusShieldPin(): Boolean {
+            return AppPreferences.hasFocusShieldPin(this@MainActivity)
+        }
+
+        @JavascriptInterface
+        fun openEbookPdfSession(ebookId: String?): String {
+            val safeId = ebookId?.trim().orEmpty()
+            return openActivePdfRendererSessionJson(safeId)
+        }
+
+        @JavascriptInterface
+        fun renderEbookPdfPage(ebookId: String?, pageIndex: Int, scale: Double): String {
+            val safeId = ebookId?.trim().orEmpty()
+            return renderActivePdfPageJson(safeId, pageIndex, scale)
+        }
+
+        @JavascriptInterface
+        fun closeEbookPdfSession(): Boolean {
+            closeActivePdfRendererSession()
+            return true
         }
 
         @JavascriptInterface
@@ -6609,7 +6700,7 @@ class MainActivity : AppCompatActivity() {
         }
 
         @JavascriptInterface
-        fun getStudentIdentityJson(): String = SupabaseSyncManager.getStudentIdentityJson(this@MainActivity)
+        fun getStudentIdentityJson(): String = FirebaseCommunityStore.getStudentIdentityJson(this@MainActivity)
 
         @JavascriptInterface
         fun setStudentIdentity(name: String?, district: String?) {
@@ -6634,7 +6725,7 @@ class MainActivity : AppCompatActivity() {
             val raw = resultJson.orEmpty().trim()
             if (raw.isBlank() || raw.length > 50_000) return
             lifecycleScope.launch(Dispatchers.IO) {
-                val res = SupabaseSyncManager.submitOrQueueTestResult(this@MainActivity, raw).toString()
+                val res = FirebaseCommunityStore.submitOrQueueTestResult(this@MainActivity, raw).toString()
                 broadcastJsEvent(
                     "if (window.onNativeLeaderboardSynced) window.onNativeLeaderboardSynced(${JSONObject.quote(res)});"
                 )
@@ -6648,7 +6739,7 @@ class MainActivity : AppCompatActivity() {
             val safeDist = district.orEmpty().trim().take(48)
             val safeEvent = eventId.orEmpty().trim().take(64)
             lifecycleScope.launch(Dispatchers.IO) {
-                val res = SupabaseSyncManager.fetchLeaderboard(
+                val res = FirebaseCommunityStore.fetchLeaderboard(
                     context = this@MainActivity,
                     scope = safeScope,
                     districtFilter = safeDist,
@@ -6664,8 +6755,7 @@ class MainActivity : AppCompatActivity() {
         fun fetchLiveCommunityState(callbackId: String?) {
             val safeCb = callbackId.orEmpty().trim().take(64).ifBlank { "community_main" }
             lifecycleScope.launch(Dispatchers.IO) {
-                SupabaseSyncManager.flushPendingQueue(this@MainActivity)
-                val res = SupabaseSyncManager.fetchLiveCommunityState(this@MainActivity).toString()
+                val res = FirebaseCommunityStore.fetchLiveCommunityState(this@MainActivity).toString()
                 broadcastJsEvent(
                     "if (window.onNativeCommunityStateResult) window.onNativeCommunityStateResult(${JSONObject.quote(safeCb)}, ${JSONObject.quote(res)});"
                 )
@@ -6678,8 +6768,8 @@ class MainActivity : AppCompatActivity() {
             if (raw.isBlank() || raw.length > 20_000) return
             lifecycleScope.launch(Dispatchers.IO) {
                 val obj = runCatching { JSONObject(raw) }.getOrNull() ?: return@launch
-                SupabaseSyncManager.publishLiveMegaTest(this@MainActivity, obj)
-                val stateJson = SupabaseSyncManager.fetchLiveCommunityState(this@MainActivity).toString()
+                FirebaseCommunityStore.publishLiveMegaTest(this@MainActivity, obj)
+                val stateJson = FirebaseCommunityStore.fetchLiveCommunityState(this@MainActivity).toString()
                 broadcastJsEvent(
                     "if (window.onNativeCommunityStateResult) window.onNativeCommunityStateResult('section_live', ${JSONObject.quote(stateJson)});"
                 )
@@ -6689,8 +6779,8 @@ class MainActivity : AppCompatActivity() {
         @JavascriptInterface
         fun closeActiveLiveTest() {
             lifecycleScope.launch(Dispatchers.IO) {
-                SupabaseSyncManager.closeActiveLiveMegaTest(this@MainActivity)
-                val stateJson = SupabaseSyncManager.fetchLiveCommunityState(this@MainActivity).toString()
+                FirebaseCommunityStore.closeActiveLiveMegaTest(this@MainActivity)
+                val stateJson = FirebaseCommunityStore.fetchLiveCommunityState(this@MainActivity).toString()
                 broadcastJsEvent(
                     "if (window.onNativeCommunityStateResult) window.onNativeCommunityStateResult('section_close', ${JSONObject.quote(stateJson)});"
                 )
@@ -7643,12 +7733,11 @@ class MainActivity : AppCompatActivity() {
             val accentHex: String
         )
         val themeSwatches = listOf(
-            DrawerThemeSwatch(AppThemeMode.EDITORIAL, "Editorial", "एडिटोरियल", "#FAF8F5", "#0F4C5C"),
-            DrawerThemeSwatch(AppThemeMode.LIGHT, "Light", "लाइट", "#FFFFFF", "#2563EB"),
-            DrawerThemeSwatch(AppThemeMode.SEPIA, "Sepia", "सेपिया", "#F4ECD8", "#B45309"),
-            DrawerThemeSwatch(AppThemeMode.MIDNIGHT, "Midnight", "मिडनाइट", "#0B1120", "#38BDF8"),
-            DrawerThemeSwatch(AppThemeMode.AMOLED_DARK, "AMOLED", "AMOLED", "#000000", "#10B981"),
-            DrawerThemeSwatch(AppThemeMode.CYBER, "Cyber", "साइबर", "#050505", "#FACC15")
+            DrawerThemeSwatch(AppThemeMode.AMOLED_DARK, "AbhyasOS Dark", "ऑब्सीडियन डार्क", "#09090B", "#2563EB"),
+            DrawerThemeSwatch(AppThemeMode.LIGHT, "AbhyasOS Light", "स्टूडियो लाइट", "#FFFFFF", "#2563EB"),
+            DrawerThemeSwatch(AppThemeMode.EDITORIAL, "Editorial", "एडिटोरियल", "#FAF8F5", "#2563EB"),
+            DrawerThemeSwatch(AppThemeMode.SEPIA, "Sepia", "सेपिया", "#F4ECD8", "#1D4ED8"),
+            DrawerThemeSwatch(AppThemeMode.MIDNIGHT, "Midnight", "मिडनाइट", "#0B1120", "#10B981")
         )
         val themeBox = LinearLayout(this).apply {
             orientation = LinearLayout.VERTICAL
@@ -8727,35 +8816,351 @@ class MainActivity : AppCompatActivity() {
         }
     }
 
+    private fun resolveVerifiedEbookFile(ebookId: String): File? {
+        val privFile = resolveOfficialEbookFile(ebookId)
+        if (isValidPdfFile(privFile)) return privFile
+        val pubFile = resolvePublicEbookFile(ebookId)
+        if (isValidPdfFile(pubFile)) return pubFile
+        return null
+    }
+
+    private fun closeActivePdfRendererSession() {
+        synchronized(activePdfLock) {
+            runCatching { activePdfRenderer?.close() }
+            runCatching { activePdfDescriptor?.close() }
+            activePdfRenderer = null
+            activePdfDescriptor = null
+            activePdfEbookId = null
+        }
+    }
+
+    private fun openActivePdfRendererSessionJson(ebookId: String): String {
+        if (ebookId.isBlank()) {
+            return JSONObject().put("ok", false).put("error", "Missing ebookId").toString()
+        }
+        val file = resolveVerifiedEbookFile(ebookId)
+            ?: return JSONObject().put("ok", false).put("error", "PDF not downloaded yet").toString()
+        return synchronized(activePdfLock) {
+            try {
+                if (activePdfEbookId != ebookId || activePdfRenderer == null) {
+                    closeActivePdfRendererSession()
+                    val pfd = ParcelFileDescriptor.open(file, ParcelFileDescriptor.MODE_READ_ONLY)
+                    val renderer = PdfRenderer(pfd)
+                    activePdfDescriptor = pfd
+                    activePdfRenderer = renderer
+                    activePdfEbookId = ebookId
+                }
+                val pageCount = activePdfRenderer?.pageCount ?: 0
+                JSONObject()
+                    .put("ok", true)
+                    .put("ebookId", ebookId)
+                    .put("pageCount", pageCount)
+                    .put("fileName", file.name)
+                    .toString()
+            } catch (ex: Exception) {
+                Log.e("MainActivity", "Failed to open PdfRenderer for $ebookId", ex)
+                closeActivePdfRendererSession()
+                JSONObject().put("ok", false).put("error", ex.localizedMessage ?: "PDF open failed").toString()
+            }
+        }
+    }
+
+    private fun renderActivePdfPageJson(ebookId: String, pageIndex: Int, scale: Double): String {
+        return synchronized(activePdfLock) {
+            try {
+                if (activePdfEbookId != ebookId || activePdfRenderer == null) {
+                    val file = resolveVerifiedEbookFile(ebookId)
+                        ?: return@synchronized JSONObject().put("ok", false).put("error", "PDF not found").toString()
+                    closeActivePdfRendererSession()
+                    val pfd = ParcelFileDescriptor.open(file, ParcelFileDescriptor.MODE_READ_ONLY)
+                    activePdfDescriptor = pfd
+                    activePdfRenderer = PdfRenderer(pfd)
+                    activePdfEbookId = ebookId
+                }
+                val renderer = activePdfRenderer
+                    ?: return@synchronized JSONObject().put("ok", false).put("error", "Renderer closed").toString()
+                val total = renderer.pageCount
+                if (total <= 0) {
+                    return@synchronized JSONObject().put("ok", false).put("error", "Empty PDF").toString()
+                }
+                val safeIndex = pageIndex.coerceIn(0, total - 1)
+                val safeScale = scale.coerceIn(0.75, 2.5)
+                renderer.openPage(safeIndex).use { page ->
+                    val rawW = (page.width * safeScale * 1.5).toInt().coerceAtLeast(320)
+                    val cappedW = rawW.coerceAtMost(1500)
+                    val ratio = cappedW.toDouble() / page.width.coerceAtLeast(1).toDouble()
+                    val cappedH = (page.height * ratio).toInt().coerceIn(320, 2400)
+                    val bmp = Bitmap.createBitmap(cappedW, cappedH, Bitmap.Config.ARGB_8888)
+                    val canvas = Canvas(bmp)
+                    canvas.drawColor(Color.WHITE)
+                    page.render(bmp, null, null, PdfRenderer.Page.RENDER_MODE_FOR_DISPLAY)
+                    val baos = ByteArrayOutputStream()
+                    bmp.compress(Bitmap.CompressFormat.JPEG, 88, baos)
+                    bmp.recycle()
+                    val b64 = Base64.encodeToString(baos.toByteArray(), Base64.NO_WRAP)
+                    JSONObject()
+                        .put("ok", true)
+                        .put("pageIndex", safeIndex)
+                        .put("pageCount", total)
+                        .put("width", cappedW)
+                        .put("height", cappedH)
+                        .put("dataUrl", "data:image/jpeg;base64,$b64")
+                        .toString()
+                }
+            } catch (ex: Exception) {
+                Log.e("MainActivity", "Failed to render PDF page $pageIndex for $ebookId", ex)
+                JSONObject().put("ok", false).put("error", ex.localizedMessage ?: "Page render failed").toString()
+            }
+        }
+    }
+
+    /**
+     * Strictly opens downloaded NCERT PDFs INSIDE our built-in In-App PDF Reader (PdfRenderer).
+     * NEVER invokes Intent.ACTION_VIEW or Intent.createChooser.
+     */
     private fun openOfficialEbookPdf(ebookId: String): Boolean {
         return try {
-            val privFile = resolveOfficialEbookFile(ebookId)
-            val pubFile = resolvePublicEbookFile(ebookId)
-            val file = when {
-                isValidPdfFile(privFile) -> privFile
-                isValidPdfFile(pubFile) -> pubFile
-                else -> return false
-            }
+            val file = resolveVerifiedEbookFile(ebookId) ?: return false
             runOnUiThread {
                 if (isFinishing || isDestroyed) return@runOnUiThread
-                runUiSafely("Open downloaded E-Book PDF") {
-                    val uri = FileProvider.getUriForFile(
-                        this@MainActivity,
-                        "${packageName}.fileprovider",
-                        file
-                    )
-                    val viewIntent = Intent(Intent.ACTION_VIEW).apply {
-                        setDataAndType(uri, "application/pdf")
-                        addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
-                    }
-                    startActivity(Intent.createChooser(viewIntent, "View Official E-Book PDF"))
+                runUiSafely("Open In-App E-Book PDF Reader") {
+                    showInAppNativePdfDialog(ebookId, file)
                 }
             }
             true
         } catch (ex: Exception) {
-            Log.e("MainActivity", "Could not open downloaded ebook $ebookId", ex)
+            Log.e("MainActivity", "Could not open in-app ebook reader for $ebookId", ex)
             false
         }
+    }
+
+    private fun showInAppNativePdfDialog(ebookId: String, file: File) {
+        runCatching { activeInAppPdfDialog?.dismiss() }
+        val pfd = ParcelFileDescriptor.open(file, ParcelFileDescriptor.MODE_READ_ONLY)
+        val renderer = PdfRenderer(pfd)
+        val totalPages = renderer.pageCount.coerceAtLeast(1)
+        var currentPage = 0
+        var zoomFactor = 1.0f
+        var nightInvert = AppPreferences.isDarkThemeActive(this)
+
+        val pal = resolveNativeThemePalette()
+        val dialog = Dialog(this, android.R.style.Theme_Black_NoTitleBar_Fullscreen)
+        activeInAppPdfDialog = dialog
+
+        fun dp(v: Int): Int = TypedValue.applyDimension(TypedValue.COMPLEX_UNIT_DIP, v.toFloat(), resources.displayMetrics).toInt()
+
+        val root = LinearLayout(this).apply {
+            orientation = LinearLayout.VERTICAL
+            setBackgroundColor(pal.surfaceBg)
+            layoutParams = ViewGroup.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT)
+        }
+
+        // Top toolbar
+        val header = LinearLayout(this).apply {
+            orientation = LinearLayout.HORIZONTAL
+            gravity = Gravity.CENTER_VERTICAL
+            setBackgroundColor(pal.panelBg)
+            setPadding(dp(12), dp(10), dp(12), dp(10))
+        }
+        val titleTv = TextView(this).apply {
+            text = "📘 ${ebookId.replace('_', ' ').uppercase()}"
+            setTextColor(pal.primaryInk)
+            textSize = 14f
+            typeface = Typeface.DEFAULT_BOLD
+            maxLines = 1
+            ellipsize = android.text.TextUtils.TruncateAt.END
+            layoutParams = LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f)
+        }
+        val btnNight = MaterialButton(this).apply {
+            text = if (nightInvert) "☀️ Day" else "🌙 Night"
+            textSize = 11.5f
+            isAllCaps = false
+            setTextColor(pal.primaryInk)
+            backgroundTintList = ColorStateList.valueOf(pal.inputBg)
+            setPadding(dp(10), dp(4), dp(10), dp(4))
+        }
+        val btnClose = MaterialButton(this).apply {
+            text = "✕"
+            textSize = 14f
+            setTextColor(Color.WHITE)
+            backgroundTintList = ColorStateList.valueOf(Color.parseColor("#DC2626"))
+            setPadding(dp(12), dp(4), dp(12), dp(4))
+            setOnClickListener { dialog.dismiss() }
+        }
+        header.addView(titleTv)
+        header.addView(btnNight, LinearLayout.LayoutParams(LinearLayout.LayoutParams.WRAP_CONTENT, LinearLayout.LayoutParams.WRAP_CONTENT).apply { marginEnd = dp(6) })
+        header.addView(btnClose, LinearLayout.LayoutParams(LinearLayout.LayoutParams.WRAP_CONTENT, LinearLayout.LayoutParams.WRAP_CONTENT))
+        root.addView(header)
+
+        // Scrollable PDF canvas stage
+        val scrollV = ScrollView(this).apply {
+            isFillViewport = true
+            layoutParams = LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, 0, 1f)
+            setBackgroundColor(if (nightInvert) Color.parseColor("#0B0B0E") else Color.parseColor("#E2E8F0"))
+        }
+        val scrollH = HorizontalScrollView(this).apply {
+            isFillViewport = true
+        }
+        val pageImage = ImageView(this).apply {
+            scaleType = ImageView.ScaleType.FIT_CENTER
+            adjustViewBounds = true
+            setPadding(dp(8), dp(10), dp(8), dp(10))
+        }
+        scrollH.addView(pageImage, FrameLayout.LayoutParams(FrameLayout.LayoutParams.MATCH_PARENT, FrameLayout.LayoutParams.WRAP_CONTENT))
+        scrollV.addView(scrollH, FrameLayout.LayoutParams(FrameLayout.LayoutParams.MATCH_PARENT, FrameLayout.LayoutParams.WRAP_CONTENT))
+        root.addView(scrollV)
+
+        // Bottom controls bar (Prev, Page Jump, Next, Zoom - / 100% / +)
+        val controls = LinearLayout(this).apply {
+            orientation = LinearLayout.HORIZONTAL
+            gravity = Gravity.CENTER_VERTICAL
+            setBackgroundColor(pal.panelBg)
+            setPadding(dp(10), dp(8), dp(10), dp(10))
+        }
+        val btnPrev = MaterialButton(this).apply {
+            text = "◀"
+            textSize = 13f
+            setTextColor(pal.primaryInk)
+            backgroundTintList = ColorStateList.valueOf(pal.inputBg)
+        }
+        val pageJumpInput = EditText(this).apply {
+            setText("1")
+            inputType = InputType.TYPE_CLASS_NUMBER
+            gravity = Gravity.CENTER
+            textSize = 13f
+            setTextColor(pal.primaryInk)
+            setBackgroundColor(pal.inputBg)
+            setPadding(dp(6), dp(4), dp(6), dp(4))
+        }
+        val pageTotalTv = TextView(this).apply {
+            text = " / $totalPages"
+            setTextColor(pal.secondaryInk)
+            textSize = 12.5f
+            typeface = Typeface.DEFAULT_BOLD
+            setPadding(dp(4), 0, dp(6), 0)
+        }
+        val btnNext = MaterialButton(this).apply {
+            text = "▶"
+            textSize = 13f
+            setTextColor(pal.primaryInk)
+            backgroundTintList = ColorStateList.valueOf(pal.inputBg)
+        }
+        val btnZoomOut = MaterialButton(this).apply {
+            text = "−"
+            textSize = 15f
+            setTextColor(pal.primaryInk)
+            backgroundTintList = ColorStateList.valueOf(pal.inputBg)
+        }
+        val zoomPctTv = TextView(this).apply {
+            text = "100%"
+            setTextColor(pal.primaryInk)
+            textSize = 11.5f
+            typeface = Typeface.DEFAULT_BOLD
+            gravity = Gravity.CENTER
+            setPadding(dp(4), 0, dp(4), 0)
+        }
+        val btnZoomIn = MaterialButton(this).apply {
+            text = "+"
+            textSize = 15f
+            setTextColor(pal.primaryInk)
+            backgroundTintList = ColorStateList.valueOf(pal.inputBg)
+        }
+
+        controls.addView(btnPrev, LinearLayout.LayoutParams(dp(44), dp(40)).apply { marginEnd = dp(4) })
+        controls.addView(pageJumpInput, LinearLayout.LayoutParams(dp(46), dp(38)))
+        controls.addView(pageTotalTv)
+        controls.addView(btnNext, LinearLayout.LayoutParams(dp(44), dp(40)).apply { marginEnd = dp(10) })
+        controls.addView(btnZoomOut, LinearLayout.LayoutParams(dp(40), dp(40)))
+        controls.addView(zoomPctTv, LinearLayout.LayoutParams(dp(48), LinearLayout.LayoutParams.WRAP_CONTENT))
+        controls.addView(btnZoomIn, LinearLayout.LayoutParams(dp(40), dp(40)))
+        root.addView(controls)
+
+        var currentBmp: Bitmap? = null
+        val invertFilter = ColorMatrixColorFilter(
+            ColorMatrix(
+                floatArrayOf(
+                    -1f, 0f, 0f, 0f, 255f,
+                    0f, -1f, 0f, 0f, 255f,
+                    0f, 0f, -1f, 0f, 255f,
+                    0f, 0f, 0f, 1f, 0f
+                )
+            )
+        )
+
+        fun renderCurrentPage() {
+            val safePage = currentPage.coerceIn(0, totalPages - 1)
+            currentPage = safePage
+            pageJumpInput.setText("${safePage + 1}")
+            zoomPctTv.text = "${(zoomFactor * 100).toInt()}%"
+            btnPrev.isEnabled = safePage > 0
+            btnNext.isEnabled = safePage < totalPages - 1
+            pageImage.colorFilter = if (nightInvert) invertFilter else null
+            scrollV.setBackgroundColor(if (nightInvert) Color.parseColor("#0B0B0E") else Color.parseColor("#E2E8F0"))
+
+            runCatching {
+                renderer.openPage(safePage).use { page ->
+                    val screenW = resources.displayMetrics.widthPixels.coerceAtLeast(720)
+                    val targetW = (screenW * zoomFactor).toInt().coerceIn(480, 2200)
+                    val scale = targetW.toFloat() / page.width.coerceAtLeast(1).toFloat()
+                    val targetH = (page.height * scale).toInt().coerceIn(480, 3200)
+                    val bmp = Bitmap.createBitmap(targetW, targetH, Bitmap.Config.ARGB_8888)
+                    val canvas = Canvas(bmp)
+                    canvas.drawColor(Color.WHITE)
+                    page.render(bmp, null, null, PdfRenderer.Page.RENDER_MODE_FOR_DISPLAY)
+                    val old = currentBmp
+                    currentBmp = bmp
+                    pageImage.setImageBitmap(bmp)
+                    pageImage.layoutParams = FrameLayout.LayoutParams(targetW, FrameLayout.LayoutParams.WRAP_CONTENT)
+                    if (old != null && !old.isRecycled) old.recycle()
+                }
+            }
+            scrollV.scrollTo(0, 0)
+        }
+
+        btnPrev.setOnClickListener {
+            if (currentPage > 0) {
+                currentPage--
+                renderCurrentPage()
+            }
+        }
+        btnNext.setOnClickListener {
+            if (currentPage < totalPages - 1) {
+                currentPage++
+                renderCurrentPage()
+            }
+        }
+        btnZoomOut.setOnClickListener {
+            zoomFactor = (zoomFactor - 0.25f).coerceAtLeast(0.75f)
+            renderCurrentPage()
+        }
+        btnZoomIn.setOnClickListener {
+            zoomFactor = (zoomFactor + 0.25f).coerceAtMost(2.25f)
+            renderCurrentPage()
+        }
+        btnNight.setOnClickListener {
+            nightInvert = !nightInvert
+            btnNight.text = if (nightInvert) "☀️ Day" else "🌙 Night"
+            pageImage.colorFilter = if (nightInvert) invertFilter else null
+            scrollV.setBackgroundColor(if (nightInvert) Color.parseColor("#0B0B0E") else Color.parseColor("#E2E8F0"))
+        }
+        pageJumpInput.setOnEditorActionListener { _, _, _ ->
+            val target = (pageJumpInput.text.toString().toIntOrNull() ?: 1) - 1
+            currentPage = target.coerceIn(0, totalPages - 1)
+            renderCurrentPage()
+            true
+        }
+
+        dialog.setOnDismissListener {
+            runCatching { currentBmp?.recycle() }
+            currentBmp = null
+            runCatching { renderer.close() }
+            runCatching { pfd.close() }
+            if (activeInAppPdfDialog === dialog) activeInAppPdfDialog = null
+        }
+
+        dialog.setContentView(root)
+        dialog.show()
+        renderCurrentPage()
     }
 
     private fun openHttpsWithAllowlistRedirects(
@@ -9087,23 +9492,14 @@ class MainActivity : AppCompatActivity() {
 
         // Returns [panelBg, cardBg, unreadBg, primaryInk, secondaryInk, accentInk, borderCol]
         return when (effective) {
-            AppThemeMode.CYBER -> intArrayOf(
-                Color.parseColor("#050505"),
-                Color.parseColor("#0B0B0F"),
-                Color.parseColor("#141419"),
-                Color.parseColor("#FFFFFF"),
-                Color.parseColor("#E5E7EB"),
-                customColor ?: Color.parseColor("#FACC15"),
-                Color.parseColor("#FACC15")
-            )
-            AppThemeMode.AMOLED_DARK -> intArrayOf(
-                Color.parseColor("#000000"),
-                Color.parseColor("#0C0C0E"),
-                Color.parseColor("#14161A"),
-                Color.parseColor("#FFFFFF"),
-                Color.parseColor("#A1A1AA"),
-                customColor ?: Color.parseColor("#10B981"),
-                Color.parseColor("#1F1F23")
+            AppThemeMode.AMOLED_DARK, AppThemeMode.CYBER -> intArrayOf(
+                Color.parseColor("#09090B"),
+                Color.parseColor("#111318"),
+                Color.parseColor("#181B22"),
+                Color.parseColor("#F8FAFC"),
+                Color.parseColor("#94A3B8"),
+                customColor ?: Color.parseColor("#2563EB"),
+                Color.parseColor("#1E2430")
             )
             AppThemeMode.MIDNIGHT -> intArrayOf(
                 Color.parseColor("#0B1120"),
@@ -9111,7 +9507,7 @@ class MainActivity : AppCompatActivity() {
                 Color.parseColor("#1B2742"),
                 Color.parseColor("#F8FAFC"),
                 Color.parseColor("#94A3B8"),
-                customColor ?: Color.parseColor("#38BDF8"),
+                customColor ?: Color.parseColor("#3B82F6"),
                 Color.parseColor("#1E293B")
             )
             AppThemeMode.SEPIA -> intArrayOf(
@@ -9120,7 +9516,7 @@ class MainActivity : AppCompatActivity() {
                 Color.parseColor("#EBE0C7"),
                 Color.parseColor("#3B2F2F"),
                 Color.parseColor("#6B5748"),
-                customColor ?: Color.parseColor("#B45309"),
+                customColor ?: Color.parseColor("#1D4ED8"),
                 Color.parseColor("#DFD1B4")
             )
             AppThemeMode.EDITORIAL -> intArrayOf(
@@ -9129,12 +9525,12 @@ class MainActivity : AppCompatActivity() {
                 Color.parseColor("#F3EFE8"),
                 Color.parseColor("#1C1917"),
                 Color.parseColor("#57534E"),
-                customColor ?: Color.parseColor("#0F4C5C"),
+                customColor ?: Color.parseColor("#2563EB"),
                 Color.parseColor("#E7E5E4")
             )
             else -> intArrayOf(
-                Color.parseColor("#FFFFFF"),
                 Color.parseColor("#F8FAFC"),
+                Color.parseColor("#FFFFFF"),
                 Color.parseColor("#EFF6FF"),
                 Color.parseColor("#0F172A"),
                 Color.parseColor("#475569"),
@@ -10026,8 +10422,8 @@ class MainActivity : AppCompatActivity() {
                     MaterialAlertDialogBuilder(this@MainActivity)
                         .setTitle(if (isEn) "Add Countdown Widget" else "काउंटडाउन विजेट जोड़ें")
                         .setMessage(
-                            if (isEn) "Long-press an empty space on your phone Home Screen → tap 'Widgets' → search 'BSEB Topper Studio' → drag 'BSEB 2027 Exam Countdown' onto your screen."
-                            else "अपने फोन के होम स्क्रीन पर खाली जगह को देर तक दबाएँ → 'Widgets' चुनें → 'BSEB Topper Studio' खोजें → 'BSEB 2027 Exam Countdown' को स्क्रीन पर रखें।"
+                            if (isEn) "Long-press an empty space on your phone Home Screen → tap 'Widgets' → search 'BSEB Saarthi' → drag 'BSEB 2027 Exam Countdown' onto your screen."
+                            else "अपने फोन के होम स्क्रीन पर खाली जगह को देर तक दबाएँ → 'Widgets' चुनें → 'BSEB Saarthi' खोजें → 'BSEB 2027 Exam Countdown' को स्क्रीन पर रखें।"
                         )
                         .setPositiveButton("OK", null)
                         .show()
@@ -10328,7 +10724,7 @@ class MainActivity : AppCompatActivity() {
             is ApkInstallResult.NeedsUnknownSourcesPermission -> {
                 Toast.makeText(
                     this,
-                    "Allow 'Install unknown apps' for BSEB Topper Studio to finish updating.",
+                    "Allow 'Install unknown apps' for BSEB Saarthi to finish updating.",
                     Toast.LENGTH_LONG
                 ).show()
                 unknownSourcesLauncher.launch(installRes.settingsIntent)
@@ -10398,7 +10794,7 @@ class MainActivity : AppCompatActivity() {
             append("\n\nDownload runs in the background so you can keep studying. Once ready, an “Install Update Ready” banner will appear across all screens.")
         }
         MaterialAlertDialogBuilder(this)
-            .setTitle("BSEB Topper Studio — Update Available")
+            .setTitle("BSEB Saarthi — Update Available")
             .setMessage(message)
             .setNeutralButton("Hide") { dialog, _ ->
                 AppPreferences.setDismissedApkTag(this, release.tagName)

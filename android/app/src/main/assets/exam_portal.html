@@ -1,9 +1,9 @@
 <!DOCTYPE html>
-<html lang="hi">
+<html lang="en" data-theme="abhyas-dark">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=2.0, user-scalable=yes" />
-  <title>BSEB Exam Dashboard &amp; Live CBT Engine</title>
+  <title>AbhyasOS — Science &amp; Entrance Portal</title>
   <style>
     @font-face {
       font-family: 'Noto Nastaliq Urdu';
@@ -14,17 +14,63 @@
     }
 
     :root,
-    html[data-theme="light"] {
-      --bg-app: #FFFFFF;
-      --bg-card: #F8FAFC;
+    html[data-theme="abhyas-dark"],
+    html[data-theme="amoled"],
+    html[data-theme="cyber"],
+    html[data-theme="forest"],
+    html[data-theme="high-contrast"],
+    body[data-theme="abhyas-dark"],
+    body[data-theme="amoled"],
+    body[data-theme="cyber"],
+    body.theme-abhyas-dark,
+    body.theme-amoled,
+    body.theme-cyber {
+      --bg-app: #09090B;
+      --bg-card: #111318;
+      --bg-elevated: #181B22;
+      --text-primary: #F8FAFC;
+      --text-secondary: #94A3B8;
+      --border-subtle: #1E2430;
+      --accent-primary: #2563EB;
+      --accent-secondary: #10B981;
+      --accent-spark: #06B6D4;
+      --badge-bg: rgba(37, 99, 235, 0.16);
+      --shadow-card: 0 4px 20px rgba(0, 0, 0, 0.55);
+      --brand: var(--accent-primary);
+      --brand-dark: #3B82F6;
+      --brand-soft: var(--badge-bg);
+      --brand-ink: #FFFFFF;
+      --bg: var(--bg-app);
+      --card: var(--bg-card);
+      --surface-subtle: var(--bg-elevated);
+      --ink: var(--text-primary);
+      --muted: var(--text-secondary);
+      --border: var(--border-subtle);
+      --ok: #10B981;
+      --ok-soft: rgba(16, 185, 129, 0.14);
+      --warn: #F59E0B;
+      --warn-soft: rgba(245, 158, 11, 0.15);
+      --danger: #EF4444;
+      --danger-soft: rgba(239, 68, 68, 0.16);
+    }
+
+    html[data-theme="abhyas-light"],
+    html[data-theme="light"],
+    body[data-theme="abhyas-light"],
+    body[data-theme="light"],
+    body.theme-abhyas-light,
+    body.theme-light {
+      --bg-app: #F8FAFC;
+      --bg-card: #FFFFFF;
       --bg-elevated: #F1F5F9;
       --text-primary: #0F172A;
       --text-secondary: #475569;
       --border-subtle: #E2E8F0;
       --accent-primary: #2563EB;
-      --accent-secondary: #4F46E5;
+      --accent-secondary: #059669;
+      --accent-spark: #0891B2;
       --badge-bg: #EFF6FF;
-      --shadow-card: 0 2px 10px rgba(15, 23, 42, 0.05);
+      --shadow-card: 0 2px 12px rgba(15, 23, 42, 0.06);
       --brand: var(--accent-primary);
       --brand-dark: #1D4ED8;
       --brand-soft: var(--badge-bg);
@@ -35,27 +81,30 @@
       --ink: var(--text-primary);
       --muted: var(--text-secondary);
       --border: var(--border-subtle);
-      --ok: #0D7A5F;
-      --ok-soft: #E6F6F1;
+      --ok: #059669;
+      --ok-soft: #ECFDF5;
       --warn: #B45309;
       --warn-soft: #FEF3C7;
       --danger: #B91C1C;
       --danger-soft: #FEE2E2;
     }
 
-    html[data-theme="editorial"] {
+    html[data-theme="editorial"],
+    body[data-theme="editorial"],
+    body.theme-editorial {
       --bg-app: #FAF8F5;
       --bg-card: #FFFFFF;
       --bg-elevated: #F3EFE8;
       --text-primary: #1C1917;
       --text-secondary: #57534E;
       --border-subtle: #E7E5E4;
-      --accent-primary: #0F4C5C;
-      --accent-secondary: #0D9488;
-      --badge-bg: #E8F3F5;
+      --accent-primary: #2563EB;
+      --accent-secondary: #059669;
+      --accent-spark: #0891B2;
+      --badge-bg: #EFF6FF;
       --shadow-card: 0 2px 12px rgba(28, 25, 23, 0.06);
       --brand: var(--accent-primary);
-      --brand-dark: #0A3440;
+      --brand-dark: #1D4ED8;
       --brand-soft: var(--badge-bg);
       --brand-ink: #FFFFFF;
       --bg: var(--bg-app);
@@ -64,8 +113,8 @@
       --ink: var(--text-primary);
       --muted: var(--text-secondary);
       --border: var(--border-subtle);
-      --ok: #0F766E;
-      --ok-soft: #E6F6F1;
+      --ok: #059669;
+      --ok-soft: #ECFDF5;
       --warn: #B45309;
       --warn-soft: #FEF3C7;
       --danger: #B91C1C;
@@ -81,19 +130,22 @@
       letter-spacing: -0.015em;
     }
 
-    html[data-theme="sepia"] {
+    html[data-theme="sepia"],
+    body[data-theme="sepia"],
+    body.theme-sepia {
       --bg-app: #F4ECD8;
       --bg-card: #FBF6EA;
       --bg-elevated: #EBE0C7;
       --text-primary: #3B2F2F;
       --text-secondary: #6B5748;
       --border-subtle: #DFD1B4;
-      --accent-primary: #B45309;
-      --accent-secondary: #D97706;
-      --badge-bg: #F6E6C6;
+      --accent-primary: #1D4ED8;
+      --accent-secondary: #059669;
+      --accent-spark: #0E7490;
+      --badge-bg: rgba(29, 78, 216, 0.1);
       --shadow-card: 0 2px 10px rgba(59, 47, 47, 0.07);
       --brand: var(--accent-primary);
-      --brand-dark: #92400E;
+      --brand-dark: #1E40AF;
       --brand-soft: var(--badge-bg);
       --brand-ink: #FFFFFF;
       --bg: var(--bg-app);
@@ -102,7 +154,7 @@
       --ink: var(--text-primary);
       --muted: var(--text-secondary);
       --border: var(--border-subtle);
-      --ok: #15803D;
+      --ok: #059669;
       --ok-soft: #E8F5E9;
       --warn: #B45309;
       --warn-soft: #FEF3C7;
@@ -111,51 +163,24 @@
     }
 
     html[data-theme="midnight"],
-    html[data-theme="navy"] {
+    html[data-theme="navy"],
+    body[data-theme="midnight"],
+    body.theme-midnight {
       --bg-app: #0B1120;
       --bg-card: #131C31;
       --bg-elevated: #1B2742;
       --text-primary: #F8FAFC;
       --text-secondary: #94A3B8;
       --border-subtle: #1E293B;
-      --accent-primary: #38BDF8;
-      --accent-secondary: #6366F1;
-      --badge-bg: #102640;
+      --accent-primary: #2563EB;
+      --accent-secondary: #10B981;
+      --accent-spark: #06B6D4;
+      --badge-bg: rgba(37, 99, 235, 0.18);
       --shadow-card: 0 4px 18px rgba(2, 6, 23, 0.45);
-      --brand: var(--accent-primary);
-      --brand-dark: #7DD3FC;
+      --brand: #3B82F6;
+      --brand-dark: #60A5FA;
       --brand-soft: var(--badge-bg);
-      --brand-ink: #06131F;
-      --bg: var(--bg-app);
-      --card: var(--bg-card);
-      --surface-subtle: var(--bg-elevated);
-      --ink: var(--text-primary);
-      --muted: var(--text-secondary);
-      --border: var(--border-subtle);
-      --ok: #34D399;
-      --ok-soft: #063529;
-      --warn: #FBBF24;
-      --warn-soft: #312307;
-      --danger: #F87171;
-      --danger-soft: #3B1219;
-    }
-
-    html[data-theme="amoled"],
-    html[data-theme="forest"] {
-      --bg-app: #000000;
-      --bg-card: #0C0C0E;
-      --bg-elevated: #14161A;
-      --text-primary: #FFFFFF;
-      --text-secondary: #A1A1AA;
-      --border-subtle: #1F1F23;
-      --accent-primary: #10B981;
-      --accent-secondary: #3B82F6;
-      --badge-bg: #072920;
-      --shadow-card: 0 0 0 1px rgba(255, 255, 255, 0.04);
-      --brand: var(--accent-primary);
-      --brand-dark: #34D399;
-      --brand-soft: var(--badge-bg);
-      --brand-ink: #02140D;
+      --brand-ink: #FFFFFF;
       --bg: var(--bg-app);
       --card: var(--bg-card);
       --surface-subtle: var(--bg-elevated);
@@ -163,41 +188,11 @@
       --muted: var(--text-secondary);
       --border: var(--border-subtle);
       --ok: #10B981;
-      --ok-soft: #052E23;
-      --warn: #F59E0B;
-      --warn-soft: #2D1F05;
-      --danger: #EF4444;
-      --danger-soft: #2E0B0B;
-    }
-
-    html[data-theme="cyber"],
-    html[data-theme="high-contrast"] {
-      --bg-app: #050505;
-      --bg-card: #0B0B0F;
-      --bg-elevated: #141419;
-      --text-primary: #FFFFFF;
-      --text-secondary: #E5E7EB;
-      --border-subtle: #FACC15;
-      --accent-primary: #FACC15;
-      --accent-secondary: #EF4444;
-      --badge-bg: #262005;
-      --shadow-card: 0 0 0 1px rgba(250, 204, 21, 0.35);
-      --brand: var(--accent-primary);
-      --brand-dark: #FEF08A;
-      --brand-soft: var(--badge-bg);
-      --brand-ink: #050505;
-      --bg: var(--bg-app);
-      --card: var(--bg-card);
-      --surface-subtle: var(--bg-elevated);
-      --ink: var(--text-primary);
-      --muted: var(--text-secondary);
-      --border: var(--border-subtle);
-      --ok: #4ADE80;
-      --ok-soft: #052E16;
-      --warn: #FACC15;
-      --warn-soft: #2D2604;
-      --danger: #FF6B6B;
-      --danger-soft: #3B0A0A;
+      --ok-soft: rgba(16, 185, 129, 0.16);
+      --warn: #FBBF24;
+      --warn-soft: #312307;
+      --danger: #F87171;
+      --danger-soft: #3B1219;
     }
 
     .theme-swatch-cluster { display: inline-flex; align-items: center; flex-shrink: 0; }
@@ -2430,12 +2425,31 @@
     .fai-btn-primary { background: var(--brand); border-color: var(--brand); color: #fff; }
     html[data-theme="high-contrast"] .fai-bubble, html[data-theme="high-contrast"] .fai-msg-row.user .fai-msg-bubble, html[data-theme="high-contrast"] .fai-send-btn, html[data-theme="high-contrast"] .fai-btn-primary, html[data-theme="high-contrast"] .test-panel-btn.active { background: #FACC15; color: #000; font-weight: 800; border-color: #FEF08A; }
     @media (prefers-reduced-motion: reduce) { .fai-bubble, .fai-bubble.is-snapping, .fai-backdrop, .fai-drawer, .fai-composer-btn.is-listening, .fai-typing-dots span { animation: none !important; transition: none !important; } }
+    #portalPrintHost .preview-page,
+    .preview-page {
+      --bg: #ffffff;
+      --bg-app: #ffffff;
+      --card: #ffffff;
+      --bg-card: #ffffff;
+      --ink: #0f172a;
+      --text-primary: #0f172a;
+      --muted: #334155;
+      --text-secondary: #334155;
+      --border: #cbd5e1;
+      --border-subtle: #cbd5e1;
+      background: #ffffff !important;
+      color: #0f172a !important;
+      color-scheme: light !important;
+    }
+    .preview-page table { width: 100%; border-collapse: collapse; background: #ffffff !important; color: #0f172a !important; }
+    .preview-page table th { background: #1e293b !important; color: #ffffff !important; border: 1px solid #475569 !important; }
+    .preview-page table td { background: #ffffff !important; color: #0f172a !important; border: 1px solid #cbd5e1 !important; }
     @media print {
       @page { size: A4 portrait; margin: 0; }
       .fai-bubble, .fai-backdrop, .fai-drawer { display: none !important; }
       body.printing-portal-pdf > *:not(#portalPrintHost) { display: none !important; }
-      body.printing-portal-pdf #portalPrintHost { display: block !important; background: #fff !important; margin: 0 !important; padding: 0 !important; }
-      body.printing-portal-pdf #portalPrintHost .preview-page { box-shadow: none !important; margin: 0 !important; page-break-after: always; }
+      body.printing-portal-pdf #portalPrintHost { display: block !important; background: #fff !important; color: #0f172a !important; margin: 0 !important; padding: 0 !important; }
+      body.printing-portal-pdf #portalPrintHost .preview-page { box-shadow: none !important; margin: 0 !important; page-break-after: always; background: #fff !important; color: #0f172a !important; }
     }
     #portalPrintHost { display: none; }
     /* BSEB 50% OMR Rule, Diagram Label Quiz, Last-Hour Sheet & Today's 3-Step Target */
@@ -3738,34 +3752,64 @@
     @media (prefers-reduced-motion:reduce) { .cbt-voice-btn.is-listening { animation:none !important; } }
     /* ==================== PRE-EXAM PROTECTION & FULLSCREEN TEST HISTORY ANALYTICS ==================== */
     @keyframes precheckSheetIn { from { opacity: 0; transform: translateY(10px) scale(0.985); } to { opacity: 1; transform: translateY(0) scale(1); } }
-    .exam-precheck-backdrop { position: fixed; inset: 0; background: rgba(9, 13, 24, 0.62); backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px); z-index: 99999; display: flex; align-items: center; justify-content: center; padding: 14px 0; }
-    .exam-precheck-sheet { width: calc(100% - 28px); max-width: 440px; max-height: 90dvh; background: var(--card); color: var(--ink); border: 1px solid var(--border); border-radius: 24px; padding: 20px; box-shadow: 0 24px 48px rgba(0, 0, 0, 0.45); display: flex; flex-direction: column; gap: 15px; overflow: hidden; animation: precheckSheetIn 180ms cubic-bezier(0.16, 1, 0.3, 1); }
+    .exam-precheck-backdrop { position: fixed; inset: 0; background: rgba(9, 13, 24, 0.64); backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px); z-index: 99999; display: flex; align-items: center; justify-content: center; padding: 12px 0; }
+    .exam-precheck-sheet { width: calc(100% - 24px); max-width: 470px; max-height: 92dvh; background: var(--bg-card, var(--card)); color: var(--text-primary, var(--ink)); border: 1px solid var(--border-subtle, var(--border)); border-radius: 22px; padding: 18px; box-shadow: 0 24px 52px rgba(0, 0, 0, 0.42); display: flex; flex-direction: column; gap: 12px; overflow: hidden; animation: precheckSheetIn 180ms cubic-bezier(0.16, 1, 0.3, 1); }
     .precheck-header { display: flex; align-items: center; gap: 11px; min-width: 0; }
-    .precheck-shield-badge { width: 40px; height: 40px; border-radius: 13px; background: var(--brand-soft); border: 1px solid var(--border); display: inline-flex; align-items: center; justify-content: center; font-size: 19px; flex-shrink: 0; }
+    .precheck-shield-badge { width: 42px; height: 42px; border-radius: 13px; background: var(--badge-bg, var(--brand-soft)); border: 1px solid var(--border-subtle, var(--border)); color: var(--accent-primary, var(--brand)); display: inline-flex; align-items: center; justify-content: center; flex-shrink: 0; }
+    .precheck-shield-badge svg { width: 22px; height: 22px; display: block; }
     .precheck-header-copy { min-width: 0; flex: 1; }
-    .precheck-title { margin: 0; font-size: 16px; font-weight: 800; color: var(--ink); line-height: 1.25; letter-spacing: -0.01em; }
-    .precheck-subtitle { margin: 3px 0 0; font-size: 12px; font-weight: 500; color: var(--muted); line-height: 1.3; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; font-variant-numeric: tabular-nums; }
-    .precheck-close-btn { width: 36px; height: 36px; border-radius: 11px; border: 1px solid var(--border); background: var(--bg); color: var(--muted); font-size: 15px; font-weight: 700; display: inline-flex; align-items: center; justify-content: center; cursor: pointer; flex-shrink: 0; }
-    .precheck-body { display: flex; flex-direction: column; gap: 12px; overflow-y: auto; -webkit-overflow-scrolling: touch; min-height: 0; }
-    .precheck-grid-2x2 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
-    .precheck-tile-btn { appearance: none; font-family: inherit; text-align: left; min-width: 0; min-height: 88px; padding: 12px; border-radius: 16px; border: 1.5px solid var(--border); background: var(--bg); color: var(--ink); display: flex; flex-direction: column; justify-content: space-between; gap: 5px; cursor: pointer; transition: transform 140ms ease, border-color 160ms ease, background 160ms ease; }
+    .precheck-title { margin: 0; font-size: 15.8px; font-weight: 800; color: var(--text-primary, var(--ink)); line-height: 1.25; letter-spacing: -0.015em; }
+    .precheck-subtitle { margin: 2px 0 0; font-size: 11.8px; font-weight: 600; color: var(--text-secondary, var(--muted)); line-height: 1.3; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .precheck-close-btn { width: 36px; height: 36px; border-radius: 11px; border: 1px solid var(--border-subtle, var(--border)); background: var(--bg-elevated, var(--bg)); color: var(--text-secondary, var(--muted)); font-size: 14px; font-weight: 700; display: inline-flex; align-items: center; justify-content: center; cursor: pointer; flex-shrink: 0; }
+    .precheck-blueprint-strip { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
+    .precheck-bp-pill { padding: 7px 9px; border-radius: 12px; border: 1px solid var(--border-subtle, var(--border)); background: var(--bg-elevated, var(--bg)); display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+    .precheck-bp-lbl { font-size: 9.8px; font-weight: 700; color: var(--text-secondary, var(--muted)); line-height: 1.2; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .precheck-bp-val { font-size: 11.8px; font-weight: 800; color: var(--text-primary, var(--ink)); line-height: 1.25; font-variant-numeric: tabular-nums; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .precheck-body { display: flex; flex-direction: column; gap: 10px; overflow-y: auto; -webkit-overflow-scrolling: touch; min-height: 0; }
+    .precheck-grid-2x2 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 9px; }
+    .precheck-tile-btn { appearance: none; font-family: inherit; text-align: left; min-width: 0; min-height: 92px; padding: 11px; border-radius: 15px; border: 1.5px solid var(--border-subtle, var(--border)); background: var(--bg-elevated, var(--bg)); color: var(--text-primary, var(--ink)); display: flex; flex-direction: column; justify-content: space-between; gap: 6px; cursor: pointer; transition: transform 140ms cubic-bezier(0.16, 1, 0.3, 1), border-color 160ms ease, background 160ms ease; }
     .precheck-tile-btn:active { transform: scale(0.975); }
-    .precheck-tile-btn.is-ready { border-color: rgba(16, 185, 129, 0.42); background: rgba(16, 185, 129, 0.08); }
-    .precheck-tile-btn.is-pending { border-color: rgba(245, 158, 11, 0.44); background: rgba(245, 158, 11, 0.08); }
+    .precheck-tile-btn.is-ready { border-color: rgba(16, 185, 129, 0.48); background: rgba(16, 185, 129, 0.08); }
+    .precheck-tile-btn.is-pending { border-color: rgba(245, 158, 11, 0.48); background: rgba(245, 158, 11, 0.07); }
     .precheck-tile-top { display: flex; align-items: center; justify-content: space-between; gap: 6px; width: 100%; }
-    .precheck-tile-ico { font-size: 18px; line-height: 1; flex-shrink: 0; }
-    .precheck-tile-state { font-size: 10.4px; font-weight: 800; padding: 2px 7px; border-radius: 999px; white-space: nowrap; flex-shrink: 0; }
+    .precheck-tile-ico-badge { width: 32px; height: 32px; border-radius: 999px; display: inline-flex; align-items: center; justify-content: center; flex-shrink: 0; border: 1px solid transparent; }
+    .precheck-tile-ico-badge svg { width: 16px; height: 16px; display: block; }
+    .precheck-tile-ico-badge.ready { background: rgba(16, 185, 129, 0.16); border-color: rgba(16, 185, 129, 0.32); color: #059669; }
+    .precheck-tile-ico-badge.pending { background: rgba(245, 158, 11, 0.16); border-color: rgba(245, 158, 11, 0.34); color: #b45309; }
+    .precheck-tile-state { font-size: 10.2px; font-weight: 800; padding: 2px 7px; border-radius: 999px; white-space: nowrap; flex-shrink: 0; letter-spacing: 0.01em; }
     .precheck-tile-state.ready { background: rgba(16, 185, 129, 0.16); color: #047857; }
     .precheck-tile-state.pending { background: rgba(245, 158, 11, 0.18); color: #b45309; }
-    .precheck-tile-title { font-size: 13px; font-weight: 800; color: var(--ink); line-height: 1.22; margin-top: 2px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-    .precheck-tile-meta { font-size: 11px; font-weight: 600; color: var(--muted); line-height: 1.25; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-    .precheck-web-guide { padding: 10px 12px; border-radius: 12px; border: 1px dashed var(--border); background: var(--bg); font-size: 11.4px; color: var(--ink); line-height: 1.45; display: flex; align-items: center; justify-content: space-between; gap: 10px; }
-    .precheck-recheck-link { flex-shrink: 0; border: 1px solid var(--border); background: var(--card); color: var(--brand); border-radius: 8px; padding: 5px 9px; font-family: inherit; font-size: 11px; font-weight: 800; cursor: pointer; white-space: nowrap; }
-    .precheck-proctor-note { font-size: 11.2px; font-weight: 500; color: var(--muted); text-align: center; line-height: 1.4; padding: 0 4px; }
-    .precheck-footer { display: flex; flex-direction: column; gap: 6px; padding-top: 2px; }
-    .precheck-primary-cta { width: 100%; height: 48px; border-radius: 14px; border: 0; background: var(--brand); color: var(--brand-ink, #ffffff); font-family: inherit; font-size: 13.8px; font-weight: 700; display: inline-flex; align-items: center; justify-content: center; gap: 7px; cursor: pointer; white-space: nowrap; box-shadow: 0 8px 20px rgba(15, 76, 92, 0.24); }
-    .precheck-primary-cta:active { transform: scale(0.985); }
-    .precheck-secondary-text-btn { width: 100%; min-height: 38px; border: 0; border-radius: 10px; background: transparent; color: var(--muted); font-family: inherit; font-size: 12.8px; font-weight: 600; display: inline-flex; align-items: center; justify-content: center; cursor: pointer; white-space: nowrap; }
+    .precheck-tile-title { font-size: 12.6px; font-weight: 800; color: var(--text-primary, var(--ink)); line-height: 1.22; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .precheck-tile-meta { font-size: 10.8px; font-weight: 600; color: var(--text-secondary, var(--muted)); line-height: 1.25; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .precheck-web-guide { padding: 9px 11px; border-radius: 12px; border: 1px dashed var(--border-subtle, var(--border)); background: var(--bg-elevated, var(--bg)); font-size: 11.4px; color: var(--text-primary, var(--ink)); line-height: 1.42; display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+    .precheck-recheck-link { flex-shrink: 0; border: 1px solid var(--border-subtle, var(--border)); background: var(--bg-card, var(--card)); color: var(--accent-primary, var(--brand)); border-radius: 8px; padding: 5px 9px; font-family: inherit; font-size: 11px; font-weight: 800; cursor: pointer; white-space: nowrap; }
+    .precheck-instructions-card { border: 1px solid var(--border-subtle, var(--border)); border-radius: 14px; background: var(--bg-elevated, var(--bg)); overflow: hidden; display: flex; flex-direction: column; }
+    .precheck-instructions-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 8px 12px; border-bottom: 1px solid var(--border-subtle, var(--border)); background: var(--badge-bg, var(--brand-soft)); }
+    .precheck-instructions-title { display: inline-flex; align-items: center; gap: 6px; font-size: 11.8px; font-weight: 800; color: var(--text-primary, var(--ink)); }
+    .precheck-instructions-title svg { width: 14px; height: 14px; color: var(--accent-primary, var(--brand)); flex-shrink: 0; }
+    .precheck-instructions-hint { font-size: 10.2px; font-weight: 700; color: var(--text-secondary, var(--muted)); white-space: nowrap; }
+    .precheck-instructions-scroll { max-height: 150px; overflow-y: auto; -webkit-overflow-scrolling: touch; padding: 10px 12px; display: flex; flex-direction: column; gap: 9px; }
+    .precheck-rule-row { display: flex; align-items: flex-start; gap: 8px; font-size: 11.3px; line-height: 1.42; color: var(--text-secondary, var(--muted)); }
+    .precheck-rule-num { width: 18px; height: 18px; border-radius: 999px; background: var(--bg-card, var(--card)); border: 1px solid var(--border-subtle, var(--border)); color: var(--accent-primary, var(--brand)); font-size: 10px; font-weight: 800; display: inline-flex; align-items: center; justify-content: center; flex-shrink: 0; margin-top: 1px; font-variant-numeric: tabular-nums; }
+    .precheck-rule-copy { min-width: 0; flex: 1; }
+    .precheck-rule-copy strong { color: var(--text-primary, var(--ink)); font-weight: 800; }
+    .precheck-palette-guide { display: flex; flex-wrap: wrap; gap: 5px 10px; margin-top: 4px; }
+    .precheck-pal-item { display: inline-flex; align-items: center; gap: 4px; font-size: 10.7px; font-weight: 700; color: var(--text-primary, var(--ink)); white-space: nowrap; }
+    .precheck-pal-dot { width: 9px; height: 9px; border-radius: 999px; display: inline-block; flex-shrink: 0; }
+    .precheck-pal-dot.not-visited { background: #94a3b8; }
+    .precheck-pal-dot.unanswered { background: #ef4444; }
+    .precheck-pal-dot.answered { background: #10b981; }
+    .precheck-pal-dot.marked { background: #8b5cf6; }
+    .precheck-ack-row { display: flex; align-items: center; gap: 9px; padding: 8px 10px; border-radius: 12px; border: 1px solid var(--border-subtle, var(--border)); background: var(--bg-elevated, var(--bg)); cursor: pointer; user-select: none; font-size: 11.8px; font-weight: 700; color: var(--text-primary, var(--ink)); transition: border-color 140ms ease, background 140ms ease; }
+    .precheck-ack-row.is-checked { border-color: rgba(16, 185, 129, 0.45); background: rgba(16, 185, 129, 0.07); }
+    .precheck-ack-input { width: 17px; height: 17px; margin: 0; accent-color: #10b981; flex-shrink: 0; cursor: pointer; }
+    .precheck-footer { display: flex; flex-direction: column; gap: 7px; padding-top: 2px; }
+    .precheck-primary-cta { width: 100%; height: 46px; border-radius: 13px; border: 0; background: var(--accent-primary, var(--brand)); color: var(--brand-ink, #ffffff); font-family: inherit; font-size: 13.4px; font-weight: 800; display: inline-flex; align-items: center; justify-content: center; gap: 7px; cursor: pointer; white-space: nowrap; box-shadow: 0 8px 20px rgba(15, 76, 92, 0.22); transition: transform 140ms cubic-bezier(0.16, 1, 0.3, 1), opacity 160ms ease; }
+    .precheck-primary-cta svg { width: 16px; height: 16px; flex-shrink: 0; }
+    .precheck-primary-cta:active:not(:disabled) { transform: scale(0.985); }
+    .precheck-primary-cta:disabled { opacity: 0.48; cursor: not-allowed; box-shadow: none; }
+    .precheck-secondary-text-btn { width: 100%; min-height: 36px; border: 0; border-radius: 10px; background: transparent; color: var(--text-secondary, var(--muted)); font-family: inherit; font-size: 12.6px; font-weight: 600; display: inline-flex; align-items: center; justify-content: center; cursor: pointer; white-space: nowrap; }
+    .precheck-secondary-text-btn:disabled { opacity: 0.45; cursor: not-allowed; }
     .proctor-warning-banner { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 10px 13px; border-radius: 11px; border: 1px solid rgba(217, 119, 6, 0.55); background: rgba(245, 158, 11, 0.14); color: var(--ink); margin-bottom: 10px; font-size: 12px; }
     .proctor-warning-banner.critical { border-color: rgba(220, 38, 38, 0.65); background: rgba(239, 68, 68, 0.14); }
     .integrity-shield-row { margin-top: 8px; display: flex; flex-wrap: wrap; gap: 6px; }
@@ -3847,8 +3891,11 @@
       .th-kpi-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
     }
     @media (max-width: 480px) {
-      .exam-precheck-sheet { padding: 18px 16px; }
-      .precheck-tile-btn { padding: 10px; min-height: 82px; }
+      .exam-precheck-sheet { padding: 15px 14px; gap: 10px; }
+      .precheck-blueprint-strip { gap: 6px; }
+      .precheck-bp-pill { padding: 6px 7px; }
+      .precheck-tile-btn { padding: 10px; min-height: 84px; }
+      .precheck-instructions-scroll { max-height: 132px; }
       .th-speed-row { grid-template-columns: 1fr; }
       .th-fs-title { font-size: 14.6px; }
     }
@@ -3857,10 +3904,12 @@
     html[data-theme="amoled"] .exam-precheck-sheet { background: #0c0c0e; border-color: #1f1f23; }
     html[data-theme="dark"] .integrity-badge.verified, html[data-theme="amoled"] .integrity-badge.verified, html[data-theme="midnight"] .integrity-badge.verified, html[data-theme="navy"] .integrity-badge.verified, html[data-theme="forest"] .integrity-badge.verified, html[data-theme="cyber"] .integrity-badge.verified, html[data-theme="high-contrast"] .integrity-badge.verified,
     html[data-theme="dark"] .th-score-chip.high, html[data-theme="amoled"] .th-score-chip.high, html[data-theme="midnight"] .th-score-chip.high, html[data-theme="navy"] .th-score-chip.high, html[data-theme="forest"] .th-score-chip.high, html[data-theme="cyber"] .th-score-chip.high, html[data-theme="high-contrast"] .th-score-chip.high,
-    html[data-theme="dark"] .precheck-tile-state.ready, html[data-theme="amoled"] .precheck-tile-state.ready, html[data-theme="midnight"] .precheck-tile-state.ready, html[data-theme="navy"] .precheck-tile-state.ready, html[data-theme="forest"] .precheck-tile-state.ready, html[data-theme="cyber"] .precheck-tile-state.ready, html[data-theme="high-contrast"] .precheck-tile-state.ready { color: #34d399; }
+    html[data-theme="dark"] .precheck-tile-state.ready, html[data-theme="amoled"] .precheck-tile-state.ready, html[data-theme="midnight"] .precheck-tile-state.ready, html[data-theme="navy"] .precheck-tile-state.ready, html[data-theme="forest"] .precheck-tile-state.ready, html[data-theme="cyber"] .precheck-tile-state.ready, html[data-theme="high-contrast"] .precheck-tile-state.ready,
+    html[data-theme="dark"] .precheck-tile-ico-badge.ready, html[data-theme="amoled"] .precheck-tile-ico-badge.ready, html[data-theme="midnight"] .precheck-tile-ico-badge.ready, html[data-theme="navy"] .precheck-tile-ico-badge.ready, html[data-theme="forest"] .precheck-tile-ico-badge.ready, html[data-theme="cyber"] .precheck-tile-ico-badge.ready, html[data-theme="high-contrast"] .precheck-tile-ico-badge.ready { color: #34d399; }
     html[data-theme="dark"] .integrity-badge.warn, html[data-theme="amoled"] .integrity-badge.warn, html[data-theme="midnight"] .integrity-badge.warn, html[data-theme="navy"] .integrity-badge.warn, html[data-theme="forest"] .integrity-badge.warn, html[data-theme="cyber"] .integrity-badge.warn, html[data-theme="high-contrast"] .integrity-badge.warn,
     html[data-theme="dark"] .th-score-chip.mid, html[data-theme="amoled"] .th-score-chip.mid, html[data-theme="midnight"] .th-score-chip.mid, html[data-theme="navy"] .th-score-chip.mid, html[data-theme="forest"] .th-score-chip.mid, html[data-theme="cyber"] .th-score-chip.mid, html[data-theme="high-contrast"] .th-score-chip.mid,
-    html[data-theme="dark"] .precheck-tile-state.pending, html[data-theme="amoled"] .precheck-tile-state.pending, html[data-theme="midnight"] .precheck-tile-state.pending, html[data-theme="navy"] .precheck-tile-state.pending, html[data-theme="forest"] .precheck-tile-state.pending, html[data-theme="cyber"] .precheck-tile-state.pending, html[data-theme="high-contrast"] .precheck-tile-state.pending { color: #fbbf24; }
+    html[data-theme="dark"] .precheck-tile-state.pending, html[data-theme="amoled"] .precheck-tile-state.pending, html[data-theme="midnight"] .precheck-tile-state.pending, html[data-theme="navy"] .precheck-tile-state.pending, html[data-theme="forest"] .precheck-tile-state.pending, html[data-theme="cyber"] .precheck-tile-state.pending, html[data-theme="high-contrast"] .precheck-tile-state.pending,
+    html[data-theme="dark"] .precheck-tile-ico-badge.pending, html[data-theme="amoled"] .precheck-tile-ico-badge.pending, html[data-theme="midnight"] .precheck-tile-ico-badge.pending, html[data-theme="navy"] .precheck-tile-ico-badge.pending, html[data-theme="forest"] .precheck-tile-ico-badge.pending, html[data-theme="cyber"] .precheck-tile-ico-badge.pending, html[data-theme="high-contrast"] .precheck-tile-ico-badge.pending { color: #fbbf24; }
     html[data-theme="dark"] .integrity-badge.danger, html[data-theme="amoled"] .integrity-badge.danger, html[data-theme="midnight"] .integrity-badge.danger, html[data-theme="navy"] .integrity-badge.danger, html[data-theme="forest"] .integrity-badge.danger, html[data-theme="cyber"] .integrity-badge.danger, html[data-theme="high-contrast"] .integrity-badge.danger,
     html[data-theme="dark"] .th-score-chip.low, html[data-theme="amoled"] .th-score-chip.low, html[data-theme="midnight"] .th-score-chip.low, html[data-theme="navy"] .th-score-chip.low, html[data-theme="forest"] .th-score-chip.low, html[data-theme="cyber"] .th-score-chip.low, html[data-theme="high-contrast"] .th-score-chip.low { color: #f87171; }
     @keyframes liveMegaPulse { 0%, 100% { opacity:1; transform:scale(1); } 50% { opacity:0.72; transform:scale(0.98); } }
@@ -3899,6 +3948,18 @@
     .live-test-popup-card { max-width:440px; border:2px solid #dc2626 !important; box-shadow:0 20px 48px rgba(220,38,38,0.24), 0 8px 24px rgba(15,23,42,0.24); }
     .lb-xp-breakdown { display:flex; flex-wrap:wrap; gap:4px; margin-top:4px; }
     .lb-xp-breakdown span { display:inline-flex; align-items:center; padding:1px 6px; border-radius:5px; border:1px solid var(--border); background:var(--card); font-size:10px; font-weight:700; color:var(--ink); }
+    .cbt-omr-toggle-pill { display:inline-flex; align-items:center; gap:4px; padding:4px 9px; border-radius:999px; border:1.5px solid var(--border); background:var(--card); color:var(--ink); font-size:11px; font-weight:800; cursor:pointer; }
+    .cbt-omr-toggle-pill.active { background:#0f172a; border-color:#0f172a; color:#ffffff; }
+    .cbt-exam-shell[data-exam-theme="dark"] .cbt-omr-toggle-pill.active { background:#38bdf8; border-color:#38bdf8; color:#020617; }
+    .omr-portal-bar { margin-bottom:9px; padding:7px 10px; border-radius:9px; border:1px dashed var(--brand); background:var(--brand-soft); color:var(--ink); font-size:11.3px; line-height:1.38; }
+    .omr-portal-opt { display:flex; align-items:center; gap:10px; width:100%; padding:10px 12px; border-radius:11px; border:1.5px solid var(--border); background:var(--card); color:var(--ink); text-align:left; cursor:pointer; font-size:13.4px; font-weight:600; }
+    .omr-portal-opt.is-selected { border-color:#0f172a; background:rgba(15,23,42,0.08); }
+    .cbt-exam-shell[data-exam-theme="dark"] .omr-portal-opt.is-selected { border-color:#38bdf8; background:rgba(56,189,248,0.14); }
+    .omr-portal-opt.locked-dim { opacity:0.55; cursor:not-allowed; }
+    .omr-portal-circle { width:32px; height:32px; border-radius:50%; border:2.2px solid #334155; background:#ffffff; color:#0f172a; display:inline-flex; align-items:center; justify-content:center; font-size:15px; font-weight:900; flex-shrink:0; }
+    .omr-portal-circle.filled { background:#0f172a; border-color:#0f172a; color:#ffffff; }
+    .cbt-exam-shell[data-exam-theme="dark"] .omr-portal-circle { background:#0f172a; border-color:#94a3b8; color:#f8fafc; }
+    .cbt-exam-shell[data-exam-theme="dark"] .omr-portal-circle.filled { background:#38bdf8; border-color:#38bdf8; color:#020617; }
   </style>
 </head>
 <body>
@@ -5572,6 +5633,8 @@
               window.AndroidBridge.saveSilentPdf(docHtml, `BSEB_Formula_Sheet_${data.subjectId}.pdf`);
             } else if (window.AndroidBridge && typeof window.AndroidBridge.printCustomHtmlDocument === 'function') {
               window.AndroidBridge.printCustomHtmlDocument(docHtml, `BSEB_Formula_Pocket_${data.subjectId}`);
+            } else if (window.AndroidBridge && typeof window.AndroidBridge.exportPdfReport === 'function') {
+              window.AndroidBridge.exportPdfReport(`BSEB_Saarthi_Formula_Sheet_${data.subjectId}`);
             } else {
               window.print();
             }
@@ -6937,7 +7000,7 @@
         'Kaimur (Bhabua)', 'Kishanganj', 'Araria', 'Supaul', 'Madhepura', 'Sitamarhi',
         'Sheohar', 'Lakhisarai', 'Sheikhpura', 'Banka', 'Khagaria', 'Arwal'
       ];
-      let portalCommunityState = { activeLiveEvent: null, modularTests: [], broadcastNotice: null, supabaseConfigured: false };
+      let portalCommunityState = { activeLiveEvent: null, modularTests: [], broadcastNotice: null, firebaseConfigured: true };
       let portalLeaderboardOpen = false;
       let portalXpModalOpen = false;
       let portalLeaderboardScope = 'all';
@@ -7450,7 +7513,7 @@
                 </div>
               </div>
               <div style="display:flex;justify-content:space-between;gap:6px;flex-wrap:wrap;font-size:11px;color:var(--muted);margin-bottom:6px;">
-                <span>${data.source === 'supabase_live' ? '🟢 Live Supabase' : '🟡 Offline / Local Cache'} · ${sc === 'mega' ? t('Ranked by Mega Test Score', 'मेगा टेस्ट स्कोर आधारित रैंक') : t('Tests + Practice + Reading/Focus + Chapters + Streak', 'टेस्ट + अभ्यास + पढ़ाई समय + अध्याय + स्ट्रीक')}</span>
+                <span>${data.source === 'firebase_live' ? '🔥 Live Firebase' : '🟡 Local Offline Cache'} · ${sc === 'mega' ? t('Ranked by Mega Test Score', 'मेगा टेस्ट स्कोर आधारित रैंक') : t('Tests + Practice + Reading/Focus + Chapters + Streak', 'टेस्ट + अभ्यास + पढ़ाई समय + अध्याय + स्ट्रीक')}</span>
                 ${data.pendingQueueCount > 0 ? `<span>⏳ ${data.pendingQueueCount} queued</span>` : ''}
               </div>
               <div style="flex:1;overflow-y:auto;min-height:160px;max-height:44vh;">
@@ -10290,6 +10353,8 @@
               const docHtml = `<!DOCTYPE html><html lang="${isUr ? 'ur' : 'hi'}" dir="${isUr ? 'rtl' : 'ltr'}"><head><meta charset="utf-8"/><style>@page{size:A4 portrait;margin:7mm;}*{box-sizing:border-box;}body{font-family:sans-serif;font-size:8.6pt;line-height:1.28;color:#0f172a;margin:0;}.h{border-bottom:2px solid #0f4c5c;padding-bottom:4px;margin-bottom:6px;font-weight:800;font-size:11pt;color:#0f4c5c;}.c{column-count:2;column-gap:8px;}.b{break-inside:avoid;border:1px solid #cbd5e1;border-radius:5px;padding:4px 6px;margin-bottom:5px;background:#f8fafc;}.t{font-weight:800;color:#0f4c5c;border-bottom:1px dashed #cbd5e1;padding-bottom:2px;margin-bottom:3px;}ul{margin:0;padding-left:13px;}li{margin:1.5px 0;}</style></head><body><div class="h">⚡ ${esc(subName)} — 1-Page Exam-Morning Last-Hour Sheet (BSEB 2027)</div><div class="c">${digests.map(d => `<div class="b"><div class="t">Ch ${d.chapterId}. ${esc(d.title)}</div><ul>${d.items.map(it => `<li>${esc(it)}</li>`).join('')}</ul></div>`).join('')}</div></body></html>`;
               if (window.AndroidBridge && window.AndroidBridge.printCustomHtmlDocument) {
                 window.AndroidBridge.printCustomHtmlDocument(docHtml, `BSEB_2027_LastHour_${qrSubjectId}`);
+              } else if (window.AndroidBridge && typeof window.AndroidBridge.exportPdfReport === 'function') {
+                window.AndroidBridge.exportPdfReport(`BSEB_Saarthi_LastHour_${qrSubjectId}`);
               } else {
                 window.print();
               }
@@ -11558,7 +11623,7 @@
 <head>
 <meta charset="UTF-8" />
 <meta name="color-scheme" content="light only" />
-<title>${esc(session.title)} — BSEB Topper Studio</title>
+<title>${esc(session.title)} — BSEB Saarthi</title>
 <style>
   @font-face {
     font-family: 'Noto Nastaliq Urdu';
@@ -11614,10 +11679,10 @@
   ${session.shortQuestions.length ? `<div class="qp-sec">${isUrdu ? `حصہ ب — مختصر سوالات (۲ نمبر — ${session.shortChoiceCap} حل کریں)` : `Section B — Short Answer Questions (Attempt any ${session.shortChoiceCap} out of ${session.shortQuestions.length} · 2 Marks each)`}</div>${shortHtml}` : ''}
   ${session.longQuestions.length ? `<div class="qp-sec">${isUrdu ? `حصہ ج — طویل سوالات (۵ نمبر — ${session.longChoiceCap} حل کریں)` : `Section C — Long Answer Questions (Attempt any ${session.longChoiceCap} out of ${session.longQuestions.length} · 5 Marks each)`}</div>${longHtml}` : ''}
   <div class="ans-key-page">
-    <div class="qp-sec">${isUrdu ? 'آفیشل جوابی کلید اور اہم نکات (Answer Key)' : 'Official Answer Key & Marking Points — BSEB Topper Studio'}</div>
+    <div class="qp-sec">${isUrdu ? 'آفیشل جوابی کلید اور اہم نکات (Answer Key)' : 'Official Answer Key & Marking Points — BSEB Saarthi'}</div>
     ${session.mcqs.length ? `<div class="ans-key"><strong>${isUrdu ? 'معروضی جوابی کلید:' : 'Section A (Objective MCQs):'}</strong> ${ansKeyHtml}</div>` : ''}
     ${subjKeyHtml ? `<div class="ans-key"><strong>${isUrdu ? 'مختصر اور طویل سوالات کے اہم نکات:' : 'Section B & C Key Marking Points:'}</strong>${subjKeyHtml}</div>` : ''}
-    <div class="qp-footer"><span>BSEB Topper Studio · Class 12 Board Exam Prep</span><span>Pure-White A4 Print Ready</span></div>
+    <div class="qp-footer"><span>BSEB Saarthi · Class 12 Board Exam Prep</span><span>Pure-White A4 Print Ready</span></div>
   </div>
 </body>
 </html>`;
@@ -12377,8 +12442,8 @@
                 <div style="font-size:10.8px;color:var(--muted);margin-top:2px;">${esc(resumable.subjectHindi)} · ${ansCount} ${t('answered', 'हल')} · ${minsLeft}m ${t('left', 'शेष')}</div>
               </div>
               <div style="display:flex;gap:6px;flex-shrink:0;">
-                <button class="btn btn-primary btn-sm" data-action="resume-saved">▶ ${t('Resume', 'जारी रखें')}</button>
-                <button class="btn btn-sm" data-action="discard-saved">✕</button>
+                <button type="button" class="btn btn-primary btn-sm" data-action="resume-saved">▶ ${t('Resume', 'जारी रखें')}</button>
+                <button type="button" class="btn btn-sm" data-action="discard-saved">✕</button>
               </div>
             </div>
           `);
@@ -12393,8 +12458,8 @@
                 <div style="font-weight:800;font-size:12.4px;color:var(--ink);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${isUrN ? `${esc(it.subjectName || 'उर्दू')} · سبق ${it.chapterId}: ${esc(it.chapterTitle || '')}` : `${esc(it.subjectName || it.subjectId)} · Ch ${it.chapterId}: ${esc(it.chapterTitle || '')}`}</div>
               </div>
               <div style="display:flex;gap:6px;flex-shrink:0;">
-                <button class="btn btn-primary btn-sm" data-action="open-notes" data-sub="${esc(it.subjectId)}" data-ch="${it.chapterId}">▶ ${t('Continue', 'जारी रखें')}</button>
-                <button class="btn btn-sm" data-portal-dismiss-note-sub="${esc(it.subjectId)}" data-portal-dismiss-note-ch="${it.chapterId}">✕</button>
+                <button type="button" class="btn btn-primary btn-sm" data-action="open-notes" data-sub="${esc(it.subjectId)}" data-ch="${it.chapterId}">▶ ${t('Continue', 'जारी रखें')}</button>
+                <button type="button" class="btn btn-sm" data-portal-dismiss-note-sub="${esc(it.subjectId)}" data-portal-dismiss-note-ch="${it.chapterId}">✕</button>
               </div>
             </div>
           `);
@@ -12410,8 +12475,8 @@
                 <div style="font-size:10.8px;color:var(--muted);margin-top:2px;">${t('Card', 'कार्ड')} ${(validMidwayRev.currentIdx || 0) + 1} / ${validMidwayRev.total}</div>
               </div>
               <div style="display:flex;gap:6px;flex-shrink:0;">
-                <button class="btn btn-primary btn-sm" id="btnPortalResumeRev">▶ ${t('Resume', 'जारी रखें')}</button>
-                <button class="btn btn-sm" id="btnPortalDismissRev">✕</button>
+                <button type="button" class="btn btn-primary btn-sm" id="btnPortalResumeRev">▶ ${t('Resume', 'जारी रखें')}</button>
+                <button type="button" class="btn btn-sm" id="btnPortalDismissRev">✕</button>
               </div>
             </div>
           `);
@@ -13543,6 +13608,7 @@
       let examLockImmersivePortal = true;
       let examLockDndPortal = true;
       let examOfflineHelpPortal = false;
+      let examInstructionsAckPortal = true;
       let examEnvPortal = { isOnline: navigator.onLine !== false, networkType: navigator.onLine !== false ? 'Wi-Fi / Mobile Data' : 'Offline', dndGranted: false, dndActive: false, screenPinned: false, fullscreenActive: false, isLocked: false, isNativeAndroid: Boolean(window.AndroidBridge && window.AndroidBridge.enterExamLockMode) };
       let lastExamFocusViolationPortalMs = 0;
       let examLockEnteredPortal = false;
@@ -13661,6 +13727,7 @@
         }
         examEnvPortal = readExamEnvPortal();
         examOfflineHelpPortal = false;
+        examInstructionsAckPortal = true;
         pendingSprintPortal = null;
         pendingExamPortal = session;
         testHistoryHubOpenPortal = false;
@@ -13671,6 +13738,7 @@
       function requestLaunchSprintPortal(subjectId, chapterId) {
         examEnvPortal = readExamEnvPortal();
         examOfflineHelpPortal = false;
+        examInstructionsAckPortal = true;
         pendingExamPortal = null;
         const subObj = subjectSummaryById(subjectId);
         const subLbl = subObj ? (studyMedium === 'en' ? subObj.nameEnglish : subObj.nameHindi) : subjectId;
@@ -14117,7 +14185,11 @@
           };
           window.addEventListener('afterprint', cleanupPrint);
           setTimeout(() => {
-            window.print();
+            if (window.AndroidBridge && typeof window.AndroidBridge.exportPdfReport === 'function') {
+              window.AndroidBridge.exportPdfReport(`BSEB_Saarthi_Scorecard_${entry.subjectId}`);
+            } else {
+              window.print();
+            }
             setTimeout(cleanupPrint, 1200);
           }, 80);
         }
@@ -14133,8 +14205,43 @@
           const sp = pendingSprintPortal;
           const env = examEnvPortal;
           const examTitle = s ? s.title : sp.title;
-          const totalQ = s ? (s.mcqs.length + s.shortQuestions.length + s.longQuestions.length) : 10;
-          const durLbl = s ? (s.durationMinutes > 0 ? `${s.durationMinutes} min` : t('Untimed', 'असीमित')) : '5 min';
+
+          const mcqCount = s ? (s.mcqs ? s.mcqs.length : 0) : 10;
+          const shortCount = s ? (s.shortQuestions ? s.shortQuestions.length : 0) : 0;
+          const longCount = s ? (s.longQuestions ? s.longQuestions.length : 0) : 0;
+          const totalQ = mcqCount + shortCount + longCount;
+          const mcqCap = s ? Math.min(mcqCount, Math.max(1, s.mcqChoiceCap || mcqCount)) : 10;
+          const shortCap = s ? Math.min(shortCount, Math.max(0, s.shortChoiceCap || shortCount)) : 0;
+          const longCap = s ? Math.min(longCount, Math.max(0, s.longChoiceCap || longCount)) : 0;
+          const totalMarks = mcqCap * 1 + shortCap * 2 + longCap * 5;
+
+          const durLbl = s
+            ? (s.durationMinutes > 0
+              ? (s.durationMinutes >= 60
+                ? `${Math.floor(s.durationMinutes / 60)}h ${s.durationMinutes % 60 ? `${s.durationMinutes % 60}m` : ''}`.trim()
+                : `${s.durationMinutes} min`)
+              : t('Untimed', 'असीमित'))
+            : '5 min';
+          const markingLbl = t(`${totalMarks} Marks · No -ve`, `${totalMarks} अंक · कोई -ve नहीं`);
+
+          const sectionPartsEn = [];
+          const sectionPartsHi = [];
+          if (mcqCount > 0) {
+            sectionPartsEn.push(mcqCap < mcqCount ? `Section A: any <strong>${mcqCap} of ${mcqCount} MCQs</strong> (1M)` : `Section A: <strong>${mcqCount} MCQs</strong> (1M)`);
+            sectionPartsHi.push(mcqCap < mcqCount ? `खंड A: <strong>${mcqCount} में से कोई ${mcqCap} MCQ</strong> (1M)` : `खंड A: <strong>${mcqCount} MCQ</strong> (1M)`);
+          }
+          if (shortCount > 0) {
+            sectionPartsEn.push(shortCap < shortCount ? `Section B: any <strong>${shortCap} of ${shortCount} Short</strong> (2M)` : `Section B: <strong>${shortCount} Short</strong> (2M)`);
+            sectionPartsHi.push(shortCap < shortCount ? `खंड B: <strong>${shortCount} में से ${shortCap} लघु</strong> (2M)` : `खंड B: <strong>${shortCount} लघु</strong> (2M)`);
+          }
+          if (longCount > 0) {
+            sectionPartsEn.push(longCap < longCount ? `Section C: any <strong>${longCap} of ${longCount} Long</strong> (5M)` : `Section C: <strong>${longCount} Long</strong> (5M)`);
+            sectionPartsHi.push(longCap < longCount ? `खंड C: <strong>${longCount} में से ${longCap} दीर्घ</strong> (5M)` : `खंड C: <strong>${longCount} दीर्घ</strong> (5M)`);
+          }
+          const patternCopy = t(
+            `${sectionPartsEn.join(' · ')}. Attempt caps are strictly enforced with zero negative marking.`,
+            `${sectionPartsHi.join(' · ')}। प्रश्न सीमा सख्ती से लागू रहेगी और कोई ऋणात्मक अंकन नहीं है।`
+          );
 
           const readyLbl = t('✓ Ready', '✓ तैयार');
           const tapLbl = t('Tap to Set', 'सेट करें');
@@ -14143,24 +14250,47 @@
           const dndReady = env.dndActive || (examLockDndPortal && (env.dndGranted || !env.isNativeAndroid));
           const pinReady = env.screenPinned || examLockPinningPortal;
           const immReady = env.fullscreenActive || examLockImmersivePortal;
+          const ackChecked = examInstructionsAckPortal;
+
+          const shieldSvg = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><path d="m9 12 2 2 4-4"/></svg>';
+          const wifiOffSvg = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="2" y1="2" x2="22" y2="22"/><path d="M8.5 16.5a5 5 0 0 1 7 0"/><path d="M2 8.82a15 15 0 0 1 4.17-2.65"/><path d="M10.66 5c4.01-.36 8.14.9 11.34 3.76"/><path d="M16.85 11.25a10 10 0 0 1 2.22 1.68"/><path d="M5 13a10 10 0 0 1 5.24-2.76"/><line x1="12" y1="20" x2="12.01" y2="20"/></svg>';
+          const bellOffSvg = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8.7 3A6 6 0 0 1 18 8a21.3 21.3 0 0 0 .6 5"/><path d="M17 17H3s3-2 3-9a4.67 4.67 0 0 1 .3-1.7"/><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"/><line x1="2" y1="2" x2="22" y2="22"/></svg>';
+          const lockSvg = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="11" width="18" height="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>';
+          const screenSvg = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="15 3 21 3 21 9"/><polyline points="9 21 3 21 3 15"/><line x1="21" y1="3" x2="14" y2="10"/><line x1="3" y1="21" x2="10" y2="14"/></svg>';
+          const clipboardSvg = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="8" y="2" width="8" height="4" rx="1" ry="1"/><path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2"/><path d="M9 12h6"/><path d="M9 16h6"/></svg>';
 
           html += `
             <div class="exam-precheck-backdrop" id="portalPreExamBackdrop" role="dialog" aria-modal="true" aria-label="${t('Exam Protection & Lock Shield', 'परीक्षा सुरक्षा व लॉक शील्ड')}">
               <div class="exam-precheck-sheet">
                 <div class="precheck-header">
-                  <div class="precheck-shield-badge" aria-hidden="true">🛡️</div>
+                  <div class="precheck-shield-badge" aria-hidden="true">${shieldSvg}</div>
                   <div class="precheck-header-copy">
                     <h2 class="precheck-title">${t('Exam Protection & Lock Shield', 'परीक्षा सुरक्षा व लॉक शील्ड')}</h2>
-                    <p class="precheck-subtitle">${esc(examTitle)} · ${totalQ} Q · ${durLbl}</p>
+                    <p class="precheck-subtitle">${esc(examTitle)}</p>
                   </div>
                   <button type="button" class="precheck-close-btn" id="btnPortalClosePreExam" aria-label="${t('Close', 'बंद करें')}">✕</button>
+                </div>
+
+                <div class="precheck-blueprint-strip" aria-label="${t('Exam Blueprint', 'परीक्षा रूपरेखा')}">
+                  <div class="precheck-bp-pill">
+                    <span class="precheck-bp-lbl">${t('Total Questions', 'कुल प्रश्न')}</span>
+                    <span class="precheck-bp-val">${totalQ} ${t('Qs', 'प्रश्न')}</span>
+                  </div>
+                  <div class="precheck-bp-pill">
+                    <span class="precheck-bp-lbl">${t('Duration', 'अवधि')}</span>
+                    <span class="precheck-bp-val">${durLbl}</span>
+                  </div>
+                  <div class="precheck-bp-pill">
+                    <span class="precheck-bp-lbl">${t('Marking Scheme', 'अंकन योजना')}</span>
+                    <span class="precheck-bp-val">${markingLbl}</span>
+                  </div>
                 </div>
 
                 <div class="precheck-body">
                   <div class="precheck-grid-2x2" role="group" aria-label="${t('Protection Controls', 'सुरक्षा नियंत्रण')}">
                     <button type="button" class="precheck-tile-btn ${offlineReady ? 'is-ready' : 'is-pending'}" id="btnPortalTileOffline">
                       <div class="precheck-tile-top">
-                        <span class="precheck-tile-ico" aria-hidden="true">📶</span>
+                        <span class="precheck-tile-ico-badge ${offlineReady ? 'ready' : 'pending'}">${wifiOffSvg}</span>
                         <span class="precheck-tile-state ${offlineReady ? 'ready' : 'pending'}">${offlineReady ? readyLbl : tapLbl}</span>
                       </div>
                       <div class="precheck-tile-title">${t('Offline Mode', 'ऑफ़लाइन मोड')}</div>
@@ -14169,16 +14299,16 @@
 
                     <button type="button" class="precheck-tile-btn ${dndReady ? 'is-ready' : 'is-pending'}" id="btnPortalTileDnd">
                       <div class="precheck-tile-top">
-                        <span class="precheck-tile-ico" aria-hidden="true">🔕</span>
+                        <span class="precheck-tile-ico-badge ${dndReady ? 'ready' : 'pending'}">${bellOffSvg}</span>
                         <span class="precheck-tile-state ${dndReady ? 'ready' : 'pending'}">${dndReady ? readyLbl : tapLbl}</span>
                       </div>
-                      <div class="precheck-tile-title">${t('Mute Alerts', 'अलर्ट म्यूट करें')}</div>
+                      <div class="precheck-tile-title">${t('Mute Alerts (DND)', 'अलर्ट म्यूट (DND)')}</div>
                       <div class="precheck-tile-meta">${dndReady ? t('Do Not Disturb On', 'DND सक्रिय') : t('Silence Popups', 'नोटिफिकेशन रोकें')}</div>
                     </button>
 
                     <button type="button" class="precheck-tile-btn ${pinReady ? 'is-ready' : 'is-pending'}" id="btnPortalTilePin">
                       <div class="precheck-tile-top">
-                        <span class="precheck-tile-ico" aria-hidden="true">🔒</span>
+                        <span class="precheck-tile-ico-badge ${pinReady ? 'ready' : 'pending'}">${lockSvg}</span>
                         <span class="precheck-tile-state ${pinReady ? 'ready' : 'pending'}">${pinReady ? readyLbl : tapLbl}</span>
                       </div>
                       <div class="precheck-tile-title">${t('App Screen Pin', 'ऐप स्क्रीन पिन')}</div>
@@ -14187,7 +14317,7 @@
 
                     <button type="button" class="precheck-tile-btn ${immReady ? 'is-ready' : 'is-pending'}" id="btnPortalTileImmersive">
                       <div class="precheck-tile-top">
-                        <span class="precheck-tile-ico" aria-hidden="true">🖥️</span>
+                        <span class="precheck-tile-ico-badge ${immReady ? 'ready' : 'pending'}">${screenSvg}</span>
                         <span class="precheck-tile-state ${immReady ? 'ready' : 'pending'}">${immReady ? readyLbl : tapLbl}</span>
                       </div>
                       <div class="precheck-tile-title">${t('Immersive View', 'फ़ुलस्क्रीन व्यू')}</div>
@@ -14197,12 +14327,47 @@
 
                   ${examOfflineHelpPortal ? `<div class="precheck-web-guide"><span>${t('Swipe down your status bar to enable Airplane Mode or turn off Wi-Fi/Data. Exams work 100% offline.', 'स्टेटस बार नीचे खींचकर एयरप्लेन मोड या Wi-Fi/डेटा बंद करें। सभी परीक्षाएँ 100% ऑफ़लाइन चलती हैं।')}</span><button type="button" class="precheck-recheck-link" id="btnPortalRecheckNet">↻ ${t('Recheck', 'पुनः जांचें')}</button></div>` : ''}
 
-                  <div class="precheck-proctor-note">${t('📵 Screenshots & screen recording are blocked during test · Auto-submits on 3rd app switch.', '📵 टेस्ट के दौरान स्क्रीनशॉट व स्क्रीन रिकॉर्डिंग ब्लॉक रहेंगे · 3 बार ऐप बदलने पर स्वतः सबमिट।')}</div>
+                  <div class="precheck-instructions-card" role="region" aria-label="${t('Official CBT Exam Instructions', 'आधिकारिक CBT परीक्षा निर्देश')}">
+                    <div class="precheck-instructions-head">
+                      <span class="precheck-instructions-title">${clipboardSvg}<span>${t('Exam Mode Instructions', 'परीक्षा मोड निर्देश')}</span></span>
+                      <span class="precheck-instructions-hint">${t('Official CBT Rules', 'आधिकारिक CBT नियम')}</span>
+                    </div>
+                    <div class="precheck-instructions-scroll">
+                      <div class="precheck-rule-row">
+                        <span class="precheck-rule-num">1</span>
+                        <div class="precheck-rule-copy"><strong>${t('BSEB Pattern & Attempt Cap:', 'BSEB पैटर्न व प्रश्न सीमा:')}</strong> ${patternCopy}</div>
+                      </div>
+                      <div class="precheck-rule-row">
+                        <span class="precheck-rule-num">2</span>
+                        <div class="precheck-rule-copy">
+                          <strong>${t('CBT Palette Color Guide:', 'CBT पैलेट रंग मार्गदर्शिका:')}</strong>
+                          <div class="precheck-palette-guide">
+                            <span class="precheck-pal-item"><span class="precheck-pal-dot not-visited"></span>${t('Not Visited', 'अदेखा')}</span>
+                            <span class="precheck-pal-item"><span class="precheck-pal-dot unanswered"></span>${t('Unanswered', 'अनुत्तरित')}</span>
+                            <span class="precheck-pal-item"><span class="precheck-pal-dot answered"></span>${t('Answered', 'उत्तरित')}</span>
+                            <span class="precheck-pal-item"><span class="precheck-pal-dot marked"></span>${t('Marked for Review', 'समीक्षा हेतु')}</span>
+                          </div>
+                        </div>
+                      </div>
+                      <div class="precheck-rule-row">
+                        <span class="precheck-rule-num">3</span>
+                        <div class="precheck-rule-copy"><strong>${t('Subjective Input & AI Grading:', 'सब्जेक्टिव उत्तर व AI मूल्यांकन:')}</strong> ${t('2M/5M answers accept <strong>Photo Scan (OCR)</strong>, <strong>Voice Dictation</strong>, or <strong>Text</strong>. Automated AI evaluation & full analytics appear immediately upon submission.', '2M/5M उत्तरों में <strong>फ़ोटो स्कैन (OCR)</strong>, <strong>वॉइस डिक्टेशन</strong> या <strong>टेक्स्ट</strong> लिखें। सबमिट करते ही स्वचालित AI मूल्यांकन व संपूर्ण विश्लेषण दिखेगा।')}</div>
+                      </div>
+                      <div class="precheck-rule-row">
+                        <span class="precheck-rule-num">4</span>
+                        <div class="precheck-rule-copy"><strong>${t('Anti-Cheat Integrity Rule:', 'एंटी-चीट अखंडता नियम:')}</strong> ${t('Screenshots & screen recording are blocked. Leaving the exam screen or opening other apps logs a focus warning and <strong>auto-submits on the 3rd switch</strong>.', 'स्क्रीनशॉट व स्क्रीन रिकॉर्डिंग ब्लॉक रहेंगे। परीक्षा स्क्रीन छोड़ने या अन्य ऐप खोलने पर चेतावनी दर्ज होगी और <strong>तीसरी बार ऐप बदलने पर परीक्षा स्वतः सबमिट</strong> हो जाएगी।')}</div>
+                      </div>
+                    </div>
+                  </div>
                 </div>
 
                 <div class="precheck-footer">
-                  <button type="button" class="precheck-primary-cta" id="btnPortalStartLocked">🛡️ ${t('Enable Protections & Start Exam', 'सुरक्षा सक्रिय करें व परीक्षा शुरू करें')}</button>
-                  <button type="button" class="precheck-secondary-text-btn" id="btnPortalStartWithoutLock">${t('Start Without Lock', 'बिना लॉक शुरू करें')}</button>
+                  <label class="precheck-ack-row ${ackChecked ? 'is-checked' : ''}" for="chkPortalPreExamAck">
+                    <input type="checkbox" class="precheck-ack-input" id="chkPortalPreExamAck" ${ackChecked ? 'checked' : ''} />
+                    <span>${t('I have read the exam instructions', 'मैंने परीक्षा के सभी निर्देश पढ़ लिए हैं')}</span>
+                  </label>
+                  <button type="button" class="precheck-primary-cta" id="btnPortalStartLocked" ${ackChecked ? '' : 'disabled'}>${shieldSvg}<span>${t('Enable Protections & Start Exam', 'सुरक्षा सक्रिय करें व परीक्षा शुरू करें')}</span></button>
+                  <button type="button" class="precheck-secondary-text-btn" id="btnPortalStartWithoutLock" ${ackChecked ? '' : 'disabled'}>${t('Start Without Lock', 'बिना लॉक शुरू करें')}</button>
                 </div>
               </div>
             </div>
@@ -14551,8 +14716,18 @@
           }
           renderPortalFeatureOverlays();
         };
-        const elStartLocked = document.getElementById('btnPortalStartLocked'); if (elStartLocked) elStartLocked.onclick = function () { confirmLaunchPendingExamPortal(true); };
-        const elStartNoLock = document.getElementById('btnPortalStartWithoutLock'); if (elStartNoLock) elStartNoLock.onclick = function () { confirmLaunchPendingExamPortal(false); };
+        const elStartLocked = document.getElementById('btnPortalStartLocked');
+        const elStartNoLock = document.getElementById('btnPortalStartWithoutLock');
+        const elAck = document.getElementById('chkPortalPreExamAck');
+        if (elAck) elAck.onchange = function () {
+          examInstructionsAckPortal = Boolean(this.checked);
+          const row = this.closest('.precheck-ack-row');
+          if (row) row.classList.toggle('is-checked', examInstructionsAckPortal);
+          if (elStartLocked) elStartLocked.disabled = !examInstructionsAckPortal;
+          if (elStartNoLock) elStartNoLock.disabled = !examInstructionsAckPortal;
+        };
+        if (elStartLocked) elStartLocked.onclick = function () { if (!examInstructionsAckPortal) return; confirmLaunchPendingExamPortal(true); };
+        if (elStartNoLock) elStartNoLock.onclick = function () { if (!examInstructionsAckPortal) return; confirmLaunchPendingExamPortal(false); };
 
         // Bind Fullscreen Test History Hub events
         const closeHist = function () { testHistoryHubOpenPortal = false; reviewingHistoryIdPortal = null; renderPortalFeatureOverlays(); };
@@ -16240,6 +16415,9 @@
           const m = cur.mcqs[curIdx];
           const picked = cur.mcqAnswers[curIdx];
           const isPicked = picked !== undefined && picked !== null;
+          const isOmrPortal = Boolean(cur.omrBubbleMode);
+          const isOmrLockedPortal = Boolean(isOmrPortal && cur.omrLockedMcqs && cur.omrLockedMcqs[curIdx] && isPicked);
+          const omrCircles = isUrdu ? ['الف', 'ب', 'ج', 'د'] : ['Ⓐ', 'Ⓑ', 'Ⓒ', 'Ⓓ'];
           const qHi = m.question || '';
           const qEn = m.questionEn && m.questionEn !== qHi ? m.questionEn : '';
           const qMain = showBothCbt ? (enPrimary && qEn ? qEn : qHi) : mcqQuestionText(m, useEnCbt);
@@ -16250,12 +16428,22 @@
           const optsAlt = showBothCbt ? (enPrimary ? optsHi : optsEn) : null;
           questionStageHtml = `
             <div class="cbt-q-card ${isUrdu ? 'rtl-urdu' : ''}" ${isUrdu ? 'dir="rtl" lang="ur"' : ''}>
+              ${isOmrPortal ? `<div class="omr-portal-bar" style="direction:ltr;">⚫ <strong>${t('BSEB OMR Bubble Mode:', 'BSEB OMR बबल मोड:')}</strong> ${isOmrLockedPortal ? t('🔒 Filled bubble is permanently locked (no erasing).', '🔒 भरा गोला स्थायी रूप से लॉक है (मिटाना मना है)।') : t('Once a bubble is darkened, it locks permanently.', 'एक बार गोला भरने के बाद स्थायी रूप से लॉक हो जाएगा।')}</div>` : ''}
               <div class="cbt-q-stem">${escMath(qMain)}${m.year ? ` <span class="q-year">[${esc(m.year)}]</span>` : ''}</div>
               ${qAlt && qAlt !== qMain ? `<div class="cbt-q-stem-sub">${escMath(qAlt)}</div>` : ''}
               <div class="cbt-radio-list" role="radiogroup" aria-label="Question ${curIdx + 1} Options">
                 ${opts.map((opt, oi) => {
                   const sel = isPicked && Number(picked) === oi;
                   const altHtml = optsAlt && optsAlt[oi] && optsAlt[oi] !== opt ? `<span class="cbt-radio-alt">${escMath(optsAlt[oi])}</span>` : '';
+                  if (isOmrPortal) {
+                    return `
+                      <button type="button" class="omr-portal-opt ${sel ? 'is-selected' : ''} ${isOmrLockedPortal && !sel ? 'locked-dim' : ''}" data-cbt-opt="${oi}" role="radio" aria-checked="${sel ? 'true' : 'false'}">
+                        <span class="omr-portal-circle ${sel ? 'filled' : ''}">${sel ? '●' : (omrCircles[oi] || labels[oi] || oi)}</span>
+                        <span class="cbt-radio-text">${escMath(opt)}${altHtml}</span>
+                        ${sel && isOmrLockedPortal ? `<span style="margin-left:auto;font-size:12px;">🔒</span>` : ''}
+                      </button>
+                    `;
+                  }
                   return `
                     <button type="button" class="cbt-radio-card ${sel ? 'is-selected' : ''}" data-cbt-opt="${oi}" role="radio" aria-checked="${sel ? 'true' : 'false'}">
                       <span class="cbt-radio-dot">${labels[oi] || oi}</span>
@@ -16329,6 +16517,7 @@
                     </div>
                   ` : ''}
                   <span id="liveTimerDisplay" class="cbt-timer-pill ${isTimed && timerSec <= 300 ? 'low' : ''}">⏱ ${formatTime(timerSec)}</span>
+                  ${cur.mcqs.length ? `<button type="button" class="cbt-omr-toggle-pill ${cur.omrBubbleMode ? 'active' : ''}" id="btnToggleCbtOmrMode" aria-pressed="${cur.omrBubbleMode ? 'true' : 'false'}" title="${t('Toggle Real BSEB OMR Bubble Practice', 'असली BSEB OMR बबल अभ्यास मोड बदलें')}"><span>⚫</span><span>OMR</span></button>` : ''}
                   <button type="button" class="cbt-theme-toggle-pill ${isExamDarkPortal ? 'is-dark' : 'is-light'}" id="btnToggleCbtExamTheme" aria-pressed="${isExamDarkPortal ? 'true' : 'false'}" aria-label="${isExamDarkPortal ? t('Switch to White Exam Paper Theme', 'श्वेत परीक्षा पेपर थीम पर बदलें') : t('Switch to Dark AMOLED Exam Theme', 'डार्क AMOLED परीक्षा थीम पर बदलें')}" title="${isExamDarkPortal ? t('Switch to White Exam Paper', 'व्हाइट पेपर मोड पर बदलें') : t('Switch to Dark AMOLED Mode', 'डार्क AMOLED मोड पर बदलें')}"><span class="cbt-theme-ico" aria-hidden="true">${isExamDarkPortal ? '☀️' : '🌙'}</span><span class="cbt-theme-lbl">${isExamDarkPortal ? t('White', 'श्वेत') : t('Dark', 'डार्क')}</span></button>
                   <button type="button" class="cbt-palette-btn" id="btnOpenCbtPalette" aria-label="Open Question Palette">⊞ ${t('Palette', 'पैलेट')}</button>
                   <button type="button" class="cbt-submit-hdr-btn" id="btnOpenSubmitConfirm">✓ ${t('Submit', 'सबमिट')}</button>
@@ -16506,7 +16695,22 @@
           const modalSave = document.getElementById('btnSaveResumeLater');
           if (modalSave) modalSave.onclick = doSaveExit;
 
-          // 1-by-1 MCQ option cards with BSEB attempt-limit guard
+          const omrToggleBtn = document.getElementById('btnToggleCbtOmrMode');
+          if (omrToggleBtn) {
+            omrToggleBtn.onclick = function () {
+              activeTest.omrBubbleMode = !activeTest.omrBubbleMode;
+              if (activeTest.omrBubbleMode) {
+                activeTest.omrLockedMcqs = activeTest.omrLockedMcqs || {};
+                Object.keys(activeTest.mcqAnswers || {}).forEach(k => { activeTest.omrLockedMcqs[Number(k)] = true; });
+              }
+              cbtChoiceNotice = '';
+              analytics.resumableTest = activeTest;
+              persistAnalytics();
+              renderLiveCbt();
+            };
+          }
+
+          // 1-by-1 MCQ option cards with BSEB attempt-limit guard & OMR Bubble Lock
           document.querySelectorAll('[data-cbt-opt]').forEach(btn => {
             btn.onclick = function () {
               const oi = Number(this.getAttribute('data-cbt-opt'));
@@ -16515,6 +16719,15 @@
               const already = prev !== undefined && prev !== null;
               const cap = activeTest.mcqChoiceCap || activeTest.mcqs.length;
               const attemptedCount = Object.keys(activeTest.mcqAnswers || {}).length;
+
+              if (activeTest.omrBubbleMode && activeTest.omrLockedMcqs && activeTest.omrLockedMcqs[qi] && already) {
+                cbtChoiceNotice = t(
+                  '🔒 BSEB OMR Rule: Filled OMR bubbles lock permanently (erasing or changing is disallowed).',
+                  '🔒 BSEB OMR नियम: एक बार भरा गया OMR गोला स्थायी रूप से लॉक हो जाता है (बदलना मना है)।'
+                );
+                renderLiveCbt();
+                return;
+              }
 
               if (already && Number(prev) === oi) {
                 delete activeTest.mcqAnswers[qi];
@@ -16531,6 +16744,10 @@
                   window.AndroidBridge.performOptionHapticFeedback();
                 }
                 activeTest.mcqAnswers[qi] = oi;
+                if (activeTest.omrBubbleMode) {
+                  activeTest.omrLockedMcqs = activeTest.omrLockedMcqs || {};
+                  activeTest.omrLockedMcqs[qi] = true;
+                }
                 cbtChoiceNotice = '';
               }
               analytics.resumableTest = activeTest;
@@ -16606,6 +16823,14 @@
             btnClear.onclick = function () {
               const qi = activeTest.currentIdx[activeSection] || 0;
               if (activeSection === 'A') {
+                if (activeTest.omrBubbleMode && activeTest.omrLockedMcqs && activeTest.omrLockedMcqs[qi] && activeTest.mcqAnswers[qi] !== undefined) {
+                  cbtChoiceNotice = t(
+                    '🔒 BSEB OMR Rule: Filled OMR bubbles cannot be cleared.',
+                    '🔒 BSEB OMR नियम: भरा गया OMR गोला मिटाया नहीं जा सकता।'
+                  );
+                  renderLiveCbt();
+                  return;
+                }
                 delete activeTest.mcqAnswers[qi];
               } else if (activeSection === 'B') {
                 delete activeTest.shortDrafts[qi];
@@ -16838,31 +17063,43 @@
       };
 
       const PORTAL_THEME_META = {
+        'abhyas-dark': { statusBarHex: '#09090B', isLight: false },
+        'abhyas-light': { statusBarHex: '#FFFFFF', isLight: true },
         editorial: { statusBarHex: '#FAF8F5', isLight: true },
-        light: { statusBarHex: '#FFFFFF', isLight: true },
         sepia: { statusBarHex: '#F4ECD8', isLight: true },
-        midnight: { statusBarHex: '#0B1120', isLight: false },
-        amoled: { statusBarHex: '#000000', isLight: false },
-        cyber: { statusBarHex: '#050505', isLight: false }
+        midnight: { statusBarHex: '#0B1120', isLight: false }
       };
 
       function normalizePortalThemeId(raw) {
         const clean = String(raw || '').trim().toLowerCase();
-        if (clean === 'navy') return 'midnight';
-        if (clean === 'forest') return 'amoled';
-        if (clean === 'high-contrast') return 'cyber';
-        if (clean === 'editorial' || clean === 'light' || clean === 'sepia' || clean === 'midnight' || clean === 'amoled' || clean === 'cyber') {
-          return clean;
+        if (clean === 'abhyas-dark' || clean === 'amoled' || clean === 'cyber' || clean === 'forest' || clean === 'dark' || clean === 'high-contrast') {
+          return 'abhyas-dark';
         }
-        return 'light';
+        if (clean === 'abhyas-light' || clean === 'light') {
+          return 'abhyas-light';
+        }
+        if (clean === 'navy' || clean === 'midnight') return 'midnight';
+        if (clean === 'editorial' || clean === 'sepia') return clean;
+        return 'abhyas-dark';
       }
 
       function applyAppAppearance(themeMode, accentHex, notifyNative) {
         const root = document.documentElement;
+        const body = document.body;
         const resolved = themeMode === 'system'
-          ? (window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches ? 'amoled' : 'light')
+          ? (window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches ? 'abhyas-dark' : 'abhyas-light')
           : normalizePortalThemeId(themeMode);
+        const meta = PORTAL_THEME_META[resolved] || PORTAL_THEME_META['abhyas-dark'];
         root.setAttribute('data-theme', resolved);
+        root.style.colorScheme = meta.isLight ? 'light' : 'dark';
+        if (body) {
+          body.setAttribute('data-theme', resolved);
+          ['theme-abhyas-dark', 'theme-abhyas-light', 'theme-editorial', 'theme-light', 'theme-sepia', 'theme-midnight', 'theme-amoled', 'theme-cyber', 'dark', 'light'].forEach((cls) => {
+            body.classList.remove(cls);
+          });
+          body.classList.add('theme-' + resolved);
+          body.classList.add(meta.isLight ? 'light' : 'dark');
+        }
         const cleanHex = String(accentHex || '').trim();
         if (/^#[0-9A-Fa-f]{6}$/.test(cleanHex)) {
           root.style.setProperty('--accent-primary', cleanHex);
@@ -16880,7 +17117,6 @@
           root.style.removeProperty('--brand-ink');
         }
         if (notifyNative === true) {
-          const meta = PORTAL_THEME_META[resolved] || PORTAL_THEME_META.light;
           try {
             if (window.AndroidBridge && typeof window.AndroidBridge.syncAppTheme === 'function') {
               window.AndroidBridge.syncAppTheme(resolved, meta.statusBarHex, meta.isLight);
@@ -16890,7 +17126,7 @@
       }
 
       window.setAppTheme = function (themeOrDark) {
-        const nextMode = typeof themeOrDark === 'string' ? themeOrDark : (themeOrDark ? 'amoled' : 'light');
+        const nextMode = typeof themeOrDark === 'string' ? themeOrDark : (themeOrDark ? 'abhyas-dark' : 'abhyas-light');
         applyAppAppearance(nextMode, '', false);
       };
 
@@ -16931,7 +17167,7 @@
           const nextTheme = data.themeMode || (data.dark ? 'amoled' : 'light');
           const prevThemeAttr = document.documentElement.getAttribute('data-theme') || '';
           applyAppAppearance(nextTheme, data.accentColor || '', false);
-          let changed = prevThemeAttr !== (document.documentElement.getAttribute('data-theme') || '');
+          let changed = false;
           if (Array.isArray(data.enabledSubjects) && data.enabledSubjects.length > 0) {
             const nextKey = data.enabledSubjects.slice().sort().join(',');
             const prevKey = enabledSubjectsSet ? Array.from(enabledSubjectsSet).sort().join(',') : '';
@@ -16983,7 +17219,7 @@
           if (typeof data.ttsSpeechRate === 'number' && (data.ttsSpeechRate === 0.85 || data.ttsSpeechRate === 1.0 || data.ttsSpeechRate === 1.25)) {
             setPortalTtsRate(data.ttsSpeechRate);
           }
-          if (changed) {
+          if (changed && prevThemeAttr !== undefined) {
             if (MODE === 'tests') loadModelPapers();
             renderActivePortalMode();
           }
@@ -16991,6 +17227,23 @@
           console.error('syncFromNative failed', e);
         }
       };
+
+      // Global delegated guard: never allow non-submit buttons or empty hash links to reload the page
+      document.addEventListener('click', function (ev) {
+        const target = ev.target && ev.target.closest ? ev.target.closest('button, a[href="#"]') : null;
+        if (!target) return;
+        if (target.tagName === 'BUTTON') {
+          const typeAttr = (target.getAttribute('type') || '').toLowerCase();
+          if (typeAttr !== 'submit') {
+            ev.preventDefault();
+          }
+        } else if (target.tagName === 'A' && target.getAttribute('href') === '#') {
+          ev.preventDefault();
+        }
+      }, false);
+      document.addEventListener('submit', function (ev) {
+        ev.preventDefault();
+      }, false);
 
       try {
         if (window.AndroidBridge) {
@@ -17012,21 +17265,24 @@
       } else {
         renderDashboard();
         const portalCountdownHandle = setInterval(function () {
-          if (MODE !== 'dashboard') return;
+          if (MODE !== 'dashboard' || document.hidden) return;
           const activeCd = BSEB_2027_TIMETABLE.find(x => x.subjectId === countdownSubjectId) || BSEB_2027_TIMETABLE[0];
           const p = computeCountdownPortal(activeCd.examIso);
-          const dEl = document.getElementById('pCdDays');
-          const hEl = document.getElementById('pCdHours');
-          const mEl = document.getElementById('pCdMins');
+          const dEl = document.getElementById('pCdDays') || document.getElementById('cd-days');
+          const hEl = document.getElementById('pCdHours') || document.getElementById('cd-hours');
+          const mEl = document.getElementById('pCdMins') || document.getElementById('cd-mins');
           if (dEl) dEl.textContent = String(p.days);
           if (hEl) hEl.textContent = String(p.hours).padStart(2, '0');
           if (mEl) mEl.textContent = String(p.mins).padStart(2, '0');
-        }, 30000);
+        }, 1000);
         const portalLiveSyncHandle = setInterval(function () {
-          if (MODE === 'dashboard' && !activeTest && !pendingExamPortal) {
+          if (document.hidden) return;
+          const activeEl = document.activeElement;
+          const isTyping = activeEl && (activeEl.tagName === 'INPUT' || activeEl.tagName === 'TEXTAREA' || activeEl.tagName === 'SELECT');
+          if (MODE === 'dashboard' && !activeTest && !pendingExamPortal && !isTyping) {
             requestPortalCommunitySync();
           }
-        }, 15000);
+        }, 45000);
         window.addEventListener('pagehide', function () {
           clearInterval(portalCountdownHandle);
           clearInterval(portalLiveSyncHandle);

@@ -1,3 +1,20 @@
+import {
+  collection,
+  doc,
+  getDoc,
+  getDocs,
+  limit,
+  query,
+  setDoc,
+  where,
+  serverTimestamp,
+} from 'firebase/firestore';
+import {
+  masterAuth,
+  masterDb,
+  isMasterFirebaseConfigured,
+} from '../services/masterFirebase';
+
 export const BIHAR_DISTRICTS: readonly string[] = [
   'Patna', 'Gaya', 'Muzaffarpur', 'Bhagalpur', 'Darbhanga', 'Purnia', 'Begusarai',
   'Saran (Chhapra)', 'Nalanda', 'Rohtas', 'Vaishali', 'Samastipur', 'Katihar',
@@ -13,7 +30,7 @@ export interface StudentIdentity {
   deviceUuid: string;
   studentName: string;
   district: string;
-  supabaseConfigured: boolean;
+  firebaseConfigured: boolean;
 }
 
 export interface LeaderboardEntry {
@@ -37,7 +54,7 @@ export interface LeaderboardEntry {
 
 export interface LeaderboardSnapshot {
   source: string;
-  supabaseConfigured: boolean;
+  firebaseConfigured: boolean;
   pendingQueueCount: number;
   entries: LeaderboardEntry[];
   myRank: number;
@@ -79,7 +96,7 @@ export interface BroadcastNotice {
 
 export interface LiveCommunityState {
   source: string;
-  supabaseConfigured: boolean;
+  firebaseConfigured: boolean;
   activeLiveEvent: LiveMegaEvent | null;
   modularTests: ModularScheduledTest[];
   broadcastNotice: BroadcastNotice | null;
@@ -118,12 +135,9 @@ export interface ParsedStudyXpTag {
 
 const KEY_DEVICE_UUID = 'bseb_zero_login_device_uuid_v1';
 const KEY_DISTRICT = 'bseb_student_district_v1';
-const KEY_PENDING_LB = 'bseb_pending_leaderboard_queue_v1';
 const KEY_CACHED_LB = 'bseb_cached_leaderboard_v1';
 const KEY_CACHED_COMMUNITY = 'bseb_cached_community_state_v1';
 const KEY_LOCAL_LIVE_EVENT = 'bseb_local_published_live_event_v1';
-const KEY_SUPABASE_URL = 'bseb_supabase_url_v1';
-const KEY_SUPABASE_ANON_KEY = 'bseb_supabase_anon_key_v1';
 const SYNC_CHANNEL_NAME = 'bseb_live_sync_v1';
 
 interface CommunityBridge {
@@ -164,65 +178,8 @@ function safeRemove(key: string): void {
   }
 }
 
-export function normalizeSupabaseUrl(raw: string): string {
-  return raw.trim().replace(/\/+$/, '').replace(/\/rest\/v1$/i, '').replace(/\/+$/, '');
-}
-
-export function isValidSupabaseHttpsUrl(raw: string): boolean {
-  const clean = normalizeSupabaseUrl(raw);
-  if (!clean) return false;
-  try {
-    const u = new URL(clean);
-    return u.protocol === 'https:' && Boolean(u.hostname);
-  } catch {
-    return false;
-  }
-}
-
-export function getSupabaseConfig(): { url: string; anonKey: string } {
-  const envObj = (import.meta as unknown as { env?: Record<string, string | undefined> }).env || {};
-  const envUrl = normalizeSupabaseUrl(String(envObj.VITE_SUPABASE_URL || ''));
-  const envKey = String(envObj.VITE_SUPABASE_ANON_KEY || '').trim();
-  const storedUrl = normalizeSupabaseUrl(safeGet(KEY_SUPABASE_URL) || '');
-  const storedKey = (safeGet(KEY_SUPABASE_ANON_KEY) || '').trim();
-  return {
-    url: isValidSupabaseHttpsUrl(storedUrl) ? storedUrl : (isValidSupabaseHttpsUrl(envUrl) ? envUrl : ''),
-    anonKey: storedKey.length >= 20 ? storedKey : envKey.length >= 20 ? envKey : '',
-  };
-}
-
-export function saveSupabaseConfig(url: string, anonKey: string): boolean {
-  const cleanUrl = normalizeSupabaseUrl(url);
-  const cleanKey = anonKey.trim();
-  if (!cleanUrl && !cleanKey) {
-    safeRemove(KEY_SUPABASE_URL);
-    safeRemove(KEY_SUPABASE_ANON_KEY);
-    broadcastCommunitySyncPing('supabase_config');
-    return true;
-  }
-  if (!isValidSupabaseHttpsUrl(cleanUrl) || cleanKey.length < 20) {
-    return false;
-  }
-  safeSet(KEY_SUPABASE_URL, cleanUrl);
-  safeSet(KEY_SUPABASE_ANON_KEY, cleanKey);
-  broadcastCommunitySyncPing('supabase_config');
-  return true;
-}
-
-export function isSupabaseRemoteConfigured(): boolean {
-  const bridge = getBridge();
-  if (bridge && typeof bridge.getStudentIdentityJson === 'function') {
-    try {
-      const parsed = JSON.parse(bridge.getStudentIdentityJson());
-      if (parsed && typeof parsed.supabaseConfigured === 'boolean') {
-        return parsed.supabaseConfigured;
-      }
-    } catch {
-      // fall through
-    }
-  }
-  const cfg = getSupabaseConfig();
-  return isValidSupabaseHttpsUrl(cfg.url) && cfg.anonKey.length >= 20;
+export function isFirebaseCommunityConfigured(): boolean {
+  return isMasterFirebaseConfigured();
 }
 
 let syncChannel: BroadcastChannel | null = null;
@@ -261,8 +218,7 @@ export function onCommunitySyncEvent(handler: (reason: string) => void): () => v
     if (
       ev.key === KEY_CACHED_COMMUNITY ||
       ev.key === KEY_LOCAL_LIVE_EVENT ||
-      ev.key === KEY_CACHED_LB ||
-      ev.key === KEY_SUPABASE_URL
+      ev.key === KEY_CACHED_LB
     ) {
       handler(`storage:${ev.key}`);
     }
@@ -305,18 +261,17 @@ export function getStudentIdentity(fallbackName = 'Student'): StudentIdentity {
         deviceUuid: String(parsed.deviceUuid || getOrCreateLocalDeviceUuid()),
         studentName: String(parsed.studentName || fallbackName),
         district: String(parsed.district || getLocalStudentDistrict()),
-        supabaseConfigured: Boolean(parsed.supabaseConfigured),
+        firebaseConfigured: Boolean(parsed.firebaseConfigured ?? isMasterFirebaseConfigured()),
       };
     } catch {
       // fall through
     }
   }
-  const cfg = getSupabaseConfig();
   return {
-    deviceUuid: getOrCreateLocalDeviceUuid(),
+    deviceUuid: masterAuth?.currentUser?.uid || getOrCreateLocalDeviceUuid(),
     studentName: fallbackName,
     district: getLocalStudentDistrict(),
-    supabaseConfigured: isValidSupabaseHttpsUrl(cfg.url) && cfg.anonKey.length >= 20,
+    firebaseConfigured: isMasterFirebaseConfigured(),
   };
 }
 
@@ -360,7 +315,6 @@ export function computeStudyXpBreakdown(m: StudyActivityMetrics): StudyXpBreakdo
 }
 
 export function encodeStudyXpTag(xp: StudyXpBreakdown): string {
-  // Strictly <= 32 chars for Supabase VARCHAR compatibility
   return `xp:${Math.min(9999, xp.practiceQuestions)}:${Math.min(9999, xp.focusMinutes)}:${Math.min(999, xp.completedChapters)}:${Math.min(999, xp.streakDays)}`.slice(0, 32);
 }
 
@@ -379,85 +333,6 @@ export function parseStudyXpTag(modeTag: string | null | undefined): ParsedStudy
   };
 }
 
-async function supabaseFetchJson(
-  pathAndQuery: string,
-  options: { method?: 'GET' | 'POST' | 'PATCH'; body?: unknown; prefer?: string } = {},
-): Promise<unknown> {
-  const { url, anonKey } = getSupabaseConfig();
-  if (!isValidSupabaseHttpsUrl(url) || anonKey.length < 20) {
-    throw new Error('Supabase not configured');
-  }
-  const method = options.method || 'GET';
-  const headers: Record<string, string> = {
-    apikey: anonKey,
-    Authorization: `Bearer ${anonKey}`,
-    Accept: 'application/json',
-  };
-  if (options.prefer) headers.Prefer = options.prefer;
-  if (options.body !== undefined) headers['Content-Type'] = 'application/json';
-
-  const ctrl = typeof AbortController !== 'undefined' ? new AbortController() : null;
-  const timer = ctrl ? window.setTimeout(() => ctrl.abort(), 12000) : null;
-  try {
-    const resp = await fetch(`${url}${pathAndQuery}`, {
-      method,
-      headers,
-      body: options.body !== undefined ? JSON.stringify(options.body) : undefined,
-      signal: ctrl?.signal,
-    });
-    if (!resp.ok) {
-      throw new Error(`HTTP ${resp.status}`);
-    }
-    const text = await resp.text();
-    if (!text.trim()) return [];
-    return JSON.parse(text) as unknown;
-  } finally {
-    if (timer !== null) window.clearTimeout(timer);
-  }
-}
-
-export async function flushPendingLeaderboardWeb(): Promise<number> {
-  const cfg = getSupabaseConfig();
-  if (!isValidSupabaseHttpsUrl(cfg.url) || cfg.anonKey.length < 20) return 0;
-  let queue: LeaderboardEntry[] = [];
-  try {
-    queue = JSON.parse(safeGet(KEY_PENDING_LB) || '[]') as LeaderboardEntry[];
-  } catch {
-    queue = [];
-  }
-  if (!Array.isArray(queue) || queue.length === 0) return 0;
-
-  const remaining: LeaderboardEntry[] = [];
-  let flushed = 0;
-  for (const row of queue) {
-    const payload: Record<string, unknown> = {
-      device_uuid: row.device_uuid,
-      student_name: (row.student_name || 'Student').slice(0, 36),
-      district: (row.district || 'Patna').slice(0, 48),
-      subject_id: (row.subject_id || 'biology').slice(0, 32),
-      mode_tag: (row.mode_tag || 'practice').slice(0, 32),
-      score: Math.max(0, Number(row.score || 0)),
-      max_marks: Math.max(1, Number(row.max_marks || 70)),
-      accuracy_pct: Math.max(0, Math.min(100, Math.round(Number(row.accuracy_pct || 0)))),
-      duration_sec: Math.max(0, Math.round(Number(row.duration_sec || 0))),
-      created_at: row.created_at || new Date().toISOString(),
-    };
-    if (row.event_id) payload.event_id = row.event_id;
-    try {
-      await supabaseFetchJson('/rest/v1/leaderboard_entries', {
-        method: 'POST',
-        body: payload,
-        prefer: 'return=minimal',
-      });
-      flushed++;
-    } catch {
-      remaining.push(row);
-    }
-  }
-  safeSet(KEY_PENDING_LB, JSON.stringify(remaining.slice(-80)));
-  return flushed;
-}
-
 export function submitLeaderboardScore(payload: {
   studentName: string;
   district: string;
@@ -474,9 +349,9 @@ export function submitLeaderboardScore(payload: {
     bridge.submitLeaderboardResult(JSON.stringify(payload));
     return;
   }
-  const uuid = getOrCreateLocalDeviceUuid();
+  const uuid = masterAuth?.currentUser?.uid || getOrCreateLocalDeviceUuid();
   const entry: LeaderboardEntry = {
-    id: `loc_${Date.now()}_${Math.floor(Math.random() * 9000 + 1000)}`,
+    id: `fb_${Date.now()}_${Math.floor(Math.random() * 9000 + 1000)}`,
     rank: 0,
     device_uuid: uuid,
     student_name: (payload.studentName || 'Student').slice(0, 36),
@@ -492,14 +367,6 @@ export function submitLeaderboardScore(payload: {
     isMe: true,
   };
   try {
-    const queue = JSON.parse(safeGet(KEY_PENDING_LB) || '[]') as LeaderboardEntry[];
-    // Replace prior queued xp snapshot from same device so queue stays slim
-    const nextQueue = payload.modeTag.startsWith('xp:')
-      ? queue.filter((q) => !(q.device_uuid === uuid && String(q.mode_tag || '').startsWith('xp:')))
-      : queue;
-    nextQueue.push(entry);
-    safeSet(KEY_PENDING_LB, JSON.stringify(nextQueue.slice(-80)));
-
     const cached = JSON.parse(safeGet(KEY_CACHED_LB) || '[]') as LeaderboardEntry[];
     const nextCached = payload.modeTag.startsWith('xp:')
       ? [entry, ...cached.filter((c) => !(c.device_uuid === uuid && String(c.mode_tag || '').startsWith('xp:')))]
@@ -508,7 +375,6 @@ export function submitLeaderboardScore(payload: {
   } catch {
     // ignore
   }
-  void flushPendingLeaderboardWeb();
   broadcastCommunitySyncPing('leaderboard_submit');
 }
 
@@ -601,10 +467,8 @@ export function buildLocalLeaderboardSnapshot(
 ): LeaderboardSnapshot {
   const identity = getStudentIdentity(studentName);
   let raw: LeaderboardEntry[] = [];
-  let pendingCount = 0;
   try {
     raw = JSON.parse(safeGet(KEY_CACHED_LB) || '[]') as LeaderboardEntry[];
-    pendingCount = (JSON.parse(safeGet(KEY_PENDING_LB) || '[]') as unknown[]).length;
   } catch {
     raw = [];
   }
@@ -612,8 +476,8 @@ export function buildLocalLeaderboardSnapshot(
   const ranked = rankLeaderboardEntries(raw, scope, districtFilter, eventId, identity.deviceUuid);
   return {
     source: 'offline_cache',
-    supabaseConfigured: identity.supabaseConfigured,
-    pendingQueueCount: pendingCount,
+    firebaseConfigured: identity.firebaseConfigured,
+    pendingQueueCount: 0,
     entries: ranked.entries,
     myRank: ranked.myRank,
     myEntry: ranked.myEntry,
@@ -623,6 +487,11 @@ export function buildLocalLeaderboardSnapshot(
   };
 }
 
+/**
+ * Fetches lightweight Topper/District leaderboard summary directly from Master Firestore
+ * (`topper_showcase` bounded to 25 rows — zero heavy daily logs on Master Firebase) merged
+ * with local Study XP records.
+ */
 export async function fetchLeaderboardRemote(
   scope: LeaderboardScope,
   districtFilter: string,
@@ -630,55 +499,56 @@ export async function fetchLeaderboardRemote(
   studentName: string,
 ): Promise<LeaderboardSnapshot> {
   const fallback = buildLocalLeaderboardSnapshot(scope, districtFilter, eventId, studentName);
-  const cfg = getSupabaseConfig();
-  if (!isValidSupabaseHttpsUrl(cfg.url) || cfg.anonKey.length < 20) {
+  if (!masterDb || !masterAuth?.currentUser) {
     return fallback;
   }
+
   try {
-    await flushPendingLeaderboardWeb();
-    const parts = [
-      'select=id,device_uuid,student_name,district,subject_id,event_id,mode_tag,score,max_marks,accuracy_pct,duration_sec,created_at',
-      'order=score.desc,accuracy_pct.desc,duration_sec.asc',
-      'limit=250',
-    ];
-    if (districtFilter && districtFilter !== 'all') {
-      parts.push(`district=eq.${encodeURIComponent(districtFilter)}`);
-    }
-    if (scope === 'mega' && eventId) {
-      parts.push(`event_id=eq.${encodeURIComponent(eventId)}`);
-    } else if (scope === 'mega') {
-      parts.push('mode_tag=eq.mega');
-    } else if (scope === 'weekly') {
-      const weekAgo = new Date(Date.now() - 7 * 86400_000).toISOString();
-      parts.push(`created_at=gte.${encodeURIComponent(weekAgo)}`);
-    }
-    const rows = (await supabaseFetchJson(`/rest/v1/leaderboard_entries?${parts.join('&')}`)) as LeaderboardEntry[];
-    if (Array.isArray(rows)) {
-      safeSet(KEY_CACHED_LB, JSON.stringify(rows.slice(0, 250)));
-      const identity = getStudentIdentity(studentName);
-      let pendingCount = 0;
-      try {
-        pendingCount = (JSON.parse(safeGet(KEY_PENDING_LB) || '[]') as unknown[]).length;
-      } catch {
-        pendingCount = 0;
-      }
-      const ranked = rankLeaderboardEntries(rows, scope, districtFilter, eventId, identity.deviceUuid);
+    const q = query(
+      collection(masterDb, 'topper_showcase'),
+      where('badgeUnlocked', '==', true),
+      limit(50),
+    );
+    const snap = await getDocs(q);
+    const remoteRows: LeaderboardEntry[] = snap.docs.map((d) => {
+      const x = d.data() as Record<string, unknown>;
+      const avg = Math.max(0, Math.min(100, Number(x.avgScore || 0)));
+      const streak = Math.max(1, Number(x.streakDays || 1));
+      const approxXp = Math.min(1400, Math.round(avg * 9 + streak * 15));
       return {
-        source: 'supabase_live',
-        supabaseConfigured: true,
-        pendingQueueCount: pendingCount,
-        entries: ranked.entries,
-        myRank: ranked.myRank,
-        myEntry: ranked.myEntry,
-        myDeviceUuid: identity.deviceUuid,
-        myName: identity.studentName,
-        myDistrict: identity.district,
+        id: `top_${d.id}`,
+        rank: 0,
+        device_uuid: d.id,
+        student_name: String(x.name || 'BSEB Topper'),
+        district: String(x.district || 'Patna'),
+        subject_id: 'all',
+        mode_tag: `xp:0:0:0:${streak}`,
+        score: approxXp,
+        max_marks: 1400,
+        accuracy_pct: avg,
+        duration_sec: 0,
+        created_at: new Date().toISOString(),
       };
-    }
+    });
+
+    const localRaw = JSON.parse(safeGet(KEY_CACHED_LB) || '[]') as LeaderboardEntry[];
+    const merged = [...remoteRows, ...localRaw];
+    const identity = getStudentIdentity(studentName);
+    const ranked = rankLeaderboardEntries(merged, scope, districtFilter, eventId, identity.deviceUuid);
+    return {
+      source: 'firebase_live',
+      firebaseConfigured: true,
+      pendingQueueCount: 0,
+      entries: ranked.entries,
+      myRank: ranked.myRank,
+      myEntry: ranked.myEntry,
+      myDeviceUuid: identity.deviceUuid,
+      myName: identity.studentName,
+      myDistrict: identity.district,
+    };
   } catch {
-    // fallback cleanly to cached snapshot
+    return fallback;
   }
-  return fallback;
 }
 
 function loadLocalPublishedLiveEvent(): LiveMegaEvent | null {
@@ -705,7 +575,7 @@ export function loadCachedCommunityState(): LiveCommunityState {
     const cachedEv = parsed.activeLiveEvent && parsed.activeLiveEvent.is_active ? parsed.activeLiveEvent : null;
     return {
       source: parsed.source || 'offline_cache',
-      supabaseConfigured: Boolean(parsed.supabaseConfigured || isSupabaseRemoteConfigured()),
+      firebaseConfigured: isMasterFirebaseConfigured(),
       activeLiveEvent: cachedEv || localPublished,
       modularTests: Array.isArray(parsed.modularTests) ? parsed.modularTests.filter((t) => t && t.is_active) : [],
       broadcastNotice: parsed.broadcastNotice && parsed.broadcastNotice.is_active ? parsed.broadcastNotice : null,
@@ -713,7 +583,7 @@ export function loadCachedCommunityState(): LiveCommunityState {
   } catch {
     return {
       source: 'offline_cache',
-      supabaseConfigured: isSupabaseRemoteConfigured(),
+      firebaseConfigured: isMasterFirebaseConfigured(),
       activeLiveEvent: localPublished,
       modularTests: [],
       broadcastNotice: null,
@@ -727,21 +597,18 @@ export function saveCachedCommunityState(state: LiveCommunityState): void {
 
 export async function fetchLiveCommunityStateRemote(): Promise<LiveCommunityState> {
   const cached = loadCachedCommunityState();
-  const cfg = getSupabaseConfig();
-  if (!isValidSupabaseHttpsUrl(cfg.url) || cfg.anonKey.length < 20) {
+  if (!masterDb || !masterAuth?.currentUser) {
     return cached;
   }
   let liveEvent = cached.activeLiveEvent;
-  let modularTests = cached.modularTests;
   let broadcastNotice = cached.broadcastNotice;
   let anySuccess = false;
 
   try {
-    const evArr = (await supabaseFetchJson(
-      '/rest/v1/active_live_event?select=*&is_active=eq.true&order=updated_at.desc&limit=1',
-    )) as LiveMegaEvent[];
-    if (Array.isArray(evArr)) {
-      liveEvent = evArr[0] && evArr[0].is_active ? evArr[0] : loadLocalPublishedLiveEvent();
+    const evSnap = await getDoc(doc(masterDb, 'community_config', 'active_live_event'));
+    if (evSnap.exists()) {
+      const d = evSnap.data() as LiveMegaEvent;
+      liveEvent = d && d.is_active ? d : loadLocalPublishedLiveEvent();
       anySuccess = true;
     }
   } catch {
@@ -749,23 +616,10 @@ export async function fetchLiveCommunityStateRemote(): Promise<LiveCommunityStat
   }
 
   try {
-    const modArr = (await supabaseFetchJson(
-      '/rest/v1/scheduled_modular_tests?select=*&is_active=eq.true&order=created_at.desc&limit=25',
-    )) as ModularScheduledTest[];
-    if (Array.isArray(modArr)) {
-      modularTests = modArr.filter((t) => t && t.is_active);
-      anySuccess = true;
-    }
-  } catch {
-    // keep cached
-  }
-
-  try {
-    const bcArr = (await supabaseFetchJson(
-      '/rest/v1/broadcast_notices?select=*&is_active=eq.true&order=created_at.desc&limit=1',
-    )) as BroadcastNotice[];
-    if (Array.isArray(bcArr)) {
-      broadcastNotice = bcArr[0] && bcArr[0].is_active ? bcArr[0] : null;
+    const bcSnap = await getDoc(doc(masterDb, 'community_config', 'broadcast_notice'));
+    if (bcSnap.exists()) {
+      const b = bcSnap.data() as BroadcastNotice;
+      broadcastNotice = b && b.is_active ? b : null;
       anySuccess = true;
     }
   } catch {
@@ -773,10 +627,10 @@ export async function fetchLiveCommunityStateRemote(): Promise<LiveCommunityStat
   }
 
   const nextState: LiveCommunityState = {
-    source: anySuccess ? 'supabase_live' : 'offline_cache',
-    supabaseConfigured: true,
+    source: anySuccess ? 'firebase_live' : 'offline_cache',
+    firebaseConfigured: true,
     activeLiveEvent: liveEvent,
-    modularTests,
+    modularTests: cached.modularTests,
     broadcastNotice,
   };
   saveCachedCommunityState(nextState);
@@ -814,20 +668,14 @@ export async function publishSectionLiveTestRemote(opts: {
   const bridge = getBridge();
   if (bridge && typeof bridge.publishSectionLiveTest === 'function') {
     bridge.publishSectionLiveTest(JSON.stringify(payload));
-  } else if (isSupabaseRemoteConfigured()) {
+  } else if (masterDb && masterAuth?.currentUser) {
     try {
-      await supabaseFetchJson('/rest/v1/active_live_event?is_active=eq.true', {
-        method: 'PATCH',
-        body: { is_active: false },
-        prefer: 'return=minimal',
-      });
-      await supabaseFetchJson('/rest/v1/active_live_event', {
-        method: 'POST',
-        body: payload,
-        prefer: 'return=minimal',
+      await setDoc(doc(masterDb, 'community_config', 'active_live_event'), {
+        ...payload,
+        updatedAt: serverTimestamp(),
       });
     } catch {
-      // local cached event stays active as offline fallback
+      // non-admin users still get local live section test popup
     }
   }
   broadcastCommunitySyncPing('section_live');
@@ -843,15 +691,15 @@ export async function closeActiveLiveEventRemote(): Promise<void> {
   const bridge = getBridge();
   if (bridge && typeof bridge.closeActiveLiveTest === 'function') {
     bridge.closeActiveLiveTest();
-  } else if (isSupabaseRemoteConfigured()) {
+  } else if (masterDb && masterAuth?.currentUser) {
     try {
-      await supabaseFetchJson('/rest/v1/active_live_event?is_active=eq.true', {
-        method: 'PATCH',
-        body: { is_active: false },
-        prefer: 'return=minimal',
-      });
+      await setDoc(
+        doc(masterDb, 'community_config', 'active_live_event'),
+        { is_active: false, updatedAt: serverTimestamp() },
+        { merge: true },
+      );
     } catch {
-      // ignore
+      // ignore if non-admin
     }
   }
   broadcastCommunitySyncPing('section_close');

@@ -63,7 +63,7 @@ android {
         ?: 1
 
     defaultConfig {
-        applicationId = "com.bseb.revisionnotes"
+        applicationId = "com.abhyasos.app"
         minSdk = 24
         targetSdk = 35
         versionCode = 100_000 + githubRunNumber
@@ -72,24 +72,12 @@ android {
             ?: ZonedDateTime.now(ZoneId.of("Asia/Kolkata"))
                 .format(DateTimeFormatter.ofPattern("yyyy.MM.dd.HHmmss"))
 
-        val supabaseUrl = configuredSigningValue(
-            environment["SUPABASE_URL"],
-            project.findProperty("SUPABASE_URL")?.toString(),
-            keystoreProperties.getProperty("SUPABASE_URL")
-        ).orEmpty().replace("\"", "\\\"")
-        val supabaseAnonKey = configuredSigningValue(
-            environment["SUPABASE_ANON_KEY"],
-            project.findProperty("SUPABASE_ANON_KEY")?.toString(),
-            keystoreProperties.getProperty("SUPABASE_ANON_KEY")
-        ).orEmpty().replace("\"", "\\\"")
         val masterOwnerPinHash = configuredSigningValue(
             environment["MASTER_OWNER_PIN_HASH"],
             project.findProperty("MASTER_OWNER_PIN_HASH")?.toString(),
             keystoreProperties.getProperty("MASTER_OWNER_PIN_HASH")
         ).orEmpty().replace("\"", "\\\"")
 
-        buildConfigField("String", "SUPABASE_URL", "\"$supabaseUrl\"")
-        buildConfigField("String", "SUPABASE_ANON_KEY", "\"$supabaseAnonKey\"")
         buildConfigField("String", "MASTER_OWNER_PIN_HASH", "\"$masterOwnerPinHash\"")
 
         vectorDrawables {

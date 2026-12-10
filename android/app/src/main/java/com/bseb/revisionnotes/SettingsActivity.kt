@@ -32,12 +32,11 @@ import java.io.File
 import java.io.OutputStreamWriter
 
 /**
- * Compact, Multi-Theme Settings screen for BSEB Topper Studio:
- * 1. Appearance: 5 Themes + System Auto, Custom Accent Color, and 4-step Display Scale
+ * Compact, Multi-Theme Settings screen for BSEB Saarthi:
+ * 1. Appearance: 6 Themes + System Auto, Custom Accent Color, and 4-step Display Scale
  * 2. Study Medium & Multi-Select Active Subjects via clean dropdown pickers
  * 3. Reading & Exam Experience (Awake + Haptics)
- * 4. Backup & Storage + 7-Tap Diagnostics Unlock
- * 5. App Share (APK), Silent OTA Update & GitHub Releases Updater
+ * 4. App Share (APK), Silent OTA Update & GitHub Releases Updater
  */
 class SettingsActivity : AppCompatActivity() {
 
@@ -45,8 +44,6 @@ class SettingsActivity : AppCompatActivity() {
     private var latestRelease: GitHubReleaseInfo? = null
     private var pendingInstallApkFile: File? = null
     private var isUpdatingToggleUi: Boolean = false
-    private var versionTapCount: Int = 0
-    private var diagnosticsUnlocked: Boolean = false
 
     private val subjectCatalog = listOf(
         Triple("biology", "जीव विज्ञान (Biology)", "Biology (जीव विज्ञान)"),
@@ -82,7 +79,7 @@ class SettingsActivity : AppCompatActivity() {
                     is ApkInstallResult.NeedsUnknownSourcesPermission -> {
                         Toast.makeText(
                             this,
-                            "Please allow 'Install unknown apps' for BSEB Topper Studio to complete the update.",
+                            "Please allow 'Install unknown apps' for BSEB Saarthi to complete the update.",
                             Toast.LENGTH_LONG
                         ).show()
                     }
@@ -170,11 +167,7 @@ class SettingsActivity : AppCompatActivity() {
         SystemBarInsets.apply(window, binding.settingsRoot, binding.settingsTopBar, binding.settingsContent)
 
         binding.btnSettingsBack.setOnClickListener { runUiSafely("Return to dashboard") { finish() } }
-        binding.btnViewCrashLog.setOnClickListener {
-            runUiSafely("Open crash report") {
-                startActivity(Intent(this, CrashReportActivity::class.java))
-            }
-        }
+        binding.btnViewCrashLog.visibility = View.GONE
 
         setupAppearanceCard()
         setupStudyPreferencesCard()
@@ -676,8 +669,8 @@ class SettingsActivity : AppCompatActivity() {
                     MaterialAlertDialogBuilder(this)
                         .setTitle(if (isEn) "Add Countdown Widget" else "काउंटडाउन विजेट जोड़ें")
                         .setMessage(
-                            if (isEn) "Long-press an empty space on your Home Screen → tap 'Widgets' → select 'BSEB Topper Studio' → drag 'BSEB 2027 Exam Countdown' onto your screen."
-                            else "होम स्क्रीन पर खाली जगह को देर तक दबाएँ → 'Widgets' चुनें → 'BSEB Topper Studio' से 'BSEB 2027 Exam Countdown' रखें।"
+                            if (isEn) "Long-press an empty space on your Home Screen → tap 'Widgets' → select 'BSEB Saarthi' → drag 'BSEB 2027 Exam Countdown' onto your screen."
+                            else "होम स्क्रीन पर खाली जगह को देर तक दबाएँ → 'Widgets' चुनें → 'BSEB Saarthi' से 'BSEB 2027 Exam Countdown' रखें।"
                         )
                         .setPositiveButton("OK", null)
                         .show()
@@ -981,23 +974,10 @@ class SettingsActivity : AppCompatActivity() {
         binding.tvUpdateStatusBadge.text =
             if (AppPreferences.getOtaLastSyncedMs(this) > 0L) "OTA SYNCED" else "OFFLINE READY"
 
-        // 7-Tap Version Row unlock for Crash Diagnostics Log & Master Owner Control Panel
-        binding.layoutVersionSummary.setOnClickListener {
-            if (diagnosticsUnlocked) {
-                promptMasterOwnerPinAndOpenPanel()
-                return@setOnClickListener
-            }
-            versionTapCount++
-            val remaining = 7 - versionTapCount
-            if (remaining <= 0) {
-                diagnosticsUnlocked = true
-                binding.btnViewCrashLog.visibility = View.VISIBLE
-                Toast.makeText(this, "Diagnostics & Master Owner Panel unlocked!", Toast.LENGTH_SHORT).show()
-                promptMasterOwnerPinAndOpenPanel()
-            } else if (versionTapCount >= 3) {
-                Toast.makeText(this, "Tap $remaining more time${if (remaining == 1) "" else "s"} to unlock Crash Log", Toast.LENGTH_SHORT).show()
-            }
-        }
+        // Hidden 7-tap debug/crash trigger intentionally removed; user crash reports route to Admin Vault.
+        binding.btnViewCrashLog.visibility = View.GONE
+        binding.layoutVersionSummary.isClickable = false
+        binding.layoutVersionSummary.setOnClickListener(null)
 
         binding.btnCheckOtaUpdates.setOnClickListener {
             runUiSafely("Check OTA updates") { runManualOtaCheck() }
@@ -1567,7 +1547,7 @@ class SettingsActivity : AppCompatActivity() {
     }
 
     private fun promptMasterOwnerPinAndOpenPanel() {
-        val hasPin = SupabaseSyncManager.hasOwnerPinConfigured(this)
+        val hasPin = FirebaseCommunityStore.hasOwnerPinConfigured(this)
         val pad = (16 * resources.displayMetrics.density).toInt()
         val input = EditText(this).apply {
             inputType = InputType.TYPE_CLASS_NUMBER or InputType.TYPE_NUMBER_VARIATION_PASSWORD
@@ -1589,9 +1569,9 @@ class SettingsActivity : AppCompatActivity() {
                     return@setPositiveButton
                 }
                 if (!hasPin) {
-                    SupabaseSyncManager.setLocalOwnerPin(this, pin)
+                    FirebaseCommunityStore.setLocalOwnerPin(this, pin)
                     showMasterOwnerControlPanel()
-                } else if (SupabaseSyncManager.verifyOwnerPin(this, pin)) {
+                } else if (FirebaseCommunityStore.verifyOwnerPin(this, pin)) {
                     showMasterOwnerControlPanel()
                 } else {
                     Toast.makeText(this, "Invalid Master Owner PIN.", Toast.LENGTH_SHORT).show()
@@ -1620,11 +1600,7 @@ class SettingsActivity : AppCompatActivity() {
         }
 
         val statusLabel = android.widget.TextView(this).apply {
-            text = if (SupabaseSyncManager.isConfigured(this@SettingsActivity)) {
-                "🟢 Supabase Connected (${SupabaseSyncManager.resolveSupabaseUrl(this@SettingsActivity)})"
-            } else {
-                "🟡 Local Offline Mode (Configure Supabase URL & Anon Key below for all-Bihar sync)"
-            }
+            text = "🔥 Pure Firebase Distributed Mode (Manage pan-India users & vaults via Admin Dashboard in Web View)"
             textSize = 11.5f
         }
         root.addView(statusLabel)
@@ -1687,7 +1663,7 @@ class SettingsActivity : AppCompatActivity() {
                     put("ends_at", fmt.format(java.util.Date(nowMs + winMins * 60_000L)))
                 }
                 lifecycleScope.launch {
-                    val res = SupabaseSyncManager.publishLiveMegaTest(this@SettingsActivity, payload)
+                    val res = FirebaseCommunityStore.publishLiveMegaTest(this@SettingsActivity, payload)
                     Toast.makeText(
                         this@SettingsActivity,
                         if (res.isSuccess) "🔴 Live Mega Test launched!" else "Failed: ${res.exceptionOrNull()?.message}",
@@ -1701,7 +1677,7 @@ class SettingsActivity : AppCompatActivity() {
             isAllCaps = false
             setOnClickListener {
                 lifecycleScope.launch {
-                    val res = SupabaseSyncManager.closeActiveLiveMegaTest(this@SettingsActivity)
+                    val res = FirebaseCommunityStore.closeActiveLiveMegaTest(this@SettingsActivity)
                     Toast.makeText(
                         this@SettingsActivity,
                         if (res.isSuccess) "Live Mega Test closed." else "Failed: ${res.exceptionOrNull()?.message}",
@@ -1749,7 +1725,7 @@ class SettingsActivity : AppCompatActivity() {
                     put("duration_minutes", etModDur.text?.toString()?.toIntOrNull()?.coerceIn(10, 195) ?: 45)
                 }
                 lifecycleScope.launch {
-                    val res = SupabaseSyncManager.publishModularTest(this@SettingsActivity, payload)
+                    val res = FirebaseCommunityStore.publishModularTest(this@SettingsActivity, payload)
                     Toast.makeText(
                         this@SettingsActivity,
                         if (res.isSuccess) "✓ Modular test published!" else "Failed: ${res.exceptionOrNull()?.message}",
@@ -1772,7 +1748,7 @@ class SettingsActivity : AppCompatActivity() {
                 val m = etBcMsg.text?.toString()?.trim().orEmpty()
                 if (t.isBlank() && m.isBlank()) return@setOnClickListener
                 lifecycleScope.launch {
-                    val res = SupabaseSyncManager.publishBroadcastNotice(this@SettingsActivity, t.ifBlank { "BSEB Topper Studio Notice" }, m, true)
+                    val res = FirebaseCommunityStore.publishBroadcastNotice(this@SettingsActivity, t.ifBlank { "BSEB Saarthi Notice" }, m, true)
                     Toast.makeText(
                         this@SettingsActivity,
                         if (res.isSuccess) "📢 Broadcast sent to all dashboards!" else "Failed: ${res.exceptionOrNull()?.message}",
@@ -1786,7 +1762,7 @@ class SettingsActivity : AppCompatActivity() {
             isAllCaps = false
             setOnClickListener {
                 lifecycleScope.launch {
-                    SupabaseSyncManager.publishBroadcastNotice(this@SettingsActivity, "", "", false)
+                    FirebaseCommunityStore.publishBroadcastNotice(this@SettingsActivity, "", "", false)
                     Toast.makeText(this@SettingsActivity, "Broadcast banner cleared.", Toast.LENGTH_SHORT).show()
                 }
             }
@@ -1802,41 +1778,6 @@ class SettingsActivity : AppCompatActivity() {
         root.addView(btnClearBc)
         root.addView(btnModerateLb)
 
-        // 4. Optional Supabase Configuration
-        addSectionTitle("4. ⚙️ Supabase REST Config (Optional)")
-        val etSupUrl = EditText(this).apply {
-            hint = "https://your-project.supabase.co"
-            setText(SupabaseSyncManager.resolveSupabaseUrl(this@SettingsActivity))
-        }
-        val etSupKey = EditText(this).apply {
-            hint = "Supabase Anon Key"
-            setText(SupabaseSyncManager.resolveSupabaseAnonKey(this@SettingsActivity))
-        }
-        val btnSaveSup = MaterialButton(this).apply {
-            text = "Save Supabase Config"
-            isAllCaps = false
-            setOnClickListener {
-                val u = SupabaseSyncManager.normalizeSupabaseBaseUrl(etSupUrl.text?.toString().orEmpty())
-                val k = etSupKey.text?.toString()?.trim().orEmpty()
-                if (u.isNotBlank() && !SupabaseSyncManager.isValidSupabaseHttpsUrl(u)) {
-                    Toast.makeText(this@SettingsActivity, "URL must start with https://", Toast.LENGTH_SHORT).show()
-                    return@setOnClickListener
-                }
-                etSupUrl.setText(u)
-                AppPreferences.setSupabaseUrlOverride(this@SettingsActivity, u)
-                AppPreferences.setSupabaseAnonKeyOverride(this@SettingsActivity, k)
-                statusLabel.text = if (SupabaseSyncManager.isConfigured(this@SettingsActivity)) {
-                    "🟢 Supabase Connected (${SupabaseSyncManager.resolveSupabaseUrl(this@SettingsActivity)})"
-                } else {
-                    "🟡 Local Offline Mode (Configure Supabase URL & Anon Key below for all-Bihar sync)"
-                }
-                Toast.makeText(this@SettingsActivity, "Supabase config saved.", Toast.LENGTH_SHORT).show()
-            }
-        }
-        root.addView(etSupUrl)
-        root.addView(etSupKey)
-        root.addView(btnSaveSup)
-
         MaterialAlertDialogBuilder(this)
             .setTitle("👑 Master Owner Control Panel")
             .setView(scroll)
@@ -1846,7 +1787,7 @@ class SettingsActivity : AppCompatActivity() {
 
     private fun showLeaderboardModerationDialog() {
         lifecycleScope.launch {
-            val lb = SupabaseSyncManager.fetchLeaderboard(this@SettingsActivity, scope = "all")
+            val lb = FirebaseCommunityStore.fetchLeaderboard(this@SettingsActivity, scope = "all")
             val entries = lb.optJSONArray("entries") ?: org.json.JSONArray()
             if (entries.length() == 0) {
                 Toast.makeText(this@SettingsActivity, "No leaderboard entries to moderate.", Toast.LENGTH_SHORT).show()
@@ -1867,7 +1808,7 @@ class SettingsActivity : AppCompatActivity() {
                     val entry = entries.optJSONObject(which) ?: return@setItems
                     val id = entry.optString("id")
                     lifecycleScope.launch {
-                        SupabaseSyncManager.deleteLeaderboardEntry(this@SettingsActivity, id)
+                        FirebaseCommunityStore.deleteLeaderboardEntry(this@SettingsActivity, id)
                         Toast.makeText(this@SettingsActivity, "Entry removed.", Toast.LENGTH_SHORT).show()
                     }
                 }

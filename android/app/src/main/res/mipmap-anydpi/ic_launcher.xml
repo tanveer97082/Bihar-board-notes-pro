@@ -4,13 +4,30 @@
     android:height="48dp"
     android:viewportWidth="108"
     android:viewportHeight="108">
+    <!-- Obsidian Squircle (#09090B) with Subtle Slate Border (#1E293B) -->
     <path
-        android:fillColor="#0F766E"
-        android:pathData="M14,14h80c7.7,0 14,6.3 14,14v52c0,7.7 -6.3,14 -14,14H14C6.3,94 0,87.7 0,80V28C0,20.3 6.3,14 14,14z" />
+        android:fillColor="#1E293B"
+        android:pathData="M24,6h60c10,0 18,8 18,18v60c0,10 -8,18 -18,18H24C14,102 6,94 6,84V24C6,14 14,6 24,6z" />
     <path
-        android:fillColor="#FFFFFF"
-        android:pathData="M30,24h48c3.3,0 6,2.7 6,6v48c0,3.3 -2.7,6 -6,6H30c-3.3,0 -6,-2.7 -6,-6V30C24,26.7 26.7,24 30,24z" />
+        android:fillColor="#09090B"
+        android:pathData="M25,8h58c9.4,0 17,7.6 17,17v58c0,9.4 -7.6,17 -17,17H25C15.6,100 8,92.4 8,83V25C8,15.6 15.6,8 25,8z" />
+    <!-- Left Ascending Speed-Ribbon (#2563EB) -->
     <path
-        android:fillColor="#0F766E"
-        android:pathData="M34,36h40v6H34zM34,48h40v4H34zM34,58h32v4H34zM34,68h24v4H34z" />
+        android:fillColor="#2563EB"
+        android:pathData="M26,82 L49,29 L57.5,29 L37,82 Z" />
+    <!-- Right Intersecting Speed-Ribbon (#10B981) -->
+    <path
+        android:fillColor="#10B981"
+        android:pathData="M50.5,29 L59,29 L82,82 L71,82 Z" />
+    <!-- Crossbar Bridge -->
+    <path
+        android:fillColor="#06B6D4"
+        android:pathData="M42,61 L66.5,56 L69,62.5 L44.5,67.5 Z" />
+    <!-- Apex 4-Point North-Star Spark (#06B6D4) -->
+    <path
+        android:fillColor="#06B6D4"
+        android:pathData="M54,14 L56.4,22 L64.5,24.4 L56.4,26.8 L54,34.8 L51.6,26.8 L43.5,24.4 L51.6,22 Z" />
+    <path
+        android:fillColor="#ECFEFF"
+        android:pathData="M54,20.5 L55.1,23.3 L58,24.4 L55.1,25.5 L54,28.3 L52.9,25.5 L50,24.4 L52.9,23.3 Z" />
 </vector>

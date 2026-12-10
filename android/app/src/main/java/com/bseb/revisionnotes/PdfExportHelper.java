@@ -41,7 +41,7 @@ import java.util.function.Consumer;
 import java.util.function.IntConsumer;
 
 /**
- * Handles three A4 PDF pipelines for BSEB Topper Studio:
+ * Handles three A4 PDF pipelines for BSEB Saarthi:
  * 1. Silent direct A4 PDF download into Downloads/BSEB_Topper_Studio/ (NO system print dialog)
  * 2. Silent A4 PDF generation + direct FileProvider share sheet (application/pdf)
  * 3. Optional Android System Print dialog via PrintManager
@@ -135,8 +135,8 @@ public final class PdfExportHelper {
                             Intent shareIntent = new Intent(Intent.ACTION_SEND);
                             shareIntent.setType("application/pdf");
                             shareIntent.putExtra(Intent.EXTRA_STREAM, uri);
-                            shareIntent.putExtra(Intent.EXTRA_SUBJECT, safeFile.replace(".pdf", "") + " — BSEB Topper Studio");
-                            shareIntent.putExtra(Intent.EXTRA_TEXT, "Bihar Board Class 12 A4 Study Notes PDF — generated with BSEB Topper Studio.");
+                            shareIntent.putExtra(Intent.EXTRA_SUBJECT, safeFile.replace(".pdf", "") + " — BSEB Saarthi");
+                            shareIntent.putExtra(Intent.EXTRA_TEXT, "Bihar Board Class 12 A4 Study Notes PDF — generated with BSEB Saarthi.");
                             shareIntent.addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION);
                             activity.startActivity(Intent.createChooser(shareIntent, "Share Notes PDF"));
                         } catch (Exception ex) {

@@ -49,16 +49,16 @@ object ApkShareHelper {
     fun launchApkShareChooser(context: Context, apkFile: File) {
         val authority = "${context.packageName}.fileprovider"
         val apkUri = FileProvider.getUriForFile(context, authority, apkFile)
-        val shareText = "BSEB Topper Studio — Class 12 Bihar Board Offline Notes, 2011–2026 PYQs, 2027 Model Sets & Quick Revision"
+        val shareText = "BSEB Saarthi — Class 12 Bihar Board Offline Notes, 2011–2026 PYQs, 2027 Model Sets & Quick Revision"
         val sendIntent = Intent(Intent.ACTION_SEND).apply {
             type = "application/vnd.android.package-archive"
             putExtra(Intent.EXTRA_STREAM, apkUri)
-            putExtra(Intent.EXTRA_SUBJECT, "BSEB Topper Studio APK")
+            putExtra(Intent.EXTRA_SUBJECT, "BSEB Saarthi APK")
             putExtra(Intent.EXTRA_TEXT, shareText)
             clipData = ClipData.newRawUri(SHARED_APK_NAME, apkUri)
             addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
         }
-        val chooser = Intent.createChooser(sendIntent, "Share BSEB Topper Studio APK").apply {
+        val chooser = Intent.createChooser(sendIntent, "Share BSEB Saarthi APK").apply {
             addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
         }
         context.startActivity(chooser)

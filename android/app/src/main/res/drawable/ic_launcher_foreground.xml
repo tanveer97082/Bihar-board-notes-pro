@@ -4,34 +4,33 @@
     android:height="108dp"
     android:viewportWidth="108"
     android:viewportHeight="108">
-    <!-- BSEB Topper Studio Crest: Academic Open Book + Topper Gold Star -->
-    <!-- Subtle Inner Badge Shield -->
+    <!-- Left Ascending Speed-Ribbon in Electric Cobalt (#2563EB) -->
     <path
-        android:fillColor="#064E3B"
-        android:fillAlpha="0.35"
-        android:pathData="M54,19L82,29v25c0,16.5 -11.5,29.5 -28,35c-16.5,-5.5 -28,-18.5 -28,-35V29L54,19z" />
-    <!-- Topper Gold Star Emblem -->
+        android:fillColor="#2563EB"
+        android:pathData="M28.5,79.5 L49.6,31.5 L57.4,31.5 L38.6,79.5 Z" />
+    <!-- Subtle Electric Cobalt Inner Edge Highlight -->
     <path
-        android:fillColor="#F59E0B"
-        android:pathData="M54,23l3.1,6.4l7.1,1l-5.1,5l1.2,7l-6.3,-3.3l-6.3,3.3l1.2,-7l-5.1,-5l7.1,-1z" />
-    <!-- Left Open Book Page -->
+        android:fillColor="#3B82F6"
+        android:fillAlpha="0.85"
+        android:pathData="M49.6,31.5 L53.6,31.5 L34.6,79.5 L31.2,79.5 Z" />
+    <!-- Right Intersecting Ascending Speed-Ribbon in Neon Emerald (#10B981) -->
     <path
-        android:fillColor="#FFFFFF"
-        android:pathData="M28,45c8,0 16,2 24,6v27c-8,-3.8 -16,-5.5 -24,-5.5c-1.7,0 -3,-1.3 -3,-3V48c0,-1.7 1.3,-3 3,-3z" />
-    <!-- Right Open Book Page -->
+        android:fillColor="#10B981"
+        android:pathData="M50.6,31.5 L58.4,31.5 L79.5,79.5 L69.4,79.5 Z" />
+    <!-- Intersecting Dynamic Speed-Crossbar Bridge (Emerald -> Cyan) -->
     <path
-        android:fillColor="#F0FDFA"
-        android:pathData="M80,45c-8,0 -16,2 -24,6v27c8,-3.8 16,-5.5 24,-5.5c1.7,0 3,-1.3 3,-3V48c0,-1.7 -1.3,-3 -3,-3z" />
-    <!-- Book Spine Accent -->
+        android:fillColor="#10B981"
+        android:pathData="M41.2,61.2 L65.8,56.2 L68.6,62.8 L44.2,67.6 Z" />
     <path
-        android:fillColor="#F59E0B"
-        android:pathData="M52,51h4v27h-4z" />
-    <!-- Crisp Notes Lines on Left Page -->
+        android:fillColor="#06B6D4"
+        android:fillAlpha="0.9"
+        android:pathData="M47.6,60.0 L61.2,57.2 L62.6,60.6 L49.0,63.3 Z" />
+    <!-- Sharp 4-Point North-Star Spark at Apex Vertex in Cyan (#06B6D4) -->
     <path
-        android:fillColor="#0F766E"
-        android:pathData="M32,53h15v2.6H32zM32,59h15v2.4H32zM32,65h11v2.4H32z" />
-    <!-- Crisp Notes Lines on Right Page -->
+        android:fillColor="#06B6D4"
+        android:pathData="M54,15.5 L56.2,23.2 L63.8,25.4 L56.2,27.6 L54,35.3 L51.8,27.6 L44.2,25.4 L51.8,23.2 Z" />
+    <!-- Crisp Star Core Highlight -->
     <path
-        android:fillColor="#0F766E"
-        android:pathData="M61,53h15v2.6H61zM61,59h15v2.4H61zM61,65h11v2.4H61z" />
+        android:fillColor="#ECFEFF"
+        android:pathData="M54,21.4 L55.1,24.3 L58.0,25.4 L55.1,26.5 L54,29.4 L52.9,26.5 L50.0,25.4 L52.9,24.3 Z" />
 </vector>

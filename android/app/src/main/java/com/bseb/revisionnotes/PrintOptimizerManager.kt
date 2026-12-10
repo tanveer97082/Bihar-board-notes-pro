@@ -171,7 +171,7 @@ object PrintOptimizerManager {
         sb.append("<meta name=\"viewport\" content=\"").append(viewportContent).append("\"/>")
         sb.append("<meta name=\"color-scheme\" content=\"light only\"/>")
         val docSubjectTitle = if (useEnglish) subject.nameEnglish else subject.nameHindi
-        sb.append("<title>").append(escapeHtml(docSubjectTitle)).append(" — BSEB Topper Studio</title>")
+        sb.append("<title>").append(escapeHtml(docSubjectTitle)).append(" — BSEB Saarthi</title>")
         sb.append("<style>").append(buildCss(state, safePxPerMmX, safePxPerMmY, isUrdu, useHandwritten)).append("</style></head><body>")
 
         val modeClass = if (state.realPhysicalScale) "real-1to1" else "fit-width"
@@ -504,9 +504,9 @@ object PrintOptimizerManager {
             "${escapeHtml(subject.nameHindi)} · ${escapeHtml(chapter.unitLabel)} · ${escapeHtml(chapter.bsebMarksRange)}"
         }
         val footerLeft = when {
-            isUrdu -> "BSEB Topper Studio · ${escapeHtml(subject.nameHindi)} · سبق ${chapter.id}"
-            useEnglish -> "BSEB Topper Studio · Class 12 ${escapeHtml(subject.nameEnglish)} · Ch ${chapter.id}"
-            else -> "BSEB Topper Studio · कक्षा 12 ${escapeHtml(subject.nameHindi)} · अध्याय ${chapter.id}"
+            isUrdu -> "BSEB Saarthi · ${escapeHtml(subject.nameHindi)} · سبق ${chapter.id}"
+            useEnglish -> "BSEB Saarthi · Class 12 ${escapeHtml(subject.nameEnglish)} · Ch ${chapter.id}"
+            else -> "BSEB Saarthi · कक्षा 12 ${escapeHtml(subject.nameHindi)} · अध्याय ${chapter.id}"
         }
         val footerRight = listOfNotNull(
             state.studentFooterLabel.takeIf { it.isNotBlank() }?.let(::escapeHtml),

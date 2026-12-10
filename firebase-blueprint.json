@@ -1,0 +1,311 @@
+{
+  "entities": {
+    "UserDirectory": {
+      "title": "UserDirectory",
+      "description": "Ultra-lightweight Master Firebase user directory storing identity, 4-tier RBAC role, BYOB personal Firebase config, storageMode, and milestone summary only.",
+      "type": "object",
+      "properties": {
+        "uid": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "email": {
+          "type": "string",
+          "format": "email",
+          "maxLength": 140
+        },
+        "name": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 64
+        },
+        "district": {
+          "type": "string",
+          "maxLength": 48
+        },
+        "state": {
+          "type": "string",
+          "maxLength": 48
+        },
+        "role": {
+          "type": "string",
+          "enum": ["admin", "mentor", "topper", "student"]
+        },
+        "personalFirebaseConfig": {
+          "type": "object",
+          "description": "Nullable personal Firebase Web App config for BYOB student vault."
+        },
+        "storageMode": {
+          "type": "string",
+          "enum": ["personal_firebase", "local_fallback"]
+        },
+        "topperStats": {
+          "type": "object",
+          "description": "Lightweight milestone summary { avgScore, streakDays, badgeUnlocked }."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": ["uid", "email", "name", "role", "storageMode", "topperStats", "createdAt", "updatedAt"]
+    },
+    "TopperShowcase": {
+      "title": "TopperShowcase",
+      "description": "Zero-PII verified topper leaderboard summary and optional public_notes vault pointer.",
+      "type": "object",
+      "properties": {
+        "uid": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "name": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 64
+        },
+        "district": {
+          "type": "string",
+          "maxLength": 48
+        },
+        "state": {
+          "type": "string",
+          "maxLength": 48
+        },
+        "avgScore": {
+          "type": "number"
+        },
+        "streakDays": {
+          "type": "number"
+        },
+        "badgeUnlocked": {
+          "type": "boolean"
+        },
+        "notesCount": {
+          "type": "number"
+        },
+        "publicNotesConfig": {
+          "type": "object"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": ["uid", "name", "district", "state", "avgScore", "streakDays", "badgeUnlocked", "updatedAt"]
+    },
+    "DistrictRoster": {
+      "title": "DistrictRoster",
+      "description": "Zero-PII district progress summary enabling Mentors to inspect students strictly inside their assigned district.",
+      "type": "object",
+      "properties": {
+        "uid": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "name": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 64
+        },
+        "district": {
+          "type": "string",
+          "maxLength": 48
+        },
+        "state": {
+          "type": "string",
+          "maxLength": 48
+        },
+        "role": {
+          "type": "string",
+          "enum": ["admin", "mentor", "topper", "student"]
+        },
+        "avgScore": {
+          "type": "number"
+        },
+        "streakDays": {
+          "type": "number"
+        },
+        "completedChapters": {
+          "type": "number"
+        },
+        "testsCount": {
+          "type": "number"
+        },
+        "storageMode": {
+          "type": "string",
+          "enum": ["personal_firebase", "local_fallback"]
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": ["uid", "name", "district", "state", "role", "avgScore", "streakDays", "completedChapters", "testsCount", "storageMode", "updatedAt"]
+    },
+    "CommunityConfig": {
+      "title": "CommunityConfig",
+      "description": "Admin-managed live mega test event and dashboard broadcast announcement singleton documents.",
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "maxLength": 64
+        },
+        "title": {
+          "type": "string",
+          "maxLength": 140
+        },
+        "message": {
+          "type": "string",
+          "maxLength": 500
+        },
+        "subject_id": {
+          "type": "string",
+          "maxLength": 32
+        },
+        "pattern": {
+          "type": "string",
+          "maxLength": 32
+        },
+        "chapters_csv": {
+          "type": "string",
+          "maxLength": 120
+        },
+        "duration_minutes": {
+          "type": "number"
+        },
+        "starts_at": {
+          "type": "string",
+          "maxLength": 64
+        },
+        "ends_at": {
+          "type": "string",
+          "maxLength": 64
+        },
+        "is_active": {
+          "type": "boolean"
+        },
+        "updated_at": {
+          "type": "string",
+          "maxLength": 64
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": ["is_active", "updatedAt"]
+    },
+    "CrashReport": {
+      "title": "CrashReport",
+      "description": "User-submitted JS runtime, Android native, or manual glitch report routed to the Master Owner Admin Dashboard.",
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "uid": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "userEmail": {
+          "type": "string",
+          "maxLength": 140
+        },
+        "userName": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 64
+        },
+        "message": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 400
+        },
+        "stackTrace": {
+          "type": "string",
+          "maxLength": 5000
+        },
+        "userNote": {
+          "type": "string",
+          "maxLength": 600
+        },
+        "screen": {
+          "type": "string",
+          "maxLength": 96
+        },
+        "appVersion": {
+          "type": "string",
+          "maxLength": 48
+        },
+        "deviceInfo": {
+          "type": "string",
+          "maxLength": 280
+        },
+        "platform": {
+          "type": "string",
+          "enum": ["android_webview", "web_mobile", "web_desktop"]
+        },
+        "source": {
+          "type": "string",
+          "enum": ["js_error", "promise_rejection", "android_native", "manual"]
+        },
+        "status": {
+          "type": "string",
+          "enum": ["open", "resolved"]
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "id", "uid", "userEmail", "userName", "message", "stackTrace", "userNote",
+        "screen", "appVersion", "deviceInfo", "platform", "source", "status",
+        "createdAt", "updatedAt"
+      ]
+    }
+  },
+  "firestore": {
+    "/users/{uid}": {
+      "schema": { "$ref": "#/entities/UserDirectory" },
+      "description": "Lightweight Master User Directory with strict owner/admin PII isolation and anti-role-escalation rules."
+    },
+    "/topper_showcase/{uid}": {
+      "schema": { "$ref": "#/entities/TopperShowcase" },
+      "description": "Zero-PII Topper Leaderboard showcase and personal public_notes pointer."
+    },
+    "/district_roster/{uid}": {
+      "schema": { "$ref": "#/entities/DistrictRoster" },
+      "description": "Zero-PII district roster readable by Mentors strictly scoped to their own district."
+    },
+    "/community_config/{configId}": {
+      "schema": { "$ref": "#/entities/CommunityConfig" },
+      "description": "Admin-controlled live mega test and broadcast notice documents."
+    },
+    "/crash_reports/{reportId}": {
+      "schema": { "$ref": "#/entities/CrashReport" },
+      "description": "User crash and glitch reports writable on create by authenticated users and readable/triaged strictly by Owner Admin."
+    }
+  }
+}

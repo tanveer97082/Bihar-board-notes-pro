@@ -151,26 +151,177 @@ export function computeExamCountdown(examIso: string): { days: number; hours: nu
   return { days, hours, mins, passed: false };
 }
 
-export function getRollingSevenDayStreak(activeDates: string[], isEn: boolean): Array<{
+export interface StreakFreezeState {
+  freezesAvailable: number;
+  frozenDates: string[];
+  lastGrantDate: string;
+  lastAutoAppliedDate: string;
+}
+
+export interface StreakFreezeSyncResult {
+  state: StreakFreezeState;
+  autoProtectedYesterday: boolean;
+  daysUntilNextGrant: number;
+  effectiveStreakDays: number;
+}
+
+const STREAK_FREEZE_KEY = 'bseb_saarthi_streak_freeze_v1';
+
+function toLocalIsoDate(d: Date): string {
+  return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+}
+
+function diffDaysLocalIso(fromIso: string, toIso: string): number {
+  const a = Date.parse(`${fromIso}T00:00:00`);
+  const b = Date.parse(`${toIso}T00:00:00`);
+  if (!Number.isFinite(a) || !Number.isFinite(b)) return 0;
+  return Math.round((b - a) / 86400000);
+}
+
+export function loadStreakFreezeState(): StreakFreezeState {
+  const todayIso = toLocalIsoDate(new Date());
+  const fallback: StreakFreezeState = {
+    freezesAvailable: 1,
+    frozenDates: [],
+    lastGrantDate: todayIso,
+    lastAutoAppliedDate: '',
+  };
+  try {
+    const raw = localStorage.getItem(STREAK_FREEZE_KEY);
+    if (!raw) {
+      localStorage.setItem(STREAK_FREEZE_KEY, JSON.stringify(fallback));
+      return fallback;
+    }
+    const parsed = JSON.parse(raw) as Partial<StreakFreezeState>;
+    return {
+      freezesAvailable: Math.max(0, Math.min(2, Number(parsed.freezesAvailable ?? 1) || 0)),
+      frozenDates: Array.isArray(parsed.frozenDates)
+        ? parsed.frozenDates.filter((x): x is string => typeof x === 'string').slice(-30)
+        : [],
+      lastGrantDate: typeof parsed.lastGrantDate === 'string' && parsed.lastGrantDate ? parsed.lastGrantDate : todayIso,
+      lastAutoAppliedDate: typeof parsed.lastAutoAppliedDate === 'string' ? parsed.lastAutoAppliedDate : '',
+    };
+  } catch {
+    return fallback;
+  }
+}
+
+export function saveStreakFreezeState(st: StreakFreezeState): void {
+  try {
+    localStorage.setItem(STREAK_FREEZE_KEY, JSON.stringify({
+      ...st,
+      freezesAvailable: Math.max(0, Math.min(2, st.freezesAvailable)),
+      frozenDates: (st.frozenDates || []).slice(-30),
+    }));
+  } catch {
+    // ignore storage errors
+  }
+}
+
+export function computeEffectiveStreakDays(activeDates: string[], frozenDates: string[] = []): number {
+  const covered = new Set<string>([...(activeDates || []), ...(frozenDates || [])]);
+  const today = new Date();
+  covered.add(toLocalIsoDate(today));
+  let streak = 0;
+  for (let offset = 0; offset < 365; offset++) {
+    const d = new Date(today.getFullYear(), today.getMonth(), today.getDate() - offset);
+    const iso = toLocalIsoDate(d);
+    if (covered.has(iso)) {
+      streak += 1;
+    } else {
+      break;
+    }
+  }
+  return Math.max(1, streak);
+}
+
+/**
+ * Automatic Streak Freeze Shield:
+ * - Grants 1 free Streak Freeze every 7 days (starts with 1 free shield, max 2 stored).
+ * - If the student missed yesterday (a 1-day gap after studying 2 days ago), automatically
+ *   applies a Streak Freeze to yesterday so their study streak stays protected.
+ */
+export function syncStreakFreezeShield(activeDates: string[]): StreakFreezeSyncResult {
+  const st = loadStreakFreezeState();
+  const today = new Date();
+  const todayIso = toLocalIsoDate(today);
+  const yesterdayIso = toLocalIsoDate(new Date(today.getFullYear(), today.getMonth(), today.getDate() - 1));
+  const twoDaysAgoIso = toLocalIsoDate(new Date(today.getFullYear(), today.getMonth(), today.getDate() - 2));
+
+  let changed = false;
+
+  // 1) Recharge 1 free shield every 7 days (up to 2 banked)
+  const daysSinceGrant = Math.max(0, diffDaysLocalIso(st.lastGrantDate, todayIso));
+  if (daysSinceGrant >= 7) {
+    const grantsEarned = Math.floor(daysSinceGrant / 7);
+    if (st.freezesAvailable < 2) {
+      st.freezesAvailable = Math.min(2, st.freezesAvailable + grantsEarned);
+    }
+    st.lastGrantDate = todayIso;
+    changed = true;
+  }
+
+  // 2) Auto-apply Freeze Shield if yesterday was missed right after an active/frozen day
+  const activeSet = new Set(activeDates || []);
+  const frozenSet = new Set(st.frozenDates || []);
+  let autoProtectedYesterday = false;
+  if (
+    !activeSet.has(yesterdayIso) &&
+    !frozenSet.has(yesterdayIso) &&
+    (activeSet.has(twoDaysAgoIso) || frozenSet.has(twoDaysAgoIso)) &&
+    st.freezesAvailable > 0
+  ) {
+    st.freezesAvailable = Math.max(0, st.freezesAvailable - 1);
+    st.frozenDates = [...st.frozenDates, yesterdayIso].slice(-30);
+    st.lastAutoAppliedDate = yesterdayIso;
+    autoProtectedYesterday = true;
+    changed = true;
+  }
+
+  if (changed) {
+    saveStreakFreezeState(st);
+  }
+
+  const daysUntilNextGrant = Math.max(1, 7 - (Math.max(0, diffDaysLocalIso(st.lastGrantDate, todayIso)) % 7));
+  const effectiveStreakDays = computeEffectiveStreakDays(activeDates, st.frozenDates);
+
+  return {
+    state: st,
+    autoProtectedYesterday,
+    daysUntilNextGrant,
+    effectiveStreakDays,
+  };
+}
+
+export function getRollingSevenDayStreak(
+  activeDates: string[],
+  isEn: boolean,
+  frozenDates: string[] = [],
+): Array<{
   iso: string;
   dayShort: string;
   dateNum: number;
   active: boolean;
+  frozen: boolean;
   isToday: boolean;
 }> {
   const activeSet = new Set(activeDates || []);
+  const frozenSet = new Set(frozenDates || []);
   const daysEn = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
   const daysHi = ['रवि', 'सोम', 'मंगल', 'बुध', 'गुरु', 'शुक्र', 'शनि'];
   const today = new Date();
-  const out: Array<{ iso: string; dayShort: string; dateNum: number; active: boolean; isToday: boolean }> = [];
+  const out: Array<{ iso: string; dayShort: string; dateNum: number; active: boolean; frozen: boolean; isToday: boolean }> = [];
   for (let offset = 6; offset >= 0; offset--) {
     const d = new Date(today.getFullYear(), today.getMonth(), today.getDate() - offset);
-    const iso = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+    const iso = toLocalIsoDate(d);
+    const isStudied = activeSet.has(iso) || offset === 0;
+    const isFrozen = !isStudied && frozenSet.has(iso);
     out.push({
       iso,
       dayShort: isEn ? daysEn[d.getDay()] : daysHi[d.getDay()],
       dateNum: d.getDate(),
-      active: activeSet.has(iso) || offset === 0,
+      active: isStudied || isFrozen,
+      frozen: isFrozen,
       isToday: offset === 0,
     });
   }

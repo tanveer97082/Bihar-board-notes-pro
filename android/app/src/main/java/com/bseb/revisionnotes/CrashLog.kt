@@ -26,13 +26,33 @@ internal object CrashLog {
         Thread.setDefaultUncaughtExceptionHandler { thread, error ->
             try {
                 val timestamp = SimpleDateFormat("yyyy-MM-dd HH:mm:ss.SSS Z", Locale.US).format(Date())
+                val sw = java.io.StringWriter()
+                PrintWriter(sw).use { pw ->
+                    pw.appendLine("[$timestamp] Uncaught exception on thread ${thread.name}")
+                    error.printStackTrace(pw)
+                    pw.flush()
+                }
+                val stackText = sw.toString().take(MAX_LOG_BYTES)
                 appContext.openFileOutput(FILE_NAME, Context.MODE_PRIVATE).use { file ->
                     val bounded = BoundedOutputStream(file, MAX_LOG_BYTES)
                     val writer = PrintWriter(OutputStreamWriter(bounded, Charsets.UTF_8))
-                    writer.appendLine("[$timestamp] Uncaught exception on thread ${thread.name}")
-                    error.printStackTrace(writer)
+                    writer.write(stackText)
                     writer.flush()
                 }
+                val versionName = runCatching {
+                    @Suppress("DEPRECATION")
+                    appContext.packageManager.getPackageInfo(appContext.packageName, 0).versionName ?: "unknown"
+                }.getOrDefault("unknown")
+                val payload = org.json.JSONObject().apply {
+                    put("message", (error.message ?: error.javaClass.simpleName).take(400))
+                    put("stackTrace", stackText.take(6000))
+                    put("androidSdk", android.os.Build.VERSION.SDK_INT)
+                    put("deviceModel", "${android.os.Build.MANUFACTURER} ${android.os.Build.MODEL}".trim().take(120))
+                    put("appVersion", versionName.take(40))
+                    put("timestampIso", SimpleDateFormat("yyyy-MM-dd'T'HH:mm:ss.SSS'Z'", Locale.US).format(Date()))
+                    put("source", "android_native")
+                }
+                AppPreferences.savePendingNativeCrashJson(appContext, payload.toString())
             } catch (loggingError: Exception) {
                 Log.e("BSEBCrashLog", "Could not persist uncaught exception", loggingError)
                 Log.e("BSEBCrashLog", "Uncaught exception on ${thread.name}", error)
@@ -48,16 +68,12 @@ internal object CrashLog {
 
     fun showPreviousCrashNotice(context: Context) {
         if (noticeShown) return
-        val hasLog = listOf(FILE_NAME, LEGACY_FILE_NAME).any { name ->
-            runCatching { context.openFileInput(name).use { it.read() != -1 } }.getOrDefault(false)
-        }
+        val hasLog = AppPreferences.getPendingNativeCrashJson(context).isNotBlank() ||
+            listOf(FILE_NAME, LEGACY_FILE_NAME).any { name ->
+                runCatching { context.openFileInput(name).use { it.read() != -1 } }.getOrDefault(false)
+            }
         if (hasLog) {
             noticeShown = true
-            android.widget.Toast.makeText(
-                context,
-                "A previous crash was recorded. Open Settings to review its log.",
-                android.widget.Toast.LENGTH_LONG
-            ).show()
         }
     }
 
@@ -65,6 +81,7 @@ internal object CrashLog {
         readFile(context, FILE_NAME) ?: readFile(context, LEGACY_FILE_NAME)
 
     fun clear(context: Context) {
+        AppPreferences.clearPendingNativeCrashJson(context)
         runCatching {
             context.deleteFile(FILE_NAME)
             context.deleteFile(LEGACY_FILE_NAME)
