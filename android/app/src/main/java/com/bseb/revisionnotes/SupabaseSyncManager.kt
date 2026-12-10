@@ -110,7 +110,7 @@ object SupabaseSyncManager {
             .trim().take(48).ifBlank { "Patna" }
         val subjectId = input.optString("subjectId", "biology").trim().take(32)
         val eventId = input.optString("eventId", "").trim().take(64)
-        val modeTag = input.optString("modeTag", "practice").trim().take(24)
+        val modeTag = input.optString("modeTag", "practice").trim().take(32)
         val score = input.optDouble("score", 0.0).coerceAtLeast(0.0)
         val maxMarks = input.optDouble("maxMarks", 70.0).coerceAtLeast(1.0)
         val accuracyPct = input.optInt("accuracyPct", ((score * 100.0) / maxMarks).toInt()).coerceIn(0, 100)
@@ -222,7 +222,7 @@ object SupabaseSyncManager {
                 val queryParts = mutableListOf(
                     "select=id,device_uuid,student_name,district,subject_id,event_id,mode_tag,score,max_marks,accuracy_pct,duration_sec,created_at",
                     "order=score.desc,accuracy_pct.desc,duration_sec.asc",
-                    "limit=150"
+                    "limit=250"
                 )
                 if (districtFilter.isNotBlank() && !districtFilter.equals("all", ignoreCase = true)) {
                     queryParts.add("district=eq.${urlEncode(districtFilter)}")
@@ -271,16 +271,51 @@ object SupabaseSyncManager {
             filtered.add(row)
         }
 
-        filtered.sortWith(
-            compareByDescending<JSONObject> { it.optDouble("score", 0.0) }
-                .thenByDescending { it.optInt("accuracy_pct", 0) }
-                .thenBy { it.optInt("duration_sec", Int.MAX_VALUE) }
-        )
+        val finalRows: List<JSONObject> = if (scope == "mega") {
+            filtered.sortedWith(
+                compareByDescending<JSONObject> { it.optDouble("score", 0.0) }
+                    .thenByDescending { it.optInt("accuracy_pct", 0) }
+                    .thenBy { it.optInt("duration_sec", Int.MAX_VALUE) }
+            )
+        } else {
+            val bestByDevice = LinkedHashMap<String, JSONObject>()
+            filtered.forEach { row ->
+                val uuid = row.optString("device_uuid", "").ifBlank { row.optString("id", "") }
+                val mode = row.optString("mode_tag", "")
+                val isXp = mode.startsWith("xp:")
+                val xpVal = if (isXp) {
+                    row.optDouble("score", 0.0)
+                } else {
+                    val rawSc = row.optDouble("score", 0.0)
+                    val acc = row.optInt("accuracy_pct", 0)
+                    minOf(500.0, kotlin.math.round(rawSc * 2.5 + acc * 1.2))
+                }
+                val candidate = JSONObject(row.toString()).apply {
+                    put("composite_xp", xpVal)
+                    put("is_composite_xp", isXp)
+                }
+                val existing = bestByDevice[uuid]
+                if (existing == null) {
+                    bestByDevice[uuid] = candidate
+                } else {
+                    val prevIsXp = existing.optBoolean("is_composite_xp", false)
+                    val prevXp = existing.optDouble("composite_xp", 0.0)
+                    if ((isXp && !prevIsXp) || (isXp == prevIsXp && xpVal > prevXp)) {
+                        bestByDevice[uuid] = candidate
+                    }
+                }
+            }
+            bestByDevice.values.sortedWith(
+                compareByDescending<JSONObject> { it.optDouble("composite_xp", it.optDouble("score", 0.0)) }
+                    .thenByDescending { it.optInt("accuracy_pct", 0) }
+                    .thenByDescending { it.optInt("duration_sec", 0) }
+            )
+        }
 
         var myRank = -1
         var myEntry: JSONObject? = null
         val rankedArr = JSONArray()
-        filtered.forEachIndexed { idx, row ->
+        finalRows.forEachIndexed { idx, row ->
             val rank = idx + 1
             val copy = JSONObject(row.toString())
             copy.put("rank", rank)

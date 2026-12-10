@@ -26,13 +26,25 @@ import {
   saveStudentIdentity,
   submitLeaderboardScore,
   buildLocalLeaderboardSnapshot,
+  fetchLeaderboardRemote,
   loadCachedCommunityState,
   saveCachedCommunityState,
+  fetchLiveCommunityStateRemote,
+  publishSectionLiveTestRemote,
+  closeActiveLiveEventRemote,
+  getSupabaseConfig,
+  saveSupabaseConfig,
+  isSupabaseRemoteConfigured,
+  onCommunitySyncEvent,
+  computeStudyXpBreakdown,
+  encodeStudyXpTag,
+  parseStudyXpTag,
   type LeaderboardScope,
   type LeaderboardSnapshot,
   type LiveCommunityState,
   type LiveMegaEvent,
   type ModularScheduledTest,
+  type StudyXpBreakdown,
 } from './data/communitySync';
 import {
   evaluateBsebChoiceRule,
@@ -441,6 +453,10 @@ interface ActiveTestSession {
   wasOffline?: boolean;
   autoSubmittedByProctor?: boolean;
   proctorNotice?: string;
+  eventId?: string;
+  modeTag?: string;
+  directFromDashboard?: boolean;
+  returnToTab?: 'dashboard' | 'notes' | 'revision' | 'tests';
   submitted: boolean;
   resultSummary: TestResultSummary | null;
 }
@@ -486,6 +502,7 @@ interface TestHistoryEntry {
   percentage: number;
   accuracyPct?: number;
   questionsAttempted: number;
+  choiceCapTotal?: number;
   correctCount?: number;
   wrongCount?: number;
   unattemptedCount?: number;
@@ -1144,6 +1161,7 @@ function toggleChapterCompleted(subjectId: string, chapterId: number): boolean {
   saveCompletedChapters(next);
   if (completed) {
     clearInProgressNote(subjectId, chapterId);
+    void syncMyStudyXpWeb();
   }
   return completed;
 }
@@ -1848,6 +1866,17 @@ const state = {
   leaderboardData: buildLocalLeaderboardSnapshot('all', 'all', '', initialSettings.studentName || 'Student') as LeaderboardSnapshot,
   communityState: loadCachedCommunityState() as LiveCommunityState,
   activeLiveEventId: '' as string,
+  livePopupDismissedEventId: (() => {
+    try {
+      return window.sessionStorage.getItem('bseb_dismissed_live_popup_id') || '';
+    } catch {
+      return '';
+    }
+  })() as string,
+  livePopupOpen: false,
+  supabaseUrlDraft: getSupabaseConfig().url,
+  supabaseKeyDraft: getSupabaseConfig().anonKey,
+  supabaseSyncToast: '',
   seenHistory: loadSeenHistory(),
   bookmarks: loadBookmarks(),
   completedChapters: loadCompletedChapters(),
@@ -4604,7 +4633,10 @@ function computeDashboardStats() {
   const hist = state.analytics.history || [];
   const totalTests = hist.length;
   const avgAccuracy = totalTests
-    ? Math.round(hist.reduce((acc, h) => acc + h.percentage, 0) / totalTests)
+    ? Math.round(hist.reduce((acc, h) => acc + (h.accuracyPct ?? h.percentage ?? 0), 0) / totalTests)
+    : 0;
+  const avgScorePct = totalTests
+    ? Math.round(hist.reduce((acc, h) => acc + (h.percentage || 0), 0) / totalTests)
     : 0;
   const totalSolved = hist.reduce((acc, h) => acc + h.questionsAttempted, 0);
   let mastered = 0;
@@ -4614,6 +4646,7 @@ function computeDashboardStats() {
   return {
     totalTests,
     avgAccuracy,
+    avgScorePct,
     masteredQ: Math.max(mastered, totalSolved),
     streak: state.analytics.streakDays || 1,
   };
@@ -8544,7 +8577,9 @@ function launchSession(session: ActiveTestSession): void {
   ensureCbtSessionMeta(session);
   state.analytics.resumableTest = session;
   persistAnalytics();
-  state.tab = 'tests';
+  if (!session.directFromDashboard) {
+    state.tab = 'tests';
+  }
   startCbtTimer();
   renderApp();
 }
@@ -9122,6 +9157,8 @@ function recalculateSubmittedSummary(t: ActiveTestSession): void {
   t.resultSummary.longEarned = longEarned;
   t.resultSummary.totalEarned = totalEarned;
   t.resultSummary.percentage = Math.round((totalEarned / totalMax) * 100);
+  const attemptedMax = (t.resultSummary.mcqAttempted || 0) + shortEval.countedSet.size * 2 + longEval.countedSet.size * 5;
+  t.resultSummary.accuracyPct = attemptedMax > 0 ? Math.min(100, Math.round((totalEarned / attemptedMax) * 100)) : 0;
 }
 
 function renderAutoGradeCardHtml(cbId: string): string {
@@ -9521,6 +9558,7 @@ function submitActiveTest(): void {
     percentage: pct,
     accuracyPct,
     questionsAttempted: totalAttemptedItems,
+    choiceCapTotal: (t.mcqChoiceCap || mcqMax) + (t.shortChoiceCap || Math.round(shortMax / 2)) + (t.longChoiceCap || Math.round(longMax / 5)),
     correctCount: totalCorrectItems,
     wrongCount: totalWrongItems,
     unattemptedCount: totalUnattemptedItems,
@@ -9573,13 +9611,14 @@ function submitActiveTest(): void {
     studentName: idInfo.studentName,
     district: idInfo.district,
     subjectId: t.subjectId,
-    eventId: state.activeLiveEventId || undefined,
-    modeTag: state.activeLiveEventId ? 'mega' : 'practice',
+    eventId: t.eventId || state.activeLiveEventId || undefined,
+    modeTag: t.modeTag || (t.eventId || state.activeLiveEventId ? 'mega' : 'practice'),
     score: totalEarned,
     maxMarks: totalMax,
     accuracyPct: Math.max(0, Math.min(100, accuracyPct)),
     durationSec: Number(t.elapsedSec || 0),
   });
+  void syncMyStudyXpWeb(true);
   state.activeLiveEventId = '';
   state.analytics.resumableTest = null;
   exitExamLockShield();
@@ -10114,7 +10153,10 @@ function renderTestsTabHtml(): string {
 
         <div class="sb-launch-footer">
           <span class="sb-unseen-badge">✨ ${liveUnseenCount} ${ui('unseen questions ready', 'नए प्रश्न तैयार')}</span>
-          <button type="button" class="btn btn-primary sb-start-cta" id="btnLaunchLayeredTarget">🚀 ${ui('Start Custom Test', 'कस्टम टेस्ट शुरू करें')}</button>
+          <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;">
+            <button type="button" class="btn sb-live-btn" id="btnGoLiveSelectedSection" title="${ui('Make this selected section live with a popup alert on Dashboard', 'इस चयनित खंड को डैशबोर्ड पॉपअप के साथ लाइव करें')}">🔴 ${ui('Go Live', 'लाइव टेस्ट बनाएँ')}</button>
+            <button type="button" class="btn btn-primary sb-start-cta" id="btnLaunchLayeredTarget">🚀 ${ui('Start Custom Test', 'कस्टम टेस्ट शुरू करें')}</button>
+          </div>
         </div>
       </section>
 
@@ -10801,7 +10843,7 @@ function renderPostSubmitAnalyticsHtml(t: ActiveTestSession): string {
   return `
     <div class="portal-wrap cbt-analytics-wrap">
       <div class="cbt-analytics-topbar">
-        <button type="button" class="btn btn-sm" id="btnCbtBackArchive">← ${ui('Back to Tests', 'टेस्ट हब पर लौटें')}</button>
+        <button type="button" class="btn btn-sm" id="btnCbtBackArchive">← ${t.directFromDashboard ? ui('Dashboard', 'डैशबोर्ड') : ui('Back to Tests', 'टेस्ट हब पर लौटें')}</button>
         <div style="display:flex;gap:6px;flex-wrap:wrap;align-items:center;">
           ${
             supportsBilingual
@@ -11436,6 +11478,24 @@ function renderSettingsModalHtml(): string {
             <button type="button" class="btn btn-primary btn-sm" id="btnSettingsEnableFocusShieldPerm">🔐 ${ui('Enable Accessibility', 'एक्सेसिबिलिटी सेटअप')}</button>
             <button type="button" class="btn btn-sm" id="btnSettingsPinWidget">📌 ${ui('Add Home Widget', 'होम स्क्रीन विजेट जोड़ें')}</button>
           </div>
+        </div>
+
+        <!-- 2D. Realtime Cross-Device Cloud Sync (Web <-> Android Dashboard) -->
+        <div class="settings-card">
+          <div class="settings-card-head">
+            <h3>☁️ ${ui('Realtime Live Sync (Web ↔ App)', 'रीयलटाइम लाइव सिंक (वेब ↔ ऐप)')}</h3>
+            <span class="ai-model-status-pill ${isSupabaseRemoteConfigured() ? 'active' : ''}">${isSupabaseRemoteConfigured() ? ui('Connected', 'कनेक्टेड') : ui('Local Mode', 'लोकल मोड')}</span>
+          </div>
+          <div style="font-size:11.2px;color:var(--muted);margin-bottom:8px;line-height:1.4;">
+            ${ui('Connect the same Supabase URL & Anon Key used in the Android APK to sync live tests, notices, and Study XP rankings in real time.', 'Android ऐप वाला ही Supabase URL और Anon Key जोड़कर लाइव टेस्ट, सूचनाएँ और Study XP रैंक रीयलटाइम सिंक करें।')}
+          </div>
+          <input type="url" id="inputSupabaseUrlWeb" placeholder="https://your-project.supabase.co" value="${esc(state.supabaseUrlDraft)}" style="width:100%;min-height:36px;padding:6px 10px;border-radius:8px;border:1px solid var(--border);background:var(--bg);color:var(--ink);font:inherit;font-size:12px;margin-bottom:6px;" />
+          <input type="password" id="inputSupabaseKeyWeb" placeholder="${ui('Supabase Anon Public Key (optional on Android)', 'Supabase Anon Public Key')}" value="${esc(state.supabaseKeyDraft)}" style="width:100%;min-height:36px;padding:6px 10px;border-radius:8px;border:1px solid var(--border);background:var(--bg);color:var(--ink);font:inherit;font-size:12px;margin-bottom:8px;" />
+          <div class="settings-grid-2">
+            <button type="button" class="btn btn-primary btn-sm" id="btnSaveSupabaseWebCfg">💾 ${ui('Save & Sync Now', 'सहेजें व सिंक करें')}</button>
+            <button type="button" class="btn btn-sm" id="btnTestSupabaseWebSync">🔄 ${ui('Pull Live State', 'लाइव स्थिति लाएँ')}</button>
+          </div>
+          ${state.supabaseSyncToast ? `<div style="margin-top:6px;font-size:11.4px;font-weight:700;color:var(--brand);">${esc(state.supabaseSyncToast)}</div>` : ''}
         </div>
 
         <!-- 3. Backup, Restore & Storage -->
@@ -12619,9 +12679,16 @@ function renderBottomSheetPickerHtml(): string {
             <button type="button" class="btn btn-sm" id="btnBsHierarchyAll">${ui('Select All', 'सभी चुनें')}</button>
             <button type="button" class="btn btn-sm" id="btnBsHierarchyClear">${ui('Clear', 'साफ')}</button>
           </div>
-          <button type="button" class="btn btn-primary btn-sm" id="btnBsHierarchyApply" ${applyDisabled ? 'disabled' : ''}>
-            ${applyBtnLabel}
-          </button>
+          <div style="display:flex;gap:6px;align-items:center;flex-wrap:wrap;justify-content:flex-end;">
+            ${
+              sp.target === 'notesHierarchy' && isLockedCustomStudy && !sp.returnToPdfBuilder
+                ? `<button type="button" class="btn btn-sm sb-live-btn" id="btnCustomStudyGoLive" ${applyDisabled ? 'disabled' : ''}>🔴 ${ui('Go Live', 'लाइव टेस्ट')}</button>`
+                : ''
+            }
+            <button type="button" class="btn btn-primary btn-sm" id="btnBsHierarchyApply" ${applyDisabled ? 'disabled' : ''}>
+              ${applyBtnLabel}
+            </button>
+          </div>
         </div>
       </div>
     </div>
@@ -13130,7 +13197,8 @@ function registerNativeAiCallbacks(): void {
       const parsed = JSON.parse(String(payloadJson || '{}')) as LiveCommunityState;
       state.communityState = parsed;
       saveCachedCommunityState(parsed);
-      if (state.tab === 'dashboard') renderApp();
+      maybeTriggerLiveTestPopup(parsed, _cbId === 'section_live');
+      if (state.tab === 'dashboard' || state.livePopupOpen) renderApp();
     } catch {
       // ignore malformed payload
     }
@@ -14689,121 +14757,284 @@ async function practiceWeakChaptersFromAnalytics(): Promise<void> {
   );
 }
 
+function computeEntryCapStats(entry: TestHistoryEntry) {
+  const snap = entry.reviewSnapshot;
+  const cC = entry.correctCount ?? entry.mcqEarned ?? 0;
+  const wC = entry.wrongCount ?? Math.max(0, (entry.mcqMax || 0) - (entry.mcqEarned || 0));
+  const mcqCap = Number(entry.choiceCapTotal || snap?.mcqChoiceCap || entry.mcqMax || cC + wC);
+  const shortCapCnt = Math.round(Number(snap?.shortChoiceCap || (entry.shortMax || 0) / 2));
+  const longCapCnt = Math.round(Number(snap?.longChoiceCap || (entry.longMax || 0) / 5));
+  const capTotal = Math.max(1, mcqCap + shortCapCnt + longCapCnt);
+  const poolTotal = Math.max(
+    capTotal,
+    Number(
+      entry.totalQuestions ||
+        (snap ? (snap.mcqs?.length || 0) + (snap.shortQuestions?.length || 0) + (snap.longQuestions?.length || 0) : capTotal),
+    ),
+  );
+  const attemptedItems = snap
+    ? Object.keys(snap.mcqAnswers || {}).length +
+      Object.values(snap.shortDrafts || {}).filter((v) => String(v || '').trim().length > 0).length +
+      Object.values(snap.longDrafts || {}).filter((v) => String(v || '').trim().length > 0).length
+    : entry.questionsAttempted ?? cC + wC;
+  const mcqAttempted = snap ? Object.keys(snap.mcqAnswers || {}).length : Math.min(mcqCap, Math.max(0, cC + wC));
+  const capLeft = Math.max(0, capTotal - attemptedItems);
+  const rawPoolLeft = entry.unattemptedCount ?? Math.max(0, poolTotal - attemptedItems);
+  return { cC, wC, capTotal, poolTotal, mcqCap, mcqAttempted, attemptedItems, capLeft, rawPoolLeft };
+}
+
 function exportHistoryScorecardPdf(entryId: string): void {
   const entry = (state.analytics.history || []).find((h) => h.id === entryId);
   if (!entry) return;
   const host = document.getElementById('printPaperHost');
   if (!host) return;
+  const idInfo = getStudentIdentity(state.settings.studentName || 'Student');
   const studentName = getDisplayStudentName();
+  const studentDistrict = idInfo.district || 'Patna';
   const tier = getScoreTierMeta(entry.percentage);
   const totalEarned = entry.totalEarned ?? Math.round((entry.mcqEarned + entry.subjEarned) * 2) / 2;
   const totalMax = entry.totalMax ?? Math.max(1, entry.mcqMax + entry.subjMax);
   const acc = entry.accuracyPct ?? entry.percentage;
   const durStr = entry.durationSec ? formatDurationShort(entry.durationSec) : '—';
   const secT = entry.sectionTimeSec || { A: 0, B: 0, C: 0 };
-  const integrityText =
-    (entry.focusSwitches || 0) === 0 && !entry.autoSubmittedByProctor
-      ? entry.wasOffline
-        ? '100% Verified Offline · 0 Focus Switches'
-        : 'Exam Integrity Verified · 0 Focus Switches'
-      : entry.autoSubmittedByProctor
-        ? `Auto-Submitted by Proctor (${entry.focusSwitches || 3}/3 Focus Switches)`
-        : `${entry.focusSwitches} Focus Switch(es) Detected`;
+  const switches = entry.focusSwitches || 0;
+  const capStats = computeEntryCapStats(entry);
+  const pOk = Math.round((capStats.cC / capStats.capTotal) * 100);
+  const pBad = Math.round((capStats.wC / capStats.capTotal) * 100);
+  const pLeft = Math.max(0, 100 - pOk - pBad);
+  const totalDurSec = Number(entry.durationSec || 0);
+  const avgSecMcq =
+    capStats.mcqAttempted > 0 && (secT.A || 0) > 0
+      ? Math.round((secT.A || 0) / capStats.mcqAttempted)
+      : capStats.attemptedItems > 0 && totalDurSec > 0
+        ? Math.round(totalDurSec / capStats.attemptedItems)
+        : 0;
 
-  const weakHtml =
-    entry.weakChapters && entry.weakChapters.length > 0
-      ? `<div style="margin-top:14px;">
-           <div style="font-weight:800;font-size:12px;border-bottom:1px solid #CBD5E1;padding-bottom:4px;margin-bottom:8px;">CHAPTERS NEEDING REVISION</div>
-           ${entry.weakChapters
+  const shortEarnedVal = entry.shortEarned ?? entry.subjEarned ?? 0;
+  const shortMaxVal = entry.shortMax ?? entry.subjMax ?? 0;
+  const longEarnedVal = entry.longEarned ?? 0;
+  const longMaxVal = entry.longMax ?? 0;
+  const showSecB = shortMaxVal > 0 || shortEarnedVal > 0;
+  const showSecC = longMaxVal > 0 || longEarnedVal > 0;
+
+  const integrityText =
+    switches === 0 && !entry.autoSubmittedByProctor
+      ? entry.wasOffline
+        ? '100% Verified Offline · 0 Switches'
+        : 'Exam Integrity Verified · 0 Switches'
+      : entry.autoSubmittedByProctor
+        ? `Auto-Submitted by Proctor (${switches || 3}/3)`
+        : `${switches} Focus Switch(es)`;
+
+  const snap = entry.reviewSnapshot;
+  const useEn = useEnglishFor(entry.subjectId);
+  const isUr = entry.subjectId === 'urdu';
+  const optLbls = isUr ? ['الف', 'ب', 'ج', 'د'] : ['A', 'B', 'C', 'D'];
+  const chMap: Record<string, { chapterId: number; title: string; ok: number; tot: number }> = {};
+  const mistakeItems: Array<{ qNum: number; stem: string; pickedTxt: string; correctTxt: string; correctOpt: string }> = [];
+  if (snap && Array.isArray(snap.mcqs)) {
+    snap.mcqs.forEach((m, idx) => {
+      const picked = snap.mcqAnswers?.[idx];
+      if (picked === undefined || picked === null) return;
+      const cid = m.chapterId || 1;
+      const key = String(cid);
+      if (!chMap[key]) chMap[key] = { chapterId: cid, title: m.chapterTitle || `Chapter ${cid}`, ok: 0, tot: 0 };
+      chMap[key].tot += 1;
+      if (Number(picked) === Number(m.correctIndex)) {
+        chMap[key].ok += 1;
+      } else {
+        const opts = resolveMcqOptions(m, useEn);
+        mistakeItems.push({
+          qNum: idx + 1,
+          stem: resolveMcqQuestion(m, useEn),
+          pickedTxt: opts[Number(picked)] || optLbls[Number(picked)] || '',
+          correctTxt: opts[Number(m.correctIndex)] || optLbls[Number(m.correctIndex)] || '',
+          correctOpt: optLbls[Number(m.correctIndex)] || 'A',
+        });
+      }
+    });
+  }
+  const chRows = Object.values(chMap)
+    .map((r) => ({ ...r, pct: Math.round((r.ok / Math.max(1, r.tot)) * 100) }))
+    .sort((a, b) => a.pct - b.pct);
+
+  const chapterCardHtml =
+    chRows.length > 0
+      ? `<div style="margin-top:12px;border:1px solid #CBD5E1;border-radius:10px;padding:10px 12px;">
+           <div style="font-size:11px;font-weight:800;color:#0F172A;letter-spacing:0.4px;margin-bottom:6px;">CHAPTER-WISE ACCURACY BREAKDOWN</div>
+           <div style="display:grid;grid-template-columns:1fr 1fr;gap:6px 14px;">
+             ${chRows
+               .slice(0, 8)
+               .map(
+                 (r) => `<div style="font-size:10.5px;">
+                   <div style="display:flex;justify-content:space-between;font-weight:700;margin-bottom:2px;">
+                     <span style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:74%;">Ch ${r.chapterId}: ${esc(r.title)}</span>
+                     <span style="color:${r.pct >= 75 ? '#15803D' : r.pct >= 50 ? '#B45309' : '#DC2626'};">${r.ok}/${r.tot} (${r.pct}%)</span>
+                   </div>
+                   <div style="height:5px;background:#E2E8F0;border-radius:99px;overflow:hidden;"><div style="height:100%;width:${r.pct}%;background:${r.pct >= 75 ? '#10B981' : r.pct >= 50 ? '#F59E0B' : '#EF4444'};"></div></div>
+                 </div>`,
+               )
+               .join('')}
+           </div>
+         </div>`
+      : entry.weakChapters && entry.weakChapters.length > 0
+        ? `<div style="margin-top:12px;border:1px solid #CBD5E1;border-radius:10px;padding:10px 12px;">
+             <div style="font-size:11px;font-weight:800;color:#0F172A;margin-bottom:6px;">CHAPTERS NEEDING REVISION</div>
+             ${entry.weakChapters
+               .slice(0, 6)
+               .map(
+                 (w) =>
+                   `<div style="display:flex;justify-content:space-between;padding:3px 0;border-bottom:0.5px dotted #CBD5E1;font-size:10.8px;">
+                      <span>Ch ${w.chapterId}: ${esc(w.chapterTitle)}</span>
+                      <strong style="color:${w.pct < 50 ? '#DC2626' : '#B45309'};">${w.pct}%</strong>
+                    </div>`,
+               )
+               .join('')}
+           </div>`
+        : `<div style="margin-top:12px;padding:9px 12px;border:1px solid #BBF7D0;border-radius:8px;background:#F0FDF4;color:#166534;font-size:11px;font-weight:700;">✓ All tested chapters achieved 75%+ mastery!</div>`;
+
+  const page1Mistakes = mistakeItems.slice(0, 5);
+  const page2Mistakes = mistakeItems.slice(5, 17);
+  const mistakesHtmlPage1 =
+    page1Mistakes.length > 0
+      ? `<div style="margin-top:12px;border:1px solid #FECACA;border-radius:10px;background:#FEF2F2;padding:10px 12px;">
+           <div style="font-size:11px;font-weight:800;color:#991B1B;letter-spacing:0.4px;margin-bottom:6px;">KEY MISTAKES &amp; CORRECTION NOTES (${mistakeItems.length} Total Errors)</div>
+           ${page1Mistakes
              .map(
-               (w) =>
-                 `<div style="display:flex;justify-content:space-between;padding:4px 0;border-bottom:0.5px dotted #CBD5E1;font-size:11.5px;">
-                    <span>Ch ${w.chapterId}: ${esc(w.chapterTitle)}</span>
-                    <strong style="color:${w.pct < 50 ? '#DC2626' : '#B45309'};">${w.pct}%</strong>
-                  </div>`,
+               (m) => `<div style="padding:5px 0;border-bottom:0.5px dashed #FECACA;font-size:10.3px;line-height:1.4;">
+                 <div style="font-weight:700;color:#0F172A;">Q${m.qNum}. ${esc(m.stem.slice(0, 145))}${m.stem.length > 145 ? '…' : ''}</div>
+                 <div style="margin-top:2px;"><span style="color:#B91C1C;">✗ Your Pick: ${esc(m.pickedTxt.slice(0, 55))}</span> &nbsp;|&nbsp; <strong style="color:#15803D;">✓ Correct (${esc(m.correctOpt)}): ${esc(m.correctTxt.slice(0, 65))}</strong></div>
+               </div>`,
              )
              .join('')}
          </div>`
-      : `<div style="margin-top:14px;padding:10px;border:1px solid #BBF7D0;background:#F0FDF4;color:#166534;font-size:11.5px;font-weight:700;">✓ All tested chapters achieved 75%+ mastery!</div>`;
+      : `<div style="margin-top:12px;padding:10px 12px;border:1px solid #BBF7D0;border-radius:10px;background:#F0FDF4;color:#166534;font-size:11px;font-weight:700;">🎯 Zero wrong answers in this test! Outstanding accuracy — challenge a full 3h 15m BSEB Mock Paper next.</div>`;
+
+  const page2Html =
+    page2Mistakes.length > 0
+      ? `<div class="preview-page">
+           <div>
+             <div style="border-bottom:2px solid #0F172A;padding-bottom:8px;margin-bottom:12px;display:flex;justify-content:space-between;align-items:center;">
+               <div><div style="font-size:10px;font-weight:800;color:#475569;">BSEB TOPPER STUDIO · SCORECARD CONTINUATION</div><div style="font-size:14px;font-weight:900;color:#0F172A;">${esc(entry.title)} — Remaining Mistake Review</div></div>
+               <div style="font-size:10.5px;font-weight:700;color:#334155;">Page 2 · ${esc(studentName)}</div>
+             </div>
+             <div style="border:1px solid #CBD5E1;border-radius:10px;padding:10px 12px;">
+               ${page2Mistakes
+                 .map(
+                   (m) => `<div style="padding:7px 0;border-bottom:0.5px solid #E2E8F0;font-size:10.8px;line-height:1.45;">
+                     <div style="font-weight:700;color:#0F172A;">Q${m.qNum}. ${esc(m.stem.slice(0, 190))}</div>
+                     <div style="margin-top:3px;"><span style="color:#B91C1C;">✗ Your Pick: ${esc(m.pickedTxt.slice(0, 75))}</span> &nbsp;|&nbsp; <strong style="color:#15803D;">✓ Correct (${esc(m.correctOpt)}): ${esc(m.correctTxt.slice(0, 85))}</strong></div>
+                   </div>`,
+                 )
+                 .join('')}
+             </div>
+           </div>
+           <div style="border-top:1px solid #CBD5E1;padding-top:8px;display:flex;justify-content:space-between;font-size:9.8px;color:#64748B;">
+             <span>BSEB Class 12 Topper Studio · Mistake Correction Sheet</span>
+             <span>${esc(formatHistoryTimestamp(entry))}</span>
+           </div>
+         </div>`
+      : '';
 
   const scorecardHtml = `
-    <div style="background:#FFFFFF;color:#0F172A;font-family:system-ui,-apple-system,sans-serif;padding:14mm 12mm;line-height:1.45;">
-      <div style="border:1.5px solid #0F172A;padding:12px 14px;margin-bottom:14px;">
-        <div style="font-size:11px;font-weight:800;letter-spacing:0.6px;color:#334155;">BSEB CLASS 12 TOPPER STUDIO — OFFICIAL PERFORMANCE SCORECARD</div>
-        <div style="font-size:17px;font-weight:800;margin-top:4px;color:#0F172A;">${esc(entry.title)}</div>
-        <div style="display:flex;justify-content:space-between;flex-wrap:wrap;gap:8px;margin-top:8px;padding-top:8px;border-top:1px solid #CBD5E1;font-size:11.5px;">
-          <span><strong>Student:</strong> ${esc(studentName)}</span>
-          <span><strong>Subject:</strong> ${esc(entry.subjectHindi)}</span>
-          <span><strong>Date:</strong> ${esc(formatHistoryTimestamp(entry))}</span>
-          <span><strong>Duration:</strong> ${esc(durStr)}</span>
+    <div class="preview-page" style="background:#FFFFFF;color:#0F172A;font-family:system-ui,-apple-system,sans-serif;padding:13mm 14mm;width:210mm;min-height:296.5mm;box-sizing:border-box;display:flex;flex-direction:column;justify-content:space-between;line-height:1.42;">
+      <div>
+        <div style="border:2px solid #0F172A;border-radius:10px;padding:12px 14px;margin-bottom:12px;background:#F8FAFC;">
+          <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;">
+            <div style="font-size:10px;font-weight:900;letter-spacing:0.6px;color:#0F4C5C;">BSEB CLASS 12 TOPPER STUDIO — OFFICIAL PERFORMANCE SCORECARD</div>
+            <span style="font-size:9.5px;font-weight:800;padding:2px 8px;border-radius:99px;background:#0F4C5C;color:#FFFFFF;">${esc(entry.modeLabel || 'CBT Exam')}</span>
+          </div>
+          <div style="font-size:17px;font-weight:900;margin-top:5px;color:#0F172A;">${esc(entry.title)}</div>
+          <div style="display:grid;grid-template-columns:repeat(2,1fr);gap:4px 12px;margin-top:8px;padding-top:8px;border-top:1px solid #CBD5E1;font-size:11px;color:#334155;">
+            <span><strong>Student:</strong> ${esc(studentName)} (${esc(studentDistrict)})</span>
+            <span><strong>Subject:</strong> ${esc(entry.subjectHindi)}</span>
+            <span><strong>Attempted On:</strong> ${esc(formatHistoryTimestamp(entry))}</span>
+            <span><strong>Duration:</strong> ${esc(durStr)} · <strong>Avg Speed:</strong> ${avgSecMcq > 0 ? `${avgSecMcq}s / Q` : '—'}</span>
+          </div>
         </div>
+
+        <div style="display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-bottom:12px;">
+          <div style="border:1.5px solid #CBD5E1;border-radius:8px;padding:9px 8px;text-align:center;background:#FFFFFF;">
+            <div style="font-size:9.5px;font-weight:800;color:#475569;text-transform:uppercase;">Final Score</div>
+            <div style="font-size:18px;font-weight:900;margin-top:2px;">${formatHalfMark(totalEarned)}/${totalMax}</div>
+            <div style="font-size:9.5px;font-weight:700;color:#64748B;">Marks Earned</div>
+          </div>
+          <div style="border:1.5px solid #CBD5E1;border-radius:8px;padding:9px 8px;text-align:center;background:#FFFFFF;">
+            <div style="font-size:9.5px;font-weight:800;color:#475569;text-transform:uppercase;">Board Score %</div>
+            <div style="font-size:18px;font-weight:900;margin-top:2px;color:${entry.percentage >= 75 ? '#15803D' : entry.percentage >= 50 ? '#B45309' : '#DC2626'};">${entry.percentage}%</div>
+            <div style="font-size:9.5px;font-weight:800;color:#334155;">${esc(tier.label)}</div>
+          </div>
+          <div style="border:1.5px solid #CBD5E1;border-radius:8px;padding:9px 8px;text-align:center;background:#FFFFFF;">
+            <div style="font-size:9.5px;font-weight:800;color:#475569;text-transform:uppercase;">Attempt Accuracy</div>
+            <div style="font-size:18px;font-weight:900;margin-top:2px;color:#0F4C5C;">${acc}%</div>
+            <div style="font-size:9.5px;font-weight:700;color:#64748B;">${capStats.cC}/${Math.max(1, capStats.attemptedItems)} attempted</div>
+          </div>
+          <div style="border:1.5px solid #CBD5E1;border-radius:8px;padding:9px 8px;text-align:center;background:#FFFFFF;">
+            <div style="font-size:9.5px;font-weight:800;color:#475569;text-transform:uppercase;">Exam Integrity</div>
+            <div style="font-size:10.5px;font-weight:900;margin-top:4px;color:${switches === 0 ? '#15803D' : '#B91C1C'};line-height:1.25;">${esc(integrityText)}</div>
+          </div>
+        </div>
+
+        <div style="border:1px solid #CBD5E1;border-radius:10px;padding:10px 12px;margin-bottom:12px;">
+          <div style="font-size:11px;font-weight:800;color:#0F172A;letter-spacing:0.4px;margin-bottom:6px;">SECTION-WISE SCORE SUMMARY</div>
+          <table style="width:100%;border-collapse:collapse;font-size:11px;">
+            <thead>
+              <tr style="background:#F1F5F9;">
+                <th style="border:1px solid #CBD5E1;padding:6px 8px;text-align:left;">Section</th>
+                <th style="border:1px solid #CBD5E1;padding:6px 8px;text-align:right;">Attempted</th>
+                <th style="border:1px solid #CBD5E1;padding:6px 8px;text-align:right;">Earned</th>
+                <th style="border:1px solid #CBD5E1;padding:6px 8px;text-align:right;">Max Marks</th>
+                <th style="border:1px solid #CBD5E1;padding:6px 8px;text-align:right;">Time</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td style="border:1px solid #CBD5E1;padding:6px 8px;">Section A — Objective MCQs (1M)</td>
+                <td style="border:1px solid #CBD5E1;padding:6px 8px;text-align:right;">${capStats.mcqAttempted} / ${capStats.mcqCap}${capStats.poolTotal > capStats.mcqCap ? ` (Pool ${capStats.poolTotal})` : ''}</td>
+                <td style="border:1px solid #CBD5E1;padding:6px 8px;text-align:right;">${entry.mcqEarned}</td>
+                <td style="border:1px solid #CBD5E1;padding:6px 8px;text-align:right;">${entry.mcqMax}</td>
+                <td style="border:1px solid #CBD5E1;padding:6px 8px;text-align:right;">${formatDurationShort(secT.A)}</td>
+              </tr>
+              ${showSecB ? `<tr><td style="border:1px solid #CBD5E1;padding:6px 8px;">Section B — Short Answer (2M)</td><td style="border:1px solid #CBD5E1;padding:6px 8px;text-align:right;">—</td><td style="border:1px solid #CBD5E1;padding:6px 8px;text-align:right;">${formatHalfMark(shortEarnedVal)}</td><td style="border:1px solid #CBD5E1;padding:6px 8px;text-align:right;">${shortMaxVal}</td><td style="border:1px solid #CBD5E1;padding:6px 8px;text-align:right;">${formatDurationShort(secT.B)}</td></tr>` : ''}
+              ${showSecC ? `<tr><td style="border:1px solid #CBD5E1;padding:6px 8px;">Section C — Long Answer (5M)</td><td style="border:1px solid #CBD5E1;padding:6px 8px;text-align:right;">—</td><td style="border:1px solid #CBD5E1;padding:6px 8px;text-align:right;">${formatHalfMark(longEarnedVal)}</td><td style="border:1px solid #CBD5E1;padding:6px 8px;text-align:right;">${longMaxVal}</td><td style="border:1px solid #CBD5E1;padding:6px 8px;text-align:right;">${formatDurationShort(secT.C)}</td></tr>` : ''}
+              <tr style="font-weight:900;background:#F8FAFC;">
+                <td style="border:1px solid #CBD5E1;padding:6px 8px;">Total</td>
+                <td style="border:1px solid #CBD5E1;padding:6px 8px;text-align:right;">${capStats.attemptedItems} / ${capStats.capTotal}</td>
+                <td style="border:1px solid #CBD5E1;padding:6px 8px;text-align:right;">${formatHalfMark(totalEarned)}</td>
+                <td style="border:1px solid #CBD5E1;padding:6px 8px;text-align:right;">${totalMax}</td>
+                <td style="border:1px solid #CBD5E1;padding:6px 8px;text-align:right;">${esc(durStr)}</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+
+        <div style="border:1px solid #CBD5E1;border-radius:10px;padding:10px 12px;">
+          <div style="display:flex;justify-content:space-between;align-items:center;font-size:11px;font-weight:800;color:#0F172A;margin-bottom:6px;">
+            <span>RESPONSE &amp; ACCURACY RATIO (TARGET CAP: ${capStats.capTotal} Qs)</span>
+            <span style="color:#475569;font-weight:700;">Attempted: ${capStats.attemptedItems}/${capStats.capTotal}</span>
+          </div>
+          <div style="height:12px;border-radius:99px;overflow:hidden;display:flex;background:#E2E8F0;margin-bottom:7px;">
+            <div style="width:${pOk}%;background:#10B981;"></div>
+            <div style="width:${pBad}%;background:#EF4444;"></div>
+            <div style="width:${pLeft}%;background:#94A3B8;"></div>
+          </div>
+          <div style="display:flex;flex-wrap:wrap;gap:14px;font-size:10.8px;font-weight:700;">
+            <span style="color:#15803D;">● Correct: ${capStats.cC} (${pOk}%)</span>
+            <span style="color:#DC2626;">● Wrong: ${capStats.wC} (${pBad}%)</span>
+            <span style="color:#475569;">● Remaining of Cap: ${capStats.capLeft} (${pLeft}%)${capStats.poolTotal > capStats.capTotal ? ` · Optional Pool: ${capStats.poolTotal}` : ''}</span>
+          </div>
+        </div>
+
+        ${chapterCardHtml}
+        ${mistakesHtmlPage1}
       </div>
 
-      <div style="display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-bottom:14px;">
-        <div style="border:1px solid #CBD5E1;padding:10px;text-align:center;">
-          <div style="font-size:10px;font-weight:700;color:#475569;text-transform:uppercase;">Score</div>
-          <div style="font-size:18px;font-weight:800;margin-top:2px;">${formatHalfMark(totalEarned)}/${totalMax}</div>
-        </div>
-        <div style="border:1px solid #CBD5E1;padding:10px;text-align:center;">
-          <div style="font-size:10px;font-weight:700;color:#475569;text-transform:uppercase;">Percentage</div>
-          <div style="font-size:18px;font-weight:800;margin-top:2px;">${entry.percentage}% (${esc(tier.label)})</div>
-        </div>
-        <div style="border:1px solid #CBD5E1;padding:10px;text-align:center;">
-          <div style="font-size:10px;font-weight:700;color:#475569;text-transform:uppercase;">Accuracy</div>
-          <div style="font-size:18px;font-weight:800;margin-top:2px;">${acc}%</div>
-        </div>
-        <div style="border:1px solid #CBD5E1;padding:10px;text-align:center;">
-          <div style="font-size:10px;font-weight:700;color:#475569;text-transform:uppercase;">Integrity</div>
-          <div style="font-size:11.5px;font-weight:800;margin-top:4px;color:${(entry.focusSwitches || 0) === 0 ? '#15803D' : '#B91C1C'};">${esc(integrityText)}</div>
-        </div>
+      <div style="border-top:1px solid #CBD5E1;padding-top:8px;margin-top:12px;display:flex;justify-content:space-between;align-items:center;font-size:9.8px;color:#64748B;">
+        <span>BSEB Class 12 Topper Studio · Official Performance Scorecard</span>
+        <span>Target 2027 · ${page2Html ? 'Page 1 of 2' : 'Page 1 of 1'} · Verified Offline</span>
       </div>
-
-      <table style="width:100%;border-collapse:collapse;font-size:11.5px;margin-bottom:12px;">
-        <thead>
-          <tr style="background:#F1F5F9;">
-            <th style="border:1px solid #CBD5E1;padding:6px 8px;text-align:left;">Section</th>
-            <th style="border:1px solid #CBD5E1;padding:6px 8px;text-align:right;">Marks Earned</th>
-            <th style="border:1px solid #CBD5E1;padding:6px 8px;text-align:right;">Max Marks</th>
-            <th style="border:1px solid #CBD5E1;padding:6px 8px;text-align:right;">Time Spent</th>
-          </tr>
-        </thead>
-        <tbody>
-          <tr>
-            <td style="border:1px solid #CBD5E1;padding:6px 8px;">Section A — Objective MCQs (1M)</td>
-            <td style="border:1px solid #CBD5E1;padding:6px 8px;text-align:right;">${entry.mcqEarned}</td>
-            <td style="border:1px solid #CBD5E1;padding:6px 8px;text-align:right;">${entry.mcqMax}</td>
-            <td style="border:1px solid #CBD5E1;padding:6px 8px;text-align:right;">${formatDurationShort(secT.A)}</td>
-          </tr>
-          <tr>
-            <td style="border:1px solid #CBD5E1;padding:6px 8px;">Section B — Short Answer (2M)</td>
-            <td style="border:1px solid #CBD5E1;padding:6px 8px;text-align:right;">${formatHalfMark(entry.shortEarned ?? entry.subjEarned)}</td>
-            <td style="border:1px solid #CBD5E1;padding:6px 8px;text-align:right;">${entry.shortMax ?? entry.subjMax}</td>
-            <td style="border:1px solid #CBD5E1;padding:6px 8px;text-align:right;">${formatDurationShort(secT.B)}</td>
-          </tr>
-          <tr>
-            <td style="border:1px solid #CBD5E1;padding:6px 8px;">Section C — Long Answer (5M)</td>
-            <td style="border:1px solid #CBD5E1;padding:6px 8px;text-align:right;">${formatHalfMark(entry.longEarned ?? 0)}</td>
-            <td style="border:1px solid #CBD5E1;padding:6px 8px;text-align:right;">${entry.longMax ?? 0}</td>
-            <td style="border:1px solid #CBD5E1;padding:6px 8px;text-align:right;">${formatDurationShort(secT.C)}</td>
-          </tr>
-          <tr style="font-weight:800;background:#F8FAFC;">
-            <td style="border:1px solid #CBD5E1;padding:6px 8px;">Total</td>
-            <td style="border:1px solid #CBD5E1;padding:6px 8px;text-align:right;">${formatHalfMark(totalEarned)}</td>
-            <td style="border:1px solid #CBD5E1;padding:6px 8px;text-align:right;">${totalMax}</td>
-            <td style="border:1px solid #CBD5E1;padding:6px 8px;text-align:right;">${esc(durStr)}</td>
-          </tr>
-        </tbody>
-      </table>
-
-      <div style="font-size:11.5px;color:#334155;">
-        <strong>Response Breakdown:</strong>
-        Correct: <strong>${entry.correctCount ?? entry.mcqEarned}</strong> ·
-        Wrong: <strong>${entry.wrongCount ?? 0}</strong> ·
-        Skipped: <strong>${entry.unattemptedCount ?? 0}</strong>
-      </div>
-
-      ${weakHtml}
     </div>
+    ${page2Html}
   `;
 
   host.innerHTML = scorecardHtml;
@@ -14811,14 +15042,23 @@ function exportHistoryScorecardPdf(entryId: string): void {
   const bridge = getNativeBridge();
   if (bridge && typeof bridge.saveSilentPdf === 'function') {
     try {
-      bridge.saveSilentPdf(`<!DOCTYPE html><html><head><meta charset="utf-8"><title>${esc(entry.title)}</title></head><body style="margin:0;background:#fff;">${scorecardHtml}</body></html>`, safeName);
+      bridge.saveSilentPdf(`<!DOCTYPE html><html><head><meta charset="utf-8"><title>${esc(entry.title)}</title><style>@page{size:A4 portrait;margin:0;}*{box-sizing:border-box;}body{font-family:system-ui,-apple-system,sans-serif;background:#fff;color:#0f172a;margin:0;padding:0;line-height:1.42;}.preview-page{width:210mm;min-height:296.5mm;padding:13mm 14mm;background:#fff;display:flex;flex-direction:column;justify-content:space-between;page-break-after:always;}.preview-page:last-child{page-break-after:auto;}</style></head><body>${scorecardHtml}</body></html>`, safeName);
       triggerCompletionPop(ui('📥 Saving A4 Scorecard PDF…', '📥 A4 स्कोरकार्ड PDF सहेजा जा रहा है…'));
       return;
     } catch {
       // fallback to window.print
     }
   }
-  window.print();
+  document.body.classList.add('printing-test-paper');
+  const cleanup = () => {
+    document.body.classList.remove('printing-test-paper');
+    window.removeEventListener('afterprint', cleanup);
+  };
+  window.addEventListener('afterprint', cleanup);
+  window.setTimeout(() => {
+    window.print();
+    window.setTimeout(cleanup, 1200);
+  }, 80);
 }
 
 function renderHistoryAttemptReviewHtml(entry: TestHistoryEntry): string {
@@ -15088,16 +15328,21 @@ function renderTestHistoryAnalyticsModalHtml(): string {
   let subjQTotal = 0;
 
   allHistory.forEach((h) => {
+    const cs = computeEntryCapStats(h);
     totalSecSpent += h.durationSec || 0;
-    totalQCountForTime += Math.max(0, h.questionsAttempted || h.mcqMax || 0);
-    totalCorrect += h.correctCount ?? h.mcqEarned ?? 0;
-    totalWrong += h.wrongCount ?? Math.max(0, (h.mcqMax || 0) - (h.mcqEarned || 0));
-    totalSkipped += h.unattemptedCount ?? 0;
+    totalQCountForTime += Math.max(0, cs.attemptedItems || cs.capTotal || 0);
+    totalCorrect += cs.cC;
+    totalWrong += cs.wC;
+    totalSkipped += cs.capLeft;
     if (h.sectionTimeSec) {
       mcqTimeTotal += h.sectionTimeSec.A || 0;
-      mcqQTotal += Math.max(0, h.mcqMax || 0);
+      mcqQTotal += cs.mcqAttempted;
       subjTimeTotal += (h.sectionTimeSec.B || 0) + (h.sectionTimeSec.C || 0);
-      subjQTotal += Math.max(0, Math.round((h.shortMax || 0) / 2) + Math.round((h.longMax || 0) / 5));
+      const subjAttemptedCount = h.reviewSnapshot
+        ? Object.values(h.reviewSnapshot.shortDrafts || {}).filter((v) => String(v || '').trim().length > 0).length +
+          Object.values(h.reviewSnapshot.longDrafts || {}).filter((v) => String(v || '').trim().length > 0).length
+        : Math.round((h.shortMax || 0) / 2) + Math.round((h.longMax || 0) / 5);
+      subjQTotal += Math.max(0, subjAttemptedCount);
     }
   });
 
@@ -15208,9 +15453,8 @@ function renderTestHistoryAnalyticsModalHtml(): string {
                                const earned = item.totalEarned ?? Math.round((item.mcqEarned + item.subjEarned) * 2) / 2;
                                const maxM = item.totalMax ?? Math.max(1, item.mcqMax + item.subjMax);
                                const dur = item.durationSec ? formatDurationShort(item.durationSec) : '—';
-                               const cCount = item.correctCount ?? item.mcqEarned;
-                               const wCount = item.wrongCount ?? Math.max(0, item.mcqMax - item.mcqEarned);
-                               const sCount = item.unattemptedCount ?? 0;
+                               const capStats = computeEntryCapStats(item);
+                               const poolNote = capStats.poolTotal > capStats.capTotal ? ` (${capStats.attemptedItems}/${capStats.capTotal})` : '';
                                const switches = item.focusSwitches || 0;
                                const integrityTxt =
                                  switches === 0 && !item.autoSubmittedByProctor
@@ -15243,11 +15487,11 @@ function renderTestHistoryAnalyticsModalHtml(): string {
                                    </div>
 
                                    <div class="th-attempt-stats">
-                                     <span class="th-stat-ok">✓ ${cCount} ${ui('Correct', 'सही')}</span>
+                                     <span class="th-stat-ok">✓ ${capStats.cC} ${ui('Correct', 'सही')}</span>
                                      <span class="th-stat-sep" aria-hidden="true">·</span>
-                                     <span class="th-stat-bad">✗ ${wCount} ${ui('Wrong', 'गलत')}</span>
+                                     <span class="th-stat-bad">✗ ${capStats.wC} ${ui('Wrong', 'गलत')}</span>
                                      <span class="th-stat-sep" aria-hidden="true">·</span>
-                                     <span class="th-stat-skip">○ ${sCount} ${ui('Skipped', 'छोड़े')}</span>
+                                     <span class="th-stat-skip">○ ${capStats.capLeft} ${ui('Left', 'शेष')}${poolNote}</span>
                                      <span class="th-stat-sep" aria-hidden="true">·</span>
                                      <span class="th-integrity-inline ${integrityCls}">${integrityTxt}</span>
                                    </div>
@@ -16339,6 +16583,7 @@ function logChapterFocusSession(autoCompleted: boolean): void {
   state.focusStore.history = state.focusStore.history.slice(0, 50);
   persistFocusTrackerStore();
   recordTodayStudyActivity();
+  void syncMyStudyXpWeb();
   ft.remainingSec = ft.durationMin * 60;
   ft.elapsedSec = 0;
   if (autoCompleted) playFocusCompleteChime();
@@ -16689,6 +16934,7 @@ function finalizeChapterQuizSession(session: ChapterQuizSession): void {
   });
   saveChapterQuizScoreRecord(session.subjectId, session.chapterId, score, total);
   recordTodayStudyActivity();
+  void syncMyStudyXpWeb();
   const pct = Math.round((score / total) * 100);
   triggerCompletionPop(
     ui(`Chapter Quiz Evaluated: ${score}/${total} (${pct}%)`, `अध्याय क्विज़ मूल्यांकन: ${score}/${total} (${pct}%)`),
@@ -16963,6 +17209,84 @@ function renderChapterQuizModalHtml(): string {
   `;
 }
 
+let lastSyncedXpSignature = '';
+let lastSyncedXpAt = 0;
+
+function computeWebStudyXp(): StudyXpBreakdown {
+  const hist = state.analytics.history || [];
+  const avgScorePct = hist.length
+    ? Math.round(hist.reduce((acc, h) => acc + Number(h.accuracyPct ?? h.percentage ?? 0), 0) / hist.length)
+    : 0;
+  const quickRevQs = Object.values(state.quickRev.topicStats || {}).reduce((acc, t) => acc + (t.total || 0), 0);
+  const testQs = hist.reduce((acc, h) => acc + (h.questionsAttempted || 0), 0);
+  const cardsCount = Object.keys(state.quickRev.cardMastery || {}).length;
+  const focusMins = Object.values(state.focusStore.byChapter || {}).reduce(
+    (acc, f) => acc + Math.max(0, Number(f.totalMinutes || 0)),
+    0,
+  );
+  const completedChs = Object.keys(state.completedChapters || {}).length;
+  const streak = Math.max(1, state.analytics.streakDays || 1);
+  return computeStudyXpBreakdown({
+    testsCount: hist.length,
+    avgScorePct,
+    practiceQuestions: quickRevQs + testQs + cardsCount,
+    focusMinutes: focusMins,
+    completedChapters: completedChs,
+    streakDays: streak,
+  });
+}
+
+async function syncMyStudyXpWeb(force = false): Promise<void> {
+  const xp = computeWebStudyXp();
+  const sig = `${xp.totalXp}|${xp.practiceQuestions}|${xp.focusMinutes}|${xp.completedChapters}|${xp.streakDays}`;
+  if (!force && sig === lastSyncedXpSignature && Date.now() - lastSyncedXpAt < 25_000) return;
+  lastSyncedXpSignature = sig;
+  lastSyncedXpAt = Date.now();
+  const idInfo = getStudentIdentity(state.settings.studentName || 'Student');
+  const hist = state.analytics.history || [];
+  const avgAcc = hist.length
+    ? Math.round(hist.reduce((acc, h) => acc + Number(h.accuracyPct ?? h.percentage ?? 0), 0) / hist.length)
+    : Math.min(100, Math.round((xp.totalXp / Math.max(1, xp.maxXp)) * 100));
+  submitLeaderboardScore({
+    studentName: idInfo.studentName,
+    district: idInfo.district,
+    subjectId: state.activeSubjectId || 'biology',
+    modeTag: encodeStudyXpTag(xp),
+    score: xp.totalXp,
+    maxMarks: xp.maxXp,
+    accuracyPct: Math.max(0, Math.min(100, avgAcc)),
+    durationSec: Math.max(0, xp.focusMinutes * 60),
+  });
+}
+
+function dismissLiveTestPopup(eventId: string): void {
+  state.livePopupOpen = false;
+  if (eventId) {
+    state.livePopupDismissedEventId = eventId;
+    try {
+      window.sessionStorage.setItem('bseb_dismissed_live_popup_id', eventId);
+    } catch {
+      // ignore
+    }
+  }
+}
+
+function maybeTriggerLiveTestPopup(comm: LiveCommunityState, forceOpen = false): void {
+  const ev = comm.activeLiveEvent;
+  if (!ev || !ev.is_active) {
+    state.livePopupOpen = false;
+    return;
+  }
+  const canAutoPopup =
+    !state.activeTest &&
+    !state.pendingExamSession &&
+    !state.pendingSprintLaunch &&
+    !state.onboardingOpen;
+  if (forceOpen || (canAutoPopup && ev.id && ev.id !== state.livePopupDismissedEventId)) {
+    state.livePopupOpen = true;
+  }
+}
+
 function requestLeaderboardRefresh(): void {
   const bridge = getNativeBridge();
   state.leaderboardLoading = true;
@@ -16973,21 +17297,46 @@ function requestLeaderboardRefresh(): void {
       state.leaderboardDistrict === 'all' ? '' : state.leaderboardDistrict,
       state.leaderboardEventId,
     );
-  } else {
-    state.leaderboardData = buildLocalLeaderboardSnapshot(
+    return;
+  }
+  state.leaderboardData = buildLocalLeaderboardSnapshot(
+    state.leaderboardScope,
+    state.leaderboardDistrict,
+    state.leaderboardEventId,
+    state.settings.studentName || 'Student',
+  );
+  if (isSupabaseRemoteConfigured()) {
+    void fetchLeaderboardRemote(
       state.leaderboardScope,
       state.leaderboardDistrict,
       state.leaderboardEventId,
       state.settings.studentName || 'Student',
-    );
+    ).then((snap) => {
+      state.leaderboardData = snap;
+      state.leaderboardLoading = false;
+      if (state.leaderboardModalOpen) renderApp();
+    });
+  } else {
     state.leaderboardLoading = false;
   }
 }
 
-function requestCommunityStateRefresh(): void {
+function requestCommunityStateRefresh(forcePopup = false): void {
   const bridge = getNativeBridge();
   if (bridge && typeof bridge.fetchLiveCommunityState === 'function') {
-    bridge.fetchLiveCommunityState('dash_sync');
+    bridge.fetchLiveCommunityState(forcePopup ? 'section_live' : 'dash_sync');
+    return;
+  }
+  if (isSupabaseRemoteConfigured()) {
+    void fetchLiveCommunityStateRemote().then((nextState) => {
+      state.communityState = nextState;
+      maybeTriggerLiveTestPopup(nextState, forcePopup);
+      if (state.tab === 'dashboard' || state.livePopupOpen) renderApp();
+    });
+  } else {
+    const local = loadCachedCommunityState();
+    state.communityState = local;
+    maybeTriggerLiveTestPopup(local, forcePopup);
   }
 }
 
@@ -16995,6 +17344,7 @@ function openLeaderboardModal(scope?: LeaderboardScope, eventId = ''): void {
   if (scope) state.leaderboardScope = scope;
   state.leaderboardEventId = eventId;
   state.leaderboardModalOpen = true;
+  void syncMyStudyXpWeb();
   requestLeaderboardRefresh();
   renderApp();
 }
@@ -17010,6 +17360,7 @@ async function launchCommunityTestEvent(opts: {
   isLiveMega: boolean;
 }): Promise<void> {
   try {
+    state.livePopupOpen = false;
     const chIds = (opts.chaptersCsv || '')
       .split(',')
       .map((s) => Number(s.trim()))
@@ -17018,13 +17369,16 @@ async function launchCommunityTestEvent(opts: {
     const targetChapters = chIds.length > 0 ? chIds : sub.chapters.map((c) => c.id);
     const is100 = isHundredMarkSubject(opts.subjectId);
     const pat = (opts.pattern || '').toLowerCase();
-    const mcqCap = pat === 'chapter_sprint'
-      ? Math.min(25, opts.questionCount || 25)
-      : pat === '100m' || (pat !== '70m' && is100)
-        ? 100
-        : pat === '70m'
-          ? 70
-          : Math.min(100, opts.questionCount || 35);
+    const customMatch = pat.match(/^custom_(\d+)$/);
+    const mcqCap = customMatch
+      ? Math.max(10, Math.min(100, Number(customMatch[1])))
+      : pat === 'chapter_sprint'
+        ? Math.min(25, opts.questionCount || 25)
+        : pat === '100m' || (pat !== '70m' && is100)
+          ? 100
+          : pat === '70m'
+            ? 70
+            : Math.min(100, opts.questionCount || 35);
     const session = await buildQuestionPoolSession(
       opts.subjectId,
       targetChapters,
@@ -17038,6 +17392,10 @@ async function launchCommunityTestEvent(opts: {
       opts.title,
       opts.isLiveMega ? hashStr(opts.eventId || opts.title) : undefined,
     );
+    session.eventId = opts.isLiveMega ? opts.eventId || opts.title : '';
+    session.modeTag = opts.isLiveMega ? 'mega' : 'practice';
+    session.directFromDashboard = true;
+    session.returnToTab = 'dashboard';
     state.activeLiveEventId = opts.isLiveMega ? opts.eventId || opts.title : '';
     requestLaunchExamSession(session);
   } catch {
@@ -17056,11 +17414,44 @@ function formatLiveWindowRemaining(endsAtIso: string): string {
   return h > 0 ? `${h}h ${m}m` : `${m}m ${s}s`;
 }
 
+function renderLiveTestPopupModalHtml(): string {
+  if (!state.livePopupOpen) return '';
+  const ev = state.communityState.activeLiveEvent;
+  if (!ev || !ev.is_active) return '';
+  const rem = formatLiveWindowRemaining(ev.ends_at);
+  const subObj = state.subjectsIndex.find((s) => s.id === ev.subject_id);
+  const subLbl = subObj ? formatSubjectDisplayName(subObj) : ev.subject_id.toUpperCase();
+  const chList = (ev.chapters_csv || '').split(',').map((x) => x.trim()).filter(Boolean);
+  const scopeDesc = chList.length > 0 ? `Ch ${chList.join(', ')}` : ui('Full Syllabus', 'पूर्ण पाठ्यक्रम');
+
+  return `
+    <div class="modal-backdrop open no-print" id="liveTestPopupBackdrop">
+      <div class="settings-modal live-test-popup-card" role="dialog" aria-modal="true" aria-label="${ui('Live Test Available Now', 'लाइव टेस्ट अभी उपलब्ध है')}">
+        <div class="live-mega-head" style="margin-bottom:8px;">
+          <span class="live-mega-pulse">🔴 ${ui('SECTION LIVE TEST NOW', 'चयनित लाइव टेस्ट चालू')}</span>
+          ${rem ? `<span class="live-mega-timer">⏱ ${esc(rem)} ${ui('left', 'शेष')}</span>` : ''}
+        </div>
+        <h3 style="margin:0 0 6px;font-size:16.5px;font-weight:900;color:var(--ink);">${esc(ev.title)}</h3>
+        <div style="font-size:12px;color:var(--muted);margin-bottom:12px;">
+          <strong>${esc(subLbl)}</strong> · ${esc(scopeDesc)} · ${ev.duration_minutes} ${ui('min', 'मिनट')}
+        </div>
+        <div style="display:flex;gap:8px;flex-wrap:wrap;">
+          <button type="button" class="btn btn-primary" style="flex:1;min-width:160px;" id="btnLivePopupJoin">🚀 ${ui('Join Live Test Now', 'अभी लाइव टेस्ट शुरू करें')}</button>
+          <button type="button" class="btn" id="btnLivePopupLater">${ui('Later', 'बाद में')}</button>
+          <button type="button" class="btn btn-sm" id="btnLivePopupCloseEvent" title="${ui('End this live event', 'इस लाइव टेस्ट को बंद करें')}">⏹ ${ui('End Live', 'बंद करें')}</button>
+        </div>
+      </div>
+    </div>
+  `;
+}
+
 function renderCommunityLiveBannersHtml(): string {
   const comm = state.communityState;
   const bc = comm.broadcastNotice;
   const ev = comm.activeLiveEvent;
   const mods = comm.modularTests || [];
+  const xp = computeWebStudyXp();
+  const idInfo = getStudentIdentity(state.settings.studentName || 'Student');
   let out = '';
 
   if (bc && bc.is_active && (bc.title || bc.message)) {
@@ -17088,6 +17479,7 @@ function renderCommunityLiveBannersHtml(): string {
         <div class="live-mega-actions">
           <button type="button" class="btn btn-primary btn-sm" id="btnJoinLiveMegaTest">🚀 ${ui('Join Live Mega Test', 'लाइव मेगा टेस्ट शुरू करें')}</button>
           <button type="button" class="btn btn-sm" id="btnLiveMegaLeaderboard">🏆 ${ui('Live Rank List', 'लाइव रैंक देखें')}</button>
+          <button type="button" class="btn btn-sm" id="btnEndLiveMegaBanner" title="${ui('End live test alert', 'लाइव टेस्ट समाप्त करें')}">⏹ ${ui('End', 'रोकें')}</button>
         </div>
       </section>
     `;
@@ -17096,10 +17488,13 @@ function renderCommunityLiveBannersHtml(): string {
   out += `
     <section class="community-rank-strip">
       <div style="min-width:0;flex:1;">
-        <div style="font-weight:900;font-size:13.2px;color:var(--ink);">🏆 ${ui('All-Bihar Zero-Login Leaderboard', 'अखिल बिहार रैंक व लीडरबोर्ड')}</div>
-        <div style="font-size:11.2px;color:var(--muted);">${esc(getStudentIdentity(state.settings.studentName || 'Student').studentName)} · ${esc(getStudentIdentity().district)} · ${ui('District & Weekly Ranks', 'जिला व साप्ताहिक रैंक')}</div>
+        <div style="font-weight:900;font-size:13.2px;color:var(--ink);">🏆 ${ui('All-Bihar Study XP Leaderboard', 'अखिल बिहार स्टडी XP लीडरबोर्ड')}</div>
+        <div style="font-size:11.2px;color:var(--muted);">${esc(idInfo.studentName)} · ${esc(idInfo.district)} · <strong style="color:var(--brand);">${xp.totalXp} XP</strong> (${xp.practiceQuestions} Qs · ${xp.focusMinutes}m · ${xp.completedChapters} Ch)</div>
       </div>
-      <button type="button" class="btn btn-primary btn-sm" id="btnDashOpenLeaderboard">🏆 ${ui('Rank / Leaderboard', 'रैंक देखें')}</button>
+      <div style="display:flex;gap:6px;flex-shrink:0;align-items:center;">
+        ${ev && ev.is_active ? `<button type="button" class="btn btn-sm sb-live-btn" id="btnReopenLivePopupBanner">🔴 ${ui('Live Alert', 'लाइव अलर्ट')}</button>` : ''}
+        <button type="button" class="btn btn-primary btn-sm" id="btnDashOpenLeaderboard">🏆 ${ui('Rank / Leaderboard', 'रैंक देखें')}</button>
+      </div>
     </section>
   `;
 
@@ -17131,6 +17526,7 @@ function renderLeaderboardModalHtml(): string {
   const entries = data.entries || [];
   const myEntry = data.myEntry;
   const scope = state.leaderboardScope;
+  const myXp = computeWebStudyXp();
   return `
     <div class="modal-backdrop open" id="leaderboardModalBackdrop">
       <div class="settings-modal leaderboard-modal" role="dialog" aria-label="${ui('All-Bihar Leaderboard', 'अखिल बिहार लीडरबोर्ड')}">
@@ -17141,8 +17537,8 @@ function renderLeaderboardModalHtml(): string {
 
         <div class="lb-controls-row">
           <div class="lb-tabs" role="tablist">
-            <button type="button" class="d3-filter-chip ${scope === 'all' ? 'active' : ''}" data-lb-scope="all">${ui('All-Bihar', 'संपूर्ण बिहार')}</button>
-            <button type="button" class="d3-filter-chip ${scope === 'weekly' ? 'active' : ''}" data-lb-scope="weekly">${ui('Weekly', 'साप्ताहिक')}</button>
+            <button type="button" class="d3-filter-chip ${scope === 'all' ? 'active' : ''}" data-lb-scope="all">${ui('All-Bihar XP', 'संपूर्ण बिहार XP')}</button>
+            <button type="button" class="d3-filter-chip ${scope === 'weekly' ? 'active' : ''}" data-lb-scope="weekly">${ui('Weekly XP', 'साप्ताहिक XP')}</button>
             <button type="button" class="d3-filter-chip ${scope === 'mega' ? 'active' : ''}" data-lb-scope="mega">${ui('Mega Test', 'मेगा टेस्ट')}</button>
           </div>
           <div style="display:flex;gap:6px;align-items:center;">
@@ -17150,12 +17546,13 @@ function renderLeaderboardModalHtml(): string {
               <option value="all" ${state.leaderboardDistrict === 'all' ? 'selected' : ''}>${ui('All 38 Districts', 'सभी 38 जिले')}</option>
               ${BIHAR_DISTRICTS.map((d) => `<option value="${esc(d)}" ${state.leaderboardDistrict === d ? 'selected' : ''}>${esc(d)}</option>`).join('')}
             </select>
+            <button type="button" class="btn btn-sm" id="btnSyncMyXpLeaderboard" title="${ui('Sync your Study XP now', 'अपना Study XP अभी सिंक करें')}">⭐ ${myXp.totalXp}</button>
             <button type="button" class="btn btn-sm" id="btnRefreshLeaderboard">🔄</button>
           </div>
         </div>
 
         <div class="lb-meta-bar">
-          <span>${data.source === 'supabase_live' ? '🟢 Live Supabase' : '🟡 Offline / Local Cache'}</span>
+          <span>${data.source === 'supabase_live' ? '🟢 Live Supabase' : '🟡 Offline / Local Cache'} · ${scope === 'mega' ? ui('Ranked by Mega Test Score', 'मेगा टेस्ट स्कोर आधारित रैंक') : ui('Ranked by Tests + Practice + Reading/Focus + Chapters + Streak', 'टेस्ट + अभ्यास + पढ़ाई समय + अध्याय + स्ट्रीक आधारित रैंक')}</span>
           ${data.pendingQueueCount > 0 ? `<span class="lb-queue-pill">⏳ ${data.pendingQueueCount} ${ui('queued to sync', 'सिंक के लिए कतारबद्ध')}</span>` : ''}
         </div>
 
@@ -17164,18 +17561,28 @@ function renderLeaderboardModalHtml(): string {
             state.leaderboardLoading
               ? `<div style="padding:24px;text-align:center;color:var(--muted);">⏳ ${ui('Loading rankings...', 'रैंक लोड हो रही है...')}</div>`
               : entries.length === 0
-                ? `<div style="padding:24px;text-align:center;color:var(--muted);font-size:12.5px;">${ui('No scores recorded yet for this filter. Complete any test to claim Rank #1!', 'इस फ़िल्टर में अभी कोई स्कोर नहीं है। पहला रैंक पाने के लिए कोई टेस्ट पूरा करें!')}</div>`
+                ? `<div style="padding:24px;text-align:center;color:var(--muted);font-size:12.5px;">${ui('No scores recorded yet for this filter. Study, practice, or tap ⭐ Sync XP to claim Rank #1!', 'इस फ़िल्टर में अभी कोई स्कोर नहीं है। अभ्यास करें या ⭐ Sync XP दबाकर रैंक #1 पाएँ!')}</div>`
                 : entries.map((row) => {
                     const medal = row.rank === 1 ? '🥇' : row.rank === 2 ? '🥈' : row.rank === 3 ? '🥉' : `#${row.rank}`;
+                    const xpTag = parseStudyXpTag(row.mode_tag);
+                    const isXpRow = scope !== 'mega';
+                    const scoreLabel = isXpRow
+                      ? `${Math.round(row.composite_xp ?? row.score)} XP`
+                      : `${formatHalfMark(row.score)}/${Math.round(row.max_marks)}`;
                     return `
                       <div class="lb-row ${row.isMe ? 'me' : ''}">
                         <div class="lb-rank-badge">${medal}</div>
                         <div class="lb-row-info">
                           <div class="lb-row-name">${esc(row.student_name)} ${row.isMe ? `<span class="lb-you-tag">${ui('YOU', 'आप')}</span>` : ''}</div>
                           <div class="lb-row-sub">${esc(row.district)} · ${esc(row.subject_id.toUpperCase())}</div>
+                          ${
+                            isXpRow && xpTag.isXp
+                              ? `<div class="lb-xp-breakdown"><span>⚡ ${xpTag.questions} Qs</span><span>⏱ ${xpTag.focusMinutes}m</span><span>📖 ${xpTag.chapters} Ch</span><span>🔥 ${xpTag.streak}d</span></div>`
+                              : ''
+                          }
                         </div>
                         <div class="lb-row-stats">
-                          <div class="lb-row-score">${formatHalfMark(row.score)}/${Math.round(row.max_marks)}</div>
+                          <div class="lb-row-score">${scoreLabel}</div>
                           <div class="lb-row-acc">${row.accuracy_pct}% ${ui('acc', 'सटीक')}</div>
                         </div>
                       </div>
@@ -17185,13 +17592,19 @@ function renderLeaderboardModalHtml(): string {
         </div>
 
         <div class="lb-pinned-me">
-          <div style="font-size:11px;font-weight:800;opacity:0.85;">${ui('YOUR PINNED RANK', 'आपकी पिन की गई रैंक')}</div>
+          <div style="font-size:11px;font-weight:800;opacity:0.85;">${ui('YOUR PINNED RANK', 'आपकी पिन की गई रैंक')} · ${myXp.totalXp} XP (${myXp.practiceQuestions} Qs · ${myXp.focusMinutes}m · ${myXp.completedChapters} Ch)</div>
           <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;margin-top:2px;">
             <div>
               <strong>${data.myRank > 0 ? `#${data.myRank}` : 'Unranked'}</strong> · ${esc(data.myName)} (${esc(data.myDistrict)})
             </div>
             <div style="font-weight:900;">
-              ${myEntry ? `${formatHalfMark(myEntry.score)}/${Math.round(myEntry.max_marks)} · ${myEntry.accuracy_pct}%` : ui('Attempt a test', 'टेस्ट दें')}
+              ${
+                myEntry
+                  ? scope !== 'mega'
+                    ? `${Math.round(myEntry.composite_xp ?? myEntry.score)} XP · ${myEntry.accuracy_pct}%`
+                    : `${formatHalfMark(myEntry.score)}/${Math.round(myEntry.max_marks)} · ${myEntry.accuracy_pct}%`
+                  : `${myXp.totalXp} XP`
+              }
             </div>
           </div>
         </div>
@@ -17845,7 +18258,9 @@ function renderApp(): void {
   const root = document.getElementById('app');
   if (!root) return;
 
-  const isLiveExamActive = state.tab === 'tests' && Boolean(state.activeTest && !state.activeTest.submitted);
+  const isDirectExam = Boolean(state.activeTest?.directFromDashboard);
+  const isLiveExamActive =
+    Boolean(state.activeTest && !state.activeTest.submitted) && (state.tab === 'tests' || isDirectExam);
   if (lastSyncedNativeExamMode !== isLiveExamActive) {
     lastSyncedNativeExamMode = isLiveExamActive;
     if (!isLiveExamActive) {
@@ -17859,13 +18274,15 @@ function renderApp(): void {
   }
 
   const viewportHtml =
-    state.tab === 'dashboard'
-      ? renderDashboardTabHtml()
-      : state.tab === 'notes'
-        ? renderNotesTabHtml()
-        : state.tab === 'revision'
-          ? renderRevisionTabHtml()
-          : renderTestsTabHtml();
+    state.activeTest && (state.tab === 'tests' || isDirectExam)
+      ? renderLiveCbtHtml(state.activeTest)
+      : state.tab === 'dashboard'
+        ? renderDashboardTabHtml()
+        : state.tab === 'notes'
+          ? renderNotesTabHtml()
+          : state.tab === 'revision'
+            ? renderRevisionTabHtml()
+            : renderTestsTabHtml();
 
   const fullScreenCls = state.tab === 'notes' && state.notesViewMode === 'reader' && state.notesFullScreen ? ' notes-fullscreen' : '';
   const printFriendlyCls = state.tab === 'notes' && state.notesViewMode === 'reader' && state.notesPrintFriendly ? ' notes-print-friendly' : '';
@@ -17889,9 +18306,9 @@ function renderApp(): void {
     }
   }
 
-  // Top Header Rule: Shown ONLY on main Dashboard and NEVER during active CBT Exam
+  // Top Header Rule: Shown ONLY on main Dashboard and NEVER during active CBT Exam or direct post-submit review
   const topBarHtml =
-    !isLiveExamActive && state.tab === 'dashboard'
+    !isLiveExamActive && state.tab === 'dashboard' && !(isDirectExam && state.activeTest)
       ? `
       <header class="top-bar no-print">
         <div class="top-bar-left" style="display:flex;align-items:center;gap:9px;min-width:0;flex:1;">
@@ -17975,6 +18392,7 @@ function renderApp(): void {
       ${isLiveExamActive ? '' : renderTopicRecallGateModalHtml()}
       ${isLiveExamActive ? '' : renderStreakBreakdownModalHtml()}
       ${isLiveExamActive ? '' : renderLeaderboardModalHtml()}
+      ${isLiveExamActive ? '' : renderLiveTestPopupModalHtml()}
       ${isLiveExamActive ? '' : renderTargetSetupModalHtml()}
       ${isLiveExamActive ? '' : renderOnboardingWizardModalHtml()}
       ${isLiveExamActive ? '' : renderFloatingAiTutorHtml()}
@@ -23076,6 +23494,78 @@ function bindEvents(): void {
     );
   });
 
+  document.getElementById('btnGoLiveSelectedSection')?.addEventListener('click', async () => {
+    const subId = state.testHubSubjectId || 'biology';
+    const subObj = state.subjectsIndex.find((s) => s.id === subId);
+    const chIds = Array.from(state.testHubSelectedChapters);
+    const goal = Math.max(10, Math.min(70, state.targetDailyGoal || 20));
+    const durMins =
+      state.testBuilderTimer === 'custom_15'
+        ? 15
+        : state.testBuilderTimer === 'custom_30'
+          ? 30
+          : state.testBuilderTimer === 'custom_60'
+            ? 60
+            : Math.max(15, Math.round(goal * 1.2));
+    const subLbl = subObj ? formatSubjectDisplayName(subObj) : subId.toUpperCase();
+    const chTag = chIds.length > 0 ? `Ch ${chIds.slice(0, 4).join(', ')}${chIds.length > 4 ? '…' : ''}` : ui('Full Syllabus', 'पूर्ण पाठ्यक्रम');
+    const ev = await publishSectionLiveTestRemote({
+      title: `🔴 Live Section Test — ${subLbl} (${chTag})`,
+      subjectId: subId,
+      chapterIds: chIds,
+      pattern: `custom_${goal}`,
+      durationMinutes: durMins,
+      windowMinutes: 120,
+    });
+    state.communityState = loadCachedCommunityState();
+    state.livePopupDismissedEventId = '';
+    try {
+      window.sessionStorage.removeItem('bseb_dismissed_live_popup_id');
+    } catch {
+      // ignore
+    }
+    state.tab = 'dashboard';
+    state.livePopupOpen = true;
+    triggerCompletionPop(ui(`Live Test Published: ${ev.title}`, `लाइव टेस्ट शुरू: ${ev.title}`));
+    renderApp();
+  });
+
+  document.getElementById('btnCustomStudyGoLive')?.addEventListener('click', async () => {
+    const sp = state.sheetPicker;
+    if (!sp || sp.mode !== 'hierarchy') return;
+    const subId = sp.subjectId || state.activeSubjectId;
+    const compacted = compactHierarchySelectionForApply(state.topicTaxonomy, subId, {
+      selectedChapterIds: sp.selectedChapterIds || [],
+      selectedTopicIds: sp.selectedTopicIds || [],
+      selectedSubTopicIds: sp.selectedSubTopicIds || [],
+    });
+    const picked = compacted.selectedChapterIds;
+    if (picked.length === 0) return;
+    const subObj = state.subjectsIndex.find((s) => s.id === subId);
+    const subLbl = subObj ? formatSubjectDisplayName(subObj) : subId.toUpperCase();
+    const qGoal = Math.min(50, Math.max(15, picked.length * 10));
+    state.sheetPicker = null;
+    const ev = await publishSectionLiveTestRemote({
+      title: `🔴 Custom Study Live — ${subLbl} (Ch ${picked.slice(0, 4).join(', ')}${picked.length > 4 ? '…' : ''})`,
+      subjectId: subId,
+      chapterIds: picked,
+      pattern: `custom_${qGoal}`,
+      durationMinutes: Math.max(15, Math.round(qGoal * 1.2)),
+      windowMinutes: 120,
+    });
+    state.communityState = loadCachedCommunityState();
+    state.livePopupDismissedEventId = '';
+    try {
+      window.sessionStorage.removeItem('bseb_dismissed_live_popup_id');
+    } catch {
+      // ignore
+    }
+    state.tab = 'dashboard';
+    state.livePopupOpen = true;
+    triggerCompletionPop(ui(`Live Test Published: ${ev.title}`, `लाइव टेस्ट शुरू: ${ev.title}`));
+    renderApp();
+  });
+
   document.getElementById('btnTestHubPrintScope')?.addEventListener('click', async () => {
     const subId = state.testHubSubjectId || 'biology';
     const sub = state.subjectsIndex.find((s) => s.id === subId);
@@ -23588,9 +24078,13 @@ function bindEvents(): void {
     state.omrDrawerOpen = false;
     state.analytics.resumableTest = state.activeTest;
     persistAnalytics();
-    if (state.activeTest) state.testHubSubjectId = state.activeTest.subjectId;
+    const retTab = state.activeTest?.returnToTab;
+    if (state.activeTest && !state.activeTest.directFromDashboard) {
+      state.testHubSubjectId = state.activeTest.subjectId;
+    }
     state.activeTest = null;
     state.cbtChoiceNotice = '';
+    if (retTab) state.tab = retTab;
     renderApp();
   });
   document.getElementById('btnCbtBackArchive')?.addEventListener('click', () => {
@@ -23598,9 +24092,13 @@ function bindEvents(): void {
     state.cbtPaletteOpen = false;
     state.cbtSubmitConfirmOpen = false;
     state.omrDrawerOpen = false;
-    if (state.activeTest) state.testHubSubjectId = state.activeTest.subjectId;
+    const retTab = state.activeTest?.returnToTab;
+    if (state.activeTest && !state.activeTest.directFromDashboard) {
+      state.testHubSubjectId = state.activeTest.subjectId;
+    }
     state.activeTest = null;
     state.cbtChoiceNotice = '';
+    if (retTab) state.tab = retTab;
     renderApp();
   });
 
@@ -23796,7 +24294,14 @@ function bindEvents(): void {
     }
   });
   document.getElementById('btnRefreshLeaderboard')?.addEventListener('click', () => {
+    void syncMyStudyXpWeb(true);
     requestLeaderboardRefresh();
+    renderApp();
+  });
+  document.getElementById('btnSyncMyXpLeaderboard')?.addEventListener('click', () => {
+    void syncMyStudyXpWeb(true);
+    requestLeaderboardRefresh();
+    triggerCompletionPop(ui('Study XP synced to leaderboard!', 'स्टडी XP लीडरबोर्ड में सिंक हो गया!'));
     renderApp();
   });
   document.querySelectorAll<HTMLButtonElement>('[data-lb-scope]').forEach((btn) => {
@@ -23828,6 +24333,82 @@ function bindEvents(): void {
   document.getElementById('btnLiveMegaLeaderboard')?.addEventListener('click', () => {
     const ev = state.communityState.activeLiveEvent;
     openLeaderboardModal('mega', ev?.id || '');
+  });
+  document.getElementById('btnLivePopupJoin')?.addEventListener('click', () => {
+    const ev = state.communityState.activeLiveEvent;
+    if (!ev) return;
+    void launchCommunityTestEvent({
+      eventId: ev.id,
+      title: ev.title,
+      subjectId: ev.subject_id,
+      chaptersCsv: ev.chapters_csv,
+      pattern: ev.pattern,
+      durationMinutes: ev.duration_minutes,
+      isLiveMega: true,
+    });
+  });
+  document.getElementById('btnLivePopupLater')?.addEventListener('click', () => {
+    const ev = state.communityState.activeLiveEvent;
+    dismissLiveTestPopup(ev?.id || '');
+    renderApp();
+  });
+  document.getElementById('liveTestPopupBackdrop')?.addEventListener('click', (e) => {
+    if (e.target === e.currentTarget) {
+      const ev = state.communityState.activeLiveEvent;
+      dismissLiveTestPopup(ev?.id || '');
+      renderApp();
+    }
+  });
+  const handleCloseLiveEvent = async () => {
+    state.livePopupOpen = false;
+    await closeActiveLiveEventRemote();
+    state.communityState = loadCachedCommunityState();
+    triggerCompletionPop(ui('Live test closed.', 'लाइव टेस्ट बंद कर दिया गया।'));
+    renderApp();
+  };
+  document.getElementById('btnLivePopupCloseEvent')?.addEventListener('click', () => {
+    void handleCloseLiveEvent();
+  });
+  document.getElementById('btnEndLiveMegaBanner')?.addEventListener('click', () => {
+    void handleCloseLiveEvent();
+  });
+  document.getElementById('btnReopenLivePopupBanner')?.addEventListener('click', () => {
+    if (state.communityState.activeLiveEvent?.is_active) {
+      state.livePopupOpen = true;
+      renderApp();
+    }
+  });
+  const urlInpWeb = document.getElementById('inputSupabaseUrlWeb') as HTMLInputElement | null;
+  if (urlInpWeb) {
+    urlInpWeb.addEventListener('input', () => {
+      state.supabaseUrlDraft = urlInpWeb.value;
+    });
+  }
+  const keyInpWeb = document.getElementById('inputSupabaseKeyWeb') as HTMLInputElement | null;
+  if (keyInpWeb) {
+    keyInpWeb.addEventListener('input', () => {
+      state.supabaseKeyDraft = keyInpWeb.value;
+    });
+  }
+  document.getElementById('btnSaveSupabaseWebCfg')?.addEventListener('click', () => {
+    const ok = saveSupabaseConfig(state.supabaseUrlDraft, state.supabaseKeyDraft);
+    if (!ok) {
+      state.supabaseSyncToast = ui(
+        'Enter a valid https:// Supabase URL and Anon Key (20+ chars), or clear both for local mode.',
+        'मान्य https:// Supabase URL और Anon Key दर्ज करें।',
+      );
+      renderApp();
+      return;
+    }
+    state.supabaseSyncToast = ui('Supabase sync settings saved! Pulling live state...', 'Supabase सेटिंग सहेजी गई! लाइव स्थिति लोड हो रही है...');
+    void syncMyStudyXpWeb(true);
+    requestCommunityStateRefresh(false);
+    renderApp();
+  });
+  document.getElementById('btnTestSupabaseWebSync')?.addEventListener('click', () => {
+    state.supabaseSyncToast = ui('Syncing with Supabase...', 'Supabase से सिंक हो रहा है...');
+    requestCommunityStateRefresh(false);
+    renderApp();
   });
   document.querySelectorAll<HTMLButtonElement>('[data-launch-modular-test]').forEach((btn) => {
     btn.addEventListener('click', () => {
@@ -24253,15 +24834,29 @@ async function init(): Promise<void> {
     registerNativeAiCallbacks();
     syncNativeCompletedTestsCount();
     getOrCreateLocalDeviceUuid();
-    requestCommunityStateRefresh();
+    requestCommunityStateRefresh(false);
+    const unsubCommunitySync = onCommunitySyncEvent((reason) => {
+      if (reason === 'leaderboard_submit' && state.leaderboardModalOpen) {
+        requestLeaderboardRefresh();
+        return;
+      }
+      state.communityState = loadCachedCommunityState();
+      maybeTriggerLiveTestPopup(state.communityState, reason === 'section_live');
+      if (state.tab === 'dashboard' || state.livePopupOpen) renderApp();
+    });
 
     // Anti-Cheat Focus Proctoring & Live Connectivity Listeners
     document.addEventListener('visibilitychange', () => {
       if (document.hidden) {
         recordExamFocusViolation('tab_hidden');
-      } else if (state.pendingExamSession || state.pendingSprintLaunch) {
-        state.examEnvStatus = readExamEnvironmentStatus();
-        renderApp();
+      } else {
+        if (state.pendingExamSession || state.pendingSprintLaunch) {
+          state.examEnvStatus = readExamEnvironmentStatus();
+          renderApp();
+        }
+        if (!state.activeTest && state.tab === 'dashboard') {
+          requestCommunityStateRefresh(false);
+        }
       }
     });
     window.addEventListener('blur', () => {
@@ -24287,6 +24882,10 @@ async function init(): Promise<void> {
         : undefined,
     );
     renderApp();
+    const communityPollHandle = window.setInterval(() => {
+      if (document.hidden || state.activeTest || state.pendingExamSession || state.onboardingOpen) return;
+      if (state.tab === 'dashboard') requestCommunityStateRefresh(false);
+    }, 15000);
     const examCountdownHandle = window.setInterval(() => {
       if (state.tab !== 'dashboard') return;
       const slot = BSEB_2027_TIMETABLE.find((x) => x.subjectId === state.countdownSubjectId) || BSEB_2027_TIMETABLE[0];
@@ -24300,6 +24899,8 @@ async function init(): Promise<void> {
       if (mEl) mEl.textContent = String(cd.mins).padStart(2, '0');
     }, 30000);
     window.addEventListener('pagehide', () => {
+      unsubCommunitySync();
+      window.clearInterval(communityPollHandle);
       window.clearInterval(examCountdownHandle);
       stopQrAutoPlay();
       stopQrSprintTimer();

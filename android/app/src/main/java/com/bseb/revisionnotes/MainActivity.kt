@@ -228,6 +228,7 @@ class MainActivity : AppCompatActivity() {
     private var pendingRevisionContext: Pair<String, Int>? = null
     private var pendingOpenFormulaSheet: Boolean = false
     private var testsWebViewReady: Boolean = false
+    private var isDirectExamFromDashboard: Boolean = false
     private var revisionWebViewReady: Boolean = false
     private var dashboardWebViewReady: Boolean = false
     private var notesRenderedOnce: Boolean = false
@@ -560,6 +561,13 @@ class MainActivity : AppCompatActivity() {
                 )
             } else if (dashboardWebViewReady) {
                 binding.dashboardWebView.evaluateJavascript("if (window.refreshDashboard) window.refreshDashboard();", null)
+            }
+            lifecycleScope.launch(Dispatchers.IO) {
+                SupabaseSyncManager.flushPendingQueue(this@MainActivity)
+                val commJson = SupabaseSyncManager.fetchLiveCommunityState(this@MainActivity).toString()
+                broadcastJsEvent(
+                    "if (window.onNativeCommunityStateResult) window.onNativeCommunityStateResult('resume_sync', ${JSONObject.quote(commJson)});"
+                )
             }
             refreshUpdateReadyBanner()
         }
@@ -1064,6 +1072,7 @@ class MainActivity : AppCompatActivity() {
                     pendingTestLaunchPayload = null
                     dispatchTestLaunchJs(pending)
                 }
+                binding.testsWebView.visibility = View.VISIBLE
                 if (pendingOpenTestHistoryHub) {
                     pendingOpenTestHistoryHub = false
                     view?.evaluateJavascript(
@@ -3973,6 +3982,14 @@ class MainActivity : AppCompatActivity() {
                     activeTabId == R.id.nav_notes && notesMode == NotesMode.EBOOKS && activeEbookSubjectId != null -> openEbooksSubjectSubpage(null)
                     activeTabId == R.id.nav_notes && notesMode == NotesMode.A4_NOTES && notesLevel == NotesLevel.READER -> showNotesLevel(NotesLevel.UNITS)
                     activeTabId == R.id.nav_notes && notesMode == NotesMode.A4_NOTES && notesLevel == NotesLevel.UNITS -> showNotesLevel(NotesLevel.SUBJECTS)
+                    activeTabId == R.id.nav_tests && isDirectExamFromDashboard -> {
+                        isDirectExamFromDashboard = false
+                        binding.testsWebView.evaluateJavascript(
+                            "if (window.onNativeDirectExamExit) window.onNativeDirectExamExit();",
+                            null
+                        )
+                        binding.bottomNav.selectedItemId = R.id.nav_dashboard
+                    }
                     activeTabId != R.id.nav_dashboard -> binding.bottomNav.selectedItemId = R.id.nav_dashboard
                     else -> finish()
                 }
@@ -3982,6 +3999,7 @@ class MainActivity : AppCompatActivity() {
 
     private fun switchTab(tabId: Int) {
         if (tabId !in setOf(R.id.nav_dashboard, R.id.nav_notes, R.id.nav_revision, R.id.nav_tests)) return
+        isDirectExamFromDashboard = false
         if (isFullScreenReading && tabId != R.id.nav_notes) {
             toggleFullScreenReadingMode(false)
         }
@@ -5244,12 +5262,44 @@ class MainActivity : AppCompatActivity() {
             runOnUiThread {
                 if (isFinishing || isDestroyed) return@runOnUiThread
                 runUiSafely("Launch practice test") {
-                    switchTab(R.id.nav_tests)
+                    val isDirect = runCatching {
+                        val obj = JSONObject(configJson)
+                        obj.optBoolean("directExam", false) || obj.optBoolean("returnToDashboard", false)
+                    }.getOrDefault(false)
+                    if (isDirect) {
+                        isDirectExamFromDashboard = true
+                        activeTabId = R.id.nav_tests
+                        updateTopBarVisibility()
+                        updateKeepScreenAwake()
+                        binding.dashboardWebView.visibility = View.GONE
+                        binding.notesTabContainer.visibility = View.GONE
+                        binding.revisionTabContainer.visibility = View.GONE
+                        binding.testsTabContainer.visibility = View.VISIBLE
+                        if (!testsWebViewReady) {
+                            binding.testsWebView.visibility = View.INVISIBLE
+                            binding.testsLoadingIndicator.visibility = View.VISIBLE
+                        }
+                        loadTestsPortal()
+                    } else {
+                        switchTab(R.id.nav_tests)
+                    }
                     if (testsWebViewReady) {
+                        binding.testsWebView.visibility = View.VISIBLE
                         dispatchTestLaunchJs(configJson)
                     } else {
                         pendingTestLaunchPayload = configJson
                     }
+                }
+            }
+        }
+
+        @JavascriptInterface
+        fun returnToDashboardFromDirectTest() {
+            runOnUiThread {
+                if (isFinishing || isDestroyed) return@runOnUiThread
+                runUiSafely("Return to Dashboard") {
+                    isDirectExamFromDashboard = false
+                    switchTab(R.id.nav_dashboard)
                 }
             }
         }
@@ -6170,6 +6220,31 @@ class MainActivity : AppCompatActivity() {
                 val res = SupabaseSyncManager.fetchLiveCommunityState(this@MainActivity).toString()
                 broadcastJsEvent(
                     "if (window.onNativeCommunityStateResult) window.onNativeCommunityStateResult(${JSONObject.quote(safeCb)}, ${JSONObject.quote(res)});"
+                )
+            }
+        }
+
+        @JavascriptInterface
+        fun publishSectionLiveTest(payloadJson: String?) {
+            val raw = payloadJson.orEmpty().trim()
+            if (raw.isBlank() || raw.length > 20_000) return
+            lifecycleScope.launch(Dispatchers.IO) {
+                val obj = runCatching { JSONObject(raw) }.getOrNull() ?: return@launch
+                SupabaseSyncManager.publishLiveMegaTest(this@MainActivity, obj)
+                val stateJson = SupabaseSyncManager.fetchLiveCommunityState(this@MainActivity).toString()
+                broadcastJsEvent(
+                    "if (window.onNativeCommunityStateResult) window.onNativeCommunityStateResult('section_live', ${JSONObject.quote(stateJson)});"
+                )
+            }
+        }
+
+        @JavascriptInterface
+        fun closeActiveLiveTest() {
+            lifecycleScope.launch(Dispatchers.IO) {
+                SupabaseSyncManager.closeActiveLiveMegaTest(this@MainActivity)
+                val stateJson = SupabaseSyncManager.fetchLiveCommunityState(this@MainActivity).toString()
+                broadcastJsEvent(
+                    "if (window.onNativeCommunityStateResult) window.onNativeCommunityStateResult('section_close', ${JSONObject.quote(stateJson)});"
                 )
             }
         }
@@ -8075,12 +8150,13 @@ class MainActivity : AppCompatActivity() {
         startUrl: String,
         connectTimeoutMs: Int,
         readTimeoutMs: Int,
-        userAgent: String = "BSEB-Topper-Studio-Android",
+        userAgent: String = "Mozilla/5.0 (Linux; Android 14) AppleWebKit/537.36 BSEBTopperStudio/2.0",
+        acceptHeader: String = "*/*",
         isAllowed: (String) -> Boolean
     ): HttpURLConnection {
         var currentUrl = startUrl
         var redirects = 0
-        while (redirects < 5) {
+        while (redirects < 6) {
             require(isAllowed(currentUrl)) { "Blocked redirect to unapproved host." }
             val parsed = URL(currentUrl)
             val conn = (parsed.openConnection() as HttpURLConnection).apply {
@@ -8089,6 +8165,8 @@ class MainActivity : AppCompatActivity() {
                 readTimeout = readTimeoutMs
                 instanceFollowRedirects = false
                 setRequestProperty("User-Agent", userAgent)
+                setRequestProperty("Accept", acceptHeader)
+                setRequestProperty("Cache-Control", "no-cache")
             }
             val code = conn.responseCode
             if (code in 301..308) {
@@ -8120,20 +8198,24 @@ class MainActivity : AppCompatActivity() {
 
     private fun downloadVerifiedOfficialPdf(rawUrl: String, targetFile: File) {
         require(isOfficialEbookUrlAllowed(rawUrl)) { "Only official NCERT/BSEB HTTPS PDFs are permitted." }
+        targetFile.parentFile?.mkdirs()
         val tmpFile = File(targetFile.parentFile, "${targetFile.name}.tmp")
         val conn = openHttpsWithAllowlistRedirects(
             startUrl = rawUrl,
-            connectTimeoutMs = 15000,
-            readTimeoutMs = 30000,
+            connectTimeoutMs = 20000,
+            readTimeoutMs = 45000,
+            acceptHeader = "application/pdf,application/octet-stream;q=0.9,*/*;q=0.8",
             isAllowed = ::isOfficialEbookUrlAllowed
         )
         try {
             val status = conn.responseCode
-            if (status !in 200..299) throw IllegalStateException("HTTP $status")
+            if (status !in 200..299) {
+                throw IllegalStateException("Server returned HTTP $status for this chapter PDF.")
+            }
             require(isOfficialEbookUrlAllowed(conn.url.toString())) { "Redirected to unapproved non-official host." }
             val ctype = conn.contentType.orEmpty().lowercase(Locale.US)
             if (ctype.contains("text/html")) {
-                throw IllegalStateException("Official PDF is currently unavailable on NCERT server for this chapter.")
+                throw IllegalStateException("Official PDF is not hosted on NCERT for this chapter yet — please use Offline A4 Notes.")
             }
             BufferedInputStream(conn.inputStream).use { input ->
                 FileOutputStream(tmpFile).use { output ->
@@ -8146,7 +8228,7 @@ class MainActivity : AppCompatActivity() {
                             checkedHeader = true
                             val head = String(buf, 0, minOf(read, 32), Charsets.US_ASCII).trimStart()
                             if (!head.startsWith("%PDF-")) {
-                                throw IllegalStateException("Server did not return a valid PDF document.")
+                                throw IllegalStateException("Official PDF is not available on server — please use Offline A4 Notes.")
                             }
                         }
                         total += read

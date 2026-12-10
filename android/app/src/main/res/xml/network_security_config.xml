@@ -5,4 +5,16 @@
             <certificates src="system" />
         </trust-anchors>
     </base-config>
+    <domain-config cleartextTrafficPermitted="false">
+        <domain includeSubdomains="true">ncert.nic.in</domain>
+        <domain includeSubdomains="true">epathshala.nic.in</domain>
+        <domain includeSubdomains="true">biharboardonline.bihar.gov.in</domain>
+        <domain includeSubdomains="true">biharboardonline.com</domain>
+        <domain includeSubdomains="true">scert.bihar.gov.in</domain>
+        <domain includeSubdomains="true">bstbpc.gov.in</domain>
+        <trust-anchors>
+            <certificates src="system" />
+            <certificates src="@raw/ncert_isrg_roots" />
+        </trust-anchors>
+    </domain-config>
 </network-security-config>
