@@ -2805,10 +2805,40 @@
     .dash-analytics-tabs::-webkit-scrollbar { display: none; }
     .dash-analytics-tab { flex: 0 0 auto; min-height: 32px; padding: 5px 11px; border-radius: 8px; border: 1px solid var(--border); background: var(--bg); color: var(--muted); font: inherit; font-size: 11.4px; font-weight: 800; cursor: pointer; white-space: nowrap; }
     .dash-analytics-tab.active { background: var(--brand); color: var(--brand-ink, #fff); border-color: var(--brand); }
-    .mastery-subject-row { padding: 8px 10px; border-radius: 10px; border: 1px solid var(--border); background: var(--bg); margin-bottom: 7px; cursor: pointer; }
-    .mastery-sub-top { display: flex; align-items: center; justify-content: space-between; gap: 8px; font-size: 12.2px; font-weight: 800; margin-bottom: 5px; }
-    .mastery-unit-list { margin-top: 7px; padding-top: 7px; border-top: 1px dashed var(--border); display: grid; gap: 4px; }
-    .mastery-unit-item { display: flex; align-items: center; justify-content: space-between; gap: 8px; font-size: 11.2px; color: var(--muted); }
+    .mastery-subjects-stack { display: flex; flex-direction: column; gap: 9px; }
+    .mastery-subject-row { padding: 11px 12px; border-radius: 12px; border: 1px solid var(--border); background: var(--card); cursor: pointer; transition: border-color 160ms ease, background-color 160ms ease, box-shadow 160ms ease; }
+    .mastery-subject-row:hover { border-color: var(--brand); box-shadow: 0 3px 10px rgba(15,23,42,0.06); }
+    .mastery-sub-top { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-bottom: 8px; }
+    .mastery-sub-left { display: flex; align-items: center; gap: 9px; min-width: 0; flex: 1; }
+    .mastery-sub-code { display: inline-flex; align-items: center; justify-content: center; width: 36px; height: 28px; border-radius: 8px; background: var(--brand-soft, rgba(15,76,92,0.12)); color: var(--brand); font-size: 10.6px; font-weight: 900; letter-spacing: 0.4px; flex-shrink: 0; }
+    .mastery-sub-titles { display: flex; flex-direction: column; min-width: 0; gap: 2px; }
+    .mastery-sub-name { font-size: 13px; font-weight: 800; color: var(--ink); word-break: break-word; }
+    .mastery-sub-avg { font-size: 10.6px; font-weight: 700; color: var(--muted); }
+    .mastery-sub-right { display: flex; align-items: center; gap: 7px; flex-shrink: 0; }
+    .mastery-sub-chcount { font-size: 11.4px; font-weight: 700; color: var(--muted); font-variant-numeric: tabular-nums; }
+    .mastery-pct-pill { display: inline-flex; align-items: center; justify-content: center; padding: 2px 8px; border-radius: 999px; font-size: 11px; font-weight: 900; font-variant-numeric: tabular-nums; background: rgba(100,116,139,0.14); color: var(--ink); }
+    .mastery-pct-pill.high { background: rgba(16,185,129,0.16); color: #047857; }
+    .mastery-pct-pill.mid { background: rgba(245,158,11,0.18); color: #b45309; }
+    .mastery-chevron { font-size: 12px; font-weight: 900; color: var(--muted); }
+    .mastery-bar-track { width: 100%; height: 8px; border-radius: 999px; background: rgba(148,163,184,0.18); overflow: hidden; }
+    .mastery-bar-fill { height: 100%; border-radius: 999px; background: linear-gradient(90deg, var(--brand), #0ea5e9); transition: width 260ms ease; }
+    .mastery-bar-fill.high { background: linear-gradient(90deg, #10b981, #059669); }
+    .mastery-bar-fill.mid { background: linear-gradient(90deg, #f59e0b, #ea580c); }
+    .mastery-unit-list { margin-top: 10px; padding-top: 10px; border-top: 1px dashed var(--border); display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 8px; }
+    .mastery-unit-card { display: flex; flex-direction: column; gap: 6px; padding: 10px 11px; border-radius: 10px; background: var(--bg); border: 1px solid var(--border); }
+    .mastery-unit-card.complete { border-color: rgba(16,185,129,0.45); background: rgba(16,185,129,0.05); }
+    .mastery-unit-card-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+    .mastery-unit-roman { display: inline-flex; align-items: center; padding: 2px 7px; border-radius: 6px; background: var(--brand-soft, rgba(15,76,92,0.12)); color: var(--brand); font-size: 10.4px; font-weight: 900; letter-spacing: 0.3px; }
+    .mastery-unit-status { font-size: 11px; font-weight: 800; font-variant-numeric: tabular-nums; color: var(--muted); }
+    .mastery-unit-status.high { color: #059669; }
+    .mastery-unit-status.mid { color: #d97706; }
+    .mastery-unit-title { font-size: 12px; font-weight: 700; color: var(--ink); line-height: 1.35; word-break: break-word; }
+    .mastery-unit-bar-track { width: 100%; height: 5px; border-radius: 999px; background: rgba(148,163,184,0.2); overflow: hidden; }
+    .mastery-unit-bar-fill { height: 100%; border-radius: 999px; background: var(--brand); transition: width 240ms ease; }
+    .mastery-unit-bar-fill.high { background: #10b981; }
+    .mastery-unit-bar-fill.mid { background: #f59e0b; }
+    .mastery-unit-actions { display: flex; gap: 6px; margin-top: 2px; }
+    .mastery-unit-btn { flex: 1; justify-content: center; min-height: 32px !important; font-size: 11.2px !important; padding: 4px 8px !important; }
     .weak-strong-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 10px; }
     .topic-rank-col { border-radius: 10px; border: 1px solid var(--border); background: var(--bg); padding: 10px; }
     .topic-rank-head { font-size: 12px; font-weight: 900; margin-bottom: 6px; }
@@ -3072,28 +3102,45 @@
     }
     .dash-mastery-unified-card {
       width: 100%;
-      border-radius: 12px;
-      padding: 11px;
+      border-radius: 13px;
+      padding: 12px;
       background: var(--bg);
       border: 1px solid var(--border);
     }
     .dash-mastery-unified-head {
       display: flex;
-      align-items: baseline;
+      align-items: flex-start;
       justify-content: space-between;
-      gap: 8px;
+      gap: 10px;
       flex-wrap: wrap;
-      margin-bottom: 4px;
+      margin-bottom: 10px;
+    }
+    .dash-mastery-overall-pill {
+      display: inline-flex;
+      align-items: center;
+      padding: 4px 10px;
+      border-radius: 999px;
+      background: var(--brand-soft, rgba(15, 76, 92, 0.12));
+      color: var(--brand);
+      font-size: 11.5px;
+      font-weight: 900;
+      font-variant-numeric: tabular-nums;
+      white-space: nowrap;
     }
     .dash-mastery-unified-hint {
       font-size: 11.2px;
       color: var(--muted);
-      margin-bottom: 9px;
+      margin-top: 2px;
     }
     .mastery-subject-row.expanded {
       border-color: var(--brand);
       background: var(--card);
+      box-shadow: 0 4px 14px rgba(15, 76, 92, 0.1);
     }
+    html[data-theme="dark"] .mastery-pct-pill.high, html[data-theme="amoled"] .mastery-pct-pill.high, html[data-theme="navy"] .mastery-pct-pill.high, html[data-theme="forest"] .mastery-pct-pill.high, html[data-theme="high-contrast"] .mastery-pct-pill.high,
+    html[data-theme="dark"] .mastery-unit-status.high, html[data-theme="amoled"] .mastery-unit-status.high, html[data-theme="navy"] .mastery-unit-status.high, html[data-theme="forest"] .mastery-unit-status.high, html[data-theme="high-contrast"] .mastery-unit-status.high { color: #34d399; }
+    html[data-theme="dark"] .mastery-pct-pill.mid, html[data-theme="amoled"] .mastery-pct-pill.mid, html[data-theme="navy"] .mastery-pct-pill.mid, html[data-theme="forest"] .mastery-pct-pill.mid, html[data-theme="high-contrast"] .mastery-pct-pill.mid,
+    html[data-theme="dark"] .mastery-unit-status.mid, html[data-theme="amoled"] .mastery-unit-status.mid, html[data-theme="navy"] .mastery-unit-status.mid, html[data-theme="forest"] .mastery-unit-status.mid, html[data-theme="high-contrast"] .mastery-unit-status.mid { color: #fbbf24; }
     .math-vec {
       display: inline-flex;
       flex-direction: column;
@@ -3731,7 +3778,22 @@
     .live-mega-head { display:flex; justify-content:space-between; align-items:center; gap:8px; margin-bottom:4px; }
     .live-mega-pulse { font-size:11px; font-weight:900; color:#dc2626; animation:liveMegaPulse 1.5s ease-in-out infinite; }
     .community-rank-strip { display:flex; align-items:center; justify-content:space-between; gap:10px; padding:10px 12px; border-radius:12px; border:1px solid var(--border); background:var(--card); margin-bottom:10px; }
-    .live-test-dash-card { display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:10px; padding:12px 13px; border-radius:14px; border:1.5px solid rgba(220,38,38,0.42); background:linear-gradient(135deg, rgba(220,38,38,0.08), rgba(15,76,92,0.07)); margin-bottom:10px; }
+    .live-test-dash-card { display:flex; flex-direction:column; gap:10px; padding:12px 13px; border-radius:14px; border:1.5px solid rgba(220,38,38,0.42); background:linear-gradient(135deg, rgba(220,38,38,0.08), rgba(15,76,92,0.07)); margin-bottom:10px; }
+    .live-test-dash-top { display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:10px; width:100%; }
+    .live-syl-modal-card { max-width:540px; max-height:86vh; display:flex; flex-direction:column; }
+    .live-syl-summary-grid { display:grid; grid-template-columns:repeat(4, minmax(0,1fr)); gap:7px; margin-bottom:10px; }
+    @media (max-width:520px) { .live-syl-summary-grid { grid-template-columns:repeat(2, minmax(0,1fr)); } }
+    .live-syl-stat { padding:7px 9px; border-radius:9px; border:1px solid var(--border); background:var(--bg); display:flex; flex-direction:column; gap:2px; }
+    .live-syl-stat span { font-size:10.2px; font-weight:700; color:var(--muted); }
+    .live-syl-stat strong { font-size:12.2px; font-weight:900; color:var(--ink); font-variant-numeric:tabular-nums; }
+    .live-syl-units-scroll { flex:1; min-height:140px; max-height:46vh; overflow-y:auto; display:flex; flex-direction:column; gap:9px; padding-right:2px; }
+    .live-syl-unit-block { padding:9px 10px; border-radius:10px; border:1px solid var(--border); background:var(--bg); }
+    .live-syl-unit-head { display:flex; align-items:flex-start; justify-content:space-between; gap:8px; font-size:12px; color:var(--ink); margin-bottom:7px; padding-bottom:5px; border-bottom:1px dashed var(--border); }
+    .live-syl-unit-cnt { font-size:10.8px; font-weight:800; color:var(--brand); white-space:nowrap; }
+    .live-syl-ch-list { display:flex; flex-direction:column; gap:5px; }
+    .live-syl-ch-row { display:flex; align-items:center; justify-content:space-between; gap:8px; padding:5px 7px; border-radius:8px; background:var(--card); border:1px solid var(--border); }
+    .live-syl-ch-name { font-size:11.6px; color:var(--ink); line-height:1.35; min-width:0; flex:1; word-break:break-word; }
+    .live-syl-ch-read { min-height:28px !important; padding:2px 8px !important; font-size:10.8px !important; flex-shrink:0; }
     .xp-total-summary-card { padding:11px 12px; border-radius:12px; border:1px solid rgba(245,158,11,0.35); background:linear-gradient(135deg, rgba(250,204,21,0.12), rgba(15,76,92,0.05)); margin-bottom:10px; }
     .xp-source-list { display:flex; flex-direction:column; gap:8px; }
     .xp-source-row { padding:9px 10px; border-radius:10px; border:1px solid var(--border); background:var(--bg); }
@@ -6679,6 +6741,7 @@
       }
       let dashAnalyticsTab = 'mastery';
       let dashExpandedMasterySub = '';
+      let portalLiveSyllabusModalOpen = false;
       let portalStreakModalOpen = false;
       let portalTargetModalOpen = false;
       let portalTargetWizardOpen = false;
@@ -7033,8 +7096,14 @@
         if (bc && bc.is_active && (bc.title || bc.message)) {
           out += `<section class="community-broadcast-banner"><div style="font-size:18px;">📢</div><div style="flex:1;min-width:0;"><div style="font-weight:900;font-size:12.6px;">${esc(bc.title || 'Notice')}</div>${bc.message ? `<div style="font-size:11.4px;color:var(--muted);margin-top:2px;">${esc(bc.message)}</div>` : ''}</div></section>`;
         }
+        const subsAll = loadSubjectsIndex();
         if (ev && ev.is_active) {
           const rem = formatPortalLiveRemaining(ev.ends_at);
+          const evSubId = ev.subject_id || 'biology';
+          const evSubObj = subsAll.find(s => s.id === evSubId) || subjectSummaryById(evSubId);
+          const evSubLbl = evSubObj ? formatSubjectName(evSubObj) : String(evSubId).toUpperCase();
+          const rawEvChs = String(ev.chapters_csv || '').split(',').map(x => Number(x.trim())).filter(n => Number.isFinite(n) && n > 0);
+          const evTotChs = rawEvChs.length > 0 ? rawEvChs.length : ((evSubObj && evSubObj.chapterSummaries) || []).length;
           out += `
             <section class="live-mega-banner">
               <div class="live-mega-head">
@@ -7042,27 +7111,30 @@
                 <span style="font-size:11px;font-weight:800;">⏱ ${Number(ev.duration_minutes || 60)} min${rem ? ` · ${esc(rem)}` : ''}</span>
               </div>
               <div style="font-size:14px;font-weight:900;">${esc(ev.title || 'BSEB Live Test')}</div>
-              <div style="font-size:11.2px;color:var(--muted);margin-top:2px;">${esc(String(ev.subject_id || 'biology').toUpperCase())} · ${t('All-Bihar Live Ranking', 'अखिल बिहार लाइव रैंक')}</div>
+              <div style="font-size:11.2px;color:var(--muted);margin-top:2px;">${esc(evSubLbl)} · ${evTotChs} ${t('Ch', 'अध्याय')} · ${t('All-Bihar Live Ranking', 'अखिल बिहार लाइव रैंक')}</div>
               <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:8px;">
                 <button type="button" class="btn btn-primary btn-sm" id="btnPortalJoinLiveMega">🚀 ${t('Join Live Test Now', 'अभी लाइव टेस्ट शुरू करें')}</button>
+                <button type="button" class="btn btn-sm" id="btnPortalMegaOpenSyllabus">📋 ${t('Test Syllabus', 'टेस्ट सिलेबस')}</button>
                 <button type="button" class="btn btn-sm sb-live-btn" id="btnPortalReopenLivePopup">🔔 ${t('Live Alert', 'लाइव अलर्ट')}</button>
                 <button type="button" class="btn btn-sm" id="btnPortalEndLiveMega">⏹ ${t('End', 'रोकें')}</button>
               </div>
             </section>
           `;
         } else {
-          const subs = loadSubjectsIndex();
-          const activeSubObj = subs.find(s => s.id === (countdownSubjectId || boardSubId)) || subs[0];
+          const activeSubObj = subsAll.find(s => s.id === (countdownSubjectId || boardSubId)) || subsAll[0];
           const subLbl = activeSubObj ? formatSubjectName(activeSubObj) : 'Biology';
           out += `
             <section class="live-test-dash-card">
-              <div style="min-width:0;flex:1 1 200px;">
-                <div style="font-size:10.5px;font-weight:900;color:#dc2626;letter-spacing:0.35px;">🔴 ${t('LIVE TEST CENTER', 'लाइव टेस्ट सेंटर')}</div>
-                <div style="font-weight:900;font-size:13.4px;margin-top:2px;">${esc(subLbl)} · ${t('BSEB 2027 Pattern Live Test', 'BSEB 2027 पैटर्न लाइव टेस्ट')}</div>
-                <div style="font-size:11.2px;color:var(--muted);margin-top:2px;">${t('Start an instant timed live mock test or select chapters in Tests to Go Live.', 'तुरंत लाइव मॉक टेस्ट शुरू करें या टेस्ट टैब से अध्याय चुनकर लाइव करें।')}</div>
-              </div>
-              <div style="display:flex;gap:7px;flex-wrap:wrap;flex-shrink:0;">
-                <button type="button" class="btn btn-primary btn-sm" id="btnPortalQuickLiveTest">🚀 ${t('Start Live Test', 'लाइव टेस्ट शुरू करें')}</button>
+              <div class="live-test-dash-top">
+                <div style="min-width:0;flex:1 1 200px;">
+                  <div style="font-size:10.5px;font-weight:900;color:#dc2626;letter-spacing:0.35px;">🔴 ${t('LIVE TEST CENTER', 'लाइव टेस्ट सेंटर')}</div>
+                  <div style="font-weight:900;font-size:13.4px;margin-top:2px;">${esc(subLbl)} · ${t('BSEB 2027 Pattern Live Test', 'BSEB 2027 पैटर्न लाइव टेस्ट')}</div>
+                  <div style="font-size:11.2px;color:var(--muted);margin-top:2px;">${t('Start an instant timed live mock test or check the complete syllabus included in this test.', 'तुरंत लाइव मॉक टेस्ट शुरू करें या इस टेस्ट का पूरा सिलेबस देखें।')}</div>
+                </div>
+                <div style="display:flex;gap:7px;flex-wrap:wrap;flex-shrink:0;">
+                  <button type="button" class="btn btn-sm" id="btnPortalLiveOpenSyllabus">📋 ${t('Test Syllabus', 'टेस्ट सिलेबस')}</button>
+                  <button type="button" class="btn btn-primary btn-sm" id="btnPortalQuickLiveTest">🚀 ${t('Start Live Test', 'लाइव टेस्ट शुरू करें')}</button>
+                </div>
               </div>
             </section>
           `;
@@ -7071,6 +7143,96 @@
           out += `<section class="modular-tests-strip"><div style="font-weight:900;font-size:12.4px;">📅 ${t('Scheduled Modular Tests', 'निर्धारित मॉड्यूलर टेस्ट')} (${mods.length})</div>${mods.slice(0, 4).map(m => `<div class="modular-test-card"><div style="min-width:0;flex:1;"><div style="font-weight:800;font-size:12.4px;">${esc(m.title)}</div><div style="font-size:10.8px;color:var(--muted);">${esc(String(m.subject_id || '').toUpperCase())} · ${m.question_count || 35} Qs · ${m.duration_minutes || 45} min</div></div><button type="button" class="btn btn-sm btn-primary" data-p-launch-mod="${esc(m.id)}">▶ ${t('Start', 'शुरू')}</button></div>`).join('')}</section>`;
         }
         return out;
+      }
+
+      function renderPortalLiveSyllabusModalHtml() {
+        if (!portalLiveSyllabusModalOpen) return '';
+        const ev = portalCommunityState && portalCommunityState.activeLiveEvent;
+        const isLive = Boolean(ev && ev.is_active);
+        const subsAll = loadSubjectsIndex();
+        const subId = (isLive && ev.subject_id) || countdownSubjectId || boardSubId || 'biology';
+        const subObj = subsAll.find(s => s.id === subId) || subsAll[0];
+        const subLbl = subObj ? formatSubjectName(subObj) : String(subId).toUpperCase();
+        const rawEvChs = (isLive && ev.chapters_csv)
+          ? String(ev.chapters_csv).split(',').map(x => Number(x.trim())).filter(n => Number.isFinite(n) && n > 0)
+          : [];
+        const allChSums = (subObj && subObj.chapterSummaries) || [];
+        const includedSet = new Set(rawEvChs.length > 0 ? rawEvChs : allChSums.map(c => c.id));
+        const chDoneMap = loadCompletedChaptersMap();
+        const includedCount = includedSet.size;
+        const doneCount = Array.from(includedSet).filter(cid => chDoneMap[`${subId}:${cid}`]).length;
+        const readyPct = includedCount > 0 ? Math.round((doneCount / includedCount) * 100) : 0;
+        const is100 = (subId === 'mathematics' || subId === 'hindi' || subId === 'english' || subId === 'urdu');
+        const pat = String((isLive && ev.pattern) || (is100 ? '100m' : '70m')).toLowerCase();
+        const patMatch = pat.match(/^custom_(\d+)$/);
+        const qCount = patMatch ? Number(patMatch[1]) : (pat === '100m' ? 100 : (pat === 'chapter_sprint' ? 25 : 70));
+        const durMin = Number((isLive && ev.duration_minutes) || 195);
+        const testTitle = (isLive && ev.title) ? ev.title : `${subLbl} · ${t('BSEB 2027 Live Mock Test', 'BSEB 2027 लाइव मॉक टेस्ट')}`;
+        const units = ((subObj && subObj.units) || []).filter(u => (u.chapterIds || []).some(cid => includedSet.has(cid)));
+        const chById = new Map(allChSums.map(c => [c.id, c]));
+
+        return `
+          <div class="onboarding-backdrop" id="portalLiveSyllabusBackdrop">
+            <div class="onboarding-modal live-syl-modal-card">
+              <div style="display:flex;align-items:flex-start;justify-content:space-between;gap:10px;margin-bottom:10px;">
+                <div>
+                  <div style="font-size:10.8px;font-weight:900;color:#dc2626;letter-spacing:0.35px;">📋 ${t('TEST SYLLABUS', 'टेस्ट सिलेबस')}</div>
+                  <div style="font-size:15.5px;font-weight:900;color:var(--ink);margin-top:2px;">${esc(testTitle)}</div>
+                </div>
+                <button type="button" class="btn btn-sm" id="btnClosePortalLiveSyl">✕</button>
+              </div>
+              <div class="live-syl-summary-grid">
+                <div class="live-syl-stat"><span>${t('Questions', 'प्रश्न')}</span><strong>${qCount} MCQs</strong></div>
+                <div class="live-syl-stat"><span>${t('Duration', 'समय')}</span><strong>${durMin} ${t('min', 'मिनट')}</strong></div>
+                <div class="live-syl-stat"><span>${t('Chapters', 'अध्याय')}</span><strong>${includedCount} ${t('Ch', 'अध्याय')}</strong></div>
+                <div class="live-syl-stat"><span>${t('Prepared', 'तैयारी')}</span><strong>${doneCount}/${includedCount} (${readyPct}%)</strong></div>
+              </div>
+              <div class="live-syl-units-scroll">
+                ${units.length > 0
+                  ? units.map(u => {
+                      const uChs = (u.chapterIds || []).filter(cid => includedSet.has(cid));
+                      const uDone = uChs.filter(cid => chDoneMap[`${subId}:${cid}`]).length;
+                      const uLbl = useEnglishFor(subId) && u.titleEnglish ? u.titleEnglish : u.titleHindi;
+                      return `
+                        <div class="live-syl-unit-block">
+                          <div class="live-syl-unit-head">
+                            <span><strong>${esc(u.roman)}:</strong> ${esc(uLbl)}</span>
+                            <span class="live-syl-unit-cnt">${uDone}/${uChs.length} ✓</span>
+                          </div>
+                          <div class="live-syl-ch-list">
+                            ${uChs.map(cid => {
+                              const c = chById.get(cid);
+                              const cTitle = c ? (useEnglishFor(subId) && c.titleEnglish ? c.titleEnglish : c.titleHindi) : ('Chapter ' + cid);
+                              const done = chDoneMap[`${subId}:${cid}`];
+                              return `
+                                <div class="live-syl-ch-row">
+                                  <span class="live-syl-ch-name">${done ? '✅' : '▫️'} <strong>Ch ${cid}.</strong> ${esc(cTitle)}</span>
+                                  <button type="button" class="btn btn-sm live-syl-ch-read" data-p-live-syl-read-sub="${esc(subId)}" data-p-live-syl-read-ch="${cid}">📖 ${t('Read', 'पढ़ें')}</button>
+                                </div>
+                              `;
+                            }).join('')}
+                          </div>
+                        </div>
+                      `;
+                    }).join('')
+                  : allChSums.filter(c => includedSet.has(c.id)).map(c => {
+                      const cTitle = useEnglishFor(subId) && c.titleEnglish ? c.titleEnglish : c.titleHindi;
+                      const done = chDoneMap[`${subId}:${c.id}`];
+                      return `
+                        <div class="live-syl-ch-row">
+                          <span class="live-syl-ch-name">${done ? '✅' : '▫️'} <strong>Ch ${c.id}.</strong> ${esc(cTitle)}</span>
+                          <button type="button" class="btn btn-sm live-syl-ch-read" data-p-live-syl-read-sub="${esc(subId)}" data-p-live-syl-read-ch="${c.id}">📖 ${t('Read', 'पढ़ें')}</button>
+                        </div>
+                      `;
+                    }).join('')}
+              </div>
+              <div style="display:flex;gap:8px;justify-content:flex-end;flex-wrap:wrap;margin-top:12px;">
+                <button type="button" class="btn btn-sm" id="btnCancelPortalLiveSyl">${t('Close', 'बंद करें')}</button>
+                <button type="button" class="btn btn-primary btn-sm" id="btnStartPortalLiveFromSyl">🚀 ${isLive ? t('Join Live Test Now', 'अभी लाइव टेस्ट शुरू करें') : t('Start Live Test', 'लाइव टेस्ट शुरू करें')}</button>
+              </div>
+            </div>
+          </div>
+        `;
       }
 
       function renderPortalXpBreakdownModalHtml() {
@@ -7228,27 +7390,63 @@
       }
 
       function bindPortalCommunityEvents() {
-        const quickLiveBtn = document.getElementById('btnPortalQuickLiveTest');
-        if (quickLiveBtn) quickLiveBtn.onclick = function () {
-          const subId = countdownSubjectId || boardSubId || 'biology';
-          const subs = loadSubjectsIndex();
-          const subObj = subs.find(s => s.id === subId);
-          const subLbl = subObj ? formatSubjectName(subObj) : subId.toUpperCase();
-          const is100 = (subId === 'mathematics' || subId === 'hindi' || subId === 'english' || subId === 'urdu');
-          const pat = is100 ? '100m' : '70m';
-          const payload = buildPortalLiveEventLaunchPayload({
-            id: 'live-' + subId + '-' + Date.now(),
-            title: subLbl + ' Live Mock Test',
-            subject_id: subId,
-            pattern: pat,
-            duration_minutes: 195
-          });
+        const openPortalLiveSylModal = function () {
+          portalLiveSyllabusModalOpen = true;
+          if (MODE === 'dashboard') renderDashboard();
+        };
+        const btnLiveSyl = document.getElementById('btnPortalLiveOpenSyllabus');
+        if (btnLiveSyl) btnLiveSyl.onclick = openPortalLiveSylModal;
+        const btnMegaSyl = document.getElementById('btnPortalMegaOpenSyllabus');
+        if (btnMegaSyl) btnMegaSyl.onclick = openPortalLiveSylModal;
+        const closePortalSyl = document.getElementById('btnClosePortalLiveSyl');
+        if (closePortalSyl) closePortalSyl.onclick = function () { portalLiveSyllabusModalOpen = false; if (MODE === 'dashboard') renderDashboard(); };
+        const cancelPortalSyl = document.getElementById('btnCancelPortalLiveSyl');
+        if (cancelPortalSyl) cancelPortalSyl.onclick = function () { portalLiveSyllabusModalOpen = false; if (MODE === 'dashboard') renderDashboard(); };
+        const sylBg = document.getElementById('portalLiveSyllabusBackdrop');
+        if (sylBg) sylBg.onclick = function (e) { if (e.target === sylBg) { portalLiveSyllabusModalOpen = false; if (MODE === 'dashboard') renderDashboard(); } };
+        document.querySelectorAll('[data-p-live-syl-read-sub]').forEach(btn => {
+          btn.onclick = function () {
+            const sid = this.getAttribute('data-p-live-syl-read-sub') || countdownSubjectId || boardSubId || 'biology';
+            const cid = Number(this.getAttribute('data-p-live-syl-read-ch') || 1);
+            portalLiveSyllabusModalOpen = false;
+            if (window.AndroidBridge && window.AndroidBridge.openChapterNotes) {
+              window.AndroidBridge.openChapterNotes(sid, cid);
+            }
+          };
+        });
+        const startPortalLiveFromDash = function () {
+          portalLiveSyllabusModalOpen = false;
+          const ev = portalCommunityState && portalCommunityState.activeLiveEvent;
+          let payload;
+          if (ev && ev.is_active) {
+            dismissPortalLivePopup(ev.id || 'mega');
+            portalActiveLiveEventId = ev.id || 'mega';
+            payload = buildPortalLiveEventLaunchPayload(ev);
+          } else {
+            const subId = countdownSubjectId || boardSubId || 'biology';
+            const subs = loadSubjectsIndex();
+            const subObj = subs.find(s => s.id === subId);
+            const subLbl = subObj ? formatSubjectName(subObj) : subId.toUpperCase();
+            const is100 = (subId === 'mathematics' || subId === 'hindi' || subId === 'english' || subId === 'urdu');
+            const pat = is100 ? '100m' : '70m';
+            payload = buildPortalLiveEventLaunchPayload({
+              id: 'live-' + subId + '-' + Date.now(),
+              title: subLbl + ' Live Mock Test',
+              subject_id: subId,
+              pattern: pat,
+              duration_minutes: 195
+            });
+          }
           if (window.AndroidBridge && window.AndroidBridge.launchTestFromDashboard) {
             window.AndroidBridge.launchTestFromDashboard(payload);
           } else {
             window.startConfiguredTest(payload);
           }
         };
+        const quickLiveBtn = document.getElementById('btnPortalQuickLiveTest');
+        if (quickLiveBtn) quickLiveBtn.onclick = startPortalLiveFromDash;
+        const startFromSylBtn = document.getElementById('btnStartPortalLiveFromSyl');
+        if (startFromSylBtn) startFromSylBtn.onclick = startPortalLiveFromDash;
 
         const closeXp = document.getElementById('btnClosePortalXp');
         if (closeXp) closeXp.onclick = function () { portalXpModalOpen = false; renderDashboard(); };
@@ -11875,32 +12073,66 @@
           analyticsBody = `
             <div class="dash-mastery-unified-card">
               <div class="dash-mastery-unified-head">
-                <span class="dash-svg-chart-title">${t('Subject Progress & Units', 'विषयवार अध्याय प्रगति')}</span>
-                <span class="dash-svg-chart-meta">${chProg.completed}/${chProg.total} ${t('Chapters', 'अध्याय')} · ${syllabusPct}%</span>
+                <div>
+                  <span class="dash-svg-chart-title">📚 ${t('Subject Progress & Units', 'विषयवार अध्याय व इकाई प्रगति')}</span>
+                  <div class="dash-mastery-unified-hint">${t('Tap any subject to open unit progress, notes & unit quizzes', 'इकाई प्रगति, नोट्स और क्विज़ के लिए विषय पर टैप करें')}</div>
+                </div>
+                <span class="dash-mastery-overall-pill">${chProg.completed}/${chProg.total} ${t('Ch', 'अध्याय')} · ${syllabusPct}%</span>
               </div>
-              <div class="dash-mastery-unified-hint">${t('Tap any subject to expand its NCERT unit progress', 'इकाईवार प्रगति देखने के लिए किसी भी विषय पर टैप करें')}</div>
-              ${subs.map(s => {
-                const done = getSubjectCompletedChaptersCount(s.id);
-                const tot = (s.chapterSummaries || []).length;
-                const pct = tot > 0 ? Math.round((done / tot) * 100) : 0;
-                const isExp = dashExpandedMasterySub === s.id;
-                return `
-                  <div class="mastery-subject-row ${isExp ? 'expanded' : ''}" data-toggle-mastery-sub="${esc(s.id)}" role="button" tabindex="0" aria-expanded="${isExp ? 'true' : 'false'}">
-                    <div class="mastery-sub-top">
-                      <span>${esc(subjectShortLabel(s))} ${isExp ? '▴' : '▾'}</span>
-                      <span style="font-variant-numeric:tabular-nums;color:var(--brand);">${done}/${tot} · ${pct}%</span>
-                    </div>
-                    <div class="bar-track" style="margin:0;"><div class="bar-fill ${pct >= 75 ? 'high' : pct >= 40 ? 'mid' : 'low'}" style="width:${pct}%;"></div></div>
-                    ${isExp ? `<div class="mastery-unit-list">
-                      ${(s.units || []).map(u => {
-                        const uDone = (u.chapterIds || []).filter(cid => completedChaptersMap[`${s.id}:${cid}`]).length;
-                        const uTot = (u.chapterIds || []).length;
-                        const uPct = uTot > 0 ? Math.round((uDone / uTot) * 100) : 0;
-                        return `<div class="mastery-unit-item"><span><strong>${esc(u.roman)}:</strong> ${esc(useEnglishFor(s.id) && u.titleEnglish ? u.titleEnglish : u.titleHindi)}</span><span style="font-weight:800;">${uDone}/${uTot} (${uPct}%)</span></div>`;
-                      }).join('')}
-                    </div>` : ''}
-                  </div>`;
-              }).join('')}
+              <div class="mastery-subjects-stack">
+                ${subs.map(s => {
+                  const done = getSubjectCompletedChaptersCount(s.id);
+                  const tot = (s.chapterSummaries || []).length;
+                  const pct = tot > 0 ? Math.round((done / tot) * 100) : 0;
+                  const subStat = (analytics && analytics.subjectStats && analytics.subjectStats[s.id]) || null;
+                  const isExp = dashExpandedMasterySub === s.id;
+                  const barCls = pct >= 75 ? 'high' : pct >= 40 ? 'mid' : 'low';
+                  const subCode = String(s.id || '').slice(0, 3).toUpperCase();
+                  return `
+                    <div class="mastery-subject-row ${isExp ? 'expanded' : ''}" data-toggle-mastery-sub="${esc(s.id)}" role="button" tabindex="0" aria-expanded="${isExp ? 'true' : 'false'}">
+                      <div class="mastery-sub-top">
+                        <div class="mastery-sub-left">
+                          <span class="mastery-sub-code">${esc(subCode)}</span>
+                          <div class="mastery-sub-titles">
+                            <span class="mastery-sub-name">${esc(subjectShortLabel(s))}</span>
+                            ${subStat ? `<span class="mastery-sub-avg">${t('Test Avg', 'औसत')}: ${subStat.avgPct}%</span>` : ''}
+                          </div>
+                        </div>
+                        <div class="mastery-sub-right">
+                          <span class="mastery-sub-chcount">${done}/${tot} ${t('Ch', 'अध्याय')}</span>
+                          <span class="mastery-pct-pill ${barCls}">${pct}%</span>
+                          <span class="mastery-chevron">${isExp ? '▴' : '▾'}</span>
+                        </div>
+                      </div>
+                      <div class="mastery-bar-track"><div class="mastery-bar-fill ${barCls}" style="width:${pct}%;"></div></div>
+                      ${isExp ? `<div class="mastery-unit-list">
+                        ${(s.units || []).map(u => {
+                          const chIds = u.chapterIds || [];
+                          const uDone = chIds.filter(cid => completedChaptersMap[`${s.id}:${cid}`]).length;
+                          const uTot = chIds.length;
+                          const uPct = uTot > 0 ? Math.round((uDone / uTot) * 100) : 0;
+                          const uCls = uPct >= 75 ? 'high' : uPct >= 40 ? 'mid' : 'low';
+                          const firstCh = chIds[0] || 1;
+                          const chCsv = chIds.join(',');
+                          return `
+                            <div class="mastery-unit-card ${uPct === 100 && uTot > 0 ? 'complete' : ''}">
+                              <div class="mastery-unit-card-head">
+                                <span class="mastery-unit-roman">${esc(u.roman)}</span>
+                                <span class="mastery-unit-status ${uCls}">${uPct === 100 && uTot > 0 ? `✓ ${uDone}/${uTot}` : `${uDone}/${uTot} (${uPct}%)`}</span>
+                              </div>
+                              <div class="mastery-unit-title">${esc(useEnglishFor(s.id) && u.titleEnglish ? u.titleEnglish : u.titleHindi)}</div>
+                              <div class="mastery-unit-bar-track"><div class="mastery-unit-bar-fill ${uCls}" style="width:${uPct}%;"></div></div>
+                              <div class="mastery-unit-actions">
+                                <button type="button" class="btn btn-sm mastery-unit-btn" data-portal-unit-study="${esc(s.id)}" data-portal-unit-ch="${firstCh}">📖 ${t('Study', 'पढ़ें')}</button>
+                                <button type="button" class="btn btn-sm btn-primary mastery-unit-btn" data-portal-unit-quiz="${esc(s.id)}" data-portal-unit-chs="${esc(chCsv)}">⚡ ${t('Unit Quiz', 'इकाई क्विज़')}</button>
+                              </div>
+                            </div>
+                          `;
+                        }).join('')}
+                      </div>` : ''}
+                    </div>`;
+                }).join('')}
+              </div>
             </div>
           `;
         } else if (dashAnalyticsTab === 'topics') {
@@ -12102,6 +12334,7 @@
         html += renderPortalTargetModalHtml(subs, completedChaptersMap, stepsDone, chDoneToday, cardsDoneToday, step1Done, step2Done, step3Done);
         html += renderPortalLeaderboardModalHtml();
         html += renderPortalLiveTestPopupHtml();
+        html += renderPortalLiveSyllabusModalHtml();
         html += renderPortalOnboardingWizardHtml();
         document.getElementById('app').innerHTML = html;
         bindDashboardEvents();
@@ -12581,10 +12814,30 @@
           };
         });
         document.querySelectorAll('[data-toggle-mastery-sub]').forEach(row => {
-          row.onclick = function () {
+          row.onclick = function (e) {
+            if (e && e.target && e.target.closest && e.target.closest('button, a, select')) return;
             const sid = this.getAttribute('data-toggle-mastery-sub') || '';
             dashExpandedMasterySub = dashExpandedMasterySub === sid ? '' : sid;
             renderDashboard();
+          };
+        });
+        document.querySelectorAll('[data-portal-unit-study]').forEach(btn => {
+          btn.onclick = function (e) {
+            if (e) e.stopPropagation();
+            const sid = this.getAttribute('data-portal-unit-study') || 'biology';
+            const cid = Number(this.getAttribute('data-portal-unit-ch') || 1);
+            if (window.AndroidBridge && window.AndroidBridge.openChapterNotes) {
+              window.AndroidBridge.openChapterNotes(sid, cid);
+            }
+          };
+        });
+        document.querySelectorAll('[data-portal-unit-quiz]').forEach(btn => {
+          btn.onclick = function (e) {
+            if (e) e.stopPropagation();
+            const sid = this.getAttribute('data-portal-unit-quiz') || 'biology';
+            const chIds = String(this.getAttribute('data-portal-unit-chs') || '').split(',').map(x => Number(x.trim())).filter(n => n > 0);
+            const qCnt = Math.min(35, Math.max(15, chIds.length * 6));
+            launchInTestsTab({ type: 'custom', subjectId: sid, chapterIds: chIds, mcqCount: qCnt, shortCount: 0, longCount: 0, durationMin: Math.max(15, qCnt), difficulty: 'board', practiceMode: 'instant' });
           };
         });
         const heroStreakBtn = document.getElementById('btnPortalHeroStreak');

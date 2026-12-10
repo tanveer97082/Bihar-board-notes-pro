@@ -1844,6 +1844,7 @@ const state = {
   inProgressRevision: loadInProgressRevision(),
   dashAnalyticsTab: 'mastery' as 'mastery' | 'topics' | 'trend' | 'focus',
   dashExpandedMasterySub: '' as string,
+  liveTestSyllabusModalOpen: false,
   onboardingOpen: !isOnboardingDone(),
   onboardingStep: 1 as 1 | 2 | 3 | 4 | 5,
   onboardingStepDir: 'next' as 'next' | 'prev',
@@ -7436,11 +7437,13 @@ function renderDashboardTabHtml(): string {
     analyticsBodyHtml = `
       <div class="dash-mastery-unified-card">
         <div class="dash-mastery-unified-head">
-          <span class="dash-svg-chart-title">${ui('Subject Progress & Units', 'विषयवार अध्याय प्रगति')}</span>
-          <span class="dash-svg-chart-meta">${chProg.completed}/${chProg.total} ${ui('Chapters', 'अध्याय')} · ${syllabusPct}%</span>
+          <div>
+            <span class="dash-svg-chart-title">📚 ${ui('Subject Progress & Units', 'विषयवार अध्याय व इकाई प्रगति')}</span>
+            <div class="dash-mastery-unified-hint">${ui('Tap any subject to open unit progress, notes & unit quizzes', 'इकाई प्रगति, नोट्स और क्विज़ के लिए विषय पर टैप करें')}</div>
+          </div>
+          <span class="dash-mastery-overall-pill">${chProg.completed}/${chProg.total} ${ui('Ch', 'अध्याय')} · ${syllabusPct}%</span>
         </div>
-        <div class="dash-mastery-unified-hint">${ui('Tap any subject to expand its NCERT unit progress', 'इकाईवार प्रगति देखने के लिए किसी भी विषय पर टैप करें')}</div>
-        <div>
+        <div class="mastery-subjects-stack">
           ${subs
             .map((s) => {
               const done = getSubjectCompletedChaptersCount(s.id);
@@ -7449,25 +7452,49 @@ function renderDashboardTabHtml(): string {
               const subTestStat = state.analytics.subjectStats[s.id];
               const isExp = state.dashExpandedMasterySub === s.id;
               const barCls = pct >= 75 ? 'high' : pct >= 40 ? 'mid' : 'low';
+              const subCode = s.id.slice(0, 3).toUpperCase();
               return `
                 <div class="mastery-subject-row ${isExp ? 'expanded' : ''}" data-toggle-mastery-sub="${esc(s.id)}" role="button" tabindex="0" aria-expanded="${isExp ? 'true' : 'false'}">
                   <div class="mastery-sub-top">
-                    <span>${esc(formatSubjectDisplayName(s))} ${isExp ? '▴' : '▾'}</span>
-                    <span style="font-variant-numeric:tabular-nums;color:var(--brand);">${done}/${total} · ${pct}%${subTestStat ? ` · Avg ${subTestStat.avgPct}%` : ''}</span>
+                    <div class="mastery-sub-left">
+                      <span class="mastery-sub-code">${esc(subCode)}</span>
+                      <div class="mastery-sub-titles">
+                        <span class="mastery-sub-name">${esc(formatSubjectDisplayName(s))}</span>
+                        ${subTestStat ? `<span class="mastery-sub-avg">${ui('Test Avg', 'औसत')}: ${subTestStat.avgPct}%</span>` : ''}
+                      </div>
+                    </div>
+                    <div class="mastery-sub-right">
+                      <span class="mastery-sub-chcount">${done}/${total} ${ui('Ch', 'अध्याय')}</span>
+                      <span class="mastery-pct-pill ${barCls}">${pct}%</span>
+                      <span class="mastery-chevron">${isExp ? '▴' : '▾'}</span>
+                    </div>
                   </div>
-                  <div class="bar-track" style="margin:0;"><div class="bar-fill ${barCls}" style="width:${pct}%;"></div></div>
+                  <div class="mastery-bar-track"><div class="mastery-bar-fill ${barCls}" style="width:${pct}%;"></div></div>
                   ${
                     isExp
                       ? `<div class="mastery-unit-list">
                           ${s.units
                             .map((u) => {
-                              const uDone = u.chapterIds.filter((cid) => isChapterCompleted(s.id, cid)).length;
-                              const uPct = u.chapterIds.length > 0 ? Math.round((uDone / u.chapterIds.length) * 100) : 0;
+                              const chIds = u.chapterIds || [];
+                              const uDone = chIds.filter((cid) => isChapterCompleted(s.id, cid)).length;
+                              const uTot = chIds.length;
+                              const uPct = uTot > 0 ? Math.round((uDone / uTot) * 100) : 0;
+                              const uCls = uPct >= 75 ? 'high' : uPct >= 40 ? 'mid' : 'low';
                               const uLbl = useEnglishFor(s.id) && u.titleEnglish ? u.titleEnglish : u.titleHindi;
+                              const firstCh = chIds[0] || 1;
+                              const chCsv = chIds.join(',');
                               return `
-                                <div class="mastery-unit-item">
-                                  <span><strong>${esc(u.roman)}:</strong> ${esc(uLbl)}</span>
-                                  <span style="font-variant-numeric:tabular-nums;font-weight:800;color:${uPct >= 75 ? 'var(--ok)' : 'var(--muted)'};">${uDone}/${u.chapterIds.length} (${uPct}%)</span>
+                                <div class="mastery-unit-card ${uPct === 100 && uTot > 0 ? 'complete' : ''}">
+                                  <div class="mastery-unit-card-head">
+                                    <span class="mastery-unit-roman">${esc(u.roman)}</span>
+                                    <span class="mastery-unit-status ${uCls}">${uPct === 100 && uTot > 0 ? `✓ ${uDone}/${uTot}` : `${uDone}/${uTot} (${uPct}%)`}</span>
+                                  </div>
+                                  <div class="mastery-unit-title">${esc(uLbl)}</div>
+                                  <div class="mastery-unit-bar-track"><div class="mastery-unit-bar-fill ${uCls}" style="width:${uPct}%;"></div></div>
+                                  <div class="mastery-unit-actions">
+                                    <button type="button" class="btn btn-sm mastery-unit-btn" data-dash-unit-study-sub="${esc(s.id)}" data-dash-unit-ch="${firstCh}" data-dash-unit-id="${esc(u.id)}">📖 ${ui('Study', 'पढ़ें')}</button>
+                                    <button type="button" class="btn btn-sm btn-primary mastery-unit-btn" data-dash-unit-quiz-sub="${esc(s.id)}" data-dash-unit-chs="${esc(chCsv)}">⚡ ${ui('Unit Quiz', 'इकाई क्विज़')}</button>
+                                  </div>
                                 </div>
                               `;
                             })
@@ -17683,6 +17710,11 @@ function renderCommunityLiveBannersHtml(): string {
 
   if (ev && ev.is_active) {
     const rem = formatLiveWindowRemaining(ev.ends_at);
+    const evSubId = ev.subject_id || 'biology';
+    const evSubObj = state.subjectsIndex.find((s) => s.id === evSubId);
+    const evSubLbl = evSubObj ? formatSubjectDisplayName(evSubObj) : evSubId.toUpperCase();
+    const rawEvChs = (ev.chapters_csv || '').split(',').map((s) => Number(s.trim())).filter((n) => Number.isFinite(n) && n > 0);
+    const evTotChs = rawEvChs.length > 0 ? rawEvChs.length : (evSubObj?.chapterSummaries || []).length;
     out += `
       <section class="live-mega-banner" aria-label="${ui('Live Test', 'लाइव टेस्ट')}">
         <div class="live-mega-head">
@@ -17690,9 +17722,10 @@ function renderCommunityLiveBannersHtml(): string {
           ${rem ? `<span class="live-mega-timer">⏱ ${esc(rem)} ${ui('left', 'शेष')}</span>` : ''}
         </div>
         <div class="live-mega-title">${esc(ev.title)}</div>
-        <div class="live-mega-meta">${esc(ev.subject_id.toUpperCase())} · ${ev.duration_minutes} ${ui('min', 'मिनट')} · ${ui('All-Bihar Live Ranking', 'अखिल बिहार लाइव रैंक')}</div>
+        <div class="live-mega-meta">${esc(evSubLbl)} · ${evTotChs} ${ui('Ch', 'अध्याय')} · ${ev.duration_minutes} ${ui('min', 'मिनट')} · ${ui('All-Bihar Live Ranking', 'अखिल बिहार लाइव रैंक')}</div>
         <div class="live-mega-actions">
           <button type="button" class="btn btn-primary btn-sm" id="btnJoinLiveMegaTest">🚀 ${ui('Join Live Test Now', 'अभी लाइव टेस्ट शुरू करें')}</button>
+          <button type="button" class="btn btn-sm" id="btnLiveMegaOpenSyllabus">📋 ${ui('Test Syllabus', 'टेस्ट सिलेबस')}</button>
           <button type="button" class="btn btn-sm sb-live-btn" id="btnReopenLivePopupBanner">🔔 ${ui('Live Alert', 'लाइव अलर्ट')}</button>
           <button type="button" class="btn btn-sm" id="btnEndLiveMegaBanner" title="${ui('End live test alert', 'लाइव टेस्ट समाप्त करें')}">⏹ ${ui('End', 'रोकें')}</button>
         </div>
@@ -17703,13 +17736,16 @@ function renderCommunityLiveBannersHtml(): string {
     const subTitle = activeSubObj ? formatSubjectDisplayName(activeSubObj) : 'Biology';
     out += `
       <section class="live-test-dash-card" aria-label="${ui('Live Test Center', 'लाइव टेस्ट केंद्र')}">
-        <div class="live-test-dash-info">
-          <div class="live-test-dash-kicker">🔴 ${ui('LIVE TEST CENTER', 'लाइव टेस्ट सेंटर')}</div>
-          <div class="live-test-dash-title">${esc(subTitle)} · ${ui('BSEB 2027 Pattern Live Test', 'BSEB 2027 पैटर्न लाइव टेस्ट')}</div>
-          <div class="live-test-dash-sub">${ui('Start an instant timed live mock test or select chapters in Tests to Go Live.', 'तुरंत लाइव मॉक टेस्ट शुरू करें या टेस्ट टैब से अध्याय चुनकर लाइव करें।')}</div>
-        </div>
-        <div class="live-test-dash-actions">
-          <button type="button" class="btn btn-primary btn-sm" id="btnDashQuickLiveTest">🚀 ${ui('Start Live Test', 'लाइव टेस्ट शुरू करें')}</button>
+        <div class="live-test-dash-top">
+          <div class="live-test-dash-info">
+            <div class="live-test-dash-kicker">🔴 ${ui('LIVE TEST CENTER', 'लाइव टेस्ट सेंटर')}</div>
+            <div class="live-test-dash-title">${esc(subTitle)} · ${ui('BSEB 2027 Pattern Live Test', 'BSEB 2027 पैटर्न लाइव टेस्ट')}</div>
+            <div class="live-test-dash-sub">${ui('Start an instant timed live mock test or check the complete syllabus included in this test.', 'तुरंत लाइव मॉक टेस्ट शुरू करें या इस टेस्ट का पूरा सिलेबस देखें।')}</div>
+          </div>
+          <div class="live-test-dash-actions">
+            <button type="button" class="btn btn-sm" id="btnDashLiveOpenSyllabus">📋 ${ui('Test Syllabus', 'टेस्ट सिलेबस')}</button>
+            <button type="button" class="btn btn-primary btn-sm" id="btnDashQuickLiveTest">🚀 ${ui('Start Live Test', 'लाइव टेस्ट शुरू करें')}</button>
+          </div>
         </div>
       </section>
     `;
@@ -17735,6 +17771,94 @@ function renderCommunityLiveBannersHtml(): string {
   }
 
   return out;
+}
+
+function renderLiveTestSyllabusModalHtml(): string {
+  if (!state.liveTestSyllabusModalOpen) return '';
+  const ev = state.communityState.activeLiveEvent;
+  const isLive = Boolean(ev && ev.is_active);
+  const subId = (isLive && ev?.subject_id) || state.countdownSubjectId || state.activeSubjectId || 'biology';
+  const subObj = state.subjectsIndex.find((s) => s.id === subId) || state.subjectsIndex[0];
+  const subLbl = subObj ? formatSubjectDisplayName(subObj) : subId.toUpperCase();
+  const rawEvChs = isLive && ev?.chapters_csv
+    ? ev.chapters_csv.split(',').map((s) => Number(s.trim())).filter((n) => Number.isFinite(n) && n > 0)
+    : [];
+  const allChSums = subObj?.chapterSummaries || [];
+  const includedSet = new Set<number>(rawEvChs.length > 0 ? rawEvChs : allChSums.map((c) => c.id));
+  const includedCount = includedSet.size;
+  const doneCount = Array.from(includedSet).filter((cid) => isChapterCompleted(subId, cid)).length;
+  const readyPct = includedCount > 0 ? Math.round((doneCount / includedCount) * 100) : 0;
+  const is100 = isHundredMarkSubject(subId);
+  const pat = isLive && ev?.pattern ? ev.pattern : (is100 ? '100m' : '70m');
+  const patMatch = pat.toLowerCase().match(/^custom_(\d+)$/);
+  const qCount = patMatch ? Number(patMatch[1]) : (pat === '100m' ? 100 : (pat === 'chapter_sprint' ? 25 : 70));
+  const durMin = isLive && ev?.duration_minutes ? ev.duration_minutes : 195;
+  const testTitle = isLive && ev?.title ? ev.title : `${subLbl} · ${ui('BSEB 2027 Live Mock Test', 'BSEB 2027 लाइव मॉक टेस्ट')}`;
+  const units = (subObj?.units || []).filter((u) => (u.chapterIds || []).some((cid) => includedSet.has(cid)));
+  const chById = new Map(allChSums.map((c) => [c.id, c]));
+
+  return `
+    <div class="modal-backdrop open no-print" id="liveTestSyllabusBackdrop">
+      <div class="settings-modal live-syl-modal-card" role="dialog" aria-modal="true" aria-label="${ui('Live Test Syllabus', 'लाइव टेस्ट सिलेबस')}">
+        <div style="display:flex;align-items:flex-start;justify-content:space-between;gap:10px;margin-bottom:10px;">
+          <div>
+            <div style="font-size:10.8px;font-weight:900;color:#dc2626;letter-spacing:0.35px;">📋 ${ui('TEST SYLLABUS', 'टेस्ट सिलेबस')}</div>
+            <h3 style="margin:2px 0 0;font-size:16px;font-weight:900;color:var(--ink);">${esc(testTitle)}</h3>
+          </div>
+          <button type="button" class="btn btn-sm" id="btnCloseLiveTestSyllabus">✕</button>
+        </div>
+        <div class="live-syl-summary-grid">
+          <div class="live-syl-stat"><span>${ui('Questions', 'प्रश्न')}</span><strong>${qCount} MCQs</strong></div>
+          <div class="live-syl-stat"><span>${ui('Duration', 'समय')}</span><strong>${durMin} ${ui('min', 'मिनट')}</strong></div>
+          <div class="live-syl-stat"><span>${ui('Chapters', 'अध्याय')}</span><strong>${includedCount} ${ui('Ch', 'अध्याय')}</strong></div>
+          <div class="live-syl-stat"><span>${ui('Prepared', 'तैयारी')}</span><strong>${doneCount}/${includedCount} (${readyPct}%)</strong></div>
+        </div>
+        <div class="live-syl-units-scroll">
+          ${units.length > 0
+            ? units.map((u) => {
+                const uChs = (u.chapterIds || []).filter((cid) => includedSet.has(cid));
+                const uDone = uChs.filter((cid) => isChapterCompleted(subId, cid)).length;
+                const uLbl = useEnglishFor(subId) && u.titleEnglish ? u.titleEnglish : u.titleHindi;
+                return `
+                  <div class="live-syl-unit-block">
+                    <div class="live-syl-unit-head">
+                      <span><strong>${esc(u.roman)}:</strong> ${esc(uLbl)}</span>
+                      <span class="live-syl-unit-cnt">${uDone}/${uChs.length} ✓</span>
+                    </div>
+                    <div class="live-syl-ch-list">
+                      ${uChs.map((cid) => {
+                        const c = chById.get(cid);
+                        const cTitle = c ? (useEnglishFor(subId) && c.titleEnglish ? c.titleEnglish : c.titleHindi) : `Chapter ${cid}`;
+                        const done = isChapterCompleted(subId, cid);
+                        return `
+                          <div class="live-syl-ch-row">
+                            <span class="live-syl-ch-name">${done ? '✅' : '▫️'} <strong>Ch ${cid}.</strong> ${esc(cTitle)}</span>
+                            <button type="button" class="btn btn-sm live-syl-ch-read" data-live-syl-read-sub="${esc(subId)}" data-live-syl-read-ch="${cid}">📖 ${ui('Read', 'पढ़ें')}</button>
+                          </div>
+                        `;
+                      }).join('')}
+                    </div>
+                  </div>
+                `;
+              }).join('')
+            : allChSums.filter((c) => includedSet.has(c.id)).map((c) => {
+                const cTitle = useEnglishFor(subId) && c.titleEnglish ? c.titleEnglish : c.titleHindi;
+                const done = isChapterCompleted(subId, c.id);
+                return `
+                  <div class="live-syl-ch-row">
+                    <span class="live-syl-ch-name">${done ? '✅' : '▫️'} <strong>Ch ${c.id}.</strong> ${esc(cTitle)}</span>
+                    <button type="button" class="btn btn-sm live-syl-ch-read" data-live-syl-read-sub="${esc(subId)}" data-live-syl-read-ch="${c.id}">📖 ${ui('Read', 'पढ़ें')}</button>
+                  </div>
+                `;
+              }).join('')}
+        </div>
+        <div style="display:flex;gap:8px;justify-content:flex-end;flex-wrap:wrap;margin-top:12px;">
+          <button type="button" class="btn btn-sm" id="btnCancelLiveTestSyllabus">${ui('Close', 'बंद करें')}</button>
+          <button type="button" class="btn btn-primary btn-sm" id="btnStartLiveFromSyllabusModal">🚀 ${isLive ? ui('Join Live Test Now', 'अभी लाइव टेस्ट शुरू करें') : ui('Start Live Test', 'लाइव टेस्ट शुरू करें')}</button>
+        </div>
+      </div>
+    </div>
+  `;
 }
 
 function renderLeaderboardModalHtml(): string {
@@ -18723,6 +18847,7 @@ function renderApp(): void {
       ${isLiveExamActive ? '' : renderXpBreakdownModalHtml()}
       ${isLiveExamActive ? '' : renderLeaderboardModalHtml()}
       ${isLiveExamActive ? '' : renderLiveTestPopupModalHtml()}
+      ${isLiveExamActive ? '' : renderLiveTestSyllabusModalHtml()}
       ${isLiveExamActive ? '' : renderTargetSetupModalHtml()}
       ${isLiveExamActive ? '' : renderOnboardingWizardModalHtml()}
       ${isLiveExamActive ? '' : renderFloatingAiTutorHtml()}
@@ -24603,7 +24728,58 @@ function bindEvents(): void {
     state.settingsToastText = ui('Daily Target settings saved (Auto-Shuffle active)!', 'दैनिक लक्ष्य सेटिंग सहेजी गई (ऑटो-शफ़ल सक्रिय)!');
     renderApp();
   });
-  document.getElementById('btnDashQuickLiveTest')?.addEventListener('click', () => {
+  const openLiveTestSyllabusModal = () => {
+    state.liveTestSyllabusModalOpen = true;
+    renderApp();
+  };
+  document.getElementById('btnDashLiveOpenSyllabus')?.addEventListener('click', openLiveTestSyllabusModal);
+  document.getElementById('btnLiveMegaOpenSyllabus')?.addEventListener('click', openLiveTestSyllabusModal);
+  document.getElementById('btnCloseLiveTestSyllabus')?.addEventListener('click', () => {
+    state.liveTestSyllabusModalOpen = false;
+    renderApp();
+  });
+  document.getElementById('btnCancelLiveTestSyllabus')?.addEventListener('click', () => {
+    state.liveTestSyllabusModalOpen = false;
+    renderApp();
+  });
+  document.getElementById('liveTestSyllabusBackdrop')?.addEventListener('click', (e) => {
+    if (e.target === e.currentTarget) {
+      state.liveTestSyllabusModalOpen = false;
+      renderApp();
+    }
+  });
+  document.querySelectorAll<HTMLButtonElement>('[data-live-syl-read-sub]').forEach((btn) => {
+    btn.addEventListener('click', async () => {
+      const subId = btn.dataset.liveSylReadSub || state.countdownSubjectId || state.activeSubjectId || 'biology';
+      const chId = Number(btn.dataset.liveSylReadCh || 1);
+      state.liveTestSyllabusModalOpen = false;
+      state.activeSubjectId = subId;
+      state.activeChapterId = chId;
+      state.activeScope = 'single';
+      state.notesViewMode = 'reader';
+      state.notesFullScreen = false;
+      const loaded = await ensureSubjectLoaded(subId);
+      const foundCh = loaded.chapters.find((c) => c.id === chId);
+      if (foundCh) state.activeUnitId = foundCh.unitId;
+      state.tab = 'notes';
+      renderApp();
+    });
+  });
+  const startLiveTestFromDash = () => {
+    state.liveTestSyllabusModalOpen = false;
+    const ev = state.communityState.activeLiveEvent;
+    if (ev && ev.is_active) {
+      void launchCommunityTestEvent({
+        eventId: ev.id,
+        title: ev.title,
+        subjectId: ev.subject_id,
+        chaptersCsv: ev.chapters_csv,
+        pattern: ev.pattern,
+        durationMinutes: ev.duration_minutes,
+        isLiveMega: true,
+      });
+      return;
+    }
     const subId = state.countdownSubjectId || state.activeSubjectId || 'biology';
     const subObj = state.subjectsIndex.find((s) => s.id === subId);
     const subLbl = subObj ? formatSubjectDisplayName(subObj) : subId.toUpperCase();
@@ -24616,7 +24792,9 @@ function bindEvents(): void {
       durationMinutes: 195,
       isLiveMega: true,
     });
-  });
+  };
+  document.getElementById('btnDashQuickLiveTest')?.addEventListener('click', startLiveTestFromDash);
+  document.getElementById('btnStartLiveFromSyllabusModal')?.addEventListener('click', startLiveTestFromDash);
 
   document.getElementById('btnCbtOpenLeaderboard')?.addEventListener('click', () => {
     openLeaderboardModal(state.activeLiveEventId ? 'mega' : 'all', state.activeLiveEventId || '');
@@ -24840,10 +25018,44 @@ function bindEvents(): void {
     });
   });
   document.querySelectorAll<HTMLElement>('[data-toggle-mastery-sub]').forEach((row) => {
-    row.addEventListener('click', () => {
+    row.addEventListener('click', (e) => {
+      if ((e.target as HTMLElement | null)?.closest('button, a, select')) return;
       const sid = row.dataset.toggleMasterySub || '';
       state.dashExpandedMasterySub = state.dashExpandedMasterySub === sid ? '' : sid;
       renderApp();
+    });
+  });
+  document.querySelectorAll<HTMLButtonElement>('[data-dash-unit-study-sub]').forEach((btn) => {
+    btn.addEventListener('click', async (e) => {
+      e.stopPropagation();
+      const sid = btn.dataset.dashUnitStudySub || 'biology';
+      const cid = Number(btn.dataset.dashUnitCh || 1);
+      const uid = btn.dataset.dashUnitId || '';
+      state.activeSubjectId = sid;
+      state.activeChapterId = cid;
+      state.activeScope = 'single';
+      state.notesViewMode = 'reader';
+      state.notesFullScreen = false;
+      const loaded = await ensureSubjectLoaded(sid);
+      const foundCh = loaded.chapters.find((c) => c.id === cid);
+      if (uid) state.activeUnitId = uid;
+      else if (foundCh) state.activeUnitId = foundCh.unitId;
+      state.tab = 'notes';
+      renderApp();
+    });
+  });
+  document.querySelectorAll<HTMLButtonElement>('[data-dash-unit-quiz-sub]').forEach((btn) => {
+    btn.addEventListener('click', (e) => {
+      e.stopPropagation();
+      const sid = btn.dataset.dashUnitQuizSub || 'biology';
+      const chIds = (btn.dataset.dashUnitChs || '')
+        .split(',')
+        .map((x) => Number(x.trim()))
+        .filter((n) => Number.isFinite(n) && n > 0);
+      state.testHubSubjectId = sid;
+      state.testHubPanel = 'practice';
+      state.tab = 'tests';
+      void launchLayeredTargetPractice(sid, chIds);
     });
   });
 
