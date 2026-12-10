@@ -162,6 +162,7 @@ object AppPreferences {
     internal const val KEY_GOOGLE_ID_TOKEN = "google_auth_id_token_v1"
     internal const val KEY_GOOGLE_REFRESH_TOKEN = "google_auth_refresh_token_v1"
     internal const val KEY_GOOGLE_EXPIRY_MS = "google_auth_expiry_ms_v1"
+    internal const val KEY_EMAIL_LINK_EMAIL = "google_auth_email_link_pending_v1"
 
     val BIHAR_DISTRICTS: List<String> = listOf(
         "Patna", "Gaya", "Muzaffarpur", "Bhagalpur", "Darbhanga", "Purnia", "Begusarai",

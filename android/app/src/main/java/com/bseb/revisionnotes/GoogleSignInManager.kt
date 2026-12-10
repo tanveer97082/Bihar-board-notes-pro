@@ -9,7 +9,19 @@ import androidx.credentials.GetCredentialRequest
 import androidx.credentials.exceptions.GetCredentialException
 import com.google.android.libraries.identity.googleid.GetGoogleIdOption
 import com.google.android.libraries.identity.googleid.GoogleIdTokenCredential
+import com.google.firebase.FirebaseException
+import com.google.firebase.auth.ActionCodeSettings
+import com.google.firebase.auth.FirebaseAuth
+import com.google.firebase.auth.FirebaseUser
+import com.google.firebase.auth.PhoneAuthCredential
+import com.google.firebase.auth.PhoneAuthOptions
+import com.google.firebase.auth.PhoneAuthProvider
+import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.SupervisorJob
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.suspendCancellableCoroutine
+import kotlinx.coroutines.tasks.await
 import kotlinx.coroutines.withContext
 import org.json.JSONObject
 import java.io.BufferedReader
@@ -18,6 +30,8 @@ import java.io.OutputStreamWriter
 import java.net.HttpURLConnection
 import java.net.URL
 import java.net.URLEncoder
+import java.util.concurrent.TimeUnit
+import kotlin.coroutines.resume
 import kotlin.coroutines.cancellation.CancellationException
 
 /**
@@ -37,6 +51,14 @@ import kotlin.coroutines.cancellation.CancellationException
 object GoogleSignInManager {
 
     private const val TAG = "GoogleSignIn"
+
+    private val callbackScope = CoroutineScope(SupervisorJob() + Dispatchers.Main)
+
+    @Volatile
+    private var pendingPhoneVerificationId: String? = null
+
+    @Volatile
+    private var pendingPhoneResendToken: PhoneAuthProvider.ForceResendingToken? = null
 
     data class GoogleUser(
         val uid: String,
@@ -187,6 +209,18 @@ object GoogleSignInManager {
             msg.contains("TOO_MANY_ATTEMPTS") ->
                 "Too many attempts. Please try again later."
             msg.contains("INVALID_EMAIL") -> "Please enter a valid email address."
+            msg.contains("INVALID_PHONE_NUMBER") || msg.contains("MISSING_PHONE_NUMBER") ->
+                "Sahi mobile number dalen — jaise +91 98765 43210."
+            msg.contains("INVALID_VERIFICATION_CODE") || msg.contains("INVALID_CODE") ->
+                "Galat OTP hai. Sahi code dalen."
+            msg.contains("CODE_EXPIRED") || msg.contains("SESSION_EXPIRED") ->
+                "OTP expire ho gaya hai. Dobara OTP mangao."
+            msg.contains("QUOTA_EXCEEDED") ->
+                "Aaj ke OTP ki limit poori ho gayi hai. Thodi der baad try karen."
+            msg.contains("APP_NOT_AUTHORIZED") || msg.contains("APP_VERIFICATION") ||
+                msg.contains("RECAPTCHA") || msg.contains("PLAY_INTEGRITY") ||
+                msg.contains("SAFETYNET") || msg.contains("UNABLE_TO_VERIFY") ->
+                "Phone verification is device par fail hua. Real phone aur updated Play Services par try karen."
             else -> ex.message ?: "Authentication failed. Please try again."
         }
     }
@@ -228,7 +262,227 @@ object GoogleSignInManager {
         }
     }
 
+    private fun isSdkReady(): Boolean = try {
+        FirebaseAuth.getInstance()
+        true
+    } catch (_: Exception) {
+        false
+    }
+
+    private suspend fun saveFirebaseSdkSession(context: Context, fu: FirebaseUser): GoogleUser {
+        val tokenResult = fu.getIdToken(false).await()
+        val prefs = AppPreferences.prefs(context)
+        val refreshToken = fu.refreshToken.orEmpty().ifBlank {
+            prefs.getString(AppPreferences.KEY_GOOGLE_REFRESH_TOKEN, "").orEmpty()
+        }
+        val resolvedName = fu.displayName?.trim().orEmpty().ifBlank {
+            prefs.getString(AppPreferences.KEY_GOOGLE_DISPLAY_NAME, "").orEmpty()
+        }
+        val resolvedEmail = fu.email?.trim().orEmpty().ifBlank {
+            prefs.getString(AppPreferences.KEY_GOOGLE_EMAIL, "").orEmpty()
+        }
+        val photoUrl = fu.photoUrl?.toString().orEmpty()
+        val editor = prefs.edit()
+            .putString(AppPreferences.KEY_GOOGLE_UID, fu.uid)
+            .putString(AppPreferences.KEY_GOOGLE_EMAIL, resolvedEmail)
+            .putString(AppPreferences.KEY_GOOGLE_DISPLAY_NAME, resolvedName)
+            .putString(AppPreferences.KEY_GOOGLE_PHOTO_URL, photoUrl)
+            .putString(AppPreferences.KEY_GOOGLE_ID_TOKEN, tokenResult.token.orEmpty())
+            .putLong(
+                AppPreferences.KEY_GOOGLE_EXPIRY_MS,
+                tokenResult.expirationTimestamp?.time
+                    ?: (System.currentTimeMillis() + 3600_000L)
+            )
+        if (refreshToken.isNotBlank()) {
+            editor.putString(AppPreferences.KEY_GOOGLE_REFRESH_TOKEN, refreshToken)
+        }
+        editor.apply()
+        return GoogleUser(fu.uid, resolvedEmail, resolvedName, photoUrl)
+    }
+
+    private suspend fun signInWithPhoneCredential(
+        context: Context,
+        credential: PhoneAuthCredential
+    ): GoogleUser {
+        val fu = FirebaseAuth.getInstance().signInWithCredential(credential).await().user
+            ?: throw IllegalStateException("Phone sign-in failed.")
+        pendingPhoneVerificationId = null
+        pendingPhoneResendToken = null
+        return saveFirebaseSdkSession(context, fu)
+    }
+
+    private fun normalizePhone(raw: String): String? {
+        val cleaned = raw.trim()
+            .replace(" ", "")
+            .replace("-", "")
+            .replace("(", "")
+            .replace(")", "")
+        if (cleaned.startsWith("+")) {
+            val digits = cleaned.drop(1)
+            return if (digits.length in 8..15 && digits.all { it.isDigit() }) "+$digits" else null
+        }
+        if (!cleaned.all { it.isDigit() }) return null
+        return when {
+            cleaned.length == 10 -> "+91$cleaned"
+            cleaned.length == 12 && cleaned.startsWith("91") -> "+$cleaned"
+            cleaned.length in 11..15 -> "+$cleaned"
+            else -> null
+        }
+    }
+
+    suspend fun sendPhoneVerificationCode(
+        activity: ComponentActivity,
+        phoneRaw: String
+    ): Result<Unit> {
+        val phone = normalizePhone(phoneRaw)
+            ?: return Result.failure(
+                IllegalStateException("Sahi mobile number dalen — jaise +91 98765 43210.")
+            )
+        if (!isSdkReady()) {
+            return Result.failure(
+                IllegalStateException("Phone login is not configured in this build.")
+            )
+        }
+        return suspendCancellableCoroutine { cont ->
+            val callbacks = object : PhoneAuthProvider.OnVerificationStateChangedCallbacks() {
+                override fun onVerificationCompleted(credential: PhoneAuthCredential) {
+                    callbackScope.launch {
+                        if (!cont.isActive) return@launch
+                        runCatching { signInWithPhoneCredential(activity, credential) }
+                            .fold(
+                                onSuccess = { if (cont.isActive) cont.resume(Result.success(Unit)) },
+                                onFailure = { ex ->
+                                    if (cont.isActive) {
+                                        cont.resume(
+                                            Result.failure(
+                                                IllegalStateException(friendlyAuthError(ex))
+                                            )
+                                        )
+                                    }
+                                }
+                            )
+                    }
+                }
+
+                override fun onVerificationFailed(ex: FirebaseException) {
+                    if (cont.isActive) {
+                        cont.resume(
+                            Result.failure(IllegalStateException(friendlyAuthError(ex)))
+                        )
+                    }
+                }
+
+                override fun onCodeSent(
+                    verificationId: String,
+                    token: PhoneAuthProvider.ForceResendingToken
+                ) {
+                    pendingPhoneVerificationId = verificationId
+                    pendingPhoneResendToken = token
+                    if (cont.isActive) cont.resume(Result.success(Unit))
+                }
+            }
+            try {
+                val options = PhoneAuthOptions.newBuilder(FirebaseAuth.getInstance())
+                    .setPhoneNumber(phone)
+                    .setTimeout(60L, TimeUnit.SECONDS)
+                    .setActivity(activity)
+                    .setCallbacks(callbacks)
+                    .build()
+                PhoneAuthProvider.verifyPhoneNumber(options)
+            } catch (ex: Exception) {
+                if (cont.isActive) {
+                    cont.resume(Result.failure(IllegalStateException(friendlyAuthError(ex))))
+                }
+            }
+        }
+    }
+
+    suspend fun verifyPhoneCode(context: Context, code: String): Result<GoogleUser> {
+        val verificationId = pendingPhoneVerificationId
+            ?: return Result.failure(
+                IllegalStateException("OTP session expire ho gaya hai. Dobara OTP mangao.")
+            )
+        val cleanCode = code.trim()
+        if (cleanCode.length < 4) {
+            return Result.failure(IllegalStateException("Sahi OTP dalen."))
+        }
+        return try {
+            val credential = PhoneAuthProvider.getCredential(verificationId, cleanCode)
+            Result.success(signInWithPhoneCredential(context, credential))
+        } catch (ex: CancellationException) {
+            throw ex
+        } catch (ex: Exception) {
+            Log.e(TAG, "Phone OTP verify failed", ex)
+            Result.failure(IllegalStateException(friendlyAuthError(ex)))
+        }
+    }
+
+    suspend fun sendEmailLinkSignIn(context: Context, email: String): Result<Unit> {
+        val cleanEmail = email.trim().lowercase()
+        if (!cleanEmail.contains("@") || !cleanEmail.contains(".")) {
+            return Result.failure(IllegalStateException("Please enter a valid email address."))
+        }
+        if (!isSdkReady()) {
+            return Result.failure(
+                IllegalStateException("Email link login is not configured in this build.")
+            )
+        }
+        return try {
+            val settings = ActionCodeSettings.newBuilder()
+                .setUrl("https://${BuildConfig.FIREBASE_PROJECT_ID}.firebaseapp.com/__/auth/links")
+                .setHandleCodeInApp(true)
+                .setAndroidPackageName("com.abhyasos.app", true)
+                .build()
+            AppPreferences.prefs(context).edit()
+                .putString(AppPreferences.KEY_EMAIL_LINK_EMAIL, cleanEmail)
+                .apply()
+            FirebaseAuth.getInstance().sendSignInLinkToEmail(cleanEmail, settings).await()
+            Result.success(Unit)
+        } catch (ex: CancellationException) {
+            throw ex
+        } catch (ex: Exception) {
+            Log.e(TAG, "Send email link failed", ex)
+            Result.failure(IllegalStateException(friendlyAuthError(ex)))
+        }
+    }
+
+    suspend fun completeEmailLinkSignIn(context: Context, linkUrl: String): Result<GoogleUser> {
+        if (!isSdkReady()) {
+            return Result.failure(
+                IllegalStateException("Email link login is not configured in this build.")
+            )
+        }
+        val auth = FirebaseAuth.getInstance()
+        if (!auth.isSignInWithEmailLink(linkUrl)) {
+            return Result.failure(IllegalStateException("This link is not a valid sign-in link."))
+        }
+        val pendingEmail = AppPreferences.prefs(context)
+            .getString(AppPreferences.KEY_EMAIL_LINK_EMAIL, "").orEmpty().trim()
+        if (pendingEmail.isBlank()) {
+            return Result.failure(
+                IllegalStateException("Please request a new sign-in link from inside the app.")
+            )
+        }
+        return try {
+            val fu = auth.signInWithEmailLink(pendingEmail, linkUrl).await().user
+                ?: throw IllegalStateException("Email link sign-in failed.")
+            val user = saveFirebaseSdkSession(context, fu)
+            AppPreferences.prefs(context).edit()
+                .remove(AppPreferences.KEY_EMAIL_LINK_EMAIL)
+                .apply()
+            Result.success(user)
+        } catch (ex: CancellationException) {
+            throw ex
+        } catch (ex: Exception) {
+            Log.e(TAG, "Email link sign-in failed", ex)
+            Result.failure(IllegalStateException(friendlyAuthError(ex)))
+        }
+    }
+
     suspend fun signOut(context: Context) {
+        try { FirebaseAuth.getInstance().signOut() } catch (_: Exception) { }
+        pendingPhoneVerificationId = null
+        pendingPhoneResendToken = null
         try {
             CredentialManager.create(context).clearCredentialState(ClearCredentialStateRequest())
         } catch (ex: CancellationException) {

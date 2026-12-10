@@ -8,6 +8,7 @@ import org.gradle.api.GradleException
 plugins {
     id("com.android.application")
     id("org.jetbrains.kotlin.android")
+    id("com.google.gms.google-services")
 }
 
 val keystorePropertiesFile = rootProject.file("keystore.properties")
@@ -225,6 +226,13 @@ dependencies {
     implementation("androidx.credentials:credentials:1.3.0")
     implementation("androidx.credentials:credentials-play-services-auth:1.3.0")
     implementation("com.google.android.libraries.identity.googleid:googleid:1.1.0")
+
+    // Firebase Auth SDK (google-services.json) — Phone OTP (Play Integrity) and
+    // Email Link sign-in, plus SDK session for phone/email-link users. The
+    // existing Google/Email-Password REST flow remains untouched.
+    implementation(platform("com.google.firebase:firebase-bom:33.1.2"))
+    implementation("com.google.firebase:firebase-auth")
+    implementation("org.jetbrains.kotlinx:kotlinx-coroutines-play-services:1.8.1")
 
     // On-device OCR (Unbundled Google Play Services ML Kit: Latin + Hindi Devanagari, zero base APK bloat)
     implementation("com.google.android.gms:play-services-mlkit-text-recognition:19.0.1")

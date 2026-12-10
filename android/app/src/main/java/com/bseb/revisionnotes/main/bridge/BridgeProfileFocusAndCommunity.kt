@@ -407,3 +407,71 @@ private fun MainActivity.bridgeEmailPasswordAuth(email: String?, password: Strin
         }
     }
 }
+
+internal fun MainActivity.bridgeRequestPhoneSendCode(phone: String?) {
+    val host = this
+    lifecycleScope.launch {
+        val result = GoogleSignInManager.sendPhoneVerificationCode(host, phone.orEmpty())
+        val obj = runCatching { JSONObject(GoogleSignInManager.authStateJson(host)) }
+            .getOrDefault(JSONObject())
+        if (result.isSuccess && GoogleSignInManager.currentUser(host) == null) {
+            obj.put("phoneStep", "code_sent")
+        }
+        result.exceptionOrNull()?.let { obj.put("error", it.message ?: "OTP bhejna fail hua") }
+        val payload = obj.toString()
+        if (!host.isFinishing && !host.isDestroyed) {
+            host.refreshGoogleAuthTopBarChip()
+            if (GoogleSignInManager.currentUser(host) != null) host.pushNativeStateToWebViews()
+            host.broadcastJsEvent(
+                "if (window.onNativeGoogleAuthResult) window.onNativeGoogleAuthResult(${JSONObject.quote(payload)});"
+            )
+        }
+        result.onSuccess {
+            if (GoogleSignInManager.currentUser(host) != null &&
+                !host.isFinishing && !host.isDestroyed
+            ) {
+                host.showActionError("Phone sign-in ho gaya!")
+            }
+        }
+    }
+}
+
+internal fun MainActivity.bridgeRequestPhoneVerifyCode(code: String?) {
+    val host = this
+    lifecycleScope.launch {
+        val result = GoogleSignInManager.verifyPhoneCode(host, code.orEmpty())
+        val obj = runCatching { JSONObject(GoogleSignInManager.authStateJson(host)) }
+            .getOrDefault(JSONObject())
+        result.exceptionOrNull()?.let { obj.put("error", it.message ?: "OTP verify fail hua") }
+        val payload = obj.toString()
+        if (!host.isFinishing && !host.isDestroyed) {
+            host.refreshGoogleAuthTopBarChip()
+            host.pushNativeStateToWebViews()
+            host.broadcastJsEvent(
+                "if (window.onNativeGoogleAuthResult) window.onNativeGoogleAuthResult(${JSONObject.quote(payload)});"
+            )
+        }
+        result.onSuccess {
+            if (!host.isFinishing && !host.isDestroyed) {
+                host.showActionError("Phone sign-in ho gaya!")
+            }
+        }
+    }
+}
+
+internal fun MainActivity.bridgeRequestEmailLinkSignIn(email: String?) {
+    val host = this
+    lifecycleScope.launch {
+        val result = GoogleSignInManager.sendEmailLinkSignIn(host, email.orEmpty())
+        val obj = runCatching { JSONObject(GoogleSignInManager.authStateJson(host)) }
+            .getOrDefault(JSONObject())
+        if (result.isSuccess) obj.put("emailLinkSent", true)
+        result.exceptionOrNull()?.let { obj.put("error", it.message ?: "Email link bhejna fail hua") }
+        val payload = obj.toString()
+        if (!host.isFinishing && !host.isDestroyed) {
+            host.broadcastJsEvent(
+                "if (window.onNativeGoogleAuthResult) window.onNativeGoogleAuthResult(${JSONObject.quote(payload)});"
+            )
+        }
+    }
+}

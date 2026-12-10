@@ -402,9 +402,30 @@ class MainActivity : AppCompatActivity() {
         if (intent.action == ACTION_SELECT_SCREEN_AREA) {
             binding.root.post { showScreenAreaCropOverlay() }
         }
+        tryCompleteEmailLinkIntent(intent)
         if (intent.getBooleanExtra("open_notices_drawer", false)) {
             intent.removeExtra("open_notices_drawer")
             binding.root.post { showOfficialBsebNoticesDrawer() }
+        }
+    }
+
+    private fun tryCompleteEmailLinkIntent(intent: Intent?) {
+        val data = intent?.data ?: return
+        val url = data.toString()
+        if (!url.contains("mode=signIn")) return
+        lifecycleScope.launch {
+            val result = GoogleSignInManager.completeEmailLinkSignIn(this@MainActivity, url)
+            if (result.isSuccess) {
+                refreshGoogleAuthTopBarChip()
+                pushNativeStateToWebViews()
+                val payload = GoogleSignInManager.authStateJson(this@MainActivity)
+                broadcastJsEvent(
+                    "if (window.onNativeGoogleAuthResult) " +
+                        "window.onNativeGoogleAuthResult(${JSONObject.quote(payload)});"
+                )
+                showActionError("Signed in! Welcome back.")
+                switchTab(R.id.nav_dashboard)
+            }
         }
     }
 
@@ -441,6 +462,7 @@ class MainActivity : AppCompatActivity() {
             intent.removeExtra("open_notices_drawer")
             binding.root.post { showOfficialBsebNoticesDrawer() }
         }
+        tryCompleteEmailLinkIntent(intent)
 
         lifecycleScope.launch {
             try {
@@ -1484,6 +1506,15 @@ class MainActivity : AppCompatActivity() {
         @JavascriptInterface
         fun requestEmailPasswordSignUp(email: String?, password: String?) =
             bridgeRequestEmailPasswordSignUp(email, password)
+
+        @JavascriptInterface
+        fun requestPhoneSendCode(phone: String?) = bridgeRequestPhoneSendCode(phone)
+
+        @JavascriptInterface
+        fun requestPhoneVerifyCode(code: String?) = bridgeRequestPhoneVerifyCode(code)
+
+        @JavascriptInterface
+        fun requestEmailLinkSignIn(email: String?) = bridgeRequestEmailLinkSignIn(email)
     }
 
 

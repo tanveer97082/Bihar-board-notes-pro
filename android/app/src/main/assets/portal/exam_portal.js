@@ -3046,6 +3046,9 @@
   let portalAuthBusy = false;
   let portalAuthError = '';
   let portalAuthEmailVal = '';
+  let portalPhoneStage = 'enter';
+  let portalPhoneNumberVal = '';
+  let portalAuthNotice = '';
   function refreshPortalGoogleAuthSync() {
     try {
       if (window.AndroidBridge && typeof window.AndroidBridge.getGoogleAuthStateJson === 'function') {
@@ -3060,8 +3063,17 @@
     if (portalGoogleAuth && portalGoogleAuth.signedIn) {
       portalAuthModalOpen = false;
       portalAuthError = '';
+      portalAuthNotice = '';
+      portalPhoneStage = 'enter';
+    } else if (portalGoogleAuth && portalGoogleAuth.phoneStep === 'code_sent') {
+      portalPhoneStage = 'code';
+      portalAuthError = '';
+      portalAuthNotice = t('OTP bhej diya hai — SMS me code dalen.', 'OTP भेज दिया है — SMS वाला कोड डालें।');
+    } else if (portalGoogleAuth && portalGoogleAuth.emailLinkSent) {
+      portalAuthNotice = t('Sign-in link bhej diya hai — apna Gmail kholo, link par tap karke AbhyasOS chuno.', 'Sign-in link भेज दिया है — Gmail खोलो, link पर tap करके AbhyasOS चुनो।');
     } else if (portalGoogleAuth && portalGoogleAuth.error) {
       portalAuthError = String(portalGoogleAuth.error);
+      portalAuthNotice = '';
     }
     if (MODE === 'dashboard') renderDashboard();
   };
@@ -3332,6 +3344,18 @@
         ${portalAuthError ? `<div style="margin-top:12px;padding:9px 11px;border-radius:10px;background:rgba(220,38,38,0.10);border:1px solid rgba(220,38,38,0.35);color:#dc2626;font-size:12px;font-weight:700;">${esc(portalAuthError)}</div>` : ''}
         <button type="button" class="btn btn-primary" id="btnPortalAuthSubmit" style="width:100%;margin-top:14px;" ${busy ? 'disabled' : ''}>${busy ? t('Please wait…', 'रुकें…') : isSignup ? t('Create Account', 'खाता बनाएं') : t('Sign In with Email', 'ईमेल से साइन इन करें')}</button>
         <button type="button" class="btn btn-sm" id="btnPortalAuthToggleMode" style="width:100%;margin-top:8px;">${isSignup ? t('Already have an account? Sign in', 'खाता है? साइन इन करें') : t('New here? Create account', 'नए हैं? खाता बनाएं')}</button>
+        ${portalAuthNotice ? `<div style="margin-top:12px;padding:9px 11px;border-radius:10px;background:rgba(22,163,74,0.12);border:1px solid rgba(22,163,74,0.40);color:#16a34a;font-size:12px;font-weight:700;">${esc(portalAuthNotice)}</div>` : ''}
+        <div style="text-align:center;font-size:11px;color:var(--muted);margin:14px 0 10px;">— ${t('or mobile OTP', 'या मोबाइल OTP')} —</div>
+        <label style="${labelStyle}">${t('Mobile number', 'मोबाइल नंबर')}</label>
+        <input type="tel" id="portalAuthPhone" value="${esc(portalPhoneNumberVal || '')}" placeholder="+91 98765 43210" autocomplete="tel" style="${inputStyle}" />
+        ${portalPhoneStage === 'code' ? `
+        <input type="text" inputmode="numeric" id="portalAuthPhoneCode" placeholder="${t('Enter OTP', 'OTP डालें')}" style="${inputStyle}margin-top:10px;" />
+        <button type="button" class="btn btn-primary" id="btnPortalPhoneVerify" style="width:100%;margin-top:10px;" ${busy ? 'disabled' : ''}>${t('Verify OTP', 'OTP जांचें')}</button>
+        <button type="button" class="btn btn-sm" id="btnPortalPhoneResend" style="width:100%;margin-top:8px;">${t('Resend OTP on Mobile', 'मोबाइल पर OTP दोबारा भेजें')}</button>
+        ` : `
+        <button type="button" class="btn btn-primary" id="btnPortalPhoneSend" style="width:100%;margin-top:10px;" ${busy ? 'disabled' : ''}>📱 ${t('Send OTP on Mobile', 'मोबाइल पर OTP भेजें')}</button>
+        `}
+        <button type="button" class="btn btn-sm" id="btnPortalEmailLink" style="width:100%;margin-top:8px;">📧 ${t('Email me a sign-in link', 'मुझे sign-in link ईमेल करें')}</button>
         <div style="margin-top:10px;font-size:11px;color:var(--muted);text-align:center;">${t('Email login needs Email/Password provider enabled in Firebase Authentication.', 'ईमेल लॉगिन के लिए Firebase Authentication में Email/Password provider चालू होना चाहिए।')}</div>
       `;
     }
@@ -3734,6 +3758,42 @@
       if (portalAuthMode === 'signup' && bridge.requestEmailPasswordSignUp) bridge.requestEmailPasswordSignUp(emailVal, pwVal);
       else if (bridge.requestEmailPasswordSignIn) bridge.requestEmailPasswordSignIn(emailVal, pwVal);
       else { portalAuthBusy = false; portalAuthError = t('Email sign-in is available inside the Android app.', 'ईमेल साइन इन Android ऐप के अंदर उपलब्ध है।'); if (MODE === 'dashboard') renderDashboard(); }
+    };
+    const portalPhoneSendHandler = function () {
+      const phEl = document.getElementById('portalAuthPhone');
+      const phoneVal = phEl ? String(phEl.value || '').trim() : '';
+      portalPhoneNumberVal = phoneVal;
+      const digits = phoneVal.replace(/[^0-9+]/g, '');
+      if (digits.length < 10) { portalAuthError = t('Sahi mobile number dalen — jaise +91 98765 43210.', 'सही मोबाइल नंबर डालें — जैसे +91 98765 43210।'); portalAuthNotice = ''; if (MODE === 'dashboard') renderDashboard(); return; }
+      portalAuthBusy = true; portalAuthError = ''; portalAuthNotice = '';
+      if (MODE === 'dashboard') renderDashboard();
+      if (window.AndroidBridge && window.AndroidBridge.requestPhoneSendCode) window.AndroidBridge.requestPhoneSendCode(phoneVal);
+      else { portalAuthBusy = false; portalAuthError = t('Mobile OTP is available inside the Android app.', 'मोबाइल OTP Android ऐप के अंदर उपलब्ध है।'); if (MODE === 'dashboard') renderDashboard(); }
+    };
+    const btnPortalPhoneSend = document.getElementById('btnPortalPhoneSend');
+    if (btnPortalPhoneSend) btnPortalPhoneSend.onclick = portalPhoneSendHandler;
+    const btnPortalPhoneResend = document.getElementById('btnPortalPhoneResend');
+    if (btnPortalPhoneResend) btnPortalPhoneResend.onclick = portalPhoneSendHandler;
+    const btnPortalPhoneVerify = document.getElementById('btnPortalPhoneVerify');
+    if (btnPortalPhoneVerify) btnPortalPhoneVerify.onclick = function () {
+      const codeEl = document.getElementById('portalAuthPhoneCode');
+      const codeVal = codeEl ? String(codeEl.value || '').trim() : '';
+      if (codeVal.length < 4) { portalAuthError = t('Sahi OTP dalen.', 'सही OTP डालें।'); portalAuthNotice = ''; if (MODE === 'dashboard') renderDashboard(); return; }
+      portalAuthBusy = true; portalAuthError = ''; portalAuthNotice = '';
+      if (MODE === 'dashboard') renderDashboard();
+      if (window.AndroidBridge && window.AndroidBridge.requestPhoneVerifyCode) window.AndroidBridge.requestPhoneVerifyCode(codeVal);
+      else { portalAuthBusy = false; portalAuthError = t('Mobile OTP is available inside the Android app.', 'मोबाइल OTP Android ऐप के अंदर उपलब्ध है।'); if (MODE === 'dashboard') renderDashboard(); }
+    };
+    const btnPortalEmailLink = document.getElementById('btnPortalEmailLink');
+    if (btnPortalEmailLink) btnPortalEmailLink.onclick = function () {
+      const emEl = document.getElementById('portalAuthEmail');
+      const emailVal = emEl ? String(emEl.value || '').trim() : '';
+      portalAuthEmailVal = emailVal;
+      if (!emailVal || emailVal.indexOf('@') < 0 || emailVal.indexOf('.') < 0) { portalAuthError = t('Please enter a valid email address.', 'कृपया सही ईमेल डालें।'); portalAuthNotice = ''; if (MODE === 'dashboard') renderDashboard(); return; }
+      portalAuthBusy = true; portalAuthError = ''; portalAuthNotice = '';
+      if (MODE === 'dashboard') renderDashboard();
+      if (window.AndroidBridge && window.AndroidBridge.requestEmailLinkSignIn) window.AndroidBridge.requestEmailLinkSignIn(emailVal);
+      else { portalAuthBusy = false; portalAuthError = t('Email link is available inside the Android app.', 'ईमेल लिंक Android ऐप के अंदर उपलब्ध है।'); if (MODE === 'dashboard') renderDashboard(); }
     };
     const openPortalLiveSylModal = function () {
       portalLiveSyllabusModalOpen = true;
