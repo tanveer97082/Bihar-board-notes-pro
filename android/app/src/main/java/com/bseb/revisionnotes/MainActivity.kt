@@ -432,6 +432,13 @@ class MainActivity : AppCompatActivity() {
                 loadDashboardPortal()
                 refreshUpdateReadyBanner()
                 runUnifiedStartupUpdateCheck()
+                lifecycleScope.launch(Dispatchers.IO) {
+                    SupabaseSyncManager.flushPendingQueue(this@MainActivity)
+                    val stateJson = SupabaseSyncManager.fetchLiveCommunityState(this@MainActivity).toString()
+                    broadcastJsEvent(
+                        "if (window.onNativeCommunityStateResult) window.onNativeCommunityStateResult('startup', ${JSONObject.quote(stateJson)});"
+                    )
+                }
                 if (intent?.action == ACTION_TRIGGER_TUTOR_OCR) {
                     showOcrSourcePicker(callbackId = "floating_tutor")
                 }
@@ -2669,6 +2676,10 @@ class MainActivity : AppCompatActivity() {
             put("enabledSubjects", org.json.JSONArray(AppPreferences.getEnabledSubjectsJson(this@MainActivity)))
             put("floatingAiBubbleEnabled", AppPreferences.isFloatingAiBubbleEnabled(this@MainActivity))
             put("ttsSpeechRate", AppPreferences.getTtsSpeechRate(this@MainActivity).toDouble())
+            put("deviceUuid", AppPreferences.getOrCreateDeviceUuid(this@MainActivity))
+            put("studentName", AppPreferences.getStudentName(this@MainActivity))
+            put("studentDistrict", AppPreferences.getStudentDistrict(this@MainActivity))
+            put("supabaseConfigured", SupabaseSyncManager.isConfigured(this@MainActivity))
         }
         return payload.toString()
     }
@@ -6008,6 +6019,8 @@ class MainActivity : AppCompatActivity() {
                 val obj = JSONObject(payloadJson ?: "{}")
                 val name = obj.optString("studentName", "").trim().take(36)
                 if (name.isNotBlank()) AppPreferences.setStudentName(this@MainActivity, name)
+                val district = obj.optString("studentDistrict", "").trim().take(48)
+                if (district.isNotBlank()) AppPreferences.setStudentDistrict(this@MainActivity, district)
                 val avatar = obj.optString("studentAvatar", "").trim().take(24)
                 if (avatar.isNotBlank()) AppPreferences.setStudentAvatar(this@MainActivity, avatar)
                 val med = obj.optString("studyMedium", "hi")
@@ -6068,10 +6081,76 @@ class MainActivity : AppCompatActivity() {
                     put("floatingAiBubbleEnabled", AppPreferences.isFloatingAiBubbleEnabled(this@MainActivity))
                     put("urduOcrModelReady", UrduOcrHelper.isUrduModelReady(this@MainActivity))
                     put("studentName", AppPreferences.getStudentName(this@MainActivity))
+                    put("studentDistrict", AppPreferences.getStudentDistrict(this@MainActivity))
+                    put("deviceUuid", AppPreferences.getOrCreateDeviceUuid(this@MainActivity))
                     put("isAndroidApp", true)
                 }.toString()
             } catch (_: Exception) {
                 "{}"
+            }
+        }
+
+        @JavascriptInterface
+        fun getStudentIdentityJson(): String = SupabaseSyncManager.getStudentIdentityJson(this@MainActivity)
+
+        @JavascriptInterface
+        fun setStudentIdentity(name: String?, district: String?) {
+            val cleanName = name.orEmpty().trim().take(36)
+            if (cleanName.isNotBlank()) {
+                AppPreferences.setStudentName(this@MainActivity, cleanName)
+            }
+            val cleanDist = district.orEmpty().trim().take(48)
+            if (cleanDist.isNotBlank()) {
+                AppPreferences.setStudentDistrict(this@MainActivity, cleanDist)
+            }
+            runOnUiThread {
+                if (!isFinishing && !isDestroyed) {
+                    applyMediumLocalizationToChrome()
+                    pushNativeStateToWebViews()
+                }
+            }
+        }
+
+        @JavascriptInterface
+        fun submitLeaderboardResult(resultJson: String?) {
+            val raw = resultJson.orEmpty().trim()
+            if (raw.isBlank() || raw.length > 50_000) return
+            lifecycleScope.launch(Dispatchers.IO) {
+                val res = SupabaseSyncManager.submitOrQueueTestResult(this@MainActivity, raw).toString()
+                broadcastJsEvent(
+                    "if (window.onNativeLeaderboardSynced) window.onNativeLeaderboardSynced(${JSONObject.quote(res)});"
+                )
+            }
+        }
+
+        @JavascriptInterface
+        fun fetchLeaderboard(callbackId: String?, scope: String?, district: String?, eventId: String?) {
+            val safeCb = callbackId.orEmpty().trim().take(64).ifBlank { "lb_main" }
+            val safeScope = scope.orEmpty().trim().lowercase(Locale.US).ifBlank { "all" }
+            val safeDist = district.orEmpty().trim().take(48)
+            val safeEvent = eventId.orEmpty().trim().take(64)
+            lifecycleScope.launch(Dispatchers.IO) {
+                val res = SupabaseSyncManager.fetchLeaderboard(
+                    context = this@MainActivity,
+                    scope = safeScope,
+                    districtFilter = safeDist,
+                    eventId = safeEvent
+                ).toString()
+                broadcastJsEvent(
+                    "if (window.onNativeLeaderboardResult) window.onNativeLeaderboardResult(${JSONObject.quote(safeCb)}, ${JSONObject.quote(res)});"
+                )
+            }
+        }
+
+        @JavascriptInterface
+        fun fetchLiveCommunityState(callbackId: String?) {
+            val safeCb = callbackId.orEmpty().trim().take(64).ifBlank { "community_main" }
+            lifecycleScope.launch(Dispatchers.IO) {
+                SupabaseSyncManager.flushPendingQueue(this@MainActivity)
+                val res = SupabaseSyncManager.fetchLiveCommunityState(this@MainActivity).toString()
+                broadcastJsEvent(
+                    "if (window.onNativeCommunityStateResult) window.onNativeCommunityStateResult(${JSONObject.quote(safeCb)}, ${JSONObject.quote(res)});"
+                )
             }
         }
     }

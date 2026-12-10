@@ -3710,6 +3710,17 @@
     html[data-theme="dark"] .precheck-tile-state.pending, html[data-theme="amoled"] .precheck-tile-state.pending, html[data-theme="navy"] .precheck-tile-state.pending, html[data-theme="forest"] .precheck-tile-state.pending, html[data-theme="high-contrast"] .precheck-tile-state.pending { color: #fbbf24; }
     html[data-theme="dark"] .integrity-badge.danger, html[data-theme="amoled"] .integrity-badge.danger, html[data-theme="navy"] .integrity-badge.danger, html[data-theme="forest"] .integrity-badge.danger, html[data-theme="high-contrast"] .integrity-badge.danger,
     html[data-theme="dark"] .th-score-chip.low, html[data-theme="amoled"] .th-score-chip.low, html[data-theme="navy"] .th-score-chip.low, html[data-theme="forest"] .th-score-chip.low, html[data-theme="high-contrast"] .th-score-chip.low { color: #f87171; }
+    @keyframes liveMegaPulse { 0%, 100% { opacity:1; transform:scale(1); } 50% { opacity:0.72; transform:scale(0.98); } }
+    .community-broadcast-banner { display:flex; align-items:flex-start; gap:10px; padding:10px 12px; border-radius:12px; border:1.5px solid #d97706; background:rgba(245,158,11,0.12); color:var(--ink); margin-bottom:10px; }
+    .live-mega-banner { padding:12px 13px; border-radius:14px; border:1.5px solid #dc2626; background:linear-gradient(135deg, rgba(220,38,38,0.12), rgba(245,158,11,0.08)); margin-bottom:10px; }
+    .live-mega-head { display:flex; justify-content:space-between; align-items:center; gap:8px; margin-bottom:4px; }
+    .live-mega-pulse { font-size:11px; font-weight:900; color:#dc2626; animation:liveMegaPulse 1.5s ease-in-out infinite; }
+    .community-rank-strip { display:flex; align-items:center; justify-content:space-between; gap:10px; padding:10px 12px; border-radius:12px; border:1px solid var(--border); background:var(--card); margin-bottom:10px; }
+    .modular-tests-strip { padding:10px 12px; border-radius:12px; border:1px solid var(--border); background:var(--card); margin-bottom:10px; }
+    .modular-test-card { display:flex; align-items:center; justify-content:space-between; gap:8px; padding:8px 10px; border-radius:10px; border:1px solid var(--border); background:var(--bg); margin-top:6px; }
+    .lb-row { display:flex; align-items:center; gap:10px; padding:8px 10px; border-radius:10px; border:1px solid var(--border); background:var(--bg); margin-bottom:6px; }
+    .lb-row.me { border-color:var(--brand); background:var(--brand-soft); }
+    .lb-pinned-me { margin-top:10px; padding:10px 12px; border-radius:10px; background:var(--brand); color:#fff; font-size:12px; }
   </style>
 </head>
 <body>
@@ -6727,6 +6738,235 @@
           }
         } catch (_e) {}
       }
+      const BIHAR_DISTRICTS_PORTAL = [
+        'Patna', 'Gaya', 'Muzaffarpur', 'Bhagalpur', 'Darbhanga', 'Purnia', 'Begusarai',
+        'Saran (Chhapra)', 'Nalanda', 'Rohtas', 'Vaishali', 'Samastipur', 'Katihar',
+        'East Champaran', 'West Champaran', 'Siwan', 'Gopalganj', 'Madhubani', 'Saharsa',
+        'Munger', 'Bhojpur (Ara)', 'Buxar', 'Aurangabad', 'Nawada', 'Jamui', 'Jehanabad',
+        'Kaimur (Bhabua)', 'Kishanganj', 'Araria', 'Supaul', 'Madhepura', 'Sitamarhi',
+        'Sheohar', 'Lakhisarai', 'Sheikhpura', 'Banka', 'Khagaria', 'Arwal'
+      ];
+      let portalCommunityState = { activeLiveEvent: null, modularTests: [], broadcastNotice: null, supabaseConfigured: false };
+      let portalLeaderboardOpen = false;
+      let portalLeaderboardScope = 'all';
+      let portalLeaderboardDistrict = 'all';
+      let portalLeaderboardEventId = '';
+      let portalLeaderboardLoading = false;
+      let portalLeaderboardData = { source: 'offline_cache', pendingQueueCount: 0, entries: [], myRank: -1, myEntry: null, myName: 'Student', myDistrict: 'Patna' };
+      let portalActiveLiveEventId = '';
+
+      window.onNativeCommunityStateResult = function (_cbId, payloadJson) {
+        try {
+          portalCommunityState = JSON.parse(String(payloadJson || '{}')) || portalCommunityState;
+          if (MODE === 'dashboard') renderDashboard();
+        } catch (_e) {}
+      };
+      window.onNativeLeaderboardResult = function (_cbId, payloadJson) {
+        try {
+          portalLeaderboardData = JSON.parse(String(payloadJson || '{}')) || portalLeaderboardData;
+          portalLeaderboardLoading = false;
+          if (portalLeaderboardOpen) {
+            if (MODE === 'dashboard') renderDashboard();
+            else if (activeTest && activeTest.submitted) renderLiveCbt();
+          }
+        } catch (_e) {
+          portalLeaderboardLoading = false;
+        }
+      };
+
+      function requestPortalCommunitySync() {
+        try {
+          if (window.AndroidBridge && typeof window.AndroidBridge.fetchLiveCommunityState === 'function') {
+            window.AndroidBridge.fetchLiveCommunityState('portal_sync');
+          }
+        } catch (_e) {}
+      }
+
+      function requestPortalLeaderboard() {
+        portalLeaderboardLoading = true;
+        try {
+          if (window.AndroidBridge && typeof window.AndroidBridge.fetchLeaderboard === 'function') {
+            window.AndroidBridge.fetchLeaderboard('portal_lb', portalLeaderboardScope, portalLeaderboardDistrict === 'all' ? '' : portalLeaderboardDistrict, portalLeaderboardEventId);
+          } else {
+            portalLeaderboardLoading = false;
+          }
+        } catch (_e) {
+          portalLeaderboardLoading = false;
+        }
+      }
+
+      function openPortalLeaderboard(scope, eventId) {
+        if (scope) portalLeaderboardScope = scope;
+        portalLeaderboardEventId = eventId || '';
+        portalLeaderboardOpen = true;
+        requestPortalLeaderboard();
+        if (MODE === 'dashboard') renderDashboard();
+        else if (activeTest && activeTest.submitted) renderLiveCbt();
+      }
+
+      function renderPortalCommunityBannersHtml() {
+        const bc = portalCommunityState.broadcastNotice;
+        const ev = portalCommunityState.activeLiveEvent;
+        const mods = Array.isArray(portalCommunityState.modularTests) ? portalCommunityState.modularTests : [];
+        let idInfo = { studentName: 'Student', district: 'Patna' };
+        try {
+          if (window.AndroidBridge && window.AndroidBridge.getStudentIdentityJson) {
+            idInfo = JSON.parse(window.AndroidBridge.getStudentIdentityJson());
+          }
+        } catch (_e) {}
+        let out = '';
+        if (bc && bc.is_active && (bc.title || bc.message)) {
+          out += `<section class="community-broadcast-banner"><div style="font-size:18px;">📢</div><div style="flex:1;min-width:0;"><div style="font-weight:900;font-size:12.6px;">${esc(bc.title || 'Notice')}</div>${bc.message ? `<div style="font-size:11.4px;color:var(--muted);margin-top:2px;">${esc(bc.message)}</div>` : ''}</div></section>`;
+        }
+        if (ev && ev.is_active) {
+          out += `
+            <section class="live-mega-banner">
+              <div class="live-mega-head">
+                <span class="live-mega-pulse">🔴 ${t('LIVE MEGA TEST NOW', 'अभी लाइव मेगा टेस्ट चालू')}</span>
+                <span style="font-size:11px;font-weight:800;">⏱ ${Number(ev.duration_minutes || 60)} min</span>
+              </div>
+              <div style="font-size:14px;font-weight:900;">${esc(ev.title || 'BSEB Live Mega Test')}</div>
+              <div style="font-size:11.2px;color:var(--muted);margin-top:2px;">${esc(String(ev.subject_id || 'biology').toUpperCase())} · ${t('Simultaneous All-Bihar Rank', 'अखिल बिहार लाइव रैंक')}</div>
+              <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:8px;">
+                <button type="button" class="btn btn-primary btn-sm" id="btnPortalJoinLiveMega">🚀 ${t('Join Live Mega Test', 'लाइव मेगा टेस्ट शुरू करें')}</button>
+                <button type="button" class="btn btn-sm" id="btnPortalLiveMegaRank">🏆 ${t('Live Rank List', 'लाइव रैंक देखें')}</button>
+              </div>
+            </section>
+          `;
+        }
+        out += `
+          <section class="community-rank-strip">
+            <div style="min-width:0;flex:1;">
+              <div style="font-weight:900;font-size:13px;">🏆 ${t('All-Bihar Zero-Login Leaderboard', 'अखिल बिहार रैंक व लीडरबोर्ड')}</div>
+              <div style="font-size:11px;color:var(--muted);">${esc(idInfo.studentName || 'Student')} · ${esc(idInfo.district || 'Patna')} · ${t('District & Weekly Ranks', 'जिला व साप्ताहिक रैंक')}</div>
+            </div>
+            <button type="button" class="btn btn-primary btn-sm" id="btnPortalOpenLeaderboard">🏆 ${t('Rank', 'रैंक')}</button>
+          </section>
+        `;
+        if (mods.length > 0) {
+          out += `<section class="modular-tests-strip"><div style="font-weight:900;font-size:12.4px;">📅 ${t('Scheduled Modular Tests', 'निर्धारित मॉड्यूलर टेस्ट')} (${mods.length})</div>${mods.slice(0, 4).map(m => `<div class="modular-test-card"><div style="min-width:0;flex:1;"><div style="font-weight:800;font-size:12.4px;">${esc(m.title)}</div><div style="font-size:10.8px;color:var(--muted);">${esc(String(m.subject_id || '').toUpperCase())} · ${m.question_count || 35} Qs · ${m.duration_minutes || 45} min</div></div><button type="button" class="btn btn-sm btn-primary" data-p-launch-mod="${esc(m.id)}">▶ ${t('Start', 'शुरू')}</button></div>`).join('')}</section>`;
+        }
+        return out;
+      }
+
+      function renderPortalLeaderboardModalHtml() {
+        if (!portalLeaderboardOpen) return '';
+        const data = portalLeaderboardData || {};
+        const entries = Array.isArray(data.entries) ? data.entries : [];
+        const myEntry = data.myEntry;
+        const sc = portalLeaderboardScope;
+        return `
+          <div class="onboarding-backdrop" id="portalLbBackdrop">
+            <div class="onboarding-modal" style="max-width:540px;max-height:86vh;display:flex;flex-direction:column;">
+              <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:8px;">
+                <div style="font-size:15.5px;font-weight:900;">🏆 ${t('Bihar Topper Leaderboard', 'बिहार टॉपर लीडरबोर्ड')}</div>
+                <button type="button" class="btn btn-sm" id="btnClosePortalLb">✕</button>
+              </div>
+              <div style="display:flex;justify-content:space-between;flex-wrap:wrap;gap:6px;margin-bottom:8px;">
+                <div style="display:flex;gap:5px;">
+                  <button type="button" class="btn btn-sm ${sc === 'all' ? 'btn-primary' : ''}" data-p-lb-scope="all">${t('All-Bihar', 'संपूर्ण बिहार')}</button>
+                  <button type="button" class="btn btn-sm ${sc === 'weekly' ? 'btn-primary' : ''}" data-p-lb-scope="weekly">${t('Weekly', 'साप्ताहिक')}</button>
+                  <button type="button" class="btn btn-sm ${sc === 'mega' ? 'btn-primary' : ''}" data-p-lb-scope="mega">${t('Mega Test', 'मेगा टेस्ट')}</button>
+                </div>
+                <div style="display:flex;gap:5px;align-items:center;">
+                  <select id="selectPortalLbDistrict" style="min-height:30px;padding:3px 6px;border-radius:8px;border:1px solid var(--border);background:var(--bg);color:var(--ink);font:inherit;font-size:11.5px;font-weight:700;">
+                    <option value="all" ${portalLeaderboardDistrict === 'all' ? 'selected' : ''}>${t('All 38 Districts', 'सभी 38 जिले')}</option>
+                    ${BIHAR_DISTRICTS_PORTAL.map(d => `<option value="${esc(d)}" ${portalLeaderboardDistrict === d ? 'selected' : ''}>${esc(d)}</option>`).join('')}
+                  </select>
+                  <button type="button" class="btn btn-sm" id="btnRefreshPortalLb">🔄</button>
+                </div>
+              </div>
+              <div style="display:flex;justify-content:space-between;font-size:11px;color:var(--muted);margin-bottom:6px;">
+                <span>${data.source === 'supabase_live' ? '🟢 Live Supabase' : '🟡 Offline / Local Cache'}</span>
+                ${data.pendingQueueCount > 0 ? `<span>⏳ ${data.pendingQueueCount} queued</span>` : ''}
+              </div>
+              <div style="flex:1;overflow-y:auto;min-height:160px;max-height:44vh;">
+                ${portalLeaderboardLoading
+                  ? `<div style="padding:20px;text-align:center;color:var(--muted);">⏳ ${t('Loading rankings...', 'रैंक लोड हो रही है...')}</div>`
+                  : entries.length === 0
+                    ? `<div style="padding:20px;text-align:center;color:var(--muted);font-size:12px;">${t('No scores recorded yet. Complete any test to claim Rank #1!', 'अभी कोई स्कोर दर्ज नहीं है। पहला रैंक पाने के लिए टेस्ट पूरा करें!')}</div>`
+                    : entries.map(row => {
+                        const medal = row.rank === 1 ? '🥇' : row.rank === 2 ? '🥈' : row.rank === 3 ? '🥉' : `#${row.rank}`;
+                        return `<div class="lb-row ${row.isMe ? 'me' : ''}"><div style="width:32px;text-align:center;font-weight:900;">${medal}</div><div style="flex:1;min-width:0;"><div style="font-weight:800;font-size:12.4px;">${esc(row.student_name)} ${row.isMe ? `<span style="font-size:9.5px;padding:1px 5px;border-radius:4px;background:var(--brand);color:#fff;">YOU</span>` : ''}</div><div style="font-size:10.6px;color:var(--muted);">${esc(row.district)} · ${esc(String(row.subject_id || '').toUpperCase())}</div></div><div style="text-align:right;"><div style="font-weight:900;font-size:12.5px;">${formatHalfMarkPortal(row.score)}/${Math.round(row.max_marks || 70)}</div><div style="font-size:10.5px;color:var(--ok);font-weight:700;">${row.accuracy_pct || 0}% acc</div></div></div>`;
+                      }).join('')}
+              </div>
+              <div class="lb-pinned-me">
+                <div style="font-size:10.5px;font-weight:800;opacity:0.85;">${t('YOUR PINNED RANK', 'आपकी पिन की गई रैंक')}</div>
+                <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;margin-top:2px;">
+                  <div><strong>${data.myRank > 0 ? `#${data.myRank}` : 'Unranked'}</strong> · ${esc(data.myName || 'Student')} (${esc(data.myDistrict || 'Patna')})</div>
+                  <div style="font-weight:900;">${myEntry ? `${formatHalfMarkPortal(myEntry.score)}/${Math.round(myEntry.max_marks || 70)} · ${myEntry.accuracy_pct || 0}%` : t('Attempt a test', 'टेस्ट दें')}</div>
+                </div>
+              </div>
+            </div>
+          </div>
+        `;
+      }
+
+      function bindPortalCommunityEvents() {
+        const openLb = document.getElementById('btnPortalOpenLeaderboard');
+        if (openLb) openLb.onclick = function () { openPortalLeaderboard('all', ''); };
+        const postLb = document.getElementById('btnPostSubmitOpenLeaderboard');
+        if (postLb) postLb.onclick = function () { openPortalLeaderboard(portalActiveLiveEventId ? 'mega' : 'all', portalActiveLiveEventId || ''); };
+        const closeLb = document.getElementById('btnClosePortalLb');
+        if (closeLb) closeLb.onclick = function () { portalLeaderboardOpen = false; if (MODE === 'dashboard') renderDashboard(); else if (activeTest && activeTest.submitted) renderLiveCbt(); };
+        const lbBg = document.getElementById('portalLbBackdrop');
+        if (lbBg) lbBg.onclick = function (e) { if (e.target === lbBg) { portalLeaderboardOpen = false; if (MODE === 'dashboard') renderDashboard(); else if (activeTest && activeTest.submitted) renderLiveCbt(); } };
+        const refLb = document.getElementById('btnRefreshPortalLb');
+        if (refLb) refLb.onclick = function () { requestPortalLeaderboard(); if (MODE === 'dashboard') renderDashboard(); else if (activeTest && activeTest.submitted) renderLiveCbt(); };
+        document.querySelectorAll('[data-p-lb-scope]').forEach(b => {
+          b.onclick = function () {
+            portalLeaderboardScope = this.getAttribute('data-p-lb-scope') || 'all';
+            requestPortalLeaderboard();
+            if (MODE === 'dashboard') renderDashboard(); else if (activeTest && activeTest.submitted) renderLiveCbt();
+          };
+        });
+        const distSel = document.getElementById('selectPortalLbDistrict');
+        if (distSel) distSel.onchange = function () {
+          portalLeaderboardDistrict = this.value || 'all';
+          requestPortalLeaderboard();
+          if (MODE === 'dashboard') renderDashboard(); else if (activeTest && activeTest.submitted) renderLiveCbt();
+        };
+        const joinMega = document.getElementById('btnPortalJoinLiveMega');
+        if (joinMega) joinMega.onclick = function () {
+          const ev = portalCommunityState.activeLiveEvent;
+          if (!ev) return;
+          portalActiveLiveEventId = ev.id || 'mega';
+          const payload = JSON.stringify({
+            subjectId: ev.subject_id || 'biology',
+            chapters: String(ev.chapters_csv || '').split(',').map(x => Number(x.trim())).filter(n => n > 0),
+            durationMinutes: Number(ev.duration_minutes || 60),
+            title: ev.title || 'Live Mega Test',
+            pattern: ev.pattern || '70m'
+          });
+          if (window.AndroidBridge && window.AndroidBridge.launchTestFromDashboard) {
+            window.AndroidBridge.launchTestFromDashboard(payload);
+          }
+        };
+        const liveRank = document.getElementById('btnPortalLiveMegaRank');
+        if (liveRank) liveRank.onclick = function () {
+          const ev = portalCommunityState.activeLiveEvent;
+          openPortalLeaderboard('mega', ev ? ev.id : '');
+        };
+        document.querySelectorAll('[data-p-launch-mod]').forEach(b => {
+          b.onclick = function () {
+            const id = this.getAttribute('data-p-launch-mod');
+            const mod = (portalCommunityState.modularTests || []).find(m => m.id === id);
+            if (!mod) return;
+            portalActiveLiveEventId = '';
+            const payload = JSON.stringify({
+              subjectId: mod.subject_id || 'biology',
+              chapters: String(mod.chapters_csv || '').split(',').map(x => Number(x.trim())).filter(n => n > 0),
+              durationMinutes: Number(mod.duration_minutes || 45),
+              title: mod.title || 'Modular Test',
+              questionCount: Number(mod.question_count || 35)
+            });
+            if (window.AndroidBridge && window.AndroidBridge.launchTestFromDashboard) {
+              window.AndroidBridge.launchTestFromDashboard(payload);
+            }
+          };
+        });
+      }
+
       const portalOnboardingDraft = {
         studentName: (function () {
           try {
@@ -6735,6 +6975,14 @@
             }
           } catch (_e) {}
           return 'Tanveer';
+        })(),
+        studentDistrict: (function () {
+          try {
+            if (window.AndroidBridge && window.AndroidBridge.getStudentIdentityJson) {
+              return JSON.parse(window.AndroidBridge.getStudentIdentityJson()).district || 'Patna';
+            }
+          } catch (_e) {}
+          return 'Patna';
         })(),
         studentAvatar: portalStudentAvatar,
         studyMedium: studyMedium === 'en' ? 'en' : 'hi',
@@ -11090,6 +11338,7 @@
         }
 
         let html = '<div class="dash-ambient-canvas">';
+        html += renderPortalCommunityBannersHtml();
 
         // 1. Live Subject-Wise BSEB Class 12 Board Exam 2027 Countdown Card
         html += `
@@ -11408,6 +11657,7 @@
         html += renderBottomSheetHtml();
         html += renderPortalStreakModalHtml();
         html += renderPortalTargetModalHtml(subs, completedChaptersMap, stepsDone, chDoneToday, cardsDoneToday, step1Done, step2Done, step3Done);
+        html += renderPortalLeaderboardModalHtml();
         html += renderPortalOnboardingWizardHtml();
         document.getElementById('app').innerHTML = html;
         bindDashboardEvents();
@@ -11487,6 +11737,10 @@
             <div class="onboarding-title">👋 ${obT('Welcome! Profile & Avatar', 'स्वागत है! नाम और अवतार')}</div>
             <div class="onboarding-sub">${obT('Pick an avatar and your name for the personalized study dashboard.', 'अपने पर्सनलाइज़्ड डैशबोर्ड के लिए नाम और अवतार चुनें।')}</div>
             <input type="text" id="inputPortalObName" maxlength="36" value="${esc(d.studentName)}" placeholder="Tanveer" style="width:100%;min-height:42px;padding:9px 11px;border-radius:11px;border:1.5px solid var(--brand);background:var(--bg);color:var(--ink);font:inherit;font-size:15px;font-weight:700;" />
+            <div style="font-size:11px;font-weight:800;color:var(--muted);margin-top:8px;">${obT('Bihar District (Optional · For Rank List)', 'बिहार जिला (वैकल्पिक · रैंक सूची के लिए)')}</div>
+            <select id="selectPortalObDistrict" style="width:100%;min-height:40px;padding:7px 10px;border-radius:10px;border:1px solid var(--border);background:var(--bg);color:var(--ink);font:inherit;font-size:13.5px;font-weight:700;margin-top:4px;">
+              ${BIHAR_DISTRICTS_PORTAL.map(dist => `<option value="${esc(dist)}" ${d.studentDistrict === dist ? 'selected' : ''}>${esc(dist)}</option>`).join('')}
+            </select>
             <div style="font-size:11px;font-weight:800;color:var(--muted);margin-top:10px;">${obT('Choose Study Avatar', 'अध्ययन अवतार चुनें')}</div>
             <div class="avatar-picker-grid">
               ${PORTAL_AVATARS.map(av => `
@@ -11965,6 +12219,9 @@
         });
         const obNameEl = document.getElementById('inputPortalObName');
         if (obNameEl) obNameEl.oninput = function () { portalOnboardingDraft.studentName = this.value.slice(0, 36); };
+        const obDistEl = document.getElementById('selectPortalObDistrict');
+        if (obDistEl) obDistEl.onchange = function () { portalOnboardingDraft.studentDistrict = this.value || 'Patna'; };
+        bindPortalCommunityEvents();
         document.querySelectorAll('[data-p-ob-avatar]').forEach(b => {
           b.onclick = function () {
             portalOnboardingDraft.studentAvatar = this.getAttribute('data-p-ob-avatar') || 'scholar';
@@ -12399,6 +12656,21 @@
               launchInTestsTab({ type: 'resume' });
             } else if (act === 'discard-saved') {
               analytics.resumableTest = null;
+        if (window.AndroidBridge && typeof window.AndroidBridge.submitLeaderboardResult === 'function') {
+          try {
+            const acc = Math.round((totalEarned / Math.max(1, totalMax)) * 100);
+            window.AndroidBridge.submitLeaderboardResult(JSON.stringify({
+              subjectId: activeTest.subjectId,
+              eventId: portalActiveLiveEventId || '',
+              modeTag: portalActiveLiveEventId ? 'mega' : 'practice',
+              score: totalEarned,
+              maxMarks: totalMax,
+              accuracyPct: Math.max(0, Math.min(100, acc)),
+              durationSec: Number(activeTest.elapsedSec || 0)
+            }));
+          } catch (_e) {}
+        }
+        portalActiveLiveEventId = '';
               persistAnalytics();
               renderDashboard();
             } else if (act === 'remove-bookmark') {
@@ -13796,6 +14068,21 @@
         });
 
         analytics.resumableTest = null;
+        if (window.AndroidBridge && typeof window.AndroidBridge.submitLeaderboardResult === 'function') {
+          try {
+            const acc = Math.round((totalEarned / Math.max(1, totalMax)) * 100);
+            window.AndroidBridge.submitLeaderboardResult(JSON.stringify({
+              subjectId: activeTest.subjectId,
+              eventId: portalActiveLiveEventId || '',
+              modeTag: portalActiveLiveEventId ? 'mega' : 'practice',
+              score: totalEarned,
+              maxMarks: totalMax,
+              accuracyPct: Math.max(0, Math.min(100, acc)),
+              durationSec: Number(activeTest.elapsedSec || 0)
+            }));
+          } catch (_e) {}
+        }
+        portalActiveLiveEventId = '';
         exitExamLockPortal();
         persistAnalytics();
         triggerCompletionPop(activeTest.autoSubmittedByProctor ? t(`Auto-Submitted · ${pct}%`, `स्वतः सबमिट · ${pct}%`) : t(`Exam Submitted · ${pct}%`, `परीक्षा सबमिट · ${pct}%`));
@@ -14725,6 +15012,7 @@
               <div class="subhdr-sub">${esc(cur.subjectHindi)} · ${t('Exam Analytics & AI Solution Review', 'परीक्षा विश्लेषण व AI उत्तर समीक्षा')}</div>
             </div>
             <div style="display:flex;gap:6px;flex-wrap:wrap;">
+              <button type="button" class="btn btn-sm" id="btnPostSubmitOpenLeaderboard">🏆 ${t('Bihar Rank', 'बिहार रैंक')}</button>
               <button type="button" class="btn btn-sm" id="btnPostSubmitOpenHistory">📊 ${t('Test History', 'टेस्ट इतिहास')}</button>
               <button type="button" class="btn btn-sm" id="btnPrintActiveTest">📄 ${t('Print A4', 'प्रिंट A4')}</button>
               <button type="button" class="btn btn-primary btn-sm" id="btnBackToArchive">← ${t('Tests Hub', 'टेस्ट हब')}</button>
@@ -14894,7 +15182,7 @@
 
         if (cur.submitted) {
           syncNativeExamModePortal(false);
-          document.getElementById('app').innerHTML = renderPostSubmitAnalyticsHtmlPortal(cur, useEnCbt, showBothCbt, enPrimary, isUrdu);
+          document.getElementById('app').innerHTML = renderPostSubmitAnalyticsHtmlPortal(cur, useEnCbt, showBothCbt, enPrimary, isUrdu) + renderPortalLeaderboardModalHtml();
           bindLiveCbtEvents();
           return;
         }
@@ -15341,6 +15629,7 @@
         });
         const openHistPost = document.getElementById('btnPostSubmitOpenHistory');
         if (openHistPost) openHistPost.onclick = function () { testHistoryHubOpenPortal = true; reviewingHistoryIdPortal = null; testHistoryTabPortal = 'history'; renderPortalFeatureOverlays(); };
+        bindPortalCommunityEvents();
         const printBtn = document.getElementById('btnPrintActiveTest');
         if (printBtn) printBtn.onclick = function () { if (activeTest) printSessionAsA4Pdf(activeTest); };
         const backBtn = document.getElementById('btnBackToArchive');
@@ -16809,6 +17098,7 @@
 
         window.__refreshPortalFai = renderFai;
         renderFai();
+        requestPortalCommunitySync();
       })();
     })();
   </script>

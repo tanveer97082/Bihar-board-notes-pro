@@ -18,6 +18,23 @@ import {
   type NoticeCategoryFilter,
 } from './data/noticeSyncManager';
 import {
+  BIHAR_DISTRICTS,
+  getOrCreateLocalDeviceUuid,
+  getLocalStudentDistrict,
+  setLocalStudentDistrict,
+  getStudentIdentity,
+  saveStudentIdentity,
+  submitLeaderboardScore,
+  buildLocalLeaderboardSnapshot,
+  loadCachedCommunityState,
+  saveCachedCommunityState,
+  type LeaderboardScope,
+  type LeaderboardSnapshot,
+  type LiveCommunityState,
+  type LiveMegaEvent,
+  type ModularScheduledTest,
+} from './data/communitySync';
+import {
   evaluateBsebChoiceRule,
   scheduleSpacedCard,
   isSpacedCardDue,
@@ -1812,6 +1829,7 @@ const state = {
   onboardingStepDir: 'next' as 'next' | 'prev',
   onboardingDraft: {
     studentName: initialSettings.studentName || 'Tanveer',
+    studentDistrict: getLocalStudentDistrict(),
     studentAvatar: initialSettings.studentAvatar || 'scholar',
     studyMedium: initialSettings.studyMedium as StudyMedium,
     enabledSubjects: [...initialSettings.enabledSubjects],
@@ -1821,6 +1839,14 @@ const state = {
     chaptersGoal: 1,
     aiModelTier: initialSettings.aiModelTier as 'lite' | 'standard',
   },
+  leaderboardModalOpen: false,
+  leaderboardScope: 'all' as LeaderboardScope,
+  leaderboardDistrict: 'all' as string,
+  leaderboardEventId: '' as string,
+  leaderboardLoading: false,
+  leaderboardData: buildLocalLeaderboardSnapshot('all', 'all', '', initialSettings.studentName || 'Student') as LeaderboardSnapshot,
+  communityState: loadCachedCommunityState() as LiveCommunityState,
+  activeLiveEventId: '' as string,
   seenHistory: loadSeenHistory(),
   bookmarks: loadBookmarks(),
   completedChapters: loadCompletedChapters(),
@@ -7130,6 +7156,7 @@ function renderDashboardTabHtml(): string {
   const ringOffset = ringCirc * (1 - syllabusPct / 100);
 
   let html = `<div class="portal-wrap dash-ambient-canvas">`;
+  html += renderCommunityLiveBannersHtml();
 
   // 1. Live Subject-Wise BSEB Class 12 Board Exam 2027 Countdown Card
   html += `
@@ -9416,6 +9443,19 @@ function submitActiveTest(): void {
     state.analytics.chapterStats[k] = prev;
   });
 
+  const idInfo = getStudentIdentity(state.settings.studentName || 'Student');
+  submitLeaderboardScore({
+    studentName: idInfo.studentName,
+    district: idInfo.district,
+    subjectId: t.subjectId,
+    eventId: state.activeLiveEventId || undefined,
+    modeTag: state.activeLiveEventId ? 'mega' : 'practice',
+    score: totalEarned,
+    maxMarks: totalMax,
+    accuracyPct: Math.max(0, Math.min(100, accuracyPct)),
+    durationSec: Number(t.elapsedSec || 0),
+  });
+  state.activeLiveEventId = '';
   state.analytics.resumableTest = null;
   exitExamLockShield();
   persistAnalytics();
@@ -10647,6 +10687,7 @@ function renderPostSubmitAnalyticsHtml(t: ActiveTestSession): string {
                 </div>`
               : ''
           }
+          <button type="button" class="btn btn-sm" id="btnCbtOpenLeaderboard">🏆 ${ui('Bihar Rank', 'बिहार रैंक')}</button>
           <button type="button" class="btn btn-sm" id="btnCbtOpenTestHistory">📊 ${ui('Test History', 'टेस्ट इतिहास')}</button>
           <button type="button" class="btn btn-sm" id="btnCbtPrintPaper">📄 ${ui('A4 PDF + Key', 'A4 पेपर + कुंजी')}</button>
         </div>
@@ -12590,6 +12631,11 @@ interface NativeAndroidBridge {
   openTestHistoryHub?: () => void;
   startVoiceDictation?: (callbackId: string, langCode: string) => void;
   stopVoiceDictation?: () => void;
+  getStudentIdentityJson?: () => string;
+  setStudentIdentity?: (name: string, district: string) => void;
+  submitLeaderboardResult?: (resultJson: string) => void;
+  fetchLeaderboard?: (callbackId: string, scope: string, district: string, eventId: string) => void;
+  fetchLiveCommunityState?: (callbackId: string) => void;
 }
 
 function getNativeBridge(): NativeAndroidBridge | undefined {
@@ -12939,8 +12985,34 @@ function registerNativeAiCallbacks(): void {
     onOfficialEbookStatus?: (ebookId: string, status: string, detail?: string) => void;
     onNativeOtaResult?: (payload: string) => void;
     onNativeTtsState?: (speaking: boolean, status?: string) => void;
+    onNativeLeaderboardResult?: (callbackId: string, payloadJson: string) => void;
+    onNativeCommunityStateResult?: (callbackId: string, payloadJson: string) => void;
+    onNativeLeaderboardSynced?: (payloadJson: string) => void;
   };
   const prevOcr = win.onNativeOcrResult;
+  win.onNativeLeaderboardResult = (_cbId: string, payloadJson: string) => {
+    try {
+      const parsed = JSON.parse(String(payloadJson || '{}')) as LeaderboardSnapshot;
+      state.leaderboardData = parsed;
+      state.leaderboardLoading = false;
+      if (state.leaderboardModalOpen) renderApp();
+    } catch {
+      state.leaderboardLoading = false;
+    }
+  };
+  win.onNativeCommunityStateResult = (_cbId: string, payloadJson: string) => {
+    try {
+      const parsed = JSON.parse(String(payloadJson || '{}')) as LiveCommunityState;
+      state.communityState = parsed;
+      saveCachedCommunityState(parsed);
+      if (state.tab === 'dashboard') renderApp();
+    } catch {
+      // ignore malformed payload
+    }
+  };
+  win.onNativeLeaderboardSynced = () => {
+    if (state.leaderboardModalOpen) requestLeaderboardRefresh();
+  };
   win.onNativeExamFocusLost = (reason?: string) => {
     recordExamFocusViolation(reason || 'app_switched');
   };
@@ -16797,6 +16869,248 @@ function renderChapterQuizModalHtml(): string {
   `;
 }
 
+function requestLeaderboardRefresh(): void {
+  const bridge = getNativeBridge();
+  state.leaderboardLoading = true;
+  if (bridge && typeof bridge.fetchLeaderboard === 'function') {
+    bridge.fetchLeaderboard(
+      'lb_modal',
+      state.leaderboardScope,
+      state.leaderboardDistrict === 'all' ? '' : state.leaderboardDistrict,
+      state.leaderboardEventId,
+    );
+  } else {
+    state.leaderboardData = buildLocalLeaderboardSnapshot(
+      state.leaderboardScope,
+      state.leaderboardDistrict,
+      state.leaderboardEventId,
+      state.settings.studentName || 'Student',
+    );
+    state.leaderboardLoading = false;
+  }
+}
+
+function requestCommunityStateRefresh(): void {
+  const bridge = getNativeBridge();
+  if (bridge && typeof bridge.fetchLiveCommunityState === 'function') {
+    bridge.fetchLiveCommunityState('dash_sync');
+  }
+}
+
+function openLeaderboardModal(scope?: LeaderboardScope, eventId = ''): void {
+  if (scope) state.leaderboardScope = scope;
+  state.leaderboardEventId = eventId;
+  state.leaderboardModalOpen = true;
+  requestLeaderboardRefresh();
+  renderApp();
+}
+
+async function launchCommunityTestEvent(opts: {
+  eventId?: string;
+  title: string;
+  subjectId: string;
+  chaptersCsv?: string;
+  pattern?: string;
+  questionCount?: number;
+  durationMinutes: number;
+  isLiveMega: boolean;
+}): Promise<void> {
+  try {
+    const chIds = (opts.chaptersCsv || '')
+      .split(',')
+      .map((s) => Number(s.trim()))
+      .filter((n) => Number.isFinite(n) && n > 0);
+    const sub = await ensureSubjectLoaded(opts.subjectId);
+    const targetChapters = chIds.length > 0 ? chIds : sub.chapters.map((c) => c.id);
+    const is100 = isHundredMarkSubject(opts.subjectId);
+    const pat = (opts.pattern || '').toLowerCase();
+    const mcqCap = pat === 'chapter_sprint'
+      ? Math.min(25, opts.questionCount || 25)
+      : pat === '100m' || (pat !== '70m' && is100)
+        ? 100
+        : pat === '70m'
+          ? 70
+          : Math.min(100, opts.questionCount || 35);
+    const session = await buildQuestionPoolSession(
+      opts.subjectId,
+      targetChapters,
+      mcqCap,
+      0,
+      0,
+      opts.durationMinutes || 60,
+      pat === '70m' || pat === '100m',
+      'board',
+      'timed',
+      opts.title,
+      opts.isLiveMega ? hashStr(opts.eventId || opts.title) : undefined,
+    );
+    state.activeLiveEventId = opts.isLiveMega ? opts.eventId || opts.title : '';
+    state.activeTest = session;
+    state.cbtChoiceNotice = '';
+    state.activeSection = 'A';
+    state.tab = 'tests';
+    startCbtTimer();
+    renderApp();
+  } catch {
+    triggerCompletionPop(ui('Could not load this live test. Try again.', 'यह लाइव टेस्ट लोड नहीं हो सका।'));
+  }
+}
+
+function formatLiveWindowRemaining(endsAtIso: string): string {
+  const endMs = Date.parse(endsAtIso);
+  if (!Number.isFinite(endMs)) return '';
+  const diffSec = Math.max(0, Math.floor((endMs - Date.now()) / 1000));
+  if (diffSec <= 0) return ui('Closing soon', 'शीघ्र समाप्त');
+  const h = Math.floor(diffSec / 3600);
+  const m = Math.floor((diffSec % 3600) / 60);
+  const s = diffSec % 60;
+  return h > 0 ? `${h}h ${m}m` : `${m}m ${s}s`;
+}
+
+function renderCommunityLiveBannersHtml(): string {
+  const comm = state.communityState;
+  const bc = comm.broadcastNotice;
+  const ev = comm.activeLiveEvent;
+  const mods = comm.modularTests || [];
+  let out = '';
+
+  if (bc && bc.is_active && (bc.title || bc.message)) {
+    out += `
+      <section class="community-broadcast-banner" role="status">
+        <div class="community-bc-icon">📢</div>
+        <div style="flex:1;min-width:0;">
+          <div class="community-bc-title">${esc(bc.title || ui('Announcement', 'सूचना'))}</div>
+          ${bc.message ? `<div class="community-bc-msg">${esc(bc.message)}</div>` : ''}
+        </div>
+      </section>
+    `;
+  }
+
+  if (ev && ev.is_active) {
+    const rem = formatLiveWindowRemaining(ev.ends_at);
+    out += `
+      <section class="live-mega-banner" aria-label="${ui('Live Mega Test', 'लाइव मेगा टेस्ट')}">
+        <div class="live-mega-head">
+          <span class="live-mega-pulse">🔴 ${ui('LIVE MEGA TEST NOW', 'अभी लाइव मेगा टेस्ट चालू')}</span>
+          ${rem ? `<span class="live-mega-timer">⏱ ${esc(rem)} ${ui('left', 'शेष')}</span>` : ''}
+        </div>
+        <div class="live-mega-title">${esc(ev.title)}</div>
+        <div class="live-mega-meta">${esc(ev.subject_id.toUpperCase())} · ${ev.duration_minutes} ${ui('min', 'मिनट')} · ${ui('Simultaneous All-Bihar Rank', 'अखिल बिहार लाइव रैंक')}</div>
+        <div class="live-mega-actions">
+          <button type="button" class="btn btn-primary btn-sm" id="btnJoinLiveMegaTest">🚀 ${ui('Join Live Mega Test', 'लाइव मेगा टेस्ट शुरू करें')}</button>
+          <button type="button" class="btn btn-sm" id="btnLiveMegaLeaderboard">🏆 ${ui('Live Rank List', 'लाइव रैंक देखें')}</button>
+        </div>
+      </section>
+    `;
+  }
+
+  out += `
+    <section class="community-rank-strip">
+      <div style="min-width:0;flex:1;">
+        <div style="font-weight:900;font-size:13.2px;color:var(--ink);">🏆 ${ui('All-Bihar Zero-Login Leaderboard', 'अखिल बिहार रैंक व लीडरबोर्ड')}</div>
+        <div style="font-size:11.2px;color:var(--muted);">${esc(getStudentIdentity(state.settings.studentName || 'Student').studentName)} · ${esc(getStudentIdentity().district)} · ${ui('District & Weekly Ranks', 'जिला व साप्ताहिक रैंक')}</div>
+      </div>
+      <button type="button" class="btn btn-primary btn-sm" id="btnDashOpenLeaderboard">🏆 ${ui('Rank / Leaderboard', 'रैंक देखें')}</button>
+    </section>
+  `;
+
+  if (mods.length > 0) {
+    out += `
+      <section class="modular-tests-strip">
+        <div class="modular-tests-head">📅 ${ui('Scheduled Modular Tests', 'निर्धारित मॉड्यूलर टेस्ट')} (${mods.length})</div>
+        <div class="modular-tests-list">
+          ${mods.slice(0, 4).map((m) => `
+            <div class="modular-test-card">
+              <div style="min-width:0;flex:1;">
+                <div style="font-weight:800;font-size:12.6px;color:var(--ink);">${esc(m.title)}</div>
+                <div style="font-size:11px;color:var(--muted);">${esc(m.subject_id.toUpperCase())} · ${m.question_count} Qs · ${m.duration_minutes} min</div>
+              </div>
+              <button type="button" class="btn btn-sm btn-primary" data-launch-modular-test="${esc(m.id)}">▶ ${ui('Start', 'शुरू')}</button>
+            </div>
+          `).join('')}
+        </div>
+      </section>
+    `;
+  }
+
+  return out;
+}
+
+function renderLeaderboardModalHtml(): string {
+  if (!state.leaderboardModalOpen) return '';
+  const data = state.leaderboardData;
+  const entries = data.entries || [];
+  const myEntry = data.myEntry;
+  const scope = state.leaderboardScope;
+  return `
+    <div class="modal-backdrop open" id="leaderboardModalBackdrop">
+      <div class="settings-modal leaderboard-modal" role="dialog" aria-label="${ui('All-Bihar Leaderboard', 'अखिल बिहार लीडरबोर्ड')}">
+        <div class="modal-head">
+          <div class="modal-title">🏆 ${ui('Bihar Topper Leaderboard', 'बिहार टॉपर लीडरबोर्ड')}</div>
+          <button type="button" class="modal-close" id="btnCloseLeaderboardModal">✕</button>
+        </div>
+
+        <div class="lb-controls-row">
+          <div class="lb-tabs" role="tablist">
+            <button type="button" class="d3-filter-chip ${scope === 'all' ? 'active' : ''}" data-lb-scope="all">${ui('All-Bihar', 'संपूर्ण बिहार')}</button>
+            <button type="button" class="d3-filter-chip ${scope === 'weekly' ? 'active' : ''}" data-lb-scope="weekly">${ui('Weekly', 'साप्ताहिक')}</button>
+            <button type="button" class="d3-filter-chip ${scope === 'mega' ? 'active' : ''}" data-lb-scope="mega">${ui('Mega Test', 'मेगा टेस्ट')}</button>
+          </div>
+          <div style="display:flex;gap:6px;align-items:center;">
+            <select id="selectLbDistrict" class="lb-district-select" aria-label="${ui('Filter by Bihar District', 'जिला चुनें')}">
+              <option value="all" ${state.leaderboardDistrict === 'all' ? 'selected' : ''}>${ui('All 38 Districts', 'सभी 38 जिले')}</option>
+              ${BIHAR_DISTRICTS.map((d) => `<option value="${esc(d)}" ${state.leaderboardDistrict === d ? 'selected' : ''}>${esc(d)}</option>`).join('')}
+            </select>
+            <button type="button" class="btn btn-sm" id="btnRefreshLeaderboard">🔄</button>
+          </div>
+        </div>
+
+        <div class="lb-meta-bar">
+          <span>${data.source === 'supabase_live' ? '🟢 Live Supabase' : '🟡 Offline / Local Cache'}</span>
+          ${data.pendingQueueCount > 0 ? `<span class="lb-queue-pill">⏳ ${data.pendingQueueCount} ${ui('queued to sync', 'सिंक के लिए कतारबद्ध')}</span>` : ''}
+        </div>
+
+        <div class="lb-list-scroll">
+          ${
+            state.leaderboardLoading
+              ? `<div style="padding:24px;text-align:center;color:var(--muted);">⏳ ${ui('Loading rankings...', 'रैंक लोड हो रही है...')}</div>`
+              : entries.length === 0
+                ? `<div style="padding:24px;text-align:center;color:var(--muted);font-size:12.5px;">${ui('No scores recorded yet for this filter. Complete any test to claim Rank #1!', 'इस फ़िल्टर में अभी कोई स्कोर नहीं है। पहला रैंक पाने के लिए कोई टेस्ट पूरा करें!')}</div>`
+                : entries.map((row) => {
+                    const medal = row.rank === 1 ? '🥇' : row.rank === 2 ? '🥈' : row.rank === 3 ? '🥉' : `#${row.rank}`;
+                    return `
+                      <div class="lb-row ${row.isMe ? 'me' : ''}">
+                        <div class="lb-rank-badge">${medal}</div>
+                        <div class="lb-row-info">
+                          <div class="lb-row-name">${esc(row.student_name)} ${row.isMe ? `<span class="lb-you-tag">${ui('YOU', 'आप')}</span>` : ''}</div>
+                          <div class="lb-row-sub">${esc(row.district)} · ${esc(row.subject_id.toUpperCase())}</div>
+                        </div>
+                        <div class="lb-row-stats">
+                          <div class="lb-row-score">${formatHalfMark(row.score)}/${Math.round(row.max_marks)}</div>
+                          <div class="lb-row-acc">${row.accuracy_pct}% ${ui('acc', 'सटीक')}</div>
+                        </div>
+                      </div>
+                    `;
+                  }).join('')
+          }
+        </div>
+
+        <div class="lb-pinned-me">
+          <div style="font-size:11px;font-weight:800;opacity:0.85;">${ui('YOUR PINNED RANK', 'आपकी पिन की गई रैंक')}</div>
+          <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;margin-top:2px;">
+            <div>
+              <strong>${data.myRank > 0 ? `#${data.myRank}` : 'Unranked'}</strong> · ${esc(data.myName)} (${esc(data.myDistrict)})
+            </div>
+            <div style="font-weight:900;">
+              ${myEntry ? `${formatHalfMark(myEntry.score)}/${Math.round(myEntry.max_marks)} · ${myEntry.accuracy_pct}%` : ui('Attempt a test', 'टेस्ट दें')}
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  `;
+}
+
 function renderStreakBreakdownModalHtml(): string {
   if (!state.streakModalOpen) return '';
   const kpi = computeDashboardStats();
@@ -16986,8 +17300,15 @@ function renderOnboardingWizardModalHtml(): string {
         maxlength="48"
         value="${esc(draft.studentName)}"
         placeholder="${t('e.g., Tanveer', 'जैसे: Tanveer')}"
-        style="width:100%;min-height:42px;padding:9px 12px;border-radius:10px;border:1.5px solid var(--brand);background:var(--bg);color:var(--ink);font:inherit;font-size:14.5px;font-weight:700;margin-bottom:12px;"
+        style="width:100%;min-height:42px;padding:9px 12px;border-radius:10px;border:1.5px solid var(--brand);background:var(--bg);color:var(--ink);font:inherit;font-size:14.5px;font-weight:700;margin-bottom:10px;"
       />
+      <label style="display:block;font-size:11.6px;font-weight:800;color:var(--muted);margin-bottom:5px;">${t('Bihar District (Optional · For Rank List)', 'बिहार जिला (वैकल्पिक · रैंक सूची के लिए)')}</label>
+      <select
+        id="selectOnboardingDistrict"
+        style="width:100%;min-height:40px;padding:8px 10px;border-radius:10px;border:1.5px solid var(--border);background:var(--bg);color:var(--ink);font:inherit;font-size:13.5px;font-weight:700;margin-bottom:12px;"
+      >
+        ${BIHAR_DISTRICTS.map((dist) => `<option value="${esc(dist)}" ${draft.studentDistrict === dist ? 'selected' : ''}>${esc(dist)}</option>`).join('')}
+      </select>
       <div style="font-size:11.6px;font-weight:800;color:var(--muted);">${t('Choose Your Avatar', 'अपना अवतार चुनें')}</div>
       <div class="avatar-picker-grid" role="radiogroup" aria-label="${t('Select Student Avatar', 'अवतार चुनें')}">
         ${STUDENT_AVATARS.map((av) => {
@@ -17561,6 +17882,7 @@ function renderApp(): void {
       ${isLiveExamActive ? '' : renderChapterQuizModalHtml()}
       ${isLiveExamActive ? '' : renderTopicRecallGateModalHtml()}
       ${isLiveExamActive ? '' : renderStreakBreakdownModalHtml()}
+      ${isLiveExamActive ? '' : renderLeaderboardModalHtml()}
       ${isLiveExamActive ? '' : renderTargetSetupModalHtml()}
       ${isLiveExamActive ? '' : renderOnboardingWizardModalHtml()}
       ${isLiveExamActive ? '' : renderFloatingAiTutorHtml()}
@@ -23349,6 +23671,72 @@ function bindEvents(): void {
     state.settingsToastText = ui('Daily Target settings saved (Auto-Shuffle active)!', 'दैनिक लक्ष्य सेटिंग सहेजी गई (ऑटो-शफ़ल सक्रिय)!');
     renderApp();
   });
+  document.getElementById('btnDashOpenLeaderboard')?.addEventListener('click', () => {
+    openLeaderboardModal('all', '');
+  });
+  document.getElementById('btnCbtOpenLeaderboard')?.addEventListener('click', () => {
+    openLeaderboardModal(state.activeLiveEventId ? 'mega' : 'all', state.activeLiveEventId || '');
+  });
+  document.getElementById('btnCloseLeaderboardModal')?.addEventListener('click', () => {
+    state.leaderboardModalOpen = false;
+    renderApp();
+  });
+  document.getElementById('leaderboardModalBackdrop')?.addEventListener('click', (e) => {
+    if (e.target === e.currentTarget) {
+      state.leaderboardModalOpen = false;
+      renderApp();
+    }
+  });
+  document.getElementById('btnRefreshLeaderboard')?.addEventListener('click', () => {
+    requestLeaderboardRefresh();
+    renderApp();
+  });
+  document.querySelectorAll<HTMLButtonElement>('[data-lb-scope]').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      const sc = (btn.dataset.lbScope || 'all') as LeaderboardScope;
+      state.leaderboardScope = sc;
+      requestLeaderboardRefresh();
+      renderApp();
+    });
+  });
+  document.getElementById('selectLbDistrict')?.addEventListener('change', (e) => {
+    state.leaderboardDistrict = (e.target as HTMLSelectElement).value || 'all';
+    requestLeaderboardRefresh();
+    renderApp();
+  });
+  document.getElementById('btnJoinLiveMegaTest')?.addEventListener('click', () => {
+    const ev = state.communityState.activeLiveEvent;
+    if (!ev) return;
+    void launchCommunityTestEvent({
+      eventId: ev.id,
+      title: ev.title,
+      subjectId: ev.subject_id,
+      chaptersCsv: ev.chapters_csv,
+      pattern: ev.pattern,
+      durationMinutes: ev.duration_minutes,
+      isLiveMega: true,
+    });
+  });
+  document.getElementById('btnLiveMegaLeaderboard')?.addEventListener('click', () => {
+    const ev = state.communityState.activeLiveEvent;
+    openLeaderboardModal('mega', ev?.id || '');
+  });
+  document.querySelectorAll<HTMLButtonElement>('[data-launch-modular-test]').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      const id = btn.dataset.launchModularTest || '';
+      const mod = (state.communityState.modularTests || []).find((m) => m.id === id);
+      if (!mod) return;
+      void launchCommunityTestEvent({
+        eventId: mod.id,
+        title: mod.title,
+        subjectId: mod.subject_id,
+        chaptersCsv: mod.chapters_csv,
+        questionCount: mod.question_count,
+        durationMinutes: mod.duration_minutes,
+        isLiveMega: false,
+      });
+    });
+  });
   document.getElementById('btnTrendStartFirstTest')?.addEventListener('click', () => {
     const subId = state.countdownSubjectId || state.activeSubjectId || 'biology';
     state.testHubSubjectId = subId;
@@ -23428,6 +23816,7 @@ function bindEvents(): void {
     state.onboardingStepDir = 'next';
     state.onboardingDraft = {
       studentName: state.settings.studentName || 'Tanveer',
+      studentDistrict: getLocalStudentDistrict(),
       studentAvatar: state.settings.studentAvatar || 'scholar',
       studyMedium: state.settings.studyMedium,
       enabledSubjects: [...state.settings.enabledSubjects],
@@ -23440,6 +23829,12 @@ function bindEvents(): void {
     state.onboardingOpen = true;
     renderApp();
   });
+  const obDistSelect = document.getElementById('selectOnboardingDistrict') as HTMLSelectElement | null;
+  if (obDistSelect) {
+    obDistSelect.addEventListener('change', () => {
+      state.onboardingDraft.studentDistrict = obDistSelect.value || 'Patna';
+    });
+  }
   const obNameInput = document.getElementById('inputOnboardingName') as HTMLInputElement | null;
   if (obNameInput) {
     obNameInput.addEventListener('input', () => {
@@ -23607,6 +24002,7 @@ function bindEvents(): void {
       state.boardSubId = state.activeSubjectId;
     }
     saveSettings(state.settings);
+    saveStudentIdentity(cleanName, d.studentDistrict || getLocalStudentDistrict());
     try {
       getNativeBridge()?.setStudentName?.(cleanName);
     } catch {
@@ -23748,6 +24144,8 @@ async function init(): Promise<void> {
     recordTodayStudyActivity();
     registerNativeAiCallbacks();
     syncNativeCompletedTestsCount();
+    getOrCreateLocalDeviceUuid();
+    requestCommunityStateRefresh();
 
     // Anti-Cheat Focus Proctoring & Live Connectivity Listeners
     document.addEventListener('visibilitychange', () => {

@@ -131,6 +131,26 @@ object AppPreferences {
     private const val KEY_FOCUS_SHIELD_BLOCKED_COUNT = "focus_shield_blocked_count"
     private const val KEY_WIDGET_TARGET_DATE = "widget_target_date_key"
     private const val KEY_WIDGET_TARGET_DONE = "widget_target_done_count"
+    private const val KEY_DEVICE_UUID = "zero_login_device_uuid"
+    private const val KEY_STUDENT_DISTRICT = "student_bihar_district"
+    private const val KEY_PENDING_LEADERBOARD_QUEUE = "pending_leaderboard_queue_v1"
+    private const val KEY_CACHED_LEADERBOARD_JSON = "cached_leaderboard_v1"
+    private const val KEY_CACHED_LIVE_EVENT_JSON = "cached_live_event_v1"
+    private const val KEY_CACHED_MODULAR_TESTS_JSON = "cached_modular_tests_v1"
+    private const val KEY_CACHED_BROADCAST_NOTICE_JSON = "cached_broadcast_notice_v1"
+    private const val KEY_OWNER_PIN_HASH = "master_owner_pin_sha256"
+    private const val KEY_OWNER_PIN_SALT = "master_owner_pin_salt"
+    private const val KEY_SUPABASE_URL_OVERRIDE = "supabase_url_override"
+    private const val KEY_SUPABASE_ANON_KEY_OVERRIDE = "supabase_anon_key_override"
+
+    val BIHAR_DISTRICTS: List<String> = listOf(
+        "Patna", "Gaya", "Muzaffarpur", "Bhagalpur", "Darbhanga", "Purnia", "Begusarai",
+        "Saran (Chhapra)", "Nalanda", "Rohtas", "Vaishali", "Samastipur", "Katihar",
+        "East Champaran", "West Champaran", "Siwan", "Gopalganj", "Madhubani", "Saharsa",
+        "Munger", "Bhojpur (Ara)", "Buxar", "Aurangabad", "Nawada", "Jamui", "Jehanabad",
+        "Kaimur (Bhabua)", "Kishanganj", "Araria", "Supaul", "Madhepura", "Sitamarhi",
+        "Sheohar", "Lakhisarai", "Sheikhpura", "Banka", "Khagaria", "Arwal"
+    )
     private val CORE_SUBJECT_IDS = setOf("biology", "physics", "chemistry", "mathematics", "hindi", "english", "urdu")
     private val MEDIUM_SWITCHABLE_SUBJECTS = setOf("biology", "physics", "chemistry", "mathematics")
 
@@ -1058,5 +1078,110 @@ object AppPreferences {
             .putInt(KEY_WIDGET_TARGET_DONE, doneCount.coerceIn(0, 3))
             .apply()
         ExamCountdownWidgetProvider.updateAllWidgets(context)
+    }
+
+    @Synchronized
+    fun getOrCreateDeviceUuid(context: Context): String {
+        val sp = prefs(context)
+        val existing = sp.getString(KEY_DEVICE_UUID, "").orEmpty().trim()
+        if (existing.matches(Regex("^[A-Za-z0-9-]{16,64}$"))) return existing
+        val created = java.util.UUID.randomUUID().toString()
+        sp.edit().putString(KEY_DEVICE_UUID, created).apply()
+        return created
+    }
+
+    fun getStudentDistrict(context: Context): String {
+        return prefs(context).getString(KEY_STUDENT_DISTRICT, "Patna")?.trim().orEmpty().ifBlank { "Patna" }
+    }
+
+    fun setStudentDistrict(context: Context, district: String) {
+        val clean = district.trim().take(48).ifBlank { "Patna" }
+        prefs(context).edit().putString(KEY_STUDENT_DISTRICT, clean).apply()
+    }
+
+    fun getPendingLeaderboardQueueJson(context: Context): String {
+        return prefs(context).getString(KEY_PENDING_LEADERBOARD_QUEUE, "[]")?.ifBlank { "[]" } ?: "[]"
+    }
+
+    fun savePendingLeaderboardQueueJson(context: Context, json: String) {
+        runCatching {
+            val arr = org.json.JSONArray(json)
+            prefs(context).edit().putString(KEY_PENDING_LEADERBOARD_QUEUE, arr.toString()).apply()
+        }
+    }
+
+    fun getCachedLeaderboardJson(context: Context): String {
+        return prefs(context).getString(KEY_CACHED_LEADERBOARD_JSON, "[]")?.ifBlank { "[]" } ?: "[]"
+    }
+
+    fun saveCachedLeaderboardJson(context: Context, json: String) {
+        runCatching {
+            val arr = org.json.JSONArray(json)
+            prefs(context).edit().putString(KEY_CACHED_LEADERBOARD_JSON, arr.toString()).apply()
+        }
+    }
+
+    fun getCachedLiveEventJson(context: Context): String {
+        return prefs(context).getString(KEY_CACHED_LIVE_EVENT_JSON, "{}")?.ifBlank { "{}" } ?: "{}"
+    }
+
+    fun saveCachedLiveEventJson(context: Context, json: String) {
+        runCatching {
+            val obj = JSONObject(json)
+            prefs(context).edit().putString(KEY_CACHED_LIVE_EVENT_JSON, obj.toString()).apply()
+        }
+    }
+
+    fun getCachedModularTestsJson(context: Context): String {
+        return prefs(context).getString(KEY_CACHED_MODULAR_TESTS_JSON, "[]")?.ifBlank { "[]" } ?: "[]"
+    }
+
+    fun saveCachedModularTestsJson(context: Context, json: String) {
+        runCatching {
+            val arr = org.json.JSONArray(json)
+            prefs(context).edit().putString(KEY_CACHED_MODULAR_TESTS_JSON, arr.toString()).apply()
+        }
+    }
+
+    fun getCachedBroadcastNoticeJson(context: Context): String {
+        return prefs(context).getString(KEY_CACHED_BROADCAST_NOTICE_JSON, "{}")?.ifBlank { "{}" } ?: "{}"
+    }
+
+    fun saveCachedBroadcastNoticeJson(context: Context, json: String) {
+        runCatching {
+            val obj = JSONObject(json)
+            prefs(context).edit().putString(KEY_CACHED_BROADCAST_NOTICE_JSON, obj.toString()).apply()
+        }
+    }
+
+    fun getOwnerPinHash(context: Context): String {
+        return prefs(context).getString(KEY_OWNER_PIN_HASH, "")?.trim().orEmpty()
+    }
+
+    fun getOwnerPinSalt(context: Context): String {
+        return prefs(context).getString(KEY_OWNER_PIN_SALT, "")?.trim().orEmpty()
+    }
+
+    fun setOwnerPinCredentials(context: Context, salt: String, sha256Hex: String) {
+        prefs(context).edit()
+            .putString(KEY_OWNER_PIN_SALT, salt)
+            .putString(KEY_OWNER_PIN_HASH, sha256Hex)
+            .apply()
+    }
+
+    fun getSupabaseUrlOverride(context: Context): String {
+        return prefs(context).getString(KEY_SUPABASE_URL_OVERRIDE, "")?.trim().orEmpty()
+    }
+
+    fun setSupabaseUrlOverride(context: Context, url: String) {
+        prefs(context).edit().putString(KEY_SUPABASE_URL_OVERRIDE, url.trim()).apply()
+    }
+
+    fun getSupabaseAnonKeyOverride(context: Context): String {
+        return prefs(context).getString(KEY_SUPABASE_ANON_KEY_OVERRIDE, "")?.trim().orEmpty()
+    }
+
+    fun setSupabaseAnonKeyOverride(context: Context, key: String) {
+        prefs(context).edit().putString(KEY_SUPABASE_ANON_KEY_OVERRIDE, key.trim()).apply()
     }
 }
