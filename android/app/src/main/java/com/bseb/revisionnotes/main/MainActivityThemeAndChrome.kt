@@ -477,7 +477,7 @@ internal fun MainActivity.refreshGoogleAuthTopBarChip() {
 internal fun MainActivity.handleGoogleAuthTopBarTap() {
     if (dashboardWebViewReady) {
         if (activeTabId != R.id.nav_dashboard) {
-            binding.bottomNavigation.selectedItemId = R.id.nav_dashboard
+            binding.bottomNav.selectedItemId = R.id.nav_dashboard
         }
         binding.dashboardWebView.evaluateJavascript(
             "if (window.openPortalAccountModal) window.openPortalAccountModal();",
