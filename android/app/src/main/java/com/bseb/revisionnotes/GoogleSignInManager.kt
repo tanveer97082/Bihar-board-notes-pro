@@ -272,9 +272,9 @@ object GoogleSignInManager {
     private suspend fun saveFirebaseSdkSession(context: Context, fu: FirebaseUser): GoogleUser {
         val tokenResult = fu.getIdToken(false).await()
         val prefs = AppPreferences.prefs(context)
-        val refreshToken = fu.refreshToken.orEmpty().ifBlank {
-            prefs.getString(AppPreferences.KEY_GOOGLE_REFRESH_TOKEN, "").orEmpty()
-        }
+        // Note: FirebaseUser.refreshToken is not public SDK API — the SDK persists
+        // its own session internally; ensureFreshIdToken() pulls fresh ID tokens
+        // from the SDK session when available.
         val resolvedName = fu.displayName?.trim().orEmpty().ifBlank {
             prefs.getString(AppPreferences.KEY_GOOGLE_DISPLAY_NAME, "").orEmpty()
         }
@@ -290,12 +290,9 @@ object GoogleSignInManager {
             .putString(AppPreferences.KEY_GOOGLE_ID_TOKEN, tokenResult.token.orEmpty())
             .putLong(
                 AppPreferences.KEY_GOOGLE_EXPIRY_MS,
-                tokenResult.expirationTimestamp?.time
+                tokenResult.expirationTimestamp
                     ?: (System.currentTimeMillis() + 3600_000L)
             )
-        if (refreshToken.isNotBlank()) {
-            editor.putString(AppPreferences.KEY_GOOGLE_REFRESH_TOKEN, refreshToken)
-        }
         editor.apply()
         return GoogleUser(fu.uid, resolvedEmail, resolvedName, photoUrl)
     }
@@ -431,7 +428,7 @@ object GoogleSignInManager {
             val settings = ActionCodeSettings.newBuilder()
                 .setUrl("https://${BuildConfig.FIREBASE_PROJECT_ID}.firebaseapp.com/__/auth/links")
                 .setHandleCodeInApp(true)
-                .setAndroidPackageName("com.abhyasos.app", true)
+                .setAndroidPackageName("com.abhyasos.app")
                 .build()
             AppPreferences.prefs(context).edit()
                 .putString(AppPreferences.KEY_EMAIL_LINK_EMAIL, cleanEmail)
@@ -511,6 +508,29 @@ object GoogleSignInManager {
         val stored = prefs.getString(AppPreferences.KEY_GOOGLE_ID_TOKEN, "").orEmpty()
         val expiryMs = prefs.getLong(AppPreferences.KEY_GOOGLE_EXPIRY_MS, 0L)
         if (stored.isNotBlank() && expiryMs > System.currentTimeMillis() + 60_000L) return stored
+
+        try {
+            val sdkUser = try { FirebaseAuth.getInstance().currentUser } catch (_: Exception) { null }
+            if (sdkUser != null) {
+                val fresh = sdkUser.getIdToken(false).await()
+                val freshToken = fresh.token.orEmpty()
+                if (freshToken.isNotBlank()) {
+                    AppPreferences.prefs(context).edit()
+                        .putString(AppPreferences.KEY_GOOGLE_ID_TOKEN, freshToken)
+                        .putLong(
+                            AppPreferences.KEY_GOOGLE_EXPIRY_MS,
+                            fresh.expirationTimestamp
+                                ?: (System.currentTimeMillis() + 3600_000L)
+                        )
+                        .apply()
+                    return freshToken
+                }
+            }
+        } catch (ex: CancellationException) {
+            throw ex
+        } catch (_: Exception) {
+            // fall through to the refresh-token REST path below
+        }
 
         val refreshToken = prefs.getString(AppPreferences.KEY_GOOGLE_REFRESH_TOKEN, "").orEmpty()
         if (refreshToken.isBlank() || !isConfigured()) return stored.ifBlank { null }
