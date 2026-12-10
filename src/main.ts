@@ -14563,7 +14563,7 @@ function renderPreExamIntegrityModalHtml(): string {
           }
 
           <div class="precheck-proctor-note">
-            ${ui('Anti-cheat focus proctoring is active · Auto-submits on 3rd app switch.', 'एंटी-चीट फ़ोकस प्रॉक्टरिंग सक्रिय · तीसरी बार ऐप बदलने पर स्वतः सबमिट।')}
+            ${ui('📵 Screenshots & screen recording are blocked during test · Auto-submits on 3rd app switch.', '📵 टेस्ट के दौरान स्क्रीनशॉट व स्क्रीन रिकॉर्डिंग ब्लॉक रहेंगे · 3 बार ऐप बदलने पर स्वतः सबमिट।')}
           </div>
         </div>
 
