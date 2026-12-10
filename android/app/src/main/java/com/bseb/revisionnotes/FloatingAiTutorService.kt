@@ -132,51 +132,51 @@ class FloatingAiTutorService : Service() {
         val customAccent = if (customAccentHex.isNotBlank()) runCatching { Color.parseColor(customAccentHex) }.getOrNull() else null
 
         val cardBg = when (themeKey) {
-            "high-contrast" -> Color.parseColor("#000000")
-            "amoled" -> Color.parseColor("#0B0C0E")
-            "navy" -> Color.parseColor("#111A2E")
-            "forest" -> Color.parseColor("#10211B")
-            "sepia" -> Color.parseColor("#FCF8EE")
+            "cyber", "high-contrast" -> Color.parseColor("#0B0B0F")
+            "amoled", "forest" -> Color.parseColor("#0C0C0E")
+            "midnight", "navy" -> Color.parseColor("#131C31")
+            "sepia" -> Color.parseColor("#FBF6EA")
+            "editorial" -> Color.parseColor("#FFFFFF")
             else -> Color.WHITE
         }
         val inputBg = when (themeKey) {
-            "high-contrast" -> Color.parseColor("#111111")
-            "amoled" -> Color.parseColor("#16191D")
-            "navy" -> Color.parseColor("#17233B")
-            "forest" -> Color.parseColor("#162C24")
-            "sepia" -> Color.parseColor("#EFE6D5")
-            else -> Color.parseColor("#F4F6F8")
+            "cyber", "high-contrast" -> Color.parseColor("#141419")
+            "amoled", "forest" -> Color.parseColor("#14161A")
+            "midnight", "navy" -> Color.parseColor("#1B2742")
+            "sepia" -> Color.parseColor("#EBE0C7")
+            "editorial" -> Color.parseColor("#F3EFE8")
+            else -> Color.parseColor("#F1F5F9")
         }
         val border = when (themeKey) {
-            "high-contrast" -> Color.parseColor("#FACC15")
-            "amoled" -> Color.parseColor("#2A2E35")
-            "navy" -> Color.parseColor("#243B61")
-            "forest" -> Color.parseColor("#1F4337")
-            "sepia" -> Color.parseColor("#D8C7AB")
-            else -> Color.parseColor("#D1D5DB")
+            "cyber", "high-contrast" -> Color.parseColor("#FACC15")
+            "amoled", "forest" -> Color.parseColor("#1F1F23")
+            "midnight", "navy" -> Color.parseColor("#1E293B")
+            "sepia" -> Color.parseColor("#DFD1B4")
+            "editorial" -> Color.parseColor("#E7E5E4")
+            else -> Color.parseColor("#E2E8F0")
         }
         val ink = when (themeKey) {
-            "high-contrast", "amoled" -> Color.WHITE
-            "navy" -> Color.parseColor("#F1F5F9")
-            "forest" -> Color.parseColor("#ECFDF5")
-            "sepia" -> Color.parseColor("#261D15")
-            else -> Color.parseColor("#111827")
+            "cyber", "high-contrast", "amoled", "forest" -> Color.WHITE
+            "midnight", "navy" -> Color.parseColor("#F8FAFC")
+            "sepia" -> Color.parseColor("#3B2F2F")
+            "editorial" -> Color.parseColor("#1C1917")
+            else -> Color.parseColor("#0F172A")
         }
         val muted = when (themeKey) {
-            "high-contrast" -> Color.parseColor("#E5E7EB")
-            "amoled" -> Color.parseColor("#9CA3AF")
-            "navy" -> Color.parseColor("#94A3B8")
-            "forest" -> Color.parseColor("#86EFAC")
-            "sepia" -> Color.parseColor("#5C4B3B")
-            else -> Color.parseColor("#4B5563")
+            "cyber", "high-contrast" -> Color.parseColor("#E5E7EB")
+            "amoled", "forest" -> Color.parseColor("#A1A1AA")
+            "midnight", "navy" -> Color.parseColor("#94A3B8")
+            "sepia" -> Color.parseColor("#6B5748")
+            "editorial" -> Color.parseColor("#57534E")
+            else -> Color.parseColor("#475569")
         }
         val accent = customAccent ?: when (themeKey) {
-            "high-contrast" -> Color.parseColor("#0284C7")
-            "amoled" -> Color.parseColor("#0F766E")
-            "navy" -> Color.parseColor("#0284C7")
-            "forest" -> Color.parseColor("#059669")
-            "sepia" -> Color.parseColor("#9A3412")
-            else -> Color.parseColor("#0F4C5C")
+            "cyber", "high-contrast" -> Color.parseColor("#FACC15")
+            "amoled", "forest" -> Color.parseColor("#10B981")
+            "midnight", "navy" -> Color.parseColor("#38BDF8")
+            "sepia" -> Color.parseColor("#B45309")
+            "editorial" -> Color.parseColor("#0F4C5C")
+            else -> Color.parseColor("#2563EB")
         }
         return ThemePalette(cardBg, inputBg, border, ink, muted, accent)
     }

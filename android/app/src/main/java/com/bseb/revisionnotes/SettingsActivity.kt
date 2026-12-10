@@ -199,12 +199,12 @@ class SettingsActivity : AppCompatActivity() {
 
     private fun themeLabel(mode: AppThemeMode, isEn: Boolean): String {
         return when (mode) {
-            AppThemeMode.AMOLED_DARK -> if (isEn) "AMOLED Black" else "AMOLED ब्लैक"
-            AppThemeMode.HIGH_CONTRAST_DARK -> if (isEn) "High-Contrast Dark" else "हाई-कंट्रास्ट डार्क"
-            AppThemeMode.LIGHT -> if (isEn) "Pure White" else "शुद्ध सफ़ेद"
-            AppThemeMode.SEPIA -> if (isEn) "Sepia Study" else "सेपिया स्टडी पेपर"
-            AppThemeMode.NAVY -> if (isEn) "Midnight Navy" else "मिडनाइट नेवी"
-            AppThemeMode.FOREST -> if (isEn) "Forest Slate" else "फ़ॉरेस्ट स्लेट"
+            AppThemeMode.EDITORIAL -> if (isEn) "Editorial Paper" else "एडिटोरियल पेपर"
+            AppThemeMode.LIGHT -> if (isEn) "Studio Light" else "स्टूडियो लाइट"
+            AppThemeMode.SEPIA -> if (isEn) "Warm Sepia" else "वॉर्म सेपिया"
+            AppThemeMode.MIDNIGHT -> if (isEn) "Midnight Slate" else "मिडनाइट स्लेट"
+            AppThemeMode.AMOLED_DARK -> if (isEn) "Pitch-Black AMOLED" else "पिच-ब्लैक AMOLED"
+            AppThemeMode.CYBER -> if (isEn) "Cyber High-Contrast" else "साइबर हाई-कंट्रास्ट"
             AppThemeMode.SYSTEM -> if (isEn) "System Auto" else "सिस्टम ऑटो"
         }
     }
@@ -256,12 +256,12 @@ class SettingsActivity : AppCompatActivity() {
     private fun showThemePickerDialog() {
         val isEn = AppPreferences.getStudyMedium(this) == StudyMedium.ENGLISH
         val modes = listOf(
-            AppThemeMode.HIGH_CONTRAST_DARK,
-            AppThemeMode.SEPIA,
-            AppThemeMode.AMOLED_DARK,
+            AppThemeMode.EDITORIAL,
             AppThemeMode.LIGHT,
-            AppThemeMode.NAVY,
-            AppThemeMode.FOREST,
+            AppThemeMode.SEPIA,
+            AppThemeMode.MIDNIGHT,
+            AppThemeMode.AMOLED_DARK,
+            AppThemeMode.CYBER,
             AppThemeMode.SYSTEM
         )
         val labels = modes.map { themeLabel(it, isEn) }.toTypedArray()
@@ -1352,83 +1352,96 @@ class SettingsActivity : AppCompatActivity() {
         val customAccent = if (customAccentHex.isNotBlank()) runCatching { Color.parseColor(customAccentHex) }.getOrNull() else null
 
         val bg = when (themeKey) {
-            "amoled", "high-contrast" -> Color.BLACK
-            "navy" -> Color.parseColor("#0B1120")
-            "forest" -> Color.parseColor("#0A1612")
-            "sepia" -> Color.parseColor("#F5EFE2")
-            else -> ContextCompat.getColor(this, R.color.surface_light_alt)
+            "amoled", "forest" -> Color.BLACK
+            "cyber", "high-contrast" -> Color.parseColor("#050505")
+            "midnight", "navy" -> Color.parseColor("#0B1120")
+            "sepia" -> Color.parseColor("#F4ECD8")
+            "editorial" -> Color.parseColor("#FAF8F5")
+            else -> Color.parseColor("#FFFFFF")
         }
         val cardBg = when (themeKey) {
-            "high-contrast" -> Color.parseColor("#050505")
-            "amoled" -> Color.parseColor("#0B0C0E")
-            "navy" -> Color.parseColor("#111A2E")
-            "forest" -> Color.parseColor("#10211B")
-            "sepia" -> Color.parseColor("#FCF8EE")
-            else -> Color.WHITE
+            "cyber", "high-contrast" -> Color.parseColor("#0B0B0F")
+            "amoled", "forest" -> Color.parseColor("#0C0C0E")
+            "midnight", "navy" -> Color.parseColor("#131C31")
+            "sepia" -> Color.parseColor("#FBF6EA")
+            "editorial" -> Color.parseColor("#FFFFFF")
+            else -> Color.parseColor("#F8FAFC")
         }
         val cardStroke = when (themeKey) {
-            "high-contrast" -> Color.parseColor("#FACC15")
-            "amoled" -> Color.parseColor("#222222")
-            "navy" -> Color.parseColor("#1E304F")
-            "forest" -> Color.parseColor("#1F3C32")
-            "sepia" -> Color.parseColor("#D8C7AB")
-            else -> ContextCompat.getColor(this, R.color.border_light)
+            "cyber", "high-contrast" -> Color.parseColor("#FACC15")
+            "amoled", "forest" -> Color.parseColor("#1F1F23")
+            "midnight", "navy" -> Color.parseColor("#1E293B")
+            "sepia" -> Color.parseColor("#DFD1B4")
+            "editorial" -> Color.parseColor("#E7E5E4")
+            else -> Color.parseColor("#E2E8F0")
         }
         val topBarBg = when (themeKey) {
-            "amoled", "high-contrast" -> Color.BLACK
-            "navy" -> Color.parseColor("#0B1120")
-            "forest" -> Color.parseColor("#0A1612")
-            "sepia" -> customAccent ?: Color.parseColor("#78350F")
-            else -> customAccent ?: ContextCompat.getColor(this, R.color.brand_topbar)
+            "cyber", "high-contrast" -> Color.parseColor("#050505")
+            "amoled", "forest" -> Color.BLACK
+            "midnight", "navy" -> Color.parseColor("#0B1120")
+            "sepia" -> customAccent ?: Color.parseColor("#F4ECD8")
+            "editorial" -> customAccent ?: Color.parseColor("#FAF8F5")
+            else -> customAccent ?: Color.parseColor("#FFFFFF")
         }
         val textPrimary = when (themeKey) {
-            "amoled", "high-contrast" -> Color.WHITE
-            "navy" -> Color.parseColor("#F1F5F9")
-            "forest" -> Color.parseColor("#ECFDF5")
-            "sepia" -> Color.parseColor("#261D15")
-            else -> ContextCompat.getColor(this, R.color.text_primary_light)
+            "amoled", "forest", "cyber", "high-contrast" -> Color.WHITE
+            "midnight", "navy" -> Color.parseColor("#F8FAFC")
+            "sepia" -> Color.parseColor("#3B2F2F")
+            "editorial" -> Color.parseColor("#1C1917")
+            else -> Color.parseColor("#0F172A")
         }
         val textSecondary = when (themeKey) {
-            "high-contrast" -> Color.parseColor("#E5E7EB")
-            "amoled" -> Color.parseColor("#9CA3AF")
-            "navy" -> Color.parseColor("#94A3B8")
-            "forest" -> Color.parseColor("#86EFAC")
-            "sepia" -> Color.parseColor("#5C4B3B")
-            else -> ContextCompat.getColor(this, R.color.text_secondary_light)
+            "cyber", "high-contrast" -> Color.parseColor("#E5E7EB")
+            "amoled", "forest" -> Color.parseColor("#A1A1AA")
+            "midnight", "navy" -> Color.parseColor("#94A3B8")
+            "sepia" -> Color.parseColor("#6B5748")
+            "editorial" -> Color.parseColor("#57534E")
+            else -> Color.parseColor("#475569")
         }
         val defaultAccent = when (themeKey) {
-            "high-contrast" -> Color.parseColor("#FACC15")
-            "amoled" -> Color.parseColor("#5EEAD4")
-            "navy" -> Color.parseColor("#38BDF8")
-            "forest" -> Color.parseColor("#34D399")
-            "sepia" -> Color.parseColor("#9A3412")
-            else -> ContextCompat.getColor(this, R.color.brand_topbar)
+            "cyber", "high-contrast" -> Color.parseColor("#FACC15")
+            "amoled", "forest" -> Color.parseColor("#10B981")
+            "midnight", "navy" -> Color.parseColor("#38BDF8")
+            "sepia" -> Color.parseColor("#B45309")
+            "editorial" -> Color.parseColor("#0F4C5C")
+            else -> Color.parseColor("#2563EB")
         }
         val accentText = customAccent ?: defaultAccent
         val accentSolidBg = customAccent ?: when (themeKey) {
-            "high-contrast" -> Color.parseColor("#0284C7")
-            "amoled" -> Color.parseColor("#0F4C5C")
-            "navy" -> Color.parseColor("#0284C7")
-            "forest" -> Color.parseColor("#059669")
-            "sepia" -> Color.parseColor("#9A3412")
-            else -> ContextCompat.getColor(this, R.color.brand_topbar)
+            "cyber", "high-contrast" -> Color.parseColor("#DC2626")
+            "amoled", "forest" -> Color.parseColor("#059669")
+            "midnight", "navy" -> Color.parseColor("#2563EB")
+            "sepia" -> Color.parseColor("#B45309")
+            "editorial" -> Color.parseColor("#0F4C5C")
+            else -> Color.parseColor("#2563EB")
         }
         val releaseBoxBg = when (themeKey) {
-            "high-contrast" -> Color.parseColor("#111111")
-            "amoled" -> Color.parseColor("#111315")
-            "navy" -> Color.parseColor("#17233B")
-            "forest" -> Color.parseColor("#162C24")
-            "sepia" -> Color.parseColor("#EFE6D5")
-            else -> Color.parseColor("#F4F9FA")
+            "cyber", "high-contrast" -> Color.parseColor("#141419")
+            "amoled", "forest" -> Color.parseColor("#14161A")
+            "midnight", "navy" -> Color.parseColor("#1B2742")
+            "sepia" -> Color.parseColor("#EBE0C7")
+            "editorial" -> Color.parseColor("#F3EFE8")
+            else -> Color.parseColor("#F1F5F9")
         }
 
+        val topBarLum = (0.299 * Color.red(topBarBg) + 0.587 * Color.green(topBarBg) + 0.114 * Color.blue(topBarBg)) / 255.0
+        val isLightTopBar = topBarLum > 0.62
+        val topBarInk = if (isLightTopBar) textPrimary else Color.WHITE
+
+        @Suppress("DEPRECATION")
+        run {
+            window.statusBarColor = topBarBg
+            window.navigationBarColor = bg
+        }
         WindowInsetsControllerCompat(window, binding.settingsRoot).apply {
-            isAppearanceLightStatusBars = false
+            isAppearanceLightStatusBars = isLightTopBar
             isAppearanceLightNavigationBars = !dark
         }
 
         binding.settingsRoot.setBackgroundColor(bg)
         binding.settingsTopBar.setBackgroundColor(topBarBg)
+        binding.btnSettingsBack.setTextColor(topBarInk)
+        binding.tvSettingsTopTitle.setTextColor(topBarInk)
 
         listOf(
             binding.cardAppearance,

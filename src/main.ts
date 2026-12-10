@@ -575,7 +575,7 @@ interface PrintState {
 
 type ActiveTab = 'dashboard' | 'notes' | 'revision' | 'tests';
 type ExportScope = 'single' | 'unit' | 'custom' | 'book';
-type ThemeMode = 'amoled' | 'high-contrast' | 'light' | 'sepia' | 'navy' | 'forest' | 'system';
+type ThemeMode = 'editorial' | 'light' | 'sepia' | 'midnight' | 'amoled' | 'cyber' | 'system';
 type PresetPref = 'pocket' | 'exam' | 'large';
 type QrMode =
   | 'chapter_quiz'
@@ -1377,8 +1377,7 @@ function loadSettings(): StoredSettings {
     if (!raw) return defaults;
     const parsed = JSON.parse(raw) as Partial<StoredSettings>;
     const lang: ActiveLanguageSubject = parsed.activeLanguageSubject === 'urdu' ? 'urdu' : 'hindi';
-    const validModes: ThemeMode[] = ['amoled', 'high-contrast', 'light', 'sepia', 'navy', 'forest', 'system'];
-    const mode = validModes.includes(parsed.themeMode as ThemeMode) ? (parsed.themeMode as ThemeMode) : 'light';
+    const mode = normalizeThemeMode(parsed.themeMode);
     const scaleNum = Number(parsed.uiScale);
     const uiScale = [0.9, 1, 1.12, 1.25].includes(scaleNum) ? scaleNum : 1;
     const accent = typeof parsed.accentColor === 'string' && /^#[0-9a-fA-F]{6}$/.test(parsed.accentColor) ? parsed.accentColor : '';
@@ -1704,30 +1703,184 @@ function pickContrastInkForHex(hex: string): string {
   return luma > 0.62 ? '#06131F' : '#FFFFFF';
 }
 
-function applyDocumentTheme(mode: ThemeMode, accentHex = '', uiScale = 1): void {
-  const prefersDark = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches;
-  const resolved = mode === 'system' ? (prefersDark ? 'amoled' : 'light') : mode;
-  const root = document.documentElement;
-  if (resolved === 'light') {
-    root.removeAttribute('data-theme');
-  } else {
-    root.setAttribute('data-theme', resolved);
+interface ThemePresetMeta {
+  id: Exclude<ThemeMode, 'system'>;
+  icon: string;
+  labelEn: string;
+  labelHi: string;
+  shortEn: string;
+  shortHi: string;
+  bgHex: string;
+  cardHex: string;
+  accentPrimary: string;
+  accentSecondary: string;
+  statusBarHex: string;
+  isLight: boolean;
+}
+
+const THEME_PRESETS: ThemePresetMeta[] = [
+  {
+    id: 'editorial',
+    icon: '📜',
+    labelEn: 'Editorial Paper',
+    labelHi: 'एडिटोरियल पेपर',
+    shortEn: 'Editorial',
+    shortHi: 'एडिटोरियल',
+    bgHex: '#FAF8F5',
+    cardHex: '#FFFFFF',
+    accentPrimary: '#0F4C5C',
+    accentSecondary: '#0D9488',
+    statusBarHex: '#FAF8F5',
+    isLight: true,
+  },
+  {
+    id: 'light',
+    icon: '☀️',
+    labelEn: 'Studio Light',
+    labelHi: 'स्टूडियो लाइट',
+    shortEn: 'Studio Light',
+    shortHi: 'स्टूडियो लाइट',
+    bgHex: '#FFFFFF',
+    cardHex: '#F8FAFC',
+    accentPrimary: '#2563EB',
+    accentSecondary: '#4F46E5',
+    statusBarHex: '#FFFFFF',
+    isLight: true,
+  },
+  {
+    id: 'sepia',
+    icon: '📖',
+    labelEn: 'Warm Sepia',
+    labelHi: 'वॉर्म सेपिया',
+    shortEn: 'Warm Sepia',
+    shortHi: 'वॉर्म सेपिया',
+    bgHex: '#F4ECD8',
+    cardHex: '#FBF6EA',
+    accentPrimary: '#B45309',
+    accentSecondary: '#D97706',
+    statusBarHex: '#F4ECD8',
+    isLight: true,
+  },
+  {
+    id: 'midnight',
+    icon: '🌑',
+    labelEn: 'Midnight Slate',
+    labelHi: 'मिडनाइट स्लेट',
+    shortEn: 'Midnight',
+    shortHi: 'मिडनाइट',
+    bgHex: '#0B1120',
+    cardHex: '#131C31',
+    accentPrimary: '#38BDF8',
+    accentSecondary: '#6366F1',
+    statusBarHex: '#0B1120',
+    isLight: false,
+  },
+  {
+    id: 'amoled',
+    icon: '🖤',
+    labelEn: 'Pitch-Black AMOLED',
+    labelHi: 'पिच-ब्लैक AMOLED',
+    shortEn: 'AMOLED',
+    shortHi: 'AMOLED',
+    bgHex: '#000000',
+    cardHex: '#0C0C0E',
+    accentPrimary: '#10B981',
+    accentSecondary: '#3B82F6',
+    statusBarHex: '#000000',
+    isLight: false,
+  },
+  {
+    id: 'cyber',
+    icon: '⚡',
+    labelEn: 'Cyber High-Contrast',
+    labelHi: 'साइबर हाई-कंट्रास्ट',
+    shortEn: 'Cyber Dark',
+    shortHi: 'साइबर डार्क',
+    bgHex: '#050505',
+    cardHex: '#0B0B0F',
+    accentPrimary: '#FACC15',
+    accentSecondary: '#EF4444',
+    statusBarHex: '#050505',
+    isLight: false,
+  },
+];
+
+function normalizeThemeMode(raw: unknown): ThemeMode {
+  const clean = String(raw || '').trim().toLowerCase();
+  if (clean === 'navy') return 'midnight';
+  if (clean === 'high-contrast' || clean === 'high_contrast_dark') return 'cyber';
+  if (clean === 'forest' || clean === 'dark') return 'amoled';
+  if (
+    clean === 'editorial' ||
+    clean === 'light' ||
+    clean === 'sepia' ||
+    clean === 'midnight' ||
+    clean === 'amoled' ||
+    clean === 'cyber' ||
+    clean === 'system'
+  ) {
+    return clean;
   }
-  const isDarkTheme = resolved === 'amoled' || resolved === 'high-contrast' || resolved === 'navy' || resolved === 'forest';
+  return 'light';
+}
+
+function resolveEffectiveThemeId(mode: ThemeMode): Exclude<ThemeMode, 'system'> {
+  const norm = normalizeThemeMode(mode);
+  if (norm === 'system') {
+    const prefersDark = typeof window !== 'undefined' && window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches;
+    return prefersDark ? 'amoled' : 'light';
+  }
+  return norm;
+}
+
+function getThemePresetMeta(mode: ThemeMode): ThemePresetMeta {
+  const resolved = resolveEffectiveThemeId(mode);
+  return THEME_PRESETS.find((t) => t.id === resolved) || THEME_PRESETS[1];
+}
+
+function syncThemeWithNativeAndroid(themeId: string, statusBarHex: string, isLightTheme: boolean): void {
+  try {
+    const bridge = (window as unknown as { AndroidBridge?: NativeAndroidBridge; NativeBridge?: NativeAndroidBridge }).AndroidBridge
+      || (window as unknown as { NativeBridge?: NativeAndroidBridge }).NativeBridge;
+    if (!bridge) return;
+    if (typeof bridge.syncAppTheme === 'function') {
+      bridge.syncAppTheme(themeId, statusBarHex, isLightTheme);
+    } else if (themeId && typeof bridge.setThemeMode === 'function') {
+      bridge.setThemeMode(themeId);
+    }
+  } catch {
+    // ignore outside Android WebView
+  }
+}
+
+function applyDocumentTheme(mode: ThemeMode, accentHex = '', uiScale = 1, notifyNative = true): void {
+  const normMode = normalizeThemeMode(mode);
+  const resolved = resolveEffectiveThemeId(normMode);
+  const preset = getThemePresetMeta(resolved);
+  const root = document.documentElement;
+  root.setAttribute('data-theme', resolved);
+  const isDarkTheme = !preset.isLight;
   if (accentHex && /^#[0-9a-fA-F]{6}$/.test(accentHex)) {
     root.style.setProperty('--brand', accentHex);
     root.style.setProperty('--brand-dark', accentHex);
+    root.style.setProperty('--accent-primary', accentHex);
     root.style.setProperty('--brand-soft', hexToRgba(accentHex, isDarkTheme ? 0.22 : 0.12));
+    root.style.setProperty('--badge-bg', hexToRgba(accentHex, isDarkTheme ? 0.22 : 0.12));
     root.style.setProperty('--brand-ink', pickContrastInkForHex(accentHex));
   } else {
     root.style.removeProperty('--brand');
     root.style.removeProperty('--brand-dark');
+    root.style.removeProperty('--accent-primary');
     root.style.removeProperty('--brand-soft');
+    root.style.removeProperty('--badge-bg');
     root.style.removeProperty('--brand-ink');
   }
   const safeScale = [0.9, 1, 1.12, 1.25].includes(uiScale) ? uiScale : 1;
   root.style.setProperty('--ui-scale', String(safeScale));
   root.style.fontSize = `${Math.round(16 * safeScale * 100) / 100}px`;
+  if (notifyNative) {
+    syncThemeWithNativeAndroid(normMode, preset.statusBarHex, preset.isLight);
+  }
 }
 
 const CBT_EXAM_THEME_KEY = 'bseb_cbt_exam_theme_v1';
@@ -1740,7 +1893,7 @@ function loadCbtExamTheme(): 'light' | 'dark' {
     // ignore storage errors
   }
   const docTheme = typeof document !== 'undefined' ? document.documentElement.getAttribute('data-theme') || '' : '';
-  return ['amoled', 'dark', 'navy', 'forest', 'high-contrast'].includes(docTheme) ? 'dark' : 'light';
+  return ['amoled', 'dark', 'midnight', 'cyber', 'navy', 'forest', 'high-contrast'].includes(docTheme) ? 'dark' : 'light';
 }
 
 function saveCbtExamTheme(mode: 'light' | 'dark'): void {
@@ -1751,7 +1904,7 @@ function saveCbtExamTheme(mode: 'light' | 'dark'): void {
   }
 }
 
-function applyCbtExamThemeInPlace(mode: 'light' | 'dark'): void {
+function applyCbtExamThemeInPlace(mode: 'light' | 'dark', notifyNative = true): void {
   if (typeof document === 'undefined') return;
   document.body.setAttribute('data-exam-theme', mode);
   document.querySelectorAll<HTMLElement>('.cbt-exam-shell, .cbt-palette-backdrop, .cbt-submit-modal-backdrop').forEach((el) => {
@@ -1775,6 +1928,10 @@ function applyCbtExamThemeInPlace(mode: 'light' | 'dark'): void {
     const lbl = btn.querySelector('.cbt-theme-lbl');
     if (ico) ico.textContent = isDark ? '☀️' : '🌙';
     if (lbl) lbl.textContent = isDark ? ui('White', 'श्वेत') : ui('Dark', 'डार्क');
+  }
+  if (notifyNative) {
+    const isDark = mode === 'dark';
+    syncThemeWithNativeAndroid('', isDark ? '#000000' : '#FFFFFF', !isDark);
   }
 }
 
@@ -4027,52 +4184,23 @@ function triggerCompletionPop(label: string): void {
 }
 
 function getQuickThemeToggleMeta(): { icon: string; title: string } {
-  const mode = state.settings.themeMode;
-  if (mode === 'sepia') {
-    return {
-      icon: '📜',
-      title: ui('Theme: Sepia Study (Tap for High-Contrast Dark)', 'थीम: सेपिया स्टडी (हाई-कंट्रास्ट डार्क के लिए टैप करें)'),
-    };
-  }
-  if (mode === 'high-contrast') {
-    return {
-      icon: '⚡',
-      title: ui('Theme: High-Contrast Dark (Tap for Pure White)', 'थीम: हाई-कंट्रास्ट डार्क (सफ़ेद थीम के लिए टैप करें)'),
-    };
-  }
-  if (mode === 'amoled' || mode === 'navy' || mode === 'forest') {
-    return {
-      icon: '🌙',
-      title: ui('Switch Study Theme (Light / Sepia / High-Contrast Dark)', 'स्टडी थीम बदलें (सफ़ेद / सेपिया / हाई-कंट्रास्ट डार्क)'),
-    };
-  }
+  const preset = getThemePresetMeta(state.settings.themeMode);
+  const label = state.settings.studyMedium === 'en' ? preset.labelEn : preset.labelHi;
   return {
-    icon: '☀️',
-    title: ui('Theme: Pure White (Tap for Sepia Study)', 'थीम: शुद्ध सफ़ेद (सेपिया स्टडी के लिए टैप करें)'),
+    icon: preset.icon,
+    title: `${ui('Theme:', 'थीम:')} ${label} (${ui('Tap to switch', 'बदलने के लिए टैप करें')})`,
   };
 }
 
 function cycleStudyReadingTheme(): void {
-  const cur = state.settings.themeMode;
-  const next: ThemeMode = cur === 'light' ? 'sepia' : cur === 'sepia' ? 'high-contrast' : 'light';
+  const resolved = resolveEffectiveThemeId(state.settings.themeMode);
+  const idx = THEME_PRESETS.findIndex((p) => p.id === resolved);
+  const nextPreset = THEME_PRESETS[(idx + 1) % THEME_PRESETS.length];
+  const next: ThemeMode = nextPreset.id;
   state.settings.themeMode = next;
   saveSettings(state.settings);
-  applyDocumentTheme(next, state.settings.accentColor, state.settings.uiScale);
-  const bridge = getNativeBridge();
-  if (bridge && typeof bridge.setThemeMode === 'function') {
-    try {
-      bridge.setThemeMode(next);
-    } catch {
-      // ignore bridge error
-    }
-  }
-  const toastMsg =
-    next === 'sepia'
-      ? ui('📜 Sepia Study Theme active', '📜 सेपिया स्टडी थीम सक्रिय')
-      : next === 'high-contrast'
-        ? ui('⚡ High-Contrast Dark Mode active', '⚡ हाई-कंट्रास्ट डार्क मोड सक्रिय')
-        : ui('☀️ Pure White Theme active', '☀️ शुद्ध सफ़ेद थीम सक्रिय');
-  triggerCompletionPop(toastMsg);
+  applyDocumentTheme(next, state.settings.accentColor, state.settings.uiScale, true);
+  triggerCompletionPop(`${nextPreset.icon} ${state.settings.studyMedium === 'en' ? nextPreset.labelEn : nextPreset.labelHi}`);
   renderApp();
 }
 
@@ -11116,16 +11244,18 @@ function renderShareApkModalHtml(): string {
 function renderSettingsModalHtml(): string {
   const s = state.settings;
   const rel = state.latestRelease;
-  const themeChoices: Array<{ id: ThemeMode; label: string; dot: string; bg: string }> = [
-    { id: 'high-contrast', label: ui('High-Contrast Dark', 'हाई-कंट्रास्ट डार्क'), dot: '#FACC15', bg: '#000000' },
-    { id: 'sepia', label: ui('Sepia Study', 'सेपिया स्टडी पेपर'), dot: '#9A3412', bg: '#F5EFE2' },
-    { id: 'amoled', label: ui('AMOLED Pitch Black', 'AMOLED पिच ब्लैक'), dot: '#14B8A6', bg: '#000000' },
-    { id: 'light', label: ui('Crisp Pure White', 'शुद्ध सफेद (White)'), dot: '#0F4C5C', bg: '#FFFFFF' },
-    { id: 'navy', label: ui('Midnight Navy', 'मिडनाइट नेवी'), dot: '#38BDF8', bg: '#0B132B' },
-    { id: 'forest', label: ui('Forest Slate', 'फॉरेस्ट स्लेट'), dot: '#34D399', bg: '#0D1F1C' },
-    { id: 'system', label: ui('System Auto', 'सिस्टम ऑटो'), dot: '#64748B', bg: '#E2E8F0' },
+  const themeChoices: Array<{ id: ThemeMode; label: string; dot: string; acc2: string; bg: string }> = [
+    ...THEME_PRESETS.map((tp) => ({
+      id: tp.id as ThemeMode,
+      label: `${tp.icon} ${s.studyMedium === 'en' ? tp.labelEn : tp.labelHi}`,
+      dot: tp.accentPrimary,
+      acc2: tp.accentSecondary,
+      bg: tp.bgHex,
+    })),
+    { id: 'system', label: `🌓 ${ui('System Auto', 'सिस्टम ऑटो')}`, dot: '#64748B', acc2: '#3B82F6', bg: '#E2E8F0' },
   ];
-  const activeThemeMeta = themeChoices.find((t) => t.id === s.themeMode) || themeChoices[1];
+  const normalizedTheme = normalizeThemeMode(s.themeMode);
+  const activeThemeMeta = themeChoices.find((t) => t.id === normalizedTheme) || themeChoices[1];
   const accentPresets = [
     { hex: '', label: ui('Default', 'डिफ़ॉल्ट'), swatch: activeThemeMeta.dot },
     { hex: '#0F4C5C', label: 'Teal', swatch: '#0F4C5C' },
@@ -11224,7 +11354,10 @@ function renderSettingsModalHtml(): string {
 
           <button type="button" class="settings-dd-trigger" data-toggle-settings-dd="theme">
             <span class="settings-dd-left">
-              <span class="theme-dot-swatch" style="background:${activeThemeMeta.bg};border-color:${s.accentColor || activeThemeMeta.dot};"></span>
+              <span class="theme-swatch-cluster">
+                <span class="sw-bg" style="background:${activeThemeMeta.bg};"></span>
+                <span class="sw-acc" style="background:${s.accentColor || activeThemeMeta.dot};"></span>
+              </span>
               <span><strong>${ui('Theme:', 'थीम:')}</strong> ${esc(activeThemeMeta.label)}</span>
             </span>
             <span class="settings-dd-caret">${state.settingsDropdownOpen === 'theme' ? '▴' : '▾'}</span>
@@ -11237,8 +11370,11 @@ function renderSettingsModalHtml(): string {
                     ${themeChoices
                       .map(
                         (tc) => `
-                          <button type="button" class="theme-opt-btn ${s.themeMode === tc.id ? 'active' : ''}" data-theme-pill="${tc.id}">
-                            <span class="theme-dot-swatch" style="background:${tc.bg};border-color:${tc.dot};"></span>
+                          <button type="button" class="theme-opt-btn ${normalizedTheme === tc.id ? 'active' : ''}" data-theme-pill="${tc.id}">
+                            <span class="theme-swatch-cluster">
+                              <span class="sw-bg" style="background:${tc.bg};"></span>
+                              <span class="sw-acc" style="background:${tc.dot};"></span>
+                            </span>
                             <span>${esc(tc.label)}</span>
                           </button>
                         `,
@@ -12800,6 +12936,7 @@ function renderUnifiedUpdateModalHtml(): string {
 // ==================== FLOATING AI EXPLAINER + OCR ("AASAN BHASHA TUTOR") ====================
 interface NativeAndroidBridge {
   getAppVersionInfo?: () => string;
+  syncAppTheme?: (themeId: string, statusBarHex: string, isLightTheme: boolean) => string;
   setThemeMode?: (mode: string) => string;
   cycleStudyTheme?: () => string;
   toggleFloatingAiTutor?: (action?: string) => string;
@@ -14759,15 +14896,29 @@ function renderNavDrawerHtml(): string {
               : ''
           }
 
-          <div class="nav-drawer-section-label">${ui('Preferences', 'प्राथमिकताएँ')}</div>
+          <div class="nav-drawer-section-label">${ui('Reading Theme & Preferences', 'रीडिंग थीम और प्राथमिकताएँ')}</div>
 
-          <button type="button" class="nav-drawer-item" id="btnNavDrawerThemeCycle">
-            <span class="nav-drawer-item-left">
-              <span class="nav-drawer-ico">${themeMeta.icon}</span>
-              <span>${ui('Reading Theme', 'रीडिंग थीम')}</span>
-            </span>
-            <span class="nav-drawer-item-meta">${esc(state.settings.themeMode)}</span>
-          </button>
+          <div class="nav-drawer-theme-box">
+            <div class="nav-drawer-theme-head">
+              <span>${themeMeta.icon} ${ui('Reading Theme', 'रीडिंग थीम')}</span>
+              <span class="nav-drawer-theme-active-name">${esc(state.settings.studyMedium === 'en' ? getThemePresetMeta(state.settings.themeMode).shortEn : getThemePresetMeta(state.settings.themeMode).shortHi)}</span>
+            </div>
+            <div class="nav-drawer-theme-grid" role="radiogroup" aria-label="${ui('Select 6-Preset Reading Theme', 'रीडिंग थीम चुनें')}">
+              ${THEME_PRESETS.map((tp) => {
+                const isActive = resolveEffectiveThemeId(state.settings.themeMode) === tp.id;
+                const lbl = state.settings.studyMedium === 'en' ? tp.shortEn : tp.shortHi;
+                return `
+                  <button type="button" class="nav-drawer-theme-pill ${isActive ? 'active' : ''}" data-drawer-theme="${tp.id}" aria-checked="${isActive ? 'true' : 'false'}">
+                    <span class="theme-swatch-cluster">
+                      <span class="sw-bg" style="background:${tp.bgHex};"></span>
+                      <span class="sw-acc" style="background:${tp.accentPrimary};"></span>
+                    </span>
+                    <span class="theme-pill-lbl">${esc(lbl)}</span>
+                  </button>
+                `;
+              }).join('')}
+            </div>
+          </div>
 
           <button type="button" class="nav-drawer-item" id="btnNavDrawerSettings">
             <span class="nav-drawer-item-left">
@@ -18206,13 +18357,13 @@ function renderOnboardingWizardModalHtml(): string {
     { id: 'urdu', label: t('📗 Urdu (اردو)', '📗 उर्दू (اردو)'), sub: '100M · کہکشاں-2' },
   ];
 
-  const themeOptions: Array<{ id: ThemeMode; label: string; dot: string; bg: string }> = [
-    { id: 'amoled', label: t('AMOLED Black', 'AMOLED ब्लैक'), dot: '#14B8A6', bg: '#000000' },
-    { id: 'light', label: t('Pure White', 'शुद्ध सफेद'), dot: '#0F4C5C', bg: '#FFFFFF' },
-    { id: 'sepia', label: t('Sepia Paper', 'सेपिया पेपर'), dot: '#9A3412', bg: '#F5EFE2' },
-    { id: 'navy', label: t('Midnight Navy', 'मिडनाइट नेवी'), dot: '#38BDF8', bg: '#0B132B' },
-    { id: 'forest', label: t('Forest Slate', 'फॉरेस्ट स्लेट'), dot: '#34D399', bg: '#0D1F1C' },
-  ];
+  const themeOptions: Array<{ id: ThemeMode; label: string; dot: string; acc2: string; bg: string }> = THEME_PRESETS.map((tp) => ({
+    id: tp.id,
+    label: `${tp.icon} ${isEn ? tp.labelEn : tp.labelHi}`,
+    dot: tp.accentPrimary,
+    acc2: tp.accentSecondary,
+    bg: tp.bgHex,
+  }));
 
   const qGoal = Math.max(10, Math.min(60, draft.dailyTargetGoal || 25));
   const cGoal = Math.max(10, Math.min(40, draft.cardsGoal || 15));
@@ -18311,8 +18462,11 @@ function renderOnboardingWizardModalHtml(): string {
         ${themeOptions
           .map(
             (th) => `
-            <button type="button" class="onboarding-choice-btn ${draft.themeMode === th.id ? 'active' : ''}" data-ob-theme="${th.id}" style="display:flex;flex-direction:row;align-items:center;gap:7px;padding:8px 10px;">
-              <span class="theme-dot-swatch" style="background:${th.bg};border-color:${th.dot};flex-shrink:0;"></span>
+            <button type="button" class="onboarding-choice-btn ${normalizeThemeMode(draft.themeMode) === th.id ? 'active' : ''}" data-ob-theme="${th.id}" style="display:flex;flex-direction:row;align-items:center;gap:7px;padding:8px 10px;">
+              <span class="theme-swatch-cluster">
+                <span class="sw-bg" style="background:${th.bg};"></span>
+                <span class="sw-acc" style="background:${th.dot};"></span>
+              </span>
               <span style="font-size:11.6px;font-weight:800;">${esc(th.label)}</span>
             </button>
           `,
@@ -18734,8 +18888,13 @@ function renderApp(): void {
   const examFullscreenCls = isLiveExamActive ? ' cbt-fullscreen-exam' : '';
   if (isLiveExamActive) {
     document.body.setAttribute('data-exam-theme', state.cbtExamTheme);
+    applyCbtExamThemeInPlace(state.cbtExamTheme, true);
   } else {
+    const hadExamTheme = document.body.hasAttribute('data-exam-theme');
     document.body.removeAttribute('data-exam-theme');
+    if (hadExamTheme) {
+      applyDocumentTheme(state.settings.themeMode, state.settings.accentColor, state.settings.uiScale, true);
+    }
   }
   const unreadNotices = getUnreadNoticesCount();
 
@@ -18878,7 +19037,7 @@ function mountDashboardD3Charts(): void {
 
   const subs = getVisibleSubjects();
   const curThemeAttr = document.documentElement.getAttribute('data-theme') || '';
-  const isDark = ['amoled', 'high-contrast', 'navy', 'forest'].includes(curThemeAttr);
+  const isDark = ['amoled', 'midnight', 'cyber', 'high-contrast', 'navy', 'forest'].includes(curThemeAttr);
   const isEnglishUi = state.settings.studyMedium === 'en';
   const chProg = getOverallChapterCompletionProgress();
 
@@ -19446,8 +19605,16 @@ function bindEvents(): void {
       document.getElementById('mainViewport')?.scrollTo(0, 0);
     });
   });
-  document.getElementById('btnNavDrawerThemeCycle')?.addEventListener('click', () => {
-    cycleStudyReadingTheme();
+  document.querySelectorAll<HTMLButtonElement>('[data-drawer-theme]').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      const nextMode = normalizeThemeMode(btn.dataset.drawerTheme);
+      state.settings.themeMode = nextMode;
+      saveSettings(state.settings);
+      applyDocumentTheme(nextMode, state.settings.accentColor, state.settings.uiScale, true);
+      const preset = getThemePresetMeta(nextMode);
+      triggerCompletionPop(`${preset.icon} ${state.settings.studyMedium === 'en' ? preset.labelEn : preset.labelHi}`);
+      renderApp();
+    });
   });
   document.getElementById('btnNavDrawerSettings')?.addEventListener('click', () => {
     state.navDrawerOpen = false;
@@ -19672,10 +19839,10 @@ function bindEvents(): void {
   });
   document.querySelectorAll<HTMLButtonElement>('[data-theme-pill]').forEach((btn) => {
     btn.addEventListener('click', () => {
-      const nextMode = (btn.dataset.themePill as ThemeMode) || 'light';
+      const nextMode = normalizeThemeMode(btn.dataset.themePill);
       state.settings.themeMode = nextMode;
       saveSettings(state.settings);
-      applyDocumentTheme(nextMode, state.settings.accentColor, state.settings.uiScale);
+      applyDocumentTheme(nextMode, state.settings.accentColor, state.settings.uiScale, true);
       renderApp();
     });
   });
@@ -20598,8 +20765,9 @@ function bindEvents(): void {
         const parsed = JSON.parse(String(reader.result || '{}'));
         if (parsed.settings && typeof parsed.settings === 'object') {
           state.settings = { ...state.settings, ...parsed.settings };
+          state.settings.themeMode = normalizeThemeMode(state.settings.themeMode);
           saveSettings(state.settings);
-          applyDocumentTheme(state.settings.themeMode);
+          applyDocumentTheme(state.settings.themeMode, state.settings.accentColor, state.settings.uiScale, true);
         }
         if (parsed.analytics && typeof parsed.analytics === 'object') {
           state.analytics = { ...defaultAnalytics(), ...parsed.analytics };
@@ -24382,12 +24550,12 @@ function bindEvents(): void {
     if (state.activeTest) printTestSessionAsA4Paper(state.activeTest);
   });
 
-  // 1-Tap White / Dark Live Exam Theme Switcher (Zero State Loss — In-Place DOM Update)
+  // 1-Tap White / Dark Live Exam Theme Switcher (Zero State Loss — In-Place DOM Update + Native Bar Sync)
   document.getElementById('btnToggleCbtExamTheme')?.addEventListener('click', () => {
     const nextTheme: 'light' | 'dark' = state.cbtExamTheme === 'dark' ? 'light' : 'dark';
     state.cbtExamTheme = nextTheme;
     saveCbtExamTheme(nextTheme);
-    applyCbtExamThemeInPlace(nextTheme);
+    applyCbtExamThemeInPlace(nextTheme, true);
   });
 
   // Official CBT Question Palette Drawer
@@ -25346,7 +25514,9 @@ async function init(): Promise<void> {
     state.pyqSubjectId = validSub;
     if (window.matchMedia) {
       window.matchMedia('(prefers-color-scheme: dark)').addEventListener('change', () => {
-        if (state.settings.themeMode === 'system') applyDocumentTheme('system');
+        if (state.settings.themeMode === 'system') {
+          applyDocumentTheme('system', state.settings.accentColor, state.settings.uiScale, true);
+        }
       });
     }
     await Promise.all([

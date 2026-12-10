@@ -167,6 +167,105 @@ class MainActivity : AppCompatActivity() {
     private var isVoiceListening: Boolean = false
     private var pendingOpenTestHistoryHub: Boolean = false
     private var cachedCompletedTestsCount: Int = 0
+    private var liveExamStatusBarOverride: Int? = null
+    private var liveExamLightBarsOverride: Boolean? = null
+
+    private fun isLightColorInt(color: Int): Boolean {
+        val lum = (0.299 * Color.red(color) + 0.587 * Color.green(color) + 0.114 * Color.blue(color)) / 255.0
+        return lum > 0.62
+    }
+
+    private data class NativeThemePalette(
+        val topBarBg: Int,
+        val surfaceBg: Int,
+        val panelBg: Int,
+        val inputBg: Int,
+        val borderColor: Int,
+        val primaryInk: Int,
+        val secondaryInk: Int,
+        val accentColor: Int,
+        val brandSolid: Int,
+        val isDark: Boolean
+    )
+
+    private fun resolveNativeThemePalette(): NativeThemePalette {
+        val themeKey = AppPreferences.getResolvedThemeKey(this)
+        val dark = AppPreferences.isDarkThemeActive(this)
+        val customAccent = resolveCustomAccentOrNull()
+        val topBarBg = when (themeKey) {
+            "cyber", "high-contrast" -> Color.parseColor("#050505")
+            "amoled", "forest" -> Color.BLACK
+            "midnight", "navy" -> Color.parseColor("#0B1120")
+            "sepia" -> customAccent ?: Color.parseColor("#F4ECD8")
+            "editorial" -> customAccent ?: Color.parseColor("#FAF8F5")
+            else -> customAccent ?: Color.parseColor("#FFFFFF")
+        }
+        val surfaceBg = when (themeKey) {
+            "cyber", "high-contrast" -> Color.parseColor("#050505")
+            "amoled", "forest" -> Color.BLACK
+            "midnight", "navy" -> Color.parseColor("#0B1120")
+            "sepia" -> Color.parseColor("#F4ECD8")
+            "editorial" -> Color.parseColor("#FAF8F5")
+            else -> Color.parseColor("#FFFFFF")
+        }
+        val panelBg = when (themeKey) {
+            "cyber", "high-contrast" -> Color.parseColor("#0B0B0F")
+            "amoled", "forest" -> Color.parseColor("#0C0C0E")
+            "midnight", "navy" -> Color.parseColor("#131C31")
+            "sepia" -> Color.parseColor("#FBF6EA")
+            "editorial" -> Color.parseColor("#FFFFFF")
+            else -> Color.parseColor("#F8FAFC")
+        }
+        val inputBg = when (themeKey) {
+            "cyber", "high-contrast" -> Color.parseColor("#141419")
+            "amoled", "forest" -> Color.parseColor("#14161A")
+            "midnight", "navy" -> Color.parseColor("#1B2742")
+            "sepia" -> Color.parseColor("#EBE0C7")
+            "editorial" -> Color.parseColor("#F3EFE8")
+            else -> Color.parseColor("#F1F5F9")
+        }
+        val borderColor = when (themeKey) {
+            "cyber", "high-contrast" -> Color.parseColor("#FACC15")
+            "amoled", "forest" -> Color.parseColor("#1F1F23")
+            "midnight", "navy" -> Color.parseColor("#1E293B")
+            "sepia" -> Color.parseColor("#DFD1B4")
+            "editorial" -> Color.parseColor("#E7E5E4")
+            else -> Color.parseColor("#E2E8F0")
+        }
+        val primaryInk = when (themeKey) {
+            "amoled", "forest", "cyber", "high-contrast" -> Color.WHITE
+            "midnight", "navy" -> Color.parseColor("#F8FAFC")
+            "sepia" -> Color.parseColor("#3B2F2F")
+            "editorial" -> Color.parseColor("#1C1917")
+            else -> Color.parseColor("#0F172A")
+        }
+        val secondaryInk = when (themeKey) {
+            "cyber", "high-contrast" -> Color.parseColor("#E5E7EB")
+            "amoled", "forest" -> Color.parseColor("#A1A1AA")
+            "midnight", "navy" -> Color.parseColor("#94A3B8")
+            "sepia" -> Color.parseColor("#6B5748")
+            "editorial" -> Color.parseColor("#57534E")
+            else -> Color.parseColor("#475569")
+        }
+        val defaultAccent = when (themeKey) {
+            "cyber", "high-contrast" -> Color.parseColor("#FACC15")
+            "amoled", "forest" -> Color.parseColor("#10B981")
+            "midnight", "navy" -> Color.parseColor("#38BDF8")
+            "sepia" -> Color.parseColor("#B45309")
+            "editorial" -> Color.parseColor("#0F4C5C")
+            else -> Color.parseColor("#2563EB")
+        }
+        val accentColor = customAccent ?: defaultAccent
+        val brandSolid = customAccent ?: when (themeKey) {
+            "cyber", "high-contrast" -> Color.parseColor("#DC2626")
+            "amoled", "forest" -> Color.parseColor("#059669")
+            "midnight", "navy" -> Color.parseColor("#2563EB")
+            "sepia" -> Color.parseColor("#B45309")
+            "editorial" -> Color.parseColor("#0F4C5C")
+            else -> Color.parseColor("#2563EB")
+        }
+        return NativeThemePalette(topBarBg, surfaceBg, panelBg, inputBg, borderColor, primaryInk, secondaryInk, accentColor, brandSolid, dark)
+    }
 
     private val ebookDownloadReceiver = object : BroadcastReceiver() {
         override fun onReceive(context: Context?, intent: Intent?) {
@@ -653,94 +752,48 @@ class MainActivity : AppCompatActivity() {
         return runCatching { Color.parseColor(hex) }.getOrNull()
     }
 
-    private fun applyLiveThemeToUi() {
+    private fun applyLiveThemeToUi(pushToWebViews: Boolean = true) {
         val themeKey = AppPreferences.getResolvedThemeKey(this)
-        val dark = AppPreferences.isDarkThemeActive(this)
-        val customAccent = resolveCustomAccentOrNull()
+        val pal = resolveNativeThemePalette()
+        val topBarBg = pal.topBarBg
+        val surfaceBg = pal.surfaceBg
+        val panelBg = pal.panelBg
+        val inputBg = pal.inputBg
+        val borderColor = pal.borderColor
+        val primaryInk = pal.primaryInk
+        val secondaryInk = pal.secondaryInk
+        val accentColor = pal.accentColor
+        val brandSolid = pal.brandSolid
 
-        val topBarBg = when (themeKey) {
-            "amoled", "high-contrast" -> Color.BLACK
-            "navy" -> Color.parseColor("#0B1120")
-            "forest" -> Color.parseColor("#0A1612")
-            "sepia" -> customAccent ?: Color.parseColor("#78350F")
-            else -> customAccent ?: ContextCompat.getColor(this, R.color.brand_topbar)
-        }
-        val surfaceBg = when (themeKey) {
-            "amoled", "high-contrast" -> Color.BLACK
-            "navy" -> Color.parseColor("#0B1120")
-            "forest" -> Color.parseColor("#0A1612")
-            "sepia" -> Color.parseColor("#F5EFE2")
-            else -> ContextCompat.getColor(this, R.color.surface_light_alt)
-        }
-        val panelBg = when (themeKey) {
-            "high-contrast" -> Color.parseColor("#050505")
-            "amoled" -> Color.BLACK
-            "navy" -> Color.parseColor("#111A2E")
-            "forest" -> Color.parseColor("#10211B")
-            "sepia" -> Color.parseColor("#FCF8EE")
-            else -> Color.WHITE
-        }
-        val inputBg = when (themeKey) {
-            "high-contrast" -> Color.parseColor("#111111")
-            "amoled" -> Color.parseColor("#111315")
-            "navy" -> Color.parseColor("#17233B")
-            "forest" -> Color.parseColor("#162C24")
-            "sepia" -> Color.parseColor("#EFE6D5")
-            else -> ContextCompat.getColor(this, R.color.surface_light_alt)
-        }
-        val borderColor = when (themeKey) {
-            "high-contrast" -> Color.parseColor("#FACC15")
-            "amoled" -> Color.parseColor("#222222")
-            "navy" -> Color.parseColor("#1E304F")
-            "forest" -> Color.parseColor("#1F3C32")
-            "sepia" -> Color.parseColor("#D8C7AB")
-            else -> ContextCompat.getColor(this, R.color.border_light)
-        }
-        val primaryInk = when (themeKey) {
-            "amoled", "high-contrast" -> Color.WHITE
-            "navy" -> Color.parseColor("#F1F5F9")
-            "forest" -> Color.parseColor("#ECFDF5")
-            "sepia" -> Color.parseColor("#261D15")
-            else -> ContextCompat.getColor(this, R.color.text_primary_light)
-        }
-        val secondaryInk = when (themeKey) {
-            "high-contrast" -> Color.parseColor("#E5E7EB")
-            "amoled" -> Color.parseColor("#9CA3AF")
-            "navy" -> Color.parseColor("#94A3B8")
-            "forest" -> Color.parseColor("#86EFAC")
-            "sepia" -> Color.parseColor("#5C4B3B")
-            else -> ContextCompat.getColor(this, R.color.text_secondary_light)
-        }
-        val defaultAccent = when (themeKey) {
-            "high-contrast" -> Color.parseColor("#FACC15")
-            "amoled" -> Color.parseColor("#5EEAD4")
-            "navy" -> Color.parseColor("#38BDF8")
-            "forest" -> Color.parseColor("#34D399")
-            "sepia" -> Color.parseColor("#9A3412")
-            else -> ContextCompat.getColor(this, R.color.brand_topbar)
-        }
-        val accentColor = customAccent ?: defaultAccent
-        val brandSolid = customAccent ?: when (themeKey) {
-            "high-contrast" -> Color.parseColor("#0284C7")
-            "amoled" -> Color.parseColor("#0F4C5C")
-            "navy" -> Color.parseColor("#0284C7")
-            "forest" -> Color.parseColor("#059669")
-            "sepia" -> Color.parseColor("#9A3412")
-            else -> ContextCompat.getColor(this, R.color.brand_topbar)
-        }
         binding.btnQuickThemeToggle.text = when (themeKey) {
-            "sepia" -> "📜"
-            "high-contrast" -> "⚡"
-            "amoled", "navy", "forest" -> "🌙"
+            "editorial" -> "📜"
+            "sepia" -> "📖"
+            "cyber", "high-contrast" -> "⚡"
+            "midnight", "navy" -> "🌑"
+            "amoled", "forest" -> "🖤"
             else -> "☀️"
         }
 
-        WindowInsetsControllerCompat(window, binding.rootContainer).apply {
-            isAppearanceLightStatusBars = false
-            isAppearanceLightNavigationBars = !dark
-        }
+        val isLightTopBar = isLightColorInt(topBarBg)
+        val topBarInk = if (isLightTopBar) primaryInk else Color.WHITE
+        val chipBg = if (isLightTopBar) inputBg else Color.parseColor("#28FFFFFF")
+        val chipBorder = if (isLightTopBar) borderColor else Color.parseColor("#66FFFFFF")
+        val xpBg = if (isLightTopBar) Color.parseColor("#FEF3C7") else Color.parseColor("#40F59E0B")
+        val xpInk = if (isLightTopBar) Color.parseColor("#92400E") else Color.WHITE
+        val xpBorder = if (isLightTopBar) Color.parseColor("#FCD34D") else Color.parseColor("#99FACC15")
 
         binding.topAppBar.setBackgroundColor(topBarBg)
+        binding.btnOpenNavDrawer.setTextColor(topBarInk)
+        binding.tvTopBarTitle.setTextColor(topBarInk)
+        listOf(binding.btnTopBarTarget, binding.btnTopBarStreak, binding.btnTopBarLeaderboard).forEach { chip ->
+            chip.backgroundTintList = ColorStateList.valueOf(chipBg)
+            chip.setTextColor(topBarInk)
+            chip.strokeColor = ColorStateList.valueOf(chipBorder)
+        }
+        binding.btnTopBarXp.backgroundTintList = ColorStateList.valueOf(xpBg)
+        binding.btnTopBarXp.setTextColor(xpInk)
+        binding.btnTopBarXp.strokeColor = ColorStateList.valueOf(xpBorder)
+
         binding.rootContainer.setBackgroundColor(surfaceBg)
 
         // Notes / E-Books Mode Switch Bar & E-Books Views
@@ -863,16 +916,19 @@ class MainActivity : AppCompatActivity() {
         // notesWebView ALWAYS stays pure white #FFFFFF and 100% zoom for A4 print fidelity
         binding.notesWebView.setBackgroundColor(Color.WHITE)
 
-        pushNativeStateToWebViews()
+        if (pushToWebViews) {
+            pushNativeStateToWebViews()
+        }
         FloatingAiTutorService.refreshThemeIfRunning(this)
     }
 
     @SuppressLint("SetJavaScriptEnabled")
     private fun configureWebViews() {
         val bridge = WebAppBridge()
+        val initialSurfaceBg = resolveNativeThemePalette().surfaceBg
 
         fun setupCommon(webView: WebView, allowZoom: Boolean, forceLightOnly: Boolean) {
-            webView.setBackgroundColor(if (forceLightOnly) Color.WHITE else Color.parseColor("#F4F7F9"))
+            webView.setBackgroundColor(if (forceLightOnly) Color.WHITE else initialSurfaceBg)
             val ws = runCatching { webView.settings }.getOrNull() ?: run {
                 showActionError("Web content is unavailable on this device.")
                 return
@@ -1241,14 +1297,17 @@ class MainActivity : AppCompatActivity() {
         setSafeClickListener(binding.btnOpenNotices, "Open Official BSEB 2027 Notices") {
             showOfficialBsebNoticesDrawer()
         }
-        setSafeClickListener(binding.btnQuickThemeToggle, "Switch Night / Sepia Study Theme") {
+        setSafeClickListener(binding.btnQuickThemeToggle, "Switch Reading Theme") {
             val next = AppPreferences.cycleStudyReadingTheme(this)
             applyLiveThemeToUi()
             val isEn = printState.studyMedium == StudyMedium.ENGLISH
             val msg = when (next) {
-                AppThemeMode.SEPIA -> if (isEn) "📜 Sepia Study Theme" else "📜 सेपिया स्टडी थीम सक्रिय"
-                AppThemeMode.HIGH_CONTRAST_DARK -> if (isEn) "⚡ High-Contrast Dark Mode" else "⚡ हाई-कंट्रास्ट डार्क मोड सक्रिय"
-                else -> if (isEn) "☀️ Pure White Theme" else "☀️ शुद्ध सफ़ेद थीम सक्रिय"
+                AppThemeMode.EDITORIAL -> if (isEn) "📜 Editorial Paper" else "📜 एडिटोरियल पेपर थीम"
+                AppThemeMode.SEPIA -> if (isEn) "📖 Warm Sepia" else "📖 वॉर्म सेपिया थीम"
+                AppThemeMode.MIDNIGHT -> if (isEn) "🌑 Midnight Slate" else "🌑 मिडनाइट स्लेट थीम"
+                AppThemeMode.AMOLED_DARK -> if (isEn) "🖤 Pitch-Black AMOLED" else "🖤 पिच-ब्लैक AMOLED"
+                AppThemeMode.CYBER -> if (isEn) "⚡ Cyber High-Contrast" else "⚡ साइबर हाई-कंट्रास्ट"
+                else -> if (isEn) "☀️ Studio Light" else "☀️ स्टूडियो लाइट थीम"
             }
             Toast.makeText(this, msg, Toast.LENGTH_SHORT).show()
         }
@@ -1479,10 +1538,33 @@ class MainActivity : AppCompatActivity() {
         val minExamTopPad = if (isExamModeActive) (8 * resources.displayMetrics.density).roundToInt() else 0
         val topPad = if (showTopBar || isFullScreenReading) 0 else maxOf(lastStatusBarTopInset, minExamTopPad)
         binding.tabContentContainer.setPadding(0, topPad, 0, 0)
-        val dark = AppPreferences.isDarkThemeActive(this)
+        val pal = resolveNativeThemePalette()
+        val isNotesReaderPaper = activeTabId == R.id.nav_notes && notesMode == NotesMode.A4_NOTES && notesLevel == NotesLevel.READER
+        val defaultStatusColor = when {
+            isNotesReaderPaper -> Color.WHITE
+            showTopBar -> pal.topBarBg
+            else -> pal.surfaceBg
+        }
+        val statusBarColor = if (isExamModeActive) (liveExamStatusBarOverride ?: defaultStatusColor) else defaultStatusColor
+        val navBarColor = if (isExamModeActive) (liveExamStatusBarOverride ?: pal.surfaceBg) else pal.surfaceBg
+        val lightStatus = if (isExamModeActive) {
+            liveExamLightBarsOverride ?: isLightColorInt(statusBarColor)
+        } else {
+            isLightColorInt(statusBarColor)
+        }
+        val lightNav = if (isExamModeActive) {
+            liveExamLightBarsOverride ?: !pal.isDark
+        } else {
+            !pal.isDark
+        }
+        @Suppress("DEPRECATION")
+        run {
+            window.statusBarColor = statusBarColor
+            window.navigationBarColor = navBarColor
+        }
         WindowInsetsControllerCompat(window, binding.rootContainer).apply {
-            isAppearanceLightStatusBars = !showTopBar && !dark
-            isAppearanceLightNavigationBars = !dark
+            isAppearanceLightStatusBars = lightStatus
+            isAppearanceLightNavigationBars = lightNav
         }
     }
 
@@ -1651,6 +1733,8 @@ class MainActivity : AppCompatActivity() {
             }
             inAppTutorDialog?.dismiss()
         } else {
+            liveExamStatusBarOverride = null
+            liveExamLightBarsOverride = null
             window.clearFlags(WindowManager.LayoutParams.FLAG_SECURE)
             stopNativeVoiceDictation(notifyJs = false)
             if (isExamLockActive) {
@@ -1658,6 +1742,7 @@ class MainActivity : AppCompatActivity() {
             } else {
                 applyImmersiveExamSystemBars(false)
             }
+            updateTopBarVisibility()
             updateKeepScreenAwake()
             if (floatingAiPausedForExam) {
                 floatingAiPausedForExam = false
@@ -4922,10 +5007,54 @@ class MainActivity : AppCompatActivity() {
         fun setThemeMode(modeValue: String?): String {
             val chosen = AppThemeMode.fromPref(modeValue)
             runOnUiThread {
-                AppPreferences.setThemeMode(this@MainActivity, chosen)
-                applyLiveThemeToUi()
+                if (AppPreferences.getThemeMode(this@MainActivity) != chosen) {
+                    AppPreferences.setThemeMode(this@MainActivity, chosen)
+                }
+                applyLiveThemeToUi(pushToWebViews = true)
             }
             return chosen.prefValue
+        }
+
+        @JavascriptInterface
+        fun syncAppTheme(themeId: String?, statusBarHex: String?, isLightTheme: Boolean): String {
+            val rawId = themeId?.trim().orEmpty()
+            val parsedColor = runCatching {
+                val hex = statusBarHex?.trim().orEmpty()
+                if (hex.matches(Regex("^#[0-9A-Fa-f]{6}$"))) Color.parseColor(hex) else null
+            }.getOrNull()
+            runOnUiThread {
+                if (isFinishing || isDestroyed) return@runOnUiThread
+                if (rawId.isEmpty()) {
+                    liveExamStatusBarOverride = parsedColor ?: if (isLightTheme) Color.WHITE else Color.BLACK
+                    liveExamLightBarsOverride = isLightTheme
+                    @Suppress("DEPRECATION")
+                    run {
+                        window.statusBarColor = liveExamStatusBarOverride!!
+                        window.navigationBarColor = liveExamStatusBarOverride!!
+                    }
+                    WindowInsetsControllerCompat(window, binding.rootContainer).apply {
+                        isAppearanceLightStatusBars = isLightTheme
+                        isAppearanceLightNavigationBars = isLightTheme
+                    }
+                } else {
+                    val chosen = AppThemeMode.fromPref(rawId)
+                    if (AppPreferences.getThemeMode(this@MainActivity) != chosen) {
+                        AppPreferences.setThemeMode(this@MainActivity, chosen)
+                    }
+                    applyLiveThemeToUi(pushToWebViews = false)
+                    if (parsedColor != null) {
+                        @Suppress("DEPRECATION")
+                        run {
+                            window.statusBarColor = parsedColor
+                        }
+                        WindowInsetsControllerCompat(window, binding.rootContainer).apply {
+                            isAppearanceLightStatusBars = isLightTheme
+                            isAppearanceLightNavigationBars = !AppPreferences.isDarkThemeActive(this@MainActivity)
+                        }
+                    }
+                }
+            }
+            return if (rawId.isEmpty()) (if (isLightTheme) "light" else "dark") else AppThemeMode.fromPref(rawId).prefValue
         }
 
         @JavascriptInterface
@@ -7145,12 +7274,12 @@ class MainActivity : AppCompatActivity() {
         val unreadNotices = countUnreadOfficialNotices()
         val themeKey = AppPreferences.getResolvedThemeKey(this)
         val themeName = when (themeKey) {
-            "sepia" -> if (isEn) "Sepia Study" else "सेपिया स्टडी"
-            "high-contrast" -> if (isEn) "High-Contrast Dark" else "हाई-कंट्रास्ट डार्क"
-            "amoled" -> "AMOLED"
-            "navy" -> "Navy"
-            "forest" -> "Forest"
-            else -> if (isEn) "Light" else "लाइट"
+            "editorial" -> if (isEn) "Editorial Paper" else "एडिटोरियल पेपर"
+            "sepia" -> if (isEn) "Warm Sepia" else "वॉर्म सेपिया"
+            "midnight", "navy" -> if (isEn) "Midnight Slate" else "मिडनाइट स्लेट"
+            "amoled", "forest" -> if (isEn) "Pitch-Black AMOLED" else "पिच-ब्लैक AMOLED"
+            "cyber", "high-contrast" -> if (isEn) "Cyber High-Contrast" else "साइबर हाई-कंट्रास्ट"
+            else -> if (isEn) "Studio Light" else "स्टूडियो लाइट"
         }
 
         val dialog = Dialog(this, android.R.style.Theme_Translucent_NoTitleBar)
@@ -7505,24 +7634,135 @@ class MainActivity : AppCompatActivity() {
         )
         list.addView(bmBox)
 
-        // 5. Reading Theme Quick Cycle
-        list.addView(
-            makeItemCard(
-                icon = when (themeKey) {
-                    "sepia" -> "📜"
-                    "high-contrast" -> "⚡"
-                    "amoled", "navy", "forest" -> "🌙"
-                    else -> "☀️"
-                },
-                title = if (isEn) "Reading Theme: $themeName" else "पठन थीम: $themeName",
-                subtitle = if (isEn) "Tap to switch Light / Sepia / High-Contrast" else "लाइट / सेपिया / हाई-कंट्रास्ट बदलें"
-            ) {
-                AppPreferences.cycleStudyReadingTheme(this)
-                applyLiveThemeToUi()
-                dialog.dismiss()
-                showNavigationDrawerDialog()
-            }
+        // 5. Visual 6-Theme Swatch Picker Card
+        data class DrawerThemeSwatch(
+            val mode: AppThemeMode,
+            val labelEn: String,
+            val labelHi: String,
+            val bgHex: String,
+            val accentHex: String
         )
+        val themeSwatches = listOf(
+            DrawerThemeSwatch(AppThemeMode.EDITORIAL, "Editorial", "एडिटोरियल", "#FAF8F5", "#0F4C5C"),
+            DrawerThemeSwatch(AppThemeMode.LIGHT, "Light", "लाइट", "#FFFFFF", "#2563EB"),
+            DrawerThemeSwatch(AppThemeMode.SEPIA, "Sepia", "सेपिया", "#F4ECD8", "#B45309"),
+            DrawerThemeSwatch(AppThemeMode.MIDNIGHT, "Midnight", "मिडनाइट", "#0B1120", "#38BDF8"),
+            DrawerThemeSwatch(AppThemeMode.AMOLED_DARK, "AMOLED", "AMOLED", "#000000", "#10B981"),
+            DrawerThemeSwatch(AppThemeMode.CYBER, "Cyber", "साइबर", "#050505", "#FACC15")
+        )
+        val themeBox = LinearLayout(this).apply {
+            orientation = LinearLayout.VERTICAL
+            setPadding((12 * dp).roundToInt(), (11 * dp).roundToInt(), (12 * dp).roundToInt(), (11 * dp).roundToInt())
+            background = GradientDrawable().apply {
+                cornerRadius = 11 * dp
+                setColor(cardBg)
+                setStroke((1 * dp).roundToInt().coerceAtLeast(1), borderCol)
+            }
+            layoutParams = LinearLayout.LayoutParams(
+                LinearLayout.LayoutParams.MATCH_PARENT,
+                LinearLayout.LayoutParams.WRAP_CONTENT
+            ).apply {
+                bottomMargin = (8 * dp).roundToInt()
+            }
+        }
+        val themeHdr = LinearLayout(this).apply {
+            orientation = LinearLayout.HORIZONTAL
+            gravity = Gravity.CENTER_VERTICAL
+            layoutParams = LinearLayout.LayoutParams(
+                LinearLayout.LayoutParams.MATCH_PARENT,
+                LinearLayout.LayoutParams.WRAP_CONTENT
+            ).apply {
+                bottomMargin = (9 * dp).roundToInt()
+            }
+        }
+        themeHdr.addView(TextView(this).apply {
+            text = if (isEn) "🎨 Reading Theme" else "🎨 पठन थीम"
+            setTextColor(primaryInk)
+            setTextSize(TypedValue.COMPLEX_UNIT_SP, 13.5f)
+            setTypeface(null, Typeface.BOLD)
+            layoutParams = LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f)
+        })
+        themeHdr.addView(TextView(this).apply {
+            text = themeName
+            setTextColor(accentInk)
+            setTextSize(TypedValue.COMPLEX_UNIT_SP, 11.5f)
+            setTypeface(null, Typeface.BOLD)
+        })
+        themeBox.addView(themeHdr)
+
+        val currentNormTheme = AppThemeMode.fromPref(themeKey)
+        for (rowIdx in 0..1) {
+            val rowLayout = LinearLayout(this).apply {
+                orientation = LinearLayout.HORIZONTAL
+                layoutParams = LinearLayout.LayoutParams(
+                    LinearLayout.LayoutParams.MATCH_PARENT,
+                    LinearLayout.LayoutParams.WRAP_CONTENT
+                ).apply {
+                    if (rowIdx == 0) bottomMargin = (6 * dp).roundToInt()
+                }
+            }
+            for (colIdx in 0..2) {
+                val sw = themeSwatches[rowIdx * 3 + colIdx]
+                val isSelected = currentNormTheme == sw.mode
+                val pill = LinearLayout(this).apply {
+                    orientation = LinearLayout.HORIZONTAL
+                    gravity = Gravity.CENTER_VERTICAL
+                    setPadding((7 * dp).roundToInt(), (7 * dp).roundToInt(), (7 * dp).roundToInt(), (7 * dp).roundToInt())
+                    background = GradientDrawable().apply {
+                        cornerRadius = 9 * dp
+                        setColor(if (isSelected) pal[2] else panelBg)
+                        setStroke(
+                            ((if (isSelected) 2f else 1f) * dp).roundToInt().coerceAtLeast(1),
+                            if (isSelected) accentInk else borderCol
+                        )
+                    }
+                    layoutParams = LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f).apply {
+                        if (colIdx < 2) marginEnd = (6 * dp).roundToInt()
+                    }
+                    isClickable = true
+                    isFocusable = true
+                    setOnClickListener {
+                        AppPreferences.setThemeMode(this@MainActivity, sw.mode)
+                        applyLiveThemeToUi()
+                        dialog.dismiss()
+                        showNavigationDrawerDialog()
+                    }
+                }
+                val dotSize = (13 * dp).roundToInt()
+                val bgDot = View(this).apply {
+                    background = GradientDrawable().apply {
+                        shape = GradientDrawable.OVAL
+                        setColor(Color.parseColor(sw.bgHex))
+                        setStroke((1 * dp).roundToInt().coerceAtLeast(1), Color.parseColor("#64748B"))
+                    }
+                    layoutParams = LinearLayout.LayoutParams(dotSize, dotSize)
+                }
+                val accDot = View(this).apply {
+                    background = GradientDrawable().apply {
+                        shape = GradientDrawable.OVAL
+                        setColor(Color.parseColor(sw.accentHex))
+                        setStroke((1.5f * dp).roundToInt().coerceAtLeast(1), panelBg)
+                    }
+                    layoutParams = LinearLayout.LayoutParams(dotSize, dotSize).apply {
+                        marginStart = (-5 * dp).roundToInt()
+                        marginEnd = (5 * dp).roundToInt()
+                    }
+                }
+                val swLbl = TextView(this).apply {
+                    text = if (isEn) sw.labelEn else sw.labelHi
+                    setTextColor(if (isSelected) accentInk else primaryInk)
+                    setTextSize(TypedValue.COMPLEX_UNIT_SP, 11f)
+                    setTypeface(null, if (isSelected) Typeface.BOLD else Typeface.NORMAL)
+                    maxLines = 1
+                }
+                pill.addView(bgDot)
+                pill.addView(accDot)
+                pill.addView(swLbl)
+                rowLayout.addView(pill)
+            }
+            themeBox.addView(rowLayout)
+        }
+        list.addView(themeBox)
 
         // 6. Settings (Purely App Preferences, Focus Shield, AI & Updates)
         list.addView(
@@ -8847,10 +9087,10 @@ class MainActivity : AppCompatActivity() {
 
         // Returns [panelBg, cardBg, unreadBg, primaryInk, secondaryInk, accentInk, borderCol]
         return when (effective) {
-            AppThemeMode.HIGH_CONTRAST_DARK -> intArrayOf(
-                Color.parseColor("#000000"),
-                Color.parseColor("#080808"),
-                Color.parseColor("#171708"),
+            AppThemeMode.CYBER -> intArrayOf(
+                Color.parseColor("#050505"),
+                Color.parseColor("#0B0B0F"),
+                Color.parseColor("#141419"),
                 Color.parseColor("#FFFFFF"),
                 Color.parseColor("#E5E7EB"),
                 customColor ?: Color.parseColor("#FACC15"),
@@ -8858,48 +9098,48 @@ class MainActivity : AppCompatActivity() {
             )
             AppThemeMode.AMOLED_DARK -> intArrayOf(
                 Color.parseColor("#000000"),
-                Color.parseColor("#0B0C0E"),
-                Color.parseColor("#072227"),
-                Color.parseColor("#F8FAFC"),
-                Color.parseColor("#9CA3AF"),
-                customColor ?: Color.parseColor("#14B8A6"),
-                Color.parseColor("#222222")
+                Color.parseColor("#0C0C0E"),
+                Color.parseColor("#14161A"),
+                Color.parseColor("#FFFFFF"),
+                Color.parseColor("#A1A1AA"),
+                customColor ?: Color.parseColor("#10B981"),
+                Color.parseColor("#1F1F23")
             )
-            AppThemeMode.NAVY -> intArrayOf(
+            AppThemeMode.MIDNIGHT -> intArrayOf(
                 Color.parseColor("#0B1120"),
-                Color.parseColor("#111A2E"),
-                Color.parseColor("#0F253D"),
-                Color.parseColor("#F1F5F9"),
+                Color.parseColor("#131C31"),
+                Color.parseColor("#1B2742"),
+                Color.parseColor("#F8FAFC"),
                 Color.parseColor("#94A3B8"),
                 customColor ?: Color.parseColor("#38BDF8"),
-                Color.parseColor("#1E304F")
-            )
-            AppThemeMode.FOREST -> intArrayOf(
-                Color.parseColor("#0A1612"),
-                Color.parseColor("#10211B"),
-                Color.parseColor("#0D2D22"),
-                Color.parseColor("#ECFDF5"),
-                Color.parseColor("#86EFAC"),
-                customColor ?: Color.parseColor("#34D399"),
-                Color.parseColor("#1F3C32")
+                Color.parseColor("#1E293B")
             )
             AppThemeMode.SEPIA -> intArrayOf(
-                Color.parseColor("#F5EFE2"),
-                Color.parseColor("#FCF8EE"),
-                Color.parseColor("#EFE6D5"),
-                Color.parseColor("#2C241B"),
-                Color.parseColor("#6B5B4A"),
-                customColor ?: Color.parseColor("#9A3412"),
-                Color.parseColor("#DDD0B8")
+                Color.parseColor("#F4ECD8"),
+                Color.parseColor("#FBF6EA"),
+                Color.parseColor("#EBE0C7"),
+                Color.parseColor("#3B2F2F"),
+                Color.parseColor("#6B5748"),
+                customColor ?: Color.parseColor("#B45309"),
+                Color.parseColor("#DFD1B4")
+            )
+            AppThemeMode.EDITORIAL -> intArrayOf(
+                Color.parseColor("#FAF8F5"),
+                Color.parseColor("#FFFFFF"),
+                Color.parseColor("#F3EFE8"),
+                Color.parseColor("#1C1917"),
+                Color.parseColor("#57534E"),
+                customColor ?: Color.parseColor("#0F4C5C"),
+                Color.parseColor("#E7E5E4")
             )
             else -> intArrayOf(
                 Color.parseColor("#FFFFFF"),
                 Color.parseColor("#F8FAFC"),
-                Color.parseColor("#E8F3F6"),
+                Color.parseColor("#EFF6FF"),
                 Color.parseColor("#0F172A"),
-                Color.parseColor("#526071"),
-                customColor ?: Color.parseColor("#0F4C5C"),
-                Color.parseColor("#DCE4EC")
+                Color.parseColor("#475569"),
+                customColor ?: Color.parseColor("#2563EB"),
+                Color.parseColor("#E2E8F0")
             )
         }
     }

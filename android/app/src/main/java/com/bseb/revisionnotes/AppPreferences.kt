@@ -6,17 +6,23 @@ import androidx.appcompat.app.AppCompatDelegate
 import org.json.JSONObject
 
 enum class AppThemeMode(val prefValue: String) {
-    AMOLED_DARK("amoled"),
-    HIGH_CONTRAST_DARK("high-contrast"),
+    EDITORIAL("editorial"),
     LIGHT("light"),
     SEPIA("sepia"),
-    NAVY("navy"),
-    FOREST("forest"),
+    MIDNIGHT("midnight"),
+    AMOLED_DARK("amoled"),
+    CYBER("cyber"),
     SYSTEM("system");
 
     companion object {
         fun fromPref(raw: String?): AppThemeMode {
-            return entries.firstOrNull { it.prefValue == raw } ?: LIGHT
+            val clean = raw?.trim()?.lowercase().orEmpty()
+            return when (clean) {
+                "navy" -> MIDNIGHT
+                "forest" -> AMOLED_DARK
+                "high-contrast" -> CYBER
+                else -> entries.firstOrNull { it.prefValue == clean } ?: LIGHT
+            }
         }
     }
 }
@@ -450,8 +456,8 @@ object AppPreferences {
 
     fun applyNightMode(mode: AppThemeMode) {
         val delegateMode = when (mode) {
-            AppThemeMode.AMOLED_DARK, AppThemeMode.HIGH_CONTRAST_DARK, AppThemeMode.NAVY, AppThemeMode.FOREST -> AppCompatDelegate.MODE_NIGHT_YES
-            AppThemeMode.LIGHT, AppThemeMode.SEPIA -> AppCompatDelegate.MODE_NIGHT_NO
+            AppThemeMode.MIDNIGHT, AppThemeMode.AMOLED_DARK, AppThemeMode.CYBER -> AppCompatDelegate.MODE_NIGHT_YES
+            AppThemeMode.EDITORIAL, AppThemeMode.LIGHT, AppThemeMode.SEPIA -> AppCompatDelegate.MODE_NIGHT_NO
             AppThemeMode.SYSTEM -> AppCompatDelegate.MODE_NIGHT_FOLLOW_SYSTEM
         }
         if (AppCompatDelegate.getDefaultNightMode() != delegateMode) {
@@ -471,8 +477,8 @@ object AppPreferences {
 
     fun isDarkThemeActive(context: Context): Boolean {
         return when (getThemeMode(context)) {
-            AppThemeMode.AMOLED_DARK, AppThemeMode.HIGH_CONTRAST_DARK, AppThemeMode.NAVY, AppThemeMode.FOREST -> true
-            AppThemeMode.LIGHT, AppThemeMode.SEPIA -> false
+            AppThemeMode.MIDNIGHT, AppThemeMode.AMOLED_DARK, AppThemeMode.CYBER -> true
+            AppThemeMode.EDITORIAL, AppThemeMode.LIGHT, AppThemeMode.SEPIA -> false
             AppThemeMode.SYSTEM -> {
                 val nightFlags = context.resources.configuration.uiMode and Configuration.UI_MODE_NIGHT_MASK
                 nightFlags == Configuration.UI_MODE_NIGHT_YES
@@ -481,14 +487,17 @@ object AppPreferences {
     }
 
     /**
-     * Quick one-tap night/sepia revision reading theme cycle:
-     * Pure White -> Sepia Study Paper -> High-Contrast Dark -> Pure White.
+     * Quick one-tap cycle across all 6 curated study themes:
+     * Editorial Paper -> Studio Light -> Warm Sepia -> Midnight Slate -> Pitch-Black AMOLED -> Cyber High-Contrast.
      */
     fun cycleStudyReadingTheme(context: Context): AppThemeMode {
         val next = when (getResolvedThemeKey(context)) {
+            "editorial" -> AppThemeMode.LIGHT
             "light" -> AppThemeMode.SEPIA
-            "sepia" -> AppThemeMode.HIGH_CONTRAST_DARK
-            else -> AppThemeMode.LIGHT
+            "sepia" -> AppThemeMode.MIDNIGHT
+            "midnight", "navy" -> AppThemeMode.AMOLED_DARK
+            "amoled", "forest" -> AppThemeMode.CYBER
+            else -> AppThemeMode.EDITORIAL
         }
         setThemeMode(context, next)
         return next
@@ -756,9 +765,9 @@ object AppPreferences {
             .putString(KEY_STUDY_MEDIUM, StudyMedium.fromPref(saved.optString("studyMedium", "hi")).prefValue)
             .putBoolean(KEY_USE_HANDWRITTEN_FONT, saved.optBoolean("useHandwrittenFont", false))
             .putString(KEY_PYQ_FILTER_MODE, PyqFilterMode.fromPref(saved.optString("pyqFilterMode", "all")).prefValue)
-        val restoredTheme = saved.optString("theme")
-        if (AppThemeMode.entries.any { it.prefValue == restoredTheme }) {
-            editor.putString(KEY_THEME_MODE, restoredTheme)
+        val restoredTheme = saved.optString("theme").trim().lowercase()
+        if (restoredTheme in setOf("editorial", "light", "sepia", "midnight", "amoled", "cyber", "system", "navy", "forest", "high-contrast")) {
+            editor.putString(KEY_THEME_MODE, AppThemeMode.fromPref(restoredTheme).prefValue)
         }
         val restoredAccent = saved.optString("accentColor", "").trim()
         if (restoredAccent.isEmpty() || Regex("^#[0-9A-Fa-f]{6}$").matches(restoredAccent)) {
