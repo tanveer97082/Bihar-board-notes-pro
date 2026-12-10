@@ -3731,6 +3731,11 @@
     .live-mega-head { display:flex; justify-content:space-between; align-items:center; gap:8px; margin-bottom:4px; }
     .live-mega-pulse { font-size:11px; font-weight:900; color:#dc2626; animation:liveMegaPulse 1.5s ease-in-out infinite; }
     .community-rank-strip { display:flex; align-items:center; justify-content:space-between; gap:10px; padding:10px 12px; border-radius:12px; border:1px solid var(--border); background:var(--card); margin-bottom:10px; }
+    .live-test-dash-card { display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:10px; padding:12px 13px; border-radius:14px; border:1.5px solid rgba(220,38,38,0.42); background:linear-gradient(135deg, rgba(220,38,38,0.08), rgba(15,76,92,0.07)); margin-bottom:10px; }
+    .xp-total-summary-card { padding:11px 12px; border-radius:12px; border:1px solid rgba(245,158,11,0.35); background:linear-gradient(135deg, rgba(250,204,21,0.12), rgba(15,76,92,0.05)); margin-bottom:10px; }
+    .xp-source-list { display:flex; flex-direction:column; gap:8px; }
+    .xp-source-row { padding:9px 10px; border-radius:10px; border:1px solid var(--border); background:var(--bg); }
+    .xp-source-val { display:inline-block; font-size:12.4px; font-weight:900; color:var(--brand); font-variant-numeric:tabular-nums; }
     .modular-tests-strip { padding:10px 12px; border-radius:12px; border:1px solid var(--border); background:var(--card); margin-bottom:10px; }
     .modular-test-card { display:flex; align-items:center; justify-content:space-between; gap:8px; padding:8px 10px; border-radius:10px; border:1px solid var(--border); background:var(--bg); margin-top:6px; }
     .lb-row { display:flex; align-items:center; gap:10px; padding:8px 10px; border-radius:10px; border:1px solid var(--border); background:var(--bg); margin-bottom:6px; }
@@ -6780,6 +6785,7 @@
       ];
       let portalCommunityState = { activeLiveEvent: null, modularTests: [], broadcastNotice: null, supabaseConfigured: false };
       let portalLeaderboardOpen = false;
+      let portalXpModalOpen = false;
       let portalLeaderboardScope = 'all';
       let portalLeaderboardDistrict = 'all';
       let portalLeaderboardEventId = '';
@@ -6953,6 +6959,13 @@
         if (MODE === 'dashboard') renderDashboard();
         else if (activeTest && activeTest.submitted) renderLiveCbt();
       }
+      window.openLeaderboardModal = function () {
+        openPortalLeaderboard(portalActiveLiveEventId ? 'mega' : 'all', portalActiveLiveEventId || '');
+      };
+      window.openXpBreakdownModal = function () {
+        portalXpModalOpen = true;
+        if (MODE === 'dashboard') renderDashboard();
+      };
 
       function buildPortalLiveEventLaunchPayload(ev) {
         const sid = ev.subject_id || 'biology';
@@ -7016,13 +7029,6 @@
         const bc = portalCommunityState.broadcastNotice;
         const ev = portalCommunityState.activeLiveEvent;
         const mods = Array.isArray(portalCommunityState.modularTests) ? portalCommunityState.modularTests : [];
-        const xp = computePortalStudyXp();
-        let idInfo = { studentName: 'Student', district: 'Patna' };
-        try {
-          if (window.AndroidBridge && window.AndroidBridge.getStudentIdentityJson) {
-            idInfo = JSON.parse(window.AndroidBridge.getStudentIdentityJson());
-          }
-        } catch (_e) {}
         let out = '';
         if (bc && bc.is_active && (bc.title || bc.message)) {
           out += `<section class="community-broadcast-banner"><div style="font-size:18px;">📢</div><div style="flex:1;min-width:0;"><div style="font-weight:900;font-size:12.6px;">${esc(bc.title || 'Notice')}</div>${bc.message ? `<div style="font-size:11.4px;color:var(--muted);margin-top:2px;">${esc(bc.message)}</div>` : ''}</div></section>`;
@@ -7032,35 +7038,133 @@
           out += `
             <section class="live-mega-banner">
               <div class="live-mega-head">
-                <span class="live-mega-pulse">🔴 ${t('LIVE MEGA TEST NOW', 'अभी लाइव मेगा टेस्ट चालू')}</span>
+                <span class="live-mega-pulse">🔴 ${t('LIVE TEST NOW', 'अभी लाइव टेस्ट चालू')}</span>
                 <span style="font-size:11px;font-weight:800;">⏱ ${Number(ev.duration_minutes || 60)} min${rem ? ` · ${esc(rem)}` : ''}</span>
               </div>
-              <div style="font-size:14px;font-weight:900;">${esc(ev.title || 'BSEB Live Mega Test')}</div>
-              <div style="font-size:11.2px;color:var(--muted);margin-top:2px;">${esc(String(ev.subject_id || 'biology').toUpperCase())} · ${t('Simultaneous All-Bihar Rank', 'अखिल बिहार लाइव रैंक')}</div>
+              <div style="font-size:14px;font-weight:900;">${esc(ev.title || 'BSEB Live Test')}</div>
+              <div style="font-size:11.2px;color:var(--muted);margin-top:2px;">${esc(String(ev.subject_id || 'biology').toUpperCase())} · ${t('All-Bihar Live Ranking', 'अखिल बिहार लाइव रैंक')}</div>
               <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:8px;">
-                <button type="button" class="btn btn-primary btn-sm" id="btnPortalJoinLiveMega">🚀 ${t('Join Live Mega Test', 'लाइव मेगा टेस्ट शुरू करें')}</button>
-                <button type="button" class="btn btn-sm" id="btnPortalLiveMegaRank">🏆 ${t('Live Rank List', 'लाइव रैंक देखें')}</button>
+                <button type="button" class="btn btn-primary btn-sm" id="btnPortalJoinLiveMega">🚀 ${t('Join Live Test Now', 'अभी लाइव टेस्ट शुरू करें')}</button>
+                <button type="button" class="btn btn-sm sb-live-btn" id="btnPortalReopenLivePopup">🔔 ${t('Live Alert', 'लाइव अलर्ट')}</button>
                 <button type="button" class="btn btn-sm" id="btnPortalEndLiveMega">⏹ ${t('End', 'रोकें')}</button>
               </div>
             </section>
           `;
+        } else {
+          const subs = loadSubjectsIndex();
+          const activeSubObj = subs.find(s => s.id === (countdownSubjectId || boardSubId)) || subs[0];
+          const subLbl = activeSubObj ? formatSubjectName(activeSubObj) : 'Biology';
+          out += `
+            <section class="live-test-dash-card">
+              <div style="min-width:0;flex:1 1 200px;">
+                <div style="font-size:10.5px;font-weight:900;color:#dc2626;letter-spacing:0.35px;">🔴 ${t('LIVE TEST CENTER', 'लाइव टेस्ट सेंटर')}</div>
+                <div style="font-weight:900;font-size:13.4px;margin-top:2px;">${esc(subLbl)} · ${t('BSEB 2027 Pattern Live Test', 'BSEB 2027 पैटर्न लाइव टेस्ट')}</div>
+                <div style="font-size:11.2px;color:var(--muted);margin-top:2px;">${t('Start an instant timed live mock test or select chapters in Tests to Go Live.', 'तुरंत लाइव मॉक टेस्ट शुरू करें या टेस्ट टैब से अध्याय चुनकर लाइव करें।')}</div>
+              </div>
+              <div style="display:flex;gap:7px;flex-wrap:wrap;flex-shrink:0;">
+                <button type="button" class="btn btn-primary btn-sm" id="btnPortalQuickLiveTest">🚀 ${t('Start Live Test', 'लाइव टेस्ट शुरू करें')}</button>
+              </div>
+            </section>
+          `;
         }
-        out += `
-          <section class="community-rank-strip">
-            <div style="min-width:0;flex:1;">
-              <div style="font-weight:900;font-size:13px;">🏆 ${t('All-Bihar Study XP Leaderboard', 'अखिल बिहार स्टडी XP लीडरबोर्ड')}</div>
-              <div style="font-size:11px;color:var(--muted);">${esc(idInfo.studentName || 'Student')} · ${esc(idInfo.district || 'Patna')} · <strong style="color:var(--brand);">${xp.totalXp} XP</strong> (${xp.practiceQuestions} Qs · ${xp.focusMinutes}m · ${xp.completedChapters} Ch)</div>
-            </div>
-            <div style="display:flex;gap:6px;flex-shrink:0;align-items:center;">
-              ${ev && ev.is_active ? `<button type="button" class="btn btn-sm sb-live-btn" style="min-height:32px;padding:4px 9px;font-size:11px;" id="btnPortalReopenLivePopup">🔴 ${t('Live', 'लाइव')}</button>` : ''}
-              <button type="button" class="btn btn-primary btn-sm" id="btnPortalOpenLeaderboard">🏆 ${t('Rank', 'रैंक')}</button>
-            </div>
-          </section>
-        `;
         if (mods.length > 0) {
           out += `<section class="modular-tests-strip"><div style="font-weight:900;font-size:12.4px;">📅 ${t('Scheduled Modular Tests', 'निर्धारित मॉड्यूलर टेस्ट')} (${mods.length})</div>${mods.slice(0, 4).map(m => `<div class="modular-test-card"><div style="min-width:0;flex:1;"><div style="font-weight:800;font-size:12.4px;">${esc(m.title)}</div><div style="font-size:10.8px;color:var(--muted);">${esc(String(m.subject_id || '').toUpperCase())} · ${m.question_count || 35} Qs · ${m.duration_minutes || 45} min</div></div><button type="button" class="btn btn-sm btn-primary" data-p-launch-mod="${esc(m.id)}">▶ ${t('Start', 'शुरू')}</button></div>`).join('')}</section>`;
         }
         return out;
+      }
+
+      function renderPortalXpBreakdownModalHtml() {
+        if (!portalXpModalOpen) return '';
+        const xp = computePortalStudyXp();
+        const hist = (analytics && Array.isArray(analytics.history)) ? analytics.history : [];
+        const quickRevQs = Object.values((quickRev && quickRev.topicStats) || {}).reduce((acc, item) => acc + (item.total || 0), 0);
+        const testQs = hist.reduce((acc, h) => acc + (h.questionsAttempted || 0), 0);
+        const cardsCount = Object.keys((quickRev && quickRev.cardMastery) || {}).length;
+        const pctTotal = Math.min(100, Math.round((xp.totalXp / Math.max(1, xp.maxXp)) * 100));
+        const rows = [
+          {
+            ico: '📝',
+            title: t('Mock & Board Tests', 'मॉक व बोर्ड टेस्ट'),
+            sub: `${hist.length} ${t('Tests', 'टेस्ट')} · ${xp.avgScorePct}% ${t('Avg Accuracy', 'औसत सटीकता')}`,
+            formula: t('35 XP/test + 1.5×accuracy', '35 XP/टेस्ट + 1.5×सटीकता'),
+            earned: xp.testsXp,
+            cap: 450
+          },
+          {
+            ico: '⚡',
+            title: t('Practice Qs & Flashcards', 'अभ्यास प्रश्न व फ़्लैशकार्ड'),
+            sub: `${quickRevQs} ${t('QuickRev', 'क्विक-रिवीज़न')} · ${testQs} ${t('Test Qs', 'टेस्ट प्रश्न')} · ${cardsCount} ${t('Cards', 'कार्ड')}`,
+            formula: t('3 XP per solved item', 'प्रति प्रश्न/कार्ड 3 XP'),
+            earned: xp.practiceXp,
+            cap: 350
+          },
+          {
+            ico: '⏱',
+            title: t('Reading & Focus Timer', 'अध्ययन व फ़ोकस समय'),
+            sub: `${xp.focusMinutes} ${t('min focused study logged', 'मिनट फ़ोकस अध्ययन')}`,
+            formula: t('1.5 XP per minute', '1.5 XP प्रति मिनट'),
+            earned: xp.focusXp,
+            cap: 250
+          },
+          {
+            ico: '📖',
+            title: t('Completed Chapters', 'पूर्ण किए गए अध्याय'),
+            sub: `${xp.completedChapters} ${t('chapters marked complete', 'अध्याय पूर्ण चिह्नित')}`,
+            formula: t('12 XP per chapter', '12 XP प्रति अध्याय'),
+            earned: xp.chaptersXp,
+            cap: 200
+          },
+          {
+            ico: '🔥',
+            title: t('Daily Study Streak', 'लगातार अध्ययन स्ट्रीक'),
+            sub: `${xp.streakDays} ${t('day continuous streak', 'दिन की सक्रिय स्ट्रीक')}`,
+            formula: t('10 XP per streak day', '10 XP प्रति दिन'),
+            earned: xp.streakXp,
+            cap: 150
+          }
+        ];
+        return `
+          <div class="onboarding-backdrop" id="portalXpBackdrop">
+            <div class="onboarding-modal" style="max-width:480px;max-height:86vh;overflow-y:auto;">
+              <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:10px;">
+                <div style="font-size:15.5px;font-weight:900;">⭐ ${t('Study XP Breakdown', 'स्टडी XP पॉइंट्स विवरण')}</div>
+                <button type="button" class="btn btn-sm" id="btnClosePortalXp">✕</button>
+              </div>
+              <div class="xp-total-summary-card">
+                <div style="display:flex;justify-content:space-between;align-items:baseline;gap:8px;margin-bottom:6px;">
+                  <span style="font-size:11.6px;font-weight:800;color:var(--muted);">${t('TOTAL STUDY XP EARNED', 'कुल अर्जित स्टडी XP')}</span>
+                  <span style="font-size:19px;font-weight:900;color:var(--brand);font-variant-numeric:tabular-nums;">⭐ ${xp.totalXp} <span style="font-size:11.5px;color:var(--muted);font-weight:700;">/ ${xp.maxXp} XP</span></span>
+                </div>
+                <div class="bar-track" style="margin:0;"><div class="bar-fill ${pctTotal >= 70 ? 'high' : 'mid'}" style="width:${pctTotal}%;"></div></div>
+              </div>
+              <div class="xp-source-list">
+                ${rows.map(r => {
+                  const rPct = Math.min(100, Math.round((r.earned / Math.max(1, r.cap)) * 100));
+                  return `
+                    <div class="xp-source-row">
+                      <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:8px;">
+                        <div style="min-width:0;flex:1;">
+                          <div style="font-size:12.6px;font-weight:900;color:var(--ink);">${r.ico} ${esc(r.title)}</div>
+                          <div style="font-size:11px;color:var(--muted);margin-top:1px;">${esc(r.sub)}</div>
+                          <div style="font-size:10.4px;color:var(--brand);font-weight:700;margin-top:2px;">${esc(r.formula)}</div>
+                        </div>
+                        <div style="text-align:right;flex-shrink:0;">
+                          <span class="xp-source-val">+${r.earned} XP</span>
+                          <div style="font-size:10.4px;color:var(--muted);font-variant-numeric:tabular-nums;">/ ${r.cap}</div>
+                        </div>
+                      </div>
+                      <div class="bar-track" style="margin:6px 0 0;height:5px;"><div class="bar-fill ${rPct >= 70 ? 'high' : 'mid'}" style="width:${rPct}%;"></div></div>
+                    </div>
+                  `;
+                }).join('')}
+              </div>
+              <div style="display:flex;justify-content:space-between;gap:8px;margin-top:12px;flex-wrap:wrap;">
+                <button type="button" class="btn btn-sm" id="btnPortalXpSyncNow">🔄 ${t('Sync XP', 'XP सिंक करें')}</button>
+                <button type="button" class="btn btn-primary btn-sm" id="btnPortalXpOpenLeaderboard">🏆 ${t('View Leaderboard', 'लीडरबोर्ड देखें')}</button>
+              </div>
+            </div>
+          </div>
+        `;
       }
 
       function renderPortalLeaderboardModalHtml() {
@@ -7124,8 +7228,43 @@
       }
 
       function bindPortalCommunityEvents() {
-        const openLb = document.getElementById('btnPortalOpenLeaderboard');
-        if (openLb) openLb.onclick = function () { openPortalLeaderboard('all', ''); };
+        const quickLiveBtn = document.getElementById('btnPortalQuickLiveTest');
+        if (quickLiveBtn) quickLiveBtn.onclick = function () {
+          const subId = countdownSubjectId || boardSubId || 'biology';
+          const subs = loadSubjectsIndex();
+          const subObj = subs.find(s => s.id === subId);
+          const subLbl = subObj ? formatSubjectName(subObj) : subId.toUpperCase();
+          const is100 = (subId === 'mathematics' || subId === 'hindi' || subId === 'english' || subId === 'urdu');
+          const pat = is100 ? '100m' : '70m';
+          const payload = buildPortalLiveEventLaunchPayload({
+            id: 'live-' + subId + '-' + Date.now(),
+            title: subLbl + ' Live Mock Test',
+            subject_id: subId,
+            pattern: pat,
+            duration_minutes: 195
+          });
+          if (window.AndroidBridge && window.AndroidBridge.launchTestFromDashboard) {
+            window.AndroidBridge.launchTestFromDashboard(payload);
+          } else {
+            window.startConfiguredTest(payload);
+          }
+        };
+
+        const closeXp = document.getElementById('btnClosePortalXp');
+        if (closeXp) closeXp.onclick = function () { portalXpModalOpen = false; renderDashboard(); };
+        const xpBg = document.getElementById('portalXpBackdrop');
+        if (xpBg) xpBg.onclick = function (e) { if (e.target === xpBg) { portalXpModalOpen = false; renderDashboard(); } };
+        const xpSyncBtn = document.getElementById('btnPortalXpSyncNow');
+        if (xpSyncBtn) xpSyncBtn.onclick = function () {
+          syncPortalStudyXp(true);
+          triggerCompletionPop(t('⭐ Study XP synced!', '⭐ Study XP सिंक हो गया!'));
+          renderDashboard();
+        };
+        const xpLbBtn = document.getElementById('btnPortalXpOpenLeaderboard');
+        if (xpLbBtn) xpLbBtn.onclick = function () {
+          portalXpModalOpen = false;
+          openPortalLeaderboard('all', '');
+        };
         const postLb = document.getElementById('btnPostSubmitOpenLeaderboard');
         if (postLb) postLb.onclick = function () {
           const evId = (activeTest && activeTest.eventId) || portalLastSubmittedEventId || portalActiveLiveEventId || '';
@@ -11628,8 +11767,16 @@
           return (portalOnboardingDraft.studentName || 'Tanveer').trim() || 'Tanveer';
         })();
         const streakCount = Math.max(1, kpi.streakDays || 1);
-        if (window.AndroidBridge && window.AndroidBridge.updateTopBarStreakBadge) {
-          try { window.AndroidBridge.updateTopBarStreakBadge(streakCount); } catch (_e) {}
+        const portalXp = computePortalStudyXp();
+        const bridgeRef = window.AndroidBridge || window.NativeBridge;
+        if (bridgeRef && bridgeRef.updateTopBarStreakBadge) {
+          try { bridgeRef.updateTopBarStreakBadge(streakCount); } catch (_e) {}
+        }
+        if (bridgeRef && bridgeRef.updateTopBarXpBadge) {
+          try { bridgeRef.updateTopBarXpBadge(portalXp.totalXp); } catch (_e) {}
+        }
+        if (bridgeRef && bridgeRef.syncCountdownWidget) {
+          try { bridgeRef.syncCountdownWidget(JSON.stringify({ stepsDone: stepsDone, studyMedium: studyMedium })); } catch (_e) {}
         }
 
         let html = '<div class="dash-ambient-canvas">';
@@ -11951,6 +12098,7 @@
         html += '</div>';
         html += renderBottomSheetHtml();
         html += renderPortalStreakModalHtml();
+        html += renderPortalXpBreakdownModalHtml();
         html += renderPortalTargetModalHtml(subs, completedChaptersMap, stepsDone, chDoneToday, cardsDoneToday, step1Done, step2Done, step3Done);
         html += renderPortalLeaderboardModalHtml();
         html += renderPortalLiveTestPopupHtml();
@@ -13058,21 +13206,23 @@
           isNativeAndroid: Boolean(window.AndroidBridge && window.AndroidBridge.enterExamLockMode)
         };
         try {
-          if (window.AndroidBridge && typeof window.AndroidBridge.getExamEnvironmentStatus === 'function') {
-            const raw = window.AndroidBridge.getExamEnvironmentStatus();
-            if (raw) {
-              const p = JSON.parse(raw);
-              return {
-                isOnline: typeof p.isOnline === 'boolean' ? p.isOnline : fallback.isOnline,
-                networkType: p.networkType ? String(p.networkType) : fallback.networkType,
-                dndGranted: Boolean(p.dndGranted),
-                dndActive: Boolean(p.dndActive),
-                screenPinned: Boolean(p.screenPinned),
-                fullscreenActive: Boolean(p.fullscreenActive || p.isLocked || webFs),
-                isLocked: Boolean(p.isLocked),
-                isNativeAndroid: true
-              };
-            }
+          const bridge = window.AndroidBridge || window.NativeBridge;
+          const raw = bridge && typeof bridge.getDeviceProtectionStatus === 'function'
+            ? bridge.getDeviceProtectionStatus()
+            : (bridge && typeof bridge.getExamEnvironmentStatus === 'function' ? bridge.getExamEnvironmentStatus() : '');
+          if (raw) {
+            const p = JSON.parse(raw);
+            const resolvedOnline = typeof p.isOffline === 'boolean' ? !p.isOffline : (typeof p.isOnline === 'boolean' ? p.isOnline : fallback.isOnline);
+            return {
+              isOnline: resolvedOnline,
+              networkType: p.networkType ? String(p.networkType) : fallback.networkType,
+              dndGranted: Boolean(p.dndGranted),
+              dndActive: Boolean(p.isDndEnabled != null ? p.isDndEnabled : p.dndActive),
+              screenPinned: Boolean(p.isScreenPinned != null ? p.isScreenPinned : p.screenPinned),
+              fullscreenActive: Boolean(p.isImmersive || p.fullscreenActive || p.isLocked || webFs),
+              isLocked: Boolean(p.isLocked != null ? p.isLocked : p.isImmersive),
+              isNativeAndroid: true
+            };
           }
         } catch (_e) {}
         return fallback;
@@ -17526,18 +17676,39 @@
         window.onNativeExamEnvStatus = function (payloadJson) {
           try {
             const p = JSON.parse(String(payloadJson || '{}'));
+            const resolvedOnline = typeof p.isOffline === 'boolean' ? !p.isOffline : (typeof p.isOnline === 'boolean' ? p.isOnline : examEnvPortal.isOnline);
             examEnvPortal = Object.assign({}, examEnvPortal, {
-              isOnline: typeof p.isOnline === 'boolean' ? p.isOnline : examEnvPortal.isOnline,
+              isOnline: resolvedOnline,
               networkType: p.networkType ? String(p.networkType) : examEnvPortal.networkType,
               dndGranted: typeof p.dndGranted === 'boolean' ? p.dndGranted : examEnvPortal.dndGranted,
-              dndActive: typeof p.dndActive === 'boolean' ? p.dndActive : examEnvPortal.dndActive,
-              screenPinned: typeof p.screenPinned === 'boolean' ? p.screenPinned : examEnvPortal.screenPinned,
-              fullscreenActive: typeof p.fullscreenActive === 'boolean' ? p.fullscreenActive : examEnvPortal.fullscreenActive,
+              dndActive: typeof p.isDndEnabled === 'boolean' ? p.isDndEnabled : (typeof p.dndActive === 'boolean' ? p.dndActive : examEnvPortal.dndActive),
+              screenPinned: typeof p.isScreenPinned === 'boolean' ? p.isScreenPinned : (typeof p.screenPinned === 'boolean' ? p.screenPinned : examEnvPortal.screenPinned),
+              fullscreenActive: Boolean(p.isImmersive || p.fullscreenActive || p.isLocked),
               isLocked: typeof p.isLocked === 'boolean' ? p.isLocked : examEnvPortal.isLocked,
               isNativeAndroid: true
             });
             if (pendingExamPortal || pendingSprintPortal) renderPortalFeatureOverlays();
           } catch (_e) {}
+        };
+        window.onNativeBridgeEvent = function (eventType, payloadJson) {
+          const type = String(eventType || '').trim().toUpperCase();
+          let p = {};
+          try { p = payloadJson ? JSON.parse(String(payloadJson)) : {}; } catch (_e) {}
+          if (type === 'VOICE_RESULT' && window.onNativeVoiceDictationResult) {
+            window.onNativeVoiceDictationResult(String(p.callbackId || cbtVoiceActiveKey || 'voice_subj'), String(p.transcript || p.text || ''), true);
+          } else if (type === 'VOICE_PARTIAL' && window.onNativeVoiceDictationResult) {
+            window.onNativeVoiceDictationResult(String(p.callbackId || cbtVoiceActiveKey || 'voice_subj'), String(p.transcript || p.text || ''), false);
+          } else if (type === 'OCR_RESULT' && window.onNativeOcrResult) {
+            window.onNativeOcrResult(String(p.callbackId || 'floating_tutor'), String(p.text || p.recognizedText || ''));
+          } else if (type === 'AI_DOWNLOAD_PROGRESS' && window.onOfflineAiModelStatus) {
+            window.onOfflineAiModelStatus(typeof payloadJson === 'string' ? payloadJson : JSON.stringify(p));
+          } else if (type === 'EXAM_FOCUS_LOST' && window.onNativeExamFocusLost) {
+            window.onNativeExamFocusLost(String(p.reason || 'app_switched'));
+          } else if (type === 'PROTECTION_STATE_CHANGED' && window.onNativeExamEnvStatus) {
+            window.onNativeExamEnvStatus(typeof payloadJson === 'string' ? payloadJson : JSON.stringify(p));
+          } else if (type === 'OTA_UPDATE_RESULT' && window.onNativeOtaResult) {
+            window.onNativeOtaResult(typeof payloadJson === 'string' ? payloadJson : JSON.stringify(p));
+          }
         };
         window.openTestHistoryHub = function () {
           if (activeTest && !activeTest.submitted) return;

@@ -492,6 +492,7 @@ class MainActivity : AppCompatActivity() {
             broadcastJsEvent(
                 "if (typeof window.onNativeExamFocusLost === 'function') window.onNativeExamFocusLost('app_switched');"
             )
+            dispatchNativeBridgeEvent("EXAM_FOCUS_LOST", "{\"reason\":\"app_switched\"}")
         }
     }
 
@@ -501,9 +502,11 @@ class MainActivity : AppCompatActivity() {
         if (isExamLockActive) {
             applyImmersiveExamSystemBars(true)
         }
+        val envJson = buildExamEnvironmentStatusJson()
         broadcastJsEvent(
-            "if (typeof window.onNativeExamEnvStatus === 'function') window.onNativeExamEnvStatus(${JSONObject.quote(buildExamEnvironmentStatusJson())});"
+            "if (typeof window.onNativeExamEnvStatus === 'function') window.onNativeExamEnvStatus(${JSONObject.quote(envJson)});"
         )
+        dispatchNativeBridgeEvent("PROTECTION_STATE_CHANGED", envJson)
         val savedMedium = AppPreferences.getStudyMedium(this)
         val savedLangSubject = AppPreferences.getActiveLanguageSubject(this)
         val savedHandwritten = AppPreferences.isHandwrittenFontEnabled(this)
@@ -882,6 +885,7 @@ class MainActivity : AppCompatActivity() {
                 }
             }
             webView.addJavascriptInterface(bridge, "AndroidBridge")
+            webView.addJavascriptInterface(bridge, "NativeBridge")
         }
 
         fun isAllowedLocalWebViewUrl(rawUrl: String): Boolean {
@@ -1211,9 +1215,6 @@ class MainActivity : AppCompatActivity() {
         setSafeClickListener(binding.btnOpenNavDrawer, "Open Navigation Drawer") {
             showNavigationDrawerDialog()
         }
-        setSafeClickListener(binding.tvTopBarTitle, "Open Student Profile") {
-            showStudentProfileDialog()
-        }
         setSafeClickListener(binding.btnOpenNotices, "Open Official BSEB 2027 Notices") {
             showOfficialBsebNoticesDrawer()
         }
@@ -1253,11 +1254,34 @@ class MainActivity : AppCompatActivity() {
                 )
             }
         }
+        setSafeClickListener(binding.btnTopBarXp, "Open Study XP Breakdown") {
+            if (binding.bottomNav.selectedItemId != R.id.nav_dashboard) {
+                binding.bottomNav.selectedItemId = R.id.nav_dashboard
+            }
+            if (dashboardWebViewReady) {
+                binding.dashboardWebView.evaluateJavascript(
+                    "if (window.openXpBreakdownModal) window.openXpBreakdownModal();",
+                    null
+                )
+            }
+        }
+        setSafeClickListener(binding.btnTopBarLeaderboard, "Open All-Bihar Leaderboard") {
+            if (binding.bottomNav.selectedItemId != R.id.nav_dashboard) {
+                binding.bottomNav.selectedItemId = R.id.nav_dashboard
+            }
+            if (dashboardWebViewReady) {
+                binding.dashboardWebView.evaluateJavascript(
+                    "if (window.openLeaderboardModal) window.openLeaderboardModal();",
+                    null
+                )
+            }
+        }
         setSafeClickListener(binding.btnOpenSettings, "Open Settings") {
             openSettingsScreen()
         }
         refreshTopBarStreakBadge()
         refreshTopBarTargetBadge(0, 3)
+        binding.btnTopBarXp.text = "⭐ 0 XP"
         val installBannerClick: () -> Unit = {
             val ready = GitHubUpdater.getDownloadedReadyApk(this)
             if (ready != null) {
@@ -1314,7 +1338,22 @@ class MainActivity : AppCompatActivity() {
         val isEn = printState.studyMedium == StudyMedium.ENGLISH
         val displayUserName = AppPreferences.getStudentName(this).trim()
             .ifBlank { "Tanveer" }
-        binding.tvTopBarTitle.text = displayUserName
+        val firstName = displayUserName.split(Regex("\\s+")).firstOrNull()?.takeIf { it.isNotBlank() } ?: "Tanveer"
+        val hour = java.util.Calendar.getInstance().get(java.util.Calendar.HOUR_OF_DAY)
+        val greeting = if (isEn) {
+            when {
+                hour < 12 -> "Good Morning"
+                hour < 17 -> "Good Afternoon"
+                else -> "Good Evening"
+            }
+        } else {
+            when {
+                hour < 12 -> "सुप्रभात"
+                hour < 17 -> "नमस्कार"
+                else -> "शुभ संध्या"
+            }
+        }
+        binding.tvTopBarTitle.text = "$greeting, $firstName"
         binding.bottomNav.menu.findItem(R.id.nav_dashboard)?.title = if (isEn) "Dashboard" else "डैशबोर्ड"
         binding.bottomNav.menu.findItem(R.id.nav_notes)?.title = if (isEn) "Notes & E-Books" else "नोट्स व ई-बुक"
         binding.bottomNav.menu.findItem(R.id.nav_revision)?.title = if (isEn) "Revision" else "रिवीज़न"
@@ -1489,11 +1528,15 @@ class MainActivity : AppCompatActivity() {
         }.getOrDefault(false)
         return JSONObject().apply {
             put("isOnline", isOnline)
+            put("isOffline", !isOnline)
             put("networkType", networkType)
             put("dndGranted", dndGranted)
             put("dndActive", dndActive)
+            put("isDndEnabled", dndActive)
             put("screenPinned", screenPinned)
+            put("isScreenPinned", screenPinned)
             put("fullscreenActive", isExamLockActive)
+            put("isImmersive", isExamLockActive)
             put("isLocked", isExamLockActive)
             put("isNativeAndroid", true)
         }.toString()
@@ -1529,9 +1572,11 @@ class MainActivity : AppCompatActivity() {
                 }
             }
         }
+        val envJson = buildExamEnvironmentStatusJson()
         broadcastJsEvent(
-            "if (typeof window.onNativeExamEnvStatus === 'function') window.onNativeExamEnvStatus(${JSONObject.quote(buildExamEnvironmentStatusJson())});"
+            "if (typeof window.onNativeExamEnvStatus === 'function') window.onNativeExamEnvStatus(${JSONObject.quote(envJson)});"
         )
+        dispatchNativeBridgeEvent("PROTECTION_STATE_CHANGED", envJson)
     }
 
     private fun exitNativeExamLockMode() {
@@ -1562,9 +1607,11 @@ class MainActivity : AppCompatActivity() {
         if (wasLocked) {
             applyExamModeUi(false)
         }
+        val envJson = buildExamEnvironmentStatusJson()
         broadcastJsEvent(
-            "if (typeof window.onNativeExamEnvStatus === 'function') window.onNativeExamEnvStatus(${JSONObject.quote(buildExamEnvironmentStatusJson())});"
+            "if (typeof window.onNativeExamEnvStatus === 'function') window.onNativeExamEnvStatus(${JSONObject.quote(envJson)});"
         )
+        dispatchNativeBridgeEvent("PROTECTION_STATE_CHANGED", envJson)
     }
 
     private fun applyExamModeUi(active: Boolean) {
@@ -1660,6 +1707,12 @@ class MainActivity : AppCompatActivity() {
                         broadcastJsEvent(
                             "if (window.onNativeVoiceDictationResult) window.onNativeVoiceDictationResult(${JSONObject.quote(callbackId)}, ${JSONObject.quote(best)}, true);"
                         )
+                        val payload = JSONObject().apply {
+                            put("callbackId", callbackId)
+                            put("transcript", best)
+                            put("isFinal", true)
+                        }.toString()
+                        dispatchNativeBridgeEvent("VOICE_RESULT", payload)
                     }
                     broadcastJsEvent(
                         "if (window.onNativeVoiceDictationState) window.onNativeVoiceDictationState(${JSONObject.quote(callbackId)}, 'stopped', '');"
@@ -1673,6 +1726,12 @@ class MainActivity : AppCompatActivity() {
                         broadcastJsEvent(
                             "if (window.onNativeVoiceDictationResult) window.onNativeVoiceDictationResult(${JSONObject.quote(callbackId)}, ${JSONObject.quote(partial)}, false);"
                         )
+                        val payload = JSONObject().apply {
+                            put("callbackId", callbackId)
+                            put("transcript", partial)
+                            put("isFinal", false)
+                        }.toString()
+                        dispatchNativeBridgeEvent("VOICE_PARTIAL", payload)
                     }
                 }
 
@@ -5537,6 +5596,42 @@ class MainActivity : AppCompatActivity() {
         }
 
         @JavascriptInterface
+        fun capturePhotoOcr(lang: String?) {
+            capturePhotoOcr("answer_ocr", lang)
+        }
+
+        @JavascriptInterface
+        fun capturePhotoOcr(callbackId: String?, lang: String?) {
+            val safeCallback = callbackId.orEmpty().ifBlank { "answer_ocr" }
+            val useUrdu = lang.orEmpty().trim().lowercase(Locale.US).startsWith("ur")
+            runOnUiThread {
+                if (isFinishing || isDestroyed) return@runOnUiThread
+                suppressExamFocusViolationForPicker = true
+                pendingOcrCallbackId = safeCallback
+                pendingOcrUseUrdu = useUrdu
+                requestCameraAndLaunchOcr()
+            }
+        }
+
+        @JavascriptInterface
+        fun pickGalleryOcr(lang: String?) {
+            pickGalleryOcr("answer_ocr", lang)
+        }
+
+        @JavascriptInterface
+        fun pickGalleryOcr(callbackId: String?, lang: String?) {
+            val safeCallback = callbackId.orEmpty().ifBlank { "answer_ocr" }
+            val useUrdu = lang.orEmpty().trim().lowercase(Locale.US).startsWith("ur")
+            runOnUiThread {
+                if (isFinishing || isDestroyed) return@runOnUiThread
+                suppressExamFocusViolationForPicker = true
+                pendingOcrCallbackId = safeCallback
+                pendingOcrUseUrdu = useUrdu
+                ocrGalleryPickerLauncher.launch("image/*")
+            }
+        }
+
+        @JavascriptInterface
         fun setExamMode(active: Boolean) {
             runOnUiThread {
                 if (isFinishing || isDestroyed) return@runOnUiThread
@@ -5547,6 +5642,11 @@ class MainActivity : AppCompatActivity() {
         @JavascriptInterface
         fun enterExamLockMode() {
             enterExamLockMode(true, true)
+        }
+
+        @JavascriptInterface
+        fun enterExamLockMode(enablePinning: Boolean) {
+            enterExamLockMode(enablePinning, true)
         }
 
         @JavascriptInterface
@@ -5568,6 +5668,16 @@ class MainActivity : AppCompatActivity() {
         @JavascriptInterface
         fun getExamEnvironmentStatus(): String {
             return buildExamEnvironmentStatusJson()
+        }
+
+        @JavascriptInterface
+        fun getDeviceProtectionStatus(): String {
+            return buildExamEnvironmentStatusJson()
+        }
+
+        @JavascriptInterface
+        fun openInternetPanel() {
+            openInternetConnectivityPanel()
         }
 
         @JavascriptInterface
@@ -5615,6 +5725,41 @@ class MainActivity : AppCompatActivity() {
         }
 
         @JavascriptInterface
+        fun toggleDndMode() {
+            runOnUiThread {
+                if (isFinishing || isDestroyed) return@runOnUiThread
+                if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M) {
+                    val nm = getSystemService(Context.NOTIFICATION_SERVICE) as? NotificationManager
+                    if (nm != null && nm.isNotificationPolicyAccessGranted) {
+                        runCatching {
+                            val current = nm.currentInterruptionFilter
+                            val isActive = current != NotificationManager.INTERRUPTION_FILTER_ALL &&
+                                current != NotificationManager.INTERRUPTION_FILTER_UNKNOWN
+                            if (isActive) {
+                                nm.setInterruptionFilter(NotificationManager.INTERRUPTION_FILTER_ALL)
+                                dndModifiedForExam = false
+                            } else {
+                                previousDndFilter = current
+                                nm.setInterruptionFilter(NotificationManager.INTERRUPTION_FILTER_ALARMS)
+                                dndModifiedForExam = true
+                            }
+                        }
+                        val envJson = buildExamEnvironmentStatusJson()
+                        broadcastJsEvent(
+                            "if (typeof window.onNativeExamEnvStatus === 'function') window.onNativeExamEnvStatus(${JSONObject.quote(envJson)});"
+                        )
+                        dispatchNativeBridgeEvent("PROTECTION_STATE_CHANGED", envJson)
+                    } else {
+                        suppressExamFocusViolationForPicker = true
+                        runCatching {
+                            startActivity(Intent(Settings.ACTION_NOTIFICATION_POLICY_ACCESS_SETTINGS))
+                        }
+                    }
+                }
+            }
+        }
+
+        @JavascriptInterface
         fun enableDndNow() {
             runOnUiThread {
                 if (isFinishing || isDestroyed) return@runOnUiThread
@@ -5628,9 +5773,11 @@ class MainActivity : AppCompatActivity() {
                             nm.setInterruptionFilter(NotificationManager.INTERRUPTION_FILTER_ALARMS)
                             dndModifiedForExam = true
                         }
+                        val envJson = buildExamEnvironmentStatusJson()
                         broadcastJsEvent(
-                            "if (typeof window.onNativeExamEnvStatus === 'function') window.onNativeExamEnvStatus(${JSONObject.quote(buildExamEnvironmentStatusJson())});"
+                            "if (typeof window.onNativeExamEnvStatus === 'function') window.onNativeExamEnvStatus(${JSONObject.quote(envJson)});"
                         )
+                        dispatchNativeBridgeEvent("PROTECTION_STATE_CHANGED", envJson)
                     } else {
                         suppressExamFocusViolationForPicker = true
                         runCatching {
@@ -5660,6 +5807,11 @@ class MainActivity : AppCompatActivity() {
                     )
                 }
             }
+        }
+
+        @JavascriptInterface
+        fun startVoiceDictation(langCode: String?) {
+            startVoiceDictation("voice_subj", langCode)
         }
 
         @JavascriptInterface
@@ -5747,6 +5899,7 @@ class MainActivity : AppCompatActivity() {
                         Toast.makeText(this@MainActivity, res.message, Toast.LENGTH_SHORT).show()
                     }
                     broadcastJsEvent("if (window.onNativeOtaResult) window.onNativeOtaResult(${JSONObject.quote(payload)});")
+                    dispatchNativeBridgeEvent("OTA_UPDATE_RESULT", payload)
                 }
             }
         }
@@ -5774,6 +5927,20 @@ class MainActivity : AppCompatActivity() {
                 OfflineAiTutorEngine.getStatusJson(this@MainActivity)
             } catch (_: Exception) {
                 "{\"state\":\"RULE_BASED_ACTIVE\",\"statusLabel\":\"Ready · Rule-Based Active\",\"progress\":0}"
+            }
+        }
+
+        @JavascriptInterface
+        fun getAiModelStatus(): String = getOfflineAiModelStatus()
+
+        @JavascriptInterface
+        fun downloadAiModel(variant: String?) {
+            val cleanVariant = variant.orEmpty().trim().lowercase(Locale.US)
+            if (cleanVariant == "pause" || cleanVariant == "remove" || cleanVariant == "status") {
+                downloadOfflineAiModel(cleanVariant, AppPreferences.getAiModelTier(this@MainActivity))
+            } else {
+                val tier = if (cleanVariant.isBlank()) AppPreferences.getAiModelTier(this@MainActivity) else cleanVariant
+                downloadOfflineAiModel("download", tier)
             }
         }
 
@@ -5852,6 +6019,42 @@ class MainActivity : AppCompatActivity() {
         }
 
         @JavascriptInterface
+        fun generateAiResponse(prompt: String?, contextJson: String?): String {
+            val ctxObj = runCatching { JSONObject(contextJson.orEmpty().ifBlank { "{}" }) }.getOrNull()
+            val mediumPref = ctxObj?.optString("medium", "").orEmpty().trim().lowercase(Locale.US)
+            val resolvedMedium = when (mediumPref) {
+                "en", "english" -> StudyMedium.ENGLISH
+                "hi", "hindi" -> StudyMedium.HINDI
+                else -> AppPreferences.getStudyMedium(this@MainActivity)
+            }
+            val reqId = ctxObj?.optString("requestId", "ai_prompt").orEmpty().ifBlank { "ai_prompt" }
+            val subject = ctxObj?.optString("subject", "").orEmpty().trim()
+            val chapter = ctxObj?.optString("chapter", "").orEmpty().trim()
+            val enrichedPrompt = buildString {
+                if (subject.isNotBlank()) append("Subject: ").append(subject).append('\n')
+                if (chapter.isNotBlank()) append("Chapter: ").append(chapter).append('\n')
+                append(prompt.orEmpty())
+            }.trim()
+            return try {
+                runBlocking(Dispatchers.IO) {
+                    val explanation = OfflineAiTutorEngine.explainInAasanBhasha(
+                        context = this@MainActivity,
+                        rawText = enrichedPrompt,
+                        medium = resolvedMedium
+                    )
+                    val payload = JSONObject().apply {
+                        put("requestId", reqId)
+                        put("response", explanation)
+                    }.toString()
+                    dispatchNativeBridgeEvent("AI_RESPONSE_RESULT", payload)
+                    explanation
+                }
+            } catch (_: Exception) {
+                ""
+            }
+        }
+
+        @JavascriptInterface
         fun explainInAasanBhasha(inputText: String?, requestId: String?) {
             explainInAasanBhasha(inputText, "", requestId)
         }
@@ -5876,6 +6079,11 @@ class MainActivity : AppCompatActivity() {
         }
 
         @JavascriptInterface
+        fun speakText(text: String?, langCode: String?) {
+            speakText(text, langCode, AppPreferences.getTtsSpeechRate(this@MainActivity))
+        }
+
+        @JavascriptInterface
         fun speakText(text: String?, langCode: String?, rate: Float) {
             val safeText = text.orEmpty().trim()
             if (safeText.isBlank()) {
@@ -5887,6 +6095,11 @@ class MainActivity : AppCompatActivity() {
             OfflineTtsManager.speak(this@MainActivity, safeText, langCode.orEmpty(), safeRate) { playing ->
                 broadcastJsEvent("if (window.onNativeTtsState) window.onNativeTtsState(${if (playing) "true" else "false"});")
             }
+        }
+
+        @JavascriptInterface
+        fun stopTts() {
+            stopSpeaking()
         }
 
         @JavascriptInterface
@@ -6006,6 +6219,16 @@ class MainActivity : AppCompatActivity() {
         }
 
         @JavascriptInterface
+        fun updateTopBarXpBadge(totalXp: Int) {
+            val cleanXp = totalXp.coerceAtLeast(0)
+            runOnUiThread {
+                if (!isFinishing && !isDestroyed) {
+                    binding.btnTopBarXp.text = "⭐ $cleanXp XP"
+                }
+            }
+        }
+
+        @JavascriptInterface
         fun getStudentAvatar(): String = AppPreferences.getStudentAvatar(this@MainActivity)
 
         @JavascriptInterface
@@ -6031,9 +6254,39 @@ class MainActivity : AppCompatActivity() {
         }
 
         @JavascriptInterface
+        fun pinCountdownWidget(): String = pinExamCountdownWidget()
+
+        @JavascriptInterface
         fun pinExamCountdownWidget(): String {
             val pinned = ExamCountdownWidgetProvider.requestPinWidget(this@MainActivity)
             return if (pinned) "pinned" else "fallback"
+        }
+
+        @JavascriptInterface
+        fun syncCountdownWidget(payloadJson: String?) {
+            val todayKey = java.text.SimpleDateFormat("yyyy-MM-dd", Locale.US).apply {
+                timeZone = java.util.TimeZone.getTimeZone("Asia/Kolkata")
+            }.format(java.util.Date())
+            runCatching {
+                val obj = JSONObject(payloadJson.orEmpty().ifBlank { "{}" })
+                val done = when {
+                    obj.has("stepsDone") -> obj.optInt("stepsDone", 0)
+                    obj.has("doneCount") -> obj.optInt("doneCount", 0)
+                    else -> null
+                }
+                if (done != null) {
+                    AppPreferences.setWidgetTargetDoneCount(this@MainActivity, todayKey, done)
+                }
+                if (obj.has("targetBoardScore")) {
+                    val target = obj.optInt("targetBoardScore", 90)
+                    AppPreferences.setTargetBoardScore(this@MainActivity, target)
+                }
+                val medRaw = obj.optString("studyMedium", "").trim()
+                if (medRaw.isNotBlank()) {
+                    AppPreferences.setStudyMedium(this@MainActivity, StudyMedium.fromPref(medRaw))
+                }
+            }
+            ExamCountdownWidgetProvider.updateAllWidgets(this@MainActivity)
         }
 
         @JavascriptInterface
@@ -6043,6 +6296,9 @@ class MainActivity : AppCompatActivity() {
             }.format(java.util.Date())
             AppPreferences.setWidgetTargetDoneCount(this@MainActivity, todayKey, doneCount)
         }
+
+        @JavascriptInterface
+        fun getFocusShieldState(): String = getFocusShieldConfigJson()
 
         @JavascriptInterface
         fun getFocusShieldConfigJson(): String = AppPreferences.getFocusShieldConfigJson(this@MainActivity)
@@ -6056,6 +6312,11 @@ class MainActivity : AppCompatActivity() {
                 if (obj.has("blockYtShorts")) AppPreferences.setBlockYtShortsEnabled(this@MainActivity, obj.optBoolean("blockYtShorts", true))
                 if (obj.has("autoDuringFocusTimer")) AppPreferences.setFocusShieldAutoTimerEnabled(this@MainActivity, obj.optBoolean("autoDuringFocusTimer", true))
             }
+        }
+
+        @JavascriptInterface
+        fun openFocusShieldSettings() {
+            openFocusShieldAccessibilitySettings()
         }
 
         @JavascriptInterface
@@ -6073,6 +6334,9 @@ class MainActivity : AppCompatActivity() {
         fun setFocusTimerActive(active: Boolean) {
             AppPreferences.setFocusTimerActive(this@MainActivity, active)
         }
+
+        @JavascriptInterface
+        fun getInstalledOtaVersion(): String = getOtaReleaseInfoJson()
 
         @JavascriptInterface
         fun getOtaReleaseInfoJson(): String {
@@ -6307,10 +6571,17 @@ class MainActivity : AppCompatActivity() {
         }
     }
 
+    private fun dispatchNativeBridgeEvent(eventType: String, payloadJson: String) {
+        val quotedType = JSONObject.quote(eventType)
+        val quotedPayload = JSONObject.quote(payloadJson)
+        broadcastJsEvent("if (typeof window.onNativeBridgeEvent === 'function') window.onNativeBridgeEvent($quotedType, $quotedPayload);")
+    }
+
     private fun pushAiModelStatusToWebViews() {
         val statusJson = OfflineAiTutorEngine.getStatusJson(this)
         val quoted = JSONObject.quote(statusJson)
         broadcastJsEvent("if (window.onOfflineAiModelStatus) window.onOfflineAiModelStatus($quoted);")
+        dispatchNativeBridgeEvent("AI_DOWNLOAD_PROGRESS", statusJson)
         inAppTutorBadge?.text = OfflineAiTutorEngine.getStatus(this).statusLabel
     }
 
@@ -6741,6 +7012,11 @@ class MainActivity : AppCompatActivity() {
         val jsCb = JSONObject.quote(cbId)
         val jsText = JSONObject.quote(clean)
         broadcastJsEvent("if (window.onNativeOcrResult) window.onNativeOcrResult($jsCb, $jsText);")
+        val ocrPayload = JSONObject().apply {
+            put("callbackId", cbId)
+            put("text", clean)
+        }.toString()
+        dispatchNativeBridgeEvent("OCR_RESULT", ocrPayload)
     }
 
     private fun countUnreadOfficialNotices(): Int {

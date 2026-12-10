@@ -1836,6 +1836,7 @@ const state = {
   },
   topicRecallTimerHandle: null as number | null,
   streakModalOpen: false,
+  xpBreakdownModalOpen: false,
   targetModalOpen: false,
   targetWizardOpen: false,
   targetPlan: loadDailyTargetPlan(initialSettings.dailyTargetGoal || 25),
@@ -4077,6 +4078,11 @@ function cycleStudyReadingTheme(): void {
 function getDisplayStudentName(): string {
   const clean = String(state.settings.studentName || '').trim();
   return clean || 'Tanveer';
+}
+
+function getDisplayStudentFirstName(): string {
+  const first = getDisplayStudentName().split(/\s+/).filter(Boolean)[0];
+  return first || 'Tanveer';
 }
 
 function renderEbooksSubpageHtml(subjectId: string): string {
@@ -12773,17 +12779,23 @@ interface NativeAndroidBridge {
   openSettings?: () => void;
   isFloatingAiBubbleEnabled?: () => boolean;
   setFloatingAiBubbleEnabled?: (enabled: boolean) => void;
-  speakText?: (text: string, langCode: string, rate: number) => void;
+  speakText?: (text: string, langCode?: string, rate?: number) => void;
   stopSpeaking?: () => void;
+  stopTts?: () => void;
   isSpeaking?: () => boolean;
   getCustomFlashcardsJson?: () => string;
   saveCustomFlashcardsJson?: (json: string) => void;
   downloadOfflineAiModel?: (action?: string, tierId?: string) => string;
   getOfflineAiModelStatus?: () => string;
+  getAiModelStatus?: () => string;
+  downloadAiModel?: (variant?: string) => string;
+  generateAiResponse?: (prompt: string, contextJson?: string) => string;
   getAiModelTier?: () => string;
   setAiModelTier?: (tierId: string) => string;
   explainInAasanBhasha?: (text: string, medium: string, requestId: string) => string;
   captureAndRecognizeAnswer?: (callbackId?: string) => void;
+  capturePhotoOcr?: (langOrCallbackId?: string, lang?: string) => void;
+  pickGalleryOcr?: (langOrCallbackId?: string, lang?: string) => void;
   captureScreenAreaOcr?: (leftRatio: number, topRatio: number, widthRatio: number, heightRatio: number) => void;
   getStudentName?: () => string;
   setStudentName?: (name: string) => void;
@@ -12791,12 +12803,20 @@ interface NativeAndroidBridge {
   getTargetBoardScore?: () => number;
   setTargetBoardScore?: (score: number) => void;
   pinExamCountdownWidget?: () => string;
+  pinCountdownWidget?: () => string;
   syncWidgetTargetProgress?: (doneCount: number) => void;
+  syncCountdownWidget?: (payloadJson: string) => void;
+  updateTopBarTargetBadge?: (done: number, total: number) => void;
+  updateTopBarStreakBadge?: (days: number) => void;
+  updateTopBarXpBadge?: (totalXp: number) => void;
   getFocusShieldConfigJson?: () => string;
+  getFocusShieldState?: () => string;
   setFocusShieldConfig?: (enabled: boolean, blockInsta: boolean, blockYt: boolean, autoTimer: boolean) => string;
   openFocusShieldAccessibilitySettings?: () => void;
+  openFocusShieldSettings?: () => void;
   setFocusTimerActive?: (active: boolean) => void;
   getOtaReleaseInfoJson?: () => string;
+  getInstalledOtaVersion?: () => string;
   evaluateSubjectiveAnswer?: (
     callbackId: string,
     questionText: string,
@@ -12815,23 +12835,168 @@ interface NativeAndroidBridge {
   enterExamLockMode?: (enableScreenPinning?: boolean, enableDnd?: boolean) => string;
   exitExamLockMode?: () => string;
   getExamEnvironmentStatus?: () => string;
+  getDeviceProtectionStatus?: () => string;
   openInternetConnectivityPanel?: () => string;
+  openInternetPanel?: () => string;
   openAirplaneModeSettings?: () => void;
   openDndPermissionSettings?: () => string;
   enableDndNow?: () => void;
+  toggleDndMode?: () => void;
   syncCompletedTestsCount?: (count: number) => void;
   openTestHistoryHub?: () => void;
-  startVoiceDictation?: (callbackId: string, langCode: string) => void;
+  startVoiceDictation?: (callbackIdOrLang: string, langCode?: string) => void;
   stopVoiceDictation?: () => void;
   getStudentIdentityJson?: () => string;
   setStudentIdentity?: (name: string, district: string) => void;
   submitLeaderboardResult?: (resultJson: string) => void;
   fetchLeaderboard?: (callbackId: string, scope: string, district: string, eventId: string) => void;
   fetchLiveCommunityState?: (callbackId: string) => void;
+  publishSectionLiveTest?: (payloadJson: string) => void;
+  closeActiveLiveTest?: () => void;
 }
 
 function getNativeBridge(): NativeAndroidBridge | undefined {
-  return (window as unknown as { AndroidBridge?: NativeAndroidBridge }).AndroidBridge;
+  const win = window as unknown as {
+    AndroidBridge?: NativeAndroidBridge;
+    NativeBridge?: NativeAndroidBridge;
+  };
+  return win.AndroidBridge || win.NativeBridge;
+}
+
+function callNativeProtectionStatusRaw(): string {
+  const bridge = getNativeBridge();
+  if (!bridge) return '';
+  try {
+    if (typeof bridge.getDeviceProtectionStatus === 'function') {
+      return bridge.getDeviceProtectionStatus() || '';
+    }
+    if (typeof bridge.getExamEnvironmentStatus === 'function') {
+      return bridge.getExamEnvironmentStatus() || '';
+    }
+  } catch {
+    // ignore bridge read error
+  }
+  return '';
+}
+
+function callNativeOpenInternetPanel(): boolean {
+  const bridge = getNativeBridge();
+  if (!bridge) return false;
+  try {
+    if (typeof bridge.openInternetPanel === 'function') {
+      bridge.openInternetPanel();
+      return true;
+    }
+    if (typeof bridge.openInternetConnectivityPanel === 'function') {
+      bridge.openInternetConnectivityPanel();
+      return true;
+    }
+    if (typeof bridge.openAirplaneModeSettings === 'function') {
+      bridge.openAirplaneModeSettings();
+      return true;
+    }
+  } catch {
+    // fallback handled by caller
+  }
+  return false;
+}
+
+function callNativeToggleDnd(): boolean {
+  const bridge = getNativeBridge();
+  if (!bridge) return false;
+  try {
+    if (typeof bridge.toggleDndMode === 'function') {
+      bridge.toggleDndMode();
+      return true;
+    }
+    if (typeof bridge.enableDndNow === 'function') {
+      bridge.enableDndNow();
+      return true;
+    }
+    if (typeof bridge.openDndPermissionSettings === 'function') {
+      bridge.openDndPermissionSettings();
+      return true;
+    }
+  } catch {
+    // fallback handled by caller
+  }
+  return false;
+}
+
+function callNativeEnterExamLock(enablePinning: boolean, enableDnd: boolean): boolean {
+  const bridge = getNativeBridge();
+  if (!bridge || typeof bridge.enterExamLockMode !== 'function') return false;
+  try {
+    bridge.enterExamLockMode(enablePinning, enableDnd);
+    return true;
+  } catch {
+    try {
+      (bridge.enterExamLockMode as (p: boolean) => void)(enablePinning);
+      return true;
+    } catch {
+      return false;
+    }
+  }
+}
+
+function callNativeExitExamLock(): void {
+  try {
+    getNativeBridge()?.exitExamLockMode?.();
+  } catch {
+    // ignore
+  }
+}
+
+function callNativePinCountdownWidget(): string {
+  const bridge = getNativeBridge();
+  if (!bridge) return '';
+  try {
+    if (typeof bridge.pinCountdownWidget === 'function') {
+      return bridge.pinCountdownWidget() || '';
+    }
+    if (typeof bridge.pinExamCountdownWidget === 'function') {
+      return bridge.pinExamCountdownWidget() || '';
+    }
+  } catch {
+    // ignore
+  }
+  return '';
+}
+
+function callNativeSyncCountdownWidget(payload: {
+  stepsDone: number;
+  targetBoardScore?: number;
+  studyMedium?: string;
+}): void {
+  const bridge = getNativeBridge();
+  if (!bridge) return;
+  try {
+    if (typeof bridge.syncCountdownWidget === 'function') {
+      bridge.syncCountdownWidget(JSON.stringify(payload));
+      return;
+    }
+    if (typeof bridge.syncWidgetTargetProgress === 'function') {
+      bridge.syncWidgetTargetProgress(payload.stepsDone);
+    }
+  } catch {
+    // ignore
+  }
+}
+
+function callNativeGetFocusShieldStateRaw(): string {
+  const bridge = getNativeBridge();
+  if (!bridge) return '';
+  try {
+    if (typeof bridge.getFocusShieldState === 'function') {
+      return bridge.getFocusShieldState() || '';
+    }
+    if (typeof bridge.getFocusShieldConfigJson === 'function') {
+      return bridge.getFocusShieldConfigJson() || '';
+    }
+  } catch {
+    // ignore
+  }
+  return '';
 }
 
 let webAiModelSimTimer: number | null = null;
@@ -12884,9 +13049,12 @@ function controlOfflineAiModelDownload(action: 'start' | 'pause' | 'remove', tie
   saveSettings(state.settings);
 
   const bridge = getNativeBridge();
-  if (bridge && typeof bridge.downloadOfflineAiModel === 'function') {
+  if (bridge && (typeof bridge.downloadOfflineAiModel === 'function' || typeof bridge.downloadAiModel === 'function')) {
     try {
-      const res = bridge.downloadOfflineAiModel(action, tier);
+      const res =
+        typeof bridge.downloadOfflineAiModel === 'function'
+          ? bridge.downloadOfflineAiModel(action, tier)
+          : bridge.downloadAiModel?.(action === 'start' ? tier : action);
       if (res) applyAiModelStatusPayload(res);
     } catch {
       state.settingsToastText = ui('Could not update Android model download.', 'मॉडल डाउनलोड अपडेट नहीं हो सका।');
@@ -12965,16 +13133,15 @@ function syncFocusShieldConfigWithNative(push: boolean): void {
   const bridge = getNativeBridge();
   if (!bridge) return;
   try {
-    const raw = push && typeof bridge.setFocusShieldConfig === 'function'
-      ? bridge.setFocusShieldConfig(
-          state.settings.focusShieldEnabled,
-          state.settings.focusShieldBlockInstaReels,
-          state.settings.focusShieldBlockYtShorts,
-          state.settings.focusShieldAutoTimer,
-        )
-      : typeof bridge.getFocusShieldConfigJson === 'function'
-        ? bridge.getFocusShieldConfigJson()
-        : '';
+    const raw =
+      push && typeof bridge.setFocusShieldConfig === 'function'
+        ? bridge.setFocusShieldConfig(
+            state.settings.focusShieldEnabled,
+            state.settings.focusShieldBlockInstaReels,
+            state.settings.focusShieldBlockYtShorts,
+            state.settings.focusShieldAutoTimer,
+          )
+        : callNativeGetFocusShieldStateRaw();
     if (!raw) return;
     const parsed = JSON.parse(raw) as {
       enabled?: boolean;
@@ -13002,28 +13169,18 @@ function syncFocusShieldConfigWithNative(push: boolean): void {
 }
 
 function triggerPinCountdownWidget(targetToast: 'profile' | 'settings'): void {
-  const bridge = getNativeBridge();
+  const res = callNativePinCountdownWidget();
   let msg = '';
-  if (bridge && typeof bridge.pinExamCountdownWidget === 'function') {
-    try {
-      const res = bridge.pinExamCountdownWidget();
-      if (res === 'pin_requested') {
-        msg = ui(
-          '📌 Home Screen Widget prompt opened! Tap "Add" to pin your BSEB 2027 Countdown Widget.',
-          '📌 होम स्क्रीन विजेट प्रॉम्प्ट खुल गया है! BSEB 2027 काउंटडाउन विजेट जोड़ने के लिए "Add" दबाएँ।',
-        );
-      } else {
-        msg = ui(
-          'Long-press your Android Home Screen → Widgets → choose "BSEB 2027 Countdown".',
-          'अपने Android होम स्क्रीन पर लॉन्ग-प्रेस करें → Widgets → "BSEB 2027 Countdown" चुनें।',
-        );
-      }
-    } catch {
-      msg = ui(
-        'Long-press your Android Home Screen → Widgets → choose "BSEB 2027 Countdown".',
-        'अपने Android होम स्क्रीन पर लॉन्ग-प्रेस करें → Widgets → "BSEB 2027 Countdown" चुनें।',
-      );
-    }
+  if (res === 'pin_requested' || res === 'pinned') {
+    msg = ui(
+      '📌 Home Screen Widget prompt opened! Tap "Add" to pin your BSEB 2027 Countdown Widget.',
+      '📌 होम स्क्रीन विजेट प्रॉम्प्ट खुल गया है! BSEB 2027 काउंटडाउन विजेट जोड़ने के लिए "Add" दबाएँ।',
+    );
+  } else if (res) {
+    msg = ui(
+      'Long-press your Android Home Screen → Widgets → choose "BSEB 2027 Countdown".',
+      'अपने Android होम स्क्रीन पर लॉन्ग-प्रेस करें → Widgets → "BSEB 2027 Countdown" चुनें।',
+    );
   } else {
     msg = ui(
       'On Android APK: Tap here or long-press Home Screen → Widgets → "BSEB 2027 Countdown" (shows live exam countdown + Today\'s X/3 Target).',
@@ -13172,7 +13329,10 @@ function registerNativeAiCallbacks(): void {
     onNativeExamBackPressed?: () => void;
     onNativeExamFocusLost?: (reason?: string) => void;
     onNativeExamEnvStatus?: (payloadJson: string) => void;
+    onNativeBridgeEvent?: (eventType: string, payloadJson?: string) => void;
     openTestHistoryHub?: () => void;
+    openLeaderboardModal?: () => void;
+    openXpBreakdownModal?: () => void;
     onAasanBhashaResult?: (requestId: string, answer: string) => void;
     onOfficialEbookStatus?: (ebookId: string, status: string, detail?: string) => void;
     onNativeOtaResult?: (payload: string) => void;
@@ -13182,6 +13342,61 @@ function registerNativeAiCallbacks(): void {
     onNativeLeaderboardSynced?: (payloadJson: string) => void;
   };
   const prevOcr = win.onNativeOcrResult;
+  win.openLeaderboardModal = () => {
+    openLeaderboardModal(state.activeLiveEventId ? 'mega' : 'all', state.activeLiveEventId || '');
+  };
+  win.openXpBreakdownModal = () => {
+    state.xpBreakdownModalOpen = true;
+    renderApp();
+  };
+  win.onNativeBridgeEvent = (eventType: string, payloadJson?: string) => {
+    const type = String(eventType || '').trim().toUpperCase();
+    let parsed: Record<string, unknown> = {};
+    if (payloadJson) {
+      try {
+        const obj = JSON.parse(String(payloadJson));
+        if (obj && typeof obj === 'object') parsed = obj as Record<string, unknown>;
+      } catch {
+        parsed = { raw: String(payloadJson) };
+      }
+    }
+    switch (type) {
+      case 'VOICE_RESULT':
+        win.onNativeVoiceDictationResult?.(
+          String(parsed.callbackId || state.cbtVoiceActiveKey || 'voice_subj'),
+          String(parsed.transcript || parsed.text || ''),
+          true,
+        );
+        break;
+      case 'VOICE_PARTIAL':
+        win.onNativeVoiceDictationResult?.(
+          String(parsed.callbackId || state.cbtVoiceActiveKey || 'voice_subj'),
+          String(parsed.transcript || parsed.text || ''),
+          false,
+        );
+        break;
+      case 'OCR_RESULT':
+        win.onNativeOcrResult?.(
+          String(parsed.callbackId || 'floating_tutor'),
+          String(parsed.text || parsed.recognizedText || ''),
+        );
+        break;
+      case 'AI_DOWNLOAD_PROGRESS':
+        win.onOfflineAiModelStatus?.(typeof payloadJson === 'string' ? payloadJson : JSON.stringify(parsed));
+        break;
+      case 'EXAM_FOCUS_LOST':
+        win.onNativeExamFocusLost?.(String(parsed.reason || 'app_switched'));
+        break;
+      case 'PROTECTION_STATE_CHANGED':
+        win.onNativeExamEnvStatus?.(typeof payloadJson === 'string' ? payloadJson : JSON.stringify(parsed));
+        break;
+      case 'OTA_UPDATE_RESULT':
+        win.onNativeOtaResult?.(typeof payloadJson === 'string' ? payloadJson : JSON.stringify(parsed));
+        break;
+      default:
+        break;
+    }
+  };
   win.onNativeLeaderboardResult = (_cbId: string, payloadJson: string) => {
     try {
       const parsed = JSON.parse(String(payloadJson || '{}')) as LeaderboardSnapshot;
@@ -17469,34 +17684,36 @@ function renderCommunityLiveBannersHtml(): string {
   if (ev && ev.is_active) {
     const rem = formatLiveWindowRemaining(ev.ends_at);
     out += `
-      <section class="live-mega-banner" aria-label="${ui('Live Mega Test', 'लाइव मेगा टेस्ट')}">
+      <section class="live-mega-banner" aria-label="${ui('Live Test', 'लाइव टेस्ट')}">
         <div class="live-mega-head">
-          <span class="live-mega-pulse">🔴 ${ui('LIVE MEGA TEST NOW', 'अभी लाइव मेगा टेस्ट चालू')}</span>
+          <span class="live-mega-pulse">🔴 ${ui('LIVE TEST NOW', 'अभी लाइव टेस्ट चालू')}</span>
           ${rem ? `<span class="live-mega-timer">⏱ ${esc(rem)} ${ui('left', 'शेष')}</span>` : ''}
         </div>
         <div class="live-mega-title">${esc(ev.title)}</div>
-        <div class="live-mega-meta">${esc(ev.subject_id.toUpperCase())} · ${ev.duration_minutes} ${ui('min', 'मिनट')} · ${ui('Simultaneous All-Bihar Rank', 'अखिल बिहार लाइव रैंक')}</div>
+        <div class="live-mega-meta">${esc(ev.subject_id.toUpperCase())} · ${ev.duration_minutes} ${ui('min', 'मिनट')} · ${ui('All-Bihar Live Ranking', 'अखिल बिहार लाइव रैंक')}</div>
         <div class="live-mega-actions">
-          <button type="button" class="btn btn-primary btn-sm" id="btnJoinLiveMegaTest">🚀 ${ui('Join Live Mega Test', 'लाइव मेगा टेस्ट शुरू करें')}</button>
-          <button type="button" class="btn btn-sm" id="btnLiveMegaLeaderboard">🏆 ${ui('Live Rank List', 'लाइव रैंक देखें')}</button>
+          <button type="button" class="btn btn-primary btn-sm" id="btnJoinLiveMegaTest">🚀 ${ui('Join Live Test Now', 'अभी लाइव टेस्ट शुरू करें')}</button>
+          <button type="button" class="btn btn-sm sb-live-btn" id="btnReopenLivePopupBanner">🔔 ${ui('Live Alert', 'लाइव अलर्ट')}</button>
           <button type="button" class="btn btn-sm" id="btnEndLiveMegaBanner" title="${ui('End live test alert', 'लाइव टेस्ट समाप्त करें')}">⏹ ${ui('End', 'रोकें')}</button>
         </div>
       </section>
     `;
+  } else {
+    const activeSubObj = state.subjectsIndex.find((s) => s.id === (state.countdownSubjectId || state.activeSubjectId)) || state.subjectsIndex[0];
+    const subTitle = activeSubObj ? formatSubjectDisplayName(activeSubObj) : 'Biology';
+    out += `
+      <section class="live-test-dash-card" aria-label="${ui('Live Test Center', 'लाइव टेस्ट केंद्र')}">
+        <div class="live-test-dash-info">
+          <div class="live-test-dash-kicker">🔴 ${ui('LIVE TEST CENTER', 'लाइव टेस्ट सेंटर')}</div>
+          <div class="live-test-dash-title">${esc(subTitle)} · ${ui('BSEB 2027 Pattern Live Test', 'BSEB 2027 पैटर्न लाइव टेस्ट')}</div>
+          <div class="live-test-dash-sub">${ui('Start an instant timed live mock test or select chapters in Tests to Go Live.', 'तुरंत लाइव मॉक टेस्ट शुरू करें या टेस्ट टैब से अध्याय चुनकर लाइव करें।')}</div>
+        </div>
+        <div class="live-test-dash-actions">
+          <button type="button" class="btn btn-primary btn-sm" id="btnDashQuickLiveTest">🚀 ${ui('Start Live Test', 'लाइव टेस्ट शुरू करें')}</button>
+        </div>
+      </section>
+    `;
   }
-
-  out += `
-    <section class="community-rank-strip">
-      <div style="min-width:0;flex:1;">
-        <div style="font-weight:900;font-size:13.2px;color:var(--ink);">🏆 ${ui('All-Bihar Study XP Leaderboard', 'अखिल बिहार स्टडी XP लीडरबोर्ड')}</div>
-        <div style="font-size:11.2px;color:var(--muted);">${esc(idInfo.studentName)} · ${esc(idInfo.district)} · <strong style="color:var(--brand);">${xp.totalXp} XP</strong> (${xp.practiceQuestions} Qs · ${xp.focusMinutes}m · ${xp.completedChapters} Ch)</div>
-      </div>
-      <div style="display:flex;gap:6px;flex-shrink:0;align-items:center;">
-        ${ev && ev.is_active ? `<button type="button" class="btn btn-sm sb-live-btn" id="btnReopenLivePopupBanner">🔴 ${ui('Live Alert', 'लाइव अलर्ट')}</button>` : ''}
-        <button type="button" class="btn btn-primary btn-sm" id="btnDashOpenLeaderboard">🏆 ${ui('Rank / Leaderboard', 'रैंक देखें')}</button>
-      </div>
-    </section>
-  `;
 
   if (mods.length > 0) {
     out += `
@@ -17666,6 +17883,110 @@ function renderStreakBreakdownModalHtml(): string {
         </div>
         <div style="display:flex;justify-content:flex-end;gap:8px;">
           <button type="button" class="btn btn-primary btn-sm" id="btnStreakJumpTarget">🚀 ${ui('Practice Daily Target', 'दैनिक लक्ष्य अभ्यास करें')}</button>
+        </div>
+      </div>
+    </div>
+  `;
+}
+
+function renderXpBreakdownModalHtml(): string {
+  if (!state.xpBreakdownModalOpen) return '';
+  const xp = computeWebStudyXp();
+  const hist = state.analytics.history || [];
+  const quickRevQs = Object.values(state.quickRev.topicStats || {}).reduce((acc, t) => acc + (t.total || 0), 0);
+  const testQs = hist.reduce((acc, h) => acc + (h.questionsAttempted || 0), 0);
+  const cardsCount = Object.keys(state.quickRev.cardMastery || {}).length;
+  const avgScorePct = hist.length
+    ? Math.round(hist.reduce((acc, h) => acc + Number(h.accuracyPct ?? h.percentage ?? 0), 0) / hist.length)
+    : 0;
+  const pctTotal = Math.min(100, Math.round((xp.totalXp / Math.max(1, xp.maxXp)) * 100));
+
+  const rows = [
+    {
+      ico: '📝',
+      title: ui('Mock & Board Tests', 'मॉक व बोर्ड टेस्ट'),
+      sub: `${hist.length} ${ui('Tests', 'टेस्ट')} · ${avgScorePct}% ${ui('Avg Accuracy', 'औसत सटीकता')}`,
+      formula: ui('35 XP/test + 1.5×accuracy', '35 XP/टेस्ट + 1.5×सटीकता'),
+      earned: xp.testsXp,
+      cap: 450,
+    },
+    {
+      ico: '⚡',
+      title: ui('Practice Qs & Flashcards', 'अभ्यास प्रश्न व फ़्लैशकार्ड'),
+      sub: `${quickRevQs} ${ui('QuickRev', 'क्विक-रिवीज़न')} · ${testQs} ${ui('Test Qs', 'टेस्ट प्रश्न')} · ${cardsCount} ${ui('Cards', 'कार्ड')}`,
+      formula: ui('3 XP per solved item', 'प्रति प्रश्न/कार्ड 3 XP'),
+      earned: xp.practiceXp,
+      cap: 350,
+    },
+    {
+      ico: '⏱',
+      title: ui('Reading & Focus Timer', 'अध्ययन व फ़ोकस समय'),
+      sub: `${xp.focusMinutes} ${ui('min focused study logged', 'मिनट फ़ोकस अध्ययन')}`,
+      formula: ui('1.5 XP per minute', '1.5 XP प्रति मिनट'),
+      earned: xp.focusXp,
+      cap: 250,
+    },
+    {
+      ico: '📖',
+      title: ui('Completed Chapters', 'पूर्ण किए गए अध्याय'),
+      sub: `${xp.completedChapters} ${ui('chapters marked complete', 'अध्याय पूर्ण चिह्नित')}`,
+      formula: ui('12 XP per chapter', '12 XP प्रति अध्याय'),
+      earned: xp.chaptersXp,
+      cap: 200,
+    },
+    {
+      ico: '🔥',
+      title: ui('Daily Study Streak', 'लगातार अध्ययन स्ट्रीक'),
+      sub: `${xp.streakDays} ${ui('day continuous streak', 'दिन की सक्रिय स्ट्रीक')}`,
+      formula: ui('10 XP per streak day', '10 XP प्रति दिन'),
+      earned: xp.streakXp,
+      cap: 150,
+    },
+  ];
+
+  return `
+    <div class="modal-backdrop open no-print" id="xpModalBackdrop">
+      <div class="settings-modal settings-compact" role="dialog" aria-modal="true" aria-label="${ui('Study XP Points Breakdown', 'स्टडी XP पॉइंट्स विवरण')}">
+        <div class="modal-head" style="margin-bottom:10px;">
+          <div class="modal-title">⭐ ${ui('Study XP Breakdown', 'स्टडी XP पॉइंट्स विवरण')}</div>
+          <button type="button" class="modal-close" id="btnCloseXpModal">✕</button>
+        </div>
+
+        <div class="xp-total-summary-card">
+          <div style="display:flex;justify-content:space-between;align-items:baseline;gap:8px;margin-bottom:6px;">
+            <span style="font-size:12px;font-weight:800;color:var(--muted);">${ui('TOTAL STUDY XP EARNED', 'कुल अर्जित स्टडी XP')}</span>
+            <span style="font-size:20px;font-weight:900;color:var(--brand);font-variant-numeric:tabular-nums;">⭐ ${xp.totalXp} <span style="font-size:12px;color:var(--muted);font-weight:700;">/ ${xp.maxXp} XP</span></span>
+          </div>
+          <div class="bar-track" style="margin:0;"><div class="bar-fill ${pctTotal >= 70 ? 'high' : 'mid'}" style="width:${pctTotal}%;"></div></div>
+        </div>
+
+        <div class="xp-source-list">
+          ${rows
+            .map((r) => {
+              const rPct = Math.min(100, Math.round((r.earned / Math.max(1, r.cap)) * 100));
+              return `
+                <div class="xp-source-row">
+                  <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:8px;">
+                    <div style="min-width:0;flex:1;">
+                      <div style="font-size:12.8px;font-weight:900;color:var(--ink);">${r.ico} ${esc(r.title)}</div>
+                      <div style="font-size:11px;color:var(--muted);margin-top:1px;">${esc(r.sub)}</div>
+                      <div style="font-size:10.4px;color:var(--brand);font-weight:700;margin-top:2px;">${esc(r.formula)}</div>
+                    </div>
+                    <div style="text-align:right;flex-shrink:0;">
+                      <span class="xp-source-val">+${r.earned} XP</span>
+                      <div style="font-size:10.4px;color:var(--muted);font-variant-numeric:tabular-nums;">/ ${r.cap}</div>
+                    </div>
+                  </div>
+                  <div class="bar-track" style="margin:6px 0 0;height:5px;"><div class="bar-fill ${rPct >= 70 ? 'high' : 'mid'}" style="width:${rPct}%;"></div></div>
+                </div>
+              `;
+            })
+            .join('')}
+        </div>
+
+        <div style="display:flex;justify-content:space-between;gap:8px;margin-top:12px;flex-wrap:wrap;">
+          <button type="button" class="btn btn-sm" id="btnXpSyncNow">🔄 ${ui('Sync XP', 'XP सिंक करें')}</button>
+          <button type="button" class="btn btn-primary btn-sm" id="btnXpOpenLeaderboard">🏆 ${ui('View Leaderboard', 'लीडरबोर्ड देखें')}</button>
         </div>
       </div>
     </div>
@@ -18296,14 +18617,20 @@ function renderApp(): void {
 
   const dashKpiForHeader = computeDashboardStats();
   const streakCountHeader = Math.max(1, dashKpiForHeader.streak || 1);
+  const topBarXp = computeWebStudyXp();
   const targetHeaderStatus = getTodayTargetStatus();
   if (targetHeaderStatus.stepsDoneCount !== lastSyncedWidgetTargetCount) {
     lastSyncedWidgetTargetCount = targetHeaderStatus.stepsDoneCount;
-    try {
-      getNativeBridge()?.syncWidgetTargetProgress?.(targetHeaderStatus.stepsDoneCount);
-    } catch {
-      // ignore bridge sync errors
-    }
+    callNativeSyncCountdownWidget({
+      stepsDone: targetHeaderStatus.stepsDoneCount,
+      targetBoardScore: state.settings.targetBoardScore || 90,
+      studyMedium: state.settings.studyMedium,
+    });
+  }
+  try {
+    getNativeBridge()?.updateTopBarXpBadge?.(topBarXp.totalXp);
+  } catch {
+    // ignore native top bar XP sync errors
   }
 
   // Top Header Rule: Shown ONLY on main Dashboard and NEVER during active CBT Exam or direct post-submit review
@@ -18315,10 +18642,9 @@ function renderApp(): void {
           <button type="button" class="topbar-menu-btn" id="btnOpenNavDrawer" aria-label="${ui('Open Navigation Menu', 'नेविगेशन मेन्यू खोलें')}" title="${ui('Menu, Notices, AI Tutor & Settings', 'मेन्यू, सूचनाएँ, AI ट्यूटर और सेटिंग्स')}">
             ☰${unreadNotices > 0 ? `<span class="topbar-badge">${unreadNotices > 9 ? '9+' : unreadNotices}</span>` : ''}
           </button>
-          <button type="button" class="top-bar-user-trigger" id="btnTopBarUserName" aria-label="${ui('Open Student Profile', 'विद्यार्थी प्रोफ़ाइल खोलें')}">
-            ${renderStudentAvatarSvg(state.settings.studentAvatar || 'scholar', 'sm')}
-            <span class="top-bar-user-name">${esc(getDisplayStudentName())}</span>
-          </button>
+          <div class="top-bar-user-trigger" id="topBarGreeting">
+            <span class="top-bar-user-name">${esc(getTimeOfDayGreeting())}, ${esc(getDisplayStudentFirstName())}</span>
+          </div>
         </div>
         <div class="topbar-right-actions">
           <button type="button" class="topbar-target-btn ${targetHeaderStatus.stepsDoneCount === 3 ? 'complete' : ''}" id="btnTopBarTarget" aria-label="${ui("Today's Target & Setup Wizard", 'आज का लक्ष्य व सेटअप विज़ार्ड')}" title="${ui("Tap to view or setup Today's 3-Step Target", 'आज का 3-चरणीय लक्ष्य देखने या सेटअप करने के लिए टैप करें')}">
@@ -18326,6 +18652,9 @@ function renderApp(): void {
           </button>
           <button type="button" class="topbar-streak-btn" id="btnTopBarStreak" aria-label="${ui('Study Streak & Daily Goal Breakdown', 'अध्ययन स्ट्रीक और दैनिक लक्ष्य विवरण')}" title="${ui('Tap for Streak & Daily Goal Breakdown', 'स्ट्रीक व दैनिक लक्ष्य देखने के लिए टैप करें')}">
             <span>🔥</span><span>${streakCountHeader}d</span>
+          </button>
+          <button type="button" class="topbar-xp-btn" id="btnTopBarXp" aria-label="${ui('Study XP Points Breakdown', 'स्टडी XP पॉइंट्स विवरण')}" title="${ui('Tap to see exact Study XP breakdown by source', 'किस हिस्से से कितने XP मिले देखने के लिए टैप करें')}">
+            <span>⭐</span><span>${topBarXp.totalXp} XP</span>
           </button>
           <button type="button" class="topbar-leaderboard-btn" id="btnTopBarLeaderboard" aria-label="${ui('All-Bihar Leaderboard', 'अखिल बिहार लीडरबोर्ड')}" title="${ui('Bihar Topper Leaderboard', 'बिहार टॉपर लीडरबोर्ड')}">
             <span>🏆</span>
@@ -18391,6 +18720,7 @@ function renderApp(): void {
       ${isLiveExamActive ? '' : renderChapterQuizModalHtml()}
       ${isLiveExamActive ? '' : renderTopicRecallGateModalHtml()}
       ${isLiveExamActive ? '' : renderStreakBreakdownModalHtml()}
+      ${isLiveExamActive ? '' : renderXpBreakdownModalHtml()}
       ${isLiveExamActive ? '' : renderLeaderboardModalHtml()}
       ${isLiveExamActive ? '' : renderLiveTestPopupModalHtml()}
       ${isLiveExamActive ? '' : renderTargetSetupModalHtml()}
@@ -18673,7 +19003,6 @@ function bindEvents(): void {
     renderApp();
   };
   document.getElementById('btnOpenNavDrawer')?.addEventListener('click', openNavDrawer);
-  document.getElementById('btnTopBarUserName')?.addEventListener('click', openStudentProfileModal);
   document.getElementById('btnNavDrawerProfileCard')?.addEventListener('click', openStudentProfileModal);
   document.getElementById('btnNavDrawerProfile')?.addEventListener('click', openStudentProfileModal);
   document.getElementById('btnSettingsOpenProfile')?.addEventListener('click', openStudentProfileModal);
@@ -24274,14 +24603,49 @@ function bindEvents(): void {
     state.settingsToastText = ui('Daily Target settings saved (Auto-Shuffle active)!', 'दैनिक लक्ष्य सेटिंग सहेजी गई (ऑटो-शफ़ल सक्रिय)!');
     renderApp();
   });
-  document.getElementById('btnDashOpenLeaderboard')?.addEventListener('click', () => {
-    openLeaderboardModal('all', '');
+  document.getElementById('btnDashQuickLiveTest')?.addEventListener('click', () => {
+    const subId = state.countdownSubjectId || state.activeSubjectId || 'biology';
+    const subObj = state.subjectsIndex.find((s) => s.id === subId);
+    const subLbl = subObj ? formatSubjectDisplayName(subObj) : subId.toUpperCase();
+    const is100 = isHundredMarkSubject(subId);
+    void launchCommunityTestEvent({
+      eventId: `live-${subId}-${Date.now()}`,
+      title: `${subLbl} Live Mock Test`,
+      subjectId: subId,
+      pattern: is100 ? '100m' : '70m',
+      durationMinutes: 195,
+      isLiveMega: true,
+    });
   });
+
   document.getElementById('btnCbtOpenLeaderboard')?.addEventListener('click', () => {
     openLeaderboardModal(state.activeLiveEventId ? 'mega' : 'all', state.activeLiveEventId || '');
   });
   document.getElementById('btnTopBarLeaderboard')?.addEventListener('click', () => {
     openLeaderboardModal(state.activeLiveEventId ? 'mega' : 'all', state.activeLiveEventId || '');
+  });
+  document.getElementById('btnTopBarXp')?.addEventListener('click', () => {
+    state.xpBreakdownModalOpen = true;
+    renderApp();
+  });
+  document.getElementById('btnCloseXpModal')?.addEventListener('click', () => {
+    state.xpBreakdownModalOpen = false;
+    renderApp();
+  });
+  document.getElementById('xpModalBackdrop')?.addEventListener('click', (e) => {
+    if (e.target === e.currentTarget) {
+      state.xpBreakdownModalOpen = false;
+      renderApp();
+    }
+  });
+  document.getElementById('btnXpSyncNow')?.addEventListener('click', () => {
+    void syncMyStudyXpWeb(true);
+    triggerCompletionPop(ui('Study XP synced!', 'स्टडी XP सिंक हो गया!'));
+    renderApp();
+  });
+  document.getElementById('btnXpOpenLeaderboard')?.addEventListener('click', () => {
+    state.xpBreakdownModalOpen = false;
+    openLeaderboardModal('all', '');
   });
   document.getElementById('btnCloseLeaderboardModal')?.addEventListener('click', () => {
     state.leaderboardModalOpen = false;
