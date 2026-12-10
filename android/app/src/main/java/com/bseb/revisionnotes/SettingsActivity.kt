@@ -29,7 +29,6 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import java.io.File
-import java.io.InputStreamReader
 import java.io.OutputStreamWriter
 
 /**
@@ -133,7 +132,18 @@ class SettingsActivity : AppCompatActivity() {
             try {
                 val raw = withContext(Dispatchers.IO) {
                     contentResolver.openInputStream(uri)?.use { input ->
-                        InputStreamReader(input, Charsets.UTF_8).readText()
+                        val maxBytes = 5 * 1024 * 1024
+                        val out = java.io.ByteArrayOutputStream()
+                        val buf = ByteArray(8192)
+                        var total = 0
+                        while (true) {
+                            val read = input.read(buf)
+                            if (read == -1) break
+                            total += read
+                            require(total <= maxBytes) { "Backup file exceeds 5 MB limit." }
+                            out.write(buf, 0, read)
+                        }
+                        out.toString(Charsets.UTF_8.name())
                     } ?: throw IllegalStateException("Could not read the selected backup.")
                 }
                 withContext(Dispatchers.IO) {
@@ -336,29 +346,60 @@ class SettingsActivity : AppCompatActivity() {
 
     private fun showEditStudentNameDialog() {
         val isEn = AppPreferences.getStudyMedium(this) == StudyMedium.ENGLISH
+        val pad = (16 * resources.displayMetrics.density).toInt()
+        val container = android.widget.LinearLayout(this).apply {
+            orientation = android.widget.LinearLayout.VERTICAL
+            setPadding(pad, pad / 2, pad, pad / 2)
+        }
+        val uuidShort = AppPreferences.getOrCreateDeviceUuid(this).take(8).uppercase()
+        container.addView(android.widget.TextView(this).apply {
+            text = if (isEn) "Zero-Login Device ID: #$uuidShort" else "जीरो-लॉगिन डिवाइस ID: #$uuidShort"
+            textSize = 11.5f
+            alpha = 0.72f
+            setPadding(0, 0, 0, pad / 2)
+        })
         val input = EditText(this).apply {
             inputType = InputType.TYPE_CLASS_TEXT or InputType.TYPE_TEXT_FLAG_CAP_WORDS
             hint = if (isEn) "Enter your name (blank = Student)" else "अपना नाम लिखें (खाली = विद्यार्थी)"
             setText(AppPreferences.getStudentName(this@SettingsActivity))
             setSelection(text?.length ?: 0)
-            val pad = (16 * resources.displayMetrics.density).toInt()
-            setPadding(pad, pad, pad, pad)
         }
-        MaterialAlertDialogBuilder(this)
-            .setTitle(if (isEn) "Student Profile Name" else "विद्यार्थी प्रोफ़ाइल नाम")
-            .setMessage(
-                if (isEn) "Shown in the top navigation bar instead of the app title."
-                else "शीर्ष हेडर में ऐप नाम की जगह आपका नाम दिखाई देगा।"
+        container.addView(input)
+
+        val districts = AppPreferences.BIHAR_DISTRICTS
+        val currentDist = AppPreferences.getStudentDistrict(this)
+        val spinner = android.widget.Spinner(this).apply {
+            adapter = android.widget.ArrayAdapter(
+                this@SettingsActivity,
+                android.R.layout.simple_spinner_dropdown_item,
+                districts
             )
-            .setView(input)
+            setSelection(districts.indexOfFirst { it.equals(currentDist, ignoreCase = true) }.coerceAtLeast(0))
+        }
+        container.addView(android.widget.TextView(this).apply {
+            text = if (isEn) "Bihar District (for Leaderboard Rank)" else "बिहार जिला (लीडरबोर्ड रैंक के लिए)"
+            textSize = 12f
+            setPadding(0, pad / 2, 0, 4)
+        })
+        container.addView(spinner)
+
+        MaterialAlertDialogBuilder(this)
+            .setTitle(if (isEn) "Student Profile & District" else "विद्यार्थी प्रोफ़ाइल और जिला")
+            .setMessage(
+                if (isEn) "Zero-login identity used in top bar and Bihar Leaderboard."
+                else "शीर्ष हेडर और बिहार लीडरबोर्ड में बिना लॉगिन आपकी पहचान दिखेगी।"
+            )
+            .setView(container)
             .setNegativeButton(if (isEn) "Cancel" else "रद्द करें", null)
             .setPositiveButton(if (isEn) "Save" else "सहेजें") { _, _ ->
                 val raw = input.text?.toString()?.trim().orEmpty().take(36)
+                val pickedDist = districts.getOrElse(spinner.selectedItemPosition) { "Patna" }
                 AppPreferences.setStudentName(this, raw)
+                AppPreferences.setStudentDistrict(this, pickedDist)
                 applyMediumLocalization()
                 Toast.makeText(
                     this,
-                    if (isEn) "Profile name updated." else "प्रोफ़ाइल नाम अपडेट हो गया।",
+                    if (isEn) "Profile & district updated ($pickedDist)." else "प्रोफ़ाइल व जिला ($pickedDist) अपडेट हो गया।",
                     Toast.LENGTH_SHORT
                 ).show()
             }
@@ -940,10 +981,10 @@ class SettingsActivity : AppCompatActivity() {
         binding.tvUpdateStatusBadge.text =
             if (AppPreferences.getOtaLastSyncedMs(this) > 0L) "OTA SYNCED" else "OFFLINE READY"
 
-        // 7-Tap Version Row unlock for Crash Diagnostics Log
+        // 7-Tap Version Row unlock for Crash Diagnostics Log & Master Owner Control Panel
         binding.layoutVersionSummary.setOnClickListener {
             if (diagnosticsUnlocked) {
-                Toast.makeText(this, "Crash Diagnostics already unlocked above.", Toast.LENGTH_SHORT).show()
+                promptMasterOwnerPinAndOpenPanel()
                 return@setOnClickListener
             }
             versionTapCount++
@@ -951,7 +992,8 @@ class SettingsActivity : AppCompatActivity() {
             if (remaining <= 0) {
                 diagnosticsUnlocked = true
                 binding.btnViewCrashLog.visibility = View.VISIBLE
-                Toast.makeText(this, "Crash Diagnostics Log unlocked!", Toast.LENGTH_SHORT).show()
+                Toast.makeText(this, "Diagnostics & Master Owner Panel unlocked!", Toast.LENGTH_SHORT).show()
+                promptMasterOwnerPinAndOpenPanel()
             } else if (versionTapCount >= 3) {
                 Toast.makeText(this, "Tap $remaining more time${if (remaining == 1) "" else "s"} to unlock Crash Log", Toast.LENGTH_SHORT).show()
             }
@@ -998,8 +1040,9 @@ class SettingsActivity : AppCompatActivity() {
 
         binding.tvStudyHeading.text = if (isEn) "Profile, Medium & Active Subjects" else "प्रोफ़ाइल, माध्यम एवं सक्रिय विषय"
         val profileName = AppPreferences.getStudentName(this).ifBlank { if (isEn) "Student" else "विद्यार्थी" }
-        binding.tvStudentNameLbl.text = if (isEn) "Student Profile Name (Top Header)" else "विद्यार्थी प्रोफ़ाइल नाम (शीर्ष हेडर)"
-        binding.btnEditStudentName.text = "$profileName  ✎"
+        val profileDistrict = AppPreferences.getStudentDistrict(this)
+        binding.tvStudentNameLbl.text = if (isEn) "Student Profile & District" else "विद्यार्थी प्रोफ़ाइल व जिला"
+        binding.btnEditStudentName.text = "$profileName · $profileDistrict  ✎"
         binding.tvStudyMediumLbl.text = if (isEn) "Study Medium" else "अध्ययन माध्यम"
         binding.btnSelectMedium.text = if (isEn) "English Medium ▾" else "हिंदी माध्यम (Hindi Medium) ▾"
         binding.tvActiveSubjectsLbl.text = if (isEn) "Active Subjects (Multi-Select)" else "सक्रिय विषय (मल्टी-सेलेक्ट)"
@@ -1508,5 +1551,314 @@ class SettingsActivity : AppCompatActivity() {
         binding.btnViewCrashLog.setTextColor(accentText)
         binding.btnViewCrashLog.strokeColor = ColorStateList.valueOf(accentText)
         FloatingAiTutorService.refreshThemeIfRunning(this)
+    }
+
+    private fun promptMasterOwnerPinAndOpenPanel() {
+        val hasPin = SupabaseSyncManager.hasOwnerPinConfigured(this)
+        val pad = (16 * resources.displayMetrics.density).toInt()
+        val input = EditText(this).apply {
+            inputType = InputType.TYPE_CLASS_NUMBER or InputType.TYPE_NUMBER_VARIATION_PASSWORD
+            hint = if (hasPin) "Enter Master Owner PIN" else "Set new 4–12 digit Master Owner PIN"
+            setPadding(pad, pad, pad, pad)
+        }
+        MaterialAlertDialogBuilder(this)
+            .setTitle(if (hasPin) "👑 Master Owner Verification" else "👑 Setup Master Owner PIN")
+            .setMessage(
+                if (hasPin) "Enter your Master Owner PIN to open Live Mega Test & Moderation Controls."
+                else "No Owner PIN is set yet. Choose a 4–12 digit PIN to protect Master Owner Controls on this device."
+            )
+            .setView(input)
+            .setNegativeButton("Cancel", null)
+            .setPositiveButton(if (hasPin) "Unlock" else "Save & Open") { _, _ ->
+                val pin = input.text?.toString().orEmpty().trim()
+                if (pin.length < 4) {
+                    Toast.makeText(this, "PIN must be at least 4 digits.", Toast.LENGTH_SHORT).show()
+                    return@setPositiveButton
+                }
+                if (!hasPin) {
+                    SupabaseSyncManager.setLocalOwnerPin(this, pin)
+                    showMasterOwnerControlPanel()
+                } else if (SupabaseSyncManager.verifyOwnerPin(this, pin)) {
+                    showMasterOwnerControlPanel()
+                } else {
+                    Toast.makeText(this, "Invalid Master Owner PIN.", Toast.LENGTH_SHORT).show()
+                }
+            }
+            .show()
+    }
+
+    private fun showMasterOwnerControlPanel() {
+        val dp = resources.displayMetrics.density
+        val pad = (14 * dp).toInt()
+        val scroll = android.widget.ScrollView(this)
+        val root = android.widget.LinearLayout(this).apply {
+            orientation = android.widget.LinearLayout.VERTICAL
+            setPadding(pad, pad, pad, pad)
+        }
+        scroll.addView(root)
+
+        fun addSectionTitle(title: String) {
+            root.addView(android.widget.TextView(this).apply {
+                text = title
+                textSize = 14.5f
+                setTypeface(null, android.graphics.Typeface.BOLD)
+                setPadding(0, (12 * dp).toInt(), 0, (4 * dp).toInt())
+            })
+        }
+
+        val statusLabel = android.widget.TextView(this).apply {
+            text = if (SupabaseSyncManager.isConfigured(this@SettingsActivity)) {
+                "🟢 Supabase Connected (${SupabaseSyncManager.resolveSupabaseUrl(this@SettingsActivity)})"
+            } else {
+                "🟡 Local Offline Mode (Configure Supabase URL & Anon Key below for all-Bihar sync)"
+            }
+            textSize = 11.5f
+        }
+        root.addView(statusLabel)
+
+        // 1. Live Mega Test Launcher
+        addSectionTitle("1. 🔴 Launch Simultaneous Live Mega Test")
+        val subjects = subjectCatalog.map { it.first }
+        val spMegaSubject = android.widget.Spinner(this).apply {
+            adapter = android.widget.ArrayAdapter(this@SettingsActivity, android.R.layout.simple_spinner_dropdown_item, subjects)
+        }
+        root.addView(spMegaSubject)
+
+        val patterns = listOf("70M BSEB Pattern (70 MCQs / 35 Cap)", "100M BSEB Pattern (100 MCQs / 50 Cap)", "Chapter Sprint (25 MCQs)")
+        val spMegaPattern = android.widget.Spinner(this).apply {
+            adapter = android.widget.ArrayAdapter(this@SettingsActivity, android.R.layout.simple_spinner_dropdown_item, patterns)
+        }
+        root.addView(spMegaPattern)
+
+        val etMegaTitle = EditText(this).apply { hint = "Event Title (e.g., Sunday All-Bihar Mega Test)" }
+        val etMegaChapters = EditText(this).apply { hint = "Chapters CSV (blank = Full Paper, e.g. 1,2,3)" }
+        val etMegaDuration = EditText(this).apply {
+            inputType = InputType.TYPE_CLASS_NUMBER
+            hint = "Duration in minutes (default 60)"
+            setText("60")
+        }
+        val etMegaWindowMins = EditText(this).apply {
+            inputType = InputType.TYPE_CLASS_NUMBER
+            hint = "Active window minutes from now (default 120)"
+            setText("120")
+        }
+        root.addView(etMegaTitle)
+        root.addView(etMegaChapters)
+        root.addView(etMegaDuration)
+        root.addView(etMegaWindowMins)
+
+        val btnLaunchMega = MaterialButton(this).apply {
+            text = "🚀 Launch Live Mega Test Now"
+            isAllCaps = false
+            setOnClickListener {
+                val sid = subjects.getOrElse(spMegaSubject.selectedItemPosition) { "biology" }
+                val patIdx = spMegaPattern.selectedItemPosition
+                val pattern = when (patIdx) {
+                    1 -> "100m"
+                    2 -> "chapter_sprint"
+                    else -> "70m"
+                }
+                val dur = etMegaDuration.text?.toString()?.toIntOrNull()?.coerceIn(10, 195) ?: 60
+                val winMins = etMegaWindowMins.text?.toString()?.toIntOrNull()?.coerceIn(15, 1440) ?: 120
+                val nowMs = System.currentTimeMillis()
+                val fmt = java.text.SimpleDateFormat("yyyy-MM-dd'T'HH:mm:ss'Z'", java.util.Locale.US).apply {
+                    timeZone = java.util.TimeZone.getTimeZone("UTC")
+                }
+                val payload = org.json.JSONObject().apply {
+                    put("title", etMegaTitle.text?.toString()?.trim().orEmpty().ifBlank { "BSEB All-Bihar Live Mega Test (${sid.uppercase()})" })
+                    put("subject_id", sid)
+                    put("pattern", pattern)
+                    put("chapters_csv", etMegaChapters.text?.toString()?.trim().orEmpty())
+                    put("duration_minutes", dur)
+                    put("starts_at", fmt.format(java.util.Date(nowMs)))
+                    put("ends_at", fmt.format(java.util.Date(nowMs + winMins * 60_000L)))
+                }
+                lifecycleScope.launch {
+                    val res = SupabaseSyncManager.publishLiveMegaTest(this@SettingsActivity, payload)
+                    Toast.makeText(
+                        this@SettingsActivity,
+                        if (res.isSuccess) "🔴 Live Mega Test launched!" else "Failed: ${res.exceptionOrNull()?.message}",
+                        Toast.LENGTH_LONG
+                    ).show()
+                }
+            }
+        }
+        val btnCloseMega = MaterialButton(this).apply {
+            text = "⏹ End Active Live Mega Test"
+            isAllCaps = false
+            setOnClickListener {
+                lifecycleScope.launch {
+                    val res = SupabaseSyncManager.closeActiveLiveMegaTest(this@SettingsActivity)
+                    Toast.makeText(
+                        this@SettingsActivity,
+                        if (res.isSuccess) "Live Mega Test closed." else "Failed: ${res.exceptionOrNull()?.message}",
+                        Toast.LENGTH_SHORT
+                    ).show()
+                }
+            }
+        }
+        root.addView(btnLaunchMega)
+        root.addView(btnCloseMega)
+
+        // 2. Schedule Modular / Subject Tests
+        addSectionTitle("2. 📅 Schedule Modular / Subject Test")
+        val etModTitle = EditText(this).apply { hint = "Modular Test Title (e.g., Electrostatics Unit Test)" }
+        val spModSubject = android.widget.Spinner(this).apply {
+            adapter = android.widget.ArrayAdapter(this@SettingsActivity, android.R.layout.simple_spinner_dropdown_item, subjects)
+        }
+        val etModChapters = EditText(this).apply { hint = "Chapters CSV (e.g., 1,2)" }
+        val etModQCount = EditText(this).apply {
+            inputType = InputType.TYPE_CLASS_NUMBER
+            hint = "Question count (e.g., 35)"
+            setText("35")
+        }
+        val etModDur = EditText(this).apply {
+            inputType = InputType.TYPE_CLASS_NUMBER
+            hint = "Duration minutes (e.g., 45)"
+            setText("45")
+        }
+        root.addView(etModTitle)
+        root.addView(spModSubject)
+        root.addView(etModChapters)
+        root.addView(etModQCount)
+        root.addView(etModDur)
+
+        val btnPublishMod = MaterialButton(this).apply {
+            text = "📢 Publish Modular Test"
+            isAllCaps = false
+            setOnClickListener {
+                val sid = subjects.getOrElse(spModSubject.selectedItemPosition) { "physics" }
+                val payload = org.json.JSONObject().apply {
+                    put("title", etModTitle.text?.toString()?.trim().orEmpty().ifBlank { "${sid.uppercase()} Modular Test" })
+                    put("subject_id", sid)
+                    put("chapters_csv", etModChapters.text?.toString()?.trim().orEmpty())
+                    put("question_count", etModQCount.text?.toString()?.toIntOrNull()?.coerceIn(10, 100) ?: 35)
+                    put("duration_minutes", etModDur.text?.toString()?.toIntOrNull()?.coerceIn(10, 195) ?: 45)
+                }
+                lifecycleScope.launch {
+                    val res = SupabaseSyncManager.publishModularTest(this@SettingsActivity, payload)
+                    Toast.makeText(
+                        this@SettingsActivity,
+                        if (res.isSuccess) "✓ Modular test published!" else "Failed: ${res.exceptionOrNull()?.message}",
+                        Toast.LENGTH_LONG
+                    ).show()
+                }
+            }
+        }
+        root.addView(btnPublishMod)
+
+        // 3. Broadcast Notice & Leaderboard Moderation
+        addSectionTitle("3. 📢 Broadcast Notice & 🛡️ Moderation")
+        val etBcTitle = EditText(this).apply { hint = "Announcement Title (e.g., Mega Test Tonight 8 PM!)" }
+        val etBcMsg = EditText(this).apply { hint = "Announcement Message" }
+        val btnPushBc = MaterialButton(this).apply {
+            text = "📢 Push Dashboard Announcement"
+            isAllCaps = false
+            setOnClickListener {
+                val t = etBcTitle.text?.toString()?.trim().orEmpty()
+                val m = etBcMsg.text?.toString()?.trim().orEmpty()
+                if (t.isBlank() && m.isBlank()) return@setOnClickListener
+                lifecycleScope.launch {
+                    val res = SupabaseSyncManager.publishBroadcastNotice(this@SettingsActivity, t.ifBlank { "BSEB Topper Studio Notice" }, m, true)
+                    Toast.makeText(
+                        this@SettingsActivity,
+                        if (res.isSuccess) "📢 Broadcast sent to all dashboards!" else "Failed: ${res.exceptionOrNull()?.message}",
+                        Toast.LENGTH_SHORT
+                    ).show()
+                }
+            }
+        }
+        val btnClearBc = MaterialButton(this).apply {
+            text = "✕ Clear Broadcast Banner"
+            isAllCaps = false
+            setOnClickListener {
+                lifecycleScope.launch {
+                    SupabaseSyncManager.publishBroadcastNotice(this@SettingsActivity, "", "", false)
+                    Toast.makeText(this@SettingsActivity, "Broadcast banner cleared.", Toast.LENGTH_SHORT).show()
+                }
+            }
+        }
+        val btnModerateLb = MaterialButton(this).apply {
+            text = "🛡️ Moderate Leaderboard Entries"
+            isAllCaps = false
+            setOnClickListener { showLeaderboardModerationDialog() }
+        }
+        root.addView(etBcTitle)
+        root.addView(etBcMsg)
+        root.addView(btnPushBc)
+        root.addView(btnClearBc)
+        root.addView(btnModerateLb)
+
+        // 4. Optional Supabase Configuration
+        addSectionTitle("4. ⚙️ Supabase REST Config (Optional)")
+        val etSupUrl = EditText(this).apply {
+            hint = "https://your-project.supabase.co"
+            setText(SupabaseSyncManager.resolveSupabaseUrl(this@SettingsActivity))
+        }
+        val etSupKey = EditText(this).apply {
+            hint = "Supabase Anon Key"
+            setText(SupabaseSyncManager.resolveSupabaseAnonKey(this@SettingsActivity))
+        }
+        val btnSaveSup = MaterialButton(this).apply {
+            text = "Save Supabase Config"
+            isAllCaps = false
+            setOnClickListener {
+                val u = etSupUrl.text?.toString()?.trim().orEmpty()
+                val k = etSupKey.text?.toString()?.trim().orEmpty()
+                if (u.isNotBlank() && !SupabaseSyncManager.isValidSupabaseHttpsUrl(u)) {
+                    Toast.makeText(this@SettingsActivity, "URL must start with https://", Toast.LENGTH_SHORT).show()
+                    return@setOnClickListener
+                }
+                AppPreferences.setSupabaseUrlOverride(this@SettingsActivity, u)
+                AppPreferences.setSupabaseAnonKeyOverride(this@SettingsActivity, k)
+                statusLabel.text = if (SupabaseSyncManager.isConfigured(this@SettingsActivity)) {
+                    "🟢 Supabase Connected"
+                } else {
+                    "🟡 Local Offline Mode"
+                }
+                Toast.makeText(this@SettingsActivity, "Supabase config saved.", Toast.LENGTH_SHORT).show()
+            }
+        }
+        root.addView(etSupUrl)
+        root.addView(etSupKey)
+        root.addView(btnSaveSup)
+
+        MaterialAlertDialogBuilder(this)
+            .setTitle("👑 Master Owner Control Panel")
+            .setView(scroll)
+            .setPositiveButton("Done", null)
+            .show()
+    }
+
+    private fun showLeaderboardModerationDialog() {
+        lifecycleScope.launch {
+            val lb = SupabaseSyncManager.fetchLeaderboard(this@SettingsActivity, scope = "all")
+            val entries = lb.optJSONArray("entries") ?: org.json.JSONArray()
+            if (entries.length() == 0) {
+                Toast.makeText(this@SettingsActivity, "No leaderboard entries to moderate.", Toast.LENGTH_SHORT).show()
+                return@launch
+            }
+            val labels = Array(minOf(entries.length(), 40)) { idx ->
+                val item = entries.optJSONObject(idx)
+                val rank = item?.optInt("rank", idx + 1) ?: (idx + 1)
+                val name = item?.optString("student_name", "Student") ?: "Student"
+                val dist = item?.optString("district", "") ?: ""
+                val score = item?.optDouble("score", 0.0) ?: 0.0
+                val acc = item?.optInt("accuracy_pct", 0) ?: 0
+                "#$rank · $name ($dist) · ${score.toInt()}M · $acc% [Tap to Remove]"
+            }
+            MaterialAlertDialogBuilder(this@SettingsActivity)
+                .setTitle("🛡️ Tap an Entry to Remove")
+                .setItems(labels) { _, which ->
+                    val entry = entries.optJSONObject(which) ?: return@setItems
+                    val id = entry.optString("id")
+                    lifecycleScope.launch {
+                        SupabaseSyncManager.deleteLeaderboardEntry(this@SettingsActivity, id)
+                        Toast.makeText(this@SettingsActivity, "Entry removed.", Toast.LENGTH_SHORT).show()
+                    }
+                }
+                .setNegativeButton("Close", null)
+                .show()
+        }
     }
 }

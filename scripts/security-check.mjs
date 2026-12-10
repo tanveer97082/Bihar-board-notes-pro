@@ -1,0 +1,179 @@
+#!/usr/bin/env node
+import fs from 'node:fs';
+import path from 'node:path';
+
+const ROOT = process.cwd();
+const failures = [];
+const warnings = [];
+
+function readText(relPath) {
+  const full = path.join(ROOT, relPath);
+  if (!fs.existsSync(full)) {
+    failures.push(`Missing required file: ${relPath}`);
+    return '';
+  }
+  return fs.readFileSync(full, 'utf8');
+}
+
+function walkSourceFiles(dirRel, extensions) {
+  const dir = path.join(ROOT, dirRel);
+  const out = [];
+  if (!fs.existsSync(dir)) return out;
+  for (const entry of fs.readdirSync(dir, { withFileTypes: true })) {
+    const rel = path.join(dirRel, entry.name);
+    if (entry.isDirectory()) {
+      if (entry.name === 'node_modules' || entry.name === 'build' || entry.name === '.git') continue;
+      out.push(...walkSourceFiles(rel, extensions));
+    } else if (entry.isFile() && extensions.some((ext) => entry.name.endsWith(ext))) {
+      out.push(rel.replace(/\\/g, '/'));
+    }
+  }
+  return out.sort();
+}
+
+function checkManifestAndXml() {
+  const manifest = readText('android/app/src/main/AndroidManifest.xml');
+  if (manifest) {
+    if (!/android:usesCleartextTraffic="false"/.test(manifest)) {
+      failures.push('AndroidManifest.xml must declare android:usesCleartextTraffic="false"');
+    }
+    if (!/android:allowBackup="false"/.test(manifest)) {
+      failures.push('AndroidManifest.xml must declare android:allowBackup="false"');
+    }
+    if (!/android:networkSecurityConfig="@xml\/network_security_config"/.test(manifest)) {
+      failures.push('AndroidManifest.xml must reference @xml/network_security_config');
+    }
+    if (/android\.permission\.MANAGE_EXTERNAL_STORAGE/.test(manifest)) {
+      failures.push('AndroidManifest.xml must not request MANAGE_EXTERNAL_STORAGE');
+    }
+    if (/android\.permission\.READ_MEDIA_IMAGES/.test(manifest)) {
+      failures.push('AndroidManifest.xml contains unused broad permission READ_MEDIA_IMAGES');
+    }
+  }
+
+  const netSec = readText('android/app/src/main/res/xml/network_security_config.xml');
+  if (netSec) {
+    if (!/cleartextTrafficPermitted="false"/.test(netSec)) {
+      failures.push('network_security_config.xml must set cleartextTrafficPermitted="false"');
+    }
+    if (/<certificates\s+src="user"/i.test(netSec)) {
+      failures.push('network_security_config.xml must not trust user-installed CA certificates');
+    }
+  }
+
+  const filePaths = readText('android/app/src/main/res/xml/file_paths.xml');
+  if (filePaths) {
+    if (/<root-path/i.test(filePaths)) {
+      failures.push('file_paths.xml must not expose <root-path>');
+    }
+    if (/path="\."/i.test(filePaths)) {
+      failures.push('file_paths.xml must not expose overly broad path="." directories');
+    }
+  }
+}
+
+function checkGradleAndCi() {
+  const gradle = readText('android/app/build.gradle.kts');
+  if (gradle) {
+    if (!/isMinifyEnabled\s*=\s*true/.test(gradle)) {
+      failures.push('android/app/build.gradle.kts release build must set isMinifyEnabled = true');
+    }
+    if (!/isShrinkResources\s*=\s*true/.test(gradle)) {
+      failures.push('android/app/build.gradle.kts release build must set isShrinkResources = true');
+    }
+  }
+
+  const workflow = readText('.github/workflows/build-apk.yml');
+  if (workflow) {
+    if (/bsebtopper123/.test(workflow)) {
+      failures.push('build-apk.yml must not contain hardcoded keystore passwords');
+    }
+    if (/keytool\s+-genkeypair/.test(workflow)) {
+      failures.push('build-apk.yml must not generate ephemeral release keystores');
+    }
+    if (/assembleDebug/.test(workflow)) {
+      failures.push('build-apk.yml release workflow must not fall back to assembleDebug');
+    }
+    if (!/apksigner"\s+verify/.test(workflow)) {
+      failures.push('build-apk.yml must verify the signed release APK with apksigner');
+    }
+    if (/^permissions:\s*\n\s*contents:\s*write/m.test(workflow)) {
+      failures.push('build-apk.yml should scope top-level permissions to contents: read (grant write only on the release job)');
+    }
+  }
+}
+
+function checkAndroidAndWebCode() {
+  const androidFiles = walkSourceFiles('android/app/src/main/java', ['.kt', '.java']);
+  const webFiles = walkSourceFiles('src', ['.ts', '.tsx', '.js', '.mjs']);
+  const portalRel = 'android/app/src/main/assets/exam_portal.html';
+  const allCodeFiles = [...androidFiles, ...webFiles];
+  if (fs.existsSync(path.join(ROOT, portalRel))) {
+    allCodeFiles.push(portalRel);
+  }
+
+  const forbiddenPatterns = [
+    { re: /allowUniversalAccessFromFileURLs\s*=\s*true/, msg: 'WebView allowUniversalAccessFromFileURLs must remain false' },
+    { re: /allowFileAccessFromFileURLs\s*=\s*true/, msg: 'WebView allowFileAccessFromFileURLs must remain false' },
+    { re: /MIXED_CONTENT_ALWAYS_ALLOW/, msg: 'WebView MIXED_CONTENT_ALWAYS_ALLOW is forbidden' },
+    { re: /SslErrorHandler[\s\S]{0,120}\.proceed\(\)/, msg: 'WebViewClient must never ignore SSL errors via handler.proceed()' },
+    { re: /TrustAllX509TrustManager|ALLOW_ALL_HOSTNAME_VERIFIER/, msg: 'Insecure TLS trust-all / hostname verifier bypass detected' },
+    { re: /HostnameVerifier\s*\{[^}]*->\s*true\s*\}/, msg: 'Permissive HostnameVerifier returning true detected' },
+    { re: /\b(?:ghp_[A-Za-z0-9]{20,}|github_pat_[A-Za-z0-9_]{20,}|AKIA[0-9A-Z]{16}|AIza[0-9A-Za-z_-]{35})\b/, msg: 'Potential hardcoded secret or API token detected' },
+  ];
+
+  for (const rel of allCodeFiles) {
+    const content = readText(rel);
+    if (!content) continue;
+
+    for (const rule of forbiddenPatterns) {
+      if (rule.re.test(content)) {
+        failures.push(`${rel}: ${rule.msg}`);
+      }
+    }
+
+    // Check for cleartext http:// URLs (allow standard XML namespace URIs if any appear as string constants)
+    const lines = content.split(/\r?\n/);
+    lines.forEach((line, idx) => {
+      if (!/http:\/\//i.test(line)) return;
+      if (/http:\/\/(?:www\.w3\.org|schemas\.android\.com|schemas\.openxmlformats\.org|localhost|127\.0\.0\.1)/i.test(line)) return;
+      if (line.includes('replace(') || line.includes('startsWith("http://")') || line.includes("startsWith('http://')")) return;
+      failures.push(`${rel}:${idx + 1}: Cleartext http:// URL is not allowed (${line.trim().slice(0, 100)})`);
+    });
+  }
+
+  // Check offline asset font external dependencies in Android HTML/Kotlin
+  const printMgr = readText('android/app/src/main/java/com/bseb/revisionnotes/PrintOptimizerManager.kt');
+  if (printMgr && /fonts\.googleapis\.com/.test(printMgr)) {
+    failures.push('PrintOptimizerManager.kt must use bundled local asset fonts instead of fonts.googleapis.com');
+  }
+  const portalHtml = readText(portalRel);
+  if (portalHtml && /fonts\.googleapis\.com|fonts\.gstatic\.com/.test(portalHtml)) {
+    failures.push('exam_portal.html must not load external fonts.googleapis.com / fonts.gstatic.com stylesheets');
+  }
+
+  // Check instanceFollowRedirects = true on security-sensitive Android HTTP clients
+  for (const rel of androidFiles) {
+    const content = readText(rel);
+    if (/instanceFollowRedirects\s*=\s*true/.test(content)) {
+      warnings.push(`${rel}: uses instanceFollowRedirects = true; prefer explicit hop-by-hop allowlist redirect validation`);
+    }
+  }
+}
+
+checkManifestAndXml();
+checkGradleAndCi();
+checkAndroidAndWebCode();
+
+if (warnings.length > 0) {
+  console.warn('[security-check] WARNINGS:');
+  for (const w of warnings) console.warn(`  - ${w}`);
+}
+
+if (failures.length > 0) {
+  console.error('[security-check] FAILED:');
+  for (const f of failures) console.error(`  - ${f}`);
+  process.exit(1);
+}
+
+console.log('[security-check] PASSED: Manifest, FileProvider, R8/Signing, CI workflow, and code security checks succeeded.');

@@ -827,14 +827,17 @@ class FloatingAiTutorService : Service() {
                 action = if (initialText.isNotBlank()) ACTION_OPEN_WITH_TEXT else ACTION_START
                 if (initialText.isNotBlank()) putExtra(EXTRA_TEXT, initialText)
             }
-            context.startService(intent)
+            runCatching { context.startService(intent) }
+                .onFailure { Log.w(TAG, "Could not start FloatingAiTutorService", it) }
         }
 
         fun stop(context: Context) {
+            if (!isRunning) return
             val intent = Intent(context, FloatingAiTutorService::class.java).apply {
                 action = ACTION_STOP
             }
-            context.startService(intent)
+            runCatching { context.startService(intent) }
+                .onFailure { Log.w(TAG, "Could not stop FloatingAiTutorService", it) }
         }
 
         fun pushOcrText(context: Context, recognizedText: String) {
@@ -843,7 +846,8 @@ class FloatingAiTutorService : Service() {
                 action = ACTION_PUSH_OCR_TEXT
                 putExtra(EXTRA_TEXT, recognizedText)
             }
-            context.startService(intent)
+            runCatching { context.startService(intent) }
+                .onFailure { Log.w(TAG, "Could not push OCR text to FloatingAiTutorService", it) }
         }
 
         fun refreshThemeIfRunning(context: Context) {
@@ -851,7 +855,8 @@ class FloatingAiTutorService : Service() {
             val intent = Intent(context, FloatingAiTutorService::class.java).apply {
                 action = ACTION_REFRESH_THEME
             }
-            context.startService(intent)
+            runCatching { context.startService(intent) }
+                .onFailure { Log.w(TAG, "Could not refresh FloatingAiTutorService theme", it) }
         }
     }
 }

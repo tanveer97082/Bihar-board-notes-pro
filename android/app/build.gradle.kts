@@ -72,9 +72,47 @@ android {
             ?: ZonedDateTime.now(ZoneId.of("Asia/Kolkata"))
                 .format(DateTimeFormatter.ofPattern("yyyy.MM.dd.HHmmss"))
 
+        val supabaseUrl = configuredSigningValue(
+            environment["SUPABASE_URL"],
+            project.findProperty("SUPABASE_URL")?.toString(),
+            keystoreProperties.getProperty("SUPABASE_URL")
+        ).orEmpty().replace("\"", "\\\"")
+        val supabaseAnonKey = configuredSigningValue(
+            environment["SUPABASE_ANON_KEY"],
+            project.findProperty("SUPABASE_ANON_KEY")?.toString(),
+            keystoreProperties.getProperty("SUPABASE_ANON_KEY")
+        ).orEmpty().replace("\"", "\\\"")
+        val masterOwnerPinHash = configuredSigningValue(
+            environment["MASTER_OWNER_PIN_HASH"],
+            project.findProperty("MASTER_OWNER_PIN_HASH")?.toString(),
+            keystoreProperties.getProperty("MASTER_OWNER_PIN_HASH")
+        ).orEmpty().replace("\"", "\\\"")
+
+        buildConfigField("String", "SUPABASE_URL", "\"$supabaseUrl\"")
+        buildConfigField("String", "SUPABASE_ANON_KEY", "\"$supabaseAnonKey\"")
+        buildConfigField("String", "MASTER_OWNER_PIN_HASH", "\"$masterOwnerPinHash\"")
+
         vectorDrawables {
             useSupportLibrary = true
         }
+    }
+
+    val hasAllSigning = keystorePath != null &&
+        keystorePassword != null &&
+        releaseKeyAlias != null &&
+        releaseKeyPassword != null
+    val hasAnySigning = keystorePath != null ||
+        keystorePassword != null ||
+        releaseKeyAlias != null ||
+        releaseKeyPassword != null
+
+    if (hasAnySigning && !hasAllSigning) {
+        throw GradleException(
+            "Incomplete release signing configuration. Set KEYSTORE_FILE, KEYSTORE_PASSWORD, KEY_ALIAS, and KEY_PASSWORD (or ANDROID_* equivalents)."
+        )
+    }
+    if (keystorePath != null && !file(keystorePath).isFile) {
+        throw GradleException("Configured release keystore file does not exist: $keystorePath")
     }
 
     signingConfigs {
@@ -88,12 +126,13 @@ android {
 
     buildTypes {
         release {
-            isMinifyEnabled = false
+            isMinifyEnabled = true
+            isShrinkResources = true
             proguardFiles(
                 getDefaultProguardFile("proguard-android-optimize.txt"),
                 "proguard-rules.pro"
             )
-            if (keystorePath != null && keystorePassword != null && releaseKeyAlias != null && releaseKeyPassword != null) {
+            if (hasAllSigning) {
                 signingConfig = signingConfigs.getByName("release")
             }
         }
@@ -101,6 +140,21 @@ android {
             isMinifyEnabled = false
             applicationIdSuffix = ".debug"
         }
+    }
+
+    lint {
+        abortOnError = true
+        checkReleaseBuilds = true
+        warningsAsErrors = false
+        error += listOf(
+            "TrustAllX509TrustManager",
+            "BadHostnameVerifier",
+            "WebViewClientOnReceivedSslError",
+            "AllowBackup",
+            "WorldReadableFiles",
+            "WorldWriteableFiles",
+            "UnsafeProtectedBroadcastReceiver"
+        )
     }
 
     compileOptions {

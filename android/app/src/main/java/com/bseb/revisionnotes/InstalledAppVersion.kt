@@ -6,7 +6,11 @@ import android.os.Build
 internal data class InstalledAppVersion(
     val name: String,
     val code: Long
-)
+) {
+    companion object {
+        fun versionName(context: Context): String = context.getInstalledAppVersion().name
+    }
+}
 
 internal fun Context.getInstalledAppVersion(): InstalledAppVersion {
     val packageInfo = packageManager.getPackageInfo(packageName, 0)

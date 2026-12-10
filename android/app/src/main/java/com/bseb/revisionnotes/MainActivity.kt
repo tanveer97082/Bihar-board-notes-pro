@@ -48,6 +48,7 @@ import android.view.WindowManager
 import android.view.animation.OvershootInterpolator
 import android.webkit.JavascriptInterface
 import android.webkit.WebResourceRequest
+import android.webkit.WebResourceResponse
 import android.webkit.WebSettings
 import android.webkit.WebView
 import android.webkit.WebViewClient
@@ -91,6 +92,7 @@ import kotlinx.coroutines.withContext
 import org.json.JSONArray
 import org.json.JSONObject
 import java.io.BufferedInputStream
+import java.io.ByteArrayInputStream
 import java.io.ByteArrayOutputStream
 import java.io.File
 import java.io.FileOutputStream
@@ -170,40 +172,49 @@ class MainActivity : AppCompatActivity() {
             downloadingEbookIds.remove(ebookId)
 
             val dm = getSystemService(Context.DOWNLOAD_SERVICE) as? DownloadManager
-            var succeeded = isOfficialEbookDownloaded(ebookId)
-            var reasonText = "Download failed"
-            if (dm != null) {
-                runCatching {
-                    dm.query(DownloadManager.Query().setFilterById(downloadId))?.use { cursor ->
-                        if (cursor.moveToFirst()) {
-                            val statusCol = cursor.getColumnIndex(DownloadManager.COLUMN_STATUS)
-                            if (statusCol >= 0) {
-                                val st = cursor.getInt(statusCol)
-                                if (st == DownloadManager.STATUS_SUCCESSFUL) {
-                                    succeeded = true
-                                } else if (st == DownloadManager.STATUS_FAILED) {
-                                    succeeded = false
-                                    reasonText = "Download failed"
+            lifecycleScope.launch(Dispatchers.IO) {
+                var succeeded = isOfficialEbookDownloaded(ebookId)
+                var reasonText = "Download failed"
+                if (dm != null) {
+                    runCatching {
+                        dm.query(DownloadManager.Query().setFilterById(downloadId))?.use { cursor ->
+                            if (cursor.moveToFirst()) {
+                                val statusCol = cursor.getColumnIndex(DownloadManager.COLUMN_STATUS)
+                                val localUriCol = cursor.getColumnIndex(DownloadManager.COLUMN_LOCAL_URI)
+                                if (statusCol >= 0) {
+                                    val st = cursor.getInt(statusCol)
+                                    if (st == DownloadManager.STATUS_SUCCESSFUL) {
+                                        succeeded = true
+                                        if (!isOfficialEbookDownloaded(ebookId) && localUriCol >= 0) {
+                                            val localUriStr = cursor.getString(localUriCol).orEmpty()
+                                            if (localUriStr.isNotBlank()) {
+                                                copyDownloadedEbookUriToPrivate(ebookId, Uri.parse(localUriStr))
+                                            }
+                                        }
+                                    } else if (st == DownloadManager.STATUS_FAILED) {
+                                        succeeded = false
+                                        reasonText = "Download failed"
+                                    }
                                 }
                             }
                         }
                     }
                 }
-            }
 
-            runOnUiThread {
-                if (isFinishing || isDestroyed) return@runOnUiThread
-                val stStr = if (succeeded) "downloaded" else "error"
-                val detailStr = if (succeeded) "" else reasonText
-                broadcastJsEvent("if (window.onOfficialEbookStatus) window.onOfficialEbookStatus(${JSONObject.quote(ebookId)}, ${JSONObject.quote(stStr)}, ${JSONObject.quote(detailStr)});")
-                if (notesMode == NotesMode.EBOOKS && activeEbookSubjectId != null) {
-                    renderEbooksChaptersSubpage()
+                withContext(Dispatchers.Main) {
+                    if (isFinishing || isDestroyed) return@withContext
+                    val stStr = if (succeeded) "downloaded" else "error"
+                    val detailStr = if (succeeded) "" else reasonText
+                    broadcastJsEvent("if (window.onOfficialEbookStatus) window.onOfficialEbookStatus(${JSONObject.quote(ebookId)}, ${JSONObject.quote(stStr)}, ${JSONObject.quote(detailStr)});")
+                    if (notesMode == NotesMode.EBOOKS && activeEbookSubjectId != null) {
+                        renderEbooksChaptersSubpage()
+                    }
+                    Toast.makeText(
+                        this@MainActivity,
+                        if (succeeded) "✓ Ready: ${title.ifBlank { ebookId }}" else "E-Book download failed. Please retry.",
+                        Toast.LENGTH_SHORT
+                    ).show()
                 }
-                Toast.makeText(
-                    this@MainActivity,
-                    if (succeeded) "✓ Ready: ${title.ifBlank { ebookId }}" else "E-Book download failed. Please retry.",
-                    Toast.LENGTH_SHORT
-                ).show()
             }
         }
     }
@@ -421,6 +432,13 @@ class MainActivity : AppCompatActivity() {
                 loadDashboardPortal()
                 refreshUpdateReadyBanner()
                 runUnifiedStartupUpdateCheck()
+                lifecycleScope.launch(Dispatchers.IO) {
+                    SupabaseSyncManager.flushPendingQueue(this@MainActivity)
+                    val stateJson = SupabaseSyncManager.fetchLiveCommunityState(this@MainActivity).toString()
+                    broadcastJsEvent(
+                        "if (window.onNativeCommunityStateResult) window.onNativeCommunityStateResult('startup', ${JSONObject.quote(stateJson)});"
+                    )
+                }
                 if (intent?.action == ACTION_TRIGGER_TUTOR_OCR) {
                     showOcrSourcePicker(callbackId = "floating_tutor")
                 }
@@ -501,6 +519,8 @@ class MainActivity : AppCompatActivity() {
         printState = refreshedPrintState
 
         runUiSafely("Refresh app UI") {
+            reconcileActiveEbookDownloads()
+            ExamCountdownWidgetProvider.updateAllWidgets(this)
             applyLiveThemeToUi()
             applyMediumLocalizationToChrome()
             updateChapterUnitPickerLabel()
@@ -837,6 +857,7 @@ class MainActivity : AppCompatActivity() {
             ws.loadWithOverviewMode = allowZoom
             ws.textZoom = 100
             ws.cacheMode = WebSettings.LOAD_NO_CACHE
+            ws.mixedContentMode = WebSettings.MIXED_CONTENT_NEVER_ALLOW
 
             if (forceLightOnly) {
                 if (WebViewFeature.isFeatureSupported(WebViewFeature.ALGORITHMIC_DARKENING)) {
@@ -852,18 +873,39 @@ class MainActivity : AppCompatActivity() {
 
         fun isAllowedLocalWebViewUrl(rawUrl: String): Boolean {
             if (rawUrl == "about:blank") return true
-            if (rawUrl.startsWith("file:///android_asset/")) {
-                return !rawUrl.contains("..") && !rawUrl.contains("\\") && !rawUrl.contains("\u0000")
+            val decoded = runCatching { Uri.decode(rawUrl) }.getOrDefault(rawUrl)
+            if (rawUrl.contains("..") || rawUrl.contains("\\") || rawUrl.contains("\u0000") ||
+                decoded.contains("..") || decoded.contains("\\") || decoded.contains("\u0000")
+            ) {
+                return false
             }
-            if (rawUrl.startsWith("file://")) {
-                return runCatching {
-                    val uriPath = Uri.parse(rawUrl).path ?: return@runCatching false
-                    val otaDir = File(filesDir, "ota_bundle").canonicalFile
-                    val target = File(uriPath).canonicalFile
-                    target.path.startsWith(otaDir.path + File.separator)
-                }.getOrDefault(false)
+            val parsed = runCatching { Uri.parse(rawUrl) }.getOrNull() ?: return false
+            if (!parsed.scheme.equals("file", ignoreCase = true)) return false
+            val uriPath = parsed.path ?: return false
+            if (uriPath == "/android_asset/" || uriPath.startsWith("/android_asset/")) {
+                return true
             }
-            return false
+            return runCatching {
+                val otaDir = File(filesDir, "ota_bundle").canonicalFile
+                val target = File(uriPath).canonicalFile
+                target.path.startsWith(otaDir.path + File.separator)
+            }.getOrDefault(false)
+        }
+
+        fun isSafeInlineImageDataUrl(rawUrl: String): Boolean {
+            val lower = rawUrl.trim().lowercase(Locale.US)
+            return lower.startsWith("data:image/png;base64,") ||
+                lower.startsWith("data:image/jpeg;base64,") ||
+                lower.startsWith("data:image/jpg;base64,") ||
+                lower.startsWith("data:image/webp;base64,")
+        }
+
+        fun shouldInterceptSafeWebViewRequest(request: WebResourceRequest?): WebResourceResponse? {
+            val rawUrl = request?.url?.toString()?.trim().orEmpty()
+            if (rawUrl.isEmpty() || isAllowedLocalWebViewUrl(rawUrl) || isSafeInlineImageDataUrl(rawUrl)) {
+                return null
+            }
+            return WebResourceResponse("text/plain", "utf-8", ByteArrayInputStream(ByteArray(0)))
         }
 
         fun handleSafeWebViewOverride(request: WebResourceRequest?): Boolean {
@@ -892,7 +934,10 @@ class MainActivity : AppCompatActivity() {
             override fun shouldOverrideUrlLoading(view: WebView?, request: WebResourceRequest?): Boolean =
                 handleSafeWebViewOverride(request)
 
-            override fun onRenderProcessGone(view: WebView?, detail: android.webkit.RenderProcessGoneDetail): Boolean =
+            override fun shouldInterceptRequest(view: WebView?, request: WebResourceRequest?): WebResourceResponse? =
+                shouldInterceptSafeWebViewRequest(request)
+
+            override fun onRenderProcessGone(view: WebView?, detail: android.webkit.RenderProcessGoneDetail?): Boolean =
                 handleWebViewRendererGone(view, "Dashboard")
 
             override fun onPageFinished(view: WebView?, url: String?) {
@@ -916,7 +961,10 @@ class MainActivity : AppCompatActivity() {
             override fun shouldOverrideUrlLoading(view: WebView?, request: WebResourceRequest?): Boolean =
                 handleSafeWebViewOverride(request)
 
-            override fun onRenderProcessGone(view: WebView?, detail: android.webkit.RenderProcessGoneDetail): Boolean =
+            override fun shouldInterceptRequest(view: WebView?, request: WebResourceRequest?): WebResourceResponse? =
+                shouldInterceptSafeWebViewRequest(request)
+
+            override fun onRenderProcessGone(view: WebView?, detail: android.webkit.RenderProcessGoneDetail?): Boolean =
                 handleWebViewRendererGone(view, "Notes")
 
             override fun onPageFinished(view: WebView?, url: String?) {
@@ -950,7 +998,10 @@ class MainActivity : AppCompatActivity() {
             override fun shouldOverrideUrlLoading(view: WebView?, request: WebResourceRequest?): Boolean =
                 handleSafeWebViewOverride(request)
 
-            override fun onRenderProcessGone(view: WebView?, detail: android.webkit.RenderProcessGoneDetail): Boolean =
+            override fun shouldInterceptRequest(view: WebView?, request: WebResourceRequest?): WebResourceResponse? =
+                shouldInterceptSafeWebViewRequest(request)
+
+            override fun onRenderProcessGone(view: WebView?, detail: android.webkit.RenderProcessGoneDetail?): Boolean =
                 handleWebViewRendererGone(view, "Revision")
 
             override fun onPageFinished(view: WebView?, url: String?) {
@@ -991,7 +1042,10 @@ class MainActivity : AppCompatActivity() {
             override fun shouldOverrideUrlLoading(view: WebView?, request: WebResourceRequest?): Boolean =
                 handleSafeWebViewOverride(request)
 
-            override fun onRenderProcessGone(view: WebView?, detail: android.webkit.RenderProcessGoneDetail): Boolean =
+            override fun shouldInterceptRequest(view: WebView?, request: WebResourceRequest?): WebResourceResponse? =
+                shouldInterceptSafeWebViewRequest(request)
+
+            override fun onRenderProcessGone(view: WebView?, detail: android.webkit.RenderProcessGoneDetail?): Boolean =
                 handleWebViewRendererGone(view, "Practice sets")
 
             override fun onPageFinished(view: WebView?, url: String?) {
@@ -2622,6 +2676,10 @@ class MainActivity : AppCompatActivity() {
             put("enabledSubjects", org.json.JSONArray(AppPreferences.getEnabledSubjectsJson(this@MainActivity)))
             put("floatingAiBubbleEnabled", AppPreferences.isFloatingAiBubbleEnabled(this@MainActivity))
             put("ttsSpeechRate", AppPreferences.getTtsSpeechRate(this@MainActivity).toDouble())
+            put("deviceUuid", AppPreferences.getOrCreateDeviceUuid(this@MainActivity))
+            put("studentName", AppPreferences.getStudentName(this@MainActivity))
+            put("studentDistrict", AppPreferences.getStudentDistrict(this@MainActivity))
+            put("supabaseConfigured", SupabaseSyncManager.isConfigured(this@MainActivity))
         }
         return payload.toString()
     }
@@ -4665,9 +4723,9 @@ class MainActivity : AppCompatActivity() {
         lifecycleScope.launch {
             try {
                 val imageData = withContext(Dispatchers.IO) {
-                    val mime = contentResolver.getType(uri)
-                        ?.takeIf { it.startsWith("image/") }
-                        ?: throw IllegalArgumentException("The selected file is not an image.")
+                    val mime = contentResolver.getType(uri)?.lowercase(Locale.US)
+                        ?.takeIf { it in setOf("image/png", "image/jpeg", "image/jpg", "image/webp") }
+                        ?: throw IllegalArgumentException("Only PNG, JPEG, or WebP images are supported.")
                     val bytes = contentResolver.openInputStream(uri)?.use { input ->
                         val buffer = ByteArrayOutputStream()
                         val chunk = ByteArray(8192)
@@ -4839,6 +4897,7 @@ class MainActivity : AppCompatActivity() {
 
         @JavascriptInterface
         fun savePrintSettingsJson(json: String) {
+            if (json.length > 100_000) return
             val updated = AppPreferences.savePrintSettingsJson(this@MainActivity, json)
             runOnUiThread {
                 if (isFinishing || isDestroyed) return@runOnUiThread
@@ -4867,6 +4926,7 @@ class MainActivity : AppCompatActivity() {
 
         @JavascriptInterface
         fun saveQuickRevisionJson(json: String) {
+            if (json.length > 2_000_000) return
             AppPreferences.saveQuickRevisionJson(this@MainActivity, json)
         }
 
@@ -4977,6 +5037,7 @@ class MainActivity : AppCompatActivity() {
                         showActionError("The practice paper is empty.")
                         return@runUiSafely
                     }
+                    releaseTempPrintWebView()
                     val safeName = sanitizeBridgePdfName(jobName, "BSEB_Practice_Paper_A4")
                     val printWv = WebView(this@MainActivity).apply {
                         setBackgroundColor(Color.WHITE)
@@ -4990,6 +5051,7 @@ class MainActivity : AppCompatActivity() {
                         settings.allowUniversalAccessFromFileURLs = false
                         @Suppress("DEPRECATION")
                         settings.savePassword = false
+                        settings.mixedContentMode = WebSettings.MIXED_CONTENT_NEVER_ALLOW
                         if (WebViewFeature.isFeatureSupported(WebViewFeature.ALGORITHMIC_DARKENING)) {
                             WebSettingsCompat.setAlgorithmicDarkeningAllowed(settings, false)
                         }
@@ -4998,9 +5060,14 @@ class MainActivity : AppCompatActivity() {
                             WebSettingsCompat.setForceDark(settings, WebSettingsCompat.FORCE_DARK_OFF)
                         }
                         webViewClient = object : WebViewClient() {
+                            override fun shouldOverrideUrlLoading(view: WebView?, request: WebResourceRequest?): Boolean = true
+
+                            override fun shouldInterceptRequest(view: WebView?, request: WebResourceRequest?): WebResourceResponse? =
+                                shouldInterceptOfflinePrintAsset(request)
+
                             override fun onRenderProcessGone(
                                 view: WebView?,
-                                detail: android.webkit.RenderProcessGoneDetail
+                                detail: android.webkit.RenderProcessGoneDetail?
                             ): Boolean {
                                 Log.e("MainActivity", "Practice paper WebView renderer exited")
                                 if (view != null) {
@@ -5014,15 +5081,20 @@ class MainActivity : AppCompatActivity() {
                             }
 
                             override fun onPageFinished(view: WebView?, url: String?) {
-                                if (view != null) {
-                                    runUiSafely("Print practice paper") {
-                                        PdfExportHelper.printWebView(this@MainActivity, view, safeName, false)
-                                    }
+                                if (view != null && !isFinishing && !isDestroyed) {
+                                    view.postDelayed({
+                                        if (!isFinishing && !isDestroyed && tempPrintWebView === view) {
+                                            runUiSafely("Print practice paper") {
+                                                PdfExportHelper.printWebView(this@MainActivity, view, safeName, false)
+                                            }
+                                        }
+                                    }, 120L)
                                 }
                             }
                         }
                     }
                     tempPrintWebView = printWv
+                    attachOffscreenPrintWebView(printWv)
                     printWv.loadDataWithBaseURL("file:///android_asset/", html, "text/html", "UTF-8", null)
                 }
             }
@@ -5040,6 +5112,7 @@ class MainActivity : AppCompatActivity() {
 
         @JavascriptInterface
         fun saveAnalyticsJson(json: String) {
+            if (json.length > 2_000_000) return
             AppPreferences.saveAnalyticsJson(this@MainActivity, json)
             runOnUiThread {
                 if (isFinishing || isDestroyed) return@runOnUiThread
@@ -5059,6 +5132,7 @@ class MainActivity : AppCompatActivity() {
 
         @JavascriptInterface
         fun saveBookmarksJson(json: String) {
+            if (json.length > 1_000_000) return
             AppPreferences.saveBookmarksJson(this@MainActivity, json)
             runOnUiThread {
                 if (isFinishing || isDestroyed) return@runOnUiThread
@@ -5094,6 +5168,7 @@ class MainActivity : AppCompatActivity() {
 
         @JavascriptInterface
         fun saveCompletedChaptersJson(json: String) {
+            if (json.length > 500_000) return
             AppPreferences.saveCompletedChaptersJson(this@MainActivity, json)
             runOnUiThread {
                 if (isFinishing || isDestroyed) return@runOnUiThread
@@ -5116,6 +5191,7 @@ class MainActivity : AppCompatActivity() {
 
         @JavascriptInterface
         fun saveSavedQuestionsJson(json: String) {
+            if (json.length > 2_000_000) return
             AppPreferences.saveSavedQuestionsJson(this@MainActivity, json)
         }
 
@@ -5269,6 +5345,7 @@ class MainActivity : AppCompatActivity() {
             runOnUiThread {
                 if (isFinishing || isDestroyed) return@runOnUiThread
                 runUiSafely("Save custom silent A4 PDF") {
+                    releaseTempPrintWebView()
                     val safeName = sanitizeBridgePdfName(fileName, "BSEB_Topper_Studio_A4.pdf")
                     val pdfWv = WebView(this@MainActivity).apply {
                         setBackgroundColor(Color.WHITE)
@@ -5281,24 +5358,39 @@ class MainActivity : AppCompatActivity() {
                         settings.allowUniversalAccessFromFileURLs = false
                         @Suppress("DEPRECATION")
                         settings.savePassword = false
+                        settings.mixedContentMode = WebSettings.MIXED_CONTENT_NEVER_ALLOW
                         webViewClient = object : WebViewClient() {
+                            override fun shouldOverrideUrlLoading(view: WebView?, request: WebResourceRequest?): Boolean = true
+
+                            override fun shouldInterceptRequest(view: WebView?, request: WebResourceRequest?): WebResourceResponse? =
+                                shouldInterceptOfflinePrintAsset(request)
+
                             override fun onPageFinished(view: WebView?, url: String?) {
                                 if (view != null && !isFinishing && !isDestroyed) {
-                                    PdfExportHelper.downloadWebViewPdfSilently(
-                                        this@MainActivity,
-                                        view,
-                                        safeName,
-                                        false,
-                                        { savedPath ->
-                                            Toast.makeText(this@MainActivity, "✓ Saved: $savedPath", Toast.LENGTH_LONG).show()
-                                        },
-                                        { err -> showActionError(err) }
-                                    )
+                                    view.postDelayed({
+                                        if (!isFinishing && !isDestroyed && tempPrintWebView === view) {
+                                            PdfExportHelper.downloadWebViewPdfSilently(
+                                                this@MainActivity,
+                                                view,
+                                                safeName,
+                                                false,
+                                                { savedPath ->
+                                                    if (tempPrintWebView === view) releaseTempPrintWebView()
+                                                    Toast.makeText(this@MainActivity, "✓ Saved: $savedPath", Toast.LENGTH_LONG).show()
+                                                },
+                                                { err ->
+                                                    if (tempPrintWebView === view) releaseTempPrintWebView()
+                                                    showActionError(err)
+                                                }
+                                            )
+                                        }
+                                    }, 120L)
                                 }
                             }
                         }
                     }
                     tempPrintWebView = pdfWv
+                    attachOffscreenPrintWebView(pdfWv)
                     pdfWv.loadDataWithBaseURL("file:///android_asset/", html, "text/html", "UTF-8", null)
                 }
             }
@@ -5778,7 +5870,7 @@ class MainActivity : AppCompatActivity() {
 
         @JavascriptInterface
         fun saveCustomFlashcardsJson(json: String?) {
-            if (!json.isNullOrBlank()) {
+            if (!json.isNullOrBlank() && json.length <= 2_000_000) {
                 AppPreferences.saveCustomFlashcardsJson(this@MainActivity, json)
             }
         }
@@ -5927,12 +6019,14 @@ class MainActivity : AppCompatActivity() {
                 val obj = JSONObject(payloadJson ?: "{}")
                 val name = obj.optString("studentName", "").trim().take(36)
                 if (name.isNotBlank()) AppPreferences.setStudentName(this@MainActivity, name)
+                val district = obj.optString("studentDistrict", "").trim().take(48)
+                if (district.isNotBlank()) AppPreferences.setStudentDistrict(this@MainActivity, district)
                 val avatar = obj.optString("studentAvatar", "").trim().take(24)
                 if (avatar.isNotBlank()) AppPreferences.setStudentAvatar(this@MainActivity, avatar)
                 val med = obj.optString("studyMedium", "hi")
                 val medEnum = StudyMedium.fromPref(med)
                 AppPreferences.setStudyMedium(this@MainActivity, medEnum)
-                printState.studyMedium = medEnum
+                printState = printState.copy(studyMedium = medEnum)
                 val themeRaw = obj.optString("themeMode", "")
                 if (themeRaw.isNotBlank()) {
                     AppPreferences.setThemeMode(this@MainActivity, AppThemeMode.fromPref(themeRaw))
@@ -5987,12 +6081,125 @@ class MainActivity : AppCompatActivity() {
                     put("floatingAiBubbleEnabled", AppPreferences.isFloatingAiBubbleEnabled(this@MainActivity))
                     put("urduOcrModelReady", UrduOcrHelper.isUrduModelReady(this@MainActivity))
                     put("studentName", AppPreferences.getStudentName(this@MainActivity))
+                    put("studentDistrict", AppPreferences.getStudentDistrict(this@MainActivity))
+                    put("deviceUuid", AppPreferences.getOrCreateDeviceUuid(this@MainActivity))
                     put("isAndroidApp", true)
                 }.toString()
             } catch (_: Exception) {
                 "{}"
             }
         }
+
+        @JavascriptInterface
+        fun getStudentIdentityJson(): String = SupabaseSyncManager.getStudentIdentityJson(this@MainActivity)
+
+        @JavascriptInterface
+        fun setStudentIdentity(name: String?, district: String?) {
+            val cleanName = name.orEmpty().trim().take(36)
+            if (cleanName.isNotBlank()) {
+                AppPreferences.setStudentName(this@MainActivity, cleanName)
+            }
+            val cleanDist = district.orEmpty().trim().take(48)
+            if (cleanDist.isNotBlank()) {
+                AppPreferences.setStudentDistrict(this@MainActivity, cleanDist)
+            }
+            runOnUiThread {
+                if (!isFinishing && !isDestroyed) {
+                    applyMediumLocalizationToChrome()
+                    pushNativeStateToWebViews()
+                }
+            }
+        }
+
+        @JavascriptInterface
+        fun submitLeaderboardResult(resultJson: String?) {
+            val raw = resultJson.orEmpty().trim()
+            if (raw.isBlank() || raw.length > 50_000) return
+            lifecycleScope.launch(Dispatchers.IO) {
+                val res = SupabaseSyncManager.submitOrQueueTestResult(this@MainActivity, raw).toString()
+                broadcastJsEvent(
+                    "if (window.onNativeLeaderboardSynced) window.onNativeLeaderboardSynced(${JSONObject.quote(res)});"
+                )
+            }
+        }
+
+        @JavascriptInterface
+        fun fetchLeaderboard(callbackId: String?, scope: String?, district: String?, eventId: String?) {
+            val safeCb = callbackId.orEmpty().trim().take(64).ifBlank { "lb_main" }
+            val safeScope = scope.orEmpty().trim().lowercase(Locale.US).ifBlank { "all" }
+            val safeDist = district.orEmpty().trim().take(48)
+            val safeEvent = eventId.orEmpty().trim().take(64)
+            lifecycleScope.launch(Dispatchers.IO) {
+                val res = SupabaseSyncManager.fetchLeaderboard(
+                    context = this@MainActivity,
+                    scope = safeScope,
+                    districtFilter = safeDist,
+                    eventId = safeEvent
+                ).toString()
+                broadcastJsEvent(
+                    "if (window.onNativeLeaderboardResult) window.onNativeLeaderboardResult(${JSONObject.quote(safeCb)}, ${JSONObject.quote(res)});"
+                )
+            }
+        }
+
+        @JavascriptInterface
+        fun fetchLiveCommunityState(callbackId: String?) {
+            val safeCb = callbackId.orEmpty().trim().take(64).ifBlank { "community_main" }
+            lifecycleScope.launch(Dispatchers.IO) {
+                SupabaseSyncManager.flushPendingQueue(this@MainActivity)
+                val res = SupabaseSyncManager.fetchLiveCommunityState(this@MainActivity).toString()
+                broadcastJsEvent(
+                    "if (window.onNativeCommunityStateResult) window.onNativeCommunityStateResult(${JSONObject.quote(safeCb)}, ${JSONObject.quote(res)});"
+                )
+            }
+        }
+    }
+
+    private fun attachOffscreenPrintWebView(webView: WebView) {
+        val density = resources.displayMetrics.density.takeIf { it.isFinite() && it > 0f } ?: 1f
+        val a4W = (794f * density).roundToInt().coerceAtLeast(794)
+        val a4H = (1123f * density).roundToInt().coerceAtLeast(1123)
+        webView.visibility = View.INVISIBLE
+        webView.alpha = 0f
+        webView.isClickable = false
+        webView.isFocusable = false
+        val contentHost = findViewById<ViewGroup>(android.R.id.content)
+        contentHost?.addView(webView, 0, FrameLayout.LayoutParams(a4W, a4H))
+        val wSpec = View.MeasureSpec.makeMeasureSpec(a4W, View.MeasureSpec.EXACTLY)
+        val hSpec = View.MeasureSpec.makeMeasureSpec(a4H, View.MeasureSpec.EXACTLY)
+        webView.measure(wSpec, hSpec)
+        webView.layout(0, 0, a4W, a4H)
+    }
+
+    private fun releaseTempPrintWebView() {
+        tempPrintWebView?.let { existing ->
+            runCatching {
+                (existing.parent as? ViewGroup)?.removeView(existing)
+                existing.stopLoading()
+                existing.destroy()
+            }
+            tempPrintWebView = null
+        }
+    }
+
+    private fun shouldInterceptOfflinePrintAsset(request: WebResourceRequest?): WebResourceResponse? {
+        val rawUrl = request?.url?.toString()?.trim().orEmpty()
+        if (rawUrl.isEmpty() || rawUrl == "about:blank") return null
+        val decoded = runCatching { Uri.decode(rawUrl) }.getOrDefault(rawUrl)
+        val hasTraversal = rawUrl.contains("..") || rawUrl.contains("\\") || rawUrl.contains("\u0000") ||
+            decoded.contains("..") || decoded.contains("\\") || decoded.contains("\u0000")
+        if (!hasTraversal && rawUrl.startsWith("file:///android_asset/")) {
+            return null
+        }
+        val lower = rawUrl.lowercase(Locale.US)
+        if (lower.startsWith("data:image/png;base64,") ||
+            lower.startsWith("data:image/jpeg;base64,") ||
+            lower.startsWith("data:image/jpg;base64,") ||
+            lower.startsWith("data:image/webp;base64,")
+        ) {
+            return null
+        }
+        return WebResourceResponse("text/plain", "utf-8", ByteArrayInputStream(ByteArray(0)))
     }
 
     private fun broadcastJsEvent(script: String) {
@@ -7484,6 +7691,7 @@ class MainActivity : AppCompatActivity() {
     }
 
     private fun renderEbooksChaptersSubpage() {
+        reconcileActiveEbookDownloads()
         val sid = activeEbookSubjectId ?: return
         val catalog = loadOfficialEbooksCatalog() ?: return
         val subjectsObj = catalog.optJSONObject("subjects") ?: return
@@ -7642,6 +7850,66 @@ class MainActivity : AppCompatActivity() {
         return target
     }
 
+    private fun copyDownloadedEbookUriToPrivate(ebookId: String, localUri: Uri) {
+        runCatching {
+            val dest = resolveOfficialEbookFile(ebookId)
+            dest.parentFile?.mkdirs()
+            val tmp = File(dest.parentFile, "${dest.name}.tmp")
+            contentResolver.openInputStream(localUri)?.use { input ->
+                FileOutputStream(tmp).use { output ->
+                    input.copyTo(output, bufferSize = 32768)
+                    output.flush()
+                }
+            }
+            if (tmp.isFile && tmp.length() > 1024L) {
+                if (dest.exists()) dest.delete()
+                if (!tmp.renameTo(dest)) {
+                    tmp.copyTo(dest, overwrite = true)
+                    tmp.delete()
+                }
+            } else {
+                tmp.delete()
+            }
+        }.onFailure { Log.w("MainActivity", "Could not copy downloaded ebook $ebookId", it) }
+    }
+
+    private fun reconcileActiveEbookDownloads() {
+        if (activeEbookDownloadIds.isEmpty()) return
+        val dm = getSystemService(Context.DOWNLOAD_SERVICE) as? DownloadManager ?: return
+        val finishedIds = ArrayList<Long>()
+        for ((dlId, entry) in activeEbookDownloadIds) {
+            val (ebookId, _) = entry
+            var stillActive = false
+            runCatching {
+                dm.query(DownloadManager.Query().setFilterById(dlId))?.use { cursor ->
+                    if (cursor.moveToFirst()) {
+                        val stCol = cursor.getColumnIndex(DownloadManager.COLUMN_STATUS)
+                        val st = if (stCol >= 0) cursor.getInt(stCol) else DownloadManager.STATUS_FAILED
+                        if (st == DownloadManager.STATUS_PENDING ||
+                            st == DownloadManager.STATUS_RUNNING ||
+                            st == DownloadManager.STATUS_PAUSED
+                        ) {
+                            stillActive = true
+                        } else if (st == DownloadManager.STATUS_SUCCESSFUL && !isOfficialEbookDownloaded(ebookId)) {
+                            val uriCol = cursor.getColumnIndex(DownloadManager.COLUMN_LOCAL_URI)
+                            val uriStr = if (uriCol >= 0) cursor.getString(uriCol).orEmpty() else ""
+                            if (uriStr.isNotBlank()) {
+                                lifecycleScope.launch(Dispatchers.IO) {
+                                    copyDownloadedEbookUriToPrivate(ebookId, Uri.parse(uriStr))
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+            if (!stillActive) {
+                finishedIds.add(dlId)
+                downloadingEbookIds.remove(ebookId)
+            }
+        }
+        finishedIds.forEach { activeEbookDownloadIds.remove(it) }
+    }
+
     private fun isOfficialEbookDownloaded(ebookId: String): Boolean {
         return runCatching {
             val pub = resolvePublicEbookFile(ebookId)
@@ -7764,17 +8032,62 @@ class MainActivity : AppCompatActivity() {
         }
     }
 
+    private fun openHttpsWithAllowlistRedirects(
+        startUrl: String,
+        connectTimeoutMs: Int,
+        readTimeoutMs: Int,
+        userAgent: String = "BSEB-Topper-Studio-Android",
+        isAllowed: (String) -> Boolean
+    ): HttpURLConnection {
+        var currentUrl = startUrl
+        var redirects = 0
+        while (redirects < 5) {
+            require(isAllowed(currentUrl)) { "Blocked redirect to unapproved host." }
+            val parsed = URL(currentUrl)
+            val conn = (parsed.openConnection() as HttpURLConnection).apply {
+                requestMethod = "GET"
+                connectTimeout = connectTimeoutMs
+                readTimeout = readTimeoutMs
+                instanceFollowRedirects = false
+                setRequestProperty("User-Agent", userAgent)
+            }
+            val code = conn.responseCode
+            if (code in 301..308) {
+                val location = conn.getHeaderField("Location").orEmpty()
+                conn.disconnect()
+                if (location.isBlank()) throw IllegalStateException("Empty redirect location.")
+                currentUrl = URL(parsed, location).toString()
+                redirects++
+            } else {
+                return conn
+            }
+        }
+        throw IllegalStateException("Too many HTTP redirects.")
+    }
+
+    private fun readBoundedUtf8Text(conn: HttpURLConnection, maxChars: Int): String {
+        conn.inputStream.bufferedReader(Charsets.UTF_8).use { reader ->
+            val sb = StringBuilder()
+            val buf = CharArray(4096)
+            while (sb.length < maxChars) {
+                val toRead = minOf(buf.size, maxChars - sb.length)
+                val n = reader.read(buf, 0, toRead)
+                if (n <= 0) break
+                sb.append(buf, 0, n)
+            }
+            return sb.toString()
+        }
+    }
+
     private fun downloadVerifiedOfficialPdf(rawUrl: String, targetFile: File) {
         require(isOfficialEbookUrlAllowed(rawUrl)) { "Only official NCERT/BSEB HTTPS PDFs are permitted." }
-        val parsed = URL(rawUrl)
         val tmpFile = File(targetFile.parentFile, "${targetFile.name}.tmp")
-        val conn = (parsed.openConnection() as HttpURLConnection).apply {
-            requestMethod = "GET"
-            connectTimeout = 15000
-            readTimeout = 30000
-            instanceFollowRedirects = true
-            setRequestProperty("User-Agent", "BSEB-Topper-Studio-Android")
-        }
+        val conn = openHttpsWithAllowlistRedirects(
+            startUrl = rawUrl,
+            connectTimeoutMs = 15000,
+            readTimeoutMs = 30000,
+            isAllowed = ::isOfficialEbookUrlAllowed
+        )
         try {
             val status = conn.responseCode
             if (status !in 200..299) throw IllegalStateException("HTTP $status")
@@ -7831,7 +8144,7 @@ class MainActivity : AppCompatActivity() {
             val uri = Uri.parse(clean)
             val scheme = uri.scheme?.lowercase(Locale.US).orEmpty()
             val host = uri.host?.lowercase(Locale.US).orEmpty()
-            (scheme == "https" || scheme == "http") && (
+            scheme == "https" && (
                 host == "biharboardonline.bihar.gov.in" ||
                     host == "seniorsecondary.biharboardonline.com" ||
                     host == "secondary.biharboardonline.com" ||
@@ -8132,7 +8445,7 @@ class MainActivity : AppCompatActivity() {
         titleCol.addView(tvDrawerSub)
         header.addView(titleCol)
 
-        val btnMarkAll = MaterialButton(this, null, com.google.android.material.R.attr.borderlessButtonStyle).apply {
+        val btnMarkAll = MaterialButton(this, null, android.R.attr.borderlessButtonStyle).apply {
             text = if (isEn) "✓ Mark Read" else "✓ सब पढ़ा"
             setTextColor(accentInk)
             setTextSize(TypedValue.COMPLEX_UNIT_SP, 11.5f)
@@ -8142,7 +8455,7 @@ class MainActivity : AppCompatActivity() {
         }
         header.addView(btnMarkAll)
 
-        val btnRefresh = MaterialButton(this, null, com.google.android.material.R.attr.borderlessButtonStyle).apply {
+        val btnRefresh = MaterialButton(this, null, android.R.attr.borderlessButtonStyle).apply {
             text = "🔄"
             setTextColor(primaryInk)
             minWidth = 0
@@ -8151,7 +8464,7 @@ class MainActivity : AppCompatActivity() {
         }
         header.addView(btnRefresh)
 
-        header.addView(MaterialButton(this, null, com.google.android.material.R.attr.borderlessButtonStyle).apply {
+        header.addView(MaterialButton(this, null, android.R.attr.borderlessButtonStyle).apply {
             text = "✕"
             setTextColor(secondaryInk)
             minWidth = 0
@@ -8539,7 +8852,8 @@ class MainActivity : AppCompatActivity() {
                             updateNoticeBadgeFromPrefs(latestArr)
                         }
                         runCatching {
-                            startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(targetUrl)))
+                            val safeTarget = if (isOfficialBsebDomain(targetUrl)) targetUrl else "https://biharboardonline.bihar.gov.in/"
+                            startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(safeTarget)))
                         }.onFailure {
                             Toast.makeText(this@MainActivity, targetUrl, Toast.LENGTH_SHORT).show()
                         }
@@ -8647,7 +8961,7 @@ class MainActivity : AppCompatActivity() {
             setTypeface(null, Typeface.BOLD)
             layoutParams = LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f)
         })
-        topRow.addView(MaterialButton(this, null, com.google.android.material.R.attr.borderlessButtonStyle).apply {
+        topRow.addView(MaterialButton(this, null, android.R.attr.borderlessButtonStyle).apply {
             text = "✕"
             setTextColor(secondaryInk)
             minWidth = 0
@@ -8992,7 +9306,7 @@ class MainActivity : AppCompatActivity() {
                 AppPreferences.setStudentName(this@MainActivity, cleanName)
                 AppPreferences.setTargetBoardScore(this@MainActivity, selectedTargetScore)
                 AppPreferences.setStudyMedium(this@MainActivity, selectedMedium)
-                printState.studyMedium = selectedMedium
+                printState = printState.copy(studyMedium = selectedMedium)
                 AppPreferences.setDailyTargetGoal(this@MainActivity, selectedDailyGoal)
                 AppPreferences.setEnabledSubjects(this@MainActivity, selectedSubs)
                 ExamCountdownWidgetProvider.updateAllWidgets(this@MainActivity)
@@ -9016,19 +9330,25 @@ class MainActivity : AppCompatActivity() {
         val cacheFile = File(filesDir, "bseb_notices_cache.json")
         val combined = JSONArray()
 
-        // 1. Live verified BSEB 2027 official repository feed (CORS-free native HTTP)
+        // 1. Live verified BSEB 2027 official repository feed (CORS-free native HTTPS)
         val remoteFeedUrl =
             "https://raw.githubusercontent.com/tanveer97082/Bihar-board-notes-pro/main/public/notes_data/bseb_2027_notices.json"
         val fetched = runCatching {
-            val conn = (URL(remoteFeedUrl).openConnection() as HttpURLConnection).apply {
-                requestMethod = "GET"
-                connectTimeout = 5000
-                readTimeout = 5000
-                setRequestProperty("User-Agent", "BSEB-Topper-Studio-Android")
-            }
+            val conn = openHttpsWithAllowlistRedirects(
+                startUrl = remoteFeedUrl,
+                connectTimeoutMs = 5000,
+                readTimeoutMs = 5000,
+                isAllowed = { candidate ->
+                    runCatching {
+                        val u = URL(candidate)
+                        u.protocol.equals("https", ignoreCase = true) &&
+                            u.host.lowercase(Locale.US) in setOf("raw.githubusercontent.com", "github.com", "objects.githubusercontent.com")
+                    }.getOrDefault(false)
+                }
+            )
             try {
                 if (conn.responseCode in 200..299) {
-                    conn.inputStream.bufferedReader(Charsets.UTF_8).use { it.readText() }
+                    readBoundedUtf8Text(conn, 512_000)
                 } else null
             } finally {
                 conn.disconnect()
@@ -9045,16 +9365,15 @@ class MainActivity : AppCompatActivity() {
         // 2. Check official BSEB portal headlines for any brand-new 2027 Intermediate circulars
         runCatching {
             val portalUrl = "https://biharboardonline.bihar.gov.in/"
-            val conn = (URL(portalUrl).openConnection() as HttpURLConnection).apply {
-                requestMethod = "GET"
-                connectTimeout = 3500
-                readTimeout = 4000
-                instanceFollowRedirects = true
-                setRequestProperty("User-Agent", "BSEB-Topper-Studio-Android")
-            }
+            val conn = openHttpsWithAllowlistRedirects(
+                startUrl = portalUrl,
+                connectTimeoutMs = 3500,
+                readTimeoutMs = 4000,
+                isAllowed = ::isOfficialBsebDomain
+            )
             try {
-                if (conn.responseCode in 200..299) {
-                    val html = conn.inputStream.bufferedReader(Charsets.UTF_8).use { it.readText().take(90_000) }
+                if (conn.responseCode in 200..299 && isOfficialBsebDomain(conn.url.toString())) {
+                    val html = readBoundedUtf8Text(conn, 90_000)
                     val anchorRegex = Regex("<a[^>]+href=[\"']([^\"']+)[\"'][^>]*>([^<]{18,220})</a>", RegexOption.IGNORE_CASE)
                     var found = 0
                     for (m in anchorRegex.findAll(html)) {
@@ -9199,12 +9518,20 @@ class MainActivity : AppCompatActivity() {
         lifecycleScope.launch(Dispatchers.IO) {
             try {
                 repository.clearCache()
+                officialEbooksCatalogJson = null
+                cachedTopicTaxonomyJson = null
+                cachedNoticesJson = null
                 val refreshedSummaries = repository.getSubjectSummaries()
                 withContext(Dispatchers.Main) {
                     if (isFinishing || isDestroyed) return@withContext
                     subjectSummaries = refreshedSummaries
                     renderNotesSubjectsLanding()
                     if (notesLevel == NotesLevel.UNITS) renderNotesUnitsBrowser()
+                    if (notesMode == NotesMode.EBOOKS) {
+                        if (activeEbookSubjectId != null) renderEbooksChaptersSubpage()
+                        else renderEbooksSubjectsLanding()
+                    }
+                    refreshOfficialNoticesBadgeAsync()
                     if (activeSubjectSummary != null && notesLevel == NotesLevel.READER) {
                         loadSelectedSubjectChapters()
                     }

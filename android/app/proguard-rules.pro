@@ -17,10 +17,20 @@
 -keep class com.bseb.revisionnotes.MlKitOcrHelper { *; }
 -keep class com.bseb.revisionnotes.UrduOcrHelper { *; }
 -keep class com.bseb.revisionnotes.OfflineTtsManager { *; }
+-keep class com.bseb.revisionnotes.SupabaseSyncManager { *; }
 -keep class com.bseb.revisionnotes.FloatingAiTutorService { *; }
 -keep class com.google.mediapipe.tasks.genai.** { *; }
+-keep class com.google.mediapipe.framework.** { *; }
 -dontwarn com.google.mediapipe.**
+-keep class com.google.mlkit.** { *; }
+-dontwarn com.google.mlkit.**
 -keep class com.googlecode.tesseract.** { *; }
 -keep class com.googlecode.leptonica.** { *; }
 -dontwarn com.googlecode.tesseract.**
 -dontwarn com.googlecode.leptonica.**
+
+# Strip verbose and debug log calls in release R8 builds
+-assumenosideeffects class android.util.Log {
+    public static int v(...);
+    public static int d(...);
+}

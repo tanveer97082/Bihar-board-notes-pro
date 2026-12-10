@@ -142,6 +142,13 @@ object OtaBundleManager {
             }
 
             val totalEntries = filesArr.length()
+            if (totalEntries > 500) {
+                return OtaSyncResult(
+                    status = OtaSyncResult.Status.FAILED,
+                    message = "Remote OTA manifest exceeds maximum file entry limit.",
+                    bundleVersion = installedVer.ifBlank { "Bundled" }
+                )
+            }
             val bDir = bundleDir(context)
             val localHashes = loadLocalHashes(bDir)
             if (installedVer == remoteVersion && localHashes.length() >= totalEntries && totalEntries > 0) {
@@ -293,16 +300,47 @@ object OtaBundleManager {
         return url
     }
 
-    private fun fetchTextHttps(urlStr: String): String {
-        val url = validateHttpsHost(urlStr)
-        val conn = (url.openConnection() as HttpURLConnection).apply {
-            requestMethod = "GET"
-            connectTimeout = 9000
-            readTimeout = 12000
-            instanceFollowRedirects = true
-            setRequestProperty("User-Agent", "BSEB-Notes-Studio-Android-OTA")
-            setRequestProperty("Accept", "application/json")
+    private fun openFollowingHttpsRedirects(
+        startUrl: String,
+        headers: Map<String, String>,
+        connectTimeoutMs: Int,
+        readTimeoutMs: Int
+    ): HttpURLConnection {
+        var currentUrl = startUrl
+        var redirects = 0
+        while (redirects < 5) {
+            val url = validateHttpsHost(currentUrl)
+            val conn = (url.openConnection() as HttpURLConnection).apply {
+                requestMethod = "GET"
+                connectTimeout = connectTimeoutMs
+                readTimeout = readTimeoutMs
+                instanceFollowRedirects = false
+                headers.forEach { (k, v) -> setRequestProperty(k, v) }
+            }
+            val code = conn.responseCode
+            if (code in 301..308) {
+                val location = conn.getHeaderField("Location").orEmpty()
+                conn.disconnect()
+                if (location.isBlank()) throw IllegalStateException("Empty redirect location")
+                currentUrl = URL(url, location).toString()
+                redirects++
+            } else {
+                return conn
+            }
         }
+        throw IllegalStateException("Too many redirects while fetching OTA bundle")
+    }
+
+    private fun fetchTextHttps(urlStr: String): String {
+        val conn = openFollowingHttpsRedirects(
+            startUrl = urlStr,
+            headers = mapOf(
+                "User-Agent" to "BSEB-Notes-Studio-Android-OTA",
+                "Accept" to "application/json"
+            ),
+            connectTimeoutMs = 9000,
+            readTimeoutMs = 12000
+        )
         try {
             val code = conn.responseCode
             if (code !in 200..299) throw IllegalStateException("HTTP $code")
@@ -343,14 +381,12 @@ object OtaBundleManager {
     }
 
     private fun downloadFileVerified(urlStr: String, targetFile: File): String {
-        val url = validateHttpsHost(urlStr)
-        val conn = (url.openConnection() as HttpURLConnection).apply {
-            requestMethod = "GET"
-            connectTimeout = 10000
-            readTimeout = 20000
-            instanceFollowRedirects = true
-            setRequestProperty("User-Agent", "BSEB-Notes-Studio-Android-OTA")
-        }
+        val conn = openFollowingHttpsRedirects(
+            startUrl = urlStr,
+            headers = mapOf("User-Agent" to "BSEB-Notes-Studio-Android-OTA"),
+            connectTimeoutMs = 10000,
+            readTimeoutMs = 20000
+        )
         try {
             val code = conn.responseCode
             if (code !in 200..299) throw IllegalStateException("HTTP $code")

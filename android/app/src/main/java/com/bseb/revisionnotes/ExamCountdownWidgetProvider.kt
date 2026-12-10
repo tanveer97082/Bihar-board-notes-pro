@@ -100,9 +100,12 @@ class ExamCountdownWidgetProvider : AppWidgetProvider() {
 
             val activeSlots = EXAM_2027_SCHEDULE.filter { it.subjectId in enabledSubs }
                 .ifEmpty { EXAM_2027_SCHEDULE }
-            val nextSlot = activeSlots.firstOrNull { examStartMillis(it) > nowMs } ?: activeSlots.first()
-            val targetMs = examStartMillis(nextSlot)
-            val diffMs = (targetMs - nowMs).coerceAtLeast(0L)
+            val nextSlot = activeSlots.firstOrNull { examStartMillis(it) > nowMs }
+            val diffMs = if (nextSlot != null) {
+                (examStartMillis(nextSlot) - nowMs).coerceAtLeast(0L)
+            } else {
+                0L
+            }
 
             val days = diffMs / (1000L * 60L * 60L * 24L)
             val hours = (diffMs / (1000L * 60L * 60L)) % 24L
@@ -127,10 +130,14 @@ class ExamCountdownWidgetProvider : AppWidgetProvider() {
             views.setTextViewText(R.id.tvWidgetHours, String.format(Locale.US, "%02d", hours))
             views.setTextViewText(R.id.tvWidgetMins, String.format(Locale.US, "%02d", mins))
 
-            val subLabel = if (isEn) nextSlot.labelEn else nextSlot.labelHi
             views.setTextViewText(
                 R.id.tvWidgetNextExam,
-                if (isEn) "Next: $subLabel · ${nextSlot.dateText}" else "अगला: $subLabel · ${nextSlot.dateText}"
+                if (nextSlot != null) {
+                    val subLabel = if (isEn) nextSlot.labelEn else nextSlot.labelHi
+                    if (isEn) "Next: $subLabel · ${nextSlot.dateText}" else "अगला: $subLabel · ${nextSlot.dateText}"
+                } else {
+                    if (isEn) "All 2027 Board Exams Completed 🎉" else "सभी 2027 बोर्ड परीक्षाएँ पूर्ण 🎉"
+                }
             )
             views.setTextViewText(
                 R.id.tvWidgetGoalProgress,
