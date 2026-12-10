@@ -140,7 +140,7 @@ jobs:
           "$ANDROID_HOME/build-tools/35.0.0/apksigner" verify --verbose --print-certs "$APK_FILE"
 
           BADGING="$("$ANDROID_HOME/build-tools/35.0.0/aapt2" dump badging "$APK_FILE")"
-          echo "$BADGING" | grep -q "package: name='com.bseb.revisionnotes'"
+          echo "$BADGING" | grep -q "package: name='com.abhyasos.app'"
           if echo "$BADGING" | grep -q "application-debuggable"; then
             echo "::error::Refusing to publish a debuggable release APK."
             exit 1
