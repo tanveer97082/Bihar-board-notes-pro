@@ -107,7 +107,6 @@ import org.json.JSONArray
 import org.json.JSONObject
 import java.io.BufferedInputStream
 import java.io.ByteArrayInputStream
-import java.io.ByteArrayOutputStream
 import java.io.File
 import java.io.FileOutputStream
 import java.net.HttpURLConnection
@@ -749,8 +748,7 @@ class MainActivity : AppCompatActivity() {
 
         @JavascriptInterface
         fun reportWebError(message: String, stackTrace: String) {
-            Log.e("ExamPortal", "$message
-$stackTrace")
+            Log.e("ExamPortal", "$message\n$stackTrace")
         }
 
         @JavascriptInterface
@@ -932,7 +930,7 @@ $stackTrace")
         @JavascriptInterface
         fun downloadOfficialEbook(ebookId: String, url: String, title: String) {
             val cleanId = ebookId.trim()
-            if (cleanId.isBlank() || cleanId.contains("..") || cleanId.contains("/") || cleanId.contains("\") || url.isBlank()) return
+            if (cleanId.isBlank() || cleanId.contains("..") || cleanId.contains("/") || cleanId.contains("\\") || url.isBlank()) return
             if (!isOfficialEbookUrlAllowed(url.trim())) return
             runOnUiThread {
                 if (!isFinishing && !isDestroyed) enqueueOfficialEbookDownload(cleanId, url.trim(), title.take(120))
@@ -942,14 +940,14 @@ $stackTrace")
         @JavascriptInterface
         fun isEbookDownloaded(ebookId: String?): Boolean {
             val safeId = ebookId.orEmpty().trim()
-            if (safeId.isBlank() || safeId.contains("..") || safeId.contains("/") || safeId.contains("\")) return false
+            if (safeId.isBlank() || safeId.contains("..") || safeId.contains("/") || safeId.contains("\\")) return false
             return isOfficialEbookDownloaded(safeId)
         }
 
         @JavascriptInterface
         fun openDownloadedEbook(ebookId: String?): Boolean {
             val safeId = ebookId.orEmpty().trim()
-            if (safeId.isBlank() || safeId.contains("..") || safeId.contains("/") || safeId.contains("\")) return false
+            if (safeId.isBlank() || safeId.contains("..") || safeId.contains("/") || safeId.contains("\\")) return false
             return openOfficialEbookPdf(safeId)
         }
 
@@ -1135,7 +1133,7 @@ $stackTrace")
         fun getOfflineAiModelStatus(): String = try {
             OfflineAiTutorEngine.getStatusJson(this@MainActivity)
         } catch (_: Exception) {
-            "{"state":"RULE_BASED_ACTIVE","statusLabel":"Ready · Rule-Based Active","progress":0}"
+            """{"state":"RULE_BASED_ACTIVE","statusLabel":"Ready · Rule-Based Active","progress":0}"""
         }
 
         @JavascriptInterface
