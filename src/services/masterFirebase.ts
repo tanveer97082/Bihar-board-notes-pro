@@ -149,9 +149,14 @@ export const MASTER_FIRESTORE_DATABASE_ID: string =
 export const GOOGLE_OAUTH_CLIENT_ID: string =
   readRuntimeEnv('VITE_GOOGLE_OAUTH_CLIENT_ID') || fallbackCfg.oAuthClientId || '';
 
-export const MASTER_ADMIN_EMAIL: string = (
-  readRuntimeEnv('VITE_ADMIN_EMAIL') || 'tanveer25022@gmail.com'
-).toLowerCase();
+export const MASTER_ADMIN_EMAILS: string[] = (
+  readRuntimeEnv('VITE_ADMIN_EMAIL') || 'tanveeralam.lab@gmail.com,tanveer25022@gmail.com'
+)
+  .split(/[,\s]+/)
+  .map((e) => e.trim().toLowerCase())
+  .filter(Boolean);
+
+export const MASTER_ADMIN_EMAIL: string = MASTER_ADMIN_EMAILS[0] || '';
 
 export function isMasterFirebaseConfigured(): boolean {
   return Boolean(
@@ -246,7 +251,7 @@ if (typeof window !== 'undefined' && masterDb) {
 
 export function isMasterAdminEmail(email: string | null | undefined): boolean {
   if (!email) return false;
-  return email.trim().toLowerCase() === MASTER_ADMIN_EMAIL;
+  return MASTER_ADMIN_EMAILS.includes(email.trim().toLowerCase());
 }
 
 export function isValidPersonalConfig(raw: unknown): raw is PersonalFirebaseConfig {

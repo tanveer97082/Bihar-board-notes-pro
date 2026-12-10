@@ -1,5 +1,6 @@
 import {
   MASTER_ADMIN_EMAIL,
+  MASTER_ADMIN_EMAILS,
   isValidPersonalConfig,
   savePersonalVaultConfigToMaster,
   type PersonalFirebaseConfig,
@@ -56,7 +57,14 @@ function escapeRuleString(raw: string): string {
 
 export function buildPersonalVaultSecurityRules(studentEmail: string, adminEmail = MASTER_ADMIN_EMAIL): string {
   const safeStudent = escapeRuleString(studentEmail.trim().toLowerCase());
-  const safeAdmin = escapeRuleString(adminEmail.trim().toLowerCase());
+  const adminList = Array.from(
+    new Set(
+      [...String(adminEmail).split(/[,\s]+/), ...MASTER_ADMIN_EMAILS]
+        .map((e) => escapeRuleString(e.trim().toLowerCase()))
+        .filter(Boolean)
+    )
+  );
+  const safeAdminList = adminList.map((e) => `'${e}'`).join(', ');
   return `rules_version = '2';
 service cloud.firestore {
   match /databases/{database}/documents {
@@ -73,7 +81,7 @@ service cloud.firestore {
     }
 
     function isMasterAdmin() {
-      return isVerified() && request.auth.token.email.lower() == '${safeAdmin}';
+      return isVerified() && request.auth.token.email.lower() in [${safeAdminList}];
     }
 
     // Student private study vault collections
