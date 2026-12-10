@@ -107,3 +107,36 @@ Remaining items are hardening/console actions (API key restrictions, CSP, token 
 3. Delete unused `SYNC_PAT` secret if confirmed unused (SEC-06).
 4. Confirm Auth providers enabled: Google, Email/Password, Email Link, Phone; test phone number added for OTP testing.
 5. After any rules publish: quick smoke test — sign in, submit a test, check Firestore Data tab that documents appear.
+
+---
+
+## Addendum (2026-12-11, later commits + Android deep-dive)
+
+Update since the main report: commits `588acce` (FirebaseAuth SDK unification, first-run Google
+setup, cloud vault sync, email/phone linking), `a05f376` (Admin Panel), `e88239b`, `6ba6b02`
+landed after this audit started — BUG-04's "no native cloud sync" gap is now implemented
+(`CloudVaultSyncManager.kt`, `AdminPanelManager.kt`). The findings below are from a full
+read-only pass over all 53 Kotlin/Java files in the current tree.
+
+### SEC-11 — Release logs can leak UIDs/paths in logcat and crash payloads (Medium-Low)
+- `android/app/proguard-rules.pro:52-56` strips only `Log.v`/`Log.d`; `Log.i/w/e` ship in release.
+- `CloudVaultSyncManager.kt` logs failing Firestore doc URLs (path contains UID/doc IDs).
+- `CrashLog.kt` persists message/stack/device model locally; `CrashReportActivity` can copy/share it; bridge `reportWebError` logs JS-supplied stacks (`MainActivity.kt`).
+- No tokens/passwords were observed in logs (headers only). Fix: strip `Log.*` for sensitive classes in release or redact UID/URL segments; gate verbose logs behind `BuildConfig.DEBUG`.
+
+### SEC-12 — Single powerful JS bridge on every WebView (least-privilege gap) (Medium)
+- `MainActivityWebView.kt:155-156` registers the same `WebAppBridge` (~100 methods, `MainActivity.kt` WebAppBridge section) on dashboard/notes/revision/tests WebViews.
+- Mitigations verified: URL interception confines the bridge to local portal/OTA content; remote pages cannot reach it. Residual risk is the chain XSS-in-portal/OTA-content → native actions (share/install intents, downloads, account/cloud actions).
+- Fix plan: split bridge per WebView (only needed methods), add native confirmation for high-risk actions (APK install, file share, sign-in/cloud/admin), keep OTA signature verification (see SEC-04).
+
+### SEC-13 — DownloadManager local URI copied without re-validation (Low)
+- `MainActivityEbooksAndPdf.kt` `copyDownloadedEbookUriToPrivate` copies bytes from `COLUMN_LOCAL_URI` to the confined ebook path without re-checking scheme/location/MIME before copy (destination confinement + allowlisted source URL + PDF validity at use-time already exist).
+- Fix: verify content/file scheme under expected dirs + size/PDF header before promotion; ignore unexpected URIs.
+
+### SEC-14 — Updater SHA-256 digest check is fail-open (Low / informational)
+- `GitHubUpdater.kt` download flow: digest mismatch is rejected, but a missing digest in release metadata skips that check. Signing-cert match against the installed app (strongest control) is always enforced in release builds, so no patch applied — fail-closed would risk bricking in-app updates if GitHub ever omits the digest.
+
+### Verified additionally in deep-dive
+- Print/export WebViews: JavaScript disabled, file/content access disabled, URL interception restricted to `android_asset/` + safe image data URLs (`BridgeStudyAndPrint.kt`, `MainActivityWebView.kt` print sections) — good containment.
+- Exported components are permission-bound where required (accessibility `BIND_ACCESSIBILITY_SERVICE`, QS tile `BIND_QUICK_SETTINGS_TILE`); FileProvider non-exported with narrow paths.
+- No insecure custom crypto/random, no cleartext (lint `warningsAsErrors` includes cleartext/SSL categories in `build.gradle.kts`).
