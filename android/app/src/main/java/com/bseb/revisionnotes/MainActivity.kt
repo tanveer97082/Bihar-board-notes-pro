@@ -892,7 +892,7 @@ class MainActivity : AppCompatActivity() {
             override fun shouldOverrideUrlLoading(view: WebView?, request: WebResourceRequest?): Boolean =
                 handleSafeWebViewOverride(request)
 
-            override fun onRenderProcessGone(view: WebView?, detail: android.webkit.RenderProcessGoneDetail): Boolean =
+            override fun onRenderProcessGone(view: WebView?, detail: android.webkit.RenderProcessGoneDetail?): Boolean =
                 handleWebViewRendererGone(view, "Dashboard")
 
             override fun onPageFinished(view: WebView?, url: String?) {
@@ -916,7 +916,7 @@ class MainActivity : AppCompatActivity() {
             override fun shouldOverrideUrlLoading(view: WebView?, request: WebResourceRequest?): Boolean =
                 handleSafeWebViewOverride(request)
 
-            override fun onRenderProcessGone(view: WebView?, detail: android.webkit.RenderProcessGoneDetail): Boolean =
+            override fun onRenderProcessGone(view: WebView?, detail: android.webkit.RenderProcessGoneDetail?): Boolean =
                 handleWebViewRendererGone(view, "Notes")
 
             override fun onPageFinished(view: WebView?, url: String?) {
@@ -950,7 +950,7 @@ class MainActivity : AppCompatActivity() {
             override fun shouldOverrideUrlLoading(view: WebView?, request: WebResourceRequest?): Boolean =
                 handleSafeWebViewOverride(request)
 
-            override fun onRenderProcessGone(view: WebView?, detail: android.webkit.RenderProcessGoneDetail): Boolean =
+            override fun onRenderProcessGone(view: WebView?, detail: android.webkit.RenderProcessGoneDetail?): Boolean =
                 handleWebViewRendererGone(view, "Revision")
 
             override fun onPageFinished(view: WebView?, url: String?) {
@@ -991,7 +991,7 @@ class MainActivity : AppCompatActivity() {
             override fun shouldOverrideUrlLoading(view: WebView?, request: WebResourceRequest?): Boolean =
                 handleSafeWebViewOverride(request)
 
-            override fun onRenderProcessGone(view: WebView?, detail: android.webkit.RenderProcessGoneDetail): Boolean =
+            override fun onRenderProcessGone(view: WebView?, detail: android.webkit.RenderProcessGoneDetail?): Boolean =
                 handleWebViewRendererGone(view, "Practice sets")
 
             override fun onPageFinished(view: WebView?, url: String?) {
@@ -5000,7 +5000,7 @@ class MainActivity : AppCompatActivity() {
                         webViewClient = object : WebViewClient() {
                             override fun onRenderProcessGone(
                                 view: WebView?,
-                                detail: android.webkit.RenderProcessGoneDetail
+                                detail: android.webkit.RenderProcessGoneDetail?
                             ): Boolean {
                                 Log.e("MainActivity", "Practice paper WebView renderer exited")
                                 if (view != null) {
@@ -5932,7 +5932,7 @@ class MainActivity : AppCompatActivity() {
                 val med = obj.optString("studyMedium", "hi")
                 val medEnum = StudyMedium.fromPref(med)
                 AppPreferences.setStudyMedium(this@MainActivity, medEnum)
-                printState.studyMedium = medEnum
+                printState = printState.copy(studyMedium = medEnum)
                 val themeRaw = obj.optString("themeMode", "")
                 if (themeRaw.isNotBlank()) {
                     AppPreferences.setThemeMode(this@MainActivity, AppThemeMode.fromPref(themeRaw))
@@ -8132,7 +8132,7 @@ class MainActivity : AppCompatActivity() {
         titleCol.addView(tvDrawerSub)
         header.addView(titleCol)
 
-        val btnMarkAll = MaterialButton(this, null, com.google.android.material.R.attr.borderlessButtonStyle).apply {
+        val btnMarkAll = MaterialButton(this, null, android.R.attr.borderlessButtonStyle).apply {
             text = if (isEn) "✓ Mark Read" else "✓ सब पढ़ा"
             setTextColor(accentInk)
             setTextSize(TypedValue.COMPLEX_UNIT_SP, 11.5f)
@@ -8142,7 +8142,7 @@ class MainActivity : AppCompatActivity() {
         }
         header.addView(btnMarkAll)
 
-        val btnRefresh = MaterialButton(this, null, com.google.android.material.R.attr.borderlessButtonStyle).apply {
+        val btnRefresh = MaterialButton(this, null, android.R.attr.borderlessButtonStyle).apply {
             text = "🔄"
             setTextColor(primaryInk)
             minWidth = 0
@@ -8151,7 +8151,7 @@ class MainActivity : AppCompatActivity() {
         }
         header.addView(btnRefresh)
 
-        header.addView(MaterialButton(this, null, com.google.android.material.R.attr.borderlessButtonStyle).apply {
+        header.addView(MaterialButton(this, null, android.R.attr.borderlessButtonStyle).apply {
             text = "✕"
             setTextColor(secondaryInk)
             minWidth = 0
@@ -8647,7 +8647,7 @@ class MainActivity : AppCompatActivity() {
             setTypeface(null, Typeface.BOLD)
             layoutParams = LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f)
         })
-        topRow.addView(MaterialButton(this, null, com.google.android.material.R.attr.borderlessButtonStyle).apply {
+        topRow.addView(MaterialButton(this, null, android.R.attr.borderlessButtonStyle).apply {
             text = "✕"
             setTextColor(secondaryInk)
             minWidth = 0
@@ -8992,7 +8992,7 @@ class MainActivity : AppCompatActivity() {
                 AppPreferences.setStudentName(this@MainActivity, cleanName)
                 AppPreferences.setTargetBoardScore(this@MainActivity, selectedTargetScore)
                 AppPreferences.setStudyMedium(this@MainActivity, selectedMedium)
-                printState.studyMedium = selectedMedium
+                printState = printState.copy(studyMedium = selectedMedium)
                 AppPreferences.setDailyTargetGoal(this@MainActivity, selectedDailyGoal)
                 AppPreferences.setEnabledSubjects(this@MainActivity, selectedSubs)
                 ExamCountdownWidgetProvider.updateAllWidgets(this@MainActivity)
