@@ -2170,8 +2170,6 @@ const state = {
     isNativeAndroid: false,
   } as ExamEnvironmentStatus,
   examOfflineHelpVisible: false,
-  examCmdDrawerOpen: false,
-  examCommandCopied: false,
 
   // Test History & Performance Analytics Hub
   testHistoryHubOpen: false,
@@ -8460,8 +8458,6 @@ function recordExamFocusViolation(reason = 'focus_lost'): void {
 function requestLaunchExamSession(session: ActiveTestSession, bypassPreCheck = false): void {
   state.examEnvStatus = readExamEnvironmentStatus();
   state.examOfflineHelpVisible = false;
-  state.examCmdDrawerOpen = false;
-  state.examCommandCopied = false;
   state.pendingSprintLaunch = null;
   if (bypassPreCheck) {
     session.focusSwitches = session.focusSwitches || 0;
@@ -8480,8 +8476,6 @@ function requestLaunchExamSession(session: ActiveTestSession, bypassPreCheck = f
 function requestLaunchSprintWithShield(subjectId: string, chapterIds: number[]): void {
   state.examEnvStatus = readExamEnvironmentStatus();
   state.examOfflineHelpVisible = false;
-  state.examCmdDrawerOpen = false;
-  state.examCommandCopied = false;
   state.pendingExamSession = null;
   const sub = state.subjectsIndex.find((x) => x.id === subjectId);
   const subLbl = sub ? (state.settings.studyMedium === 'en' ? sub.nameEnglish : sub.nameHindi) : subjectId;
@@ -8501,8 +8495,6 @@ function confirmLaunchPendingExam(withLock = true): void {
     const sprintReq = state.pendingSprintLaunch;
     state.pendingSprintLaunch = null;
     state.examOfflineHelpVisible = false;
-    state.examCmdDrawerOpen = false;
-    state.examCommandCopied = false;
     if (withLock) {
       lastExamFocusViolationMs = Date.now();
       enterExamLockShield(state.examLockPinning, state.examLockDnd, state.examLockImmersive);
@@ -8527,8 +8519,6 @@ function confirmLaunchPendingExam(withLock = true): void {
   session.proctorNotice = '';
   state.pendingExamSession = null;
   state.examOfflineHelpVisible = false;
-  state.examCmdDrawerOpen = false;
-  state.examCommandCopied = false;
   lastExamFocusViolationMs = Date.now(); // short grace window during transition into fullscreen/pinning
   if (withLock && (usePin || useImmersive || useDnd)) {
     enterExamLockShield(usePin, useDnd, useImmersive);
@@ -14487,9 +14477,6 @@ function renderNavDrawerHtml(): string {
   `;
 }
 
-const EXAM_ADB_PROTECTION_COMMAND =
-  'adb shell settings put global airplane_mode_on 1 && adb shell am broadcast -a android.intent.action.AIRPLANE_MODE --ez state true && adb shell cmd statusbar collapse && adb shell cmd notification set_dnd priority';
-
 function renderPreExamIntegrityModalHtml(): string {
   const s = state.pendingExamSession;
   const sp = state.pendingSprintLaunch;
@@ -14573,35 +14560,6 @@ function renderPreExamIntegrityModalHtml(): string {
                  </div>`
               : ''
           }
-
-          <div class="precheck-drawer-wrap">
-            <button type="button" class="precheck-drawer-toggle ${state.examCmdDrawerOpen ? 'open' : ''}" id="btnToggleExamCmdDrawer" aria-expanded="${state.examCmdDrawerOpen ? 'true' : 'false'}">
-              <span>⌨️ ${ui('Show Proctored Lock / ADB Command', 'प्रॉक्टर्ड लॉक / ADB कमांड देखें')}</span>
-              <span class="precheck-drawer-chev" aria-hidden="true">${state.examCmdDrawerOpen ? '▴' : '▾'}</span>
-            </button>
-            ${
-              state.examCmdDrawerOpen
-                ? `<div class="precheck-drawer-panel">
-                     <div class="precheck-cmd-code-wrap">
-                       <pre class="precheck-cmd-code"><code>${esc(EXAM_ADB_PROTECTION_COMMAND)}</code></pre>
-                     </div>
-                     <div class="precheck-drawer-actions">
-                       <span class="precheck-cmd-hint">${ui('Android Tip: Settings → Security → App Pinning', 'सुझाव: Settings → Security → App Pinning')}</span>
-                       <div style="display:flex;align-items:center;gap:6px;flex-shrink:0;">
-                         ${
-                           env.isNativeAndroid
-                             ? `<button type="button" class="precheck-mini-btn" id="btnPreExamAirplaneMode">✈️ ${ui('Airplane', 'एयरप्लेन')}</button>`
-                             : ''
-                         }
-                         <button type="button" class="precheck-copy-btn ${state.examCommandCopied ? 'copied' : ''}" id="btnCopyExamLockCmd">
-                           ${state.examCommandCopied ? `✓ ${ui('Copied', 'कॉपी हुआ')}` : `📋 ${ui('Copy', 'कॉपी')}`}
-                         </button>
-                       </div>
-                     </div>
-                   </div>`
-                : ''
-            }
-          </div>
 
           <div class="precheck-proctor-note">
             ${ui('Anti-cheat focus proctoring is active · Auto-submits on 3rd app switch.', 'एंटी-चीट फ़ोकस प्रॉक्टरिंग सक्रिय · तीसरी बार ऐप बदलने पर स्वतः सबमिट।')}
@@ -18363,8 +18321,6 @@ function bindEvents(): void {
     state.pendingExamSession = null;
     state.pendingSprintLaunch = null;
     state.examOfflineHelpVisible = false;
-    state.examCmdDrawerOpen = false;
-    state.examCommandCopied = false;
     if (!state.activeTest && !state.qrSprint && examLockCurrentlyEntered) {
       exitExamLockShield();
     }
@@ -18491,50 +18447,6 @@ function bindEvents(): void {
       }
     }
     renderApp();
-  });
-  document.getElementById('btnToggleExamCmdDrawer')?.addEventListener('click', () => {
-    state.examCmdDrawerOpen = !state.examCmdDrawerOpen;
-    renderApp();
-  });
-  document.getElementById('btnPreExamAirplaneMode')?.addEventListener('click', () => {
-    try {
-      getNativeBridge()?.openAirplaneModeSettings?.();
-    } catch {
-      state.examOfflineHelpVisible = true;
-      renderApp();
-    }
-  });
-  document.getElementById('btnCopyExamLockCmd')?.addEventListener('click', () => {
-    const markCopied = () => {
-      state.examCommandCopied = true;
-      renderApp();
-      window.setTimeout(() => {
-        if (state.examCommandCopied) {
-          state.examCommandCopied = false;
-          if (state.pendingExamSession || state.pendingSprintLaunch) renderApp();
-        }
-      }, 2200);
-    };
-    const fallbackCopy = () => {
-      try {
-        const ta = document.createElement('textarea');
-        ta.value = EXAM_ADB_PROTECTION_COMMAND;
-        ta.style.position = 'fixed';
-        ta.style.opacity = '0';
-        document.body.appendChild(ta);
-        ta.select();
-        document.execCommand('copy');
-        ta.remove();
-        markCopied();
-      } catch {
-        // ignore
-      }
-    };
-    if (navigator.clipboard?.writeText) {
-      void navigator.clipboard.writeText(EXAM_ADB_PROTECTION_COMMAND).then(markCopied).catch(fallbackCopy);
-    } else {
-      fallbackCopy();
-    }
   });
   document.getElementById('btnStartLockedExam')?.addEventListener('click', () => {
     confirmLaunchPendingExam(true);

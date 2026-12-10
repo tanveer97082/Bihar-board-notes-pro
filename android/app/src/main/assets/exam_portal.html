@@ -3598,16 +3598,6 @@
     .precheck-tile-meta { font-size: 11px; font-weight: 600; color: var(--muted); line-height: 1.25; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
     .precheck-web-guide { padding: 10px 12px; border-radius: 12px; border: 1px dashed var(--border); background: var(--bg); font-size: 11.4px; color: var(--ink); line-height: 1.45; display: flex; align-items: center; justify-content: space-between; gap: 10px; }
     .precheck-recheck-link { flex-shrink: 0; border: 1px solid var(--border); background: var(--card); color: var(--brand); border-radius: 8px; padding: 5px 9px; font-family: inherit; font-size: 11px; font-weight: 800; cursor: pointer; white-space: nowrap; }
-    .precheck-drawer-wrap { display: flex; flex-direction: column; }
-    .precheck-drawer-toggle { width: 100%; min-height: 40px; padding: 8px 12px; border-radius: 12px; border: 1px solid var(--border); background: var(--bg); color: var(--ink); font-family: inherit; font-size: 12px; font-weight: 700; display: flex; align-items: center; justify-content: space-between; gap: 8px; cursor: pointer; }
-    .precheck-drawer-toggle.open { border-color: var(--brand); }
-    .precheck-drawer-chev { font-size: 12px; color: var(--muted); flex-shrink: 0; }
-    .precheck-drawer-panel { margin-top: 8px; padding: 10px 11px; border-radius: 12px; border: 1px solid var(--border); background: var(--bg); display: flex; flex-direction: column; gap: 8px; }
-    .precheck-cmd-code { margin: 0; padding: 8px 10px; border-radius: 9px; border: 1px solid var(--border); background: var(--card); color: var(--ink); font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace; font-size: 10.6px; line-height: 1.45; overflow-x: auto; white-space: pre-wrap; word-break: break-all; }
-    .precheck-drawer-actions { display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap; }
-    .precheck-cmd-hint { font-size: 10.6px; color: var(--muted); line-height: 1.35; flex: 1 1 140px; }
-    .precheck-mini-btn, .precheck-copy-btn { min-height: 32px; padding: 4px 10px; border-radius: 8px; border: 1px solid var(--border); background: var(--card); color: var(--ink); font-family: inherit; font-size: 11.3px; font-weight: 800; cursor: pointer; white-space: nowrap; display: inline-flex; align-items: center; justify-content: center; gap: 4px; }
-    .precheck-copy-btn.copied { background: #10b981; border-color: #059669; color: #ffffff; }
     .precheck-proctor-note { font-size: 11.2px; font-weight: 500; color: var(--muted); text-align: center; line-height: 1.4; padding: 0 4px; }
     .precheck-footer { display: flex; flex-direction: column; gap: 6px; padding-top: 2px; }
     .precheck-primary-cta { width: 100%; height: 48px; border-radius: 14px; border: 0; background: var(--brand); color: var(--brand-ink, #ffffff); font-family: inherit; font-size: 13.8px; font-weight: 700; display: inline-flex; align-items: center; justify-content: center; gap: 7px; cursor: pointer; white-space: nowrap; box-shadow: 0 8px 20px rgba(15, 76, 92, 0.24); }
@@ -12762,9 +12752,6 @@
       let reviewingHistoryIdPortal = null;
       let historyReviewFilterPortal = 'all';
       let pendingSprintPortal = null;
-      let examCmdDrawerOpenPortal = false;
-      let examCmdCopiedPortal = false;
-      const EXAM_ADB_CMD_PORTAL = 'adb shell settings put global airplane_mode_on 1 && adb shell am broadcast -a android.intent.action.AIRPLANE_MODE --ez state true && adb shell cmd statusbar collapse && adb shell cmd notification set_dnd priority';
 
       function readExamEnvPortal() {
         const fallbackOnline = navigator.onLine !== false;
@@ -12870,8 +12857,6 @@
         }
         examEnvPortal = readExamEnvPortal();
         examOfflineHelpPortal = false;
-        examCmdDrawerOpenPortal = false;
-        examCmdCopiedPortal = false;
         pendingSprintPortal = null;
         pendingExamPortal = session;
         testHistoryHubOpenPortal = false;
@@ -12882,8 +12867,6 @@
       function requestLaunchSprintPortal(subjectId, chapterId) {
         examEnvPortal = readExamEnvPortal();
         examOfflineHelpPortal = false;
-        examCmdDrawerOpenPortal = false;
-        examCmdCopiedPortal = false;
         pendingExamPortal = null;
         const subObj = subjectSummaryById(subjectId);
         const subLbl = subObj ? (STUDY_MEDIUM === 'en' ? subObj.nameEnglish : subObj.nameHindi) : subjectId;
@@ -12904,8 +12887,6 @@
           const spReq = pendingSprintPortal;
           pendingSprintPortal = null;
           examOfflineHelpPortal = false;
-          examCmdDrawerOpenPortal = false;
-          examCmdCopiedPortal = false;
           renderPortalFeatureOverlays();
           if (useLock) {
             lastExamFocusViolationPortalMs = Date.now();
@@ -12931,8 +12912,6 @@
         s.proctorNotice = '';
         pendingExamPortal = null;
         examOfflineHelpPortal = false;
-        examCmdDrawerOpenPortal = false;
-        examCmdCopiedPortal = false;
         renderPortalFeatureOverlays();
 
         stopCbtVoiceDictationPortal(true);
@@ -13181,25 +13160,6 @@
                   </div>
 
                   ${examOfflineHelpPortal ? `<div class="precheck-web-guide"><span>${t('Swipe down your status bar to enable Airplane Mode or turn off Wi-Fi/Data. Exams work 100% offline.', 'स्टेटस बार नीचे खींचकर एयरप्लेन मोड या Wi-Fi/डेटा बंद करें। सभी परीक्षाएँ 100% ऑफ़लाइन चलती हैं।')}</span><button type="button" class="precheck-recheck-link" id="btnPortalRecheckNet">↻ ${t('Recheck', 'पुनः जांचें')}</button></div>` : ''}
-
-                  <div class="precheck-drawer-wrap">
-                    <button type="button" class="precheck-drawer-toggle ${examCmdDrawerOpenPortal ? 'open' : ''}" id="btnPortalToggleCmdDrawer" aria-expanded="${examCmdDrawerOpenPortal ? 'true' : 'false'}">
-                      <span>⌨️ ${t('Show Proctored Lock / ADB Command', 'प्रॉक्टर्ड लॉक / ADB कमांड देखें')}</span>
-                      <span class="precheck-drawer-chev" aria-hidden="true">${examCmdDrawerOpenPortal ? '▴' : '▾'}</span>
-                    </button>
-                    ${examCmdDrawerOpenPortal ? `
-                      <div class="precheck-drawer-panel">
-                        <pre class="precheck-cmd-code"><code>${esc(EXAM_ADB_CMD_PORTAL)}</code></pre>
-                        <div class="precheck-drawer-actions">
-                          <span class="precheck-cmd-hint">${t('Android Tip: Settings → Security → App Pinning', 'सुझाव: Settings → Security → App Pinning')}</span>
-                          <div style="display:flex;align-items:center;gap:6px;flex-shrink:0;">
-                            ${env.isNativeAndroid ? `<button type="button" class="precheck-mini-btn" id="btnPortalAirplaneMode">✈️ ${t('Airplane', 'एयरप्लेन')}</button>` : ''}
-                            <button type="button" class="precheck-copy-btn ${examCmdCopiedPortal ? 'copied' : ''}" id="btnPortalCopyCmd">${examCmdCopiedPortal ? `✓ ${t('Copied', 'कॉपी हुआ')}` : `📋 ${t('Copy', 'कॉपी')}`}</button>
-                          </div>
-                        </div>
-                      </div>
-                    ` : ''}
-                  </div>
 
                   <div class="precheck-proctor-note">${t('Anti-cheat focus proctoring is active · Auto-submits on 3rd app switch.', 'एंटी-चीट फ़ोकस प्रॉक्टरिंग सक्रिय · तीसरी बार ऐप बदलने पर स्वतः सबमिट।')}</div>
                 </div>
@@ -13453,8 +13413,6 @@
           pendingExamPortal = null;
           pendingSprintPortal = null;
           examOfflineHelpPortal = false;
-          examCmdDrawerOpenPortal = false;
-          examCmdCopiedPortal = false;
           if (!activeTest && !qrSprint && examLockEnteredPortal) {
             exitExamLockPortal();
           }
@@ -13545,34 +13503,6 @@
             } catch (_e) {}
           }
           renderPortalFeatureOverlays();
-        };
-        const elToggleDrawer = document.getElementById('btnPortalToggleCmdDrawer');
-        if (elToggleDrawer) elToggleDrawer.onclick = function () { examCmdDrawerOpenPortal = !examCmdDrawerOpenPortal; renderPortalFeatureOverlays(); };
-        const elAir = document.getElementById('btnPortalAirplaneMode');
-        if (elAir) elAir.onclick = function () {
-          if (window.AndroidBridge && typeof window.AndroidBridge.openAirplaneModeSettings === 'function') {
-            window.AndroidBridge.openAirplaneModeSettings();
-          } else {
-            examOfflineHelpPortal = true;
-            renderPortalFeatureOverlays();
-          }
-        };
-        const elCopyCmd = document.getElementById('btnPortalCopyCmd');
-        if (elCopyCmd) elCopyCmd.onclick = function () {
-          const markOk = function () {
-            examCmdCopiedPortal = true;
-            renderPortalFeatureOverlays();
-            setTimeout(function () { if (examCmdCopiedPortal) { examCmdCopiedPortal = false; if (pendingExamPortal || pendingSprintPortal) renderPortalFeatureOverlays(); } }, 2200);
-          };
-          const fallbackCopy = function () {
-            try {
-              const ta = document.createElement('textarea'); ta.value = EXAM_ADB_CMD_PORTAL; ta.style.position = 'fixed'; ta.style.opacity = '0';
-              document.body.appendChild(ta); ta.select(); document.execCommand('copy'); ta.remove(); markOk();
-            } catch (_e) {}
-          };
-          if (navigator.clipboard && navigator.clipboard.writeText) {
-            navigator.clipboard.writeText(EXAM_ADB_CMD_PORTAL).then(markOk).catch(fallbackCopy);
-          } else { fallbackCopy(); }
         };
         const elStartLocked = document.getElementById('btnPortalStartLocked'); if (elStartLocked) elStartLocked.onclick = function () { confirmLaunchPendingExamPortal(true); };
         const elStartNoLock = document.getElementById('btnPortalStartWithoutLock'); if (elStartNoLock) elStartNoLock.onclick = function () { confirmLaunchPendingExamPortal(false); };
