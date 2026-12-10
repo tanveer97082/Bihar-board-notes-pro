@@ -29,6 +29,13 @@
 -dontwarn com.googlecode.tesseract.**
 -dontwarn com.googlecode.leptonica.**
 
+# AutoValue / JavaPoet shaded annotation-processor classes are compile-time only
+# (javax.lang.model.* is part of the JDK, not the Android runtime) and must not fail R8.
+-dontwarn javax.lang.model.**
+-dontwarn autovalue.shaded.**
+-dontwarn com.google.auto.value.**
+-keep class autovalue.shaded.** { *; }
+
 # Strip verbose and debug log calls in release R8 builds
 -assumenosideeffects class android.util.Log {
     public static int v(...);
