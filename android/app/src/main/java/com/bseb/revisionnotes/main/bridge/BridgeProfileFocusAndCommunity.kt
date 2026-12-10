@@ -1,0 +1,321 @@
+package com.bseb.revisionnotes
+
+import android.appwidget.AppWidgetManager
+import android.content.ComponentName
+import android.content.Intent
+import android.graphics.Color
+import androidx.core.view.WindowInsetsControllerCompat
+import androidx.lifecycle.lifecycleScope
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.launch
+import org.json.JSONObject
+import java.util.Locale
+
+internal fun MainActivity.bridgeSyncAppTheme(themeId: String?, statusBarHex: String?, isLightTheme: Boolean): String {
+    val host = this
+    val rawId = themeId?.trim().orEmpty()
+    val parsedColor = runCatching {
+        val hex = statusBarHex?.trim().orEmpty()
+        if (hex.matches(Regex("^#[0-9A-Fa-f]{6}$"))) Color.parseColor(hex) else null
+    }.getOrNull()
+    runOnUiThread {
+        if (isFinishing || isDestroyed) return@runOnUiThread
+        if (rawId.isEmpty()) {
+            liveExamStatusBarOverride = parsedColor ?: if (isLightTheme) Color.WHITE else Color.BLACK
+            liveExamLightBarsOverride = isLightTheme
+            @Suppress("DEPRECATION")
+            run {
+                window.statusBarColor = liveExamStatusBarOverride!!
+                window.navigationBarColor = liveExamStatusBarOverride!!
+            }
+            WindowInsetsControllerCompat(window, binding.rootContainer).apply {
+                isAppearanceLightStatusBars = isLightTheme
+                isAppearanceLightNavigationBars = isLightTheme
+            }
+        } else {
+            val chosen = AppThemeMode.fromPref(rawId)
+            if (AppPreferences.getThemeMode(host) != chosen) {
+                AppPreferences.setThemeMode(host, chosen)
+            }
+            applyLiveThemeToUi(pushToWebViews = false)
+            if (parsedColor != null) {
+                @Suppress("DEPRECATION")
+                run {
+                    window.statusBarColor = parsedColor
+                    window.navigationBarColor = parsedColor
+                }
+                WindowInsetsControllerCompat(window, binding.rootContainer).apply {
+                    isAppearanceLightStatusBars = isLightTheme
+                    isAppearanceLightNavigationBars = isLightTheme
+                }
+            }
+        }
+    }
+    return if (rawId.isEmpty()) (if (isLightTheme) "light" else "dark") else AppThemeMode.fromPref(rawId).prefValue
+}
+
+internal fun MainActivity.bridgeSetStudyMedium(mediumCode: String) {
+    val host = this
+    val next = StudyMedium.fromPref(mediumCode)
+    AppPreferences.setStudyMedium(host, next)
+    runOnUiThread {
+        if (isFinishing || isDestroyed) return@runOnUiThread
+        printState = printState.copy(studyMedium = next)
+        applyMediumLocalizationToChrome()
+        renderNotesSubjectsLanding()
+        if (notesLevel == NotesLevel.UNITS) renderNotesUnitsBrowser()
+        updateChapterUnitPickerLabel()
+        updateBookmarkButtonUi()
+        updateCompleteChapterButtonUi()
+        pushNativeStateToWebViews()
+        if (activeSubject != null && activeTabId == R.id.nav_notes && notesLevel == NotesLevel.READER) {
+            renderNotesDocument()
+        }
+    }
+}
+
+internal fun MainActivity.bridgeSetActiveLanguageSubject(langCode: String) {
+    val host = this
+    val nextLang = ActiveLanguageSubject.fromPref(langCode)
+    AppPreferences.setActiveLanguageSubject(host, nextLang)
+    runOnUiThread {
+        if (isFinishing || isDestroyed) return@runOnUiThread
+        activeLanguageSubject = nextLang
+        renderNotesSubjectsLanding()
+        val curSubId = activeSubjectSummary?.id
+        if (curSubId != null && !AppPreferences.isSubjectEnabled(host, curSubId)) {
+            loadSubject(nextLang.prefValue, initialChapterId = 1, switchToNotes = false)
+        }
+        pushNativeStateToWebViews()
+    }
+}
+
+internal fun MainActivity.bridgeSavePrintSettingsJson(json: String) {
+    if (json.length > 100_000) return
+    val host = this
+    val updated = AppPreferences.savePrintSettingsJson(host, json)
+    runOnUiThread {
+        if (isFinishing || isDestroyed) return@runOnUiThread
+        printState = updated.copy(
+            studyMedium = AppPreferences.getStudyMedium(host),
+            realPhysicalScale = false
+        )
+        if (activeSubject != null && activeTabId == R.id.nav_notes && notesLevel == NotesLevel.READER) {
+            renderNotesDocument()
+        }
+    }
+}
+
+internal fun MainActivity.bridgeSyncCountdownWidget(payloadJson: String?) {
+    val host = this
+    val todayKey = java.text.SimpleDateFormat("yyyy-MM-dd", Locale.US).apply {
+        timeZone = java.util.TimeZone.getTimeZone("Asia/Kolkata")
+    }.format(java.util.Date())
+    runCatching {
+        val obj = JSONObject(payloadJson.orEmpty().ifBlank { "{}" })
+        val done = when {
+            obj.has("stepsDone") -> obj.optInt("stepsDone", 0)
+            obj.has("doneCount") -> obj.optInt("doneCount", 0)
+            else -> null
+        }
+        if (done != null) {
+            AppPreferences.setWidgetTargetDoneCount(host, todayKey, done)
+        }
+        if (obj.has("targetBoardScore")) {
+            val target = obj.optInt("targetBoardScore", 90)
+            AppPreferences.setTargetBoardScore(host, target)
+        }
+        val medRaw = obj.optString("studyMedium", "").trim()
+        if (medRaw.isNotBlank()) {
+            AppPreferences.setStudyMedium(host, StudyMedium.fromPref(medRaw))
+        }
+        val subjectOverride = obj.optString("subjectId", obj.optString("nextSubjectId", "")).trim()
+        val examDateOverride = obj.optString("examDate", obj.optString("nextExamDate", "")).trim()
+        if (obj.has("subjectId") || obj.has("nextSubjectId") || obj.has("examDate") || obj.has("nextExamDate")) {
+            AppPreferences.setWidgetCountdownOverride(host, subjectOverride, examDateOverride)
+        }
+    }
+    ExamCountdownWidgetProvider.updateAllWidgets(host)
+    runCatching {
+        val mgr = AppWidgetManager.getInstance(host)
+        val cn = ComponentName(host, ExamCountdownWidgetProvider::class.java)
+        val ids = mgr?.getAppWidgetIds(cn)
+        if (ids != null && ids.isNotEmpty()) {
+            val updateIntent = Intent(host, ExamCountdownWidgetProvider::class.java).apply {
+                action = AppWidgetManager.ACTION_APPWIDGET_UPDATE
+                putExtra(AppWidgetManager.EXTRA_APPWIDGET_IDS, ids)
+            }
+            sendBroadcast(updateIntent)
+        }
+    }
+}
+
+internal fun MainActivity.bridgeSetFocusShieldConfigJson(configJson: String?) {
+    val host = this
+    runCatching {
+        val obj = JSONObject(configJson ?: "{}")
+        if (obj.has("enabled")) AppPreferences.setFocusShieldEnabled(host, obj.optBoolean("enabled"))
+        if (obj.has("blockInstaReels")) AppPreferences.setBlockInstaReelsEnabled(host, obj.optBoolean("blockInstaReels", true))
+        if (obj.has("blockYtShorts")) AppPreferences.setBlockYtShortsEnabled(host, obj.optBoolean("blockYtShorts", true))
+        if (obj.has("blockYtEntertainment")) AppPreferences.setBlockYtEntertainmentEnabled(host, obj.optBoolean("blockYtEntertainment", true))
+        if (obj.has("autoDuringFocusTimer")) AppPreferences.setFocusShieldAutoTimerEnabled(host, obj.optBoolean("autoDuringFocusTimer", true))
+        if (obj.has("autoTimer")) AppPreferences.setFocusShieldAutoTimerEnabled(host, obj.optBoolean("autoTimer", true))
+    }
+}
+
+internal fun MainActivity.bridgeApplyOnboardingWizardJson(payloadJson: String?) {
+    val host = this
+    try {
+        val obj = JSONObject(payloadJson ?: "{}")
+        val name = obj.optString("studentName", "").trim().take(36)
+        if (name.isNotBlank()) AppPreferences.setStudentName(host, name)
+        val district = obj.optString("studentDistrict", "").trim().take(48)
+        if (district.isNotBlank()) AppPreferences.setStudentDistrict(host, district)
+        val avatar = obj.optString("studentAvatar", "").trim().take(24)
+        if (avatar.isNotBlank()) AppPreferences.setStudentAvatar(host, avatar)
+        val med = obj.optString("studyMedium", "hi")
+        val medEnum = StudyMedium.fromPref(med)
+        AppPreferences.setStudyMedium(host, medEnum)
+        printState = printState.copy(studyMedium = medEnum)
+        val themeRaw = obj.optString("themeMode", "")
+        if (themeRaw.isNotBlank()) {
+            AppPreferences.setThemeMode(host, AppThemeMode.fromPref(themeRaw))
+        }
+        val goal = obj.optInt("dailyTargetGoal", 25)
+        AppPreferences.setDailyTargetGoal(host, goal)
+        val subsArr = obj.optJSONArray("enabledSubjects")
+        if (subsArr != null && subsArr.length() > 0) {
+            val set = LinkedHashSet<String>()
+            for (i in 0 until subsArr.length()) {
+                val sid = subsArr.optString(i)
+                if (sid.isNotBlank()) set.add(sid)
+            }
+            if (set.isNotEmpty()) AppPreferences.setEnabledSubjects(host, set)
+        }
+        AppPreferences.setOnboardingDone(host, true)
+        runOnUiThread {
+            if (!isFinishing && !isDestroyed) {
+                applyMediumLocalizationToChrome()
+                applyLiveThemeToUi()
+            }
+        }
+    } catch (_: Exception) {
+        AppPreferences.setOnboardingDone(host, true)
+    }
+}
+
+internal fun MainActivity.bridgeGetAppVersionInfo(): String {
+    val host = this
+    return try {
+        val installed = getInstalledAppVersion()
+        val aiSnap = OfflineAiTutorEngine.getStatus(host)
+        JSONObject().apply {
+            put("versionName", installed.name)
+            put("versionCode", installed.code)
+            put("otaBundleVersion", OtaBundleManager.getInstalledBundleVersion(host))
+            put("otaLastSyncedMs", AppPreferences.getOtaLastSyncedMs(host))
+            put("readyApkTag", AppPreferences.getReadyApkTag(host))
+            put("aiModelStatus", aiSnap.statusLabel)
+            put("aiModelState", aiSnap.state.name)
+            put("floatingTutorActive", FloatingAiTutorService.isRunning)
+            put("floatingAiBubbleEnabled", AppPreferences.isFloatingAiBubbleEnabled(host))
+            put("urduOcrModelReady", UrduOcrHelper.isUrduModelReady(host))
+            put("studentName", AppPreferences.getStudentName(host))
+            put("studentDistrict", AppPreferences.getStudentDistrict(host))
+            put("deviceUuid", AppPreferences.getOrCreateDeviceUuid(host))
+            put("isAndroidApp", true)
+        }.toString()
+    } catch (_: Exception) {
+        "{}"
+    }
+}
+
+internal fun MainActivity.bridgeSetStudentIdentity(name: String?, district: String?) {
+    val host = this
+    val cleanName = name.orEmpty().trim().take(36)
+    if (cleanName.isNotBlank()) {
+        AppPreferences.setStudentName(host, cleanName)
+    }
+    val cleanDist = district.orEmpty().trim().take(48)
+    if (cleanDist.isNotBlank()) {
+        AppPreferences.setStudentDistrict(host, cleanDist)
+    }
+    runOnUiThread {
+        if (!isFinishing && !isDestroyed) {
+            applyMediumLocalizationToChrome()
+            pushNativeStateToWebViews()
+        }
+    }
+}
+
+internal fun MainActivity.bridgeSubmitLeaderboardResult(resultJson: String?) {
+    val host = this
+    val raw = resultJson.orEmpty().trim()
+    if (raw.isBlank() || raw.length > 50_000) return
+    lifecycleScope.launch(Dispatchers.IO) {
+        val res = FirebaseCommunityStore.submitOrQueueTestResult(host, raw).toString()
+        broadcastJsEvent(
+            "if (window.onNativeLeaderboardSynced) window.onNativeLeaderboardSynced(${JSONObject.quote(res)});"
+        )
+    }
+}
+
+internal fun MainActivity.bridgeFetchLeaderboard(
+    callbackId: String?,
+    scope: String?,
+    district: String?,
+    eventId: String?
+) {
+    val host = this
+    val safeCb = callbackId.orEmpty().trim().take(64).ifBlank { "lb_main" }
+    val safeScope = scope.orEmpty().trim().lowercase(Locale.US).ifBlank { "all" }
+    val safeDist = district.orEmpty().trim().take(48)
+    val safeEvent = eventId.orEmpty().trim().take(64)
+    lifecycleScope.launch(Dispatchers.IO) {
+        val res = FirebaseCommunityStore.fetchLeaderboard(
+            context = host,
+            scope = safeScope,
+            districtFilter = safeDist,
+            eventId = safeEvent
+        ).toString()
+        broadcastJsEvent(
+            "if (window.onNativeLeaderboardResult) window.onNativeLeaderboardResult(${JSONObject.quote(safeCb)}, ${JSONObject.quote(res)});"
+        )
+    }
+}
+
+internal fun MainActivity.bridgeFetchLiveCommunityState(callbackId: String?) {
+    val host = this
+    val safeCb = callbackId.orEmpty().trim().take(64).ifBlank { "community_main" }
+    lifecycleScope.launch(Dispatchers.IO) {
+        val res = FirebaseCommunityStore.fetchLiveCommunityState(host).toString()
+        broadcastJsEvent(
+            "if (window.onNativeCommunityStateResult) window.onNativeCommunityStateResult(${JSONObject.quote(safeCb)}, ${JSONObject.quote(res)});"
+        )
+    }
+}
+
+internal fun MainActivity.bridgePublishSectionLiveTest(payloadJson: String?) {
+    val host = this
+    val raw = payloadJson.orEmpty().trim()
+    if (raw.isBlank() || raw.length > 20_000) return
+    lifecycleScope.launch(Dispatchers.IO) {
+        val obj = runCatching { JSONObject(raw) }.getOrNull() ?: return@launch
+        FirebaseCommunityStore.publishLiveMegaTest(host, obj)
+        val stateJson = FirebaseCommunityStore.fetchLiveCommunityState(host).toString()
+        broadcastJsEvent(
+            "if (window.onNativeCommunityStateResult) window.onNativeCommunityStateResult('section_live', ${JSONObject.quote(stateJson)});"
+        )
+    }
+}
+
+internal fun MainActivity.bridgeCloseActiveLiveTest() {
+    val host = this
+    lifecycleScope.launch(Dispatchers.IO) {
+        FirebaseCommunityStore.closeActiveLiveMegaTest(host)
+        val stateJson = FirebaseCommunityStore.fetchLiveCommunityState(host).toString()
+        broadcastJsEvent(
+            "if (window.onNativeCommunityStateResult) window.onNativeCommunityStateResult('section_close', ${JSONObject.quote(stateJson)});"
+        )
+    }
+}

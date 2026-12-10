@@ -1,0 +1,659 @@
+package com.bseb.revisionnotes
+
+import android.Manifest
+import android.annotation.SuppressLint
+import android.app.Dialog
+import android.app.DownloadManager
+import android.app.NotificationChannel
+import android.app.NotificationManager
+import android.app.PendingIntent
+import android.content.BroadcastReceiver
+import android.content.ContentValues
+import android.content.Context
+import android.content.Intent
+import android.content.IntentFilter
+import android.content.pm.PackageManager
+import android.content.res.ColorStateList
+import android.content.res.Configuration
+import android.graphics.Bitmap
+import android.graphics.Canvas
+import android.graphics.Color
+import android.graphics.ColorMatrix
+import android.graphics.ColorMatrixColorFilter
+import android.graphics.Paint
+import android.graphics.RectF
+import android.graphics.Typeface
+import android.graphics.drawable.ColorDrawable
+import android.graphics.drawable.GradientDrawable
+import android.graphics.pdf.PdfRenderer
+import android.app.ActivityManager
+import android.appwidget.AppWidgetManager
+import android.content.ComponentName
+import android.graphics.BitmapFactory
+import java.io.ByteArrayOutputStream
+import android.net.ConnectivityManager
+import android.net.NetworkCapabilities
+import android.net.Uri
+import android.os.Build
+import android.os.Bundle
+import android.os.Environment
+import android.os.ParcelFileDescriptor
+import android.provider.MediaStore
+import android.provider.Settings
+import android.speech.RecognitionListener
+import android.speech.RecognizerIntent
+import android.speech.SpeechRecognizer
+import android.text.Editable
+import android.text.InputType
+import android.text.TextWatcher
+import android.util.Base64
+import android.util.Log
+import android.util.TypedValue
+import android.view.Gravity
+import android.view.HapticFeedbackConstants
+import android.view.MotionEvent
+import android.view.View
+import android.view.ViewGroup
+import android.view.Window
+import android.view.WindowManager
+import android.view.animation.OvershootInterpolator
+import android.webkit.JavascriptInterface
+import android.webkit.WebResourceRequest
+import android.webkit.WebResourceResponse
+import android.webkit.WebSettings
+import android.webkit.WebView
+import android.webkit.WebViewClient
+import android.widget.CheckBox
+import android.widget.CompoundButton
+import android.widget.EditText
+import android.widget.FrameLayout
+import android.widget.HorizontalScrollView
+import android.widget.ImageView
+import android.widget.LinearLayout
+import android.widget.ProgressBar
+import android.widget.ScrollView
+import android.widget.SeekBar
+import android.widget.TextView
+import android.widget.Toast
+import androidx.activity.OnBackPressedCallback
+import androidx.activity.result.contract.ActivityResultContracts
+import androidx.appcompat.app.AppCompatActivity
+import androidx.core.app.NotificationCompat
+import androidx.core.app.NotificationManagerCompat
+import androidx.core.content.ContextCompat
+import androidx.core.content.FileProvider
+import androidx.core.view.WindowInsetsCompat
+import androidx.core.view.WindowInsetsControllerCompat
+import androidx.lifecycle.lifecycleScope
+import androidx.webkit.WebSettingsCompat
+import androidx.webkit.WebViewFeature
+import com.bseb.revisionnotes.databinding.DialogPrintStudioBinding
+import com.bseb.revisionnotes.databinding.DialogSearchablePickerBinding
+import com.google.android.material.bottomsheet.BottomSheetDialog
+import com.google.android.material.button.MaterialButton
+import com.google.android.material.button.MaterialButtonToggleGroup
+import com.google.android.material.card.MaterialCardView
+import com.google.android.material.dialog.MaterialAlertDialogBuilder
+import com.google.android.material.switchmaterial.SwitchMaterial
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.Job
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.runBlocking
+import kotlinx.coroutines.withContext
+import org.json.JSONArray
+import org.json.JSONObject
+import java.io.BufferedInputStream
+import java.io.ByteArrayInputStream
+import java.io.File
+import java.io.FileOutputStream
+import java.net.HttpURLConnection
+import java.net.URL
+import java.util.Locale
+import kotlin.math.roundToInt
+
+
+internal fun MainActivity.showNavigationDrawerDialog() {
+    val hostActivity = this
+    if (isFinishing || isDestroyed) return
+    navDrawerDialog?.takeIf { it.isShowing }?.dismiss()
+
+    val isEn = printState.studyMedium == StudyMedium.ENGLISH
+    val pal = resolveNoticeDrawerPalette()
+    val panelBg = pal[0]
+    val cardBg = pal[1]
+    val primaryInk = pal[3]
+    val secondaryInk = pal[4]
+    val accentInk = pal[5]
+    val borderCol = pal[6]
+    val dp = resources.displayMetrics.density
+    val userName = AppPreferences.getStudentName(this).trim()
+        .ifBlank { if (isEn) "Student" else "विद्यार्थी" }
+    val unreadNotices = countUnreadOfficialNotices()
+    val themeKey = AppPreferences.getResolvedThemeKey(this)
+    val themeName = when (themeKey) {
+        "editorial" -> if (isEn) "Editorial Paper" else "एडिटोरियल पेपर"
+        "sepia" -> if (isEn) "Warm Sepia" else "वॉर्म सेपिया"
+        "midnight", "navy" -> if (isEn) "Midnight Slate" else "मिडनाइट स्लेट"
+        "amoled", "forest" -> if (isEn) "Pitch-Black AMOLED" else "पिच-ब्लैक AMOLED"
+        "cyber", "high-contrast" -> if (isEn) "Cyber High-Contrast" else "साइबर हाई-कंट्रास्ट"
+        else -> if (isEn) "Studio Light" else "स्टूडियो लाइट"
+    }
+
+    val dialog = Dialog(this, android.R.style.Theme_Translucent_NoTitleBar)
+    dialog.requestWindowFeature(Window.FEATURE_NO_TITLE)
+
+    val backdrop = FrameLayout(this).apply {
+        setBackgroundColor(Color.argb(140, 2, 6, 23))
+        setOnClickListener { dialog.dismiss() }
+    }
+
+    val drawerWidth = (resources.displayMetrics.widthPixels * 0.84f)
+        .roundToInt()
+        .coerceIn((270 * dp).roundToInt(), (336 * dp).roundToInt())
+
+    val drawerPanel = LinearLayout(this).apply {
+        orientation = LinearLayout.VERTICAL
+        setBackgroundColor(panelBg)
+        isClickable = true
+        isFocusable = true
+        layoutParams = FrameLayout.LayoutParams(
+            drawerWidth,
+            FrameLayout.LayoutParams.MATCH_PARENT,
+            Gravity.START
+        )
+        elevation = 18 * dp
+    }
+
+    val topPad = (lastStatusBarTopInset + (14 * dp).roundToInt()).coerceAtLeast((20 * dp).roundToInt())
+    val padH = (16 * dp).roundToInt()
+    val header = LinearLayout(this).apply {
+        orientation = LinearLayout.HORIZONTAL
+        gravity = Gravity.CENTER_VERTICAL
+        setPadding(padH, topPad, (10 * dp).roundToInt(), (14 * dp).roundToInt())
+        setBackgroundColor(cardBg)
+    }
+    val avatar = TextView(this).apply {
+        text = userName.firstOrNull()?.uppercaseChar()?.toString() ?: "S"
+        setTextColor(Color.WHITE)
+        setTextSize(TypedValue.COMPLEX_UNIT_SP, 17f)
+        setTypeface(null, Typeface.BOLD)
+        gravity = Gravity.CENTER
+        background = GradientDrawable().apply {
+            shape = GradientDrawable.OVAL
+            setColor(accentInk)
+        }
+        layoutParams = LinearLayout.LayoutParams((42 * dp).roundToInt(), (42 * dp).roundToInt()).apply {
+            marginEnd = (12 * dp).roundToInt()
+        }
+    }
+    val titleCol = LinearLayout(this).apply {
+        orientation = LinearLayout.VERTICAL
+        layoutParams = LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f)
+    }
+    titleCol.addView(TextView(this).apply {
+        text = userName
+        setTextColor(primaryInk)
+        setTextSize(TypedValue.COMPLEX_UNIT_SP, 17f)
+        setTypeface(null, Typeface.BOLD)
+        maxLines = 1
+    })
+    titleCol.addView(TextView(this).apply {
+        text = if (isEn) "Class 12 · Bihar Board 2027" else "कक्षा 12 · बिहार बोर्ड 2027"
+        setTextColor(secondaryInk)
+        setTextSize(TypedValue.COMPLEX_UNIT_SP, 11.5f)
+        maxLines = 1
+    })
+    val btnClose = TextView(this).apply {
+        text = "✕"
+        setTextColor(secondaryInk)
+        setTextSize(TypedValue.COMPLEX_UNIT_SP, 18f)
+        gravity = Gravity.CENTER
+        layoutParams = LinearLayout.LayoutParams((36 * dp).roundToInt(), (36 * dp).roundToInt())
+        setOnClickListener { dialog.dismiss() }
+    }
+    header.addView(avatar)
+    header.addView(titleCol)
+    header.addView(btnClose)
+    header.isClickable = true
+    header.isFocusable = true
+    header.setOnClickListener {
+        dialog.dismiss()
+        showStudentProfileDialog()
+    }
+    drawerPanel.addView(header)
+
+    val divider = View(this).apply {
+        setBackgroundColor(borderCol)
+        layoutParams = LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, (1 * dp).roundToInt().coerceAtLeast(1))
+    }
+    drawerPanel.addView(divider)
+
+    val scroll = ScrollView(this).apply {
+        layoutParams = LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, 0, 1f)
+    }
+    val list = LinearLayout(this).apply {
+        orientation = LinearLayout.VERTICAL
+        setPadding((12 * dp).roundToInt(), (10 * dp).roundToInt(), (12 * dp).roundToInt(), (24 * dp).roundToInt())
+    }
+
+    fun makeItemCard(
+        icon: String,
+        title: String,
+        subtitle: String? = null,
+        badgeText: String? = null,
+        onClick: () -> Unit
+    ): LinearLayout {
+        return LinearLayout(this).apply {
+            orientation = LinearLayout.HORIZONTAL
+            gravity = Gravity.CENTER_VERTICAL
+            setPadding((12 * dp).roundToInt(), (11 * dp).roundToInt(), (12 * dp).roundToInt(), (11 * dp).roundToInt())
+            background = GradientDrawable().apply {
+                cornerRadius = 11 * dp
+                setColor(cardBg)
+                setStroke((1 * dp).roundToInt().coerceAtLeast(1), borderCol)
+            }
+            layoutParams = LinearLayout.LayoutParams(
+                LinearLayout.LayoutParams.MATCH_PARENT,
+                LinearLayout.LayoutParams.WRAP_CONTENT
+            ).apply { bottomMargin = (8 * dp).roundToInt() }
+
+            addView(TextView(hostActivity).apply {
+                text = icon
+                setTextSize(TypedValue.COMPLEX_UNIT_SP, 17f)
+                layoutParams = LinearLayout.LayoutParams((28 * dp).roundToInt(), LinearLayout.LayoutParams.WRAP_CONTENT).apply {
+                    marginEnd = (10 * dp).roundToInt()
+                }
+                gravity = Gravity.CENTER
+            })
+            val col = LinearLayout(hostActivity).apply {
+                orientation = LinearLayout.VERTICAL
+                layoutParams = LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f)
+            }
+            col.addView(TextView(hostActivity).apply {
+                text = title
+                setTextColor(primaryInk)
+                setTextSize(TypedValue.COMPLEX_UNIT_SP, 13.5f)
+                setTypeface(null, Typeface.BOLD)
+            })
+            if (!subtitle.isNullOrBlank()) {
+                col.addView(TextView(hostActivity).apply {
+                    text = subtitle
+                    setTextColor(secondaryInk)
+                    setTextSize(TypedValue.COMPLEX_UNIT_SP, 11.2f)
+                })
+            }
+            addView(col)
+            if (!badgeText.isNullOrBlank()) {
+                addView(TextView(hostActivity).apply {
+                    text = badgeText
+                    setTextColor(Color.WHITE)
+                    setTextSize(TypedValue.COMPLEX_UNIT_SP, 10.5f)
+                    setTypeface(null, Typeface.BOLD)
+                    setPadding((7 * dp).roundToInt(), (2 * dp).roundToInt(), (7 * dp).roundToInt(), (2 * dp).roundToInt())
+                    background = GradientDrawable().apply {
+                        cornerRadius = 12 * dp
+                        setColor(Color.parseColor("#DC2626"))
+                    }
+                })
+            }
+            setOnClickListener { onClick() }
+        }
+    }
+
+    // 1. Official BSEB 2027 Notices & System Updates
+    list.addView(
+        makeItemCard(
+            icon = "🔔",
+            title = if (isEn) "Notices & System Updates" else "सूचनाएँ व सिस्टम अपडेट्स",
+            subtitle = if (isEn) "BSEB 2027 circulars & OTA feature releases" else "BSEB 2027 परिपत्र व OTA फ़ीचर अपडेट्स",
+            badgeText = if (unreadNotices > 0) (if (unreadNotices > 9) "9+" else unreadNotices.toString()) else null
+        ) {
+            dialog.dismiss()
+            showOfficialBsebNoticesDrawer()
+        }
+    )
+
+    // 2. Floating AI Tutor Switch + Open Tutor
+    val aiCard = LinearLayout(this).apply {
+        orientation = LinearLayout.VERTICAL
+        setPadding((12 * dp).roundToInt(), (10 * dp).roundToInt(), (12 * dp).roundToInt(), (10 * dp).roundToInt())
+        background = GradientDrawable().apply {
+            cornerRadius = 11 * dp
+            setColor(cardBg)
+            setStroke((1 * dp).roundToInt().coerceAtLeast(1), borderCol)
+        }
+        layoutParams = LinearLayout.LayoutParams(
+            LinearLayout.LayoutParams.MATCH_PARENT,
+            LinearLayout.LayoutParams.WRAP_CONTENT
+        ).apply { bottomMargin = (8 * dp).roundToInt() }
+    }
+    val aiToggleRow = LinearLayout(this).apply {
+        orientation = LinearLayout.HORIZONTAL
+        gravity = Gravity.CENTER_VERTICAL
+    }
+    val aiLabelCol = LinearLayout(this).apply {
+        orientation = LinearLayout.VERTICAL
+        layoutParams = LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f)
+    }
+    aiLabelCol.addView(TextView(this).apply {
+        text = if (isEn) "✦ Floating AI Tutor Bubble" else "✦ फ्लोटिंग AI ट्यूटर बबल"
+        setTextColor(primaryInk)
+        setTextSize(TypedValue.COMPLEX_UNIT_SP, 13.5f)
+        setTypeface(null, Typeface.BOLD)
+    })
+    aiLabelCol.addView(TextView(this).apply {
+        text = if (isEn) "Screen-area crop & Aasan Bhasha AI" else "स्क्रीन क्रॉप व आसान भाषा AI व्याख्या"
+        setTextColor(secondaryInk)
+        setTextSize(TypedValue.COMPLEX_UNIT_SP, 11.2f)
+    })
+    val swAi = SwitchMaterial(this).apply {
+        isChecked = AppPreferences.isFloatingAiBubbleEnabled(hostActivity) || FloatingAiTutorService.isRunning
+        thumbTintList = ColorStateList.valueOf(accentInk)
+        trackTintList = ColorStateList.valueOf(Color.argb(72, Color.red(accentInk), Color.green(accentInk), Color.blue(accentInk)))
+        setOnCheckedChangeListener { _, checked ->
+            if (checked) {
+                if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M && !Settings.canDrawOverlays(hostActivity)) {
+                    pendingFloatingTutorText = ""
+                    val intent = Intent(Settings.ACTION_MANAGE_OVERLAY_PERMISSION, Uri.parse("package:$packageName"))
+                    overlayPermissionLauncher.launch(intent)
+                    dialog.dismiss()
+                } else {
+                    AppPreferences.setFloatingAiBubbleEnabled(hostActivity, true)
+                    FloatingAiTutorService.start(hostActivity, "")
+                    pushNativeStateToWebViews()
+                }
+            } else {
+                AppPreferences.setFloatingAiBubbleEnabled(hostActivity, false)
+                FloatingAiTutorService.stop(hostActivity)
+                pushNativeStateToWebViews()
+            }
+        }
+    }
+    aiToggleRow.addView(aiLabelCol)
+    aiToggleRow.addView(swAi)
+    aiCard.addView(aiToggleRow)
+
+    val aiActionRow = LinearLayout(this).apply {
+        orientation = LinearLayout.HORIZONTAL
+        layoutParams = LinearLayout.LayoutParams(
+            LinearLayout.LayoutParams.MATCH_PARENT,
+            LinearLayout.LayoutParams.WRAP_CONTENT
+        ).apply { topMargin = (8 * dp).roundToInt() }
+    }
+    val btnCropFromDrawer = MaterialButton(this, null, com.google.android.material.R.attr.materialButtonOutlinedStyle).apply {
+        text = if (isEn) "✂️ Select Area" else "✂️ एरिया चुनें"
+        setTextSize(TypedValue.COMPLEX_UNIT_SP, 11.5f)
+        setTextColor(accentInk)
+        strokeColor = ColorStateList.valueOf(accentInk)
+        layoutParams = LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f)
+            .apply { marginEnd = (6 * dp).roundToInt() }
+        setOnClickListener {
+            dialog.dismiss()
+            binding.root.postDelayed({ showScreenAreaCropOverlay() }, 120L)
+        }
+    }
+    val btnOpenAiTutor = MaterialButton(this, null, com.google.android.material.R.attr.materialButtonOutlinedStyle).apply {
+        text = if (isEn) "💬 Open Tutor" else "💬 ट्यूटर खोलें"
+        setTextSize(TypedValue.COMPLEX_UNIT_SP, 11.5f)
+        setTextColor(primaryInk)
+        strokeColor = ColorStateList.valueOf(borderCol)
+        layoutParams = LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f)
+        setOnClickListener {
+            dialog.dismiss()
+            handleToggleFloatingAiTutor("")
+        }
+    }
+    aiActionRow.addView(btnCropFromDrawer)
+    aiActionRow.addView(btnOpenAiTutor)
+    aiCard.addView(aiActionRow)
+    list.addView(aiCard)
+
+    // 3. Test History & Performance Analytics Hub
+    val testsBadgeText = if (cachedCompletedTestsCount == 1) {
+        if (isEn) "1 Test" else "1 टेस्ट"
+    } else {
+        if (isEn) "$cachedCompletedTestsCount Tests" else "$cachedCompletedTestsCount टेस्ट"
+    }
+    list.addView(
+        makeItemCard(
+            icon = "📊",
+            title = if (isEn) "Test History & Analytics" else "टेस्ट इतिहास व विश्लेषण",
+            subtitle = if (isEn) "Scores, trends, weak chapters & AI review · $testsBadgeText" else "स्कोर, ट्रेंड, कमज़ोर अध्याय व AI समीक्षा · $testsBadgeText"
+        ) {
+            dialog.dismiss()
+            pendingOpenTestHistoryHub = true
+            switchTab(R.id.nav_tests)
+            if (testsWebViewReady) {
+                pendingOpenTestHistoryHub = false
+                binding.testsWebView.evaluateJavascript(
+                    "if (typeof window.openTestHistoryHub === 'function') window.openTestHistoryHub();",
+                    null
+                )
+            }
+        }
+    )
+
+    // 4. Saved Bookmarks (Expandable quick-jump list)
+    val bookmarksArr = runCatching { JSONArray(AppPreferences.getBookmarksJson(this)) }.getOrElse { JSONArray() }
+    val bmBox = LinearLayout(this).apply {
+        orientation = LinearLayout.VERTICAL
+        visibility = View.GONE
+        setPadding((10 * dp).roundToInt(), (4 * dp).roundToInt(), (10 * dp).roundToInt(), (8 * dp).roundToInt())
+        layoutParams = LinearLayout.LayoutParams(
+            LinearLayout.LayoutParams.MATCH_PARENT,
+            LinearLayout.LayoutParams.WRAP_CONTENT
+        ).apply { bottomMargin = (8 * dp).roundToInt() }
+    }
+    if (bookmarksArr.length() == 0) {
+        bmBox.addView(TextView(this).apply {
+            text = if (isEn) "No chapters bookmarked yet. Tap ★ while reading any chapter." else "अभी कोई अध्याय बुकमार्क नहीं है। नोट्स पढ़ते समय ★ दबाएँ।"
+            setTextColor(secondaryInk)
+            setTextSize(TypedValue.COMPLEX_UNIT_SP, 11.8f)
+            setPadding((4 * dp).roundToInt(), (4 * dp).roundToInt(), (4 * dp).roundToInt(), (4 * dp).roundToInt())
+        })
+    } else {
+        val maxItems = bookmarksArr.length().coerceAtMost(15)
+        for (i in 0 until maxItems) {
+            val obj = bookmarksArr.optJSONObject(i) ?: continue
+            val subId = obj.optString("subjectId").ifBlank { obj.optString("subject").ifBlank { "biology" } }
+            val chId = obj.optInt("chapterId", obj.optInt("id", 1))
+            val title = obj.optString("title").ifBlank { "$subId · Ch $chId" }
+            bmBox.addView(TextView(this).apply {
+                text = "★  $title"
+                setTextColor(primaryInk)
+                setTextSize(TypedValue.COMPLEX_UNIT_SP, 12.2f)
+                setPadding((10 * dp).roundToInt(), (8 * dp).roundToInt(), (10 * dp).roundToInt(), (8 * dp).roundToInt())
+                background = GradientDrawable().apply {
+                    cornerRadius = 8 * dp
+                    setColor(cardBg)
+                    setStroke((1 * dp).roundToInt().coerceAtLeast(1), borderCol)
+                }
+                layoutParams = LinearLayout.LayoutParams(
+                    LinearLayout.LayoutParams.MATCH_PARENT,
+                    LinearLayout.LayoutParams.WRAP_CONTENT
+                ).apply { bottomMargin = (5 * dp).roundToInt() }
+                setOnClickListener {
+                    dialog.dismiss()
+                    activeScope = ExportScope.SINGLE
+                    loadSubject(subId, initialChapterId = chId, switchToNotes = true)
+                }
+            })
+        }
+    }
+    list.addView(
+        makeItemCard(
+            icon = "🔖",
+            title = if (isEn) "Saved Bookmarks (${bookmarksArr.length()})" else "बुकमार्क किए गए अध्याय (${bookmarksArr.length()})",
+            subtitle = if (isEn) "Tap to expand & jump to chapter" else "अध्याय पर जाने के लिए टैप करें"
+        ) {
+            bmBox.visibility = if (bmBox.visibility == View.VISIBLE) View.GONE else View.VISIBLE
+        }
+    )
+    list.addView(bmBox)
+
+    // 5. Visual 6-Theme Swatch Picker Card
+    data class DrawerThemeSwatch(
+        val mode: AppThemeMode,
+        val labelEn: String,
+        val labelHi: String,
+        val bgHex: String,
+        val accentHex: String
+    )
+    val themeSwatches = listOf(
+        DrawerThemeSwatch(AppThemeMode.AMOLED_DARK, "AbhyasOS Dark", "ऑब्सीडियन डार्क", "#09090B", "#2563EB"),
+        DrawerThemeSwatch(AppThemeMode.LIGHT, "AbhyasOS Light", "स्टूडियो लाइट", "#FFFFFF", "#2563EB"),
+        DrawerThemeSwatch(AppThemeMode.EDITORIAL, "Editorial", "एडिटोरियल", "#FAF8F5", "#2563EB"),
+        DrawerThemeSwatch(AppThemeMode.SEPIA, "Sepia", "सेपिया", "#F4ECD8", "#1D4ED8"),
+        DrawerThemeSwatch(AppThemeMode.MIDNIGHT, "Midnight", "मिडनाइट", "#0B1120", "#10B981")
+    )
+    val themeBox = LinearLayout(this).apply {
+        orientation = LinearLayout.VERTICAL
+        setPadding((12 * dp).roundToInt(), (11 * dp).roundToInt(), (12 * dp).roundToInt(), (11 * dp).roundToInt())
+        background = GradientDrawable().apply {
+            cornerRadius = 11 * dp
+            setColor(cardBg)
+            setStroke((1 * dp).roundToInt().coerceAtLeast(1), borderCol)
+        }
+        layoutParams = LinearLayout.LayoutParams(
+            LinearLayout.LayoutParams.MATCH_PARENT,
+            LinearLayout.LayoutParams.WRAP_CONTENT
+        ).apply {
+            bottomMargin = (8 * dp).roundToInt()
+        }
+    }
+    val themeHdr = LinearLayout(this).apply {
+        orientation = LinearLayout.HORIZONTAL
+        gravity = Gravity.CENTER_VERTICAL
+        layoutParams = LinearLayout.LayoutParams(
+            LinearLayout.LayoutParams.MATCH_PARENT,
+            LinearLayout.LayoutParams.WRAP_CONTENT
+        ).apply {
+            bottomMargin = (9 * dp).roundToInt()
+        }
+    }
+    themeHdr.addView(TextView(this).apply {
+        text = if (isEn) "🎨 Reading Theme" else "🎨 पठन थीम"
+        setTextColor(primaryInk)
+        setTextSize(TypedValue.COMPLEX_UNIT_SP, 13.5f)
+        setTypeface(null, Typeface.BOLD)
+        layoutParams = LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f)
+    })
+    themeHdr.addView(TextView(this).apply {
+        text = themeName
+        setTextColor(accentInk)
+        setTextSize(TypedValue.COMPLEX_UNIT_SP, 11.5f)
+        setTypeface(null, Typeface.BOLD)
+    })
+    themeBox.addView(themeHdr)
+
+    val currentNormTheme = AppThemeMode.fromPref(themeKey)
+    for (rowIdx in 0..1) {
+        val rowLayout = LinearLayout(this).apply {
+            orientation = LinearLayout.HORIZONTAL
+            layoutParams = LinearLayout.LayoutParams(
+                LinearLayout.LayoutParams.MATCH_PARENT,
+                LinearLayout.LayoutParams.WRAP_CONTENT
+            ).apply {
+                if (rowIdx == 0) bottomMargin = (6 * dp).roundToInt()
+            }
+        }
+        for (colIdx in 0..2) {
+            val sw = themeSwatches[rowIdx * 3 + colIdx]
+            val isSelected = currentNormTheme == sw.mode
+            val pill = LinearLayout(this).apply {
+                orientation = LinearLayout.HORIZONTAL
+                gravity = Gravity.CENTER_VERTICAL
+                setPadding((7 * dp).roundToInt(), (7 * dp).roundToInt(), (7 * dp).roundToInt(), (7 * dp).roundToInt())
+                background = GradientDrawable().apply {
+                    cornerRadius = 9 * dp
+                    setColor(if (isSelected) pal[2] else panelBg)
+                    setStroke(
+                        ((if (isSelected) 2f else 1f) * dp).roundToInt().coerceAtLeast(1),
+                        if (isSelected) accentInk else borderCol
+                    )
+                }
+                layoutParams = LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f).apply {
+                    if (colIdx < 2) marginEnd = (6 * dp).roundToInt()
+                }
+                isClickable = true
+                isFocusable = true
+                setOnClickListener {
+                    AppPreferences.setThemeMode(hostActivity, sw.mode)
+                    applyLiveThemeToUi()
+                    dialog.dismiss()
+                    showNavigationDrawerDialog()
+                }
+            }
+            val dotSize = (13 * dp).roundToInt()
+            val bgDot = View(this).apply {
+                background = GradientDrawable().apply {
+                    shape = GradientDrawable.OVAL
+                    setColor(Color.parseColor(sw.bgHex))
+                    setStroke((1 * dp).roundToInt().coerceAtLeast(1), Color.parseColor("#64748B"))
+                }
+                layoutParams = LinearLayout.LayoutParams(dotSize, dotSize)
+            }
+            val accDot = View(this).apply {
+                background = GradientDrawable().apply {
+                    shape = GradientDrawable.OVAL
+                    setColor(Color.parseColor(sw.accentHex))
+                    setStroke((1.5f * dp).roundToInt().coerceAtLeast(1), panelBg)
+                }
+                layoutParams = LinearLayout.LayoutParams(dotSize, dotSize).apply {
+                    marginStart = (-5 * dp).roundToInt()
+                    marginEnd = (5 * dp).roundToInt()
+                }
+            }
+            val swLbl = TextView(this).apply {
+                text = if (isEn) sw.labelEn else sw.labelHi
+                setTextColor(if (isSelected) accentInk else primaryInk)
+                setTextSize(TypedValue.COMPLEX_UNIT_SP, 11f)
+                setTypeface(null, if (isSelected) Typeface.BOLD else Typeface.NORMAL)
+                maxLines = 1
+            }
+            pill.addView(bgDot)
+            pill.addView(accDot)
+            pill.addView(swLbl)
+            rowLayout.addView(pill)
+        }
+        themeBox.addView(rowLayout)
+    }
+    list.addView(themeBox)
+
+    // 6. Settings (Purely App Preferences, Focus Shield, AI & Updates)
+    list.addView(
+        makeItemCard(
+            icon = "⚙️",
+            title = if (isEn) "Settings" else "सेटिंग्स",
+            subtitle = if (isEn) "Theme, Focus Shield, offline AI & backup" else "थीम, फोकस शील्ड, ऑफ़लाइन AI और बैकअप"
+        ) {
+            dialog.dismiss()
+            openSettingsScreen()
+        }
+    )
+
+    scroll.addView(list)
+    drawerPanel.addView(scroll)
+    backdrop.addView(drawerPanel)
+
+    dialog.setContentView(backdrop)
+    dialog.window?.apply {
+        setLayout(WindowManager.LayoutParams.MATCH_PARENT, WindowManager.LayoutParams.MATCH_PARENT)
+        setBackgroundDrawable(ColorDrawable(Color.TRANSPARENT))
+        statusBarColor = Color.TRANSPARENT
+    }
+    // Smooth 60fps compositor slide-in from left
+    drawerPanel.translationX = -drawerWidth.toFloat()
+    backdrop.alpha = 0f
+    dialog.setOnShowListener {
+        backdrop.animate().alpha(1f).setDuration(180L).start()
+        drawerPanel.animate().translationX(0f).setDuration(220L).start()
+    }
+    dialog.setOnDismissListener {
+        navDrawerDialog = null
+    }
+    navDrawerDialog = dialog
+    dialog.show()
+}
+
+

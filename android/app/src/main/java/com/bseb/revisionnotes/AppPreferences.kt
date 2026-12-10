@@ -92,69 +92,69 @@ enum class ActiveLanguageSubject(val prefValue: String) {
 object AppPreferences {
 
     const val PREFS_NAME = "bseb_notes_studio_prefs"
-    private const val KEY_THEME_MODE = "app_theme_mode"
-    private const val KEY_DEFAULT_SUBJECT = "default_subject_id"
-    private const val KEY_DEFAULT_PRINT_PRESET = "default_print_preset"
-    private const val KEY_ANALYTICS_JSON = "exam_analytics_v2"
-    private const val KEY_QUICK_REVISION_JSON = "quick_revision_v1"
-    private const val KEY_BOOKMARKS_JSON = "bookmarked_chapters_v1"
-    private const val KEY_SAVED_QUESTIONS_JSON = "saved_questions_v1"
-    private const val KEY_COMPLETED_CHAPTERS_JSON = "completed_chapters_v1"
-    private const val KEY_LAST_KNOWN_REMOTE_TAG = "last_known_remote_tag"
-    private const val KEY_DISMISSED_APK_TAG = "dismissed_apk_tag"
-    private const val KEY_LAST_APK_AUTO_CHECK_MS = "last_apk_auto_check_ms"
-    private const val KEY_READY_APK_PATH = "ready_apk_file_path"
-    private const val KEY_READY_APK_TAG = "ready_apk_tag"
-    private const val KEY_OTA_BUNDLE_VERSION = "ota_bundle_version"
-    private const val KEY_OTA_LAST_SYNCED_MS = "ota_last_synced_ms"
-    private const val KEY_STUDY_MEDIUM = "study_medium"
-    private const val KEY_ACTIVE_LANGUAGE_SUBJECT = "active_language_subject"
-    private const val KEY_PRINT_SETTINGS_JSON = "print_settings_v1"
-    private const val KEY_USE_HANDWRITTEN_FONT = "use_handwritten_font"
-    private const val KEY_PYQ_FILTER_MODE = "pyq_filter_mode"
-    private const val KEY_PDF_FOOTER_LABEL = "pdf_footer_label"
-    private const val KEY_DEFAULT_RULER = "default_physical_ruler"
-    private const val KEY_DEFAULT_ORIENTATION = "default_pdf_orientation"
-    private const val KEY_DEFAULT_COLUMNS = "default_pdf_columns"
-    private const val KEY_KEEP_SCREEN_AWAKE = "keep_screen_awake"
-    private const val KEY_DEFAULT_PRACTICE_MODE = "default_practice_mode"
-    private const val KEY_HAPTIC_FEEDBACK = "haptic_feedback"
-    private const val KEY_CUSTOM_ACCENT_HEX = "custom_accent_hex"
-    private const val KEY_UI_SCALE = "ui_scale_factor"
-    private const val KEY_ENABLED_SUBJECTS_JSON = "enabled_subjects_v1"
-    private const val KEY_SUBJECTIVE_EVALUATOR = "subjective_evaluator_mode"
-    private const val KEY_FLOATING_AI_ENABLED = "floating_ai_bubble_enabled"
-    private const val KEY_TTS_SPEECH_RATE = "tts_speech_rate"
-    private const val KEY_CUSTOM_FLASHCARDS_JSON = "custom_snap_flashcards_v1"
-    private const val KEY_STUDENT_NAME = "student_profile_name"
-    private const val KEY_STUDENT_AVATAR = "student_profile_avatar"
-    private const val KEY_TARGET_BOARD_SCORE = "student_target_board_score"
-    private const val KEY_DAILY_TARGET_GOAL = "daily_target_goal_q"
-    private const val KEY_ONBOARDING_DONE = "bseb_onboarding_done"
-    private const val KEY_AI_MODEL_TIER = "offline_ai_model_tier"
-    private const val KEY_FOCUS_SHIELD_ENABLED = "focus_shield_enabled"
-    private const val KEY_BLOCK_INSTA_REELS = "focus_shield_block_insta_reels"
-    private const val KEY_BLOCK_YT_SHORTS = "focus_shield_block_yt_shorts"
-    private const val KEY_BLOCK_YT_ENTERTAINMENT = "focus_shield_block_yt_entertainment"
-    private const val KEY_FOCUS_SHIELD_PIN_HASH = "focus_shield_pin_sha256"
-    private const val KEY_FOCUS_SHIELD_PIN_SALT = "focus_shield_pin_salt"
-    private const val KEY_FOCUS_SHIELD_AUTO_TIMER = "focus_shield_auto_timer"
-    private const val KEY_FOCUS_TIMER_ACTIVE = "focus_timer_running_now"
-    private const val KEY_FOCUS_SHIELD_BLOCKED_COUNT = "focus_shield_blocked_count"
-    private const val KEY_WIDGET_TARGET_DATE = "widget_target_date_key"
-    private const val KEY_WIDGET_TARGET_DONE = "widget_target_done_count"
-    private const val KEY_WIDGET_SUBJECT_ID = "widget_countdown_subject_id"
-    private const val KEY_WIDGET_EXAM_DATE = "widget_countdown_exam_date"
-    private const val KEY_DEVICE_UUID = "zero_login_device_uuid"
-    private const val KEY_STUDENT_DISTRICT = "student_bihar_district"
-    private const val KEY_PENDING_LEADERBOARD_QUEUE = "pending_leaderboard_queue_v1"
-    private const val KEY_CACHED_LEADERBOARD_JSON = "cached_leaderboard_v1"
-    private const val KEY_CACHED_LIVE_EVENT_JSON = "cached_live_event_v1"
-    private const val KEY_CACHED_MODULAR_TESTS_JSON = "cached_modular_tests_v1"
-    private const val KEY_CACHED_BROADCAST_NOTICE_JSON = "cached_broadcast_notice_v1"
-    private const val KEY_OWNER_PIN_HASH = "master_owner_pin_sha256"
-    private const val KEY_OWNER_PIN_SALT = "master_owner_pin_salt"
-    private const val KEY_PENDING_NATIVE_CRASH_JSON = "pending_native_crash_report_v1"
+    internal const val KEY_THEME_MODE = "app_theme_mode"
+    internal const val KEY_DEFAULT_SUBJECT = "default_subject_id"
+    internal const val KEY_DEFAULT_PRINT_PRESET = "default_print_preset"
+    internal const val KEY_ANALYTICS_JSON = "exam_analytics_v2"
+    internal const val KEY_QUICK_REVISION_JSON = "quick_revision_v1"
+    internal const val KEY_BOOKMARKS_JSON = "bookmarked_chapters_v1"
+    internal const val KEY_SAVED_QUESTIONS_JSON = "saved_questions_v1"
+    internal const val KEY_COMPLETED_CHAPTERS_JSON = "completed_chapters_v1"
+    internal const val KEY_LAST_KNOWN_REMOTE_TAG = "last_known_remote_tag"
+    internal const val KEY_DISMISSED_APK_TAG = "dismissed_apk_tag"
+    internal const val KEY_LAST_APK_AUTO_CHECK_MS = "last_apk_auto_check_ms"
+    internal const val KEY_READY_APK_PATH = "ready_apk_file_path"
+    internal const val KEY_READY_APK_TAG = "ready_apk_tag"
+    internal const val KEY_OTA_BUNDLE_VERSION = "ota_bundle_version"
+    internal const val KEY_OTA_LAST_SYNCED_MS = "ota_last_synced_ms"
+    internal const val KEY_STUDY_MEDIUM = "study_medium"
+    internal const val KEY_ACTIVE_LANGUAGE_SUBJECT = "active_language_subject"
+    internal const val KEY_PRINT_SETTINGS_JSON = "print_settings_v1"
+    internal const val KEY_USE_HANDWRITTEN_FONT = "use_handwritten_font"
+    internal const val KEY_PYQ_FILTER_MODE = "pyq_filter_mode"
+    internal const val KEY_PDF_FOOTER_LABEL = "pdf_footer_label"
+    internal const val KEY_DEFAULT_RULER = "default_physical_ruler"
+    internal const val KEY_DEFAULT_ORIENTATION = "default_pdf_orientation"
+    internal const val KEY_DEFAULT_COLUMNS = "default_pdf_columns"
+    internal const val KEY_KEEP_SCREEN_AWAKE = "keep_screen_awake"
+    internal const val KEY_DEFAULT_PRACTICE_MODE = "default_practice_mode"
+    internal const val KEY_HAPTIC_FEEDBACK = "haptic_feedback"
+    internal const val KEY_CUSTOM_ACCENT_HEX = "custom_accent_hex"
+    internal const val KEY_UI_SCALE = "ui_scale_factor"
+    internal const val KEY_ENABLED_SUBJECTS_JSON = "enabled_subjects_v1"
+    internal const val KEY_SUBJECTIVE_EVALUATOR = "subjective_evaluator_mode"
+    internal const val KEY_FLOATING_AI_ENABLED = "floating_ai_bubble_enabled"
+    internal const val KEY_TTS_SPEECH_RATE = "tts_speech_rate"
+    internal const val KEY_CUSTOM_FLASHCARDS_JSON = "custom_snap_flashcards_v1"
+    internal const val KEY_STUDENT_NAME = "student_profile_name"
+    internal const val KEY_STUDENT_AVATAR = "student_profile_avatar"
+    internal const val KEY_TARGET_BOARD_SCORE = "student_target_board_score"
+    internal const val KEY_DAILY_TARGET_GOAL = "daily_target_goal_q"
+    internal const val KEY_ONBOARDING_DONE = "bseb_onboarding_done"
+    internal const val KEY_AI_MODEL_TIER = "offline_ai_model_tier"
+    internal const val KEY_FOCUS_SHIELD_ENABLED = "focus_shield_enabled"
+    internal const val KEY_BLOCK_INSTA_REELS = "focus_shield_block_insta_reels"
+    internal const val KEY_BLOCK_YT_SHORTS = "focus_shield_block_yt_shorts"
+    internal const val KEY_BLOCK_YT_ENTERTAINMENT = "focus_shield_block_yt_entertainment"
+    internal const val KEY_FOCUS_SHIELD_PIN_HASH = "focus_shield_pin_sha256"
+    internal const val KEY_FOCUS_SHIELD_PIN_SALT = "focus_shield_pin_salt"
+    internal const val KEY_FOCUS_SHIELD_AUTO_TIMER = "focus_shield_auto_timer"
+    internal const val KEY_FOCUS_TIMER_ACTIVE = "focus_timer_running_now"
+    internal const val KEY_FOCUS_SHIELD_BLOCKED_COUNT = "focus_shield_blocked_count"
+    internal const val KEY_WIDGET_TARGET_DATE = "widget_target_date_key"
+    internal const val KEY_WIDGET_TARGET_DONE = "widget_target_done_count"
+    internal const val KEY_WIDGET_SUBJECT_ID = "widget_countdown_subject_id"
+    internal const val KEY_WIDGET_EXAM_DATE = "widget_countdown_exam_date"
+    internal const val KEY_DEVICE_UUID = "zero_login_device_uuid"
+    internal const val KEY_STUDENT_DISTRICT = "student_bihar_district"
+    internal const val KEY_PENDING_LEADERBOARD_QUEUE = "pending_leaderboard_queue_v1"
+    internal const val KEY_CACHED_LEADERBOARD_JSON = "cached_leaderboard_v1"
+    internal const val KEY_CACHED_LIVE_EVENT_JSON = "cached_live_event_v1"
+    internal const val KEY_CACHED_MODULAR_TESTS_JSON = "cached_modular_tests_v1"
+    internal const val KEY_CACHED_BROADCAST_NOTICE_JSON = "cached_broadcast_notice_v1"
+    internal const val KEY_OWNER_PIN_HASH = "master_owner_pin_sha256"
+    internal const val KEY_OWNER_PIN_SALT = "master_owner_pin_salt"
+    internal const val KEY_PENDING_NATIVE_CRASH_JSON = "pending_native_crash_report_v1"
 
     val BIHAR_DISTRICTS: List<String> = listOf(
         "Patna", "Gaya", "Muzaffarpur", "Bhagalpur", "Darbhanga", "Purnia", "Begusarai",
@@ -164,10 +164,10 @@ object AppPreferences {
         "Kaimur (Bhabua)", "Kishanganj", "Araria", "Supaul", "Madhepura", "Sitamarhi",
         "Sheohar", "Lakhisarai", "Sheikhpura", "Banka", "Khagaria", "Arwal"
     )
-    private val CORE_SUBJECT_IDS = setOf("biology", "physics", "chemistry", "mathematics", "hindi", "english", "urdu")
+    internal val CORE_SUBJECT_IDS = setOf("biology", "physics", "chemistry", "mathematics", "hindi", "english", "urdu")
     private val MEDIUM_SWITCHABLE_SUBJECTS = setOf("biology", "physics", "chemistry", "mathematics")
 
-    private fun prefs(context: Context) =
+    internal fun prefs(context: Context) =
         context.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
 
     fun supportsMediumToggle(subjectId: String): Boolean = subjectId in MEDIUM_SWITCHABLE_SUBJECTS
@@ -671,603 +671,4 @@ object AppPreferences {
         }
     }
 
-    fun getAnalyticsJson(context: Context): String {
-        return prefs(context).getString(KEY_ANALYTICS_JSON, "") ?: ""
-    }
-
-    fun saveAnalyticsJson(context: Context, json: String) {
-        prefs(context).edit().putString(KEY_ANALYTICS_JSON, json).apply()
-    }
-
-    fun getQuickRevisionJson(context: Context): String {
-        return prefs(context).getString(KEY_QUICK_REVISION_JSON, "{}") ?: "{}"
-    }
-
-    fun saveQuickRevisionJson(context: Context, json: String) {
-        prefs(context).edit().putString(KEY_QUICK_REVISION_JSON, json).apply()
-    }
-
-    fun resetTestAnalytics(context: Context) {
-        prefs(context).edit()
-            .remove(KEY_ANALYTICS_JSON)
-            .remove(KEY_QUICK_REVISION_JSON)
-            .apply()
-    }
-
-    fun createBackupJson(context: Context): String = JSONObject().apply {
-        put("format", "bseb-notes-backup")
-        put("version", 1)
-        put("analytics", JSONObject(getAnalyticsJson(context).ifBlank { "{}" }))
-        put("quickRevision", JSONObject(getQuickRevisionJson(context).ifBlank { "{}" }))
-        put("bookmarks", org.json.JSONArray(getBookmarksJson(context)))
-        put("savedQuestions", org.json.JSONArray(getSavedQuestionsJson(context)))
-        put("completedChapters", JSONObject(getCompletedChaptersJson(context)))
-        put("customFlashcards", org.json.JSONArray(getCustomFlashcardsJson(context)))
-        put("preferences", JSONObject().apply {
-            put("theme", getThemeMode(context).prefValue)
-            put("accentColor", getCustomAccentHex(context))
-            put("uiScale", getUiScale(context).toDouble())
-            put("enabledSubjects", org.json.JSONArray(getEnabledSubjectsJson(context)))
-            put("defaultSubject", getDefaultSubjectId(context))
-            put("defaultPrintPreset", getDefaultPrintPreset(context).prefValue)
-            put("pdfFooterLabel", getPdfFooterLabel(context))
-            put("defaultRuler", isDefaultPhysicalRulerEnabled(context))
-            put("defaultOrientation", getDefaultPdfOrientation(context).name.lowercase())
-            put("defaultColumns", getDefaultPdfColumns(context))
-            put("keepScreenAwake", isKeepScreenAwakeEnabled(context))
-            put("defaultPracticeMode", getDefaultPracticeMode(context))
-            put("hapticFeedback", isHapticFeedbackEnabled(context))
-            put("studyMedium", getStudyMedium(context).prefValue)
-            put("activeLanguageSubject", getActiveLanguageSubject(context).prefValue)
-            put("subjectiveEvaluator", getSubjectiveEvaluator(context))
-            put("floatingAiBubbleEnabled", isFloatingAiBubbleEnabled(context))
-            put("ttsSpeechRate", getTtsSpeechRate(context).toDouble())
-            put("studentName", getStudentName(context))
-            put("useHandwrittenFont", isHandwrittenFontEnabled(context))
-            put("pyqFilterMode", getPyqFilterMode(context).prefValue)
-        })
-    }.toString(2)
-
-    fun restoreBackupJson(context: Context, raw: String) {
-        val root = JSONObject(raw)
-        require(root.optString("format") == "bseb-notes-backup" && root.optInt("version") == 1) {
-            "Unsupported backup file"
-        }
-        val analytics = root.optJSONObject("analytics")
-            ?: throw IllegalArgumentException("Backup analytics data is missing.")
-        val bookmarks = root.optJSONArray("bookmarks")
-            ?: throw IllegalArgumentException("Backup bookmarks are missing.")
-        val saved = root.optJSONObject("preferences") ?: JSONObject()
-        val defaultPreset = saved.optString("defaultPrintPreset")
-            .takeIf { value -> DefaultPrintPreset.entries.any { it.prefValue == value } }
-            ?: DefaultPrintPreset.EXAM.prefValue
-        val quickRevision = root.optJSONObject("quickRevision")
-        val savedQuestions = root.optJSONArray("savedQuestions")
-        val completedChapters = root.optJSONObject("completedChapters")
-        val customFlashcards = root.optJSONArray("customFlashcards")
-        val restoredLang = ActiveLanguageSubject.fromPref(saved.optString("activeLanguageSubject", "hindi"))
-        val editor = prefs(context).edit()
-            .putString(KEY_ANALYTICS_JSON, analytics.toString())
-            .putString(KEY_BOOKMARKS_JSON, bookmarks.toString())
-            .apply {
-                if (quickRevision != null) putString(KEY_QUICK_REVISION_JSON, quickRevision.toString())
-                if (savedQuestions != null) putString(KEY_SAVED_QUESTIONS_JSON, savedQuestions.toString())
-                if (completedChapters != null) putString(KEY_COMPLETED_CHAPTERS_JSON, completedChapters.toString())
-                if (customFlashcards != null) putString(KEY_CUSTOM_FLASHCARDS_JSON, customFlashcards.toString())
-            }
-            .putString(KEY_ACTIVE_LANGUAGE_SUBJECT, restoredLang.prefValue)
-            .putString(KEY_DEFAULT_SUBJECT, saved.optString("defaultSubject", "biology").takeIf { it in CORE_SUBJECT_IDS } ?: "biology")
-            .putString(KEY_DEFAULT_PRINT_PRESET, defaultPreset)
-            .putString(KEY_PDF_FOOTER_LABEL, saved.optString("pdfFooterLabel").take(100))
-            .putBoolean(KEY_DEFAULT_RULER, saved.optBoolean("defaultRuler", false))
-            .putString(KEY_DEFAULT_ORIENTATION, if (saved.optString("defaultOrientation") == "landscape") "landscape" else "portrait")
-            .putInt(KEY_DEFAULT_COLUMNS, saved.optInt("defaultColumns", 2).coerceIn(1, 3))
-            .putBoolean(KEY_KEEP_SCREEN_AWAKE, saved.optBoolean("keepScreenAwake", false))
-            .putString(KEY_DEFAULT_PRACTICE_MODE, if (saved.optString("defaultPracticeMode") == "instant") "instant" else "timed")
-            .putBoolean(KEY_HAPTIC_FEEDBACK, saved.optBoolean("hapticFeedback", true))
-            .putBoolean(KEY_FLOATING_AI_ENABLED, saved.optBoolean("floatingAiBubbleEnabled", false))
-            .putFloat(KEY_TTS_SPEECH_RATE, saved.optDouble("ttsSpeechRate", 1.0).toFloat().coerceIn(0.75f, 1.75f))
-            .putString(KEY_STUDENT_NAME, saved.optString("studentName", getStudentName(context)).trim().take(48))
-            .putString(KEY_STUDY_MEDIUM, StudyMedium.fromPref(saved.optString("studyMedium", "hi")).prefValue)
-            .putBoolean(KEY_USE_HANDWRITTEN_FONT, saved.optBoolean("useHandwrittenFont", false))
-            .putString(KEY_PYQ_FILTER_MODE, PyqFilterMode.fromPref(saved.optString("pyqFilterMode", "all")).prefValue)
-        val restoredTheme = saved.optString("theme").trim().lowercase()
-        if (restoredTheme in setOf("editorial", "light", "sepia", "midnight", "amoled", "cyber", "system", "navy", "forest", "high-contrast")) {
-            editor.putString(KEY_THEME_MODE, AppThemeMode.fromPref(restoredTheme).prefValue)
-        }
-        val restoredAccent = saved.optString("accentColor", "").trim()
-        if (restoredAccent.isEmpty() || Regex("^#[0-9A-Fa-f]{6}$").matches(restoredAccent)) {
-            editor.putString(KEY_CUSTOM_ACCENT_HEX, restoredAccent)
-        }
-        if (saved.has("uiScale")) {
-            val sc = saved.optDouble("uiScale", 1.0).toFloat()
-            val snapped = when {
-                sc <= 0.94f -> 0.9f
-                sc >= 1.19f -> 1.25f
-                sc >= 1.06f -> 1.12f
-                else -> 1.0f
-            }
-            editor.putFloat(KEY_UI_SCALE, snapped)
-        }
-        val restoredSubjects = saved.optJSONArray("enabledSubjects")
-        if (restoredSubjects != null && restoredSubjects.length() > 0) {
-            val clean = org.json.JSONArray()
-            for (i in 0 until restoredSubjects.length()) {
-                val id = restoredSubjects.optString(i)
-                if (id in CORE_SUBJECT_IDS) clean.put(id)
-            }
-            if (clean.length() > 0) {
-                editor.putString(KEY_ENABLED_SUBJECTS_JSON, clean.toString())
-            }
-        }
-        editor.apply()
-    }
-
-    fun getBookmarksJson(context: Context): String {
-        return prefs(context).getString(KEY_BOOKMARKS_JSON, "[]") ?: "[]"
-    }
-
-    fun saveBookmarksJson(context: Context, json: String) {
-        try {
-            val arr = org.json.JSONArray(json)
-            prefs(context).edit().putString(KEY_BOOKMARKS_JSON, arr.toString()).apply()
-        } catch (_: Exception) {
-            // Ignore malformed JSON array
-        }
-    }
-
-    fun getSavedQuestionsJson(context: Context): String {
-        val raw = prefs(context).getString(KEY_SAVED_QUESTIONS_JSON, "[]")
-        return if (raw.isNullOrBlank()) "[]" else raw
-    }
-
-    fun saveSavedQuestionsJson(context: Context, json: String) {
-        try {
-            val arr = org.json.JSONArray(json)
-            prefs(context).edit().putString(KEY_SAVED_QUESTIONS_JSON, arr.toString()).apply()
-        } catch (_: Exception) {
-            // Ignore malformed JSON array
-        }
-    }
-
-    fun isChapterBookmarked(context: Context, subjectId: String, chapterId: Int): Boolean {
-        return try {
-            val arr = org.json.JSONArray(getBookmarksJson(context))
-            for (i in 0 until arr.length()) {
-                val obj = arr.optJSONObject(i) ?: continue
-                if (obj.optString("subjectId") == subjectId && obj.optInt("chapterId") == chapterId) {
-                    return true
-                }
-            }
-            false
-        } catch (_: Exception) {
-            false
-        }
-    }
-
-    fun toggleChapterBookmark(
-        context: Context,
-        subjectId: String,
-        subjectHindi: String,
-        chapterId: Int,
-        chapterTitle: String
-    ): Boolean {
-        return try {
-            val arr = org.json.JSONArray(getBookmarksJson(context))
-            val next = org.json.JSONArray()
-            var removed = false
-            for (i in 0 until arr.length()) {
-                val obj = arr.optJSONObject(i) ?: continue
-                if (obj.optString("subjectId") == subjectId && obj.optInt("chapterId") == chapterId) {
-                    removed = true
-                } else {
-                    next.put(obj)
-                }
-            }
-            if (!removed) {
-                val item = org.json.JSONObject().apply {
-                    put("subjectId", subjectId)
-                    put("subjectHindi", subjectHindi)
-                    put("chapterId", chapterId)
-                    put("chapterTitle", chapterTitle)
-                    put("savedAt", System.currentTimeMillis())
-                }
-                val prepended = org.json.JSONArray()
-                prepended.put(item)
-                for (i in 0 until next.length()) prepended.put(next.get(i))
-                prefs(context).edit().putString(KEY_BOOKMARKS_JSON, prepended.toString()).apply()
-                true
-            } else {
-                prefs(context).edit().putString(KEY_BOOKMARKS_JSON, next.toString()).apply()
-                false
-            }
-        } catch (_: Exception) {
-            false
-        }
-    }
-
-    fun removeChapterBookmark(context: Context, subjectId: String, chapterId: Int) {
-        try {
-            val arr = org.json.JSONArray(getBookmarksJson(context))
-            val next = org.json.JSONArray()
-            for (i in 0 until arr.length()) {
-                val obj = arr.optJSONObject(i) ?: continue
-                if (!(obj.optString("subjectId") == subjectId && obj.optInt("chapterId") == chapterId)) {
-                    next.put(obj)
-                }
-            }
-            prefs(context).edit().putString(KEY_BOOKMARKS_JSON, next.toString()).apply()
-        } catch (_: Exception) {
-            // Ignore malformed json
-        }
-    }
-
-    fun getCompletedChaptersJson(context: Context): String {
-        val raw = prefs(context).getString(KEY_COMPLETED_CHAPTERS_JSON, "{}")
-        return if (raw.isNullOrBlank()) "{}" else raw
-    }
-
-    fun saveCompletedChaptersJson(context: Context, json: String) {
-        try {
-            val obj = JSONObject(json)
-            prefs(context).edit().putString(KEY_COMPLETED_CHAPTERS_JSON, obj.toString()).apply()
-        } catch (_: Exception) {
-            // Ignore malformed JSON object
-        }
-    }
-
-    fun isChapterCompleted(context: Context, subjectId: String, chapterId: Int): Boolean {
-        return try {
-            val obj = JSONObject(getCompletedChaptersJson(context))
-            val key = "$subjectId:$chapterId"
-            obj.has(key) && obj.optLong(key, 0L) > 0L
-        } catch (_: Exception) {
-            false
-        }
-    }
-
-    fun toggleChapterCompleted(context: Context, subjectId: String, chapterId: Int): Boolean {
-        return try {
-            val obj = JSONObject(getCompletedChaptersJson(context))
-            val key = "$subjectId:$chapterId"
-            val nowCompleted = if (obj.has(key)) {
-                obj.remove(key)
-                false
-            } else {
-                obj.put(key, System.currentTimeMillis())
-                true
-            }
-            prefs(context).edit().putString(KEY_COMPLETED_CHAPTERS_JSON, obj.toString()).apply()
-            nowCompleted
-        } catch (_: Exception) {
-            false
-        }
-    }
-
-    fun getCompletedChapterCountForSubject(context: Context, subjectId: String, validChapterIds: Set<Int>): Int {
-        return try {
-            val obj = JSONObject(getCompletedChaptersJson(context))
-            var count = 0
-            for (chId in validChapterIds) {
-                val key = "$subjectId:$chId"
-                if (obj.has(key) && obj.optLong(key, 0L) > 0L) count++
-            }
-            count
-        } catch (_: Exception) {
-            0
-        }
-    }
-
-    fun getLastKnownRemoteTag(context: Context): String {
-        return prefs(context).getString(KEY_LAST_KNOWN_REMOTE_TAG, "") ?: ""
-    }
-
-    fun setLastKnownRemoteTag(context: Context, tag: String) {
-        prefs(context).edit().putString(KEY_LAST_KNOWN_REMOTE_TAG, tag).apply()
-    }
-
-    fun getDailyTargetGoal(context: Context): Int {
-        val v = prefs(context).getInt(KEY_DAILY_TARGET_GOAL, 25)
-        return v.coerceIn(10, 100)
-    }
-
-    fun setDailyTargetGoal(context: Context, goal: Int) {
-        prefs(context).edit().putInt(KEY_DAILY_TARGET_GOAL, goal.coerceIn(10, 100)).apply()
-    }
-
-    fun isOnboardingDone(context: Context): Boolean {
-        return prefs(context).getBoolean(KEY_ONBOARDING_DONE, false)
-    }
-
-    fun setOnboardingDone(context: Context, done: Boolean) {
-        prefs(context).edit().putBoolean(KEY_ONBOARDING_DONE, done).apply()
-    }
-
-    fun getStudentAvatar(context: Context): String {
-        return prefs(context).getString(KEY_STUDENT_AVATAR, "scholar") ?: "scholar"
-    }
-
-    fun setStudentAvatar(context: Context, avatarId: String) {
-        val clean = avatarId.trim().ifBlank { "scholar" }.take(24)
-        prefs(context).edit().putString(KEY_STUDENT_AVATAR, clean).apply()
-    }
-
-    fun getTargetBoardScore(context: Context): Int {
-        return prefs(context).getInt(KEY_TARGET_BOARD_SCORE, 90).coerceIn(60, 99)
-    }
-
-    fun setTargetBoardScore(context: Context, score: Int) {
-        prefs(context).edit().putInt(KEY_TARGET_BOARD_SCORE, score.coerceIn(60, 99)).apply()
-        ExamCountdownWidgetProvider.updateAllWidgets(context)
-    }
-
-    fun getAiModelTier(context: Context): String {
-        val raw = prefs(context).getString(KEY_AI_MODEL_TIER, "lite") ?: "lite"
-        return if (raw.equals("standard", ignoreCase = true)) "standard" else "lite"
-    }
-
-    fun setAiModelTier(context: Context, tier: String) {
-        val clean = if (tier.equals("standard", ignoreCase = true)) "standard" else "lite"
-        prefs(context).edit().putString(KEY_AI_MODEL_TIER, clean).apply()
-    }
-
-    fun isFocusShieldEnabled(context: Context): Boolean {
-        return prefs(context).getBoolean(KEY_FOCUS_SHIELD_ENABLED, false)
-    }
-
-    fun setFocusShieldEnabled(context: Context, enabled: Boolean) {
-        prefs(context).edit().putBoolean(KEY_FOCUS_SHIELD_ENABLED, enabled).apply()
-        FocusShieldTileService.requestTileUpdate(context)
-    }
-
-    fun isBlockInstaReelsEnabled(context: Context): Boolean {
-        return prefs(context).getBoolean(KEY_BLOCK_INSTA_REELS, true)
-    }
-
-    fun setBlockInstaReelsEnabled(context: Context, enabled: Boolean) {
-        prefs(context).edit().putBoolean(KEY_BLOCK_INSTA_REELS, enabled).apply()
-    }
-
-    fun isBlockYtShortsEnabled(context: Context): Boolean {
-        return prefs(context).getBoolean(KEY_BLOCK_YT_SHORTS, true)
-    }
-
-    fun setBlockYtShortsEnabled(context: Context, enabled: Boolean) {
-        prefs(context).edit().putBoolean(KEY_BLOCK_YT_SHORTS, enabled).apply()
-    }
-
-    fun isBlockYtEntertainmentEnabled(context: Context): Boolean {
-        return prefs(context).getBoolean(KEY_BLOCK_YT_ENTERTAINMENT, true)
-    }
-
-    fun setBlockYtEntertainmentEnabled(context: Context, enabled: Boolean) {
-        prefs(context).edit().putBoolean(KEY_BLOCK_YT_ENTERTAINMENT, enabled).apply()
-    }
-
-    private fun hashPinWithSalt(pin: String, salt: String): String {
-        val md = java.security.MessageDigest.getInstance("SHA-256")
-        val bytes = md.digest("$salt:$pin:bseb_focus_shield_v1".toByteArray(Charsets.UTF_8))
-        return bytes.joinToString("") { "%02x".format(it) }
-    }
-
-    fun hasFocusShieldPin(context: Context): Boolean {
-        return !prefs(context).getString(KEY_FOCUS_SHIELD_PIN_HASH, null).isNullOrBlank()
-    }
-
-    fun setFocusShieldPin(context: Context, rawPin: String?): Boolean {
-        val clean = rawPin?.trim().orEmpty()
-        if (clean.length !in 4..12) return false
-        val rng = java.security.SecureRandom()
-        val saltBytes = ByteArray(16)
-        rng.nextBytes(saltBytes)
-        val saltHex = saltBytes.joinToString("") { "%02x".format(it) }
-        val hashHex = hashPinWithSalt(clean, saltHex)
-        prefs(context).edit()
-            .putString(KEY_FOCUS_SHIELD_PIN_SALT, saltHex)
-            .putString(KEY_FOCUS_SHIELD_PIN_HASH, hashHex)
-            .apply()
-        return true
-    }
-
-    fun verifyFocusShieldPin(context: Context, candidatePin: String?): Boolean {
-        val clean = candidatePin?.trim().orEmpty()
-        if (clean.isEmpty()) return false
-        val sp = prefs(context)
-        val savedHash = sp.getString(KEY_FOCUS_SHIELD_PIN_HASH, null).orEmpty()
-        val savedSalt = sp.getString(KEY_FOCUS_SHIELD_PIN_SALT, null).orEmpty()
-        if (savedHash.isBlank() || savedSalt.isBlank()) {
-            // If user hasn't configured a custom PIN yet, allow default study key "2027"
-            return clean == "2027"
-        }
-        val computed = hashPinWithSalt(clean, savedSalt)
-        return java.security.MessageDigest.isEqual(
-            computed.toByteArray(Charsets.UTF_8),
-            savedHash.toByteArray(Charsets.UTF_8)
-        )
-    }
-
-    fun isFocusShieldAutoTimerEnabled(context: Context): Boolean {
-        return prefs(context).getBoolean(KEY_FOCUS_SHIELD_AUTO_TIMER, true)
-    }
-
-    fun setFocusShieldAutoTimerEnabled(context: Context, enabled: Boolean) {
-        prefs(context).edit().putBoolean(KEY_FOCUS_SHIELD_AUTO_TIMER, enabled).apply()
-        FocusShieldTileService.requestTileUpdate(context)
-    }
-
-    fun isFocusTimerActive(context: Context): Boolean {
-        return prefs(context).getBoolean(KEY_FOCUS_TIMER_ACTIVE, false)
-    }
-
-    fun setFocusTimerActive(context: Context, active: Boolean) {
-        prefs(context).edit().putBoolean(KEY_FOCUS_TIMER_ACTIVE, active).apply()
-        FocusShieldTileService.requestTileUpdate(context)
-    }
-
-    fun isFocusShieldEffectivelyActive(context: Context): Boolean {
-        if (isFocusShieldEnabled(context)) return true
-        return isFocusShieldAutoTimerEnabled(context) && isFocusTimerActive(context)
-    }
-
-    fun getFocusShieldBlockedCount(context: Context): Int {
-        return prefs(context).getInt(KEY_FOCUS_SHIELD_BLOCKED_COUNT, 0).coerceAtLeast(0)
-    }
-
-    fun incrementFocusShieldBlockedCount(context: Context): Int {
-        val next = getFocusShieldBlockedCount(context) + 1
-        prefs(context).edit().putInt(KEY_FOCUS_SHIELD_BLOCKED_COUNT, next).apply()
-        return next
-    }
-
-    fun getFocusShieldConfigJson(context: Context): String {
-        val autoTimer = isFocusShieldAutoTimerEnabled(context)
-        val a11yEnabled = ReelBlockerAccessibilityService.isServiceEnabled(context)
-        return JSONObject().apply {
-            put("enabled", isFocusShieldEnabled(context))
-            put("effectiveActive", isFocusShieldEffectivelyActive(context))
-            put("blockInstaReels", isBlockInstaReelsEnabled(context))
-            put("blockYtShorts", isBlockYtShortsEnabled(context))
-            put("blockYtEntertainment", isBlockYtEntertainmentEnabled(context))
-            put("hasPin", hasFocusShieldPin(context))
-            put("autoDuringFocusTimer", autoTimer)
-            put("autoTimer", autoTimer)
-            put("focusTimerActive", isFocusTimerActive(context))
-            put("accessibilityEnabled", a11yEnabled)
-            put("accessibilityActive", a11yEnabled)
-            put("blockedCount", getFocusShieldBlockedCount(context))
-        }.toString()
-    }
-
-    fun getWidgetTargetDoneCount(context: Context, todayKey: String): Int {
-        val sp = prefs(context)
-        val savedDate = sp.getString(KEY_WIDGET_TARGET_DATE, "") ?: ""
-        if (savedDate != todayKey) return 0
-        return sp.getInt(KEY_WIDGET_TARGET_DONE, 0).coerceIn(0, 3)
-    }
-
-    fun setWidgetTargetDoneCount(context: Context, todayKey: String, doneCount: Int) {
-        prefs(context).edit()
-            .putString(KEY_WIDGET_TARGET_DATE, todayKey)
-            .putInt(KEY_WIDGET_TARGET_DONE, doneCount.coerceIn(0, 3))
-            .apply()
-        ExamCountdownWidgetProvider.updateAllWidgets(context)
-    }
-
-    fun getWidgetSubjectId(context: Context): String =
-        prefs(context).getString(KEY_WIDGET_SUBJECT_ID, "")?.trim().orEmpty()
-
-    fun getWidgetExamDate(context: Context): String =
-        prefs(context).getString(KEY_WIDGET_EXAM_DATE, "")?.trim().orEmpty()
-
-    fun setWidgetCountdownOverride(context: Context, subjectId: String, examDate: String) {
-        prefs(context).edit()
-            .putString(KEY_WIDGET_SUBJECT_ID, subjectId.trim().take(24))
-            .putString(KEY_WIDGET_EXAM_DATE, examDate.trim().take(48))
-            .apply()
-    }
-
-    @Synchronized
-    fun getOrCreateDeviceUuid(context: Context): String {
-        val sp = prefs(context)
-        val existing = sp.getString(KEY_DEVICE_UUID, "").orEmpty().trim()
-        if (existing.matches(Regex("^[A-Za-z0-9-]{16,64}$"))) return existing
-        val created = java.util.UUID.randomUUID().toString()
-        sp.edit().putString(KEY_DEVICE_UUID, created).apply()
-        return created
-    }
-
-    fun getStudentDistrict(context: Context): String {
-        return prefs(context).getString(KEY_STUDENT_DISTRICT, "Patna")?.trim().orEmpty().ifBlank { "Patna" }
-    }
-
-    fun setStudentDistrict(context: Context, district: String) {
-        val clean = district.trim().take(48).ifBlank { "Patna" }
-        prefs(context).edit().putString(KEY_STUDENT_DISTRICT, clean).apply()
-    }
-
-    fun getPendingLeaderboardQueueJson(context: Context): String {
-        return prefs(context).getString(KEY_PENDING_LEADERBOARD_QUEUE, "[]")?.ifBlank { "[]" } ?: "[]"
-    }
-
-    fun savePendingLeaderboardQueueJson(context: Context, json: String) {
-        runCatching {
-            val arr = org.json.JSONArray(json)
-            prefs(context).edit().putString(KEY_PENDING_LEADERBOARD_QUEUE, arr.toString()).apply()
-        }
-    }
-
-    fun getCachedLeaderboardJson(context: Context): String {
-        return prefs(context).getString(KEY_CACHED_LEADERBOARD_JSON, "[]")?.ifBlank { "[]" } ?: "[]"
-    }
-
-    fun saveCachedLeaderboardJson(context: Context, json: String) {
-        runCatching {
-            val arr = org.json.JSONArray(json)
-            prefs(context).edit().putString(KEY_CACHED_LEADERBOARD_JSON, arr.toString()).apply()
-        }
-    }
-
-    fun getCachedLiveEventJson(context: Context): String {
-        return prefs(context).getString(KEY_CACHED_LIVE_EVENT_JSON, "{}")?.ifBlank { "{}" } ?: "{}"
-    }
-
-    fun saveCachedLiveEventJson(context: Context, json: String) {
-        runCatching {
-            val obj = JSONObject(json)
-            prefs(context).edit().putString(KEY_CACHED_LIVE_EVENT_JSON, obj.toString()).apply()
-        }
-    }
-
-    fun getCachedModularTestsJson(context: Context): String {
-        return prefs(context).getString(KEY_CACHED_MODULAR_TESTS_JSON, "[]")?.ifBlank { "[]" } ?: "[]"
-    }
-
-    fun saveCachedModularTestsJson(context: Context, json: String) {
-        runCatching {
-            val arr = org.json.JSONArray(json)
-            prefs(context).edit().putString(KEY_CACHED_MODULAR_TESTS_JSON, arr.toString()).apply()
-        }
-    }
-
-    fun getCachedBroadcastNoticeJson(context: Context): String {
-        return prefs(context).getString(KEY_CACHED_BROADCAST_NOTICE_JSON, "{}")?.ifBlank { "{}" } ?: "{}"
-    }
-
-    fun saveCachedBroadcastNoticeJson(context: Context, json: String) {
-        runCatching {
-            val obj = JSONObject(json)
-            prefs(context).edit().putString(KEY_CACHED_BROADCAST_NOTICE_JSON, obj.toString()).apply()
-        }
-    }
-
-    fun getOwnerPinHash(context: Context): String {
-        return prefs(context).getString(KEY_OWNER_PIN_HASH, "")?.trim().orEmpty()
-    }
-
-    fun getOwnerPinSalt(context: Context): String {
-        return prefs(context).getString(KEY_OWNER_PIN_SALT, "")?.trim().orEmpty()
-    }
-
-    fun setOwnerPinCredentials(context: Context, salt: String, sha256Hex: String) {
-        prefs(context).edit()
-            .putString(KEY_OWNER_PIN_SALT, salt)
-            .putString(KEY_OWNER_PIN_HASH, sha256Hex)
-            .apply()
-    }
-
-    fun getPendingNativeCrashJson(context: Context): String {
-        return prefs(context).getString(KEY_PENDING_NATIVE_CRASH_JSON, "")?.trim().orEmpty()
-    }
-
-    fun savePendingNativeCrashJson(context: Context, json: String) {
-        prefs(context).edit()
-            .putString(KEY_PENDING_NATIVE_CRASH_JSON, json.take(12000))
-            .commit()
-    }
-
-    fun clearPendingNativeCrashJson(context: Context) {
-        prefs(context).edit()
-            .remove(KEY_PENDING_NATIVE_CRASH_JSON)
-            .apply()
-    }
 }

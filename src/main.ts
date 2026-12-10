@@ -160,459 +160,83 @@ import {
   splitFormulaExpression,
   type FormulaPocketEntry,
 } from './data/formulaPocketSheet';
-
-interface UnitModel {
-  id: string;
-  roman: string;
-  titleHindi: string;
-  titleEnglish: string;
-  bsebWeightage: string;
-  chapterIds: number[];
-}
-
-interface ChapterSummary {
-  id: number;
-  unitId: string;
-  unitLabel: string;
-  titleHindi: string;
-  titleEnglish: string;
-  bsebMarksRange: string;
-  file?: string;
-}
-
-interface SubjectSummary {
-  id: string;
-  nameHindi: string;
-  nameEnglish: string;
-  shortCode: string;
-  totalMarksLabel: string;
-  subtitleHindi: string;
-  units: UnitModel[];
-  chapterSummaries: ChapterSummary[];
-}
-
-interface QuestionVariant {
-  question: string;
-  year: string;
-}
-
-interface McqItem {
-  id: string;
-  year: string;
-  question: string;
-  questionEn?: string;
-  variants?: QuestionVariant[];
-  options: string[];
-  optionsEn?: string[];
-  correctIndex: number;
-  explanation: string;
-  explanationEn?: string;
-  chapterId?: number;
-  chapterTitle?: string;
-  source?: string;
-  difficulty?: string;
-  layer?: 1 | 2 | 3 | 4;
-  topicId?: string;
-  topicCode?: string;
-  subTopicId?: string;
-  topicHi?: string;
-  topicEn?: string;
-  _source?: string;
-  _difficulty?: string;
-}
-
-interface BankFlashcardItem {
-  id: string;
-  chapterId?: number;
-  topicId?: string;
-  topicCode?: string;
-  subTopicId?: string;
-  topicHi?: string;
-  topicEn?: string;
-  frontHi: string;
-  frontEn?: string;
-  backHi: string;
-  backEn?: string;
-  kind?: string;
-}
-
-interface BankTrueFalseItem {
-  id: string;
-  chapterId?: number;
-  topicId?: string;
-  topicHi?: string;
-  topicEn?: string;
-  statementHi: string;
-  statementEn?: string;
-  isTrue: boolean;
-  explanationHi?: string;
-  explanationEn?: string;
-}
-
-interface BankMatchPairItem {
-  id: string;
-  chapterId?: number;
-  topicId?: string;
-  leftHi: string;
-  leftEn?: string;
-  rightHi: string;
-  rightEn?: string;
-}
-
-interface BankQuickRevPoint {
-  id: string;
-  chapterId?: number;
-  topicCode?: string;
-  topicHi?: string;
-  topicEn?: string;
-  pointHi: string;
-  pointEn?: string;
-}
-
-interface PracticeExtraSubjectBank {
-  mcqs?: McqItem[];
-  shortQuestions?: SubjectiveItem[];
-  longQuestions?: SubjectiveItem[];
-  flashcards?: BankFlashcardItem[];
-  bioDefinitions?: BankFlashcardItem[];
-  quickRevisionPoints?: BankQuickRevPoint[];
-  trueFalse?: BankTrueFalseItem[];
-  matchPairs?: BankMatchPairItem[];
-}
-
-type PracticeCategory = 'all' | 'models' | 'sentup' | 'ncert' | 'vvi' | 'pyq_builder';
-type DifficultyMode = 'board' | 'ncert' | 'vvi';
-type PracticeMode = 'timed' | 'instant';
-type StudyMedium = 'hi' | 'en';
-type ActiveLanguageSubject = 'hindi' | 'urdu';
-type PyqFilterMode = 'all' | 'repeated_vvi' | 'unique_only';
-
-interface Expected2027Model {
-  title?: string;
-  titleEn?: string;
-  mcqs?: McqItem[];
-  shortQuestions?: SubjectiveItem[];
-  longQuestions?: SubjectiveItem[];
-}
-
-interface QuickRevMistake {
-  id: string;
-  subjectId: string;
-  chapterId: number;
-  kind?: 'mcq' | 'short' | 'long';
-  question: string;
-  questionEn?: string;
-  options: string[];
-  optionsEn?: string[];
-  correctIndex: number;
-  explanation?: string;
-  explanationEn?: string;
-  modelPoints?: string[];
-  modelPointsEn?: string[];
-  missedPoints?: string[];
-  awardedScore?: number;
-  maxMarks?: number;
-  subTopicId?: string;
-  subTopicCode?: string;
-  subTopicLabel?: string;
-  unitLabel?: string;
-  year?: string;
-  missedAt: number;
-}
-
-interface TopicMasteryStat {
-  subjectId: string;
-  chapterId: number;
-  topic: string;
-  subTopicId?: string;
-  subTopicCode?: string;
-  unitLabel?: string;
-  correct: number;
-  total: number;
-  errors?: number;
-  lastSource?: 'mcq' | 'short' | 'long' | 'rev';
-  lastSeenMs: number;
-}
-
-interface QuickRevState {
-  cardMastery: Record<string, SpacedCardRecord>;
-  mistakes: QuickRevMistake[];
-  sprintBestScore: number;
-  sprintsCompleted: number;
-  topicStats: Record<string, TopicMasteryStat>;
-  dailyProgress?: {
-    date: string;
-    chaptersDone: string[];
-    cardsReviewed: number;
-    testsDone: number;
-  };
-}
-
-interface RapidSprintSession {
-  subjectId: string;
-  chapterId: number;
-  mcqs: Array<McqItem & { _tag?: string }>;
-  idx: number;
-  answers: Record<number, number>;
-  remainingSec: number;
-  finished: boolean;
-}
-
-interface PracticeCatalogItem {
-  id: string;
-  category: Exclude<PracticeCategory, 'all' | 'pyq_builder'>;
-  categoryLabel: string;
-  subjectId: string;
-  subjectHindi: string;
-  year: number;
-  title: string;
-  patternLabel: string;
-  totalMarks: number;
-  durationMinutes: number;
-  predictedTopics: string[];
-  mcqCount: number;
-  shortCount: number;
-  longCount: number;
-  sourceType: 'model' | 'generated';
-  paperRef?: ModelPaper;
-  difficulty?: DifficultyMode;
-  chapterIds?: number[];
-  officialPattern?: boolean;
-  seed?: number;
-}
-
-interface SubjectiveItem {
-  id: string;
-  year: string;
-  marks: number;
-  question: string;
-  questionEn?: string;
-  variants?: QuestionVariant[];
-  answerPoints?: string[];
-  answerPointsEn?: string[];
-  answer?: string;
-  answerEn?: string;
-  chapterId?: number;
-  chapterTitle?: string;
-}
-
-interface ChapterModel {
-  id: number;
-  unitId: string;
-  unitLabel: string;
-  unitLabelEn?: string;
-  titleHindi: string;
-  titleEnglish: string;
-  bsebMarksRange: string;
-  overview: string;
-  overviewEn?: string;
-  keyPointGroups?: Array<{ heading: string; points: string[] }>;
-  keyPointGroupsEn?: Array<{ heading: string; points: string[] }>;
-  definitions?: Array<{ term: string; englishTerm: string; definition: string }>;
-  table?: { title: string; headers: string[]; rows: string[][] } | null;
-  tableEn?: { title: string; headers: string[]; rows: string[][] } | null;
-  importantFacts?: string[];
-  importantFactsEn?: string[];
-  mcqs?: McqItem[];
-  shortQuestions?: SubjectiveItem[];
-  longQuestions?: SubjectiveItem[];
-  expected2027?: Expected2027Model;
-  diagram?: { title?: string; titleEn?: string; caption?: string; svgMarkup?: string } | null;
-  fullNotesHtml?: string;
-  fullNotesHtmlEn?: string;
-  ncertTopics?: NcertTopic[];
-}
-
-interface SubjectFull extends SubjectSummary {
-  chapters: ChapterModel[];
-}
-
-interface ModelPaper {
-  id: string;
-  subjectId: string;
-  subjectHindi: string;
-  subjectEnglish: string;
-  year: number;
-  title: string;
-  patternLabel: string;
-  totalMarks: number;
-  durationMinutes: number;
-  mcqChoiceCap: number;
-  shortChoiceCap: number;
-  longChoiceCap: number;
-  predictedTopics: string[];
-  mcqCount?: number;
-  shortCount?: number;
-  longCount?: number;
-  mcqs?: McqItem[];
-  shortQuestions?: SubjectiveItem[];
-  longQuestions?: SubjectiveItem[];
-}
-
-interface TestResultSummary {
-  mcqEarned: number;
-  mcqMax: number;
-  mcqAttempted?: number;
-  mcqCorrectCount?: number;
-  mcqWrongCount?: number;
-  mcqUnattemptedCount?: number;
-  mcqIgnoredExtra?: number;
-  shortEarned: number;
-  shortMax: number;
-  shortAttemptedCount?: number;
-  shortIgnoredExtra?: number;
-  longEarned: number;
-  longMax: number;
-  longAttemptedCount?: number;
-  longIgnoredExtra?: number;
-  totalEarned: number;
-  totalMax: number;
-  percentage: number;
-  accuracyPct?: number;
-  totalTimeSec?: number;
-  sectionTimeSec?: { A: number; B: number; C: number };
-  chapterBreakdown: Array<{
-    subjectId: string;
-    subjectHindi: string;
-    chapterId: number;
-    chapterTitle: string;
-    correct: number;
-    total: number;
-  }>;
-  weakSubTopics?: Array<{
-    subjectId: string;
-    chapterId: number;
-    unitLabel: string;
-    subTopicCode: string;
-    subTopicLabel: string;
-    source: 'mcq' | 'short' | 'long';
-    scoreText: string;
-  }>;
-  mistakesAddedCount?: number;
-  focusSwitches?: number;
-  integrityVerified?: boolean;
-  examLocked?: boolean;
-  wasOffline?: boolean;
-  autoSubmittedByProctor?: boolean;
-}
-
-interface ActiveTestSession {
-  id: string;
-  subjectId: string;
-  subjectHindi: string;
-  title: string;
-  durationMinutes: number;
-  remainingSec: number;
-  practiceMode?: PracticeMode;
-  modeLabel?: string;
-  mcqChoiceCap: number;
-  shortChoiceCap: number;
-  longChoiceCap: number;
-  mcqs: McqItem[];
-  shortQuestions: SubjectiveItem[];
-  longQuestions: SubjectiveItem[];
-  mcqAnswers: Record<number, number>;
-  shortDrafts: Record<number, string>;
-  shortScores: Record<number, number>;
-  shortRevealed: Record<number, boolean>;
-  longDrafts: Record<number, string>;
-  longScores: Record<number, number>;
-  longRevealed: Record<number, boolean>;
-  currentIndex?: { A: number; B: number; C: number };
-  visited?: { A: Record<number, boolean>; B: Record<number, boolean>; C: Record<number, boolean> };
-  markedForReview?: { A: Record<number, boolean>; B: Record<number, boolean>; C: Record<number, boolean> };
-  sectionTimeSec?: { A: number; B: number; C: number };
-  elapsedSec?: number;
-  focusSwitches?: number;
-  maxFocusWarnings?: number;
-  examLocked?: boolean;
-  dndEnabled?: boolean;
-  wasOffline?: boolean;
-  autoSubmittedByProctor?: boolean;
-  proctorNotice?: string;
-  eventId?: string;
-  modeTag?: string;
-  directFromDashboard?: boolean;
-  returnToTab?: 'dashboard' | 'notes' | 'revision' | 'tests';
-  omrBubbleMode?: boolean;
-  omrLockedMcqs?: Record<number, boolean>;
-  submitted: boolean;
-  resultSummary: TestResultSummary | null;
-}
-
-type AutoGradeDetail = SubjectiveRubricResult & {
-  engine: string;
-  subTopicLabel?: string;
-  weakTagged?: boolean;
-};
-
-interface TestHistoryReviewSnapshot {
-  mcqs: McqItem[];
-  shortQuestions: SubjectiveItem[];
-  longQuestions: SubjectiveItem[];
-  mcqAnswers: Record<number, number>;
-  shortDrafts: Record<number, string>;
-  longDrafts: Record<number, string>;
-  shortScores: Record<number, number>;
-  longScores: Record<number, number>;
-  mcqChoiceCap: number;
-  shortChoiceCap: number;
-  longChoiceCap: number;
-  autoGradeDetails?: Record<string, AutoGradeDetail>;
-}
-
-interface TestHistoryEntry {
-  id: string;
-  title: string;
-  subjectId: string;
-  subjectHindi: string;
-  modeLabel?: string;
-  practiceMode?: PracticeMode;
-  mcqEarned: number;
-  mcqMax: number;
-  shortEarned?: number;
-  shortMax?: number;
-  longEarned?: number;
-  longMax?: number;
-  subjEarned: number;
-  subjMax: number;
-  totalEarned?: number;
-  totalMax?: number;
-  percentage: number;
-  accuracyPct?: number;
-  questionsAttempted: number;
-  choiceCapTotal?: number;
-  correctCount?: number;
-  wrongCount?: number;
-  unattemptedCount?: number;
-  totalQuestions?: number;
-  durationSec?: number;
-  sectionTimeSec?: { A: number; B: number; C: number };
-  date: string;
-  timestampIso?: string;
-  focusSwitches?: number;
-  integrityVerified?: boolean;
-  examLocked?: boolean;
-  wasOffline?: boolean;
-  autoSubmittedByProctor?: boolean;
-  weakChapters?: Array<{ subjectId: string; chapterId: number; chapterTitle: string; pct: number }>;
-  reviewSnapshot?: TestHistoryReviewSnapshot;
-  eventId?: string;
-  modeTag?: string;
-  isLiveTest?: boolean;
-}
-
-interface LiveSystemEventArchiveItem {
-  eventId: string;
-  title: string;
-  subjectId: string;
-  pattern: string;
-  durationMinutes: number;
-  chaptersCsv?: string;
-  startedAtIso: string;
-  endsAtIso?: string;
-  lastSeenAtIso: string;
-}
+import type {
+  UnitModel,
+  ChapterSummary,
+  SubjectSummary,
+  QuestionVariant,
+  McqItem,
+  BankFlashcardItem,
+  BankTrueFalseItem,
+  BankMatchPairItem,
+  BankQuickRevPoint,
+  PracticeExtraSubjectBank,
+  PracticeCategory,
+  DifficultyMode,
+  PracticeMode,
+  StudyMedium,
+  ActiveLanguageSubject,
+  PyqFilterMode,
+  Expected2027Model,
+  QuickRevMistake,
+  TopicMasteryStat,
+  QuickRevState,
+  RapidSprintSession,
+  PracticeCatalogItem,
+  SubjectiveItem,
+  ChapterModel,
+  SubjectFull,
+  ModelPaper,
+  TestResultSummary,
+  ActiveTestSession,
+  AutoGradeDetail,
+  TestHistoryReviewSnapshot,
+  TestHistoryEntry,
+  LiveSystemEventArchiveItem,
+  ExamEnvironmentStatus,
+  AnalyticsState,
+  PrintState,
+  ActiveTab,
+  ExportScope,
+  ThemeMode,
+  PresetPref,
+  QrMode,
+  SubTopicRouteMeta,
+  ChapterQuizQuestion,
+  ChapterQuizSession,
+  ChapterQuizScoreRecord,
+  ChapterFocusStat,
+  FocusSessionLogEntry,
+  FocusTrackerStore,
+  NotesViewMode,
+  BottomSheetOption,
+  BottomSheetState,
+  MatchPairItem,
+  MatchRoundState,
+  WebReleaseInfo,
+  AppVersionInfo,
+  SavedQuestionBookmark,
+  ChapterBookmark,
+  StoredSettings,
+  CustomSnapFlashcard,
+  DailyTargetPlan,
+  InProgressNoteEntry,
+  InProgressRevisionEntry,
+  BoardBlueprint,
+} from './types/appTypes';
+import {
+  convertLatexInline,
+  sanitizeMathText,
+  sanitizeMathHtml,
+  esc,
+  escMath,
+  sanitizeHttpUrl,
+} from './utils/mathSanitizer';
+import {
+  safeStorageGet,
+  safeStorageSet,
+  safeJsonParse,
+} from './utils/safeStorage';
 
 const LIVE_SYSTEM_EVENTS_LOG_KEY = 'abhyas_live_system_events_v1';
 
@@ -674,203 +298,9 @@ function recordSystemLiveEventArchive(item: {
   }
 }
 
-interface ExamEnvironmentStatus {
-  isOnline: boolean;
-  networkType: string;
-  dndGranted: boolean;
-  dndActive?: boolean;
-  screenPinned?: boolean;
-  fullscreenActive?: boolean;
-  isLocked: boolean;
-  isNativeAndroid: boolean;
-}
-
-interface AnalyticsState {
-  history: TestHistoryEntry[];
-  streakDays: number;
-  lastPracticeDate: string;
-  chapterStats: Record<
-    string,
-    {
-      subjectId: string;
-      subjectHindi: string;
-      chapterId: number;
-      chapterTitle: string;
-      correct: number;
-      total: number;
-    }
-  >;
-  subjectStats: Record<string, { attempts: number; avgPct: number }>;
-  resumableTest: ActiveTestSession | null;
-}
-
-interface PrintState {
-  fontSizePx: number;
-  lineHeight: number;
-  marginMm: number;
-  columnCount: 1 | 2 | 3;
-  orientation: 'portrait' | 'landscape';
-  inkMode: 'full' | 'eco' | 'bw';
-  hideAnswers: boolean;
-  includeTheory: boolean;
-  includeDiagrams: boolean;
-  includeTables: boolean;
-  includeSolvedExamples: boolean;
-  includeVvi: boolean;
-  includeObjectivePyqs: boolean;
-  includeShortPyqs: boolean;
-  includeLongPyqs: boolean;
-  includeExpected2027: boolean;
-  includePageHeader: boolean;
-  useHandwrittenFont: boolean;
-  pyqFilterMode: PyqFilterMode;
-  realPhysicalScale: boolean;
-}
-
-type ActiveTab = 'dashboard' | 'notes' | 'revision' | 'tests';
-type ExportScope = 'single' | 'unit' | 'custom' | 'book';
-type ThemeMode = 'abhyas-dark' | 'abhyas-light' | 'editorial' | 'sepia' | 'midnight' | 'system';
-type PresetPref = 'pocket' | 'exam' | 'large';
-type QrMode =
-  | 'chapter_quiz'
-  | 'flashcards'
-  | 'due_today'
-  | 'weak_topics'
-  | 'diagram_quiz'
-  | 'last_hour'
-  | 'rapid_sheet'
-  | 'sprint'
-  | 'true_false'
-  | 'fill_blank'
-  | 'autoplay'
-  | 'match'
-  | 'mistakes';
-
-interface ChapterQuizQuestion {
-  id: string;
-  question: string;
-  options: string[];
-  correctIndex: number;
-  explanation: string;
-  subTopicLabel: string;
-  subTopicMeta?: SubTopicRouteMeta;
-  year?: string;
-  rawMcq: McqItem;
-}
-
-interface ChapterQuizSession {
-  subjectId: string;
-  chapterId: number;
-  chapterTitle: string;
-  isUrdu: boolean;
-  questions: ChapterQuizQuestion[];
-  idx: number;
-  answers: Record<number, number>;
-  startedAt: number;
-  finishedAt: number | null;
-  finished: boolean;
-  reviewFilter: 'all' | 'missed';
-}
-
-interface ChapterQuizScoreRecord {
-  bestScore: number;
-  total: number;
-  attempts: number;
-  lastScore: number;
-  lastPlayedAt: number;
-}
-
-interface ChapterFocusStat {
-  totalMinutes: number;
-  sessionsCount: number;
-  lastFocusedAt: number;
-}
-
-interface FocusSessionLogEntry {
-  id: string;
-  subjectId: string;
-  chapterId: number;
-  chapterTitle: string;
-  plannedMin: number;
-  actualMin: number;
-  completed: boolean;
-  endedAt: number;
-}
-
-interface FocusTrackerStore {
-  byChapter: Record<string, ChapterFocusStat>;
-  history: FocusSessionLogEntry[];
-}
-type NotesViewMode = 'subjects' | 'units' | 'reader';
-
-interface BottomSheetOption {
-  value: string;
-  label: string;
-  sublabel?: string;
-}
-
-interface BottomSheetState {
-  mode: 'single' | 'hierarchy';
-  target: string;
-  title: string;
-  searchable?: boolean;
-  searchQuery: string;
-  selectedValue: string;
-  options: BottomSheetOption[];
-  // For Subject -> Unit -> Multi-Chapter -> Multi-Topic -> Multi-Sub-Topic hierarchy picker
-  subjectId?: string;
-  lockedSubject?: boolean;
-  returnToPdfBuilder?: boolean;
-  selectedChapterIds?: number[];
-  expandedUnitIds?: string[];
-  selectedTopicIds?: string[];
-  selectedSubTopicIds?: string[];
-  expandedChapterIds?: number[];
-  expandedTopicIds?: string[];
-}
-
-interface MatchPairItem {
-  id: string;
-  left: string;
-  right: string;
-}
-
-interface MatchRoundState {
-  key: string;
-  leftItems: Array<{ id: string; text: string }>;
-  rightItems: Array<{ id: string; text: string }>;
-  selectedLeft: string | null;
-  selectedRight?: string | null;
-  matchedIds: string[];
-  wrongPair: { left: string; right: string } | null;
-  attempts: number;
-}
-
 let qrDelegatedClickBound = false;
 let qrDiagWrongResetTimer: number | null = null;
 let qrMatchWrongResetTimer: number | null = null;
-
-interface WebReleaseInfo {
-  tagName: string;
-  releaseName: string;
-  releaseNotes: string;
-  publishedAt: string;
-  apkName: string;
-  apkDownloadUrl: string;
-  apkSizeBytes: number;
-  htmlUrl: string;
-}
-
-interface AppVersionInfo {
-  versionName: string;
-  versionCode: number;
-  otaBundleVersion: string;
-  otaGeneratedAt: string;
-  otaFileCount: number;
-  otaLastSyncedMs: number;
-  readyApkTag: string;
-  isAndroidApp: boolean;
-}
 
 const ANALYTICS_KEY = 'bseb_notes_studio_analytics_v2';
 const PREFS_KEY = 'bseb_notes_studio_settings_v1';
@@ -1123,26 +553,6 @@ function saveQuickRevState(qr: QuickRevState): void {
 
 const SAVED_QUESTIONS_KEY = 'bseb_saved_questions_v1';
 
-interface SavedQuestionBookmark {
-  key: string;
-  kind: 'mcq' | 'short' | 'long';
-  subjectId: string;
-  subjectHindi: string;
-  chapterId: number;
-  chapterTitle: string;
-  question: string;
-  questionEn?: string;
-  options?: string[];
-  optionsEn?: string[];
-  correctIndex?: number;
-  explanation?: string;
-  explanationEn?: string;
-  answerPoints?: string[];
-  answerPointsEn?: string[];
-  year?: string;
-  savedAt: number;
-}
-
 function loadSavedQuestions(): SavedQuestionBookmark[] {
   try {
     const bridge = (
@@ -1188,14 +598,6 @@ function saveSavedQuestions(list: SavedQuestionBookmark[]): void {
 
 function questionBookmarkKey(subjectId: string, kind: 'mcq' | 'short' | 'long', questionText: string): string {
   return `${subjectId}_${kind}_${hashStr((questionText || '').trim().slice(0, 90))}`;
-}
-
-interface ChapterBookmark {
-  subjectId: string;
-  subjectHindi: string;
-  chapterId: number;
-  chapterTitle: string;
-  savedAt: number;
 }
 
 function loadBookmarks(): ChapterBookmark[] {
@@ -1414,43 +816,6 @@ const SCIENCE_PCMB_SUBJECT_IDS = ['physics', 'chemistry', 'mathematics', 'biolog
 const ALL_SUBJECT_IDS = ['physics', 'chemistry', 'mathematics', 'biology', 'english', 'hindi', 'urdu'] as const;
 const DEFAULT_ENABLED_SUBJECTS = ['physics', 'chemistry', 'mathematics', 'biology'];
 
-interface StoredSettings {
-  themeMode: ThemeMode;
-  accentColor: string;
-  uiScale: number;
-  enabledSubjects: string[];
-  defaultSubjectId: string;
-  defaultPrintPreset: PresetPref;
-  studyMedium: StudyMedium;
-  activeLanguageSubject: ActiveLanguageSubject;
-  subjectiveEvaluator: 'rubric' | 'small_ai';
-  floatingAiBubbleEnabled: boolean;
-  ttsSpeechRate: number;
-  useHandwrittenFont: boolean;
-  pyqFilterMode: PyqFilterMode;
-  studentName: string;
-  studentAvatar: string;
-  dailyTargetGoal: number;
-  targetBoardScore: number;
-  aiModelTier: 'lite' | 'standard';
-  focusShieldEnabled: boolean;
-  focusShieldBlockInstaReels: boolean;
-  focusShieldBlockYtShorts: boolean;
-  focusShieldBlockYtEntertainment: boolean;
-  focusShieldPinSet: boolean;
-  focusShieldAutoTimer: boolean;
-}
-
-interface CustomSnapFlashcard {
-  id: string;
-  subjectId: string;
-  chapterId: number;
-  front: string;
-  back: string;
-  isUrdu?: boolean;
-  createdAt: number;
-}
-
 const CUSTOM_FLASHCARDS_KEY = 'bseb_custom_flashcards_v1';
 const PRINT_PREFS_KEY = 'bseb_notes_studio_print_v1';
 
@@ -1588,15 +953,6 @@ function saveSettings(s: StoredSettings): void {
   }
 }
 
-interface DailyTargetPlan {
-  focusSubjectId: string; // 'auto' or subject id
-  chaptersGoal: 1 | 2 | 3;
-  cardsGoal: 10 | 20 | 30;
-  questionsGoal: 15 | 25 | 40 | 60;
-  practiceLayer: 0 | 1 | 2 | 3 | 4; // 0 = Balanced L1-L4 mix
-  pacePreset: 'sprint' | 'standard' | 'topper';
-}
-
 const DAILY_TARGET_PLAN_KEY = 'bseb_daily_target_plan_v1';
 
 function loadDailyTargetPlan(fallbackGoal = 25): DailyTargetPlan {
@@ -1637,23 +993,6 @@ function saveDailyTargetPlan(plan: DailyTargetPlan): void {
   } catch {
     // ignore storage errors
   }
-}
-
-interface InProgressNoteEntry {
-  subjectId: string;
-  chapterId: number;
-  subjectName: string;
-  chapterTitle: string;
-  updatedAt: number;
-}
-
-interface InProgressRevisionEntry {
-  subjectId: string;
-  chapterId: number;
-  mode: string;
-  currentIdx: number;
-  total: number;
-  updatedAt: number;
 }
 
 const IN_PROGRESS_NOTES_KEY = 'bseb_in_progress_notes_v1';
@@ -2712,233 +2051,8 @@ function persistAnalytics(): void {
   queueFirebaseVaultSync();
 }
 
-const MATH_SUP_MAP: Record<string, string> = {
-  '0': '⁰', '1': '¹', '2': '²', '3': '³', '4': '⁴', '5': '⁵', '6': '⁶', '7': '⁷', '8': '⁸', '9': '⁹',
-  '+': '⁺', '-': '⁻', '=': '⁼', '(': '⁽', ')': '⁾', 'n': 'ⁿ', 'i': 'ⁱ', 'T': 'ᵀ', '°': '°',
-};
-const MATH_SUB_MAP: Record<string, string> = {
-  '0': '₀', '1': '₁', '2': '₂', '3': '₃', '4': '₄', '5': '₅', '6': '₆', '7': '₇', '8': '₈', '9': '₉',
-  '+': '₊', '-': '₋', '=': '₌', '(': '₍', ')': '₎',
-  'a': 'ₐ', 'e': 'ₑ', 'h': 'ₕ', 'i': 'ᵢ', 'j': 'ⱼ', 'k': 'ₖ', 'l': 'ₗ', 'm': 'ₘ',
-  'n': 'ₙ', 'o': 'ₒ', 'p': 'ₚ', 'r': 'ᵣ', 's': 'ₛ', 't': 'ₜ', 'u': 'ᵤ', 'v': 'ᵥ', 'x': 'ₓ',
-};
-const MATH_CMD_MAP: ReadonlyArray<readonly [RegExp, string]> = [
-  [/\\rightleftharpoons\b/g, '⇌'], [/\\Leftrightarrow\b|\\iff\b/g, '⇔'], [/\\leftrightarrow\b/g, '↔'],
-  [/\\Rightarrow\b/g, '⇒'], [/\\Leftarrow\b/g, '⇐'], [/\\rightarrow\b|\\to\b/g, '→'], [/\\leftarrow\b/g, '←'],
-  [/\\varepsilon\b|\\epsilon\b/g, 'ε'], [/\\alpha\b/g, 'α'], [/\\beta\b/g, 'β'], [/\\gamma\b/g, 'γ'],
-  [/\\Delta\b/g, 'Δ'], [/\\delta\b/g, 'δ'], [/\\rho\b/g, 'ρ'], [/\\Sigma\b/g, 'Σ'], [/\\sigma\b/g, 'σ'],
-  [/\\Omega\b/g, 'Ω'], [/\\omega\b/g, 'ω'], [/\\Theta\b/g, 'Θ'], [/\\theta\b/g, 'θ'], [/\\Phi\b/g, 'Φ'],
-  [/\\phi\b|\\varphi\b/g, 'φ'], [/\\lambda\b/g, 'λ'], [/\\Lambda\b/g, 'Λ'], [/\\mu\b/g, 'μ'], [/\\nu\b/g, 'ν'],
-  [/\\tau\b/g, 'τ'], [/\\eta\b/g, 'η'], [/\\pi\b/g, 'π'], [/\\chi\b/g, 'χ'], [/\\kappa\b/g, 'κ'],
-  [/\\oint\b/g, '∮'], [/\\int\b/g, '∫'], [/\\sum\b/g, '∑'], [/\\infty\b/g, '∞'], [/\\times\b/g, '×'],
-  [/\\cdot\b/g, '·'], [/\\pm\b/g, '±'], [/\\leq?\b/g, '≤'], [/\\geq?\b/g, '≥'], [/\\neq?\b/g, '≠'],
-  [/\\approx\b/g, '≈'], [/\\propto\b/g, '∝'], [/\\circ\b/g, '°'], [/\\AA\b/g, 'Å'], [/\\cap\b/g, '∩'],
-  [/\\cup\b/g, '∪'], [/\\in\b/g, '∈'], [/\\notin\b/g, '∉'], [/\\forall\b/g, '∀'], [/\\exists\b/g, '∃'],
-  [/\\dots\b|\\ldots\b/g, '…'], [/\\uparrow\b/g, '↑'], [/\\downarrow\b/g, '↓'], [/\\gg\b/g, '≫'],
-  [/\\(sin|cos|tan|cot|sec|csc|log|ln|lim|exp)\b/g, '$1'],
-  [/\\(?:left|right)\b/g, ''], [/\\[,;: ]/g, ' '], [/\\!/g, ''],
-];
-const HAS_RAW_LATEX_RE = /\u20D7|\$[^$\n]{1,260}\$|\\(?:frac|dfrac|tfrac|vec|hat|bar|overline|sqrt|text|mathrm|mathbf|operatorname|mathbb|xrightarrow|varepsilon|epsilon|alpha|beta|gamma|Delta|delta|rho|sigma|omega|theta|phi|Phi|lambda|mu|nu|tau|pi|oint|int|sum|infty|times|cdot|pm|leq|le|geq|ge|neq|ne|approx|propto|Rightarrow|rightarrow|to|rightleftharpoons|circ|AA|sin|cos|tan|log|ln)\b|\*\*[^*\n]{1,220}\*\*|[A-Za-zΦΔεμλσρθωΩαβγτΛχ°]_(?:\{[^{}]{1,16}\}|1\/2|[A-Za-z0-9+-]{1,12}(?![A-Za-z0-9_]))|[A-Za-z0-9)\]]\^(?:\{[^{}]{1,14}\}|[-+]?[A-Za-z0-9]{1,8}(?![A-Za-z0-9]))/;
-const COMBINING_VEC_TOKEN_RE = /(?:d[A-Za-z]|Δ[A-Za-z]|[A-Za-zΦΔεμλσρθωΩαβγτΛχ])\u20D7/g;
-
-function convertLatexInline(expr: string, allowHtml: boolean): string {
-  let s = expr
-    .replace(/\\\u20D7tau/g, allowHtml ? '<span class="math-vec">τ</span>' : 'τ')
-    .replace(/\\%/g, '%')
-    .replace(/\\(?:text|mathrm|mathbf|operatorname)\{([^{}]*)\}/g, '$1')
-    .replace(/\\mathbb\{([A-Z])\}/g, (_, c: string) => ({ R: 'ℝ', N: 'ℕ', Z: 'ℤ', Q: 'ℚ', C: 'ℂ' }[c] || c))
-    .replace(/\\xrightarrow\{([^{}]*)\}/g, (_, l: string) => (l.trim() ? ` —(${l.trim()})→ ` : ' → '))
-    .replace(/\\vec\{([^{}]+)\}/g, (_, v: string) =>
-      allowHtml ? `<span class="math-vec">${v.trim()}</span>` : v.trim(),
-    )
-    .replace(COMBINING_VEC_TOKEN_RE, (m: string) => {
-      const base = m.slice(0, -1);
-      return allowHtml ? `<span class="math-vec">${base}</span>` : base;
-    })
-    .replace(/\u20D7/g, '')
-    .replace(/\\hat\{([^{}]+)\}/g, (_, v: string) => ({ i: 'î', j: 'ĵ', k: 'k̂', n: 'n̂', r: 'r̂' }[v.trim()] || `${v.trim()}\u0302`))
-    .replace(/\\(?:bar|overline)\{([^{}]+)\}/g, (_, v: string) => `${v.trim()}\u0304`)
-    .replace(/\\(?:d|t)?frac\{([^{}]+)\}\{([^{}]+)\}/g, (_, n: string, d: string) => {
-      const nt = n.trim();
-      const dt = d.trim();
-      const k = `${nt}/${dt}`;
-      if (k === '1/2') return '½';
-      if (k === '1/4') return '¼';
-      if (k === '3/4') return '¾';
-      if (allowHtml) {
-        return `<span class="math-frac"><span class="math-num">${nt}</span><span class="math-den">${dt}</span></span>`;
-      }
-      const ns = /[+\-\s]/.test(nt) ? `(${nt})` : nt;
-      const ds = /[+\-\s/*·×]/.test(dt) ? `(${dt})` : dt;
-      return `${ns}/${ds}`;
-    })
-    .replace(/\\sqrt\{([^{}]+)\}/g, (_, v: string) => (/^[a-zA-Z0-9πλμ]+$/.test(v.trim()) ? `√${v.trim()}` : `√(${v.trim()})`));
-  for (const [re, sym] of MATH_CMD_MAP) s = s.replace(re, sym);
-  s = s.replace(/\*\*([^*\n]{1,220}?)\*\*/g, allowHtml ? '<strong>$1</strong>' : '$1');
-  s = s.replace(/([A-Za-z0-9)\]])\^(?:\{([^{}]{1,14})\}|([-+]?[A-Za-z0-9°]{1,8})(?![A-Za-z0-9]))/g, (_, base: string, grp?: string, ch?: string) => {
-    const val = (grp ?? ch ?? '').trim();
-    if (val === '°') return `${base}°`;
-    const chars = [...val];
-    if (!allowHtml && chars.every((c) => MATH_SUP_MAP[c])) {
-      return `${base}${chars.map((c) => MATH_SUP_MAP[c]).join('')}`;
-    }
-    if (allowHtml) return `${base}<sup>${val}</sup>`;
-    return `${base}${chars.every((c) => MATH_SUP_MAP[c]) ? chars.map((c) => MATH_SUP_MAP[c]).join('') : `^${val}`}`;
-  });
-  s = s.replace(/([A-Za-zΦΔεμλσρθωΩαβγτΛχ°])_(?:\{([^{}]{1,16})\}|(1\/2|[A-Za-z0-9+-]{1,12})(?![A-Za-z0-9_]))/g, (_, base: string, grp?: string, ch?: string) => {
-    const val = (grp ?? ch ?? '').trim();
-    if (val === '1/2') return allowHtml ? `${base}<sub>1/2</sub>` : `${base}₁/₂`;
-    const chars = [...val];
-    if (!allowHtml && chars.every((c) => MATH_SUB_MAP[c])) {
-      return `${base}${chars.map((c) => MATH_SUB_MAP[c]).join('')}`;
-    }
-    if (allowHtml) return `${base}<sub>${val}</sub>`;
-    return `${base}${chars.every((c) => MATH_SUB_MAP[c]) ? chars.map((c) => MATH_SUB_MAP[c]).join('') : `_${val}`}`;
-  });
-  if (allowHtml) {
-    // Convert common raw ASCII formula fractions (e.g. Σq / ε₀, q₁q₂ / (4πε₀r²), F / q₀) into crisp stacked fractions
-    s = s.replace(
-      /(<span class="math-vec">[^<]+<\/span>|[ΣΔΦ]?[A-Za-zλσμqF][₀₁₂0-9]*)\s*\/\s*(\([0-9A-Za-zπε₀₁₂²³⁴rσλ\s·×]+\)|2?ε[₀0]|q[₀0]|4πε[₀0]r²)/g,
-      (_, num: string, den: string) => {
-        const cleanDen = den.startsWith('(') && den.endsWith(')') ? den.slice(1, -1) : den;
-        return `<span class="math-frac"><span class="math-num">${num}</span><span class="math-den">${cleanDen}</span></span>`;
-      },
-    );
-  }
-  return s.replace(/\\([{}])/g, '$1').replace(/\s{2,}/g, ' ').trim();
-}
-
-function sanitizeMathText(raw: string, allowHtml = false): string {
-  if (!raw) return raw;
-  const needsPass = HAS_RAW_LATEX_RE.test(raw) || raw.includes('\u20D7');
-  if (!needsPass) return raw;
-  let out = raw
-    .replace(/\$\$([\s\S]+?)\$\$/g, (_, e: string) => convertLatexInline(e, allowHtml))
-    .replace(/\$([^$\n]{1,260}?)\$/g, (_, e: string) => convertLatexInline(e, allowHtml));
-  if (HAS_RAW_LATEX_RE.test(out) || out.includes('\u20D7')) {
-    out = convertLatexInline(out, allowHtml);
-  }
-  return out.replace(/\u20D7/g, '');
-}
-
-function sanitizeMathHtml(html: string): string {
-  if (!html) return html;
-  let cleaned = html.replace(/<div class="diagram-(?:tools|controls)[^"]*"[^>]*>[\s\S]*?<\/div>/gi, '');
-  if (!HAS_RAW_LATEX_RE.test(cleaned) && !cleaned.includes('\u20D7')) return cleaned;
-  const tagRe = /<\/?[a-zA-Z][a-zA-Z0-9-]*(?:\s+(?:[^"'<>]|"[^"]*"|'[^']*')*)?\s*\/?>/g;
-  return cleaned
-    .split(/(<svg\b[\s\S]*?<\/svg>)/gi)
-    .map((part) => {
-      const allowHtml = !/^<svg\b/i.test(part);
-      let res = '';
-      let last = 0;
-      let subSupDepth = 0;
-      tagRe.lastIndex = 0;
-      let m: RegExpExecArray | null;
-      while ((m = tagRe.exec(part)) !== null) {
-        if (m.index > last) {
-          const slice = part.slice(last, m.index);
-          res +=
-            subSupDepth > 0
-              ? slice.replace(/\\%/g, '%').replace(/\u20D7/g, '')
-              : sanitizeMathText(slice, allowHtml);
-        }
-        const tag = m[0];
-        if (/^<(?:sub|sup)\b/i.test(tag)) subSupDepth++;
-        else if (/^<\/(?:sub|sup)>/i.test(tag)) subSupDepth = Math.max(0, subSupDepth - 1);
-        res += tag;
-        last = tagRe.lastIndex;
-      }
-      if (last < part.length) {
-        const tail = part.slice(last);
-        res +=
-          subSupDepth > 0
-            ? tail.replace(/\\%/g, '%').replace(/\u20D7/g, '')
-            : sanitizeMathText(tail, allowHtml);
-      }
-      return res;
-    })
-    .join('');
-}
-
-function esc(value: unknown): string {
-  const clean = sanitizeMathText(String(value ?? ''), false);
-  return clean
-    .replace(/&/g, '&amp;')
-    .replace(/</g, '&lt;')
-    .replace(/>/g, '&gt;')
-    .replace(/"/g, '&quot;')
-    .replace(/'/g, '&#39;');
-}
-
-function escMath(value: unknown): string {
-  const escaped = String(value ?? '')
-    .replace(/&/g, '&amp;')
-    .replace(/</g, '&lt;')
-    .replace(/>/g, '&gt;')
-    .replace(/"/g, '&quot;')
-    .replace(/'/g, '&#39;');
-  return sanitizeMathText(escaped, true);
-}
-
-/**
- * Validates dynamic URLs before rendering into href/src attributes,
- * rejecting javascript:, data:, vbscript:, and malformed schemes.
- */
-function sanitizeHttpUrl(raw: unknown, fallback = 'https://biharboardonline.bihar.gov.in/'): string {
-  const txt = String(raw ?? '').trim();
-  if (!txt) return fallback;
-  try {
-    const parsed = new URL(txt, window.location.origin);
-    if (parsed.protocol === 'https:' || parsed.protocol === 'http:') {
-      return parsed.href;
-    }
-    return fallback;
-  } catch {
-    return fallback;
-  }
-}
-
-function safeStorageGet(key: string): string | null {
-  try {
-    return window.localStorage.getItem(key);
-  } catch {
-    return null;
-  }
-}
-
-function safeStorageSet(key: string, value: string): void {
-  try {
-    window.localStorage.setItem(key, value);
-  } catch {
-    // Ignore storage quota or private browsing errors
-  }
-}
-
-function safeJsonParse<T>(raw: string | null | undefined, fallback: T): T {
-  if (!raw || typeof raw !== 'string') return fallback;
-  try {
-    const parsed = JSON.parse(raw) as T;
-    return parsed == null ? fallback : parsed;
-  } catch {
-    return fallback;
-  }
-}
-
 function isHundredMarkSubject(subjectId: string): boolean {
   return ['mathematics', 'hindi', 'english', 'urdu'].includes(subjectId);
-}
-
-interface BoardBlueprint {
-  is100: boolean;
-  totalMarks: number;
-  durationMin: number;
-  mcqTotal: number;
-  mcqCap: number;
-  shortTotal: number;
-  shortCap: number;
-  longTotal: number;
-  longCap: number;
 }
 
 function getBoardBlueprint(subjectId: string): BoardBlueprint {
@@ -5138,13 +4252,6 @@ function stopQrSprintTimer(): void {
     window.clearInterval(state.qrSprintHandle);
     state.qrSprintHandle = null;
   }
-}
-
-interface SubTopicRouteMeta {
-  subTopicId?: string;
-  subTopicCode?: string;
-  subTopicLabel?: string;
-  unitLabel?: string;
 }
 
 function resolveQuestionSubTopic(

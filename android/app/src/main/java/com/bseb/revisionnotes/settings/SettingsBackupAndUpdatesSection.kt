@@ -1,0 +1,505 @@
+package com.bseb.revisionnotes
+
+import android.content.ContentValues
+import android.content.Intent
+import android.content.res.ColorStateList
+import android.graphics.Color
+import android.os.Build
+import android.os.Environment
+import android.provider.MediaStore
+import android.provider.Settings
+import android.text.InputType
+import android.util.Log
+import android.view.View
+import android.widget.EditText
+import android.widget.Toast
+import androidx.annotation.RequiresApi
+import androidx.core.content.ContextCompat
+import androidx.core.view.WindowInsetsControllerCompat
+import androidx.lifecycle.lifecycleScope
+import com.google.android.material.button.MaterialButton
+import com.google.android.material.dialog.MaterialAlertDialogBuilder
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
+import java.io.File
+import java.io.OutputStreamWriter
+
+internal fun SettingsActivity.setupBackupStorageCard() {
+    val hostActivity = this
+    binding.cardBackupStorage.btnExportBackup.setOnClickListener {
+        runUiSafely("Export progress backup") {
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
+                exportBackupToDownloads()
+            } else {
+                backupExportLauncher.launch("BSEB_Notes_Backup.json")
+            }
+        }
+    }
+    binding.cardBackupStorage.btnRestoreBackup.setOnClickListener {
+        runUiSafely("Restore progress backup") {
+            backupRestoreLauncher.launch(arrayOf("application/json", "text/json", "text/plain"))
+        }
+    }
+    binding.cardBackupStorage.btnClearPdfCache.setOnClickListener {
+        runUiSafely("Clear temporary PDF cache") {
+            lifecycleScope.launch {
+                try {
+                    val deletedBytes = withContext(Dispatchers.IO) { clearTemporaryPdfCache() }
+                    updateStorageUsage()
+                    Toast.makeText(
+                        hostActivity,
+                        "Temporary PDF cache cleared (${formatStorageSize(deletedBytes)}). Test scores were kept.",
+                        Toast.LENGTH_LONG
+                    ).show()
+                } catch (ex: Exception) {
+                    Log.e("SettingsActivity", "Could not clear temporary PDF cache", ex)
+                    Toast.makeText(hostActivity, "PDF cache could not be cleared.", Toast.LENGTH_LONG).show()
+                }
+            }
+        }
+    }
+    binding.cardBackupStorage.btnResetAnalytics.setOnClickListener {
+        runUiSafely("Reset analytics") {
+            MaterialAlertDialogBuilder(this)
+                .setTitle("Reset Analytics & Cache?")
+                .setMessage("This will clear your test history, streak, chapter mastery stats, and temporary cache. Your offline notes & model papers stay intact.")
+                .setNegativeButton("Cancel", null)
+                .setPositiveButton("Reset") { _, _ ->
+                    lifecycleScope.launch {
+                        try {
+                            AppPreferences.resetTestAnalytics(hostActivity)
+                            withContext(Dispatchers.IO) { clearOfflineCaches() }
+                            updateStorageUsage()
+                            if (!isFinishing && !isDestroyed) {
+                                Toast.makeText(hostActivity, "Test analytics & cache cleared.", Toast.LENGTH_SHORT).show()
+                            }
+                        } catch (ex: kotlinx.coroutines.CancellationException) {
+                            throw ex
+                        } catch (ex: Exception) {
+                            Log.e("SettingsActivity", "Could not reset analytics and cache", ex)
+                            runUiSafely("Reset analytics") {
+                                Toast.makeText(hostActivity, "Reset could not be completed.", Toast.LENGTH_LONG).show()
+                            }
+                        }
+                    }
+                }
+                .show()
+        }
+    }
+    updateStorageUsage()
+}
+
+@RequiresApi(Build.VERSION_CODES.Q)
+
+internal fun SettingsActivity.exportBackupToDownloads() {
+    val hostActivity = this
+    lifecycleScope.launch {
+        try {
+            withContext(Dispatchers.IO) {
+                val json = AppPreferences.createBackupJson(hostActivity)
+                val values = ContentValues().apply {
+                    put(MediaStore.Downloads.DISPLAY_NAME, "BSEB_Notes_Backup.json")
+                    put(MediaStore.Downloads.MIME_TYPE, "application/json")
+                    put(MediaStore.Downloads.RELATIVE_PATH, Environment.DIRECTORY_DOWNLOADS)
+                    put(MediaStore.Downloads.IS_PENDING, 1)
+                }
+                val uri = contentResolver.insert(MediaStore.Downloads.EXTERNAL_CONTENT_URI, values)
+                    ?: throw IllegalStateException("Could not create the backup in Downloads.")
+                try {
+                    contentResolver.openOutputStream(uri)?.use { output ->
+                        OutputStreamWriter(output, Charsets.UTF_8).use { it.write(json) }
+                    } ?: throw IllegalStateException("Could not write the backup file.")
+                    val published = contentResolver.update(
+                        uri,
+                        ContentValues().apply { put(MediaStore.Downloads.IS_PENDING, 0) },
+                        null,
+                        null
+                    )
+                    if (published != 1) throw IllegalStateException("Could not publish the backup file.")
+                } catch (ex: Exception) {
+                    contentResolver.delete(uri, null, null)
+                    throw ex
+                }
+            }
+            Toast.makeText(hostActivity, "Backup saved to Downloads/BSEB_Notes_Backup.json.", Toast.LENGTH_LONG).show()
+        } catch (ex: Exception) {
+            Log.e("SettingsActivity", "Could not export backup to Downloads", ex)
+            Toast.makeText(hostActivity, "Backup export failed.", Toast.LENGTH_LONG).show()
+        }
+    }
+}
+
+
+internal fun SettingsActivity.exportBackupToUri(uri: android.net.Uri) {
+    val hostActivity = this
+    lifecycleScope.launch {
+        try {
+            val json = withContext(Dispatchers.IO) { AppPreferences.createBackupJson(hostActivity) }
+            withContext(Dispatchers.IO) {
+                contentResolver.openOutputStream(uri)?.use { output ->
+                    OutputStreamWriter(output, Charsets.UTF_8).use { it.write(json) }
+                } ?: throw IllegalStateException("Could not open the selected backup destination.")
+            }
+            Toast.makeText(hostActivity, "Progress and bookmarks backup exported.", Toast.LENGTH_LONG).show()
+        } catch (ex: Exception) {
+            Log.e("SettingsActivity", "Could not export backup", ex)
+            Toast.makeText(hostActivity, "Backup export failed.", Toast.LENGTH_LONG).show()
+        }
+    }
+}
+
+
+internal fun SettingsActivity.refreshPreferenceControls() {
+    syncScaleToggleUi()
+    syncFloatingAiSwitchUi()
+    binding.cardReadingPrefs.switchKeepScreenAwake.isChecked = AppPreferences.isKeepScreenAwakeEnabled(this)
+    binding.cardReadingPrefs.switchHapticFeedback.isChecked = AppPreferences.isHapticFeedbackEnabled(this)
+}
+
+
+internal fun SettingsActivity.clearTemporaryPdfCache(): Long {
+    val pdfCache = File(cacheDir, "pdf")
+    if (!pdfCache.exists()) return 0L
+    val size = directorySize(pdfCache)
+    if (!pdfCache.deleteRecursively()) throw IllegalStateException("Could not delete the PDF cache.")
+    return size
+}
+
+
+internal fun SettingsActivity.updateStorageUsage() {
+    lifecycleScope.launch {
+        val usage = withContext(Dispatchers.IO) {
+            val cacheBytes = directorySize(cacheDir)
+            val customPhotos = File(filesDir, "custom_photos")
+            cacheBytes to directorySize(customPhotos)
+        }
+        if (!isFinishing && !isDestroyed) {
+            binding.cardBackupStorage.tvStorageUsage.text =
+                "App cache: ${formatStorageSize(usage.first)} · Custom photos: ${formatStorageSize(usage.second)}"
+        }
+    }
+}
+
+
+internal fun SettingsActivity.directorySize(file: File): Long {
+    if (!file.exists() || !file.canRead()) return 0L
+    if (file.isFile) return file.length()
+    return file.listFiles()?.sumOf(::directorySize) ?: 0L
+}
+
+
+internal fun SettingsActivity.formatStorageSize(bytes: Long): String {
+    if (bytes < 1024) return "$bytes B"
+    val kb = bytes / 1024.0
+    if (kb < 1024) return String.format(java.util.Locale.US, "%.1f KB", kb)
+    return String.format(java.util.Locale.US, "%.1f MB", kb / 1024.0)
+}
+
+
+internal fun SettingsActivity.clearOfflineCaches() {
+    cacheDir.listFiles()?.forEach { file ->
+        if (!file.deleteRecursively()) {
+            Log.w("SettingsActivity", "Could not delete temporary cache ${file.name}")
+        }
+    }
+    try {
+        val downloadsDir = getExternalFilesDir(Environment.DIRECTORY_DOWNLOADS) ?: return
+        File(downloadsDir, "updates").listFiles()?.forEach { file ->
+            if (!file.delete()) Log.w("SettingsActivity", "Could not delete cached update ${file.name}")
+        }
+    } catch (ex: Exception) {
+        Log.w("SettingsActivity", "Could not clear downloaded update cache", ex)
+    }
+}
+
+
+internal fun SettingsActivity.formatOtaLastSynced(): String {
+    val ms = AppPreferences.getOtaLastSyncedMs(this)
+    if (ms <= 0L) return "Last OTA Sync: Never (Bundled Offline Assets)"
+    val fmt = java.text.SimpleDateFormat("dd MMM yyyy, hh:mm a", java.util.Locale.getDefault())
+    return "Last OTA Sync: ${fmt.format(java.util.Date(ms))}"
+}
+
+
+internal fun SettingsActivity.setupGitHubUpdaterCard() {
+    val installedVersion = getInstalledAppVersion()
+    binding.cardUpdates.tvInstalledVersion.text =
+        "App APK: v${installedVersion.name.removePrefix("v").removePrefix("V")} (Build ${installedVersion.code})"
+    binding.cardUpdates.tvOtaBundleVersion.text =
+        "Notes & UI Bundle: ${OtaBundleManager.getInstalledBundleVersion(this)}"
+    binding.cardUpdates.tvOtaLastSynced.text = formatOtaLastSynced()
+    binding.cardUpdates.tvUpdateStatusBadge.text =
+        if (AppPreferences.getOtaLastSyncedMs(this) > 0L) "OTA SYNCED" else "OFFLINE READY"
+
+    // Hidden 7-tap debug/crash trigger intentionally removed; user crash reports route to Admin Vault.
+    binding.cardBackupStorage.btnViewCrashLog.visibility = View.GONE
+    binding.cardUpdates.layoutVersionSummary.isClickable = false
+    binding.cardUpdates.layoutVersionSummary.setOnClickListener(null)
+
+    binding.cardUpdates.btnCheckOtaUpdates.setOnClickListener {
+        runUiSafely("Check OTA updates") { runManualOtaCheck() }
+    }
+
+    binding.cardUpdates.btnShareAppApk.setOnClickListener {
+        runUiSafely("Share App APK") { shareInstalledApk() }
+    }
+
+    binding.cardUpdates.btnCheckUpdates.setOnClickListener {
+        runUiSafely("Check for updates") { runManualUpdateCheck() }
+    }
+
+    binding.cardUpdates.btnDownloadInstallApk.setOnClickListener {
+        runUiSafely("Download update") {
+            val rel = latestRelease ?: return@runUiSafely
+            downloadAndInstallRelease(rel)
+        }
+    }
+}
+
+
+internal fun SettingsActivity.shareInstalledApk() {
+    val hostActivity = this
+    binding.cardUpdates.btnShareAppApk.isEnabled = false
+    val prevText = binding.cardUpdates.btnShareAppApk.text
+    binding.cardUpdates.btnShareAppApk.text = "Preparing APK..."
+    lifecycleScope.launch {
+        try {
+            val apkFile = ApkShareHelper.prepareInstalledApk(hostActivity)
+            if (!isFinishing && !isDestroyed) {
+                ApkShareHelper.launchApkShareChooser(hostActivity, apkFile)
+            }
+        } catch (ex: kotlinx.coroutines.CancellationException) {
+            throw ex
+        } catch (ex: Exception) {
+            Log.e("SettingsActivity", "Could not share installed APK", ex)
+            if (!isFinishing && !isDestroyed) {
+                Toast.makeText(
+                    hostActivity,
+                    "Could not prepare APK for sharing: ${ex.localizedMessage ?: "Unknown error"}",
+                    Toast.LENGTH_LONG
+                ).show()
+            }
+        } finally {
+            if (!isFinishing && !isDestroyed) {
+                binding.cardUpdates.btnShareAppApk.isEnabled = true
+                binding.cardUpdates.btnShareAppApk.text = prevText
+            }
+        }
+    }
+}
+
+
+internal fun SettingsActivity.runManualOtaCheck() {
+    val hostActivity = this
+    binding.cardUpdates.btnCheckOtaUpdates.isEnabled = false
+    binding.cardUpdates.btnCheckOtaUpdates.text = "Syncing..."
+    binding.cardUpdates.tvUpdateStatusBadge.text = "SYNCING"
+    binding.cardUpdates.progressOtaSync.visibility = View.VISIBLE
+    binding.cardUpdates.progressOtaSync.isIndeterminate = true
+    binding.cardUpdates.progressOtaSync.progress = 0
+    binding.cardUpdates.tvOtaStatus.visibility = View.VISIBLE
+    binding.cardUpdates.tvOtaStatus.text = "Checking silent OTA manifest on GitHub..."
+
+    lifecycleScope.launch {
+        try {
+            val result = withContext(Dispatchers.IO) {
+                OtaBundleManager.checkAndSyncOtaBundle(hostActivity) { done, total, currentFile ->
+                    runOnUiThread {
+                        if (!isFinishing && !isDestroyed) {
+                            if (total > 1) {
+                                binding.cardUpdates.progressOtaSync.isIndeterminate = false
+                                binding.cardUpdates.progressOtaSync.max = total
+                                binding.cardUpdates.progressOtaSync.progress = done.coerceIn(0, total)
+                                val pct = ((done * 100) / total).coerceIn(0, 100)
+                                binding.cardUpdates.tvOtaStatus.text = "$currentFile ($done/$total · $pct%)"
+                            } else {
+                                binding.cardUpdates.progressOtaSync.isIndeterminate = true
+                                binding.cardUpdates.tvOtaStatus.text = currentFile
+                            }
+                        }
+                    }
+                }
+            }
+            if (!isFinishing && !isDestroyed) {
+                binding.cardUpdates.progressOtaSync.isIndeterminate = false
+                binding.cardUpdates.progressOtaSync.max = 100
+                binding.cardUpdates.progressOtaSync.progress = if (result.status == OtaSyncResult.Status.FAILED) 0 else 100
+                if (result.status == OtaSyncResult.Status.FAILED) {
+                    binding.cardUpdates.progressOtaSync.visibility = View.GONE
+                    binding.cardUpdates.tvUpdateStatusBadge.text = "ERROR"
+                } else {
+                    binding.cardUpdates.tvUpdateStatusBadge.text =
+                        if (result.status == OtaSyncResult.Status.UPDATED) "UPDATED" else "UP TO DATE"
+                }
+                binding.cardUpdates.tvOtaBundleVersion.text =
+                    "Notes & UI Bundle: ${OtaBundleManager.getInstalledBundleVersion(hostActivity)}"
+                binding.cardUpdates.tvOtaLastSynced.text = formatOtaLastSynced()
+                binding.cardUpdates.tvOtaStatus.text = result.message
+                if (result.status == OtaSyncResult.Status.UPDATED) {
+                    Toast.makeText(hostActivity, result.message, Toast.LENGTH_LONG).show()
+                }
+            }
+        } catch (ex: kotlinx.coroutines.CancellationException) {
+            throw ex
+        } catch (ex: Exception) {
+            Log.e("SettingsActivity", "OTA check failed", ex)
+            if (!isFinishing && !isDestroyed) {
+                binding.cardUpdates.progressOtaSync.visibility = View.GONE
+                binding.cardUpdates.tvUpdateStatusBadge.text = "ERROR"
+                binding.cardUpdates.tvOtaStatus.text = "OTA sync failed. Please try again."
+            }
+        } finally {
+            if (!isFinishing && !isDestroyed) {
+                val isEn = AppPreferences.getStudyMedium(hostActivity) == StudyMedium.ENGLISH
+                binding.cardUpdates.btnCheckOtaUpdates.isEnabled = true
+                binding.cardUpdates.btnCheckOtaUpdates.text = if (isEn) "⚡ OTA Sync" else "⚡ OTA अपडेट"
+            }
+        }
+    }
+}
+
+
+internal fun SettingsActivity.runManualUpdateCheck() {
+    val hostActivity = this
+    binding.cardUpdates.btnCheckUpdates.isEnabled = false
+    binding.cardUpdates.btnCheckUpdates.text = "Checking..."
+    binding.cardUpdates.tvUpdateStatus.visibility = View.VISIBLE
+    binding.cardUpdates.tvUpdateStatus.text = "Contacting github.com/tanveer97082/Bihar-board-notes-pro..."
+    binding.cardUpdates.layoutReleaseDetails.visibility = View.GONE
+
+    lifecycleScope.launch {
+        try {
+            when (val result = GitHubUpdater.checkLatestRelease(hostActivity)) {
+                is UpdateCheckResult.UpdateAvailable -> {
+                    val rel = result.release
+                    latestRelease = rel
+                    AppPreferences.setLastKnownRemoteTag(hostActivity, rel.tagName)
+                    binding.cardUpdates.tvUpdateStatusBadge.text = "NEW APK"
+
+                    binding.cardUpdates.tvUpdateStatus.text = "New version available on GitHub Releases!"
+                    binding.cardUpdates.tvReleaseTitle.text =
+                        "${rel.releaseName} (${rel.tagName})${if (rel.publishedAt.isNotEmpty()) " · ${rel.publishedAt}" else ""}"
+                    binding.cardUpdates.tvReleaseSize.text =
+                        "APK Asset: ${rel.apkName} (${GitHubUpdater.formatBytes(rel.apkSizeBytes)})"
+                    binding.cardUpdates.tvReleaseNotes.text = rel.releaseNotes
+                    binding.cardUpdates.progressDownload.visibility = View.GONE
+                    binding.cardUpdates.tvDownloadProgress.visibility = View.GONE
+                    binding.cardUpdates.btnDownloadInstallApk.isEnabled = true
+                    binding.cardUpdates.btnDownloadInstallApk.text = getString(R.string.btn_download_install_apk)
+                    binding.cardUpdates.layoutReleaseDetails.visibility = View.VISIBLE
+                }
+
+                is UpdateCheckResult.UpToDate -> {
+                    latestRelease = null
+                    AppPreferences.setLastKnownRemoteTag(hostActivity, result.latestTag)
+                    binding.cardUpdates.tvUpdateStatusBadge.text = "LATEST"
+                    binding.cardUpdates.tvUpdateStatus.text =
+                        "You are up to date! Installed v${result.currentVersion} matches latest release (${result.latestTag})."
+                }
+
+                is UpdateCheckResult.NoApkInRelease -> {
+                    latestRelease = null
+                    binding.cardUpdates.tvUpdateStatus.text =
+                        "Latest release (${result.latestTag}) does not contain an .apk asset yet."
+                }
+
+                is UpdateCheckResult.Error -> {
+                    latestRelease = null
+                    binding.cardUpdates.tvUpdateStatus.text = "Update check failed: ${result.message}"
+                }
+            }
+        } catch (ex: kotlinx.coroutines.CancellationException) {
+            throw ex
+        } catch (ex: Exception) {
+            Log.e("SettingsActivity", "Update check failed unexpectedly", ex)
+            latestRelease = null
+            if (!isFinishing && !isDestroyed) {
+                binding.cardUpdates.tvUpdateStatus.text = "Update check failed. Please try again."
+            }
+        } finally {
+            if (!isFinishing && !isDestroyed) {
+                val isEn = AppPreferences.getStudyMedium(hostActivity) == StudyMedium.ENGLISH
+                binding.cardUpdates.btnCheckUpdates.isEnabled = true
+                binding.cardUpdates.btnCheckUpdates.text = if (isEn) "📦 APK Update" else "📦 APK अपडेट"
+            }
+        }
+    }
+}
+
+
+internal fun SettingsActivity.downloadAndInstallRelease(release: GitHubReleaseInfo) {
+    val hostActivity = this
+    binding.cardUpdates.btnDownloadInstallApk.isEnabled = false
+    binding.cardUpdates.btnCheckUpdates.isEnabled = false
+    binding.cardUpdates.btnDownloadInstallApk.text = "Downloading APK..."
+    binding.cardUpdates.progressDownload.visibility = View.VISIBLE
+    binding.cardUpdates.progressDownload.progress = 0
+    binding.cardUpdates.tvDownloadProgress.visibility = View.VISIBLE
+    binding.cardUpdates.tvDownloadProgress.text = "Starting download..."
+
+    lifecycleScope.launch {
+        try {
+            val downloadResult = GitHubUpdater.downloadApk(
+                context = hostActivity,
+                release = release
+            ) { pct, downloaded, total ->
+                runOnUiThread {
+                    if (!isFinishing && !isDestroyed) {
+                        binding.cardUpdates.progressDownload.progress = pct
+                        val totalLabel = if (total > 0L) GitHubUpdater.formatBytes(total) else "..."
+                        binding.cardUpdates.tvDownloadProgress.text =
+                            "Downloading ${GitHubUpdater.formatBytes(downloaded)} / $totalLabel ($pct%)"
+                    }
+                }
+            }
+
+            downloadResult.onSuccess { apkFile ->
+                AppPreferences.setReadyApkInfo(hostActivity, apkFile.absolutePath, release.tagName)
+                binding.cardUpdates.progressDownload.progress = 100
+                binding.cardUpdates.tvDownloadProgress.text = "Download complete. Ready to install!"
+                pendingInstallApkFile = apkFile
+
+                when (val installRes = GitHubUpdater.installApk(hostActivity, apkFile)) {
+                    ApkInstallResult.InstallerLaunched -> {
+                        binding.cardUpdates.btnDownloadInstallApk.text = "Install Triggered"
+                    }
+                    is ApkInstallResult.NeedsUnknownSourcesPermission -> {
+                        Toast.makeText(
+                            hostActivity,
+                            "Grant 'Install unknown apps' permission to install the update.",
+                            Toast.LENGTH_LONG
+                        ).show()
+                        unknownSourcesLauncher.launch(installRes.settingsIntent)
+                    }
+                    is ApkInstallResult.Error -> {
+                        binding.cardUpdates.tvDownloadProgress.text = "Install error: ${installRes.message}"
+                        Toast.makeText(hostActivity, installRes.message, Toast.LENGTH_LONG).show()
+                    }
+                }
+            }.onFailure { err ->
+                binding.cardUpdates.tvDownloadProgress.text = "Download failed: ${err.localizedMessage}"
+                Toast.makeText(
+                    hostActivity,
+                    "APK download failed: ${err.localizedMessage}",
+                    Toast.LENGTH_LONG
+                ).show()
+            }
+        } catch (ex: kotlinx.coroutines.CancellationException) {
+            throw ex
+        } catch (ex: Exception) {
+            Log.e("SettingsActivity", "APK download or install failed unexpectedly", ex)
+            if (!isFinishing && !isDestroyed) {
+                binding.cardUpdates.tvDownloadProgress.text = "Update failed. Please try again."
+                Toast.makeText(hostActivity, "Update failed. Please try again.", Toast.LENGTH_LONG).show()
+            }
+        } finally {
+            if (!isFinishing && !isDestroyed) {
+                binding.cardUpdates.btnDownloadInstallApk.isEnabled = true
+                binding.cardUpdates.btnCheckUpdates.isEnabled = true
+                binding.cardUpdates.btnDownloadInstallApk.text = getString(R.string.btn_download_install_apk)
+            }
+        }
+    }
+}
+
