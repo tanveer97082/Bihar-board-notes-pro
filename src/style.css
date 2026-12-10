@@ -9687,7 +9687,8 @@ html[data-theme="high-contrast"] .screen-crop-handle::after {
 }
 
 .topbar-target-btn,
-.topbar-streak-btn {
+.topbar-streak-btn,
+.topbar-leaderboard-btn {
   display: inline-flex;
   align-items: center;
   gap: 5px;
@@ -9712,18 +9713,26 @@ html[data-theme="high-contrast"] .screen-crop-handle::after {
 }
 
 .topbar-target-btn:hover,
-.topbar-streak-btn:hover {
+.topbar-streak-btn:hover,
+.topbar-leaderboard-btn:hover {
   background: rgba(255, 255, 255, 0.24);
   transform: translateY(-1px);
 }
 
 .topbar-target-btn:active,
-.topbar-streak-btn:active {
+.topbar-streak-btn:active,
+.topbar-leaderboard-btn:active {
   transform: scale(0.97);
 }
 
+.topbar-leaderboard-btn {
+  border-color: rgba(250, 204, 21, 0.58);
+  background: linear-gradient(135deg, rgba(250, 204, 21, 0.26), rgba(245, 158, 11, 0.16));
+}
+
 html[data-theme="high-contrast"] .topbar-target-btn,
-html[data-theme="high-contrast"] .topbar-streak-btn {
+html[data-theme="high-contrast"] .topbar-streak-btn,
+html[data-theme="high-contrast"] .topbar-leaderboard-btn {
   border-color: #FACC15;
   color: #FACC15;
   background: #141404;
@@ -10153,6 +10162,7 @@ html[data-theme="high-contrast"] .topbar-streak-btn {
   .notes-tools-drawer,
   .topbar-target-btn,
   .topbar-streak-btn,
+  .topbar-leaderboard-btn,
   .bio-fc-progress-fill,
   .focus-bar-fill {
     transition: none !important;

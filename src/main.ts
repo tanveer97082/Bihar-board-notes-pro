@@ -17821,6 +17821,9 @@ function renderApp(): void {
           <button type="button" class="topbar-streak-btn" id="btnTopBarStreak" aria-label="${ui('Study Streak & Daily Goal Breakdown', 'अध्ययन स्ट्रीक और दैनिक लक्ष्य विवरण')}" title="${ui('Tap for Streak & Daily Goal Breakdown', 'स्ट्रीक व दैनिक लक्ष्य देखने के लिए टैप करें')}">
             <span>🔥</span><span>${streakCountHeader}d</span>
           </button>
+          <button type="button" class="topbar-leaderboard-btn" id="btnTopBarLeaderboard" aria-label="${ui('All-Bihar Leaderboard', 'अखिल बिहार लीडरबोर्ड')}" title="${ui('Bihar Topper Leaderboard', 'बिहार टॉपर लीडरबोर्ड')}">
+            <span>🏆</span>
+          </button>
         </div>
       </header>
       `
@@ -23675,6 +23678,9 @@ function bindEvents(): void {
     openLeaderboardModal('all', '');
   });
   document.getElementById('btnCbtOpenLeaderboard')?.addEventListener('click', () => {
+    openLeaderboardModal(state.activeLiveEventId ? 'mega' : 'all', state.activeLiveEventId || '');
+  });
+  document.getElementById('btnTopBarLeaderboard')?.addEventListener('click', () => {
     openLeaderboardModal(state.activeLiveEventId ? 'mega' : 'all', state.activeLiveEventId || '');
   });
   document.getElementById('btnCloseLeaderboardModal')?.addEventListener('click', () => {
