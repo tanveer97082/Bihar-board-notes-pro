@@ -2261,7 +2261,7 @@ class MainActivity : AppCompatActivity() {
                                     if (testsWebViewReady) {
                                         dispatchTestLaunchJs(payload)
                                     } else {
-                                        pendingTestLaunchJson = payload
+                                        pendingTestLaunchPayload = payload
                                     }
                                 }
                             }

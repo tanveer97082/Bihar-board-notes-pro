@@ -17061,6 +17061,7 @@ html[data-theme="dark"] .cbt-nav-mark {
 }
 
 .exam-precheck-backdrop {
+  z-index: 99999;
   padding: 14px 0;
   background: rgba(9, 13, 24, 0.62);
   backdrop-filter: blur(10px);

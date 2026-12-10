@@ -17080,12 +17080,7 @@ async function launchCommunityTestEvent(opts: {
       opts.isLiveMega ? hashStr(opts.eventId || opts.title) : undefined,
     );
     state.activeLiveEventId = opts.isLiveMega ? opts.eventId || opts.title : '';
-    state.activeTest = session;
-    state.cbtChoiceNotice = '';
-    state.activeSection = 'A';
-    state.tab = 'tests';
-    startCbtTimer();
-    renderApp();
+    requestLaunchExamSession(session);
   } catch {
     triggerCompletionPop(ui('Could not load this live test. Try again.', 'यह लाइव टेस्ट लोड नहीं हो सका।'));
   }
@@ -23248,7 +23243,7 @@ function bindEvents(): void {
         chapterId: q.chapterId,
         chapterTitle: q.chapterTitle,
       }));
-    launchSession({
+    requestLaunchExamSession({
       id: `saved-quiz-${Date.now()}`,
       subjectId: firstSubId,
       subjectHindi: firstSub?.nameHindi || firstSubId,
@@ -23293,7 +23288,7 @@ function bindEvents(): void {
       const item = getPracticeSetsCatalog().find((x) => x.id === btn.dataset.startCatalog);
       if (!item) return;
       const session = await buildSessionFromCatalogItem(item);
-      launchSession(session);
+      requestLaunchExamSession(session);
     });
   });
   document.querySelectorAll<HTMLButtonElement>('[data-print-catalog]').forEach((btn) => {
