@@ -3065,6 +3065,9 @@
   let portalAdminSearch = '';
   let portalAdminVault = null;
   let portalAdminQSub = 'biology';
+  let portalAdminQUnit = 'all';
+  let portalAdminQCh = '1';
+  let portalAdminQTopic = 'all';
   let portalAdminQSearch = '';
   let portalAdminEditQ = null;
 
@@ -3203,7 +3206,7 @@
           try { localStorage.setItem('bseb_notes_studio_analytics_v1', JSON.stringify(analytics)); } catch (_e) {}
         }
       }
-      if (MODE === 'dashboard') renderDashboard();
+      if (MODE === 'dashboard' && !portalOnboardingOpen && !portalAdminModalOpen && !portalAuthModalOpen) renderDashboard();
     } catch (_e) {}
   };
 
@@ -3362,7 +3365,7 @@
     try {
       portalCommunityState = JSON.parse(String(payloadJson || '{}')) || portalCommunityState;
       maybeTriggerPortalLivePopup(_cbId === 'section_live');
-      if (MODE === 'dashboard' && !portalAuthModalOpen) renderDashboard();
+      if (MODE === 'dashboard' && !portalAuthModalOpen && !portalOnboardingOpen && !portalAdminModalOpen && !portalLivePopupOpen) renderDashboard();
     } catch (_e) {}
   };
   window.onNativeLeaderboardResult = function (_cbId, payloadJson) {
@@ -3370,7 +3373,7 @@
       portalLeaderboardData = JSON.parse(String(payloadJson || '{}')) || portalLeaderboardData;
       portalLeaderboardLoading = false;
       if (portalLeaderboardOpen) {
-        if (MODE === 'dashboard' && !portalAuthModalOpen) renderDashboard();
+        if (MODE === 'dashboard' && !portalAuthModalOpen && !portalOnboardingOpen && !portalAdminModalOpen) renderDashboard();
         else if (activeTest && activeTest.submitted) renderLiveCbt();
       }
     } catch (_e) {
@@ -3606,6 +3609,49 @@
     </section>`;
   }
 
+  function getAdminQuestionsList(subId, unitId, chId, topicFilter) {
+    const summary = loadSubjectsIndex().find(function (s) { return s.id === subId; }) || {};
+    const units = Array.isArray(summary.units) ? summary.units : [];
+    const chSums = Array.isArray(summary.chapterSummaries) ? summary.chapterSummaries : [];
+    const unitChIds = unitId && unitId !== 'all'
+      ? ((units.find(function (u) { return u.id === unitId; }) || {}).chapterIds || [])
+      : chSums.map(function (c) { return Number(c.id); });
+    const targetChIds = chId && chId !== 'all'
+      ? [Number(chId)]
+      : unitChIds.slice(0, 6);
+    const full = getSubjectFull(subId, targetChIds) || { chapters: [] };
+    const chapters = Array.isArray(full.chapters) ? full.chapters : [];
+    const topicsMap = {};
+    const out = [];
+    const subPrefix = subId.slice(0, 3).toUpperCase();
+    chapters.forEach(function (ch) {
+      const chNum = Number(ch.id || 1);
+      const unitObj = units.find(function (u) { return (u.chapterIds || []).indexOf(chNum) >= 0; });
+      const uLabel = unitObj ? (unitObj.roman || unitObj.id) : (ch.unitLabel || ch.unitId || '');
+      (Array.isArray(ch.ncertTopics) ? ch.ncertTopics : []).forEach(function (tp) {
+        if (tp && (tp.id || tp.code)) {
+          topicsMap[tp.id || tp.code] = (tp.code ? tp.code + ' ' : '') + (tp.titleHindi || tp.titleEnglish || tp.title || tp.id);
+        }
+      });
+      (Array.isArray(ch.mcqs) ? ch.mcqs : []).forEach(function (m, idx) {
+        const tKey = m.topicCode || m.topicId || '';
+        if (tKey && !topicsMap[tKey]) topicsMap[tKey] = tKey;
+        const qid = m.id || (subPrefix + '-CH' + String(chNum).padStart(2, '0') + '-Q' + String(idx + 1).padStart(2, '0'));
+        out.push(Object.assign({}, m, {
+          id: qid,
+          chapterId: chNum,
+          _unitLabel: uLabel,
+          _topicKey: tKey,
+          _topicLabel: topicsMap[tKey] || tKey || 'General'
+        }));
+      });
+    });
+    const finalItems = topicFilter && topicFilter !== 'all'
+      ? out.filter(function (m) { return m._topicKey === topicFilter || m.topicId === topicFilter || m.topicCode === topicFilter; })
+      : out;
+    return { summary: summary, units: units, chSums: chSums, unitChIds: unitChIds, topicsMap: topicsMap, items: finalItems };
+  }
+
   function renderPortalAdminModalHtml() {
     if (!portalAdminModalOpen || !portalGoogleAuth || !portalGoogleAuth.isAdmin) return '';
     const users = portalAdminData.users || [];
@@ -3659,13 +3705,18 @@
       `;
     } else if (portalAdminTab === 'questions') {
       const inputSm = 'width:100%;padding:7px 9px;border-radius:8px;border:1px solid var(--border);background:var(--bg);color:var(--ink);font:inherit;font-size:12px;';
-      const bank = loadPracticeExtraBank(portalAdminQSub) || { mcqs: [] };
-      const allMcqs = Array.isArray(bank.mcqs) ? bank.mcqs : [];
+      const qData = getAdminQuestionsList(portalAdminQSub, portalAdminQUnit, portalAdminQCh, portalAdminQTopic);
+      const visibleChs = qData.chSums.filter(function (c) {
+        return portalAdminQUnit === 'all' || qData.unitChIds.indexOf(Number(c.id)) >= 0;
+      });
+      const topicKeys = Object.keys(qData.topicsMap || {});
+      const allMcqs = qData.items || [];
       const qq = (portalAdminQSearch || '').trim().toLowerCase();
       const filteredQs = qq
         ? allMcqs.filter(function (m) {
             return String(m.id || '').toLowerCase().includes(qq) ||
-              String(m.question || m.q || '').toLowerCase().includes(qq);
+              String(m.question || m.q || '').toLowerCase().includes(qq) ||
+              String(m._topicLabel || '').toLowerCase().includes(qq);
           })
         : allMcqs;
       const shownQs = filteredQs.slice(0, 40);
@@ -3676,7 +3727,7 @@
             <button type="button" class="btn btn-sm" id="btnAdminCancelQEdit">✕</button>
           </div>
           <div style="display:flex;gap:6px;margin-bottom:6px;">
-            <input type="text" id="adminQEditId" value="${esc(portalAdminEditQ.id || '')}" placeholder="Question ID (e.g. BIO-PB-0001)" style="${inputSm}flex:2;" ${portalAdminEditQ.isCustom ? '' : 'readonly'} />
+            <input type="text" id="adminQEditId" value="${esc(portalAdminEditQ.id || '')}" placeholder="Question ID (e.g. ch1-m1)" style="${inputSm}flex:2;" ${portalAdminEditQ.isCustom ? '' : 'readonly'} />
             <input type="number" id="adminQEditCh" value="${esc(String(portalAdminEditQ.chapterId || 1))}" min="1" placeholder="Ch" style="${inputSm}width:60px;" />
           </div>
           <textarea id="adminQEditText" rows="2" placeholder="${t('Question text...', 'प्रश्न लिखें...')}" style="${inputSm}margin-bottom:6px;resize:vertical;">${esc(portalAdminEditQ.question || '')}</textarea>
@@ -3697,26 +3748,50 @@
         </div>
       ` : '';
       tabBody = `
-        <div style="display:flex;gap:6px;margin-bottom:8px;">
+        <div style="display:flex;gap:6px;margin-bottom:6px;">
           <select id="adminQSubSelect" style="${inputSm}flex:1;">
             ${['biology', 'physics', 'chemistry', 'mathematics', 'hindi', 'english', 'urdu'].map(function (sid) {
               return `<option value="${sid}" ${portalAdminQSub === sid ? 'selected' : ''}>${sid.toUpperCase()}</option>`;
             }).join('')}
           </select>
-          <button type="button" class="btn btn-primary btn-sm" id="btnAdminAddNewQ">➕ ${t('New Q', 'नया प्रश्न')}</button>
+          <select id="adminQUnitSelect" style="${inputSm}flex:1;">
+            <option value="all">${t('All Units', 'सभी इकाइयाँ')}</option>
+            ${qData.units.map(function (u) {
+              return `<option value="${esc(u.id)}" ${portalAdminQUnit === u.id ? 'selected' : ''}>${esc((u.roman || u.id) + ' · ' + (u.titleEnglish || u.titleHindi || '').slice(0, 18))}</option>`;
+            }).join('')}
+          </select>
         </div>
-        <input type="text" id="adminQSearchInput" value="${esc(portalAdminQSearch || '')}" placeholder="${t('Search by Question ID or text...', 'Question ID या टेक्स्ट से खोजें...')}" style="${inputSm}margin-bottom:8px;" />
+        <div style="display:flex;gap:6px;margin-bottom:6px;">
+          <select id="adminQChSelect" style="${inputSm}flex:1;">
+            <option value="all">${t('All Chapters', 'सभी अध्याय')}</option>
+            ${visibleChs.map(function (c) {
+              return `<option value="${esc(String(c.id))}" ${String(portalAdminQCh) === String(c.id) ? 'selected' : ''}>Ch ${esc(String(c.id))}: ${esc((c.titleEnglish || c.titleHindi || '').slice(0, 22))}</option>`;
+            }).join('')}
+          </select>
+          <select id="adminQTopicSelect" style="${inputSm}flex:1;">
+            <option value="all">${t('All Topics', 'सभी टॉपिक')}</option>
+            ${topicKeys.map(function (tk) {
+              return `<option value="${esc(tk)}" ${portalAdminQTopic === tk ? 'selected' : ''}>${esc(String(qData.topicsMap[tk] || tk).slice(0, 26))}</option>`;
+            }).join('')}
+          </select>
+        </div>
+        <div style="display:flex;gap:6px;margin-bottom:8px;">
+          <input type="text" id="adminQSearchInput" value="${esc(portalAdminQSearch || '')}" placeholder="${t('Search Question ID or text...', 'Question ID या टेक्स्ट खोजें...')}" style="${inputSm}flex:1;" />
+          <button type="button" class="btn btn-primary btn-sm" id="btnAdminAddNewQ">➕ ${t('New Q', 'नया')}</button>
+        </div>
         ${editForm}
-        <div style="font-size:11px;color:var(--muted);margin-bottom:6px;">${filteredQs.length} ${t('questions in', 'प्रश्न')} ${esc(portalAdminQSub.toUpperCase())} (${t('showing', 'दिख रहे हैं')} ${shownQs.length})</div>
-        <div style="max-height:240px;overflow-y:auto;display:flex;flex-direction:column;gap:6px;">
-          ${shownQs.map(function (m, i) {
-            const qid = m.id || (portalAdminQSub.slice(0, 3).toUpperCase() + '-PB-' + String(i + 1).padStart(4, '0'));
+        <div style="font-size:11px;color:var(--muted);margin-bottom:6px;">${filteredQs.length} ${t('questions', 'प्रश्न')} (${t('showing', 'दिख रहे हैं')} ${shownQs.length})</div>
+        <div style="max-height:220px;overflow-y:auto;display:flex;flex-direction:column;gap:6px;">
+          ${shownQs.map(function (m) {
+            const qid = m.id;
             const qTxt = m.question || m.q || '';
             return `<div style="padding:8px 10px;border-radius:10px;border:1px solid var(--border);background:var(--bg);display:flex;align-items:flex-start;justify-content:space-between;gap:8px;">
               <div style="min-width:0;flex:1;">
-                <div style="display:flex;gap:6px;align-items:center;margin-bottom:2px;">
-                  <span style="padding:1px 6px;border-radius:6px;background:rgba(37,99,235,0.12);color:#2563EB;font-size:10px;font-weight:900;">${esc(qid)}</span>
-                  ${m.chapterId ? `<span style="font-size:10px;color:var(--muted);">Ch ${esc(String(m.chapterId))}</span>` : ''}
+                <div style="display:flex;gap:5px;align-items:center;flex-wrap:wrap;margin-bottom:3px;">
+                  <span style="padding:1px 6px;border-radius:6px;background:rgba(37,99,235,0.14);color:#3B82F6;font-size:10px;font-weight:900;">ID: ${esc(qid)}</span>
+                  ${m._unitLabel ? `<span style="font-size:10px;color:var(--muted);">${esc(m._unitLabel)}</span>` : ''}
+                  <span style="font-size:10px;color:var(--muted);">Ch ${esc(String(m.chapterId))}</span>
+                  ${m._topicLabel ? `<span style="font-size:10px;color:var(--brand);font-weight:700;">${esc(String(m._topicLabel).slice(0, 28))}</span>` : ''}
                   ${m._overridden ? `<span style="font-size:10px;color:#16a34a;font-weight:800;">✓ Edited</span>` : ''}
                 </div>
                 <div style="font-size:11.5px;color:var(--ink);font-weight:600;line-height:1.35;">${esc(qTxt.slice(0, 120))}${qTxt.length > 120 ? '…' : ''}</div>
@@ -4153,6 +4228,30 @@
     const adminQSubSelect = document.getElementById('adminQSubSelect');
     if (adminQSubSelect) adminQSubSelect.onchange = function () {
       portalAdminQSub = String(adminQSubSelect.value || 'biology');
+      portalAdminQUnit = 'all';
+      portalAdminQCh = '1';
+      portalAdminQTopic = 'all';
+      portalAdminEditQ = null;
+      if (MODE === 'dashboard') renderDashboard();
+    };
+    const adminQUnitSelect = document.getElementById('adminQUnitSelect');
+    if (adminQUnitSelect) adminQUnitSelect.onchange = function () {
+      portalAdminQUnit = String(adminQUnitSelect.value || 'all');
+      portalAdminQCh = 'all';
+      portalAdminQTopic = 'all';
+      portalAdminEditQ = null;
+      if (MODE === 'dashboard') renderDashboard();
+    };
+    const adminQChSelect = document.getElementById('adminQChSelect');
+    if (adminQChSelect) adminQChSelect.onchange = function () {
+      portalAdminQCh = String(adminQChSelect.value || 'all');
+      portalAdminQTopic = 'all';
+      portalAdminEditQ = null;
+      if (MODE === 'dashboard') renderDashboard();
+    };
+    const adminQTopicSelect = document.getElementById('adminQTopicSelect');
+    if (adminQTopicSelect) adminQTopicSelect.onchange = function () {
+      portalAdminQTopic = String(adminQTopicSelect.value || 'all');
       portalAdminEditQ = null;
       if (MODE === 'dashboard') renderDashboard();
     };
@@ -4163,8 +4262,9 @@
     };
     const btnAdminAddNewQ = document.getElementById('btnAdminAddNewQ');
     if (btnAdminAddNewQ) btnAdminAddNewQ.onclick = function () {
-      const newId = portalAdminQSub.slice(0, 3).toUpperCase() + '-CUSTOM-' + String(Date.now()).slice(-4);
-      portalAdminEditQ = { id: newId, chapterId: 1, question: '', options: ['', '', '', ''], correctIndex: 0, explanation: '', isCustom: true };
+      const chNum = portalAdminQCh !== 'all' ? Number(portalAdminQCh) : 1;
+      const newId = portalAdminQSub.slice(0, 3).toUpperCase() + '-CH' + String(chNum).padStart(2, '0') + '-C' + String(Date.now()).slice(-4);
+      portalAdminEditQ = { id: newId, chapterId: chNum, question: '', options: ['', '', '', ''], correctIndex: 0, explanation: '', isCustom: true };
       if (MODE === 'dashboard') renderDashboard();
     };
     const btnAdminCancelQEdit = document.getElementById('btnAdminCancelQEdit');
@@ -4175,11 +4275,8 @@
     document.querySelectorAll('[data-admin-edit-qid]').forEach(function (btn) {
       btn.onclick = function () {
         const qid = btn.getAttribute('data-admin-edit-qid');
-        const bank = loadPracticeExtraBank(portalAdminQSub) || { mcqs: [] };
-        const found = (bank.mcqs || []).find(function (m, idx) {
-          const mid = m.id || (portalAdminQSub.slice(0, 3).toUpperCase() + '-PB-' + String(idx + 1).padStart(4, '0'));
-          return mid === qid;
-        });
+        const qData = getAdminQuestionsList(portalAdminQSub, portalAdminQUnit, portalAdminQCh, portalAdminQTopic);
+        const found = (qData.items || []).find(function (m) { return m.id === qid; });
         if (found) {
           portalAdminEditQ = {
             id: qid,
@@ -8079,6 +8176,43 @@
             if (!Array.isArray(chapter[key])) chapter[key] = [];
           });
           chapter.mcqs = chapter.mcqs.filter(item => item && typeof item === 'object').map(sanitizeMcq);
+          try {
+            const subOv = (getAdminQuestionOverridesMap()[subjectId]) || {};
+            const chNum = Number(chapter.id);
+            const seenChIds = new Set();
+            chapter.mcqs = chapter.mcqs.map((m, idx) => {
+              const qid = m.id || (subjectId.slice(0, 3).toUpperCase() + '-CH' + String(chNum).padStart(2, '0') + '-Q' + String(idx + 1).padStart(2, '0'));
+              seenChIds.add(qid);
+              const ov = subOv[qid];
+              if (!ov) return m.id ? m : Object.assign({}, m, { id: qid });
+              let ovOpts = m.options;
+              try { if (ov.optionsJson) ovOpts = JSON.parse(ov.optionsJson); } catch (_e) {}
+              return Object.assign({}, m, {
+                id: qid,
+                question: ov.question || m.question,
+                options: Array.isArray(ovOpts) && ovOpts.length ? ovOpts : m.options,
+                correctIndex: ov.correctIndex != null ? Number(ov.correctIndex) : m.correctIndex,
+                explanation: ov.explanation != null ? ov.explanation : m.explanation,
+                _overridden: true
+              });
+            });
+            Object.keys(subOv).forEach(qid => {
+              const ov = subOv[qid];
+              if (!ov || !ov.question || seenChIds.has(qid) || Number(ov.chapterId || 1) !== chNum) return;
+              let ovOpts = [];
+              try { if (ov.optionsJson) ovOpts = JSON.parse(ov.optionsJson); } catch (_e) {}
+              chapter.mcqs.unshift(sanitizeMcq({
+                id: qid,
+                chapterId: chNum,
+                question: ov.question,
+                options: Array.isArray(ovOpts) ? ovOpts : [],
+                correctIndex: Number(ov.correctIndex || 0),
+                explanation: ov.explanation || '',
+                isCustom: true,
+                _overridden: true
+              }));
+            });
+          } catch (_e) {}
           chapter.shortQuestions = chapter.shortQuestions.filter(item => item && typeof item === 'object').map(sanitizeSubjective);
           chapter.longQuestions = chapter.longQuestions.filter(item => item && typeof item === 'object').map(sanitizeSubjective);
           const key = subjectId + ':' + Number(chapter.id);

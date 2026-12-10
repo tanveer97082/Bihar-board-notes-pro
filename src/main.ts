@@ -11012,59 +11012,13 @@ function renderSettingsModalHtml(): string {
           </div>
         </div>
 
-        <!-- 2. Active Subjects & Study Medium -->
+        <!-- 2. 2M / 5M Answer Evaluator -->
         <div class="settings-card">
           <div class="settings-card-head">
-            <h3>${ui('Active Subjects & Study Medium', 'सक्रिय विषय एवं अध्ययन माध्यम')}</h3>
+            <h3>${ui('2M / 5M Answer Evaluator', '2M / 5M उत्तर मूल्यांकन')}</h3>
           </div>
 
-          <button type="button" class="settings-dd-trigger" data-toggle-settings-dd="medium">
-            <span class="settings-dd-left">
-              <span><strong>${ui('Medium:', 'माध्यम:')}</strong> ${esc(mediumLabel)}</span>
-            </span>
-            <span class="settings-dd-caret">${state.settingsDropdownOpen === 'medium' ? '▴' : '▾'}</span>
-          </button>
-          ${
-            state.settingsDropdownOpen === 'medium'
-              ? `<div class="settings-dd-panel">
-                  <button type="button" class="dd-choice-row ${s.studyMedium === 'hi' ? 'active' : ''}" data-def-medium="hi">
-                    <span>हिंदी माध्यम (Hindi Medium)</span>
-                    <span>${s.studyMedium === 'hi' ? '✓' : ''}</span>
-                  </button>
-                  <button type="button" class="dd-choice-row ${s.studyMedium === 'en' ? 'active' : ''}" data-def-medium="en">
-                    <span>English Medium</span>
-                    <span>${s.studyMedium === 'en' ? '✓' : ''}</span>
-                  </button>
-                </div>`
-              : ''
-          }
-
-          <button type="button" class="settings-dd-trigger" style="margin-top:6px;" data-toggle-settings-dd="subjects">
-            <span class="settings-dd-left">
-              <span><strong>${ui('Subjects:', 'विषय:')}</strong> ${esc(subjectsSummary)}</span>
-            </span>
-            <span class="settings-dd-caret">${state.settingsDropdownOpen === 'subjects' ? '▴' : '▾'}</span>
-          </button>
-          ${
-            state.settingsDropdownOpen === 'subjects'
-              ? `<div class="settings-dd-panel">
-                  ${state.subjectsIndex
-                    .map((sub) => {
-                      const checked = s.enabledSubjects.includes(sub.id);
-                      const lbl = sub.id === 'urdu' ? (s.studyMedium === 'en' ? 'Urdu' : 'उर्दू') : `${sub.nameHindi} (${sub.nameEnglish})`;
-                      return `
-                        <label class="dd-check-row">
-                          <input type="checkbox" class="settings-sub-check" value="${esc(sub.id)}" ${checked ? 'checked' : ''} />
-                          <span>${esc(lbl)}</span>
-                        </label>
-                      `;
-                    })
-                    .join('')}
-                </div>`
-              : ''
-          }
-
-          <button type="button" class="settings-dd-trigger" style="margin-top:6px;" data-toggle-settings-dd="evaluator">
+          <button type="button" class="settings-dd-trigger" data-toggle-settings-dd="evaluator">
             <span class="settings-dd-left">
               <span><strong>${ui('2M/5M Evaluator:', '2M/5M मूल्यांकन:')}</strong> ${esc(
                 s.subjectiveEvaluator === 'small_ai'
@@ -18393,6 +18347,22 @@ async function handleGoogleMasterSignOut(): Promise<void> {
   state.fb.mentorModalOpen = false;
   state.fb.inspectorOpen = false;
   state.fb.inspectorData = null;
+  state.settings.studentName = 'Student';
+  saveSettings(state.settings);
+  state.completedChapters = {};
+  state.bookmarks = [];
+  state.savedQuestions = [];
+  state.analytics = defaultAnalytics();
+  try {
+    localStorage.removeItem(COMPLETED_CHAPTERS_KEY);
+    localStorage.removeItem(ANALYTICS_KEY);
+    localStorage.removeItem(BOOKMARKS_KEY);
+    localStorage.removeItem(SAVED_QUESTIONS_KEY);
+    localStorage.removeItem(QUICK_REV_KEY);
+    localStorage.removeItem(DAILY_TARGET_PLAN_KEY);
+  } catch {
+    // ignore storage errors
+  }
   state.fb.vaultSyncToast = ui('Signed out cleanly.', 'सुरक्षित रूप से साइन आउट किया गया।');
   renderApp();
 }

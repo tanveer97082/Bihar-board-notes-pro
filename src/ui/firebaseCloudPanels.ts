@@ -267,11 +267,6 @@ export function renderRoadToTopperCardHtml(ctx: FirebaseUiContext): string {
           </div>
         </div>
         <div class="fb-topper-road-btns">
-          ${
-            !p
-              ? `<button type="button" class="btn btn-primary btn-sm" id="btnDashGoogleSignIn" ${ctx.authBusy ? 'disabled' : ''}>☁️ ${escHtml(t(ctx.isEn, 'Sign in with Google', 'Google लॉगिन'))}</button>`
-              : ''
-          }
           <button type="button" class="btn btn-sm fb-gold-btn" id="btnDashOpenTopperLounge">🏅 ${escHtml(t(ctx.isEn, 'Topper Lounge', 'टॉपर लाउंज'))}</button>
           ${
             isMentor || effRole === 'admin'
