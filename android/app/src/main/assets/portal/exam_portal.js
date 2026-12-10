@@ -3362,7 +3362,7 @@
     try {
       portalCommunityState = JSON.parse(String(payloadJson || '{}')) || portalCommunityState;
       maybeTriggerPortalLivePopup(_cbId === 'section_live');
-      if (MODE === 'dashboard') renderDashboard();
+      if (MODE === 'dashboard' && !portalAuthModalOpen) renderDashboard();
     } catch (_e) {}
   };
   window.onNativeLeaderboardResult = function (_cbId, payloadJson) {
@@ -3370,7 +3370,7 @@
       portalLeaderboardData = JSON.parse(String(payloadJson || '{}')) || portalLeaderboardData;
       portalLeaderboardLoading = false;
       if (portalLeaderboardOpen) {
-        if (MODE === 'dashboard') renderDashboard();
+        if (MODE === 'dashboard' && !portalAuthModalOpen) renderDashboard();
         else if (activeTest && activeTest.submitted) renderLiveCbt();
       }
     } catch (_e) {
