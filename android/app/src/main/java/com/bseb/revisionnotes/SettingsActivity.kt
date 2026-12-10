@@ -1803,18 +1803,19 @@ class SettingsActivity : AppCompatActivity() {
             text = "Save Supabase Config"
             isAllCaps = false
             setOnClickListener {
-                val u = etSupUrl.text?.toString()?.trim().orEmpty()
+                val u = SupabaseSyncManager.normalizeSupabaseBaseUrl(etSupUrl.text?.toString().orEmpty())
                 val k = etSupKey.text?.toString()?.trim().orEmpty()
                 if (u.isNotBlank() && !SupabaseSyncManager.isValidSupabaseHttpsUrl(u)) {
                     Toast.makeText(this@SettingsActivity, "URL must start with https://", Toast.LENGTH_SHORT).show()
                     return@setOnClickListener
                 }
+                etSupUrl.setText(u)
                 AppPreferences.setSupabaseUrlOverride(this@SettingsActivity, u)
                 AppPreferences.setSupabaseAnonKeyOverride(this@SettingsActivity, k)
                 statusLabel.text = if (SupabaseSyncManager.isConfigured(this@SettingsActivity)) {
-                    "🟢 Supabase Connected"
+                    "🟢 Supabase Connected (${SupabaseSyncManager.resolveSupabaseUrl(this@SettingsActivity)})"
                 } else {
-                    "🟡 Local Offline Mode"
+                    "🟡 Local Offline Mode (Configure Supabase URL & Anon Key below for all-Bihar sync)"
                 }
                 Toast.makeText(this@SettingsActivity, "Supabase config saved.", Toast.LENGTH_SHORT).show()
             }

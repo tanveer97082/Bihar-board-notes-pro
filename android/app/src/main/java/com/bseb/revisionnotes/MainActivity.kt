@@ -8,6 +8,7 @@ import android.app.NotificationChannel
 import android.app.NotificationManager
 import android.app.PendingIntent
 import android.content.BroadcastReceiver
+import android.content.ContentValues
 import android.content.Context
 import android.content.Intent
 import android.content.IntentFilter
@@ -29,6 +30,7 @@ import android.net.Uri
 import android.os.Build
 import android.os.Bundle
 import android.os.Environment
+import android.provider.MediaStore
 import android.provider.Settings
 import android.speech.RecognitionListener
 import android.speech.RecognizerIntent
@@ -520,6 +522,9 @@ class MainActivity : AppCompatActivity() {
 
         runUiSafely("Refresh app UI") {
             reconcileActiveEbookDownloads()
+            if (notesMode == NotesMode.EBOOKS && activeEbookSubjectId != null) {
+                renderEbooksChaptersSubpage()
+            }
             ExamCountdownWidgetProvider.updateAllWidgets(this)
             applyLiveThemeToUi()
             applyMediumLocalizationToChrome()
@@ -2872,7 +2877,7 @@ class MainActivity : AppCompatActivity() {
     private fun loadTopicTaxonomyJson(): JSONObject? {
         cachedTopicTaxonomyJson?.let { return it }
         return runCatching {
-            val raw = assets.open("notes_data/topic_taxonomy.json").bufferedReader(Charsets.UTF_8).use { it.readText() }
+            val raw = OtaBundleManager.readTextFromOtaOrAssets(this, "notes_data/topic_taxonomy.json")
             JSONObject(raw).also { cachedTopicTaxonomyJson = it }
         }.getOrNull()
     }
@@ -5027,6 +5032,18 @@ class MainActivity : AppCompatActivity() {
                 }
             } catch (ex: Exception) {
                 Log.e("WebAppBridge", "Unable to provide practice question bank for $subjectId", ex)
+                "{}"
+            }
+        }
+
+        @JavascriptInterface
+        fun getTopicTaxonomyJson(): String {
+            return try {
+                runBlocking(Dispatchers.IO) {
+                    loadTopicTaxonomyJson()?.toString() ?: "{}"
+                }
+            } catch (ex: Exception) {
+                Log.e("WebAppBridge", "Unable to provide topic taxonomy", ex)
                 "{}"
             }
         }
@@ -7913,12 +7930,24 @@ class MainActivity : AppCompatActivity() {
         finishedIds.forEach { activeEbookDownloadIds.remove(it) }
     }
 
+    private fun isValidPdfFile(file: File): Boolean {
+        if (!file.isFile || file.length() <= 1024L) return false
+        return runCatching {
+            file.inputStream().use { input ->
+                val head = ByteArray(16)
+                val n = input.read(head)
+                if (n < 5) return@runCatching false
+                String(head, 0, n, Charsets.US_ASCII).trimStart().startsWith("%PDF-")
+            }
+        }.getOrDefault(false)
+    }
+
     private fun isOfficialEbookDownloaded(ebookId: String): Boolean {
         return runCatching {
-            val pub = resolvePublicEbookFile(ebookId)
-            if (pub.isFile && pub.length() > 1024L) return true
             val priv = resolveOfficialEbookFile(ebookId)
-            priv.isFile && priv.length() > 1024L
+            if (isValidPdfFile(priv)) return true
+            val pub = resolvePublicEbookFile(ebookId)
+            isValidPdfFile(pub)
         }.getOrDefault(false)
     }
 
@@ -7943,62 +7972,69 @@ class MainActivity : AppCompatActivity() {
         }.getOrDefault(false)
     }
 
+    private fun exportVerifiedEbookToPublicDownloads(ebookId: String, privFile: File) {
+        if (!privFile.isFile) return
+        val safeId = sanitizeEbookSlug(ebookId)
+        val displayName = "$safeId.pdf"
+        runCatching {
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
+                val values = ContentValues().apply {
+                    put(MediaStore.Downloads.DISPLAY_NAME, displayName)
+                    put(MediaStore.Downloads.MIME_TYPE, "application/pdf")
+                    put(
+                        MediaStore.Downloads.RELATIVE_PATH,
+                        Environment.DIRECTORY_DOWNLOADS + File.separator + "BSEB_Topper_Studio/NCERT"
+                    )
+                    put(MediaStore.Downloads.IS_PENDING, 1)
+                }
+                val uri = contentResolver.insert(MediaStore.Downloads.EXTERNAL_CONTENT_URI, values) ?: return
+                try {
+                    contentResolver.openOutputStream(uri)?.use { out ->
+                        privFile.inputStream().use { input -> input.copyTo(out, bufferSize = 32768) }
+                        out.flush()
+                    }
+                    val done = ContentValues().apply { put(MediaStore.Downloads.IS_PENDING, 0) }
+                    contentResolver.update(uri, done, null, null)
+                } catch (ex: Exception) {
+                    contentResolver.delete(uri, null, null)
+                    throw ex
+                }
+            } else {
+                val pubFile = resolvePublicEbookFile(ebookId)
+                pubFile.parentFile?.mkdirs()
+                privFile.copyTo(pubFile, overwrite = true)
+            }
+        }
+    }
+
     private fun enqueueOfficialEbookDownload(ebookId: String, rawUrl: String, title: String) {
         if (!isOfficialEbookUrlAllowed(rawUrl)) {
             Toast.makeText(this, "Only official NCERT/BSEB HTTPS PDFs are permitted.", Toast.LENGTH_SHORT).show()
             return
         }
-        val safeId = ebookId.replace(Regex("[^A-Za-z0-9._-]"), "_").ifBlank { "ebook" }
-        downloadingEbookIds.add(ebookId)
-        val dm = getSystemService(Context.DOWNLOAD_SERVICE) as? DownloadManager
-        val enqueuedWithDm = if (dm != null) {
-            runCatching {
-                val targetPublic = resolvePublicEbookFile(ebookId)
-                targetPublic.parentFile?.mkdirs()
-                if (targetPublic.exists()) targetPublic.delete()
-                val req = DownloadManager.Request(Uri.parse(rawUrl)).apply {
-                    setTitle(title.ifBlank { safeId })
-                    setDescription("BSEB Topper Studio · Official NCERT / BSEB PDF")
-                    setMimeType("application/pdf")
-                    setNotificationVisibility(DownloadManager.Request.VISIBILITY_VISIBLE_NOTIFY_COMPLETED)
-                    setAllowedOverMetered(true)
-                    setAllowedOverRoaming(true)
-                    setDestinationInExternalPublicDir(
-                        Environment.DIRECTORY_DOWNLOADS,
-                        "BSEB_Topper_Studio/NCERT/$safeId.pdf"
-                    )
-                }
-                val dlId = dm.enqueue(req)
-                activeEbookDownloadIds[dlId] = ebookId to title
-                Toast.makeText(this, "⬇️ Downloading ${title.ifBlank { ebookId }}...", Toast.LENGTH_SHORT).show()
-                true
-            }.getOrElse { ex ->
-                Log.w("MainActivity", "DownloadManager enqueue failed, using direct fallback", ex)
-                false
-            }
-        } else false
+        if (!downloadingEbookIds.add(ebookId)) return
+        Toast.makeText(this, "⬇️ Downloading ${title.ifBlank { ebookId }}...", Toast.LENGTH_SHORT).show()
 
-        if (!enqueuedWithDm) {
-            lifecycleScope.launch(Dispatchers.IO) {
-                try {
-                    val file = resolveOfficialEbookFile(ebookId)
-                    downloadVerifiedOfficialPdf(rawUrl, file)
+        lifecycleScope.launch(Dispatchers.IO) {
+            try {
+                val file = resolveOfficialEbookFile(ebookId)
+                downloadVerifiedOfficialPdf(rawUrl, file)
+                exportVerifiedEbookToPublicDownloads(ebookId, file)
+                withContext(Dispatchers.Main) {
                     downloadingEbookIds.remove(ebookId)
-                    withContext(Dispatchers.Main) {
-                        if (isFinishing || isDestroyed) return@withContext
-                        broadcastJsEvent("if (window.onOfficialEbookStatus) window.onOfficialEbookStatus(${JSONObject.quote(ebookId)}, \"downloaded\", ${JSONObject.quote(file.absolutePath)});")
-                        if (notesMode == NotesMode.EBOOKS && activeEbookSubjectId != null) renderEbooksChaptersSubpage()
-                        Toast.makeText(this@MainActivity, "✓ Ready: ${title.ifBlank { ebookId }}", Toast.LENGTH_SHORT).show()
-                    }
-                } catch (ex: Exception) {
+                    if (isFinishing || isDestroyed) return@withContext
+                    broadcastJsEvent("if (window.onOfficialEbookStatus) window.onOfficialEbookStatus(${JSONObject.quote(ebookId)}, \"downloaded\", ${JSONObject.quote(file.absolutePath)});")
+                    if (notesMode == NotesMode.EBOOKS && activeEbookSubjectId != null) renderEbooksChaptersSubpage()
+                    Toast.makeText(this@MainActivity, "✓ Ready: ${title.ifBlank { ebookId }}", Toast.LENGTH_SHORT).show()
+                }
+            } catch (ex: Exception) {
+                val errMsg = ex.localizedMessage ?: "Download failed"
+                withContext(Dispatchers.Main) {
                     downloadingEbookIds.remove(ebookId)
-                    val errMsg = ex.localizedMessage ?: "Download failed"
-                    withContext(Dispatchers.Main) {
-                        if (isFinishing || isDestroyed) return@withContext
-                        broadcastJsEvent("if (window.onOfficialEbookStatus) window.onOfficialEbookStatus(${JSONObject.quote(ebookId)}, \"error\", ${JSONObject.quote(errMsg)});")
-                        if (notesMode == NotesMode.EBOOKS && activeEbookSubjectId != null) renderEbooksChaptersSubpage()
-                        Toast.makeText(this@MainActivity, "E-Book download failed: $errMsg", Toast.LENGTH_LONG).show()
-                    }
+                    if (isFinishing || isDestroyed) return@withContext
+                    broadcastJsEvent("if (window.onOfficialEbookStatus) window.onOfficialEbookStatus(${JSONObject.quote(ebookId)}, \"error\", ${JSONObject.quote(errMsg)});")
+                    if (notesMode == NotesMode.EBOOKS && activeEbookSubjectId != null) renderEbooksChaptersSubpage()
+                    Toast.makeText(this@MainActivity, "E-Book download failed: $errMsg", Toast.LENGTH_LONG).show()
                 }
             }
         }
@@ -8006,11 +8042,11 @@ class MainActivity : AppCompatActivity() {
 
     private fun openOfficialEbookPdf(ebookId: String): Boolean {
         return try {
-            val pubFile = resolvePublicEbookFile(ebookId)
             val privFile = resolveOfficialEbookFile(ebookId)
+            val pubFile = resolvePublicEbookFile(ebookId)
             val file = when {
-                pubFile.isFile && pubFile.length() > 1024L -> pubFile
-                privFile.isFile && privFile.length() > 1024L -> privFile
+                isValidPdfFile(privFile) -> privFile
+                isValidPdfFile(pubFile) -> pubFile
                 else -> return false
             }
             runOnUiThread {
@@ -8095,16 +8131,29 @@ class MainActivity : AppCompatActivity() {
             val status = conn.responseCode
             if (status !in 200..299) throw IllegalStateException("HTTP $status")
             require(isOfficialEbookUrlAllowed(conn.url.toString())) { "Redirected to unapproved non-official host." }
+            val ctype = conn.contentType.orEmpty().lowercase(Locale.US)
+            if (ctype.contains("text/html")) {
+                throw IllegalStateException("Official PDF is currently unavailable on NCERT server for this chapter.")
+            }
             BufferedInputStream(conn.inputStream).use { input ->
                 FileOutputStream(tmpFile).use { output ->
                     val buf = ByteArray(16 * 1024)
                     var read: Int
                     var total = 0L
+                    var checkedHeader = false
                     while (input.read(buf).also { read = it } != -1) {
+                        if (!checkedHeader && read > 0) {
+                            checkedHeader = true
+                            val head = String(buf, 0, minOf(read, 32), Charsets.US_ASCII).trimStart()
+                            if (!head.startsWith("%PDF-")) {
+                                throw IllegalStateException("Server did not return a valid PDF document.")
+                            }
+                        }
                         total += read
                         require(total <= 80L * 1024L * 1024L) { "PDF exceeds 80 MB limit" }
                         output.write(buf, 0, read)
                     }
+                    require(total > 1024L) { "Downloaded PDF is empty or incomplete." }
                     output.flush()
                 }
             }

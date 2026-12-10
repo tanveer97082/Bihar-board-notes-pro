@@ -35,10 +35,14 @@ object SupabaseSyncManager {
         return isValidSupabaseHttpsUrl(url) && key.length >= 20
     }
 
+    fun normalizeSupabaseBaseUrl(rawUrl: String): String {
+        return rawUrl.trim().trimEnd('/').removeSuffix("/rest/v1").trimEnd('/')
+    }
+
     fun resolveSupabaseUrl(context: Context): String {
-        val buildUrl = BuildConfig.SUPABASE_URL.trim().trimEnd('/')
+        val buildUrl = normalizeSupabaseBaseUrl(BuildConfig.SUPABASE_URL)
         if (isValidSupabaseHttpsUrl(buildUrl)) return buildUrl
-        val override = AppPreferences.getSupabaseUrlOverride(context).trim().trimEnd('/')
+        val override = normalizeSupabaseBaseUrl(AppPreferences.getSupabaseUrlOverride(context))
         return if (isValidSupabaseHttpsUrl(override)) override else ""
     }
 
@@ -310,6 +314,7 @@ object SupabaseSyncManager {
         var source = "offline_cache"
 
         if (isConfigured(appCtx)) {
+            var anySuccess = false
             runCatching {
                 val evResp = supabaseRequest(
                     appCtx,
@@ -319,7 +324,12 @@ object SupabaseSyncManager {
                 val evArr = JSONArray(evResp)
                 liveEvent = evArr.optJSONObject(0) ?: JSONObject()
                 AppPreferences.saveCachedLiveEventJson(appCtx, liveEvent.toString())
+                anySuccess = true
+            }.onFailure {
+                Log.w(TAG, "Using cached active_live_event", it)
+            }
 
+            runCatching {
                 val modResp = supabaseRequest(
                     appCtx,
                     "GET",
@@ -327,7 +337,12 @@ object SupabaseSyncManager {
                 )
                 modularTests = JSONArray(modResp)
                 AppPreferences.saveCachedModularTestsJson(appCtx, modularTests.toString())
+                anySuccess = true
+            }.onFailure {
+                Log.w(TAG, "Using cached scheduled_modular_tests", it)
+            }
 
+            runCatching {
                 val bcResp = supabaseRequest(
                     appCtx,
                     "GET",
@@ -336,10 +351,12 @@ object SupabaseSyncManager {
                 val bcArr = JSONArray(bcResp)
                 broadcast = bcArr.optJSONObject(0) ?: JSONObject()
                 AppPreferences.saveCachedBroadcastNoticeJson(appCtx, broadcast.toString())
-                source = "supabase_live"
+                anySuccess = true
             }.onFailure {
-                Log.w(TAG, "Using cached community state", it)
+                Log.w(TAG, "Using cached broadcast_notices", it)
             }
+
+            if (anySuccess) source = "supabase_live"
         }
 
         JSONObject().apply {

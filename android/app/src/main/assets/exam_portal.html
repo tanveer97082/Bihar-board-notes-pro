@@ -2181,24 +2181,24 @@
     html[data-theme="amoled"] .math-formula,
     html[data-theme="amoled"] .formula-pill { background: rgba(20, 184, 166, 0.14); border-color: rgba(20, 184, 166, 0.35); color: #5EEAD4; }
     .countdown-card { background: var(--card); border: 1px solid var(--border); border-radius: 12px; padding: 12px; margin-bottom: 10px; }
-    .countdown-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap; margin-bottom: 6px; }
-    .countdown-title { font-size: 13.4px; font-weight: 800; color: var(--ink); }
-    .countdown-date-meta { font-size: 11px; font-weight: 700; color: var(--brand); }
-    .countdown-digits { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 7px; margin: 7px 0 9px; }
-    .countdown-unit { background: var(--bg); border: 1px solid var(--border); border-radius: 10px; padding: 8px 6px; text-align: center; }
-    .countdown-num { font-size: 20px; font-weight: 900; color: var(--brand); font-variant-numeric: tabular-nums; line-height: 1.1; }
+    .countdown-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap; margin-bottom: 8px; }
+    .countdown-title, .countdown-kicker { font-size: 13.4px; font-weight: 800; color: var(--ink); }
+    .countdown-date-meta, .countdown-sub { font-size: 11px; font-weight: 700; color: var(--brand); margin-top: 2px; }
+    .countdown-digits, .countdown-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 7px; margin: 7px 0 9px; }
+    .countdown-unit, .countdown-box { background: var(--bg); border: 1px solid var(--border); border-radius: 10px; padding: 8px 6px; text-align: center; }
+    .countdown-num, .countdown-val { font-size: 20px; font-weight: 900; color: var(--brand); font-variant-numeric: tabular-nums; line-height: 1.1; }
     .countdown-lbl { font-size: 9.8px; font-weight: 800; color: var(--muted); letter-spacing: 0.05em; text-transform: uppercase; margin-top: 2px; }
-    .countdown-sub-strip { display: flex; gap: 6px; overflow-x: auto; padding-bottom: 2px; scrollbar-width: none; }
-    .countdown-sub-strip::-webkit-scrollbar { display: none; }
-    .countdown-sub-btn { flex-shrink: 0; border: 1px solid var(--border); background: var(--bg); color: var(--ink); border-radius: 8px; padding: 6px 10px; font-size: 11.4px; font-weight: 700; cursor: pointer; white-space: nowrap; font-family: inherit; }
-    .countdown-sub-btn.active { background: var(--brand); border-color: var(--brand); color: #FFFFFF; }
+    .countdown-sub-strip, .countdown-pills { display: flex; gap: 6px; overflow-x: auto; padding-bottom: 2px; scrollbar-width: none; }
+    .countdown-sub-strip::-webkit-scrollbar, .countdown-pills::-webkit-scrollbar { display: none; }
+    .countdown-sub-btn, .countdown-pill { flex-shrink: 0; border: 1px solid var(--border); background: var(--bg); color: var(--ink); border-radius: 8px; padding: 6px 10px; font-size: 11.4px; font-weight: 700; cursor: pointer; white-space: nowrap; font-family: inherit; }
+    .countdown-sub-btn.active, .countdown-pill.active { background: var(--brand); border-color: var(--brand); color: var(--brand-ink, #FFFFFF); }
     .streak-card { background: var(--card); border: 1px solid var(--border); border-radius: 12px; padding: 11px 12px; margin-bottom: 10px; }
     .streak-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 7px; }
-    .streak-7-grid { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 5px; }
-    .streak-day-cell { border: 1px solid var(--border); background: var(--bg); border-radius: 9px; padding: 5px 2px; text-align: center; display: flex; flex-direction: column; align-items: center; gap: 2px; }
-    .streak-day-cell.active { background: var(--brand-soft); border-color: var(--brand); }
-    .streak-day-cell.today { box-shadow: 0 0 0 1.5px var(--brand); }
-    .streak-day-name { font-size: 9.8px; font-weight: 700; color: var(--muted); }
+    .streak-7-grid, .streak-days { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 5px; }
+    .streak-day-cell, .streak-day { border: 1px solid var(--border); background: var(--bg); border-radius: 9px; padding: 5px 2px; text-align: center; display: flex; flex-direction: column; align-items: center; gap: 2px; }
+    .streak-day-cell.active, .streak-day.active { background: var(--brand-soft); border-color: var(--brand); }
+    .streak-day-cell.today, .streak-day.today { box-shadow: 0 0 0 1.5px var(--brand); }
+    .streak-day-name, .streak-day-lbl { font-size: 9.8px; font-weight: 700; color: var(--muted); }
     .streak-day-dot { font-size: 12.5px; line-height: 1.2; }
     .streak-day-num { font-size: 9.8px; font-weight: 800; color: var(--ink); font-variant-numeric: tabular-nums; }
     .omr-drawer-backdrop { position: fixed; inset: 0; z-index: 950; background: rgba(15, 23, 42, 0.58); display: flex; align-items: flex-end; justify-content: center; padding: 10px; }
@@ -4436,6 +4436,16 @@
       const portalChapterTopicsCache = new Map();
       (function preloadPortalTaxonomy() {
         try {
+          if (window.AndroidBridge && typeof window.AndroidBridge.getTopicTaxonomyJson === 'function') {
+            const rawTax = window.AndroidBridge.getTopicTaxonomyJson();
+            if (rawTax) {
+              const parsed = JSON.parse(rawTax);
+              if (parsed && typeof parsed === 'object') {
+                portalTopicTaxonomy = parsed;
+                return;
+              }
+            }
+          }
           if (typeof fetch === 'function') {
             fetch('./notes_data/topic_taxonomy.json')
               .then(r => (r.ok ? r.json() : {}))
@@ -5956,7 +5966,7 @@
                   : `<div class="focus-log-list">
                       ${chHistory.map(entry => {
                         const dt = new Date(entry.endedAt);
-                        const when = isNaN(dt.getTime()) ? '' : dt.toLocaleString(uiLang === 'hi' ? 'hi-IN' : 'en-IN', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' });
+                        const when = isNaN(dt.getTime()) ? '' : dt.toLocaleString(studyMedium !== 'en' ? 'hi-IN' : 'en-IN', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' });
                         return `
                           <div class="focus-log-row">
                             <span>${entry.completed ? '✓' : '•'} <strong>${entry.minutes} ${t('min', 'मिनट')}</strong> <span style="color:var(--muted);">/ ${entry.targetMinutes}m · ${entry.completed ? t('Completed', 'पूर्ण') : t('Logged', 'दर्ज')}</span></span>
@@ -6762,6 +6772,7 @@
       let portalLeaderboardLoading = false;
       let portalLeaderboardData = { source: 'offline_cache', pendingQueueCount: 0, entries: [], myRank: -1, myEntry: null, myName: 'Student', myDistrict: 'Patna' };
       let portalActiveLiveEventId = '';
+      let portalLastSubmittedEventId = '';
 
       window.onNativeCommunityStateResult = function (_cbId, payloadJson) {
         try {
@@ -6780,6 +6791,9 @@
         } catch (_e) {
           portalLeaderboardLoading = false;
         }
+      };
+      window.onNativeLeaderboardSynced = function () {
+        if (portalLeaderboardOpen) requestPortalLeaderboard();
       };
 
       function requestPortalCommunitySync() {
@@ -6914,7 +6928,10 @@
         const openLb = document.getElementById('btnPortalOpenLeaderboard');
         if (openLb) openLb.onclick = function () { openPortalLeaderboard('all', ''); };
         const postLb = document.getElementById('btnPostSubmitOpenLeaderboard');
-        if (postLb) postLb.onclick = function () { openPortalLeaderboard(portalActiveLiveEventId ? 'mega' : 'all', portalActiveLiveEventId || ''); };
+        if (postLb) postLb.onclick = function () {
+          const evId = (activeTest && activeTest.eventId) || portalLastSubmittedEventId || portalActiveLiveEventId || '';
+          openPortalLeaderboard(evId ? 'mega' : 'all', evId);
+        };
         const closeLb = document.getElementById('btnClosePortalLb');
         if (closeLb) closeLb.onclick = function () { portalLeaderboardOpen = false; if (MODE === 'dashboard') renderDashboard(); else if (activeTest && activeTest.submitted) renderLiveCbt(); };
         const lbBg = document.getElementById('portalLbBackdrop');
@@ -6939,15 +6956,30 @@
           const ev = portalCommunityState.activeLiveEvent;
           if (!ev) return;
           portalActiveLiveEventId = ev.id || 'mega';
+          const sid = ev.subject_id || 'biology';
+          const pat = String(ev.pattern || '70m').toLowerCase();
+          const mcqCount = pat === 'chapter_sprint' ? 25 : (pat === '100m' ? 100 : 70);
           const payload = JSON.stringify({
-            subjectId: ev.subject_id || 'biology',
-            chapters: String(ev.chapters_csv || '').split(',').map(x => Number(x.trim())).filter(n => n > 0),
-            durationMinutes: Number(ev.duration_minutes || 60),
+            type: 'custom',
+            eventId: ev.id || 'mega',
+            modeTag: 'mega',
+            modeLabel: 'Live Mega Test',
+            subjectId: sid,
+            chapterIds: String(ev.chapters_csv || '').split(',').map(x => Number(x.trim())).filter(n => n > 0),
+            mcqCount: mcqCount,
+            shortCount: 0,
+            longCount: 0,
+            durationMin: Number(ev.duration_minutes || 60),
             title: ev.title || 'Live Mega Test',
-            pattern: ev.pattern || '70m'
+            pattern: pat,
+            officialPattern: pat === '70m' || pat === '100m',
+            difficulty: 'board',
+            practiceMode: 'timed'
           });
           if (window.AndroidBridge && window.AndroidBridge.launchTestFromDashboard) {
             window.AndroidBridge.launchTestFromDashboard(payload);
+          } else {
+            window.startConfiguredTest(payload);
           }
         };
         const liveRank = document.getElementById('btnPortalLiveMegaRank');
@@ -6962,14 +6994,26 @@
             if (!mod) return;
             portalActiveLiveEventId = '';
             const payload = JSON.stringify({
+              type: 'custom',
+              eventId: '',
+              modeTag: 'practice',
+              modeLabel: 'Modular Test',
               subjectId: mod.subject_id || 'biology',
-              chapters: String(mod.chapters_csv || '').split(',').map(x => Number(x.trim())).filter(n => n > 0),
-              durationMinutes: Number(mod.duration_minutes || 45),
+              chapterIds: String(mod.chapters_csv || '').split(',').map(x => Number(x.trim())).filter(n => n > 0),
+              mcqCount: Number(mod.question_count || 35),
+              shortCount: 0,
+              longCount: 0,
+              durationMin: Number(mod.duration_minutes || 45),
               title: mod.title || 'Modular Test',
-              questionCount: Number(mod.question_count || 35)
+              questionCount: Number(mod.question_count || 35),
+              officialPattern: false,
+              difficulty: 'board',
+              practiceMode: 'timed'
             });
             if (window.AndroidBridge && window.AndroidBridge.launchTestFromDashboard) {
               window.AndroidBridge.launchTestFromDashboard(payload);
+            } else {
+              window.startConfiguredTest(payload);
             }
           };
         });
@@ -10407,7 +10451,7 @@
               newlyLoaded.set(Number(chapter.id), chapter);
               subjectChapterCache.delete(key);
               subjectChapterCache.set(key, chapter);
-              if (subjectChapterCache.size > 5) subjectChapterCache.delete(subjectChapterCache.keys().next().value);
+              if (subjectChapterCache.size > 18) subjectChapterCache.delete(subjectChapterCache.keys().next().value);
             });
           }
           const chapters = chapterIds
@@ -10418,6 +10462,10 @@
           console.error('Could not load subject data for ' + subjectId, e);
           return { id: subjectId, chapterSummaries: [], chapters: [] };
         }
+      }
+
+      function loadSubjectFull(subjectId, requestedChapterIds) {
+        return getSubjectFull(subjectId, requestedChapterIds);
       }
 
       function loadModelPaper(paperId) {
@@ -12676,21 +12724,6 @@
               launchInTestsTab({ type: 'resume' });
             } else if (act === 'discard-saved') {
               analytics.resumableTest = null;
-        if (window.AndroidBridge && typeof window.AndroidBridge.submitLeaderboardResult === 'function') {
-          try {
-            const acc = Math.round((totalEarned / Math.max(1, totalMax)) * 100);
-            window.AndroidBridge.submitLeaderboardResult(JSON.stringify({
-              subjectId: activeTest.subjectId,
-              eventId: portalActiveLiveEventId || '',
-              modeTag: portalActiveLiveEventId ? 'mega' : 'practice',
-              score: totalEarned,
-              maxMarks: totalMax,
-              accuracyPct: Math.max(0, Math.min(100, acc)),
-              durationSec: Number(activeTest.elapsedSec || 0)
-            }));
-          } catch (_e) {}
-        }
-        portalActiveLiveEventId = '';
               persistAnalytics();
               renderDashboard();
             } else if (act === 'remove-bookmark') {
@@ -12899,7 +12932,7 @@
         examOfflineHelpPortal = false;
         pendingExamPortal = null;
         const subObj = subjectSummaryById(subjectId);
-        const subLbl = subObj ? (STUDY_MEDIUM === 'en' ? subObj.nameEnglish : subObj.nameHindi) : subjectId;
+        const subLbl = subObj ? (studyMedium === 'en' ? subObj.nameEnglish : subObj.nameHindi) : subjectId;
         pendingSprintPortal = {
           subjectId: subjectId,
           chapterId: chapterId,
@@ -12977,7 +13010,7 @@
           try {
             const d = new Date(entry.timestampIso);
             if (!isNaN(d.getTime())) {
-              return d.toLocaleDateString(STUDY_MEDIUM === 'en' ? 'en-IN' : 'hi-IN', { day: '2-digit', month: 'short', year: 'numeric' }) + ' · ' + d.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+              return d.toLocaleDateString(studyMedium === 'en' ? 'en-IN' : 'hi-IN', { day: '2-digit', month: 'short', year: 'numeric' }) + ' · ' + d.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
             }
           } catch (_e) {}
         }
@@ -13122,7 +13155,7 @@
         let html = '';
 
         // 1. Pre-Exam Protection & Lock Shield Dialog (hidden during Quick Revision)
-        if (PORTAL_MODE !== 'revision' && (pendingExamPortal || pendingSprintPortal)) {
+        if (MODE !== 'revision' && (pendingExamPortal || pendingSprintPortal)) {
           const s = pendingExamPortal;
           const sp = pendingSprintPortal;
           const env = examEnvPortal;
@@ -14028,13 +14061,16 @@
         });
 
         analytics.resumableTest = null;
+        const submittedEventId = activeTest.eventId || portalActiveLiveEventId || '';
+        const submittedModeTag = activeTest.modeTag || (submittedEventId ? 'mega' : 'practice');
+        portalLastSubmittedEventId = submittedEventId;
         if (window.AndroidBridge && typeof window.AndroidBridge.submitLeaderboardResult === 'function') {
           try {
             const acc = Math.round((totalEarned / Math.max(1, totalMax)) * 100);
             window.AndroidBridge.submitLeaderboardResult(JSON.stringify({
               subjectId: activeTest.subjectId,
-              eventId: portalActiveLiveEventId || '',
-              modeTag: portalActiveLiveEventId ? 'mega' : 'practice',
+              eventId: submittedEventId,
+              modeTag: submittedModeTag,
               score: totalEarned,
               maxMarks: totalMax,
               accuracyPct: Math.max(0, Math.min(100, acc)),
@@ -15667,8 +15703,12 @@
       window.refreshDashboard = function () {
         analytics = loadAnalytics();
         quickRev = loadQuickRev();
-        if (MODE === 'dashboard') renderDashboard();
-        else if (MODE === 'revision') renderRevisionView();
+        if (MODE === 'dashboard') {
+          renderDashboard();
+          requestPortalCommunitySync();
+        } else if (MODE === 'revision') {
+          renderRevisionView();
+        }
       };
 
       window.openRevisionContext = function (subjectId, chapterId) {
@@ -15716,23 +15756,33 @@
             renderTestsView();
           } else if (cfg.type === 'model') {
             startCatalogSetById(cfg.paperId);
-          } else if (cfg.type === 'custom') {
+          } else if (cfg.type === 'custom' || (!cfg.type && cfg.subjectId)) {
             const subObj = subjectSummaryById(cfg.subjectId);
-            const chIds = cfg.chapterIds || [];
-            const title = `Custom Test — ${subObj ? subObj.nameHindi : cfg.subjectId}` + (chIds.length ? ` (${chIds.length} Ch)` : ' (Full Syllabus)');
+            const chIds = Array.isArray(cfg.chapterIds) ? cfg.chapterIds : (Array.isArray(cfg.chapters) ? cfg.chapters : []);
+            const pat = String(cfg.pattern || '').toLowerCase();
+            const inferredMcq = cfg.mcqCount != null
+              ? cfg.mcqCount
+              : (cfg.questionCount != null
+                ? Number(cfg.questionCount)
+                : (pat === 'chapter_sprint' ? 25 : (pat === '100m' ? 100 : (pat === '70m' ? 70 : 35))));
+            const title = (cfg.title && String(cfg.title).trim())
+              ? String(cfg.title).trim()
+              : (`Custom Test — ${subObj ? subObj.nameHindi : cfg.subjectId}` + (chIds.length ? ` (${chIds.length} Ch)` : ' (Full Syllabus)'));
             const customSess = buildQuestionPool(
               cfg.subjectId,
               chIds,
-              cfg.mcqCount != null ? cfg.mcqCount : 35,
-              cfg.shortCount != null ? cfg.shortCount : 10,
-              cfg.longCount != null ? cfg.longCount : 3,
+              inferredMcq,
+              cfg.shortCount != null ? cfg.shortCount : (cfg.eventId || cfg.questionCount != null ? 0 : 10),
+              cfg.longCount != null ? cfg.longCount : (cfg.eventId || cfg.questionCount != null ? 0 : 3),
               title,
-              cfg.durationMin || 90,
-              !!cfg.officialPattern,
+              cfg.durationMin || cfg.durationMinutes || 90,
+              cfg.officialPattern != null ? !!cfg.officialPattern : (pat === '70m' || pat === '100m'),
               cfg.difficulty || 'board',
               cfg.practiceMode || 'timed'
             );
-            customSess.modeLabel = 'Custom Exam';
+            customSess.modeLabel = cfg.modeLabel || (cfg.eventId ? 'Live Mega Test' : 'Custom Exam');
+            if (cfg.eventId) customSess.eventId = String(cfg.eventId);
+            if (cfg.modeTag) customSess.modeTag = String(cfg.modeTag);
             requestLaunchExamPortal(customSess);
           }
         } catch (e) {

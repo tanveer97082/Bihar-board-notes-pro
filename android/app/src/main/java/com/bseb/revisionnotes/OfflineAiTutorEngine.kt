@@ -37,20 +37,20 @@ enum class AiModelTier(
         id = "lite",
         fileName = "bseb_lite_tutor.task",
         partialFileName = "bseb_lite_tutor.task.part",
-        approxBytes = 180L * 1024L * 1024L,
-        approxMb = 180,
-        labelEn = "Ultra-Fast Lite AI (~180 MB)",
-        labelHi = "अल्ट्रा-फ़ास्ट लाइट AI (~180 MB)",
-        downloadUrl = "https://huggingface.co/litert-community/Qwen2.5-0.5B-Instruct/resolve/main/Qwen2.5-0.5B-Instruct_multi-prefill-seq_q4_ekv1280.task"
+        approxBytes = 166_754_726L,
+        approxMb = 159,
+        labelEn = "Ultra-Fast Lite AI (~159 MB)",
+        labelHi = "अल्ट्रा-फ़ास्ट लाइट AI (~159 MB)",
+        downloadUrl = "https://huggingface.co/litert-community/SmolLM-135M-Instruct/resolve/main/SmolLM-135M-Instruct_multi-prefill-seq_q8_ekv1280.task"
     ),
     STANDARD(
         id = "standard",
         fileName = "bseb_small_tutor.task",
         partialFileName = "bseb_small_tutor.task.part",
-        approxBytes = 350L * 1024L * 1024L,
-        approxMb = 350,
-        labelEn = "Standard AI Model (~350 MB)",
-        labelHi = "स्टैंडर्ड AI मॉडल (~350 MB)",
+        approxBytes = 546_660_344L,
+        approxMb = 521,
+        labelEn = "Standard AI Model (~521 MB)",
+        labelHi = "स्टैंडर्ड AI मॉडल (~521 MB)",
         downloadUrl = "https://huggingface.co/litert-community/Qwen2.5-0.5B-Instruct/resolve/main/Qwen2.5-0.5B-Instruct_multi-prefill-seq_q8_ekv1280.task"
     );
 
