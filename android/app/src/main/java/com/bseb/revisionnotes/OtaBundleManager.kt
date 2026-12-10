@@ -177,7 +177,13 @@ object OtaBundleManager {
             // Manual refresh (forceRefresh) must never short-circuit on version alone: the
             // per-file loop below re-verifies every on-disk SHA-256 and re-downloads any
             // missing/corrupted reading material even when the bundle version is unchanged.
-            if (!forceRefresh && installedVer == remoteVersion && localHashes.length() >= totalEntries && totalEntries > 0) {
+            // Version+hash-count alone can false-positive if a bundle file was
+            // deleted/corrupted locally — also require every manifest file to exist.
+            val allLocalFilesPresent = (0 until totalEntries).all { idx ->
+                val relPath = filesArr.optJSONObject(idx)?.optString("path")?.trim().orEmpty()
+                safeResolveFile(bDir, relPath)?.isFile == true
+            }
+            if (!forceRefresh && installedVer == remoteVersion && localHashes.length() >= totalEntries && totalEntries > 0 && allLocalFilesPresent) {
                 AppPreferences.setOtaLastSyncedMs(context, System.currentTimeMillis())
                 onProgress?.invoke(totalEntries, totalEntries, "Verified up to date")
                 return OtaSyncResult(
