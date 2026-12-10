@@ -1,40 +1,74 @@
-# BSEB Notes Studio
+# AbhyasOS — BSEB Notes Studio
 
-BSEB Notes Studio is an offline-first study and exam-preparation app for Bihar School Examination Board (BSEB) Class 12 students. It combines chapter notes, practice tests, model papers, and A4 print/PDF tools in a native Android app, with a Vite-based web preview at the repository root.
+**AbhyasOS (BSEB Notes Studio)** (`com.abhyasos.app`) is an offline-first study, practice, and exam-preparation platform for Bihar School Examination Board (BSEB) Class 12 students. It combines structured chapter notes, A4 Print/PDF Studio, 6-mode Quick Revision, timed CBT model exams, on-device OCR & AI Tutor, Focus Shield, and optional Firebase community sync in a native Android app with a Vite/TypeScript web preview.
+
+## Screenshots
+
+| Dashboard & Live Mega Test | Test History & Analytics | A4 Performance Scorecard PDF |
+| :---: | :---: | :---: |
+| <img src="public/assets/aistudio/Screenshot_20261210_145830_b31f73c9.jpg" alt="AbhyasOS Dashboard with Live Mega Test, Leaderboard & Exam Countdown" width="240" /> | <img src="public/assets/aistudio/Screenshot_20261210_143947_d66e5095.jpg" alt="Test History and Performance Analytics" width="240" /> | <img src="public/assets/aistudio/Screenshot_20261210_144013_db54400d.jpg" alt="Printable Pure-White A4 Performance Scorecard PDF" width="240" /> |
 
 ## Subjects
 
-The app supports six subjects:
+The app supports **7 BSEB Class 12 subjects** (with Hindi/English medium toggle for Science & Math):
 
-- Biology (जीव विज्ञान)
-- Physics (भौतिकी)
-- Chemistry (रसायन विज्ञान)
-- Mathematics (गणित)
-- English (अंग्रेजी)
-- Urdu (اردو), including right-to-left text and Nastaliq font support
+- **Biology** (जीव विज्ञान)
+- **Physics** (भौतिकी)
+- **Chemistry** (रसायन विज्ञान)
+- **Mathematics** (गणित)
+- **Hindi** (हिंदी)
+- **English** (अंग्रेजी)
+- **Urdu** (اردو) — including full RTL layout and bundled Nastaliq font (`NotoNastaliqUrdu.ttf`)
 
-Study content is bundled in modular JSON assets. Chapter notes, model papers, and practice question banks are separated by subject so the app can load selected material on demand.
+Study content is packaged in modular JSON assets (`notes_data/`) separated by subject, model papers, practice banks, and NCERT topic taxonomy so material loads on demand offline.
 
-## Features
+## Key Features
 
-- **Test Dashboard:** Study progress, chapter mastery, bookmarks, streaks, and recent activity.
-- **A4 Notes & PDF:** Chapter, unit, or book notes with configurable content filters, page orientation, columns, typography, margins, and color mode.
-- **Print Studio smart tools:** Formula and equation sheets for Physics and Mathematics, plus a Physics units, dimensions, and constants reference.
-- **A4 preview:** Optional physical-scale page preview with millimeter rulers, followed by Android's print-to-PDF workflow.
-- **Live Test & Sets:** Practice questions, timed exam simulations, instant-feedback practice, and model papers.
-- **Settings:** Theme, reading, PDF, backup/restore, storage, and manual GitHub release update controls.
-- **Offline-first:** Notes and practice assets are packaged with the app; an internet connection is only needed for update checks and downloads.
+- **Test Dashboard & Exam Countdown:** Board readiness tracker, chapter mastery, D3 analytics, 7-day study streak, daily 3-step targets, and subject-wise BSEB 2027 countdown.
+- **A4 Notes & Pure-White Print Studio:** Chapter, unit, or full-book A4 notes with configurable columns (1/2/3), portrait/landscape orientation, physical millimeter rulers, typography/margins, ink modes, and Android print/silent-PDF export (always `#FFFFFF` pure white).
+- **NCERT / BSEB E-Books:** In-app chapter PDF catalog, verified download manager, and native `PdfRenderer` viewer.
+- **6-Mode Quick Revision & Diagram Lab:** Spaced flashcards, due-today queue, weak-topic drills, rapid sprints, match pairs, true/false, and interactive SVG diagram quizzes.
+- **Live CBT Test Engine & OMR Mode:** Fullscreen exam mode with optional screen-pinning & DND lock, 50% BSEB choice-cap enforcement (35/70 & 50/100), subjective rubric/AI grading, and printable A4 scorecards.
+- **On-Device AI Tutor & OCR:** Optional downloadable MediaPipe small AI model, floating AI tutor bubble, ML Kit (Latin + Devanagari) + Tesseract (Urdu) camera/gallery/screen-crop OCR, and offline TTS.
+- **Focus Shield & Home Widget:** Accessibility-based Instagram Reels / YouTube Shorts blocker with quick tile and home-screen countdown widget.
+- **Zero-Login Leaderboard & Firebase Cloud:** Optional Bihar district/All-Bihar leaderboard, Live Mega Tests, and Bring-Your-Own-Backend (BYOB) personal Firebase vault.
+- **Live OTA & GitHub Releases:** Silent OTA bundle sync (`ota_manifest.json`) and signed GitHub Release APK updates.
 
-## Repository layout
+## Repository Layout
 
-- `android/` — Native Android app (Kotlin, Java, XML, and Gradle).
-- `android/app/src/main/assets/exam_portal.html` — Dashboard and test UI hosted in Android WebViews.
-- `android/app/src/main/assets/notes_data/` — Subject index and modular notes, model paper, and practice assets.
-- `src/` and `index.html` — Vite/TypeScript web preview.
-- `public/notes_data/` and `public/fonts/` — Static JSON and Urdu font assets served by Vite for local and hosted previews.
-- `.github/workflows/build-apk.yml` — Builds and publishes the signed Android release APK.
+```text
+├── android/app/src/main/
+│   ├── java/com/bseb/revisionnotes/
+│   │   ├── MainActivity.kt              # App lifecycle & thin @JavascriptInterface bridge facade
+│   │   ├── SettingsActivity.kt          # Modular settings host activity
+│   │   ├── AppPreferences.kt            # SharedPreferences core + prefs/ extensions
+│   │   ├── PrintOptimizerManager.kt     # A4 document builder + print/ builders
+│   │   ├── main/                        # Feature extensions (notes, ebooks, OCR, notices, updates)
+│   │   │   └── bridge/                  # WebAppBridge implementation handlers
+│   │   ├── settings/                    # Per-card settings controllers
+│   │   ├── prefs/                       # Study/Backup & Focus/Cloud preference extensions
+│   │   ├── print/                       # PrintCssBuilder, PrintScriptBuilder, PrintMathSanitizer
+│   │   └── theme/                       # Unified NativeThemePaletteResolver
+│   ├── res/layout/                      # Modular XML layouts using <include> branches
+│   └── assets/
+│       ├── exam_portal.html             # Offline WebView shell
+│       ├── portal/                      # Modular exam_portal.css & exam_portal.js
+│       └── notes_data/                  # Offline subject JSONs, model papers & practice banks
+├── src/
+│   ├── main.ts                          # Web preview entry & portal controller
+│   ├── style.css & src/styles/          # Modular CSS entry + 8 ordered domain partials
+│   ├── services/                        # Firebase Master, BYOB Vault, Topper, Admin & Crash services
+│   ├── ui/                              # Brand & Firebase cloud UI panels/modals
+│   ├── data/                            # Timetables, community sync, taxonomy & mastery tools
+│   ├── types/                           # Shared TypeScript interfaces
+│   └── utils/                           # Math sanitizer, safe storage, blueprint & theme helpers
+├── scripts/
+│   ├── sync-and-manifest.mjs            # Syncs notes_data to public/ and updates ota_manifest.json
+│   └── security-check.mjs               # Manifest, FileProvider, R8, CI & code security checks
+└── .github/workflows/build-apk.yml      # CI security checks, lint, signed release APK & GitHub Release
+```
 
-## Build the Android app
+## Build the Android App
 
 Requirements:
 
@@ -64,26 +98,27 @@ cd android
 
 Do not commit keystores or signing passwords.
 
-## Web preview
+## Web Preview
 
-The root web preview uses Node.js and npm-compatible scripts:
+The root web preview uses Node.js and npm scripts:
 
 ```bash
 npm install
 npm run dev
 ```
 
-Other available scripts:
+Verification & build scripts:
 
 ```bash
-npm run build
 npm run lint
-npm run preview
+npm run build
+node scripts/sync-and-manifest.mjs --check
+npm run security:check
 ```
 
-## GitHub Actions releases
+## GitHub Actions Releases
 
-Pushing to `main` or manually starting **Build Native Android APK (BSEB Notes Studio)** runs `.github/workflows/build-apk.yml`. The workflow builds and verifies a signed release APK, uploads it as a workflow artifact, and attaches it to a GitHub Release. Release version names use the build timestamp in India Standard Time (`yyyy.MM.dd.HHmmss`); Android version codes use the workflow run number.
+Pushing to `main` or manually starting **Build Native Android APK (BSEB Notes Studio)** runs `.github/workflows/build-apk.yml`. The workflow runs web/asset/security gates, builds and verifies the signed release APK (`com.abhyasos.app`), uploads it as an artifact, and publishes a GitHub Release.
 
 Configure these repository Actions secrets for signed releases:
 
