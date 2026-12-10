@@ -1515,6 +1515,28 @@ class MainActivity : AppCompatActivity() {
 
         @JavascriptInterface
         fun requestEmailLinkSignIn(email: String?) = bridgeRequestEmailLinkSignIn(email)
+
+        @JavascriptInterface
+        fun linkEmailPassword(email: String?, password: String?) = bridgeLinkEmailPassword(email, password)
+
+        @JavascriptInterface
+        fun updatePassword(newPassword: String?) = bridgeUpdatePassword(newPassword)
+
+        @JavascriptInterface
+        fun sendPhoneLinkCode(phone: String?) = bridgeSendPhoneLinkCode(phone)
+
+        @JavascriptInterface
+        fun verifyPhoneLinkCode(code: String?) = bridgeVerifyPhoneLinkCode(code)
+
+        @JavascriptInterface
+        fun unlinkProvider(providerId: String?) = bridgeUnlinkProvider(providerId)
+
+        @JavascriptInterface
+        fun syncCloudVault(localPayloadJson: String?) = bridgeSyncCloudVault(localPayloadJson)
+
+        @JavascriptInterface
+        fun getCachedCloudVaultJson(): String =
+            com.bseb.revisionnotes.CloudVaultSyncManager.getCachedSnapshotJson(this@MainActivity)
     }
 
 

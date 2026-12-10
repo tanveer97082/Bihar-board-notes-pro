@@ -475,3 +475,151 @@ internal fun MainActivity.bridgeRequestEmailLinkSignIn(email: String?) {
         }
     }
 }
+
+internal fun MainActivity.bridgeLinkEmailPassword(email: String?, password: String?) {
+    val host = this
+    lifecycleScope.launch {
+        val result = GoogleSignInManager.linkEmailPassword(host, email.orEmpty(), password.orEmpty())
+        val obj = runCatching { JSONObject(GoogleSignInManager.authStateJson(host)) }
+            .getOrDefault(JSONObject())
+        if (result.isSuccess) obj.put("linkedProvider", "password")
+        result.exceptionOrNull()?.let { obj.put("error", it.message ?: "Email/password link fail hua") }
+        val payload = obj.toString()
+        if (!host.isFinishing && !host.isDestroyed) {
+            host.refreshGoogleAuthTopBarChip()
+            host.pushNativeStateToWebViews()
+            host.broadcastJsEvent(
+                "if (window.onNativeGoogleAuthResult) window.onNativeGoogleAuthResult(${JSONObject.quote(payload)});"
+            )
+        }
+        result.onSuccess {
+            if (!host.isFinishing && !host.isDestroyed) {
+                host.showActionError("Email aur password account se link ho gaya!")
+            }
+        }
+    }
+}
+
+internal fun MainActivity.bridgeUpdatePassword(newPassword: String?) {
+    val host = this
+    lifecycleScope.launch {
+        val result = GoogleSignInManager.updatePassword(newPassword.orEmpty())
+        val obj = runCatching { JSONObject(GoogleSignInManager.authStateJson(host)) }
+            .getOrDefault(JSONObject())
+        if (result.isSuccess) obj.put("passwordUpdated", true)
+        result.exceptionOrNull()?.let { obj.put("error", it.message ?: "Password update fail hua") }
+        val payload = obj.toString()
+        if (!host.isFinishing && !host.isDestroyed) {
+            host.broadcastJsEvent(
+                "if (window.onNativeGoogleAuthResult) window.onNativeGoogleAuthResult(${JSONObject.quote(payload)});"
+            )
+        }
+        result.onSuccess {
+            if (!host.isFinishing && !host.isDestroyed) {
+                host.showActionError("Password update ho gaya!")
+            }
+        }
+    }
+}
+
+internal fun MainActivity.bridgeSendPhoneLinkCode(phone: String?) {
+    val host = this
+    lifecycleScope.launch {
+        GoogleSignInManager.sendPhoneLinkCode(
+            activity = host,
+            phoneRaw = phone.orEmpty(),
+            onAutoVerified = { result ->
+                val obj = runCatching { JSONObject(GoogleSignInManager.authStateJson(host)) }
+                    .getOrDefault(JSONObject())
+                if (result.isSuccess) obj.put("linkedProvider", "phone")
+                result.exceptionOrNull()?.let { obj.put("error", it.message ?: "Phone link fail hua") }
+                val payload = obj.toString()
+                if (!host.isFinishing && !host.isDestroyed) {
+                    host.refreshGoogleAuthTopBarChip()
+                    host.pushNativeStateToWebViews()
+                    host.broadcastJsEvent(
+                        "if (window.onNativeGoogleAuthResult) window.onNativeGoogleAuthResult(${JSONObject.quote(payload)});"
+                    )
+                }
+            },
+            onCodeSent = {
+                val obj = runCatching { JSONObject(GoogleSignInManager.authStateJson(host)) }
+                    .getOrDefault(JSONObject())
+                obj.put("phoneLinkStep", "code_sent")
+                val payload = obj.toString()
+                if (!host.isFinishing && !host.isDestroyed) {
+                    host.broadcastJsEvent(
+                        "if (window.onNativeGoogleAuthResult) window.onNativeGoogleAuthResult(${JSONObject.quote(payload)});"
+                    )
+                }
+            },
+            onFailed = { err ->
+                val obj = runCatching { JSONObject(GoogleSignInManager.authStateJson(host)) }
+                    .getOrDefault(JSONObject())
+                obj.put("error", err)
+                val payload = obj.toString()
+                if (!host.isFinishing && !host.isDestroyed) {
+                    host.broadcastJsEvent(
+                        "if (window.onNativeGoogleAuthResult) window.onNativeGoogleAuthResult(${JSONObject.quote(payload)});"
+                    )
+                }
+            }
+        )
+    }
+}
+
+internal fun MainActivity.bridgeVerifyPhoneLinkCode(code: String?) {
+    val host = this
+    lifecycleScope.launch {
+        val result = GoogleSignInManager.verifyPhoneLinkCode(host, code.orEmpty())
+        val obj = runCatching { JSONObject(GoogleSignInManager.authStateJson(host)) }
+            .getOrDefault(JSONObject())
+        if (result.isSuccess) obj.put("linkedProvider", "phone")
+        result.exceptionOrNull()?.let { obj.put("error", it.message ?: "Phone OTP verify fail hua") }
+        val payload = obj.toString()
+        if (!host.isFinishing && !host.isDestroyed) {
+            host.refreshGoogleAuthTopBarChip()
+            host.pushNativeStateToWebViews()
+            host.broadcastJsEvent(
+                "if (window.onNativeGoogleAuthResult) window.onNativeGoogleAuthResult(${JSONObject.quote(payload)});"
+            )
+        }
+        result.onSuccess {
+            if (!host.isFinishing && !host.isDestroyed) {
+                host.showActionError("Phone number verify aur link ho gaya!")
+            }
+        }
+    }
+}
+
+internal fun MainActivity.bridgeUnlinkProvider(providerId: String?) {
+    val host = this
+    lifecycleScope.launch {
+        val result = GoogleSignInManager.unlinkProvider(host, providerId.orEmpty())
+        val obj = runCatching { JSONObject(GoogleSignInManager.authStateJson(host)) }
+            .getOrDefault(JSONObject())
+        result.exceptionOrNull()?.let { obj.put("error", it.message ?: "Unlink fail hua") }
+        val payload = obj.toString()
+        if (!host.isFinishing && !host.isDestroyed) {
+            host.refreshGoogleAuthTopBarChip()
+            host.pushNativeStateToWebViews()
+            host.broadcastJsEvent(
+                "if (window.onNativeGoogleAuthResult) window.onNativeGoogleAuthResult(${JSONObject.quote(payload)});"
+            )
+        }
+    }
+}
+
+internal fun MainActivity.bridgeSyncCloudVault(localPayloadJson: String?) {
+    val host = this
+    lifecycleScope.launch {
+        val result = com.bseb.revisionnotes.CloudVaultSyncManager.syncProgress(host, localPayloadJson.orEmpty())
+        result.onSuccess { mergedJson ->
+            if (!host.isFinishing && !host.isDestroyed) {
+                host.broadcastJsEvent(
+                    "if (window.onNativeCloudVaultSynced) window.onNativeCloudVaultSynced(${JSONObject.quote(mergedJson)});"
+                )
+            }
+        }
+    }
+}

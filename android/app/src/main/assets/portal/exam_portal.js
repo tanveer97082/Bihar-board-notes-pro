@@ -3057,13 +3057,102 @@
       }
     } catch (e) {}
   }
+  let portalPhoneLinkStage = 'enter';
+  let portalCloudSyncTimer = null;
+
+  function collectPortalCloudPayload() {
+    const completed = loadCompletedChaptersMap();
+    const chapterProgress = {};
+    Object.keys(completed || {}).forEach(function (k) {
+      chapterProgress[k] = { chapterKey: k, completed: true, updatedAt: Date.now() };
+    });
+    const hist = (analytics && Array.isArray(analytics.history)) ? analytics.history.slice(0, 50) : [];
+    let bookmarks = [];
+    try {
+      if (window.AndroidBridge && window.AndroidBridge.getBookmarksJson) {
+        bookmarks = JSON.parse(window.AndroidBridge.getBookmarksJson() || '[]') || [];
+      } else {
+        bookmarks = JSON.parse(localStorage.getItem('bseb_notes_studio_bookmarks_v1') || '[]') || [];
+      }
+    } catch (_e) {}
+    return JSON.stringify({
+      xp: computePortalStudyXp(),
+      streak: Number((analytics && analytics.streak) || 0),
+      chapterProgress: chapterProgress,
+      testHistory: hist,
+      bookmarks: bookmarks.slice(0, 100)
+    });
+  }
+
+  function triggerCloudVaultSync(immediate) {
+    if (!portalGoogleAuth || !portalGoogleAuth.signedIn) return;
+    if (!window.AndroidBridge || !window.AndroidBridge.syncCloudVault) return;
+    if (portalCloudSyncTimer) clearTimeout(portalCloudSyncTimer);
+    portalCloudSyncTimer = setTimeout(function () {
+      try {
+        window.AndroidBridge.syncCloudVault(collectPortalCloudPayload());
+      } catch (_e) {}
+    }, immediate ? 150 : 3500);
+  }
+
+  window.onNativeCloudVaultSynced = function (mergedJson) {
+    try {
+      const snap = JSON.parse(String(mergedJson || '{}'));
+      if (snap && snap.chapterProgress) {
+        const cur = loadCompletedChaptersMap();
+        let changed = false;
+        Object.keys(snap.chapterProgress).forEach(function (k) {
+          if (snap.chapterProgress[k] && snap.chapterProgress[k].completed && !cur[k]) {
+            cur[k] = true;
+            changed = true;
+          }
+        });
+        if (changed) {
+          localStorage.setItem('bseb_completed_chapters_v1', JSON.stringify(cur));
+        }
+      }
+      if (snap && Array.isArray(snap.testHistory) && analytics && Array.isArray(analytics.history)) {
+        const seen = new Set(analytics.history.map(function (h) { return h.id || h.timestampIso; }));
+        let added = false;
+        snap.testHistory.forEach(function (t) {
+          const key = t.id || t.timestampIso;
+          if (key && !seen.has(key)) {
+            analytics.history.push(t);
+            seen.add(key);
+            added = true;
+          }
+        });
+        if (added) {
+          try { localStorage.setItem('bseb_notes_studio_analytics_v1', JSON.stringify(analytics)); } catch (_e) {}
+        }
+      }
+      if (MODE === 'dashboard') renderDashboard();
+    } catch (_e) {}
+  };
+
   window.onNativeGoogleAuthResult = function (payloadJson) {
+    const wasSignedIn = !!(portalGoogleAuth && portalGoogleAuth.signedIn);
     try { portalGoogleAuth = JSON.parse(String(payloadJson || '{}')) || portalGoogleAuth; } catch (e) {}
     portalAuthBusy = false;
     if (portalGoogleAuth && portalGoogleAuth.signedIn) {
-      portalAuthModalOpen = false;
-      portalAuthError = '';
-      portalAuthNotice = '';
+      if (!wasSignedIn) {
+        portalAuthModalOpen = false;
+        triggerCloudVaultSync(true);
+      }
+      if (portalGoogleAuth.phoneLinkStep === 'code_sent') {
+        portalPhoneLinkStage = 'code';
+        portalAuthNotice = t('OTP bhej diya hai — SMS me code dalen.', 'OTP भेज दिया है — SMS वाला कोड डालें।');
+      } else if (portalGoogleAuth.linkedProvider === 'phone') {
+        portalPhoneLinkStage = 'enter';
+        portalAuthNotice = t('Phone number verify ho gaya!', 'फ़ोन नंबर वेरिफ़ाई हो गया!');
+      } else if (portalGoogleAuth.linkedProvider === 'password') {
+        portalAuthNotice = t('Email aur password link ho gaya!', 'ईमेल और पासवर्ड लिंक हो गया!');
+      } else if (portalGoogleAuth.passwordUpdated) {
+        portalAuthNotice = t('Password update ho gaya!', 'पासवर्ड अपडेट हो गया!');
+      } else if (!portalGoogleAuth.error) {
+        portalAuthNotice = '';
+      }
+      if (!portalGoogleAuth.error) portalAuthError = '';
       portalPhoneStage = 'enter';
     } else if (portalGoogleAuth && portalGoogleAuth.phoneStep === 'code_sent') {
       portalPhoneStage = 'code';
@@ -3323,15 +3412,53 @@
     let body = '';
     if (a.signedIn) {
       const nm = a.displayName || a.email || t('Student', 'छात्र');
+      const hasPwd = !!a.hasPassword;
+      const hasPhone = !!a.hasPhone;
+      const maskedPhone = a.phoneNumber ? String(a.phoneNumber).replace(/(\+\d{2})\d+(\d{4})/, '$1 •••• $2') : '';
+      const canUnlinkPhone = Array.isArray(a.providers) && a.providers.length > 1;
       body = `
         <div style="display:flex;align-items:center;gap:12px;margin-bottom:14px;">
           <div style="width:46px;height:46px;border-radius:50%;background:#2563EB;color:#fff;display:flex;align-items:center;justify-content:center;font-size:19px;font-weight:900;flex-shrink:0;">${esc((nm.trim().charAt(0) || 'S').toUpperCase())}</div>
           <div style="min-width:0;">
             <div style="font-weight:900;font-size:15px;color:var(--ink);">${esc(nm)}${a.isAdmin ? ` <span style="padding:2px 9px;border-radius:999px;background:#FEF3C7;border:1px solid #FCD34D;color:#92400E;font-size:10px;font-weight:900;vertical-align:middle;">👑 ${t('ADMIN', 'एडमिन')}</span>` : ''}</div>
-            <div style="font-size:12px;color:var(--muted);">${esc(a.email || '')}</div>
+            <div style="font-size:12px;color:var(--muted);">${esc(a.email || a.phoneNumber || '')}</div>
           </div>
         </div>
-        <button type="button" class="btn btn-sm" id="btnPortalAuthSignOut" style="width:100%;">${t('Sign Out', 'साइन आउट')}</button>
+        ${portalAuthError ? `<div style="margin-bottom:10px;padding:9px 11px;border-radius:10px;background:rgba(220,38,38,0.10);border:1px solid rgba(220,38,38,0.35);color:#dc2626;font-size:12px;font-weight:700;">${esc(portalAuthError)}</div>` : ''}
+        ${portalAuthNotice ? `<div style="margin-bottom:10px;padding:9px 11px;border-radius:10px;background:rgba(22,163,74,0.12);border:1px solid rgba(22,163,74,0.40);color:#16a34a;font-size:12px;font-weight:700;">${esc(portalAuthNotice)}</div>` : ''}
+        <div style="padding:12px;border-radius:12px;border:1px solid var(--border);background:var(--surface-2, rgba(148,163,184,0.06));margin-bottom:10px;">
+          <div style="font-weight:800;font-size:12.5px;color:var(--ink);margin-bottom:8px;">🔑 ${t('Email + Password Login', 'ईमेल + पासवर्ड लॉगिन')}</div>
+          ${hasPwd ? `
+            <div style="font-size:12px;color:#16a34a;font-weight:700;margin-bottom:8px;">✓ ${t('Email/Password Linked', 'ईमेल/पासवर्ड लिंक है')}</div>
+            <input type="password" id="portalLinkNewPassword" placeholder="${t('New password (min 6 chars)', 'नया पासवर्ड (कम से कम 6 अक्षर)')}" style="${inputStyle}" />
+            <button type="button" class="btn btn-sm" id="btnPortalUpdatePassword" style="width:100%;margin-top:8px;" ${busy ? 'disabled' : ''}>${t('Change Password', 'पासवर्ड बदलें')}</button>
+          ` : `
+            <input type="email" id="portalLinkEmail" value="${esc(a.email || '')}" placeholder="you@example.com" style="${inputStyle}" />
+            <input type="password" id="portalLinkPassword" placeholder="${t('Set password (min 6 chars)', 'पासवर्ड सेट करें (कम से कम 6 अक्षर)')}" style="${inputStyle}margin-top:8px;" />
+            <button type="button" class="btn btn-primary btn-sm" id="btnPortalLinkEmailPwd" style="width:100%;margin-top:8px;" ${busy ? 'disabled' : ''}>${t('Link Email & Password', 'ईमेल और पासवर्ड जोड़ें')}</button>
+          `}
+        </div>
+        <div style="padding:12px;border-radius:12px;border:1px solid var(--border);background:var(--surface-2, rgba(148,163,184,0.06));margin-bottom:12px;">
+          <div style="font-weight:800;font-size:12.5px;color:var(--ink);margin-bottom:8px;">📱 ${t('Phone Verification', 'फ़ोन वेरिफ़िकेशन')}</div>
+          ${hasPhone ? `
+            <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;">
+              <span style="font-size:12.5px;color:#16a34a;font-weight:800;">📱 ${esc(maskedPhone || t('Phone', 'फ़ोन'))} Verified ✓</span>
+              ${canUnlinkPhone ? `<button type="button" class="btn btn-sm" id="btnPortalUnlinkPhone" ${busy ? 'disabled' : ''}>${t('Unlink', 'हटाएं')}</button>` : ''}
+            </div>
+          ` : `
+            <input type="tel" id="portalLinkPhone" placeholder="+91 98765 43210" style="${inputStyle}" />
+            ${portalPhoneLinkStage === 'code' ? `
+              <input type="text" inputmode="numeric" id="portalLinkPhoneCode" placeholder="${t('Enter OTP', 'OTP डालें')}" style="${inputStyle}margin-top:8px;" />
+              <button type="button" class="btn btn-primary btn-sm" id="btnPortalVerifyPhoneLink" style="width:100%;margin-top:8px;" ${busy ? 'disabled' : ''}>${t('Verify & Link Phone', 'OTP जांचें और जोड़ें')}</button>
+            ` : `
+              <button type="button" class="btn btn-primary btn-sm" id="btnPortalSendPhoneLink" style="width:100%;margin-top:8px;" ${busy ? 'disabled' : ''}>${t('Send OTP to Verify', 'वेरिफ़ाई करने के लिए OTP भेजें')}</button>
+            `}
+          `}
+        </div>
+        <div style="display:flex;gap:8px;">
+          <button type="button" class="btn btn-sm" id="btnPortalSyncNow" style="flex:1;">☁️ ${t('Sync Now', 'सिंक करें')}</button>
+          <button type="button" class="btn btn-sm" id="btnPortalAuthSignOut" style="flex:1;">${t('Sign Out', 'साइन आउट')}</button>
+        </div>
       `;
     } else {
       body = `
@@ -3733,6 +3860,47 @@
     const btnPortalAuthSignOut = document.getElementById('btnPortalAuthSignOut');
     if (btnPortalAuthSignOut) btnPortalAuthSignOut.onclick = function () {
       if (window.AndroidBridge && window.AndroidBridge.requestGoogleSignOut) window.AndroidBridge.requestGoogleSignOut();
+    };
+    const btnPortalSyncNow = document.getElementById('btnPortalSyncNow');
+    if (btnPortalSyncNow) btnPortalSyncNow.onclick = function () {
+      triggerCloudVaultSync(true);
+      portalAuthNotice = t('Cloud sync chal raha hai...', 'क्लाउड सिंक हो रहा है...');
+      if (MODE === 'dashboard') renderDashboard();
+    };
+    const btnPortalLinkEmailPwd = document.getElementById('btnPortalLinkEmailPwd');
+    if (btnPortalLinkEmailPwd) btnPortalLinkEmailPwd.onclick = function () {
+      const em = (document.getElementById('portalLinkEmail') && document.getElementById('portalLinkEmail').value || '').trim();
+      const pw = (document.getElementById('portalLinkPassword') && document.getElementById('portalLinkPassword').value) || '';
+      portalAuthBusy = true; portalAuthError = ''; portalAuthNotice = '';
+      if (MODE === 'dashboard') renderDashboard();
+      if (window.AndroidBridge && window.AndroidBridge.linkEmailPassword) window.AndroidBridge.linkEmailPassword(em, pw);
+    };
+    const btnPortalUpdatePassword = document.getElementById('btnPortalUpdatePassword');
+    if (btnPortalUpdatePassword) btnPortalUpdatePassword.onclick = function () {
+      const pw = (document.getElementById('portalLinkNewPassword') && document.getElementById('portalLinkNewPassword').value) || '';
+      portalAuthBusy = true; portalAuthError = ''; portalAuthNotice = '';
+      if (MODE === 'dashboard') renderDashboard();
+      if (window.AndroidBridge && window.AndroidBridge.updatePassword) window.AndroidBridge.updatePassword(pw);
+    };
+    const btnPortalSendPhoneLink = document.getElementById('btnPortalSendPhoneLink');
+    if (btnPortalSendPhoneLink) btnPortalSendPhoneLink.onclick = function () {
+      const ph = (document.getElementById('portalLinkPhone') && document.getElementById('portalLinkPhone').value || '').trim();
+      portalAuthBusy = true; portalAuthError = ''; portalAuthNotice = '';
+      if (MODE === 'dashboard') renderDashboard();
+      if (window.AndroidBridge && window.AndroidBridge.sendPhoneLinkCode) window.AndroidBridge.sendPhoneLinkCode(ph);
+    };
+    const btnPortalVerifyPhoneLink = document.getElementById('btnPortalVerifyPhoneLink');
+    if (btnPortalVerifyPhoneLink) btnPortalVerifyPhoneLink.onclick = function () {
+      const code = (document.getElementById('portalLinkPhoneCode') && document.getElementById('portalLinkPhoneCode').value || '').trim();
+      portalAuthBusy = true; portalAuthError = ''; portalAuthNotice = '';
+      if (MODE === 'dashboard') renderDashboard();
+      if (window.AndroidBridge && window.AndroidBridge.verifyPhoneLinkCode) window.AndroidBridge.verifyPhoneLinkCode(code);
+    };
+    const btnPortalUnlinkPhone = document.getElementById('btnPortalUnlinkPhone');
+    if (btnPortalUnlinkPhone) btnPortalUnlinkPhone.onclick = function () {
+      portalAuthBusy = true; portalAuthError = ''; portalAuthNotice = '';
+      if (MODE === 'dashboard') renderDashboard();
+      if (window.AndroidBridge && window.AndroidBridge.unlinkProvider) window.AndroidBridge.unlinkProvider('phone');
     };
     const btnPortalAuthToggleMode = document.getElementById('btnPortalAuthToggleMode');
     if (btnPortalAuthToggleMode) btnPortalAuthToggleMode.onclick = function () {
@@ -8954,6 +9122,20 @@ ${subjKeyHtml ? `<div class="ans-key"><strong>${isUrdu ? 'مختصر اور طو
             <button type="button" class="btn btn-sm" id="btnPortalObSkip">${obT('Skip', 'छोड़ें')}</button>
           </div>
           <div class="onboarding-progress-track"><div class="onboarding-progress-fill" style="width:${progressPct}%;"></div></div>
+          ${step === 1 ? `
+            <div style="margin:10px 0 12px;padding:12px;border-radius:12px;border:1.5px solid rgba(37,99,235,0.28);background:rgba(37,99,235,0.06);">
+              ${portalGoogleAuth && portalGoogleAuth.signedIn ? `
+                <div style="font-size:12.5px;font-weight:800;color:#16a34a;">✓ ${obT('Signed in as', 'लॉगिन है:')} ${esc(portalGoogleAuth.email || portalGoogleAuth.displayName || 'Student')}</div>
+              ` : `
+                <div style="font-size:12.5px;font-weight:900;color:var(--ink);margin-bottom:4px;">☁️ ${obT('Save your study progress in Cloud', 'अपनी पढ़ाई का प्रोग्रेस क्लाउड में सेव करें')}</div>
+                <div style="font-size:11.5px;color:var(--muted);margin-bottom:10px;">${obT('Sign in with Google so your chapters, XP, and tests stay safe across devices.', 'Google से लॉगिन करें ताकि आपके अध्याय, XP और टेस्ट सुरक्षित रहें।')}</div>
+                <div style="display:flex;gap:8px;flex-wrap:wrap;">
+                  <button type="button" class="btn btn-primary btn-sm" id="btnPortalObGoogleSignIn" style="flex:1;">🔐 ${obT('Continue with Google', 'Google से लॉगिन करें')}</button>
+                  <button type="button" class="btn btn-sm" id="btnPortalObOtherAuth">${obT('Other options', 'अन्य विकल्प')}</button>
+                </div>
+              `}
+            </div>
+          ` : ''}
           <div class="onboarding-step-stage dir-${portalOnboardingStepDir}">${body}</div>
           <div class="onboarding-footer">
             ${step > 1 ? `<button type="button" class="btn btn-sm" id="btnPortalObPrev">← ${obT('Back', 'पीछे')}</button>` : '<span></span>'}
@@ -9447,6 +9629,20 @@ ${subjKeyHtml ? `<div class="ans-key"><strong>${isUrdu ? 'مختصر اور طو
     if (btnObAiPause) btnObAiPause.onclick = function () { runPortalObAiAction('pause'); };
     const btnObAiRemove = document.getElementById('btnPortalObAiRemove');
     if (btnObAiRemove) btnObAiRemove.onclick = function () { runPortalObAiAction('remove'); };
+    const obGoogle = document.getElementById('btnPortalObGoogleSignIn');
+    if (obGoogle) {
+      obGoogle.onclick = function () {
+        if (window.AndroidBridge && window.AndroidBridge.requestGoogleSignIn) window.AndroidBridge.requestGoogleSignIn();
+      };
+    }
+    const obOtherAuth = document.getElementById('btnPortalObOtherAuth');
+    if (obOtherAuth) {
+      obOtherAuth.onclick = function () {
+        portalAuthModalOpen = true;
+        portalAuthError = '';
+        renderDashboard();
+      };
+    }
     const obSkip = document.getElementById('btnPortalObSkip');
     if (obSkip) {
       obSkip.onclick = function () {
