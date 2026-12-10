@@ -11,6 +11,10 @@ import java.io.InputStreamReader
 import java.net.HttpURLConnection
 import java.net.URL
 import java.security.MessageDigest
+import java.util.concurrent.Callable
+import java.util.concurrent.ConcurrentHashMap
+import java.util.concurrent.Executors
+import java.util.concurrent.atomic.AtomicInteger
 
 data class OtaSyncResult(
     val status: Status,
@@ -176,8 +180,12 @@ object OtaBundleManager {
             if (sDir.exists()) sDir.deleteRecursively()
             sDir.mkdirs()
 
-            val nextHashes = JSONObject()
-            val downloadedRelPaths = mutableListOf<String>()
+            val nextHashesMap = ConcurrentHashMap<String, String>()
+            val downloadedRelPaths = java.util.Collections.synchronizedList(mutableListOf<String>())
+            val completedCount = AtomicInteger(0)
+
+            data class DownloadTask(val relPath: String, val sourcePath: String, val expectedSha: String, val stagedFile: File)
+            val pendingDownloads = mutableListOf<DownloadTask>()
 
             for (i in 0 until totalEntries) {
                 val entry = filesArr.optJSONObject(i) ?: continue
@@ -200,8 +208,9 @@ object OtaBundleManager {
                     localHashes.optString(relPath).equals(expectedSha, ignoreCase = true) &&
                     computeFileSha256(existingLocal).equals(expectedSha, ignoreCase = true)
                 ) {
-                    nextHashes.put(relPath, expectedSha)
-                    onProgress?.invoke(i + 1, totalEntries, "Verified $relPath")
+                    nextHashesMap[relPath] = expectedSha
+                    val done = completedCount.incrementAndGet()
+                    onProgress?.invoke(done, totalEntries, "Verified $relPath")
                     continue
                 }
 
@@ -216,31 +225,47 @@ object OtaBundleManager {
                     }
 
                 stagedFile.parentFile?.mkdirs()
-                onProgress?.invoke(i, totalEntries, "Downloading $relPath")
-                val downloadUrl = RAW_BASE_URL + sourcePath.trimStart('/')
-                val computedSha = downloadFileVerified(downloadUrl, stagedFile)
-                if (!computedSha.equals(expectedSha, ignoreCase = true)) {
-                    sDir.deleteRecursively()
-                    return OtaSyncResult(
-                        status = OtaSyncResult.Status.FAILED,
-                        message = "Integrity verification failed for $relPath. Kept existing bundle.",
-                        bundleVersion = installedVer.ifBlank { "Bundled" }
-                    )
-                }
-
-                if (!validateStagedContent(relPath, stagedFile)) {
-                    sDir.deleteRecursively()
-                    return OtaSyncResult(
-                        status = OtaSyncResult.Status.FAILED,
-                        message = "Syntax verification failed for $relPath. Kept existing bundle.",
-                        bundleVersion = installedVer.ifBlank { "Bundled" }
-                    )
-                }
-
-                nextHashes.put(relPath, expectedSha)
-                downloadedRelPaths.add(relPath)
-                onProgress?.invoke(i + 1, totalEntries, "Synced $relPath")
+                pendingDownloads.add(DownloadTask(relPath, sourcePath, expectedSha, stagedFile))
             }
+
+            if (pendingDownloads.isNotEmpty()) {
+                val pool = Executors.newFixedThreadPool(6)
+                try {
+                    val futures = pendingDownloads.map { task ->
+                        pool.submit(Callable<String?> {
+                            val downloadUrl = RAW_BASE_URL + task.sourcePath.trimStart('/')
+                            val computedSha = downloadFileVerified(downloadUrl, task.stagedFile)
+                            if (!computedSha.equals(task.expectedSha, ignoreCase = true)) {
+                                return@Callable "Integrity verification failed for ${task.relPath}. Kept existing bundle."
+                            }
+                            if (!validateStagedContent(task.relPath, task.stagedFile)) {
+                                return@Callable "Syntax verification failed for ${task.relPath}. Kept existing bundle."
+                            }
+                            nextHashesMap[task.relPath] = task.expectedSha
+                            downloadedRelPaths.add(task.relPath)
+                            val done = completedCount.incrementAndGet()
+                            onProgress?.invoke(done, totalEntries, "Synced ${task.relPath}")
+                            null
+                        })
+                    }
+                    for (f in futures) {
+                        val errMsg = f.get()
+                        if (errMsg != null) {
+                            sDir.deleteRecursively()
+                            return OtaSyncResult(
+                                status = OtaSyncResult.Status.FAILED,
+                                message = errMsg,
+                                bundleVersion = installedVer.ifBlank { "Bundled" }
+                            )
+                        }
+                    }
+                } finally {
+                    pool.shutdownNow()
+                }
+            }
+
+            val nextHashes = JSONObject()
+            nextHashesMap.forEach { (k, v) -> nextHashes.put(k, v) }
 
             // Promote all staged files into live ota_bundle directory
             if (!bDir.exists()) bDir.mkdirs()

@@ -445,14 +445,49 @@ class MainActivity : AppCompatActivity() {
         lifecycleScope.launch {
             try {
                 if (!OtaBundleManager.hasLocalNotesData(this@MainActivity)) {
-                    Toast.makeText(
-                        this@MainActivity,
-                        "Downloading offline study materials (~5 MB)...",
-                        Toast.LENGTH_SHORT
-                    ).show()
-                    val syncRes = withContext(Dispatchers.IO) {
-                        OtaBundleManager.checkAndSyncOtaBundle(this@MainActivity)
+                    val dp = resources.displayMetrics.density
+                    val pad = (20 * dp).roundToInt()
+                    val box = LinearLayout(this@MainActivity).apply {
+                        orientation = LinearLayout.VERTICAL
+                        setPadding(pad, pad, pad, pad)
                     }
+                    val tvStatus = TextView(this@MainActivity).apply {
+                        text = "Connecting to GitHub (~5 MB)..."
+                        textSize = 13.5f
+                    }
+                    val progressBar = ProgressBar(this@MainActivity, null, android.R.attr.progressBarStyleHorizontal).apply {
+                        max = 100
+                        isIndeterminate = true
+                        layoutParams = LinearLayout.LayoutParams(
+                            LinearLayout.LayoutParams.MATCH_PARENT,
+                            LinearLayout.LayoutParams.WRAP_CONTENT
+                        ).apply { topMargin = (12 * dp).roundToInt() }
+                    }
+                    box.addView(tvStatus)
+                    box.addView(progressBar)
+                    val syncDialog = MaterialAlertDialogBuilder(this@MainActivity)
+                        .setTitle("Setting up Study Materials")
+                        .setView(box)
+                        .setCancelable(false)
+                        .create()
+                    syncDialog.show()
+                    val startMs = android.os.SystemClock.elapsedRealtime()
+                    val syncRes = withContext(Dispatchers.IO) {
+                        OtaBundleManager.checkAndSyncOtaBundle(this@MainActivity) { done, total, _ ->
+                            runOnUiThread {
+                                if (!isFinishing && !isDestroyed && total > 0) {
+                                    progressBar.isIndeterminate = false
+                                    val pct = ((done * 100) / total).coerceIn(0, 100)
+                                    progressBar.progress = pct
+                                    val elapsedSec = ((android.os.SystemClock.elapsedRealtime() - startMs) / 1000.0).coerceAtLeast(0.5)
+                                    val etaSec = if (done > 2) (((total - done) * elapsedSec) / done).roundToInt().coerceAtLeast(1) else 0
+                                    val etaLabel = if (etaSec > 0) " · ~${etaSec}s left" else ""
+                                    tvStatus.text = "Syncing offline notes: $done / $total ($pct%)$etaLabel"
+                                }
+                            }
+                        }
+                    }
+                    runCatching { syncDialog.dismiss() }
                     if (syncRes.status == OtaSyncResult.Status.FAILED) {
                         showActionError("Initial study data download failed. Check internet & reopen app.")
                     }
