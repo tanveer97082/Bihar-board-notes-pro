@@ -48,6 +48,108 @@ export interface CrashReportRecord {
 const LOCAL_QUEUE_KEY = 'bseb_saarthi_pending_crash_queue_v1';
 const APP_VERSION_FALLBACK = 'v4.5-saarthi';
 
+/**
+ * Pending crash queue is encrypted at rest (SEC-21).
+ * WebCrypto AES-GCM + PBKDF2, same envelope shape as the encrypted local vault
+ * in studentVaultService.ts. App-scoped key (no uid) because crash drafts can
+ * be captured before the user signs in.
+ */
+let crashQueueCryptoKey: CryptoKey | null = null;
+let crashQueueKeyDerived = false;
+
+async function deriveCrashQueueKey(): Promise<CryptoKey | null> {
+  if (typeof crypto === 'undefined' || !crypto.subtle) return null;
+  if (crashQueueKeyDerived) return crashQueueCryptoKey;
+  crashQueueKeyDerived = true;
+  try {
+    const enc = new TextEncoder();
+    const baseKey = await crypto.subtle.importKey(
+      'raw',
+      enc.encode(`bseb-crash-queue::app::${window.location.origin}`),
+      { name: 'PBKDF2' },
+      false,
+      ['deriveKey'],
+    );
+    crashQueueCryptoKey = await crypto.subtle.deriveKey(
+      {
+        name: 'PBKDF2',
+        salt: enc.encode('bseb-notes-crash-queue-v1-salt'),
+        iterations: 60000,
+        hash: 'SHA-256',
+      },
+      baseKey,
+      { name: 'AES-GCM', length: 256 },
+      false,
+      ['encrypt', 'decrypt'],
+    );
+  } catch {
+    crashQueueCryptoKey = null;
+  }
+  return crashQueueCryptoKey;
+}
+
+function bytesToBase64(bytes: Uint8Array): string {
+  let bin = '';
+  for (let i = 0; i < bytes.length; i++) bin += String.fromCharCode(bytes[i]);
+  return btoa(bin);
+}
+
+function base64ToBytes(b64: string): Uint8Array {
+  const bin = atob(b64);
+  const out = new Uint8Array(bin.length);
+  for (let i = 0; i < bin.length; i++) out[i] = bin.charCodeAt(i);
+  return out;
+}
+
+async function writePendingQueueEncrypted(entries: unknown[]): Promise<boolean> {
+  const cryptoKey = await deriveCrashQueueKey();
+  if (!cryptoKey) return false;
+  const iv = crypto.getRandomValues(new Uint8Array(12));
+  const cipher = await crypto.subtle.encrypt(
+    { name: 'AES-GCM', iv },
+    cryptoKey,
+    new TextEncoder().encode(JSON.stringify(entries)),
+  );
+  localStorage.setItem(
+    LOCAL_QUEUE_KEY,
+    JSON.stringify({ enc: 'aes-gcm-v1', iv: bytesToBase64(iv), ct: bytesToBase64(new Uint8Array(cipher)) }),
+  );
+  return true;
+}
+
+async function readPendingQueue(): Promise<unknown[]> {
+  try {
+    const raw = localStorage.getItem(LOCAL_QUEUE_KEY);
+    if (!raw) return [];
+    const parsed = JSON.parse(raw) as unknown;
+    if (Array.isArray(parsed)) {
+      // Legacy plaintext queue: migrate to AES-GCM at rest instead of keeping plaintext.
+      if (parsed.length > 0 && (await writePendingQueueEncrypted(parsed))) return parsed;
+      localStorage.removeItem(LOCAL_QUEUE_KEY);
+      return [];
+    }
+    if (!parsed || typeof parsed !== 'object') return [];
+    const envelope = parsed as Record<string, unknown>;
+    if (envelope.enc !== 'aes-gcm-v1' || typeof envelope.iv !== 'string' || typeof envelope.ct !== 'string') {
+      localStorage.removeItem(LOCAL_QUEUE_KEY);
+      return [];
+    }
+    const cryptoKey = await deriveCrashQueueKey();
+    if (!cryptoKey) return [];
+    const ivBytes = base64ToBytes(envelope.iv);
+    const ctBytes = base64ToBytes(envelope.ct);
+    const plainBuf = await crypto.subtle.decrypt(
+      { name: 'AES-GCM', iv: ivBytes.buffer as ArrayBuffer },
+      cryptoKey,
+      ctBytes.buffer as ArrayBuffer,
+    );
+    const decoded = JSON.parse(new TextDecoder().decode(plainBuf)) as unknown;
+    return Array.isArray(decoded) ? decoded : [];
+  } catch {
+    return [];
+  }
+}
+
 let captureInstalled = false;
 let lastCapturedFingerprint = '';
 let lastCapturedAtMs = 0;
@@ -227,16 +329,19 @@ export function buildManualGlitchDraft(activeScreen: string): CapturedCrashDraft
   };
 }
 
-function saveToLocalPendingQueue(entry: {
+async function saveToLocalPendingQueue(entry: {
   draft: CapturedCrashDraft;
   userNote: string;
   queuedAtIso: string;
-}): void {
+}): Promise<void> {
   try {
-    const raw = localStorage.getItem(LOCAL_QUEUE_KEY);
-    const list = raw ? (JSON.parse(raw) as unknown[]) : [];
-    const next = [entry, ...(Array.isArray(list) ? list : [])].slice(0, 5);
-    localStorage.setItem(LOCAL_QUEUE_KEY, JSON.stringify(next));
+    const existing = await readPendingQueue();
+    const next = [entry, ...(Array.isArray(existing) ? existing : [])].slice(0, 5);
+    const persisted = await writePendingQueueEncrypted(next);
+    if (!persisted) {
+      // WebCrypto unavailable: never persist crash drafts in plaintext.
+      console.warn('Crash queue: WebCrypto unavailable; pending crash report not persisted to localStorage.');
+    }
   } catch {
     // ignore storage quota errors
   }
@@ -259,7 +364,7 @@ export async function submitCrashReportToMasterVault(params: {
 
   const authUser = masterAuth?.currentUser || null;
   if (!masterDb || !authUser) {
-    saveToLocalPendingQueue({
+    await saveToLocalPendingQueue({
       draft: params.draft,
       userNote: cleanNote,
       queuedAtIso: new Date().toISOString(),
@@ -311,7 +416,7 @@ export async function submitCrashReportToMasterVault(params: {
     } catch {
       // fall through to graceful response
     }
-    saveToLocalPendingQueue({
+    await saveToLocalPendingQueue({
       draft: params.draft,
       userNote: cleanNote,
       queuedAtIso: new Date().toISOString(),
