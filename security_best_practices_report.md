@@ -140,3 +140,43 @@ read-only pass over all 53 Kotlin/Java files in the current tree.
 - Print/export WebViews: JavaScript disabled, file/content access disabled, URL interception restricted to `android_asset/` + safe image data URLs (`BridgeStudyAndPrint.kt`, `MainActivityWebView.kt` print sections) — good containment.
 - Exported components are permission-bound where required (accessibility `BIND_ACCESSIBILITY_SERVICE`, QS tile `BIND_QUICK_SETTINGS_TILE`); FileProvider non-exported with narrow paths.
 - No insecure custom crypto/random, no cleartext (lint `warningsAsErrors` includes cleartext/SSL categories in `build.gradle.kts`).
+
+---
+
+## Addendum 2 (2026-12-11, spec + web/portal audits)
+
+Audited against `security_spec.md` (6 invariants) and the full web/portal surface.
+
+### SEC-15 — `topper_showcase.publicNotesConfig` exposes students' personal Firebase configs (HIGH, decision needed)
+- `firestore.rules` showcase schema allows `publicNotesConfig` (a copy of the student's `personalFirebaseConfig`: projectId/apiKey/appId of their BYOB project, `masterFirebase.ts` topper showcase sync writes it), and showcase docs are listable by any verified user with `badgeUnlocked`.
+- Violates spec invariant #1 (personal config owner/admin-only). The config itself is a publishable client config, but it exposes each topper's BYOB project endpoints/keys to every signed-in user (quota/abuse surface on *students'* projects) and contradicts the PII-isolation design.
+- Fix options: (a) remove `publicNotesConfig` from showcase schema + client writes (breaks public-notes discovery feature), or (b) formally amend the spec invariant and accept the trade-off. **Not patched blindly — owner decision.** If keeping the feature, at minimum ensure BYOB project API keys are restricted in the student's console and `public_notes` rules stay owner-write-only.
+
+### SEC-16 — Mentor district boundary was self-bypassable — PATCHED (repo)
+- `callerDistrict()` reads the mentor's own `users` doc, but owners could edit their own `district`, so a mentor could reassign themselves to any district and list its roster.
+- Fix applied in `firestore.rules`: owner updates can no longer change `district` once set (users + roster Tier-2 both), roster create must match `callerDistrict()`, and admins gained district/state correction in their tier. **Re-publish rules in console for this to take effect.**
+
+### SEC-17 — BYOB personal-vault generated rules lack schema/temporal bounds (HIGH, planned)
+- `src/services/byobProvisioner.ts` `buildPersonalVaultSecurityRules` allows owner write with no field/schema/size/`request.time`/doc-ID validation, and `public_notes` is world-readable (`read: if true`).
+- Violates spec invariants #5/#6 for vault collections. Impact is confined to each student's own vault project (owner can already write anything there), but unbounded writes = storage/billing abuse of the student's own project and no integrity guarantees. Fix requires per-collection validators mirroring master style — do with the vault-sync owners, then re-provision affects new vaults (existing vaults keep old rules until re-deployed).
+
+### SEC-18 — Missing `createdAt == request.time` on 3 master collections (MEDIUM, client change required)
+- `topper_showcase`, `district_roster`, `community_config` schemas have no `createdAt`. Adding it rules-side first would deny current clients. Fix sequence: clients send `createdAt` on create → then enforce in rules. Tracked here; not patched blindly.
+
+### SEC-19 — Firestore errors logged/thrown PII — PATCHED
+- `src/services/masterFirebase.ts` `handleFirestoreError` logged and threw JSON containing email, full UID and provider emails (surfaces in console, toasts, and potentially crash reports).
+- Fix: emails/provider-emails nulled, UID masked to last 4 chars, uid scrubbed from path before logging/throwing.
+
+### SEC-20 — Sign-out cleanup incomplete in web app (MEDIUM, pending in the other working copy)
+- The in-progress web sign-out cleanup (`src/main.ts`, uncommitted in the other session's working tree at audit time) clears only a subset of user-scoped `localStorage` keys and in-memory slices (focus store, quiz scores, pins, checklist, in-progress notes/revision, seen-history, encrypted vault snapshot key, crash queue, etc. remain).
+- Not patched here to avoid clobbering that in-flight work. The finishing session should centralize one `clearUserLocalDataOnSignOut()` covering all user-scoped keys/state and then verify no stale profile data survives sign-out on a shared device.
+
+### SEC-21 — Pending crash queue plaintext in localStorage (LOW)
+- `src/services/crashReporterService.ts` stores unsent crash drafts (stack, device info, user note) as plain JSON, unlike the AES-GCM vault. Encrypt at rest or store a redacted minimal payload; include the key in sign-out cleanup (SEC-20).
+
+### SEC-22 — Rules test is a static regex smoke check, not an execution test (MEDIUM, process)
+- `firestore.rules.test.ts` asserts regex presence only (no emulator/requests), is not wired into `package.json` scripts, and case #7 checks only `createdAt` while claiming uid+email+createdAt immutability.
+- Fix: add `@firebase/rules-unit-testing` emulator tests for the Dirty Dozen payloads in `security_spec.md` (allow/deny per request), keep the static check as a smoke gate only.
+
+### SEC-23 — Crash report `userEmail` was spoofable — PATCHED (repo)
+- `crash_reports` create now requires `userEmail` to be empty or match the verified auth token email. Re-publish rules with SEC-16.

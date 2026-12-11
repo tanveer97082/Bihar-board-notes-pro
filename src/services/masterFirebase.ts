@@ -204,22 +204,26 @@ export function handleFirestoreError(
   path: string | null,
 ): never {
   const user = masterAuth?.currentUser;
+  // Redact PII before logging/throwing: emails and full UIDs must not land in
+  // console, toasts, or crash reports (SEC-19).
+  const rawUid = user?.uid ?? null;
+  const safePath = path && rawUid ? path.split(rawUid).join('{uid}') : path;
   const errInfo: FirestoreErrorInfo = {
     error: error instanceof Error ? error.message : String(error),
     authInfo: {
-      userId: user?.uid ?? null,
-      email: user?.email ?? null,
+      userId: rawUid ? `…${rawUid.slice(-4)}` : null,
+      email: null,
       emailVerified: user?.emailVerified ?? null,
       isAnonymous: user?.isAnonymous ?? null,
       tenantId: user?.tenantId ?? null,
       providerInfo:
         user?.providerData?.map((provider) => ({
           providerId: provider.providerId,
-          email: provider.email,
+          email: null,
         })) || [],
     },
     operationType,
-    path,
+    path: safePath,
   };
   console.error('Firestore Error:', JSON.stringify(errInfo));
   throw new Error(JSON.stringify(errInfo));
