@@ -228,8 +228,9 @@ dependencies {
     implementation("com.google.android.libraries.identity.googleid:googleid:1.1.0")
 
     // Keystore-backed encrypted storage for Google / email-password auth tokens (SEC-02).
-    // AES256_GCM master key in Android Keystore; minSdk 24 >= API 23 requirement.
-    implementation("androidx.security:security-crypto:1.0.0")
+    // AES256_GCM MasterKey.Builder in Android Keystore; minSdk 24 >= API 23 requirement.
+    // NOTE: security-crypto 1.0.0 only exposes MasterKeys (no MasterKey.Builder); use 1.1.0.
+    implementation("androidx.security:security-crypto:1.1.0")
 
     // Firebase Auth SDK (google-services.json) — Phone OTP (Play Integrity) and
     // Email Link sign-in, plus SDK session for phone/email-link users. The
