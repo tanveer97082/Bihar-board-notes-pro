@@ -234,12 +234,13 @@ service cloud.firestore {
           // Tier 1: Master Admin promotes/demotes role or milestone badge
           (
             isAdmin() &&
-            incoming().diff(existing()).affectedKeys().hasOnly(['role', 'topperStats', 'updatedAt'])
+            incoming().diff(existing()).affectedKeys().hasOnly(['role', 'district', 'state', 'topperStats', 'updatedAt'])
           ) ||
           // Tier 2: Owner updates profile, personal BYOB vault config, or milestone summary (role strictly immutable)
           (
             isOwner(uid) &&
             incoming().role == existing().role &&
+            (!('district' in existing()) || incoming().district == existing().district) &&
             incoming().diff(existing()).affectedKeys().hasOnly([
               'name', 'district', 'state', 'personalFirebaseConfig', 'storageMode', 'topperStats', 'updatedAt'
             ])
@@ -311,7 +312,7 @@ service cloud.firestore {
         incoming().updatedAt == request.time &&
         (
           isAdmin() ||
-          (isOwner(uid) && incoming().role == callerRole())
+          (isOwner(uid) && incoming().role == callerRole() && incoming().district == callerDistrict())
         );
 
       allow update: if isVerified() &&
@@ -330,6 +331,7 @@ service cloud.firestore {
           (
             isOwner(uid) &&
             incoming().role == existing().role &&
+            (!('district' in existing()) || incoming().district == existing().district) &&
             incoming().diff(existing()).affectedKeys().hasOnly([
               'name', 'district', 'state', 'avgScore', 'streakDays',
               'completedChapters', 'testsCount', 'storageMode', 'updatedAt'
@@ -377,6 +379,9 @@ service cloud.firestore {
         isValidCrashReport(incoming()) &&
         incoming().id == reportId &&
         incoming().uid == request.auth.uid &&
+        (incoming().userEmail == '' ||
+          (request.auth.token.email is string &&
+           incoming().userEmail.lower() == request.auth.token.email.lower())) &&
         incoming().status == 'open' &&
         incoming().createdAt == request.time &&
         incoming().updatedAt == request.time;
