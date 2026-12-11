@@ -624,7 +624,8 @@ export async function syncTopperShowcaseEntry(
     avgScore: Math.max(0, Math.min(100, Math.round(profile.topperStats.avgScore || 0))),
     streakDays: Math.max(1, Math.min(3650, Math.round(profile.topperStats.streakDays || 1))),
     badgeUnlocked: true,
-    publicNotesConfig: profile.personalFirebaseConfig || null,
+    // SEC-15: publicNotesConfig REMOVED from topper_showcase schema — showcase stays PII-free.
+    // personalFirebaseConfig is readable ONLY by owner/admin (spec invariant #1).
     updatedAt: serverTimestamp(),
   };
   if (typeof notesCount === 'number') {

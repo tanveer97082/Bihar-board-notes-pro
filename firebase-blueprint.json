@@ -92,9 +92,6 @@
         "notesCount": {
           "type": "number"
         },
-        "publicNotesConfig": {
-          "type": "object"
-        },
         "updatedAt": {
           "type": "string",
           "format": "date-time"

@@ -121,10 +121,12 @@ service cloud.firestore {
     }
 
     function isValidTopperShowcase(data) {
+      // SEC-15: publicNotesConfig REMOVED from showcase schema — showcase stays PII-free.
+      // personalFirebaseConfig is readable ONLY by owner/admin (spec invariant #1).
       return data.keys().hasAll(['uid', 'name', 'district', 'state', 'avgScore', 'streakDays', 'badgeUnlocked', 'updatedAt']) &&
         data.keys().hasOnly([
           'uid', 'name', 'district', 'state', 'avgScore', 'streakDays',
-          'badgeUnlocked', 'notesCount', 'publicNotesConfig', 'updatedAt'
+          'badgeUnlocked', 'notesCount', 'createdAt', 'updatedAt'
         ]) &&
         isValidId(data.uid) &&
         data.name is string && data.name.size() >= 1 && data.name.size() <= 64 &&
@@ -134,7 +136,7 @@ service cloud.firestore {
         data.streakDays is number && data.streakDays >= 0 && data.streakDays <= 3650 &&
         data.badgeUnlocked is bool &&
         (!('notesCount' in data) || (data.notesCount is number && data.notesCount >= 0 && data.notesCount <= 500)) &&
-        (!('publicNotesConfig' in data) || isValidPersonalConfig(data.publicNotesConfig)) &&
+        (!('createdAt' in data) || data.createdAt is timestamp) &&
         data.updatedAt is timestamp;
     }
 
@@ -142,7 +144,7 @@ service cloud.firestore {
       return data.keys().hasAll(['uid', 'name', 'district', 'state', 'role', 'avgScore', 'streakDays', 'completedChapters', 'testsCount', 'storageMode', 'updatedAt']) &&
         data.keys().hasOnly([
           'uid', 'name', 'district', 'state', 'role', 'avgScore',
-          'streakDays', 'completedChapters', 'testsCount', 'storageMode', 'updatedAt'
+          'streakDays', 'completedChapters', 'testsCount', 'storageMode', 'createdAt', 'updatedAt'
         ]) &&
         isValidId(data.uid) &&
         data.name is string && data.name.size() >= 1 && data.name.size() <= 64 &&
@@ -154,6 +156,7 @@ service cloud.firestore {
         data.completedChapters is number && data.completedChapters >= 0 && data.completedChapters <= 500 &&
         data.testsCount is number && data.testsCount >= 0 && data.testsCount <= 5000 &&
         isValidStorageMode(data.storageMode) &&
+        (!('createdAt' in data) || data.createdAt is timestamp) &&
         data.updatedAt is timestamp;
     }
 
@@ -161,10 +164,11 @@ service cloud.firestore {
       return data.keys().hasAll(['is_active', 'updatedAt']) &&
         data.keys().hasOnly([
           'id', 'title', 'message', 'subject_id', 'pattern', 'chapters_csv',
-          'duration_minutes', 'starts_at', 'ends_at', 'is_active', 'updated_at', 'updatedAt'
+          'duration_minutes', 'starts_at', 'ends_at', 'is_active', 'updated_at', 'updatedAt', 'createdAt'
         ]) &&
         data.is_active is bool &&
         data.updatedAt is timestamp &&
+        (!('createdAt' in data) || data.createdAt is timestamp) &&
         (!('id' in data) || (data.id is string && data.id.size() <= 64)) &&
         (!('title' in data) || (data.title is string && data.title.size() <= 140)) &&
         (!('message' in data) || (data.message is string && data.message.size() <= 500)) &&
@@ -259,9 +263,26 @@ service cloud.firestore {
 
     // ==================== 2. ZERO-PII TOPPER SHOWCASE ====================
     match /topper_showcase/{uid} {
+      // SEC-15: publicNotesConfig was REMOVED from this schema — showcase stays PII-free.
+      // personalFirebaseConfig is readable ONLY by owner/admin (spec invariant #1).
+      // Legacy docs that still carry publicNotesConfig remain owner/admin-readable only;
+      // PII-free docs (new writes) stay publicly readable when badgeUnlocked.
       allow get: if isVerified() && isValidId(uid) &&
-        (isOwner(uid) || isAdmin() || resource.data.badgeUnlocked == true);
-      allow list: if isVerified() && resource.data.badgeUnlocked == true;
+        (
+          isAdmin() ||
+          isOwner(uid) ||
+          (!('publicNotesConfig' in resource.data) && resource.data.badgeUnlocked == true)
+        );
+      // List must be provable from query constraints (SEC-15): clients must query
+      // where('badgeUnlocked','==',true) AND where('publicNotesConfig','==',null).
+      // NOTE: neither '!('publicNotesConfig' in resource.data)' nor
+      // .get('publicNotesConfig', null) == null is query-provable (both leaked
+      // legacy docs in emulator tests) — direct field access is required.
+      allow list: if isVerified() &&
+        (
+          isAdmin() ||
+          (resource.data.badgeUnlocked == true && resource.data.publicNotesConfig == null)
+        );
 
       allow create: if isVerified() &&
         isValidId(uid) &&
@@ -275,13 +296,14 @@ service cloud.firestore {
         isValidTopperShowcase(incoming()) &&
         incoming().uid == existing().uid &&
         incoming().updatedAt == request.time &&
+        (!('createdAt' in existing()) || incoming().createdAt == existing().createdAt) &&
         (
           isAdmin() ||
           (
             isOwner(uid) &&
             isTopperOrAdminUser() &&
             incoming().diff(existing()).affectedKeys().hasOnly([
-              'name', 'district', 'state', 'avgScore', 'streakDays', 'badgeUnlocked', 'notesCount', 'publicNotesConfig', 'updatedAt'
+              'name', 'district', 'state', 'avgScore', 'streakDays', 'badgeUnlocked', 'notesCount', 'updatedAt'
             ])
           )
         );
@@ -320,6 +342,7 @@ service cloud.firestore {
         isValidDistrictRoster(incoming()) &&
         incoming().uid == existing().uid &&
         incoming().updatedAt == request.time &&
+        (!('createdAt' in existing()) || incoming().createdAt == existing().createdAt) &&
         (
           (
             isAdmin() &&
@@ -362,7 +385,8 @@ service cloud.firestore {
         configId in ['active_live_event', 'broadcast_notice'] &&
         isAdmin() &&
         isValidCommunityConfig(incoming()) &&
-        incoming().updatedAt == request.time;
+        incoming().updatedAt == request.time &&
+        (!('createdAt' in existing()) || incoming().createdAt == existing().createdAt);
 
       allow delete: if isVerified() &&
         isValidId(configId) &&

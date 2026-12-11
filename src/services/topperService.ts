@@ -122,9 +122,13 @@ export async function fetchAllIndiaTopperLeaderboard(): Promise<TopperShowcaseEn
   if (!masterDb || !masterAuth?.currentUser) return [];
   const colPath = 'topper_showcase';
   try {
+    // SEC-15: also constrain publicNotesConfig == null — the showcase list rule
+    // requires this constraint to be query-provable, and it excludes legacy docs
+    // that still carry a personal config (owner/admin-readable only).
     const q = query(
       collection(masterDb, colPath),
       where('badgeUnlocked', '==', true),
+      where('publicNotesConfig', '==', null),
       limit(50),
     );
     const snap = await getDocs(q);
@@ -140,6 +144,10 @@ export async function fetchAllIndiaTopperLeaderboard(): Promise<TopperShowcaseEn
           streakDays: Math.max(1, Number(x.streakDays || 1)),
           badgeUnlocked: Boolean(x.badgeUnlocked),
           notesCount: Math.max(0, Number(x.notesCount || 0)),
+          // SEC-15: new topper_showcase docs no longer carry publicNotesConfig
+          // (removed from schema + sync writes; personal config is owner/admin-only
+          // per security_spec.md invariant #1). Legacy docs may still have it and
+          // are owner/admin-readable only. Null here just disables public-notes loading.
           publicNotesConfig: isValidPersonalConfig(x.publicNotesConfig) ? x.publicNotesConfig : null,
         };
       })
