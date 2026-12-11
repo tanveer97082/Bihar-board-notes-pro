@@ -342,7 +342,11 @@ export async function inspectStudentPersonalVault(params: {
             chapterId: Number(x.chapterId || 1),
             totalMinutes: Math.max(0, Number(x.totalMinutes || 0)),
             sessions: Math.max(0, Number(x.sessions || 0)),
-            updatedAt: String(x.updatedAt || ''),
+            updatedAt: String(
+              x.updatedAt && typeof (x.updatedAt as { toDate?: () => Date }).toDate === 'function'
+                ? (x.updatedAt as { toDate: () => Date }).toDate().toISOString()
+                : x.updatedAt || '',
+            ),
           };
         })
       : [];

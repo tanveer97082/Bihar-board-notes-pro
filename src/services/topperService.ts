@@ -234,6 +234,7 @@ export async function publishTopperStrategyNote(params: {
         tags: cleanTags,
         createdAtIso: nowIso,
         createdAt: serverTimestamp(),
+        updatedAt: serverTimestamp(),
       });
       note.source = 'personal_firebase';
       const existingNotes = loadLocalTopperNotes();

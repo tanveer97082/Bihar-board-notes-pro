@@ -6,6 +6,8 @@ import {
   orderBy,
   limit,
   setDoc,
+  getDoc,
+  getDocs,
   onSnapshot,
   writeBatch,
   serverTimestamp,
@@ -100,6 +102,79 @@ let currentSnapshot: StudentVaultSnapshot = {
   bookmarks: [],
 };
 
+// ==================== BYOB DOC-TIMESTAMP REGISTRY (SEC-17) ====================
+// The generated personal-vault rules enforce spec invariant #5:
+//   create → createdAt == request.time AND updatedAt == request.time
+//   update → updatedAt == request.time AND createdAt preserved
+// Merge writes keep untouched fields, so each push only needs to know whether a
+// doc already exists remotely AND whether it already carries a server createdAt:
+//   known + has createdAt → write only updatedAt (merge preserves createdAt)
+//   known legacy / unknown → write createdAt + updatedAt as serverTimestamp()
+const vaultDocTimestamps: Record<
+  'testHistory' | 'chapterProgress' | 'focusLogs' | 'bookmarks',
+  Map<string, boolean>
+> = {
+  testHistory: new Map(),
+  chapterProgress: new Map(),
+  focusLogs: new Map(),
+  bookmarks: new Map(),
+};
+
+let vaultSummaryHasCreatedAt = false;
+
+function hasServerCreatedAt(data: unknown): boolean {
+  return (
+    !!data &&
+    typeof data === 'object' &&
+    'createdAt' in (data as Record<string, unknown>) &&
+    (data as Record<string, unknown>).createdAt != null
+  );
+}
+
+/** Converts Firestore Timestamp | ISO string | null into an ISO string for the UI. */
+function isoFromUnknown(value: unknown): string {
+  if (typeof value === 'string') return value;
+  const maybeDate = (value as { toDate?: () => Date } | null)?.toDate;
+  if (typeof maybeDate === 'function') {
+    try {
+      return (value as { toDate: () => Date }).toDate().toISOString();
+    } catch {
+      // fall through to a safe default
+    }
+  }
+  return new Date().toISOString();
+}
+
+/**
+ * One-time bounded seeding (4 reads, same limits as the live listeners) so the very
+ * first push right after connect still writes spec-compliant timestamps instead of
+ * waiting for the real-time listeners to populate the registry.
+ */
+async function seedVaultDocTimestamps(db: Firestore): Promise<void> {
+  try {
+    const [history, chapters, focus, marks] = await Promise.all([
+      getDocs(query(collection(db, 'test_history'), orderBy('timestampIso', 'desc'), limit(50))),
+      getDocs(query(collection(db, 'chapter_progress'), limit(150))),
+      getDocs(query(collection(db, 'focus_logs'), orderBy('updatedAt', 'desc'), limit(60))),
+      getDocs(query(collection(db, 'bookmarks'), limit(100))),
+    ]);
+    history.docs.forEach((d) => vaultDocTimestamps.testHistory.set(d.id, hasServerCreatedAt(d.data())));
+    chapters.docs.forEach((d) => vaultDocTimestamps.chapterProgress.set(d.id, hasServerCreatedAt(d.data())));
+    focus.docs.forEach((d) => vaultDocTimestamps.focusLogs.set(d.id, hasServerCreatedAt(d.data())));
+    marks.docs.forEach((d) => vaultDocTimestamps.bookmarks.set(d.id, hasServerCreatedAt(d.data())));
+  } catch {
+    // Non-fatal: pushes fall back to create-style timestamps until listeners warm the registry.
+  }
+}
+
+function clearVaultDocTimestamps(): void {
+  vaultDocTimestamps.testHistory.clear();
+  vaultDocTimestamps.chapterProgress.clear();
+  vaultDocTimestamps.focusLogs.clear();
+  vaultDocTimestamps.bookmarks.clear();
+  vaultSummaryHasCreatedAt = false;
+}
+
 export function getActiveStudentVaultDb(): Firestore | null {
   return vaultDb;
 }
@@ -115,6 +190,7 @@ export function getActiveStudentVaultSnapshot(): StudentVaultSnapshot {
 export function resetStudentVaultSnapshot(): StudentVaultSnapshot {
   lastWrittenSignature = '';
   lastEmittedSnapshotSignature = '';
+  clearVaultDocTimestamps();
   currentSnapshot = {
     storageMode: 'local_fallback',
     projectId: null,
@@ -171,6 +247,7 @@ export async function disconnectStudentVault(): Promise<void> {
   activeSyncUid = '';
   lastWrittenSignature = '';
   lastEmittedSnapshotSignature = '';
+  clearVaultDocTimestamps();
   vaultDb = null;
   vaultConfigActive = null;
 
@@ -231,6 +308,8 @@ export async function connectStudentVault(params: {
     vaultApp = initializeApp(cfg, STUDENT_VAULT_APP_NAME);
     vaultDb = initResilientFirestore(vaultApp);
     vaultConfigActive = cfg;
+    // Seed doc-existence registry so the first push satisfies the hardened temporal rules (SEC-17).
+    void seedVaultDocTimestamps(vaultDb);
     currentSnapshot = {
       ...currentSnapshot,
       storageMode: 'personal_firebase',
@@ -285,6 +364,7 @@ export async function connectStudentVault(params: {
       (snap) => {
         if (snap.exists()) {
           const d = snap.data() as Record<string, unknown>;
+          vaultSummaryHasCreatedAt = hasServerCreatedAt(d);
           currentSnapshot = {
             ...currentSnapshot,
             streakDays: Math.max(1, Number(d.streakDays || currentSnapshot.streakDays || 1)),
@@ -329,6 +409,7 @@ export async function connectStudentVault(params: {
             timestampIso: String(x.timestampIso || new Date().toISOString()),
           };
         });
+        snap.docs.forEach((d) => vaultDocTimestamps.testHistory.set(d.id, hasServerCreatedAt(d.data())));
         currentSnapshot = { ...currentSnapshot, testHistory: rows, testsCompleted: rows.length };
         emit();
       },
@@ -350,6 +431,7 @@ export async function connectStudentVault(params: {
             map[d.id] = Number(x.completedAtMs || Date.now());
           }
         });
+        snap.docs.forEach((d) => vaultDocTimestamps.chapterProgress.set(d.id, hasServerCreatedAt(d.data())));
         currentSnapshot = { ...currentSnapshot, completedChapters: map };
         emit();
       },
@@ -372,9 +454,10 @@ export async function connectStudentVault(params: {
             chapterId: Number(x.chapterId || 1),
             totalMinutes: Math.max(0, Number(x.totalMinutes || 0)),
             sessions: Math.max(0, Number(x.sessions || 0)),
-            updatedAt: String(x.updatedAt || new Date().toISOString()),
+            updatedAt: isoFromUnknown(x.updatedAt),
           };
         });
+        snap.docs.forEach((d) => vaultDocTimestamps.focusLogs.set(d.id, hasServerCreatedAt(d.data())));
         currentSnapshot = { ...currentSnapshot, focusLogs: logs };
         emit();
       },
@@ -399,6 +482,7 @@ export async function connectStudentVault(params: {
             savedAt: String(x.savedAt || new Date().toISOString()),
           };
         });
+        snap.docs.forEach((d) => vaultDocTimestamps.bookmarks.set(d.id, hasServerCreatedAt(d.data())));
         currentSnapshot = { ...currentSnapshot, bookmarks: bms };
         emit();
       },
@@ -476,7 +560,19 @@ export async function pushVaultProgressNow(payload: {
   }
 
   const db = vaultDb;
+  // SEC-17: personal-vault rules require createdAt/updatedAt == request.time on create
+  // and createdAt preserved on update. Merge writes keep untouched fields, so updates
+  // of already-provisioned docs only send updatedAt; new/legacy docs get both stamps.
+  const temporalFieldsFor = (collection: keyof typeof vaultDocTimestamps, docId: string) =>
+    vaultDocTimestamps[collection].get(docId) === true
+      ? { updatedAt: serverTimestamp() }
+      : { createdAt: serverTimestamp(), updatedAt: serverTimestamp() };
+  const clampNum = (value: number, min: number, max: number) =>
+    Math.max(min, Math.min(max, Number.isFinite(value) ? value : min));
+
   try {
+    const summarySnap = await getDoc(doc(db, 'vault_state', 'summary'));
+    vaultSummaryHasCreatedAt = summarySnap.exists() && hasServerCreatedAt(summarySnap.data());
     await setDoc(
       doc(db, 'vault_state', 'summary'),
       {
@@ -485,12 +581,14 @@ export async function pushVaultProgressNow(payload: {
         testsCompleted: payload.testHistory.length,
         dailyGoalQ: Math.max(5, Math.min(200, Math.round(payload.dailyGoalQ))),
         completedChaptersCount: Object.keys(payload.completedChapters).length,
+        ...(vaultSummaryHasCreatedAt ? {} : { createdAt: serverTimestamp() }),
         updatedAt: serverTimestamp(),
       },
       { merge: true },
     );
 
     const batch = writeBatch(db);
+    const written: { collection: keyof typeof vaultDocTimestamps; id: string }[] = [];
     let ops = 0;
 
     for (const h of payload.testHistory.slice(0, 25)) {
@@ -502,18 +600,20 @@ export async function pushVaultProgressNow(payload: {
           title: h.title.slice(0, 140),
           subjectId: h.subjectId.slice(0, 32),
           mode: h.mode.slice(0, 32),
-          score: h.score,
-          maxMarks: h.maxMarks,
-          percentage: h.percentage,
-          accuracyPct: h.accuracyPct,
-          correctCount: h.correctCount,
-          wrongCount: h.wrongCount,
-          skippedCount: h.skippedCount,
-          durationSec: h.durationSec,
-          timestampIso: h.timestampIso,
+          score: clampNum(h.score, 0, 1000),
+          maxMarks: clampNum(h.maxMarks, 1, 1000),
+          percentage: clampNum(h.percentage, 0, 100),
+          accuracyPct: clampNum(h.accuracyPct, 0, 100),
+          correctCount: clampNum(h.correctCount, 0, 1000),
+          wrongCount: clampNum(h.wrongCount, 0, 1000),
+          skippedCount: clampNum(h.skippedCount, 0, 1000),
+          durationSec: clampNum(h.durationSec, 0, 86400),
+          timestampIso: h.timestampIso.slice(0, 64),
+          ...temporalFieldsFor('testHistory', safeId),
         },
         { merge: true },
       );
+      written.push({ collection: 'testHistory', id: safeId });
       ops++;
     }
 
@@ -525,10 +625,12 @@ export async function pushVaultProgressNow(payload: {
         {
           chapterKey: key.slice(0, 64),
           completed: true,
-          completedAtMs: Number(completedAtMs || Date.now()),
+          completedAtMs: Math.max(0, Number(completedAtMs || Date.now())),
+          ...temporalFieldsFor('chapterProgress', safeKey),
         },
         { merge: true },
       );
+      written.push({ collection: 'chapterProgress', id: safeKey });
       ops++;
     }
 
@@ -539,13 +641,14 @@ export async function pushVaultProgressNow(payload: {
         doc(db, 'focus_logs', safeId),
         {
           subjectId: f.subjectId.slice(0, 32),
-          chapterId: f.chapterId,
-          totalMinutes: f.totalMinutes,
-          sessions: f.sessions,
-          updatedAt: f.updatedAt,
+          chapterId: clampNum(f.chapterId, 0, 10000),
+          totalMinutes: clampNum(f.totalMinutes, 0, 1000000),
+          sessions: clampNum(f.sessions, 0, 100000),
+          ...temporalFieldsFor('focusLogs', safeId),
         },
         { merge: true },
       );
+      written.push({ collection: 'focusLogs', id: safeId });
       ops++;
     }
 
@@ -556,17 +659,21 @@ export async function pushVaultProgressNow(payload: {
         doc(db, 'bookmarks', safeId),
         {
           subjectId: b.subjectId.slice(0, 32),
-          chapterId: b.chapterId,
+          chapterId: clampNum(b.chapterId, 0, 10000),
           title: b.title.slice(0, 120),
-          savedAt: b.savedAt,
+          savedAt: b.savedAt.slice(0, 64),
+          ...temporalFieldsFor('bookmarks', safeId),
         },
         { merge: true },
       );
+      written.push({ collection: 'bookmarks', id: safeId });
       ops++;
     }
 
     if (ops > 0) {
       await batch.commit();
+      // Optimistically mark committed docs as timestamp-bearing so later pushes preserve createdAt.
+      written.forEach((w) => vaultDocTimestamps[w.collection].set(w.id, true));
     }
   } catch (err) {
     console.warn('Personal Firebase vault push deferred:', err);

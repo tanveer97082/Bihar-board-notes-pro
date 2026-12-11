@@ -108,8 +108,13 @@ service cloud.firestore {
       return data.createdAt == request.time && data.updatedAt == request.time;
     }
 
+    // Preserve createdAt on update. The !('createdAt' in existing()) guard mirrors the
+    // master rules: docs written BEFORE vault hardening carry no createdAt, so a single
+    // healing write may set it to request.time. It is NOT a backdoor — shadow-field
+    // injection is still blocked by keys().hasOnly, and every existing doc keeps its
+    // original createdAt forever after.
     function temporalUpdateOk(data) {
-      return data.createdAt == existing().createdAt && data.updatedAt == request.time;
+      return (!('createdAt' in existing()) || data.createdAt == existing().createdAt) && data.updatedAt == request.time;
     }
 
     // ==================== STUDENT PRIVATE STUDY VAULT COLLECTIONS ====================
