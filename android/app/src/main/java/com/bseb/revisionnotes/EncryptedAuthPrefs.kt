@@ -95,7 +95,7 @@ object EncryptedAuthPrefs {
 
     fun edit(context: Context): Editor = Editor(context)
 
-    class Editor private constructor(private val context: Context) {
+    class Editor(private val context: Context) {
         private val enc = getEncryptedPrefs(context)
         private val plain = plainPrefs(context)
         private val editor = enc.edit()
