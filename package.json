@@ -8,12 +8,14 @@
     "build": "vite build",
     "sync:android": "node scripts/sync-and-manifest.mjs",
     "security:check": "node scripts/security-check.mjs",
+    "test": "node firestore.rules.emulator.test.mjs",
     "build:all": "npm run build && npm run sync:android",
     "lint": "tsc --noEmit",
     "preview": "vite preview --port=3000 --host=0.0.0.0"
   },
   "devDependencies": {
     "@firebase/eslint-plugin-security-rules": "^0.0.2",
+    "@firebase/rules-unit-testing": "^6.0.0",
     "@types/react": "^19.3.3",
     "@types/react-dom": "^19.3.0",
     "eslint": "^10.16.0",

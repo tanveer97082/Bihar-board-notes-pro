@@ -48,6 +48,17 @@ jobs:
           npm run security:check
           npm audit --omit=dev --audit-level=high || echo "::warning::npm audit found high/critical advisories in web-preview dependencies."
 
+      - name: Set up Java 21 (for Firestore emulator)
+        uses: actions/setup-java@v4
+        with:
+          distribution: 'temurin'
+          java-version: '21'
+
+      - name: Run Firestore security rules emulator tests (SEC-22)
+        run: |
+          npm install -g firebase-tools@13
+          firebase emulators:exec --only firestore --project demo-abhyasos "npm test"
+
   build_native_android_apk:
     name: Lint & Build Signed Release APK
     needs: security_and_quality_checks

@@ -1,0 +1,309 @@
+#!/usr/bin/env node
+/**
+ * SEC-22 — Real execution tests for firestore.rules against the Firestore emulator.
+ *
+ * Unlike firestore.rules.test.ts (static regex smoke audit), these tests load the
+ * actual rules file into the emulator via @firebase/rules-unit-testing and issue
+ * real allow/deny requests covering the "Dirty Dozen" payloads in security_spec.md
+ * plus SEC-15 (showcase PII) and SEC-18 (createdAt) cases.
+ *
+ * Run:  firebase emulators:exec --only firestore --project demo-abhyasos "npm test"
+ *   or: npm test   (with a Firestore emulator already listening on
+ *                   $FIRESTORE_EMULATOR_HOST, default 127.0.0.1:8080)
+ */
+import fs from 'node:fs';
+import path from 'node:path';
+import { fileURLToPath } from 'node:url';
+import {
+  initializeTestEnvironment,
+  assertSucceeds,
+  assertFails,
+} from '@firebase/rules-unit-testing';
+import {
+  doc, setDoc, getDoc, getDocs, deleteDoc, collection, query, where,
+  serverTimestamp, Timestamp,
+} from 'firebase/firestore';
+
+const root = path.dirname(fileURLToPath(import.meta.url));
+const rulesPath = path.join(root, 'firestore.rules');
+const rulesText = fs.readFileSync(rulesPath, 'utf8');
+
+let passed = 0;
+let failed = 0;
+const failures = [];
+
+async function check(name, promise, shouldPass) {
+  try {
+    if (shouldPass) await assertSucceeds(promise);
+    else await assertFails(promise);
+    passed += 1;
+    console.log(`  PASS  ${name}`);
+  } catch (err) {
+    failed += 1;
+    failures.push(`${name} — ${err && err.message ? err.message : err}`);
+    console.log(`  FAIL  ${name}`);
+  }
+}
+
+// ---------- Static smoke (NOT verification — real checks are the emulator ones below) ----------
+console.log('Static smoke checks (regex presence only):');
+const smoke = [
+  ['default deny-all present', /match \/\{document=\*\*\}[\s\S]*?allow read, write: if false;/],
+  ['users update guards uid+email+createdAt immutability', /incoming\(\)\.uid\s*==\s*existing\(\)\.uid[\s\S]*?incoming\(\)\.email\s*==\s*existing\(\)\.email[\s\S]*?incoming\(\)\.createdAt\s*==\s*existing\(\)\.createdAt/],
+  ['showcase schema excludes publicNotesConfig (SEC-15)', /'badgeUnlocked',\s*'notesCount',\s*'publicNotesConfig'/],
+];
+for (const [name, re] of smoke) {
+  const ok = !name.startsWith('showcase schema') ? re.test(rulesText) : !re.test(rulesText);
+  if (ok) { passed += 1; console.log(`  PASS  [smoke] ${name}`); }
+  else { failed += 1; failures.push(`[smoke] ${name}`); console.log(`  FAIL  [smoke] ${name}`); }
+}
+
+// ---------- Emulator environment ----------
+const hostPort = (process.env.FIRESTORE_EMULATOR_HOST || '127.0.0.1:8080').split(':');
+const testEnv = await initializeTestEnvironment({
+  projectId: 'demo-abhyasos',
+  firestore: { rules: rulesText, host: hostPort[0], port: Number(hostPort[1] || 8080) },
+});
+
+const TS0 = Timestamp.fromMillis(1700000000000);
+const TS1 = Timestamp.fromMillis(1700001000000);
+
+const userPayload = (uid, email, role, extra = {}) => ({
+  uid, email, name: `User ${uid}`, district: 'Patna', state: 'Bihar', role,
+  storageMode: 'personal_firebase',
+  topperStats: { avgScore: 10, streakDays: 3, badgeUnlocked: false },
+  createdAt: TS0, updatedAt: TS0, ...extra,
+});
+
+// Seed base users with rules disabled.
+await testEnv.withSecurityRulesDisabled(async (ctx) => {
+  const db = ctx.firestore();
+  await setDoc(doc(db, 'users', 'studentA'), userPayload('studentA', 'a@example.com', 'student'));
+  await setDoc(doc(db, 'users', 'studentB'), userPayload('studentB', 'b@example.com', 'student', { district: 'Gaya' }));
+  await setDoc(doc(db, 'users', 'topper1'), userPayload('topper1', 'topper@example.com', 'topper', { topperStats: { avgScore: 95, streakDays: 40, badgeUnlocked: true } }));
+  await setDoc(doc(db, 'users', 'topper2'), userPayload('topper2', 'topper2@example.com', 'topper'));
+  await setDoc(doc(db, 'users', 'mentor1'), userPayload('mentor1', 'mentor@example.com', 'mentor'));
+  await setDoc(doc(db, 'users', 'admin1'), userPayload('admin1', 'admin@example.com', 'admin'));
+});
+
+const studentA = testEnv.authenticatedContext('studentA', { email: 'a@example.com', email_verified: true });
+const studentB = testEnv.authenticatedContext('studentB', { email: 'b@example.com', email_verified: true });
+const topper1 = testEnv.authenticatedContext('topper1', { email: 'topper@example.com', email_verified: true });
+const topper2 = testEnv.authenticatedContext('topper2', { email: 'topper2@example.com', email_verified: true });
+const mentor1 = testEnv.authenticatedContext('mentor1', { email: 'mentor@example.com', email_verified: true });
+const admin1 = testEnv.authenticatedContext('admin1', { email: 'admin@example.com', email_verified: true });
+const bootstrapAdmin = testEnv.authenticatedContext('boss1', { email: 'tanveeralam.lab@gmail.com', email_verified: true });
+const unverifiedAdmin = testEnv.authenticatedContext('evil1', { email: 'tanveeralam.lab@gmail.com', email_verified: false });
+const newbie = testEnv.authenticatedContext('newbie1', { email: 'newbie@example.com', email_verified: true });
+const unauth = testEnv.unauthenticatedContext();
+
+// ---------- users ----------
+console.log('users:');
+{
+  const db = newbie.firestore();
+  const base = {
+    uid: 'newbie1', email: 'newbie@example.com', name: 'New Bie', role: 'student',
+    storageMode: 'personal_firebase',
+    topperStats: { avgScore: 0, streakDays: 0, badgeUnlocked: false },
+    createdAt: serverTimestamp(), updatedAt: serverTimestamp(),
+  };
+  await check('student creates own student doc', setDoc(doc(db, 'users', 'newbie1'), base), true);
+  await check('#1 self-admin signup denied', setDoc(doc(db, 'users', 'newbie1'), { ...base, role: 'admin' }), false);
+  await check('create with mismatched email denied', setDoc(doc(db, 'users', 'newbie1'), { ...base, email: 'other@example.com' }), false);
+  await check('#9 forged past createdAt denied', setDoc(doc(db, 'users', 'newbie1'), { ...base, createdAt: Timestamp.fromMillis(0) }), false);
+  await check('bootstrap admin may create own admin doc', setDoc(doc(bootstrapAdmin.firestore(), 'users', 'boss1'), {
+    uid: 'boss1', email: 'tanveeralam.lab@gmail.com', name: 'Boss', role: 'admin',
+    storageMode: 'personal_firebase',
+    topperStats: { avgScore: 0, streakDays: 0, badgeUnlocked: false },
+    createdAt: serverTimestamp(), updatedAt: serverTimestamp(),
+  }), true);
+}
+{
+  const dbA = studentA.firestore();
+  await check('owner gets own user doc', getDoc(doc(dbA, 'users', 'studentA')), true);
+  await check('#5 cross-user PII read denied', getDoc(doc(dbA, 'users', 'studentB')), false);
+  await check('#6 student listing all users denied', getDocs(collection(dbA, 'users')), false);
+  await check('admin listing users allowed', getDocs(collection(admin1.firestore(), 'users')), true);
+  await check('#4 unverified admin-email spoof list denied', getDocs(collection(unverifiedAdmin.firestore(), 'users')), false);
+  await check('unauthenticated get denied', getDoc(doc(unauth.firestore(), 'users', 'studentA')), false);
+
+  const snap = await getDoc(doc(dbA, 'users', 'studentA'));
+  const existing = snap.data();
+  const withTs = (patch) => ({ ...existing, ...patch, updatedAt: serverTimestamp() });
+  await check('owner updates own name', setDoc(doc(dbA, 'users', 'studentA'), withTs({ name: 'Renamed A' })), true);
+  await check('#2 owner role escalation denied', setDoc(doc(dbA, 'users', 'studentA'), withTs({ role: 'topper' })), false);
+  await check('#7a owner email change denied', setDoc(doc(dbA, 'users', 'studentA'), withTs({ email: 'hijack@example.com' })), false);
+  await check('#7b owner uid change denied', setDoc(doc(dbA, 'users', 'studentA'), withTs({ uid: 'studentB' })), false);
+  await check('#7c owner createdAt change denied', setDoc(doc(dbA, 'users', 'studentA'), withTs({ createdAt: TS1 })), false);
+  await check('#3 shadow field injection denied', setDoc(doc(dbA, 'users', 'studentA'), withTs({ isVerified: true })), false);
+}
+
+// ---------- topper_showcase (SEC-15 + badge gate) ----------
+console.log('topper_showcase:');
+await testEnv.clearFirestore();
+await testEnv.withSecurityRulesDisabled(async (ctx) => {
+  const db = ctx.firestore();
+  await setDoc(doc(db, 'users', 'topper1'), userPayload('topper1', 'topper@example.com', 'topper', { topperStats: { avgScore: 95, streakDays: 40, badgeUnlocked: true } }));
+  await setDoc(doc(db, 'users', 'topper2'), userPayload('topper2', 'topper2@example.com', 'topper'));
+  await setDoc(doc(db, 'users', 'studentA'), userPayload('studentA', 'a@example.com', 'student'));
+  await setDoc(doc(db, 'users', 'studentB'), userPayload('studentB', 'b@example.com', 'student'));
+  await setDoc(doc(db, 'users', 'admin1'), userPayload('admin1', 'admin@example.com', 'admin'));
+  await setDoc(doc(db, 'topper_showcase', 'topper1'), {
+    uid: 'topper1', name: 'Topper One', district: 'Patna', state: 'Bihar',
+    avgScore: 95, streakDays: 40, badgeUnlocked: true, createdAt: TS0, updatedAt: TS0,
+  });
+});
+{
+  const dbB = studentB.firestore();
+  // Mirror the real app query (topperService.fetchAllIndiaTopperLeaderboard):
+  // where('badgeUnlocked','==',true) + limit(50). List rules must be provable
+  // from this constraint — an unfiltered collection list is expected to deny.
+  await check('verified user lists PII-free badgeUnlocked showcase (app-style query)', getDocs(query(collection(dbB, 'topper_showcase'), where('badgeUnlocked', '==', true), where('publicNotesConfig', '==', null))), true);
+  await check('SEC-15 list without publicNotesConfig==null constraint denied (not provable)', getDocs(query(collection(dbB, 'topper_showcase'), where('badgeUnlocked', '==', true))), false);
+  await check('verified user gets PII-free badgeUnlocked showcase', getDoc(doc(dbB, 'topper_showcase', 'topper1')), true);
+  await check('#11 plain student cannot create showcase', setDoc(doc(studentA.firestore(), 'topper_showcase', 'studentA'), {
+    uid: 'studentA', name: 'Student A', district: 'Patna', state: 'Bihar',
+    avgScore: 10, streakDays: 3, badgeUnlocked: true, updatedAt: serverTimestamp(),
+  }), false);
+  await check('topper creates own showcase (no createdAt yet, SEC-18 optional)', setDoc(doc(topper2.firestore(), 'topper_showcase', 'topper2'), {
+    uid: 'topper2', name: 'Topper Two', district: 'Patna', state: 'Bihar',
+    avgScore: 88, streakDays: 20, badgeUnlocked: true, updatedAt: serverTimestamp(),
+  }), true);
+  await check('SEC-15 showcase create WITH publicNotesConfig denied', setDoc(doc(topper2.firestore(), 'topper_showcase', 'topper2'), {
+    uid: 'topper2', name: 'Topper Two', district: 'Patna', state: 'Bihar',
+    avgScore: 88, streakDays: 20, badgeUnlocked: true,
+    publicNotesConfig: { apiKey: 'AIzaSy0123456789abcdef', authDomain: 'x.firebaseapp.com', projectId: 'x-proj', appId: '1:2:web:abc' },
+    updatedAt: serverTimestamp(),
+  }), false);
+
+  // SEC-18: createdAt preservation on owner update.
+  const snap = await getDoc(doc(topper1.firestore(), 'topper_showcase', 'topper1'));
+  const existing = snap.data();
+  const ref = doc(topper1.firestore(), 'topper_showcase', 'topper1');
+  await check('SEC-18 showcase update preserving createdAt allowed', setDoc(ref, { ...existing, streakDays: 41, updatedAt: serverTimestamp() }), true);
+  await check('SEC-18 showcase update changing createdAt denied', setDoc(ref, { ...existing, createdAt: TS1, updatedAt: serverTimestamp() }), false);
+}
+// Legacy + hidden docs (seeded with rules disabled to simulate pre-SEC-15 data).
+await testEnv.withSecurityRulesDisabled(async (ctx) => {
+  const db = ctx.firestore();
+  await setDoc(doc(db, 'topper_showcase', 'legacy1'), {
+    uid: 'legacy1', name: 'Legacy Topper', district: 'Gaya', state: 'Bihar',
+    avgScore: 91, streakDays: 30, badgeUnlocked: true,
+    publicNotesConfig: { apiKey: 'AIzaSy0123456789abcdef', authDomain: 'x.firebaseapp.com', projectId: 'x-proj', appId: '1:2:web:abc' },
+    updatedAt: TS0,
+  });
+  await setDoc(doc(db, 'topper_showcase', 'hidden1'), {
+    uid: 'hidden1', name: 'Hidden', district: 'Patna', state: 'Bihar',
+    avgScore: 50, streakDays: 5, badgeUnlocked: false, updatedAt: TS0,
+  });
+});
+{
+  const dbB = studentB.firestore();
+  await check('SEC-15 legacy doc WITH publicNotesConfig not readable by other verified user', getDoc(doc(dbB, 'topper_showcase', 'legacy1')), false);
+  await check('badgeUnlocked=false showcase not readable by other user', getDoc(doc(dbB, 'topper_showcase', 'hidden1')), false);
+  await check('admin can read legacy showcase doc', getDoc(doc(admin1.firestore(), 'topper_showcase', 'legacy1')), true);
+  // SEC-15 list-leak guard: with legacy docs present, the app-style leaderboard
+  // query for a non-admin must either be denied outright or return only
+  // PII-free docs — never a doc carrying publicNotesConfig.
+  {
+    let leaked = false;
+    try {
+      const snap = await getDocs(query(collection(dbB, 'topper_showcase'), where('badgeUnlocked', '==', true), where('publicNotesConfig', '==', null)));
+      leaked = snap.docs.some((d) => 'publicNotesConfig' in d.data());
+    } catch { leaked = false; /* whole-query denial is also safe */ }
+    if (!leaked) { passed += 1; console.log('  PASS  SEC-15 leaderboard list never leaks publicNotesConfig'); }
+    else { failed += 1; failures.push('SEC-15 leaderboard list leaked publicNotesConfig'); console.log('  FAIL  SEC-15 leaderboard list leaked publicNotesConfig'); }
+    // Same property for a badgeUnlocked-only query (attacker omits the null constraint):
+    let leaked2 = false;
+    try {
+      const s2 = await getDocs(query(collection(dbB, 'topper_showcase'), where('badgeUnlocked', '==', true)));
+      leaked2 = s2.docs.some((d) => 'publicNotesConfig' in d.data());
+    } catch { leaked2 = false; /* query denied outright — safe */ }
+    if (!leaked2) { passed += 1; console.log('  PASS  SEC-15 badgeUnlocked-only list never leaks publicNotesConfig'); }
+    else { failed += 1; failures.push('SEC-15 badgeUnlocked-only list leaked publicNotesConfig'); console.log('  FAIL  SEC-15 badgeUnlocked-only list leaked publicNotesConfig'); }
+  }
+}
+
+// ---------- district_roster mentor boundary ----------
+console.log('district_roster:');
+await testEnv.clearFirestore();
+await testEnv.withSecurityRulesDisabled(async (ctx) => {
+  const db = ctx.firestore();
+  await setDoc(doc(db, 'users', 'mentor1'), userPayload('mentor1', 'mentor@example.com', 'mentor'));
+  await setDoc(doc(db, 'users', 'studentA'), userPayload('studentA', 'a@example.com', 'student'));
+  await setDoc(doc(db, 'users', 'studentB'), userPayload('studentB', 'b@example.com', 'student', { district: 'Gaya' }));
+  const roster = (uid, district) => ({
+    uid, name: `Roster ${uid}`, district, state: 'Bihar', role: 'student',
+    avgScore: 50, streakDays: 5, completedChapters: 10, testsCount: 2,
+    storageMode: 'personal_firebase', createdAt: TS0, updatedAt: TS0,
+  });
+  await setDoc(doc(db, 'district_roster', 'studentA'), roster('studentA', 'Patna'));
+  await setDoc(doc(db, 'district_roster', 'studentB'), roster('studentB', 'Gaya'));
+});
+{
+  const dbM = mentor1.firestore();
+  await check('mentor gets roster in own district (Patna)', getDoc(doc(dbM, 'district_roster', 'studentA')), true);
+  await check('#10 mentor get roster in other district (Gaya) denied', getDoc(doc(dbM, 'district_roster', 'studentB')), false);
+  await check('mentor lists own-district roster', getDocs(query(collection(dbM, 'district_roster'), where('district', '==', 'Patna'))), true);
+  await check('#10 mentor list other-district roster denied', getDocs(query(collection(dbM, 'district_roster'), where('district', '==', 'Gaya'))), false);
+  await check('plain student cannot read another student roster', getDoc(doc(studentA.firestore(), 'district_roster', 'studentB')), false);
+}
+
+// ---------- community_config admin-only ----------
+console.log('community_config:');
+await testEnv.clearFirestore();
+await testEnv.withSecurityRulesDisabled(async (ctx) => {
+  const db = ctx.firestore();
+  await setDoc(doc(db, 'users', 'studentA'), userPayload('studentA', 'a@example.com', 'student'));
+  await setDoc(doc(db, 'users', 'admin1'), userPayload('admin1', 'admin@example.com', 'admin'));
+});
+{
+  const payload = { is_active: true, title: 'Live', createdAt: serverTimestamp(), updatedAt: serverTimestamp() };
+  await check('#12 student cannot create community_config', setDoc(doc(studentA.firestore(), 'community_config', 'active_live_event'), payload), false);
+  await check('admin creates community_config', setDoc(doc(admin1.firestore(), 'community_config', 'active_live_event'), { ...payload, createdAt: TS0 }), true);
+  const snap = await getDoc(doc(admin1.firestore(), 'community_config', 'active_live_event'));
+  const existing = snap.data();
+  await check('admin updates community_config preserving createdAt', setDoc(doc(admin1.firestore(), 'community_config', 'active_live_event'), { ...existing, title: 'Live 2', updatedAt: serverTimestamp() }), true);
+  await check('SEC-18 admin changing community createdAt denied', setDoc(doc(admin1.firestore(), 'community_config', 'active_live_event'), { ...existing, createdAt: TS1, updatedAt: serverTimestamp() }), false);
+  await check('#12 student cannot delete community_config', deleteDoc(doc(studentA.firestore(), 'community_config', 'active_live_event')), false);
+  await check('verified user can get community_config', getDoc(doc(studentA.firestore(), 'community_config', 'active_live_event')), true);
+}
+
+// ---------- crash_reports owner-create / admin triage ----------
+console.log('crash_reports:');
+await testEnv.clearFirestore();
+await testEnv.withSecurityRulesDisabled(async (ctx) => {
+  const db = ctx.firestore();
+  await setDoc(doc(db, 'users', 'studentA'), userPayload('studentA', 'a@example.com', 'student'));
+  await setDoc(doc(db, 'users', 'admin1'), userPayload('admin1', 'admin@example.com', 'admin'));
+});
+{
+  const report = {
+    id: 'report1', uid: 'studentA', userEmail: 'a@example.com', userName: 'Student A',
+    message: 'boom', stackTrace: 'trace', userNote: '', screen: 'home',
+    appVersion: '1.0', deviceInfo: 'pixel', platform: 'web_mobile', source: 'js_error',
+    status: 'open', createdAt: serverTimestamp(), updatedAt: serverTimestamp(),
+  };
+  await check('owner creates own crash report', setDoc(doc(studentA.firestore(), 'crash_reports', 'report1'), report), true);
+  await check('crash report with spoofed uid denied', setDoc(doc(studentA.firestore(), 'crash_reports', 'report2'), { ...report, id: 'report2', uid: 'studentB' }), false);
+  await check('crash report with spoofed email denied', setDoc(doc(studentA.firestore(), 'crash_reports', 'report3'), { ...report, id: 'report3', userEmail: 'victim@example.com' }), false);
+  await check('student cannot read crash reports (admin triage)', getDoc(doc(studentA.firestore(), 'crash_reports', 'report1')), false);
+  await check('admin reads crash report', getDoc(doc(admin1.firestore(), 'crash_reports', 'report1')), true);
+  const snap = await getDoc(doc(admin1.firestore(), 'crash_reports', 'report1'));
+  await check('admin resolves crash report preserving createdAt', setDoc(doc(admin1.firestore(), 'crash_reports', 'report1'), { ...snap.data(), status: 'resolved', updatedAt: serverTimestamp() }), true);
+}
+
+// ---------- default deny ----------
+console.log('default deny:');
+{
+  await check('verified user denied on unknown collection (write)', setDoc(doc(studentA.firestore(), 'secrets', 'foo'), { x: 1 }), false);
+  await check('verified user denied on unknown collection (read)', getDoc(doc(studentA.firestore(), 'secrets', 'foo')), false);
+}
+
+await testEnv.cleanup();
+console.log(`\nFirestore rules emulator tests: ${passed} passed, ${failed} failed`);
+if (failures.length) {
+  console.log('Failures:');
+  for (const f of failures) console.log(`  - ${f}`);
+}
+process.exit(failed > 0 ? 1 : 0);

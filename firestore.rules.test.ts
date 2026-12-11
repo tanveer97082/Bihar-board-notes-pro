@@ -1,6 +1,12 @@
 /**
  * Security Rules Verification Suite (Dirty Dozen Adversarial Matrix)
  * Verifies every invariant in security_spec.md against firestore.rules.
+ *
+ * NOTE (SEC-22): this file is a STATIC regex smoke audit only — it proves the
+ * guard text exists, not that Firestore enforces it. Real allow/deny execution
+ * tests live in firestore.rules.emulator.test.mjs (run via `npm test` against
+ * the Firestore emulator, wired into CI). Do not treat this static audit as
+ * verification on its own.
  */
 import fs from 'node:fs';
 import path from 'node:path';
@@ -69,7 +75,9 @@ export const DIRTY_DOZEN_CASES: DirtyDozenCase[] = [
     collection: '/users/{uid}',
     operation: 'update',
     expected: 'PERMISSION_DENIED',
-    ruleGuardPattern: /incoming\(\)\.createdAt\s*==\s*existing\(\)\.createdAt/,
+    // Must assert ALL THREE immutable fields (uid AND email AND createdAt), in
+    // the users-update guard — not createdAt alone (SEC-22 fix).
+    ruleGuardPattern: /incoming\(\)\.uid\s*==\s*existing\(\)\.uid[\s\S]*?incoming\(\)\.email\s*==\s*existing\(\)\.email[\s\S]*?incoming\(\)\.createdAt\s*==\s*existing\(\)\.createdAt/,
   },
   {
     id: 8,
