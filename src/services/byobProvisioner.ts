@@ -68,15 +68,19 @@ export function buildPersonalVaultSecurityRules(studentEmail: string, adminEmail
   return `rules_version = '2';
 service cloud.firestore {
   match /databases/{database}/documents {
+    // Default deny — nothing is readable or writable unless a narrower match below explicitly allows it.
     match /{document=**} {
       allow read, write: if false;
     }
 
+    // ==================== GLOBAL HARDENED PRIMITIVES (BYOB personal vault) ====================
     function isVerified() {
       return request.auth != null && request.auth.token.email_verified == true;
     }
 
     function isVaultOwner() {
+      // BYOB vaults are provisioned under the student's own Google account; there is no uid
+      // path segment in vault collections, so ownership is email-bound to the provisioned student.
       return isVerified() && request.auth.token.email.lower() == '${safeStudent}';
     }
 
@@ -84,36 +88,152 @@ service cloud.firestore {
       return isVerified() && request.auth.token.email.lower() in [${safeAdminList}];
     }
 
-    // Student private study vault collections
+    function isValidId(id) {
+      return id is string && id.size() >= 1 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\\\-]+$');
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    // Spec invariant #5 — Temporal integrity:
+    //   create: createdAt == request.time AND updatedAt == request.time
+    //   update: updatedAt == request.time AND createdAt preserved from existing()
+    // Clients MUST write these fields as server timestamps.
+    function temporalCreateOk(data) {
+      return data.createdAt == request.time && data.updatedAt == request.time;
+    }
+
+    function temporalUpdateOk(data) {
+      return data.createdAt == existing().createdAt && data.updatedAt == request.time;
+    }
+
+    // ==================== STUDENT PRIVATE STUDY VAULT COLLECTIONS ====================
+    // Spec invariant #6 — Size & schema bounds: keys().hasAll/hasOnly on every write,
+    // per-field .size() / range / type bounds, and isValidId() on every doc path.
+
+    // vault_state/{docId} — single study-summary doc (client writes docId "summary")
+    function isValidVaultState(data) {
+      return data.keys().hasAll(['streakDays', 'avgScorePct', 'testsCompleted', 'dailyGoalQ', 'completedChaptersCount', 'createdAt', 'updatedAt']) &&
+        data.keys().hasOnly(['streakDays', 'avgScorePct', 'testsCompleted', 'dailyGoalQ', 'completedChaptersCount', 'createdAt', 'updatedAt']) &&
+        data.streakDays is number && data.streakDays >= 1 && data.streakDays <= 3650 &&
+        data.avgScorePct is number && data.avgScorePct >= 0 && data.avgScorePct <= 100 &&
+        data.testsCompleted is number && data.testsCompleted >= 0 && data.testsCompleted <= 100000 &&
+        data.dailyGoalQ is number && data.dailyGoalQ >= 5 && data.dailyGoalQ <= 200 &&
+        data.completedChaptersCount is number && data.completedChaptersCount >= 0 && data.completedChaptersCount <= 150 &&
+        data.createdAt is timestamp && data.updatedAt is timestamp;
+    }
+
     match /vault_state/{docId} {
       allow read: if isVaultOwner() || isMasterAdmin();
-      allow write: if isVaultOwner();
+      allow create: if isVaultOwner() && isValidId(docId) && isValidVaultState(incoming()) && temporalCreateOk(incoming());
+      allow update: if isVaultOwner() && isValidId(docId) && isValidVaultState(incoming()) && temporalUpdateOk(incoming());
+    }
+
+    // test_history/{entryId}
+    function isValidTestHistory(data) {
+      return data.keys().hasAll(['title', 'subjectId', 'mode', 'score', 'maxMarks', 'percentage', 'accuracyPct', 'correctCount', 'wrongCount', 'skippedCount', 'durationSec', 'timestampIso', 'createdAt', 'updatedAt']) &&
+        data.keys().hasOnly(['title', 'subjectId', 'mode', 'score', 'maxMarks', 'percentage', 'accuracyPct', 'correctCount', 'wrongCount', 'skippedCount', 'durationSec', 'timestampIso', 'createdAt', 'updatedAt']) &&
+        data.title is string && data.title.size() >= 1 && data.title.size() <= 140 &&
+        data.subjectId is string && data.subjectId.size() >= 1 && data.subjectId.size() <= 32 &&
+        data.mode is string && data.mode.size() >= 1 && data.mode.size() <= 32 &&
+        data.score is number && data.score >= 0 && data.score <= 1000 &&
+        data.maxMarks is number && data.maxMarks >= 1 && data.maxMarks <= 1000 &&
+        data.percentage is number && data.percentage >= 0 && data.percentage <= 100 &&
+        data.accuracyPct is number && data.accuracyPct >= 0 && data.accuracyPct <= 100 &&
+        data.correctCount is number && data.correctCount >= 0 && data.correctCount <= 1000 &&
+        data.wrongCount is number && data.wrongCount >= 0 && data.wrongCount <= 1000 &&
+        data.skippedCount is number && data.skippedCount >= 0 && data.skippedCount <= 1000 &&
+        data.durationSec is number && data.durationSec >= 0 && data.durationSec <= 86400 &&
+        data.timestampIso is string && data.timestampIso.size() >= 1 && data.timestampIso.size() <= 64 &&
+        data.createdAt is timestamp && data.updatedAt is timestamp;
     }
 
     match /test_history/{entryId} {
       allow read: if isVaultOwner() || isMasterAdmin();
-      allow write: if isVaultOwner();
+      allow create: if isVaultOwner() && isValidId(entryId) && isValidTestHistory(incoming()) && temporalCreateOk(incoming());
+      allow update: if isVaultOwner() && isValidId(entryId) && isValidTestHistory(incoming()) && temporalUpdateOk(incoming());
+    }
+
+    // chapter_progress/{chapterKey}
+    function isValidChapterProgress(data) {
+      return data.keys().hasAll(['chapterKey', 'completed', 'completedAtMs', 'createdAt', 'updatedAt']) &&
+        data.keys().hasOnly(['chapterKey', 'completed', 'completedAtMs', 'createdAt', 'updatedAt']) &&
+        data.chapterKey is string && data.chapterKey.size() >= 1 && data.chapterKey.size() <= 64 &&
+        data.completed is bool &&
+        data.completedAtMs is number && data.completedAtMs >= 0 &&
+        data.createdAt is timestamp && data.updatedAt is timestamp;
     }
 
     match /chapter_progress/{chapterKey} {
       allow read: if isVaultOwner() || isMasterAdmin();
-      allow write: if isVaultOwner();
+      allow create: if isVaultOwner() && isValidId(chapterKey) && isValidChapterProgress(incoming()) && temporalCreateOk(incoming());
+      allow update: if isVaultOwner() && isValidId(chapterKey) && isValidChapterProgress(incoming()) && temporalUpdateOk(incoming());
+    }
+
+    // focus_logs/{logId}
+    function isValidFocusLog(data) {
+      return data.keys().hasAll(['subjectId', 'chapterId', 'totalMinutes', 'sessions', 'createdAt', 'updatedAt']) &&
+        data.keys().hasOnly(['subjectId', 'chapterId', 'totalMinutes', 'sessions', 'createdAt', 'updatedAt']) &&
+        data.subjectId is string && data.subjectId.size() >= 1 && data.subjectId.size() <= 32 &&
+        data.chapterId is number && data.chapterId >= 0 && data.chapterId <= 10000 &&
+        data.totalMinutes is number && data.totalMinutes >= 0 && data.totalMinutes <= 1000000 &&
+        data.sessions is number && data.sessions >= 0 && data.sessions <= 100000 &&
+        data.createdAt is timestamp && data.updatedAt is timestamp;
     }
 
     match /focus_logs/{logId} {
       allow read: if isVaultOwner() || isMasterAdmin();
-      allow write: if isVaultOwner();
+      allow create: if isVaultOwner() && isValidId(logId) && isValidFocusLog(incoming()) && temporalCreateOk(incoming());
+      allow update: if isVaultOwner() && isValidId(logId) && isValidFocusLog(incoming()) && temporalUpdateOk(incoming());
+    }
+
+    // bookmarks/{bookmarkId}
+    function isValidBookmark(data) {
+      return data.keys().hasAll(['subjectId', 'chapterId', 'title', 'savedAt', 'createdAt', 'updatedAt']) &&
+        data.keys().hasOnly(['subjectId', 'chapterId', 'title', 'savedAt', 'createdAt', 'updatedAt']) &&
+        data.subjectId is string && data.subjectId.size() >= 1 && data.subjectId.size() <= 32 &&
+        data.chapterId is number && data.chapterId >= 0 && data.chapterId <= 10000 &&
+        data.title is string && data.title.size() >= 1 && data.title.size() <= 120 &&
+        data.savedAt is string && data.savedAt.size() >= 1 && data.savedAt.size() <= 64 &&
+        data.createdAt is timestamp && data.updatedAt is timestamp;
     }
 
     match /bookmarks/{bookmarkId} {
       allow read: if isVaultOwner() || isMasterAdmin();
-      allow write: if isVaultOwner();
+      allow create: if isVaultOwner() && isValidId(bookmarkId) && isValidBookmark(incoming()) && temporalCreateOk(incoming());
+      allow update: if isVaultOwner() && isValidId(bookmarkId) && isValidBookmark(incoming()) && temporalUpdateOk(incoming());
     }
 
-    // Topper strategy sharing — public read-only, writable strictly by vault owner
+    // ==================== TOPPER STRATEGY SHARING: public_notes ====================
+    // public_notes/{noteId}
+    // READ: intentionally public (read: if true) — any user may read a topper's published
+    // strategy notes, and the admin inspector (topperService.fetchStrategyNotesFromTopper)
+    // mounts the student's app WITHOUT signing in, so unauthenticated reads must succeed.
+    // Gating reads to owner would break cross-topper note discovery and inspector flow.
+    // WRITE: vault owner only, schema bounded, and body size-capped (unbounded-write protection).
+    function isValidPublicNote(data) {
+      return data.keys().hasAll(['authorUid', 'authorName', 'authorDistrict', 'subjectId', 'title', 'body', 'tags', 'createdAtIso', 'createdAt', 'updatedAt']) &&
+        data.keys().hasOnly(['authorUid', 'authorName', 'authorDistrict', 'subjectId', 'title', 'body', 'tags', 'createdAtIso', 'createdAt', 'updatedAt']) &&
+        data.authorUid is string && data.authorUid.size() >= 1 && data.authorUid.size() <= 128 &&
+        data.authorName is string && data.authorName.size() >= 1 && data.authorName.size() <= 64 &&
+        data.authorDistrict is string && data.authorDistrict.size() >= 1 && data.authorDistrict.size() <= 48 &&
+        data.subjectId is string && data.subjectId.size() >= 1 && data.subjectId.size() <= 32 &&
+        data.title is string && data.title.size() >= 1 && data.title.size() <= 120 &&
+        data.body is string && data.body.size() >= 1 && data.body.size() <= 4000 &&
+        data.tags is list && data.tags.size() <= 5 && data.tags.all(t, t is string && t.size() <= 24) &&
+        data.createdAtIso is string && data.createdAtIso.size() >= 1 && data.createdAtIso.size() <= 64 &&
+        data.createdAt is timestamp && data.updatedAt is timestamp;
+    }
+
     match /public_notes/{noteId} {
       allow read: if true;
-      allow write: if isVaultOwner();
+      allow create: if isVaultOwner() && isValidId(noteId) && isValidPublicNote(incoming()) && temporalCreateOk(incoming());
+      allow update: if isVaultOwner() && isValidId(noteId) && isValidPublicNote(incoming()) && temporalUpdateOk(incoming());
     }
   }
 }
