@@ -67,6 +67,7 @@ import {
   scheduleVaultProgressPush,
   pushVaultProgressNow,
   getActiveStudentVaultSnapshot,
+  resetStudentVaultSnapshot,
   exportVaultBackupJson,
   parseVaultBackupJson,
   type StudentVaultSnapshot,
@@ -1235,6 +1236,7 @@ function applyDocumentTheme(mode: ThemeMode, accentHex = '', uiScale = 1, notify
 }
 
 const CBT_EXAM_THEME_KEY = 'bseb_cbt_exam_theme_v1';
+const ENCRYPTED_VAULT_PREFIX = 'bseb_encrypted_local_vault_v1_';
 
 function loadCbtExamTheme(): 'light' | 'dark' {
   try {
@@ -18330,6 +18332,161 @@ async function handleGoogleMasterSignIn(triggerByobRetry = false): Promise<void>
   }
 }
 
+// Every localStorage key that holds data scoped to the signed-in student.
+// Keys owned by other modules are mirrored here as literals so sign-out cleanup
+// stays in one auditable place (SEC-20).
+const USER_SCOPED_LOCAL_STORAGE_KEYS: readonly string[] = [
+  COMPLETED_CHAPTERS_KEY,
+  ANALYTICS_KEY,
+  BOOKMARKS_KEY,
+  SAVED_QUESTIONS_KEY,
+  QUICK_REV_KEY,
+  DAILY_TARGET_PLAN_KEY,
+  SEEN_HISTORY_KEY,
+  ACTIVE_DATES_KEY,
+  SEEN_NOTICES_KEY,
+  DL_EBOOKS_KEY,
+  PREFS_KEY,
+  IN_PROGRESS_NOTES_KEY,
+  IN_PROGRESS_REV_KEY,
+  PRINT_PREFS_KEY,
+  CBT_EXAM_THEME_KEY,
+  CUSTOM_FLASHCARDS_KEY,
+  'bseb_chapter_focus_sessions_v1', // FocusTrackerStore
+  'bseb_ncert_chapter_quiz_scores_v1', // Chapter quiz scores
+  'bseb_saarthi_pinned_topics_v1', // Pinned topics
+  'bseb_saarthi_exam_day_checklist_v1', // Exam-day checklist
+  'bseb_saarthi_omr_mode_v1', // CBT OMR mode
+  'bseb_saarthi_streak_freeze_v1', // Streak freeze shield
+  'bseb_local_topper_public_notes_v1', // Local topper strategy notes
+  'bseb_saarthi_pending_crash_queue_v1', // Encrypted pending crash reports
+  'bseb_student_district_v1', // Student district identity
+  'abhyasos_target_track_v1', // Selected study track
+];
+
+/**
+ * Clears every user-scoped localStorage key and in-memory slice on sign-out so
+ * a shared device cannot leak the previous student's study data to the next
+ * user. Keep this as the single source of truth for sign-out cleanup (SEC-20).
+ */
+function clearUserLocalDataOnSignOut(): void {
+  // Stop per-user timers before dropping their state.
+  stopFocusTimerInterval();
+  if (state.topicRecallTimerHandle !== null) {
+    window.clearInterval(state.topicRecallTimerHandle);
+    state.topicRecallTimerHandle = null;
+  }
+  state.topicRecallGate = null;
+
+  // 1) Remove user-scoped localStorage keys, including every encrypted vault snapshot.
+  try {
+    USER_SCOPED_LOCAL_STORAGE_KEYS.forEach((key) => localStorage.removeItem(key));
+    for (let i = localStorage.length - 1; i >= 0; i--) {
+      const key = localStorage.key(i);
+      if (key && key.startsWith(ENCRYPTED_VAULT_PREFIX)) localStorage.removeItem(key);
+    }
+  } catch {
+    // ignore storage errors
+  }
+
+  // 2) Clear native (Android WebView) mirrors so they cannot rehydrate the data.
+  try {
+    const bridge = getNativeBridge() as
+      | (NativeAndroidBridge & { saveSavedQuestionsJson?: (json: string) => void })
+      | undefined;
+    bridge?.saveCustomFlashcardsJson?.('[]');
+    bridge?.saveSavedQuestionsJson?.('[]');
+    bridge?.setStudentIdentity?.('Student', 'Patna');
+  } catch {
+    // ignore bridge errors on web preview
+  }
+
+  // 3) Reset identity and preferences to defaults (PREFS_KEY was just removed).
+  state.settings = loadSettings();
+  applyDocumentTheme(state.settings.themeMode, state.settings.accentColor, state.settings.uiScale);
+  state.profileDraft = {
+    studentName: state.settings.studentName,
+    studentAvatar: state.settings.studentAvatar,
+    targetBoardScore: state.settings.targetBoardScore,
+    studyMedium: state.settings.studyMedium,
+    enabledSubjects: [...state.settings.enabledSubjects],
+    dailyTargetGoal: state.settings.dailyTargetGoal,
+  };
+  state.onboardingDraft = {
+    studentName: state.settings.studentName,
+    studentDistrict: 'Patna',
+    studentAvatar: state.settings.studentAvatar,
+    studyMedium: state.settings.studyMedium,
+    targetTrackId: loadSelectedTrackId(),
+    enabledSubjects: [...state.settings.enabledSubjects],
+    themeMode: state.settings.themeMode,
+    dailyTargetGoal: state.settings.dailyTargetGoal,
+    cardsGoal: 15,
+    chaptersGoal: 1,
+    aiModelTier: state.settings.aiModelTier,
+  };
+
+  // 4) Reset user-scoped in-memory slices.
+  state.completedChapters = {};
+  state.bookmarks = [];
+  state.savedQuestions = [];
+  state.analytics = defaultAnalytics();
+  state.seenHistory = {};
+  state.pinnedTopics = [];
+  state.examDayChecklist = {};
+  state.inProgressNotes = [];
+  state.inProgressRevision = null;
+  state.chapterQuizScores = {};
+  state.chapterQuiz = null;
+  state.focusStore = { byChapter: {}, history: [] };
+  state.activeStudyDates = [];
+  state.streakFreezeInfo = syncStreakFreezeShield([]);
+  // syncStreakFreezeShield re-seeds a default shield row; drop it so nothing user-scoped remains.
+  try {
+    localStorage.removeItem('bseb_saarthi_streak_freeze_v1');
+  } catch {
+    // ignore storage errors
+  }
+  state.noticesSeenIds = [];
+  state.downloadedEbookIds = {};
+  state.customFlashcards = [];
+  state.quickRev = loadQuickRevState();
+  state.print = loadSavedPrintState(state.settings);
+  state.cbtExamTheme = loadCbtExamTheme();
+  state.cbtOmrMode = false;
+  state.targetPlan = loadDailyTargetPlan(state.settings.dailyTargetGoal);
+  state.activeTrackId = loadSelectedTrackId();
+  state.floatingAiMessages = [];
+  state.floatingAiInput = '';
+  state.floatingAiOutput = '';
+  state.activeTest = null;
+  state.pendingExamSession = null;
+  state.pendingSprintLaunch = null;
+  state.qrSprint = null;
+  state.inAppPdfViewer = null;
+
+  // 5) Reset auth/session state.
+  state.fb.profile = null;
+  state.fb.lastOauthAccessToken = null;
+  state.fb.viewAsRole = null;
+  state.fb.authError = '';
+  state.fb.adminModalOpen = false;
+  state.fb.mentorModalOpen = false;
+  state.fb.inspectorOpen = false;
+  state.fb.inspectorData = null;
+  state.fb.topperModalOpen = false;
+  state.fb.topperNotes = [];
+  state.fb.topperLeaderboard = [];
+  state.fb.selectedTopperAuthor = null;
+  state.fb.mentorStudents = [];
+  state.fb.adminUsers = [];
+  state.fb.adminCrashReports = [];
+  state.fb.noteTitleDraft = '';
+  state.fb.noteBodyDraft = '';
+  state.fb.noteTagsDraft = '';
+  state.fb.vaultSnapshot = resetStudentVaultSnapshot();
+}
+
 async function handleGoogleMasterSignOut(): Promise<void> {
   if (activeVaultInspectorCleanup) {
     await activeVaultInspectorCleanup();
@@ -18339,31 +18496,18 @@ async function handleGoogleMasterSignOut(): Promise<void> {
     const { closeActiveStudentVaultInspector } = await import('./services/adminInspectorService');
     await closeActiveStudentVaultInspector();
   }
-  await disconnectStudentVault();
-  await signOutMaster();
-  state.fb.profile = null;
-  state.fb.lastOauthAccessToken = null;
-  state.fb.adminModalOpen = false;
-  state.fb.mentorModalOpen = false;
-  state.fb.inspectorOpen = false;
-  state.fb.inspectorData = null;
-  state.settings.studentName = 'Student';
-  saveSettings(state.settings);
-  state.completedChapters = {};
-  state.bookmarks = [];
-  state.savedQuestions = [];
-  state.analytics = defaultAnalytics();
   try {
-    localStorage.removeItem(COMPLETED_CHAPTERS_KEY);
-    localStorage.removeItem(ANALYTICS_KEY);
-    localStorage.removeItem(BOOKMARKS_KEY);
-    localStorage.removeItem(SAVED_QUESTIONS_KEY);
-    localStorage.removeItem(QUICK_REV_KEY);
-    localStorage.removeItem(DAILY_TARGET_PLAN_KEY);
+    await disconnectStudentVault();
+    await signOutMaster();
   } catch {
-    // ignore storage errors
+    // Network sign-out can fail; local cleanup must still happen on this device.
+  } finally {
+    clearUserLocalDataOnSignOut();
   }
-  state.fb.vaultSyncToast = ui('Signed out cleanly.', 'सुरक्षित रूप से साइन आउट किया गया।');
+  state.fb.vaultSyncToast = ui(
+    'Signed out — local study data cleared.',
+    'साइन आउट हुआ — स्थानीय अध्ययन डेटा साफ़ किया गया।',
+  );
   renderApp();
 }
 

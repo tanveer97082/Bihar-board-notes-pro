@@ -108,6 +108,30 @@ export function getActiveStudentVaultSnapshot(): StudentVaultSnapshot {
   return currentSnapshot;
 }
 
+/**
+ * Drops the in-memory vault snapshot on sign-out so the next user on a shared
+ * device never sees the previous student's cached progress (SEC-20).
+ */
+export function resetStudentVaultSnapshot(): StudentVaultSnapshot {
+  lastWrittenSignature = '';
+  lastEmittedSnapshotSignature = '';
+  currentSnapshot = {
+    storageMode: 'local_fallback',
+    projectId: null,
+    connected: false,
+    lastSyncedAt: null,
+    streakDays: 1,
+    avgScorePct: 0,
+    testsCompleted: 0,
+    dailyGoalQ: 25,
+    completedChapters: {},
+    testHistory: [],
+    focusLogs: [],
+    bookmarks: [],
+  };
+  return currentSnapshot;
+}
+
 let snapshotEmitTimer: number | null = null;
 let lastEmittedSnapshotSignature = '';
 
