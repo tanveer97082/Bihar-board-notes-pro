@@ -2,11 +2,6 @@
 
 **AbhyasOS (BSEB Notes Studio)** (`com.abhyasos.app`) is an offline-first study, practice, and exam-preparation platform for Bihar School Examination Board (BSEB) Class 12 students. It combines structured chapter notes, A4 Print/PDF Studio, 6-mode Quick Revision, timed CBT model exams, on-device OCR & AI Tutor, Focus Shield, and optional Firebase community sync in a native Android app with a Vite/TypeScript web preview.
 
-## Screenshots
-
-| Dashboard & Live Mega Test | Test History & Analytics | A4 Performance Scorecard PDF |
-| :---: | :---: | :---: |
-| <img src="public/assets/aistudio/Screenshot_20261210_145830_b31f73c9.jpg" alt="AbhyasOS Dashboard with Live Mega Test, Leaderboard & Exam Countdown" width="240" /> | <img src="public/assets/aistudio/Screenshot_20261210_143947_d66e5095.jpg" alt="Test History and Performance Analytics" width="240" /> | <img src="public/assets/aistudio/Screenshot_20261210_144013_db54400d.jpg" alt="Printable Pure-White A4 Performance Scorecard PDF" width="240" /> |
 
 ## Subjects
 
