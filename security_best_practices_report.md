@@ -32,15 +32,40 @@ Remaining items are hardening/console actions (API key restrictions, CSP, token 
 
 ## Medium
 
-### SEC-02 — Firebase session tokens stored in plaintext SharedPreferences
-- Location: `GoogleSignInManager.kt` + `AppPreferences.kt` keys `google_auth_id_token_v1`, `google_auth_refresh_token_v1` (via `AppPreferences.prefs()`, MODE_PRIVATE).
+### SEC-02 — Firebase session tokens stored in plaintext SharedPreferences — PATCHED (repo), CI verifies on push
+- Location: `GoogleSignInManager.kt` + `AppPreferences.kt` keys `google_auth_id_token_v1`, `google_auth_refresh_token_v1`, `google_auth_uid_v1`, `google_auth_email_v1`, `google_auth_display_name_v1`, `google_auth_photo_url_v1`, `google_auth_expiry_ms_v1` (were via `AppPreferences.prefs()`, MODE_PRIVATE).
 - Impact: Tokens are sandbox-protected and `android:allowBackup="false"` (AndroidManifest.xml:27) blocks adb backup extraction, but a rooted/compromised device or malware with root can read prefs and reuse the refresh token from anywhere until revoked.
-- Recommendation: Migrate to EncryptedSharedPreferences (androidx.security:security-crypto) with one-time migration from old prefs (users would otherwise be signed out after update). Not patched in this change set to avoid a risky untested migration; schedule as separate change.
+- Fix applied: New file `EncryptedAuthPrefs.kt` wraps `EncryptedSharedPreferences` (androidx.security:security-crypto:1.0.0) with an AES256_GCM `MasterKey` in the Android Keystore. All 7 auth keys now read/write through EncryptedAuthPrefs only.
+- Migration (transparent — existing users are NOT signed out): on first read of a key missing from the encrypted store, the value is copied from the legacy plaintext prefs into the encrypted store and the plaintext key is deleted. All new writes go to encrypted storage and purge the plaintext copy. `signOut()` clears both stores (`EncryptedAuthPrefs.clearAuthKeys()`). `ensureFreshIdToken()` reads encrypted prefs.
+- minSdk = 24 >= API 23 requirement, so EncryptedSharedPreferences is supported on all devices. Application context is used to avoid Activity-context leaks.
+- Dependency added: `implementation("androidx.security:security-crypto:1.0.0")` in `android/app/build.gradle.kts`.
+- Note: Kotlin cannot be compiled locally (no JDK); CI will compile on push and catch syntax errors.
 
-### SEC-03 — No Content Security Policy (web + portal)
+## Medium (continued)
+
+### SEC-03 — No Content Security Policy (web + portal) — DOCUMENTED (no code change)
 - Location: `index.html` (no CSP meta/header), `android/app/src/main/assets/exam_portal.html` (no CSP meta).
 - Rule: JS-CSP-001. Impact: No defense-in-depth if an XSS sink is ever fed attacker data (current portal/web escaping is good, see Verified Controls).
-- Fix plan (do not blind-copy): Web — header CSP via hosting (`script-src 'self' https://apis.google.com https://www.gstatic.com; connect-src 'self' https://*.googleapis.com https://*.firebaseio.com wss://*.googleapis.com; frame-src https://*.firebaseapp.com https://accounts.google.com; object-src 'none'; base-uri 'self'`). Portal (file://) — meta CSP `script-src 'self'; object-src 'none'; base-uri 'self'` is safe because all scripts are local. Test Firebase popup auth + Firestore websockets after adding.
+- Status: Documented only. `index.html` and `exam_portal.html` are intentionally NOT edited here — confirm with the product owner before adding CSP, since a restrictive CSP can break Firebase popup auth, Identity Toolkit redirects, and Firestore websockets.
+- Recommended CSP:
+
+  **Web (index.html, delivered over HTTPS via hosting header or `<meta http-equiv="Content-Security-Policy">`):**
+  ```
+  script-src 'self' https://apis.google.com https://www.gstatic.com https://*.googleapis.com;
+  connect-src 'self' https://*.googleapis.com https://*.firebaseio.com https://*.firebaseapp.com wss://*.googleapis.com;
+  frame-src https://*.firebaseapp.com https://accounts.google.com;
+  object-src 'none'; base-uri 'self'; frame-ancestors 'none';
+  ```
+  Rationale: Google Sign-In / Identity Toolkit scripts from `apis.google.com`/`www.gstatic.com`; Firebase REST + Firestore + Realtime Database over `*.googleapis.com`/`*.firebaseio.com` and Firestore websockets (`wss://*.googleapis.com`); Firebase auth popups/iframes and Google account consent under `*.firebaseapp.com`/`accounts.google.com`.
+
+  **Portal (exam_portal.html, file:// URL inside the app WebView):**
+  ```
+  <meta http-equiv="Content-Security-Policy" content="script-src 'self'; object-src 'none'; base-uri 'self';">
+  ```
+  Rationale: `file://` portal loads all scripts from `android_asset/`/local assets, so `script-src 'self'` is safe and blocks any injected remote script. `object-src 'none'` blocks plugins; `base-uri 'self'` blocks base-uri hijacking. Because the portal is local, `connect-src`/`frame-src` for Firebase/Google are not required by the portal itself (the native WebView bridge handles network; remote pages are intercepted and kicked to the external browser). If the portal ever embeds Firebase SDK or Google popups, extend `script-src`/`connect-src`/`frame-src` to match the web values above and retest.
+
+- Verification step after adding CSP: sign in with Google + email/password, refresh a token, open Firestore websocket, and confirm no CSP violations in logcat / DevTools.
+
 
 ### SEC-04 — OTA-supplied portal code is fully trusted (supply-chain trust surface)
 - Location: `OtaBundleManager.kt` (`resolveExamPortalUrl`, `checkAndSyncOtaBundle`), `MainActivityWebView.kt:155-156` bridge injection.

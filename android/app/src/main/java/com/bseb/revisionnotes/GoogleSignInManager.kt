@@ -79,15 +79,14 @@ object GoogleSignInManager {
         BuildConfig.GOOGLE_OAUTH_CLIENT_ID.isNotBlank() && BuildConfig.FIREBASE_API_KEY.isNotBlank()
 
     fun currentUser(context: Context): GoogleUser? {
-        val prefs = AppPreferences.prefs(context)
-        val uid = prefs.getString(AppPreferences.KEY_GOOGLE_UID, "").orEmpty().trim()
+        val uid = EncryptedAuthPrefs.getString(context, AppPreferences.KEY_GOOGLE_UID).trim()
         if (uid.isBlank()) return null
         return GoogleUser(
             uid = uid,
-            email = prefs.getString(AppPreferences.KEY_GOOGLE_EMAIL, "").orEmpty(),
-            displayName = prefs.getString(AppPreferences.KEY_GOOGLE_DISPLAY_NAME, "").orEmpty(),
-            photoUrl = prefs.getString(AppPreferences.KEY_GOOGLE_PHOTO_URL, "").orEmpty(),
-            phoneNumber = prefs.getString(PREF_GOOGLE_PHONE, "").orEmpty()
+            email = EncryptedAuthPrefs.getString(context, AppPreferences.KEY_GOOGLE_EMAIL),
+            displayName = EncryptedAuthPrefs.getString(context, AppPreferences.KEY_GOOGLE_DISPLAY_NAME),
+            photoUrl = EncryptedAuthPrefs.getString(context, AppPreferences.KEY_GOOGLE_PHOTO_URL),
+            phoneNumber = AppPreferences.prefs(context).getString(PREF_GOOGLE_PHONE, "").orEmpty()
         )
     }
 
@@ -205,11 +204,10 @@ object GoogleSignInManager {
                         throw IllegalStateException(errorMessage(json, "Email sign-in returned no user id."))
                     }
                     saveTokens(context, json)
-                    val existingName = AppPreferences.prefs(context)
-                        .getString(AppPreferences.KEY_GOOGLE_DISPLAY_NAME, "").orEmpty()
+                    val existingName = EncryptedAuthPrefs.getString(context, AppPreferences.KEY_GOOGLE_DISPLAY_NAME)
                     val resolvedName = json.optString("displayName").trim().ifBlank { existingName }
                     val resolvedEmail = json.optString("email").trim().ifBlank { cleanEmail }
-                    AppPreferences.prefs(context).edit()
+                    EncryptedAuthPrefs.edit(context)
                         .putString(AppPreferences.KEY_GOOGLE_UID, uid)
                         .putString(AppPreferences.KEY_GOOGLE_EMAIL, resolvedEmail)
                         .putString(AppPreferences.KEY_GOOGLE_DISPLAY_NAME, resolvedName)
@@ -316,39 +314,42 @@ object GoogleSignInManager {
 
     private suspend fun saveFirebaseSdkSession(context: Context, fu: FirebaseUser): GoogleUser {
         val tokenResult = fu.getIdToken(false).await()
-        val prefs = AppPreferences.prefs(context)
         // Note: FirebaseUser.refreshToken is not public SDK API — the SDK persists
         // its own session internally; ensureFreshIdToken() pulls fresh ID tokens
         // from the SDK session when available.
         val resolvedName = fu.displayName?.trim().orEmpty().ifBlank {
-            prefs.getString(AppPreferences.KEY_GOOGLE_DISPLAY_NAME, "").orEmpty()
+            EncryptedAuthPrefs.getString(context, AppPreferences.KEY_GOOGLE_DISPLAY_NAME)
         }
         val resolvedEmail = fu.email?.trim().orEmpty().ifBlank {
-            prefs.getString(AppPreferences.KEY_GOOGLE_EMAIL, "").orEmpty()
+            EncryptedAuthPrefs.getString(context, AppPreferences.KEY_GOOGLE_EMAIL)
         }
         val resolvedPhone = fu.phoneNumber?.trim().orEmpty().ifBlank {
             fu.providerData.firstOrNull { it.providerId == "phone" }?.phoneNumber?.trim().orEmpty()
         }.ifBlank {
-            prefs.getString(PREF_GOOGLE_PHONE, "").orEmpty()
+            AppPreferences.prefs(context).getString(PREF_GOOGLE_PHONE, "").orEmpty()
         }
         val photoUrl = fu.photoUrl?.toString().orEmpty()
-        val editor = prefs.edit()
+        // Auth tokens + profile go into EncryptedSharedPreferences (Keystore-backed).
+        EncryptedAuthPrefs.edit(context)
             .putString(AppPreferences.KEY_GOOGLE_UID, fu.uid)
             .putString(AppPreferences.KEY_GOOGLE_EMAIL, resolvedEmail)
             .putString(AppPreferences.KEY_GOOGLE_DISPLAY_NAME, resolvedName)
             .putString(AppPreferences.KEY_GOOGLE_PHOTO_URL, photoUrl)
-            .putString(PREF_GOOGLE_PHONE, resolvedPhone)
             .putString(AppPreferences.KEY_GOOGLE_ID_TOKEN, tokenResult.token.orEmpty())
             .putLong(
                 AppPreferences.KEY_GOOGLE_EXPIRY_MS,
                 tokenResult.expirationTimestamp
                     ?: (System.currentTimeMillis() + 3600_000L)
             )
-        val curStudentName = prefs.getString(AppPreferences.KEY_STUDENT_NAME, "").orEmpty().trim()
+            .apply()
+        // Phone number + student name stay in legacy plaintext prefs (non-token fields).
+        val plainEditor = AppPreferences.prefs(context).edit()
+            .putString(PREF_GOOGLE_PHONE, resolvedPhone)
+        val curStudentName = AppPreferences.prefs(context).getString(AppPreferences.KEY_STUDENT_NAME, "").orEmpty().trim()
         if (resolvedName.isNotBlank() && (curStudentName.isBlank() || curStudentName.equals("Student", ignoreCase = true) || curStudentName.equals("Tanveer", ignoreCase = true))) {
-            editor.putString(AppPreferences.KEY_STUDENT_NAME, resolvedName.take(48))
+            plainEditor.putString(AppPreferences.KEY_STUDENT_NAME, resolvedName.take(48))
         }
-        editor.apply()
+        plainEditor.apply()
         val idToken = tokenResult.token.orEmpty()
         if (idToken.isNotBlank()) {
             val isAdm = resolvedEmail.isNotBlank() && adminEmails().any { it.equals(resolvedEmail, ignoreCase = true) }
@@ -746,15 +747,11 @@ object GoogleSignInManager {
             // Clearing Play-services credential state is best-effort; local session
             // cleanup below is the source of truth for the signed-out UI state.
         }
+        // Clear auth tokens/profile from both EncryptedSharedPreferences and legacy
+        // plaintext prefs (completes migration cleanup on sign-out).
+        EncryptedAuthPrefs.clearAuthKeys(context)
         AppPreferences.prefs(context).edit()
-            .remove(AppPreferences.KEY_GOOGLE_UID)
-            .remove(AppPreferences.KEY_GOOGLE_EMAIL)
-            .remove(AppPreferences.KEY_GOOGLE_DISPLAY_NAME)
-            .remove(AppPreferences.KEY_GOOGLE_PHOTO_URL)
             .remove(PREF_GOOGLE_PHONE)
-            .remove(AppPreferences.KEY_GOOGLE_ID_TOKEN)
-            .remove(AppPreferences.KEY_GOOGLE_REFRESH_TOKEN)
-            .remove(AppPreferences.KEY_GOOGLE_EXPIRY_MS)
             .remove(AppPreferences.KEY_STUDENT_NAME)
             .remove(AppPreferences.KEY_ANALYTICS_JSON)
             .remove(AppPreferences.KEY_QUICK_REVISION_JSON)
@@ -771,9 +768,8 @@ object GoogleSignInManager {
      * refreshing it via the stored refresh token when needed. Null when signed out.
      */
     suspend fun ensureFreshIdToken(context: Context): String? {
-        val prefs = AppPreferences.prefs(context)
-        val stored = prefs.getString(AppPreferences.KEY_GOOGLE_ID_TOKEN, "").orEmpty()
-        val expiryMs = prefs.getLong(AppPreferences.KEY_GOOGLE_EXPIRY_MS, 0L)
+        val stored = EncryptedAuthPrefs.getString(context, AppPreferences.KEY_GOOGLE_ID_TOKEN)
+        val expiryMs = EncryptedAuthPrefs.getLong(context, AppPreferences.KEY_GOOGLE_EXPIRY_MS)
         if (stored.isNotBlank() && expiryMs > System.currentTimeMillis() + 60_000L) return stored
 
         try {
@@ -782,7 +778,7 @@ object GoogleSignInManager {
                 val fresh = sdkUser.getIdToken(false).await()
                 val freshToken = fresh.token.orEmpty()
                 if (freshToken.isNotBlank()) {
-                    AppPreferences.prefs(context).edit()
+                    EncryptedAuthPrefs.edit(context)
                         .putString(AppPreferences.KEY_GOOGLE_ID_TOKEN, freshToken)
                         .putLong(
                             AppPreferences.KEY_GOOGLE_EXPIRY_MS,
@@ -799,7 +795,7 @@ object GoogleSignInManager {
             // fall through to the refresh-token REST path below
         }
 
-        val refreshToken = prefs.getString(AppPreferences.KEY_GOOGLE_REFRESH_TOKEN, "").orEmpty()
+        val refreshToken = EncryptedAuthPrefs.getString(context, AppPreferences.KEY_GOOGLE_REFRESH_TOKEN)
         if (refreshToken.isBlank() || !isConfigured()) return stored.ifBlank { null }
 
         return try {
@@ -811,9 +807,7 @@ object GoogleSignInManager {
                 )
             }
             saveTokens(context, json)
-            AppPreferences.prefs(context)
-                .getString(AppPreferences.KEY_GOOGLE_ID_TOKEN, "").orEmpty()
-                .ifBlank { stored }
+            EncryptedAuthPrefs.getString(context, AppPreferences.KEY_GOOGLE_ID_TOKEN).ifBlank { stored }
         } catch (ex: CancellationException) {
             throw ex
         } catch (_: Exception) {
@@ -845,7 +839,7 @@ object GoogleSignInManager {
             photoUrl = json.optString("photoUrl").trim()
         )
         saveTokens(context, json)
-        AppPreferences.prefs(context).edit()
+        EncryptedAuthPrefs.edit(context)
             .putString(AppPreferences.KEY_GOOGLE_UID, user.uid)
             .putString(AppPreferences.KEY_GOOGLE_EMAIL, user.email)
             .putString(AppPreferences.KEY_GOOGLE_DISPLAY_NAME, user.displayName)
@@ -857,11 +851,10 @@ object GoogleSignInManager {
     private fun saveTokens(context: Context, tokenJson: JSONObject) {
         val idToken = tokenJson.optString("idToken").trim()
         if (idToken.isBlank()) return
-        val prefs = AppPreferences.prefs(context)
         val refreshToken = tokenJson.optString("refreshToken").trim()
-            .ifBlank { prefs.getString(AppPreferences.KEY_GOOGLE_REFRESH_TOKEN, "").orEmpty() }
+            .ifBlank { EncryptedAuthPrefs.getString(context, AppPreferences.KEY_GOOGLE_REFRESH_TOKEN) }
         val expiresInSec = tokenJson.optString("expiresIn").toLongOrNull() ?: 3600L
-        val editor = prefs.edit()
+        val editor = EncryptedAuthPrefs.edit(context)
             .putString(AppPreferences.KEY_GOOGLE_ID_TOKEN, idToken)
             .putLong(
                 AppPreferences.KEY_GOOGLE_EXPIRY_MS,

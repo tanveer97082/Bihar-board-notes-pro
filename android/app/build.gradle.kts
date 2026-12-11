@@ -227,6 +227,10 @@ dependencies {
     implementation("androidx.credentials:credentials-play-services-auth:1.3.0")
     implementation("com.google.android.libraries.identity.googleid:googleid:1.1.0")
 
+    // Keystore-backed encrypted storage for Google / email-password auth tokens (SEC-02).
+    // AES256_GCM master key in Android Keystore; minSdk 24 >= API 23 requirement.
+    implementation("androidx.security:security-crypto:1.0.0")
+
     // Firebase Auth SDK (google-services.json) — Phone OTP (Play Integrity) and
     // Email Link sign-in, plus SDK session for phone/email-link users. The
     // existing Google/Email-Password REST flow remains untouched.
