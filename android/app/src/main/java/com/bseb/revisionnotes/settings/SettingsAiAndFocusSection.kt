@@ -5,7 +5,6 @@ import android.content.Intent
 import android.content.res.ColorStateList
 import android.graphics.Color
 import android.net.Uri
-import android.os.Build
 import android.os.Environment
 import android.provider.MediaStore
 import android.provider.Settings
@@ -14,7 +13,6 @@ import android.util.Log
 import android.view.View
 import android.widget.EditText
 import android.widget.Toast
-import androidx.annotation.RequiresApi
 import androidx.core.content.ContextCompat
 import androidx.core.view.WindowInsetsControllerCompat
 import androidx.lifecycle.lifecycleScope
@@ -45,7 +43,7 @@ internal fun SettingsActivity.setupOfflineAiModelCard() {
         runUiSafely("Toggle Floating AI Tutor Bubble") {
             val isEn = AppPreferences.getStudyMedium(this) == StudyMedium.ENGLISH
             if (isChecked) {
-                if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M && !Settings.canDrawOverlays(this)) {
+                if (!Settings.canDrawOverlays(this)) {
                     Toast.makeText(
                         this,
                         if (isEn) "Allow 'Display over other apps' to activate the Floating AI Bubble."

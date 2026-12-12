@@ -3,8 +3,7 @@
     xmlns:app="http://schemas.android.com/apk/res-auto"
     android:id="@+id/printStudioScroll"
     android:layout_width="match_parent"
-    android:layout_height="wrap_content"
-    android:background="@color/pure_white">
+    android:layout_height="wrap_content">
 
     <LinearLayout
         android:id="@+id/printStudioRoot"
@@ -41,7 +40,7 @@
                 android:insetBottom="0dp"
                 android:minWidth="0dp"
                 android:padding="0dp"
-                android:text="✕"
+                android:text="@string/symbol_close"
                 android:textColor="@color/text_secondary_light"
                 android:textSize="16sp" />
         </LinearLayout>
@@ -115,7 +114,7 @@
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:layout_marginTop="4dp"
-            android:text="Quick Presets"
+            android:text="@string/studio_quick_presets"
             android:textColor="@color/text_secondary_light"
             android:textSize="11.5sp"
             android:textStyle="bold" />
@@ -182,7 +181,7 @@
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:layout_marginTop="10dp"
-            android:text="Paper Orientation"
+            android:text="@string/studio_paper_orientation"
             android:textColor="@color/text_secondary_light"
             android:textSize="11.5sp"
             android:textStyle="bold" />
@@ -243,7 +242,7 @@
                 android:padding="0dp"
                 android:text="@string/col_one"
                 android:textColor="@color/text_primary_light"
-                android:textSize="10.5sp"
+                android:textSize="11sp"
                 app:strokeColor="@color/border_light" />
 
             <com.google.android.material.button.MaterialButton
@@ -258,7 +257,7 @@
                 android:padding="0dp"
                 android:text="@string/col_two"
                 android:textColor="@color/text_primary_light"
-                android:textSize="10.5sp"
+                android:textSize="11sp"
                 app:strokeColor="@color/border_light" />
 
             <com.google.android.material.button.MaterialButton
@@ -273,7 +272,7 @@
                 android:padding="0dp"
                 android:text="@string/col_three"
                 android:textColor="@color/text_primary_light"
-                android:textSize="10.5sp"
+                android:textSize="11sp"
                 app:strokeColor="@color/border_light" />
         </com.google.android.material.button.MaterialButtonToggleGroup>
 
@@ -297,7 +296,7 @@
                 android:padding="0dp"
                 android:text="@string/ink_full"
                 android:textColor="@color/text_primary_light"
-                android:textSize="10.5sp"
+                android:textSize="11sp"
                 app:strokeColor="@color/border_light" />
 
             <com.google.android.material.button.MaterialButton
@@ -312,7 +311,7 @@
                 android:padding="0dp"
                 android:text="@string/ink_eco"
                 android:textColor="@color/text_primary_light"
-                android:textSize="10.5sp"
+                android:textSize="11sp"
                 app:strokeColor="@color/border_light" />
 
             <com.google.android.material.button.MaterialButton
@@ -327,7 +326,7 @@
                 android:padding="0dp"
                 android:text="@string/ink_bw"
                 android:textColor="@color/text_primary_light"
-                android:textSize="10.5sp"
+                android:textSize="11sp"
                 app:strokeColor="@color/border_light" />
         </com.google.android.material.button.MaterialButtonToggleGroup>
 
@@ -348,7 +347,7 @@
                 android:insetBottom="0dp"
                 android:minWidth="0dp"
                 android:padding="0dp"
-                android:text="A-"
+                android:text="@string/btn_font_decrease"
                 android:textColor="@color/text_primary_light"
                 android:textSize="11sp"
                 app:strokeColor="@color/border_light" />
@@ -372,7 +371,7 @@
                 android:insetBottom="0dp"
                 android:minWidth="0dp"
                 android:padding="0dp"
-                android:text="A+"
+                android:text="@string/btn_font_increase"
                 android:textColor="@color/text_primary_light"
                 android:textSize="11sp"
                 app:strokeColor="@color/border_light" />
@@ -383,7 +382,7 @@
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:layout_marginTop="2dp"
-            android:text="फ़ॉन्ट: 11.5px — Ideal Exam Print"
+            android:text="@string/studio_font_size_default"
             android:textColor="@color/brand_topbar"
             android:textSize="11.5sp"
             android:textStyle="bold" />
@@ -394,7 +393,7 @@
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:layout_marginTop="8dp"
-            android:text="Page Margins"
+            android:text="@string/studio_page_margins"
             android:textColor="@color/text_secondary_light"
             android:textSize="11.5sp"
             android:textStyle="bold" />
@@ -415,9 +414,9 @@
                 android:layout_weight="1"
                 android:insetTop="0dp"
                 android:insetBottom="0dp"
-                android:text="Narrow (4mm)"
+                android:text="@string/margin_narrow"
                 android:textColor="@color/text_primary_light"
-                android:textSize="10sp"
+                android:textSize="11sp"
                 app:strokeColor="@color/border_light" />
 
             <com.google.android.material.button.MaterialButton
@@ -428,9 +427,9 @@
                 android:layout_weight="1"
                 android:insetTop="0dp"
                 android:insetBottom="0dp"
-                android:text="Standard (8mm)"
+                android:text="@string/margin_standard"
                 android:textColor="@color/text_primary_light"
-                android:textSize="10sp"
+                android:textSize="11sp"
                 app:strokeColor="@color/border_light" />
 
             <com.google.android.material.button.MaterialButton
@@ -441,9 +440,9 @@
                 android:layout_weight="1"
                 android:insetTop="0dp"
                 android:insetBottom="0dp"
-                android:text="Wide (14mm)"
+                android:text="@string/margin_wide"
                 android:textColor="@color/text_primary_light"
-                android:textSize="10sp"
+                android:textSize="11sp"
                 app:strokeColor="@color/border_light" />
         </com.google.android.material.button.MaterialButtonToggleGroup>
 
@@ -453,7 +452,7 @@
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:layout_marginTop="8dp"
-            android:text="Line Spacing"
+            android:text="@string/studio_line_spacing"
             android:textColor="@color/text_secondary_light"
             android:textSize="11.5sp"
             android:textStyle="bold" />
@@ -474,9 +473,9 @@
                 android:layout_weight="1"
                 android:insetTop="0dp"
                 android:insetBottom="0dp"
-                android:text="Compact (1.25)"
+                android:text="@string/line_spacing_compact"
                 android:textColor="@color/text_primary_light"
-                android:textSize="10sp"
+                android:textSize="11sp"
                 app:strokeColor="@color/border_light" />
 
             <com.google.android.material.button.MaterialButton
@@ -487,9 +486,9 @@
                 android:layout_weight="1"
                 android:insetTop="0dp"
                 android:insetBottom="0dp"
-                android:text="Balanced (1.4)"
+                android:text="@string/line_spacing_balanced"
                 android:textColor="@color/text_primary_light"
-                android:textSize="10sp"
+                android:textSize="11sp"
                 app:strokeColor="@color/border_light" />
 
             <com.google.android.material.button.MaterialButton
@@ -500,9 +499,9 @@
                 android:layout_weight="1"
                 android:insetTop="0dp"
                 android:insetBottom="0dp"
-                android:text="Relaxed (1.6)"
+                android:text="@string/line_spacing_relaxed"
                 android:textColor="@color/text_primary_light"
-                android:textSize="10sp"
+                android:textSize="11sp"
                 app:strokeColor="@color/border_light" />
         </com.google.android.material.button.MaterialButtonToggleGroup>
 
@@ -512,7 +511,7 @@
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:layout_marginTop="10dp"
-            android:text="Notes Font Style"
+            android:text="@string/studio_font_style"
             android:textColor="@color/text_secondary_light"
             android:textSize="11.5sp"
             android:textStyle="bold" />
@@ -533,7 +532,7 @@
                 android:layout_weight="1"
                 android:insetTop="0dp"
                 android:insetBottom="0dp"
-                android:text="Clean Textbook"
+                android:text="@string/font_style_clean"
                 android:textColor="@color/text_primary_light"
                 android:textSize="11sp"
                 app:strokeColor="@color/border_light" />
@@ -546,7 +545,7 @@
                 android:layout_weight="1"
                 android:insetTop="0dp"
                 android:insetBottom="0dp"
-                android:text="Handwritten (Kalam)"
+                android:text="@string/font_style_kalam"
                 android:textColor="@color/text_primary_light"
                 android:textSize="11sp"
                 app:strokeColor="@color/border_light" />
@@ -558,7 +557,7 @@
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:layout_marginTop="10dp"
-            android:text="PYQ Filter (2011–2026)"
+            android:text="@string/studio_pyq_filter"
             android:textColor="@color/text_secondary_light"
             android:textSize="11.5sp"
             android:textStyle="bold" />
@@ -581,9 +580,9 @@
                 android:insetBottom="0dp"
                 android:paddingStart="3dp"
                 android:paddingEnd="3dp"
-                android:text="All PYQs"
+                android:text="@string/pyq_filter_all"
                 android:textColor="@color/text_primary_light"
-                android:textSize="10sp"
+                android:textSize="11sp"
                 app:strokeColor="@color/border_light" />
 
             <com.google.android.material.button.MaterialButton
@@ -596,9 +595,9 @@
                 android:insetBottom="0dp"
                 android:paddingStart="3dp"
                 android:paddingEnd="3dp"
-                android:text="Repeated (≥2)"
+                android:text="@string/pyq_filter_repeated"
                 android:textColor="@color/text_primary_light"
-                android:textSize="10sp"
+                android:textSize="11sp"
                 app:strokeColor="@color/border_light" />
 
             <com.google.android.material.button.MaterialButton
@@ -611,9 +610,9 @@
                 android:insetBottom="0dp"
                 android:paddingStart="3dp"
                 android:paddingEnd="3dp"
-                android:text="Unique (1 Yr)"
+                android:text="@string/pyq_filter_unique"
                 android:textColor="@color/text_primary_light"
-                android:textSize="10sp"
+                android:textSize="11sp"
                 app:strokeColor="@color/border_light" />
         </com.google.android.material.button.MaterialButtonToggleGroup>
 
@@ -637,9 +636,10 @@
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:paddingStart="4dp"
+                    android:paddingEnd="4dp"
                     android:paddingTop="5dp"
                     android:paddingBottom="2dp"
-                    android:text="Subject Smart Tools (Physics / Math)"
+                    android:text="@string/studio_smart_tools"
                     android:textColor="@color/brand_topbar"
                     android:textSize="12sp"
                     android:textStyle="bold" />
@@ -649,7 +649,7 @@
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:checked="true"
-                    android:text="Formula &amp; Equation Cheat-Sheet"
+                    android:text="@string/toggle_include_formulas"
                     android:textColor="@color/text_primary_light"
                     android:textSize="11.5sp" />
 
@@ -658,7 +658,7 @@
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:checked="true"
-                    android:text="SI Units, Dimensions &amp; Constants"
+                    android:text="@string/toggle_include_units_dimensions"
                     android:textColor="@color/text_primary_light"
                     android:textSize="11.5sp" />
             </LinearLayout>
@@ -668,7 +668,7 @@
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:checked="true"
-                android:text="Theory &amp; NCERT Key Facts"
+                android:text="@string/toggle_show_theory"
                 android:textColor="@color/text_primary_light"
                 android:textSize="11.5sp" />
 
@@ -677,7 +677,7 @@
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:checked="true"
-                android:text="Comparison &amp; Data Tables"
+                android:text="@string/toggle_show_tables"
                 android:textColor="@color/text_primary_light"
                 android:textSize="11.5sp" />
 
@@ -686,7 +686,7 @@
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:checked="true"
-                android:text="Inline SVG Diagrams &amp; Graphs"
+                android:text="@string/toggle_show_diagrams"
                 android:textColor="@color/text_primary_light"
                 android:textSize="11.5sp" />
 
@@ -695,7 +695,7 @@
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:checked="true"
-                android:text="VVI Board Alert Callouts"
+                android:text="@string/toggle_show_vvi"
                 android:textColor="@color/text_primary_light"
                 android:textSize="11.5sp" />
 
@@ -704,7 +704,7 @@
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:checked="true"
-                android:text="1-Mark Objective PYQs (2011–2026)"
+                android:text="@string/toggle_show_objective_pyqs"
                 android:textColor="@color/text_primary_light"
                 android:textSize="11.5sp" />
 
@@ -713,7 +713,7 @@
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:checked="true"
-                android:text="2-Mark Short Answer PYQs (2011–2026)"
+                android:text="@string/toggle_show_short_pyqs"
                 android:textColor="@color/text_primary_light"
                 android:textSize="11.5sp" />
 
@@ -722,7 +722,7 @@
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:checked="true"
-                android:text="5-Mark Long Answer PYQs (2011–2026)"
+                android:text="@string/toggle_show_long_pyqs"
                 android:textColor="@color/text_primary_light"
                 android:textSize="11.5sp" />
 
@@ -731,7 +731,7 @@
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:checked="true"
-                android:text="🎯 2027 Board Expected Questions"
+                android:text="@string/toggle_show_expected_2027"
                 android:textColor="@color/text_primary_light"
                 android:textSize="11.5sp" />
 
@@ -748,7 +748,7 @@
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:checked="true"
-                android:text="Chapter Header &amp; Page Numbers"
+                android:text="@string/toggle_show_page_header"
                 android:textColor="@color/text_primary_light"
                 android:textSize="11.5sp" />
         </LinearLayout>

@@ -1,6 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
+    xmlns:tools="http://schemas.android.com/tools"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
     android:orientation="vertical"
@@ -35,13 +36,13 @@
                 android:insetBottom="0dp"
                 android:minWidth="0dp"
                 android:padding="0dp"
-                android:text="‹"
+                android:text="@string/symbol_back_chevron"
                 android:textColor="@color/text_primary_light"
                 android:textSize="20sp"
                 app:cornerRadius="10dp"
                 app:strokeColor="@color/border_light" />
 
-            <LinearLayout
+            <RelativeLayout
                 android:id="@+id/btnChapterUnitPicker"
                 android:layout_width="0dp"
                 android:layout_height="38dp"
@@ -49,33 +50,35 @@
                 android:background="@color/surface_light_alt"
                 android:clickable="true"
                 android:focusable="true"
-                android:gravity="center_vertical"
-                android:orientation="horizontal"
                 android:paddingStart="11dp"
                 android:paddingEnd="10dp">
-
-                <TextView
-                    android:id="@+id/tvActiveChapterUnitLabel"
-                    android:layout_width="0dp"
-                    android:layout_height="wrap_content"
-                    android:layout_weight="1"
-                    android:ellipsize="end"
-                    android:maxLines="1"
-                    android:text="Ch 1. जीवों में जनन"
-                    android:textColor="@color/text_primary_light"
-                    android:textSize="12.5sp"
-                    android:textStyle="bold" />
 
                 <TextView
                     android:id="@+id/tvChapterPickerChevron"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
+                    android:layout_alignParentEnd="true"
+                    android:layout_centerVertical="true"
                     android:layout_marginStart="6dp"
-                    android:text="▾"
+                    android:text="@string/symbol_chevron_down"
                     android:textColor="@color/brand_topbar"
                     android:textSize="14sp"
                     android:textStyle="bold" />
-            </LinearLayout>
+
+                <TextView
+                    android:id="@+id/tvActiveChapterUnitLabel"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_alignParentStart="true"
+                    android:layout_centerVertical="true"
+                    android:layout_toStartOf="@id/tvChapterPickerChevron"
+                    android:ellipsize="end"
+                    android:maxLines="1"
+                    android:text="@string/sample_chapter_title"
+                    android:textColor="@color/text_primary_light"
+                    android:textSize="12.5sp"
+                    android:textStyle="bold" />
+            </RelativeLayout>
 
             <com.google.android.material.button.MaterialButton
                 android:id="@+id/btnQuickDownloadPdf"
@@ -87,7 +90,7 @@
                 android:minWidth="0dp"
                 android:paddingStart="11dp"
                 android:paddingEnd="11dp"
-                android:text="📥 PDF"
+                android:text="@string/btn_quick_download_pdf"
                 android:textColor="@color/pure_white"
                 android:textSize="12sp"
                 android:textStyle="bold"
@@ -130,7 +133,7 @@
                     android:minWidth="0dp"
                     android:paddingStart="9dp"
                     android:paddingEnd="9dp"
-                    android:text="📤 शेयर"
+                    android:text="@string/btn_quick_share_pdf"
                     android:textColor="@color/brand_topbar"
                     android:textSize="11sp"
                     android:textStyle="bold"
@@ -148,7 +151,7 @@
                     android:minWidth="0dp"
                     android:paddingStart="9dp"
                     android:paddingEnd="9dp"
-                    android:text="🔍 खोजें"
+                    android:text="@string/btn_chapter_search"
                     android:textColor="@color/text_primary_light"
                     android:textSize="11sp"
                     android:textStyle="bold"
@@ -166,7 +169,7 @@
                     android:minWidth="0dp"
                     android:paddingStart="9dp"
                     android:paddingEnd="9dp"
-                    android:text="📖 पठन नियंत्रण"
+                    android:text="@string/btn_reading_controls"
                     android:textColor="@color/brand_topbar"
                     android:textSize="11sp"
                     android:textStyle="bold"
@@ -183,7 +186,7 @@
                     android:minWidth="0dp"
                     android:paddingStart="10dp"
                     android:paddingEnd="10dp"
-                    android:text="🖨️ प्रिंट स्टूडियो"
+                    android:text="@string/btn_open_print_studio"
                     android:textColor="@color/pure_white"
                     android:textSize="11sp"
                     android:textStyle="bold"
@@ -196,13 +199,13 @@
                     android:layout_width="wrap_content"
                     android:layout_height="32dp"
                     android:layout_marginEnd="5dp"
-                    android:contentDescription="Full Screen Reading Mode"
+                    android:contentDescription="@string/cd_full_screen_reading"
                     android:insetTop="0dp"
                     android:insetBottom="0dp"
                     android:minWidth="0dp"
                     android:paddingStart="9dp"
                     android:paddingEnd="9dp"
-                    android:text="⛶ फ़ुल स्क्रीन"
+                    android:text="@string/btn_full_screen"
                     android:textColor="@color/text_primary_light"
                     android:textSize="11sp"
                     android:textStyle="bold"
@@ -220,7 +223,7 @@
                     android:minWidth="0dp"
                     android:paddingStart="9dp"
                     android:paddingEnd="9dp"
-                    android:text="Theory"
+                    android:text="@string/btn_jump_theory"
                     android:textColor="@color/text_primary_light"
                     android:textSize="11sp"
                     app:cornerRadius="8dp"
@@ -237,7 +240,7 @@
                     android:minWidth="0dp"
                     android:paddingStart="9dp"
                     android:paddingEnd="9dp"
-                    android:text="Tables &amp; SVGs"
+                    android:text="@string/btn_jump_tables"
                     android:textColor="@color/text_primary_light"
                     android:textSize="11sp"
                     app:cornerRadius="8dp"
@@ -254,7 +257,7 @@
                     android:minWidth="0dp"
                     android:paddingStart="9dp"
                     android:paddingEnd="9dp"
-                    android:text="🎯 PYQs"
+                    android:text="@string/btn_jump_pyqs"
                     android:textColor="@color/text_primary_light"
                     android:textSize="11sp"
                     app:cornerRadius="8dp"
@@ -271,7 +274,7 @@
                     android:minWidth="0dp"
                     android:paddingStart="9dp"
                     android:paddingEnd="9dp"
-                    android:text="✓ पूर्ण"
+                    android:text="@string/btn_complete_chapter"
                     android:textColor="@color/text_primary_light"
                     android:textSize="11sp"
                     app:cornerRadius="8dp"
@@ -287,7 +290,7 @@
                     android:minWidth="0dp"
                     android:paddingStart="9dp"
                     android:paddingEnd="9dp"
-                    android:text="☆ बुकमार्क"
+                    android:text="@string/btn_bookmark_chapter"
                     android:textColor="@color/text_primary_light"
                     android:textSize="11sp"
                     app:cornerRadius="8dp"
@@ -321,7 +324,7 @@
                     android:insetBottom="0dp"
                     android:minWidth="0dp"
                     android:padding="0dp"
-                    android:text="A-"
+                    android:text="@string/btn_font_decrease"
                     android:textColor="@color/text_primary_light"
                     android:textSize="11sp"
                     app:cornerRadius="6dp"
@@ -333,7 +336,7 @@
                     android:layout_height="wrap_content"
                     android:layout_marginStart="6dp"
                     android:layout_marginEnd="6dp"
-                    android:text="11.5px"
+                    android:text="@string/reader_font_size_default"
                     android:textColor="@color/text_primary_light"
                     android:textSize="11sp"
                     android:textStyle="bold" />
@@ -348,7 +351,7 @@
                     android:insetBottom="0dp"
                     android:minWidth="0dp"
                     android:padding="0dp"
-                    android:text="A+"
+                    android:text="@string/btn_font_increase"
                     android:textColor="@color/text_primary_light"
                     android:textSize="11sp"
                     app:cornerRadius="6dp"
@@ -365,9 +368,9 @@
                     android:minWidth="0dp"
                     android:paddingStart="6dp"
                     android:paddingEnd="6dp"
-                    android:text="Textbook"
+                    android:text="@string/btn_quick_font_style"
                     android:textColor="@color/text_primary_light"
-                    android:textSize="10.5sp"
+                    android:textSize="11sp"
                     app:cornerRadius="6dp"
                     app:strokeColor="@color/border_light" />
             </LinearLayout>
@@ -391,9 +394,9 @@
                     android:minWidth="0dp"
                     android:paddingStart="4dp"
                     android:paddingEnd="4dp"
-                    android:text="Line 1.4"
+                    android:text="@string/btn_quick_line_spacing"
                     android:textColor="@color/text_primary_light"
-                    android:textSize="10.5sp"
+                    android:textSize="11sp"
                     app:cornerRadius="6dp"
                     app:strokeColor="@color/border_light" />
 
@@ -409,9 +412,9 @@
                     android:minWidth="0dp"
                     android:paddingStart="4dp"
                     android:paddingEnd="4dp"
-                    android:text="PYQ: All"
+                    android:text="@string/btn_quick_pyq_filter"
                     android:textColor="@color/text_primary_light"
-                    android:textSize="10.5sp"
+                    android:textSize="11sp"
                     app:cornerRadius="6dp"
                     app:strokeColor="@color/border_light" />
 
@@ -426,9 +429,9 @@
                     android:minWidth="0dp"
                     android:paddingStart="4dp"
                     android:paddingEnd="4dp"
-                    android:text="Sections ▾"
+                    android:text="@string/btn_quick_sections"
                     android:textColor="@color/text_primary_light"
-                    android:textSize="10.5sp"
+                    android:textSize="11sp"
                     app:cornerRadius="6dp"
                     app:strokeColor="@color/border_light" />
             </LinearLayout>
@@ -453,8 +456,10 @@
                 android:layout_height="match_parent"
                 android:layout_weight="1"
                 android:background="@android:color/transparent"
-                android:hint="Search inside chapter..."
+                android:hint="@string/hint_chapter_search"
                 android:imeOptions="actionSearch"
+                android:importantForAutofill="no"
+                tools:targetApi="o"
                 android:inputType="text"
                 android:maxLines="1"
                 android:textColor="@color/text_primary_light"
@@ -480,7 +485,7 @@
                 android:insetBottom="0dp"
                 android:minWidth="0dp"
                 android:padding="0dp"
-                android:text="▲"
+                android:text="@string/symbol_chevron_up"
                 android:textSize="11sp" />
 
             <com.google.android.material.button.MaterialButton
@@ -492,7 +497,7 @@
                 android:insetBottom="0dp"
                 android:minWidth="0dp"
                 android:padding="0dp"
-                android:text="▼"
+                android:text="@string/symbol_chevron_down_solid"
                 android:textSize="11sp" />
 
             <com.google.android.material.button.MaterialButton
@@ -504,7 +509,7 @@
                 android:insetBottom="0dp"
                 android:minWidth="0dp"
                 android:padding="0dp"
-                android:text="✕"
+                android:text="@string/symbol_close"
                 android:textSize="12sp" />
         </LinearLayout>
     </LinearLayout>
@@ -545,7 +550,7 @@
             android:insetBottom="0dp"
             android:paddingStart="14dp"
             android:paddingEnd="14dp"
-            android:text="✕ Exit Full Screen"
+            android:text="@string/btn_exit_full_screen"
             android:textColor="@color/pure_white"
             android:textSize="12sp"
             android:textStyle="bold"

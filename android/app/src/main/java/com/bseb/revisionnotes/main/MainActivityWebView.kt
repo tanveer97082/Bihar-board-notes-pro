@@ -112,11 +112,88 @@ import java.util.Locale
 import kotlin.math.roundToInt
 
 
+internal fun MainActivity.isAllowedLocalWebViewUrl(rawUrl: String): Boolean {
+    if (rawUrl == "about:blank") return true
+    val decoded = runCatching { Uri.decode(rawUrl) }.getOrDefault(rawUrl)
+    if (rawUrl.contains("..") || rawUrl.contains("\\") || rawUrl.contains("\u0000") ||
+        decoded.contains("..") || decoded.contains("\\") || decoded.contains("\u0000")
+    ) {
+        return false
+    }
+    val parsed = runCatching { Uri.parse(rawUrl) }.getOrNull() ?: return false
+    if (!parsed.scheme.equals("file", ignoreCase = true)) return false
+    val uriPath = parsed.path ?: return false
+    if (uriPath == "/android_asset/" || uriPath.startsWith("/android_asset/")) {
+        return true
+    }
+    return runCatching {
+        val otaDir = File(filesDir, "ota_bundle").canonicalFile
+        val target = File(uriPath).canonicalFile
+        target.path.startsWith(otaDir.path + File.separator)
+    }.getOrDefault(false)
+}
+
+
+internal fun MainActivity.isTrustedBridgeWebView(
+    webView: WebView,
+    requiredTabId: Int? = null
+): Boolean {
+    if (isFinishing || isDestroyed) return false
+    if (requiredTabId != null && activeTabId != requiredTabId) return false
+    val currentUrl = webView.url?.trim().orEmpty()
+    if (currentUrl.isEmpty() || currentUrl == "about:blank") return false
+    return isAllowedLocalWebViewUrl(currentUrl)
+}
+
+
+internal fun MainActivity.confirmSensitiveBridgeAction(
+    webView: WebView,
+    requiredTabId: Int?,
+    title: String,
+    message: String,
+    positiveLabel: String,
+    onCancelled: (() -> Unit)? = null,
+    onConfirmed: () -> Unit
+) {
+    runOnUiThread {
+        if (!isTrustedBridgeWebView(webView, requiredTabId = requiredTabId)) {
+            onCancelled?.invoke()
+            return@runOnUiThread
+        }
+        var handled = false
+        MaterialAlertDialogBuilder(this)
+            .setTitle(title)
+            .setMessage(message)
+            .setPositiveButton(positiveLabel) { _, _ ->
+                handled = true
+                if (!isFinishing && !isDestroyed && isTrustedBridgeWebView(webView, requiredTabId = requiredTabId)) {
+                    onConfirmed()
+                } else {
+                    onCancelled?.invoke()
+                }
+            }
+            .setNegativeButton(android.R.string.cancel) { _, _ ->
+                if (!handled) {
+                    handled = true
+                    onCancelled?.invoke()
+                }
+            }
+            .setOnCancelListener {
+                if (!handled) {
+                    handled = true
+                    onCancelled?.invoke()
+                }
+            }
+            .show()
+    }
+}
+
+
 internal fun MainActivity.configureWebViews() {
-    val bridge = WebAppBridge()
     val initialSurfaceBg = resolveNativeThemePalette().surfaceBg
 
-    fun setupCommon(webView: WebView, allowZoom: Boolean, forceLightOnly: Boolean) {
+    @SuppressLint("SetJavaScriptEnabled")
+    fun setupCommon(webView: WebView, bridge: Any, allowZoom: Boolean, forceLightOnly: Boolean) {
         webView.setBackgroundColor(if (forceLightOnly) Color.WHITE else initialSurfaceBg)
         val ws = runCatching { webView.settings }.getOrNull() ?: run {
             showActionError("Web content is unavailable on this device.")
@@ -156,27 +233,6 @@ internal fun MainActivity.configureWebViews() {
         webView.addJavascriptInterface(bridge, "NativeBridge")
     }
 
-    fun isAllowedLocalWebViewUrl(rawUrl: String): Boolean {
-        if (rawUrl == "about:blank") return true
-        val decoded = runCatching { Uri.decode(rawUrl) }.getOrDefault(rawUrl)
-        if (rawUrl.contains("..") || rawUrl.contains("\\") || rawUrl.contains("\u0000") ||
-            decoded.contains("..") || decoded.contains("\\") || decoded.contains("\u0000")
-        ) {
-            return false
-        }
-        val parsed = runCatching { Uri.parse(rawUrl) }.getOrNull() ?: return false
-        if (!parsed.scheme.equals("file", ignoreCase = true)) return false
-        val uriPath = parsed.path ?: return false
-        if (uriPath == "/android_asset/" || uriPath.startsWith("/android_asset/")) {
-            return true
-        }
-        return runCatching {
-            val otaDir = File(filesDir, "ota_bundle").canonicalFile
-            val target = File(uriPath).canonicalFile
-            target.path.startsWith(otaDir.path + File.separator)
-        }.getOrDefault(false)
-    }
-
     fun isSafeInlineImageDataUrl(rawUrl: String): Boolean {
         val lower = rawUrl.trim().lowercase(Locale.US)
         return lower.startsWith("data:image/png;base64,") ||
@@ -210,10 +266,10 @@ internal fun MainActivity.configureWebViews() {
         return true
     }
 
-    setupCommon(binding.dashboardWebView, allowZoom = false, forceLightOnly = true)
-    setupCommon(binding.notesReaderStage.notesWebView, allowZoom = true, forceLightOnly = true)
-    setupCommon(binding.revisionWebView, allowZoom = false, forceLightOnly = true)
-    setupCommon(binding.testsWebView, allowZoom = false, forceLightOnly = true)
+    setupCommon(binding.dashboardWebView, WebAppBridge(binding.dashboardWebView), allowZoom = false, forceLightOnly = true)
+    setupCommon(binding.notesReaderStage.notesWebView, NotesReaderBridge(binding.notesReaderStage.notesWebView), allowZoom = true, forceLightOnly = true)
+    setupCommon(binding.revisionWebView, StudyPortalBridge(binding.revisionWebView), allowZoom = false, forceLightOnly = true)
+    setupCommon(binding.testsWebView, TestsPortalBridge(binding.testsWebView), allowZoom = false, forceLightOnly = true)
 
     binding.dashboardWebView.webViewClient = object : WebViewClient() {
         override fun shouldOverrideUrlLoading(view: WebView?, request: WebResourceRequest?): Boolean =
@@ -431,6 +487,7 @@ internal fun MainActivity.loadTestsPortal() {
 }
 
 
+@SuppressLint("SetTextI18n")
 internal fun MainActivity.handleWebViewRendererGone(view: WebView?, section: String): Boolean {
     Log.e("MainActivity", "$section WebView renderer exited")
     when (section) {

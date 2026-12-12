@@ -1021,6 +1021,7 @@ internal fun MainActivity.runInChapterSearch(query: String, stepDir: Int) {
 }
 
 
+@SuppressLint("SetTextI18n")
 internal fun MainActivity.updateChapterUnitPickerLabel() {
     val summary = activeSubjectSummary
     if (summary == null) {
@@ -1172,7 +1173,13 @@ internal fun MainActivity.showNativeCompletionPop(label: String, anchorView: Vie
     runUiSafely("Completion animation") {
         val dp = resources.displayMetrics.density
         anchorView?.let { v ->
-            v.performHapticFeedback(HapticFeedbackConstants.CONFIRM)
+            v.performHapticFeedback(
+                if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) {
+                    HapticFeedbackConstants.CONFIRM
+                } else {
+                    HapticFeedbackConstants.VIRTUAL_KEY
+                }
+            )
             v.animate().cancel()
             v.scaleX = 0.86f
             v.scaleY = 0.86f

@@ -350,8 +350,7 @@ internal fun MainActivity.applyLiveThemeToUi(pushToWebViews: Boolean = true) {
     FloatingAiTutorService.refreshThemeIfRunning(this)
 }
 
-@SuppressLint("SetJavaScriptEnabled")
-
+@SuppressLint("SetJavaScriptEnabled", "SetTextI18n")
 internal fun MainActivity.setupTopBar() {
     applyMediumLocalizationToChrome()
     setSafeClickListener(binding.topAppBar.btnOpenNavDrawer, "Open Navigation Drawer") {
@@ -444,6 +443,7 @@ internal fun MainActivity.setupTopBar() {
 }
 
 
+@SuppressLint("SetTextI18n")
 internal fun MainActivity.refreshTopBarStreakBadge() {
     val streak = try {
         val obj = JSONObject(AppPreferences.getAnalyticsJson(this))
@@ -514,6 +514,7 @@ internal fun MainActivity.shareInstalledApkFromMain() {
 }
 
 
+@SuppressLint("SetTextI18n")
 internal fun MainActivity.applyMediumLocalizationToChrome() {
     val isEn = printState.studyMedium == StudyMedium.ENGLISH
     val displayUserName = AppPreferences.getStudentName(this).trim()

@@ -1,5 +1,6 @@
 package com.bseb.revisionnotes
 
+import android.annotation.SuppressLint
 import android.content.ContentValues
 import android.content.Intent
 import android.content.res.ColorStateList
@@ -26,6 +27,7 @@ import kotlinx.coroutines.withContext
 import java.io.File
 import java.io.OutputStreamWriter
 
+@SuppressLint("SetTextI18n")
 internal fun SettingsActivity.applyMediumLocalization() {
     val isEn = AppPreferences.getStudyMedium(this) == StudyMedium.ENGLISH
     val themeStr = themeLabel(AppPreferences.getThemeMode(this), isEn)

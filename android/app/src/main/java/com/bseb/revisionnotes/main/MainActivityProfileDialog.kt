@@ -112,6 +112,7 @@ import java.util.Locale
 import kotlin.math.roundToInt
 
 
+@SuppressLint("SetTextI18n")
 internal fun MainActivity.showStudentProfileDialog() {
     val hostActivity = this
     if (isFinishing || isDestroyed) return

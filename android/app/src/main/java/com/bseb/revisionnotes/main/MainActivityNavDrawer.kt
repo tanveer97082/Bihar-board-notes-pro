@@ -34,7 +34,6 @@ import java.io.ByteArrayOutputStream
 import android.net.ConnectivityManager
 import android.net.NetworkCapabilities
 import android.net.Uri
-import android.os.Build
 import android.os.Bundle
 import android.os.Environment
 import android.os.ParcelFileDescriptor
@@ -112,6 +111,7 @@ import java.util.Locale
 import kotlin.math.roundToInt
 
 
+@SuppressLint("SetTextI18n")
 internal fun MainActivity.showNavigationDrawerDialog() {
     val hostActivity = this
     if (isFinishing || isDestroyed) return
@@ -410,7 +410,7 @@ internal fun MainActivity.showNavigationDrawerDialog() {
         trackTintList = ColorStateList.valueOf(Color.argb(72, Color.red(accentInk), Color.green(accentInk), Color.blue(accentInk)))
         setOnCheckedChangeListener { _, checked ->
             if (checked) {
-                if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M && !Settings.canDrawOverlays(hostActivity)) {
+                if (!Settings.canDrawOverlays(hostActivity)) {
                     pendingFloatingTutorText = ""
                     val intent = Intent(Settings.ACTION_MANAGE_OVERLAY_PERMISSION, Uri.parse("package:$packageName"))
                     overlayPermissionLauncher.launch(intent)

@@ -1,5 +1,6 @@
 package com.bseb.revisionnotes
 
+import android.annotation.SuppressLint
 import android.content.ContentValues
 import android.content.Intent
 import android.content.res.ColorStateList
@@ -60,6 +61,7 @@ internal fun SettingsActivity.promptMasterOwnerPinAndOpenPanel() {
 }
 
 
+@SuppressLint("SetTextI18n")
 internal fun SettingsActivity.showMasterOwnerControlPanel() {
     val hostActivity = this
     val dp = resources.displayMetrics.density

@@ -37,32 +37,30 @@ internal fun MainActivity.bridgeOpenInternetConnectivityPanel() {
 internal fun MainActivity.bridgeToggleDndMode() {
     runOnUiThread {
         if (isFinishing || isDestroyed) return@runOnUiThread
-        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M) {
-            val nm = getSystemService(Context.NOTIFICATION_SERVICE) as? NotificationManager
-            if (nm != null && nm.isNotificationPolicyAccessGranted) {
-                runCatching {
-                    val current = nm.currentInterruptionFilter
-                    val isActive = current != NotificationManager.INTERRUPTION_FILTER_ALL &&
-                        current != NotificationManager.INTERRUPTION_FILTER_UNKNOWN
-                    if (isActive) {
-                        nm.setInterruptionFilter(NotificationManager.INTERRUPTION_FILTER_ALL)
-                        dndModifiedForExam = false
-                    } else {
-                        previousDndFilter = current
-                        nm.setInterruptionFilter(NotificationManager.INTERRUPTION_FILTER_ALARMS)
-                        dndModifiedForExam = true
-                    }
+        val nm = getSystemService(Context.NOTIFICATION_SERVICE) as? NotificationManager
+        if (nm != null && nm.isNotificationPolicyAccessGranted) {
+            runCatching {
+                val current = nm.currentInterruptionFilter
+                val isActive = current != NotificationManager.INTERRUPTION_FILTER_ALL &&
+                    current != NotificationManager.INTERRUPTION_FILTER_UNKNOWN
+                if (isActive) {
+                    nm.setInterruptionFilter(NotificationManager.INTERRUPTION_FILTER_ALL)
+                    dndModifiedForExam = false
+                } else {
+                    previousDndFilter = current
+                    nm.setInterruptionFilter(NotificationManager.INTERRUPTION_FILTER_ALARMS)
+                    dndModifiedForExam = true
                 }
-                val envJson = buildExamEnvironmentStatusJson()
-                broadcastJsEvent(
-                    "if (typeof window.onNativeExamEnvStatus === 'function') window.onNativeExamEnvStatus(${JSONObject.quote(envJson)});"
-                )
-                dispatchNativeBridgeEvent("PROTECTION_STATE_CHANGED", envJson)
-            } else {
-                suppressExamFocusViolationForPicker = true
-                runCatching {
-                    startActivity(Intent(Settings.ACTION_NOTIFICATION_POLICY_ACCESS_SETTINGS))
-                }
+            }
+            val envJson = buildExamEnvironmentStatusJson()
+            broadcastJsEvent(
+                "if (typeof window.onNativeExamEnvStatus === 'function') window.onNativeExamEnvStatus(${JSONObject.quote(envJson)});"
+            )
+            dispatchNativeBridgeEvent("PROTECTION_STATE_CHANGED", envJson)
+        } else {
+            suppressExamFocusViolationForPicker = true
+            runCatching {
+                startActivity(Intent(Settings.ACTION_NOTIFICATION_POLICY_ACCESS_SETTINGS))
             }
         }
     }
@@ -71,26 +69,24 @@ internal fun MainActivity.bridgeToggleDndMode() {
 internal fun MainActivity.bridgeEnableDndNow() {
     runOnUiThread {
         if (isFinishing || isDestroyed) return@runOnUiThread
-        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M) {
-            val nm = getSystemService(Context.NOTIFICATION_SERVICE) as? NotificationManager
-            if (nm != null && nm.isNotificationPolicyAccessGranted) {
-                runCatching {
-                    if (!dndModifiedForExam) {
-                        previousDndFilter = nm.currentInterruptionFilter
-                    }
-                    nm.setInterruptionFilter(NotificationManager.INTERRUPTION_FILTER_ALARMS)
-                    dndModifiedForExam = true
+        val nm = getSystemService(Context.NOTIFICATION_SERVICE) as? NotificationManager
+        if (nm != null && nm.isNotificationPolicyAccessGranted) {
+            runCatching {
+                if (!dndModifiedForExam) {
+                    previousDndFilter = nm.currentInterruptionFilter
                 }
-                val envJson = buildExamEnvironmentStatusJson()
-                broadcastJsEvent(
-                    "if (typeof window.onNativeExamEnvStatus === 'function') window.onNativeExamEnvStatus(${JSONObject.quote(envJson)});"
-                )
-                dispatchNativeBridgeEvent("PROTECTION_STATE_CHANGED", envJson)
-            } else {
-                suppressExamFocusViolationForPicker = true
-                runCatching {
-                    startActivity(Intent(Settings.ACTION_NOTIFICATION_POLICY_ACCESS_SETTINGS))
-                }
+                nm.setInterruptionFilter(NotificationManager.INTERRUPTION_FILTER_ALARMS)
+                dndModifiedForExam = true
+            }
+            val envJson = buildExamEnvironmentStatusJson()
+            broadcastJsEvent(
+                "if (typeof window.onNativeExamEnvStatus === 'function') window.onNativeExamEnvStatus(${JSONObject.quote(envJson)});"
+            )
+            dispatchNativeBridgeEvent("PROTECTION_STATE_CHANGED", envJson)
+        } else {
+            suppressExamFocusViolationForPicker = true
+            runCatching {
+                startActivity(Intent(Settings.ACTION_NOTIFICATION_POLICY_ACCESS_SETTINGS))
             }
         }
     }
@@ -292,7 +288,7 @@ internal fun MainActivity.bridgeSetFloatingAiBubbleEnabled(enabled: Boolean) {
         if (isFinishing || isDestroyed) return@runOnUiThread
         runUiSafely("Toggle Floating AI Bubble") {
             if (enabled) {
-                if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M && !Settings.canDrawOverlays(host)) {
+                if (!Settings.canDrawOverlays(host)) {
                     pendingFloatingTutorText = ""
                     Toast.makeText(
                         host,

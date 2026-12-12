@@ -29,7 +29,7 @@
                 android:layout_weight="1"
                 android:ellipsize="end"
                 android:maxLines="1"
-                android:text="🛡️ Focus Shield (Reels &amp; Shorts)"
+                android:text="@string/settings_focus_shield_heading"
                 android:textColor="@color/text_primary_light"
                 android:textSize="14.5sp"
                 android:textStyle="bold" />
@@ -38,7 +38,7 @@
                 android:id="@+id/tvFocusShieldStatus"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:text="Setup Needed"
+                android:text="@string/focus_shield_status_setup"
                 android:textColor="@color/brand_topbar"
                 android:textSize="11sp"
                 android:textStyle="bold" />
@@ -49,7 +49,7 @@
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:layout_marginTop="2dp"
-            android:text="Blocks Instagram Reels &amp; YouTube Shorts while keeping regular YouTube study videos 100% accessible. Also toggleable from Android Quick Settings Tile."
+            android:text="@string/settings_focus_shield_desc"
             android:textColor="@color/text_secondary_light"
             android:textSize="11.3sp" />
 
@@ -59,7 +59,7 @@
             android:layout_height="wrap_content"
             android:layout_marginTop="4dp"
             android:minHeight="42dp"
-            android:text="Enable Focus Shield (Synced with Quick Tile)"
+            android:text="@string/switch_focus_shield_master"
             android:textSize="12.6sp"
             android:textStyle="bold" />
 
@@ -68,7 +68,7 @@
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:minHeight="40dp"
-            android:text="Block Instagram Reels"
+            android:text="@string/switch_block_insta_reels"
             android:textSize="12.2sp" />
 
         <com.google.android.material.switchmaterial.SwitchMaterial
@@ -76,7 +76,7 @@
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:minHeight="40dp"
-            android:text="Block YouTube Shorts (Keep study videos open)"
+            android:text="@string/switch_block_yt_shorts"
             android:textSize="12.2sp" />
 
         <com.google.android.material.switchmaterial.SwitchMaterial
@@ -84,7 +84,7 @@
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:minHeight="40dp"
-            android:text="Auto-Enable During Focus Timer"
+            android:text="@string/switch_focus_shield_auto_timer"
             android:textSize="12.2sp" />
 
         <com.google.android.material.button.MaterialButton
@@ -94,7 +94,7 @@
             android:layout_marginTop="6dp"
             android:insetTop="0dp"
             android:insetBottom="0dp"
-            android:text="🔐 Enable Focus Shield Accessibility Permission"
+            android:text="@string/btn_enable_focus_shield_accessibility"
             android:textColor="@color/pure_white"
             android:textSize="11.8sp"
             android:textStyle="bold"
@@ -109,7 +109,7 @@
             android:layout_marginTop="6dp"
             android:insetTop="0dp"
             android:insetBottom="0dp"
-            android:text="📌 Add Countdown Widget to Home Screen"
+            android:text="@string/btn_pin_countdown_widget"
             android:textColor="@color/brand_topbar"
             android:textSize="11.8sp"
             android:textStyle="bold"

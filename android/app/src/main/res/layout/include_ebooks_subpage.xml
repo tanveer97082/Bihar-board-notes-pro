@@ -3,7 +3,6 @@
     xmlns:app="http://schemas.android.com/apk/res-auto"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
-    android:background="@color/surface_light_alt"
     android:orientation="vertical"
     android:visibility="gone">
 
@@ -29,13 +28,13 @@
                 style="@style/Widget.Material3.Button.OutlinedButton"
                 android:layout_width="wrap_content"
                 android:layout_height="34dp"
-                android:contentDescription="Back to All Subjects"
+                android:contentDescription="@string/cd_back_all_subjects"
                 android:insetTop="0dp"
                 android:insetBottom="0dp"
                 android:minWidth="0dp"
                 android:paddingStart="10dp"
                 android:paddingEnd="12dp"
-                android:text="← सभी विषय (All Subjects)"
+                android:text="@string/btn_back_all_subjects"
                 android:textColor="@color/text_primary_light"
                 android:textSize="12sp"
                 android:textStyle="bold"
@@ -53,8 +52,8 @@
                 android:layout_width="0dp"
                 android:layout_height="0dp"
                 android:visibility="gone"
-                android:contentDescription="Official BSEB 2027 Notices"
-                android:text="🔔" />
+                android:contentDescription="@string/cd_official_notices"
+                android:text="@string/symbol_bell" />
 
             <com.google.android.material.button.MaterialButton
                 android:id="@+id/btnEbooksQuickSettings"
@@ -62,8 +61,8 @@
                 android:layout_width="0dp"
                 android:layout_height="0dp"
                 android:visibility="gone"
-                android:contentDescription="Settings"
-                android:text="⚙" />
+                android:contentDescription="@string/settings_title"
+                android:text="@string/symbol_settings_gear" />
         </LinearLayout>
 
         <TextView
@@ -73,7 +72,7 @@
             android:layout_marginTop="6dp"
             android:ellipsize="end"
             android:maxLines="1"
-            android:text="Biology"
+            android:text="@string/sample_subject_biology"
             android:textColor="@color/text_primary_light"
             android:textSize="16sp"
             android:textStyle="bold" />

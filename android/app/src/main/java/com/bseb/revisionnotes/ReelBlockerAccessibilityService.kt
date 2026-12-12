@@ -1,6 +1,7 @@
 package com.bseb.revisionnotes
 
 import android.accessibilityservice.AccessibilityService
+import android.annotation.SuppressLint
 import android.content.ComponentName
 import android.content.Context
 import android.graphics.Color
@@ -220,6 +221,7 @@ class ReelBlockerAccessibilityService : AccessibilityService() {
         ).toInt()
     }
 
+    @SuppressLint("SetTextI18n")
     private fun showEntertainmentLockOverlay(matchedKeyword: String, titleSnippet: String) {
         if (lockOverlayView != null) {
             lockOverlayTitleSnippetView?.text = titleSnippet

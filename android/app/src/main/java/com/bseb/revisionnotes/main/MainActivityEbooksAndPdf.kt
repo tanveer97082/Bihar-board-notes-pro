@@ -163,6 +163,7 @@ internal fun MainActivity.ebookSubjectDisplayName(sid: String, isEn: Boolean): S
 }
 
 
+@SuppressLint("SetTextI18n")
 internal fun MainActivity.renderEbooksSubjectsLanding() {
     val container = binding.ebooksSubjectsView.ebooksSubjectsGrid
     container.removeAllViews()
@@ -270,6 +271,7 @@ internal fun MainActivity.renderEbooksSubjectsLanding() {
 }
 
 
+@SuppressLint("SetTextI18n")
 internal fun MainActivity.renderEbooksChaptersSubpage() {
     reconcileActiveEbookDownloads()
     val sid = activeEbookSubjectId ?: return
@@ -434,27 +436,92 @@ internal fun MainActivity.resolveOfficialEbookFile(ebookId: String): File {
 }
 
 
-internal fun MainActivity.copyDownloadedEbookUriToPrivate(ebookId: String, localUri: Uri) {
-    runCatching {
+private const val MAX_EBOOK_PDF_BYTES = 80L * 1024L * 1024L
+
+internal fun MainActivity.isTrustedDownloadManagerUri(localUri: Uri): Boolean {
+    val rawStr = localUri.toString()
+    if (rawStr.isBlank() || rawStr.contains("\u0000")) return false
+    val scheme = localUri.scheme?.lowercase(Locale.US).orEmpty()
+    return when (scheme) {
+        "content" -> {
+            val auth = localUri.authority?.lowercase(Locale.US).orEmpty()
+            val allowedAuthorities = setOf(
+                "downloads",
+                "com.android.providers.downloads.documents",
+                MediaStore.AUTHORITY.lowercase(Locale.US)
+            )
+            if (auth !in allowedAuthorities) return false
+            val mime = runCatching { contentResolver.getType(localUri) }.getOrNull()?.lowercase(Locale.US).orEmpty()
+            mime.isBlank() || mime == "application/pdf" || mime == "application/octet-stream"
+        }
+        "file" -> {
+            val rawPath = localUri.path.orEmpty()
+            if (rawPath.isBlank() || rawPath.contains("..") || rawPath.contains("\\")) return false
+            runCatching {
+                val candidate = File(rawPath).canonicalFile
+                if (!candidate.isFile || !candidate.canRead()) return@runCatching false
+                val len = candidate.length()
+                if (len <= 1024L || len > MAX_EBOOK_PDF_BYTES) return@runCatching false
+                val allowedRoots = listOfNotNull(
+                    runCatching {
+                        Environment.getExternalStoragePublicDirectory(Environment.DIRECTORY_DOWNLOADS).canonicalFile
+                    }.getOrNull(),
+                    runCatching { getExternalFilesDir(Environment.DIRECTORY_DOWNLOADS)?.canonicalFile }.getOrNull(),
+                    runCatching { getExternalFilesDir(null)?.canonicalFile }.getOrNull()
+                )
+                allowedRoots.any { root ->
+                    candidate.path.startsWith(root.path + File.separator)
+                }
+            }.getOrDefault(false)
+        }
+        else -> false
+    }
+}
+
+internal fun MainActivity.copyDownloadedEbookUriToPrivate(ebookId: String, localUri: Uri): Boolean {
+    if (!isTrustedDownloadManagerUri(localUri)) {
+        Log.w("MainActivity", "Rejected untrusted download URI for $ebookId")
+        return false
+    }
+    return runCatching {
         val dest = resolveOfficialEbookFile(ebookId)
         dest.parentFile?.mkdirs()
         val tmp = File(dest.parentFile, "${dest.name}.tmp")
-        contentResolver.openInputStream(localUri)?.use { input ->
-            FileOutputStream(tmp).use { output ->
-                input.copyTo(output, bufferSize = 32768)
-                output.flush()
+        try {
+            val inputStream = contentResolver.openInputStream(localUri) ?: return@runCatching false
+            inputStream.use { input ->
+                FileOutputStream(tmp).use { output ->
+                    val buf = ByteArray(16 * 1024)
+                    var read: Int
+                    var total = 0L
+                    var checkedHeader = false
+                    while (input.read(buf).also { read = it } != -1) {
+                        if (!checkedHeader && read > 0) {
+                            checkedHeader = true
+                            val head = String(buf, 0, minOf(read, 32), Charsets.US_ASCII).trimStart()
+                            require(head.startsWith("%PDF-")) { "Downloaded file is not a valid PDF" }
+                        }
+                        total += read
+                        require(total <= MAX_EBOOK_PDF_BYTES) { "Downloaded PDF exceeds size limit" }
+                        output.write(buf, 0, read)
+                    }
+                    require(total > 1024L) { "Downloaded PDF is empty or incomplete" }
+                    output.flush()
+                }
             }
-        }
-        if (tmp.isFile && tmp.length() > 1024L) {
+            if (!isValidPdfFile(tmp)) return@runCatching false
             if (dest.exists()) dest.delete()
             if (!tmp.renameTo(dest)) {
                 tmp.copyTo(dest, overwrite = true)
                 tmp.delete()
             }
-        } else {
-            tmp.delete()
+            isValidPdfFile(dest)
+        } finally {
+            if (tmp.exists()) tmp.delete()
         }
-    }.onFailure { Log.w("MainActivity", "Could not copy downloaded ebook $ebookId", it) }
+    }.onFailure {
+        Log.w("MainActivity", "Could not copy downloaded ebook $ebookId", it)
+    }.getOrDefault(false)
 }
 
 
@@ -476,9 +543,12 @@ internal fun MainActivity.reconcileActiveEbookDownloads() {
                     ) {
                         stillActive = true
                     } else if (st == DownloadManager.STATUS_SUCCESSFUL && !isOfficialEbookDownloaded(ebookId)) {
+                        val remoteUriCol = cursor.getColumnIndex(DownloadManager.COLUMN_URI)
+                        val remoteUriStr = if (remoteUriCol >= 0) cursor.getString(remoteUriCol).orEmpty() else ""
+                        val remoteAllowed = remoteUriStr.isBlank() || isOfficialEbookUrlAllowed(remoteUriStr)
                         val uriCol = cursor.getColumnIndex(DownloadManager.COLUMN_LOCAL_URI)
                         val uriStr = if (uriCol >= 0) cursor.getString(uriCol).orEmpty() else ""
-                        if (uriStr.isNotBlank()) {
+                        if (remoteAllowed && uriStr.isNotBlank()) {
                             lifecycleScope.launch(Dispatchers.IO) {
                                 copyDownloadedEbookUriToPrivate(ebookId, Uri.parse(uriStr))
                             }
@@ -735,6 +805,7 @@ internal fun MainActivity.openOfficialEbookPdf(ebookId: String): Boolean {
 }
 
 
+@SuppressLint("SetTextI18n")
 internal fun MainActivity.showInAppNativePdfDialog(ebookId: String, file: File) {
     runCatching { activeInAppPdfDialog?.dismiss() }
     val pfd = ParcelFileDescriptor.open(file, ParcelFileDescriptor.MODE_READ_ONLY)
@@ -764,7 +835,7 @@ internal fun MainActivity.showInAppNativePdfDialog(ebookId: String, file: File) 
         setPadding(dp(12), dp(10), dp(12), dp(10))
     }
     val titleTv = TextView(this).apply {
-        text = "📘 ${ebookId.replace('_', ' ').uppercase()}"
+        text = "📘 ${ebookId.replace('_', ' ').uppercase(Locale.US)}"
         setTextColor(pal.primaryInk)
         textSize = 14f
         typeface = Typeface.DEFAULT_BOLD
@@ -1053,7 +1124,7 @@ internal fun MainActivity.downloadVerifiedOfficialPdf(rawUrl: String, targetFile
                         }
                     }
                     total += read
-                    require(total <= 80L * 1024L * 1024L) { "PDF exceeds 80 MB limit" }
+                    require(total <= MAX_EBOOK_PDF_BYTES) { "PDF exceeds 80 MB limit" }
                     output.write(buf, 0, read)
                 }
                 require(total > 1024L) { "Downloaded PDF is empty or incomplete." }

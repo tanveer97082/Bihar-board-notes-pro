@@ -2,6 +2,7 @@ package com.bseb.revisionnotes
 
 import android.content.Context
 import android.util.Log
+import com.bseb.revisionnotes.BuildConfig
 import java.io.ByteArrayOutputStream
 import java.io.OutputStream
 import java.io.OutputStreamWriter
@@ -16,6 +17,26 @@ internal object CrashLog {
     private const val MAX_LOG_BYTES = 15 * 1024
     @Volatile private var installed = false
     @Volatile private var noticeShown = false
+
+    private val RE_BEARER = Regex("""(?i)(Bearer\s+)[A-Za-z0-9._\-~+/=]+""")
+    private val RE_FIRESTORE_URL = Regex("""https://firestore\.googleapis\.com/[^\s"']+""")
+    private val RE_URL_QUERY = Regex("""(https?://[^\s?"']+)\?[^\s"']+""")
+    private val RE_USERS_PATH = Regex("""(/users/)[^/\s?#"'&]+""")
+    private val RE_JSON_UID = Regex("""(?i)("uid"\s*:\s*")[^"]+(")""")
+    private val RE_QUERY_UID = Regex("""(?i)([?&]uid=)[^&\s"']+""")
+    private val RE_EMAIL = Regex("""[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}""")
+
+    internal fun redactSensitiveText(raw: String): String {
+        if (raw.isEmpty()) return ""
+        return raw
+            .replace(RE_BEARER, "$1<redacted>")
+            .replace(RE_FIRESTORE_URL, "https://firestore.googleapis.com/<redacted>")
+            .replace(RE_URL_QUERY, "$1?<redacted>")
+            .replace(RE_USERS_PATH, "$1<redacted>")
+            .replace(RE_JSON_UID, "$1<redacted>$2")
+            .replace(RE_QUERY_UID, "$1<redacted>")
+            .replace(RE_EMAIL, "<redacted-email>")
+    }
 
     @Synchronized
     fun install(context: Context) {
@@ -32,7 +53,9 @@ internal object CrashLog {
                     error.printStackTrace(pw)
                     pw.flush()
                 }
-                val stackText = sw.toString().take(MAX_LOG_BYTES)
+                val rawStackText = sw.toString()
+                val stackText = (if (BuildConfig.DEBUG) rawStackText else redactSensitiveText(rawStackText))
+                    .take(MAX_LOG_BYTES)
                 appContext.openFileOutput(FILE_NAME, Context.MODE_PRIVATE).use { file ->
                     val bounded = BoundedOutputStream(file, MAX_LOG_BYTES)
                     val writer = PrintWriter(OutputStreamWriter(bounded, Charsets.UTF_8))
@@ -43,8 +66,10 @@ internal object CrashLog {
                     @Suppress("DEPRECATION")
                     appContext.packageManager.getPackageInfo(appContext.packageName, 0).versionName ?: "unknown"
                 }.getOrDefault("unknown")
+                val rawMessage = error.message ?: error.javaClass.simpleName
+                val safeMessage = (if (BuildConfig.DEBUG) rawMessage else redactSensitiveText(rawMessage)).take(400)
                 val payload = org.json.JSONObject().apply {
-                    put("message", (error.message ?: error.javaClass.simpleName).take(400))
+                    put("message", safeMessage)
                     put("stackTrace", stackText.take(6000))
                     put("androidSdk", android.os.Build.VERSION.SDK_INT)
                     put("deviceModel", "${android.os.Build.MANUFACTURER} ${android.os.Build.MODEL}".trim().take(120))
@@ -54,8 +79,13 @@ internal object CrashLog {
                 }
                 AppPreferences.savePendingNativeCrashJson(appContext, payload.toString())
             } catch (loggingError: Exception) {
-                Log.e("BSEBCrashLog", "Could not persist uncaught exception", loggingError)
-                Log.e("BSEBCrashLog", "Uncaught exception on ${thread.name}", error)
+                if (BuildConfig.DEBUG) {
+                    Log.e("BSEBCrashLog", "Could not persist uncaught exception", loggingError)
+                    Log.e("BSEBCrashLog", "Uncaught exception on ${thread.name}", error)
+                } else {
+                    Log.e("BSEBCrashLog", "Could not persist uncaught exception (${loggingError.javaClass.simpleName})")
+                    Log.e("BSEBCrashLog", "Uncaught exception on ${thread.name} (${error.javaClass.simpleName})")
+                }
             }
 
             if (previous != null) {
@@ -86,7 +116,13 @@ internal object CrashLog {
             context.deleteFile(FILE_NAME)
             context.deleteFile(LEGACY_FILE_NAME)
         }
-            .onFailure { Log.w("BSEBCrashLog", "Could not clear previous crash report", it) }
+            .onFailure {
+                if (BuildConfig.DEBUG) {
+                    Log.w("BSEBCrashLog", "Could not clear previous crash report", it)
+                } else {
+                    Log.w("BSEBCrashLog", "Could not clear previous crash report (${it.javaClass.simpleName})")
+                }
+            }
     }
 
     private fun readFile(context: Context, name: String): String? =

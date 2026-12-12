@@ -2,6 +2,7 @@ package com.bseb.revisionnotes
 
 import android.content.Context
 import android.util.Log
+import com.bseb.revisionnotes.BuildConfig
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import org.json.JSONArray
@@ -162,7 +163,11 @@ object CloudVaultSyncManager {
 
             Result.success(mergedSnapshot)
         } catch (ex: Exception) {
-            Log.e(TAG, "Cloud sync failed", ex)
+            if (BuildConfig.DEBUG) {
+                Log.e(TAG, "Cloud sync failed", ex)
+            } else {
+                Log.e(TAG, "Cloud sync failed (${ex.javaClass.simpleName})")
+            }
             Result.failure(ex)
         }
     }
@@ -210,6 +215,11 @@ object CloudVaultSyncManager {
         return out
     }
 
+    private fun safeDocLabel(urlStr: String): String {
+        val relative = urlStr.substringAfter("/documents/", urlStr)
+        return CrashLog.redactSensitiveText(relative).substringBefore("?")
+    }
+
     private fun patchDoc(urlStr: String, idToken: String, data: JSONObject) {
         val body = JSONObject().put("fields", encodeFields(data)).toString()
         val conn = (URL(urlStr).openConnection() as HttpURLConnection).apply {
@@ -223,8 +233,13 @@ object CloudVaultSyncManager {
         OutputStreamWriter(conn.outputStream, Charsets.UTF_8).use { it.write(body) }
         val code = conn.responseCode
         if (code !in 200..299) {
-            val err = conn.errorStream?.let { BufferedReader(InputStreamReader(it)).use { r -> r.readText() } }.orEmpty()
-            Log.w(TAG, "PATCH $urlStr failed ($code): $err")
+            if (BuildConfig.DEBUG) {
+                val err = conn.errorStream?.let { BufferedReader(InputStreamReader(it)).use { r -> r.readText() } }.orEmpty()
+                Log.w(TAG, "PATCH ${safeDocLabel(urlStr)} failed ($code): ${CrashLog.redactSensitiveText(err).take(300)}")
+            } else {
+                runCatching { conn.errorStream?.close() }
+                Log.w(TAG, "PATCH ${safeDocLabel(urlStr)} failed ($code)")
+            }
         }
     }
 

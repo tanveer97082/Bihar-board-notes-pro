@@ -34,7 +34,6 @@ import java.io.ByteArrayOutputStream
 import android.net.ConnectivityManager
 import android.net.NetworkCapabilities
 import android.net.Uri
-import android.os.Build
 import android.os.Bundle
 import android.os.Environment
 import android.os.ParcelFileDescriptor
@@ -108,7 +107,6 @@ import java.io.File
 import java.io.FileOutputStream
 import java.net.HttpURLConnection
 import java.net.URL
-import java.util.Locale
 import kotlin.math.roundToInt
 
 
@@ -129,52 +127,30 @@ internal fun MainActivity.buildExamEnvironmentStatusJson(): String {
     runCatching {
         val cm = getSystemService(Context.CONNECTIVITY_SERVICE) as? ConnectivityManager
         if (cm != null) {
-            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M) {
-                val net = cm.activeNetwork
-                val caps = if (net != null) cm.getNetworkCapabilities(net) else null
-                if (caps != null && caps.hasCapability(NetworkCapabilities.NET_CAPABILITY_INTERNET)) {
-                    isOnline = true
-                    networkType = when {
-                        caps.hasTransport(NetworkCapabilities.TRANSPORT_WIFI) -> "wifi"
-                        caps.hasTransport(NetworkCapabilities.TRANSPORT_CELLULAR) -> "cellular"
-                        else -> "other"
-                    }
-                }
-            } else {
-                @Suppress("DEPRECATION")
-                val info = cm.activeNetworkInfo
-                if (info != null && info.isConnected) {
-                    isOnline = true
-                    networkType = info.typeName.orEmpty().lowercase(Locale.ROOT)
+            val net = cm.activeNetwork
+            val caps = if (net != null) cm.getNetworkCapabilities(net) else null
+            if (caps != null && caps.hasCapability(NetworkCapabilities.NET_CAPABILITY_INTERNET)) {
+                isOnline = true
+                networkType = when {
+                    caps.hasTransport(NetworkCapabilities.TRANSPORT_WIFI) -> "wifi"
+                    caps.hasTransport(NetworkCapabilities.TRANSPORT_CELLULAR) -> "cellular"
+                    else -> "other"
                 }
             }
         }
     }
-    val dndGranted = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M) {
-        runCatching {
-            val nm = getSystemService(Context.NOTIFICATION_SERVICE) as? NotificationManager
-            nm?.isNotificationPolicyAccessGranted == true
-        }.getOrDefault(false)
-    } else {
-        true
-    }
-    val dndActive = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M) {
-        runCatching {
-            val nm = getSystemService(Context.NOTIFICATION_SERVICE) as? NotificationManager
-            val f = nm?.currentInterruptionFilter ?: NotificationManager.INTERRUPTION_FILTER_ALL
-            f != NotificationManager.INTERRUPTION_FILTER_ALL && f != NotificationManager.INTERRUPTION_FILTER_UNKNOWN
-        }.getOrDefault(false)
-    } else {
-        false
-    }
+    val dndGranted = runCatching {
+        val nm = getSystemService(Context.NOTIFICATION_SERVICE) as? NotificationManager
+        nm?.isNotificationPolicyAccessGranted == true
+    }.getOrDefault(false)
+    val dndActive = runCatching {
+        val nm = getSystemService(Context.NOTIFICATION_SERVICE) as? NotificationManager
+        val f = nm?.currentInterruptionFilter ?: NotificationManager.INTERRUPTION_FILTER_ALL
+        f != NotificationManager.INTERRUPTION_FILTER_ALL && f != NotificationManager.INTERRUPTION_FILTER_UNKNOWN
+    }.getOrDefault(false)
     val screenPinned = runCatching {
         val am = getSystemService(Context.ACTIVITY_SERVICE) as? ActivityManager
-        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M) {
-            am?.lockTaskModeState != ActivityManager.LOCK_TASK_MODE_NONE
-        } else {
-            @Suppress("DEPRECATION")
-            am?.isInLockTaskMode == true
-        }
+        am?.lockTaskModeState != ActivityManager.LOCK_TASK_MODE_NONE
     }.getOrDefault(false)
     return JSONObject().apply {
         put("isOnline", isOnline)
@@ -197,7 +173,7 @@ internal fun MainActivity.enterNativeExamLockMode(enableScreenPinning: Boolean, 
     isExamLockActive = true
     applyExamModeUi(true)
     applyImmersiveExamSystemBars(true)
-    if (enableDnd && Build.VERSION.SDK_INT >= Build.VERSION_CODES.M) {
+    if (enableDnd) {
         runCatching {
             val nm = getSystemService(Context.NOTIFICATION_SERVICE) as? NotificationManager
             if (nm != null && nm.isNotificationPolicyAccessGranted) {
@@ -212,12 +188,7 @@ internal fun MainActivity.enterNativeExamLockMode(enableScreenPinning: Boolean, 
     if (enableScreenPinning) {
         runCatching {
             val am = getSystemService(Context.ACTIVITY_SERVICE) as? ActivityManager
-            val alreadyPinned = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M) {
-                am?.lockTaskModeState != ActivityManager.LOCK_TASK_MODE_NONE
-            } else {
-                @Suppress("DEPRECATION")
-                am?.isInLockTaskMode == true
-            }
+            val alreadyPinned = am?.lockTaskModeState != ActivityManager.LOCK_TASK_MODE_NONE
             if (!alreadyPinned) {
                 startLockTask()
             }
@@ -237,17 +208,12 @@ internal fun MainActivity.exitNativeExamLockMode() {
     applyImmersiveExamSystemBars(false)
     runCatching {
         val am = getSystemService(Context.ACTIVITY_SERVICE) as? ActivityManager
-        val isPinned = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M) {
-            am?.lockTaskModeState != ActivityManager.LOCK_TASK_MODE_NONE
-        } else {
-            @Suppress("DEPRECATION")
-            am?.isInLockTaskMode == true
-        }
+        val isPinned = am?.lockTaskModeState != ActivityManager.LOCK_TASK_MODE_NONE
         if (isPinned) {
             stopLockTask()
         }
     }
-    if (dndModifiedForExam && Build.VERSION.SDK_INT >= Build.VERSION_CODES.M) {
+    if (dndModifiedForExam) {
         runCatching {
             val nm = getSystemService(Context.NOTIFICATION_SERVICE) as? NotificationManager
             if (nm != null && nm.isNotificationPolicyAccessGranted) {
@@ -295,7 +261,7 @@ internal fun MainActivity.applyExamModeUi(active: Boolean) {
         if (floatingAiPausedForExam) {
             floatingAiPausedForExam = false
             if (AppPreferences.isFloatingAiBubbleEnabled(this) &&
-                (Build.VERSION.SDK_INT < Build.VERSION_CODES.M || Settings.canDrawOverlays(this))
+                Settings.canDrawOverlays(this)
             ) {
                 FloatingAiTutorService.start(this, "")
             }

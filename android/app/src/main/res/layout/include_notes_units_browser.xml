@@ -3,7 +3,6 @@
     xmlns:app="http://schemas.android.com/apk/res-auto"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
-    android:background="@color/surface_light_alt"
     android:orientation="vertical"
     android:visibility="gone">
 
@@ -25,12 +24,12 @@
             android:layout_width="38dp"
             android:layout_height="38dp"
             android:layout_marginEnd="8dp"
-            android:contentDescription="Back to Subjects"
+            android:contentDescription="@string/cd_back_to_subjects"
             android:insetTop="0dp"
             android:insetBottom="0dp"
             android:minWidth="0dp"
             android:padding="0dp"
-            android:text="‹"
+            android:text="@string/symbol_back_chevron"
             android:textColor="@color/text_primary_light"
             android:textSize="22sp"
             app:cornerRadius="12dp"
@@ -43,7 +42,7 @@
             android:layout_weight="1"
             android:ellipsize="end"
             android:maxLines="1"
-            android:text="Biology"
+            android:text="@string/sample_subject_biology"
             android:textColor="@color/text_primary_light"
             android:textSize="15.5sp"
             android:textStyle="bold" />
@@ -61,7 +60,7 @@
             android:minWidth="0dp"
             android:paddingStart="10dp"
             android:paddingEnd="10dp"
-            android:text="🎯 Custom Study"
+            android:text="@string/btn_custom_study"
             android:textColor="@color/brand_topbar"
             android:textSize="11.2sp"
             android:textStyle="bold"
@@ -80,7 +79,7 @@
             android:minWidth="0dp"
             android:paddingStart="10dp"
             android:paddingEnd="10dp"
-            android:text="📄 PDF Builder"
+            android:text="@string/btn_pdf_builder"
             android:textColor="@color/pure_white"
             android:textSize="11.2sp"
             android:textStyle="bold"
@@ -93,8 +92,8 @@
             android:layout_width="0dp"
             android:layout_height="0dp"
             android:visibility="gone"
-            android:contentDescription="Official BSEB 2027 Notices"
-            android:text="🔔" />
+            android:contentDescription="@string/cd_official_notices"
+            android:text="@string/symbol_bell" />
 
         <com.google.android.material.button.MaterialButton
             android:id="@+id/btnUnitsQuickSettings"
@@ -102,8 +101,8 @@
             android:layout_width="0dp"
             android:layout_height="0dp"
             android:visibility="gone"
-            android:contentDescription="Navigation Menu"
-            android:text="☰" />
+            android:contentDescription="@string/cd_navigation_menu"
+            android:text="@string/symbol_menu" />
     </LinearLayout>
 
     <View

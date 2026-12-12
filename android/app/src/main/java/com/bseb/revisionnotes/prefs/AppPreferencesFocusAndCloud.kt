@@ -1,5 +1,6 @@
 package com.bseb.revisionnotes
 
+import android.annotation.SuppressLint
 import android.content.Context
 import org.json.JSONObject
 
@@ -296,6 +297,9 @@ fun AppPreferences.getPendingNativeCrashJson(context: Context): String {
     return prefs(context).getString(KEY_PENDING_NATIVE_CRASH_JSON, "")?.trim().orEmpty()
 }
 
+// Synchronous commit() is required here because CrashLog calls this inside
+// Thread.setDefaultUncaughtExceptionHandler immediately before process termination.
+@SuppressLint("ApplySharedPref")
 fun AppPreferences.savePendingNativeCrashJson(context: Context, json: String) {
     prefs(context).edit()
         .putString(KEY_PENDING_NATIVE_CRASH_JSON, json.take(12000))

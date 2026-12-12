@@ -3,7 +3,6 @@
     xmlns:app="http://schemas.android.com/apk/res-auto"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
-    android:background="@color/surface_light_alt"
     android:fillViewport="true"
     android:visibility="gone">
 
@@ -17,7 +16,7 @@
             android:id="@+id/tvEbooksLandingTitle"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:text="NCERT / BSEB E-Books"
+            android:text="@string/ebooks_landing_title"
             android:textColor="@color/text_primary_light"
             android:textSize="17sp"
             android:textStyle="bold" />
@@ -28,7 +27,7 @@
             android:layout_height="wrap_content"
             android:layout_marginTop="3dp"
             android:layout_marginBottom="12dp"
-            android:text="Official NCERT + BSEB rationalized chapters saved to Downloads/BSEB_Topper_Studio/NCERT/."
+            android:text="@string/ebooks_landing_subtitle"
             android:textColor="@color/text_secondary_light"
             android:textSize="12sp" />
 

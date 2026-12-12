@@ -20,7 +20,7 @@
             android:layout_weight="1"
             android:ellipsize="end"
             android:maxLines="1"
-            android:text="BSEB Class 12 · Exam 2027"
+            android:text="@string/widget_default_title"
             android:textColor="#FFFFFF"
             android:textSize="12.5sp"
             android:textStyle="bold" />
@@ -34,7 +34,7 @@
             android:paddingTop="3dp"
             android:paddingEnd="8dp"
             android:paddingBottom="3dp"
-            android:text="🎯 0/3"
+            android:text="@string/default_target_badge"
             android:textColor="#E2F8F5"
             android:textSize="11sp"
             android:textStyle="bold" />
@@ -44,6 +44,7 @@
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:layout_marginTop="8dp"
+        android:baselineAligned="false"
         android:gravity="center"
         android:orientation="horizontal">
 
@@ -62,7 +63,7 @@
                 android:id="@+id/tvWidgetDays"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:text="--"
+                android:text="@string/widget_placeholder_dash"
                 android:textColor="#FFFFFF"
                 android:textSize="18sp"
                 android:textStyle="bold" />
@@ -70,9 +71,9 @@
             <TextView
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:text="DAYS"
+                android:text="@string/widget_label_days"
                 android:textColor="#B8E7EA"
-                android:textSize="9.5sp"
+                android:textSize="11sp"
                 android:textStyle="bold" />
         </LinearLayout>
 
@@ -91,7 +92,7 @@
                 android:id="@+id/tvWidgetHours"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:text="--"
+                android:text="@string/widget_placeholder_dash"
                 android:textColor="#FFFFFF"
                 android:textSize="18sp"
                 android:textStyle="bold" />
@@ -99,9 +100,9 @@
             <TextView
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:text="HOURS"
+                android:text="@string/widget_label_hours"
                 android:textColor="#B8E7EA"
-                android:textSize="9.5sp"
+                android:textSize="11sp"
                 android:textStyle="bold" />
         </LinearLayout>
 
@@ -119,7 +120,7 @@
                 android:id="@+id/tvWidgetMins"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:text="--"
+                android:text="@string/widget_placeholder_dash"
                 android:textColor="#FFFFFF"
                 android:textSize="18sp"
                 android:textStyle="bold" />
@@ -127,9 +128,9 @@
             <TextView
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:text="MINS"
+                android:text="@string/widget_label_mins"
                 android:textColor="#B8E7EA"
-                android:textSize="9.5sp"
+                android:textSize="11sp"
                 android:textStyle="bold" />
         </LinearLayout>
     </LinearLayout>
@@ -148,7 +149,7 @@
             android:layout_weight="1"
             android:ellipsize="end"
             android:maxLines="1"
-            android:text="Next: Biology · 1 Feb 2027"
+            android:text="@string/widget_default_next_exam"
             android:textColor="#D9F4F7"
             android:textSize="11sp"
             android:textStyle="bold" />
@@ -157,9 +158,9 @@
             android:id="@+id/tvWidgetGoalProgress"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:text="Target 90%+"
+            android:text="@string/widget_default_goal_progress"
             android:textColor="#FDE68A"
-            android:textSize="10.5sp"
+            android:textSize="11sp"
             android:textStyle="bold" />
     </LinearLayout>
 

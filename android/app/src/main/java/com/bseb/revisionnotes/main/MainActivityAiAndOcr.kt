@@ -34,7 +34,6 @@ import java.io.ByteArrayOutputStream
 import android.net.ConnectivityManager
 import android.net.NetworkCapabilities
 import android.net.Uri
-import android.os.Build
 import android.os.Bundle
 import android.os.Environment
 import android.os.ParcelFileDescriptor
@@ -113,7 +112,7 @@ import kotlin.math.roundToInt
 
 
 internal fun MainActivity.handleToggleFloatingAiTutor(initialText: String) {
-    val canOverlay = Build.VERSION.SDK_INT < Build.VERSION_CODES.M || Settings.canDrawOverlays(this)
+    val canOverlay = Settings.canDrawOverlays(this)
     if (canOverlay) {
         if (FloatingAiTutorService.isRunning && initialText.isBlank()) {
             FloatingAiTutorService.stop(this)
@@ -128,6 +127,7 @@ internal fun MainActivity.handleToggleFloatingAiTutor(initialText: String) {
 }
 
 
+@SuppressLint("SetTextI18n")
 internal fun MainActivity.showInAppFloatingAiTutor(initialText: String) {
     val hostActivity = this
     if (isFinishing || isDestroyed) return
@@ -173,7 +173,7 @@ internal fun MainActivity.showInAppFloatingAiTutor(initialText: String) {
         setTextSize(TypedValue.COMPLEX_UNIT_SP, 11f)
         setOnClickListener {
             pendingFloatingTutorText = inAppTutorInput?.text?.toString().orEmpty()
-            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M && !Settings.canDrawOverlays(hostActivity)) {
+            if (!Settings.canDrawOverlays(hostActivity)) {
                 val intent = Intent(
                     Settings.ACTION_MANAGE_OVERLAY_PERMISSION,
                     Uri.parse("package:$packageName")

@@ -20,7 +20,7 @@
             android:id="@+id/tvReadingPrefsHeading"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:text="Reading &amp; Exam Experience"
+            android:text="@string/settings_reading_heading"
             android:textColor="@color/text_primary_light"
             android:textSize="14.5sp"
             android:textStyle="bold" />
@@ -31,7 +31,7 @@
             android:layout_height="wrap_content"
             android:layout_marginTop="4dp"
             android:minHeight="42dp"
-            android:text="Keep Screen Awake While Reading or Testing"
+            android:text="@string/switch_keep_screen_awake"
             android:textSize="12.5sp" />
 
         <com.google.android.material.switchmaterial.SwitchMaterial
@@ -39,7 +39,7 @@
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:minHeight="42dp"
-            android:text="Haptic Feedback on MCQ Selection"
+            android:text="@string/switch_haptic_feedback"
             android:textSize="12.5sp" />
     </LinearLayout>
 </com.google.android.material.card.MaterialCardView>

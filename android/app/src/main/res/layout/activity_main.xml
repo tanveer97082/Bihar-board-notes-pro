@@ -63,7 +63,7 @@
                     android:minWidth="0dp"
                     android:paddingStart="6dp"
                     android:paddingEnd="6dp"
-                    android:text="📝 A4 चैप्टर नोट्स"
+                    android:text="@string/tab_mode_a4_notes"
                     android:textColor="@color/pure_white"
                     android:textSize="11.5sp"
                     android:textStyle="bold"
@@ -81,7 +81,7 @@
                     android:minWidth="0dp"
                     android:paddingStart="6dp"
                     android:paddingEnd="6dp"
-                    android:text="📚 NCERT / BSEB ई-बुक"
+                    android:text="@string/tab_mode_ebooks"
                     android:textColor="@color/text_primary_light"
                     android:textSize="11.5sp"
                     android:textStyle="bold"
@@ -94,8 +94,8 @@
                     android:layout_width="0dp"
                     android:layout_height="0dp"
                     android:visibility="gone"
-                    android:contentDescription="Official BSEB 2027 Notices"
-                    android:text="🔔" />
+                    android:contentDescription="@string/cd_official_notices"
+                    android:text="@string/symbol_bell" />
 
                 <com.google.android.material.button.MaterialButton
                     android:id="@+id/btnNotesQuickSettings"
@@ -103,8 +103,8 @@
                     android:layout_width="0dp"
                     android:layout_height="0dp"
                     android:visibility="gone"
-                    android:contentDescription="Settings"
-                    android:text="⚙" />
+                    android:contentDescription="@string/settings_title"
+                    android:text="@string/symbol_settings_gear" />
             </LinearLayout>
 
             <View

@@ -1,6 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
+    xmlns:tools="http://schemas.android.com/tools"
     android:id="@+id/pickerRoot"
     android:layout_width="match_parent"
     android:layout_height="wrap_content"
@@ -20,7 +21,7 @@
             android:layout_width="0dp"
             android:layout_height="wrap_content"
             android:layout_weight="1"
-            android:text="Select Subject, Units &amp; Chapters"
+            android:text="@string/picker_title"
             android:textColor="@color/text_primary_light"
             android:textSize="15.5sp"
             android:textStyle="bold" />
@@ -32,7 +33,7 @@
             android:clickable="true"
             android:focusable="true"
             android:gravity="center"
-            android:text="✕"
+            android:text="@string/symbol_close"
             android:textColor="@color/text_secondary_light"
             android:textSize="16sp"
             android:textStyle="bold" />
@@ -59,7 +60,7 @@
             android:layout_weight="1"
             android:ellipsize="end"
             android:maxLines="1"
-            android:text="Biology"
+            android:text="@string/sample_subject_biology"
             android:textColor="@color/text_primary_light"
             android:textSize="13sp"
             android:textStyle="bold" />
@@ -73,7 +74,7 @@
             android:paddingEnd="10dp"
             android:paddingTop="4dp"
             android:paddingBottom="4dp"
-            android:text="0 Topics Selected"
+            android:text="@string/picker_live_topics_default"
             android:textColor="@color/brand_topbar"
             android:textSize="11sp"
             android:textStyle="bold" />
@@ -101,8 +102,10 @@
         android:layout_height="40dp"
         android:layout_marginTop="8dp"
         android:background="@color/surface_light_alt"
-        android:hint="🔍 Filter units or chapters..."
+        android:hint="@string/picker_search_hint"
         android:imeOptions="actionSearch"
+        android:importantForAutofill="no"
+        tools:targetApi="o"
         android:inputType="text"
         android:paddingStart="12dp"
         android:paddingEnd="12dp"
@@ -147,7 +150,7 @@
             android:layout_width="0dp"
             android:layout_height="wrap_content"
             android:layout_weight="1"
-            android:text="1 chapter selected"
+            android:text="@string/picker_selection_summary_default"
             android:textColor="@color/text_secondary_light"
             android:textSize="12sp"
             android:textStyle="bold" />
@@ -163,7 +166,7 @@
             android:minWidth="0dp"
             android:paddingStart="10dp"
             android:paddingEnd="10dp"
-            android:text="Full Book"
+            android:text="@string/btn_picker_full_book"
             android:textSize="11.5sp"
             app:cornerRadius="8dp" />
 
@@ -176,7 +179,7 @@
             android:minWidth="0dp"
             android:paddingStart="14dp"
             android:paddingEnd="14dp"
-            android:text="Open Selected"
+            android:text="@string/btn_picker_open_selected"
             android:textColor="@color/pure_white"
             android:textSize="12sp"
             android:textStyle="bold"

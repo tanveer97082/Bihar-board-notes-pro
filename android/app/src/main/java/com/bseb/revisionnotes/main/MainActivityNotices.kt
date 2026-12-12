@@ -279,8 +279,7 @@ internal fun MainActivity.maybePostNewNoticeNotification(notices: JSONArray) {
             flags = Intent.FLAG_ACTIVITY_SINGLE_TOP or Intent.FLAG_ACTIVITY_CLEAR_TOP
             putExtra("open_notices_drawer", true)
         }
-        val pendingFlags = PendingIntent.FLAG_UPDATE_CURRENT or
-            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M) PendingIntent.FLAG_IMMUTABLE else 0
+        val pendingFlags = PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
         val pendingIntent = PendingIntent.getActivity(this, 2027, openIntent, pendingFlags)
 
         val isEn = AppPreferences.getStudyMedium(this) == StudyMedium.ENGLISH
@@ -405,6 +404,7 @@ internal fun MainActivity.resolveNoticeDrawerPalette(): IntArray {
 }
 
 
+@SuppressLint("SetTextI18n")
 internal fun MainActivity.showOfficialBsebNoticesDrawer() {
     val hostActivity = this
     val isEn = printState.studyMedium == StudyMedium.ENGLISH

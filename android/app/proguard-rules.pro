@@ -1,11 +1,11 @@
 -keepattributes *Annotation*,JavascriptInterface,Signature,InnerClasses,EnclosingMethod
 
--keepclassmembers class com.bseb.revisionnotes.MainActivity$WebAppBridge {
+-keepclassmembers class com.bseb.revisionnotes.MainActivity$*Bridge {
     @android.webkit.JavascriptInterface <methods>;
     public *;
 }
 
--keep class com.bseb.revisionnotes.MainActivity$WebAppBridge { *; }
+-keep class com.bseb.revisionnotes.MainActivity$*Bridge { *; }
 
 -keepclassmembers class * {
     @android.webkit.JavascriptInterface <methods>;
@@ -36,8 +36,9 @@
 -dontwarn com.google.auto.value.**
 -keep class autovalue.shaded.** { *; }
 
-# Strip verbose and debug log calls in release R8 builds
+# Strip verbose, debug, and info log calls in release R8 builds (keep w/e intact)
 -assumenosideeffects class android.util.Log {
     public static int v(...);
     public static int d(...);
+    public static int i(...);
 }

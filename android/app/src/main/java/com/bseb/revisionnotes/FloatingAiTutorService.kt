@@ -78,7 +78,7 @@ class FloatingAiTutorService : Service() {
             return START_NOT_STICKY
         }
 
-        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M && !Settings.canDrawOverlays(this)) {
+        if (!Settings.canDrawOverlays(this)) {
             stopSelf()
             return START_NOT_STICKY
         }
@@ -190,7 +190,7 @@ class FloatingAiTutorService : Service() {
         val accent: Int
     )
 
-    @SuppressLint("ClickableViewAccessibility")
+    @SuppressLint("ClickableViewAccessibility", "SetTextI18n")
     private fun createAndAttachOverlay() {
         val wm = windowManager ?: return
         val overlayType = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {

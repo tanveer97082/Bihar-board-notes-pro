@@ -29,7 +29,7 @@
                 android:layout_weight="1"
                 android:ellipsize="end"
                 android:maxLines="1"
-                android:text="🧠 Offline AI Tutor &amp; Floating Window"
+                android:text="@string/settings_ai_heading"
                 android:textColor="@color/text_primary_light"
                 android:textSize="14.5sp"
                 android:textStyle="bold" />
@@ -38,7 +38,7 @@
                 android:id="@+id/tvAiModelStatusBadge"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:text="Not Downloaded"
+                android:text="@string/ai_status_not_downloaded"
                 android:textColor="@color/brand_topbar"
                 android:textSize="11sp"
                 android:textStyle="bold" />
@@ -50,7 +50,7 @@
             android:layout_height="wrap_content"
             android:layout_marginTop="4dp"
             android:minHeight="44dp"
-            android:text="Enable Floating AI Tutor Bubble"
+            android:text="@string/switch_floating_ai_bubble"
             android:textSize="12.8sp"
             android:textStyle="bold" />
 
@@ -59,7 +59,7 @@
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:layout_marginTop="2dp"
-            android:text="Instant NCERT simplifier works offline now (0 MB). Pick Ultra-Fast Lite (~180 MB, recommended) or Standard (~350 MB) for on-device AI."
+            android:text="@string/settings_ai_desc"
             android:textColor="@color/text_secondary_light"
             android:textSize="11.4sp" />
 
@@ -82,7 +82,7 @@
                 android:minWidth="0dp"
                 android:paddingStart="6dp"
                 android:paddingEnd="6dp"
-                android:text="⚡ Lite (~180 MB)"
+                android:text="@string/btn_ai_tier_lite"
                 android:textSize="11.5sp"
                 android:textStyle="bold" />
 
@@ -97,7 +97,7 @@
                 android:minWidth="0dp"
                 android:paddingStart="6dp"
                 android:paddingEnd="6dp"
-                android:text="🧠 Standard (~350 MB)"
+                android:text="@string/btn_ai_tier_standard"
                 android:textSize="11.5sp"
                 android:textStyle="bold" />
         </com.google.android.material.button.MaterialButtonToggleGroup>
@@ -128,7 +128,7 @@
                 android:maxLines="1"
                 android:paddingStart="10dp"
                 android:paddingEnd="10dp"
-                android:text="⬇️ Download Small AI Model (~350 MB)"
+                android:text="@string/btn_download_ai_model"
                 android:textColor="@color/pure_white"
                 android:textSize="11.8sp"
                 android:textStyle="bold"
@@ -146,7 +146,7 @@
                 android:minWidth="0dp"
                 android:paddingStart="10dp"
                 android:paddingEnd="10dp"
-                android:text="🗑 Remove"
+                android:text="@string/btn_remove_ai_model"
                 android:textColor="@color/accent_danger"
                 android:textSize="11.5sp"
                 android:textStyle="bold"
@@ -163,7 +163,7 @@
             android:layout_marginTop="6dp"
             android:insetTop="0dp"
             android:insetBottom="0dp"
-            android:text="🤖 Launch Floating AI Explainer (Aasan Bhasha)"
+            android:text="@string/btn_launch_floating_tutor"
             android:textColor="@color/brand_topbar"
             android:textSize="11.8sp"
             android:textStyle="bold"

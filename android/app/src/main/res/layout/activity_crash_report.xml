@@ -9,7 +9,7 @@
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:paddingBottom="10dp"
-        android:text="Recent Crash Report"
+        android:text="@string/crash_report_title"
         android:textSize="20sp"
         android:textStyle="bold" />
 
@@ -33,19 +33,19 @@
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:layout_marginTop="10dp"
-        android:text="Copy Crash Log" />
+        android:text="@string/btn_copy_crash_log" />
 
     <com.google.android.material.button.MaterialButton
         android:id="@+id/btnSafeResetRestart"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:layout_marginTop="6dp"
-        android:text="Safe Reset &amp; Restart App" />
+        android:text="@string/btn_safe_reset_restart" />
 
     <com.google.android.material.button.MaterialButton
         android:id="@+id/btnCloseCrashReport"
         style="@style/Widget.Material3.Button.TextButton"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:text="Close" />
+        android:text="@string/btn_close" />
 </LinearLayout>

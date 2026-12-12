@@ -20,7 +20,7 @@
             android:id="@+id/tvBackupHeading"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:text="Backup &amp; Storage"
+            android:text="@string/settings_backup_heading"
             android:textColor="@color/text_primary_light"
             android:textSize="14.5sp"
             android:textStyle="bold" />
@@ -30,7 +30,7 @@
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:layout_marginTop="2dp"
-            android:text="Calculating app cache usage..."
+            android:text="@string/storage_usage_calculating"
             android:textColor="@color/text_secondary_light"
             android:textSize="11.5sp" />
 
@@ -52,7 +52,7 @@
                 android:maxLines="1"
                 android:paddingStart="8dp"
                 android:paddingEnd="8dp"
-                android:text="💾 Export JSON"
+                android:text="@string/btn_export_backup"
                 android:textColor="@color/pure_white"
                 android:textSize="12sp"
                 android:textStyle="bold"
@@ -72,7 +72,7 @@
                 android:maxLines="1"
                 android:paddingStart="8dp"
                 android:paddingEnd="8dp"
-                android:text="📂 Restore"
+                android:text="@string/btn_restore_backup"
                 android:textSize="12sp"
                 android:textStyle="bold"
                 app:cornerRadius="10dp" />
@@ -97,7 +97,7 @@
                 android:maxLines="1"
                 android:paddingStart="8dp"
                 android:paddingEnd="8dp"
-                android:text="🧹 Clear Cache"
+                android:text="@string/btn_clear_cache"
                 android:textSize="12sp"
                 android:textStyle="bold"
                 app:cornerRadius="10dp" />
@@ -115,7 +115,7 @@
                 android:maxLines="1"
                 android:paddingStart="8dp"
                 android:paddingEnd="8dp"
-                android:text="🗑 Reset Stats"
+                android:text="@string/btn_reset_stats"
                 android:textColor="@color/accent_danger"
                 android:textSize="12sp"
                 android:textStyle="bold"
@@ -131,7 +131,7 @@
             android:layout_marginTop="8dp"
             android:insetTop="0dp"
             android:insetBottom="0dp"
-            android:text="🛠 View Crash Diagnostics Log"
+            android:text="@string/btn_view_crash_log"
             android:textSize="12sp"
             android:textStyle="bold"
             android:visibility="gone"

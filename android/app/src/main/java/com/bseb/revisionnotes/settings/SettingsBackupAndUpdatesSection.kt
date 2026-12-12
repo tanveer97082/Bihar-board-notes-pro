@@ -1,5 +1,6 @@
 package com.bseb.revisionnotes
 
+import android.annotation.SuppressLint
 import android.content.ContentValues
 import android.content.Intent
 import android.content.res.ColorStateList
@@ -167,6 +168,7 @@ internal fun SettingsActivity.clearTemporaryPdfCache(): Long {
 }
 
 
+@SuppressLint("SetTextI18n")
 internal fun SettingsActivity.updateStorageUsage() {
     lifecycleScope.launch {
         val usage = withContext(Dispatchers.IO) {
@@ -222,6 +224,7 @@ internal fun SettingsActivity.formatOtaLastSynced(): String {
 }
 
 
+@SuppressLint("SetTextI18n")
 internal fun SettingsActivity.setupGitHubUpdaterCard() {
     val installedVersion = getInstalledAppVersion()
     binding.cardUpdates.tvInstalledVersion.text =
@@ -263,6 +266,7 @@ internal fun SettingsActivity.setupGitHubUpdaterCard() {
 }
 
 
+@SuppressLint("SetTextI18n")
 internal fun SettingsActivity.refreshGoogleAuthUi() {
     val user = GoogleSignInManager.currentUser(this)
     binding.cardUpdates.tvGoogleAuthStatus.visibility = View.VISIBLE
@@ -321,6 +325,7 @@ internal fun SettingsActivity.runGoogleAuthToggle() {
     }
 }
 
+@SuppressLint("SetTextI18n")
 internal fun SettingsActivity.shareInstalledApk() {
     val hostActivity = this
     binding.cardUpdates.btnShareAppApk.isEnabled = false
@@ -353,6 +358,7 @@ internal fun SettingsActivity.shareInstalledApk() {
 }
 
 
+@SuppressLint("SetTextI18n")
 internal fun SettingsActivity.runManualOtaCheck() {
     val hostActivity = this
     binding.cardUpdates.btnCheckOtaUpdates.isEnabled = false
@@ -423,6 +429,7 @@ internal fun SettingsActivity.runManualOtaCheck() {
 }
 
 
+@SuppressLint("SetTextI18n")
 internal fun SettingsActivity.runManualUpdateCheck() {
     val hostActivity = this
     binding.cardUpdates.btnCheckUpdates.isEnabled = false
@@ -491,6 +498,7 @@ internal fun SettingsActivity.runManualUpdateCheck() {
 }
 
 
+@SuppressLint("SetTextI18n")
 internal fun SettingsActivity.downloadAndInstallRelease(release: GitHubReleaseInfo) {
     val hostActivity = this
     binding.cardUpdates.btnDownloadInstallApk.isEnabled = false

@@ -29,7 +29,7 @@
                 android:layout_weight="1"
                 android:ellipsize="end"
                 android:maxLines="1"
-                android:text="App Share &amp; Live Updates"
+                android:text="@string/settings_updates_heading"
                 android:textColor="@color/text_primary_light"
                 android:textSize="14.5sp"
                 android:textStyle="bold" />
@@ -38,7 +38,7 @@
                 android:id="@+id/tvUpdateStatusBadge"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:text="OFFLINE READY"
+                android:text="@string/update_status_offline_ready"
                 android:textColor="@color/brand_topbar"
                 android:textSize="11sp"
                 android:textStyle="bold" />
@@ -68,7 +68,7 @@
                     android:id="@+id/tvInstalledVersion"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    android:text="App APK: Loading..."
+                    android:text="@string/installed_version_loading"
                     android:textColor="@color/brand_topbar"
                     android:textSize="12.5sp"
                     android:textStyle="bold" />
@@ -78,7 +78,7 @@
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:layout_marginTop="2dp"
-                    android:text="Notes &amp; UI Bundle: Bundled (Offline)"
+                    android:text="@string/ota_bundle_default"
                     android:textColor="@color/text_secondary_light"
                     android:textSize="11.5sp" />
 
@@ -87,7 +87,7 @@
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:layout_marginTop="1dp"
-                    android:text="Last OTA Sync: Never"
+                    android:text="@string/ota_last_synced_never"
                     android:textColor="@color/text_secondary_light"
                     android:textSize="11sp" />
             </LinearLayout>
@@ -100,7 +100,7 @@
             android:layout_marginTop="8dp"
             android:insetTop="0dp"
             android:insetBottom="0dp"
-            android:text="📤 Share Offline App (APK)"
+            android:text="@string/btn_share_app_apk"
             android:textColor="@color/pure_white"
             android:textSize="12.5sp"
             android:textStyle="bold"
@@ -126,7 +126,7 @@
                 android:maxLines="1"
                 android:paddingStart="8dp"
                 android:paddingEnd="8dp"
-                android:text="⚡ OTA Sync"
+                android:text="@string/btn_check_ota_updates"
                 android:textColor="@color/brand_topbar"
                 android:textSize="12sp"
                 android:textStyle="bold"
@@ -145,7 +145,7 @@
                 android:maxLines="1"
                 android:paddingStart="8dp"
                 android:paddingEnd="8dp"
-                android:text="📦 APK Update"
+                android:text="@string/btn_check_updates"
                 android:textColor="@color/pure_white"
                 android:textSize="12sp"
                 android:textStyle="bold"
@@ -163,7 +163,7 @@
             android:insetTop="0dp"
             android:insetBottom="0dp"
             android:maxLines="1"
-            android:text="🔐 Sign in with Google"
+            android:text="@string/btn_google_auth"
             android:textColor="@color/brand_topbar"
             android:textSize="12sp"
             android:textStyle="bold"

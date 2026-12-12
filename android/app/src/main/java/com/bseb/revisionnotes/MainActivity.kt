@@ -87,6 +87,7 @@ import androidx.core.view.WindowInsetsControllerCompat
 import androidx.lifecycle.lifecycleScope
 import androidx.webkit.WebSettingsCompat
 import androidx.webkit.WebViewFeature
+import com.bseb.revisionnotes.BuildConfig
 import com.bseb.revisionnotes.databinding.ActivityMainBinding
 import com.bseb.revisionnotes.databinding.DialogPrintStudioBinding
 import com.bseb.revisionnotes.databinding.DialogSearchablePickerBinding
@@ -210,12 +211,18 @@ class MainActivity : AppCompatActivity() {
                                 if (statusCol >= 0) {
                                     val st = cursor.getInt(statusCol)
                                     if (st == DownloadManager.STATUS_SUCCESSFUL) {
-                                        succeeded = true
-                                        if (!isOfficialEbookDownloaded(ebookId) && localUriCol >= 0) {
+                                        val remoteUriCol = cursor.getColumnIndex(DownloadManager.COLUMN_URI)
+                                        val remoteUriStr = if (remoteUriCol >= 0) cursor.getString(remoteUriCol).orEmpty() else ""
+                                        val remoteAllowed = remoteUriStr.isBlank() || isOfficialEbookUrlAllowed(remoteUriStr)
+                                        if (remoteAllowed && !isOfficialEbookDownloaded(ebookId) && localUriCol >= 0) {
                                             val localUriStr = cursor.getString(localUriCol).orEmpty()
                                             if (localUriStr.isNotBlank()) {
                                                 copyDownloadedEbookUriToPrivate(ebookId, Uri.parse(localUriStr))
                                             }
+                                        }
+                                        succeeded = isOfficialEbookDownloaded(ebookId)
+                                        if (!succeeded) {
+                                            reasonText = "Invalid or unverified PDF download"
                                         }
                                     } else if (st == DownloadManager.STATUS_FAILED) {
                                         succeeded = false
@@ -356,7 +363,7 @@ class MainActivity : AppCompatActivity() {
     internal val overlayPermissionLauncher = registerForActivityResult(
         ActivityResultContracts.StartActivityForResult()
     ) {
-        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.M || Settings.canDrawOverlays(this)) {
+        if (Settings.canDrawOverlays(this)) {
             AppPreferences.setFloatingAiBubbleEnabled(this, true)
             FloatingAiTutorService.start(this, pendingFloatingTutorText)
             pendingFloatingTutorText = ""
@@ -473,10 +480,7 @@ class MainActivity : AppCompatActivity() {
                         orientation = LinearLayout.VERTICAL
                         setPadding(pad, pad, pad, pad)
                     }
-                    val tvStatus = TextView(this@MainActivity).apply {
-                        text = "Connecting to GitHub (~5 MB)..."
-                        textSize = 13.5f
-                    }
+                    val tvStatus = createInitialOtaSyncTextView()
                     val progressBar = ProgressBar(this@MainActivity, null, android.R.attr.progressBarStyleHorizontal).apply {
                         max = 100
                         isIndeterminate = true
@@ -503,8 +507,7 @@ class MainActivity : AppCompatActivity() {
                                     progressBar.progress = pct
                                     val elapsedSec = ((android.os.SystemClock.elapsedRealtime() - startMs) / 1000.0).coerceAtLeast(0.5)
                                     val etaSec = if (done > 2) (((total - done) * elapsedSec) / done).roundToInt().coerceAtLeast(1) else 0
-                                    val etaLabel = if (etaSec > 0) " · ~${etaSec}s left" else ""
-                                    tvStatus.text = "Syncing offline notes: $done / $total ($pct%)$etaLabel"
+                                    updateOtaSyncProgressLabel(tvStatus, done, total, pct, etaSec)
                                 }
                             }
                         }
@@ -696,25 +699,62 @@ class MainActivity : AppCompatActivity() {
     }
 
 
-    inner class WebAppBridge {
+    @SuppressLint("SetTextI18n")
+    private fun createInitialOtaSyncTextView(): TextView = TextView(this).apply {
+        text = "Connecting to GitHub (~5 MB)..."
+        textSize = 13.5f
+    }
+
+    @SuppressLint("SetTextI18n")
+    private fun updateOtaSyncProgressLabel(
+        tvStatus: TextView,
+        done: Int,
+        total: Int,
+        pct: Int,
+        etaSec: Int
+    ) {
+        val etaLabel = if (etaSec > 0) " · ~${etaSec}s left" else ""
+        tvStatus.text = "Syncing offline notes: $done / $total ($pct%)$etaLabel"
+    }
+
+    internal fun logRedactedWebError(message: String?, stackTrace: String?) {
+        val safeMsg = CrashLog.redactSensitiveText(message.orEmpty().take(500))
+        if (BuildConfig.DEBUG) {
+            val safeStack = CrashLog.redactSensitiveText(stackTrace.orEmpty().take(4000))
+            Log.e("ExamPortal", "$safeMsg\n$safeStack")
+        } else {
+            Log.e("ExamPortal", safeMsg)
+        }
+    }
+
+
+    inner class NotesReaderBridge(private val hostWebView: WebView) {
         @JavascriptInterface
-        fun pickDiagramImage(slotId: String) {
+        fun pickDiagramImage(slotId: String?) {
+            val cleanSlot = slotId.orEmpty()
             runOnUiThread {
-                if (isFinishing || isDestroyed) return@runOnUiThread
+                if (!isTrustedBridgeWebView(hostWebView)) return@runOnUiThread
                 runUiSafely("Choose diagram image") {
-                    if (slotId.isBlank()) {
+                    if (cleanSlot.isBlank()) {
                         showActionError("This diagram slot is unavailable.")
                         return@runUiSafely
                     }
-                    pendingDiagramSlotId = slotId
+                    pendingDiagramSlotId = cleanSlot
                     imagePickerLauncher.launch("image/*")
                 }
             }
         }
 
         @JavascriptInterface
-        fun pickDiagramPhoto(slotId: String) = pickDiagramImage(slotId)
+        fun pickDiagramPhoto(slotId: String?) = pickDiagramImage(slotId)
 
+        @JavascriptInterface
+        fun reportWebError(message: String?, stackTrace: String?) =
+            logRedactedWebError(message, stackTrace)
+    }
+
+
+    open inner class StudyPortalBridge(protected val hostWebView: WebView) {
         @JavascriptInterface
         fun isDarkThemeActive(): Boolean = AppPreferences.isDarkThemeActive(this@MainActivity)
 
@@ -725,6 +765,7 @@ class MainActivity : AppCompatActivity() {
         fun setThemeMode(modeValue: String?): String {
             val chosen = AppThemeMode.fromPref(modeValue)
             runOnUiThread {
+                if (!isTrustedBridgeWebView(hostWebView)) return@runOnUiThread
                 if (AppPreferences.getThemeMode(this@MainActivity) != chosen) {
                     AppPreferences.setThemeMode(this@MainActivity, chosen)
                 }
@@ -757,27 +798,13 @@ class MainActivity : AppCompatActivity() {
         fun getStudyMedium(): String = AppPreferences.getStudyMedium(this@MainActivity).prefValue
 
         @JavascriptInterface
-        fun setStudyMedium(mediumCode: String) = bridgeSetStudyMedium(mediumCode)
-
-        @JavascriptInterface
         fun getActiveLanguageSubject(): String = AppPreferences.getActiveLanguageSubject(this@MainActivity).prefValue
-
-        @JavascriptInterface
-        fun setActiveLanguageSubject(langCode: String) = bridgeSetActiveLanguageSubject(langCode)
 
         @JavascriptInterface
         fun getPrintSettingsJson(): String = AppPreferences.getPrintSettingsJson(this@MainActivity)
 
         @JavascriptInterface
         fun savePrintSettingsJson(json: String) = bridgeSavePrintSettingsJson(json)
-
-        @JavascriptInterface
-        fun shareInstalledApk() {
-            runOnUiThread {
-                if (isFinishing || isDestroyed) return@runOnUiThread
-                runUiSafely("Share App APK") { shareInstalledApkFromMain() }
-            }
-        }
 
         @JavascriptInterface
         fun getQuickRevisionJson(): String = AppPreferences.getQuickRevisionJson(this@MainActivity)
@@ -813,13 +840,17 @@ class MainActivity : AppCompatActivity() {
         fun getTopicTaxonomyJson(): String = bridgeGetTopicTaxonomyJson()
 
         @JavascriptInterface
-        fun printCustomHtmlDocument(html: String, jobName: String) =
-            bridgePrintCustomHtmlDocument(html, jobName)
+        fun printCustomHtmlDocument(html: String, jobName: String) {
+            runOnUiThread {
+                if (isTrustedBridgeWebView(hostWebView)) {
+                    bridgePrintCustomHtmlDocument(html, jobName)
+                }
+            }
+        }
 
         @JavascriptInterface
-        fun reportWebError(message: String, stackTrace: String) {
-            Log.e("ExamPortal", "$message\n$stackTrace")
-        }
+        fun reportWebError(message: String?, stackTrace: String?) =
+            logRedactedWebError(message, stackTrace)
 
         @JavascriptInterface
         fun getAnalyticsJson(): String = AppPreferences.getAnalyticsJson(this@MainActivity)
@@ -892,7 +923,7 @@ class MainActivity : AppCompatActivity() {
         @JavascriptInterface
         fun openChapterNotes(subjectId: String, chapterId: Int) {
             runOnUiThread {
-                if (isFinishing || isDestroyed) return@runOnUiThread
+                if (!isTrustedBridgeWebView(hostWebView)) return@runOnUiThread
                 activeScope = ExportScope.SINGLE
                 loadSubject(subjectId, initialChapterId = chapterId, switchToNotes = true)
             }
@@ -901,7 +932,7 @@ class MainActivity : AppCompatActivity() {
         @JavascriptInterface
         fun openRevisionTab(subjectId: String, chapterId: Int) {
             runOnUiThread {
-                if (isFinishing || isDestroyed) return@runOnUiThread
+                if (!isTrustedBridgeWebView(hostWebView)) return@runOnUiThread
                 runUiSafely("Open Quick Revision") {
                     switchTab(R.id.nav_revision)
                     if (revisionWebViewReady) dispatchRevisionContextJs(subjectId, chapterId)
@@ -911,23 +942,9 @@ class MainActivity : AppCompatActivity() {
         }
 
         @JavascriptInterface
-        fun launchTestFromDashboard(configJson: String) = bridgeLaunchTestFromDashboard(configJson)
-
-        @JavascriptInterface
-        fun returnToDashboardFromDirectTest() {
-            runOnUiThread {
-                if (isFinishing || isDestroyed) return@runOnUiThread
-                runUiSafely("Return to Dashboard") {
-                    isDirectExamFromDashboard = false
-                    switchTab(R.id.nav_dashboard)
-                }
-            }
-        }
-
-        @JavascriptInterface
         fun openPrintStudioFromWeb() {
             runOnUiThread {
-                if (isFinishing || isDestroyed) return@runOnUiThread
+                if (!isTrustedBridgeWebView(hostWebView)) return@runOnUiThread
                 runUiSafely("Open Print Studio") { showPrintStudioModal() }
             }
         }
@@ -935,7 +952,7 @@ class MainActivity : AppCompatActivity() {
         @JavascriptInterface
         fun openSettingsFromWeb() {
             runOnUiThread {
-                if (isFinishing || isDestroyed) return@runOnUiThread
+                if (!isTrustedBridgeWebView(hostWebView)) return@runOnUiThread
                 runUiSafely("Open Settings") { openSettingsScreen() }
             }
         }
@@ -946,7 +963,7 @@ class MainActivity : AppCompatActivity() {
         @JavascriptInterface
         fun openNotices() {
             runOnUiThread {
-                if (isFinishing || isDestroyed) return@runOnUiThread
+                if (!isTrustedBridgeWebView(hostWebView)) return@runOnUiThread
                 runUiSafely("Open Official BSEB 2027 Notices") { showOfficialBsebNoticesDrawer() }
             }
         }
@@ -958,7 +975,13 @@ class MainActivity : AppCompatActivity() {
         fun exportPdfReport(title: String?) = printActiveWebView(title)
 
         @JavascriptInterface
-        fun printActiveWebView(title: String?) = bridgePrintActiveWebView(title)
+        fun printActiveWebView(title: String?) {
+            runOnUiThread {
+                if (isTrustedBridgeWebView(hostWebView)) {
+                    bridgePrintActiveWebView(title)
+                }
+            }
+        }
 
         @JavascriptInterface
         fun exportA4PdfFromWeb() = downloadA4PdfFromWeb()
@@ -966,15 +989,20 @@ class MainActivity : AppCompatActivity() {
         @JavascriptInterface
         fun downloadA4PdfFromWeb() {
             runOnUiThread {
-                if (isFinishing || isDestroyed) return@runOnUiThread
+                if (!isTrustedBridgeWebView(hostWebView)) return@runOnUiThread
                 runUiSafely("Download A4 PDF") { runWhenNotesReady { triggerA4SaveExport() } }
             }
         }
 
         @JavascriptInterface
         fun shareA4PdfFromWeb() {
-            runOnUiThread {
-                if (isFinishing || isDestroyed) return@runOnUiThread
+            confirmSensitiveBridgeAction(
+                webView = hostWebView,
+                requiredTabId = null,
+                title = "Share Notes PDF",
+                message = "Export and share the current A4 notes PDF with another app?",
+                positiveLabel = "Share PDF"
+            ) {
                 runUiSafely("Share Notes PDF") { runWhenNotesReady { triggerA4ShareExport() } }
             }
         }
@@ -983,42 +1011,38 @@ class MainActivity : AppCompatActivity() {
         fun saveSilentPdf() = downloadA4PdfFromWeb()
 
         @JavascriptInterface
-        fun saveSilentPdf(fileName: String) = bridgeSaveSilentPdf(fileName)
+        fun saveSilentPdf(fileName: String) {
+            runOnUiThread {
+                if (isTrustedBridgeWebView(hostWebView)) {
+                    bridgeSaveSilentPdf(fileName)
+                }
+            }
+        }
 
         @JavascriptInterface
-        fun saveSilentPdf(html: String, fileName: String) = bridgeSaveCustomSilentPdf(html, fileName)
+        fun saveSilentPdf(html: String, fileName: String) {
+            runOnUiThread {
+                if (isTrustedBridgeWebView(hostWebView)) {
+                    bridgeSaveCustomSilentPdf(html, fileName)
+                }
+            }
+        }
 
         @JavascriptInterface
         fun sharePdfFile() = shareA4PdfFromWeb()
 
         @JavascriptInterface
-        fun sharePdfFile(fileName: String) = bridgeSharePdfFile(fileName)
-
-        @JavascriptInterface
-        fun downloadOfficialEbook(ebookId: String, url: String) = downloadOfficialEbook(ebookId, url, ebookId)
-
-        @JavascriptInterface
-        fun downloadOfficialEbook(ebookId: String, url: String, title: String) {
-            val cleanId = ebookId.trim()
-            if (cleanId.isBlank() || cleanId.contains("..") || cleanId.contains("/") || cleanId.contains("\\") || url.isBlank()) return
-            if (!isOfficialEbookUrlAllowed(url.trim())) return
-            runOnUiThread {
-                if (!isFinishing && !isDestroyed) enqueueOfficialEbookDownload(cleanId, url.trim(), title.take(120))
+        fun sharePdfFile(fileName: String) {
+            val safeName = sanitizeBridgePdfName(fileName, "Notes_A4.pdf")
+            confirmSensitiveBridgeAction(
+                webView = hostWebView,
+                requiredTabId = null,
+                title = "Share PDF File",
+                message = "Export and share \"$safeName\" with another app?",
+                positiveLabel = "Share PDF"
+            ) {
+                bridgeSharePdfFile(fileName)
             }
-        }
-
-        @JavascriptInterface
-        fun isEbookDownloaded(ebookId: String?): Boolean {
-            val safeId = ebookId.orEmpty().trim()
-            if (safeId.isBlank() || safeId.contains("..") || safeId.contains("/") || safeId.contains("\\")) return false
-            return isOfficialEbookDownloaded(safeId)
-        }
-
-        @JavascriptInterface
-        fun openDownloadedEbook(ebookId: String?): Boolean {
-            val safeId = ebookId.orEmpty().trim()
-            if (safeId.isBlank() || safeId.contains("..") || safeId.contains("/") || safeId.contains("\\")) return false
-            return openOfficialEbookPdf(safeId)
         }
 
         @JavascriptInterface
@@ -1028,7 +1052,7 @@ class MainActivity : AppCompatActivity() {
         fun captureAndRecognizeAnswer(callbackId: String?) {
             val safeCallback = callbackId.orEmpty().ifBlank { "answer_ocr" }
             runOnUiThread {
-                if (isFinishing || isDestroyed) return@runOnUiThread
+                if (!isTrustedBridgeWebView(hostWebView)) return@runOnUiThread
                 suppressExamFocusViolationForPicker = true
                 runUiSafely("Scan answer with ML Kit OCR") { showOcrSourcePicker(safeCallback) }
             }
@@ -1042,7 +1066,7 @@ class MainActivity : AppCompatActivity() {
             val safeCallback = callbackId.orEmpty().ifBlank { "answer_ocr" }
             val useUrdu = lang.orEmpty().trim().lowercase(Locale.US).startsWith("ur")
             runOnUiThread {
-                if (isFinishing || isDestroyed) return@runOnUiThread
+                if (!isTrustedBridgeWebView(hostWebView)) return@runOnUiThread
                 suppressExamFocusViolationForPicker = true
                 pendingOcrCallbackId = safeCallback
                 pendingOcrUseUrdu = useUrdu
@@ -1058,7 +1082,7 @@ class MainActivity : AppCompatActivity() {
             val safeCallback = callbackId.orEmpty().ifBlank { "answer_ocr" }
             val useUrdu = lang.orEmpty().trim().lowercase(Locale.US).startsWith("ur")
             runOnUiThread {
-                if (isFinishing || isDestroyed) return@runOnUiThread
+                if (!isTrustedBridgeWebView(hostWebView)) return@runOnUiThread
                 suppressExamFocusViolationForPicker = true
                 pendingOcrCallbackId = safeCallback
                 pendingOcrUseUrdu = useUrdu
@@ -1067,91 +1091,11 @@ class MainActivity : AppCompatActivity() {
         }
 
         @JavascriptInterface
-        fun setExamMode(active: Boolean) {
-            runOnUiThread { if (!isFinishing && !isDestroyed) applyExamModeUi(active) }
-        }
-
-        @JavascriptInterface
-        fun enterExamLockMode() = enterExamLockMode(true, true)
-
-        @JavascriptInterface
-        fun enterExamLockMode(enablePinning: Boolean) = enterExamLockMode(enablePinning, true)
-
-        @JavascriptInterface
-        fun enterExamLockMode(enableScreenPinning: Boolean, enableDnd: Boolean) {
-            runOnUiThread { if (!isFinishing && !isDestroyed) enterNativeExamLockMode(enableScreenPinning, enableDnd) }
-        }
-
-        @JavascriptInterface
-        fun exitExamLockMode() {
-            runOnUiThread { if (!isFinishing && !isDestroyed) exitNativeExamLockMode() }
-        }
-
-        @JavascriptInterface
-        fun getExamEnvironmentStatus(): String = buildExamEnvironmentStatusJson()
-
-        @JavascriptInterface
-        fun getDeviceProtectionStatus(): String = buildExamEnvironmentStatusJson()
-
-        @JavascriptInterface
-        fun getPendingNativeCrashJson(): String = AppPreferences.getPendingNativeCrashJson(this@MainActivity)
-
-        @JavascriptInterface
-        fun clearPendingNativeCrash(): Boolean {
-            CrashLog.clear(this@MainActivity)
-            return true
-        }
-
-        @JavascriptInterface
-        fun openInternetPanel() = openInternetConnectivityPanel()
-
-        @JavascriptInterface
-        fun openInternetConnectivityPanel() = bridgeOpenInternetConnectivityPanel()
-
-        @JavascriptInterface
-        fun openAirplaneModeSettings() {
+        fun captureScreenAreaOcr(leftRatio: Float, topRatio: Float, widthRatio: Float, heightRatio: Float) {
             runOnUiThread {
-                if (isFinishing || isDestroyed) return@runOnUiThread
-                suppressExamFocusViolationForPicker = true
-                runCatching { startActivity(Intent(Settings.ACTION_AIRPLANE_MODE_SETTINGS)) }
-                    .onFailure { runCatching { startActivity(Intent(Settings.ACTION_WIRELESS_SETTINGS)) } }
-            }
-        }
-
-        @JavascriptInterface
-        fun openDndPermissionSettings() {
-            runOnUiThread {
-                if (isFinishing || isDestroyed) return@runOnUiThread
-                suppressExamFocusViolationForPicker = true
-                if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M) {
-                    runCatching { startActivity(Intent(Settings.ACTION_NOTIFICATION_POLICY_ACCESS_SETTINGS)) }
-                }
-            }
-        }
-
-        @JavascriptInterface
-        fun toggleDndMode() = bridgeToggleDndMode()
-
-        @JavascriptInterface
-        fun enableDndNow() = bridgeEnableDndNow()
-
-        @JavascriptInterface
-        fun syncCompletedTestsCount(count: Int) {
-            cachedCompletedTestsCount = count.coerceAtLeast(0)
-        }
-
-        @JavascriptInterface
-        fun openTestHistoryHub() {
-            runOnUiThread {
-                if (isFinishing || isDestroyed) return@runOnUiThread
-                pendingOpenTestHistoryHub = true
-                switchTab(R.id.nav_tests)
-                if (testsWebViewReady) {
-                    pendingOpenTestHistoryHub = false
-                    binding.testsWebView.evaluateJavascript(
-                        "if (typeof window.openTestHistoryHub === 'function') window.openTestHistoryHub();",
-                        null
-                    )
+                if (!isTrustedBridgeWebView(hostWebView)) return@runOnUiThread
+                runUiSafely("Scan selected screen area") {
+                    captureCroppedScreenAreaAndRunOcr(leftRatio, topRatio, widthRatio, heightRatio)
                 }
             }
         }
@@ -1163,7 +1107,11 @@ class MainActivity : AppCompatActivity() {
         fun startVoiceDictation(callbackId: String?, langCode: String?) {
             val safeCb = callbackId.orEmpty().ifBlank { "voice_subj" }
             val safeLang = langCode.orEmpty().ifBlank { "hi-IN" }
-            runOnUiThread { if (!isFinishing && !isDestroyed) startNativeVoiceDictation(safeCb, safeLang) }
+            runOnUiThread {
+                if (isTrustedBridgeWebView(hostWebView)) {
+                    startNativeVoiceDictation(safeCb, safeLang)
+                }
+            }
         }
 
         @JavascriptInterface
@@ -1172,19 +1120,7 @@ class MainActivity : AppCompatActivity() {
         }
 
         @JavascriptInterface
-        fun evaluateSubjectiveAnswer(
-            callbackId: String?,
-            questionText: String?,
-            studentAnswer: String?,
-            modelPointsJson: String?,
-            maxMarks: Int
-        ) = bridgeEvaluateSubjectiveAnswer(callbackId, questionText, studentAnswer, modelPointsJson, maxMarks)
-
-        @JavascriptInterface
         fun fetchOfficialBsebNotices(): String = bridgeFetchOfficialBsebNotices()
-
-        @JavascriptInterface
-        fun applyOtaUpdate() = bridgeApplyOtaUpdate()
 
         @JavascriptInterface
         fun toggleFloatingAiTutor() = toggleFloatingAiTutor("")
@@ -1194,7 +1130,7 @@ class MainActivity : AppCompatActivity() {
             val raw = initialText.orEmpty().trim()
             val normalizedText = if (raw.equals("toggle", ignoreCase = true) || raw.equals("open", ignoreCase = true)) "" else raw
             runOnUiThread {
-                if (isFinishing || isDestroyed) return@runOnUiThread
+                if (!isTrustedBridgeWebView(hostWebView)) return@runOnUiThread
                 runUiSafely("Toggle Floating AI Explainer") { handleToggleFloatingAiTutor(normalizedText) }
             }
         }
@@ -1210,33 +1146,7 @@ class MainActivity : AppCompatActivity() {
         fun getAiModelStatus(): String = getOfflineAiModelStatus()
 
         @JavascriptInterface
-        fun downloadAiModel(variant: String?) {
-            val cleanVariant = variant.orEmpty().trim().lowercase(Locale.US)
-            if (cleanVariant == "pause" || cleanVariant == "remove" || cleanVariant == "status") {
-                downloadOfflineAiModel(cleanVariant, AppPreferences.getAiModelTier(this@MainActivity))
-            } else {
-                val tier = if (cleanVariant.isBlank()) AppPreferences.getAiModelTier(this@MainActivity) else cleanVariant
-                downloadOfflineAiModel("download", tier)
-            }
-        }
-
-        @JavascriptInterface
-        fun downloadOfflineAiModel() = downloadOfflineAiModel("download", AppPreferences.getAiModelTier(this@MainActivity))
-
-        @JavascriptInterface
-        fun downloadOfflineAiModel(action: String?) = downloadOfflineAiModel(action, AppPreferences.getAiModelTier(this@MainActivity))
-
-        @JavascriptInterface
-        fun downloadOfflineAiModel(action: String?, tierId: String?) = bridgeDownloadOfflineAiModel(action, tierId)
-
-        @JavascriptInterface
         fun getAiModelTier(): String = AppPreferences.getAiModelTier(this@MainActivity)
-
-        @JavascriptInterface
-        fun setAiModelTier(tier: String?) {
-            OfflineAiTutorEngine.setSelectedTier(this@MainActivity, AiModelTier.fromId(tier))
-            pushAiModelStatusToWebViews()
-        }
 
         @JavascriptInterface
         fun generateAiResponse(prompt: String?, contextJson: String?): String =
@@ -1275,7 +1185,13 @@ class MainActivity : AppCompatActivity() {
             AppPreferences.isFloatingAiBubbleEnabled(this@MainActivity) || FloatingAiTutorService.isRunning
 
         @JavascriptInterface
-        fun setFloatingAiBubbleEnabled(enabled: Boolean) = bridgeSetFloatingAiBubbleEnabled(enabled)
+        fun setFloatingAiBubbleEnabled(enabled: Boolean) {
+            runOnUiThread {
+                if (isTrustedBridgeWebView(hostWebView)) {
+                    bridgeSetFloatingAiBubbleEnabled(enabled)
+                }
+            }
+        }
 
         @JavascriptInterface
         fun getCustomFlashcardsJson(): String = AppPreferences.getCustomFlashcardsJson(this@MainActivity)
@@ -1290,7 +1206,9 @@ class MainActivity : AppCompatActivity() {
         @JavascriptInterface
         fun openNavigationDrawer() {
             runOnUiThread {
-                if (!isFinishing && !isDestroyed) runUiSafely("Open Navigation Drawer") { showNavigationDrawerDialog() }
+                if (isTrustedBridgeWebView(hostWebView)) {
+                    runUiSafely("Open Navigation Drawer") { showNavigationDrawerDialog() }
+                }
             }
         }
 
@@ -1298,16 +1216,7 @@ class MainActivity : AppCompatActivity() {
         fun getStudentName(): String = AppPreferences.getStudentName(this@MainActivity)
 
         @JavascriptInterface
-        fun setStudentName(name: String?) {
-            AppPreferences.setStudentName(this@MainActivity, name?.trim().orEmpty().take(36))
-            runOnUiThread { if (!isFinishing && !isDestroyed) applyMediumLocalizationToChrome() }
-        }
-
-        @JavascriptInterface
         fun isOnboardingDone(): Boolean = AppPreferences.isOnboardingDone(this@MainActivity)
-
-        @JavascriptInterface
-        fun setOnboardingDone(done: Boolean) = AppPreferences.setOnboardingDone(this@MainActivity, done)
 
         @JavascriptInterface
         fun getDailyTargetGoal(): Int = AppPreferences.getDailyTargetGoal(this@MainActivity)
@@ -1324,6 +1233,7 @@ class MainActivity : AppCompatActivity() {
             runOnUiThread { if (!isFinishing && !isDestroyed) refreshTopBarTargetBadge(done, total) }
         }
 
+        @SuppressLint("SetTextI18n")
         @JavascriptInterface
         fun updateTopBarStreakBadge(days: Int) {
             runOnUiThread {
@@ -1331,6 +1241,7 @@ class MainActivity : AppCompatActivity() {
             }
         }
 
+        @SuppressLint("SetTextI18n")
         @JavascriptInterface
         fun updateTopBarXpBadge(totalXp: Int) {
             val cleanXp = totalXp.coerceAtLeast(0)
@@ -1343,17 +1254,523 @@ class MainActivity : AppCompatActivity() {
         fun getStudentAvatar(): String = AppPreferences.getStudentAvatar(this@MainActivity)
 
         @JavascriptInterface
-        fun setStudentAvatar(avatarId: String?) = AppPreferences.setStudentAvatar(this@MainActivity, avatarId ?: "scholar")
-
-        @JavascriptInterface
         fun openStudentProfile() {
             runOnUiThread {
-                if (!isFinishing && !isDestroyed) runUiSafely("Open Student Profile") { showStudentProfileDialog() }
+                if (isTrustedBridgeWebView(hostWebView)) {
+                    runUiSafely("Open Student Profile") { showStudentProfileDialog() }
+                }
             }
         }
 
         @JavascriptInterface
         fun getTargetBoardScore(): Int = AppPreferences.getTargetBoardScore(this@MainActivity)
+
+        @JavascriptInterface
+        fun getFocusShieldState(): String = getFocusShieldConfigJson()
+
+        @JavascriptInterface
+        fun getFocusShieldConfigJson(): String = AppPreferences.getFocusShieldConfigJson(this@MainActivity)
+
+        @JavascriptInterface
+        fun openFocusShieldSettings() = openFocusShieldAccessibilitySettings()
+
+        @JavascriptInterface
+        fun openFocusShieldAccessibilitySettings() {
+            runOnUiThread {
+                if (isTrustedBridgeWebView(hostWebView)) {
+                    runUiSafely("Open Accessibility Settings") {
+                        ReelBlockerAccessibilityService.openAccessibilitySettings(this@MainActivity)
+                    }
+                }
+            }
+        }
+
+        @JavascriptInterface
+        fun setFocusTimerActive(active: Boolean) = AppPreferences.setFocusTimerActive(this@MainActivity, active)
+
+        @JavascriptInterface
+        fun getInstalledOtaVersion(): String = getOtaReleaseInfoJson()
+
+        @JavascriptInterface
+        fun getOtaReleaseInfoJson(): String = JSONObject().apply {
+            put("appVersion", InstalledAppVersion.versionName(this@MainActivity))
+            put("otaBundleVersion", OtaBundleManager.getInstalledBundleVersion(this@MainActivity))
+            put("otaLastSyncedMs", AppPreferences.getOtaLastSyncedMs(this@MainActivity))
+        }.toString()
+
+        @JavascriptInterface
+        fun getAppVersionInfo(): String = bridgeGetAppVersionInfo()
+
+        @JavascriptInterface
+        fun getStudentIdentityJson(): String = FirebaseCommunityStore.getStudentIdentityJson(this@MainActivity)
+
+        @JavascriptInterface
+        fun fetchLeaderboard(callbackId: String?, scope: String?, district: String?, eventId: String?) =
+            bridgeFetchLeaderboard(callbackId, scope, district, eventId)
+
+        @JavascriptInterface
+        fun fetchLiveCommunityState(callbackId: String?) = bridgeFetchLiveCommunityState(callbackId)
+
+        @JavascriptInterface
+        fun getGoogleAuthStateJson(): String = bridgeGetGoogleAuthState()
+
+        @JavascriptInterface
+        fun getQuestionOverridesJson(): String =
+            com.bseb.revisionnotes.AdminPanelManager.getLocalQuestionOverridesJson(this@MainActivity)
+
+        // ---- Cloud account + vault commands shared by every portal WebView ----
+        // exam_portal.js is one shared bundle loaded by the Dashboard, Revision and
+        // Tests WebViews (same ?mode= parameter, different host view). Sign-in,
+        // account linking and progress sync must therefore live on the common
+        // StudyPortalBridge, otherwise the tests/revision portals silently lose
+        // these features (their buttons feature-detect the bridge method).
+        @JavascriptInterface
+        fun requestGoogleSignIn() {
+            runOnUiThread {
+                if (isTrustedBridgeWebView(hostWebView)) {
+                    bridgeRequestGoogleSignIn()
+                }
+            }
+        }
+
+        @JavascriptInterface
+        fun requestGoogleSignOut() {
+            confirmSensitiveBridgeAction(
+                webView = hostWebView,
+                requiredTabId = null,
+                title = "Sign Out",
+                message = "Sign out of your AbhyasOS cloud account on this device?",
+                positiveLabel = "Sign Out"
+            ) {
+                bridgeRequestGoogleSignOut()
+            }
+        }
+
+        @JavascriptInterface
+        fun requestEmailPasswordSignIn(email: String?, password: String?) {
+            runOnUiThread {
+                if (isTrustedBridgeWebView(hostWebView)) {
+                    bridgeRequestEmailPasswordSignIn(email, password)
+                }
+            }
+        }
+
+        @JavascriptInterface
+        fun requestEmailPasswordSignUp(email: String?, password: String?) {
+            runOnUiThread {
+                if (isTrustedBridgeWebView(hostWebView)) {
+                    bridgeRequestEmailPasswordSignUp(email, password)
+                }
+            }
+        }
+
+        @JavascriptInterface
+        fun requestPhoneSendCode(phone: String?) {
+            runOnUiThread {
+                if (isTrustedBridgeWebView(hostWebView)) {
+                    bridgeRequestPhoneSendCode(phone)
+                }
+            }
+        }
+
+        @JavascriptInterface
+        fun requestPhoneVerifyCode(code: String?) {
+            runOnUiThread {
+                if (isTrustedBridgeWebView(hostWebView)) {
+                    bridgeRequestPhoneVerifyCode(code)
+                }
+            }
+        }
+
+        @JavascriptInterface
+        fun requestEmailLinkSignIn(email: String?) {
+            runOnUiThread {
+                if (isTrustedBridgeWebView(hostWebView)) {
+                    bridgeRequestEmailLinkSignIn(email)
+                }
+            }
+        }
+
+        @JavascriptInterface
+        fun linkEmailPassword(email: String?, password: String?) {
+            runOnUiThread {
+                if (isTrustedBridgeWebView(hostWebView)) {
+                    bridgeLinkEmailPassword(email, password)
+                }
+            }
+        }
+
+        @JavascriptInterface
+        fun updatePassword(newPassword: String?) {
+            confirmSensitiveBridgeAction(
+                webView = hostWebView,
+                requiredTabId = null,
+                title = "Update Password",
+                message = "Change the password for your signed-in account?",
+                positiveLabel = "Update",
+                onCancelled = {
+                    val payload = GoogleSignInManager.authStateJson(this@MainActivity)
+                    broadcastJsEvent(
+                        "if (window.onNativeGoogleAuthResult) window.onNativeGoogleAuthResult(${JSONObject.quote(payload)});"
+                    )
+                }
+            ) {
+                bridgeUpdatePassword(newPassword)
+            }
+        }
+
+        @JavascriptInterface
+        fun sendPhoneLinkCode(phone: String?) {
+            runOnUiThread {
+                if (isTrustedBridgeWebView(hostWebView)) {
+                    bridgeSendPhoneLinkCode(phone)
+                }
+            }
+        }
+
+        @JavascriptInterface
+        fun verifyPhoneLinkCode(code: String?) {
+            runOnUiThread {
+                if (isTrustedBridgeWebView(hostWebView)) {
+                    bridgeVerifyPhoneLinkCode(code)
+                }
+            }
+        }
+
+        @JavascriptInterface
+        fun unlinkProvider(providerId: String?) {
+            val safeProvider = providerId.orEmpty().trim().ifBlank { "provider" }
+            confirmSensitiveBridgeAction(
+                webView = hostWebView,
+                requiredTabId = null,
+                title = "Unlink Sign-In Method",
+                message = "Remove $safeProvider from your linked sign-in methods?",
+                positiveLabel = "Unlink",
+                onCancelled = {
+                    val payload = GoogleSignInManager.authStateJson(this@MainActivity)
+                    broadcastJsEvent(
+                        "if (window.onNativeGoogleAuthResult) window.onNativeGoogleAuthResult(${JSONObject.quote(payload)});"
+                    )
+                }
+            ) {
+                bridgeUnlinkProvider(providerId)
+            }
+        }
+
+        @JavascriptInterface
+        fun syncCloudVault(localPayloadJson: String?) {
+            runOnUiThread {
+                if (isTrustedBridgeWebView(hostWebView)) {
+                    bridgeSyncCloudVault(localPayloadJson)
+                }
+            }
+        }
+
+        @JavascriptInterface
+        fun syncCompletedTestsCount(count: Int) {
+            cachedCompletedTestsCount = count.coerceAtLeast(0)
+        }
+
+        @JavascriptInterface
+        fun syncWidgetTargetProgress(doneCount: Int) {
+            val todayKey = java.text.SimpleDateFormat("yyyy-MM-dd", Locale.US).apply {
+                timeZone = java.util.TimeZone.getTimeZone("Asia/Kolkata")
+            }.format(java.util.Date())
+            AppPreferences.setWidgetTargetDoneCount(this@MainActivity, todayKey, doneCount)
+        }
+    }
+
+
+    open inner class TestsPortalBridge(hostWebView: WebView) : StudyPortalBridge(hostWebView) {
+        @JavascriptInterface
+        fun returnToDashboardFromDirectTest() {
+            runOnUiThread {
+                if (!isTrustedBridgeWebView(hostWebView)) return@runOnUiThread
+                runUiSafely("Return to Dashboard") {
+                    isDirectExamFromDashboard = false
+                    switchTab(R.id.nav_dashboard)
+                }
+            }
+        }
+
+        @JavascriptInterface
+        fun setExamMode(active: Boolean) {
+            runOnUiThread {
+                if (isTrustedBridgeWebView(hostWebView)) applyExamModeUi(active)
+            }
+        }
+
+        @JavascriptInterface
+        fun enterExamLockMode() = enterExamLockMode(true, true)
+
+        @JavascriptInterface
+        fun enterExamLockMode(enablePinning: Boolean) = enterExamLockMode(enablePinning, true)
+
+        @JavascriptInterface
+        fun enterExamLockMode(enableScreenPinning: Boolean, enableDnd: Boolean) {
+            runOnUiThread {
+                if (isTrustedBridgeWebView(hostWebView)) enterNativeExamLockMode(enableScreenPinning, enableDnd)
+            }
+        }
+
+        @JavascriptInterface
+        fun exitExamLockMode() {
+            runOnUiThread { if (!isFinishing && !isDestroyed) exitNativeExamLockMode() }
+        }
+
+        @JavascriptInterface
+        fun getExamEnvironmentStatus(): String = buildExamEnvironmentStatusJson()
+
+        @JavascriptInterface
+        fun getDeviceProtectionStatus(): String = buildExamEnvironmentStatusJson()
+
+        @JavascriptInterface
+        fun openInternetPanel() = openInternetConnectivityPanel()
+
+        @JavascriptInterface
+        fun openInternetConnectivityPanel() {
+            runOnUiThread {
+                if (isTrustedBridgeWebView(hostWebView)) {
+                    bridgeOpenInternetConnectivityPanel()
+                }
+            }
+        }
+
+        @JavascriptInterface
+        fun openAirplaneModeSettings() {
+            runOnUiThread {
+                if (!isTrustedBridgeWebView(hostWebView)) return@runOnUiThread
+                suppressExamFocusViolationForPicker = true
+                runCatching { startActivity(Intent(Settings.ACTION_AIRPLANE_MODE_SETTINGS)) }
+                    .onFailure { runCatching { startActivity(Intent(Settings.ACTION_WIRELESS_SETTINGS)) } }
+            }
+        }
+
+        @JavascriptInterface
+        fun openDndPermissionSettings() {
+            runOnUiThread {
+                if (!isTrustedBridgeWebView(hostWebView)) return@runOnUiThread
+                suppressExamFocusViolationForPicker = true
+                runCatching { startActivity(Intent(Settings.ACTION_NOTIFICATION_POLICY_ACCESS_SETTINGS)) }
+            }
+        }
+
+        @JavascriptInterface
+        fun toggleDndMode() {
+            runOnUiThread {
+                if (isTrustedBridgeWebView(hostWebView)) {
+                    bridgeToggleDndMode()
+                }
+            }
+        }
+
+        @JavascriptInterface
+        fun enableDndNow() {
+            runOnUiThread {
+                if (isTrustedBridgeWebView(hostWebView)) {
+                    bridgeEnableDndNow()
+                }
+            }
+        }
+
+        @JavascriptInterface
+        fun openTestHistoryHub() {
+            runOnUiThread {
+                if (!isTrustedBridgeWebView(hostWebView)) return@runOnUiThread
+                pendingOpenTestHistoryHub = true
+                switchTab(R.id.nav_tests)
+                if (testsWebViewReady) {
+                    pendingOpenTestHistoryHub = false
+                    binding.testsWebView.evaluateJavascript(
+                        "if (typeof window.openTestHistoryHub === 'function') window.openTestHistoryHub();",
+                        null
+                    )
+                }
+            }
+        }
+
+        @JavascriptInterface
+        fun evaluateSubjectiveAnswer(
+            callbackId: String?,
+            questionText: String?,
+            studentAnswer: String?,
+            modelPointsJson: String?,
+            maxMarks: Int
+        ) = bridgeEvaluateSubjectiveAnswer(callbackId, questionText, studentAnswer, modelPointsJson, maxMarks)
+
+        @JavascriptInterface
+        fun submitLeaderboardResult(resultJson: String?) = bridgeSubmitLeaderboardResult(resultJson)
+
+        @JavascriptInterface
+        fun publishSectionLiveTest(payloadJson: String?) {
+            runOnUiThread {
+                if (isTrustedBridgeWebView(hostWebView)) {
+                    bridgePublishSectionLiveTest(payloadJson)
+                }
+            }
+        }
+    }
+
+
+    inner class WebAppBridge(hostWebView: WebView) : TestsPortalBridge(hostWebView) {
+        @JavascriptInterface
+        fun setStudyMedium(mediumCode: String) = bridgeSetStudyMedium(mediumCode)
+
+        @JavascriptInterface
+        fun setActiveLanguageSubject(langCode: String) = bridgeSetActiveLanguageSubject(langCode)
+
+        @JavascriptInterface
+        fun shareInstalledApk() {
+            confirmSensitiveBridgeAction(
+                webView = hostWebView,
+                requiredTabId = R.id.nav_dashboard,
+                title = "Share App APK",
+                message = "Prepare and share the installed AbhyasOS APK using Android's share sheet?",
+                positiveLabel = "Share APK"
+            ) {
+                runUiSafely("Share App APK") { shareInstalledApkFromMain() }
+            }
+        }
+
+        @JavascriptInterface
+        fun launchTestFromDashboard(configJson: String) {
+            runOnUiThread {
+                if (isTrustedBridgeWebView(hostWebView, requiredTabId = R.id.nav_dashboard)) {
+                    bridgeLaunchTestFromDashboard(configJson)
+                }
+            }
+        }
+
+        @JavascriptInterface
+        fun downloadOfficialEbook(ebookId: String, url: String) = downloadOfficialEbook(ebookId, url, ebookId)
+
+        @JavascriptInterface
+        fun downloadOfficialEbook(ebookId: String, url: String, title: String) {
+            val cleanId = ebookId.trim()
+            if (cleanId.isBlank() || cleanId.contains("..") || cleanId.contains("/") || cleanId.contains("\\") || url.isBlank()) return
+            if (!isOfficialEbookUrlAllowed(url.trim())) return
+            runOnUiThread {
+                if (isTrustedBridgeWebView(hostWebView, requiredTabId = R.id.nav_dashboard)) {
+                    enqueueOfficialEbookDownload(cleanId, url.trim(), title.take(120))
+                }
+            }
+        }
+
+        @JavascriptInterface
+        fun isEbookDownloaded(ebookId: String?): Boolean {
+            val safeId = ebookId.orEmpty().trim()
+            if (safeId.isBlank() || safeId.contains("..") || safeId.contains("/") || safeId.contains("\\")) return false
+            return isOfficialEbookDownloaded(safeId)
+        }
+
+        @JavascriptInterface
+        fun openDownloadedEbook(ebookId: String?): Boolean {
+            val safeId = ebookId.orEmpty().trim()
+            if (safeId.isBlank() || safeId.contains("..") || safeId.contains("/") || safeId.contains("\\")) return false
+            return openOfficialEbookPdf(safeId)
+        }
+
+        @JavascriptInterface
+        fun openEbookPdfSession(ebookId: String?): String =
+            openActivePdfRendererSessionJson(ebookId?.trim().orEmpty())
+
+        @JavascriptInterface
+        fun renderEbookPdfPage(ebookId: String?, pageIndex: Int, scale: Double): String =
+            renderActivePdfPageJson(ebookId?.trim().orEmpty(), pageIndex, scale)
+
+        @JavascriptInterface
+        fun closeEbookPdfSession(): Boolean {
+            closeActivePdfRendererSession()
+            return true
+        }
+
+        @JavascriptInterface
+        fun getPendingNativeCrashJson(): String = AppPreferences.getPendingNativeCrashJson(this@MainActivity)
+
+        @JavascriptInterface
+        fun clearPendingNativeCrash(): Boolean {
+            CrashLog.clear(this@MainActivity)
+            return true
+        }
+
+        @JavascriptInterface
+        fun applyOtaUpdate() {
+            val cancelledPayload = JSONObject()
+                .put("status", "CANCELLED")
+                .put("message", "Content update cancelled.")
+                .toString()
+            confirmSensitiveBridgeAction(
+                webView = hostWebView,
+                requiredTabId = R.id.nav_dashboard,
+                title = "Apply Content Update",
+                message = "Check for and apply verified offline study content updates now?",
+                positiveLabel = "Update Now",
+                onCancelled = {
+                    broadcastJsEvent("if (window.onNativeOtaResult) window.onNativeOtaResult(${JSONObject.quote(cancelledPayload)});")
+                    dispatchNativeBridgeEvent("OTA_UPDATE_RESULT", cancelledPayload)
+                }
+            ) {
+                bridgeApplyOtaUpdate()
+            }
+        }
+
+        @JavascriptInterface
+        fun downloadAiModel(variant: String?) {
+            val cleanVariant = variant.orEmpty().trim().lowercase(Locale.US)
+            if (cleanVariant == "pause" || cleanVariant == "remove" || cleanVariant == "status") {
+                downloadOfflineAiModel(cleanVariant, AppPreferences.getAiModelTier(this@MainActivity))
+            } else {
+                val tier = if (cleanVariant.isBlank()) AppPreferences.getAiModelTier(this@MainActivity) else cleanVariant
+                downloadOfflineAiModel("download", tier)
+            }
+        }
+
+        @JavascriptInterface
+        fun downloadOfflineAiModel() = downloadOfflineAiModel("download", AppPreferences.getAiModelTier(this@MainActivity))
+
+        @JavascriptInterface
+        fun downloadOfflineAiModel(action: String?) = downloadOfflineAiModel(action, AppPreferences.getAiModelTier(this@MainActivity))
+
+        @JavascriptInterface
+        fun downloadOfflineAiModel(action: String?, tierId: String?) {
+            val cmd = action.orEmpty().trim().lowercase(Locale.US)
+            if (cmd == "remove") {
+                confirmSensitiveBridgeAction(
+                    webView = hostWebView,
+                    requiredTabId = R.id.nav_dashboard,
+                    title = "Remove Offline AI Model",
+                    message = "Delete downloaded offline AI model weights from this device?",
+                    positiveLabel = "Remove",
+                    onCancelled = { pushAiModelStatusToWebViews() }
+                ) {
+                    bridgeDownloadOfflineAiModel(action, tierId)
+                }
+            } else {
+                runOnUiThread {
+                    if (isTrustedBridgeWebView(hostWebView, requiredTabId = R.id.nav_dashboard)) {
+                        bridgeDownloadOfflineAiModel(action, tierId)
+                    }
+                }
+            }
+        }
+
+        @JavascriptInterface
+        fun setAiModelTier(tier: String?) {
+            OfflineAiTutorEngine.setSelectedTier(this@MainActivity, AiModelTier.fromId(tier))
+            pushAiModelStatusToWebViews()
+        }
+
+        @JavascriptInterface
+        fun setStudentName(name: String?) {
+            AppPreferences.setStudentName(this@MainActivity, name?.trim().orEmpty().take(36))
+            runOnUiThread { if (!isFinishing && !isDestroyed) applyMediumLocalizationToChrome() }
+        }
+
+        @JavascriptInterface
+        fun setOnboardingDone(done: Boolean) = AppPreferences.setOnboardingDone(this@MainActivity, done)
+
+        @JavascriptInterface
+        fun setStudentAvatar(avatarId: String?) = AppPreferences.setStudentAvatar(this@MainActivity, avatarId ?: "scholar")
 
         @JavascriptInterface
         fun setTargetBoardScore(score: Int) = AppPreferences.setTargetBoardScore(this@MainActivity, score)
@@ -1367,20 +1784,6 @@ class MainActivity : AppCompatActivity() {
 
         @JavascriptInterface
         fun syncCountdownWidget(payloadJson: String?) = bridgeSyncCountdownWidget(payloadJson)
-
-        @JavascriptInterface
-        fun syncWidgetTargetProgress(doneCount: Int) {
-            val todayKey = java.text.SimpleDateFormat("yyyy-MM-dd", Locale.US).apply {
-                timeZone = java.util.TimeZone.getTimeZone("Asia/Kolkata")
-            }.format(java.util.Date())
-            AppPreferences.setWidgetTargetDoneCount(this@MainActivity, todayKey, doneCount)
-        }
-
-        @JavascriptInterface
-        fun getFocusShieldState(): String = getFocusShieldConfigJson()
-
-        @JavascriptInterface
-        fun getFocusShieldConfigJson(): String = AppPreferences.getFocusShieldConfigJson(this@MainActivity)
 
         @JavascriptInterface
         fun setFocusShieldConfig(
@@ -1412,159 +1815,150 @@ class MainActivity : AppCompatActivity() {
         fun hasFocusShieldPin(): Boolean = AppPreferences.hasFocusShieldPin(this@MainActivity)
 
         @JavascriptInterface
-        fun openEbookPdfSession(ebookId: String?): String =
-            openActivePdfRendererSessionJson(ebookId?.trim().orEmpty())
-
-        @JavascriptInterface
-        fun renderEbookPdfPage(ebookId: String?, pageIndex: Int, scale: Double): String =
-            renderActivePdfPageJson(ebookId?.trim().orEmpty(), pageIndex, scale)
-
-        @JavascriptInterface
-        fun closeEbookPdfSession(): Boolean {
-            closeActivePdfRendererSession()
-            return true
+        fun applyOnboardingWizardJson(payloadJson: String?) {
+            runOnUiThread {
+                if (isTrustedBridgeWebView(hostWebView, requiredTabId = R.id.nav_dashboard)) {
+                    bridgeApplyOnboardingWizardJson(payloadJson)
+                }
+            }
         }
 
         @JavascriptInterface
-        fun openFocusShieldSettings() = openFocusShieldAccessibilitySettings()
+        fun setStudentIdentity(name: String?, district: String?) = bridgeSetStudentIdentity(name, district)
 
         @JavascriptInterface
-        fun openFocusShieldAccessibilitySettings() {
+        fun closeActiveLiveTest() {
+            confirmSensitiveBridgeAction(
+                webView = hostWebView,
+                requiredTabId = R.id.nav_dashboard,
+                title = "Close Live Test",
+                message = "Close the active live test on the community board?",
+                positiveLabel = "Close Test"
+            ) {
+                bridgeCloseActiveLiveTest()
+            }
+        }
+
+        @JavascriptInterface
+        fun getCachedCloudVaultJson(): String =
+            com.bseb.revisionnotes.CloudVaultSyncManager.getCachedSnapshotJson(this@MainActivity)
+
+        private fun runVerifiedAdminAction(
+            confirmTitle: String,
+            confirmMessage: String,
+            positiveLabel: String,
+            action: () -> Unit
+        ) {
             runOnUiThread {
-                if (!isFinishing && !isDestroyed) {
-                    runUiSafely("Open Accessibility Settings") {
-                        ReelBlockerAccessibilityService.openAccessibilitySettings(this@MainActivity)
+                if (!isTrustedBridgeWebView(hostWebView, requiredTabId = R.id.nav_dashboard)) return@runOnUiThread
+                if (!GoogleSignInManager.isAdmin(this@MainActivity)) {
+                    showActionError("Admin access denied.")
+                    return@runOnUiThread
+                }
+                confirmSensitiveBridgeAction(
+                    webView = hostWebView,
+                    requiredTabId = R.id.nav_dashboard,
+                    title = confirmTitle,
+                    message = confirmMessage,
+                    positiveLabel = positiveLabel
+                ) {
+                    if (GoogleSignInManager.isAdmin(this@MainActivity)) {
+                        action()
+                    } else {
+                        showActionError("Admin access denied.")
                     }
                 }
             }
         }
 
         @JavascriptInterface
-        fun setFocusTimerActive(active: Boolean) = AppPreferences.setFocusTimerActive(this@MainActivity, active)
-
-        @JavascriptInterface
-        fun getInstalledOtaVersion(): String = getOtaReleaseInfoJson()
-
-        @JavascriptInterface
-        fun getOtaReleaseInfoJson(): String = JSONObject().apply {
-            put("appVersion", InstalledAppVersion.versionName(this@MainActivity))
-            put("otaBundleVersion", OtaBundleManager.getInstalledBundleVersion(this@MainActivity))
-            put("otaLastSyncedMs", AppPreferences.getOtaLastSyncedMs(this@MainActivity))
-        }.toString()
-
-        @JavascriptInterface
-        fun applyOnboardingWizardJson(payloadJson: String?) = bridgeApplyOnboardingWizardJson(payloadJson)
-
-        @JavascriptInterface
-        fun captureScreenAreaOcr(leftRatio: Float, topRatio: Float, widthRatio: Float, heightRatio: Float) {
+        fun adminFetchDashboard() {
             runOnUiThread {
-                if (isFinishing || isDestroyed) return@runOnUiThread
-                runUiSafely("Scan selected screen area") {
-                    captureCroppedScreenAreaAndRunOcr(leftRatio, topRatio, widthRatio, heightRatio)
-                }
+                if (!isTrustedBridgeWebView(hostWebView, requiredTabId = R.id.nav_dashboard)) return@runOnUiThread
+                bridgeAdminFetchDashboard()
             }
         }
 
         @JavascriptInterface
-        fun getAppVersionInfo(): String = bridgeGetAppVersionInfo()
+        fun adminInspectStudent(uid: String?) {
+            runOnUiThread {
+                if (!isTrustedBridgeWebView(hostWebView, requiredTabId = R.id.nav_dashboard)) return@runOnUiThread
+                bridgeAdminInspectStudent(uid)
+            }
+        }
 
         @JavascriptInterface
-        fun getStudentIdentityJson(): String = FirebaseCommunityStore.getStudentIdentityJson(this@MainActivity)
+        fun adminUpdateUserRole(uid: String?, role: String?) {
+            val safeRole = role.orEmpty().trim().lowercase(Locale.US).ifBlank { "unknown" }
+            runVerifiedAdminAction(
+                confirmTitle = "Confirm Role Change",
+                confirmMessage = "Update this user's role to \"$safeRole\"?",
+                positiveLabel = "Update Role"
+            ) {
+                bridgeAdminUpdateUserRole(uid, role)
+            }
+        }
 
         @JavascriptInterface
-        fun setStudentIdentity(name: String?, district: String?) = bridgeSetStudentIdentity(name, district)
+        fun adminUpdateCrashStatus(reportId: String?, status: String?) {
+            val safeStatus = status.orEmpty().trim().ifBlank { "resolved" }
+            runVerifiedAdminAction(
+                confirmTitle = "Update Crash Report",
+                confirmMessage = "Mark crash report status as \"$safeStatus\"?",
+                positiveLabel = "Confirm"
+            ) {
+                bridgeAdminUpdateCrashStatus(reportId, status)
+            }
+        }
 
         @JavascriptInterface
-        fun submitLeaderboardResult(resultJson: String?) = bridgeSubmitLeaderboardResult(resultJson)
+        fun adminEndLiveTest(testId: String?) {
+            runVerifiedAdminAction(
+                confirmTitle = "End Live Test",
+                confirmMessage = "End this active live test for all students?",
+                positiveLabel = "End Test"
+            ) {
+                bridgeAdminEndLiveTest(testId)
+            }
+        }
 
         @JavascriptInterface
-        fun fetchLeaderboard(callbackId: String?, scope: String?, district: String?, eventId: String?) =
-            bridgeFetchLeaderboard(callbackId, scope, district, eventId)
+        fun adminPublishLiveTest(payloadJson: String?) {
+            runVerifiedAdminAction(
+                confirmTitle = "Publish Live Test",
+                confirmMessage = "Publish this live test to all students?",
+                positiveLabel = "Publish"
+            ) {
+                bridgeAdminPublishLiveTest(payloadJson)
+            }
+        }
 
         @JavascriptInterface
-        fun fetchLiveCommunityState(callbackId: String?) = bridgeFetchLiveCommunityState(callbackId)
+        fun adminPublishBroadcast(payloadJson: String?) {
+            val active = runCatching { JSONObject(payloadJson.orEmpty()).optBoolean("active", true) }.getOrDefault(true)
+            runVerifiedAdminAction(
+                confirmTitle = if (active) "Send Broadcast Notice" else "Clear Broadcast Notice",
+                confirmMessage = if (active) {
+                    "Send this admin broadcast notice to all users?"
+                } else {
+                    "Clear the active broadcast notice for all users?"
+                },
+                positiveLabel = if (active) "Broadcast" else "Clear"
+            ) {
+                bridgeAdminPublishBroadcast(payloadJson)
+            }
+        }
 
         @JavascriptInterface
-        fun publishSectionLiveTest(payloadJson: String?) = bridgePublishSectionLiveTest(payloadJson)
-
-        @JavascriptInterface
-        fun closeActiveLiveTest() = bridgeCloseActiveLiveTest()
-
-        @JavascriptInterface
-        fun getGoogleAuthStateJson(): String = bridgeGetGoogleAuthState()
-
-        @JavascriptInterface
-        fun requestGoogleSignIn() = bridgeRequestGoogleSignIn()
-
-        @JavascriptInterface
-        fun requestGoogleSignOut() = bridgeRequestGoogleSignOut()
-
-        @JavascriptInterface
-        fun requestEmailPasswordSignIn(email: String?, password: String?) =
-            bridgeRequestEmailPasswordSignIn(email, password)
-
-        @JavascriptInterface
-        fun requestEmailPasswordSignUp(email: String?, password: String?) =
-            bridgeRequestEmailPasswordSignUp(email, password)
-
-        @JavascriptInterface
-        fun requestPhoneSendCode(phone: String?) = bridgeRequestPhoneSendCode(phone)
-
-        @JavascriptInterface
-        fun requestPhoneVerifyCode(code: String?) = bridgeRequestPhoneVerifyCode(code)
-
-        @JavascriptInterface
-        fun requestEmailLinkSignIn(email: String?) = bridgeRequestEmailLinkSignIn(email)
-
-        @JavascriptInterface
-        fun linkEmailPassword(email: String?, password: String?) = bridgeLinkEmailPassword(email, password)
-
-        @JavascriptInterface
-        fun updatePassword(newPassword: String?) = bridgeUpdatePassword(newPassword)
-
-        @JavascriptInterface
-        fun sendPhoneLinkCode(phone: String?) = bridgeSendPhoneLinkCode(phone)
-
-        @JavascriptInterface
-        fun verifyPhoneLinkCode(code: String?) = bridgeVerifyPhoneLinkCode(code)
-
-        @JavascriptInterface
-        fun unlinkProvider(providerId: String?) = bridgeUnlinkProvider(providerId)
-
-        @JavascriptInterface
-        fun syncCloudVault(localPayloadJson: String?) = bridgeSyncCloudVault(localPayloadJson)
-
-        @JavascriptInterface
-        fun getCachedCloudVaultJson(): String =
-            com.bseb.revisionnotes.CloudVaultSyncManager.getCachedSnapshotJson(this@MainActivity)
-
-        @JavascriptInterface
-        fun adminFetchDashboard() = bridgeAdminFetchDashboard()
-
-        @JavascriptInterface
-        fun adminInspectStudent(uid: String?) = bridgeAdminInspectStudent(uid)
-
-        @JavascriptInterface
-        fun adminUpdateUserRole(uid: String?, role: String?) = bridgeAdminUpdateUserRole(uid, role)
-
-        @JavascriptInterface
-        fun adminUpdateCrashStatus(reportId: String?, status: String?) = bridgeAdminUpdateCrashStatus(reportId, status)
-
-        @JavascriptInterface
-        fun adminEndLiveTest(testId: String?) = bridgeAdminEndLiveTest(testId)
-
-        @JavascriptInterface
-        fun adminPublishLiveTest(payloadJson: String?) = bridgeAdminPublishLiveTest(payloadJson)
-
-        @JavascriptInterface
-        fun adminPublishBroadcast(payloadJson: String?) = bridgeAdminPublishBroadcast(payloadJson)
-
-        @JavascriptInterface
-        fun adminSaveQuestionOverride(payloadJson: String?) = bridgeAdminSaveQuestionOverride(payloadJson)
-
-        @JavascriptInterface
-        fun getQuestionOverridesJson(): String =
-            com.bseb.revisionnotes.AdminPanelManager.getLocalQuestionOverridesJson(this@MainActivity)
+        fun adminSaveQuestionOverride(payloadJson: String?) {
+            runVerifiedAdminAction(
+                confirmTitle = "Save Question Override",
+                confirmMessage = "Publish this question override to all students?",
+                positiveLabel = "Save"
+            ) {
+                bridgeAdminSaveQuestionOverride(payloadJson)
+            }
+        }
     }
 
 

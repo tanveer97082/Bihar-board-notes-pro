@@ -5,6 +5,7 @@ import android.util.Log
 import androidx.activity.ComponentActivity
 import androidx.credentials.ClearCredentialStateRequest
 import androidx.credentials.CredentialManager
+import androidx.credentials.CustomCredential
 import androidx.credentials.GetCredentialRequest
 import androidx.credentials.exceptions.GetCredentialException
 import com.google.android.libraries.identity.googleid.GetGoogleIdOption
@@ -276,7 +277,14 @@ object GoogleSignInManager {
                 .addCredentialOption(option)
                 .build()
             val result = CredentialManager.create(activity).getCredential(activity, request)
-            GoogleIdTokenCredential.createFrom(result.credential.data).idToken
+            val credential = result.credential
+            if (credential is CustomCredential &&
+                credential.type == GoogleIdTokenCredential.TYPE_GOOGLE_ID_TOKEN_CREDENTIAL
+            ) {
+                GoogleIdTokenCredential.createFrom(credential.data).idToken
+            } else {
+                throw IllegalStateException("Unexpected credential type: ${credential.type}")
+            }
         } catch (ex: CancellationException) {
             throw ex
         } catch (ex: GetCredentialException) {

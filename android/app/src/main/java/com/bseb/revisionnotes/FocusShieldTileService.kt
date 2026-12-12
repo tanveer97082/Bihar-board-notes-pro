@@ -10,14 +10,12 @@ import android.provider.Settings
 import android.service.quicksettings.Tile
 import android.service.quicksettings.TileService
 import android.widget.Toast
-import androidx.annotation.RequiresApi
 
 /**
  * Native Android Quick Settings Control Panel Tile ("BSEB Focus Shield")
  * Lets students toggle Instagram Reels & YouTube Shorts blocking ON/OFF in 1 tap
  * directly from their phone's notification shade from anywhere.
  */
-@RequiresApi(Build.VERSION_CODES.N)
 class FocusShieldTileService : TileService() {
 
     override fun onStartListening() {
@@ -93,13 +91,11 @@ class FocusShieldTileService : TileService() {
 
     companion object {
         fun requestTileUpdate(context: Context) {
-            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.N) {
-                runCatching {
-                    requestListeningState(
-                        context.applicationContext,
-                        ComponentName(context.applicationContext, FocusShieldTileService::class.java)
-                    )
-                }
+            runCatching {
+                requestListeningState(
+                    context.applicationContext,
+                    ComponentName(context.applicationContext, FocusShieldTileService::class.java)
+                )
             }
         }
     }

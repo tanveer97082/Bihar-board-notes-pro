@@ -133,6 +133,7 @@ internal fun MainActivity.getTopicsForChapter(subjectId: String, chapterId: Int)
 }
 
 
+@SuppressLint("SetTextI18n")
 internal fun MainActivity.showCustomPdfBuilderDialog(initialScopeMode: String = "book") {
     val hostActivity = this
     val summary = activeSubjectSummary ?: return
