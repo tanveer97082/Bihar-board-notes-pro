@@ -192,7 +192,10 @@ internal fun MainActivity.confirmSensitiveBridgeAction(
 internal fun MainActivity.configureWebViews() {
     val initialSurfaceBg = resolveNativeThemePalette().surfaceBg
 
-    @SuppressLint("SetJavaScriptEnabled")
+    // The concrete bridge classes (NotesReaderBridge, StudyPortalBridge,
+    // TestsPortalBridge, WebAppBridge) all annotate their exposed methods with
+    // @JavascriptInterface; lint cannot see that through the `Any` parameter.
+    @SuppressLint("SetJavaScriptEnabled", "JavascriptInterface")
     fun setupCommon(webView: WebView, bridge: Any, allowZoom: Boolean, forceLightOnly: Boolean) {
         webView.setBackgroundColor(if (forceLightOnly) Color.WHITE else initialSurfaceBg)
         val ws = runCatching { webView.settings }.getOrNull() ?: run {
