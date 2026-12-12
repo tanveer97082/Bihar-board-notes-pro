@@ -64,6 +64,7 @@ import type {
 import {
   connectStudentVault,
   disconnectStudentVault,
+  getActiveStudentVaultDb,
   scheduleVaultProgressPush,
   pushVaultProgressNow,
   getActiveStudentVaultSnapshot,
@@ -18160,14 +18161,19 @@ function absorbRemoteVaultSnapshotIntoAppState(snap: StudentVaultSnapshot): void
   }
 }
 
-async function mountStudentVaultForProfile(profile: MasterUserProfile): Promise<void> {
-  await connectStudentVault({
+async function mountStudentVaultForProfile(
+  profile: MasterUserProfile,
+  options?: { interactive?: boolean; allowRedirect?: boolean },
+): Promise<StudentVaultSnapshot> {
+  const snap = await connectStudentVault({
     uid: profile.uid,
     storageMode: profile.storageMode,
     personalFirebaseConfig: profile.personalFirebaseConfig,
+    interactive: options?.interactive,
+    allowRedirect: options?.allowRedirect,
     callbacks: {
-      onSnapshotUpdate: (snap) => {
-        absorbRemoteVaultSnapshotIntoAppState(snap);
+      onSnapshotUpdate: (s) => {
+        absorbRemoteVaultSnapshotIntoAppState(s);
       },
       onSyncError: (msg) => {
         state.fb.vaultSyncToast = ui(`Vault sync note: ${msg}`, `वॉल्ट सिंक सूचना: ${msg}`);
@@ -18175,6 +18181,7 @@ async function mountStudentVaultForProfile(profile: MasterUserProfile): Promise<
     },
   });
   queueFirebaseVaultSync();
+  return snap;
 }
 
 function buildFirebaseUiCtx(): FirebaseUiContext {
@@ -18278,7 +18285,7 @@ async function runByobOnboardingFlow(
       storageMode: outcome.storageMode,
       personalFirebaseConfig: outcome.personalFirebaseConfig,
     };
-    await mountStudentVaultForProfile(state.fb.profile);
+    await mountStudentVaultForProfile(state.fb.profile, { interactive: false });
   }
   renderApp();
 }
@@ -18310,15 +18317,25 @@ async function handleGoogleMasterSignIn(triggerByobRetry = false): Promise<void>
     if (res.isFirstTimeSetup || triggerByobRetry) {
       await runByobOnboardingFlow(res.profile, res.oauthAccessToken);
     } else {
-      await mountStudentVaultForProfile(res.profile);
-      state.fb.vaultSyncToast = ui(
-        res.profile.storageMode === 'personal_firebase'
-          ? `Connected live to ${res.profile.personalFirebaseConfig?.projectId || 'Personal Vault'}`
-          : 'Signed in · Encrypted Local Vault active',
-        res.profile.storageMode === 'personal_firebase'
-          ? `${res.profile.personalFirebaseConfig?.projectId || 'पर्सनल वॉल्ट'} से लाइव कनेक्टेड`
-          : 'साइन-इन सफल · एन्क्रिप्टेड लोकल वॉल्ट सक्रिय',
-      );
+      const vaultSnap = await mountStudentVaultForProfile(res.profile, {
+        interactive: true,
+        allowRedirect: false,
+      });
+      if (res.profile.storageMode === 'personal_firebase' && vaultSnap.authStatus === 'vault_auth_required') {
+        state.fb.vaultSyncToast = ui(
+          `Signed in · Open Settings → Re-Sync Vault to authorize ${res.profile.personalFirebaseConfig?.projectId || 'Personal Vault'}`,
+          `लॉगिन सफल · ${res.profile.personalFirebaseConfig?.projectId || 'पर्सनल वॉल्ट'} को अधिकृत करने के लिए सेटिंग्स → वॉल्ट री-सिंक दबाएँ`,
+        );
+      } else {
+        state.fb.vaultSyncToast = ui(
+          res.profile.storageMode === 'personal_firebase'
+            ? `Connected live to ${res.profile.personalFirebaseConfig?.projectId || 'Personal Vault'}`
+            : 'Signed in · Encrypted Local Vault active',
+          res.profile.storageMode === 'personal_firebase'
+            ? `${res.profile.personalFirebaseConfig?.projectId || 'पर्सनल वॉल्ट'} से लाइव कनेक्टेड`
+            : 'साइन-इन सफल · एन्क्रिप्टेड लोकल वॉल्ट सक्रिय',
+        );
+      }
       renderApp();
     }
     requestCommunityStateRefresh(false);
@@ -18521,6 +18538,7 @@ function startMasterFirebaseAuthListener(): void {
       renderApp();
       return;
     }
+    if (state.fb.authBusy) return;
     void ensureMasterUserProfile(user, {
       district: getLocalStudentDistrict(),
       state: 'Bihar',
@@ -18528,7 +18546,7 @@ function startMasterFirebaseAuthListener(): void {
       .then(async ({ profile }) => {
         state.fb.authReady = true;
         state.fb.profile = profile;
-        await mountStudentVaultForProfile(profile);
+        await mountStudentVaultForProfile(profile, { interactive: false });
         requestCommunityStateRefresh(false);
         renderApp();
       })
@@ -19069,6 +19087,16 @@ function bindFirebaseCloudEvents(): void {
   document.getElementById('btnSettingsRetryByob')?.addEventListener('click', async () => {
     if (!state.fb.profile) return;
     if (state.fb.profile.storageMode === 'personal_firebase') {
+      if (!getActiveStudentVaultDb()) {
+        await mountStudentVaultForProfile(state.fb.profile, {
+          interactive: true,
+          allowRedirect: true,
+        });
+      }
+      if (!getActiveStudentVaultDb()) {
+        renderApp();
+        return;
+      }
       const payload = buildCurrentVaultPushPayload();
       if (payload) {
         await pushVaultProgressNow(payload);
@@ -19108,8 +19136,13 @@ function bindFirebaseCloudEvents(): void {
         storageMode: 'personal_firebase',
       };
       state.fb.manualConfigOpen = false;
-      state.fb.vaultSyncToast = ui(`Connected to personal vault: ${res.config.projectId}`, `पर्सनल वॉल्ट जुड़ा: ${res.config.projectId}`);
-      await mountStudentVaultForProfile(state.fb.profile);
+      const snap = await mountStudentVaultForProfile(state.fb.profile, {
+        interactive: true,
+        allowRedirect: true,
+      });
+      if (snap.connected && snap.storageMode === 'personal_firebase') {
+        state.fb.vaultSyncToast = ui(`Connected to personal vault: ${res.config.projectId}`, `पर्सनल वॉल्ट जुड़ा: ${res.config.projectId}`);
+      }
       renderApp();
     } catch {
       state.fb.vaultSyncToast = ui('Please paste valid JSON with apiKey, authDomain, projectId, and appId.', 'मान्य JSON पेस्ट करें।');
@@ -19125,7 +19158,7 @@ function bindFirebaseCloudEvents(): void {
       storageMode: 'local_fallback',
     };
     state.fb.manualConfigOpen = false;
-    await mountStudentVaultForProfile(state.fb.profile);
+    await mountStudentVaultForProfile(state.fb.profile, { interactive: false });
     state.fb.vaultSyncToast = ui('Switched to Encrypted Local Vault mode.', 'एन्क्रिप्टेड लोकल वॉल्ट मोड चालू किया गया।');
     renderApp();
   });

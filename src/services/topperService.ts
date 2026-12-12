@@ -205,15 +205,16 @@ export async function publishTopperStrategyNote(params: {
     .map((t) => t.trim().slice(0, 24))
     .filter(Boolean)
     .slice(0, 5);
+  const cleanSubjectId = (params.subjectId || '').trim().slice(0, 32) || 'biology';
   const noteId = `note_${Date.now()}_${Math.random().toString(36).slice(2, 7)}`;
   const nowIso = new Date().toISOString();
 
   const note: TopperStrategyNote = {
     id: noteId,
     authorUid: profile.uid,
-    authorName: profile.name,
-    authorDistrict: profile.district,
-    subjectId: params.subjectId.slice(0, 32),
+    authorName: (profile.name || '').trim().slice(0, 64) || 'Student',
+    authorDistrict: (profile.district || '').trim().slice(0, 48) || 'Patna',
+    subjectId: cleanSubjectId,
     title: cleanTitle,
     body: cleanBody,
     tags: cleanTags,
@@ -226,8 +227,8 @@ export async function publishTopperStrategyNote(params: {
     try {
       await setDoc(doc(personalDb, 'public_notes', noteId), {
         authorUid: profile.uid,
-        authorName: profile.name.slice(0, 64),
-        authorDistrict: profile.district.slice(0, 48),
+        authorName: note.authorName,
+        authorDistrict: note.authorDistrict,
         subjectId: note.subjectId,
         title: cleanTitle,
         body: cleanBody,

@@ -3,6 +3,7 @@ import {
   getAuth,
   GoogleAuthProvider,
   signInWithPopup,
+  signInWithRedirect,
   signOut,
   onAuthStateChanged,
   type Auth,
@@ -288,6 +289,24 @@ function sanitizePersonalConfig(raw: PersonalFirebaseConfig | null): PersonalFir
   };
 }
 
+function isAndroidWebViewEnv(): boolean {
+  if (typeof window === 'undefined') return false;
+  const w = window as unknown as { AndroidBridge?: unknown; NativeBridge?: unknown };
+  return Boolean(w.AndroidBridge || w.NativeBridge);
+}
+
+function authErrorIsRetryable(code: string): boolean {
+  // Transient / environment errors the caller can surface as a clear, actionable
+  // message instead of an unhandled rejection.
+  return (
+    code === 'auth/network-request-failed' ||
+    code === 'auth/offline' ||
+    code === 'auth/too-many-requests' ||
+    code === 'auth/operation-not-supported-in-this-environment' ||
+    code === 'auth/unauthorized-domain'
+  );
+}
+
 function buildProvider(includeCloudScopes: boolean): GoogleAuthProvider {
   const provider = new GoogleAuthProvider();
   provider.addScope('email');
@@ -322,20 +341,48 @@ export async function signInWithGoogleMaster(options?: {
   const wantCloudScopes = options?.requestByobScopes !== false;
   let credResult;
   let hasCloudProvisionScope = wantCloudScopes;
+  const webView = isAndroidWebViewEnv();
 
   try {
+    if (webView) {
+      // signInWithPopup is not supported in an Android WebView. The master session
+      // is completed by the native GoogleSignIn bridge (main.ts) outside Firebase JS
+      // web auth; surface a clear, actionable error so the caller can fall back to
+      // Encrypted Local Vault instead of crashing with an obscure rejection.
+      throw new Error('auth/operation-not-supported-in-this-environment');
+    }
     credResult = await signInWithPopup(masterAuth, buildProvider(wantCloudScopes));
   } catch (err) {
     const code = (err as { code?: string })?.code || '';
-    // If OAuth verification or scope consent fails, retry cleanly with basic profile/email scopes
+    // User cancelled / block — never retry; surface the rejection as-is.
+    if (
+      code === 'auth/popup-closed-by-user' ||
+      code === 'auth/cancelled-popup-request' ||
+      code === 'auth/popup-blocked'
+    ) {
+      throw err;
+    }
+    // OAuth consent / scope failure: retry once with basic profile+email scopes only.
     if (
       wantCloudScopes &&
-      code !== 'auth/popup-closed-by-user' &&
-      code !== 'auth/cancelled-popup-request' &&
-      code !== 'auth/popup-blocked'
+      !authErrorIsRetryable(code) &&
+      code !== 'auth/account-exists-with-different-credential' &&
+      code !== 'auth/requires-recent-login'
     ) {
       hasCloudProvisionScope = false;
       credResult = await signInWithPopup(masterAuth, buildProvider(false));
+    } else if (code === 'auth/account-exists-with-different-credential') {
+      throw new Error(
+        'This Google account is already linked to a different sign-in method. Please sign in with that method instead, or contact your admin.',
+      );
+    } else if (code === 'auth/requires-recent-login') {
+      throw new Error(
+        'Google requires you to re-sign in for security. Please try signing in again.',
+      );
+    } else if (authErrorIsRetryable(code) || webView) {
+      throw new Error(
+        `Google sign-in is not available in this environment (${code || 'unknown'}). You can continue with Encrypted Local Vault.`,
+      );
     } else {
       throw err;
     }

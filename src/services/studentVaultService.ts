@@ -1,5 +1,14 @@
 import { initializeApp, deleteApp, getApps, type FirebaseApp } from 'firebase/app';
 import {
+  getAuth,
+  getRedirectResult,
+  signInWithPopup,
+  signInWithRedirect,
+  signOut,
+  GoogleAuthProvider,
+  type Auth,
+} from 'firebase/auth';
+import {
   doc,
   collection,
   query,
@@ -16,6 +25,7 @@ import {
 } from 'firebase/firestore';
 import {
   initResilientFirestore,
+  masterAuth,
   OperationType,
   handleFirestoreError,
   isValidPersonalConfig,
@@ -59,10 +69,13 @@ export interface VaultBookmarkEntry {
   savedAt: string;
 }
 
+export type VaultAuthStatus = 'ready' | 'vault_auth_required' | 'local_fallback';
+
 export interface StudentVaultSnapshot {
   storageMode: StorageMode;
   projectId: string | null;
   connected: boolean;
+  authStatus?: VaultAuthStatus;
   lastSyncedAt: string | null;
   streakDays: number;
   avgScorePct: number;
@@ -82,15 +95,197 @@ export interface StudentVaultSyncCallbacks {
 let vaultApp: FirebaseApp | null = null;
 let vaultDb: Firestore | null = null;
 let vaultConfigActive: PersonalFirebaseConfig | null = null;
+let vaultAuthInstance: Auth | null = null;
 let activeListeners: Unsubscribe[] = [];
 let activeSyncUid = '';
 let lastWrittenSignature = '';
 let debounceTimer: number | null = null;
+let connectSeq = 0;
+let seedVaultDocTimestampsPromise: Promise<void> | null = null;
+let pushQueue: Promise<void> = Promise.resolve();
+
+// ==================== BYOB VAULT IDENTITY (SEC-17 follow-up) ====================
+// The generated personal-vault rules are email-bound (isVaultOwner() requires a
+// verified request.auth token whose email matches the provisioned student). A
+// Firebase Auth session therefore has to exist in the student's OWN project —
+// the master-project session does not transfer across projects. We perform a
+// scoped Google sign-in on the vault app (email/profile only, no cloud scopes).
+interface VaultIdentityResult {
+  ok: boolean;
+  email: string | null;
+  mismatch: boolean;
+  authRequired: boolean;
+  error?: string;
+}
+
+function isAndroidWebViewEnv(): boolean {
+  if (typeof window === 'undefined') return false;
+  const w = window as unknown as { AndroidBridge?: unknown; NativeBridge?: unknown };
+  return Boolean(w.AndroidBridge || w.NativeBridge);
+}
+
+function isWebHttpOrigin(): boolean {
+  if (typeof window === 'undefined') return false;
+  return window.location.protocol === 'https:' || window.location.protocol === 'http:';
+}
+
+function isSameEmail(a: string | null | undefined, b: string | null | undefined): boolean {
+  return Boolean(a && b && a.trim().toLowerCase() === b.trim().toLowerCase());
+}
+
+function formatVaultAuthError(code: string): string {
+  switch (code) {
+    case 'auth/popup-blocked':
+      return 'Pop-up was blocked by your browser/WebView. Allow pop-ups or tap Re-Sync Vault in Settings to sign in.';
+    case 'auth/operation-not-supported-in-this-environment':
+      return 'Secondary Google pop-up sign-in is not supported in this WebView/environment. Using Encrypted Local Vault on this device.';
+    case 'auth/unauthorized-domain': {
+      const host = typeof window !== 'undefined' ? window.location.hostname || window.location.origin : 'current';
+      return `Domain "${host}" is not authorized in your personal Firebase project. Add it under Firebase Console → Authentication → Settings → Authorized domains, or use Encrypted Local Vault.`;
+    }
+    case 'auth/popup-closed-by-user':
+    case 'auth/cancelled-popup-request':
+      return 'Vault sign-in was cancelled. Tap Re-Sync Vault in Settings whenever you are ready to sync.';
+    default:
+      return `Vault sign-in did not complete (${code || 'unknown_error'}).`;
+  }
+}
+
+async function ensureVaultIdentity(
+  app: FirebaseApp,
+  options?: { interactive?: boolean; allowRedirect?: boolean },
+): Promise<VaultIdentityResult> {
+  const interactive = options?.interactive === true;
+  const allowRedirect = options?.allowRedirect === true;
+  const auth = getAuth(app);
+  vaultAuthInstance = auth;
+
+  // Wait for persisted IndexedDB auth state before checking currentUser so page
+  // reloads reuse the existing session instead of triggering an extra popup.
+  if (typeof auth.authStateReady === 'function') {
+    await auth.authStateReady();
+  }
+
+  const masterEmail = masterAuth?.currentUser?.email || null;
+
+  if (!auth.currentUser && isWebHttpOrigin() && !isAndroidWebViewEnv()) {
+    try {
+      const redirectCred = await getRedirectResult(auth);
+      if (redirectCred?.user) {
+        const redirectEmail = redirectCred.user.email || null;
+        if (masterEmail && !isSameEmail(redirectEmail, masterEmail)) {
+          await signOut(auth).catch(() => {});
+          return {
+            ok: false,
+            email: redirectEmail,
+            mismatch: true,
+            authRequired: true,
+            error: 'Vault sign-in used a different Google account than the signed-in student.',
+          };
+        }
+        return { ok: true, email: redirectEmail, mismatch: false, authRequired: false };
+      }
+    } catch (err) {
+      const code = (err as { code?: string })?.code || '';
+      if (code === 'auth/unauthorized-domain' || code === 'auth/operation-not-supported-in-this-environment') {
+        return {
+          ok: false,
+          email: null,
+          mismatch: false,
+          authRequired: true,
+          error: formatVaultAuthError(code),
+        };
+      }
+    }
+  }
+
+  if (auth.currentUser) {
+    const existingEmail = auth.currentUser.email || null;
+    if (masterEmail && !isSameEmail(existingEmail, masterEmail)) {
+      await signOut(auth).catch(() => {});
+      if (!interactive) {
+        return {
+          ok: false,
+          email: existingEmail,
+          mismatch: true,
+          authRequired: true,
+          error: 'Signed-in student changed; please re-authorize your personal study vault account.',
+        };
+      }
+    } else {
+      return { ok: true, email: existingEmail, mismatch: false, authRequired: false };
+    }
+  }
+
+  if (!interactive) {
+    return {
+      ok: false,
+      email: null,
+      mismatch: false,
+      authRequired: true,
+      error: 'Personal vault sign-in required. Open Settings → Re-Sync Vault to authorize your personal project.',
+    };
+  }
+
+  const provider = new GoogleAuthProvider();
+  provider.addScope('email');
+  provider.addScope('profile');
+  provider.setCustomParameters({
+    prompt: 'select_account',
+    ...(masterEmail ? { login_hint: masterEmail } : {}),
+  });
+  try {
+    const cred = await signInWithPopup(auth, provider);
+    const signedInEmail = cred.user.email || null;
+    if (masterEmail && !isSameEmail(signedInEmail, masterEmail)) {
+      await signOut(auth).catch(() => {});
+      return {
+        ok: false,
+        email: signedInEmail,
+        mismatch: true,
+        authRequired: true,
+        error: 'Vault sign-in used a different Google account than the signed-in student.',
+      };
+    }
+    return { ok: true, email: signedInEmail, mismatch: false, authRequired: false };
+  } catch (err) {
+    const code = (err as { code?: string })?.code || '';
+    if (code === 'auth/popup-blocked' && allowRedirect && isWebHttpOrigin() && !isAndroidWebViewEnv()) {
+      try {
+        await signInWithRedirect(auth, provider);
+        return {
+          ok: false,
+          email: null,
+          mismatch: false,
+          authRequired: true,
+          error: 'Redirecting to Google to authorize your personal vault...',
+        };
+      } catch (redirectErr) {
+        const redirectCode = (redirectErr as { code?: string })?.code || code;
+        return {
+          ok: false,
+          email: null,
+          mismatch: false,
+          authRequired: true,
+          error: formatVaultAuthError(redirectCode),
+        };
+      }
+    }
+    return {
+      ok: false,
+      email: null,
+      mismatch: false,
+      authRequired: true,
+      error: formatVaultAuthError(code),
+    };
+  }
+}
 
 let currentSnapshot: StudentVaultSnapshot = {
   storageMode: 'local_fallback',
   projectId: null,
   connected: false,
+  authStatus: 'local_fallback',
   lastSyncedAt: null,
   streakDays: 1,
   avgScorePct: 0,
@@ -158,6 +353,7 @@ async function seedVaultDocTimestamps(db: Firestore): Promise<void> {
       getDocs(query(collection(db, 'focus_logs'), orderBy('updatedAt', 'desc'), limit(60))),
       getDocs(query(collection(db, 'bookmarks'), limit(100))),
     ]);
+    if (vaultDb !== db) return;
     history.docs.forEach((d) => vaultDocTimestamps.testHistory.set(d.id, hasServerCreatedAt(d.data())));
     chapters.docs.forEach((d) => vaultDocTimestamps.chapterProgress.set(d.id, hasServerCreatedAt(d.data())));
     focus.docs.forEach((d) => vaultDocTimestamps.focusLogs.set(d.id, hasServerCreatedAt(d.data())));
@@ -195,6 +391,7 @@ export function resetStudentVaultSnapshot(): StudentVaultSnapshot {
     storageMode: 'local_fallback',
     projectId: null,
     connected: false,
+    authStatus: 'local_fallback',
     lastSyncedAt: null,
     streakDays: 1,
     avgScorePct: 0,
@@ -227,7 +424,7 @@ function computeSnapshotSignature(snap: StudentVaultSnapshot): string {
   });
 }
 
-export async function disconnectStudentVault(): Promise<void> {
+async function cleanupVaultInstance(): Promise<void> {
   if (debounceTimer !== null) {
     window.clearTimeout(debounceTimer);
     debounceTimer = null;
@@ -247,7 +444,18 @@ export async function disconnectStudentVault(): Promise<void> {
   activeSyncUid = '';
   lastWrittenSignature = '';
   lastEmittedSnapshotSignature = '';
+  seedVaultDocTimestampsPromise = null;
   clearVaultDocTimestamps();
+  // Shared-device hygiene: drop the vault-project Google session too (SEC-20).
+  if (vaultAuthInstance) {
+    const authToSignOut = vaultAuthInstance;
+    vaultAuthInstance = null;
+    try {
+      await signOut(authToSignOut);
+    } catch {
+      // ignore — app deletion below already discards the session
+    }
+  }
   vaultDb = null;
   vaultConfigActive = null;
 
@@ -269,10 +477,16 @@ export async function disconnectStudentVault(): Promise<void> {
       // ignore
     }
   }
+}
+
+export async function disconnectStudentVault(): Promise<void> {
+  connectSeq++;
+  await cleanupVaultInstance();
   currentSnapshot = {
     ...currentSnapshot,
     connected: false,
     projectId: null,
+    authStatus: 'local_fallback',
   };
 }
 
@@ -286,46 +500,81 @@ export async function connectStudentVault(params: {
   uid: string;
   storageMode: StorageMode;
   personalFirebaseConfig: PersonalFirebaseConfig | null;
+  interactive?: boolean;
+  allowRedirect?: boolean;
   callbacks: StudentVaultSyncCallbacks;
 }): Promise<StudentVaultSnapshot> {
-  await disconnectStudentVault();
+  const mySeq = ++connectSeq;
+  await cleanupVaultInstance();
+  if (mySeq !== connectSeq) return currentSnapshot;
   activeSyncUid = params.uid;
 
   if (params.storageMode !== 'personal_firebase' || !isValidPersonalConfig(params.personalFirebaseConfig)) {
     const localData = await loadEncryptedLocalVault(params.uid);
+    if (mySeq !== connectSeq) return currentSnapshot;
     currentSnapshot = {
       ...localData,
       storageMode: 'local_fallback',
       projectId: null,
       connected: true,
+      authStatus: 'local_fallback',
     };
     params.callbacks.onSnapshotUpdate(currentSnapshot);
     return currentSnapshot;
   }
 
   const cfg = params.personalFirebaseConfig;
+  let vaultAuthRequired = false;
   try {
     vaultApp = initializeApp(cfg, STUDENT_VAULT_APP_NAME);
     vaultDb = initResilientFirestore(vaultApp);
     vaultConfigActive = cfg;
+
+    // SEC-17 follow-up: the personal-vault rules are email-bound, so the student
+    // must hold a verified Firebase Auth session in THEIR OWN project. Without
+    // this, every read/write in the vault is PERMISSION_DENIED.
+    const vaultIdentity = await ensureVaultIdentity(vaultApp, {
+      interactive: params.interactive,
+      allowRedirect: params.allowRedirect,
+    });
+    if (mySeq !== connectSeq) return currentSnapshot;
+    if (!vaultIdentity.ok) {
+      vaultAuthRequired = vaultIdentity.authRequired;
+      await cleanupVaultInstance();
+      if (mySeq !== connectSeq) return currentSnapshot;
+      throw new Error(
+        vaultIdentity.mismatch
+          ? 'Please approve the SAME Google account that owns this study vault.'
+          : vaultIdentity.error || 'Vault sign-in was not completed.',
+      );
+    }
+
     // Seed doc-existence registry so the first push satisfies the hardened temporal rules (SEC-17).
-    void seedVaultDocTimestamps(vaultDb);
+    seedVaultDocTimestampsPromise = seedVaultDocTimestamps(vaultDb);
     currentSnapshot = {
       ...currentSnapshot,
       storageMode: 'personal_firebase',
       projectId: cfg.projectId,
       connected: true,
+      authStatus: 'ready',
       lastSyncedAt: new Date().toISOString(),
     };
   } catch (err) {
+    if (mySeq !== connectSeq) return currentSnapshot;
+    await cleanupVaultInstance();
+    if (mySeq !== connectSeq) return currentSnapshot;
     const msg = err instanceof Error ? err.message : String(err);
-    params.callbacks.onSyncError?.(`Could not connect personal vault (${cfg.projectId}): ${msg}`);
+    params.callbacks.onSyncError?.(
+      vaultAuthRequired ? msg : `Could not connect personal vault (${cfg.projectId}): ${msg}`,
+    );
     const localData = await loadEncryptedLocalVault(params.uid);
+    if (mySeq !== connectSeq) return currentSnapshot;
     currentSnapshot = {
       ...localData,
       storageMode: 'local_fallback',
-      projectId: null,
+      projectId: vaultAuthRequired ? cfg.projectId : null,
       connected: false,
+      authStatus: vaultAuthRequired ? 'vault_auth_required' : 'local_fallback',
     };
     params.callbacks.onSnapshotUpdate(currentSnapshot);
     return currentSnapshot;
@@ -339,6 +588,7 @@ export async function connectStudentVault(params: {
       storageMode: 'personal_firebase',
       projectId: cfg.projectId,
       connected: true,
+      authStatus: 'ready',
       lastSyncedAt: currentSnapshot.lastSyncedAt || new Date().toISOString(),
     };
     const sig = computeSnapshotSignature(candidate);
@@ -541,6 +791,22 @@ export async function pushVaultProgressNow(payload: {
   focusLogs: VaultFocusLogEntry[];
   bookmarks: VaultBookmarkEntry[];
 }): Promise<void> {
+  const run = pushQueue.then(() => executeVaultProgressPush(payload));
+  pushQueue = run.catch(() => {});
+  return run;
+}
+
+async function executeVaultProgressPush(payload: {
+  uid: string;
+  storageMode: StorageMode;
+  streakDays: number;
+  avgScorePct: number;
+  dailyGoalQ: number;
+  completedChapters: Record<string, number>;
+  testHistory: VaultTestHistoryEntry[];
+  focusLogs: VaultFocusLogEntry[];
+  bookmarks: VaultBookmarkEntry[];
+}): Promise<void> {
   if (payload.storageMode === 'local_fallback' || !vaultDb || !vaultConfigActive) {
     await saveEncryptedLocalVault(payload.uid || activeSyncUid || 'guest', {
       storageMode: 'local_fallback',
@@ -560,27 +826,36 @@ export async function pushVaultProgressNow(payload: {
   }
 
   const db = vaultDb;
+  // Wait for initial timestamp seeding so first push never overwrites existing createdAt.
+  if (seedVaultDocTimestampsPromise) {
+    await seedVaultDocTimestampsPromise;
+    if (vaultDb !== db) return;
+  }
+
   // SEC-17: personal-vault rules require createdAt/updatedAt == request.time on create
   // and createdAt preserved on update. Merge writes keep untouched fields, so updates
   // of already-provisioned docs only send updatedAt; new/legacy docs get both stamps.
-  const temporalFieldsFor = (collection: keyof typeof vaultDocTimestamps, docId: string) =>
-    vaultDocTimestamps[collection].get(docId) === true
+  const temporalFieldsFor = (collectionName: keyof typeof vaultDocTimestamps, docId: string) =>
+    vaultDocTimestamps[collectionName].get(docId) === true
       ? { updatedAt: serverTimestamp() }
       : { createdAt: serverTimestamp(), updatedAt: serverTimestamp() };
   const clampNum = (value: number, min: number, max: number) =>
     Math.max(min, Math.min(max, Number.isFinite(value) ? value : min));
+  const nonEmptySlice = (value: string, fallback: string, maxLen: number) =>
+    (value || '').trim().slice(0, maxLen) || fallback;
 
   try {
     const summarySnap = await getDoc(doc(db, 'vault_state', 'summary'));
+    if (vaultDb !== db) return;
     vaultSummaryHasCreatedAt = summarySnap.exists() && hasServerCreatedAt(summarySnap.data());
     await setDoc(
       doc(db, 'vault_state', 'summary'),
       {
-        streakDays: Math.max(1, Math.round(payload.streakDays)),
-        avgScorePct: Math.max(0, Math.min(100, Math.round(payload.avgScorePct))),
-        testsCompleted: payload.testHistory.length,
-        dailyGoalQ: Math.max(5, Math.min(200, Math.round(payload.dailyGoalQ))),
-        completedChaptersCount: Object.keys(payload.completedChapters).length,
+        streakDays: Math.max(1, Math.min(3650, Math.round(payload.streakDays || 1))),
+        avgScorePct: Math.max(0, Math.min(100, Math.round(payload.avgScorePct || 0))),
+        testsCompleted: Math.max(0, Math.min(100000, payload.testHistory.length)),
+        dailyGoalQ: Math.max(5, Math.min(200, Math.round(payload.dailyGoalQ || 25))),
+        completedChaptersCount: Math.min(150, Object.keys(payload.completedChapters).length),
         ...(vaultSummaryHasCreatedAt ? {} : { createdAt: serverTimestamp() }),
         updatedAt: serverTimestamp(),
       },
@@ -597,9 +872,9 @@ export async function pushVaultProgressNow(payload: {
       batch.set(
         doc(db, 'test_history', safeId),
         {
-          title: h.title.slice(0, 140),
-          subjectId: h.subjectId.slice(0, 32),
-          mode: h.mode.slice(0, 32),
+          title: nonEmptySlice(h.title, 'BSEB Mock Test', 140),
+          subjectId: nonEmptySlice(h.subjectId, 'biology', 32),
+          mode: nonEmptySlice(h.mode, 'practice', 32),
           score: clampNum(h.score, 0, 1000),
           maxMarks: clampNum(h.maxMarks, 1, 1000),
           percentage: clampNum(h.percentage, 0, 100),
@@ -608,7 +883,7 @@ export async function pushVaultProgressNow(payload: {
           wrongCount: clampNum(h.wrongCount, 0, 1000),
           skippedCount: clampNum(h.skippedCount, 0, 1000),
           durationSec: clampNum(h.durationSec, 0, 86400),
-          timestampIso: h.timestampIso.slice(0, 64),
+          timestampIso: nonEmptySlice(h.timestampIso, new Date().toISOString(), 64),
           ...temporalFieldsFor('testHistory', safeId),
         },
         { merge: true },
@@ -623,7 +898,7 @@ export async function pushVaultProgressNow(payload: {
       batch.set(
         doc(db, 'chapter_progress', safeKey),
         {
-          chapterKey: key.slice(0, 64),
+          chapterKey: nonEmptySlice(key, safeKey, 64),
           completed: true,
           completedAtMs: Math.max(0, Number(completedAtMs || Date.now())),
           ...temporalFieldsFor('chapterProgress', safeKey),
@@ -640,7 +915,7 @@ export async function pushVaultProgressNow(payload: {
       batch.set(
         doc(db, 'focus_logs', safeId),
         {
-          subjectId: f.subjectId.slice(0, 32),
+          subjectId: nonEmptySlice(f.subjectId, 'biology', 32),
           chapterId: clampNum(f.chapterId, 0, 10000),
           totalMinutes: clampNum(f.totalMinutes, 0, 1000000),
           sessions: clampNum(f.sessions, 0, 100000),
@@ -658,10 +933,10 @@ export async function pushVaultProgressNow(payload: {
       batch.set(
         doc(db, 'bookmarks', safeId),
         {
-          subjectId: b.subjectId.slice(0, 32),
+          subjectId: nonEmptySlice(b.subjectId, 'biology', 32),
           chapterId: clampNum(b.chapterId, 0, 10000),
-          title: b.title.slice(0, 120),
-          savedAt: b.savedAt.slice(0, 64),
+          title: nonEmptySlice(b.title, `Chapter ${b.chapterId}`, 120),
+          savedAt: nonEmptySlice(b.savedAt, new Date().toISOString(), 64),
           ...temporalFieldsFor('bookmarks', safeId),
         },
         { merge: true },
@@ -671,7 +946,9 @@ export async function pushVaultProgressNow(payload: {
     }
 
     if (ops > 0) {
+      if (vaultDb !== db) return;
       await batch.commit();
+      if (vaultDb !== db) return;
       // Optimistically mark committed docs as timestamp-bearing so later pushes preserve createdAt.
       written.forEach((w) => vaultDocTimestamps[w.collection].set(w.id, true));
     }
