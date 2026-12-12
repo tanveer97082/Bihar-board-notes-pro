@@ -7966,6 +7966,11 @@
         ['mcqAnswers', 'shortDrafts', 'shortScores', 'shortRevealed', 'longDrafts', 'longScores', 'longRevealed'].forEach(key => {
           if (!savedTest[key] || typeof savedTest[key] !== 'object' || Array.isArray(savedTest[key])) savedTest[key] = {};
         });
+        // The wall-clock exam deadline is session-only: it must not be restored
+        // from storage, otherwise resuming an exam after the app was closed for
+        // longer than the remaining time auto-submits it immediately. Resume
+        // re-anchors from the persisted remaining seconds instead.
+        delete savedTest.timerEndsAtMs;
         if (!savedTest.mcqs.length && !savedTest.shortQuestions.length && !savedTest.longQuestions.length) {
           loaded.resumableTest = null;
         }
@@ -10639,6 +10644,12 @@ ${subjKeyHtml ? `<div class="ans-key"><strong>${isUrdu ? 'مختصر اور طو
     stopTimer();
     if (!activeTest || activeTest.submitted) return;
     ensureCbtMetaPortal(activeTest);
+    // Anchor timed exams to the wall clock: Android WebViews throttle/pause JS
+    // timers while backgrounded, so a plain 1s decrement silently grants the
+    // student extra exam time after every app switch.
+    if (activeTest.durationMinutes > 0 && !activeTest.timerEndsAtMs) {
+      activeTest.timerEndsAtMs = Date.now() + Math.max(0, activeTest.remainingSec || 0) * 1000;
+    }
     timerInterval = setInterval(() => {
       if (!activeTest || activeTest.submitted) {
         stopTimer();
@@ -10649,7 +10660,11 @@ ${subjKeyHtml ? `<div class="ans-key"><strong>${isUrdu ? 'مختصر اور طو
       activeTest.sectionTimeSec[activeSection] = (activeTest.sectionTimeSec[activeSection] || 0) + 1;
       const isTimed = activeTest.durationMinutes > 0;
       if (isTimed) {
-        activeTest.remainingSec = Math.max(0, (activeTest.remainingSec || 0) - 1);
+        if (activeTest.timerEndsAtMs) {
+          activeTest.remainingSec = Math.max(0, Math.round((activeTest.timerEndsAtMs - Date.now()) / 1000));
+        } else {
+          activeTest.remainingSec = Math.max(0, (activeTest.remainingSec || 0) - 1);
+        }
       }
       const el = document.getElementById('liveTimerDisplay');
       if (el) {
@@ -10660,7 +10675,7 @@ ${subjKeyHtml ? `<div class="ans-key"><strong>${isUrdu ? 'مختصر اور طو
         analytics.resumableTest = activeTest;
         persistAnalytics();
       }
-      if (isTimed && activeTest.remainingSec === 0) {
+      if (isTimed && activeTest.remainingSec <= 0) {
         submitActiveTest();
       }
     }, 1000);

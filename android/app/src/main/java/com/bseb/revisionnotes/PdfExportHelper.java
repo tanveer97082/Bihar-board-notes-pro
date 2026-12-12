@@ -292,6 +292,7 @@ public final class PdfExportHelper {
                 int origScrollY = webView.getScrollY();
 
                 PdfDocument pdfDocument = new PdfDocument();
+                ByteArrayOutputStream baos = new ByteArrayOutputStream();
                 try {
                     for (int i = 0; i < slices.size(); i++) {
                         PageSlice slice = slices.get(i);
@@ -329,14 +330,23 @@ public final class PdfExportHelper {
 
                         pdfDocument.finishPage(page);
                     }
+                    pdfDocument.writeTo(baos);
+                    onPdfReady.accept(baos.toByteArray());
                 } finally {
+                    // PdfDocument holds a native ParcelFileDescriptor — always release it,
+                    // including when rendering throws mid-document (otherwise the FD leaks).
+                    try {
+                        pdfDocument.close();
+                    } catch (Exception ignored) {
+                        // Best-effort close; a second close on a broken document is harmless.
+                    }
+                    try {
+                        baos.close();
+                    } catch (Exception ignored) {
+                        // ByteArrayOutputStream close is a no-op, but keep symmetry.
+                    }
                     webView.scrollTo(origScrollX, origScrollY);
                 }
-
-                ByteArrayOutputStream baos = new ByteArrayOutputStream();
-                pdfDocument.writeTo(baos);
-                pdfDocument.close();
-                onPdfReady.accept(baos.toByteArray());
             } catch (Exception ex) {
                 Log.e(TAG, "Error rendering silent A4 PDF", ex);
                 if (onError != null) {
@@ -389,6 +399,19 @@ public final class PdfExportHelper {
             if (!outFile.getPath().startsWith(canonicalTarget.getPath() + File.separator)) {
                 throw new IOException("Blocked unsafe PDF download filename.");
             }
+            // Legacy FileOutputStream truncates in place — never silently overwrite a
+            // previously exported PDF with the same name (MediaStore auto-renames on Q+).
+            int collisionIndex = 1;
+            while (outFile.exists() && collisionIndex < 1000) {
+                String base = safeFileName.substring(0, safeFileName.length() - 4);
+                String candidate = base + "_" + collisionIndex + ".pdf";
+                File next = new File(canonicalTarget, candidate).getCanonicalFile();
+                if (!next.getPath().startsWith(canonicalTarget.getPath() + File.separator)) {
+                    throw new IOException("Blocked unsafe PDF download filename.");
+                }
+                outFile = next;
+                collisionIndex++;
+            }
             try (FileOutputStream fos = new FileOutputStream(outFile)) {
                 fos.write(pdfBytes);
                 fos.flush();
@@ -400,7 +423,10 @@ public final class PdfExportHelper {
     private static String sanitizePdfFileName(String raw) {
         String name = (raw == null || raw.trim().isEmpty()) ? "BSEB_Topper_Studio_Notes_A4.pdf" : raw.trim();
         name = name.replace("\u0000", "").replaceAll("[/\\\\]+", "_");
-        name = name.replaceAll("[^A-Za-z0-9._-]", "_").replaceAll("\\.{2,}", "_");
+        // Keep Unicode letters/digits (Devanagari + Urdu-Arabic chapter titles survive),
+        // only strip path separators, control chars and shell-hostile punctuation.
+        name = java.util.regex.Pattern.compile("[^\\p{L}\\p{N}._-]").matcher(name).replaceAll("_")
+                .replaceAll("\\.{2,}", "_");
         while (name.startsWith(".")) {
             name = name.substring(1);
         }
