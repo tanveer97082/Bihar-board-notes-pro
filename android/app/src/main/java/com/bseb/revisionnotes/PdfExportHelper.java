@@ -4,6 +4,7 @@ import android.app.Activity;
 import android.content.ContentValues;
 import android.content.Context;
 import android.content.Intent;
+import android.database.Cursor;
 import android.graphics.Canvas;
 import android.graphics.Color;
 import android.graphics.pdf.PdfDocument;
@@ -378,7 +379,9 @@ public final class PdfExportHelper {
                 ContentValues publish = new ContentValues();
                 publish.put(MediaStore.Downloads.IS_PENDING, 0);
                 context.getContentResolver().update(uri, publish, null, null);
-                return "Downloads/" + DOWNLOADS_SUBFOLDER + "/" + safeFileName;
+                // MediaStore may auto-rename on a name collision ("name (2).pdf"),
+                // so report the name actually stored rather than the requested one.
+                return "Downloads/" + DOWNLOADS_SUBFOLDER + "/" + queryDisplayName(context, uri, safeFileName);
             } catch (Exception ex) {
                 context.getContentResolver().delete(uri, null, null);
                 throw (ex instanceof IOException) ? (IOException) ex : new IOException(ex);
@@ -418,6 +421,24 @@ public final class PdfExportHelper {
             }
             return "Downloads/" + DOWNLOADS_SUBFOLDER + "/" + outFile.getName();
         }
+    }
+
+    private static String queryDisplayName(Context context, Uri uri, String fallbackName) {
+        try (Cursor cursor = context.getContentResolver().query(
+                uri, new String[]{MediaStore.Downloads.DISPLAY_NAME}, null, null, null)) {
+            if (cursor != null && cursor.moveToFirst()) {
+                int idx = cursor.getColumnIndex(MediaStore.Downloads.DISPLAY_NAME);
+                if (idx >= 0) {
+                    String stored = cursor.getString(idx);
+                    if (stored != null && !stored.trim().isEmpty()) {
+                        return stored.trim();
+                    }
+                }
+            }
+        } catch (Exception ignored) {
+            // Fall back to the requested name if the provider will not report it.
+        }
+        return fallbackName;
     }
 
     private static String sanitizePdfFileName(String raw) {
