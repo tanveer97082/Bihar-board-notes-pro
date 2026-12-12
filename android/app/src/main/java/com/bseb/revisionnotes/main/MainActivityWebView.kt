@@ -192,11 +192,10 @@ internal fun MainActivity.confirmSensitiveBridgeAction(
 internal fun MainActivity.configureWebViews() {
     val initialSurfaceBg = resolveNativeThemePalette().surfaceBg
 
-    // The concrete bridge classes (NotesReaderBridge, StudyPortalBridge,
-    // TestsPortalBridge, WebAppBridge) all annotate their exposed methods with
-    // @JavascriptInterface; lint cannot see that through the `Any` parameter.
-    @SuppressLint("SetJavaScriptEnabled", "JavascriptInterface")
-    fun setupCommon(webView: WebView, bridge: Any, allowZoom: Boolean, forceLightOnly: Boolean) {
+    // The bridge is registered by the caller with its concrete type so that lint
+    // can verify the @JavascriptInterface annotations on the exposed methods.
+    @SuppressLint("SetJavaScriptEnabled")
+    fun setupCommon(webView: WebView, allowZoom: Boolean, forceLightOnly: Boolean) {
         webView.setBackgroundColor(if (forceLightOnly) Color.WHITE else initialSurfaceBg)
         val ws = runCatching { webView.settings }.getOrNull() ?: run {
             showActionError("Web content is unavailable on this device.")
@@ -232,8 +231,6 @@ internal fun MainActivity.configureWebViews() {
                 WebSettingsCompat.setForceDark(ws, WebSettingsCompat.FORCE_DARK_OFF)
             }
         }
-        webView.addJavascriptInterface(bridge, "AndroidBridge")
-        webView.addJavascriptInterface(bridge, "NativeBridge")
     }
 
     fun isSafeInlineImageDataUrl(rawUrl: String): Boolean {
@@ -269,10 +266,32 @@ internal fun MainActivity.configureWebViews() {
         return true
     }
 
-    setupCommon(binding.dashboardWebView, WebAppBridge(binding.dashboardWebView), allowZoom = false, forceLightOnly = true)
-    setupCommon(binding.notesReaderStage.notesWebView, NotesReaderBridge(binding.notesReaderStage.notesWebView), allowZoom = true, forceLightOnly = true)
-    setupCommon(binding.revisionWebView, StudyPortalBridge(binding.revisionWebView), allowZoom = false, forceLightOnly = true)
-    setupCommon(binding.testsWebView, TestsPortalBridge(binding.testsWebView), allowZoom = false, forceLightOnly = true)
+    // Register each bridge with its concrete type (lint verifies the
+    // @JavascriptInterface annotations on the exposed methods).
+    setupCommon(binding.dashboardWebView, allowZoom = false, forceLightOnly = true)
+    run {
+        val bridge = WebAppBridge(binding.dashboardWebView)
+        binding.dashboardWebView.addJavascriptInterface(bridge, "AndroidBridge")
+        binding.dashboardWebView.addJavascriptInterface(bridge, "NativeBridge")
+    }
+    setupCommon(binding.notesReaderStage.notesWebView, allowZoom = true, forceLightOnly = true)
+    run {
+        val bridge = NotesReaderBridge(binding.notesReaderStage.notesWebView)
+        binding.notesReaderStage.notesWebView.addJavascriptInterface(bridge, "AndroidBridge")
+        binding.notesReaderStage.notesWebView.addJavascriptInterface(bridge, "NativeBridge")
+    }
+    setupCommon(binding.revisionWebView, allowZoom = false, forceLightOnly = true)
+    run {
+        val bridge = StudyPortalBridge(binding.revisionWebView)
+        binding.revisionWebView.addJavascriptInterface(bridge, "AndroidBridge")
+        binding.revisionWebView.addJavascriptInterface(bridge, "NativeBridge")
+    }
+    setupCommon(binding.testsWebView, allowZoom = false, forceLightOnly = true)
+    run {
+        val bridge = TestsPortalBridge(binding.testsWebView)
+        binding.testsWebView.addJavascriptInterface(bridge, "AndroidBridge")
+        binding.testsWebView.addJavascriptInterface(bridge, "NativeBridge")
+    }
 
     binding.dashboardWebView.webViewClient = object : WebViewClient() {
         override fun shouldOverrideUrlLoading(view: WebView?, request: WebResourceRequest?): Boolean =
