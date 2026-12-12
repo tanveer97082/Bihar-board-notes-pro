@@ -197,15 +197,17 @@ internal fun MainActivity.bridgeDownloadOfflineAiModel(action: String?, tierId: 
                         }
                     }
                 }
-                if (!isFinishing && !isDestroyed) {
-                    pushAiModelStatusToWebViews()
-                    FloatingAiTutorService.refreshThemeIfRunning(host)
-                    res.onFailure { err ->
-                        Toast.makeText(
-                            host,
-                            "AI model download paused/failed: ${err.localizedMessage ?: "Network error"}",
-                            Toast.LENGTH_LONG
-                        ).show()
+                runOnUiThread {
+                    if (!isFinishing && !isDestroyed) {
+                        pushAiModelStatusToWebViews()
+                        FloatingAiTutorService.refreshThemeIfRunning(host)
+                        res.onFailure { err ->
+                            Toast.makeText(
+                                host,
+                                "AI model download paused/failed: ${err.localizedMessage ?: "Network error"}",
+                                Toast.LENGTH_LONG
+                            ).show()
+                        }
                     }
                 }
             }

@@ -128,7 +128,11 @@ internal fun MainActivity.runUiSafely(action: String, block: () -> Unit) {
 
 
 internal fun MainActivity.showActionError(message: String) {
-    Toast.makeText(this, message, Toast.LENGTH_LONG).show()
+    runOnUiThread {
+        if (!isFinishing && !isDestroyed) {
+            Toast.makeText(this, message, Toast.LENGTH_LONG).show()
+        }
+    }
 }
 
 
@@ -463,14 +467,17 @@ internal fun MainActivity.refreshTopBarTargetBadge(done: Int, total: Int) {
 
 
 internal fun MainActivity.refreshGoogleAuthTopBarChip() {
-    val user = GoogleSignInManager.currentUser(this)
-    binding.topAppBar.btnTopBarGoogleAuth.text = when {
-        user == null -> "G"
-        GoogleSignInManager.isAdmin(this) -> "👑"
-        else -> "✓"
+    runOnUiThread {
+        if (isFinishing || isDestroyed) return@runOnUiThread
+        val user = GoogleSignInManager.currentUser(this)
+        binding.topAppBar.btnTopBarGoogleAuth.text = when {
+            user == null -> "G"
+            GoogleSignInManager.isAdmin(this) -> "👑"
+            else -> "✓"
+        }
+        binding.topAppBar.btnTopBarGoogleAuth.contentDescription =
+            user?.email?.ifBlank { "Google account" } ?: "Sign in with Google"
     }
-    binding.topAppBar.btnTopBarGoogleAuth.contentDescription =
-        user?.email?.ifBlank { "Google account" } ?: "Sign in with Google"
 }
 
 
@@ -516,7 +523,9 @@ internal fun MainActivity.shareInstalledApkFromMain() {
 
 @SuppressLint("SetTextI18n")
 internal fun MainActivity.applyMediumLocalizationToChrome() {
-    val isEn = printState.studyMedium == StudyMedium.ENGLISH
+    runOnUiThread {
+        if (isFinishing || isDestroyed) return@runOnUiThread
+        val isEn = printState.studyMedium == StudyMedium.ENGLISH
     val displayUserName = AppPreferences.getStudentName(this).trim()
         .ifBlank { "Student" }
     val firstName = displayUserName.split(Regex("\\s+")).firstOrNull()?.takeIf { it.isNotBlank() } ?: "Student"
@@ -575,6 +584,7 @@ internal fun MainActivity.applyMediumLocalizationToChrome() {
     binding.notesReaderStage.etChapterSearchInput.hint = if (isEn) "Search inside chapter..." else "अध्याय में खोजें..."
     binding.notesReaderStage.btnExitFullScreen.text = if (isEn) "✕ Exit Full Screen" else "✕ फुल स्क्रीन बंद करें"
     syncQuickReadingControlsUi()
+    }
 }
 
 
@@ -861,8 +871,10 @@ internal fun MainActivity.setupBackHandler() {
 
 
 internal fun MainActivity.switchTab(tabId: Int) {
-    if (tabId !in setOf(R.id.nav_dashboard, R.id.nav_notes, R.id.nav_revision, R.id.nav_tests)) return
-    isDirectExamFromDashboard = false
+    runOnUiThread {
+        if (isFinishing || isDestroyed) return@runOnUiThread
+        if (tabId !in setOf(R.id.nav_dashboard, R.id.nav_notes, R.id.nav_revision, R.id.nav_tests)) return@runOnUiThread
+        isDirectExamFromDashboard = false
     if (isFullScreenReading && tabId != R.id.nav_notes) {
         toggleFullScreenReadingMode(false)
     }
@@ -911,6 +923,7 @@ internal fun MainActivity.switchTab(tabId: Int) {
             }
         }
         R.id.nav_tests -> loadTestsPortal()
+    }
     }
 }
 

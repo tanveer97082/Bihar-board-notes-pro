@@ -1115,9 +1115,12 @@ internal fun MainActivity.pushNativeStateToWebView(view: WebView?) {
 
 
 internal fun MainActivity.pushNativeStateToWebViews() {
-    if (dashboardWebViewReady) pushNativeStateToWebView(binding.dashboardWebView)
-    if (revisionWebViewReady) pushNativeStateToWebView(binding.revisionWebView)
-    if (testsWebViewReady) pushNativeStateToWebView(binding.testsWebView)
+    runOnUiThread {
+        if (isFinishing || isDestroyed) return@runOnUiThread
+        if (dashboardWebViewReady) pushNativeStateToWebView(binding.dashboardWebView)
+        if (revisionWebViewReady) pushNativeStateToWebView(binding.revisionWebView)
+        if (testsWebViewReady) pushNativeStateToWebView(binding.testsWebView)
+    }
 }
 
 

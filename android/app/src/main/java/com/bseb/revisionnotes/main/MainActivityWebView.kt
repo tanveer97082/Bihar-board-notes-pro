@@ -634,10 +634,13 @@ internal fun MainActivity.dispatchNativeBridgeEvent(eventType: String, payloadJs
 
 
 internal fun MainActivity.pushAiModelStatusToWebViews() {
-    val statusJson = OfflineAiTutorEngine.getStatusJson(this)
-    val quoted = JSONObject.quote(statusJson)
-    broadcastJsEvent("if (window.onOfflineAiModelStatus) window.onOfflineAiModelStatus($quoted);")
-    dispatchNativeBridgeEvent("AI_DOWNLOAD_PROGRESS", statusJson)
-    inAppTutorBadge?.text = OfflineAiTutorEngine.getStatus(this).statusLabel
+    runOnUiThread {
+        if (isFinishing || isDestroyed) return@runOnUiThread
+        val statusJson = OfflineAiTutorEngine.getStatusJson(this)
+        val quoted = JSONObject.quote(statusJson)
+        broadcastJsEvent("if (window.onOfflineAiModelStatus) window.onOfflineAiModelStatus($quoted);")
+        dispatchNativeBridgeEvent("AI_DOWNLOAD_PROGRESS", statusJson)
+        inAppTutorBadge?.text = OfflineAiTutorEngine.getStatus(this).statusLabel
+    }
 }
 

@@ -781,7 +781,10 @@ class MainActivity : AppCompatActivity() {
         @JavascriptInterface
         fun cycleStudyTheme(): String {
             val next = AppPreferences.cycleStudyReadingTheme(this@MainActivity)
-            runOnUiThread { applyLiveThemeToUi() }
+            runOnUiThread {
+                if (!isTrustedBridgeWebView(hostWebView)) return@runOnUiThread
+                applyLiveThemeToUi()
+            }
             return next.prefValue
         }
 
